@@ -54,7 +54,10 @@ def _leaderboard():
 
 def algorithms(sid, family):
     allowed = B.SUITES.get(sid, {}).get('algorithms')
-    names = [n for n in ex.ALGORITHMS[family] if not allowed or n in allowed]
+    # R6.B2: R3's procedure keeps R3's built-ins (the API built-ins have their own baselines,
+    # tools/r6/make_b2_baselines.py): the committed baselines and the paper's link stay theirs
+    names = [n for n in ex.ALGORITHMS[family] if (not allowed or n in allowed)
+             and n not in ex.API_BUILTINS.get(family, ())]
     return [dict({'name': n}, **({'params': LOC[n]} if family == 'localisation' else {}))
             for n in names]
 
@@ -91,12 +94,15 @@ def task_specs():
 
 
 def held_out(sid, lb):
-    keep = ('id', 'start', 'goal', 'seed', 'config', 'kidnap_at_s', 'kidnap', 'robots')
+    keep = ('id', 'start', 'goal', 'seed', 'config', 'kidnap_at_s', 'kidnap', 'active', 'robots')
     scen = B.generate(sid, seed=lb.held_out_seed(sid, 'reference-v1'), n=B.SUITES[sid]['heldout_n'])
     return [{k: s[k] for k in keep if k in s} for s in scen], scen
 
 
 def run(spec_doc, d, workers):
+    if (d / 'manifest.json').exists():   # R6: a finished part is kept (rerun one by deleting it)
+        print(f'{d}: done, kept', flush=True)
+        return
     d.mkdir(parents=True, exist_ok=True)
     (d / 'spec.input.json').write_text(json.dumps(spec_doc, indent=1) + '\n')
     rc = ex.main(['run', str(d / 'spec.input.json'), '--out', str(d), '--workers', str(workers)])

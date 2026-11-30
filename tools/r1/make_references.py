@@ -24,8 +24,10 @@ from coco_lab import experiments as ex  # noqa: E402
 
 OUT = REPO / 'docs' / 'v2' / 'r1' / 'bench'
 ALGOS = {
-    'planning': [{'name': n} for n in ex.ALGORITHMS['planning']],
-    'control': [{'name': n} for n in ex.ALGORITHMS['control']],
+    'planning': [{'name': n} for n in ex.ALGORITHMS['planning']
+                if n not in ex.API_BUILTINS.get('planning', ())],
+    'control': [{'name': n} for n in ex.ALGORITHMS['control']
+               if n not in ex.API_BUILTINS.get('control', ())],
     'localisation': [{'name': 'mcl', 'params': {'mcl.particles': 60, 'mcl.beams': 12}},
                      {'name': 'mcl_augmented', 'params': {'mcl.particles': 60, 'mcl.beams': 12}},
                      {'name': 'ekf', 'params': {'ekf.beams': 12}}],

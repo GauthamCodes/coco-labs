@@ -1,0 +1,349 @@
+{
+ "alpha": 0.05,
+ "complete": true,
+ "digest": "5ffd3d2d80d3f5f90a333efee6a5582021c921a4499abec9aa8ea6ac6f0b5e42",
+ "experiment": "1293fe070ef593f5",
+ "family": "localisation",
+ "groups": [
+  {
+   "algorithm": "ekf_scanmatch",
+   "metrics": {
+    "compute_ms": {
+     "iqr": 42623.167558558634,
+     "max": 176957.28456997313,
+     "median": 96126.06830851291,
+     "min": 20129.465292964596,
+     "n": 100,
+     "q1": 75290.38027320348,
+     "q3": 117913.54783176212,
+     "timing": true
+    },
+    "contacts": {
+     "iqr": 0,
+     "max": 2,
+     "median": 0,
+     "min": 0,
+     "n": 100,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "converged_s": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 100,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "expansions": {
+     "iqr": 15557.25,
+     "max": 61258,
+     "median": 11094,
+     "min": 70,
+     "n": 100,
+     "q1": 3576.25,
+     "q3": 19133.5,
+     "timing": false
+    },
+    "final_err_xy_m": {
+     "iqr": 0.06025357080055048,
+     "max": 0.38595337412909775,
+     "median": 0.11892761575874958,
+     "min": 0.019820098248209725,
+     "n": 100,
+     "q1": 0.0896110860201987,
+     "q3": 0.14986465682074918,
+     "timing": false
+    },
+    "final_err_yaw_rad": {
+     "iqr": 0.01973351550592961,
+     "max": 0.09040767391132043,
+     "median": 0.014064398872513761,
+     "min": 0.00027741427616012615,
+     "n": 100,
+     "q1": 0.006288673035451775,
+     "q3": 0.026022188541381386,
+     "timing": false
+    },
+    "final_goal_distance_m": {
+     "iqr": 0.12274755309762508,
+     "max": 28.88661469193316,
+     "median": 0.14205305125382822,
+     "min": 0.0008203770286692607,
+     "n": 100,
+     "q1": 0.10574193462215262,
+     "q3": 0.2284894877197777,
+     "timing": false
+    },
+    "heading_change_rad": {
+     "iqr": 8.703061520499523,
+     "max": 26.406982191151613,
+     "median": 11.442919151544256,
+     "min": 2.5938205860339454,
+     "n": 100,
+     "q1": 6.760205607310949,
+     "q3": 15.463267127810472,
+     "timing": false
+    },
+    "max_err_xy_m": {
+     "iqr": 0.16206490518588823,
+     "max": 0.48516338301580614,
+     "median": 0.25752054044627315,
+     "min": 0.12333854790647725,
+     "n": 100,
+     "q1": 0.1885718179490809,
+     "q3": 0.35063672313496913,
+     "timing": false
+    },
+    "mean_clearance_m": {
+     "iqr": 0.7783265920014586,
+     "max": 3.39959755098847,
+     "median": 0.6421049785877742,
+     "min": 0.01846887657725281,
+     "n": 100,
+     "q1": 0.32357879854052524,
+     "q3": 1.1019053905419838,
+     "timing": false
+    },
+    "mean_err_xy_m": {
+     "iqr": 0.046045081531336504,
+     "max": 0.3451763162143698,
+     "median": 0.1263716140227401,
+     "min": 0.06600371747349719,
+     "n": 100,
+     "q1": 0.10622345191097853,
+     "q3": 0.15226853344231503,
+     "timing": false
+    },
+    "min_clearance_m": {
+     "iqr": 0.06448034320018523,
+     "max": 1.8800000000000001,
+     "median": -0.01999999999999999,
+     "min": -0.07857864376269047,
+     "n": 100,
+     "q1": -0.07857864376269047,
+     "q3": -0.014098300562505245,
+     "timing": false
+    },
+    "path_length_m": {
+     "iqr": 15.850388626465392,
+     "max": 56.04567946990462,
+     "median": 28.24905379841863,
+     "min": 5.8181582665892355,
+     "n": 100,
+     "q1": 19.435555336964345,
+     "q3": 35.28594396342974,
+     "timing": false
+    },
+    "plans": {
+     "iqr": 0,
+     "max": 1,
+     "median": 1,
+     "min": 1,
+     "n": 100,
+     "q1": 1,
+     "q3": 1,
+     "timing": false
+    },
+    "recovery_s": {
+     "iqr": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "q1": null,
+     "q3": null,
+     "timing": false
+    },
+    "ticks": {
+     "iqr": 678.25,
+     "max": 3000,
+     "median": 1087.5,
+     "min": 206,
+     "n": 100,
+     "q1": 858.75,
+     "q3": 1537,
+     "timing": false
+    },
+    "time_s": {
+     "iqr": 67.82500000000002,
+     "max": 300,
+     "median": 108.75,
+     "min": 20.6,
+     "n": 100,
+     "q1": 85.875,
+     "q3": 153.70000000000002,
+     "timing": false
+    }
+   },
+   "n": 100,
+   "status": {
+    "localised": 86,
+    "timeout": 14
+   },
+   "success": {
+    "high": 0.9147365634006086,
+    "low": 0.7786281178903616,
+    "rate": 0.86
+   },
+   "successes": 86,
+   "sweep": {},
+   "sweep_index": 0
+  }
+ ],
+ "metrics": [
+  {
+   "better": "lower",
+   "id": "time_s",
+   "label": "Time to goal or end",
+   "test": true,
+   "timing": false,
+   "unit": "s"
+  },
+  {
+   "better": "lower",
+   "id": "ticks",
+   "label": "Ticks",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "path_length_m",
+   "label": "Distance driven",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "higher",
+   "id": "min_clearance_m",
+   "label": "Minimum clearance",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "higher",
+   "id": "mean_clearance_m",
+   "label": "Mean clearance",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "heading_change_rad",
+   "label": "Total heading change",
+   "test": true,
+   "timing": false,
+   "unit": "rad"
+  },
+  {
+   "better": "lower",
+   "id": "contacts",
+   "label": "Contacts",
+   "test": true,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "expansions",
+   "label": "Global planner expansions",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "plans",
+   "label": "Plans made",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "final_goal_distance_m",
+   "label": "Final distance to goal",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "final_err_xy_m",
+   "label": "Final position error",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "final_err_yaw_rad",
+   "label": "Final heading error",
+   "test": true,
+   "timing": false,
+   "unit": "rad"
+  },
+  {
+   "better": "lower",
+   "id": "mean_err_xy_m",
+   "label": "Mean position error",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "max_err_xy_m",
+   "label": "Maximum position error",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "converged_s",
+   "label": "Convergence time",
+   "test": true,
+   "timing": false,
+   "unit": "s"
+  },
+  {
+   "better": "lower",
+   "id": "recovery_s",
+   "label": "Recovery time after kidnap",
+   "test": true,
+   "timing": false,
+   "unit": "s"
+  },
+  {
+   "better": "lower",
+   "id": "compute_ms",
+   "label": "Compute time",
+   "test": true,
+   "timing": true,
+   "unit": "ms"
+  }
+ ],
+ "n_planned": 100,
+ "n_runs": 100,
+ "notes": [
+  "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+  "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+  "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+ ],
+ "paired": [],
+ "scenario_info": {
+  "kind": "suite",
+  "suite": "depot-nav-100",
+  "suite_version": 1
+ },
+ "schema": "coco.experiment.summary.v1"
+}

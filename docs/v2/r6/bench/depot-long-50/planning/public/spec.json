@@ -1,0 +1,109 @@
+{
+ "algorithms": [
+  {
+   "api": 1,
+   "code_sha256": "ca3a6d9b8b769800706ab927a3bf747c7ed68529816a3131e1500e156eeb4cfd",
+   "id": "theta_star",
+   "label": "Lazy Theta* (G. Anil)",
+   "name": "theta_star",
+   "params": {
+    "connectivity": 8,
+    "cost_scaling_factor": 10,
+    "cost_weight": 2,
+    "inflation_radius": 0.5,
+    "robot_radius": 0.25
+   }
+  },
+  {
+   "api": 1,
+   "code_sha256": "fd229a825d0085c49601611f9936e70c029a6c2b1cee22156abf232c036fcf75",
+   "id": "rrt",
+   "label": "RRT",
+   "name": "rrt",
+   "params": {
+    "connectivity": 8,
+    "cost_scaling_factor": 10,
+    "cost_weight": 2,
+    "inflation_radius": 0.5,
+    "robot_radius": 0.25
+   }
+  },
+  {
+   "api": 1,
+   "code_sha256": "874145283da8d512884b74152d2d98a132d4976bc6550c452cbeda7eca07a33e",
+   "id": "rrt_star",
+   "label": "RRT*",
+   "name": "rrt_star",
+   "params": {
+    "connectivity": 8,
+    "cost_scaling_factor": 10,
+    "cost_weight": 2,
+    "inflation_radius": 0.5,
+    "robot_radius": 0.25
+   }
+  },
+  {
+   "api": 1,
+   "code_sha256": "e773af3a9920087777a34d5f1a4cd2417a9cf25f32f3d4ddbea62bf1724160ec",
+   "id": "prm",
+   "label": "PRM",
+   "name": "prm",
+   "params": {
+    "connectivity": 8,
+    "cost_scaling_factor": 10,
+    "cost_weight": 2,
+    "inflation_radius": 0.5,
+    "robot_radius": 0.25
+   }
+  },
+  {
+   "api": 1,
+   "code_sha256": "581d41c4d38f49acbc3b0307bf227a84c0cb15b1f105e9c17022c588336ff5e0",
+   "id": "hybrid_astar",
+   "label": "Hybrid-A* (Dubins)",
+   "name": "hybrid_astar",
+   "params": {
+    "connectivity": 8,
+    "cost_scaling_factor": 10,
+    "cost_weight": 2,
+    "inflation_radius": 0.5,
+    "robot_radius": 0.25
+   }
+  }
+ ],
+ "family": "planning",
+ "limits": {
+  "max_ticks": 3000
+ },
+ "metrics": [
+  "expansions",
+  "pushes",
+  "path_length_m",
+  "path_cost",
+  "path_steps",
+  "min_clearance_m",
+  "mean_clearance_m",
+  "heading_change_rad",
+  "start_snap_m",
+  "goal_snap_m",
+  "compute_ms"
+ ],
+ "model": {
+  "experiment": 1,
+  "hash_version": 3
+ },
+ "options": {},
+ "scenarios": {
+  "id": "depot-long-50",
+  "kind": "suite",
+  "version": 1
+ },
+ "schema": "coco.experiment.v1",
+ "seed": 1,
+ "sweep": {
+  "params": []
+ },
+ "title": "COCO-Bench v1 baseline: depot-long-50, planning, public",
+ "world": "coco_depot_v1",
+ "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+}

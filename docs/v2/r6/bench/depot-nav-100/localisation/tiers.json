@@ -1,0 +1,50 @@
+{
+ "about": "R3.2 tools/r3/make_baselines.py: per tier (the suite file's tiers), public scenarios",
+ "family": "localisation",
+ "held_out": {
+  "n": 20,
+  "note": "a reference draw from a public seed (not an ADR 0014 secret)",
+  "seed": 39076702790516
+ },
+ "suite": "depot-nav-100",
+ "tiers": {
+  "ekf_scanmatch": {
+   "easy": {
+    "converged_s_median": 0,
+    "final_err_xy_m_median": 0.09711215240436633,
+    "mean_err_xy_m_median": 0.10978752662735611,
+    "n": 34,
+    "recovery_s_median": null,
+    "successes": 30,
+    "wilson95": [
+     0.7337915722962817,
+     0.9532855333511766
+    ]
+   },
+   "hard": {
+    "converged_s_median": 0,
+    "final_err_xy_m_median": 0.12236497364745623,
+    "mean_err_xy_m_median": 0.13547363794593525,
+    "n": 33,
+    "recovery_s_median": null,
+    "successes": 26,
+    "wilson95": [
+     0.6224835500784931,
+     0.8932397846697919
+    ]
+   },
+   "medium": {
+    "converged_s_median": 0,
+    "final_err_xy_m_median": 0.12566449325639126,
+    "mean_err_xy_m_median": 0.12198749625313673,
+    "n": 33,
+    "recovery_s_median": null,
+    "successes": 30,
+    "wilson95": [
+     0.7642739435353026,
+     0.9685960584754184
+    ]
+   }
+  }
+ }
+}
