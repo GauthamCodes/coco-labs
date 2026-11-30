@@ -621,6 +621,23 @@ def _attach(a, name: str, params: Dict, descriptor: Dict, on_event):
     return exp_user
 
 
+def run_multirobot(world, scenario: Dict, name: str, params: Dict, descriptor: Dict,
+                   max_ticks: int, on_tick=None) -> Dict:
+    """R6.B3: plan the fleet with ``name`` (coco_lab.mapf) and drive it (coco_lab.fleet)."""
+    from . import fleet
+    r = fleet.run(world, scenario['robots'], name, scenario['seed'], max_ticks,
+                  on_tick=on_tick)
+    m = dict(r['metrics'])
+    m['ticks'] = r.get('ticks', 0)
+    m['compute_ms'] = m.pop('plan_ms')
+    h = _chain(descriptor)
+    h.update(r['chain'].encode())
+    h.update(r['status'].encode())
+    h.update(canonical({k: v for k, v in m.items() if k != 'compute_ms'}))
+    return {'status': r['status'], 'success': r['success'], 'metrics': m,
+            'chain': h.hexdigest(), 'fail_tick': None if r['success'] else m['ticks']}
+
+
 def run_fulltask(world, scenario: Dict, name: str, params: Dict, descriptor: Dict) -> Dict:
     """Play the round with the reference bot driven by ``name``; return the run record."""
     from . import games
