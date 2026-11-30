@@ -51,8 +51,9 @@ is set. Checked: `test_numerics_v3` (20 v3 goldens), `test_state_hash_v2`, `test
 - `lab_web/test/r6_fidelity.test.ts`: the builder's spec gains `fidelity` only when a knob is set; the words.
 - Browser (`lab_web/tools/r6/fidelity_e2e.mjs`): Learn's note → its experiment link opens the Workbench with the
   knob in the builder → 20 runs → "Fidelity knobs on: command latency 5 ticks" on the results → a run opened in
-  Compare names the knob. Chromium **PASS**; Firefox: the same up to the results note, its 20 runs not finished
-  within 10 min while the laptop ran the MCL reference on 10 cores (rerun pending) — [data/b1/](data/b1/).
+  Compare names the knob. Chromium **PASS**; Firefox: the first run's 20 runs did not finish within 10 min while
+  the laptop ran the MCL reference on 10 cores ([firefox_error.png](data/b1/firefox_error.png)); rerun on the
+  merged B1 build (PR #49): **PASS** — [data/b1/firefox.json](data/b1/firefox.json).
 
 ## Workbench, Compare, Learn
 

@@ -1,0 +1,44 @@
+{
+ "complete": true,
+ "digest": "0556cd07a30674a693d682d3c641b50c69e3ade2bf1b5ad311b75aaea8ae97b4",
+ "evidence": "MODEL",
+ "experiment": "f7146e2d03bbe0c2",
+ "files": {
+  "results.csv": {
+   "bytes": 78079,
+   "sha256": "d5b496e5a0acd8861650708ba9a77ae66720a6dd21b3b8a6ea14078c557246b8"
+  },
+  "runs.jsonl": {
+   "bytes": 168936,
+   "sha256": "3cfb43ff1547572a97bd9e6497dc24423b09473795b319b63b9a927cb8d23eda"
+  },
+  "spec.json": {
+   "bytes": 2334,
+   "sha256": "81c2707b27bfa1a7b55a81696328a873ad91bca826e70f49db2e2423173dfec2"
+  },
+  "summary.json": {
+   "bytes": 53410,
+   "sha256": "29fb37e11118da83c9e7240c45c35bb00eb5fcbf513ac01d4e6e03386898f3d1"
+  }
+ },
+ "host": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "git": null,
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "runner": "cpython",
+  "wall_s": 1313.731,
+  "workers": 10
+ },
+ "model": {
+  "experiment": 1,
+  "hash_version": 3
+ },
+ "n_planned": 250,
+ "n_runs": 250,
+ "schema": "coco.experiment.manifest.v1",
+ "spec_sha256": "f7146e2d03bbe0c29740c4f6e351002e925f0452ebefac56b49681a35ebf20fc",
+ "timing_note": "compute_ms is wall time on this host; counts are device-independent",
+ "world": "coco_depot_v1",
+ "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+}

@@ -43,6 +43,7 @@ Resume: *Continue COCO Lab R6: read docs/v2/r6/R6_PROMPT.md and R6_STATUS.md, th
 | A7 re-verify matrix | **done**: 84 entry jobs, 83 + 1 (on re-run) passed; longest 45.7 min | below |
 | **Part A (2/2) shipped** | PR #48 merged `3704415` (exact head `ff44ab9`, every check green; local suites at `c515d15`, two findings fixed in 2e5abb6; CI's paper check found stale generated paper files, fixed in cfc4500/ff44ab9); deploy run 46368988466; live smoke **PASS 8/8** | [data/a2_smoke/](data/a2_smoke/) |
 | B1 fidelity knobs | **built**: off by default (goldens and hashes byte-identical with knobs off), on = in the spec and on every result | [B1_FIDELITY.md](B1_FIDELITY.md) |
+| **B1 shipped** | PR #49 merged `ba8892c` (exact head `d6f5f34`: every check green; local suites on that commit all pass, determinism 3 engines 0 mismatched with unchanged hashes; Firefox e2e PASS); deploy run 46398584178; live smoke **PASS 8/8** | [data/b1_smoke/](data/b1_smoke/) |
 | B2 algorithms | **built**: RRT, RRT*, PRM, Hybrid-A* (Dubins), Theta* (Gautham's entry), EKF + scan matching (a tracker); baselines running | [B2_ALGORITHMS.md](B2_ALGORITHMS.md) on `v2/r6-b2` |
 | B3 multi-robot | **built** (MODEL): MAPF (independent, prioritised, CBS), fleet, multi-depot-30, Workbench, Fleet view; browser e2e PASS in Chromium and Firefox | [B3_MULTIROBOT.md](B3_MULTIROBOT.md) on `v2/r6-b3` |
 

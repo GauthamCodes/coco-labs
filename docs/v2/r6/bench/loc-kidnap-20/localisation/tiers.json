@@ -1,0 +1,50 @@
+{
+ "about": "R3.2 tools/r3/make_baselines.py: per tier (the suite file's tiers), public scenarios",
+ "family": "localisation",
+ "held_out": {
+  "n": 6,
+  "note": "a reference draw from a public seed (not an ADR 0014 secret)",
+  "seed": 1695085490691961
+ },
+ "suite": "loc-kidnap-20",
+ "tiers": {
+  "ekf_scanmatch": {
+   "easy": {
+    "converged_s_median": 0,
+    "final_err_xy_m_median": 14.661725120298776,
+    "mean_err_xy_m_median": 12.218007729209601,
+    "n": 7,
+    "recovery_s_median": null,
+    "successes": 0,
+    "wilson95": [
+     0,
+     0.35433043506668743
+    ]
+   },
+   "hard": {
+    "converged_s_median": 0,
+    "final_err_xy_m_median": 30.887077694075757,
+    "mean_err_xy_m_median": 29.472003161701654,
+    "n": 6,
+    "recovery_s_median": null,
+    "successes": 0,
+    "wilson95": [
+     0,
+     0.3903342879021653
+    ]
+   },
+   "medium": {
+    "converged_s_median": 0,
+    "final_err_xy_m_median": 28.552139699631987,
+    "mean_err_xy_m_median": 27.415909972425435,
+    "n": 7,
+    "recovery_s_median": null,
+    "successes": 0,
+    "wilson95": [
+     0,
+     0.35433043506668743
+    ]
+   }
+  }
+ }
+}

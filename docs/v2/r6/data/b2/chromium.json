@@ -1,0 +1,16 @@
+{
+ "browser": "chromium",
+ "steps": {
+  "seconds": 384.073,
+  "labels": [
+   "Lazy Theta*",
+   "RRT",
+   "RRT*",
+   "PRM",
+   "Hybrid-A* (Dubins)"
+  ],
+  "error_rows": 0
+ },
+ "page_errors": [],
+ "pass": true
+}

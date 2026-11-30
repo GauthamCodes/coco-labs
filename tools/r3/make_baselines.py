@@ -53,7 +53,10 @@ def _leaderboard():
 
 def algorithms(sid, family):
     allowed = B.SUITES.get(sid, {}).get('algorithms')
-    names = [n for n in ex.ALGORITHMS[family] if not allowed or n in allowed]
+    # R6.B2: R3's procedure keeps R3's built-ins (the API built-ins have their own baselines,
+    # tools/r6/make_b2_baselines.py): the committed baselines and the paper's link stay theirs
+    names = [n for n in ex.ALGORITHMS[family] if (not allowed or n in allowed)
+             and n not in ex.API_BUILTINS.get(family, ())]
     return [dict({'name': n}, **({'params': LOC[n]} if family == 'localisation' else {}))
             for n in names]
 
