@@ -178,6 +178,19 @@ function Home({ course, track, go }: { course: Course; track: Track | null; go: 
         algorithms: [{ name: 'astar' }, { name: 'theta_star' }, { name: 'rrt' }, { name: 'rrt_star' }, { name: 'prm' }, { name: 'hybrid_astar' }],
         scenarios: { kind: 'sampled', n: 5, seed: 1, min_separation_m: 5 } }, SITE())}>Run it: six planners, five Depot routes</a> (MODEL)</p>
     </section>
+    <section className="wb-section" data-testid="learn-fleet">
+      <h2>Note: many robots, one plan</h2>
+      <p>Put four COCOs at the two ends of a rack aisle and let each plan alone (A*, the shortest path for itself): their plans
+        collide, and when they drive them, each waits for another that waits for it -- a <b>deadlock</b>. Planning them together fixes
+        that. <b>Prioritised planning</b> plans one robot after another, each around the ones before it: fast, but a late robot may
+        find no way through. <b>CBS</b> (Conflict-Based Search) looks for the first place two plans collide, tries forbidding it to
+        one robot and then the other, and keeps the cheapest set of plans with no collision: the least total time, if it finishes
+        within its budget. Real robots never keep a plan's timing, so the fleet keeps its <i>order</i>: a robot enters a cell only after
+        every robot planned to be there earlier has left it. Each robot is its own TF tree under one map
+        (<code>robot_1/odom</code>, <code>robot_1/base_link</code>, ...), as ROS names them. MODEL only: multi-robot over ROS 2 is future work.</p>
+      <p><a data-testid="learn-fleet-view" href={`${SITE()}?view=fleet`}>Open the Fleet view</a>: compare two planners on one
+        scenario, or drive robot_1 yourself while the others follow CBS (MODEL)</p>
+    </section>
   </>;
 }
 

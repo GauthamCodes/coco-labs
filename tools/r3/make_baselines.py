@@ -41,7 +41,8 @@ LOC = {'mcl': {'mcl.particles': 60, 'mcl.beams': 12},
 HEADLINE = {'planning': ('path_length_m', 'expansions', 'min_clearance_m'),
             'control': ('time_s', 'min_clearance_m', 'contacts'),
             'localisation': ('final_err_xy_m', 'mean_err_xy_m', 'converged_s', 'recovery_s'),
-            'fulltask': ('net_deliveries', 'time_to_complete_s', 'contacts')}
+            'fulltask': ('net_deliveries', 'time_to_complete_s', 'contacts'),
+            'multirobot': ('makespan_s', 'sum_of_times_s', 'soc_steps', 'contacts')}
 
 
 def _leaderboard():
@@ -93,7 +94,7 @@ def task_specs():
 
 
 def held_out(sid, lb):
-    keep = ('id', 'start', 'goal', 'seed', 'config', 'kidnap_at_s', 'kidnap', 'active')
+    keep = ('id', 'start', 'goal', 'seed', 'config', 'robots', 'kidnap_at_s', 'kidnap', 'active')
     scen = B.generate(sid, seed=lb.held_out_seed(sid, 'reference-v1'), n=B.SUITES[sid]['heldout_n'])
     return [{k: s[k] for k in keep if k in s} for s in scen], scen
 

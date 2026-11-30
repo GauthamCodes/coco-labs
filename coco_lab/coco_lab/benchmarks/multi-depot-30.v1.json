@@ -1,0 +1,1469 @@
+{
+ "schema": "coco.bench.suite.v1",
+ "id": "multi-depot-30",
+ "version": 1,
+ "title": "Multi-robot: 2-4 COCOs in the Depot hall and aisles (half of them swaps)",
+ "world": "coco_depot_v1",
+ "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841",
+ "families": [
+  "multirobot"
+ ],
+ "metrics": {
+  "multirobot": [
+   "robots",
+   "makespan_s",
+   "sum_of_times_s",
+   "makespan_steps",
+   "soc_steps",
+   "plan_conflicts",
+   "contacts",
+   "deadlocked_robots",
+   "path_length_m",
+   "expansions",
+   "cbs_nodes",
+   "ticks",
+   "compute_ms"
+  ]
+ },
+ "generator": {
+  "kind": "fleet",
+  "seed": 9001,
+  "tool": "tools/r3/make_suites_v1.py",
+  "module": "coco_lab.bench_v1"
+ },
+ "tiers": {
+  "method": "mean percentile rank of the tier features; thirds by (difficulty, id)",
+  "features": [
+   "robots",
+   "independent_conflicts",
+   "static_soc_steps"
+  ],
+  "counts": {
+   "easy": 10,
+   "medium": 10,
+   "hard": 10
+  },
+  "cut_difficulty": [
+   0.33908,
+   0.591954
+  ]
+ },
+ "held_out": {
+  "n": 9,
+  "scheme": "ADR 0014 (secret salt, per head) in CI; R2 public salt locally",
+  "generator": "the same, another seed"
+ },
+ "datasheet": "docs/bench/v1/multi-depot-30.md",
+ "scenarios": [
+  {
+   "id": "m001",
+   "seed": 1649949101286691929,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      21.4,
+      0.035699
+     ],
+     "goal": [
+      32.2,
+      22.0
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      22.6,
+      -3.070285
+     ],
+     "goal": [
+      15.4,
+      21.4
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "aisle",
+    "static_soc_steps": 59,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.235632,
+   "tier": "easy"
+  },
+  {
+   "id": "m002",
+   "seed": 6212036372157999823,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.0
+     ],
+     "goal": [
+      32.2,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.8,
+      26.8,
+      3.107124
+     ],
+     "goal": [
+      15.4,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      27.4,
+      0.0
+     ],
+     "goal": [
+      32.8,
+      27.4
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "aisle",
+    "static_soc_steps": 87,
+    "independent_conflicts": 1
+   },
+   "difficulty": 0.54023,
+   "tier": "medium"
+  },
+  {
+   "id": "m003",
+   "seed": 3947735530697397456,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      27.4,
+      -0.106736
+     ],
+     "goal": [
+      32.2,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      27.4,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.106736
+     ],
+     "goal": [
+      32.2,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      25.6,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      25.6
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "aisle",
+    "static_soc_steps": 118,
+    "independent_conflicts": 3
+   },
+   "difficulty": 0.862069,
+   "tier": "hard"
+  },
+  {
+   "id": "m004",
+   "seed": 6544321049335192805,
+   "robots": [
+    {
+     "start": [
+      28.6,
+      17.8,
+      0.124355
+     ],
+     "goal": [
+      38.2,
+      19.0
+     ]
+    },
+    {
+     "start": [
+      38.8,
+      19.0,
+      -3.030935
+     ],
+     "goal": [
+      28.0,
+      17.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "swap",
+    "static_soc_steps": 38,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.178161,
+   "tier": "easy"
+  },
+  {
+   "id": "m005",
+   "seed": 2156779510521419190,
+   "robots": [
+    {
+     "start": [
+      20.2,
+      30.4,
+      -1.644735
+     ],
+     "goal": [
+      19.0,
+      14.2
+     ]
+    },
+    {
+     "start": [
+      19.6,
+      14.2,
+      -0.260602
+     ],
+     "goal": [
+      37.6,
+      9.4
+     ]
+    },
+    {
+     "start": [
+      38.2,
+      8.8,
+      2.268187
+     ],
+     "goal": [
+      19.6,
+      31.0
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "swap",
+    "static_soc_steps": 147,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.591954,
+   "tier": "medium"
+  },
+  {
+   "id": "m006",
+   "seed": 4865955195946225115,
+   "robots": [
+    {
+     "start": [
+      38.2,
+      11.2,
+      -0.404892
+     ],
+     "goal": [
+      46.6,
+      7.6
+     ]
+    },
+    {
+     "start": [
+      46.6,
+      7.0,
+      2.660705
+     ],
+     "goal": [
+      32.8,
+      14.2
+     ]
+    },
+    {
+     "start": [
+      32.8,
+      13.6,
+      2.142134
+     ],
+     "goal": [
+      27.4,
+      22.0
+     ]
+    },
+    {
+     "start": [
+      27.4,
+      21.4,
+      -0.785398
+     ],
+     "goal": [
+      37.6,
+      11.2
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "swap",
+    "static_soc_steps": 112,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.603448,
+   "tier": "hard"
+  },
+  {
+   "id": "m007",
+   "seed": 6125243300719358995,
+   "robots": [
+    {
+     "start": [
+      16.0,
+      17.8,
+      -0.370891
+     ],
+     "goal": [
+      37.6,
+      9.4
+     ]
+    },
+    {
+     "start": [
+      17.8,
+      25.6,
+      -0.577192
+     ],
+     "goal": [
+      43.6,
+      8.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "random",
+    "static_soc_steps": 121,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.442529,
+   "tier": "medium"
+  },
+  {
+   "id": "m008",
+   "seed": 4748003619607523629,
+   "robots": [
+    {
+     "start": [
+      28.6,
+      11.8,
+      1.267911
+     ],
+     "goal": [
+      31.6,
+      21.4
+     ]
+    },
+    {
+     "start": [
+      22.6,
+      2.8,
+      0.785398
+     ],
+     "goal": [
+      26.2,
+      6.4
+     ]
+    },
+    {
+     "start": [
+      34.6,
+      17.8,
+      0.343024
+     ],
+     "goal": [
+      43.0,
+      20.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "random",
+    "static_soc_steps": 52,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.321839,
+   "tier": "easy"
+  },
+  {
+   "id": "m009",
+   "seed": 5570183951063721604,
+   "robots": [
+    {
+     "start": [
+      44.2,
+      21.4,
+      2.896614
+     ],
+     "goal": [
+      15.4,
+      28.6
+     ]
+    },
+    {
+     "start": [
+      20.8,
+      2.2,
+      0.39234
+     ],
+     "goal": [
+      38.2,
+      9.4
+     ]
+    },
+    {
+     "start": [
+      41.8,
+      17.8,
+      -2.297439
+     ],
+     "goal": [
+      32.2,
+      7.0
+     ]
+    },
+    {
+     "start": [
+      45.4,
+      20.2,
+      2.41495
+     ],
+     "goal": [
+      34.6,
+      29.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "random",
+    "static_soc_steps": 173,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.741379,
+   "tier": "hard"
+  },
+  {
+   "id": "m010",
+   "seed": 693610747370590897,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      22.0,
+      0.034469
+     ],
+     "goal": [
+      32.8,
+      22.6
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      21.4,
+      3.070285
+     ],
+     "goal": [
+      15.4,
+      22.6
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "aisle",
+    "static_soc_steps": 60,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.252874,
+   "tier": "easy"
+  },
+  {
+   "id": "m011",
+   "seed": 7682283884884955855,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.106736
+     ],
+     "goal": [
+      32.2,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      32.8,
+      26.8,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      26.8
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      27.4,
+      -0.103082
+     ],
+     "goal": [
+      32.8,
+      25.6
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "aisle",
+    "static_soc_steps": 92,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.442529,
+   "tier": "medium"
+  },
+  {
+   "id": "m012",
+   "seed": 3511586872269184831,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      27.4,
+      0.0
+     ],
+     "goal": [
+      32.8,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      27.4,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.0
+     ],
+     "goal": [
+      32.2,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      25.6,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      25.6
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "aisle",
+    "static_soc_steps": 113,
+    "independent_conflicts": 2
+   },
+   "difficulty": 0.787356,
+   "tier": "hard"
+  },
+  {
+   "id": "m013",
+   "seed": 8250926376710188308,
+   "robots": [
+    {
+     "start": [
+      42.4,
+      8.8,
+      2.953371
+     ],
+     "goal": [
+      17.2,
+      13.6
+     ]
+    },
+    {
+     "start": [
+      16.6,
+      13.0,
+      -0.157769
+     ],
+     "goal": [
+      43.0,
+      8.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "swap",
+    "static_soc_steps": 101,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.33908,
+   "tier": "easy"
+  },
+  {
+   "id": "m014",
+   "seed": 7553060068937809495,
+   "robots": [
+    {
+     "start": [
+      40.0,
+      14.2,
+      -3.041924
+     ],
+     "goal": [
+      22.0,
+      12.4
+     ]
+    },
+    {
+     "start": [
+      22.0,
+      13.0,
+      2.007423
+     ],
+     "goal": [
+      17.8,
+      22.0
+     ]
+    },
+    {
+     "start": [
+      17.2,
+      22.6,
+      -0.337878
+     ],
+     "goal": [
+      39.4,
+      14.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "swap",
+    "static_soc_steps": 111,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.477011,
+   "tier": "medium"
+  },
+  {
+   "id": "m015",
+   "seed": 7700020090239333679,
+   "robots": [
+    {
+     "start": [
+      31.6,
+      14.2,
+      0.426627
+     ],
+     "goal": [
+      38.2,
+      17.2
+     ]
+    },
+    {
+     "start": [
+      38.8,
+      17.8,
+      -2.459276
+     ],
+     "goal": [
+      29.2,
+      10.0
+     ]
+    },
+    {
+     "start": [
+      29.8,
+      9.4,
+      -2.944197
+     ],
+     "goal": [
+      14.8,
+      6.4
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      5.8,
+      0.493941
+     ],
+     "goal": [
+      31.0,
+      14.2
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "swap",
+    "static_soc_steps": 115,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.637931,
+   "tier": "hard"
+  },
+  {
+   "id": "m016",
+   "seed": 1104671714059444560,
+   "robots": [
+    {
+     "start": [
+      24.4,
+      4.6,
+      1.870967
+     ],
+     "goal": [
+      16.6,
+      29.8
+     ]
+    },
+    {
+     "start": [
+      29.8,
+      21.4,
+      1.203622
+     ],
+     "goal": [
+      32.8,
+      29.2
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "random",
+    "static_soc_steps": 73,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.270115,
+   "tier": "easy"
+  },
+  {
+   "id": "m017",
+   "seed": 4708819589284938348,
+   "robots": [
+    {
+     "start": [
+      45.4,
+      11.8,
+      1.249046
+     ],
+     "goal": [
+      47.2,
+      17.2
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      6.4,
+      1.157107
+     ],
+     "goal": [
+      26.2,
+      31.0
+     ]
+    },
+    {
+     "start": [
+      36.4,
+      13.6,
+      -2.41495
+     ],
+     "goal": [
+      25.6,
+      4.0
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "random",
+    "static_soc_steps": 105,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.465517,
+   "tier": "medium"
+  },
+  {
+   "id": "m018",
+   "seed": 2058601919399239687,
+   "robots": [
+    {
+     "start": [
+      23.2,
+      1.0,
+      1.306308
+     ],
+     "goal": [
+      31.0,
+      29.8
+     ]
+    },
+    {
+     "start": [
+      17.8,
+      22.6,
+      -0.968509
+     ],
+     "goal": [
+      31.0,
+      3.4
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      2.2,
+      1.107149
+     ],
+     "goal": [
+      40.6,
+      19.0
+     ]
+    },
+    {
+     "start": [
+      22.6,
+      26.8,
+      -1.373401
+     ],
+     "goal": [
+      23.8,
+      20.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "random",
+    "static_soc_steps": 169,
+    "independent_conflicts": 1
+   },
+   "difficulty": 0.873563,
+   "tier": "hard"
+  },
+  {
+   "id": "m019",
+   "seed": 8293799829644863431,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      26.2,
+      0.035699
+     ],
+     "goal": [
+      32.2,
+      26.8
+     ]
+    },
+    {
+     "start": [
+      32.8,
+      27.4,
+      -3.072736
+     ],
+     "goal": [
+      15.4,
+      26.2
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "aisle",
+    "static_soc_steps": 60,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.252874,
+   "tier": "easy"
+  },
+  {
+   "id": "m020",
+   "seed": 6534297710035009053,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.0
+     ],
+     "goal": [
+      32.8,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      26.8,
+      -3.070285
+     ],
+     "goal": [
+      15.4,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      27.4,
+      0.0
+     ],
+     "goal": [
+      32.8,
+      27.4
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "aisle",
+    "static_soc_steps": 88,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.413793,
+   "tier": "medium"
+  },
+  {
+   "id": "m021",
+   "seed": 5333939243267205306,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.103082
+     ],
+     "goal": [
+      32.8,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      32.8,
+      27.4,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      27.4,
+      -0.103082
+     ],
+     "goal": [
+      32.8,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.8,
+      25.6,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      25.6
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "aisle",
+    "static_soc_steps": 122,
+    "independent_conflicts": 3
+   },
+   "difficulty": 0.885057,
+   "tier": "hard"
+  },
+  {
+   "id": "m022",
+   "seed": 5248170953454025657,
+   "robots": [
+    {
+     "start": [
+      30.4,
+      14.2,
+      -3.10315
+     ],
+     "goal": [
+      14.8,
+      13.6
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      13.0,
+      0.041643
+     ],
+     "goal": [
+      29.8,
+      13.6
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "swap",
+    "static_soc_steps": 52,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.206897,
+   "tier": "easy"
+  },
+  {
+   "id": "m023",
+   "seed": 5209777203285275303,
+   "robots": [
+    {
+     "start": [
+      29.8,
+      29.8,
+      -0.463648
+     ],
+     "goal": [
+      34.6,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      35.2,
+      27.4,
+      2.896614
+     ],
+     "goal": [
+      23.2,
+      30.4
+     ]
+    },
+    {
+     "start": [
+      23.8,
+      29.8,
+      0.09066
+     ],
+     "goal": [
+      30.4,
+      30.4
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "swap",
+    "static_soc_steps": 49,
+    "independent_conflicts": 2
+   },
+   "difficulty": 0.477011,
+   "tier": "medium"
+  },
+  {
+   "id": "m024",
+   "seed": 4211625861200692965,
+   "robots": [
+    {
+     "start": [
+      43.6,
+      4.0,
+      2.543174
+     ],
+     "goal": [
+      17.2,
+      22.0
+     ]
+    },
+    {
+     "start": [
+      17.2,
+      22.6,
+      -0.394791
+     ],
+     "goal": [
+      24.4,
+      19.6
+     ]
+    },
+    {
+     "start": [
+      25.0,
+      19.0,
+      -1.753907
+     ],
+     "goal": [
+      22.0,
+      2.8
+     ]
+    },
+    {
+     "start": [
+      21.4,
+      3.4,
+      0.0
+     ],
+     "goal": [
+      43.6,
+      3.4
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "swap",
+    "static_soc_steps": 162,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.718391,
+   "tier": "hard"
+  },
+  {
+   "id": "m025",
+   "seed": 882744309168026327,
+   "robots": [
+    {
+     "start": [
+      43.0,
+      22.6,
+      -2.229602
+     ],
+     "goal": [
+      28.6,
+      4.0
+     ]
+    },
+    {
+     "start": [
+      14.8,
+      25.0,
+      0.0
+     ],
+     "goal": [
+      34.6,
+      25.0
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "random",
+    "static_soc_steps": 90,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.316092,
+   "tier": "easy"
+  },
+  {
+   "id": "m026",
+   "seed": 3901574304754632242,
+   "robots": [
+    {
+     "start": [
+      18.4,
+      29.8,
+      -0.699893
+     ],
+     "goal": [
+      41.2,
+      10.6
+     ]
+    },
+    {
+     "start": [
+      28.6,
+      9.4,
+      1.134169
+     ],
+     "goal": [
+      32.8,
+      18.4
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      7.6,
+      0.463648
+     ],
+     "goal": [
+      41.8,
+      12.4
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "random",
+    "static_soc_steps": 116,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.534483,
+   "tier": "medium"
+  },
+  {
+   "id": "m027",
+   "seed": 4523959898093764750,
+   "robots": [
+    {
+     "start": [
+      24.4,
+      30.4,
+      -1.439969
+     ],
+     "goal": [
+      27.4,
+      7.6
+     ]
+    },
+    {
+     "start": [
+      24.4,
+      3.4,
+      1.742987
+     ],
+     "goal": [
+      22.0,
+      17.2
+     ]
+    },
+    {
+     "start": [
+      34.6,
+      5.2,
+      1.359703
+     ],
+     "goal": [
+      38.2,
+      22.0
+     ]
+    },
+    {
+     "start": [
+      41.8,
+      16.6,
+      -1.107149
+     ],
+     "goal": [
+      47.2,
+      5.8
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "random",
+    "static_soc_steps": 131,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.695402,
+   "tier": "hard"
+  },
+  {
+   "id": "m028",
+   "seed": 7850377831605580075,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      26.8,
+      -0.071307
+     ],
+     "goal": [
+      32.2,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      26.2,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      26.2
+     ]
+    }
+   ],
+   "features": {
+    "robots": 2,
+    "mode": "aisle",
+    "static_soc_steps": 58,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.224138,
+   "tier": "easy"
+  },
+  {
+   "id": "m029",
+   "seed": 3008855746673223742,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.0
+     ],
+     "goal": [
+      32.8,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      26.8,
+      -3.070285
+     ],
+     "goal": [
+      15.4,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      27.4,
+      0.0
+     ],
+     "goal": [
+      32.8,
+      27.4
+     ]
+    }
+   ],
+   "features": {
+    "robots": 3,
+    "mode": "aisle",
+    "static_soc_steps": 88,
+    "independent_conflicts": 0
+   },
+   "difficulty": 0.413793,
+   "tier": "medium"
+  },
+  {
+   "id": "m030",
+   "seed": 5093064858124289653,
+   "robots": [
+    {
+     "start": [
+      15.4,
+      25.6,
+      0.0
+     ],
+     "goal": [
+      32.8,
+      25.6
+     ]
+    },
+    {
+     "start": [
+      32.2,
+      27.4,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      15.4,
+      27.4,
+      0.0
+     ],
+     "goal": [
+      32.2,
+      27.4
+     ]
+    },
+    {
+     "start": [
+      32.8,
+      25.6,
+      3.141593
+     ],
+     "goal": [
+      15.4,
+      25.6
+     ]
+    }
+   ],
+   "features": {
+    "robots": 4,
+    "mode": "aisle",
+    "static_soc_steps": 114,
+    "independent_conflicts": 2
+   },
+   "difficulty": 0.798851,
+   "tier": "hard"
+  }
+ ]
+}

@@ -51,7 +51,7 @@ from .arena import PLANNERS
 from .compare_planning import COMPARE_PLANNERS
 from .control import DWAParams, MPPIParams, RPPParams, WindowParams
 from .exp_families import (canonical, run_control, run_fulltask, run_localisation,
-                           run_planning, TIMING_METRICS)
+                           run_multirobot, run_planning, TIMING_METRICS)
 from .exp_scenarios import hand_pairs, sample_pairs, ScenarioError, World
 from .localise import EKFParams, MCLParams
 from .numerics import math
@@ -60,7 +60,7 @@ SCHEMA = 'coco.experiment.v1'
 #: what a spec's ``model`` block must say for this build to run it
 MODEL = {'hash_version': 3, 'experiment': 1}
 DIGEST_TAG = b'coco.experiment.digest.v1'
-FAMILIES = ('planning', 'control', 'localisation', 'fulltask')
+FAMILIES = ('planning', 'control', 'localisation', 'fulltask', 'multirobot')
 #: R6.B2: built-in planners written through the algorithm API (coco.algorithm.v1), shipped as
 #: coco_lab/algorithms/planner_<name>.py. They run exactly as an algorithm file would (same API,
 #: same sandbox
@@ -93,6 +93,7 @@ ALGORITHMS = {
     'control': tuple(move_arena.CONTROLLERS),
     'localisation': ('mcl', 'mcl_augmented', 'ekf') + API_BUILTINS['localisation'],
     'fulltask': tuple(PLANNERS),
+    'multirobot': ('independent', 'prioritised', 'cbs'),   # R6.B3 (coco_lab.mapf)
 }
 #: R2: an algorithm file (coco_lab.api, ``coco.algorithm.v1``): ``{"name": "user", "api": 1,
 #: "code_sha256": ...}``; its source travels beside the spec (a link, ``--algorithm``)
@@ -105,6 +106,8 @@ LABELS = {'user': 'Your algorithm',
           'dwa': 'DWA', 'rpp': 'Regulated Pure Pursuit', 'mppi': 'MPPI', 'mcl': 'MCL',
           'mcl_augmented': 'MCL + augmented injection', 'ekf': 'EKF'}
 LABELS.update(API_BUILTIN_LABELS)   # R6.B2
+LABELS.update({'independent': 'Independent A* (no coordination)',   # R6.B3
+               'prioritised': 'Prioritised planning', 'cbs': 'CBS'})
 #: the worlds the browser ships; the CLI also accepts any World Spec in worlds/
 WORLDS = ('coco_arena_v1', 'coco_arena_v2', 'coco_depot_v1', 'coco_depot_colours_v1',
           'coco_depot_clutter_v1')
@@ -170,6 +173,7 @@ PARAMS = {
         **{k: v for k, v in _from_dataclass('ekf', EKFParams).items()
            if k.split('.')[1] in loc_arena.EKF_KEYS}),
     'fulltask': {},
+    'multirobot': {},
 }
 for _k, _v in PARAMS['localisation'].items():
     if _k.endswith('.init'):
@@ -304,6 +308,21 @@ METRICS = {
         _m('compute_ms', 'Compute time', 'ms', 'lower', timing=True),
     ],
 }
+METRICS['multirobot'] = [   # R6.B3
+    _m('robots', 'Robots', 'count', 'higher', test=False),
+    _m('makespan_s', 'Makespan (driven)', 's', 'lower'),
+    _m('sum_of_times_s', 'Sum of arrival times (driven)', 's', 'lower'),
+    _m('makespan_steps', 'Makespan (plan)', 'steps', 'lower'),
+    _m('soc_steps', 'Sum of costs (plan)', 'steps', 'lower'),
+    _m('plan_conflicts', 'Conflicts in the plan', 'count', 'lower'),
+    _m('contacts', 'Robot-robot contacts', 'count', 'lower'),
+    _m('deadlocked_robots', 'Robots deadlocked', 'count', 'lower'),
+    _m('path_length_m', 'Distance driven (all robots)', 'm', 'lower'),
+    _m('expansions', 'Search expansions', 'count', 'lower'),
+    _m('cbs_nodes', 'CBS nodes', 'count', 'lower', test=False),
+    _m('ticks', 'Ticks', 'count', 'lower', test=False),
+    _m('compute_ms', 'Plan compute time', 'ms', 'lower', timing=True),
+]
 METRICS['localisation'] = METRICS['control'][:-1] + [
     _m('final_err_xy_m', 'Final position error', 'm', 'lower'),
     _m('final_err_yaw_rad', 'Final heading error', 'rad', 'lower'),
@@ -344,6 +363,8 @@ STATUSES = {
                 'failed_to_make_progress', 'timeout', 'stopped', 'error'),
     'localisation': ('localised', 'not_localised', 'timeout', 'no_path', 'error'),
     'fulltask': ('completed', 'incomplete', 'error'),
+    'multirobot': ('succeeded', 'deadlock', 'stalled', 'timeout', 'no_solution', 'budget',
+                   'unreachable', 'blocked', 'error'),
 }
 
 
@@ -471,6 +492,62 @@ def _active_ok(a) -> bool:
     return (isinstance(a, dict) and not set(a) - {'explore', 'angular', 'max_s'}
             and a.get('explore', 'rotate') in ('rotate', 'stop')
             and num(a.get('angular', 0.5), 0.0, 1.2) and num(a.get('max_s', 60.0), 1.0, 600.0))
+
+
+def _fleet_scenarios(w, world_id: str, sc: Dict, seed: int, info: Dict) -> List[Dict]:
+    """R6.B3: a multirobot experiment's scenarios (suite, sampled or inline fleets)."""
+    from . import fleet
+    kind = sc.get('kind')
+    if kind == 'suite':
+        st = suite(sc['id'], sc.get('version', 0))
+        if st['world'] != world_id:
+            raise SpecError(f'suite {sc["id"]} is on {st["world"]}, not {world_id}')
+        if 'multirobot' not in st['families']:
+            raise SpecError(f'suite {sc["id"]} is for {st["families"]}, not multirobot')
+        info.update(suite=st['id'], suite_version=st['version'])
+        return st['scenarios']
+    if kind == 'sampled':
+        n = sc.get('n', 10)
+        if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 100:
+            raise SpecError('a sampled fleet experiment has n of 1 to 100')
+        boxes = fleet.DEPOT_BOXES if world_id.startswith('coco_depot') else \
+            ((-1e9, -1e9, 1e9, 1e9),)
+        return fleet.sample_fleet(w, n, sc.get('seed', seed), boxes=boxes)
+    if kind != 'inline':
+        raise SpecError("a multirobot experiment's scenarios.kind is 'suite', 'sampled' or "
+                        "'inline'")
+    scen = sc.get('scenarios')
+    if not isinstance(scen, list) or not 1 <= len(scen) <= 100:
+        raise SpecError('inline fleets: a list of 1 to 100')
+
+    def point(v, n):
+        return (isinstance(v, list) and len(v) == n and
+                all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+                    for x in v))
+    ids = set()
+    for i, s in enumerate(scen):
+        if not isinstance(s, dict) or set(s) - {'id', 'seed', 'robots', 'features'}:
+            raise SpecError(f'inline fleet {i}: only id, seed, robots')
+        sid = s.get('id')
+        if not (isinstance(sid, str) and 1 <= len(sid) <= 40 and sid not in ids):
+            raise SpecError(f'inline fleet {i}: a unique id of 1 to 40 characters')
+        ids.add(sid)
+        seed_i = s.get('seed')
+        if isinstance(seed_i, bool) or not isinstance(seed_i, int) or \
+                not 0 <= seed_i < (1 << 63):
+            raise SpecError(f'inline fleet {sid}: seed is an integer in [0, 2**63)')
+        robots = s.get('robots')
+        if not isinstance(robots, list) or not 2 <= len(robots) <= 4:
+            raise SpecError(f'inline fleet {sid}: 2 to 4 robots')
+        for r in robots:
+            if not (isinstance(r, dict) and set(r) == {'start', 'goal'}
+                    and point(r['start'], 3) and point(r['goal'], 2)):
+                raise SpecError(f'inline fleet {sid}: each robot has start [x, y, theta] and '
+                                'goal [x, y]')
+            for name in ('start', 'goal'):
+                if w.lab_map.cell_at(*r[name][:2]) is None:
+                    raise SpecError(f'inline fleet {sid}: a {name} is off the map')
+    return [dict(s) for s in scen]
 
 
 def _inline(w, scen) -> List[Dict]:
@@ -634,6 +711,8 @@ def plan(spec: Dict) -> Dict:
     try:
         if family == 'fulltask':
             scenarios = _rounds(sc)
+        elif family == 'multirobot':   # R6.B3
+            scenarios = _fleet_scenarios(w, world_id, sc, seed, info)
         elif kind == 'sampled':
             n = sc.get('n', 20)
             if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= LIMITS['scenarios']:
@@ -681,7 +760,9 @@ def plan(spec: Dict) -> Dict:
     if any(m not in metric_ids for m in shown):
         raise SpecError(f'{family} metrics: {metric_ids}')
     sc_full = dict(spec.get('scenarios') or {})
-    if kind == 'sampled':
+    if family == 'multirobot' and kind == 'sampled':
+        sc_full = {'kind': 'sampled', 'n': sc.get('n', 10), 'seed': sc.get('seed', seed)}
+    elif kind == 'sampled':
         sc_full = {'kind': 'sampled', 'n': sc.get('n', 20), 'seed': sc.get('seed', seed),
                    'min_separation_m': sc.get('min_separation_m', 2.0),
                    'min_clearance_m': sc.get('min_clearance_m', 0.35),
@@ -741,6 +822,8 @@ def _run(desc: Dict, sink=None, on_tick=None, on_event=None) -> Dict:
             kid = sc.get('kidnap_at_s')
         return run_localisation(w, sc, name, params, desc, desc['max_ticks'], kid, on_tick,
                                 on_event)
+    if fam == 'multirobot':
+        return run_multirobot(w, sc, name, params, desc, desc['max_ticks'], on_tick)
     return run_fulltask(w, sc, name, params, desc)
 
 
@@ -917,6 +1000,8 @@ def results_csv(p: Dict, records: List[Dict]) -> str:
     head = (['run', 'sweep_index'] + sweep_names + ['algorithm', 'name', 'scenario'])
     if fam == 'fulltask':
         head += ['game', 'round']
+    elif fam == 'multirobot':   # R6.B3: a fleet (each robot's start and goal, ';' between robots)
+        head += ['robots', 'starts', 'goals', 'seed']
     else:
         head += ['start_x', 'start_y', 'start_theta', 'goal_x', 'goal_y', 'start_zone',
                  'goal_zone', 'seed']
@@ -934,6 +1019,11 @@ def results_csv(p: Dict, records: List[Dict]) -> str:
             row += [sc['game'], sc.get('round', sc.get('colour'))]
             if 'mode' in sc:
                 row[-1] = f'{sc["mode"]}_{sc["round"]}'
+        elif fam == 'multirobot':
+            row += [len(sc['robots']),
+                    ';'.join(' '.join(str(v) for v in rb['start']) for rb in sc['robots']),
+                    ';'.join(' '.join(str(v) for v in rb['goal']) for rb in sc['robots']),
+                    sc['seed']]
         else:
             row += [sc['start'][0], sc['start'][1], sc['start'][2], sc['goal'][0], sc['goal'][1],
                     sc.get('start_zone'), sc.get('goal_zone'), sc['seed']]

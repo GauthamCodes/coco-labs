@@ -7,7 +7,7 @@
  */
 import meta from './meta.json';
 
-export type Family = 'planning' | 'control' | 'localisation' | 'fulltask';
+export type Family = 'planning' | 'control' | 'localisation' | 'fulltask' | 'multirobot';
 export interface ParamDef { type: 'float' | 'int' | 'str' | 'list'; default: number | string | number[]; min: number | null; max: number | null; choices: (number | string)[] | null; doc: string }
 export interface MetricDef { id: string; label: string; unit: string; better: 'lower' | 'higher'; test: boolean; timing: boolean }
 export interface WorldDef { id: string; title: string; spec_version: string; resolution: number; origin: [number, number]; width: number; height: number; regions: Record<string, [number, number, number, number]>; sha256: string }
@@ -17,7 +17,8 @@ export type Scenarios =
   | { kind: 'sampled'; n: number; seed?: number; min_separation_m?: number; min_clearance_m?: number; zones?: string[] | null; stratify?: 'none' | 'zone'; require_reachable?: boolean }
   | { kind: 'suite'; id: string; version?: number }
   | { kind: 'pairs'; pairs: { id?: string; start: number[]; goal: number[] }[]; seed?: number }
-  | { kind: 'rounds'; game: 'fetch_rush' | 'fetch_colour'; rounds?: { seed: number; mode: string }[]; colours?: string[] };
+  | { kind: 'rounds'; game: 'fetch_rush' | 'fetch_colour'; rounds?: { seed: number; mode: string }[]; colours?: string[] }
+  | { kind: 'inline'; scenarios: Record<string, unknown>[] };
 /** R6.B1: the Arena's fidelity knobs (coco_lab.experiments.fidelity_config). Every one off unless set. */
 export interface Fidelity {
   lidar_dropout?: number; range_sigma?: number; odom_preset?: string; cmd_latency?: number;
@@ -44,6 +45,7 @@ export const META = meta as unknown as {
 
 export const FAMILY_LABEL: Record<Family, string> = {
   planning: 'Global planning', control: 'Local control', localisation: 'Localisation', fulltask: 'Full task (Fetch)',
+  multirobot: 'Multi-robot (fleet)',
 };
 
 /** What a run's success means, per family (shown beside every success rate). */
@@ -52,6 +54,7 @@ export const SUCCESS_MEANS: Record<Family, string> = {
   control: 'FollowPath succeeded (within 0.25 m and 0.25 rad)',
   localisation: 'reached the goal with the estimate within 0.5 m and 0.3 rad',
   fulltask: 'every order delivered before the timer',
+  multirobot: 'every robot reached its goal (no deadlock, no stall)',
 };
 
 export const label = (name: string) => META.labels[name] ?? name;
@@ -72,6 +75,7 @@ export const COMMON_PARAMS: Record<Family, string[]> = {
     'dwa.v_max', 'dwa.sim_time', 'rpp.lookahead_dist', 'rpp.desired_linear_vel', 'mppi.batch_size', 'mppi.temperature'],
   localisation: ['mcl.particles', 'mcl.beams', 'mcl.sigma_hit', 'mcl.init', 'ekf.beams', 'ekf.sigma_hit', 'ekf.init'],
   fulltask: [],
+  multirobot: [],
 };
 
 /** A small, fast starting experiment for each family (the form opens on one). */
@@ -84,6 +88,8 @@ export function defaultSpec(family: Family = 'planning'): ExperimentSpec {
   if (family === 'localisation') return { ...base, title: 'MCL against the EKF', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'mcl', params: { 'mcl.particles': 60, 'mcl.beams': 12 } }, { name: 'ekf', params: { 'ekf.beams': 12 } }],
     scenarios: { kind: 'sampled', n: 6, seed: 1, min_separation_m: 3 }, limits: { max_ticks: 1200 } };
+  if (family === 'multirobot') return { ...base, title: 'Does coordination pay? Three fleet planners', world: 'coco_depot_v1', family,
+    algorithms: [{ name: 'independent' }, { name: 'prioritised' }, { name: 'cbs' }], scenarios: { kind: 'sampled', n: 3, seed: 1 }, limits: { max_ticks: 6000 } };
   return { ...base, title: 'Fetch by colour with two planners', family, algorithms: [{ name: 'astar' }, { name: 'greedy' }],
     scenarios: { kind: 'rounds', game: 'fetch_colour', colours: ['red', 'green', 'blue', 'yellow'] } };
 }
@@ -105,6 +111,7 @@ export function runCount(spec: ExperimentSpec): number {
   if (sc.kind === 'sampled') n = sc.n;
   else if (sc.kind === 'pairs') n = sc.pairs.length;
   else if (sc.kind === 'suite') n = META.suites.find((s) => s.id === sc.id)?.n ?? 0;
+  else if (sc.kind === 'inline') n = sc.scenarios.length;
   else n = sc.game === 'fetch_rush' ? (sc.rounds?.length ?? 12) : (sc.colours?.length ?? 4);
   const points = (spec.sweep?.params ?? []).reduce((acc, p) => acc * Math.max(1, p.values.length), 1);
   return n * spec.algorithms.length * points;
@@ -117,7 +124,7 @@ export function runCount(spec: ExperimentSpec): number {
  */
 export function heavy(spec: ExperimentSpec, phone: boolean): { runs: number; warn: boolean; reason: string } {
   const runs = runCount(spec);
-  const weight = { planning: 1, control: 20, localisation: 60, fulltask: 40 }[spec.family];
+  const weight = { planning: 1, control: 20, localisation: 60, fulltask: 40, multirobot: 120 }[spec.family];
   const budget = phone ? 120 : 2400;
   const warn = runs * weight > budget;
   return { runs, warn, reason: warn ? `${runs} runs of ${FAMILY_LABEL[spec.family].toLowerCase()} may take a long time${phone ? ' on a phone' : ''}; try fewer scenarios first.` : '' };

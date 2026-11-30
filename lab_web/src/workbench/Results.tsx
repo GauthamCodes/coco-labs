@@ -64,7 +64,8 @@ export function Results({ spec, plan, records, summary, compareHref, onPick }: {
   }, [records, filterAlgo, filterStatus, failures, sort]);
   const statuses = [...new Set(records.map((r) => r.status))].sort();
   const shownMetrics = metrics.filter((x) => (plan.spec.metrics as string[]).includes(x.id));
-  const scatterAxes = family === 'planning' ? ['expansions', 'path_length_m'] : family === 'fulltask' ? ['time_used_s', 'path_efficiency'] : ['path_length_m', 'time_s'];
+  const scatterAxes = family === 'planning' ? ['expansions', 'path_length_m'] : family === 'fulltask' ? ['time_used_s', 'path_efficiency']
+    : family === 'multirobot' ? ['soc_steps', 'makespan_s'] : ['path_length_m', 'time_s'];
   const mdef = (id: string) => metrics.find((x) => x.id === id)!;
   const head = (key: string, text: string) => <th scope="col" aria-sort={sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
     <button className="wb-sort" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (-s.dir as 1 | -1) : 1 }))}>{text}</button></th>;

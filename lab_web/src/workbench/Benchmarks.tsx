@@ -29,6 +29,7 @@ export const REFERENCE_FAMILIES: Record<string, Family[]> = {
 const KEY_METRICS: Record<Family, string[]> = {
   planning: ['expansions', 'path_length_m', 'path_cost'], control: ['time_s', 'path_length_m', 'contacts'],
   localisation: ['final_err_xy_m', 'mean_err_xy_m', 'time_s'], fulltask: ['time_to_complete_s', 'path_efficiency', 'contacts'],
+  multirobot: ['makespan_s', 'soc_steps', 'deadlocked_robots'],
 };
 
 function ScenarioMap({ suite }: { suite: Suite }) {

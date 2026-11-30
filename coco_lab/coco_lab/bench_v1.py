@@ -278,6 +278,9 @@ def generate(suite_id: str, seed: Optional[int] = None, n: Optional[int] = None)
                 out.append(dict(p, id=f'{p["id"]}_{rule}', pair=p['id'], actor_rule=rule,
                                 config=cfg))
         return out
+    if kind == 'fleet':   # R6.B3: coco_lab.fleet.sample_fleet, features included
+        from . import fleet
+        return fleet.sample_fleet(w, n, seed)
     if kind == 'localisation':
         rng = Rng(seed ^ 0x5DEECE66D)
         scen = _pool(w, n, seed, g['min_separation_m'])
@@ -329,6 +332,12 @@ def _narrow(w, n, seed):
 NAV_TIER = ['path_length_m', 'min_clearance_m', 'turns']
 
 SUITES: Dict[str, Dict] = {
+    # R6.B3: multi-robot (MODEL only): fleets of 2-4 COCOs, planned together (coco_lab.mapf)
+    'multi-depot-30': {
+        'world': 'coco_depot_v1', 'n': 30, 'families': ['multirobot'],
+        'generator': {'kind': 'fleet', 'seed': 9001}, 'heldout_n': 9,
+        'tier_features': ['robots', 'independent_conflicts', 'static_soc_steps'],
+        'title': 'Multi-robot: 2-4 COCOs in the Depot hall and aisles (half of them swaps)'},
     # global planning
     'arena-nav-50': {
         'world': 'coco_arena_v1', 'n': 50, 'families': ['planning', 'control', 'localisation'],

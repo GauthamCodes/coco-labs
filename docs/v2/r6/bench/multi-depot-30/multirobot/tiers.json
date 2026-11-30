@@ -1,0 +1,126 @@
+{
+ "about": "R3.2 tools/r3/make_baselines.py: per tier (the suite file's tiers), public scenarios",
+ "family": "multirobot",
+ "held_out": {
+  "n": 9,
+  "note": "a reference draw from a public seed (not an ADR 0014 secret)",
+  "seed": 465831766171441
+ },
+ "suite": "multi-depot-30",
+ "tiers": {
+  "cbs": {
+   "easy": {
+    "contacts_median": 0,
+    "makespan_s_median": 60.8,
+    "n": 10,
+    "soc_steps_median": 59.5,
+    "successes": 10,
+    "sum_of_times_s_median": 119.30000000000001,
+    "wilson95": [
+     0.7224672001371107,
+     1
+    ]
+   },
+   "hard": {
+    "contacts_median": 0,
+    "makespan_s_median": 75.15,
+    "n": 10,
+    "soc_steps_median": 120,
+    "successes": 10,
+    "sum_of_times_s_median": 246.85000000000002,
+    "wilson95": [
+     0.7224672001371107,
+     1
+    ]
+   },
+   "medium": {
+    "contacts_median": 0,
+    "makespan_s_median": 81.80000000000001,
+    "n": 10,
+    "soc_steps_median": 98.5,
+    "successes": 10,
+    "sum_of_times_s_median": 198.4,
+    "wilson95": [
+     0.7224672001371107,
+     1
+    ]
+   }
+  },
+  "independent": {
+   "easy": {
+    "contacts_median": 0,
+    "makespan_s_median": 60.8,
+    "n": 10,
+    "soc_steps_median": 59.5,
+    "successes": 10,
+    "sum_of_times_s_median": 119.30000000000001,
+    "wilson95": [
+     0.7224672001371107,
+     1
+    ]
+   },
+   "hard": {
+    "contacts_median": 0,
+    "makespan_s_median": 88.5,
+    "n": 10,
+    "soc_steps_median": 131,
+    "successes": 5,
+    "sum_of_times_s_median": 266.8,
+    "wilson95": [
+     0.236593090512564,
+     0.7634069094874361
+    ]
+   },
+   "medium": {
+    "contacts_median": 0,
+    "makespan_s_median": 110.4,
+    "n": 10,
+    "soc_steps_median": 108,
+    "successes": 8,
+    "sum_of_times_s_median": 218.70000000000002,
+    "wilson95": [
+     0.49016247153664183,
+     0.9433178485456247
+    ]
+   }
+  },
+  "prioritised": {
+   "easy": {
+    "contacts_median": 0,
+    "makespan_s_median": 60.8,
+    "n": 10,
+    "soc_steps_median": 59.5,
+    "successes": 10,
+    "sum_of_times_s_median": 119.30000000000001,
+    "wilson95": [
+     0.7224672001371107,
+     1
+    ]
+   },
+   "hard": {
+    "contacts_median": 0,
+    "makespan_s_median": 75.15,
+    "n": 10,
+    "soc_steps_median": 123,
+    "successes": 10,
+    "sum_of_times_s_median": 254.65000000000003,
+    "wilson95": [
+     0.7224672001371107,
+     1
+    ]
+   },
+   "medium": {
+    "contacts_median": 0,
+    "makespan_s_median": 81.80000000000001,
+    "n": 10,
+    "soc_steps_median": 98.5,
+    "successes": 10,
+    "sum_of_times_s_median": 198.4,
+    "wilson95": [
+     0.7224672001371107,
+     1
+    ]
+   }
+  }
+ }
+}

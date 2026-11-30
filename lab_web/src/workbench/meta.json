@@ -20,6 +20,11 @@
    "ekf",
    "ekf_scanmatch"
   ],
+  "multirobot": [
+   "independent",
+   "prioritised",
+   "cbs"
+  ],
   "planning": [
    "bfs",
    "dijkstra",
@@ -38,7 +43,8 @@
   "planning",
   "control",
   "localisation",
-  "fulltask"
+  "fulltask",
+  "multirobot"
  ],
  "fulltask": {
   "fetch_colour": {
@@ -72,6 +78,7 @@
   "astar": "A*",
   "bfs": "BFS",
   "builtin": "Waypoint driver",
+  "cbs": "CBS",
   "dijkstra": "Dijkstra",
   "dstar_lite": "D* Lite",
   "dwa": "DWA",
@@ -79,9 +86,11 @@
   "ekf_scanmatch": "EKF + scan matching",
   "greedy": "Greedy best-first",
   "hybrid_astar": "Hybrid-A* (Dubins)",
+  "independent": "Independent A* (no coordination)",
   "mcl": "MCL",
   "mcl_augmented": "MCL + augmented injection",
   "mppi": "MPPI",
+  "prioritised": "Prioritised planning",
   "prm": "PRM",
   "rpp": "Regulated Pure Pursuit",
   "rrt": "RRT",
@@ -405,6 +414,112 @@
     "better": "lower",
     "id": "compute_ms",
     "label": "Compute time",
+    "test": true,
+    "timing": true,
+    "unit": "ms"
+   }
+  ],
+  "multirobot": [
+   {
+    "better": "higher",
+    "id": "robots",
+    "label": "Robots",
+    "test": false,
+    "timing": false,
+    "unit": "count"
+   },
+   {
+    "better": "lower",
+    "id": "makespan_s",
+    "label": "Makespan (driven)",
+    "test": true,
+    "timing": false,
+    "unit": "s"
+   },
+   {
+    "better": "lower",
+    "id": "sum_of_times_s",
+    "label": "Sum of arrival times (driven)",
+    "test": true,
+    "timing": false,
+    "unit": "s"
+   },
+   {
+    "better": "lower",
+    "id": "makespan_steps",
+    "label": "Makespan (plan)",
+    "test": true,
+    "timing": false,
+    "unit": "steps"
+   },
+   {
+    "better": "lower",
+    "id": "soc_steps",
+    "label": "Sum of costs (plan)",
+    "test": true,
+    "timing": false,
+    "unit": "steps"
+   },
+   {
+    "better": "lower",
+    "id": "plan_conflicts",
+    "label": "Conflicts in the plan",
+    "test": true,
+    "timing": false,
+    "unit": "count"
+   },
+   {
+    "better": "lower",
+    "id": "contacts",
+    "label": "Robot-robot contacts",
+    "test": true,
+    "timing": false,
+    "unit": "count"
+   },
+   {
+    "better": "lower",
+    "id": "deadlocked_robots",
+    "label": "Robots deadlocked",
+    "test": true,
+    "timing": false,
+    "unit": "count"
+   },
+   {
+    "better": "lower",
+    "id": "path_length_m",
+    "label": "Distance driven (all robots)",
+    "test": true,
+    "timing": false,
+    "unit": "m"
+   },
+   {
+    "better": "lower",
+    "id": "expansions",
+    "label": "Search expansions",
+    "test": true,
+    "timing": false,
+    "unit": "count"
+   },
+   {
+    "better": "lower",
+    "id": "cbs_nodes",
+    "label": "CBS nodes",
+    "test": false,
+    "timing": false,
+    "unit": "count"
+   },
+   {
+    "better": "lower",
+    "id": "ticks",
+    "label": "Ticks",
+    "test": false,
+    "timing": false,
+    "unit": "count"
+   },
+   {
+    "better": "lower",
+    "id": "compute_ms",
+    "label": "Plan compute time",
     "test": true,
     "timing": true,
     "unit": "ms"
@@ -994,6 +1109,7 @@
     "type": "float"
    }
   },
+  "multirobot": {},
   "planning": {
    "connectivity": {
     "choices": [
@@ -1070,6 +1186,17 @@
    "not_localised",
    "timeout",
    "no_path",
+   "error"
+  ],
+  "multirobot": [
+   "succeeded",
+   "deadlock",
+   "stalled",
+   "timeout",
+   "no_solution",
+   "budget",
+   "unreachable",
+   "blocked",
    "error"
   ],
   "planning": [

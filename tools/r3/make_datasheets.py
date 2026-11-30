@@ -50,6 +50,14 @@ METRIC_DEFS = {
         ('path_efficiency', 'reference route length / distance driven'),
         ('contacts', 'contact onsets'),
     ],
+    'multirobot': [   # R6.B3
+        ('makespan_s / sum_of_times_s', 'driven: model seconds until the last robot arrived / summed over robots'),
+        ('makespan_steps / soc_steps', 'the plan: time steps of the last arrival / summed over robots (sum of costs)'),
+        ('plan_conflicts', 'vertex and swap conflicts between the planned paths'),
+        ('contacts', 'onsets of a robot being blocked by another robot (the model forbids overlap)'),
+        ('deadlocked_robots', 'robots that never arrived because of a wait cycle or a 60 s stall'),
+        ('success', 'every robot reached its goal (no deadlock, no stall, within max_ticks)'),
+    ],
 }
 
 COMMON_LIMITS = [
@@ -69,6 +77,21 @@ COMMON_LIMITS = [
     '**Reference-path features.** Tiers depend on A*\'s path on the default costmap; another '
     'planner may find the same scenario easier or harder.',
 ]
+
+
+#: R6.B3: the multi-robot suite's replacement for "one robot"
+FLEET_LIMIT = ('**A fleet in the model** (2-4 COCOs, each radius 0.22 m, planned on a 0.6 m roadmap '
+               'and driven by the plan\'s order). MODEL only: no ROS 2 or Gazebo multi-robot (LIVE is '
+               'future work); robots sense each other only as moving discs and cannot overlap; no '
+               'communication delays or loss.')
+
+
+def _counts(vals):
+    out = {}
+    for v in vals:
+        if v is not None:
+            out[v] = out.get(v, 0) + 1
+    return out
 
 
 def med(vals):
@@ -117,9 +140,15 @@ def datasheet(s, path):
           '| feature | ' + ' | '.join(f'{t} (median)' for t in ('easy', 'medium', 'hard'))
           + ' | min | max |', '| --- |' + ' --- |' * 5]
     for f in feats:
+        allv = [x['features'].get(f) for x in scen if x['features'].get(f) is not None]
+        if any(isinstance(v, str) for v in allv):   # R6.B3: a categorical feature: counts per tier
+            row = [', '.join(f'{k} {n}' for k, n in sorted(_counts(
+                [x['features'].get(f) for x in scen if x.get('tier') == t]).items()))
+                for t in ('easy', 'medium', 'hard')]
+            L.append(f'| `{f}` | ' + ' | '.join(row) + ' | - | - |')
+            continue
         row = [med([x['features'].get(f) for x in scen if x.get('tier') == t])
                for t in ('easy', 'medium', 'hard')]
-        allv = [x['features'].get(f) for x in scen if x['features'].get(f) is not None]
         L.append(f'| `{f}` | ' + ' | '.join(str(v) for v in row)
                  + f' | {min(allv)} | {max(allv)} |')
     L += ['', 'Feature definitions: `coco_lab/coco_lab/bench_v1.py` (module docstring).', '',
@@ -135,7 +164,9 @@ def datasheet(s, path):
           '## Held-out scenarios', '', f'{s["held_out"]["n"]} per evaluation; '
           + s['held_out']['scheme'] + '.', '',
           '## Known biases and limitations', '']
-    L += [f'- {x}' for x in COMMON_LIMITS]
+    limits = COMMON_LIMITS if 'multirobot' not in s['families'] else [
+        FLEET_LIMIT if x.startswith('**One robot') else x for x in COMMON_LIMITS]
+    L += [f'- {x}' for x in limits]
     L += ['', '## Versioning', '',
           'Frozen: a change to any scenario, condition or the world is a new version '
           '(`<id>.v2.json`); results name the suite version, the model hash version (3), the '
