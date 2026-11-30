@@ -285,6 +285,30 @@ METRICS['localisation'] = METRICS['control'][:-1] + [
     _m('recovery_s', 'Recovery time after kidnap', 's', 'lower'),
     _m('compute_ms', 'Compute time', 'ms', 'lower', timing=True),
 ]
+#: R6.A6 (localisation v1.1): the active suites' own metrics (exp_families._Active). Only runs
+#: whose
+#: scenario is active carry them, and only those experiments list them (metric_defs), so every
+#: earlier
+#: localisation record, summary and CSV is unchanged.
+ACTIVE_LOC_METRICS = [
+    _m('time_to_localise_s', 'Time to a correct "localised" report', 's', 'lower'),
+    _m('time_to_relocalise_s', 'Time to re-localise after the kidnap', 's', 'lower'),
+    _m('false_reports', 'False "localised" reports', '', 'lower'),
+    _m('reports', '"Localised" reports', '', 'lower', test=False),
+    _m('first_report_s', 'First report (right or wrong)', 's', 'lower', test=False),
+    _m('explore_s', 'Time spent localising in place', 's', 'lower', test=False),
+    _m('gave_up', 'Localising phases that ran out of time', '', 'lower', test=False),
+]
+
+
+def metric_defs(family: str, scenarios=()) -> List[Dict]:
+    """Return ``family``'s metric definitions, plus the active suites' if a scenario is active."""
+    if family == 'localisation' and any(isinstance(s, dict) and s.get('active')
+                                        for s in scenarios):
+        return METRICS[family] + ACTIVE_LOC_METRICS
+    return METRICS[family]
+
+
 STATUSES = {
     'planning': ('found', 'no_path', 'start_blocked', 'goal_blocked', 'collision',
                  'invalid_output', 'budget_exceeded', 'error'),
@@ -365,7 +389,17 @@ def spec_id(spec: Dict) -> str:
 
 
 #: what an inline scenario may hold (ADR 0014; COCO-Bench v1's conditions included)
-INLINE_KEYS = {'id', 'start', 'goal', 'seed', 'config', 'kidnap_at_s', 'kidnap'}
+INLINE_KEYS = {'id', 'start', 'goal', 'seed', 'config', 'kidnap_at_s', 'kidnap', 'active'}
+
+
+def _active_ok(a) -> bool:
+    """R6.A6: an active scenario's localising phase, as exp_families._Active reads it."""
+    def num(v, lo, hi):
+        return (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+                and lo <= v <= hi)
+    return (isinstance(a, dict) and not set(a) - {'explore', 'angular', 'max_s'}
+            and a.get('explore', 'rotate') in ('rotate', 'stop')
+            and num(a.get('angular', 0.5), 0.0, 1.2) and num(a.get('max_s', 60.0), 1.0, 600.0))
 
 
 def _inline(w, scen) -> List[Dict]:
@@ -395,6 +429,9 @@ def _inline(w, scen) -> List[Dict]:
                 raise SpecError(f'inline scenario {sid}: {name} is off the map')
         if 'kidnap' in s and not point(s['kidnap'], 2):
             raise SpecError(f'inline scenario {sid}: kidnap [x, y]')
+        if 'active' in s and not _active_ok(s['active']):   # R6.A6 (localisation v1.1)
+            raise SpecError(f'inline scenario {sid}: active is {{"explore": "rotate" or "stop", '
+                            '"angular": 0 to 1.2 rad/s, "max_s": 1 to 600 s}')
         if 'kidnap_at_s' in s and not (point([s['kidnap_at_s']], 1)
                                        and 0.1 <= s['kidnap_at_s'] <= 1000):
             raise SpecError(f'inline scenario {sid}: kidnap_at_s is 0.1 to 1000 s')
@@ -559,7 +596,7 @@ def plan(spec: Dict) -> Dict:
     n_runs = len(points) * len(resolved_algos) * len(scenarios)
     if n_runs > LIMITS['runs']:
         raise SpecError(f'{n_runs} runs: at most {LIMITS["runs"]}')
-    metric_ids = [m['id'] for m in METRICS[family]]
+    metric_ids = [m['id'] for m in metric_defs(family, scenarios)]
     shown = spec.get('metrics') or metric_ids
     if any(m not in metric_ids for m in shown):
         raise SpecError(f'{family} metrics: {metric_ids}')
@@ -640,7 +677,7 @@ def run_one(desc: Dict, sink=None, on_tick=None, on_event=None, twice: bool = Tr
         h.update(canonical(desc))
         h.update(f'error: {e}'.encode())
         r = {'status': 'error', 'success': False,
-             'metrics': {m['id']: None for m in METRICS[fam]}, 'chain': h.hexdigest(),
+             'metrics': {m['id']: None for m in metric_defs(fam, [sc])}, 'chain': h.hexdigest(),
              'fail_tick': None, 'error': str(e)}
     out = {'index': desc['index'], 'sweep_index': desc['sweep_index'], 'sweep': desc['sweep'],
            'algorithm': desc['algorithm'], 'name': name, 'scenario': sc['id'],
@@ -685,7 +722,7 @@ def summarise(p: Dict, records: List[Dict]) -> Dict:
     of one metric at one sweep point.
     """
     fam = p['spec']['family']
-    mdefs = METRICS[fam]
+    mdefs = metric_defs(fam, p.get('scenarios') or ())
     algos = [a['id'] for a in p['spec']['algorithms']]
     by = {}
     for r in records:
@@ -785,7 +822,7 @@ def results_csv(p: Dict, records: List[Dict]) -> str:
     """Return results.csv: one row per run (failures and timeouts included), every metric."""
     fam = p['spec']['family']
     sweep_names = [x['name'] for x in p['spec']['sweep']['params']]
-    mids = [m['id'] for m in METRICS[fam]]
+    mids = [m['id'] for m in metric_defs(fam, p.get('scenarios') or ())]
     head = (['run', 'sweep_index'] + sweep_names + ['algorithm', 'name', 'scenario'])
     if fam == 'fulltask':
         head += ['game', 'round']
@@ -957,6 +994,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     v = sub.add_parser('verify', help="re-run an export's runs and compare chains and counts")
     v.add_argument('dir')
     v.add_argument('--sample', type=float, default=1.0, help='fraction of runs (default all)')
+    v.add_argument('--algorithm', help="only this algorithm id's runs (R6.A7: one entry)")
     v.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     v.add_argument('--worlds')
     s = sub.add_parser('summarise', help="print an export's summary")
@@ -1004,6 +1042,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         rec = json.loads(ln)
         want[rec['index']] = rec
     idx = sorted(want)
+    if getattr(a, 'algorithm', None):   # R6.A7: one entry's runs only
+        idx = [i for i in idx if want[i]['algorithm'] == a.algorithm]
+        if not idx:
+            print(f'no runs of algorithm {a.algorithm!r} in {d}')
+            return 1
     if a.sample < 1.0:
         from .rng import Rng
         rng = Rng(int(spec.get('seed', 1)))
