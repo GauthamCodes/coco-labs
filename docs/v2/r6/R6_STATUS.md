@@ -39,11 +39,12 @@ Resume: *Continue COCO Lab R6: read docs/v2/r6/R6_PROMPT.md and R6_STATUS.md, th
 | A4 moving actors | **done** in the image (CI) and in level packages (laptop) | [image](data/a_image_run_46109174443/actors_round.json), [package](data/a4_package_laptop/judged.json) |
 | A5 OVERVIEW.md | **done**; `~/Downloads/COCO_Lab_STATUS.md` rewritten from it | [OVERVIEW.md](../../OVERVIEW.md) |
 | **Part A (1/2) shipped** | PR #47 merged `f440e7e` (exact head `6498caf`: CI green on rerun — attempt 1's only failure the known live-graph timing flake in gazebo_models, 9 < 10 messages; local suites all green, 12/12 packages); deploy run 46142265207; live smoke **PASS 9/9** | [data/a_smoke/](data/a_smoke/) |
-| A6 loc v1.1 suites | in progress: suites frozen, runner + report rule written, baselines to run | below |
-| A7 re-verify matrix | pending | — |
-| B1 fidelity knobs | pending | — |
-| B2 algorithms | pending | — |
-| B3 multi-robot | pending | — |
+| A6 loc v1.1 suites | **done**: two active suites frozen; built-ins and the MCL reference all negative (kept) | below |
+| A7 re-verify matrix | **done**: 84 entry jobs, 83 + 1 (on re-run) passed; longest 45.7 min | below |
+| **Part A (2/2) shipped** | PR #48 merged `3704415` (exact head `ff44ab9`, every check green; local suites at `c515d15`, two findings fixed in 2e5abb6; CI's paper check found stale generated paper files, fixed in cfc4500/ff44ab9); deploy run 46368988466; live smoke **PASS 8/8** | [data/a2_smoke/](data/a2_smoke/) |
+| B1 fidelity knobs | **built**: off by default (goldens and hashes byte-identical with knobs off), on = in the spec and on every result | [B1_FIDELITY.md](B1_FIDELITY.md) |
+| B2 algorithms | **built**: RRT, RRT*, PRM, Hybrid-A* (Dubins), Theta* (Gautham's entry), EKF + scan matching (a tracker); baselines running | [B2_ALGORITHMS.md](B2_ALGORITHMS.md) on `v2/r6-b2` |
+| B3 multi-robot | **built** (MODEL): MAPF (independent, prioritised, CBS), fleet, multi-depot-30, Workbench, Fleet view; browser e2e PASS in Chromium and Firefox | [B3_MULTIROBOT.md](B3_MULTIROBOT.md) on `v2/r6-b3` |
 
 ## A1 · image size
 
