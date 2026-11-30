@@ -1,0 +1,59 @@
+{
+ "browser": "firefox",
+ "steps": {
+  "compare": {
+   "seconds": 231.504,
+   "panes": [
+    {
+     "status": "deadlock",
+     "chain": "6e1532831e32"
+    },
+    {
+     "status": "succeeded",
+     "chain": "725e85f637ad"
+    }
+   ],
+   "native": [
+    {
+     "status": "deadlock",
+     "chain": "6e1532831e32"
+    },
+    {
+     "status": "succeeded",
+     "chain": "725e85f637ad"
+    }
+   ],
+   "match": true
+  },
+  "linked": {
+   "status": "succeeded",
+   "chain": "575da225923f",
+   "native": {
+    "status": "succeeded",
+    "chain": "575da225923f"
+   },
+   "match": true
+  },
+  "free": {
+   "before": "t = 0.0 s (MODEL time) · robot_1 at (15.40, 27.40) · robot_2 driving · robot_3 driving · robot_4 driving · contacts 0",
+   "after": "t = 2.2 s (MODEL time, running at 0.40× real time on this device) · robot_1 at (16.15, 27.32) · robot_2 driving · robot_3 driving · robot_4 driving · contacts 0",
+   "moved_m": 0.7542545989253211,
+   "namespaced": true,
+   "rate": "0.40"
+  },
+  "phone_portrait": {
+   "overflow_x": false
+  },
+  "phone_landscape": {
+   "overflow_x": false
+  }
+ },
+ "page_errors": [],
+ "pass": true,
+ "screenshots": [
+  "firefox_compare_desktop.png",
+  "firefox_free_desktop.png",
+  "firefox_compare_phone_portrait.png",
+  "firefox_compare_phone_landscape.png"
+ ]
+}

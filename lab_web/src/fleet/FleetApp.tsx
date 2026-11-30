@@ -61,6 +61,8 @@ function draw(canvas: HTMLCanvasElement | null, map: FleetMap | null, occ: Uint8
       route.forEach(([x, y], k) => (k ? g.lineTo(t.x(x), t.y(y)) : g.moveTo(t.x(x), t.y(y)))); g.stroke(); g.globalAlpha = 1;
     }
   });
+  const placed: { x: number; y: number; w: number }[] = [];
+  g.font = '11px system-ui, sans-serif';
   robots.forEach((r, i) => {
     const x = t.x(r.x), y = t.y(r.y), rad = Math.max(3, 0.22 * t.scale);
     g.fillStyle = ROBOT_COLOURS[i % 4]; g.beginPath(); g.arc(x, y, rad, 0, 2 * Math.PI); g.fill();
@@ -71,11 +73,16 @@ function draw(canvas: HTMLCanvasElement | null, map: FleetMap | null, occ: Uint8
       g.strokeStyle = '#ff5252'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ax * Math.cos(r.theta), y - ax * Math.sin(r.theta)); g.stroke();
       g.strokeStyle = '#69f0ae'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ax * Math.sin(r.theta), y - ax * Math.cos(r.theta)); g.stroke();
       g.fillStyle = '#e8eef5'; g.font = '11px system-ui, sans-serif';
-      // staggered per robot, with a leader line, so robots side by side keep readable names
-      const ly = y - rad - 4 - 13 * i;
+      // laid out on screen: each name takes the nearest free line above its robot (no two overlap),
+      // with a leader line back to the robot
+      const text = `${r.name}/base_link${r.waiting ? ' · waiting' : ''}`;
+      const tw = g.measureText(text).width, lx = x + rad + 3;
+      let ly = y - rad - 4;
+      for (let k = 0; k < 12 && placed.some((p) => lx < p.x + p.w && p.x < lx + tw && Math.abs(p.y - ly) < 12); k++) ly -= 12;
+      placed.push({ x: lx, y: ly, w: tw });
       g.strokeStyle = '#e8eef5'; g.lineWidth = 1; g.globalAlpha = 0.6;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + rad + 2, ly + 2); g.stroke(); g.globalAlpha = 1;
-      g.fillText(`${r.name}/base_link${r.waiting ? ' · waiting' : ''}`, x + rad + 3, ly);
+      g.fillText(text, lx, ly);
     }
   });
 }
