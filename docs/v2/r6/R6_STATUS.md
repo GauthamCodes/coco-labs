@@ -38,11 +38,13 @@ Resume: *Continue COCO Lab R6: read docs/v2/r6/R6_PROMPT.md and R6_STATUS.md, th
 | A3 2 m offset | **fixed** (ours): truth = Gazebo within 0.00004 m on a test route; LIVE shows truth↔AMCL only for `level_map` | [truth_route.json](data/a_image_run_46109174443/truth_route.json) |
 | A4 moving actors | **done** in the image (CI) and in level packages (laptop) | [image](data/a_image_run_46109174443/actors_round.json), [package](data/a4_package_laptop/judged.json) |
 | A5 OVERVIEW.md | **done**; `~/Downloads/COCO_Lab_STATUS.md` rewritten from it | [OVERVIEW.md](../../OVERVIEW.md) |
-| A6 loc v1.1 suites | in progress: suites frozen, runner + report rule written, baselines to run | below |
-| A7 re-verify matrix | pending | — |
-| B1 fidelity knobs | pending | — |
-| B2 algorithms | pending | — |
-| B3 multi-robot | pending | — |
+| **Part A (1/2) shipped** | PR #47 merged `f440e7e` (exact head `6498caf`: CI green on rerun — attempt 1's only failure the known live-graph timing flake in gazebo_models, 9 < 10 messages; local suites all green, 12/12 packages); deploy run 46142265207; live smoke **PASS 9/9** | [data/a_smoke/](data/a_smoke/) |
+| A6 loc v1.1 suites | **done**: two active suites frozen; built-ins and the MCL reference all negative (kept) | below |
+| A7 re-verify matrix | **done**: 84 entry jobs, 83 + 1 (on re-run) passed; longest 45.7 min | below |
+| **Part A (2/2) shipped** | PR #48 merged `3704415` (exact head `ff44ab9`, every check green; local suites at `c515d15`, two findings fixed in 2e5abb6; CI's paper check found stale generated paper files, fixed in cfc4500/ff44ab9); deploy run 46368988466; live smoke **PASS 8/8** | [data/a2_smoke/](data/a2_smoke/) |
+| B1 fidelity knobs | **built**: off by default (goldens and hashes byte-identical with knobs off), on = in the spec and on every result | [B1_FIDELITY.md](B1_FIDELITY.md) |
+| B2 algorithms | **built**: RRT, RRT*, PRM, Hybrid-A* (Dubins), Theta* (Gautham's entry), EKF + scan matching (a tracker); baselines running | [B2_ALGORITHMS.md](B2_ALGORITHMS.md) on `v2/r6-b2` |
+| B3 multi-robot | **built** (MODEL): MAPF (independent, prioritised, CBS), fleet, multi-depot-30, Workbench, Fleet view; browser e2e PASS in Chromium and Firefox | [B3_MULTIROBOT.md](B3_MULTIROBOT.md) on `v2/r6-b3` |
 
 ## A1 · image size
 
@@ -100,3 +102,100 @@ Level packages: the package carries the driver and the 22 coco_lab modules it im
 its launch starts it after Nav2 (`actors:=false` to keep them still). Laptop Jazzy: 3/3 goals; actors moved
 100–128 m, 63 holds (walker_dock 15), 0 overlap. The browser's zip equals the CLI's (59 identical files, 2 YAML
 parsed-equal). Not verified: a level package inside the image (README path A) with actors.
+
+## B1 · fidelity knobs — design (before code)
+
+What exists (reused): `arena.range_sigma` (LiDAR range noise, Gaussian), `arena.slip=on` (the body turns
+`SLIP_TURN` = 56.2/72.5 of the commanded turn: Lab 2's fit), `arena.odom_alphas` (odometry noise),
+acceleration limits (`limits.linear_accel` / `angular_accel`, constants), all set by `config` inputs (so they are
+in every run's input log and experiment spec). New, as `config` keys of the same kind:
+
+- `arena.lidar_dropout=p`: each beam independently returns no echo (max range) with probability p, from its own
+  seeded stream (`rng.split()` made only when the knob is set);
+- `arena.odom_preset=<name>`: wheel odometry over/under-reports the body's motion by measured factors —
+  `stack_uncalibrated` (turn 1.2029x, distance 0.9909x: G2.9's derivation-4 gate, 40 STACK runs,
+  `docs/v2/g2/data/g29/odom/turn_scale_d4_gate.json`, the installed multiplier 1.10), `stack_calibrated` (0.9986x,
+  0.9913x: derivation 5, `turn_scale_d5_gate.json`); `lab2_fit` = today's `arena.slip=on`;
+- `arena.cmd_latency=ticks`: the drive command reaches the wheels k ticks late (a FIFO);
+- `arena.linear_accel=a`, `arena.angular_accel=a`: override the acceleration limits.
+
+**Off = byte-identical** (the stop condition): `state_v2.snapshot` hashes every Arena attribute, so a knob's
+state exists only once it is configured (as `plan_clearance` already does) — an unset knob adds no attribute,
+draws nothing from any random stream and changes no arithmetic. Checked by the v1/v2/v3 goldens and the
+determinism records, unchanged.
+
+## A6 · localisation v1.1 active suites — first results (MODEL)
+
+Built-in baselines (`tools/r3/make_baselines.py`, R3.2's profile: MCL 60 particles and 12 beams, EKF 12 beams,
+max 3,000 ticks; each run twice, deterministic), public sets (`docs/v2/r3/bench/loc-*-active-20/`):
+
+| suite | algorithm | success | "localised" reports (false) | first report correct | re-localised after kidnap |
+| --- | --- | --- | --- | --- | --- |
+| loc-global-active-20 | mcl | 0/20 | 2 (2) | 0 | — |
+| loc-global-active-20 | mcl_augmented | 0/20 | 13 (13) | 0 | — |
+| loc-kidnap-active-20 | ekf | 0/20 | 21 (1) | 20 (median 1.8 s) | 0 |
+| loc-kidnap-active-20 | mcl | 0/20 | 46 (36) | 10 (median 5.7 s) | 0 |
+| loc-kidnap-active-20 | mcl_augmented | 0/20 | 18 (5) | 11 (median 5.8 s) | 1 |
+
+Read: being allowed to stop and turn does not rescue the 60-particle filters. Globally, MCL's every report was
+wrong (the Depot's symmetric aisles: a tight cluster in the wrong aisle, holding 90 % of the weight); after a
+kidnap, the EKF never re-localises (it cannot), MCL re-localised once in 20. Negative, kept.
+
+**A defect found in the held-out half, fixed:** inline scenarios (how held-out sets travel) kept only a fixed list
+of keys and dropped `active`, so the first held-out runs were the passive v1 behaviour (they showed no reports at
+all). `active` is now an inline key, validated (`experiments._active_ok`), in every list that copies scenarios
+(`experiments.INLINE_KEYS`, `tools/r3/make_baselines.py`, `tools/r2/leaderboard.py`, `tools/r3/heldout.py`);
+those held-out parts were deleted and rerun. Suites without `active` are unchanged.
+
+Held-out (the reference draw, 6 scenarios each), rerun with `active`: loc-global-active-20 — mcl 0/6 (2 reports,
+2 false), mcl_augmented 0/6 (1, 1); loc-kidnap-active-20 — ekf 0/6 (7 reports, 1 false; first report right 6/6,
+median 1.7 s; re-localised 0), mcl 0/6 (16, 10 false; re-localised 0), mcl_augmented 0/6 (9, 3 false;
+re-localised 0). The held-out set agrees with the public one.
+
+## A6 · the MCL reference on the active suites (MODEL)
+
+`tools/r3/mcl_reference.py --suites loc-global-active-20 loc-kidnap-active-20` (R4's reference: augmented MCL,
+**2,000 particles, 24 beams**; the same public scenarios and reference held-out draw; laptop, 10 workers, run from a
+frozen copy of the code at `v2/r6-loc` `1c098d1`) — [data/mcl_reference/](data/mcl_reference/):
+
+| suite | part | success | "localised" reports (false) | first report right | re-localised after kidnap |
+| --- | --- | --- | --- | --- | --- |
+| loc-global-active-20 | public | 0/20 | 17 (17) | 0 | — |
+| loc-global-active-20 | held-out | 1/6 | 2 (0) | 1 (57.1 s) | — |
+| loc-kidnap-active-20 | public | 0/20 | 31 (16) | 14 (median 5.1 s) | 0 |
+| loc-kidnap-active-20 | held-out | 0/6 | 16 (10) | 5 (median 6.7 s) | 0 |
+
+Read: 33x the particles and the right to stop and turn do not make the suites solvable in the model. Globally
+every public report was wrong; after a kidnap nothing re-localised. The R4 diagnosis (a filter cannot win while the
+robot acts on a wrong belief) now has a sharper form: the filter's own confidence is wrong in the Depot's symmetric
+aisles, so stopping until it is confident does not help. Negative, kept.
+
+## A7 · the leaderboard re-verify matrix
+
+What it replaced: one job that re-verified every entry in turn, cancelled at GitHub's 6-hour limit on main
+(62096d1, 5a9f54d). Now (`.github/workflows/leaderboard-reverify.yml`, `tools/r2/reverify_plan.py`):
+
+- **plan** lists the entries to re-verify: their recorded `versions` changed (suite, model hash version, experiment,
+  API, verifier), or their OWN inputs changed since the commit they were verified at (suite file, world,
+  submission; a result CI wrote names no commit, so the commit that last wrote it stands in), or that commit is not
+  in history. Gautham, 2026-11-28: "re-checking only entries whose versions changed". Weekly (Sunday 03:17 UTC) and
+  on request (`all`, `only`) it re-verifies everything named. Locally now: 0 of 84 to re-verify.
+- **one job per suite x entry**, by the procedure that made the entry. The 83 built-in entries come from the R3
+  baselines: the job re-runs that entry's runs from its baseline export in the sandbox
+  (`coco_lab.experiments verify --algorithm`, new), chains and counts must match, then rewrites the entry from
+  those records with the command that wrote it (`builtin-bench` / `mcl-reference`) and compares it exactly. The one
+  submission (Theta*) is verified as before.
+- **each job within 1 hour**: an entry whose recorded compute time exceeds the job's budget re-runs a
+  deterministic sample of its runs (`--sample`, seeded by the spec) and says so in its log. Coverage is the price:
+  at the 100 CPU-minute budget, 27 of 84 entries are sampled (the least: depot-nav-100/mcl_augmented, a few per
+  cent of its runs). Full coverage of those would need longer jobs or many shards (estimated ~330 CPU-hours for
+  everything: 373 jobs at 80 CPU-min, past GitHub's 256-job matrix limit) — a question for Gautham.
+
+A defect the first full run found, fixed before anything merged: the first matrix (run 46146500783) failed 65 jobs
+on chains and spec ids alone — no number differed — because it re-made bench-derived entries by another procedure.
+
+Full run (46152197199, `all`, budget 180): **84 entry jobs, 83 passed, 0 failed, 1 cancelled** at the 60-minute
+limit (arena-nav-50/mcl_augmented, 3,615 s). Longest successful job: depot-nav-100/mppi, **45.7 min**. 992
+job-minutes, 69 min wall (20 at a time). Budget lowered to 100 CPU-minutes; the cancelled entry re-run alone (run 46158203548, `only`): **passed in 30.7 min**
+on a 4-CPU runner — sample 0.18, 9 public + 3 held-out runs re-run, all matching; the entry rewritten from its
+records equals the committed one.
