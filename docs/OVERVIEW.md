@@ -1,6 +1,6 @@
-# COCO Lab — overview (v2 through R5, plus R6's first fixes)
+# COCO Lab — overview (v2 through R6)
 
-*Written 2026-11-28. A plain-English summary; every number links to the committed record it comes from.
+*Written 2026-11-28, updated 2026-11-30. A plain-English summary; every number links to the committed record it comes from.
 Labels: **MODEL** = the browser model (Python, also run natively); **STACK** = COCO's full ROS 2 stack in Gazebo,
 recorded; **LIVE** = that stack running now in your own Docker container. All of it is simulation: no physical
 robot exists.*
@@ -35,7 +35,7 @@ stack. Live site: **<https://gauthamcodes.github.io/coco-labs/>** · repository:
   levels. From the public site, LIVE passed 11/11 steps in Chromium and in Firefox once the browser's local-network
   permission was allowed ([R5 results](v2/r5/R5_RESULTS.md)).
 
-## R6 so far (2026-11-28, branch `v2/r6`; not yet merged)
+## R6 (2026-11-28 to 2026-11-30; Part A, B1 and B2 merged and deployed; B3 in its PR)
 
 - **Image trimmed 3.80 → 2.68 GB** (target ≤ 3.5 GB), with no feature dropped and every acceptance check passing:
   a `ros-core` runtime, headers, static libraries and docs removed, one flattened layer
@@ -49,26 +49,39 @@ stack. Live site: **<https://gauthamcodes.github.io/coco-labs/>** · repository:
   ([evidence](v2/r6/data/a4_package_laptop/judged.json)).
 - **foxglove_bridge's ignored allowlist**: reproduced in a clean container on 3.6.3; upstream already has a draft
   fix (foxglove-sdk#1508). A ready-to-paste report is in [UPSTREAM_foxglove_issue.md](v2/r6/UPSTREAM_foxglove_issue.md).
+- **Localisation v1.1 "active" suites** (the robot may stop and turn until its filter reports "localised"): every
+  built-in and the 2,000-particle MCL reference still fail (global 0/20 public, the reference's reports all
+  wrong; kidnap 0/20). Kept.
+- **Leaderboard re-verify as a matrix**: one job per entry, each under an hour (84 jobs; the longest 45.7 min);
+  27 heavy entries re-verify a sample of their runs.
+- **Fidelity knobs** (B1): LiDAR dropout, odometry presets with Gazebo-measured factors, command latency,
+  acceleration limits — off by default (every golden and hash unchanged), named on every result when on.
+- **More algorithms** (B2), written through the same API as a visitor's: Theta\* (Gautham's leaderboard entry),
+  RRT, RRT\*, PRM, a forward-only Hybrid-A\* and an EKF with scan matching, with baselines. Theta\* is shorter than
+  A\* on every suite; PRM often fails in the Depot; the scan-matching EKF is worse than the plain EKF.
+- **Multi-robot** (B3, MODEL only): 2–4 COCOs planned together (independent A\*, prioritised planning, CBS) on a
+  0.6 m roadmap and driven by the plan's order; a `multi-depot-30` suite; the Workbench family; a Fleet view
+  (`?view=fleet`) to compare planners or drive robot_1 yourself. Uncoordinated plans deadlock in 7 of 30
+  scenarios; prioritised and CBS finish all 30.
 
 ## Key negative results (kept visible)
 
 - MCL cannot globally localise in the Depot's symmetric aisles reliably: the R3/R4 reference managed 1/20 (global)
-  and 0/20 (kidnap). In R6's first "active" run it claimed "localised" twice, wrongly ([R4 status](v2/r4/R4_STATUS.md)).
+  and 0/20 (kidnap). Allowed to stop and turn until confident (R6), the 2,000-particle reference reported
+  "localised" 17 times on the public global suite, every one wrong ([R6 status](v2/r6/R6_STATUS.md)).
+- An EKF with correlative scan matching (R6) is worse than the plain EKF on every suite it can run.
 - Lab 5 (v1): DWB stalled on the hairpin 0/5; D\* Lite did 2.9× more work than A\* on the real costmap.
 
 ## Open issues
 
 - **Real phone** measurements are not current (not connected); the five-person usability test is Gautham's.
-- **The leaderboard re-verify workflow** hits its 6 h limit on main (R6 is splitting it into a matrix).
+- **Re-verify coverage**: 27 of 84 leaderboard entries re-verify a sample of their runs to fit one hour per job.
+- **Multi-robot is MODEL only**; one prioritised run in 30 had a robot–robot contact (neighbouring cells, diagnosed).
 - **The paper** is ready but not submitted (Gautham's decision).
 - **Browsers ask before a website reaches localhost**: LIVE needs the visitor to choose Allow (the site says so).
 - WebKit runs in CI only (the laptop's WebKit runner was removed to free disk).
 
-## What's next (R6)
+## What's next
 
-Localisation v1.1 "active" suites (the robot may stop or explore until its filter reports "localised"); the
-re-verify matrix; then **fidelity knobs** (LiDAR noise, odometry slip from measured Gazebo values, latency,
-acceleration limits — all off by default, hashes unchanged), **more algorithms** (RRT, RRT\*, PRM, Theta\*,
-Hybrid-A\*, an EKF with scan matching if it can be done honestly), and **multi-robot** (2–4 COCOs, prioritised
-planning and CBS, a `multi-depot-30` suite) — MODEL only. Prompt and progress:
+R6 closes when B3 ships. After it: README's next milestone. Prompt and progress:
 [R6_PROMPT.md](v2/r6/R6_PROMPT.md), [R6_STATUS.md](v2/r6/R6_STATUS.md).
