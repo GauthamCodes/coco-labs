@@ -36,3 +36,17 @@ No simulator, Isaac, FR3 or franka_ws process; disk 13 GB free; load 0.6.
 | Paper: COCO-Bench v1 focus | pending | — |
 | C release v3.0.0 | pending | — |
 | D launch kit | pending | — |
+
+## Actions cost finding (2026-12-01; nothing bought)
+
+- The repository is **public** (`gh api repos/GauthamCodes/coco-labs`: `"visibility": "public"`). The billing API
+  for the account needs a token scope this agent does not have (`user`); not requested.
+- GitHub's billing page (https://docs.github.com/en/billing/concepts/product-billing/github-actions, fetched
+  2026-12-01, no date on the page) lists, as free and not counted against included minutes, "Standard
+  GitHub-hosted runners in public repositories". **Larger runners are billed even for public repositories**: the
+  workflows here all use `ubuntu-24.04` (a standard runner: 14 jobs, checked), so the weekly full re-verify costs nothing. Artifact and cache
+  storage for public repositories is not stated separately (caches: 10 GB included per repository; charges only if
+  the limit is raised).
+- Limits that shape the weekly run (https://docs.github.com/en/actions/reference/limits): a job may run up to
+  6 hours; **a job matrix can generate at most 256 jobs per workflow run**; the Free plan runs **20 concurrent jobs**
+  on standard runners; a workflow run may last 35 days. "These limits are subject to change."

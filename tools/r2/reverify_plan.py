@@ -78,6 +78,45 @@ def how(doc):
             'sample': sample, 'cpu_min': round(cost, 1)}
 
 
+def runs_of(doc, name):
+    """The entry's runs per part in its baseline export ({part: n}); empty for a submission."""
+    base = (doc.get('baseline') or '').rstrip('/')
+    out = {}
+    for part in ('public', 'held_out'):
+        f = REPO / base / part / 'runs.jsonl'
+        if base and f.is_file():
+            out[part] = sum(1 for ln in f.read_text().splitlines()
+                            if ln.strip() and json.loads(ln)['algorithm'] == name)
+    return out
+
+
+def verification(doc):
+    """V3 (Gautham, 2026-12-01): what each change re-verifies for this entry (k of n runs), and the weekly full run.
+
+    The sample is the one the per-merge job draws (``experiments verify --sample``: k = max(1, round(n x sample))
+    per part); a submission and an entry within one job's budget are re-run in full.
+    """
+    h = how(doc)
+    runs = runs_of(doc, doc['entry']['name'])
+    if h['mode'] != 'bench' or not runs:
+        return {'per_change': 'full', 'checked': None, 'total': None, 'weekly_full': True}
+    total = sum(runs.values())
+    if h['sample'] >= 1.0:
+        return {'per_change': 'full', 'checked': total, 'total': total, 'weekly_full': True}
+    checked = sum(max(1, round(n * h['sample'])) for n in runs.values())
+    return {'per_change': 'sample', 'checked': checked, 'total': total, 'weekly_full': True}
+
+
+def shards(row):
+    """V3: the full re-verify of one entry as one-hour shards (``K`` = its CPU cost over the job budget)."""
+    k = max(1, math.ceil(row['cpu_min'] / JOB_CPU_MIN)) if row['mode'] == 'bench' else 1
+    return [dict(row, sample=1.0, shard=f'{i}/{k}') for i in range(k)]
+
+
+#: GitHub: "A job matrix can generate a maximum of 256 jobs per workflow run"
+MATRIX_MAX = 256
+
+
 def plan(force_all=False, only=()):
     import leaderboard as lb
     rows = []
@@ -117,22 +156,37 @@ def plan(force_all=False, only=()):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--all', action='store_true')
+    ap.add_argument('--full', action='store_true',
+                    help='V3: every run of every entry, as one-hour shards (the weekly run); implies --all')
+    ap.add_argument('--batch', default='0/1',
+                    help='b/B: this workflow run takes every B-th shard from the b-th (the 256-job matrix limit)')
     ap.add_argument('--only', default='', help='suite/name,... : just these entries (with --all: re-verify them)')
     ap.add_argument('--out')
     ap.add_argument('--github-output')
     a = ap.parse_args(argv)
-    p = plan(a.all, tuple(x for x in a.only.split(',') if x))
+    p = plan(a.all or a.full, tuple(x for x in a.only.split(',') if x))
     if a.out:
         Path(a.out).write_text(json.dumps(p, indent=1) + '\n')
-    keys = ('suite', 'name', 'kind', 'merge_base', 'mode', 'baseline', 'family', 'sample')
-    todo = [{k: r[k] for k in keys} for r in p['entries'] if r['reverify']]
+    keys = ('suite', 'name', 'kind', 'merge_base', 'mode', 'baseline', 'family', 'sample', 'shard')
+    rows = [dict(r, shard='0/1') for r in p['entries'] if r['reverify']]
+    if a.full:
+        rows = [s for r in rows for s in shards(r)]
+    b, _, nb = a.batch.partition('/')
+    rows = rows[int(b)::int(nb)]
+    if len(rows) > MATRIX_MAX:
+        print(f'{len(rows)} jobs: more than a matrix may hold ({MATRIX_MAX}); use more batches')
+        return 1
+    todo = [{k: r[k] for k in keys} for r in rows]
     if a.github_output:
         with open(a.github_output, 'a', encoding='utf-8') as f:
             f.write(f'count={len(todo)}\n')
             f.write('matrix=' + json.dumps({'include': todo}, separators=(',', ':')) + '\n')
     sampled = [r for r in p['entries'] if r['reverify'] and r['sample'] < 1.0]
-    print(f'{p["count"]} of {p["total"]} entries to re-verify (HEAD {p["head"][:12]}); '
-          f'{len(sampled)} sampled to fit one job each')
+    if a.full:
+        print(f'full re-verify, batch {a.batch}: {len(todo)} one-hour shards of {p["count"]} entries')
+    else:
+        print(f'{p["count"]} of {p["total"]} entries to re-verify (HEAD {p["head"][:12]}); '
+              f'{len(sampled)} sampled to fit one job each')
     for r in p['entries']:
         if r['reverify']:
             print(f'  {r["suite"]}/{r["name"]}: {"; ".join(r["reasons"])[:200]}')

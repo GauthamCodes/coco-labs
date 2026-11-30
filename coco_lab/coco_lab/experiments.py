@@ -1187,6 +1187,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     v.add_argument('dir')
     v.add_argument('--sample', type=float, default=1.0, help='fraction of runs (default all)')
     v.add_argument('--algorithm', help="only this algorithm id's runs (R6.A7: one entry)")
+    v.add_argument('--shard', default='0/1',
+                   help='k/K: every K-th of those runs from the k-th (V3: the weekly full run)')
     v.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     v.add_argument('--worlds')
     s = sub.add_parser('summarise', help="print an export's summary")
@@ -1239,6 +1241,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not idx:
             print(f'no runs of algorithm {a.algorithm!r} in {d}')
             return 1
+    sk, _, sn = getattr(a, 'shard', '0/1').partition('/')
+    if not (sk.isdigit() and sn.isdigit() and 0 <= int(sk) < int(sn)):
+        print(f'--shard is k/K with 0 <= k < K, not {a.shard!r}')
+        return 2
+    if a.sample < 1.0 and sn != '1':
+        print('--shard and --sample are one or the other')
+        return 2
+    idx = idx[int(sk)::int(sn)]
     if a.sample < 1.0:
         from .rng import Rng
         rng = Rng(int(spec.get('seed', 1)))
