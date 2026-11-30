@@ -1,0 +1,187 @@
+{
+ "about": "R3.2 tools/r3/make_baselines.py: per tier (the suite file's tiers), public scenarios",
+ "family": "planning",
+ "held_out": {
+  "n": 20,
+  "note": "a reference draw from a public seed (not an ADR 0014 secret)",
+  "seed": 39076702790516
+ },
+ "suite": "depot-nav-100",
+ "tiers": {
+  "hybrid_astar": {
+   "easy": {
+    "expansions_median": 4731.5,
+    "min_clearance_m_median": 0.050000000000000044,
+    "n": 34,
+    "path_length_m_median": 23.051828996322982,
+    "successes": 32,
+    "wilson95": [
+     0.80906393095719,
+     0.9837173447898772
+    ]
+   },
+   "hard": {
+    "expansions_median": 46877,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 45.24213562373103,
+    "successes": 29,
+    "wilson95": [
+     0.7267449482892476,
+     0.9518383869058644
+    ]
+   },
+   "medium": {
+    "expansions_median": 22042,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 31.768124086713215,
+    "successes": 31,
+    "wilson95": [
+     0.8039375519135219,
+     0.9832191169128082
+    ]
+   }
+  },
+  "prm": {
+   "easy": {
+    "expansions_median": 409,
+    "min_clearance_m_median": 0.050000000000000044,
+    "n": 34,
+    "path_length_m_median": 22.432751667361796,
+    "successes": 25,
+    "wilson95": [
+     0.5688285871705534,
+     0.8539880932278825
+    ]
+   },
+   "hard": {
+    "expansions_median": 1139.5,
+    "min_clearance_m_median": 0.050000000000000044,
+    "n": 33,
+    "path_length_m_median": 47.43697354182098,
+    "successes": 16,
+    "wilson95": [
+     0.32504042108133696,
+     0.6478162455108585
+    ]
+   },
+   "medium": {
+    "expansions_median": 1047,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 33.68765478714928,
+    "successes": 21,
+    "wilson95": [
+     0.466161783022664,
+     0.7781282176475764
+    ]
+   }
+  },
+  "rrt": {
+   "easy": {
+    "expansions_median": null,
+    "min_clearance_m_median": 0.050000000000000044,
+    "n": 34,
+    "path_length_m_median": 26.967806528203216,
+    "successes": 33,
+    "wilson95": [
+     0.8508442670731406,
+     0.9947890937237309
+    ]
+   },
+   "hard": {
+    "expansions_median": null,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 56.55642648358102,
+    "successes": 28,
+    "wilson95": [
+     0.6908012411955788,
+     0.9334954271839244
+    ]
+   },
+   "medium": {
+    "expansions_median": null,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 40.017228729536356,
+    "successes": 31,
+    "wilson95": [
+     0.8039375519135219,
+     0.9832191169128082
+    ]
+   }
+  },
+  "rrt_star": {
+   "easy": {
+    "expansions_median": null,
+    "min_clearance_m_median": 0.050000000000000044,
+    "n": 34,
+    "path_length_m_median": 22.9391762379652,
+    "successes": 34,
+    "wilson95": [
+     0.8984854458466761,
+     1
+    ]
+   },
+   "hard": {
+    "expansions_median": null,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 45.075957599378256,
+    "successes": 32,
+    "wilson95": [
+     0.846812746178811,
+     0.9946305894631283
+    ]
+   },
+   "medium": {
+    "expansions_median": null,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 32.603810754223474,
+    "successes": 33,
+    "wilson95": [
+     0.895730002457548,
+     1
+    ]
+   }
+  },
+  "theta_star": {
+   "easy": {
+    "expansions_median": 3852,
+    "min_clearance_m_median": 0.050000000000000044,
+    "n": 34,
+    "path_length_m_median": 20.89591371678373,
+    "successes": 34,
+    "wilson95": [
+     0.8984854458466761,
+     1
+    ]
+   },
+   "hard": {
+    "expansions_median": 30580,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 41.6872880906808,
+    "successes": 33,
+    "wilson95": [
+     0.895730002457548,
+     1
+    ]
+   },
+   "medium": {
+    "expansions_median": 17925,
+    "min_clearance_m_median": 0.03284271247461906,
+    "n": 33,
+    "path_length_m_median": 28.648055214384694,
+    "successes": 33,
+    "wilson95": [
+     0.895730002457548,
+     1
+    ]
+   }
+  }
+ }
+}
