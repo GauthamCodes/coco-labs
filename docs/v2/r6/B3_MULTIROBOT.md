@@ -57,8 +57,42 @@ CBS minimises the sum of costs, not the makespan: on m003 prioritised's makespan
 About 25–37 ms per robot per tick, mostly the LiDAR scan (~18 ms) and the v3 state hash (~17 ms); planning is
 milliseconds. The browser rate is measured in the e2e (below), not estimated.
 
-## Pending
+## COCO-Bench baselines (MODEL) — [bench/multi-depot-30/multirobot/](bench/multi-depot-30/multirobot/)
 
-- COCO-Bench baselines on multi-depot-30 (public + held-out), after the B2 baselines free the CPUs.
-- The browser e2e (`lab_web/tools/r6/fleet_e2e.mjs`): Compare's chains = CPython's; a linked run; Free Drive;
-  screenshots. Results: below when run.
+`tools/r6/make_b3_baselines.py` (R3.2's procedure: the three planners at their defaults, the 30 public scenarios
+and the 9 of the reference held-out draw; laptop, 10 workers, from a frozen copy of `v2/r6-b3`). Medians are over
+each planner's **successful** runs, so independent's (only the scenarios it finishes) are not comparable with the
+others'.
+
+| part | planner | success | outcomes | median makespan (s) | median sum of times (s) | median sum of costs (steps) | plan conflicts | contacts | robots deadlocked |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| public | independent | 23/30 | 7 deadlocks | 79.8 | 183.0 | 92 | 14 | 0 | 22 |
+| public | prioritised | 30/30 | | 67.65 | 208.75 | 103 | 0 | **1** | 0 |
+| public | CBS | 30/30 | | 67.2 | 208.75 | 103 | 0 | 0 | 0 |
+| held-out | independent | 6/9 | 3 deadlocks | 79.6 | 158.85 | 78.5 | 5 | 0 | 8 |
+| held-out | prioritised | 9/9 | | 65.7 | 200.5 | 99 | 0 | 0 | 0 |
+| held-out | CBS | 9/9 | | 65.7 | 200.5 | 99 | 0 | 0 | 0 |
+
+Reading:
+
+- **Coordination matters only where plans meet.** Independent planning deadlocks in 7 of 30 public scenarios (22
+  robots stuck) and 3 of 9 held-out: exactly the scenarios whose plans conflict. Where they do not, it finishes and
+  is as good as anything.
+- **Prioritised and CBS tie on this suite**, in success and in the medians. CBS's sum of costs is optimal; on these
+  fleets prioritised in index order is usually already optimal or within a step. It is not a suite that separates
+  them; the 4-robot aisle crossings are where they differ (m003: CBS 118 against 122 steps).
+- **One contact (prioritised, public m023, 3 robots):** diagnosed, not hidden. At tick 182 robot_2, driving a
+  dispatched chain past a cell beside robot_1, was blocked by robot_1 at 0.448 m centre to centre (two radii:
+  0.44 m). The execution rule keeps the plan's order *for a cell*; it does not keep room between robots in
+  *neighbouring* cells when both stray from their lines (0.6 m cells leave 0.16 m). The model's rigid-body rule
+  stopped robot_2 (no overlap); it went on and the fleet finished. A stated limitation of this execution, kept;
+  the suite was not retuned after seeing it.
+
+## Browser e2e (`lab_web/tools/r6/fleet_e2e.mjs`) — [data/b3/fleet_e2e/](data/b3/fleet_e2e/)
+
+Chromium and Firefox **PASS** (laptop; the B2 baselines on 10 workers at the same time): Compare's two panes (m003:
+independent `deadlock` 6e1532831e32, CBS `succeeded` 725e85f637ad) and a linked Workbench run (m003 prioritised,
+575da225923f) equal CPython's records exactly; Free Drive moved robot_1 1.35 m (Chromium) / 0.75 m (Firefox) at
+0.65× / 0.40× real time with 4 robots; the namespaced frames listed; no horizontal overflow on the emulated
+Nothing Phone (1) either way (viewport emulation, not the phone). Screenshots for Gautham: `*_compare_desktop.png`,
+`*_free_desktop.png`, `*_compare_phone_portrait.png`, `*_compare_phone_landscape.png`.

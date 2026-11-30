@@ -1,0 +1,59 @@
+{
+ "algorithms": [
+  {
+   "id": "independent",
+   "label": "Independent A* (no coordination)",
+   "name": "independent",
+   "params": {}
+  },
+  {
+   "id": "prioritised",
+   "label": "Prioritised planning",
+   "name": "prioritised",
+   "params": {}
+  },
+  {
+   "id": "cbs",
+   "label": "CBS",
+   "name": "cbs",
+   "params": {}
+  }
+ ],
+ "family": "multirobot",
+ "limits": {
+  "max_ticks": 6000
+ },
+ "metrics": [
+  "robots",
+  "makespan_s",
+  "sum_of_times_s",
+  "makespan_steps",
+  "soc_steps",
+  "plan_conflicts",
+  "contacts",
+  "deadlocked_robots",
+  "path_length_m",
+  "expansions",
+  "cbs_nodes",
+  "ticks",
+  "compute_ms"
+ ],
+ "model": {
+  "experiment": 1,
+  "hash_version": 3
+ },
+ "options": {},
+ "scenarios": {
+  "id": "multi-depot-30",
+  "kind": "suite",
+  "version": 1
+ },
+ "schema": "coco.experiment.v1",
+ "seed": 1,
+ "sweep": {
+  "params": []
+ },
+ "title": "COCO-Bench v1 baseline: multi-depot-30, multirobot, public",
+ "world": "coco_depot_v1",
+ "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+}
