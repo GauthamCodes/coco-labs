@@ -38,8 +38,8 @@ Planners (all deterministic: ties break on fixed orders, no randomness):
 Costs: an agent's cost is its arrival time (the last step it is not already resting at its
 goal); sum of costs (SOC) and makespan are over the agents.
 """
-import heapq
 from collections import deque
+import heapq
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import numerics
@@ -146,7 +146,7 @@ class Constraints:
             self.forever[c] = t
 
     def blocked(self, u: int, v: int, t: int) -> bool:
-        """True when arriving in ``v`` at ``t`` (from ``u``) is forbidden."""
+        """Return whether arriving in ``v`` at ``t`` (from ``u``) is forbidden."""
         if (v, t) in self.vertex or (u, v, t) in self.edge:
             return True
         f = self.forever.get(v)
@@ -162,7 +162,8 @@ class Constraints:
 
 def space_time_astar(rm: Roadmap, start: int, goal: int, cons: Constraints,
                      horizon: int, budget: int, counter: List[int]) -> Optional[List[int]]:
-    """Return the cheapest timed path (one cell per step) honouring ``cons``, or None.
+    """
+    Return the cheapest timed path (one cell per step) honouring ``cons``, or None.
 
     The agent may finish at ``goal`` at time T only if it can then rest there for ever: no
     vertex constraint on the goal at or after T, and the goal is not forbidden for ever from
@@ -218,7 +219,8 @@ def cost(path: Sequence[int]) -> int:
 
 
 def conflicts(paths: Sequence[Sequence[int]], first_only: bool = False) -> List[Tuple]:
-    """Return every conflict ``('vertex', i, j, cell, t)`` / ``('edge', i, j, u, v, t)``.
+    """
+    Return every conflict ``('vertex', i, j, cell, t)`` / ``('edge', i, j, u, v, t)``.
 
     Ordered by time, then agent pair; ``first_only`` stops at the first.
     """
@@ -244,8 +246,12 @@ def _horizon(rm: Roadmap, starts, goals) -> int:
 
 def plan(rm: Roadmap, starts: Sequence[int], goals: Sequence[int], algorithm: str,
          node_budget: int = 2000, expansion_budget: int = 2_000_000) -> Dict:
-    """Plan the fleet; return ``{'status', 'paths', 'soc', 'makespan', 'plan_conflicts',
-    'expansions', 'nodes'}`` (paths are cell lists, one per time step, or None)."""
+    """
+    Plan the fleet with ``algorithm``.
+
+    Return ``{'status', 'paths', 'soc', 'makespan', 'plan_conflicts', 'expansions', 'nodes'}``
+    (paths are cell lists, one per time step, or None).
+    """
     if algorithm not in ALGORITHMS:
         raise ValueError(f'unknown MAPF algorithm {algorithm!r}')
     with numerics.version(3):

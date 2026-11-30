@@ -80,6 +80,7 @@ try {
     pp.on('pageerror', (e) => rec.page_errors.push(e.message));
     await pp.goto(`${site}?view=fleet`);
     await pp.getByTestId('fleet-run').waitFor({ timeout: 180000 });
+    await pp.waitForFunction(() => !document.querySelector('[data-testid=fleet-run]')?.disabled, null, { timeout: 180000 });
     await pp.waitForTimeout(1500);
     const name = `${which}_compare_phone_${landscape ? 'landscape' : 'portrait'}.png`;
     await pp.screenshot({ path: join(out, name) }); shots.push(name);

@@ -71,7 +71,11 @@ function draw(canvas: HTMLCanvasElement | null, map: FleetMap | null, occ: Uint8
       g.strokeStyle = '#ff5252'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ax * Math.cos(r.theta), y - ax * Math.sin(r.theta)); g.stroke();
       g.strokeStyle = '#69f0ae'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ax * Math.sin(r.theta), y - ax * Math.cos(r.theta)); g.stroke();
       g.fillStyle = '#e8eef5'; g.font = '11px system-ui, sans-serif';
-      g.fillText(`${r.name}/base_link${r.waiting ? ' · waiting' : ''}`, x + rad + 3, y - rad - 2);
+      // staggered per robot, with a leader line, so robots side by side keep readable names
+      const ly = y - rad - 4 - 13 * i;
+      g.strokeStyle = '#e8eef5'; g.lineWidth = 1; g.globalAlpha = 0.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + rad + 2, ly + 2); g.stroke(); g.globalAlpha = 1;
+      g.fillText(`${r.name}/base_link${r.waiting ? ' · waiting' : ''}`, x + rad + 3, ly);
     }
   });
 }

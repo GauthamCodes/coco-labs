@@ -1,19 +1,29 @@
 # Copyright 2026 Gautham Anil
-# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """R6.B3: multi-robot (MODEL): MAPF reference tests, the fleet's execution, the family."""
 import os
 from pathlib import Path
-
-import pytest
 
 os.environ.setdefault('COCO_WORLDS', str(Path(__file__).resolve().parents[2] / 'worlds'))
 
 from coco_lab import experiments as ex, fleet, mapf  # noqa: E402
 from coco_lab.rng import Rng  # noqa: E402
+import pytest  # noqa: E402,I100
 
 
 def grid(rows):
-    """A Roadmap from ASCII rows ('.' free, '#' wall), 1 m cells, row 0 at the top."""
+    """Build a Roadmap from ASCII rows ('.' free, '#' wall), 1 m cells, row 0 at the top."""
     h, w = len(rows), len(rows[0])
 
     def free(x, y):
@@ -34,7 +44,8 @@ CORRIDOR = ['#####.###',
 
 
 def optimal_soc_two(rm, s, g):
-    """The exact least sum of costs for two agents (Dijkstra over the joint states).
+    """
+    Return the exact least sum of costs for two agents (Dijkstra over the joint states).
 
     A state is (a, b, a_done, b_done): a done agent rests at its goal for ever and costs
     nothing more; each step costs one per agent not done. Vertex and swap conflicts are
@@ -65,9 +76,12 @@ def optimal_soc_two(rm, s, g):
 
 
 def test_corridor_swap_needs_the_alcove():
-    """Two agents swap ends of a corridor with one alcove: independent's plans conflict;
-    prioritised and CBS's do not; CBS's sum of costs is the exact optimum (one agent ducks into
-    the alcove and waits: 8 + 11 = 19)."""
+    """
+    Swap two agents' ends of a corridor with one alcove.
+
+    Independent's plans conflict; prioritised and CBS's do not; CBS's sum of costs is the exact
+    optimum (one agent ducks into the alcove and waits: 8 + 11 = 19).
+    """
     rm = grid(CORRIDOR)
     s, g = [cell(rm, 0, 0), cell(rm, 8, 0)], [cell(rm, 8, 0), cell(rm, 0, 0)]
     ind = mapf.plan(rm, s, g, 'independent')
@@ -144,8 +158,12 @@ AISLE = [{'start': [17.1, 17.1, 0.0], 'goal': [23.1, 17.1]},
 
 
 def test_fleet_uncoordinated_deadlocks_and_cbs_drives_through():
-    """Two COCOs swap ends of a rack aisle (MODEL): the independent plans conflict and their
-    execution is reported as a deadlock; CBS's drives to completion with no contact."""
+    """
+    Swap two COCOs' ends of a rack aisle (MODEL).
+
+    The independent plans conflict and their execution is reported as a deadlock; CBS's drives
+    to completion with no contact.
+    """
     w = ex.world('coco_depot_v1')
     ind = fleet.run(w, AISLE, 'independent', 1, 3000)
     assert ind['status'] == 'deadlock' and ind['metrics']['plan_conflicts'] > 0

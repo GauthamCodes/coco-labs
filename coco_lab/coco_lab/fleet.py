@@ -88,7 +88,7 @@ _ROADMAPS: Dict[Tuple[str, float], mapf.Roadmap] = {}
 
 
 def roadmap(world, cell_m: float = CELL_M) -> mapf.Roadmap:
-    """Return the world's roadmap (built once per world and cell size)."""
+    """Give the world's roadmap, built once per world and cell size."""
     key = (world.id, cell_m)
     if key not in _ROADMAPS:
         _ROADMAPS[key] = mapf.roadmap_for(world, cell_m)
@@ -196,7 +196,7 @@ class Fleet:
         return [a.pose for a in self.arenas]
 
     def finished(self) -> bool:
-        """True when every planned robot has completed its last move."""
+        """Return whether every planned robot has completed its last move."""
         return all(self.done[i] == len(mv) - 1 for i, mv in self.moves.items())
 
     def _dispatch(self, i: int) -> List[InputEvent]:
@@ -255,7 +255,7 @@ class Fleet:
             return ticks
 
     def deadlocked(self) -> bool:
-        """True when no unfinished planned robot can ever move again (a wait cycle)."""
+        """Return whether no unfinished planned robot can ever move again (a wait cycle)."""
         waiting = [i for i, mv in self.moves.items() if self.done[i] < len(mv) - 1]
         if not waiting:
             return False
@@ -265,11 +265,11 @@ class Fleet:
         return True
 
     def stalled(self) -> bool:
-        """True when no planned robot completed a move for STALL_S."""
+        """Return whether no planned robot has completed a move for STALL_S."""
         return (self.ticks - self.last_progress) * self.arenas[0].dt >= STALL_S
 
     def chain(self) -> str:
-        """Return the fleet's chain (every robot's tick hashes, in order)."""
+        """Give the fleet's chain: every robot's tick hashes, in order."""
         return self.h.hexdigest()
 
 
@@ -329,7 +329,8 @@ MODES = ('aisle', 'swap', 'random')
 
 def sample_fleet(world, n: int, seed: int, boxes=DEPOT_BOXES, min_sep_m: float = 1.5,
                  min_steps: int = 12, cell_m: float = CELL_M) -> List[Dict]:
-    """Draw ``n`` fleet scenarios, deterministic in ``seed``.
+    """
+    Draw ``n`` fleet scenarios, deterministic in ``seed``.
 
     Robots 2, 3, 4 in turn; the mode by threes, in turn: ``aisle`` (the robots start at
     alternate ends of one rack aisle and must pass through it head-on: the Depot only),
