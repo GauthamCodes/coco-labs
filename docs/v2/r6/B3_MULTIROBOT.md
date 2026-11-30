@@ -96,3 +96,8 @@ independent `deadlock` 6e1532831e32, CBS `succeeded` 725e85f637ad) and a linked 
 0.65× / 0.40× real time with 4 robots; the namespaced frames listed; no horizontal overflow on the emulated
 Nothing Phone (1) either way (viewport emulation, not the phone). Screenshots for Gautham: `*_compare_desktop.png`,
 `*_free_desktop.png`, `*_compare_phone_portrait.png`, `*_compare_phone_landscape.png`.
+
+On the merged B3 build (main + B3, CPU otherwise idle): Chromium PASS again, chains unchanged. That run showed
+Free Drive running at 2.01× real time (it stepped as fast as it could); it is now **paced to real time** and the
+re-run shows 1.00× with robot_1 moving 2.0 m in a 4 s key hold (COCO's 0.5 m/s teleop limit)
+([chromium_merged_paced.json](data/b3/fleet_e2e/chromium_merged_paced.json)).

@@ -267,6 +267,9 @@ function FreeDrive({ pool, spec, plan, map, occ }: { pool: () => ExperimentPool;
         const next = await pool().fleet<FleetState>('fleet_free_step', spec, FLEET_WORLD, { ...cmd, n: 1 });
         ticks += 1;
         setState(next);
+        // paced to real time: never ahead of the clock (a slow device falls behind, and says so)
+        const ahead = ticks * 100 - (performance.now() - t0);
+        if (ahead > 0) await new Promise((resolve) => setTimeout(resolve, ahead));
         setRate((ticks * 0.1) / ((performance.now() - t0) / 1000));
         if (next.finished) { runningRef.current = false; }
       }

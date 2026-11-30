@@ -94,7 +94,7 @@ def task_specs():
 
 
 def held_out(sid, lb):
-    keep = ('id', 'start', 'goal', 'seed', 'config', 'kidnap_at_s', 'kidnap', 'active', 'robots')
+    keep = ('id', 'start', 'goal', 'seed', 'config', 'robots', 'kidnap_at_s', 'kidnap', 'active')
     scen = B.generate(sid, seed=lb.held_out_seed(sid, 'reference-v1'), n=B.SUITES[sid]['heldout_n'])
     return [{k: s[k] for k in keep if k in s} for s in scen], scen
 

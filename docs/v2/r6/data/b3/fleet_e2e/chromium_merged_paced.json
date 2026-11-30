@@ -1,0 +1,59 @@
+{
+ "browser": "chromium",
+ "steps": {
+  "compare": {
+   "seconds": 54.611,
+   "panes": [
+    {
+     "status": "deadlock",
+     "chain": "6e1532831e32"
+    },
+    {
+     "status": "succeeded",
+     "chain": "725e85f637ad"
+    }
+   ],
+   "native": [
+    {
+     "status": "deadlock",
+     "chain": "6e1532831e32"
+    },
+    {
+     "status": "succeeded",
+     "chain": "725e85f637ad"
+    }
+   ],
+   "match": true
+  },
+  "linked": {
+   "status": "succeeded",
+   "chain": "575da225923f",
+   "native": {
+    "status": "succeeded",
+    "chain": "575da225923f"
+   },
+   "match": true
+  },
+  "free": {
+   "before": "t = 0.2 s (MODEL time, running at 1.00× real time on this device) · robot_1 at (15.40, 27.40) · robot_2 driving · robot_3 driving · robot_4 driving · contacts 0",
+   "after": "t = 5.7 s (MODEL time, running at 1.00× real time on this device) · robot_1 at (17.39, 27.19) · robot_2 driving · robot_3 driving · robot_4 driving · contacts 0",
+   "moved_m": 2.0010497245196084,
+   "namespaced": true,
+   "rate": "1.00"
+  },
+  "phone_portrait": {
+   "overflow_x": false
+  },
+  "phone_landscape": {
+   "overflow_x": false
+  }
+ },
+ "page_errors": [],
+ "pass": true,
+ "screenshots": [
+  "chromium_compare_desktop.png",
+  "chromium_free_desktop.png",
+  "chromium_compare_phone_portrait.png",
+  "chromium_compare_phone_landscape.png"
+ ]
+}
