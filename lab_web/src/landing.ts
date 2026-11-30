@@ -26,7 +26,7 @@
 /** What the bare URL opens (the build-time switch). */
 export type Landing = 'arena' | 'v1';
 /** The code-split apps this build serves. */
-export type AppId = 'arena' | 'learn' | 'live' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome';
+export type AppId = 'arena' | 'learn' | 'live' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome' | 'fleet';
 /** Open an app here, or go to a URL relative to the site root. */
 export type Route = { app: AppId } | { redirect: string };
 
@@ -64,6 +64,7 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   if (view === 'research') return { app: q.has('run') || q.has('replay') || q.has('casefile') ? 'arena' : 'casefiles' };
   if (view === 'compare') return { app: 'compare' };
   if (view === 'workbench') return { app: 'workbench' };
+  if (view === 'fleet') return { app: 'fleet' };
   if (view === 'about') return { app: 'about' };
   if (view === 'play') return { app: 'play' }; // M3.5
   if (q.has('bundle') || q.has('v')) {
@@ -89,5 +90,5 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
 /** Whether routing `search` needs the converted-run index first. */
 export const needsRunIds = (search: string): boolean => {
   const q = new URLSearchParams(search);
-  return !['arena', 'learn', 'live', 'casefiles', 'play', 'compare', 'research', 'about', 'workbench'].includes(q.get('view') ?? '') && (q.has('bundle') || q.has('v'));
+  return !['arena', 'learn', 'live', 'casefiles', 'play', 'compare', 'research', 'about', 'workbench', 'fleet'].includes(q.get('view') ?? '') && (q.has('bundle') || q.has('v'));
 };

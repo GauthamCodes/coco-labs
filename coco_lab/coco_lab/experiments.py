@@ -476,8 +476,9 @@ def _fleet_scenarios(w, world_id: str, sc: Dict, seed: int, info: Dict) -> List[
         n = sc.get('n', 10)
         if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 100:
             raise SpecError('a sampled fleet experiment has n of 1 to 100')
-        box = fleet.DEPOT_BOX if world_id.startswith('coco_depot') else (-1e9, -1e9, 1e9, 1e9)
-        return fleet.sample_fleet(w, n, sc.get('seed', seed), box=box)
+        boxes = fleet.DEPOT_BOXES if world_id.startswith('coco_depot') else \
+            ((-1e9, -1e9, 1e9, 1e9),)
+        return fleet.sample_fleet(w, n, sc.get('seed', seed), boxes=boxes)
     if kind != 'inline':
         raise SpecError("a multirobot experiment's scenarios.kind is 'suite', 'sampled' or "
                         "'inline'")

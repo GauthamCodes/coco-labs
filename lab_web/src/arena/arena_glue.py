@@ -819,7 +819,84 @@ def experiment(op, spec_json, arg_json=None):
             out.append({'index': int(i), 'chain': rec['chain'], 'status': rec['status'],
                         'ticks': ticks, 'record': rec.get('record')})
         return json.dumps(out)
+    if op.startswith('fleet_'):
+        return _fleet_op(op, p, arg_json)
     raise ValueError(f'unknown experiment op {op!r}')
+
+
+_fleet_free = {}
+
+
+def _fleet_state(f, ticks=None):
+    """R6.B3: a fleet's view for the browser: poses, plans left, waits, frames (MODEL)."""
+    robots = []
+    for i, a in enumerate(f.arenas):
+        x, y, th = a.pose
+        r = {'name': f'robot_{i + 1}', 'x': x, 'y': y, 'theta': th, 'free': i == f.free,
+             'contact': bool(ticks[i].contact) if ticks else False}
+        if i in f.moves:
+            mv = f.moves[i]
+            r['done'] = f.done[i] == len(mv) - 1
+            r['waiting'] = (not r['done'] and f.target[i] == f.done[i]
+                            and not f._ready(i, f.done[i] + 1))
+            r['route'] = [list(f.rm.centre(c)) for c, _ in mv[f.done[i]:]]
+        robots.append(r)
+    return {'robots': robots, 'tick': f.ticks, 't': f.ticks * f.arenas[0].dt,
+            'contacts': f.contacts, 'deadlock': f.deadlocked(), 'finished': f.finished(),
+            'frames': __import__('coco_lab.fleet', fromlist=['frames']).frames(f.n)}
+
+
+def _fleet_op(op, p, arg_json):
+    """R6.B3: the Fleet view's ops on a multirobot experiment ``p`` (MODEL only).
+
+    ``fleet_map``: the world's occupancy (for drawing); ``fleet_replay``: run index ``arg``
+    again, recording every robot's pose (the same run: its record and chain are the table's);
+    ``fleet_free_init`` / ``fleet_free_step``: Free Drive on scenario ``arg.scenario``: robot_1
+    takes teleop, the others follow CBS's plan by its order.
+    """
+    import base64
+    from coco_lab import experiments, fleet
+    from coco_lab.arena import InputEvent
+    a = json.loads(arg_json) if arg_json else {}
+    w = experiments.world(p['spec']['world'])
+    if op == 'fleet_map':
+        m = w.lab_map
+        occ = bytes(1 if v != 0 else 0 for v in m.occupancy)
+        return json.dumps({'width': m.width, 'height': m.height, 'resolution': m.resolution,
+                           'origin': list(m.origin), 'occupancy': base64.b64encode(occ).decode(),
+                           'world_to_map': list(w.spec['world_to_map'])})
+    if op == 'fleet_replay':
+        d = p['runs'][int(a['index'])]
+        frames, plan = [], {}
+
+        def on_tick(f, ticks):
+            if not plan:
+                plan['routes'] = {f'robot_{i + 1}': [list(f.rm.centre(c)) for c, _ in mv]
+                                  for i, mv in f.moves.items()}
+            if f.ticks % 2 == 1:
+                frames.append([[round(x.pose[0], 4), round(x.pose[1], 4), round(x.pose[2], 4)]
+                               for x in f.arenas])
+        rec = experiments.run_one(d, on_tick=on_tick, twice=False)
+        return json.dumps({'record': rec, 'frames': frames, 'frame_dt': 0.2,
+                           'routes': plan.get('routes', {}),
+                           'tf': fleet.frames(len(d['scenario']['robots']))})
+    if op == 'fleet_free_init':
+        sc = p['scenarios'][int(a.get('scenario', 0))]
+        f = fleet.Fleet(w, sc['robots'], 'cbs', sc['seed'], free=0)
+        _fleet_free.clear()
+        _fleet_free['f'] = f
+        return json.dumps(dict(_fleet_state(f), plan_status=f.plan['status']))
+    if op == 'fleet_free_step':
+        f = _fleet_free.get('f')
+        if f is None:
+            raise ValueError('Free Drive has not started')
+        ticks = None
+        for _ in range(max(1, min(10, int(a.get('n', 1))))):
+            ev = [InputEvent(f.arenas[0].tick, 'teleop', linear=float(a.get('linear', 0.0)),
+                             angular=float(a.get('angular', 0.0)))]
+            ticks = f.step(ev)
+        return json.dumps(_fleet_state(f, ticks))
+    raise ValueError(f'unknown fleet op {op!r}')
 
 
 def experiment_replay(spec_json, indices_json, post_batch, post_frames, batch_size=2048):

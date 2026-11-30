@@ -116,6 +116,11 @@ export class ExperimentPool {
     return JSON.parse((await this.ask(this.ensure(1)[0], 'trace', spec, world, JSON.stringify(indices))).result);
   }
 
+  /** R6.B3: the Fleet view's ops (one worker, so Free Drive's session stays on it). */
+  async fleet<T>(op: 'fleet_map' | 'fleet_replay' | 'fleet_free_init' | 'fleet_free_step', spec: string, world: string, arg: unknown = {}): Promise<T> {
+    return JSON.parse((await this.ask(this.ensure(1)[0], op, spec, world, JSON.stringify(arg))).result) as T;
+  }
+
   async digest(spec: string, world: string, records: RunRecord[]): Promise<string> {
     return JSON.parse((await this.ask(this.ensure(1)[0], 'digest', spec, world, JSON.stringify(records))).result);
   }

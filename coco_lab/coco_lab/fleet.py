@@ -316,29 +316,41 @@ def run(world, robots: Sequence[Dict], algorithm: str, seed: int, max_ticks: int
             'chain': f.chain(), 'ticks': f.ticks}
 
 
-#: where multi-depot-30 draws (world frame, m): the open hall, aisles and loading dock (the
-#: office's 0.9 m doors and the mezzanine stay out: no roadmap cell centre sits in a 0.9 m door)
-DEPOT_BOX = (14.6, 0.6, 47.4, 23.4)
+#: where multi-depot-30 draws (world frame, m: x0, y0, x1, y1): the open hall, the three rack
+#: aisles and the loading dock; the office (0.9 m doors: no 0.6 m roadmap cell centre fits one)
+#: and the mezzanine stay out
+DEPOT_BOXES = ((14.6, 0.6, 35.6, 31.4), (35.6, 0.6, 47.4, 23.4))
+#: the Depot's three east-west rack aisles: (y centre, half-width of the robots' lanes), and the
+#: x ranges just beyond their west and east ends (world frame, m)
+DEPOT_AISLES = ((17.3, 0.95), (21.9, 0.95), (26.5, 0.95))
+DEPOT_AISLE_ENDS = ((14.8, 15.9), (31.8, 33.2))
+MODES = ('aisle', 'swap', 'random')
 
 
-def sample_fleet(world, n: int, seed: int, box=DEPOT_BOX, min_sep_m: float = 1.8,
+def sample_fleet(world, n: int, seed: int, boxes=DEPOT_BOXES, min_sep_m: float = 1.5,
                  min_steps: int = 12, cell_m: float = CELL_M) -> List[Dict]:
-    """Draw ``n`` fleet scenarios: 2, 3, 4 robots in turn; every other three are swaps.
+    """Draw ``n`` fleet scenarios, deterministic in ``seed``.
 
-    A swap's goals sit beside another robot's start. Deterministic in ``seed``. Each scenario:
+    Robots 2, 3, 4 in turn; the mode by threes, in turn: ``aisle`` (the robots start at
+    alternate ends of one rack aisle and must pass through it head-on: the Depot only),
+    ``swap`` (each goal beside another robot's start), ``random``. Each scenario:
     ``{'id', 'seed', 'robots': [{'start': [x, y, th], 'goal': [x, y]}], 'features'}`` (world
     frame), every start and goal a roadmap cell centre.
     """
     from .rng import Rng
     rm = roadmap(world, cell_m)
     dx, dy = world.spec['world_to_map']
-    x0, y0, x1, y1 = box
+
+    def world_xy(c):
+        x, y = rm.centre(c)
+        return x + dx, y + dy
     inside = [c for c in sorted(rm.free)
-              if x0 <= rm.centre(c)[0] + dx <= x1 and y0 <= rm.centre(c)[1] + dy <= y1]
+              if any(b[0] <= world_xy(c)[0] <= b[2] and b[1] <= world_xy(c)[1] <= b[3]
+                     for b in boxes)]
     member = dict.fromkeys(inside, True)
     best: List[int] = []
     seen: Dict[int, bool] = {}
-    for c in inside:   # the box's largest connected part
+    for c in inside:   # the boxes' largest connected part
         if c in seen:
             continue
         comp = [k for k in rm.component(c) if k in member]
@@ -347,6 +359,12 @@ def sample_fleet(world, n: int, seed: int, box=DEPOT_BOX, min_sep_m: float = 1.8
         if len(comp) > len(best):
             best = comp
     cells = best
+    depot = world.id.startswith('coco_depot')
+    ends = {}
+    for a, (yc, hw) in enumerate(DEPOT_AISLES):
+        for e, (x0, x1) in enumerate(DEPOT_AISLE_ENDS):
+            ends[(a, e)] = [c for c in cells if x0 <= world_xy(c)[0] <= x1
+                            and abs(world_xy(c)[1] - yc) <= hw]
     rng = Rng(seed ^ 0xF1EE7)
     out: List[Dict] = []
     tries = 0
@@ -355,52 +373,74 @@ def sample_fleet(world, n: int, seed: int, box=DEPOT_BOX, min_sep_m: float = 1.8
         ax, ay = rm.centre(c)
         return all(math.hypot(ax - rm.centre(o)[0], ay - rm.centre(o)[1]) >= min_sep_m
                    for o in others)
+
+    def pick(pool, others):
+        for _ in range(80):
+            c = pool[rng.randrange(len(pool))]
+            if far(c, others):
+                return c
+        return None
     while len(out) < n:
         tries += 1
         if tries > 200 * n:
             raise ValueError(f'only {len(out)} of {n} fleet scenarios drawn')
         k = 2 + len(out) % 3
-        swap = (len(out) // 3) % 2 == 1
+        mode = MODES[(len(out) // 3) % 3]
+        if mode == 'aisle' and not depot:
+            mode = 'random'
         starts: List[int] = []
-        while len(starts) < k:
-            c = cells[rng.randrange(len(cells))]
-            if far(c, starts):
-                starts.append(c)
         goals: List[int] = []
-        for r in range(k):
-            got = None
-            for _ in range(60):
-                if swap:   # beside the next robot's start
-                    s = starts[(r + 1) % k]
-                    sx, sy = rm.centre(s)
-                    near = [c for c in cells if c != s and math.hypot(
-                        rm.centre(c)[0] - sx, rm.centre(c)[1] - sy) <= 1.5 * cell_m]
-                    c = near[rng.randrange(len(near))]
-                else:
-                    c = cells[rng.randrange(len(cells))]
-                d = rm.distances(c).get(starts[r])
-                if d is not None and d >= min_steps and far(c, goals) and c not in starts \
-                        and (swap or far(c, starts)):
-                    got = c
+        if mode == 'aisle':
+            a = rng.randrange(len(DEPOT_AISLES))
+            for r in range(k):
+                e = r % 2
+                s0 = pick(ends[(a, e)], starts)
+                g0 = pick(ends[(a, 1 - e)], goals)
+                if s0 is None or g0 is None:
                     break
-            if got is None:
-                break
-            goals.append(got)
-        if len(goals) < k:
+                starts.append(s0)
+                goals.append(g0)
+        else:
+            while len(starts) < k:
+                c = pick(cells, starts)
+                if c is None:
+                    break
+                starts.append(c)
+            for r in range(len(starts)):
+                got = None
+                for _ in range(60):
+                    if mode == 'swap':   # beside the next robot's start
+                        sx, sy = rm.centre(starts[(r + 1) % k])
+                        near = [c for c in cells if c not in starts and math.hypot(
+                            rm.centre(c)[0] - sx, rm.centre(c)[1] - sy) <= 1.5 * cell_m]
+                        if not near:
+                            break
+                        c = near[rng.randrange(len(near))]
+                    else:
+                        c = cells[rng.randrange(len(cells))]
+                    d = rm.distances(c).get(starts[r])
+                    if d is not None and d >= min_steps and far(c, goals) and \
+                            c not in starts and (mode == 'swap' or far(c, starts)):
+                        got = c
+                        break
+                if got is None:
+                    break
+                goals.append(got)
+        if len(starts) < k or len(goals) < k:
             continue
         indep = mapf.plan(rm, starts, goals, 'independent')
         if indep['paths'] is None:
             continue
         robots = []
-        for s, g in zip(starts, goals):
-            sx, sy = rm.centre(s)
-            gx, gy = rm.centre(g)
+        for s0, g0 in zip(starts, goals):
+            sx, sy = world_xy(s0)
+            gx, gy = world_xy(g0)
             th = math.atan2(gy - sy, gx - sx)
-            robots.append({'start': [round(sx + dx, 6), round(sy + dy, 6), round(th, 6)],
-                           'goal': [round(gx + dx, 6), round(gy + dy, 6)]})
+            robots.append({'start': [round(sx, 6), round(sy, 6), round(th, 6)],
+                           'goal': [round(gx, 6), round(gy, 6)]})
         out.append({'id': f'm{len(out) + 1:03d}', 'seed': rng.next_u64() >> 1,
                     'robots': robots,
-                    'features': {'robots': k, 'swap': 1 if swap else 0,
+                    'features': {'robots': k, 'mode': mode,
                                  'static_soc_steps': indep['soc'],
                                  'independent_conflicts': indep['plan_conflicts']}})
     return out
