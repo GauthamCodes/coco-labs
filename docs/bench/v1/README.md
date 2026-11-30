@@ -15,7 +15,9 @@ Frozen benchmark suites for mobile-robot navigation in COCO Lab's kinematic mode
 | [`depot-narrow-30`](depot-narrow-30.md) | planning, control | 30 | 10/10/10 | 10 | coco_depot_v1 |
 | [`depot-nav-100`](depot-nav-100.md) | planning, control, localisation | 100 | 34/33/33 | 20 | coco_depot_v1 |
 | [`loc-global-20`](loc-global-20.md) | localisation | 20 | 7/7/6 | 6 | coco_depot_v1 |
+| [`loc-global-active-20`](loc-global-active-20.md) | localisation | 20 | 7/7/6 | 6 | coco_depot_v1 |
 | [`loc-kidnap-20`](loc-kidnap-20.md) | localisation | 20 | 7/7/6 | 6 | coco_depot_v1 |
+| [`loc-kidnap-active-20`](loc-kidnap-active-20.md) | localisation | 20 | 7/7/6 | 6 | coco_depot_v1 |
 | [`loc-track-30`](loc-track-30.md) | localisation | 30 | 10/10/10 | 10 | coco_depot_v1 |
 | [`task-fetch-10`](task-fetch-10.md) | fulltask | 10 | 4/3/3 | 0 | coco_depot_v1 + coco_depot_colours_v1 |
 
