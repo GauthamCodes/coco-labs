@@ -1008,7 +1008,12 @@ def add_algorithms(spec: Dict, files: List[str]) -> Dict[str, str]:
 
 
 def _pool_run(p: Dict, workers: int, codes: Optional[Dict[str, str]] = None) -> List[Dict]:
-    codes = codes or {}
+    codes = dict(codes or {})
+    from . import exp_user
+    for d in p['runs']:   # R6.B2: an API built-in's source travels to the workers like a file
+        if d.get('code_sha256') and d['code_sha256'] not in codes and d['name'] != USER:
+            src = api_builtin_source(d['name'])
+            codes[exp_user.register(src)] = src
     if codes:
         # user code: str hashes (set order) must not depend on the process (ADR 0012)
         os.environ['PYTHONHASHSEED'] = '0'

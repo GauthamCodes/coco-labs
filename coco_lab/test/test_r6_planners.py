@@ -80,3 +80,15 @@ def test_ekf_scanmatch_tracks_from_a_known_start():
     r = ex.run_all(dict(p, runs=p['runs'][:1]))[0]
     assert r['deterministic'] and r['status'] != 'error'
     assert r['metrics']['mean_err_xy_m'] < 0.5
+
+
+def test_api_builtins_run_in_worker_processes():
+    """The pool's workers get the built-in's source (as an --algorithm file's): not 'no file'."""
+    spec = {'schema': ex.SCHEMA, 'world': 'coco_arena_v1', 'family': 'planning', 'seed': 1,
+            'algorithms': [{'name': 'theta_star'}, {'name': 'prm'}],
+            'scenarios': {'kind': 'suite', 'id': 'arena-nav-50', 'version': 1}}
+    p = ex.plan(spec)
+    p = dict(p, runs=[r for r in p['runs'] if r['scenario_index'] < 2])
+    got = ex._pool_run(p, 2)
+    assert [r['status'] for r in got].count('error') == 0, [r.get('error') for r in got]
+    assert [r['chain'] for r in got] == [r['chain'] for r in ex.run_all(p)]
