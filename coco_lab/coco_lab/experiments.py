@@ -963,6 +963,8 @@ def results_csv(p: Dict, records: List[Dict]) -> str:
     head = (['run', 'sweep_index'] + sweep_names + ['algorithm', 'name', 'scenario'])
     if fam == 'fulltask':
         head += ['game', 'round']
+    elif fam == 'multirobot':   # R6.B3: a fleet (each robot's start and goal, ';' between robots)
+        head += ['robots', 'starts', 'goals', 'seed']
     else:
         head += ['start_x', 'start_y', 'start_theta', 'goal_x', 'goal_y', 'start_zone',
                  'goal_zone', 'seed']
@@ -980,6 +982,11 @@ def results_csv(p: Dict, records: List[Dict]) -> str:
             row += [sc['game'], sc.get('round', sc.get('colour'))]
             if 'mode' in sc:
                 row[-1] = f'{sc["mode"]}_{sc["round"]}'
+        elif fam == 'multirobot':
+            row += [len(sc['robots']),
+                    ';'.join(' '.join(str(v) for v in rb['start']) for rb in sc['robots']),
+                    ';'.join(' '.join(str(v) for v in rb['goal']) for rb in sc['robots']),
+                    sc['seed']]
         else:
             row += [sc['start'][0], sc['start'][1], sc['start'][2], sc['goal'][0], sc['goal'][1],
                     sc.get('start_zone'), sc.get('goal_zone'), sc['seed']]

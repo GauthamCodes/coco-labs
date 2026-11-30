@@ -193,3 +193,19 @@ def test_multirobot_family_refuses_files_and_fidelity():
         ex.plan(dict(base, algorithms=[{'name': 'cbs'}],
                      scenarios={'kind': 'inline', 'scenarios': [{'id': 'a', 'seed': 1,
                                                                  'robots': AISLE[:1]}]}))
+
+
+def test_multirobot_export_has_a_row_per_run_with_its_fleet():
+    """Export a fleet experiment: results.csv names every robot's start and goal."""
+    spec = {'schema': ex.SCHEMA, 'world': 'coco_depot_v1', 'family': 'multirobot', 'seed': 1,
+            'algorithms': [{'name': 'independent'}],
+            'scenarios': {'kind': 'inline',
+                          'scenarios': [{'id': 'a', 'seed': 1, 'robots': AISLE}]},
+            'limits': {'max_ticks': 400}}
+    p = ex.plan(spec)
+    recs = ex.run_all(p)
+    csv = ex.results_csv(p, recs).splitlines()
+    assert len(csv) == 2 and 'starts' in csv[0]
+    assert csv[1].split(',')[csv[0].split(',').index('robots')] == '2'
+    files = ex.export(p, recs, {'machine': 'test'})
+    assert 'summary.json' in files and 'results.csv' in files
