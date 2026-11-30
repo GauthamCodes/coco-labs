@@ -35,7 +35,7 @@ stack. Live site: **<https://gauthamcodes.github.io/coco-labs/>** · repository:
   levels. From the public site, LIVE passed 11/11 steps in Chromium and in Firefox once the browser's local-network
   permission was allowed ([R5 results](v2/r5/R5_RESULTS.md)).
 
-## R6 (2026-11-28 to 2026-11-30; Part A, B1 and B2 merged and deployed; B3 in its PR)
+## R6 (2026-11-28 to 2026-11-30; closed: every part merged, deployed and smoke-tested live)
 
 - **Image trimmed 3.80 → 2.68 GB** (target ≤ 3.5 GB), with no feature dropped and every acceptance check passing:
   a `ros-core` runtime, headers, static libraries and docs removed, one flattened layer
@@ -83,5 +83,5 @@ stack. Live site: **<https://gauthamcodes.github.io/coco-labs/>** · repository:
 
 ## What's next
 
-R6 closes when B3 ships. After it: README's next milestone. Prompt and progress:
+R6 is closed. Next: README's next milestone. Prompt and progress:
 [R6_PROMPT.md](v2/r6/R6_PROMPT.md), [R6_STATUS.md](v2/r6/R6_STATUS.md).

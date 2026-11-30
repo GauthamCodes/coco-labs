@@ -1,7 +1,8 @@
 # R6 status — R5 follow-ups, then Fidelity, more algorithms, multi-robot
 
 Prompt: [R6_PROMPT.md](R6_PROMPT.md). Worktree `~/coco_labs_ws/worktrees/r6`, branch `v2/r6` (from main `63a97f6`).
-Resume: *Continue COCO Lab R6: read docs/v2/r6/R6_PROMPT.md and R6_STATUS.md, then carry on.*
+**R6 CLOSED 2026-11-30**: Part A (2 PRs), B1, B2 and B3 each merged under the gate, deployed and smoke-tested live.
+Next: README's next milestone (not started; nothing inferred). Open questions for Gautham: below, "Questions".
 
 ## Gautham's decisions, 2026-11-28 (R5 follow-ups)
 
@@ -47,6 +48,7 @@ Resume: *Continue COCO Lab R6: read docs/v2/r6/R6_PROMPT.md and R6_STATUS.md, th
 | B2 algorithms | **done**: RRT, RRT*, PRM, Hybrid-A* (Dubins), Theta* (Gautham's entry), EKF + scan matching (a tracker); reference tests; COCO-Bench baselines (negative results kept) | [B2_ALGORITHMS.md](B2_ALGORITHMS.md) |
 | **B2 shipped** | PR #50 merged `38a56cc` (exact head `0c94874`: every check green; local suites at `02d8044` all pass, 3-engine determinism unchanged; CI's paper check caught a would-be broken 'Reproduce this paper' link, fixed in 0c94874; browser: six planners 30/30 in Pyodide workers); deploy run 46430025640; live smoke **PASS 8/8** | [data/b2_smoke/](data/b2_smoke/), [data/b2/](data/b2/) |
 | B3 multi-robot | **done** (MODEL): MAPF (independent, prioritised, CBS), fleet, multi-depot-30 + baselines, Workbench, Fleet view (Compare, Free Drive), Learn; browser e2e PASS in Chromium and Firefox | [B3_MULTIROBOT.md](B3_MULTIROBOT.md) |
+| **B3 shipped** | PR #51 merged `e926399` (exact head `636037c`: every check green incl. WebKit determinism and the paper; local suites on the merged B3, the one failure (a text pin my merge reordered) fixed in 636037c; Fleet e2e Chromium + Firefox PASS); deploy run 46464447362; live smoke **PASS 8/8**; live Fleet view: 30 scenarios, Free Drive moves robot_1 1.50 m, MODEL badge, no page error | [data/b3_smoke/](data/b3_smoke/) |
 
 ## A1 · image size
 
@@ -201,3 +203,16 @@ limit (arena-nav-50/mcl_augmented, 3,615 s). Longest successful job: depot-nav-1
 job-minutes, 69 min wall (20 at a time). Budget lowered to 100 CPU-minutes; the cancelled entry re-run alone (run 46158203548, `only`): **passed in 30.7 min**
 on a 4-CPU runner — sample 0.18, 9 public + 3 held-out runs re-run, all matching; the entry rewritten from its
 records equals the committed one.
+
+## Questions for Gautham (R6 close)
+
+1. **Re-verify coverage.** 27 of 84 leaderboard entries re-verify a deterministic sample of their runs so each job
+   fits one hour (100 CPU-minutes). Full coverage would need longer jobs or sharding past GitHub's 256-job matrix
+   limit. Keep sampling, or pay for longer runs?
+2. **The paper** now names the multi-robot suite and the active localisation suites (counts regenerated; nothing
+   submitted). Still not submitted, as before: your call.
+3. **foxglove allowlist**: the upstream draft fix exists; the ready-to-paste report is
+   [UPSTREAM_foxglove_issue.md](UPSTREAM_foxglove_issue.md) if you want to comment on it.
+4. **Multi-robot next**: LIVE multi-robot (ROS 2 namespaces in Gazebo) was out of scope; the 3D SIM view still
+   draws one robot (the Fleet view has the namespaced TF display). Either is a future milestone if wanted.
+5. **Real phone**: not connected this session; every phone result here is emulated (viewport only).
