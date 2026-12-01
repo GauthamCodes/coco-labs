@@ -17,7 +17,7 @@ import { LiveClient, type ConnState } from '../live/client';
 import { isZero, keysVelocity, KEYS, stickVelocity, type Velocity } from '../live/drive';
 import { loadFrameDecoder, type DecodedFrame } from '../live/frame';
 import {
-  autonomousLabel, controlHolder, fallbackWarning, idleLine, liveLabel, localisationNote, overriding, refusalWords, role, searchLine,
+  autonomousLabel, controlHolder, fallbackWarning, idleLine, isLocal, liveLabel, localisationNote, overriding, refusalWords, role, searchLine,
   sourceWords,
 } from '../live/labels';
 import { draw, gridImage, toCanvas, toMap, type View } from '../live/mapdraw';
@@ -58,7 +58,7 @@ function initialTarget(): { url: string; explicit: boolean } {
   return q && /^wss?:\/\//.test(q) ? { url: q, explicit: true } : { url: DEFAULT_URL, explicit: false };
 }
 
-export function LiveView({ onLabel }: { onLabel(text: string): void }) {
+export function LiveView({ onLabel, onLocal }: { onLabel(text: string): void; onLocal?(local: boolean): void }) {
   const [target] = useState(initialTarget);
   const [url, setUrl] = useState(target.url);
   const [explicit, setExplicit] = useState(target.explicit);
@@ -80,7 +80,7 @@ export function LiveView({ onLabel }: { onLabel(text: string): void }) {
   const camera = useRef<HTMLCanvasElement | null>(null);
   const uiMode = useRef<'teleop' | 'auto' | 'stop' | null>(null);
 
-  useEffect(() => { onLabel(liveLabel(url)); }, [url, onLabel]);
+  useEffect(() => { onLabel(liveLabel(url)); onLocal?.(isLocal(url)); }, [url, onLabel, onLocal]);
   const connectTo = useCallback((ws: string) => { setUrl(ws); setExplicit(true); setAttempt((n) => n + 1); }, []);
 
   // ── connection ───────────────────────────────────────────────────────
@@ -466,7 +466,7 @@ function LiveStatus({ onJoin, current, connected }: { onJoin(ws: string): void; 
         <button type="button" className="seg-btn" data-testid="live-join" onClick={() => onJoin(remote)}>Watch</button>
       )}
       {!words.live && (
-        <span data-testid="live-fallback-links"> Meanwhile: <a href={import.meta.env.BASE_URL}>Replay recorded runs</a>
+        <span data-testid="live-fallback-links"> Meanwhile: <a href={`${import.meta.env.BASE_URL}?view=research`}>Replay recorded runs</a>
           {' · '}<a href={DOCKER_QUICKSTART_URL} target="_blank" rel="noreferrer">run COCO yourself (Docker quickstart)</a>.</span>
       )}
     </div>

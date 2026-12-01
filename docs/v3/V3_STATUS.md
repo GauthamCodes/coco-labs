@@ -28,7 +28,7 @@ No simulator, Isaac, FR3 or franka_ws process; disk 13 GB free; load 0.6.
 | A1 independent audit (fresh subagent, live site, 4 personas, desktop + emulated phone) | **done**: 30 defects (4 P0, 15 P1, 11 P2) | [AUDIT.md](AUDIT.md) |
 | A2 fix P0/P1 | **done** except A-P1-9 (Part B's site map): all 4 P0, 14 of 15 P1, P2s 1, 2, 5, 6, 8 | below |
 | **Part A shipped** | PR #53 merged `4a3629e` (exact head `0156e02`, every check green after two network-failure reruns: archive.ubuntu.com errors, ROS setup timeouts); deploy run 46682317464; live smoke **PASS 8/8** | [data/a_smoke/](data/a_smoke/) |
-| A3 re-audit (fresh subagent) | pending | — |
+| A3 re-audit (fresh subagent) | **done** on the live site after #55: **4 P0, 5 P1, 19 P2**, all P0/P1 new or newly exposed; every P0 and P1 **fixed** and checked in a browser (15/15, V3.23); P2s 6, 9, 10, 11, 12, 13, 16, 17 (part) fixed, the rest listed below | [AUDIT2.md](AUDIT2.md), [data/reaudit_fixes/](data/reaudit_fixes/reaudit_probe.json) |
 | B design language, site map, onboarding | **done**: Fleet merged into the Workbench (`?view=fleet` still works), the Live page uses the site's top bar, one page-title pattern, the first-visit welcome (3 steps, non-modal, remembered); A-P1-9 closed. Shipped in PR #54 (merged `fd3160c`; deploy run 46718614107; live smoke **PASS 8/8**) | [data/b_welcome](data/b_welcome/), [data/b_smoke54](data/b_smoke54/) |
 | B multi-robot in the 3D SIM | **done**: 4 robots, each in its own colour (namespaced TF, footprint, plan). Emulated Nothing Phone (1) landscape, 4× CPU, default tier: 60 fps median, min 59.9; desktop 60 (the laptop's GPU, not a phone's). PR #54 | [data/b_sim3d](data/b_sim3d/) |
 | B performance re-check | **done**: title-critical JS +14.6 % vs M5 (311,452 B) → **fixed** to 282,716 B (+4.0 %). Model ready, PLAY-ready, Play fps and the Studio run show no regression ≥ 10 %. Title-visible since G1 is not established like for like (see README). V3.15, PR #55 | [data/b_perf](data/b_perf/README.md) |
@@ -97,3 +97,53 @@ CI before any push ([data/packages_round/](data/packages_round/)).
 - **A-P1-12** Compare's result cards stack on narrow screens (no overflow at 412 px); **A-P1-14** the Studio's
   tables scroll inside their panel (the page is 412 px wide).
 All emulation (viewport and touch), not a phone.
+
+## A3 · the re-audit (2026-12-02)
+
+A second fresh agent, given only the live URL and the brief (no earlier findings), on the site after PR #55
+(build `4f1375f1…`): **4 P0, 5 P1, 19 P2** ([AUDIT2.md](AUDIT2.md)). Every persona goal reached at every size except
+STOP in portrait (R-P0-1). The phone sizes are emulation on the laptop (RTX 4050), not a phone.
+
+**Time per persona, before (audit 1, build `e69fe506`) → after (audit 2, build `4f1375f1`)**, script times, s:
+
+| Goal | Desktop | Emulated landscape | Emulated portrait |
+| --- | --- | --- | --- |
+| 1. PLAY → COCO moving | 6.6 → 7.7 | 6.9 → 8.0 | not reached → **8.5** |
+| 2a. Explorer, Module 1, Check passed | 23.3 → 15.7 | 23.7 → 15.7 | 23.0 → 15.3 |
+| 2b. Builder heuristic, Check passed | 18.3 → 20.7 | not run → 21.1 | 18.1 → 20.8 |
+| 3. Researcher: 200 runs → reproduced from the link | 95.8 → 115.3 | 171.5 → 172.7 | 168.7 → 173.7 |
+| 4a. Studio → Export as ROS 2 package | 7.9 → 6.3 | 9.6 → 7.5 | 11.9 → 6.2 |
+| 4b. LIVE: connect, drive, goal + GO, STOP | reached → reached (STOP at 18.5) | goal not reached → **reached** (20.8) | not reached → reached except **STOP** (R-P0-1, fixed since) |
+| 4c. World editor → package | 10.0 → 7.0 | 7.5 → 6.6 | 8.3 → 6.5 |
+
+Differences of a few seconds are within these scripts' run-to-run spread (the auditors' scripts differ, and the
+laptop was in use); the changes that matter are the goals now reached.
+
+**Fixed (V3.23, checked by `lab_web/tools/v3/reaudit_probe.mjs`, 15/15):**
+- **R-P0-1** portrait STOP: the STOP layer was hidden in portrait (right while the rotate gate, with its own STOP,
+  covered it); "Play in portrait" now keeps it.
+- **R-P0-2** the Live Stack page's badge says **LIVE** (your container) or **REMOTE** (the scheduled demo), never MODEL.
+- **R-P0-3** "within 1e-15" → within the pre-registered 1e-4 (largest gap 1.08e-15), in the mission and the course.
+- **R-P0-4** the 60/60 vs 42/60 comparison now carries its evidence's caveat (a start/goal convention; snapped, stock
+  Nav2 found 60/60), in modules 1 and 10.
+- **R-P1-1** a bare `?view=` that neither this site nor v1-final had opens home; every v1-final view name still
+  reaches the archive (ADR 0003 unchanged for real old links; v1 links 50/50).
+- **R-P1-2** STOP words: the gateway (owner decision 3, tested) honours only the driver's STOP with a control code;
+  Play's Connect sheet said "STOP always works, code or not" and the image said "STOP needs no code": both now say
+  what the gateway does. Behaviour unchanged.
+- **R-P1-3** portrait HUD: title below the corner buttons, gauge above the bottom row, banner and telemetry wrap.
+- **R-P1-4** the tutorial card sits at the top, lets taps and drags through, with NEXT and SKIP.
+- **R-P1-5** "What is real here" lists LIVE; STACK is "a simulation", not "the real ROS 2 stack".
+
+**P2s fixed:** 6 (the Fleet gutter, fixed in #56; the 3D view now frames the whole fleet), 9 (a note: statistics
+shown to 4 significant figures, the export has exact values), 10 (NavFn's default: INFERENCE, read from source), 11
+("real" → what it is, on 6 pages), 12 (the V key's label), 13 (the student guide), 16 (the Studio's evidence path is a
+link), 17 (the Live page heading and its "Replay recorded runs" link; its intro text is listed).
+
+**P2s listed, not fixed:** 2 (some views and Workbench tabs still have the plain "COCO Lab" title), 1 (the onboarding card is translucent over the landscape title), 3 (home has no nav bar;
+Recordings is its own view: a design change, not polish), 4 (the Play chooser clips in portrait; Free Drive's title
+is not a link), 5 (Compare's pane label overlaps the map in portrait), 7 (the Check table scrolls sideways in
+portrait with no hint), 8 (code editor gutter on phones), 14 (benchmark version words v0/v1), 15 (home card subtitles
+hidden in landscape), 17 (the Live page intro still describes the scheduled demo), 18 (SIM's default camera in the
+Depot shows frames but little else), 19 (the control code is not masked as it is typed: it is shown so a visitor can
+check what they typed; the code is per container and local).

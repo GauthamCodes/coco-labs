@@ -1,0 +1,131 @@
+{
+ "site": "http://127.0.0.1:8773/coco-labs/",
+ "checks": {
+  "R-P0-1 portrait STOP visible": {
+   "ok": true,
+   "detail": {
+    "x": 316,
+    "y": 705,
+    "width": 68,
+    "height": 68
+   }
+  },
+  "R-P1-3 gauge clear of AUTO and CAM": {
+   "ok": true,
+   "detail": {
+    "gauge": {
+     "x": 131,
+     "y": 623,
+     "width": 150,
+     "height": 96
+    },
+    "auto": {
+     "x": 228,
+     "y": 835,
+     "width": 56,
+     "height": 56
+    },
+    "cam": {
+     "x": 238,
+     "y": 767,
+     "width": 56,
+     "height": 56
+    }
+   }
+  },
+  "R-P1-3 title clear of the corner buttons": {
+   "ok": true,
+   "detail": {
+    "pill": {
+     "x": 106.59375,
+     "y": 132,
+     "width": 198.8125,
+     "height": 31
+    },
+    "top": {
+     "x": 117.828125,
+     "y": 12,
+     "width": 282.171875,
+     "height": 44
+    }
+   }
+  },
+  "R-P1-3 tutorial card clear of the title": {
+   "ok": true,
+   "detail": {
+    "tut": {
+     "x": 44,
+     "y": 184,
+     "width": 324,
+     "height": 127.09375
+    },
+    "pill": {
+     "x": 106.59375,
+     "y": 132,
+     "width": 198.8125,
+     "height": 31
+    }
+   }
+  },
+  "R-P1-3 telemetry inside the screen": {
+   "ok": true,
+   "detail": {
+    "x": 8,
+    "y": 884,
+    "width": 396,
+    "height": 26
+   }
+  },
+  "R-P1-3 STOP clear of GRAB, AUTO, CAM": {
+   "ok": true,
+   "detail": {
+    "x": 316,
+    "y": 705,
+    "width": 68,
+    "height": 68
+   }
+  },
+  "R-P1-4 card in the top third": {
+   "ok": true,
+   "detail": {
+    "x": 486,
+    "y": 165,
+    "width": 308,
+    "height": 150.875
+   }
+  },
+  "R-P1-4 a floor click under the card reaches the game (goal UI)": {
+   "ok": true,
+   "detail": null
+  },
+  "R-P1-4 NEXT button": {
+   "ok": true,
+   "detail": 1
+  },
+  "R-P0-2 Live page badge LIVE (local)": {
+   "ok": true,
+   "detail": "LIVE"
+  },
+  "R-P1-1 unknown bare view opens home": {
+   "ok": true,
+   "detail": "http://127.0.0.1:8773/coco-labs/?view=nonexistent"
+  },
+  "R-P1-5 What is real here lists LIVE, STACK is a simulation": {
+   "ok": true,
+   "detail": "WHAT IS REAL HERE\n\nMODEL · in your browser: a model of COCO's ROS 2 stack (Play, Compare). Its topic names, frames and message shapes mirror the real stack — you can even save a run as a rosbag2 file — but the browser does not run ROS 2. COCO is a kinematic model: no physics engine.\n\nSTACK · recorded: COCO's full ROS 2 stack (Nav2, MoveIt) driving COCO in Gazebo Harmonic, a simulation (Workbench ›"
+  },
+  "R-P0-3 no \"within 1e-15\"": {
+   "ok": true,
+   "detail": null
+  },
+  "R-P0-4 the 42/60 caveat is stated": {
+   "ok": true,
+   "detail": null
+  },
+  "R-P1-2 Connect sheet: driver STOP, not \"code or not\"": {
+   "ok": true,
+   "detail": null
+  }
+ },
+ "pass": true
+}

@@ -17,15 +17,17 @@ import { ModeNav } from './ModeNav';
 export function LiveApp() {
   useEffect(() => { document.title = 'Live Stack · COCO Lab'; }, []);
   const [liveText, setLiveText] = useState('Live Stack (simulated) — local');
+  // V3 (re-audit R-P0-2): the badge says what this page shows: your own container (LIVE) or the scheduled demo (REMOTE)
+  const [local, setLocal] = useState(true);
   return (
     <div className="app">
       {/* V3 (audit A-P1-9): the site's one top bar; this page is About's "Live Stack" */}
-      <ModeNav current="about" evidence="MODEL" />
+      <ModeNav current="about" evidence={local ? 'LIVE' : 'REMOTE'} />
       <header className="top">
-        <h1>Live Stack <span className="sub">COCO's ROS 2 stack, connected</span></h1>
+        <h1>Live Stack <span className="sub">COCO's ROS 2 stack in Gazebo</span></h1>
         <span className="mode-badge mode-live" data-testid="mode-badge">{liveText}</span>
       </header>
-      <LiveView onLabel={setLiveText} />
+      <LiveView onLabel={setLiveText} onLocal={setLocal} />
     </div>
   );
 }

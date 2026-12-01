@@ -45,9 +45,17 @@ describe('routing (M2.10: v1 lab views retired, every v1 URL keeps working)', ()
 
   it('forwards a deep link into a v1 lab to the archive, query intact', () => {
     for (const q of ['?view=localise&loc=exhibits', '?view=map&scene=map_loop', '?view=move&move=replan', '?view=search&search=matrix',
-      '?view=map&map=real', '?view=exhibit', '?view=nonsense', '?view=toString', '?view=constructor']) {
+      '?view=map&map=real', '?view=exhibit', '?view=nonsense&scene=x']) {
       expect(route(q, 'arena'), q).toEqual({ redirect: `v1/${q}` });
     }
+  });
+
+  it('opens home for a bare view neither this site nor v1 ever had (V3, re-audit R-P1-1)', () => {
+    for (const q of ['?view=nonsense', '?view=nonexistent', '?view=toString', '?view=constructor', '?view=__proto__']) {
+      expect(route(q, 'arena'), q).toEqual({ app: 'title' });
+    }
+    // v1-final's own view names still reach the archive (or their Learn mission)
+    for (const q of ['?view=lab', '?view=exhibit']) expect(route(q, 'arena'), q).toEqual({ redirect: `v1/${q}` });
   });
 
   it('opens an unchanged Lab 1 bundle as its converted run', () => {

@@ -115,7 +115,7 @@ try {
   await hold(500);
   const fb = await p.getByTestId('fleet-sim3d').boundingBox();
   await p.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2);
-  for (let i = 0; i < 10; i++) { await p.mouse.wheel(0, 100); await hold(120); }   // 10 × 10 % out: the whole aisle
+  for (let i = 0; i < 2; i++) { await p.mouse.wheel(0, 100); await hold(120); }   // the default frame holds the fleet (V3 R-P2-6); 2 × 10 % out
   mark('fleet');
   await key('KeyW', 2500);   // robot_1 is the visitor's: drive it a little
   await hold(10000);

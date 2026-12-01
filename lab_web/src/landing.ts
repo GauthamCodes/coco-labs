@@ -39,6 +39,9 @@ const PASSIVE = new Set(['perf']);
 /** What a Lab 1 link may carry and still name its bundle unchanged. */
 const PLAIN_LAB1 = new Set(['bundle', 'v', 'h', 'view', 'perf']);
 
+/** The view names v1-final's own code read (`view=lab` was its Plan state; anything else fell back to it). */
+export const V1_VIEWS: ReadonlySet<string> = new Set(['plan', 'lab', 'localise', 'map', 'search', 'move', 'exhibit', 'live']);
+
 /** The v1 archive with the query intact. */
 export const toV1 = (search: string): Route => ({ redirect: `v1/${search}` });
 
@@ -77,6 +80,9 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   if (view !== null) {
     const extra = [...q.keys()].filter((k) => k !== 'view' && !PASSIVE.has(k));
     const mission = Object.hasOwn(MISSION_FOR_VIEW, view) ? MISSION_FOR_VIEW[view] : undefined;
+    // V3 (re-audit R-P1-1): a bare view that neither this site nor v1 ever had opens the home page, not the
+    // archive (v1-final read only these view names; ADR 0003's old links all keep their home)
+    if (!V1_VIEWS.has(view) && extra.length === 0) return { app: 'title' };
     return mission && extra.length === 0 ? { redirect: `?view=learn&mission=${mission}` } : toV1(search);
   }
   // Arena-only parameters (its links always add view=arena; a hand-trimmed one still works)

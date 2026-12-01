@@ -88,7 +88,7 @@ export class FleetSim3D {
     if (!p) return;
     this.centre.set(p.x, p.y, 0);
     // close in once; after that the visitor's own zoom stands
-    if (!this.framed) { this.dist = Math.min(this.dist, 9); this.framed = true; }
+    if (!this.framed) { this.dist = Math.min(this.dist, 20); this.framed = true; }   // V3 (re-audit R-P2-6): the whole fleet in frame
   }
   private framed = false;
 

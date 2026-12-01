@@ -222,7 +222,7 @@ function ModeSelect() {
           <div className="opts"><a data-testid="mode-fetch-rush" href={withPlanner(`${BASE}?view=play&game=fetch_rush&seed=${seed}`)} onClick={go('phone')}>PLAY · 2 ORDERS</a>
             <a data-testid="mode-fetch-rush-full" href={withPlanner(`${BASE}?view=play&game=fetch_rush&seed=${seed}&mode=full`)} onClick={go('full')}>FULL SHIFT · 3</a>
             {ghostFor(ghosts, FETCH_RUSH_RULES, 'phone', seed) && <a data-testid="mode-race-nav2" className="race" href={`${BASE}?view=play&game=fetch_rush&seed=${seed}&race=nav2`}
-              onClick={(e) => { e.preventDefault(); navigate(`${BASE}?view=play&game=fetch_rush&seed=${seed}&race=nav2`); }}>RACE NAV2 · REAL ROS 2 RECORDING</a>}</div>
+              onClick={(e) => { e.preventDefault(); navigate(`${BASE}?view=play&game=fetch_rush&seed=${seed}&race=nav2`); }}>RACE NAV2 · A RECORDED ROS 2 RUN IN GAZEBO</a>}</div>
         </div>;
       })}
       <ColourCard planner={planner} art={art('0% 0%')} ghosts={ghosts} />
@@ -256,7 +256,7 @@ function ColourCard({ planner, art, ghosts }: { planner: PlayPlanner; art: CSSPr
         onClick={(e) => { e.preventDefault(); navigate(href); }}><b>{c.label}</b> · {c.mm} mm{best !== null && <i className="st"> {starText(best)}</i>}</a>;
     })}</div>
     {FETCH_COLOURS.some((c) => ghostForColour(ghosts, FETCH_COLOUR_RULES, c.id)) && <div className="opts"><a data-testid="mode-race-nav2-colour" className="race" href={raceHref}
-      onClick={(e) => { e.preventDefault(); navigate(raceHref); }}>RACE NAV2 · REAL ROS 2 RECORDING</a></div>}
+      onClick={(e) => { e.preventDefault(); navigate(raceHref); }}>RACE NAV2 · A RECORDED ROS 2 RUN IN GAZEBO</a></div>}
     <p className="src">As COCO's first Gazebo fetch: four rods, one per colour.</p>
   </div>;
 }
@@ -270,7 +270,7 @@ function ColourChoice({ planner, race }: { planner: PlayPlanner; race: boolean }
   const shown = race ? FETCH_COLOURS.filter((c) => ghostForColour(ghosts, FETCH_COLOUR_RULES, c.id)) : FETCH_COLOURS;
   return <main className="g1 g1-screen" data-testid="colour-choice" data-ready="true" style={{ position: 'fixed', overflow: 'auto' }}>
     <a className="g1-icon g1-glass" href={`${BASE}?view=play`} aria-label="Back to the games" style={{ position: 'absolute', left: 'calc(12px + env(safe-area-inset-left))', top: 'calc(12px + env(safe-area-inset-top))', color: 'inherit' }}><ArrowLeft size={20} /></a>
-    <div className="g1-eyebrow">{race ? 'RACE NAV2 · REAL ROS 2 RECORDING · CHOOSE THE ROD' : 'FETCH BY COLOUR · CHOOSE THE ROD'}</div>
+    <div className="g1-eyebrow">{race ? 'RACE NAV2 · A RECORDED ROS 2 RUN IN GAZEBO · CHOOSE THE ROD' : 'FETCH BY COLOUR · CHOOSE THE ROD'}</div>
     <nav className="g2-colour-chips big" aria-label="Choose the rod's colour">{shown.map((c) => {
       const href = race ? `${colourHref(BASE, c.id)}&race=nav2` : colourHref(BASE, c.id, planner);
       return <a key={c.id} data-testid={`choose-colour-${c.id}`} data-colour={c.id} href={href} onClick={(e) => { e.preventDefault(); navigate(href); }}><b>{c.label}</b> · {c.mm} mm</a>;

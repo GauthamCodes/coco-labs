@@ -14,7 +14,8 @@ import '../shell/shell.css';
 const BASE = import.meta.env.BASE_URL;
 
 export type ModeId = 'learn' | 'play' | 'sandbox' | 'casefiles' | 'compare' | 'research' | 'workbench' | 'about';
-export type Evidence = 'MODEL' | 'STACK';
+// V3 (re-audit R-P0-2): LIVE and REMOTE for the Live Stack page (additive)
+export type Evidence = 'MODEL' | 'STACK' | 'LIVE' | 'REMOTE';
 
 export const MODES: { id: ModeId; label: string; href: string }[] = [
   { id: 'play', label: 'Play', href: '?view=play' },
@@ -27,6 +28,8 @@ export const MODES: { id: ModeId; label: string; href: string }[] = [
 export const EVIDENCE_MEANING: Record<Evidence, string> = {
   MODEL: 'A model in your browser: coco_lab, not the robot and not Gazebo',
   STACK: 'Recorded from the full ROS 2 stack in Gazebo (simulation); no physical robot exists',
+  LIVE: 'COCO\'s ROS 2 stack in Gazebo, running now in your own container (a simulation); no physical robot exists',
+  REMOTE: 'COCO\'s ROS 2 stack in Gazebo, running on a server and controlled over the network (a simulation)',
 };
 
 export function EvidenceBadge({ evidence }: { evidence: Evidence }) {

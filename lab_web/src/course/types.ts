@@ -16,7 +16,7 @@ export const TRACKS: { id: Track; title: string; blurb: string; phone: string }[
 export const STEPS = ['predict', 'observe', 'explain', 'try', 'check', 'ros2'] as const;
 export type Step = typeof STEPS[number];
 export const STEP_TITLE: Record<Step, string> = {
-  predict: 'Predict', observe: 'Observe', explain: 'Explain', try: 'Try', check: 'Check', ros2: 'In real ROS 2',
+  predict: 'Predict', observe: 'Observe', explain: 'Explain', try: 'Try', check: 'Check', ros2: 'In ROS 2',
 };
 
 export interface Claim { id: string; label: string; text: string; evidence?: string[]; resolved: string[] }

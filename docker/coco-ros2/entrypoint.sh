@@ -191,7 +191,8 @@ run_stack() {
   # teleop input and mode, /goal_pose, the arm and gripper trajectories): never the wheels.
   # Remote mode needs code access (platform_server refuses an open remote session): `docker -p`
   # publishes the port on every interface, so without a code anyone on the same network could drive.
-  # The code (a CSPRNG, coco_web/control.py) is printed below; STOP needs no code, from any client.
+  # The code (a CSPRNG, coco_web/control.py) is printed below. With code access only the DRIVER's STOP is
+  # honoured (owner decision 3: a watcher's STOP is refused; coco_web/test/test_control.py); Ctrl+C stops all.
   # Idle 30 min (coco_web's default 60 s is for shared remote demos: in a visitor's OWN container a minute
   # without input ended the session and latched STOP, measured on the laptop 2026-11-27); STOP still ends it.
   # R6.A3: the level's world_to_map, so robot.truth is in THIS level's map frame (the gateway's default is the
@@ -232,7 +233,7 @@ run_stack() {
   [ -n "$code_msg" ] || fail "the control gateway gave no control code" gateway.log
   echo "${code_msg#control code }" > "$LOGS/control_code"
   chmod 0600 "$LOGS/control_code"
-  say "CONTROL CODE: ${code_msg#control code } -- type it on the website to drive (STOP needs no code)"
+  say "CONTROL CODE: ${code_msg#control code } -- type it on the website to drive; the driver's STOP always works (Ctrl+C here stops everything)"
   say "READY: Nav2 active on ${LEVEL_ID}; connect to ws://localhost:${PORT} (topics) and ws://localhost:${GW_PORT}/ws (control)"
 
   # Hold the container on the stack: if any part exits, say which and stop the rest.

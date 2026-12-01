@@ -22,11 +22,12 @@ export function LiveConnect(p: LiveConnectProps) {
   const [code, setCode] = useState('');
   return <section className="g1-sheet g1-glass r5-live" role="dialog" aria-label="Connect to ROS 2" data-testid="r5-live-sheet">
     <h3>CONNECT TO ROS 2 <small>{p.on ? 'LIVE' : 'MODEL'}</small></h3>
-    <p>Run COCO's real ROS 2 stack (Jazzy, Nav2, Gazebo, headless) on your computer, then connect. It is a simulation in
+    <p>Run COCO's full ROS 2 stack (Jazzy, Nav2, Gazebo, headless) on your computer, then connect. It is a simulation in
       Gazebo, labelled <b>LIVE</b> while it runs; no physical robot exists.</p>
     <pre className="r5-cmd" data-testid="r5-docker-command">{DOCKER_COMMAND}</pre>
     <p className="r5-note">This page is the {p.level}: start the container with the same level. When it is ready its log
-      prints <code>CONTROL CODE: …</code>; enter it to drive. STOP always works, code or not.</p>
+      prints <code>CONTROL CODE: …</code>; enter it to drive. With the code you are the driver and your STOP always
+      works; without it you only watch (a watcher's STOP is refused). <kbd>Ctrl+C</kbd> in the container's terminal stops everything.</p>
     {window.location.protocol === 'https:' && !isLocalHost(window.location.hostname) && <p className="r5-note" data-testid="r5-live-lna">Your browser may ask whether
       this site may connect to devices on your local network: choose <b>Allow</b>. Chrome and Firefox ask before a website can reach
       localhost, where the container runs.</p>}

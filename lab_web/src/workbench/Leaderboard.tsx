@@ -72,7 +72,7 @@ export function LeaderboardTab() {
       </ol>
       <p><a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>The full guide (CONTRIBUTING)</a> · <a href={`${REPO_BLOB_URL}docs/bench/v1/README.md`}>Suite datasheets</a></p>
     </details>
-    <p className="wb-note">Every entry was re-run by the verifier (verifier {idx.verifier}) on the suite’s public scenarios and on held-out ones, each run twice for determinism. Ranked by deterministic metrics only; compute time is per device and never ranks. MODEL evidence (COCO Lab’s kinematic model); STACK results (real ROS 2 in Gazebo + Nav2) appear where an entry has them. <a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>How to submit</a></p>
+    <p className="wb-note">Every entry was re-run by the verifier (verifier {idx.verifier}) on the suite’s public scenarios and on held-out ones, each run twice for determinism. Ranked by deterministic metrics only; compute time is per device and never ranks. MODEL evidence (COCO Lab’s kinematic model); STACK results (ROS 2 with Nav2 in Gazebo, a simulation) appear where an entry has them. <a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>How to submit</a></p>
     {Object.entries(idx.boards).map(([board, entries]) => {
       const [suite, fam] = board.split(':');
       const cols = headline(fam);

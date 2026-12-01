@@ -40,7 +40,7 @@ export function NoWebGLLinks() {
   const link = { color: '#93C5FD' };
   return <ul data-testid="no-webgl-links" style={{ margin: '8px 0', paddingLeft: 20, lineHeight: 1.6 }}>
     <li><a href={`${BASE}?view=compare`} style={link}>Compare</a>: the algorithms' results and numbers (the map is not drawn without WebGL).</li>
-    <li><a href={`${BASE}?view=research`} style={link}>Recordings</a>: the real ROS 2 (STACK) recordings and Case Files.</li>
+    <li><a href={`${BASE}?view=research`} style={link}>Recordings</a>: the ROS 2 in Gazebo (STACK) recordings and Case Files.</li>
   </ul>;
 }
 

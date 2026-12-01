@@ -154,7 +154,7 @@ export function WorkbenchApp() {
   return <main className="wb" data-testid="workbench">
     <ModeNav current="workbench" evidence="MODEL" />
     <header className="wb-head"><p className="eyebrow">WORKBENCH</p><h1>Run it yourself.</h1>
-      <p>Every experiment runs the model in your browser and gives the same counts on every run and every browser (hash-verified), so any result can be shared as a link and checked by anyone. MODEL results; real Gazebo + Nav2 recordings are under Recordings.</p>
+      <p>Every experiment runs the model in your browser and gives the same counts on every run and every browser (hash-verified), so any result can be shared as a link and checked by anyone. MODEL results; recordings of Nav2 in Gazebo (simulations) are under Recordings.</p>
       <WorkbenchTabs current={tab} /></header>
     {tab === 'studio' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the Algorithm Studio…</p>}><StudioTab /></Suspense>
       : tab === 'editor' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the world editor…</p>}><WorldEditor /></Suspense>

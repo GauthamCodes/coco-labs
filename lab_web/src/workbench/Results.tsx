@@ -72,7 +72,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick }: {
 
   return <section className="wb-results" aria-label="Results">
     <h2>{spec.title || 'Experiment'} <small className="wb-muted">· {FAMILY_LABEL[family]} · {records.length} of {plan.n_runs} runs</small></h2>
-    <p className="wb-muted">Success means {SUCCESS_MEANS[family]}. Counts are model outputs (MODEL · kinematic) and need no device; compute time is wall time on this device.
+    <p className="wb-muted">Success means {SUCCESS_MEANS[family]}. Counts are model outputs (MODEL · kinematic) and need no device; compute time is wall time on this device. Non-integer statistics are shown to 4 significant figures; the export (summary.json) has the exact values.
       {plan.scenario_info.kind === 'sampled' && ` Scenario draws rejected: ${plan.scenario_info.rejected_unreachable} unreachable, ${plan.scenario_info.rejected_separation} too close (reported, not hidden).`}</p>
     {spec.fidelity && <p className="wb-fidelity-chip" data-testid="wb-fidelity-chip" role="note"><b>Fidelity knobs on:</b> {fidelityText(spec.fidelity)} (MODEL; these runs are not comparable with runs without them)</p>}
 
