@@ -29,10 +29,11 @@ No simulator, Isaac, FR3 or franka_ws process; disk 13 GB free; load 0.6.
 | A2 fix P0/P1 | **done** except A-P1-9 (Part B's site map): all 4 P0, 14 of 15 P1, P2s 1, 2, 5, 6, 8 | below |
 | **Part A shipped** | PR #53 merged `4a3629e` (exact head `0156e02`, every check green after two network-failure reruns: archive.ubuntu.com errors, ROS setup timeouts); deploy run 46682317464; live smoke **PASS 8/8** | [data/a_smoke/](data/a_smoke/) |
 | A3 re-audit (fresh subagent) | pending | — |
-| B design language, site map, onboarding | pending | — |
-| B multi-robot in the 3D SIM | pending | — |
-| B performance re-check | pending | — |
-| B user docs | pending | — |
+| B design language, site map, onboarding | **done**: Fleet merged into the Workbench (`?view=fleet` still works), the Live page uses the site's top bar, one page-title pattern, the first-visit welcome (3 steps, non-modal, remembered); A-P1-9 closed. Shipped in PR #54 (merged `fd3160c`) | [data/b_welcome](data/b_welcome/) |
+| B multi-robot in the 3D SIM | **done**: 4 robots, each in its own colour (namespaced TF, footprint, plan). Emulated Nothing Phone (1) landscape, 4× CPU, default tier: 60 fps median, min 59.9; desktop 60 (the laptop's GPU, not a phone's). PR #54 | [data/b_sim3d](data/b_sim3d/) |
+| B performance re-check | **done**: title-critical JS +14.6 % vs M5 (311,452 B) → **fixed** to 282,716 B (+4.0 %). Model ready, PLAY-ready, Play fps and the Studio run show no regression ≥ 10 %. Title-visible since G1 is not established like for like (see README). V3.15, PR #55 | [data/b_perf](data/b_perf/README.md) |
+| B user docs | **done**: docs/guide/ (4 personas, 4 reference pages, 6 screenshots from the build) and About's Guide section in the site. V3.16, PR #55 | [../guide](../guide/README.md), [screens/b_guide](screens/b_guide/) |
+| B remaining P2s | **fixed** (V3.17, PR #55): P2-4 (the column), P2-6 (Greedy label), P2-8 (gutter), P2-9, P2-10, P2-11. **Not reproduced:** P2-7 (the tours link opens Compare with its Guided tours panel on desktop). **Listed, not fixed:** P2-3 (the game chooser clips its cards at the edges); P2-4's raw ids in grader messages (they may enter the grade digest); P2-8's landscape editor, where the 462 px canvas is taller than the 412 px viewport | [screens/b_p2](screens/b_p2/) |
 | Leaderboard: sample-verified labels, weekly sharded full re-verify, Actions cost | **done**, shipped in PR #53 (V3.1) | below |
 | Paper: COCO-Bench v1 focus | **done**, shipped in PR #53 (V3.2) | — |
 | C release v3.0.0 | pending | — |

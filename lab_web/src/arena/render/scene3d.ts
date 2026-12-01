@@ -18,8 +18,7 @@
  */
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { newGltfLoader } from '../../game/render/gltf_loader';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { TIER_SETTINGS, type Tier } from './quality';
@@ -177,7 +176,7 @@ export class Scene3D {
 
   async load(urls: Scene3DAssets) {
     // the assets are meshopt-compressed (EXT_meshopt_compression; ADR 0006)
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const loader = await newGltfLoader();
     // M4.7: the arena first (28 KB) with a placeholder body, the robot when its file lands: on 4G a Case File's
     // first 3D frame then waits for the recording and the arena only (the robot follows in a few hundred ms)
     const robotP = urls.buffers ? urls.buffers.robot.then((b) => loader.parseAsync(b, '')) : loader.loadAsync(urls.robot);
@@ -261,7 +260,7 @@ if (uCut > 0.5) {
    * takeover brings the high one). Its joints and wheels are wired afresh; the pose is unchanged.
    */
   async swapRobot(url: string) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const loader = await newGltfLoader();
     const g = await loader.loadAsync(url);
     await this.robotReady;
     for (const c of [...this.robotHolder.children]) this.robotHolder.remove(c);

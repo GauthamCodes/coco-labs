@@ -6,24 +6,38 @@ import { ModeNav } from '../ui/ModeNav';
 import { BIBTEX, REPRODUCE_QUERY } from './citation';
 import './shell.css';
 const BASE = import.meta.env.BASE_URL;
+/** V3: the in-site guide, one line per visitor (the full pages are docs/guide/ in the repository) */
+const GUIDE: { who: string; page: string; steps: { label: string; href: string }[] }[] = [
+  { who: 'First visit:', page: 'first-visit.md', steps: [{ label: 'drive COCO in Play', href: '?view=play&game=free&world=depot' }, { label: 'press V for the SIM view', href: '?view=play&game=free&world=depot' }] },
+  { who: 'Student:', page: 'student.md', steps: [{ label: 'the course in Learn', href: '?view=learn' }, { label: 'predict, then check in Compare', href: '?view=compare' }] },
+  { who: 'Researcher:', page: 'researcher.md', steps: [{ label: 'an experiment', href: '?view=workbench' }, { label: 'COCO-Bench', href: '?view=workbench&tab=benchmarks' }, { label: 'the leaderboard', href: '?view=workbench&tab=leaderboard' }] },
+  { who: 'ROS developer:', page: 'ros-developer.md', steps: [{ label: 'write a planner in the Studio', href: '?view=workbench&tab=studio' }, { label: 'model vs ROS 2', href: '?view=workbench&tab=gap' }, { label: 'connect Play to ROS 2 (Docker)', href: '?view=play&game=free&world=depot' }] },
+];
+
 export function AboutPage() {
   useEffect(() => { document.title = 'About · COCO Lab'; }, []);
   return <main className="about-page" data-testid="about">
     <ModeNav current="about" evidence="MODEL"/>
     <h1>See what the robot computes.</h1>
-    <p>COCO Lab is a glass-box robot lab. Drive COCO in Play, compare its algorithms side by side, or explore reproducible recordings in Research.</p>
+    <p>COCO Lab is a glass-box robot lab. Drive COCO in Play, learn how it decides in Learn, compare its algorithms side by side in Compare, or run reproducible experiments in the Workbench.</p>
     <p>The live browser model uses differential-drive kinematics. It shows decisions and geometry; it does not simulate wheel slip, tipping, friction or contact forces. COCO has two gripper fingers and a magnet; the magnet holds the object. No physical COCO robot exists.</p>
     <h2>What the evidence labels mean</h2>
     <dl>
       <dt>MODEL</dt><dd>The Python reference model, running in your browser. A simplified model, not a physical robot.</dd>
       <dt>STACK</dt><dd>The full ROS 2 stack in Gazebo, recorded on a laptop. A simulation, with its failures kept visible.</dd>
+      <dt>LIVE</dt><dd>Your browser connected to COCO's ROS 2 stack running now, in Gazebo, in a Docker container on your own machine. A simulation.</dd>
       <dt>REMOTE</dt><dd>That simulated stack, controlled over a network.</dd>
-      <dt>EXTERNAL</dt><dd>A visitor's own ROS 2 system. This connection is planned for a later milestone.</dd>
+      <dt>EXTERNAL</dt><dd>A visitor's own ROS 2 system. Not built yet.</dd>
       <dt>HARDWARE</dt><dd>A physical robot. There are no COCO hardware results.</dd>
       <dt>UNRESOLVED</dt><dd>A result that is unexplained, untested or statistically inconclusive.</dd>
       <dt>CONCEPT</dt><dd>An idea that has been discussed but not built.</dd>
     </dl>
     <p>MEASURED means a saved measurement; TESTED means a checked property. ASSUMPTION is a chosen value. INFERENCE is reasoning from evidence. Every teaching claim keeps its evidence link.</p>
+    <h2 id="guide">Guide</h2>
+    <p>Pick the line that sounds like you. Each full page is in the repository's <a href={`${REPO_BLOB_URL}docs/guide/README.md`} data-testid="guide-link">user guide</a>.</p>
+    <ul className="about-guide" data-testid="about-guide">
+      {GUIDE.map((g) => <li key={g.page}><b>{g.who}</b> {g.steps.map((st, i) => <span key={st.label}>{i > 0 && ' → '}<a href={`${BASE}${st.href}`}>{st.label}</a></span>)}{' · '}<a href={`${REPO_BLOB_URL}docs/guide/${g.page}`}>full page</a></li>)}
+    </ul>
     <h2>Explore</h2>
     <p><a href={`${BASE}?view=live`} data-testid="live-link">Live Stack (simulated)</a> connects to the simulated ROS 2 stack when a session is available.</p>
     <p><a href={`${BASE}v1/`} data-testid="v1-labs-link">The v1 archive</a> preserves the earlier labs and their links.</p>

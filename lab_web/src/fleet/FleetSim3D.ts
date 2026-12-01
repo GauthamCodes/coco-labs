@@ -12,8 +12,7 @@
  * The robot meshes share one loaded model; every robot is a handful of draw calls, so four stay cheap.
  */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { newGltfLoader } from '../game/render/gltf_loader';
 import { TIER_PIXELS } from '../game/render/GameRenderer';
 import { mapPlane } from '../game/render/rviz_costmap';
 import { pickTier } from '../game/tier';
@@ -78,7 +77,7 @@ export class FleetSim3D {
   }
 
   async loadModel(url = `${BASE}assets3d/robot_low.glb`) {
-    const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+    const g = await (await newGltfLoader()).loadAsync(url);
     const up = new THREE.Group(); up.rotation.x = Math.PI / 2; up.add(g.scene);
     this.model = up;
     for (const d of this.drawn.values()) if (!d.body) { d.body = up.clone(); d.root.add(d.body); }

@@ -1,0 +1,61 @@
+{
+ "site": "http://127.0.0.1:39299/coco-labs/",
+ "requestedWorld": "default",
+ "errors": [],
+ "thirdParty": [],
+ "warm": [],
+ "versionA": "6d3002fb9c02158f2a937210ec45d76f9b56b6604012ec0eac8b6143b36b6890",
+ "versionB": "34fc511213b3b5ed6b81a09dafb41357d5ce4fe627e493c27e9a9a2c1a51044a",
+ "cache": {
+  "names": [
+   "coco-build-%2Fcoco-labs%2F-6d3002fb9c02158f2a937210ec45d76f9b56b6604012ec0eac8b6143b36b6890",
+   "coco-build-%2Fcoco-labs%2F-clients",
+   "coco-build-%2Fcoco-labs%2F-34fc511213b3b5ed6b81a09dafb41357d5ce4fe627e493c27e9a9a2c1a51044a"
+  ],
+  "entries": 434,
+  "personalUrls": 0
+ },
+ "deploy": "hard reload: new index and static bytes, old caches removed",
+ "error": "TimeoutError: page.reload: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n",
+ "passed": false,
+ "conditions": {
+  "start": {
+   "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04",
+   "at_utc": "2026-12-01T18:06:41.517Z",
+   "power_profile": "balanced",
+   "ac_power": true,
+   "battery": {
+    "status": "Full",
+    "capacity_pct": 100
+   },
+   "cpu_governor": "powersave",
+   "load_average": {
+    "1m": 1.44,
+    "5m": 3.58,
+    "15m": 3.03
+   },
+   "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+   "threads": 12,
+   "standard": true
+  },
+  "end": {
+   "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04",
+   "at_utc": "2026-12-01T18:07:14.742Z",
+   "power_profile": "balanced",
+   "ac_power": true,
+   "battery": {
+    "status": "Full",
+    "capacity_pct": 100
+   },
+   "cpu_governor": "powersave",
+   "load_average": {
+    "1m": 1.45,
+    "5m": 3.34,
+    "15m": 2.97
+   },
+   "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+   "threads": 12,
+   "standard": true
+  }
+ }
+}

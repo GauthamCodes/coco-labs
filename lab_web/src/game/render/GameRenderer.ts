@@ -13,8 +13,7 @@
  */
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { newGltfLoader } from './gltf_loader';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import type { WorldLook } from '../world/describe';
@@ -402,7 +401,7 @@ export class GameRenderer {
   }
 
   async loadRobot(url: string) {
-    const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+    const g = await (await newGltfLoader()).loadAsync(url);
     const up = new THREE.Group();
     this.body = up;
     up.rotation.x = Math.PI / 2;

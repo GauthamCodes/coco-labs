@@ -89,7 +89,7 @@
 @media (max-width:900px){.wb-scroll-hint{display:block}}
 
 /* ---- R5.5: the world editor ---- */
-.r5-editor { display: grid; gap: 10px; }
+.r5-editor { display: grid; gap: 10px; padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); } /* V3 (A-P2-8): the Workbench's own side gutter */
 .r5-ed-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .r5-ed-tools button { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--wb-line, #334155); background: transparent; color: inherit; cursor: pointer; }
 .r5-ed-tools button[aria-pressed="true"] { background: #0e7490; color: #fff; border-color: #22d3ee; }

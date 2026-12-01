@@ -16,8 +16,9 @@ import {
 const num = (v: string) => (v.trim() === '' ? NaN : Number(v));
 const isPhone = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 
-function ParamInput({ k, def, value, onChange }: { k: string; def: ParamDef; value: unknown; onChange: (v: number | string | number[] | undefined) => void }) {
-  const id = `p-${k}`;
+function ParamInput({ k, def, value, onChange, scope }: { k: string; def: ParamDef; value: unknown; onChange: (v: number | string | number[] | undefined) => void; scope: number }) {
+  // V3 (A-P2-9): scoped to the algorithm card, so two algorithms' same-named parameters keep their own labels
+  const id = `p-${scope}-${k}`;
   const shown = value === undefined ? '' : Array.isArray(value) ? value.join(', ') : String(value);
   const placeholder = Array.isArray(def.default) ? def.default.join(', ') : String(def.default);
   if (def.choices) {
@@ -52,8 +53,8 @@ function AlgorithmRow({ family, a, index, onChange, onRemove }: { family: Family
       <label>Name in results<input value={a.id ?? ''} placeholder={a.name} onChange={(e) => onChange({ ...a, id: e.target.value || undefined })} /></label>
       {onRemove && <button type="button" onClick={onRemove} aria-label={`Remove algorithm ${index + 1}`}>Remove</button>}
     </div>
-    {common.length > 0 && <div className="wb-params">{common.map((k) => <ParamInput key={k} k={k} def={table[k]} value={a.params?.[k]} onChange={(v) => set(k, v)} />)}</div>}
-    {rest.length > 0 && <details><summary>All {keys.length} parameters</summary><div className="wb-params">{rest.map((k) => <ParamInput key={k} k={k} def={table[k]} value={a.params?.[k]} onChange={(v) => set(k, v)} />)}</div></details>}
+    {common.length > 0 && <div className="wb-params">{common.map((k) => <ParamInput key={k} k={k} scope={index} def={table[k]} value={a.params?.[k]} onChange={(v) => set(k, v)} />)}</div>}
+    {rest.length > 0 && <details><summary>All {keys.length} parameters</summary><div className="wb-params">{rest.map((k) => <ParamInput key={k} k={k} scope={index} def={table[k]} value={a.params?.[k]} onChange={(v) => set(k, v)} />)}</div></details>}
     {family === 'fulltask' && <p className="wb-muted">The planner drives the reference bot's route; Grasp Assist's approach planning stays A*, as in Play.</p>}
   </fieldset>;
 }

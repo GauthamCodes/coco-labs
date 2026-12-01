@@ -1,0 +1,141 @@
+{
+ "site": "http://127.0.0.1:36527/coco-labs/",
+ "requestedWorld": "default",
+ "errors": [
+  "Failed to load resource: net::ERR_FAILED"
+ ],
+ "thirdParty": [],
+ "warm": [
+  {
+   "profile": "desktop",
+   "device": "laptop · emulated 4G",
+   "liveModelReadyMs": 2673.099853515625,
+   "marks": {
+    "worker_create": 1796148479723,
+    "world3d_assets": 1796148479746.4001,
+    "attract_ready": 1796148479921.3,
+    "first_frame": 1796148479932.8,
+    "worker_boot": 1796148479798.8,
+    "pyodide_module": 1796148479806.4,
+    "world3d_ready": 1796148479937.2002,
+    "world3d_robot": 1796148479937.2002,
+    "pyodide_ready": 1796148481273.2,
+    "coco_lab_ready": 1796148481374.1,
+    "world_received": 1796148481858.3,
+    "arena_ready": 1796148481858.2
+   },
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+   "serverRequests": [
+    "/coco-labs/index.html",
+    "/coco-labs/sw.js",
+    "/coco-labs/sw.js"
+   ],
+   "controlled": true
+  },
+  {
+   "profile": "landscape",
+   "device": "emulated Nothing Phone (1) · emulated 4G · CPU 4×",
+   "liveModelReadyMs": 2636.199951171875,
+   "marks": {
+    "worker_create": 1796148485858.3,
+    "world3d_assets": 1796148485907.6,
+    "attract_ready": 1796148486414.2002,
+    "first_frame": 1796148486449.9001,
+    "worker_boot": 1796148486029.9001,
+    "pyodide_module": 1796148486036.3,
+    "world3d_ready": 1796148486467,
+    "world3d_robot": 1796148486467.1,
+    "pyodide_ready": 1796148487465.8,
+    "coco_lab_ready": 1796148487564.7002,
+    "world_received": 1796148488048.2002,
+    "arena_ready": 1796148488047.8
+   },
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+   "serverRequests": [
+    "/coco-labs/index.html",
+    "/coco-labs/sw.js"
+   ],
+   "controlled": true
+  },
+  {
+   "profile": "portrait",
+   "device": "emulated Nothing Phone (1) · emulated 4G · CPU 4×",
+   "liveModelReadyMs": 2685.60009765625,
+   "marks": {
+    "worker_create": 1796148491969.7,
+    "world3d_assets": 1796148492017.1,
+    "attract_ready": 1796148492524,
+    "first_frame": 1796148492558.7,
+    "worker_boot": 1796148492158.5,
+    "pyodide_module": 1796148492163.9001,
+    "world3d_ready": 1796148492583.6,
+    "world3d_robot": 1796148492583.6,
+    "pyodide_ready": 1796148493622.5,
+    "coco_lab_ready": 1796148493721.6,
+    "world_received": 1796148494210.8,
+    "arena_ready": 1796148494205.6
+   },
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+   "serverRequests": [
+    "/coco-labs/index.html",
+    "/coco-labs/sw.js"
+   ],
+   "controlled": true
+  }
+ ],
+ "versionA": "6d3002fb9c02158f2a937210ec45d76f9b56b6604012ec0eac8b6143b36b6890",
+ "versionB": "34fc511213b3b5ed6b81a09dafb41357d5ce4fe627e493c27e9a9a2c1a51044a",
+ "cache": {
+  "names": [
+   "coco-build-%2Fcoco-labs%2F-6d3002fb9c02158f2a937210ec45d76f9b56b6604012ec0eac8b6143b36b6890",
+   "coco-build-%2Fcoco-labs%2F-clients",
+   "coco-build-%2Fcoco-labs%2F-34fc511213b3b5ed6b81a09dafb41357d5ce4fe627e493c27e9a9a2c1a51044a"
+  ],
+  "entries": 434,
+  "personalUrls": 0
+ },
+ "deploy": "hard reload: new index and static bytes, old caches removed",
+ "offlineTitle": true,
+ "disabledWorks": true,
+ "passed": false,
+ "conditions": {
+  "start": {
+   "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04",
+   "at_utc": "2026-12-01T18:07:52.007Z",
+   "power_profile": "balanced",
+   "ac_power": true,
+   "battery": {
+    "status": "Full",
+    "capacity_pct": 100
+   },
+   "cpu_governor": "powersave",
+   "load_average": {
+    "1m": 1.43,
+    "5m": 3.11,
+    "15m": 2.9
+   },
+   "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+   "threads": 12,
+   "standard": true
+  },
+  "end": {
+   "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04",
+   "at_utc": "2026-12-01T18:08:19.688Z",
+   "power_profile": "balanced",
+   "ac_power": true,
+   "battery": {
+    "status": "Full",
+    "capacity_pct": 100
+   },
+   "cpu_governor": "powersave",
+   "load_average": {
+    "1m": 1.64,
+    "5m": 3,
+    "15m": 2.87
+   },
+   "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+   "threads": 12,
+   "standard": true
+  }
+ }
+}

@@ -379,5 +379,6 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
 .r5-live .x, .r5-compare .x { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: var(--g1-ink); cursor: pointer; }
 .r5-cmd { font: 10px/1.35 ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; background: rgba(0,0,0,.35); padding: 6px; border-radius: 6px; margin: 4px 0; user-select: all; }
 .r5-note { font-size: 11px; opacity: .85; }
-.r5-compare { top: auto; bottom: calc(150px * var(--g1-s)); left: calc(12px * var(--g1-s)); right: auto; }
+/* V3 (A-P2-10): top right, under the evidence chip, clear of the joystick (the Connect sheet closes once LIVE starts) */
+.r5-compare { top: calc(124px * var(--g1-s)); bottom: auto; right: calc(12px * var(--g1-s)); left: auto; }
 .r5-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
