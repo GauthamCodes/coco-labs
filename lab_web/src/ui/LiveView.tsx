@@ -31,7 +31,9 @@ import {
 import { DOCKER_QUICKSTART_URL, LIVE_REMOTE } from '../../site.config';
 
 const BASE = import.meta.env.BASE_URL;
-export const DEFAULT_URL = 'ws://localhost:8080/ws';
+// V3 (audit A-P0-4): the coco-ros2 image's gateway (docker run -p 8765:8765 -p 8766:8766 ...); a native
+// `ros2 launch coco_web platform.launch.py` serves ws://localhost:8080/ws instead (the page says so)
+export const DEFAULT_URL = 'ws://localhost:8766/ws';
 type Panel = 'teleop' | 'nav2' | 'auto';
 
 const COLOURS: Record<string, string> = { red: '#d62728', green: '#2ca02c', blue: '#1f77b4', yellow: '#e6c700' };
@@ -273,6 +275,7 @@ export function LiveView({ onLabel }: { onLabel(text: string): void }) {
             spellCheck={false} /></label>
           <button type="submit" className="seg-btn">Connect</button>
         </form>
+        <span className="muted" data-testid="live-port-hint">The Docker image (<code>-p 8765:8765 -p 8766:8766</code>) serves <code>ws://localhost:8766/ws</code>; a native <code>ros2 launch coco_web platform.launch.py</code> serves <code>ws://localhost:8080/ws</code>.</span>
         <span className={`conn conn-${conn}`} data-testid="live-conn">{connWords(conn, explicit, reach)}</span>
         <span className="muted">to <code>{url}</code></span>
         <span className="muted" data-testid="live-rate">telemetry {rate.toFixed(1)} Hz (measured here)</span>

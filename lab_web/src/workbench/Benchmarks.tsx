@@ -1,7 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * R1.5: the Benchmarks tab -- COCO-Bench v0 (a draft for R3). Each suite is versioned,
+ * R1.5, V3: the Benchmarks tab -- COCO-Bench v1 is the benchmark; these are its first four suites as v0
+ * (R1's reference runs; v1 carries their scenarios unchanged and adds tiers). Each suite is versioned,
  * with a fixed scenario list and metric set (coco_lab/coco_lab/benchmarks/<id>.v0.json),
  * the text saying what it tests, a map of all its scenarios, and reference results for
  * every built-in algorithm, computed natively (`coco experiment run`) and committed
@@ -9,12 +10,16 @@
  * are linked; where none exist the page says so.
  */
 import { useEffect, useState } from 'react';
-import { fmt } from './charts';
+import { iqr } from './charts';
 import { experimentLink } from './links';
 import { FAMILY_LABEL, label, META, SUCCESS_MEANS, worldOf, type ExperimentSpec, type Family } from './spec';
+import { REPO_BLOB_URL } from '../../site.config';
 
 const BASE = import.meta.env.BASE_URL;
 const GEN = `${BASE}generated/r1/`;
+const REPO = REPO_BLOB_URL;
+/** V3 (audit A-P1-5): suites with Gazebo + Nav2 runs of a 20-scenario subset (docs/v2/r3/data/r35/gap.json) */
+const STACK_PLANNING = new Set(['depot-nav-100', 'depot-narrow-30']);
 
 interface Scenario { id: string; start?: number[]; goal?: number[]; start_zone?: string | null; goal_zone?: string | null; passes?: string; colour?: string }
 interface Suite { id: string; version: number; title: string; tests: string; world: string; world_sha256: string; families: Family[]; scenarios: Scenario[]; generator: Record<string, unknown>; stack?: Record<string, string> }
@@ -60,7 +65,7 @@ function ReferenceTable({ suite, r }: { suite: Suite; r: Reference }) {
     <thead><tr><th scope="col">Algorithm</th><th scope="col">N</th><th scope="col">Success (Wilson 95%)</th>{metrics.map((m) => <th key={m.id} scope="col">{m.label} ({m.unit}): median [IQR]</th>)}</tr></thead>
     <tbody>{r.summary.groups.map((g) => <tr key={g.algorithm}><th scope="row">{label(g.algorithm)}</th><td>{g.n}</td>
       <td>{g.successes}/{g.n} · {g.success ? `${(g.success.rate * 100).toFixed(1)}% [${(g.success.low * 100).toFixed(1)}, ${(g.success.high * 100).toFixed(1)}]` : '—'}</td>
-      {metrics.map((m) => { const d = g.metrics[m.id]; return <td key={m.id}>{d ? `${fmt(d.median)} [${fmt(d.q1)}, ${fmt(d.q3)}] · N=${d.n}` : '—'}</td>; })}</tr>)}</tbody>
+      {metrics.map((m) => { const d = g.metrics[m.id]; return <td key={m.id}>{d ? `${iqr(d.median, d.q1, d.q3)} · N=${d.n}` : '—'}</td>; })}</tr>)}</tbody>
   </table>
     <p><a href={experimentLink(r.spec, site, r.summary.digest)}>Re-run this in your browser (and check it reproduces)</a>
       <a href={`${GEN}bench/${suite.id}/${r.family}/results.csv`} download>results.csv</a>
@@ -89,7 +94,11 @@ export function BenchmarksTab() {
     return () => { alive = false; };
   }, []);
   return <section className="wb-section" aria-label="Benchmarks">
-    <h2>COCO-Bench v0 <small className="wb-muted">· a draft for R3</small></h2>
+    <h2>COCO-Bench <small className="wb-muted">· v1: 12 frozen suites</small></h2>
+    <p data-testid="bench-v1">The benchmark is <b>COCO-Bench v1</b>: 12 frozen suites with difficulty tiers, held-out scenarios and
+      a datasheet each (<a href={`${REPO}docs/bench/v1/README.md`}>datasheets</a>), ranked on the <a href={`${BASE}?view=workbench&tab=leaderboard`}>Leaderboard</a>,
+      with Gazebo + Nav2 runs of a subset on <a href={`${BASE}?view=workbench&tab=gap`}>Model vs ROS 2</a>. Below are its first four suites
+      as <b>v0</b>, each with reference runs of every built-in: v1 keeps their scenarios exactly and adds tiers.</p>
     <p className="wb-muted">Each suite is frozen: a fixed list of scenarios and metrics, versioned (v0). Reference results are MODEL runs of every built-in algorithm at its default parameters, computed with <code>coco experiment run</code> and committed; re-running one in the browser gives the same counts and digest.</p>
     {error && <p role="alert">{error}</p>}
     {!suites.length && !error && <p role="status">Loading the suites…</p>}
@@ -100,7 +109,9 @@ export function BenchmarksTab() {
       {(refs[s.id] ?? []).map((r) => <ReferenceTable key={r.family} suite={s} r={r} />)}
       <p className="wb-muted">{s.stack
         ? <>Gazebo + Nav2 recordings of these rounds (STACK, simulation): {Object.keys(s.stack).map((c) => <a key={c} href={`${BASE}?view=play&game=fetch_colour&colour=${c}&race=nav2`}>Race Nav2: {c}</a>)} · <a href={`${BASE}${s.stack[Object.keys(s.stack)[0]].replace('lab_web/public/', '')}`}>the ghost files</a></>
-        : 'No Gazebo + Nav2 recording exists for these scenarios yet (recording them is R3 work).'}</p>
+        : STACK_PLANNING.has(s.id)
+          ? <>Gazebo + Nav2 runs (STACK, simulation) of 20 of these scenarios, three repeats each: <a href={`${BASE}?view=workbench&tab=gap`}>Model vs ROS 2</a>.</>
+          : 'No Gazebo + Nav2 runs of this suite (the Proving Ground has no STACK subset).'}</p>
     </article>)}
   </section>;
 }

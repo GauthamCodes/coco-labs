@@ -205,7 +205,7 @@ export function WorldEditor() {
         <label>Size (m) <input type="number" step={0.5} min={4} max={60} value={level.w} onChange={(e) => apply(resize(level, Number(e.target.value), level.h))} aria-label="Width (m)" />
           × <input type="number" step={0.5} min={4} max={60} value={level.h} onChange={(e) => apply(resize(level, level.w, Number(e.target.value)))} aria-label="Height (m)" /></label>
         <h4>Check <small>MODEL · the World Spec reader</small></h4>
-        <div role="status" data-testid="r5-check">{!check ? 'checking…' : check.ok ? '✓ the level is valid; COCO fits at its start; every goal is reachable'
+        <div role="status" data-testid="r5-check">{!check ? 'checking…' : check.ok ? (level.goals.length ? '✓ the level is valid; COCO fits at its start; every goal is reachable' : '✓ the level is valid; COCO fits at its start. No goals yet: add one to check it is reachable')
           : <ul>{check.errors.map((x, i) => <li key={i}>{x}</li>)}</ul>}</div>
         <h4>Goals</h4>
         <ol data-testid="r5-goals">{level.goals.map((g, k) => <li key={k}>({g[0]}, {g[1]}) {check?.goals[k] ? (check.goals[k].reachable ? `reachable, ${check.goals[k].path_m} m` : 'NOT reachable') : ''}

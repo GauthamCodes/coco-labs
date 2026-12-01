@@ -781,7 +781,7 @@ export function PlayGame(p: PlayProps) {
         <p data-testid="r5-compare-model"><span className="r5-dot" style={{ background: '#a78bfa' }} aria-hidden /> {sideWords(cmp.model, cmp.modelNote)}</p>
         <p data-testid="r5-compare-live"><span className="r5-dot" style={{ background: '#f59e0b' }} aria-hidden /> {sideWords(cmp.live, 'LIVE: driving…')}</p>
         <p className="r5-note">Start: where Nav2 believes COCO is (AMCL), in the map frame both plan in.</p>
-        <p className="r5-note">Both times are simulated seconds: the model's, and Gazebo's. The MODEL is an R1 experiment run (kinematic, Regulated Pure Pursuit); LIVE is Nav2 with RPP in your container.</p>
+        <p className="r5-note">Both times are simulated seconds: the model's, and Gazebo's. The MODEL is a Workbench experiment run (kinematic, Regulated Pure Pursuit); LIVE is Nav2 with RPP in your container.</p>
         <button className="x" aria-label="Close the comparison" onClick={() => { setCmp(null); modelPath.current = null; r.current?.setCompare(null, null); }}>✕</button>
       </section>}
       {liveSheet && <LiveConnect on={liveOn || !!liveSrc.current} words={liveWords} level={p.world === 'depot' ? 'Depot (--level depot)' : 'Proving Ground (--level arena)'}

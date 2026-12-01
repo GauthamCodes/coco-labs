@@ -76,9 +76,9 @@ lessons:
     ros2:
       label: SIMULATION RESULT
       text: >-
-        The same planner file runs as a Nav2 planner plugin node: R2 exported the A* starter and
-        Nav2 drove it in Gazebo to 60 of 60 goals. In R3, planning on the Depot, ROS 2 never
-        found a path the model missed (0 of 480 runs).
+        The same planner file runs as a Nav2 planner plugin node: exported, the A* starter found a
+        plan for 60 of 60 goals in Gazebo, and Nav2 drove COCO to the goal in 4 of 5. Planning on
+        the Depot, ROS 2 never found a path the model missed (0 of 480 runs).
       claims: [r2-export-60, r3-planning-gap]
   - id: implement-dijkstra
     track: builder
@@ -178,15 +178,16 @@ claims:
   - id: r2-export-60
     label: SIMULATION RESULT
     text: >-
-      R2 exported the Studio's A* starter as a ROS 2 package and ran it as Nav2's planner in
-      Gazebo: 60 of 60 goals reached.
+      The Studio's A* starter, exported as a ROS 2 package and run as Nav2's planner in Gazebo,
+      found a plan for 60 of 60 goals (stock Nav2's planner: 42 of 60); Nav2 then drove COCO to
+      the goal in 4 of 5 (stock: 3 of 5).
     evidence: ['docs/v2/r2/R2_RESULTS.md']
   - id: r3-planning-gap
     label: SIMULATION RESULT
     text: >-
-      R3 ran the same planning scenarios in Gazebo with Nav2 (4 suites x 20, 3 repeats): ROS 2
-      never found a path the model missed (0 of 480); the same A* file reached 77 of 80 with a
-      median length ratio of 1.001-1.008.
+      The same planning scenarios run in Gazebo with Nav2 (4 suites x 20, 3 repeats): ROS 2
+      never found a path the model missed (0 of 480); the same A* file agreed with its ROS 2 node
+      on 77 of 80 scenarios, with a median length ratio of 1.001-1.008.
     evidence: ['docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']
   - id: heldout-secret
     label: TESTED

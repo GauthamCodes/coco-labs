@@ -52,7 +52,7 @@ export function TitleScreen() {
     window.addEventListener('keydown', play); return () => window.removeEventListener('keydown', play);
   }, []);
   const doors = [{ label: '▶ Play', copy: 'Drive COCO in the Depot', view: 'play', testid: 'title-play' },
-    { label: 'Learn', copy: 'Seven questions, guided', view: 'learn', testid: 'title-learn' },
+    { label: 'Learn', copy: 'Ten modules, three tracks', view: 'learn', testid: 'title-learn' },
     { label: 'Workbench', copy: 'Run experiments, share them', view: 'workbench', testid: 'title-workbench' }];
   return <main className="g1" data-testid="title" data-g1="title" data-ready={ready ? 'true' : 'false'} style={{ touchAction: 'manipulation' }}>
     {/* no WebGL: the title stays usable (every door below is a link) on a plain background */}

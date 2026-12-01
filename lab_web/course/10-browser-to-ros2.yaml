@@ -60,8 +60,9 @@ lessons:
         What stays the same: your function, its inputs on the same costmap, and so its plans.
         What changes: the world. Gazebo simulates physics and real timing; Nav2's controller and
         behaviour tree drive the robot; nothing waits for your function. COCO measured the
-        difference. The A* starter, exported, reached 60 of 60 goals in Gazebo; over R3's
-        planning suites ROS 2 never found a path the model missed. Controllers agree less: the
+        difference. The A* starter, exported, found a plan for 60 of 60 goals in Gazebo and Nav2
+        drove COCO to the goal in 4 of 5; over the planning suites ROS 2 never found a path the
+        model missed. Controllers agree less: the
         model is a simplification, and the course says so.
 
         Your check: your planner must work here first, and it must export to a package that
@@ -71,9 +72,10 @@ lessons:
     ros2:
       label: SIMULATION RESULT
       text: >-
-        R2 ran exported files as real nodes with Nav2 in Gazebo: the A* starter planned and was
-        driven to 60 of 60 goals; Lazy Theta* planned but was driven to 0 of 5 under Regulated
-        Pure Pursuit; the pure-pursuit starter completed 20 of 20 rounds.
+        Exported files ran as real nodes with Nav2 in Gazebo: the A* starter found a plan for 60 of
+        60 goals and Nav2 drove COCO to the goal in 4 of 5; Lazy Theta* planned 57 of 60 but was
+        driven to 0 of 5 under Regulated Pure Pursuit; the pure-pursuit starter completed 20 of 20
+        rounds.
       claims: [r2-export-60, theta-stack, r2-pure-pursuit]
 claims:
   - id: rep105
@@ -98,13 +100,14 @@ claims:
   - id: r2-export-60
     label: SIMULATION RESULT
     text: >-
-      R2 exported the Studio's A* starter as a ROS 2 package and ran it as Nav2's planner in
-      Gazebo: 60 of 60 goals reached.
+      The Studio's A* starter, exported as a ROS 2 package and run as Nav2's planner in Gazebo,
+      found a plan for 60 of 60 goals (stock Nav2's planner: 42 of 60); Nav2 then drove COCO to
+      the goal in 4 of 5 (stock: 3 of 5).
     evidence: ['docs/v2/r2/R2_RESULTS.md']
   - id: r3-planning-gap
     label: SIMULATION RESULT
     text: >-
-      R3, planning (4 suites x 20, 3 Gazebo repeats): ROS 2 never found a path the model missed
+      Planning (4 suites x 20, 3 Gazebo repeats): ROS 2 never found a path the model missed
       (0 of 480).
     evidence: ['docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']
   - id: theta-stack
