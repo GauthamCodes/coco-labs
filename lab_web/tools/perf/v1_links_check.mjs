@@ -152,7 +152,7 @@ for (const [form, want] of FORMS) {
       await page.waitForSelector('[data-testid="arena"]', { timeout: 60_000 });
       await page.waitForFunction(() => !!window.__cocoArena?.client?.world, null, { timeout:120000 });
     } else if (want.kind === 'live') {
-      await page.waitForSelector('[data-testid="nav-arena"]', { timeout: 30_000 });
+      await page.waitForSelector('[data-testid="mode-badge"]', { timeout: 30_000 });   // V3: the Live page has the site's top bar now
       row.badge = await page.getByTestId('mode-badge').textContent();
     } else {
       await page.waitForURL((u) => u.pathname.endsWith('/coco-labs/v1/'), { timeout: 30_000 });

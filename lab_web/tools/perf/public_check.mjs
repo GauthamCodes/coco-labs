@@ -104,7 +104,7 @@ try {
     const app = await page.evaluate(() => {
       const m = document.querySelector('[data-testid=mission]');
       if (m) return `mission:${m.getAttribute('data-mission')}`;
-      if (document.querySelector('[data-testid=nav-arena]')) return 'live';
+      if (document.querySelector('[data-testid=mode-badge].mode-live')) return 'live';   // V3: the Live page's own badge
       return document.querySelector('[data-testid=arena]') ? 'arena' : 'other';
     });
     const one = { view: v, opened: app, url: page.url(), ...rec };
