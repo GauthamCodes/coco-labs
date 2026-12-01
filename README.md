@@ -1,25 +1,36 @@
 # COCO Lab · COCO-Bench
 
-**A ROS 2 robot you can drive, benchmark and program in your browser — and the same code runs in
-real ROS 2.** Live, no install: **<https://gauthamcodes.github.io/coco-labs/>**
+**A ROS 2 robot you can drive, benchmark and program in your browser, and the same code runs in ROS 2 with
+Nav2 and Gazebo.** Live, no install: **<https://gauthamcodes.github.io/coco-labs/>** · v3.0.0 ·
+[what changed](CHANGELOG.md) · [user guide](docs/guide/README.md)
 
-<!-- GIF placeholders (record from docs/launch/DEMO_SCRIPT.md): play.gif · workbench.gif · studio.gif · ros2.gif -->
+| Play: drive COCO, press V for SIM | Workbench: an experiment, shared as a link | Fleet: 4 COCOs in the 3D SIM view |
+| --- | --- | --- |
+| ![Play and the SIM view](docs/launch/gifs/play.gif) | ![A Workbench experiment](docs/launch/gifs/workbench.gif) | ![Four robots in the 3D SIM view](docs/launch/gifs/fleet.gif) |
 
-- **Play** — drive COCO through warehouse rounds; switch to SIM to see what it computes.
-- **Workbench** — experiments with honest statistics, shared as links that reproduce exactly:
-  every simulation tick is hashed, and the same run gives the same hash chain in every browser and
-  natively.
-- **COCO-Bench v1** — frozen suites for planning, control, localisation and a fetch task, with
-  difficulty tiers and datasheets ([`docs/bench/v1/`](docs/bench/v1/README.md)).
-- **Algorithm Studio + leaderboard** — write a planner, controller or localiser in Python against
-  ROS 2-shaped messages, watch it think, submit it (verified in a sandbox, on held-out scenarios)
-  ([`leaderboard/CONTRIBUTING.md`](leaderboard/CONTRIBUTING.md)).
-- **Run it in ROS 2** — export the same file as a ROS 2 node and run it with Nav2 in Gazebo.
+- **Play**: drive COCO through warehouse rounds, then switch to **SIM** to see what it computes, the way RViz
+  draws it.
+- **Learn**: a free 10-module course. Predict, watch, try, and get checked exactly.
+- **Compare**: two algorithms on the same map, start, goal and seed.
+- **Workbench**: experiments with honest statistics, shared as links that reproduce exactly. Every tick is
+  hashed, and the same run gives the same hashes in every browser and natively. COCO-Bench v1 has 12 frozen
+  suites ([`docs/bench/v1/`](docs/bench/v1/README.md)), a leaderboard, multi-robot fleets and the
+  model-vs-ROS 2 gap.
+- **Algorithm Studio**: write a planner, controller or localiser in Python against ROS 2-shaped messages and
+  watch it think. Submit it ([`leaderboard/CONTRIBUTING.md`](leaderboard/CONTRIBUTING.md)), or export it as a
+  ROS 2 node.
+- **Connect to ROS 2**: one Docker image runs COCO's ROS 2 stack (Nav2 in Gazebo), and the site drives it LIVE.
 
-Every result is labelled **MODEL** (the browser model, kinematic) or **STACK** (full ROS 2 in
-Gazebo — a simulation). No physical robot exists; failures stay visible.
+Every result is labelled **MODEL** (the browser model, kinematic), **STACK** (the full ROS 2 stack in Gazebo, a
+simulation) or **LIVE** (that stack running now on your machine). No physical robot exists, and failures stay
+visible.
 
-**Quick start (native).**
+## Quick starts
+
+**In the browser:** open the live site. The [user guide](docs/guide/README.md) has a page for each kind of
+visitor: first visit, student, researcher, ROS developer.
+
+**Natively (Python 3.12, no ROS):**
 
 ```bash
 git clone https://github.com/GauthamCodes/coco-labs && cd coco-labs
@@ -29,27 +40,29 @@ COCO_WORLDS=$PWD/worlds .venv/bin/python -m coco_lab.experiments run \
 # your own algorithm file:  ... run SPEC.json --algorithm my_planner.py --out results/
 ```
 
-**COCO's ROS 2 stack in Docker (R5).** One command starts Gazebo Harmonic (headless), Nav2 and
-`cmd_vel_arbiter` on a COCO Lab level: a simulation, labelled LIVE while it runs, never hardware.
-Port 8765 is a **read-only** foxglove_bridge; port 8766 is the control gateway (coco_web's `coco.v1`, with the
-access code the container prints). In Play, **Connect to ROS 2** shows and drives it. Chrome and Firefox ask
-before a website may reach localhost: choose **Allow** on that prompt.
+**COCO's ROS 2 stack in Docker** (Gazebo Harmonic headless, Nav2, `cmd_vel_arbiter`; a simulation, never
+hardware):
 
 ```bash
-docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level depot
+docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2:3.0.0 --level depot
 # levels: depot, depot_colours, depot_clutter, arena;  docker exec <id> coco-ros2 check
 ```
 
-The image is public: about 1.2 GB to download; on disk 3.9 GB, or 5.4 GB with Docker's containerd image store
-(which keeps the compressed layers too; measured on the laptop). Every push builds it, checks its size and
-tests it in CI before it is pushed ([`.github/workflows/coco-ros2-image.yml`](.github/workflows/coco-ros2-image.yml)).
-Before pulling, check the disk: `bash tools/r5/preflight_pull.sh IMAGE size.json`. Details:
-[`docs/DOCKER.md`](docs/DOCKER.md#coco-ros2-r51). A level (from the site's "Download as ROS 2 package" or
-the World editor) runs on your own ROS 2 Jazzy too: [`docs/v2/r5/R5_RESULTS.md`](docs/v2/r5/R5_RESULTS.md).
+Then in Play choose **Connect to ROS 2** and enter the code the container prints. Port 8766 is the control
+gateway (`coco.v1` intents only). Port 8765 is a read-only foxglove_bridge. Your browser asks before a website
+reaches localhost: choose **Allow**.
+- **Size:** the image is an 894 MB download and 2.68 GB unpacked
+  ([record](docs/v2/r6/data/a_image_run_46113778162/size.json)). Docker's containerd store reports more,
+  because it also keeps the compressed layers.
+- **Checked before every push:** CI builds the image, measures it, tests it, and drives a world package and a
+  Studio package inside it ([workflow](.github/workflows/coco-ros2-image.yml)). Details:
+  [`docs/DOCKER.md`](docs/DOCKER.md).
 
-Write an algorithm: [`docs/v2/r2/API.md`](docs/v2/r2/API.md) · the paper:
-[`docs/paper/`](docs/paper/) · **Cite:** [`CITATION.cff`](CITATION.cff) (About → Cite on the site) ·
-Apache-2.0.
+## Cite and licence
+
+Cite COCO Lab and COCO-Bench with [`CITATION.cff`](CITATION.cff) (on the site: About → Cite). The paper's source,
+with every number generated from committed data, is in [`docs/paper/`](docs/paper/). COCO Lab is
+[Apache-2.0](LICENSE); asset sources and checksums are in [`docs/v2/ASSETS.md`](docs/v2/ASSETS.md).
 
 ---
 

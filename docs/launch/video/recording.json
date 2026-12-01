@@ -1,0 +1,51 @@
+{
+ "site": "http://127.0.0.1:8773/coco-labs/",
+ "shots": [
+  {
+   "name": "title (first-visit welcome)",
+   "at_s": 0
+  },
+  {
+   "name": "Play: Free Drive in the Depot",
+   "at_s": 5.6
+  },
+  {
+   "name": "SIM view",
+   "at_s": 17.9
+  },
+  {
+   "name": "Workbench: an experiment",
+   "at_s": 23.6
+  },
+  {
+   "name": "Algorithm Studio",
+   "at_s": 53.3
+  },
+  {
+   "name": "Connect to ROS 2 (LIVE)",
+   "at_s": 69.1
+  },
+  {
+   "name": "Fleet: 4 COCOs in the 3D SIM view",
+   "at_s": 91.9
+  },
+  {
+   "name": "end",
+   "at_s": 118.6
+  }
+ ],
+ "marks": {
+  "title": 0.55,
+  "play": 12.3,
+  "sim": 17.98,
+  "wb_form": 23.73,
+  "wb_run": 24.97,
+  "wb_done": 49.29,
+  "studio": 53.75,
+  "studio_end": 69.15,
+  "live": 76.92,
+  "live_end": 91.95,
+  "fleet": 106.13,
+  "end": 118.64
+ }
+}

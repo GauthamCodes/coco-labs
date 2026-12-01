@@ -1,0 +1,66 @@
+{
+ "video": "coco_lab_demo.mp4",
+ "duration_s": 70.6,
+ "bytes": 3017264,
+ "segments": [
+  {
+   "caption": "COCO Lab: a ROS 2 robot in your browser",
+   "source_from_s": 0.55,
+   "source_to_s": 5.55,
+   "speed": 1.0
+  },
+  {
+   "caption": "Play: drive COCO (MODEL)",
+   "source_from_s": 13.1,
+   "source_to_s": 17.98,
+   "speed": 1.0
+  },
+  {
+   "caption": "SIM: what COCO computes, drawn the way RViz would",
+   "source_from_s": 17.98,
+   "source_to_s": 23.98,
+   "speed": 1.0
+  },
+  {
+   "caption": "Workbench: an experiment",
+   "source_from_s": 23.73,
+   "source_to_s": 25.47,
+   "speed": 1.0
+  },
+  {
+   "caption": "Workbench: the runs (4x)",
+   "source_from_s": 25.47,
+   "source_to_s": 49.29,
+   "speed": 3.97
+  },
+  {
+   "caption": "Workbench: results with intervals, shareable as a link",
+   "source_from_s": 49.29,
+   "source_to_s": 53.29,
+   "speed": 1.0
+  },
+  {
+   "caption": "Algorithm Studio: write a planner in Python, watch it think",
+   "source_from_s": 53.75,
+   "source_to_s": 69.15,
+   "speed": 1.0
+  },
+  {
+   "caption": "Connect to ROS 2: Nav2 in Gazebo in Docker, LIVE (a simulation)",
+   "source_from_s": 76.92,
+   "source_to_s": 91.95,
+   "speed": 1.0
+  },
+  {
+   "caption": "Fleet: 4 COCOs, each with its TF, footprint and plan (MODEL)",
+   "source_from_s": 106.13,
+   "source_to_s": 118.64,
+   "speed": 1.0
+  }
+ ],
+ "gifs": {
+  "play.gif": 4377514,
+  "workbench.gif": 1126220,
+  "fleet.gif": 1936506
+ }
+}
