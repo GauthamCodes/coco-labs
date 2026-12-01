@@ -25,7 +25,7 @@ No simulator, Isaac, FR3 or franka_ws process; disk 13 GB free; load 0.6.
 | step | state | evidence |
 | --- | --- | --- |
 | V3.0 prompt, status, branch | done | this file |
-| A1 independent audit (fresh subagent, live site, 4 personas, desktop + emulated phone) | in progress | — |
+| A1 independent audit (fresh subagent, live site, 4 personas, desktop + emulated phone) | **done**: 30 defects (4 P0, 15 P1, 11 P2) | [AUDIT.md](AUDIT.md) |
 | A2 fix P0/P1 | pending | — |
 | A3 re-audit (fresh subagent) | pending | — |
 | B design language, site map, onboarding | pending | — |
@@ -50,3 +50,19 @@ No simulator, Isaac, FR3 or franka_ws process; disk 13 GB free; load 0.6.
 - Limits that shape the weekly run (https://docs.github.com/en/actions/reference/limits): a job may run up to
   6 hours; **a job matrix can generate at most 256 jobs per workflow run**; the Free plan runs **20 concurrent jobs**
   on standard runners; a workflow run may last 35 days. "These limits are subject to change."
+
+## A1 · the audit (2026-12-01)
+
+A general-purpose subagent with only the live URL and the brief: four personas, desktop and emulated phone
+(Chromium, RTX 4050 ANGLE, AC, balanced, no throttling). **30 defects: 4 P0, 15 P1, 11 P2** ([AUDIT.md](AUDIT.md)).
+Every contradicted claim it found can be corrected honestly to its evidence (no stop condition).
+
+Its one open measurement question, checked here: it saw the pulled image as **3.74 GB** (`docker image inspect`
+locally) against R6's published **2.68 GB**. Measured inside the same image here, `du -sxb /` = **2,677,840,597**
+bytes, identical to CI's `du` of that build (run 46464415998: inspect 2,677,761,997). The local 3.74 GB is the
+containerd image store's accounting (the unpacked filesystem plus the 894 MB compressed download it keeps): the
+published size stands; the Docker guide will say so.
+
+Fix plan (PRs): **V3-A1** claims and words (A-P0-1, A-P0-4, P1-2, P1-5, P1-6, P1-7, P1-8, P1-10, P1-11, P1-13,
+P1-15 and cheap P2s), with V3.1–V3.3 above; **V3-A2** interaction (A-P0-2, A-P0-3, P1-1, P1-3, P1-4, P1-12, P1-14);
+**P1-9** (four navigation schemes, two styles) is Part B's one site map and design language.
