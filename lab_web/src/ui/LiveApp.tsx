@@ -8,13 +8,14 @@
  * Learn and the frozen v1 build.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { LiveView } from './LiveView';
 import { ModeNav } from './ModeNav';
 
 
 export function LiveApp() {
+  useEffect(() => { document.title = 'Live Stack · COCO Lab'; }, []);
   const [liveText, setLiveText] = useState('Live Stack (simulated) — local');
   return (
     <div className="app">

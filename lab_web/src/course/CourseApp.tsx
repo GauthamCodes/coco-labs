@@ -321,7 +321,8 @@ function ObserveStep({ o, course, lesson }: { o: Lesson['observe']; course: Cour
   return <div>
     <Paragraphs text={o.text} />
     <div className="course-links">
-      {o.experiment && ex?.public_scenarios && <a className="arena-go" data-testid="observe-experiment"
+      {/* V3 (audit A-P2-5): a new tab, so the lesson stays where you were */}
+      {o.experiment && ex?.public_scenarios && <a className="arena-go" data-testid="observe-experiment" target="_blank" rel="noopener"
         href={experimentLink(specFor(course, o.experiment.family, o.experiment.world, o.experiment.algorithms, ex.public_scenarios, ex.max_ticks), SITE())}>
         Run it in the Workbench (MODEL, in your browser) →</a>}
       {o.arena && <a className="arena-go" data-testid="observe-arena" href={arenaLink(o.arena, lesson.id)}>Open it in the Arena →</a>}

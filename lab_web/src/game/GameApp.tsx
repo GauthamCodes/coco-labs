@@ -201,7 +201,7 @@ function Results({ r, onAgain, planner, colour }: { r: GameResult; onAgain: () =
 }
 
 function ModeSelect() {
-  useEffect(() => { document.title = 'COCO Lab · Play'; }, []);
+  useEffect(() => { document.title = 'Play · COCO Lab'; }, []);
   // owner request 2026-10-24: which planner AUTO uses (saved; Race Nav2 is always A*)
   const [planner, setPlanner] = useState<PlayPlanner>(() => chosenPlanner(null));
   const pick = (id: PlayPlanner) => { setPlanner(id); writePref('planner', id); };
@@ -263,7 +263,7 @@ function ColourCard({ planner, art, ghosts }: { planner: PlayPlanner; art: CSSPr
 
 /** Fetch by colour with no (or an unknown) colour in the link: choose one. */
 function ColourChoice({ planner, race }: { planner: PlayPlanner; race: boolean }) {
-  useEffect(() => { document.title = 'COCO Lab · Fetch by colour'; }, []);
+  useEffect(() => { document.title = 'Fetch by colour · COCO Lab'; }, []);
   // G2: racing Nav2 offers only the colours with a recorded Gazebo + Nav2 run in which every leg succeeded
   const [ghosts, setGhosts] = useState<GhostIndex | null>(null);
   useEffect(() => { if (race) void loadGhostIndex().then(setGhosts); }, [race]);

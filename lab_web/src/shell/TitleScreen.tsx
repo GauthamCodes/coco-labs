@@ -29,6 +29,13 @@ export function TitleScreen() {
   // V3: the three-step welcome, on the first visit only
   const [welcome, setWelcome] = useState(() => !welcomeSeen());
   useEffect(() => { document.title = 'COCO Lab'; }, []);
+  // V3 (audit A-P2-2): Escape closes "What is real here"
+  useEffect(() => {
+    if (!info) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setInfo(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [info]);
   useEffect(() => {
     if (!ready) return;
     let idle: number | undefined;
