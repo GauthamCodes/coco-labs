@@ -1,0 +1,53 @@
+{
+ "scenario": "multi-depot-30 m003 (4 robots)",
+ "runs": {
+  "phone_landscape": {
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+   "samples": [
+    60,
+    60,
+    60,
+    60,
+    60.1,
+    60,
+    60,
+    60,
+    60,
+    60,
+    59.9,
+    60,
+    60,
+    60.1,
+    60
+   ],
+   "tier": "medium",
+   "robots": 4,
+   "median_fps": 60,
+   "min_fps": 59.9
+  },
+  "desktop": {
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+   "samples": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60.1,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "tier": "high",
+   "robots": 4,
+   "median_fps": 60,
+   "min_fps": 60
+  }
+ }
+}

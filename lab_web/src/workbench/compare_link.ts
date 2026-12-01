@@ -17,7 +17,7 @@ const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(
 
 export function compareHrefFor(spec: ExperimentSpec, r: RunRecord): string {
   // R6.B3: a fleet run opens in the Fleet view's Compare, which replays that very run
-  if (spec.family === 'multirobot') return `${BASE}?${new URLSearchParams({ view: 'fleet', xrun: String(r.index) }).toString()}#xexp=${b64(JSON.stringify(spec))}`;
+  if (spec.family === 'multirobot') return `${BASE}?${new URLSearchParams({ view: 'workbench', tab: 'fleet', xrun: String(r.index) }).toString()}#xexp=${b64(JSON.stringify(spec))}`;
   const q = new URLSearchParams({ view: 'compare', world: COMPARE_WORLD[worldId(spec)] ?? 'v1', xrun: String(r.index) });
   if (r.fail_tick !== null && !r.success) q.set('t', String(r.fail_tick));
   return `${BASE}?${q.toString()}#xexp=${b64(JSON.stringify(spec))}`;

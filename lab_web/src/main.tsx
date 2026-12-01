@@ -58,7 +58,6 @@ async function display() {
       case 'about': { const { AboutPage } = await import('./shell/AboutPage'); node = <AboutPage />; break; }
       case 'compare': { const { CompareWorkspace } = await import('./compare/CompareWorkspace'); node = <CompareWorkspace />; break; }
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
-      case 'fleet': { const { FleetApp } = await import('./fleet/FleetApp'); node = <FleetApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
       case 'learnhome': { const { CourseApp } = await import('./course/CourseApp'); node = <CourseApp />; break; }
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }

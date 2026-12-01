@@ -864,7 +864,8 @@ def _fleet_op(op, p, arg_json):
         occ = bytes(1 if v != 0 else 0 for v in m.occupancy)
         return json.dumps({'width': m.width, 'height': m.height, 'resolution': m.resolution,
                            'origin': list(m.origin), 'occupancy': base64.b64encode(occ).decode(),
-                           'world_to_map': list(w.spec['world_to_map'])})
+                           'world_to_map': list(w.spec['world_to_map']),
+                           'lidar_mount': list(w.spec['robot']['lidar'].get('mount', [0.0, 0.0, 0.0]))})
     if op == 'fleet_replay':
         d = p['runs'][int(a['index'])]
         frames, plan = [], {}

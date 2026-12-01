@@ -277,7 +277,7 @@ export function LiveView({ onLabel }: { onLabel(text: string): void }) {
         </form>
         <span className="muted" data-testid="live-port-hint">The Docker image (<code>-p 8765:8765 -p 8766:8766</code>) serves <code>ws://localhost:8766/ws</code>; a native <code>ros2 launch coco_web platform.launch.py</code> serves <code>ws://localhost:8080/ws</code>.</span>
         <span className={`conn conn-${conn}`} data-testid="live-conn">{connWords(conn, explicit, reach)}</span>
-        <span className="muted">to <code>{url}</code></span>
+        <span className="muted">{'to '}<code>{url}</code></span>
         <span className="muted" data-testid="live-rate">telemetry {rate.toFixed(1)} Hz (measured here)</span>
         {client.current?.rttMs != null && <span className="muted">RTT {client.current.rttMs.toFixed(0)} ms</span>}
       </div>

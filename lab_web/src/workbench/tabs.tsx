@@ -4,7 +4,7 @@
 import './workbench.css';
 const BASE = import.meta.env.BASE_URL;
 
-export type Tab = 'studio' | 'experiments' | 'benchmarks' | 'leaderboard' | 'gap' | 'recordings' | 'datasets' | 'editor';
+export type Tab = 'studio' | 'experiments' | 'benchmarks' | 'leaderboard' | 'gap' | 'recordings' | 'datasets' | 'editor' | 'fleet';
 export const TABS: { id: Tab; label: string; href: string }[] = [
   { id: 'studio', label: 'Algorithm Studio', href: '?view=workbench&tab=studio' },
   { id: 'editor', label: 'World editor', href: '?view=workbench&tab=editor' },
@@ -12,6 +12,8 @@ export const TABS: { id: Tab; label: string; href: string }[] = [
   { id: 'benchmarks', label: 'Benchmarks', href: '?view=workbench&tab=benchmarks' },
   { id: 'leaderboard', label: 'Leaderboard', href: '?view=workbench&tab=leaderboard' },
   { id: 'gap', label: 'Model vs ROS 2', href: '?view=workbench&tab=gap' },
+  // V3 (audit A-P1-9; Part B): the fleet was a page of its own (?view=fleet, which now opens this tab)
+  { id: 'fleet', label: 'Fleet', href: '?view=workbench&tab=fleet' },
   { id: 'recordings', label: 'Recordings', href: '?view=research' },
   { id: 'datasets', label: 'Datasets', href: '?view=workbench&tab=datasets' },
 ];

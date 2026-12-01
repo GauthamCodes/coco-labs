@@ -26,14 +26,15 @@ No simulator, Isaac, FR3 or franka_ws process; disk 13 GB free; load 0.6.
 | --- | --- | --- |
 | V3.0 prompt, status, branch | done | this file |
 | A1 independent audit (fresh subagent, live site, 4 personas, desktop + emulated phone) | **done**: 30 defects (4 P0, 15 P1, 11 P2) | [AUDIT.md](AUDIT.md) |
-| A2 fix P0/P1 | in progress: claims and words done (V3.5); interaction next | below |
+| A2 fix P0/P1 | **done** except A-P1-9 (Part B's site map): all 4 P0, 14 of 15 P1, P2s 1, 2, 5, 6, 8 | below |
+| **Part A shipped** | PR #53 merged `4a3629e` (exact head `0156e02`, every check green after two network-failure reruns: archive.ubuntu.com errors, ROS setup timeouts); deploy run 46682317464; live smoke **PASS 8/8** | [data/a_smoke/](data/a_smoke/) |
 | A3 re-audit (fresh subagent) | pending | — |
 | B design language, site map, onboarding | pending | — |
 | B multi-robot in the 3D SIM | pending | — |
 | B performance re-check | pending | — |
 | B user docs | pending | — |
-| Leaderboard: sample-verified labels, weekly sharded full re-verify, Actions cost | pending | — |
-| Paper: COCO-Bench v1 focus | pending | — |
+| Leaderboard: sample-verified labels, weekly sharded full re-verify, Actions cost | **done**, shipped in PR #53 (V3.1) | below |
+| Paper: COCO-Bench v1 focus | **done**, shipped in PR #53 (V3.2) | — |
 | C release v3.0.0 | pending | — |
 | D launch kit | pending | — |
 

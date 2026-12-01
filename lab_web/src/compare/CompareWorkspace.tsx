@@ -40,6 +40,7 @@ const urlGoal = (): [number, number] | null => {
 };
 const fresh = (world: World, occupancy: Uint8Array, count: number): ComparisonData => ({ world, occupancy, stores: Array.from({ length: count }, () => new PlanStore(world.width, world.height)) });
 export function CompareWorkspace() {
+  useEffect(() => { document.title = 'Compare · COCO Lab'; }, []);
   const [data, setData] = useState<ComparisonData>();
   const state = useRef<ComparisonData | undefined>(undefined); const client = useRef<ArenaClient | undefined>(undefined);
   const [family, setFamily] = useState<Family>('global');

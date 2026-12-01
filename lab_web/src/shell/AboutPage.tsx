@@ -1,11 +1,13 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+import { useEffect } from 'react';
 import { REPO_BLOB_URL } from '../../site.config';
 import { ModeNav } from '../ui/ModeNav';
 import { BIBTEX, REPRODUCE_QUERY } from './citation';
 import './shell.css';
 const BASE = import.meta.env.BASE_URL;
 export function AboutPage() {
+  useEffect(() => { document.title = 'About · COCO Lab'; }, []);
   return <main className="about-page" data-testid="about">
     <ModeNav current="about" evidence="MODEL"/>
     <h1>See what the robot computes.</h1>

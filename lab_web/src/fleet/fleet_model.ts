@@ -16,7 +16,7 @@ export const FLEET_LABEL: Record<FleetAlgorithm, string> = {
 /** One colour per robot (robot_1 is the one Free Drive gives you). */
 export const ROBOT_COLOURS = ['#ffcc33', '#4fc3f7', '#ef6c8f', '#8bd17c'];
 
-export interface FleetMap { width: number; height: number; resolution: number; origin: [number, number]; occupancy: string; world_to_map: [number, number] }
+export interface FleetMap { width: number; height: number; resolution: number; origin: [number, number]; occupancy: string; world_to_map: [number, number]; lidar_mount?: [number, number, number] }
 export interface FleetRobot { name: string; x: number; y: number; theta: number; free: boolean; contact: boolean; done?: boolean; waiting?: boolean; route?: [number, number][] }
 export interface FleetState { robots: FleetRobot[]; tick: number; t: number; contacts: number; deadlock: boolean; finished: boolean; frames: string[]; plan_status?: string }
 export interface FleetReplay {

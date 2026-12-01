@@ -10,6 +10,7 @@ import '../game/skin.css';
 const BASE=import.meta.env.BASE_URL;
 const EMPTY:Filters={query:'',level:'',algorithm:'',outcome:'',evidence:'',failures:false};
 export function RecordingsLibrary(){
+  useEffect(() => { document.title = 'Recordings · COCO Lab'; }, []);
  const [data,setData]=useState<{groups:CaseGroup[];runs:Converted[]}|null>(null),[error,setError]=useState(''),[filters,setFilters]=useState(EMPTY);
  const sheet=useRef<HTMLDialogElement>(null),filtersButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{let alive=true;void Promise.all(['casefiles/cases.json','v2/index.json'].map(async path=>{const r=await fetch(BASE+'generated/'+path,{credentials:'omit'});if(!r.ok)throw Error(`Recordings index: HTTP ${r.status}`);return r.json()})).then(([cases,runs])=>{if(alive)setData({groups:cases.groups,runs:runs.runs})}).catch(e=>{if(alive)setError(String(e))});return()=>{alive=false}},[]);

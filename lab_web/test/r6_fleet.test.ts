@@ -24,10 +24,11 @@ describe('the multirobot family', () => {
   it("links a fleet run to the Fleet view's replay of that very run", () => {
     const spec = defaultSpec('multirobot');
     const href = compareHrefFor(spec, { index: 4, success: false, fail_tick: 12 } as never);
-    expect(href).toContain('view=fleet');
+    expect(href).toContain('view=workbench');
+    expect(href).toContain('tab=fleet');
     expect(href).toContain('xrun=4');
     expect(href).toContain('#xexp=');
-    expect(route('?view=fleet', 'arena', null)).toEqual({ app: 'fleet' });
+    expect(route('?view=fleet', 'arena', null)).toEqual({ app: 'workbench' });   // V3: a Workbench tab
   });
 });
 
