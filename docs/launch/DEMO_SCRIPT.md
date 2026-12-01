@@ -1,33 +1,46 @@
-# 90-second demo — shot list and script (draft; recording and publishing are Gautham's)
+# Demo video: shot list (v3.0.0; publishing is Gautham's)
 
-Format: screen capture of the live site (desktop, 1920×1080, dark theme), voice-over, no music
-under speech. Every on-screen number must be readable on the page shown at that moment (nothing
-added in editing). Labels MODEL / STACK stay visible in every shot.
+**The video:** [`video/coco_lab_demo.mp4`](video/coco_lab_demo.mp4) (70.6 s, 1280×720, H.264, 3.0 MB, no sound).
 
-| # | Time | Shot (what is on screen) | Voice-over |
-| --- | --- | --- | --- |
-| 1 | 0:00–0:08 | Title screen; click **Play** | "This is COCO, a ROS 2 robot — modelled in your browser. No install." |
-| 2 | 0:08–0:20 | Fetch Rush round: drive to an order, the route ghost and LiDAR visible; the MODEL · kinematic badge | "The game is the front door. Underneath is a deterministic robot model: every tick is hashed." |
-| 3 | 0:20–0:30 | Toggle **SIM** view: costmap, scan, the planner's expansions | "Switch to SIM and you see what the robot computes — costmaps, plans, decisions." |
-| 4 | 0:30–0:42 | **Workbench → Experiments**: run a small A* vs D* Lite experiment; results with Wilson intervals | "Workbench turns that into science: experiments with honest statistics, shared as links that reproduce exactly in any browser." |
-| 5 | 0:42–0:55 | **Algorithm Studio**: open the A* starter, edit the heuristic, Run; expansions stream in | "Bring your own algorithm: write a planner in Python against ROS 2-shaped messages and watch it think." |
-| 6 | 0:55–1:08 | **Export ROS 2**; cut to a recorded Gazebo + Nav2 run of the same file (STACK label on screen) | "Export the same file as a ROS 2 node, and it runs in Gazebo with Nav2 — the browser result and the real stack side by side." |
-| 7 | 1:08–1:20 | **Leaderboard**: the Lazy Theta* entry (the first community entry, verified) — MODEL row beside its STACK row (0/5 drives) | "Submissions are verified in a sandbox on public and held-out scenarios — and the negative results stay visible: this planner wins in the model and fails every drive under Nav2's controller. Logging the costmap showed why: its paths cut into the robot's no-go band." |
-| 8 | 1:20–1:30 | About → **Cite**; the repository README | "COCO-Bench is open source, citable, and every number in the paper regenerates from the repository. Try it — the link is below." |
+**How it was made.** Playwright's own screen capture of the site, driven by
+[`lab_web/tools/v3/demo_video.mjs`](../../lab_web/tools/v3/demo_video.mjs), then cut by
+[`lab_web/tools/v3/cut_demo.py`](../../lab_web/tools/v3/cut_demo.py).
+- **What the cut does:** it removes only loading waits, and plays the experiment's runs at 4× (the caption says
+  so). The captions name what is on screen. Nothing was added that the page did not show.
+  - Source times for every segment: [`video/cut.json`](video/cut.json); the recorder's marks:
+    [`video/recording.json`](video/recording.json).
+- **The site:** the v3.0.0 release build (commit `fd712e2`), served locally from `lab_web/dist` on 2026-12-02.
+  It is the same code the public site deploys. Recording locally avoided the browser's "allow localhost"
+  prompt, which a visitor answers once.
+- **The LIVE shot:** a real `ghcr.io/gauthamcodes/coco-ros2` container on the laptop (image digest
+  `sha256:38209d56…`, built 2026-11-30), level `depot`. It is COCO's ROS 2 stack with Nav2 in Gazebo: a
+  simulation, never hardware.
+- **Machine:** laptop (i5-13420H, RTX 4050 through ANGLE), balanced power, on AC.
 
-Captions: on for every line. End card: live URL, repository URL, "MODEL = browser model · STACK =
-ROS 2 in Gazebo (simulation) · no physical robot".
+| # | Time | Shot | Caption on screen | Voice-over (suggested; record over it if wanted) |
+| --- | --- | --- | --- | --- |
+| 1 | 0:00–0:05 | Title, with the first-visit welcome card | COCO Lab: a ROS 2 robot in your browser | "This is COCO, a ROS 2 robot, modelled in your browser. No install." |
+| 2 | 0:05–0:10 | Play, Free Drive in the Depot: W, A, W | Play: drive COCO (MODEL) | "Drive it like a game…" |
+| 3 | 0:10–0:16 | The SIM view: frames, LiDAR, costmap | SIM: what COCO computes, drawn the way RViz would | "…then press V and see what it computes, the way RViz would draw it." |
+| 4 | 0:16–0:28 | Workbench: the default experiment runs (4×), then the results | Workbench: an experiment / the runs (4x) / results with intervals, shareable as a link | "The Workbench turns that into experiments with honest statistics, shared as links that reproduce exactly." |
+| 5 | 0:28–0:43 | Algorithm Studio: the A\* starter runs in the sandbox, and its expansions and path appear | Algorithm Studio: write a planner in Python, watch it think | "Write your own planner in Python against ROS 2-shaped messages, and watch it think." |
+| 6 | 0:43–0:58 | Play → Connect to ROS 2 → the chip turns LIVE → drive → a goal → the MODEL vs LIVE panel | Connect to ROS 2: Nav2 in Gazebo in Docker, LIVE (a simulation) | "One Docker command runs COCO's full ROS 2 stack, Nav2 in Gazebo, and the page drives it live: the same goal in the model and in ROS 2, side by side." |
+| 7 | 0:58–1:11 | Workbench → Fleet: 4 COCOs in the 3D SIM view (CBS plans), robot\_1 driven | Fleet: 4 COCOs, each with its TF, footprint and plan (MODEL) | "And fleets: four COCOs, each with its frames, footprint and plan. Every number in COCO Lab links to its evidence. Try it: the link is below." |
 
-## Facts the voice-over relies on (check each before recording)
+End card (add when editing, if wanted): the live URL; the repository URL; "MODEL = browser model · STACK / LIVE =
+ROS 2 in Gazebo (a simulation) · no physical robot".
 
-| Line | Fact | Evidence |
+## The README GIFs (cut from the same recording)
+
+- [`gifs/play.gif`](gifs/play.gif): shots 2–3, 640 px, 10 fps.
+- [`gifs/workbench.gif`](gifs/workbench.gif): shot 4's runs (4×) and results.
+- [`gifs/fleet.gif`](gifs/fleet.gif): shot 7.
+
+## Facts the voice-over relies on (check each before publishing)
+
+| Shot | Fact | Evidence |
 | --- | --- | --- |
-| 2 | every tick hashed; the same chain in four engines | [docs/v2/r2/data/r29/determinism_v2.json] |
-| 4 | experiment links reproduce exactly | [docs/v2/r1/R1_RESULTS.md] |
-| 6 | the same file runs as a ROS 2 node with Nav2 in Gazebo | [docs/v2/r2/data/r27/README.md] |
-| 7 | Lazy Theta* verified (public 100/100, held-out 20/20) | [leaderboard/results/depot-nav-100/theta_star/result.json] |
-| 7 | 0/5 drives under Nav2's RPP; 29–77 % of its received paths in cost ≥ 253 vs ≤ 10 % for the planners that succeeded | [docs/v2/r3/data/a1/README.md] |
-| 8 | the live site is the deployed build, smoke-tested | [docs/v2/r3/data/deploy1/README.md] |
-| 8 | COCO-Bench v1: 12 suites, 450 scenarios (say only after R3 is deployed) | [coco_lab/coco_lab/benchmarks/*.v1.json] |
-
-Shot 8 shows the About page's Cite section: author "Gautham", no affiliation.
+| 4 | experiment links reproduce exactly; every tick hashed, the same in 4 engines | [docs/v2/r1/R1_RESULTS.md](../v2/r1/R1_RESULTS.md), [docs/v2/r2/data/r29/determinism_v2.json](../v2/r2/data/r29/determinism_v2.json) |
+| 5 | the same file runs as a ROS 2 node with Nav2 in Gazebo | [docs/v2/r2/data/r27/summary.json](../v2/r2/data/r27/summary.json) |
+| 6 | LIVE drives Nav2 in Gazebo in the container; STOP latches | [docs/v2/r5/R5_RESULTS.md](../v2/r5/R5_RESULTS.md), [docs/v3/data/a2_fixes/](../v3/data/a2_fixes/) |
+| 7 | 4 robots, CBS; 60 fps on an emulated phone (not said in the voice-over) | [docs/v3/data/b_sim3d/](../v3/data/b_sim3d/) |

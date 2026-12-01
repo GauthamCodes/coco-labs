@@ -23,7 +23,9 @@
 .fleet-pad { display: grid; grid-template-columns: repeat(4, 56px); gap: 8px; margin: 8px 0; }
 .fleet-pad button { height: 48px; font-size: 1.2rem; touch-action: none; }
 /* V3 (audit A-P1-9): embedded in the Workbench, the fleet takes its colours, type and controls */
-.fleet-embedded { max-width: none; padding: 0; color: inherit; background: none; min-height: 0; font-family: inherit; }
+/* V3 (A-P2-8 sibling): keep .wb-section's max width and side gutter, like every other Workbench tab */
+.fleet-embedded { max-width: 1400px; padding: 16px 24px 40px; color: inherit; background: none; min-height: 0; font-family: inherit; }
+@media (max-width: 900px) { .fleet-embedded { padding-left: 16px; padding-right: 16px; } }
 .fleet-embedded .fleet-head h2 { margin: 0; font-size: 1.15rem; }
 .fleet-embedded .fleet-modes { margin-left: auto; display: flex; gap: 8px; }
 .fleet-embedded .fleet-muted { color: var(--muted, #a9b6c4); }

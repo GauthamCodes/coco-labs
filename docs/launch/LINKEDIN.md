@@ -1,56 +1,81 @@
-# LinkedIn post (draft — publishing is Gautham's call)
+# LinkedIn post (draft for COCO Lab v3; publishing is Gautham's call)
 
-Every number below is in the repository; the source is in brackets for checking before posting
-(remove the brackets when posting). Author: Gautham (no affiliation).
+The post text is plain, with no brackets. Each claim's evidence is in the comment block under it (invisible when
+this file is rendered; open the raw file to check before posting). Author: Gautham (no affiliation). Recheck
+every line against the live site on the day of posting.
 
 ## Long version
 
-I've been building COCO Lab: a robotics lab that runs entirely in the browser — and is honest
-about what it is.
+COCO Lab v3 is out: a robotics lab that runs entirely in your browser, and is honest about what it is.
 
-COCO is a ROS 2 robot I designed. In COCO Lab you can drive it, watch its planners and
-controllers think, and run experiments. Under the game is a deterministic Python model of the
-robot running in your browser (Pyodide). Every simulation tick is hashed, and the same run gives
-the same hash chain in Chromium, Firefox, WebKit and natively — checked in CI on every change
-[docs/v2/r2/data/r29/determinism_v2.json].
+COCO is a small ROS 2 robot I designed. In COCO Lab you can drive it, see what its planners and controllers
+compute (in an RViz-style SIM view), take a free 10-module course, run experiments and benchmark your own
+algorithm. Under the game is a deterministic Python model of the robot running in your browser. Every simulation
+tick is hashed, and the same run gives the same hashes in 4 engines, with 0 mismatched ticks.
 
-What's new (live now [docs/v2/r3/data/deploy1/README.md]):
-🔹 Bring your own algorithm — write a planner, controller or localiser in Python against ROS
-2-shaped messages, watch it think in the browser, and submit it to a leaderboard that re-runs it
-in a sandbox on public and held-out scenarios
-🔹 The first community entry is on the board: a Lazy Theta* planner, verified — 100/100 public
-scenarios, held-out 20/20 [leaderboard/results/depot-nav-100/theta_star/result.json]
-🔹 The same file exports to a real ROS 2 node and runs with Nav2 in Gazebo
-🔹 Coming next: COCO-Bench v1 — 12 frozen suites (450 scenarios) for planning, control,
-localisation and a fetch task, with difficulty tiers, datasheets, and held-out scenarios drawn
-from a secret the submitted code never sees [coco_lab/coco_lab/benchmarks/*.v1.json,
-docs/v2/adr/0014-held-out-secret-salt.md]
+<!-- evidence:
+10 modules, 20 lessons: docs/v2/r4/R4_STATUS.md (R4.3-R4.4 row: "20 lessons"); lab_web/course/
+4 engines, 0 mismatches: docs/v2/r2/data/r29/determinism_v2.json (paper macros \DetEngines, \DetMismatches)
+SIM view: docs/v2/g2/ (G2 Sim Identity); live site
+-->
 
-The result I'm proudest of is a failure. That Lazy Theta* planner finds paths shorter than the
-grid-optimal length in the browser model (median ratio 0.978)
-[leaderboard/results/depot-nav-100/theta_star/result.json] — and reached 0 of 5 goals under
-Nav2's controller in Gazebo [docs/v2/r3/data/a1/costs_summary.json]. Recording the costmap under
-every path the controller received showed why: 29–77 % of Theta*'s paths put the robot's centre
-in inscribed or lethal cost, against at most 10 % for the planners that reached their goals
-[docs/v2/r3/data/a1/README.md]. Benchmarks should show that, not hide it.
+What's in it:
+🔹 COCO-Bench v1: 12 frozen suites (450 scenarios) for planning, control, localisation and a fetch task, with
+held-out scenarios
+🔹 Bring your own algorithm: write a planner in Python against ROS 2-shaped messages. It runs in a sandbox in
+the browser (68 of 68 escape probes blocked in each of 3 browsers), and the same file exports as a ROS 2 node for
+Nav2 in Gazebo
+🔹 Connect to ROS 2: run one Docker image (894 MB download) and the site drives COCO's full ROS 2 stack, Nav2 in
+Gazebo, live on your machine
+🔹 Fleets: 4 COCOs planning together, drawn in 3D with each robot's TF frames, footprint and plan
 
-Another honest finding: stock Nav2 found 42 of 60 paths where my exported A* found 60 — not a
-better planner, a convention. With the start and goal snapped to free space, as COCO Lab does,
-Nav2 found 60 of 60 too [docs/v2/r3/data/a1/snap_summary.json].
+<!-- evidence:
+12 suites, 450 scenarios: coco_lab/coco_lab/benchmarks/*.v1.json; docs/paper/generated/suites_table.tex
+68/68 probes, 3 browsers: docs/v2/r2/data/r29/escape_*.json (\EscapeProbesBlocked, \EscapeBrowsers)
+exports to a ROS 2 node with Nav2 in Gazebo: docs/v2/r2/data/r27/summary.json
+Docker LIVE: docs/v2/r5/R5_RESULTS.md; 894 MB = registry_compressed_bytes 893,630,665 in
+  docs/v2/r6/data/a_image_run_46113778162/size.json (unpacked 2,677,612,582 B)
+fleet 3D: docs/v3/data/b_sim3d/ (4 robots, 60 fps median on an EMULATED Nothing Phone (1), laptop GPU)
+-->
 
-No physical robot — every result is labelled MODEL (browser) or STACK (ROS 2 in Gazebo,
-a simulation).
+The result I'm proudest of is a failure. My own leaderboard entry, a Lazy Theta* planner, finds paths shorter
+than the grid-optimal length in the browser model (median ratio 0.978, 100 of 100 scenarios). Under Nav2's
+controller in Gazebo it reached 0 of 5 goals. Logging the costmap under every path the controller received
+showed why: 29–77 % of its paths put the robot's centre in inscribed or lethal cost, against at most 10 % for
+the planners that reached their goals. A benchmark should show that, not hide it.
+
+<!-- evidence:
+author Gautham Anil, 100/100, median path_ratio 0.9780, held-out 20/20:
+  leaderboard/results/depot-nav-100/theta_star/result.json
+0/5 drives: docs/v2/r2/data/r27/summary.json (\StackThetaDrives)
+29-77 % vs <= 10 %: docs/v2/r3/data/a1/README.md, docs/v2/r3/data/a1/costs_summary.json
+-->
+
+Before this release, I had an independent agent use the site as four kinds of visitor, given only the URL. It
+found 30 defects, including 4 that broke something. All 4, and every serious one after them, are fixed and
+re-checked.
+
+<!-- evidence:
+30 defects (4 P0, 15 P1, 11 P2): docs/v3/AUDIT.md
+fixed: docs/v3/V3_STATUS.md (A2 rows); re-audit: docs/v3/AUDIT.md (re-run section, once it exists:
+  do not post this paragraph before the re-audit is committed)
+-->
+
+No physical robot exists: every result is labelled MODEL (the browser model), STACK (ROS 2 in Gazebo, a
+simulation) or LIVE (that stack running now on your machine).
 
 Try it (no install): https://gauthamcodes.github.io/coco-labs/
-Code: https://github.com/GauthamCodes/coco-labs
+Code, paper source and data: https://github.com/GauthamCodes/coco-labs
 
 #ROS2 #Robotics #Navigation #Reproducibility #OpenSource
 
 ## Short version
 
-COCO Lab: a ROS 2 robot you can drive, benchmark and program in your browser. Deterministic
-(hash-verified across browsers), a sandboxed verified leaderboard, and your planner exports to a
-real ROS 2 node for Gazebo + Nav2. Honest results included — a planner that wins in the model and
-fails every drive in ROS 2, and why. https://gauthamcodes.github.io/coco-labs/
+COCO Lab v3: a ROS 2 robot you can drive, benchmark and program in your browser. Deterministic (hash-verified
+across 4 engines), a free 10-module course, a benchmark with held-out scenarios, and one Docker command to
+drive COCO's full ROS 2 stack (Nav2 in Gazebo, a simulation) from the page. Honest results included: my own
+planner wins in the model and fails every drive in ROS 2, and I show why.
+https://gauthamcodes.github.io/coco-labs/
 
-(Before posting: if R3 is not yet deployed, keep COCO-Bench v1 under "coming next", as above.)
+<!-- evidence: as above (determinism_v2.json; R4_STATUS.md; benchmarks/*.v1.json; R5_RESULTS.md;
+theta_star/result.json + r27/summary.json + r3/data/a1/README.md) -->

@@ -5,17 +5,48 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
-## v3.0.0 — 2026-12 (v2 → v3)
+## v3.0.0 — 2026-12-02 (v2 → v3)
 
 The v2 line (M0–M5) built the lab; v3 is everything since the v2 Arena: a game look, the simulator's identity,
 the research workbench, bring-your-own-algorithm, a benchmark and paper, a course, LIVE ROS 2, fidelity, more
 algorithms and a fleet — then an independent audit and a coherence pass (V3).
 
-### V3 · Coherent, independently checked, release-ready (2026-12)
+### V3 · Coherent, independently checked, release-ready (2026-12-01 to 2026-12-02; PRs #53–#55)
 
-*To be completed when V3's parts are merged: the audit and its fixes, the design language and site map,
-onboarding, multi-robot in the 3D SIM view, the performance re-check, user documentation, the leaderboard's
-weekly full re-verify. See [docs/v3/V3_STATUS.md](docs/v3/V3_STATUS.md).*
+- **An independent audit.** A fresh agent, given only the live URL, used the site as four kinds of visitor on
+  desktop and an emulated phone, and found **30 defects: 4 P0, 15 P1, 11 P2** ([AUDIT.md](docs/v3/AUDIT.md)).
+  - **Fixed:** every P0 and P1, and the cheap P2s.
+  - **Listed:** the rest, in [V3_STATUS](docs/v3/V3_STATUS.md).
+  - **Claims:** every contradicted claim was corrected to its evidence. Examples: the course says 60/60 plans and
+    4/5 driven; "agrees with its ROS 2 node on 77 of 80".
+- **LIVE's result panel ended a leg at once** when a STOP was still latched from before GO. A STOP now counts only
+  after release. Against a real coco-ros2 container: LIVE 0.89 m, 3.7 s, succeeded.
+- **The coco-ros2 image can build exported packages again.** It regains `colcon` and imports `coco_lab`. CI now
+  builds a world package and a Studio package inside the image and drives them (STACK): 2 of 2 goals SUCCEEDED.
+- **Phone fixes (emulated):**
+  - the tutorial lets your drag through;
+  - "Play in portrait";
+  - tap-to-goal;
+  - Compare and the Studio fit 412 px.
+- **One site map.**
+  - The top bar is Play · Learn · Compare · Workbench, and the Live page uses it too.
+  - Fleet is a Workbench tab; `?view=fleet` still works.
+  - One page-title pattern.
+  - A three-step first-visit welcome: skippable and remembered in this browser only.
+- **Multi-robot in the 3D SIM view (MODEL).** Each COCO's namespaced TF frames, footprint and plan are drawn in
+  its own colour. With 4 robots on an emulated Nothing Phone (1), landscape, 4× CPU throttle, default tier:
+  **60 fps** median ([data](docs/v3/data/b_sim3d/)).
+- **Performance re-check.** The title's critical JavaScript had grown 14.6 % over M5. It is now 282,716 B gzip
+  (+4.0 %): the 3D loader and post-processing load on first use. Model ready, Play fps and the Studio show no
+  regression ≥ 10 % ([data](docs/v3/data/b_perf/README.md)).
+- **User guide** in [docs/guide/](docs/guide/README.md), and a Guide section on the site's About page.
+- **The leaderboard says how each entry was verified.**
+  - Entries checked on a sample are labelled "sample-verified (k of n runs)".
+  - A weekly scheduled full re-verify runs every run of every entry, sharded so each job stays under an hour.
+    Standard GitHub runners are free for public repositories; nothing was bought.
+- **The paper stays focused on COCO-Bench v1** (12 suites, 450 scenarios), with R6 as "since then". It has not
+  been submitted.
+- **Release:** v3.0.0, `CITATION.cff` 3.0.0, and the image `ghcr.io/gauthamcodes/coco-ros2:3.0.0`.
 
 ### R6 · Follow-ups, fidelity, more algorithms, multi-robot (2026-11-28 to 2026-12-01; PRs #47–#52)
 
