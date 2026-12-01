@@ -132,9 +132,10 @@ export function Experiments() {
     {progress && <ProgressBar p={progress} onPause={() => handle.current?.pause()} onResume={() => handle.current?.resume()} onCancel={() => void cancel()} />}
     {plan && <div className="wb-actions">
       <button onClick={() => void copy()} disabled={!summary}>Copy link</button>
-      <button onClick={() => void verify()} disabled={!summary || running} data-testid="wb-verify">Verify (re-run a random 10%)</button>
-      <button onClick={() => void downloadExport(getPool(), spec, records, hostInfo(getPool().size), false)} disabled={!summary || running}>Export results (zip)</button>
-      <button onClick={() => void downloadExport(getPool(), spec, records, hostInfo(getPool().size), true)} disabled={!summary || running || spec.family === 'planning'} title={spec.family === 'planning' ? 'A search has no ticks to trace' : undefined}>Export with traces</button>
+      <button onClick={() => void verify()} disabled={!summary || running} title={!summary ? 'Run the experiment first' : undefined} data-testid="wb-verify">Verify (re-run a random 10%)</button>
+      <button onClick={() => void downloadExport(getPool(), spec, records, hostInfo(getPool().size), false)} disabled={!summary || running} title={!summary ? 'Run the experiment first' : undefined}>Export results (zip)</button>
+      <button onClick={() => void downloadExport(getPool(), spec, records, hostInfo(getPool().size), true)} disabled={!summary || running || spec.family === 'planning'} title={spec.family === 'planning' ? 'A search has no ticks to trace' : !summary ? 'Run the experiment first' : undefined}>Export with traces</button>
+      {spec.family === 'planning' && <span className="wb-muted" data-testid="wb-traces-why">Traces: planning runs are one search, with no ticks to trace.</span>}
       {summary && <span className="wb-muted" data-testid="wb-digest">Digest {summary.digest.slice(0, 16)}… · {getPool().size} worker{getPool().size === 1 ? '' : 's'}</span>}
       {copied && <label className="wb-copied">{copied.ok ? 'Link copied:' : 'Copy this link:'}
         <input readOnly value={copied.link} data-testid="wb-link" onFocus={(e) => e.currentTarget.select()} /></label>}

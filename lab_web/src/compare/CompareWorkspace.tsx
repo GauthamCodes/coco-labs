@@ -20,7 +20,7 @@ import { experimentLink } from '../workbench/links';
 import type { RunRecord } from '../workbench/pool';
 import type { ReplayFrame } from '../arena/protocol';
 const BASE = import.meta.env.BASE_URL;
-const LABELS: Record<string, string> = { bfs: 'BFS', dijkstra: 'Dijkstra', astar: 'A*', greedy: 'Greedy', weighted_astar: 'Weighted A*', dstar_lite: 'D* Lite' };
+const LABELS: Record<string, string> = { bfs: 'BFS', dijkstra: 'Dijkstra', astar: 'A*', greedy: 'Greedy best-first', weighted_astar: 'Weighted A*', dstar_lite: 'D* Lite' };
 const FAMILY_NAMES = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar'], control: ['dwa', 'rpp', 'mppi', 'dwa'], localise: ['mcl', 'mcl_augmented', 'ekf', 'mcl'] };
 type Family = keyof typeof FAMILY_NAMES;
 Object.assign(LABELS, { dwa: 'DWA-style sampler', rpp: 'Pure pursuit', mppi: 'MPPI', mcl: 'MCL · no injection', mcl_augmented: 'MCL · injection', ekf: 'EKF' });
