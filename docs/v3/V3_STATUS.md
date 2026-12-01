@@ -26,7 +26,7 @@ No simulator, Isaac, FR3 or franka_ws process; disk 13 GB free; load 0.6.
 | --- | --- | --- |
 | V3.0 prompt, status, branch | done | this file |
 | A1 independent audit (fresh subagent, live site, 4 personas, desktop + emulated phone) | **done**: 30 defects (4 P0, 15 P1, 11 P2) | [AUDIT.md](AUDIT.md) |
-| A2 fix P0/P1 | pending | — |
+| A2 fix P0/P1 | in progress: claims and words done (V3.5); interaction next | below |
 | A3 re-audit (fresh subagent) | pending | — |
 | B design language, site map, onboarding | pending | — |
 | B multi-robot in the 3D SIM | pending | — |
@@ -66,3 +66,16 @@ published size stands; the Docker guide will say so.
 Fix plan (PRs): **V3-A1** claims and words (A-P0-1, A-P0-4, P1-2, P1-5, P1-6, P1-7, P1-8, P1-10, P1-11, P1-13,
 P1-15 and cheap P2s), with V3.1–V3.3 above; **V3-A2** interaction (A-P0-2, A-P0-3, P1-1, P1-3, P1-4, P1-12, P1-14);
 **P1-9** (four navigation schemes, two styles) is Part B's one site map and design language.
+
+## A2 · fixes so far
+
+**V3.5 (claims and words):** A-P0-1, A-P0-4, P1-2, P1-3, P1-5, P1-6, P1-7, P1-8, P1-10, P1-11, P1-13, P1-15, and the
+P2s for spelling and the empty-goals check.
+
+**A break the audit did not reach, fixed:** R6's size trim removed `colcon` from the coco-ros2 image, so the world
+package README's "verified" Docker path could not build, and `coco_lab` was not importable, so a Studio package
+could not run. The image now has `colcon` (pure Python) and a `.pth` for `/opt/coco/lib`. Checked locally in a
+stand-in image (the published image plus exactly those two changes), with `docker/coco-ros2/packages_round.sh`:
+both packages built, the Studio A* planner's node started, **2 of 2 goals SUCCEEDED** in 71 s (STACK, simulation;
+an earlier run of the same round: 1 of 2, the second ABORTED 0.72 m short). The same script runs in the image's
+CI before any push ([data/packages_round/](data/packages_round/)).
