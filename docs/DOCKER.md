@@ -1,23 +1,44 @@
-# DOCKER — the local platform runtime
+# DOCKER — COCO's ROS 2 stack in a container
 
 Two images live in this repository:
 
-- **`coco-ros2` (R5.1, below):** COCO's ROS 2 stack, headless, on a COCO Lab level, with a
-  WebSocket bridge for the website's LIVE view. Built in CI and pushed to GHCR.
-- **The appliance (`/Dockerfile`, from "Status: authored, not runtime-tested" on):** the 2026-10
-  single-container platform with the `coco.v1` web UI, measured at 8.18 GB. Kept as written.
+- **`coco-ros2` (current):** COCO's ROS 2 stack, headless, on a COCO Lab level, with the bridges the
+  website's LIVE view connects to. Built and checked in CI on every change, pushed to GHCR.
+- **The appliance (`/Dockerfile`, 2026-10, superseded by coco-ros2):** kept as written, at the end of this
+  file, for the record. Use coco-ros2.
 
-## coco-ros2 (R5.1)
-
-**Status: built and verified** (2026-11-26; first green CI run 45867550987, latest verified tag
-`sha-cebbcea6a835`, laptop run healthy in 40 s; numbers in `docs/v2/r5/R5_STATUS.md` and `R5_RESULTS.md`).
-The 2026-11-24 version of this section was design only; what changed on the way is recorded there.
+## Quick start (coco-ros2)
 
 ```bash
 docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level depot
-docker exec <container> coco-ros2 check      # R5.1's acceptance, against the running stack
-docker run --rm ghcr.io/gauthamcodes/coco-ros2 levels
 ```
+
+1. Wait for **READY** in its log (about 35-40 s on a laptop); the log also prints a **CONTROL CODE**.
+2. On the website: **Play → Free Drive → Connect to ROS 2**, enter the control code. Your browser will ask
+   whether this website may reach devices on your local network (Chromium) or hold the connection on a prompt
+   (Firefox): choose **Allow**, or LIVE cannot connect.
+3. Drive with the stick or WASD, tap or click the floor for a goal and press **GO** (Nav2 drives), and **STOP**
+   at any time: STOP goes through `cmd_vel_arbiter`, the only publisher to the wheels.
+
+Ports: **8765** is foxglove_bridge (the topics, read-only); **8766** is COCO's control gateway
+(`ws://localhost:8766/ws`, coco.v1). Play's LIVE uses both: the topics from 8765, driving, goals and STOP through
+the gateway with the control code. The older "Live Stack" page talks to the gateway only. Other levels:
+`docker run --rm ghcr.io/gauthamcodes/coco-ros2 levels`. Check a running stack:
+`docker exec <container> coco-ros2 check`.
+
+**Size.** About **2.68 GB unpacked** (`du` inside the image and `docker image inspect` in CI: 2,677,761,997 bytes
+for the build of 2026-11-30); the download is about 0.9 GB compressed. Docker with the containerd image store
+reports more (about 3.7 GB here): it keeps the compressed download beside the unpacked files.
+
+**Packages from the website.** A world package (world editor) and a Studio package (the Algorithm Studio's
+"Export as ROS 2 package") build and run inside this image with `colcon` (their READMEs give the command); CI
+checks that on every build (`docker/coco-ros2/packages_round.sh`).
+
+## coco-ros2: how it is built and checked
+
+**Status: built and verified in CI on every change** (first green run 45867550987, 2026-11-26; every check below
+runs before a push). Records: `docs/v2/r5/R5_STATUS.md`, `docs/v2/r6/R6_STATUS.md` (the size trim, the truth
+frame, the moving actors), `docs/v3/V3_STATUS.md` (colcon and coco_lab in the image).
 
 **What is in it** (`docker/coco-ros2/Dockerfile`, three stages):
 
@@ -30,10 +51,11 @@ docker run --rm ghcr.io/gauthamcodes/coco-ros2 levels
    generation in the tools suite.
 2. *overlay* — `coco_config`, `coco_sim`, `custom_teleop` (the arbiter) and `gazebo_models`, built
    from this repository (never the COCO robot repository).
-3. *runtime* — `ros:jazzy-ros-base-noble` plus Gazebo Harmonic (`ros_gz`), `gz_ros2_control` and
-   the controllers, Nav2 (`navigation2`, `nav2_bringup`), CycloneDDS, `foxglove_bridge`, Xvfb and
-   Mesa (software OpenGL). Not in it: the desktop variant, MoveIt, torch and the RL climb, the
-   mission executive, perception, `coco_web` and `web_video_server`.
+3. *runtime* — `ros:jazzy-ros-core-noble` (R6: no build tools, headers, static libraries or docs; one
+   flattened layer) plus Gazebo Harmonic (`ros_gz`), `gz_ros2_control` and the controllers, Nav2
+   (`navigation2`, `nav2_bringup`), CycloneDDS, `foxglove_bridge`, `coco_web`'s control gateway, `colcon` (pure
+   Python, for the website's packages), Xvfb and Mesa (software OpenGL). Not in it: the desktop variant, MoveIt,
+   torch and the RL climb, the mission executive, perception and `web_video_server`.
 
 **Bring-up** (`docker/coco-ros2/entrypoint.sh`) is `tools/m6/m6f8_run.sh`'s, which every recorded
 Depot STACK run used: `full_world_robo.launch.py gui:=false world:=<level>`; wait for `/scan`;
@@ -45,8 +67,8 @@ of `/diff_drive_controller/odom`, `docker/coco-ros2/odom_relay.py`) and the brid
 `/tmp/coco/ready.json` (the HEALTHCHECK).
 
 **Known differences from the recorded STACK runs** (to be stated wherever LIVE is shown): the
-Depot's actors are not driven (`tools/g2/actor_scenario.py` is not started; they stand at their
-t = 0 poses); Gazebo renders the sensors in software, so the real-time factor is whatever the
+Depot's actors are driven by the same scenario rule as the recorded runs (`tools/g2/actor_scenario.py`, started
+by the entrypoint since R6; they stop for COCO); Gazebo renders the sensors in software, so the real-time factor is whatever the
 host's CPU gives (measured by `coco-ros2 check`, not assumed); ROS binary package versions are
 whatever `packages.ros.org` served when the image was built (`/opt/coco/packages.txt`; the laptop's
 recorded versions are in each session's `meta.json`).
@@ -73,7 +95,7 @@ bash tools/r5/preflight_pull.sh ghcr.io/gauthamcodes/coco-ros2:sha-<12> size.jso
 
 ---
 
-## The appliance (`/Dockerfile`)
+## The appliance (`/Dockerfile`, 2026-10): superseded by coco-ros2, kept for the record
 
 ```bash
 git clone <this repo> && cd coco-labs
@@ -91,7 +113,7 @@ or, equivalently:
 
 ---
 
-## Status: authored, not runtime-tested
+## The appliance's status: authored, not runtime-tested (superseded; see coco-ros2 above)
 
 **2026-10-02, later — `docker compose up` is the path, measured**
 (`docs/data/coco_labs_ws/phase2_prep/compose/`). Two changes:

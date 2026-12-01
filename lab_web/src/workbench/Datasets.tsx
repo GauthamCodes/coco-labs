@@ -45,7 +45,7 @@ export function DatasetsTab() {
     <div className="wb-card"><h3>Analyse an export in Python</h3>
       <p>The notebook loads an export (or a reference result below) with pandas, recomputes the summary from results.csv, checks it against summary.json, and draws the summary plots with matplotlib.</p>
       <a href={GITHUB}>analyse_experiment.ipynb</a><a href={COLAB}>Open in Colab</a>
-      <p className="wb-muted">The links point at the repository's main branch, so they work once R1 is merged.</p></div>
+      <p className="wb-muted">The links point at the repository's main branch.</p></div>
     {error && <p role="alert">{error}</p>}
     {!data && !error && <p role="status">Loading the datasets index…</p>}
     {data && <>

@@ -156,6 +156,8 @@ export function PlayGame(p: PlayProps) {
   /** a tick the model is still computing after 0.8 s (never expected in normal play since G1.11; shown if it happens) */
   const [busy, setBusy] = useState(false);
   const [tutorial, setTutorial] = useState(false);
+  // V3 (audit A-P1-1): the visitor chose to play in portrait (a browser refused the landscape lock)
+  const [portraitOk, setPortraitOk] = useState(false);
   const look = useRef<WorldLook | null>(null);
   const prev = useRef<GameTick | null>(null);
   const shown = useRef<{ from: [number, number, number]; to: [number, number, number]; at: number; z0: number; z1: number }>({ from: [0, 0, 0], to: [0, 0, 0], at: 0, z0: 0, z1: 0 });
@@ -495,7 +497,7 @@ export function PlayGame(p: PlayProps) {
       L = new LiveSource(url, code, {
         onTick: (t, ranges) => onTickRef.current(t, ranges),
         // a failure's words come from onFailure (with the docker command), a disconnect's from disconnectLive: phases must not overwrite them
-        onPhase: (ph, words) => { if (ph === 'failed' || ph === 'closed') return; setLiveWords(words); if (ph === 'live') { setLiveOn(true); say('LIVE: COCO\'s ROS 2 stack, running now'); } },
+        onPhase: (ph, words) => { if (ph === 'failed' || ph === 'closed') return; setLiveWords(words); if (ph === 'live') { setLiveOn(true); setLiveSheet(false); say('LIVE: COCO\'s ROS 2 stack, running now. Tap or click the floor for a goal, then GO'); } },
         onGraph: (g) => setLiveGraph({ publishers: new Map(g.publishers), subscribers: new Map(g.subscribers) }),
         onFailure: (f) => {
           if (f.kind === 'control') { setLiveWords(`Control: ${f.detail}`); return; }
@@ -707,7 +709,9 @@ export function PlayGame(p: PlayProps) {
     const t = touches.current.get(e.pointerId);
     touches.current.delete(e.pointerId);
     if (!t || !r.current || !started) return;
-    if (e.pointerType === 'mouse' && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < 5 && performance.now() - t.t0 < 400) {
+    // V3 (audit A-P1-4): a short tap sets a goal with a finger or a pen too (it was mouse only; a drag still looks around)
+    const slop = e.pointerType === 'mouse' ? 5 : 10;
+    if (touches.current.size === 0 && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < slop && performance.now() - t.t0 < 400) {
       const at = r.current.pick(e.clientX, e.clientY);
       if (at) setGoalAt(at[0], at[1]);
     }
@@ -743,7 +747,7 @@ export function PlayGame(p: PlayProps) {
   const desktop = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
   const loadIndex = Math.max(0, LOAD_STAGES.findIndex((x) => x.id === stage));
 
-  return <div className={`g1 g1-play coco-play ${view === 'sim' ? 'is-sim' : ''} ${panels ? 'has-panels' : ''}`} data-g1="play" data-testid="arena" data-ready="false" data-view={view}>
+  return <div className={`g1 g1-play coco-play ${view === 'sim' ? 'is-sim' : ''} ${panels ? 'has-panels' : ''} ${portraitOk ? 'portrait-ok' : ''}`} data-g1="play" data-testid="arena" data-ready="false" data-view={view}>
     <canvas ref={canvas} className="g1-canvas" data-testid="arena-canvas" data-scene-ready={sceneReady ? 'true' : 'false'} tabIndex={0}
       onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}
       aria-label="COCO's world. Drive with WASD or the left thumb; click the floor for a goal" />
@@ -781,7 +785,7 @@ export function PlayGame(p: PlayProps) {
         <p data-testid="r5-compare-model"><span className="r5-dot" style={{ background: '#a78bfa' }} aria-hidden /> {sideWords(cmp.model, cmp.modelNote)}</p>
         <p data-testid="r5-compare-live"><span className="r5-dot" style={{ background: '#f59e0b' }} aria-hidden /> {sideWords(cmp.live, 'LIVE: driving…')}</p>
         <p className="r5-note">Start: where Nav2 believes COCO is (AMCL), in the map frame both plan in.</p>
-        <p className="r5-note">Both times are simulated seconds: the model's, and Gazebo's. The MODEL is an R1 experiment run (kinematic, Regulated Pure Pursuit); LIVE is Nav2 with RPP in your container.</p>
+        <p className="r5-note">Both times are simulated seconds: the model's, and Gazebo's. The MODEL is a Workbench experiment run (kinematic, Regulated Pure Pursuit); LIVE is Nav2 with RPP in your container.</p>
         <button className="x" aria-label="Close the comparison" onClick={() => { setCmp(null); modelPath.current = null; r.current?.setCompare(null, null); }}>✕</button>
       </section>}
       {liveSheet && <LiveConnect on={liveOn || !!liveSrc.current} words={liveWords} level={p.world === 'depot' ? 'Depot (--level depot)' : 'Proving Ground (--level arena)'}
@@ -837,30 +841,34 @@ export function PlayGame(p: PlayProps) {
       <nav className="g1-menu"><button className="main" onClick={() => window.location.reload()}>RELOAD</button><a href={`${BASE}?view=play`}>GAMES</a></nav>
     </section>}
     {mapOpen && world && occ.current && <TacticalMap world={world} occupancy={occ.current} marks={marks} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
-    {tutorial && <Tutorial onDone={() => { setTutorial(false); p.onTutorialDone(); }} />}
+    {tutorial && <Tutorial desktop={!!desktop} onDone={() => { setTutorial(false); p.onTutorialDone(); }} />}
     <section className="g1-rotate"><Navigation2 size={32} /><h2>Rotate your phone</h2><p className="g1-note">COCO has room to play in landscape.</p>
       {/* G1.13: on the real Nothing Phone (1) the card covered PLAY, so nothing could ask for full
           screen; this tap can (a user gesture): full screen + a landscape lock, then the game starts.
           A browser that refuses (iPhone Safari) leaves this card, as before. */}
       <button className="g1-big small" data-testid="g1-rotate-play" onClick={() => { void enterPhonePlay(); if (!started) begin(); }}>▶ PLAY IN LANDSCAPE</button>
+      <button className="g1-big ghost small" data-testid="g1-rotate-portrait" onClick={() => { setPortraitOk(true); if (!started) begin(); }}>Play in portrait</button>
+      <p className="g1-note">If turning the phone does nothing, your browser will not switch for this page: play in portrait instead.</p>
       <button className={`g1-stop ${latched ? 'is-latched' : ''}`} onPointerDown={(e) => { e.stopPropagation(); if (!latched) stop(); }} onClick={(e) => { if (e.detail === 0 && !latched) stop(); }}>STOP</button>
       <a className="g1-big ghost small" href={`${BASE}?view=play`}>Back to games</a></section>
   </div>;
 }
 
 const TUT = [
-  { title: 'Drag to drive', text: 'Put your left thumb anywhere on the left half and drag.', thumb: { left: '18%', bottom: '22%' } },
-  { title: 'Tap GRAB when the can glows', text: 'Grasp Assist drives in and picks it up with the arm.', thumb: { right: '6%', bottom: '8%' } },
-  { title: 'STOP stops everything', text: 'Hold it to release. STOP always wins.', thumb: { right: '6%', bottom: '36%' } },
+  { title: 'Drag to drive', text: 'Put your left thumb anywhere on the left half and drag.', desk: { title: 'Drive with W A S D', text: 'Or the arrow keys, or drag on the left half.' }, thumb: { left: '18%', bottom: '22%' } },
+  { title: 'Tap GRAB when the can glows', text: 'Grasp Assist drives in and picks it up with the arm.', desk: { title: 'Press G (or GRAB) when the can glows', text: 'Grasp Assist drives in and picks it up with the arm.' }, thumb: { right: '6%', bottom: '8%' } },
+  { title: 'STOP stops everything', text: 'Hold it to release. STOP always wins.', desk: { title: 'STOP stops everything', text: 'Space or the STOP button; R (or holding STOP) releases it. STOP always wins.' }, thumb: { right: '6%', bottom: '36%' } },
   { title: 'SIM shows what COCO computes', text: 'The same moment as RViz would draw it: frames, LiDAR, costmaps, the plan.', thumb: { right: '4%', top: '4%' } },
 ];
-function Tutorial({ onDone }: { onDone: () => void }) {
+function Tutorial({ onDone, desktop }: { onDone: () => void; desktop: boolean }) {
   const [k, setK] = useState(0);
   useEffect(() => { const t = setTimeout(() => (k + 1 < TUT.length ? setK(k + 1) : onDone()), 5000); return () => clearTimeout(t); }, [k, onDone]);
   const step = TUT[k];
-  return <div className="g1-tut" data-testid="g1-tutorial" onClick={() => (k + 1 < TUT.length ? setK(k + 1) : onDone())}>
-    <div className="g1-thumb" style={step.thumb} />
-    <div className="g1-tut-card g1-glass"><div className="g1-eyebrow">{k + 1} / {TUT.length}</div><h2>{step.title}</h2><p className="g1-note">{step.text}</p>
+  const words = desktop && 'desk' in step && step.desk ? step.desk : step;
+  // V3 (audit A-P0-3): the overlay lets input through (CSS); the card advances on a tap
+  return <div className="g1-tut" data-testid="g1-tutorial">
+    {!desktop && <div className="g1-thumb" style={step.thumb} />}
+    <div className="g1-tut-card g1-glass" onClick={() => (k + 1 < TUT.length ? setK(k + 1) : onDone())}><div className="g1-eyebrow">{k + 1} / {TUT.length}</div><h2>{words.title}</h2><p className="g1-note">{words.text}</p>
       <button className="g1-big ghost small" onClick={(e) => { e.stopPropagation(); onDone(); }}>SKIP</button></div>
   </div>;
 }

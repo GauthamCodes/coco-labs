@@ -31,7 +31,7 @@ export function PlayHUD({model:m}:{model:ArenaSceneModel}){
  useEffect(()=>{const timer=setTimeout(()=>setIntro(false),5000);return()=>clearTimeout(timer);},[]);
  useEffect(()=>{if(m.qualityNote)setToast(m.qualityNote);},[m.qualityNote]);
  const [toast,setToast]=useState('');
- const phases=['Off','Scan area','Planner frontier and heatmap','Costmap','Localization particles'];
+ const phases=['Off','Scan area','Planner frontier and heatmap','Costmap','Localisation particles'];
  const previous=useRef({blocked:false,grasp:''});
  useEffect(()=>{
   const ready=(event:Event)=>{setCostmapEpoch(v=>v+1);setToast(`Costmap snapshot · tick ${(event as CustomEvent<number>).detail}`);};
@@ -42,7 +42,7 @@ export function PlayHUD({model:m}:{model:ArenaSceneModel}){
   if(m.mode==='live'&&m.liveReady&&m.session?.viewTick===null)m.client.current?.requestCostmap();
   else setToast('Costmap · static map; no cost snapshot recorded at this tick');
  },[vision,m.mode,m.liveReady]);
- useEffect(()=>{if(vision===4&&!m.session?.families.latest('coco.localise.particles.set.v1',m.tick?.tick??0))setToast('Localization particles · no active estimator');},[vision]);
+ useEffect(()=>{if(vision===4&&!m.session?.families.latest('coco.localise.particles.set.v1',m.tick?.tick??0))setToast('Localisation particles · no active estimator');},[vision]);
  useEffect(()=>{
   document.documentElement.classList.add('playing-coco');
   return()=>{document.documentElement.classList.remove('playing-coco');void leavePhonePlay();};

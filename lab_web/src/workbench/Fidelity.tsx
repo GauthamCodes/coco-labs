@@ -8,8 +8,8 @@
 import type { ExperimentSpec, Fidelity } from './spec';
 
 export const ODOM_PRESETS: { id: string; label: string }[] = [
-  { id: 'stack_uncalibrated', label: 'Gazebo, uncalibrated (turns 1.2029x, distance 0.9909x; G2.9, 40 runs)' },
-  { id: 'stack_calibrated', label: 'Gazebo, calibrated (turns 0.9986x, distance 0.9913x; G2.9)' },
+  { id: 'stack_uncalibrated', label: 'Gazebo, uncalibrated (turns 1.2029x, distance 0.9909x; measured over 40 runs)' },
+  { id: 'stack_calibrated', label: 'Gazebo, calibrated (turns 0.9986x, distance 0.9913x; measured after calibration)' },
   { id: 'lab2_fit', label: "Lab 2's slip fit (the body turns 0.775 of the command)" },
 ];
 

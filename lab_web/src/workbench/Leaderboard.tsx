@@ -28,6 +28,7 @@ interface Entry {
   entry: { suite: string; name: string; kind: 'submission' | 'builtin'; family: string; reference?: string | null; display_name: string; author: string; description: string; licence: string; paper: string | null; code_path: string; code_sha256: string | null };
   public: Part; held_out: Part; versions: Record<string, number | string>; checks: { deterministic: boolean; contract_problems: number; clamped_outputs: number };
   host?: { cpu?: string; python?: string; workers?: number };
+  verification?: Verification;
   stack?: { label: string; rows: { metric: string; model: string; stack: string; gap: string }[]; source: string };
 }
 interface Index { boards: Record<string, Entry[]>; verifier: number }
@@ -41,6 +42,14 @@ function headline(fam: string): { key: keyof Score; label: string }[] {
   // R3.2: contacts beside success -- a driver that pushes through actors can still arrive
   if (fam === 'control') return [{ key: 'time_s', label: 'Time to goal (s, median)' }, { key: 'min_clearance_m', label: 'Min clearance (m, median)' }, { key: 'contacts', label: 'Contacts (all runs, total)' }];
   return [{ key: 'final_err_xy_m', label: 'Final error (m, median)' }, { key: 'mean_err_xy_m', label: 'Mean error (m, median)' }];
+}
+
+/** V3 (Gautham, 2026-12-01): how much of an entry each change re-verifies, and the weekly full run. */
+export interface Verification { per_change: 'full' | 'sample'; checked: number | null; total: number | null; weekly_full: boolean }
+export function verificationText(v: Verification): string {
+  const weekly = v.weekly_full ? '; every run re-verified weekly' : '';
+  if (v.per_change === 'sample') return `sample-verified (${v.checked} of ${v.total} runs) on each change${weekly}`;
+  return `fully re-verified${v.total ? ` (${v.total} runs)` : ''} on each change${weekly}`;
 }
 
 export function LeaderboardTab() {
@@ -90,7 +99,8 @@ function EntryRow({ e, rank, cols }: { e: Entry; rank: number | null; cols: { ke
     <tr data-testid={`entry-${e.entry.name}`} className={rank === null ? 'wb-ref' : undefined}>
       <td>{rank ?? <span title="A reference row: never ranked">ref</span>}</td>
       <th scope="row"><b>{e.entry.display_name}</b>{sub ? '' : rank === null ? ' (reference, unranked)' : ' (built-in)'}
-        {e.entry.reference && <div className="wb-ref-note" data-testid="lb-reference-note">{e.entry.reference}</div>}<div className="wb-muted">{e.entry.author} · {e.entry.licence}{e.entry.paper?.startsWith('https://') ? <> · <a href={e.entry.paper} rel="noopener noreferrer">paper</a></> : null}</div></th>
+        {e.entry.reference && <div className="wb-ref-note" data-testid="lb-reference-note">{e.entry.reference}</div>}
+        {e.verification && <div className="wb-muted" data-testid="lb-verification">{verificationText(e.verification)}</div>}<div className="wb-muted">{e.entry.author} · {e.entry.licence}{e.entry.paper?.startsWith('https://') ? <> · <a href={e.entry.paper} rel="noopener noreferrer">paper</a></> : null}</div></th>
       <td>{pct(s)}{ci(s)}</td>
       {cols.map((c) => <td key={c.key}>{typeof s[c.key] === 'number' ? String(s[c.key]) : med(s[c.key] as Q | undefined)}</td>)}
       <td>{pct(h)}{ci(h)}{h.path_ratio ? ` · ratio ${med(h.path_ratio)}` : ''}</td>

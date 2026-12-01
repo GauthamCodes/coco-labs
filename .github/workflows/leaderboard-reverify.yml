@@ -5,8 +5,10 @@
 # versions changed, or whose own inputs (suite file, world, submission) changed since they were verified
 # (Gautham, 2026-11-28); each becomes its own job, in the same sandbox as leaderboard-verify. A job fails,
 # naming its entry, when a recomputed result differs from the committed one (leaderboard/results/).
-# Weekly, and on request (workflow_dispatch, all: true), every entry is re-verified, so a model change that kept
-# every version is still caught.
+# Weekly (V3, Gautham 2026-12-01): EVERY RUN of every entry is re-verified -- entries too big for one hour are split
+# into one-hour shards (reverify_plan.py --full; 260 shards), in two scheduled batches (Sunday, Wednesday) because a
+# matrix holds at most 256 jobs per workflow run. Standard runners in a public repository are free (V3_STATUS.md).
+# Per change, a heavy entry re-verifies a deterministic sample of its runs; the board says "k of n".
 name: Leaderboard re-verify
 
 on:
@@ -15,7 +17,8 @@ on:
     paths: [ 'coco_lab/**', 'worlds/**', 'tools/r2/leaderboard.py', 'tools/r2/reverify_plan.py',
              'tools/r2/verifier.Dockerfile', 'leaderboard/**', '.github/workflows/leaderboard-reverify.yml' ]
   schedule:
-    - cron: '17 3 * * 0'      # Sundays 03:17 UTC: everything
+    - cron: '17 3 * * 0'      # Sundays 03:17 UTC: full re-verify, batch 0/2
+    - cron: '17 3 * * 3'      # Wednesdays 03:17 UTC: full re-verify, batch 1/2
   workflow_dispatch:
     inputs:
       all:
@@ -26,6 +29,14 @@ on:
         description: 'Only these entries (suite/name, comma-separated); empty = all of them'
         type: string
         default: ''
+      full:
+        description: 'Every run of every entry, as one-hour shards (the weekly run); use with batch'
+        type: boolean
+        default: false
+      batch:
+        description: 'With full: which batch (b/B); the full set needs 2 batches'
+        type: string
+        default: '0/2'
 
 permissions:
   contents: read
@@ -49,9 +60,14 @@ jobs:
         name: Which entries (versions or their own inputs changed; all, weekly or on request)
         run: |
           set -euo pipefail
-          all=""
-          if [ "${{ github.event_name }}" = schedule ] || [ "${{ inputs.all }}" = true ]; then all=--all; fi
-          python3 tools/r2/reverify_plan.py $all --only "${{ inputs.only }}" --out plan.json --github-output "$GITHUB_OUTPUT"
+          all=""; batch="0/1"
+          if [ "${{ inputs.all }}" = true ]; then all=--all; fi
+          if [ "${{ inputs.full }}" = true ]; then all=--full; batch="${{ inputs.batch }}"; fi
+          case "${{ github.event.schedule }}" in
+            '17 3 * * 0') all=--full; batch=0/2 ;;
+            '17 3 * * 3') all=--full; batch=1/2 ;;
+          esac
+          python3 tools/r2/reverify_plan.py $all --batch "$batch" --only "${{ inputs.only }}" --out plan.json --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: reverify-plan
@@ -66,7 +82,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ matrix.suite }} / ${{ matrix.name }}
+    name: ${{ matrix.suite }} / ${{ matrix.name }} (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7
         with:
@@ -83,6 +99,7 @@ jobs:
           set -uo pipefail
           suite='${{ matrix.suite }}'; name='${{ matrix.name }}'; mb='${{ matrix.merge_base }}'
           mode='${{ matrix.mode }}'; base='${{ matrix.baseline }}'; fam='${{ matrix.family }}'; sample='${{ matrix.sample }}'
+          shard='${{ matrix.shard }}'
           res="leaderboard/results/$suite/$name/result.json"
           out="$RUNNER_TEMP/re/$suite/$name"; mkdir -p "$out" && chmod 0777 "$out"
           cpus=$(nproc); echo "runner CPUs: $cpus" | tee "$out/timing.txt"
@@ -94,22 +111,25 @@ jobs:
             for part in public held_out; do
               $sandbox -v "$PWD/$base:/bench:ro" -e PYTHONPATH=/coco/coco_lab:/coco/coco_schemas:/coco/coco_config \
                 --entrypoint python coco-verifier -P -m coco_lab.experiments verify "/bench/$part" \
-                --algorithm "$name" --sample "$sample" --workers "$cpus" 2>&1 | tee -a "$out/verify.txt" || status=1
+                --algorithm "$name" --sample "$sample" --shard "$shard" --workers "$cpus" 2>&1 | tee -a "$out/verify.txt" || status=1
             done
-            if [ "$name" = mcl_reference ]; then
-              python3 tools/r2/leaderboard.py mcl-reference --root "$out/regen" > "$out/regen.log" 2>&1 || status=1
-            else
-              python3 tools/r2/leaderboard.py builtin-bench "$suite" "$fam" --root "$out/regen" > "$out/regen.log" 2>&1 || status=1
+            # the entry rewritten from its records and compared: once per entry (its shard 0)
+            if [ "${shard%%/*}" = 0 ]; then
+              if [ "$name" = mcl_reference ]; then
+                python3 tools/r2/leaderboard.py mcl-reference --root "$out/regen" > "$out/regen.log" 2>&1 || status=1
+              else
+                python3 tools/r2/leaderboard.py builtin-bench "$suite" "$fam" --root "$out/regen" > "$out/regen.log" 2>&1 || status=1
+              fi
+              python3 tools/r2/leaderboard_writer.py --compare "$res" "$out/regen/$suite/$name/result.json" || status=1
             fi
-            python3 tools/r2/leaderboard_writer.py --compare "$res" "$out/regen/$suite/$name/result.json" || status=1
           else
             $sandbox -v "$PWD/leaderboard/submissions/$suite/$name:/submissions/$suite/$name:ro" coco-verifier verify "/submissions/$suite/$name" --out /out --merge-base "$mb" --workers "$cpus" || true
             python3 tools/r2/leaderboard_writer.py --compare "$res" "$out/result.json" || status=1
           fi
-          echo "verify_seconds=$(( $(date +%s) - start )) sample=$sample mode=$mode" | tee -a "$out/timing.txt"
+          echo "verify_seconds=$(( $(date +%s) - start )) sample=$sample shard=$shard mode=$mode" | tee -a "$out/timing.txt"
           exit $status
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reverify-${{ matrix.suite }}-${{ matrix.name }}
+          name: reverify-${{ matrix.suite }}-${{ matrix.name }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/re/

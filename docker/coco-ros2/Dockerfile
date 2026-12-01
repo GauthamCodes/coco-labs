@@ -91,6 +91,8 @@ RUN apt-get update \
       ros-jazzy-trajectory-msgs \
       python3-numpy \
       python3-pip \
+      python3-colcon-common-extensions \
+      python3-setuptools \
  && python3 -m pip install --no-cache-dir --break-system-packages --no-deps \
       opencv-python-headless==4.10.0.84 tornado==6.5.7 \
  && python3 -c "import cv2, numpy, tornado; print('cv2', cv2.__version__, 'numpy', numpy.__version__, 'tornado', tornado.version)" \
@@ -117,6 +119,10 @@ COPY --from=levels /opt/coco/levels /opt/coco/levels
 # python3-gz-transport13 (installed above): ROS's vendored Gazebo ships the message bindings but not
 # transport's. `gz` is a namespace package, so both import together (as on the R3 gate's laptop).
 COPY coco_lab/coco_lab /opt/coco/lib/coco_lab
+# V3 (audit A-P1-3): coco_lab importable by every Python here, so a Studio export (which imports coco_lab.api)
+# builds and runs in this image; colcon (above, pure Python: these packages are ament_python, no compiler) builds it
+RUN echo /opt/coco/lib > /usr/lib/python3/dist-packages/coco_lab_path.pth \
+ && python3 -c "import coco_lab.api; print('coco_lab importable')" && colcon --help > /dev/null
 COPY tools/g2/actor_scenario.py /opt/coco/bin/actor_scenario.py
 COPY docker/coco-ros2/entrypoint.sh /opt/coco/bin/coco-ros2
 COPY docker/coco-ros2/level_env.py docker/coco-ros2/check.py docker/coco-ros2/odom_relay.py /opt/coco/bin/

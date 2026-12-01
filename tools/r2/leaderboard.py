@@ -539,9 +539,12 @@ def index(out: Path) -> None:
     rows = []
     stack_file = REPO / 'docs' / 'v2' / 'r2' / 'data' / 'r27' / 'stack.json'
     stack = json.loads(stack_file.read_text())['entries'] if stack_file.exists() else {}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import reverify_plan   # V3: what each change re-verifies (k of n runs) and the weekly full run
     for p in sorted((REPO / 'leaderboard' / 'results').glob('*/*/result.json')):
         r = json.loads(p.read_text())
         if r.get('verified'):
+            r['verification'] = reverify_plan.verification(r)
             sha = r['entry'].get('code_sha256')
             if sha in stack:   # R2.7: the same file, run as a ROS 2 node (MODEL beside STACK)
                 r['stack'] = stack[sha]

@@ -34,7 +34,9 @@ def f(x, nd=3):
 
 
 def suites_v1():
-    return sorted((REPO / 'coco_lab' / 'coco_lab' / 'benchmarks').glob('*.v1.json'))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from paper_suites import suite_paths   # V3: COCO-Bench v1 as evaluated (12 suites), not what came since
+    return suite_paths()
 
 
 DET = 'docs/v2/r2/data/r29/determinism_v2.json'
@@ -127,7 +129,7 @@ def macros():
     # COCO-Bench v1
     files = suites_v1()
     suites = [json.loads(p.read_text()) for p in files]
-    src = 'coco_lab/coco_lab/benchmarks/*.v1.json'
+    src = 'coco_lab/coco_lab/benchmarks/*.v1.json, the 12 in docs/paper/scripts/paper_suites.py'
     add('BenchSuites', len(suites), src)
     add('BenchScenarios', sum(len(x['scenarios']) for x in suites), src)
     fam = {}

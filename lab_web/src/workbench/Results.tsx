@@ -9,7 +9,7 @@
  * coco_lab.exp_stats in a worker (summary.json); this file only lays them out.
  */
 import { useMemo, useState } from 'react';
-import { BoxPlot, fmt, Heatmap, Legend, Scatter, seriesColour, seriesShape, Mark, SuccessBars, SweepLine, type Series } from './charts';
+import { BoxPlot, fmt, Heatmap, iqr, Legend, Scatter, seriesColour, seriesShape, Mark, SuccessBars, SweepLine, type Series } from './charts';
 import type { PlanInfo, Progress, RunRecord } from './pool';
 import { fidelityText } from './Fidelity';
 import { FAMILY_LABEL, label, META, SUCCESS_MEANS, type ExperimentSpec, type MetricDef } from './spec';
@@ -93,7 +93,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick }: {
           <th scope="row"><svg width="14" height="14" aria-hidden="true"><Mark shape={seriesShape(s.slot)} x={7} y={7} r={5} fill={seriesColour(s.slot)} /></svg> {s.label}</th>
           <td>{g.n}</td><td>{g.successes}/{g.n} · {pct(g.success?.rate)} [{pct(g.success?.low)}, {pct(g.success?.high)}]</td>
           <td>{Object.entries(g.status).map(([k, v]) => `${k} ${v}`).join(', ')}</td>
-          <td>{d.n} · {fmt(d.median)} [{fmt(d.q1)}, {fmt(d.q3)}]</td></tr>; })}</tbody></table>
+          <td>{d.n} · {iqr(d.median, d.q1, d.q3)}</td></tr>; })}</tbody></table>
 
       <div className="wb-charts">
         <figure><figcaption>Success rate, Wilson 95% interval</figcaption>

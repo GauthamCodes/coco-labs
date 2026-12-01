@@ -229,7 +229,7 @@ function ModeSelect() {
       <div role="listitem" className="g1-modecard" data-testid="mode-free-drive"><div className="art" style={art('50% 0%')} /><h3>Free Drive</h3><p>No clock. Drive, explore, pick things up.</p>
         <div className="opts"><a href={withPlanner(`${BASE}?view=play&game=free&world=depot`)}>DEPOT</a><a href={withPlanner(`${BASE}?view=play&game=free&world=proving`)}>PROVING GROUND</a></div></div>
       {[['Rush Hour', 'Cross the forklift lanes.'], ['Fog Scout', 'The map starts dark.'], ['Lost & Found', 'Where am I?']].map(([t, d]) => <div role="listitem" key={t} className="g1-modecard locked" aria-disabled="true"><div className="art" style={art('100% 0%')} /><span className="lock"><Lock size={9} /> SOON</span><h3>{t}</h3><p>{d}</p></div>)}
-      <a role="listitem" className="g1-modecard" data-testid="mode-challenges" href={`${BASE}?view=play&c=`} onClick={(e) => { e.preventDefault(); navigate(`${BASE}?view=play&list=challenges`); }}><div className="art" style={art('25% 0%')} /><span className="g1-eyebrow">M5</span><h3>Challenges</h3><p>Beat the planner, race the ghost, and three more.</p></a>
+      <a role="listitem" className="g1-modecard" data-testid="mode-challenges" href={`${BASE}?view=play&list=challenges`} onClick={(e) => { e.preventDefault(); navigate(`${BASE}?view=play&list=challenges`); }}><div className="art" style={art('25% 0%')} /><h3>Challenges</h3><p>Beat the planner, race the ghost, and three more.</p></a>
     </div>
     <section className="g2-planner-pick g1-glass" data-testid="planner-pick" aria-label="The planner AUTO uses">
       <div className="g1-eyebrow">AUTO PLANNER</div>

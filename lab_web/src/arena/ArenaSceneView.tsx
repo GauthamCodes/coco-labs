@@ -138,7 +138,7 @@ export function ArenaSceneView({ model, controlsOnly = false }: { model: ArenaSc
       )}
       {converted?.evidence === 'STACK' && stats && !converted.card && (
         <section className="run-card" data-testid="stack-results" aria-label="Measured in this recorded run">
-          <b>Measured in this run</b> (Phase 1C, docs/RESULTS.md):
+          <b>Measured in this run</b> (docs/RESULTS.md):
           <span> {stats.result?.phase ?? '—'} after {typeof stats.duration_sim_s === 'number' ? stats.duration_sim_s.toFixed(1) : '—'} s sim time ·
             tracking error mean {m2(stats.tracking_error_m?.mean)}, p95 {m2(stats.tracking_error_m?.p95)} ·
             endpoint error {m2(stats.endpoint_error_m)} · belief gap mean {m2(stats.belief_gap_m?.mean)}</span>

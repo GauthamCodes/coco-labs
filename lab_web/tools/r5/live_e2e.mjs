@@ -98,7 +98,9 @@ try {
   const cmpOk = await page.waitForFunction(() => {
     const m = document.querySelector('[data-testid="r5-compare-model"]')?.textContent ?? '';
     const l = document.querySelector('[data-testid="r5-compare-live"]')?.textContent ?? '';
-    return /driven/.test(m) && /succeeded|aborted|stopped/.test(l) && !/running/.test(m);
+    // V3 (audit A-P0-2): Nav2's own verdict and a real distance; 'stopped' at 0.00 m was the bug this let through
+    const driven = Number((l.match(/([\d.]+) m driven/) || [])[1] ?? 0);
+    return /driven/.test(m) && /succeeded|aborted/.test(l) && driven > 0.1 && !/running/.test(m);
   }, null, { timeout: 60_000 }).then(() => true, () => false);
   rec.steps.compare = { ok: cmpOk, model: await page.getByTestId('r5-compare-model').textContent().catch(() => null),
     live: await page.getByTestId('r5-compare-live').textContent().catch(() => null), gap: await page.getByTestId('r5-compare-gap').textContent().catch(() => null) };

@@ -52,7 +52,8 @@ export function ticks(lo: number, hi: number, n = 5): number[] {
 
 export const fmt = (v: number | null | undefined, digits = 3): string => {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
-  if (Number.isInteger(v) && Math.abs(v) < 1e15) return v.toLocaleString('en-GB');
+  // V3 (audit A-P1-6): no thousands separators: '43,186' inside a '[q1, q3]' read as two numbers
+  if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
   const a = Math.abs(v);
   return a !== 0 && (a < 1e-3 || a >= 1e6) ? v.toExponential(2) : (+v.toPrecision(digits + 1)).toString();
 };
@@ -182,3 +183,7 @@ export function Heatmap({ xs, ys, cell, xLabel, yLabel, title, better }: { xs: (
     <text x={12} y={top + (ys.length * ch) / 2} textAnchor="middle" className="wb-label" transform={`rotate(-90 12 ${top + (ys.length * ch) / 2})`}>{yLabel}</text>
   </Frame>;
 }
+
+/** A median with its interquartile range, one way everywhere: `68520 [43186–85830]`. */
+export const iqr = (median: number | null | undefined, q1: number | null | undefined, q3: number | null | undefined): string =>
+  `${fmt(median)} [${fmt(q1)}–${fmt(q3)}]`;

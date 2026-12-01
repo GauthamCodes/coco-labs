@@ -13,7 +13,7 @@ name: coco-ros2 image
 
 on:
   push:
-    branches: [ main, 'v2/r5-*', 'v2/r6*' ]
+    branches: [ main, 'v2/r5-*', 'v2/r6*', 'v3/*' ]
     paths:
       - 'docker/coco-ros2/**'
       - '.github/workflows/coco-ros2-image.yml'
@@ -157,6 +157,11 @@ jobs:
           docker stop -t 30 coco 2>/dev/null || true
           sleep 2
           docker ps -a > out/docker_ps_after_stop.txt
+
+      - name: V3 a world package and a Studio package, built and run inside the image (the README's path A)
+        run: |
+          python3 -m pip install --quiet PyYAML==6.0.1
+          docker/coco-ros2/packages_round.sh coco-ros2:ci out/packages_round
 
       - name: Push to ghcr.io (every check above passed)
         if: github.event_name == 'push' || inputs.push_image

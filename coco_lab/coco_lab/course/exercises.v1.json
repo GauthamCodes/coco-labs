@@ -413,7 +413,7 @@
    "misconceptions": {
     "0": "Your function is the same, but the world is not: the browser model is kinematic; Gazebo simulates physics and real timing. COCO measured both and reports the differences.",
     "2": "The exported package runs the same file; only the message conversion around it is new.",
-    "3": "R2 ran exported files in Gazebo with Nav2: the A* starter reached 60 of 60 goals."
+    "3": "Exported files ran in Gazebo with Nav2: the A* starter found a plan for 60 of 60 goals, and Nav2 drove COCO to 4 of 5."
    }
   },
   {

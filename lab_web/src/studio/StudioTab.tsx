@@ -368,7 +368,7 @@ export default function StudioTab() {
       {probe && <table className="wb-table"><tbody>{Object.entries(probe).map(([k, v]) => <tr key={k}><th scope="row"><code>{k}</code></th><td data-testid={`probe-${k}`}>{v}</td></tr>)}</tbody></table>}
     </details>
     <details className="studio-exp" open={!!exp}>
-      <summary>Benchmark it: an experiment on the whole suite, against built-ins, with R1’s statistics</summary>
+      <summary>Benchmark it: an experiment on the whole suite, against built-ins, with the Workbench's statistics</summary>
       <p className="studio-muted">Every run (yours and the built-ins’) runs in user-code sandboxes; each of yours runs twice for the determinism check. MODEL results.</p>
       <fieldset className="studio-rivals"><legend>Against</legend>
         {(family ? META.algorithms[family] : []).map((a) => <label key={a}><input type="checkbox" checked={rivals.includes(a)}

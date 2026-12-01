@@ -1,0 +1,6 @@
+[run_goals] Nav2 active; AMCL at (23.000000000002057, 6.000000000000445)
+[run_goals] g001: SUCCEEDED in 9.99 s (sim), AMCL 0.328 m from the goal
+[run_goals] g002: SUCCEEDED in 32.43 s (sim), AMCL 0.441 m from the goal
+[run_goals] 2/2 goals SUCCEEDED; written to /ws/src/coco_level_coco_depot_v1/results.json
+run_goals exit=0
+seconds=71

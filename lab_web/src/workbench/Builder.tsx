@@ -79,7 +79,7 @@ function ScenarioEditor({ spec, onChange }: { spec: ExperimentSpec; onChange: (s
         const on = cur.some((r) => r.seed === s && r.mode === m);
         return <label key={m + s} className="wb-check"><input type="checkbox" checked={on} onChange={() => onChange({ ...sc, rounds: on ? cur.filter((r) => !(r.seed === s && r.mode === m)) : [...cur, { seed: s, mode: m }] })} />{m} {s}</label>;
       }))}</div>}
-      <p className="wb-muted">R1 v0 plays the committed rounds only: Fetch Rush seeds 1–6 in phone and full mode, and the four rods.</p>
+      <p className="wb-muted">A full-task experiment plays the committed rounds only: Fetch Rush seeds 1–6 in phone and full mode, and the four rods.</p>
     </fieldset>;
   }
   const suites = META.suites.filter((s) => s.world === spec.world && s.families.includes(spec.family));
