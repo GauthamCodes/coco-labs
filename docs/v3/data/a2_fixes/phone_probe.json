@@ -1,0 +1,97 @@
+{
+ "device": "emulated Nothing Phone (1)",
+ "steps": {
+  "compare": {
+   "scroll": 412,
+   "inner": 412,
+   "over": []
+  },
+  "studio": {
+   "scroll": 412,
+   "inner": 412,
+   "over": [
+    {
+     "tag": "div",
+     "cls": "cm-content",
+     "right": 771,
+     "width": 712
+    },
+    {
+     "tag": "div",
+     "cls": "cm-line cm-activeLine",
+     "right": 771,
+     "width": 712
+    },
+    {
+     "tag": "div",
+     "cls": "cm-line",
+     "right": 771,
+     "width": 712
+    },
+    {
+     "tag": "span",
+     "cls": "ͼ6",
+     "right": 636,
+     "width": 571
+    },
+    {
+     "tag": "div",
+     "cls": "cm-line",
+     "right": 771,
+     "width": 712
+    },
+    {
+     "tag": "div",
+     "cls": "cm-line",
+     "right": 771,
+     "width": 712
+    },
+    {
+     "tag": "span",
+     "cls": "ͼ6",
+     "right": 714,
+     "width": 650
+    },
+    {
+     "tag": "div",
+     "cls": "cm-line",
+     "right": 771,
+     "width": 712
+    },
+    {
+     "tag": "span",
+     "cls": "ͼ6",
+     "right": 722,
+     "width": 657
+    },
+    {
+     "tag": "div",
+     "cls": "cm-line",
+     "right": 771,
+     "width": 712
+    },
+    {
+     "tag": "span",
+     "cls": "ͼ6",
+     "right": 660,
+     "width": 595
+    },
+    {
+     "tag": "div",
+     "cls": "cm-line",
+     "right": 771,
+     "width": 712
+    }
+   ]
+  },
+  "portrait": {
+   "gate_before": true,
+   "gate_after": false
+  },
+  "tutorial_drag": {
+   "tutorial_up": true,
+   "cmd_vel_before": "/cmd_vel v  0.00 ω  0.00 · /odom x   0.00 y   0.00 θ   0° · sim    0.5 s",
+   "cmd_vel_during": "/cmd_vel v  0.50 ω  0.00 · /odom x   1.73 y   0.00 θ   0° · sim    5.5 s"
+  }
+ }
+}

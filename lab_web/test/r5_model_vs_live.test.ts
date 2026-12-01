@@ -55,6 +55,16 @@ describe('Model vs LIVE', () => {
     expect(leg.side().time_s).toBe(2);
   });
 
+  it('does not end on a STOP still latched from before GO (V3, audit A-P0-2)', () => {
+    const leg = new LiveLeg([26, 6], [23, 6, 0], 50);
+    expect(leg.add(tick(0, 50, 23, null, { source: 'stop' }))).toBe(false);   // the latch, not yet released
+    expect(leg.add(tick(1, 50.1, 23, 'executing', { source: 'stop' }))).toBe(false);
+    expect(leg.add(tick(2, 51, 23.4, 'executing', { source: 'planner' }))).toBe(false);
+    expect(leg.add(tick(3, 60, 26, 'succeeded', { source: 'planner' }))).toBe(true);
+    expect(leg.side().status).toBe('succeeded');
+    expect(leg.side().length_m).toBe(3);
+  });
+
   it('takes the MODEL side from an experiment record and its frames', () => {
     const m = modelSide({ status: 'succeeded', metrics: { time_s: 10.6, path_length_m: 2.888 } },
       [{ truth: [23, 6, 0] }, { truth: [23.01, 6, 0] }, { truth: [24, 6.2, 0] }]);

@@ -79,3 +79,19 @@ stand-in image (the published image plus exactly those two changes), with `docke
 both packages built, the Studio A* planner's node started, **2 of 2 goals SUCCEEDED** in 71 s (STACK, simulation;
 an earlier run of the same round: 1 of 2, the second ABORTED 0.72 m short). The same script runs in the image's
 CI before any push ([data/packages_round/](data/packages_round/)).
+
+**V3.7 (interaction):** checked on this build (local, `lab_web/dist` served on 127.0.0.1) — [data/a2_fixes/](data/a2_fixes/):
+
+- **A-P0-2** the LIVE result panel: a STOP still latched from before GO ended the leg at once ("0.00 m … stopped").
+  A STOP now counts only after the leg saw the latch released. R5's LIVE e2e had accepted "stopped" as a valid end;
+  it now requires Nav2's verdict and a real distance. Against a real coco-ros2 container (Chromium): **LIVE 0.89 m
+  driven, 3.7 s (sim), succeeded** beside MODEL 0.95 m, 3.9 s, succeeded; STOP latched (0 m after), release, no
+  page error.
+- **A-P0-3** the tutorial overlay lets input through; the card advances on a tap. Emulated landscape, first card
+  up: a drag drives (`/cmd_vel` v 0.50, odom 0 → 1.73 m). Desktop gets keyboard words (A-P2-1).
+- **A-P1-1** "Play in portrait" beside "Play in landscape": the gate lifts (emulated portrait).
+- **A-P1-4** a short tap sets a goal by touch too; sheets never run past the screen; the Connect sheet closes once
+  LIVE connects and says how to set a goal.
+- **A-P1-12** Compare's result cards stack on narrow screens (no overflow at 412 px); **A-P1-14** the Studio's
+  tables scroll inside their panel (the page is 412 px wide).
+All emulation (viewport and touch), not a phone.

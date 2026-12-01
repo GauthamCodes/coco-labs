@@ -68,3 +68,5 @@
   .studio-panes.n2{grid-template-columns:1fr}
   .studio-intro{display:none}
 }
+/* V3 (audit A-P1-14): a table in the Studio scrolls inside its panel; the page never scrolls sideways */
+.studio-exp table{display:block;max-width:100%;overflow-x:auto}

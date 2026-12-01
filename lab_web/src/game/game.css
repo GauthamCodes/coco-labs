@@ -59,6 +59,8 @@
 .g1-chip { position: absolute; right: calc(12px * var(--g1-s)); top: calc(64px * var(--g1-s)); font: 600 calc(10px * var(--g1-s))/1 var(--g1-ui); color: var(--g1-mute);
   padding: calc(5px * var(--g1-s)) calc(9px * var(--g1-s)); border-radius: 999px; }
 .g1-sheet { position: absolute; right: calc(12px * var(--g1-s)); top: calc(92px * var(--g1-s)); width: min(320px, 60vw); padding: 12px 14px; border-radius: 14px; z-index: 15; font-size: 12px; }
+/* V3 (audit A-P1-4): a sheet never runs past the screen (it scrolls itself; the page does not) */
+.g1-sheet { max-height: calc(100% - 104px * var(--g1-s)); overflow-y: auto; overscroll-behavior: contain; }
 .g1-sheet h3 { margin: 0 0 6px; font: 700 13px var(--g1-display); letter-spacing: .06em; }
 .g1-sheet p { margin: 4px 0; color: #c7cfdc; }
 .g1-sheet b { color: var(--g1-ink); }
@@ -175,13 +177,15 @@
 .g1-bigstars { font: 700 calc(46px * var(--g1-s))/1 var(--g1-display); color: var(--g1-hazard); letter-spacing: .12em; text-shadow: 0 0 20px rgba(250,204,21,.4); }
 .g1-bigstars .off { color: #3a4252; text-shadow: none; }
 .g1-note { max-width: 70ch; text-align: center; color: var(--g1-mute); font-size: calc(11px * var(--g1-s)); margin: 0; }
-.g1-tut { position: absolute; inset: 0; z-index: 26; background: rgba(8,10,14,.45); display: grid; place-items: center; }
-.g1-tut-card { padding: 14px 18px; border-radius: 16px; text-align: center; max-width: 80vw; }
+.g1-tut { position: absolute; inset: 0; z-index: 26; background: rgba(8,10,14,.45); display: grid; place-items: center;
+  pointer-events: none; } /* V3 (audit A-P0-3): what the card says to do (drag, tap) reaches the game through it */
+.g1-tut-card { padding: 14px 18px; border-radius: 16px; text-align: center; max-width: 80vw; pointer-events: auto; cursor: pointer; }
 .g1-tut-card h2 { margin: 0 0 6px; font: 700 calc(20px * var(--g1-s)) var(--g1-display); letter-spacing: .04em; }
 .g1-thumb { position: absolute; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 3px rgba(255,255,255,.4); pointer-events: none; animation: g1-thumb 1.6s ease-in-out infinite; }
 @keyframes g1-thumb { 0% { transform: translate(0, 0); opacity: .2; } 30% { opacity: 1; } 100% { transform: translate(40px, -60px); opacity: 0; } }
 .g1-rotate { position: absolute; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--g1-bg); text-align: center; padding: 24px; }
-@media (orientation: portrait) and (max-width: 700px) { .g1-play .g1-rotate { display: flex; } }
+@media (orientation: portrait) and (max-width: 700px) { .g1-play:not(.portrait-ok) .g1-rotate { display: flex; } }
+/* V3 (audit A-P1-1): where the browser will not lock landscape, the visitor may choose portrait */
 .g1-rotate .g1-stop { position: static; }
 .g1-loading-bar { width: min(70vw, calc(520px * var(--g1-s))); }
 .g1-title-copy { text-align: center; }

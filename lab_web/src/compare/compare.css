@@ -14,3 +14,5 @@
 .compare-mobile-view{display:none}@media(max-width:1000px){.compare-mobile-view{display:flex;gap:8px;margin:12px 0}.compare-toolbar{top:8px;bottom:auto;left:auto;right:8px}.compare-toolbar>button:not(.compare-controls-toggle){display:none}.compare-labels>div{padding:8px}.compare-labels>div span{display:none}.compare-hover.is-hint{display:none}.compare-hover{bottom:4px;padding:4px;max-width:calc(100% - 8px)}}
 /* R1.7: the scenario picker's previous / next row */
 .compare-steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.compare-steps button{flex:1}
+/* V3 (audit A-P1-12): on a narrow screen each pane's results card takes the full width (two of 260 px overflowed 412 px) */
+@media(max-width:600px){.compare-results{flex-wrap:wrap;max-height:45dvh;overflow-y:auto}.compare-results>div{min-width:0;flex:1 1 100%;max-width:100%}}

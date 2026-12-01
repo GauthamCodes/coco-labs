@@ -39,6 +39,8 @@ export class LiveLeg {
   private tEnd: number | null = null;
   private dist = 0;
   private lastTruth: [number, number] | null = null;
+  /** V3 (audit A-P0-2): a STOP counts only once this leg has seen the latch released (the robot free to drive) */
+  private released = false;
   status = 'sent';
 
   constructor(readonly goal: [number, number], readonly start: [number, number, number], private readonly sentAtSim: number) {}
@@ -62,7 +64,10 @@ export class LiveLeg {
     const verdict = (plan?.summary?.nav_status as string | null | undefined) ?? null;
     if (mine && verdict) this.status = verdict;
     if (mine && t.arrived) this.status = 'succeeded';
-    if (t.source === 'stop') this.status = 'stopped';
+    // right after GO the gateway may still report the STOP latched (picking a mode is what releases it): that
+    // is not this leg being stopped; a STOP after the robot was free to drive is
+    if (t.source !== 'stop') this.released = true;
+    else if (this.released) this.status = 'stopped';
     if (STATUS_DONE.has(this.status) || this.status === 'stopped') this.tEnd = t.t_world;
     return this.tEnd !== null;
   }
