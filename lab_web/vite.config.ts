@@ -99,7 +99,10 @@ export default defineConfig({
       output: {
         // Content-hashed engine chunk stays stable across shell changes.
         // The shared fflate utility must not pull the engine into 2D Play links.
-        codeSplitting: { groups: [{ name: 'three', test: /node_modules[\/]three[\/](?!.*fflate\.module\.js$)/ }] },
+        // V3: post-processing (bloom, GTAO) and its shaders load lazily with ./post, so they stay
+        // out of the title-critical engine chunk (they were ~10 kB gzip of it); so do the GLTF loader and
+        // meshopt decoder (src/game/render/gltf_loader.ts, ~21 kB).
+        codeSplitting: { groups: [{ name: 'three', test: /node_modules[\/]three[\/](?!examples[\/]jsm[\/](?:postprocessing[\/]|shaders[\/]|loaders[\/]GLTFLoader|libs[\/]meshopt))(?!.*fflate\.module\.js$)/ }] },
       },
     },
   },

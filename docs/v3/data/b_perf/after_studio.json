@@ -1,0 +1,87 @@
+{
+ "site": "http://127.0.0.1:8773/coco-labs/",
+ "case": "laptop",
+ "device": "laptop",
+ "gpu": "software",
+ "machine": {
+  "gpu_asked": "software",
+  "power_profile": "balanced",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04, P8, 60",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-149-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "9.1 % Xorg (gautham)",
+   "9.1 % gnome-terminal- (gautham)",
+   "9.1 % kworker/u25:3-i915_flip (root)",
+   "9.1 % top (gautham)",
+   "0.0 % systemd (root)",
+   "0.0 % kthreadd (root)"
+  ],
+  "nvidia_util": "63 %, 289 MiB",
+  "nvidia_procs": [
+   "Xorg sm - %",
+   "gnome-shell sm 25 %",
+   "xdg-desktop-por sm - %",
+   "snapd-desktop-i sm - %",
+   "nautilus sm - %"
+  ]
+ },
+ "conditions": {
+  "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04",
+  "at_utc": "2026-12-01T19:32:11.840Z",
+  "power_profile": "balanced",
+  "ac_power": true,
+  "battery": {
+   "status": "Full",
+   "capacity_pct": 100
+  },
+  "cpu_governor": "powersave",
+  "load_average": {
+   "1m": 1.95,
+   "5m": 2.82,
+   "15m": 2.47
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "threads": 12,
+  "standard": true
+ },
+ "when": "2026-12-01T19:32:11.842Z",
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "page": {
+  "cores": 12,
+  "memory_gb": 16
+ },
+ "one_run": {
+  "wall_s": 16.014,
+  "status": "found ✓",
+  "validation": "Contract problems: 0\nClamped outputs (logged, never silent): 0\nDeterminism: ran twice, identical hash chains\nCalls: 1; per call 2816.80 ms mean, 2816.8 ms max (wall time on HeadlessChrome on Linux, 12 cores; never a ranking metric)\nThinking events dropped past the per-call cap: 0"
+ },
+ "benchmark": {
+  "button": "Run on all 50 scenarios of arena-nav-50",
+  "wall_s": 42.207,
+  "heading": "Experiment · Global planning · 100 of 100 runs",
+  "summary": "Summary per algorithm\nAlgorithm\tN\tSuccess (Wilson 95%)\tOutcomes\tExpansions: N · median [IQR] count\n planner_astar\t50\t50/50 · 100.0% [92.9%, 100.0%]\tfound 50\t50 · 12300 [3767–27649]\n A*\t50\t50/50 · 100.0% [92.9%, 100.0%]\tfound 50\t50 · 12105 [3150–27620]"
+ },
+ "errors": [],
+ "conditions_end": {
+  "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04",
+  "at_utc": "2026-12-01T19:33:11.332Z",
+  "power_profile": "balanced",
+  "ac_power": true,
+  "battery": {
+   "status": "Full",
+   "capacity_pct": 100
+  },
+  "cpu_governor": "powersave",
+  "load_average": {
+   "1m": 5.06,
+   "5m": 3.62,
+   "15m": 2.77
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "threads": 12,
+  "standard": true
+ }
+}

@@ -1,0 +1,3 @@
+power: balanced AC=1
+driver: 580.178.04
+Tue Dec  1 07:29:56 PM UTC 2026
