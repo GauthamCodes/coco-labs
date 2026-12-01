@@ -7,6 +7,7 @@ import { StageBoundary, WebGLHelp } from '../ui/StageBoundary';
 import { warmModel } from '../arena/worker_pool';
 import { navigate } from '../ui/navigation';
 import { openSettings } from './settings_events';
+import { Welcome, welcomeSeen } from './Welcome';
 import '../game/fonts.css';
 import '../game/game.css';
 import './title_doors.css';
@@ -25,6 +26,8 @@ const BASE = import.meta.env.BASE_URL;
 export function TitleScreen() {
   const [ready, setReady] = useState(false);
   const [info, setInfo] = useState(false);
+  // V3: the three-step welcome, on the first visit only
+  const [welcome, setWelcome] = useState(() => !welcomeSeen());
   useEffect(() => { document.title = 'COCO Lab'; }, []);
   useEffect(() => {
     if (!ready) return;
@@ -68,6 +71,7 @@ export function TitleScreen() {
       <button className="g1-icon g1-glass" aria-label="What is real here" aria-expanded={info} onClick={() => setInfo((x) => !x)}><Info size={20} /></button>
       <a className="g1-icon g1-glass" href={`${BASE}?view=about`} aria-label="About COCO Lab" style={{ color: 'inherit', fontWeight: 700, textDecoration: 'none' }}>?</a>
     </div>
+    {welcome && <Welcome onClose={() => setWelcome(false)} />}
     {info && <div className="g1-sheet g1-glass" role="note" style={{ top: 'calc(64px + env(safe-area-inset-top))' }}>
       <h3>WHAT IS REAL HERE</h3>
       <p><b>MODEL</b> · in your browser: a model of COCO's ROS 2 stack (Play, Compare). Its topic names, frames and message shapes mirror the real stack — you can even save a run as a rosbag2 file — but the browser does not run ROS 2. COCO is a kinematic model: no physics engine.</p>

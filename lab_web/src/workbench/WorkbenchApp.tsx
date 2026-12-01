@@ -26,6 +26,7 @@ import './workbench.css';
 import '../game/fonts.css';
 // R2.3: the Algorithm Studio (and CodeMirror with it) loads only when its tab opens
 const WorldEditor = lazy(() => import('../editor/WorldEditor').then((m) => ({ default: m.WorldEditor })));
+const FleetApp = lazy(() => import('../fleet/FleetApp').then((m) => ({ default: m.FleetApp })));
 const StudioTab = lazy(() => import('../studio/StudioTab'));
 const BASE = import.meta.env.BASE_URL;
 const SITE = () => new URL(BASE, window.location.href).href;
@@ -146,7 +147,9 @@ export function Experiments() {
 }
 
 export function WorkbenchApp() {
-  const tab = (new URLSearchParams(window.location.search).get('tab') ?? 'experiments') as Tab;
+  const q = new URLSearchParams(window.location.search);
+  // V3: ?view=fleet (its old links, and a fleet run's #xexp=..&xrun=) opens the Fleet tab
+  const tab = (q.get('view') === 'fleet' ? 'fleet' : q.get('tab') ?? 'experiments') as Tab;
   return <main className="wb" data-testid="workbench">
     <ModeNav current="workbench" evidence="MODEL" />
     <header className="wb-head"><p className="eyebrow">WORKBENCH</p><h1>Run it yourself.</h1>
@@ -154,6 +157,7 @@ export function WorkbenchApp() {
       <WorkbenchTabs current={tab} /></header>
     {tab === 'studio' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the Algorithm Studio…</p>}><StudioTab /></Suspense>
       : tab === 'editor' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the world editor…</p>}><WorldEditor /></Suspense>
+      : tab === 'fleet' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the fleet…</p>}><FleetApp embedded /></Suspense>
       : tab === 'benchmarks' ? <BenchmarksTab /> : tab === 'leaderboard' ? <LeaderboardTab /> : tab === 'gap' ? <ModelVsRos2Tab /> : tab === 'datasets' ? <DatasetsTab /> : <Experiments />}
   </main>;
 }

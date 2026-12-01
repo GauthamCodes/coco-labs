@@ -120,7 +120,7 @@ function ComparePane({ title, replay, map, occ, frame }: { title: string; replay
   </section>;
 }
 
-export function FleetApp() {
+export function FleetApp({ embedded = false }: { embedded?: boolean }) {
   const link = useMemo(linkSpec, []);
   const pool = useRef<ExperimentPool | null>(null);
   const getPool = () => (pool.current ??= new ExperimentPool(Math.min(1, defaultPoolSize())));
@@ -187,16 +187,19 @@ export function FleetApp() {
   const dt = replays.find(Boolean)?.frame_dt ?? 0.2;
   const sc = plan?.scenarios[scenario] as { id: string; robots: unknown[]; features?: { mode?: string }; tier?: string } | undefined;
 
-  return <main className="fleet-app">
-    <header className="fleet-head">
-      <h1>Fleet · many COCOs</h1>
-      <span className="badge model" title="Everything here is computed by the browser model: kinematic, no physics">MODEL · kinematic</span>
-      <nav aria-label="Fleet modes">
-        <button aria-pressed={tab === 'compare'} onClick={() => setTab('compare')}>Compare planners</button>
-        <button aria-pressed={tab === 'free'} onClick={() => setTab('free')}>Free Drive</button>
+  const modes = <nav aria-label="Fleet modes" className="fleet-modes">
+    <button aria-pressed={tab === 'compare'} onClick={() => setTab('compare')}>Compare planners</button>
+    <button aria-pressed={tab === 'free'} onClick={() => setTab('free')}>Free Drive</button>
+  </nav>;
+  // V3 (audit A-P1-9): inside the Workbench (its Fleet tab) it takes the Workbench's look and top bar
+  return <section className={embedded ? 'fleet-app fleet-embedded wb-section' : 'fleet-app'} aria-label="Fleet">
+    {embedded ? <header className="fleet-head"><h2>Fleet · many COCOs</h2>{modes}</header>
+      : <header className="fleet-head">
+        <h1>Fleet · many COCOs</h1>
+        <span className="badge model" title="Everything here is computed by the browser model: kinematic, no physics">MODEL · kinematic</span>
+        {modes}
         <a href={`${BASE}?view=workbench`}>Workbench</a>
-      </nav>
-    </header>
+      </header>}
     <p className="fleet-muted">Two to four COCOs share the Depot. A fleet planner plans every robot together on a 0.6 m roadmap; each robot then drives its route
       with the same kinematic model as one COCO, entering a cell only after every robot the plan puts there first has left it. Multi-robot is MODEL only here:
       LIVE multi-robot over ROS 2 is future work.</p>
@@ -225,7 +228,7 @@ export function FleetApp() {
       </div>}
       <Frames n={sc?.robots.length ?? 2} />
     </section> : <FreeDrive pool={getPool} spec={suiteSpec} plan={plan} map={map} occ={occ} />}
-  </main>;
+  </section>;
 }
 
 function Frames({ n, list }: { n: number; list?: string[] }) {

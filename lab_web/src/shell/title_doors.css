@@ -7,3 +7,11 @@
 .r1-compare-link { margin: calc(8px * var(--g1-s)) 0 0; text-align: center; font-size: calc(12px * var(--g1-s)); }
 .r1-compare-link a { color: var(--g1-mute); display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 480px) { .r1-doors .g1-card { width: 100%; } }
+/* V3: the first visit's welcome */
+.g1-welcome { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 50;
+  width: min(480px, 92vw); } /* over the hero, under the corner buttons: the doors below stay clear */
+.g1-welcome-card { padding: 12px 16px; border-radius: 14px; }
+.g1-welcome-card h2 { margin: 2px 0 6px; font: 700 18px var(--g1-display, inherit); letter-spacing: .03em; }
+.g1-welcome-card p { margin: 0 0 10px; line-height: 1.4; font-size: 14px; }
+.g1-welcome-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+

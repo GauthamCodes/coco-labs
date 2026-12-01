@@ -1,0 +1,32 @@
+{
+ "steps": {
+  "desktop": {
+   "doors_reachable": {
+    "title-play": true,
+    "title-learn": true,
+    "title-workbench": true
+   },
+   "last_step_cta": "▶ Play now",
+   "gone_after_skip": true,
+   "not_back_after_reload": true
+  },
+  "phone_portrait": {
+   "doors_reachable": {
+    "title-play": true,
+    "title-learn": true,
+    "title-workbench": true
+   }
+  },
+  "phone_landscape": {
+   "doors_reachable": {
+    "title-play": true,
+    "title-learn": true,
+    "title-workbench": true
+   }
+  },
+  "seen_before": {
+   "shown": false
+  }
+ },
+ "pass": true
+}
