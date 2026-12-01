@@ -18,6 +18,7 @@ import {
   decodeOccupancy, FLEET_ALGORITHMS, FLEET_LABEL, FLEET_WORLD, fleetSpec, fmt, mapToCanvas, outcomeText, ROBOT_COLOURS, runIndex,
   teleopFromKeys, type FleetAlgorithm, type FleetMap, type FleetReplay, type FleetRobot, type FleetState,
 } from './fleet_model';
+import { FleetSim3D } from './FleetSim3D';
 import './fleet.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -245,6 +246,20 @@ function FreeDrive({ pool, spec, plan, map, occ }: { pool: () => ExperimentPool;
   const [error, setError] = useState('');
   const keys = useRef(new Set<string>());
   const ref = useRef<HTMLCanvasElement>(null);
+  // V3 (Part B): the fleet in the 3D SIM view (RViz-style: every robot, its frames, plan and footprint)
+  const [view3d, setView3d] = useState(true);
+  const ref3d = useRef<HTMLCanvasElement>(null);
+  const sim = useRef<FleetSim3D | null>(null);
+  const starts = useRef(new Map<string, [number, number, number]>());
+  useEffect(() => {
+    if (!view3d || !map || !occ || !ref3d.current) return;
+    const s = new FleetSim3D(ref3d.current, map.lidar_mount ? [map.lidar_mount[0], map.lidar_mount[1]] : undefined);
+    s.setMap(map, occ);
+    void s.loadModel();
+    sim.current = s;
+    (window as unknown as { __fleetSim?: FleetSim3D }).__fleetSim = s;
+    return () => { s.dispose(); sim.current = null; };
+  }, [view3d, map, occ]);
   const runningRef = useRef(false);
 
   useEffect(() => {
@@ -255,6 +270,12 @@ function FreeDrive({ pool, spec, plan, map, occ }: { pool: () => ExperimentPool;
   }, []);
 
   useEffect(() => {
+    if (state && sim.current) {
+      for (const r of state.robots) if (!starts.current.has(r.name)) starts.current.set(r.name, [r.x, r.y, r.theta]);
+      sim.current.update(state.robots, starts.current);
+      sim.current.follow(state.robots[0]);
+    }
+    if (view3d) return;
     if (!state) { draw(ref.current, map, occ, [], {}); return; }
     draw(ref.current, map, occ, state.robots, Object.fromEntries(state.robots.filter((r) => r.route).map((r) => [r.name, r.route!])));
   });
@@ -263,6 +284,7 @@ function FreeDrive({ pool, spec, plan, map, occ }: { pool: () => ExperimentPool;
     setError('');
     try {
       const s = await pool().fleet<FleetState>('fleet_free_init', spec, FLEET_WORLD, { scenario });
+      starts.current = new Map(s.robots.map((r) => [r.name, [r.x, r.y, r.theta] as [number, number, number]]));
       setState(s); setRunning(true); runningRef.current = true;
       let ticks = 0; const t0 = performance.now();
       while (runningRef.current) {
@@ -296,7 +318,14 @@ function FreeDrive({ pool, spec, plan, map, occ }: { pool: () => ExperimentPool;
         : <button data-testid="fleet-free-start" onClick={() => void start()} disabled={!plan}>Start</button>}
     </div>
     {error && <p role="alert">{error}</p>}
-    <canvas ref={ref} className="fleet-canvas fleet-canvas-big" role="img" aria-label="Free Drive: the fleet, top down" />
+    <div className="fleet-controls" role="group" aria-label="View">
+      <button aria-pressed={view3d} data-testid="fleet-view-3d" onClick={() => setView3d(true)}>3D SIM</button>
+      <button aria-pressed={!view3d} data-testid="fleet-view-2d" onClick={() => setView3d(false)}>Top down</button>
+      <span className="fleet-muted">SIM · RViz-style: every robot in its colour, with its footprint, plan and frames (MODEL)</span>
+    </div>
+    {view3d
+      ? <canvas ref={ref3d} className="fleet-canvas fleet-canvas-big" data-testid="fleet-sim3d" role="img" aria-label="Free Drive: the fleet in the 3D SIM view" />
+      : <canvas ref={ref} className="fleet-canvas fleet-canvas-big" role="img" aria-label="Free Drive: the fleet, top down" />}
     <div className="fleet-pad" aria-label="Drive robot_1">
       <button {...hold('ArrowUp')} aria-label="Forward">▲</button>
       <button {...hold('ArrowLeft')} aria-label="Turn left">◀</button>
