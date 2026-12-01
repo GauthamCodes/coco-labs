@@ -32,6 +32,10 @@ on:
         description: 'Push to ghcr.io if every check passes'
         type: boolean
         default: false
+      release_tag:
+        description: 'V3: also push this release tag (for example 3.0.0); only on main, only if every check passes'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -168,12 +172,19 @@ jobs:
         id: push
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL: ${{ inputs.release_tag }}
         run: |
           set -o pipefail
           echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           sha="sha-${GITHUB_SHA::12}"
           if [ "$GITHUB_REF_NAME" = main ]; then extra=latest; else extra="${GITHUB_REF_NAME//\//-}"; fi
-          for t in "$sha" "$extra"; do
+          # V3 (Part C): a release tag, from main only, in the same push as the tested build
+          rel="${REL:-}"
+          if [ -n "$rel" ]; then
+            if [ "$GITHUB_REF_NAME" != main ] || ! [[ "$rel" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "release tag only from main, as X.Y.Z" >&2; exit 1; fi
+            extra="$extra $rel"
+          fi
+          for t in "$sha" $extra; do
             docker tag coco-ros2:ci "$IMAGE:$t"
             docker push "$IMAGE:$t" | tee -a out/push.log
           done
