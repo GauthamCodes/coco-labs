@@ -148,7 +148,7 @@ def test_a_depot_package_carries_the_actor_driver_and_its_coco_lab(tmp_path):
     assert 'link_limits.json' in mods  # link_bounds reads it at import
     launch = out[f'{PKG}/launch/level.launch.py'].decode()
     assert 'HAS_ACTORS = True' in launch and "'actor_scenario.py'" in launch
-    assert b'move by G2.9' in out[f'{PKG}/README.md']
+    assert b"move by COCO Lab's scenario rule" in out[f'{PKG}/README.md']
     # the bundled coco_lab stands on its own: the driver's imports, with only the package's
     # actors/ on the path
     for rel, data in out.items():

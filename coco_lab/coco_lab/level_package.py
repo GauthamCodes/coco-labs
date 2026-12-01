@@ -201,8 +201,8 @@ def package(
         actors = actor_files(actor_driver)
         sub['ACTORS'] = 'True'
         sub['ACTORS_NOTE'] = (
-            "Actors: the forklifts and people move by COCO Lab's scenario rule (they stop for COCO; "
-            "not physics), driven by `actors/actor_scenario.py` (COCO Lab's "
+            "Actors: the forklifts and people move by COCO Lab's scenario rule (they stop for "
+            "COCO; not physics), driven by `actors/actor_scenario.py` (COCO Lab's "
             '`tools/g2/actor_scenario.py`, unchanged, with the `coco_lab` modules it imports '
             'beside '
             "it) once Nav2 starts. It needs gz-transport's Python binding: `sudo apt install "
