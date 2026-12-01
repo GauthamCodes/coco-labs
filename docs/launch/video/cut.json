@@ -1,66 +1,66 @@
 {
  "video": "coco_lab_demo.mp4",
- "duration_s": 70.6,
- "bytes": 3017264,
+ "duration_s": 66.4,
+ "bytes": 2838501,
  "segments": [
   {
    "caption": "COCO Lab: a ROS 2 robot in your browser",
-   "source_from_s": 0.55,
-   "source_to_s": 5.55,
+   "source_from_s": 0.31,
+   "source_to_s": 3.91,
    "speed": 1.0
   },
   {
    "caption": "Play: drive COCO (MODEL)",
-   "source_from_s": 13.1,
-   "source_to_s": 17.98,
+   "source_from_s": 10.7,
+   "source_to_s": 15.53,
    "speed": 1.0
   },
   {
    "caption": "SIM: what COCO computes, drawn the way RViz would",
-   "source_from_s": 17.98,
-   "source_to_s": 23.98,
+   "source_from_s": 15.53,
+   "source_to_s": 21.53,
    "speed": 1.0
   },
   {
    "caption": "Workbench: an experiment",
-   "source_from_s": 23.73,
-   "source_to_s": 25.47,
+   "source_from_s": 21.28,
+   "source_to_s": 23.0,
    "speed": 1.0
   },
   {
-   "caption": "Workbench: the runs (4x)",
-   "source_from_s": 25.47,
-   "source_to_s": 49.29,
-   "speed": 3.97
+   "caption": "Workbench: the runs (3x)",
+   "source_from_s": 23.0,
+   "source_to_s": 39.01,
+   "speed": 2.67
   },
   {
    "caption": "Workbench: results with intervals, shareable as a link",
-   "source_from_s": 49.29,
-   "source_to_s": 53.29,
+   "source_from_s": 39.01,
+   "source_to_s": 43.01,
    "speed": 1.0
   },
   {
    "caption": "Algorithm Studio: write a planner in Python, watch it think",
-   "source_from_s": 53.75,
-   "source_to_s": 69.15,
+   "source_from_s": 43.96,
+   "source_to_s": 56.61,
    "speed": 1.0
   },
   {
    "caption": "Connect to ROS 2: Nav2 in Gazebo in Docker, LIVE (a simulation)",
-   "source_from_s": 76.92,
-   "source_to_s": 91.95,
+   "source_from_s": 62.84,
+   "source_to_s": 77.85,
    "speed": 1.0
   },
   {
    "caption": "Fleet: 4 COCOs, each with its TF, footprint and plan (MODEL)",
-   "source_from_s": 106.13,
-   "source_to_s": 118.64,
+   "source_from_s": 89.51,
+   "source_to_s": 102.02,
    "speed": 1.0
   }
  ],
  "gifs": {
-  "play.gif": 4377514,
-  "workbench.gif": 1126220,
-  "fleet.gif": 1936506
+  "play.gif": 4449537,
+  "workbench.gif": 1146522,
+  "fleet.gif": 1858926
  }
 }

@@ -21,7 +21,7 @@ m = json.loads((raw_dir / 'shots.json').read_text())['marks']
 
 WB_FAST_S = 6.0   # the experiment's run, shown in this many seconds
 segments = [   # (caption, start, end, speed)
-    ('COCO Lab: a ROS 2 robot in your browser', m['title'], m['title'] + 5.0, 1.0),
+    ('COCO Lab: a ROS 2 robot in your browser', m['title'], m['title'] + 3.6, 1.0),
     ('Play: drive COCO (MODEL)', m['play'] + 0.8, m['sim'], 1.0),
     ('SIM: what COCO computes, drawn the way RViz would', m['sim'], m['sim'] + 6.0, 1.0),
     ('Workbench: an experiment', m['wb_form'], m['wb_run'] + 0.5, 1.0),
