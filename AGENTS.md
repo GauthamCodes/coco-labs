@@ -3,8 +3,10 @@
 ## Authority and read first
 
 1. Read README.md (master plan), this file, then docs/STATUS.md.
-2. Read the active milestone prompt and its owner amendments:
-   docs/v2/M5_PROMPT.md and docs/v2/M5_CONTINUATION.md for M5.
+2. Read docs/HANDOVER.md (2026-12-02): v3.0.0 is released and no milestone
+   is active; the next one is Gautham's to set. When one is set, read its
+   prompt and owner amendments (M5's: docs/v2/M5_PROMPT.md, M5_CONTINUATION.md;
+   V3's: docs/v3/V3_PROMPT.md). M5-specific lines below are history.
 3. The repository and committed evidence describe what exists; README
    describes what becomes; STATUS records progress and dated owner decisions.
 4. Owner instructions and approved dated amendments take precedence over
