@@ -6,11 +6,11 @@ every failure listed.
 
 ## A first experiment on depot-nav-100
 
-1. Choose **Answer a research question** on the home page. The first experiment compares A* and Dijkstra on depot-nav-100. Open **Change the experiment** to edit it.
-2. Press **Run this experiment**. The results appear as each route finishes.
-3. **Copy link.** The link carries the whole experiment. Anyone who opens it runs it again and sees
+1. Choose **Answer a research question** on the home page. Select a question. Its template sets the methods and routes. Choose **Build your own experiment** to set up a different test.
+2. Press **Run this experiment**. Progress updates as runs finish. Afterwards, the Answer report shows the finding, two figures, and links to replay any failed runs.
+3. **Reproduce this experiment.** The link carries the whole experiment. Anyone who opens it runs it again and sees
    *Reproduced exactly* when every count matches (a hash over every run).
-4. **Export results (zip):** the spec, every run, a CSV, the summary and a manifest.
+4. **Download Markdown** for the report. **Export results (zip)** includes the spec, every run, a CSV, the summary and a manifest.
 5. **The notebook** (Workbench → Datasets) recomputes the summary from the CSV and checks it against the export.
 
 Details: [Experiments, links and exports](experiments.md).
