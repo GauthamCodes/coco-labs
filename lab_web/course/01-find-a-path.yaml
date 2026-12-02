@@ -157,7 +157,7 @@ claims:
   - {id: real-stack-50, label: MEASURED, mission: find-a-path/real-stack-50, text: ''}
   - {id: race-optimum, label: TESTED, mission: find-a-path/race-optimum, text: ''}
   - id: navfn-default
-    label: MEASURED
+    label: INFERENCE   # V3 (re-audit R-P2-10): read from Nav2's source, not measured
     text: >-
       Nav2's NavFn planner declares use_astar = false by default, so it runs Dijkstra; its
       tolerance (0.5 m) is how far around an unreachable goal it looks for a reachable point.
@@ -179,9 +179,11 @@ claims:
     label: SIMULATION RESULT
     text: >-
       The Studio's A* starter, exported as a ROS 2 package and run as Nav2's planner in Gazebo,
-      found a plan for 60 of 60 goals (stock Nav2's planner: 42 of 60); Nav2 then drove COCO to
-      the goal in 4 of 5 (stock: 3 of 5).
-    evidence: ['docs/v2/r2/R2_RESULTS.md']
+      found a plan for 60 of 60 goals; Nav2 then drove COCO to the goal in 4 of 5. Stock Nav2's
+      planner found 42 of 60 and drove 3 of 5, but not because it plans worse: it refuses a start or
+      goal inside inflated cost, where COCO Lab snaps them to the nearest free cell. With the same
+      snapping, stock Nav2 also found 60 of 60. A convention, not a better planner.
+    evidence: ['docs/v2/r2/R2_RESULTS.md', 'docs/v2/r3/data/a1/README.md']
   - id: r3-planning-gap
     label: SIMULATION RESULT
     text: >-

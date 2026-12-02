@@ -4,7 +4,7 @@
 R4 · the Learn course (``coco.lesson.v1``, ADR 0015): load the modules, check them, write their JSON.
 
 A module is DATA (``lab_web/course/NN-<id>.yaml``): its lessons, each of the six steps --
-predict, observe, explain, try, check, "In real ROS 2" -- and the claims they make. The
+predict, observe, explain, try, check, "In ROS 2" -- and the claims they make. The
 gradeable parts (questions, exercises, grading contracts) live in coco_lab
 (``coco_lab/coco_lab/course/exercises.v1.json``) so the grader can run natively; a lesson
 names them by id and this module refuses an id that does not exist.
@@ -132,7 +132,7 @@ def check(m: Dict, name: str) -> None:
         if r.get('label') not in LABELS:
             raise CourseError(f'{name}: {lid}: ros2 label {r.get("label")!r}')
         if not r.get('claims'):
-            raise CourseError(f'{name}: {lid}: "In real ROS 2" cites no claim')
+            raise CourseError(f'{name}: {lid}: "In ROS 2" cites no claim')
         if les['observe'].get('arena'):
             missions_cfg = les['observe']['arena'].get('cfg', [])
             for c in missions_cfg:

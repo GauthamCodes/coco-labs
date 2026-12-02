@@ -4,12 +4,12 @@
 
 - **Explorer**: no code. Predict, observe, try, check: every lesson has a check graded in your browser.
 - **Builder**: write small pieces of real algorithms (a heuristic, Dijkstra, a controller) in Python.
-- **Researcher**: design an experiment and read its statistics.
+- **Researcher**: write a whole algorithm, benchmark it, submit it to the leaderboard and run it in ROS 2.
 
 ## Your first lesson (Explorer, Module 1: "A* against Dijkstra")
 
 1. Open **Learn** and choose Module 1.
-2. **Predict**, then **Observe** (the Compare view replays both searches on the same map), then **Try** (change a
+2. **Predict**, then **Observe** (the lesson runs both searches on the same map and links the run in the Workbench), then **Try** (change a
    weight and run it), then **Check**: a grader runs your answer on hidden scenarios and gives up to three stars.
 3. **In ROS 2**: every lesson ends with what the same idea did in COCO's ROS 2 stack (STACK evidence) and
    links to the record.

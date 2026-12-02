@@ -792,12 +792,12 @@ export function PlayGame(p: PlayProps) {
         onConnect={connectLive} onDisconnect={() => disconnectLive(true)} onClose={() => setLiveSheet(false)} />}
       {info && <div className="g1-sheet g1-glass" role="note">
         <h3>WHAT IS REAL HERE</h3>
-        {liveOn && <p data-testid="r5-info-live"><b>LIVE · ROS 2 in Gazebo.</b> COCO is driven by its real ROS 2 stack (Jazzy, Nav2, cmd_vel_arbiter), running now in your coco-ros2 container: a simulation, never hardware. The world drawn here is COCO Lab's model of the same level; the robot, scan and plan are the stack's.</p>}
+        {liveOn && <p data-testid="r5-info-live"><b>LIVE · ROS 2 in Gazebo.</b> COCO is driven by its full ROS 2 stack (Jazzy, Nav2, cmd_vel_arbiter), running now in your coco-ros2 container: a simulation, never hardware. The world drawn here is COCO Lab's model of the same level; the robot, scan and plan are the stack's.</p>}
         <p><b>MODEL · kinematic.</b> COCO is driven by the Arena model (coco_lab, in your browser): planar kinematics with the robot's real speed and acceleration limits, its real LiDAR geometry. No physics engine; nothing tips or slips.</p>
         {world?.game.v3 && <p><b>MODEL · MoveIt-style.</b> Grasp Assist decides each pick from COCO's own reach envelope and gripper limits. Two fingers and a magnet; the magnet holds.</p>}
         {p.game === 'fetch_colour' && <p><b>SIMPLIFIED.</b> Here COCO is handed the {p.colour ?? 'red'} rod's id; in COCO's real stack (Gazebo) the camera found the rod by its colour (target_finder).</p>}
         {isFetch(p.game) && <p><b>Game rules are not physics.</b> Orders, timer and stars are scoring rules (GAMES.md); stars compare with the reference bot's run.</p>}
-        <p>No physical robot exists. Real ROS 2 runs are in Research › Recordings (STACK).</p>
+        <p>No physical robot exists. Recorded ROS 2 runs in Gazebo (STACK) are in Workbench › Recordings.</p>
       </div>}
       <section className="g1-gauge" data-testid="speed"><svg viewBox="0 0 150 66" aria-hidden><path d="M20 62 A55 55 0 0 1 130 62" stroke="#2A3344" strokeWidth="7" fill="none" strokeLinecap="round" />
         {Math.abs(v) > 0.002 && <path d={`M20 62 A55 55 0 0 1 ${(75 - 55 * Math.cos(angle)).toFixed(2)} ${(62 - 55 * Math.sin(angle)).toFixed(2)}`} stroke={v < 0 ? '#22D3EE' : '#FF7A1A'} strokeWidth="7" fill="none" strokeLinecap="round" />}</svg>
@@ -829,7 +829,7 @@ export function PlayGame(p: PlayProps) {
       {p.showPerf && <details className="g1-perf g1-glass"><summary>perf</summary>{perfText}</details>}
     </div>}
     {/* STOP: always visible, never covered: its own top layer above every overlay (the rotate card carries its own) */}
-    {createPortal(<div className="g1 g1-stop-layer"><button className={`g1-stop ${latched ? 'is-latched' : ''}`} data-testid={latched ? 'hud-release' : 'hud-stop'} onPointerDown={stopDown}
+    {createPortal(<div className={`g1 g1-stop-layer ${portraitOk ? 'portrait-ok' : ''}`}><button className={`g1-stop ${latched ? 'is-latched' : ''}`} data-testid={latched ? 'hud-release' : 'hud-stop'} onPointerDown={stopDown}
       onPointerUp={() => setHoldStart(null)} onPointerLeave={() => setHoldStart(null)} onClick={(e) => { if (e.detail === 0) { if (latched) release(); else stop(); } }}
       aria-label={latched ? 'STOPPED: hold to release (R)' : 'STOP (Space)'}>
       <span>{latched ? 'HOLD' : 'STOP'}{desktop && <kbd>{latched ? 'R' : 'SPACE'}</kbd>}</span>
@@ -865,11 +865,15 @@ function Tutorial({ onDone, desktop }: { onDone: () => void; desktop: boolean })
   useEffect(() => { const t = setTimeout(() => (k + 1 < TUT.length ? setK(k + 1) : onDone()), 5000); return () => clearTimeout(t); }, [k, onDone]);
   const step = TUT[k];
   const words = desktop && 'desk' in step && step.desk ? step.desk : step;
-  // V3 (audit A-P0-3): the overlay lets input through (CSS); the card advances on a tap
+  // V3 (audit A-P0-3, re-audit R-P1-4): the overlay and the card's body let input through (CSS), so a drag drives
+  // and a tap on the floor sets a goal wherever it lands; the card sits at the top, clear of COCO; NEXT and SKIP
+  // are its only controls
+  const next = () => (k + 1 < TUT.length ? setK(k + 1) : onDone());
   return <div className="g1-tut" data-testid="g1-tutorial">
     {!desktop && <div className="g1-thumb" style={step.thumb} />}
-    <div className="g1-tut-card g1-glass" onClick={() => (k + 1 < TUT.length ? setK(k + 1) : onDone())}><div className="g1-eyebrow">{k + 1} / {TUT.length}</div><h2>{words.title}</h2><p className="g1-note">{words.text}</p>
-      <button className="g1-big ghost small" onClick={(e) => { e.stopPropagation(); onDone(); }}>SKIP</button></div>
+    <div className="g1-tut-card g1-glass"><div className="g1-eyebrow">{k + 1} / {TUT.length}</div><h2>{words.title}</h2><p className="g1-note">{words.text}</p>
+      <div className="g1-tut-actions"><button className="g1-big ghost small" data-testid="g1-tut-next" onClick={next}>NEXT</button>
+        <button className="g1-big ghost small" onClick={onDone}>SKIP</button></div></div>
   </div>;
 }
 

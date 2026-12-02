@@ -3,7 +3,7 @@
 /**
  * R4.6: the Explorer track on the EMULATED Nothing Phone (1) in landscape (viewport, DPR, touch, UA,
  * 4x CPU throttle; never the real phone): one Explorer lesson played end to end by taps -- predict,
- * observe, explain, try (the tune exercise, graded in the phone's sandbox), check, In real ROS 2 --
+ * observe, explain, try (the tune exercise, graded in the phone's sandbox), check, In ROS 2 --
  * with no sideways scroll on any step. Records the time the first check took (it boots Python).
  *
  *   node tools/r4/phone_explorer.mjs SITE OUT.json
@@ -50,7 +50,7 @@ try {
   step('try: the tune exercise graded on the phone (first check boots Python)', passed === 'true', { weight: shown, seconds, sideways: await sideways() });
   await page.tap('[data-testid="next"]');
   await page.waitForSelector('[data-testid="lesson-step"][data-step="ros2"]', { timeout: 30000 });
-  step('In real ROS 2: reached, no sideways scroll', !(await sideways()));
+  step('In ROS 2: reached, no sideways scroll', !(await sideways()));
   step('no page errors', errors.length === 0, { errors });
 } catch (e) {
   step('ran to the end', false, { error: String(e).slice(0, 300) });

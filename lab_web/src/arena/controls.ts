@@ -30,7 +30,7 @@ export const ACTIONS: { id: Action; label: string }[] = [
   { id: 'autonomy', label: 'Hand the wheels back to autonomy' },
   { id: 'robot_vision', label: 'Robot vision overlays (Play)' },
   { id: 'camera_next', label: 'Next camera' },
-  { id: 'camera_follow', label: 'Back to the follow camera' },
+  { id: 'camera_follow', label: 'Back to the follow camera (Arena; in Play, V switches GAME / SIM)' },
   { id: 'lens_1', label: 'Lens 1' }, { id: 'lens_2', label: 'Lens 2' }, { id: 'lens_3', label: 'Lens 3' },
   { id: 'lens_4', label: 'Lens 4' }, { id: 'lens_5', label: 'Lens 5' },
   { id: 'pause', label: 'Pause' },

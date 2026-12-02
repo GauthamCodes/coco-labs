@@ -11,7 +11,7 @@ The v2 line (M0–M5) built the lab; v3 is everything since the v2 Arena: a game
 the research workbench, bring-your-own-algorithm, a benchmark and paper, a course, LIVE ROS 2, fidelity, more
 algorithms and a fleet — then an independent audit and a coherence pass (V3).
 
-### V3 · Coherent, independently checked, release-ready (2026-12-01 to 2026-12-02; PRs #53–#55)
+### V3 · Coherent, independently checked, release-ready (2026-12-01 to 2026-12-02; PRs #53–#57)
 
 - **An independent audit.** A fresh agent, given only the live URL, used the site as four kinds of visitor on
   desktop and an emulated phone, and found **30 defects: 4 P0, 15 P1, 11 P2** ([AUDIT.md](docs/v3/AUDIT.md)).
@@ -19,6 +19,11 @@ algorithms and a fleet — then an independent audit and a coherence pass (V3).
   - **Listed:** the rest, in [V3_STATUS](docs/v3/V3_STATUS.md).
   - **Claims:** every contradicted claim was corrected to its evidence. Examples: the course says 60/60 plans and
     4/5 driven; "agrees with its ROS 2 node on 77 of 80".
+- **A second independent audit** (another fresh agent, on the site after the fixes) found **4 P0, 5 P1, 19 P2**
+  ([AUDIT2.md](docs/v3/AUDIT2.md)). Every P0 and P1 is fixed and checked in a browser: STOP in portrait Play, the
+  Live Stack page's LIVE/REMOTE badge, two lesson claims corrected to their evidence ("within 1e-4", and the
+  42/60 caveat), unknown views open home, the STOP words now say what the gateway does (only the driver's STOP
+  counts with a control code), the portrait HUD, the tutorial card, and LIVE in "What is real here".
 - **LIVE's result panel ended a leg at once** when a STOP was still latched from before GO. A STOP now counts only
   after release. Against a real coco-ros2 container: LIVE 0.89 m, 3.7 s, succeeded.
 - **The coco-ros2 image can build exported packages again.** It regains `colcon` and imports `coco_lab`. CI now

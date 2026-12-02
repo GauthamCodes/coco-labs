@@ -587,6 +587,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 a{color:var(--accent)}.evidence-badge,.claim-label{font-size:var(--type-label)}
 .evidence-badge.model,.claim-label.simplified-model{color:var(--badge-model)}
 .evidence-badge.stack,.claim-label.measured,.claim-label.simulation-result{color:var(--badge-stack)}
+.evidence-badge.live,.evidence-badge.remote{color:#d97706} /* V3 (R-P0-2): LIVE / REMOTE, the amber Play uses for LIVE */
 .claim-label.tested{color:var(--label-success)}.claim-label.assumption,.claim-label.inference{color:var(--label-warning)}.claim-label.unresolved{color:var(--label-error)}.arena-go{color:var(--bg)}
 
 input::placeholder{color:var(--muted);opacity:1}

@@ -48,7 +48,9 @@ export function BrowserVsRos({ s }: { s: StackEntry }) {
     <summary>Browser vs ROS 2: {s.label}</summary>
     <table className="wb-table"><thead><tr><th scope="col">Metric</th><th scope="col">MODEL (browser)</th><th scope="col">STACK (Gazebo + Nav2)</th><th scope="col">Gap</th></tr></thead>
       <tbody>{s.rows.map((r) => <tr key={r.metric}><th scope="row">{r.metric}</th><td>{r.model}</td><td>{r.stack}</td><td>{r.gap}</td></tr>)}</tbody></table>
-    <p className="studio-muted">{s.source}</p>
+    {/* V3 (re-audit R-P2-16): the evidence paths are links, as in the lessons */}
+    <p className="studio-muted">{s.source.split(/(docs\/[\w./-]*\w)/).map((part, i) => (i % 2
+      ? <a key={i} href={`${REPO_BLOB_URL}${part}`} target="_blank" rel="noreferrer">{part}</a> : part))}</p>
   </details>;
 }
 

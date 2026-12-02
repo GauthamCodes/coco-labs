@@ -7,45 +7,45 @@
   },
   {
    "name": "Play: Free Drive in the Depot",
-   "at_s": 5.6
+   "at_s": 5.4
   },
   {
    "name": "SIM view",
-   "at_s": 17.9
+   "at_s": 15.5
   },
   {
    "name": "Workbench: an experiment",
-   "at_s": 23.6
+   "at_s": 21.2
   },
   {
    "name": "Algorithm Studio",
-   "at_s": 53.3
+   "at_s": 43
   },
   {
    "name": "Connect to ROS 2 (LIVE)",
-   "at_s": 69.1
+   "at_s": 56.6
   },
   {
    "name": "Fleet: 4 COCOs in the 3D SIM view",
-   "at_s": 91.9
+   "at_s": 77.9
   },
   {
    "name": "end",
-   "at_s": 118.6
+   "at_s": 102
   }
  ],
  "marks": {
-  "title": 0.55,
-  "play": 12.3,
-  "sim": 17.98,
-  "wb_form": 23.73,
-  "wb_run": 24.97,
-  "wb_done": 49.29,
-  "studio": 53.75,
-  "studio_end": 69.15,
-  "live": 76.92,
-  "live_end": 91.95,
-  "fleet": 106.13,
-  "end": 118.64
+  "title": 0.31,
+  "play": 9.9,
+  "sim": 15.53,
+  "wb_form": 21.28,
+  "wb_run": 22.5,
+  "wb_done": 39.01,
+  "studio": 43.96,
+  "studio_end": 56.61,
+  "live": 62.84,
+  "live_end": 77.85,
+  "fleet": 89.51,
+  "end": 102.02
  }
 }

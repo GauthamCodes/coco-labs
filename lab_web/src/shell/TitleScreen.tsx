@@ -82,7 +82,9 @@ export function TitleScreen() {
     {info && <div className="g1-sheet g1-glass" role="note" style={{ top: 'calc(64px + env(safe-area-inset-top))' }}>
       <h3>WHAT IS REAL HERE</h3>
       <p><b>MODEL</b> · in your browser: a model of COCO's ROS 2 stack (Play, Compare). Its topic names, frames and message shapes mirror the real stack — you can even save a run as a rosbag2 file — but the browser does not run ROS 2. COCO is a kinematic model: no physics engine.</p>
-      <p><b>STACK</b> · recorded: the real ROS 2 stack (Nav2, MoveIt) driving COCO in Gazebo Harmonic (Workbench › Recordings).</p>
+      <p><b>STACK</b> · recorded: COCO's full ROS 2 stack (Nav2, MoveIt) driving COCO in Gazebo Harmonic, a simulation (Workbench › Recordings).</p>
+      {/* V3 (re-audit R-P1-5): LIVE, the third thing every view can be */}
+      <p><b>LIVE</b> · that stack running now in your own Docker container, driven from Play's Connect to ROS 2: a simulation in Gazebo.</p>
       <p><b>REMOTE</b> · the simulated stack over the internet (About › Live).</p>
       <p><b>HARDWARE</b> · a physical robot. None exists.</p>
     </div>}

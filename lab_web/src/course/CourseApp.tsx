@@ -122,7 +122,7 @@ function Home({ course, track, go }: { course: Course; track: Track | null; go: 
       <p>Ten modules, from finding a path to running your own algorithm in ROS 2. Every lesson asks you to predict
         first, shows you the run, explains it, lets you try it, and checks your answer automatically and exactly --
         the robot model is deterministic, so a check is a measurement, not an opinion. Each lesson ends with how
-        real ROS 2 and Nav2 do the same thing, with the evidence for it.</p>
+        ROS 2 and Nav2 do the same thing, with the evidence for it.</p>
       <p className="course-privacy" data-testid="course-privacy"><b>Private by design.</b> No account, no analytics, no tracking.
         Your progress stays in this browser (export it as a file any time). Your name is never asked for, except in a
         completion link you choose to make and share.</p>
