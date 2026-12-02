@@ -2,6 +2,20 @@
 
 ## Position
 
+**V4 is active.** [Owner prompt](v4/V4_PROMPT.md) · [current checkpoint and evidence](v4/V4_STATUS.md). Earlier authority entries below describe previous milestones.
+
+Gautham granted Codex authority on 2026-12-02 to open, update and merge PRs with merge commits, deploy with
+`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`, create tags and GitHub releases, and push images to GHCR.
+Codex may retarget work, rebase unpushed commits, delete merged feature branches, remove worktrees it created, and
+change CI, dependencies, structure and design for V4. The exact-head merge gate still applies. Run the live smoke
+after every deploy. On failure, immediately prepare a revert with `git revert -m 1 <merge>`, merge it, redeploy,
+smoke-test and report. Stop if the revert fails to restore the site.
+
+Gautham reserves rewriting or force-pushing main, deleting evidence (including `~/coco_lab_runs/`, recorded datasets
+and the history of `docs/RESULTS.md`), touching the COCO robot repo or `~/ros2_ws(personal)`, publishing outside
+GitHub, exposing or rotating secrets, spending money, and running Gazebo or heavy jobs during FR3 or Isaac
+internship work. Check for that work before starting a heavy job.
+
 - **Standing authority (Gautham, 2026-11-06):** Claude Code may open, update, merge (merge commits, under the gate: exact-head CI green, local suites, no stop condition, self-review on the PR) and deploy (`lab.yml` with `DEPLOY`, then a live smoke test) its own PRs. Releases, tags, branch deletion, the robot repo, publishing outside GitHub, licences and money stay Gautham's. Full text: README §9.
 - **Handover (2026-12-02): [HANDOVER.md](HANDOVER.md)** — v3.0.0 released, no active milestone; the next agent (Codex) starts there. LinkedIn/launch posts parked by Gautham.
 - **V3 · Launch: CLOSED 2026-12-02** ([prompt](v3/V3_PROMPT.md), [status](v3/V3_STATUS.md)). PRs #53–#57 merged (merge commits under the gate), each deployed with live smoke PASS 8/8; two independent audits ([AUDIT.md](v3/AUDIT.md): 4 P0, 15 P1, 11 P2; [AUDIT2.md](v3/AUDIT2.md): 4 P0, 5 P1, 19 P2), every P0/P1 fixed and checked (re-audit probe 15/15 on the live site). **Released v3.0.0** (tag on `c3e4def`, GitHub release with the paper PDF, `ghcr.io/gauthamcodes/coco-ros2:3.0.0` = `sha256:909c5f83…`). Launch drafts in [docs/launch/](launch/DEMO_SCRIPT.md) (publishing is Gautham's). Next per README: not set by V3; owner's call.

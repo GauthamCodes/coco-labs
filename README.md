@@ -917,6 +917,20 @@ Gated on:
 
 ## 9. Rules for coding agents
 
+**V4 authority** Earlier authority entries below describe previous milestones.
+
+Gautham granted Codex authority on 2026-12-02 to open, update and merge PRs with merge commits, deploy with
+`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`, create tags and GitHub releases, and push images to GHCR.
+Codex may retarget work, rebase unpushed commits, delete merged feature branches, remove worktrees it created, and
+change CI, dependencies, structure and design for V4. The exact-head merge gate still applies. Run the live smoke
+after every deploy. On failure, immediately prepare a revert with `git revert -m 1 <merge>`, merge it, redeploy,
+smoke-test and report. Stop if the revert fails to restore the site.
+
+Gautham reserves rewriting or force-pushing main, deleting evidence (including `~/coco_lab_runs/`, recorded datasets
+and the history of `docs/RESULTS.md`), touching the COCO robot repo or `~/ros2_ws(personal)`, publishing outside
+GitHub, exposing or rotating secrets, spending money, and running Gazebo or heavy jobs during FR3 or Isaac
+internship work. Check for that work before starting a heavy job.
+
 **Publication gate (Gautham, 2026-10-20).** A push or merge to main builds and tests
 everything but does not publish Pages. The public site stays on M4 until Gautham
 runs Lab manually on main: the **Deploy site** job requires the confirmation
