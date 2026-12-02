@@ -12,6 +12,8 @@
  * own phase and refusal reasons, Fetch Rush's own orders and counts.
  */
 
+import { PathStep } from '../shell/PathStep';
+import { following } from '../shell/intent';
 import type { PlayPlanner } from './planners';
 import { registerRunSaver } from '../offline/updates';
 import { pyReason } from '../arena/py_error';
@@ -745,6 +747,7 @@ export function PlayGame(p: PlayProps) {
     ghost: ghostPts ?? undefined,
   };
   const desktop = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+  const guidedPlay = useMemo(() => following('play'), []);
   const loadIndex = Math.max(0, LOAD_STAGES.findIndex((x) => x.id === stage));
 
   return <div className={`g1 g1-play coco-play ${view === 'sim' ? 'is-sim' : ''} ${panels ? 'has-panels' : ''} ${portraitOk ? 'portrait-ok' : ''}`} data-g1="play" data-testid="arena" data-ready="false" data-view={view}>
@@ -752,6 +755,7 @@ export function PlayGame(p: PlayProps) {
       onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}
       aria-label="COCO's world. Drive with WASD or the left thumb; click the floor for a goal" />
     {!started && <section className="g1-screen" data-testid="g1-loading" style={{ justifyContent: 'flex-end' }}>
+      <PathStep intent="play" step="Play · Start Free Drive" />
       <div className="g1-eyebrow">{modelReady ? 'COCO IS AWAKE' : `LOADING COCO'S BRAIN · STEP ${Math.min(loadIndex + 1, LOAD_STAGES.length)} OF ${LOAD_STAGES.length}`}</div>
       <div className="g1-loading-bar">
         <div className="g1-bar" role="progressbar" aria-valuemin={0} aria-valuemax={LOAD_STAGES.length} aria-valuenow={modelReady ? LOAD_STAGES.length : loadIndex}><i style={{ width: `${(modelReady ? 1 : loadIndex / LOAD_STAGES.length) * 100}%` }} /></div>
@@ -769,7 +773,7 @@ export function PlayGame(p: PlayProps) {
         ? fr ? <><span className="g2-colour-dot" data-colour={p.colour ?? 'red'} aria-hidden /><span data-testid="colour-objective">{fr.deliveries ? `DELIVERED THE ${(p.colour ?? 'red').toUpperCase()} ROD` : colourObjective(p.colour ?? 'red', !!tick?.game?.assist?.carried, world?.game.colour?.drop_label)}</span><span className="sep">·</span><span className={`num${fr.seconds - fr.t < 30 ? ' low' : ''}`}>⏱ {fmt(fr.seconds - fr.t)}</span>{fr.contacts > 0 && <><span className="sep">·</span><span className="num">✖ {fr.contacts}</span></>}</> : <span>FETCH BY COLOUR · {colourChip(p.colour ?? 'red')}</span>
         : p.game === 'fetch_rush'
         ? fr ? <><span>DELIVER {fr.deliveries}/{fr.orders}</span><span className="sep">·</span><span className={`num${fr.seconds - fr.t < 30 ? ' low' : ''}`}>⏱ {fmt(fr.seconds - fr.t)}</span>{fr.contacts > 0 && <><span className="sep">·</span><span className="num">✖ {fr.contacts}</span></>}</> : <span>FETCH RUSH</span>
-        : <><span>FREE DRIVE</span><span className="sep">·</span><span>{p.custom ? String(p.custom.spec.title ?? 'EDITOR LEVEL').toUpperCase() : p.world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}</span></>}</div>
+        : <><span>{guidedPlay ? 'You are here · Free Drive' : 'FREE DRIVE'}</span><span className="sep">·</span><span>{p.custom ? String(p.custom.spec.title ?? 'EDITOR LEVEL').toUpperCase() : p.world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}</span></>}</div>
       <div className="g1-top-right">
         <button className="g1-icon g1-glass" data-testid="g1-pause" aria-label="Pause (Esc)" onClick={p.onPause}><Pause size={20} />{desktop && <kbd>ESC</kbd>}</button>
         {p.game === 'free' && <button className={`g1-icon g1-glass ${liveOn ? 'is-on' : ''}`} data-testid="r5-live-button" aria-pressed={liveOn} aria-label={liveOn ? 'ROS 2: LIVE (connected)' : 'Connect to ROS 2 (LIVE)'} onClick={() => setLiveSheet((x) => !x)}><Plug size={20} /></button>}

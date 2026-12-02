@@ -1,6 +1,6 @@
 # ROS developer
 
-Three ways COCO Lab meets ROS 2:
+Choose **Test my own algorithm / connect my ROS 2** on the home page. You can run the Python starter in Studio or follow **Connect to ROS 2 instead** to open the connection page.
 
 1. **Your algorithm as a ROS 2 package.** Write a planner in the **Algorithm Studio** (Workbench → Algorithm
    Studio), press **Export as ROS 2 package**: a `coco_user_<name>` package that runs the same file as a Nav2 node.

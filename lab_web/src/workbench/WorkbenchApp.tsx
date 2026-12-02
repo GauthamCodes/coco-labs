@@ -8,6 +8,8 @@
  * exactly. Verify re-runs a random 10% of the runs and checks each one's hash chain
  * and counts against the records already on the page.
  */
+import { PathStep } from '../shell/PathStep';
+import { following } from '../shell/intent';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ModeNav } from '../ui/ModeNav';
 import { Builder } from './Builder';
@@ -41,7 +43,13 @@ function hostInfo(workers: number) {
 
 export function Experiments() {
   const opened = useMemo(() => { try { return { link: readExperimentLink(window.location.search, window.location.hash), error: '' }; } catch (e) { return { link: null, error: String((e as Error).message) }; } }, []);
-  const [spec, setSpec] = useState<ExperimentSpec>(() => opened.link?.spec ?? defaultSpec('planning'));
+  const [spec, setSpec] = useState<ExperimentSpec>(() => {
+    if (opened.link) return opened.link.spec;
+    const initial = defaultSpec('planning');
+    if (!following('research')) return initial;
+    return { ...initial, title: 'Does A* check fewer places than Dijkstra?',
+      scenarios: { kind: 'suite', id: 'depot-nav-100' } };
+  });
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [records, setRecords] = useState<RunRecord[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -120,13 +128,23 @@ export function Experiments() {
     // the link is always shown too: a browser may refuse the clipboard, and it is worth seeing
     try { await navigator.clipboard.writeText(l); setCopied({ link: l, ok: true }); } catch { setCopied({ link: l, ok: false }); }
   };
+  const guided = following('research');
   const running = handle.current !== null || busy !== '';
   return <>
     {opened.link && <p className="wb-note" role="note">Opened from a link: this experiment is being rebuilt from its spec and re-run in your browser.{opened.link.digest ? ' The page will say whether every count matches the creator’s.' : ''}</p>}
     {check?.kind === 'link' && <p className={check.ok ? 'wb-ok' : 'wb-error'} role="status" data-testid="wb-link-check">{check.ok
       ? `Reproduced exactly: every run's status, hash chain and counts match the link (digest ${check.digest.slice(0, 16)}…).`
       : `DIFFERS from the link: digest ${check.digest.slice(0, 16)}… here, ${check.expected.slice(0, 16)}… in the link. Please report this.`}</p>}
-    <Builder spec={spec} onSpec={setSpec} onRun={() => void run()} running={running} error={error} />
+    {guided ? <section className="wb-section">
+      <PathStep intent="research" step={running ? 'Run the experiment' : summary ? 'Read the results' : 'Choose an experiment'} />
+      <h2>{spec.title}</h2>
+      <p>Run the selected methods under the same conditions. Then compare their results and open individual runs.</p>
+      <button className="wb-primary" disabled={running} onClick={() => void run()}>{running ? 'Running…' : 'Run this experiment'}</button>
+      {error && <p role="alert">{error}</p>}
+      <details><summary>Change the experiment</summary>
+        <Builder spec={spec} onSpec={setSpec} onRun={() => void run()} running={running} error="" />
+      </details>
+    </section> : <Builder spec={spec} onSpec={setSpec} onRun={() => void run()} running={running} error={error} />}
     <div ref={below} />
     {busy && <p role="status" className="wb-muted">{busy}</p>}
     {progress && <ProgressBar p={progress} onPause={() => handle.current?.pause()} onResume={() => handle.current?.resume()} onCancel={() => void cancel()} />}
@@ -153,9 +171,11 @@ export function WorkbenchApp() {
   const tab = (q.get('view') === 'fleet' ? 'fleet' : q.get('tab') ?? 'experiments') as Tab;
   return <main className="wb" data-testid="workbench">
     <ModeNav current="workbench" evidence="MODEL" />
-    <header className="wb-head"><p className="eyebrow">WORKBENCH</p><h1>Run it yourself.</h1>
-      <p>Every experiment runs the model in your browser and gives the same counts on every run and every browser (hash-verified), so any result can be shared as a link and checked by anyone. MODEL results; recordings of Nav2 in Gazebo (simulations) are under Recordings.</p>
-      <WorkbenchTabs current={tab} /></header>
+    <header className="wb-head"><p className="eyebrow">WORKBENCH</p><h1>{tab === 'studio' ? 'Test your own algorithm' : tab === 'experiments' ? 'What do you want to test?' : 'Research tools'}</h1>
+      <p>Run a test in your browser (MODEL). Share a link so someone else can repeat it. Open Recordings to see how ROS 2 drove the simulated robot (STACK).</p>
+      {following('research') || following('develop')
+        ? <details><summary>All Workbench tools</summary><WorkbenchTabs current={tab} /></details>
+        : <WorkbenchTabs current={tab} />}</header>
     {tab === 'studio' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the Algorithm Studio…</p>}><StudioTab /></Suspense>
       : tab === 'editor' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the world editor…</p>}><WorldEditor /></Suspense>
       : tab === 'fleet' ? <Suspense fallback={<p className="wb-muted" role="status">Loading the fleet…</p>}><FleetApp embedded /></Suspense>

@@ -26,7 +26,7 @@
 /** What the bare URL opens (the build-time switch). */
 export type Landing = 'arena' | 'v1';
 /** The code-split apps this build serves. */
-export type AppId = 'arena' | 'learn' | 'live' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome';
+export type AppId = 'arena' | 'learn' | 'live' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome' | 'directory';
 /** Open an app here, or go to a URL relative to the site root. */
 export type Route = { app: AppId } | { redirect: string };
 
@@ -68,6 +68,7 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   if (view === 'compare') return { app: 'compare' };
   if (view === 'workbench') return { app: 'workbench' };
   if (view === 'fleet') return { app: 'workbench' };   // V3: the Fleet is a Workbench tab
+  if (view === 'directory') return { app: 'directory' };
   if (view === 'about') return { app: 'about' };
   if (view === 'play') return { app: 'play' }; // M3.5
   if (q.has('bundle') || q.has('v')) {

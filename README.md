@@ -103,7 +103,7 @@ with every number generated from committed data, is in [`docs/paper/`](docs/pape
 | **Compare** | See how algorithms differ, through the costmaps they actually work on | Learners, instructors | Picks two algorithms and a goal, watches both search the same costmap side by side |
 | **Research** | Reproducible experiments and real ROS 2 recordings | Students, researchers | Builds an experiment, runs many seeds, exports results, or opens a recorded ROS 2 run |
 
-The first screen is a **title screen**: COCO idling in its world at night under a work light, the logo, and three large cards, Play · Compare · Research. Everything else is behind one of those doors or on a quiet About page.
+V4 starts with “What do you want to do?” Choose to play, learn, answer a research question, or test your own algorithm and connect ROS 2. Returning visitors can open the full tool directory.
 
 - **Tagline:** *See what the robot computes.*
 - **The design question every feature answers:** what is the robot computing right now, and how can the user see and understand it?

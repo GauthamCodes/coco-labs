@@ -8,7 +8,7 @@
 
 ## Your first lesson (Explorer, Module 1: "A* against Dijkstra")
 
-1. Open **Learn** and choose Module 1.
+1. Choose **Learn how robots navigate** on the home page to open the first lesson.
 2. **Predict**, then **Observe** (the lesson runs both searches on the same map and links the run in the Workbench), then **Try** (change a
    weight and run it), then **Check**: a grader runs your answer on hidden scenarios and gives up to three stars.
 3. **In ROS 2**: every lesson ends with what the same idea did in COCO's ROS 2 stack (STACK evidence) and

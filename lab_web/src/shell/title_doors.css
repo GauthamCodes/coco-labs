@@ -1,17 +1,25 @@
-/* R1.7 (Gautham, 2026-10-31): three equal doors -- Play · Learn · Workbench -- the same size
-   and style; any key still plays. */
-.r1-doors { gap: calc(12px * var(--g1-s)); }
-.r1-doors .g1-card { width: calc(196px * var(--g1-s)); min-height: 48px; padding: calc(14px * var(--g1-s)) calc(16px * var(--g1-s)); }
-.r1-doors .g1-card h3 { font-size: calc(18px * var(--g1-s)); }
-.r1-doors .g1-card p { font-size: calc(12px * var(--g1-s)); }
-.r1-compare-link { margin: calc(8px * var(--g1-s)) 0 0; text-align: center; font-size: calc(12px * var(--g1-s)); }
-.r1-compare-link a { color: var(--g1-mute); display: inline-flex; align-items: center; min-height: 44px; }
-@media (max-width: 480px) { .r1-doors { padding: 0 max(16px, env(safe-area-inset-left)); box-sizing: border-box; width: 100%; } .r1-doors .g1-card { width: 100%; } } /* V3 (A-P2-11): a side gutter in portrait */
-/* V3: the first visit's welcome */
-.g1-welcome { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 50;
-  width: min(480px, 92vw); } /* over the hero, under the corner buttons: the doors below stay clear */
-.g1-welcome-card { padding: 12px 16px; border-radius: 14px; }
-.g1-welcome-card h2 { margin: 2px 0 6px; font: 700 18px var(--g1-display, inherit); letter-spacing: .03em; }
-.g1-welcome-card p { margin: 0 0 10px; line-height: 1.4; font-size: 14px; }
-.g1-welcome-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-
+.intent-home {
+  gap: 10px; padding: 32px max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: linear-gradient(transparent, rgba(8,13,20,.94) 38%);
+  max-height: calc(100% - 64px); overflow-y: auto; box-sizing: border-box;
+}
+.intent-home .g1-logo { font-size: clamp(20px, 3vw, 32px); }
+.intent-home .g1-tag { color: #d5deea; max-width: 50em; font-size: 14px; }
+.intent-home h1 { font: 650 clamp(22px, 3.3vw, 42px)/1.12 var(--g1-display); margin: 13px 0 2px; }
+.intent-choices { width: min(960px, 100%); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.intent-choices a {
+  display: flex; align-items: center; justify-content: space-between; gap: .7em; min-height: 64px;
+  border: 1px solid #506076; border-radius: 10px; padding: 10px 14px; background: #192330;
+  font: 600 clamp(15px, 1.4vw, 19px)/1.3 var(--g1-ui); color: #f3f6fa; text-decoration: none;
+}
+.intent-choices a span:last-child { color: #ffab64; }
+.intent-choices a:is(:hover,:focus-visible) { outline: 2px solid var(--g1-coco); background: #263345; }
+.intent-skip { color: #c4d4e8; min-height: 36px; display: inline-flex; align-items: center; }
+.g1-title-top { z-index: 5; }
+@media (max-width: 650px) { .intent-choices { grid-template-columns: repeat(2, 1fr); } }
+@media (max-height: 480px) {
+  .intent-home { gap: 5px; padding-top: 12px; padding-bottom: env(safe-area-inset-bottom); }
+  .intent-home h1 { font-size: 24px; margin: 5px 0; }
+  .intent-home .g1-logo { font-size: 20px; }
+  .intent-choices a { min-height: 44px; padding: 6px 10px; font-size: 15px; }
+}
