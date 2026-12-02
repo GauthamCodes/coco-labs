@@ -1,0 +1,100 @@
+# Handover · COCO Lab after v3.0.0 (2026-12-02)
+
+For the next coding agent (Codex). Read this, then `AGENTS.md` (canonical rules for every agent), `README.md` (the
+master plan), `docs/STATUS.md` and `docs/v3/V3_STATUS.md`. Everything below is checked against the repository and
+GitHub on 2026-12-02; numbers cite their records.
+
+## Where things stand
+
+- **v3.0.0 is released.** Tag `v3.0.0` → `c3e4def` (main);
+  [GitHub release](https://github.com/GauthamCodes/coco-labs/releases/tag/v3.0.0) with the notes and the paper PDF;
+  image `ghcr.io/gauthamcodes/coco-ros2:3.0.0` = `latest` = `sha256:909c5f83c12b…` (built, tested and pushed by
+  `.github/workflows/coco-ros2-image.yml` with `release_tag=3.0.0`).
+- **main** = `e879649` (PR #58, the V3 close record) plus this handover. Live site <https://gauthamcodes.github.io/coco-labs/>
+  deployed from main; the last live smoke test passed 8/8 (`docs/v3/data/`).
+- **No milestone is active.** V3 (the launch: audit, coherence, release, launch drafts) is closed. The next milestone
+  is Gautham's to set; do not start one on your own (AGENTS rule 4).
+- **What the site is:** Play (a game over a deterministic browser model of COCO, GAME and RViz-like SIM views), Learn
+  (a 10-module, 20-lesson course), Compare, Workbench (experiments, COCO-Bench v1 = 12 suites / 450 scenarios,
+  Algorithm Studio, leaderboard, model-vs-ROS 2, Fleet with multi-robot CBS, recordings, datasets, world editor), and
+  Connect to ROS 2 (LIVE: the coco-ros2 Docker image, Nav2 in Gazebo). Evidence classes: MODEL / STACK / LIVE
+  (+ REMOTE); no physical robot exists.
+
+## V3 in one table (all merged with merge commits, deployed, live smoke 8/8)
+
+| PR | Merge | What |
+| --- | --- | --- |
+| #53 | `4a3629e` | Audit 1 fixes (4 P0, 14 of 15 P1), leaderboard "sample-verified (k of n)", weekly sharded full re-verify, paper back to COCO-Bench v1 |
+| #54 | `fd3160c` | One site map (Fleet → Workbench tab, Live page in the top bar), first-visit welcome, multi-robot in the 3D SIM view (60 fps, 4 robots, emulated phone) |
+| #55 | `b4e8062` | Performance: title-critical JS 311,452 → 282,716 B (M5 271,801); user guide `docs/guide/` + About › Guide; cheap P2s |
+| #56 | `e5121fd` | CHANGELOG v3.0.0, CITATION 3.0.0, image `release_tag`, demo video, README front page, LinkedIn/résumé drafts |
+| #57 | `c3e4def` | Audit 2 (fresh agent: 4 P0, 5 P1, 19 P2): every P0/P1 fixed, probe 15/15 on the live site |
+| #58 | `e879649` | Close record |
+
+## Open items (each is the owner's call unless stated)
+
+1. **Weekly full leaderboard re-verify: never run yet.** Cron `17 3 * * 0` (batch 0/2) and `17 3 * * 3` (batch 1/2),
+   260 shards in 2 × 130 (matrix cap 256, `tools/r2/reverify_plan.py`). Check the first runs: every job under 1 h,
+   shard 0 regenerates and compares the board. Standard runners are free for this public repo.
+2. **Audit 2's P2s not fixed** (listed in `docs/v3/V3_STATUS.md` §A3): 1, 2, 3, 4, 5, 7, 8, 14, 15, 17 (Live page
+   intro), 18, 19; audit 1's P2-3. None is a correctness bug.
+3. **Not verified:** the real phone (no device on `adb devices`; every phone number is emulated); title-visible time
+   since G1 like for like (`docs/v3/data/b_perf/README.md`); the five-person usability study (Gautham-owned).
+4. **Launch posts are parked** (Gautham, 2026-12-02: "it hasn't reached the state where I can upload yet"): drafts
+   in `docs/launch/` (video `docs/launch/video/coco_lab_demo.mp4` 66.4 s, shot list, LinkedIn, résumé). Do not
+   publish anything outside GitHub.
+5. **Paper:** COCO-Bench v1 only, not submitted (`docs/paper/`); submission is Gautham's decision.
+6. **Zenodo:** steps only (`docs/v3/ZENODO.md`); nothing connected.
+7. **Candidates for the next milestone** (from README and `docs/IDEAS.md`, not decided): M7's "Connect your own ROS
+   2" bridge (EXTERNAL evidence, still CONCEPT); LIVE multi-robot over ROS 2 (future work per V3); the remaining Play
+   mini-games (Fog Scout, Lost & Found).
+
+## Workspace, build, test (exact)
+
+- Canonical checkout `~/coco_labs_ws/src/coco-labs` (on `main`). Work in a worktree
+  `~/coco_labs_ws/worktrees/<name>` on a branch; never push to main, never force-push.
+- Node 24.21.0: `export PATH=/home/gautham/coco_v2_ws/node/node-v24.21.0-linux-x64/bin:$PATH`.
+- Python test venv `~/coco_labs_ws/test_venv` (3.12.3, pinned networkx 2.8.8: use `-P`).
+- ROS overlay for the package/suite runs: `~/coco_lab_r3_ws` (symlinks into the canonical checkout).
+- Full local suites (what the gate used):
+  `G2_VENV=$HOME/coco_labs_ws/test_venv/bin/python COCO_WS=$HOME/coco_lab_r3_ws bash tools/g2/suites.sh OUT_DIR`
+  (≈ 1 h 10 min; the two WebKit determinism steps fail locally because the WebKit runner is gone; CI's WebKit job
+  covers them).
+- Other commands: AGENTS.md "Build and tests".
+
+## Traps that cost time in V3
+
+- **Build order:** `lab_web/tools/build_catalog.py` → `npm run arena-assets` → `npm run build`. Course and mission
+  text is generated by the catalog step; a plain `npm run build` serves stale lesson text.
+- `npx vite build` alone skips `tools/build_service_worker.mjs` (no `sw.js`: replay checks 404). `npm run build`
+  empties `dist/v1`: restore with `PYTHON=… tools/fetch_v1_site.sh dist/v1` (from `lab_web`) before `v1_links_check`.
+- `tools/perf/determinism.mjs compare` only compares engines already run into `--out`: run the `chromium` and
+  `firefox` subcommands first.
+- The `three` code-splitting group in `lab_web/vite.config.ts` pulls every matching module into the title chunk;
+  keep lazily-used add-ons out of it (`src/game/render/gltf_loader.ts`).
+- `pgrep -f`/`pkill -f` patterns match the shell running them: use PIDs.
+- **STOP truth:** with a control code (the coco-ros2 image), only the driver's STOP is honoured (owner decision 3,
+  `coco_web/test/test_control.py::test_spectators_cannot_stop`). Never write "STOP needs no code".
+- Lazy Theta\* on the leaderboard is Gautham's own entry, not a community one.
+- GitHub's merge endpoint returned 502 three times on PR #56; retrying every 5 min worked.
+- The laptop has ~12 GB free (2026-12-02); the AGENTS disk rule is ≥ 8 GB. The coco-ros2 image is not on the laptop
+  any more (removed 2026-12-02); `docker pull` it (≈ 894 MB) only when a LIVE check needs it.
+
+## Gate and deploy (as V3 used it)
+
+README §9's standing authority (2026-11-06) was granted to **Claude Code** for its own PRs: merge commits under the
+gate (exact-head CI green, local suites, no stop condition, self-review comment), deploy with
+`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`, then the live smoke test
+(`lab_web/tools/r3/live_smoke.mjs`). **Whether the same authority extends to Codex is Gautham's to confirm**; until he
+says so, open PRs and leave merging and deploying to him. Releases, tags, branch deletion, the robot repository,
+publishing outside GitHub, licences and money stay Gautham's.
+
+## Housekeeping done on 2026-12-02 (owner's request)
+
+- The superseded local `coco-ros2:latest` image removed.
+- All e-Yantra material archived to the **private** repo `GauthamCodes/eyrc-26-27-strata-cobot-2200` (verified from
+  a fresh clone: 3,608/3,608 files byte-identical) and then removed from the laptop; `~/.bashrc` no longer sources the
+  e-Yantra workspace and CycloneDDS is re-enabled (backup `~/.bashrc.bak-2026-12-02`). `~/ros2_ws(personal)` (the COCO
+  robot workspace) was not e-Yantra and was kept.
+- Worktrees: the merged business-card worktree removed (branch kept); the V3 worktree `worktrees/r6` removed after this
+  handover merged. No COCO Lab worktrees remain; the canonical checkout is on `main`.
