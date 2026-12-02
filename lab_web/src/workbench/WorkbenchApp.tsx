@@ -47,8 +47,8 @@ export function Experiments() {
     if (opened.link) return opened.link.spec;
     const initial = defaultSpec('planning');
     if (!following('research')) return initial;
-    return { ...initial, title: 'Does A* check fewer places than Dijkstra?',
-      scenarios: { kind: 'suite', id: 'depot-nav-100' } };
+    // run chains include the experiment's title. Keep the spec the same as a V3 suite run.
+    return { ...initial, scenarios: { kind: 'suite', id: 'depot-nav-100' } };
   });
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [records, setRecords] = useState<RunRecord[]>([]);
@@ -137,7 +137,7 @@ export function Experiments() {
       : `DIFFERS from the link: digest ${check.digest.slice(0, 16)}… here, ${check.expected.slice(0, 16)}… in the link. Please report this.`}</p>}
     {guided ? <section className="wb-section">
       <PathStep intent="research" step={running ? 'Run the experiment' : summary ? 'Read the results' : 'Choose an experiment'} />
-      <h2>{spec.title}</h2>
+      <h2>Compare how two methods find a path</h2>
       <p>Run the selected methods under the same conditions. Then compare their results and open individual runs.</p>
       <button className="wb-primary" disabled={running} onClick={() => void run()}>{running ? 'Running…' : 'Run this experiment'}</button>
       {error && <p role="alert">{error}</p>}
