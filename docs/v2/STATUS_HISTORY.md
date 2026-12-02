@@ -2174,3 +2174,7 @@ PR #26 integration: exact head a81f8f4 passed Lab 39438277138 (all three jobs;
 deploy skipped), then merged through GitHub as d8b6d4c. Local merge d353e36
 retains both append-only RESULTS/history additions and current dated decisions.
 No force-push, PR #25 merge or deployment. Closure remains at non-tie report stop.
+
+## V3 · Launch (2026-12-01 to 2026-12-02)
+
+Branches v3/launch, v3/coherence, v3/polish, v3/release, v3/reaudit-fixes (worktree r6; v3 worktree could not be entered). PR #53 `4a3629e` (Part A: audit fixes, leaderboard verification labels + weekly sharded re-verify, paper focus), #54 `fd3160c` (site map, welcome, Fleet in the 3D SIM), #55 `b4e8062` (perf: title JS 311,452 → 282,716 B; user guide; P2s), #56 `e5121fd` (CHANGELOG, CITATION 3.0.0, image release tag, launch drafts), #57 `c3e4def` (re-audit: 4 P0, 5 P1 fixed). Release v3.0.0 on `c3e4def`; coco-ros2:3.0.0 `sha256:909c5f83c12b5557a11294686e2290c3a863c121482d23626db50fc35bc981e3`. Details: docs/v3/V3_STATUS.md.
