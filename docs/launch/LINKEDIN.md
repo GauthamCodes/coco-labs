@@ -52,13 +52,14 @@ author Gautham Anil, 100/100, median path_ratio 0.9780, held-out 20/20:
 -->
 
 Before this release, I had an independent agent use the site as four kinds of visitor, given only the URL. It
-found 30 defects, including 4 that broke something. All 4, and every serious one after them, are fixed and
-re-checked.
+found 30 defects, 4 of them serious. I fixed those and every major one, then had a second, fresh agent audit
+the fixed site: it found 4 more serious ones (STOP missing in portrait, two lesson claims stated more strongly
+than their evidence, a wrong label). Those are fixed too, before the release.
 
 <!-- evidence:
 30 defects (4 P0, 15 P1, 11 P2): docs/v3/AUDIT.md
-fixed: docs/v3/V3_STATUS.md (A2 rows); re-audit: docs/v3/AUDIT.md (re-run section, once it exists:
-  do not post this paragraph before the re-audit is committed)
+fixed: docs/v3/V3_STATUS.md (A2 rows); re-audit: docs/v3/AUDIT2.md (4 P0, 5 P1, 19 P2);
+re-audit fixes checked on the live site: docs/v3/data/reaudit_fixes_live/reaudit_probe.json (15/15)
 -->
 
 No physical robot exists: every result is labelled MODEL (the browser model), STACK (ROS 2 in Gazebo, a
