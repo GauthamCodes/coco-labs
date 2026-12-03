@@ -481,7 +481,7 @@ function CheckStep({ e, grade: g, lesson, onRetry }: { e: Exercise; grade: Grade
       {g.passed ? <><b>Passed.</b> {g.checks_passed} of {g.checks} checks. <Stars n={stars(p)} label="this lesson" /></>
         : <><b>Not yet.</b> {g.checks_passed} of {g.checks} checks passed. Read what failed, then try again.</>}</p>
     <p className="wb-scroll-hint" id="check-table-hint">Swipe the results table sideways to see the failure links.</p>
-    <div className="course-table-wrap" tabIndex={0} role="region" aria-label="Check results"><table className="course-results">
+    <div className="course-table-wrap" tabIndex={0} role="region" aria-label="Check results" aria-describedby="check-table-hint"><table className="course-results">
       <thead><tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Set</th><th scope="col">Scenario</th><th scope="col">What was measured</th><th scope="col">See a failure</th></tr></thead>
       <tbody>{g.results.map((r, k) => (
         <tr key={k} className={r.passed ? 'ok' : 'bad'}>

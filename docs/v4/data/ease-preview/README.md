@@ -1,0 +1,24 @@
+# V4.4 preview checks
+
+The run used Chromium on the laptop. Phone measurements used the recorded Nothing Phone (1) viewport sizes in emulation.
+
+- [Presets and guided tools](thorough.json) records 20 and 100 completed experiment runs in landscape, an A* starter run, the three reachable world templates, drag and undo, the local gateway fixture, the portrait Compare controls and the Free Drive title link.
+- [Polish checks](polish.json) records seven Workbench tab titles, the first four choices and the Recordings route, the opaque code gutter, the phone Check table and its scrolling hint, both benchmark versions and the masked control code.
+- [Learn before](learn-before.json) and [Learn after](learn-parallel.json) time the same scripted lesson from a cold browser context on local builds.
+
+## Remaining V3 polish
+
+V3 recorded its remaining list in `docs/v3/V3_STATUS.md`, §A3. This covers the issues identified there.
+
+| V3 issue | V4 check |
+| --- | --- |
+| R-P2-1 and R-P2-15 | The onboarding overlay and old tiles have been replaced. All four choices were visible in the first landscape screen. |
+| R-P2-2 | Workbench tabs name the page. The script checked the seven affected tab titles and the Recordings title. |
+| R-P2-3 | The home directory links to Recordings, and the shared navigation remains on that view. The guided paths can all return to the title. Learn and Compare keep their distinct activities. |
+| R-P2-4 and R-P2-5 | The portrait chooser exposes the Free Drive title as a link. The Compare toolbar is above its canvas and has a visible camera toggle. |
+| R-P2-7 and R-P2-8 | The portrait Check table offers a swipe hint and removes raw metric IDs from its results. The phone code editor gutter is opaque. |
+| R-P2-14 | The selector distinguishes legacy v0 and COCO-Bench v1. Both versions of suites with the same ID appear separately. Existing v0 links retain their experiment IDs. |
+| R-P2-17 | The Live Stack page describes the visitor's local simulation. The checklist verified each connection stage against a local gateway fixture. |
+| R-P2-18 and R-P2-19 | The default desktop SIM image shows obstacles, laser returns and the cost overlay. The control code is an empty password field when the sheet opens. |
+
+The physical phone and a full run through a COCO container on this laptop remain unverified. The V4.4 PR adds a hosted check against the pinned container image. The independent V4.7 timing check remains due.

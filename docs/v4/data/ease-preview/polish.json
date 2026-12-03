@@ -1,0 +1,36 @@
+{
+  "site": "http://127.0.0.1:4199/coco-labs/",
+  "checks": {
+    "directory": {
+      "firstScreenLinks": 4,
+      "recordingsView": true
+    },
+    "titles": {
+      "studio": "Algorithm Studio · COCO Lab",
+      "editor": "World editor · COCO Lab",
+      "benchmarks": "Benchmarks · COCO Lab",
+      "leaderboard": "Leaderboard · COCO Lab",
+      "gap": "Model vs ROS 2 · COCO Lab",
+      "fleet": "Fleet · COCO Lab",
+      "datasets": "Datasets · COCO Lab"
+    },
+    "editorGutter": "rgb(18, 26, 34)",
+    "lessonCheck": {
+      "verdict": "Passed. 16 of 16 checks. ★★★",
+      "scrollHint": true
+    },
+    "benchmarkVersions": [
+      "depot-narrow-30 · legacy v0 · 30 scenarios",
+      "depot-nav-100 · legacy v0 · 100 scenarios",
+      "depot-long-50 · COCO-Bench v1 · 50 scenarios",
+      "depot-narrow-30 · COCO-Bench v1 · 30 scenarios",
+      "depot-nav-100 · COCO-Bench v1 · 100 scenarios"
+    ],
+    "sim": {
+      "screenshot": "sim-desktop.jpg",
+      "codeMasked": true
+    }
+  },
+  "errors": [],
+  "pass": true
+}
