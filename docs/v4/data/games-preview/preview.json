@@ -11,7 +11,10 @@
     "experiment": "/coco-labs/?view=workbench&intent=research&question=position-error"
   },
   "fog": {
-    "mapChangedWhileDriving": true
+    "mapChangedWhileDriving": true,
+    "debrief": "You found the marker and scanned 88.1 square metres along the way.",
+    "lesson": "/coco-labs/?view=learn&lesson=chicken-and-egg",
+    "experiment": "/coco-labs/?view=learn&lesson=chicken-and-egg&step=try"
   },
   "rush": {
     "order": [

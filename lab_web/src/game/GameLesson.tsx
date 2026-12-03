@@ -10,7 +10,7 @@ type LessonKind = 'fog_scout' | 'lost_found';
 type Kind = LessonKind | 'rush_hour';
 type Point = [number, number];
 type Pose = [number, number, number];
-type Scenario = { start: Pose; goal: Point };
+type Scenario = { id: string; start: Pose; goal: Point };
 
 const base = import.meta.env.BASE_URL;
 const lessons = {
@@ -133,7 +133,8 @@ function reveal(world: World, seen: Uint8Array, pose: Pose, ranges: Float32Array
     added += 1;
   };
   for (let i = 0; i < ranges.length; i += 1) {
-    const r = Number.isFinite(ranges[i]) ? Math.min(ranges[i], range_max) : range_max;
+    if (!Number.isFinite(ranges[i])) continue;
+    const r = Math.min(ranges[i], range_max);
     const a = pose[2] + mount[2] + angle_min + (angle_max - angle_min) * i / Math.max(1, ranges.length - 1);
     const dx = Math.cos(a);
     const dy = Math.sin(a);
@@ -166,7 +167,9 @@ export function GameLesson({ kind }: { kind: LessonKind }) {
       .then(async (r) => {
         if (!r.ok) throw new Error('Could not load the game map.');
         const suite = await r.json() as { scenarios: Scenario[] };
-        setScenario(suite.scenarios[(fog ? 0 : round) % suite.scenarios.length]);
+        const route = fog ? suite.scenarios.find(s => s.id === 's029') : suite.scenarios[round % suite.scenarios.length];
+        if (!route) throw new Error('Could not find the game route.');
+        setScenario(route);
       }).catch((e: unknown) => { if (!abort.signal.aborted) setError(String(e)); });
     return () => abort.abort();
   }, [fog, round]);

@@ -6,7 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
-const [site, out] = process.argv.slice(2);
+const [site, out, mode] = process.argv.slice(2);
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
@@ -43,6 +43,37 @@ try {
   assert.notEqual(await fingerprint(), before);
   report.fog = { mapChangedWhileDriving: true };
   await page.screenshot({ path: join(out, 'fog-scout.jpg') });
+
+  if (mode === '--complete-fog') {
+    // A reachable path for COCO-Bench Arena scenario s029. Only tap cells
+    // visible on the player's map, and turn the robot when a cell is hidden.
+    await page.goto(`${site}?view=play&game=fog_scout`);
+    await fogMap.waitFor({ timeout: 90000 });
+    const tapRoute = [[-1.375, 5.125], [-1.475, 6.925], [-1.675, 7.575], [-2.175, 7.725], [-3.125, 6.625]];
+    const colour = ([x, y]) => fogMap.evaluate((c, [gx, gy]) => {
+      const col = Math.floor((gx + 6.5) / 0.05);
+      const row = Math.floor(c.height - (gy + 9.5) / 0.05);
+      return c.getContext('2d').getImageData(col, row, 1, 1).data[0];
+    }, [x, y]);
+    for (const [x, y] of tapRoute) {
+      if (await colour([x, y]) === 23) {
+        await page.keyboard.down('KeyA');
+        await page.waitForTimeout(6200);
+        await page.keyboard.up('KeyA');
+      }
+      assert.notEqual(await colour([x, y]), 23, 'The destination must be visible before tapping the map');
+      const box = await fogMap.boundingBox();
+      await fogMap.tap({ position: { x: box.width * (x + 6.5) / 25, y: box.height * (9.5 - y) / 19 } });
+      // The real session runs on the model clock. Allow time for the robot
+      // to turn, follow the chosen leg, and stop before selecting the next.
+      await page.waitForTimeout(10500);
+    }
+    const explored = page.getByText(/You found the marker and scanned/);
+    await explored.waitFor();
+    report.fog.debrief = await explored.innerText();
+    report.fog.lesson = await page.getByRole('link', { name: 'Open the lesson' }).getAttribute('href');
+    report.fog.experiment = await page.getByRole('link', { name: 'Try the experiment' }).getAttribute('href');
+  }
 
   await page.goto(`${site}?view=play&game=rush_hour&tier=low`);
   const play = page.locator('[data-testid="g1-play"]:not([disabled])');
