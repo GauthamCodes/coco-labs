@@ -19,7 +19,7 @@
 
 @media (orientation:portrait) and (max-width:1000px) {
   .compare-stage { display: flex; flex-direction: column; }
-  .compare-stage canvas { flex: 1; min-height: 0; height: auto; }
+  .compare-stage canvas.night-world { position: static; flex: 1; min-height: 0; height: auto; }
   .compare-labels.panes-2, .compare-labels.panes-4 {
     position: static; order: -1; grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto; background: var(--panel); flex: none;
