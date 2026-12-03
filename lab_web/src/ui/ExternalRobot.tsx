@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect, useRef, useState } from 'react';
+import { PathStep } from '../shell/PathStep';
 import { draw, gridImage, toCanvas } from '../live/mapdraw';
 import type { MapFrame } from '../live/protocol';
 import { compose, ExternalRead, fromPose, inverse, TOPIC_TYPES, topicNames } from '../ros/external_read';
@@ -193,6 +194,7 @@ export function ExternalRobot() {
   const liveValues = comparison?.leg.values();
   const frames = read.frames();
   return <main className="wb-section">
+    <PathStep intent="develop" step="Connect your robot" />
     <p><a href={`${base}?view=live`}>COCO simulation</a></p>
     <h2>Connect your ROS 2 robot</h2>
     <p>Open a Foxglove Bridge on your ROS 2 network. COCO Lab shows the map, the robot’s position estimate, the laser scan and its planned route.</p>
