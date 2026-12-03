@@ -1,0 +1,58 @@
+{
+  "site": "http://127.0.0.1:4201/coco-labs/",
+  "size": "desktop",
+  "intent": "learn",
+  "actions": [
+    "learn",
+    "Answer prediction",
+    "Observe",
+    "Explain",
+    "Try",
+    "Set weight to 3",
+    "Check my values",
+    "ROS 2 evidence",
+    "My progress"
+  ],
+  "checkpoints": [
+    [
+      "learn",
+      0.464
+    ],
+    [
+      "Answer prediction",
+      0.556
+    ],
+    [
+      "Observe",
+      0.607
+    ],
+    [
+      "Explain",
+      0.655
+    ],
+    [
+      "Try",
+      0.692
+    ],
+    [
+      "Check my values",
+      0.739
+    ],
+    [
+      "Grade available",
+      10.559
+    ],
+    [
+      "ROS 2 evidence",
+      10.59
+    ],
+    [
+      "My progress",
+      10.628
+    ]
+  ],
+  "errors": [],
+  "build": null,
+  "seconds": 10.632,
+  "pass": true
+}

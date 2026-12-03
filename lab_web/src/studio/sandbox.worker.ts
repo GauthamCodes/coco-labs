@@ -46,33 +46,46 @@ async function sha256(bytes: Uint8Array): Promise<string> {
 
 async function boot(pyodideBase: string, assetsBase: string): Promise<void> {
   const get = (path: string) => fetch(`${assetsBase}${path}`, { credentials: 'omit' });
-  const manifest = await (await get('arena/manifest.json')).json() as Manifest;
-  const mod = await import(/* @vite-ignore */ `${pyodideBase}pyodide.mjs`);
-  // PYTHONHASHSEED=0: a set of strings iterates in the same order here, natively and in CI
-  py = await mod.loadPyodide({ indexURL: pyodideBase, env: { PYTHONHASHSEED: '0', HOME: '/home/pyodide' } }) as Py;
-  const zip = new Uint8Array(await (await get('arena/coco_lab.zip')).arrayBuffer());
-  if (await sha256(zip) !== manifest.coco_lab_zip.sha256) throw new Error('coco_lab.zip does not match the manifest');
-  py.unpackArchive(zip, 'zip', { extractDir: '/home/pyodide' });
-  const order: string[] = [];
-  const visit = (name: string) => {
-    if (order.includes(name)) return;
-    for (const r of manifest.packs?.[name]?.requires ?? []) visit(r);
-    order.push(name);
+  const checkedArchive = async (file: string, expected: string) => {
+    const response = await get(`arena/${file}`);
+    if (!response.ok) throw new Error(`Could not load ${file}`);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (await sha256(bytes) !== expected) throw new Error(`${file} does not match the manifest`);
+    return bytes;
   };
-  visit('experiments');
-  visit('course');   // R4: the Learn course's grader and its exercises
-  for (const name of order) {
-    const info = manifest.packs?.[name];
-    if (!info) throw new Error(`no pack ${name}`);
-    const buf = new Uint8Array(await (await get(`arena/${info.file}`)).arrayBuffer());
-    if (await sha256(buf) !== info.sha256) throw new Error(`${info.file} does not match the manifest`);
-    py.unpackArchive(buf, 'zip', { extractDir: '/home/pyodide' });
-  }
-  const worlds: Record<string, string> = {};
-  for (const w of WORLDS) worlds[w] = await (await get(`arena/${w}.json`)).text();
+  const loadModel = async () => {
+    const manifest = await (await get('arena/manifest.json')).json() as Manifest;
+    const order: string[] = [];
+    const visit = (name: string) => {
+      if (order.includes(name)) return;
+      for (const r of manifest.packs?.[name]?.requires ?? []) visit(r);
+      order.push(name);
+    };
+    visit('experiments');
+    visit('course');
+    const packs = order.map(name => {
+      const info = manifest.packs?.[name];
+      if (!info) throw new Error(`no pack ${name}`);
+      return info;
+    });
+    const [archives, worlds] = await Promise.all([
+      Promise.all([
+        checkedArchive('coco_lab.zip', manifest.coco_lab_zip.sha256),
+        ...packs.map(info => checkedArchive(info.file, info.sha256)),
+      ]),
+      Promise.all(WORLDS.map(async w => [w, await (await get(`arena/${w}.json`)).text()] as const)),
+    ]);
+    return { packs, archives, worlds: Object.fromEntries(worlds) };
+  };
+  const runtime = import(/* @vite-ignore */ `${pyodideBase}pyodide.mjs`).then(mod =>
+    // PYTHONHASHSEED=0 keeps set iteration deterministic across browser and native checks.
+    mod.loadPyodide({ indexURL: pyodideBase, env: { PYTHONHASHSEED: '0', HOME: '/home/pyodide' } }) as Promise<Py>);
+  const [interpreter, { packs, archives, worlds }] = await Promise.all([runtime, loadModel()]);
+  py = interpreter;
+  for (const bytes of archives) py.unpackArchive(bytes, 'zip', { extractDir: '/home/pyodide' });
   py.FS.writeFile('/home/pyodide/sandbox_glue.py', glueSource);
   py.runPython("import sys\nsys.path.insert(0, '/home/pyodide')");
-  for (const name of order) py.runPython(`import importlib\nfor m in ${JSON.stringify(manifest.packs![name].modules)}: importlib.import_module('coco_lab.' + m)`);
+  for (const pack of packs) py.runPython(`import importlib\nfor m in ${JSON.stringify(pack.modules)}: importlib.import_module('coco_lab.' + m)`);
   glue = py.pyimport('sandbox_glue');
   glue.register_worlds(JSON.stringify(worlds));
   glue.set_post((s: string) => {

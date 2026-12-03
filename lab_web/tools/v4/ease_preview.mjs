@@ -1,13 +1,13 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-// node tools/v4/ease_preview.mjs SITE OUT_DIR STUB_WEBSOCKET DOCKER_SERVER_VERSION
+// node tools/v4/ease_preview.mjs SITE OUT_DIR STUB_WEBSOCKET DOCKER_SERVER_VERSION [--thorough]
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 
-const [site, out, socket, dockerVersion] = process.argv.slice(2);
+const [site, out, socket, dockerVersion, mode] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
 const evidence = { site, emulated: true, steps: {}, errors: [] };
@@ -27,6 +27,15 @@ try {
   await mobile.getByRole('button', { name: 'Run 20 runs' }).click();
   evidence.steps.workbench = { eta, answer: await mobile.getByTestId('experiment-answer').innerText({ timeout: 180000 }) };
   save();
+
+  if (mode === '--thorough') {
+    await mobile.getByRole('button', { name: 'Thorough · 100 runs' }).click();
+    const thoroughStarted = performance.now();
+    await mobile.getByRole('button', { name: 'Run 100 runs' }).click();
+    const answer = await mobile.getByTestId('experiment-answer').filter({ hasText: '100 runs finished' }).innerText({ timeout: 300000 });
+    evidence.steps.thorough = { answer, seconds: (performance.now() - thoroughStarted) / 1000 };
+    save();
+  }
 
   const start = performance.now();
   await mobile.goto(site + '?view=workbench&tab=studio&intent=develop');
