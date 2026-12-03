@@ -10,6 +10,7 @@ const [site, out] = process.argv.slice(2);
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+await context.addInitScript(() => localStorage.setItem('coco.prefs.v1.tutorial', 'true'));
 const page = await context.newPage();
 const errors = [];
 const report = { site, viewport: { width: 844, height: 390 }, errors };
@@ -49,8 +50,8 @@ try {
   await play.click();
   await page.waitForFunction(() => window.__cocoGame?.tick?.game?.rush?.order?.length === 2);
   const starting = await page.evaluate(() => window.__cocoGame.tick);
-  await page.keyboard.press('f');
-  await page.waitForFunction(() => window.__cocoGame?.tick?.plans?.length);
+  await page.keyboard.press('KeyF');
+  await page.waitForFunction(() => window.__cocoGame?.tick?.mode === 'goal');
   report.rush = { order: starting.game.rush.order, actors: starting.game.actors?.map(actor => actor[0]), autoPlan: true };
   await page.screenshot({ path: join(out, 'rush-hour.jpg'), timeout: 60000 });
   assert.deepEqual(errors, []);

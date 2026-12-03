@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import type { World } from '../arena/protocol';
 import { GameSession } from './session';
 import './game-lesson.css';
@@ -28,8 +28,8 @@ const lessons = {
   },
 } as const;
 
-export function GameDebrief({ kind, onAgain, stats }: {
-  kind: Kind; onAgain: () => void; stats: Record<string, unknown> | null;
+export function GameDebrief({ kind, onAgain, stats, children }: {
+  kind: Kind; onAgain: () => void; stats: Record<string, unknown> | null; children?: ReactNode;
 }) {
   const { name, lesson, experiment, finding } = lessons[kind];
   return <section className="game-lesson game-debrief" aria-labelledby="game-debrief-title">
@@ -42,6 +42,7 @@ export function GameDebrief({ kind, onAgain, stats }: {
     {kind === 'lost_found' && typeof stats?.error === 'number' && <p>Your guess was {stats.error.toFixed(2)} metres from the robot.</p>}
     {kind === 'fog_scout' && typeof stats?.seen === 'number' && <p>You found the marker and scanned {stats.seen.toFixed(1)} square metres along the way.</p>}
     <p>{finding}</p>
+    {children}
     <nav aria-label="Next steps">
       <a href={`${base}?view=learn&lesson=${lesson}`}>Open the lesson</a>
       <a href={experiment ? `${base}?view=workbench&intent=research&question=${experiment}` : `${base}?view=learn&lesson=${lesson}&step=try`}>Try the experiment</a>
@@ -250,17 +251,37 @@ export function GameLesson({ kind }: { kind: LessonKind }) {
     if (d && guess) setResult({ error: Math.hypot(d.pose[0] - guess[0], d.pose[1] - guess[1]) });
   };
 
-  if (result) return <GameDebrief kind={kind} stats={result} onAgain={restart} />;
+  if (result) return <GameDebrief kind={kind} stats={result} onAgain={restart}>
+    {!fog && data.current && <figure className="lesson-game-boards">
+      <canvas ref={canvas => {
+        const d = data.current;
+        if (canvas && d) drawMap(canvas, d.world, d.occupancy, null, d.pose, null, guess);
+      }} aria-label="Actual robot position in blue and your guess in orange" />
+      <figcaption>Blue shows the robot. Orange shows your guess.</figcaption>
+    </figure>}
+  </GameDebrief>;
   return <main className="game-lesson">
     <a href={`${base}?view=play`}>All games</a>
     <p>MODEL</p>
     <h1>{lessons[kind].name}</h1>
     <p>{fog ? 'Explore the dark map and reach the green marker. Use the driving buttons or tap a clear spot on the map.' :
-      'The robot woke up somewhere on this map. Its laser scan shows the walls it can see. Pick where you think it is.'}</p>
+      'The robot woke up somewhere on this map. Its laser scan shows the walls it can see. Pick where you think it is. You can tap the map or use the arrow keys when the map is in focus.'}</p>
     {!ready && !error && <p role="status">Loading the robot…</p>}
     {error && <p role="alert">{error} <button onClick={restart}>Try again</button></p>}
     <div className="lesson-game-boards" hidden={!ready}>
-      <canvas ref={map} onPointerDown={pick} aria-label={fog ? 'Map uncovered by the laser' : 'Known map. Tap to guess the robot’s location.'} />
+      <canvas ref={map} onPointerDown={pick} tabIndex={fog ? undefined : 0} onKeyDown={e => {
+        const d = data.current;
+        if (!d || fog) return;
+        const [dx, dy] = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, Point>)[e.key] ?? [0, 0];
+        if (!dx && !dy) return;
+        e.preventDefault();
+        const w = d.world;
+        const candidate = guess ?? [w.origin[0] + w.width * w.resolution / 2, w.origin[1] + w.height * w.resolution / 2];
+        const next: Point = [candidate[0] + dx * w.resolution * 5, candidate[1] + dy * w.resolution * 5];
+        if (cell(w, ...next) < 0) return;
+        setGuess(next);
+        drawMap(e.currentTarget, w, d.occupancy, null, null, null, next);
+      }} aria-label={fog ? 'Map uncovered by the laser' : 'Known map. Tap to guess the robot’s location.'} />
       {!fog && <canvas ref={scan} width={260} height={260} aria-label="Laser returns around the robot" />}
     </div>
     {ready && (fog ? <div className="lesson-game-drive" aria-label="Driving controls">
