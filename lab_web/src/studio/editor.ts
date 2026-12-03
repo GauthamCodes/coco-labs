@@ -91,7 +91,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (s: str
         EditorView.theme({
           '&': { height: '100%', fontSize: '13px', background: 'var(--panel, #121a22)', color: 'var(--fg, #e8eef5)' },
           '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: '1.5' },
-          '.cm-gutters': { background: 'var(--panel2, #0e151c)', color: 'var(--muted, #8a97a6)', border: 'none' },
+          '.cm-gutters': { background: 'var(--panel, #121a22)', zIndex: '2', color: 'var(--muted, #8a97a6)', border: 'none' },
           '.cm-activeLine': { background: 'rgba(255,255,255,0.04)' }, '.cm-activeLineGutter': { background: 'rgba(255,255,255,0.06)' },
           '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--accent, #ffb547)' },
           '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { background: 'rgba(124,199,255,0.25)' },

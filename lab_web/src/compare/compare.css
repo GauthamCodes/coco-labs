@@ -16,3 +16,14 @@
 .compare-steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.compare-steps button{flex:1}
 /* V3 (audit A-P1-12): on a narrow screen each pane's results card takes the full width (two of 260 px overflowed 412 px) */
 @media(max-width:600px){.compare-results{flex-wrap:wrap;max-height:45dvh;overflow-y:auto}.compare-results>div{min-width:0;flex:1 1 100%;max-width:100%}}
+
+@media (orientation:portrait) and (max-width:1000px) {
+  .compare-stage { display: flex; flex-direction: column; }
+  .compare-stage canvas { flex: 1; min-height: 0; height: auto; }
+  .compare-labels.panes-2, .compare-labels.panes-4 {
+    position: static; order: -1; grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto; background: var(--panel); flex: none;
+  }
+  .compare-toolbar { position: static; order: -2; flex-wrap: wrap; padding: 4px 8px; }
+  .compare-toolbar > button:first-child { display: inline-block; }
+}

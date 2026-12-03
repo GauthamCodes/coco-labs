@@ -48,7 +48,7 @@ export function fadeNear<M extends THREE.Material>(m: M, near: { value: number }
   return m;
 }
 /** G2.9: RViz's orbit starts this far from COCO (m): close enough that the robot model reads on a phone */
-const SIM_START_DIST = 2.6;
+const SIM_START_DIST = 6.4;
 /** G2.9: tactical's cut-away height (a fraction of every solid's height) */
 const TACTICAL_CUT = 0.3;
 /** G2.9: SIM lights COCO more (RViz draws a model evenly lit, on its dark background): an intensity, no recompile */

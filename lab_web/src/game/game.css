@@ -400,3 +400,12 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
   .g1-play.portrait-ok .g2-rosout { bottom: calc(44px * var(--g1-s)); max-width: 60vw; }
   .g1-play.portrait-ok .g2-rosout:not(.is-open) .lines { display: none; }
 }
+
+.g1-chooser-title { font: 650 clamp(22px, 4vw, 36px)/1.1 var(--g1-display); margin: 0; }
+.g1-modecard h3 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .g1[data-g1=modes] { justify-content: flex-start; padding: max(64px, env(safe-area-inset-top)) 12px 18px; }
+  .g1-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; padding: 5px; overflow: visible; }
+  .g1-modes .g1-modecard { width: auto; min-width: 0; height: auto; min-height: 150px; }
+  .g1-modes .g1-modecard .opts a { white-space: normal; }
+}

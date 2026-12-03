@@ -108,3 +108,7 @@
 /* R6.B1: the fidelity knobs (builder) and their note on every result */
 .wb-fidelity small { display: block; opacity: 0.75; font-size: 0.8em; }
 .wb-fidelity-chip { border-left: 3px solid var(--warn, #f59e0b); padding: 0.3em 0.6em; background: rgba(245, 158, 11, 0.08); }
+
+@media (orientation:landscape) and (max-height:500px) {
+  .r5-ed-canvas { max-height: 72dvh; overflow: auto; align-self: start; }
+}

@@ -212,7 +212,7 @@ function ModeSelect() {
   const art = (pos: string) => ({ backgroundImage: `url(${BASE}g1/modes.svg)`, backgroundPosition: pos });
   return <main className="g1 g1-screen" data-testid="play" data-g1="modes" data-ready="true" style={{ position: 'fixed', overflow: 'auto', touchAction: 'pan-x pan-y' }}>
     <a className="g1-icon g1-glass" href={BASE} aria-label="Back to the title" style={{ position: 'absolute', left: 'calc(12px + env(safe-area-inset-left))', top: 'calc(12px + env(safe-area-inset-top))', color: 'inherit' }}><ArrowLeft size={20} /></a>
-    <div className="g1-eyebrow">CHOOSE A GAME</div>
+    <h1 className="g1-chooser-title">Choose a game</h1>
     <div className="g1-modes" role="list">
       {[1].map((seed) => {
         const go = (mode: FetchRushMode) => (e: { preventDefault(): void }) => { e.preventDefault(); navigate(withPlanner(`${BASE}?view=play&game=fetch_rush&seed=${seed}${mode === 'full' ? '&mode=full' : ''}`)); };
@@ -226,7 +226,7 @@ function ModeSelect() {
         </div>;
       })}
       <ColourCard planner={planner} art={art('0% 0%')} ghosts={ghosts} />
-      <div role="listitem" className="g1-modecard" data-testid="mode-free-drive"><div className="art" style={art('50% 0%')} /><h3>Free Drive</h3><p>No clock. Drive, explore, pick things up.</p>
+      <div role="listitem" className="g1-modecard" data-testid="mode-free-drive"><div className="art" style={art('50% 0%')} /><h3><a href={withPlanner(BASE + "?view=play&game=free&world=depot")}>Free Drive</a></h3><p>No clock. Drive, explore, pick things up.</p>
         <div className="opts"><a href={withPlanner(`${BASE}?view=play&game=free&world=depot`)}>DEPOT</a><a href={withPlanner(`${BASE}?view=play&game=free&world=proving`)}>PROVING GROUND</a></div></div>
       {[['Rush Hour', 'Cross the forklift lanes.'], ['Fog Scout', 'The map starts dark.'], ['Lost & Found', 'Where am I?']].map(([t, d]) => <div role="listitem" key={t} className="g1-modecard locked" aria-disabled="true"><div className="art" style={art('100% 0%')} /><span className="lock"><Lock size={9} /> SOON</span><h3>{t}</h3><p>{d}</p></div>)}
       <a role="listitem" className="g1-modecard" data-testid="mode-challenges" href={`${BASE}?view=play&list=challenges`} onClick={(e) => { e.preventDefault(); navigate(`${BASE}?view=play&list=challenges`); }}><div className="art" style={art('25% 0%')} /><h3>Challenges</h3><p>Beat the planner, race the ghost, and three more.</p></a>

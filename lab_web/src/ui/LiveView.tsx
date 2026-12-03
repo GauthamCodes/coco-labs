@@ -11,6 +11,7 @@
  * both visible.
  */
 
+import { ConnectChecklist } from '../live/ConnectChecklist';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { LiveClient, type ConnState } from '../live/client';
@@ -85,7 +86,7 @@ export function LiveView({ onLabel, onLocal }: { onLabel(text: string): void; on
 
   // ── connection ───────────────────────────────────────────────────────
   useEffect(() => {
-    setReach(null);
+    setReach(null); setWelcome(null);
     if (!explicit) return undefined;
     let alive = true;
     let c: LiveClient | null = null;
@@ -262,11 +263,8 @@ export function LiveView({ onLabel, onLocal }: { onLabel(text: string): void; on
   const ctl = tele?.platform.control;
   return (
     <section className="live" data-testid="live">
-      <p className="note" data-testid="live-what">
-        <strong>Live Stack (simulated)</strong> — a scheduled demo of the simulated stack: the full ROS 2 stack
-        (simulated) in Gazebo, on the owner's machine, driven through the same command chain as every recording.
-        No physical robot exists; nothing here runs on hardware.
-      </p>
+      <p className="note" data-testid="live-what">See what COCO senses and does while ROS 2 drives it in the Gazebo simulation.</p>
+      {isLocal(url) && <ConnectChecklist reach={reach} conn={conn} welcomed={welcome !== null} attempted={explicit} />}
       <LiveStatus onJoin={(ws) => { setDraftUrl(ws); connectTo(ws); }} current={explicit ? url : null}
         connected={conn === 'open'} />
       <div className="live-bar">
@@ -391,7 +389,7 @@ function ClaimBox({ driverPresent, onClaim }: { driverPresent: boolean; onClaim(
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) onClaim(code.trim()); }}>
       <span>You are watching{driverPresent ? '; someone else is driving' : ''}. </span>
-      <label>Control code <input value={code} onChange={(e) => setCode(e.target.value)} data-testid="live-code"
+      <label>Control code <input type="password" value={code} onChange={(e) => setCode(e.target.value)} data-testid="live-code"
         autoComplete="off" spellCheck={false} size={10} /></label>
       <button type="submit" className="seg-btn" data-testid="live-claim" disabled={driverPresent}>Take control</button>
     </form>

@@ -39,7 +39,7 @@ export const META = meta as unknown as {
   schema: string; model: { hash_version: number; experiment: number }; families: Family[];
   algorithms: Record<Family, string[]>; labels: Record<string, string>;
   params: Record<Family, Record<string, ParamDef>>; metrics: Record<Family, MetricDef[]>;
-  statuses: Record<Family, string[]>; limits: Record<string, number>; worlds: WorldDef[]; suites: SuiteDef[];
+  statuses: Record<Family, string[]>; limits: Record<string, number>; worlds: WorldDef[]; suites: SuiteDef[]; suitesV1: SuiteDef[];
   fulltask: { fetch_rush: { world: string; seeds: number[]; modes: string[]; rules: number }; fetch_colour: { world: string; colours: string[]; rules: number } };
 };
 
@@ -100,7 +100,8 @@ export function worldId(spec: ExperimentSpec): string {
     const g = spec.scenarios.kind === 'rounds' ? spec.scenarios.game : 'fetch_colour';
     return META.fulltask[g].world;
   }
-  if (spec.scenarios.kind === 'suite') return META.suites.find((s) => s.id === (spec.scenarios as { id: string }).id)?.world ?? spec.world ?? '';
+  const sc = spec.scenarios;
+  if (sc.kind === 'suite') return (sc.version === 1 ? META.suitesV1 : META.suites).find(s => s.id === sc.id)?.world ?? spec.world ?? '';
   return spec.world ?? '';
 }
 
@@ -110,7 +111,7 @@ export function runCount(spec: ExperimentSpec): number {
   let n = 0;
   if (sc.kind === 'sampled') n = sc.n;
   else if (sc.kind === 'pairs') n = sc.pairs.length;
-  else if (sc.kind === 'suite') n = META.suites.find((s) => s.id === sc.id)?.n ?? 0;
+  else if (sc.kind === 'suite') n = (sc.version === 1 ? META.suitesV1 : META.suites).find(s => s.id === sc.id)?.n ?? 0;
   else if (sc.kind === 'inline') n = sc.scenarios.length;
   else n = sc.game === 'fetch_rush' ? (sc.rounds?.length ?? 12) : (sc.colours?.length ?? 4);
   const points = (spec.sweep?.params ?? []).reduce((acc, p) => acc * Math.max(1, p.values.length), 1);

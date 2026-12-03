@@ -19,14 +19,14 @@ import type { DiagnoseRun } from './FailureReason';
 import { defaultPoolSize, ExperimentPool, type PlanInfo, type Progress, type RunRecord } from './pool';
 import { ProgressBar, Results, type Summary } from './Results';
 import { experimentLink, readExperimentLink } from './links';
-import { defaultSpec, worldId, type ExperimentSpec } from './spec';
+import { defaultSpec, runCount, worldId, type ExperimentSpec } from './spec';
 import { downloadExport } from './exports';
 import { BenchmarksTab } from './Benchmarks';
 import { DatasetsTab } from './Datasets';
 import { LeaderboardTab } from './Leaderboard';
 import { ModelVsRos2Tab } from './ModelVsRos2';
 import { compareHrefFor } from './compare_link';
-import { WorkbenchTabs, type Tab } from './tabs';
+import { TABS, WorkbenchTabs, type Tab } from './tabs';
 import './workbench.css';
 import '../game/fonts.css';
 // R2.3: the Algorithm Studio (and CodeMirror with it) loads only when its tab opens
@@ -49,6 +49,7 @@ export function Experiments() {
   const guided = following('research');
   const [question, setQuestion] = useState(() => questionFor(new URLSearchParams(window.location.search).get('question')));
   const [search, setSearch] = useState('');
+  const [preset, setPreset] = useState<'quick' | 'thorough' | null>(null);
   const [spec, setSpec] = useState<ExperimentSpec>(() => opened.link?.spec ?? (guided ? question.spec : defaultSpec('planning')));
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [records, setRecords] = useState<RunRecord[]>([]);
@@ -69,7 +70,6 @@ export function Experiments() {
   const phone = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
   const getPool = () => (pool.current ??= new ExperimentPool(defaultPoolSize(navigator as Navigator & { deviceMemory?: number }, phone)));
   useEffect(() => () => pool.current?.close(), []);
-  useEffect(() => { document.title = 'Workbench · COCO Lab'; }, []);
 
   const run = async (s: ExperimentSpec = spec) => {
     setError(''); setCheck(null); setSummary(null); setRecords([]); setPlan(null); setCopied(null);
@@ -134,6 +134,15 @@ export function Experiments() {
     setSpec(next.spec);
     setSummary(null); setPlan(null); setRecords([]); setError(''); setCopied(null); setCheck(null);
   };
+  const usePreset = (size: 'quick' | 'thorough') => {
+    const spec = defaultSpec('planning');
+    setSpec({ ...spec, scenarios: { kind: 'sampled', n: size === 'quick' ? 10 : 50, seed: spec.seed, min_separation_m: 5 } });
+    setPreset(size); setSummary(null); setPlan(null); setRecords([]); setError(''); setCopied(null); setCheck(null);
+  };
+  // Scale the measured 200-run V4.1 experiment as a rough reference, including the browser's setup.
+  // Evidence: docs/v4/data/paths-candidate/v4-{desktop,landscape}-research.json.
+  const referenceSeconds = phone ? 108.472 : 67.018;
+  const estimate = Math.ceil(referenceSeconds * runCount(spec) / 200);
   const questions = QUESTIONS.filter(q => q.question.toLowerCase().includes(search.trim().toLowerCase()));
   const activeQuestion = guided && JSON.stringify(spec) === JSON.stringify(question.spec) ? question : null;
   const running = handle.current !== null || busy !== '';
@@ -162,12 +171,34 @@ export function Experiments() {
       </>}
       {error && <p role="alert">{error}</p>}
       <p><a href={BASE + '?view=workbench'}>Build your own experiment</a> · <a href={BASE + '?view=workbench&tab=studio'}>Test your own code</a></p>
-    </section> : <Builder spec={spec} onSpec={setSpec} onRun={() => void run()} running={running} error={error} />}
+    </section> : <>
+      <section className="wb-section">
+        <h2>Start with a preset</h2>
+        <div className="wb-row" role="group" aria-label="Experiment presets">
+          <button disabled={running} aria-pressed={preset === 'quick'} onClick={() => usePreset('quick')}>Quick · 20 runs</button>
+          <button disabled={running} aria-pressed={preset === 'thorough'} onClick={() => usePreset('thorough')}>Thorough · 100 runs</button>
+        </div>
+        {preset && <p role="status">About {estimate} seconds on the reference laptop. Your browser may take longer.</p>}
+        <details><summary>ⓘ How the time is estimated</summary><p>The estimate scales a measured 200-run A* and Dijkstra experiment on the Depot. The reference phone size uses emulation on the same laptop.</p></details>
+      </section>
+      <Builder spec={spec} onSpec={next => {
+        if (running) return;
+        setSpec(next); setPreset(null); setSummary(null); setPlan(null); setRecords([]); setError(''); setCopied(null); setCheck(null);
+      }} onRun={() => void run()} running={running} error={error} />
+    </>}
     <div ref={below} />
     {busy && <p role="status" className="wb-muted">{busy}</p>}
     {progress && <ProgressBar p={progress} onPause={() => handle.current?.pause()} onResume={() => handle.current?.resume()} onCancel={() => void cancel()} />}
     {activeQuestion && plan && summary?.complete && <AnswerReport question={activeQuestion.question} description={activeQuestion.measure}
       metric={activeQuestion.metric} questionId={activeQuestion.id} spec={spec} plan={plan} summary={summary} records={records} diagnose={diagnose} />}
+    {!activeQuestion && summary?.complete && <section className="wb-section" aria-label="Answer" data-testid="experiment-answer">
+      <h2>Answer</h2>
+      <p>MODEL · {summary.n_runs} runs finished. {records.filter(r => r.success).length} met the success condition.</p>
+      <ul>{summary.groups.map(g => <li key={g.algorithm + ':' + g.sweep_index}>
+        {g.algorithm}{Object.entries(g.sweep).map(([name, value]) => ' · ' + name + ' ' + value)} succeeded in {g.successes} of {g.n} runs.
+      </li>)}</ul>
+      <p>The report below gives the measured differences and shows every run.</p>
+    </section>}
     {plan && <div className="wb-actions">
       <button onClick={() => void copy()} disabled={!summary}>Copy link</button>
       <button onClick={() => void verify()} disabled={!summary || running} title={!summary ? 'Run the experiment first' : undefined} data-testid="wb-verify">Verify (re-run a random 10%)</button>
@@ -189,6 +220,8 @@ export function WorkbenchApp() {
   const q = new URLSearchParams(window.location.search);
   // V3: ?view=fleet (its old links, and a fleet run's #xexp=..&xrun=) opens the Fleet tab
   const tab = (q.get('view') === 'fleet' ? 'fleet' : q.get('tab') ?? 'experiments') as Tab;
+  const area = TABS.find(item => item.id === tab)?.label ?? 'Workbench';
+  useEffect(() => { document.title = area + ' · COCO Lab'; }, [area]);
   return <main className="wb" data-testid="workbench">
     <ModeNav current="workbench" evidence="MODEL" />
     <header className="wb-head"><p className="eyebrow">WORKBENCH</p><h1>{tab === 'studio' ? 'Test your own algorithm' : tab === 'experiments' ? 'What do you want to test?' : 'Research tools'}</h1>

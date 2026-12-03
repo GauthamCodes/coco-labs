@@ -53,6 +53,11 @@ async function display() {
       if (ownGeneration === generation) render(<main><p role="alert">Share link refused: {linkError}</p></main>);
       return;
     }
+    const titles = { title: '', directory: 'All tools', about: 'About', compare: 'Compare',
+      workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
+      casefiles: 'Recordings', play: 'Play', live: 'Live Stack' };
+    const area = titles[destination.app];
+    document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { TitleScreen } = await import('./shell/TitleScreen'); node = <TitleScreen />; break; }
       case 'directory': { const { Directory } = await import('./shell/Directory'); node = <Directory />; break; }

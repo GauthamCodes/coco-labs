@@ -601,3 +601,8 @@ input::placeholder{color:var(--muted);opacity:1}
 .update-notice button:disabled { opacity: .55; cursor: default; }
 /* G2.9 (Gautham's review: the wordmark was cut at the left edge): the header keeps a gutter */
 .mode-head { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+
+.live-checklist ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; padding: 0; list-style: none; }
+.live-checklist li { border: 1px solid var(--line); border-radius: var(--radius-md); min-width: 0; padding: 12px; background: var(--panel); }
+.live-checklist input { max-width: 100%; }
+.live-checklist pre { white-space: pre-wrap; overflow-wrap: anywhere; }

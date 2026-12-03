@@ -474,11 +474,12 @@ function CheckStep({ e, grade: g, lesson, onRetry }: { e: Exercise; grade: Grade
     <p className={g.passed ? 'wb-ok' : 'wb-error'} role="status" data-testid="verdict" data-digest={g.digest} data-passed={String(g.passed)}>
       {g.passed ? <><b>Passed.</b> {g.checks_passed} of {g.checks} checks. <Stars n={stars(p)} label="this lesson" /></>
         : <><b>Not yet.</b> {g.checks_passed} of {g.checks} checks passed. Read what failed, then try again.</>}</p>
-    <div className="course-table-wrap"><table className="course-results">
+    <p className="wb-scroll-hint" id="check-table-hint">Swipe the results table sideways to see the failure links.</p>
+    <div className="course-table-wrap" tabIndex={0} role="region" aria-label="Check results"><table className="course-results">
       <thead><tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Set</th><th scope="col">Scenario</th><th scope="col">What was measured</th><th scope="col">See a failure</th></tr></thead>
       <tbody>{g.results.map((r, k) => (
         <tr key={k} className={r.passed ? 'ok' : 'bad'}>
-          <td>{r.passed ? '✓ pass' : '✗ fail'}</td><td>{r.label}</td><td>{r.which}</td><td>{r.scenario ?? 'all'}</td><td>{r.message}</td>
+          <td>{r.passed ? '✓ pass' : '✗ fail'}</td><td>{r.label}</td><td>{r.which}</td><td>{r.scenario?.replaceAll('_', ' ') ?? 'All routes'}</td><td>{r.message}</td>
           <td>{!r.passed && r.scenario && scen.get(r.scenario) && e.world && e.family && <a href={compareFor(e, scen.get(r.scenario)!)} data-testid="open-compare">Open in Compare</a>}{r.passed && <span aria-label="nothing to see: passed">—</span>}</td>
         </tr>))}</tbody>
     </table></div>
