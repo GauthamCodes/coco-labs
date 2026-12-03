@@ -207,7 +207,7 @@ function ModulePage({ course, module: m, go }: { course: Course; module: Module;
       <li key={l.id}><a href={href({ lesson: l.id, step: 'predict' })} onClick={(e) => { e.preventDefault(); go({ lesson: l.id, step: 'predict' }); }}>{l.title}</a>{' '}
         <span className={`course-chip ${l.track}`}>{TRACKS.find((t) => t.id === l.track)!.title}</span> <Stars n={stars(lessonProgress(l.id))} /></li>))}
     </ol>
-    {m.mission && <p><a href={`${BASE}?view=compare&tour=list${m.mission}`}>The guided tour for this module (claims and recordings)</a></p>}
+    {m.mission && <p><a href={`${BASE}?view=compare&tour=${m.mission}`}>The guided tour for this module (claims and recordings)</a></p>}
     <CompletionMaker course={course} title={`Module ${m.number}: ${m.title}`} lessonIds={passed.map((l) => l.id)} askName />
   </section>;
 }
