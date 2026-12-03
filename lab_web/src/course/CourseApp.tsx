@@ -20,7 +20,7 @@ import { ModeNav } from '../ui/ModeNav';
 import { codeFragment } from '../studio/codelink';
 import { experimentLink } from '../workbench/links';
 import { compareHrefFor } from '../workbench/compare_link';
-import type { ExperimentSpec } from '../workbench/spec';
+import { META, type ExperimentSpec } from '../workbench/spec';
 import type { RunRecord } from '../workbench/pool';
 import { evidenceHref, LABEL_MEANING } from '../learn/LearnApp';
 import { Diagram } from './diagrams';
@@ -99,7 +99,7 @@ export function CourseApp() {
         <a href={href({ page: 'glossary' })} onClick={(e) => { e.preventDefault(); go({ page: 'glossary' }); }}>Glossary</a>
         <a href={href({ page: 'progress' })} onClick={(e) => { e.preventDefault(); go({ page: 'progress' }); }}>My progress</a>
         <a href={href({ page: 'teacher' })} onClick={(e) => { e.preventDefault(); go({ page: 'teacher' }); }}>Teachers</a>
-        <a href={`${BASE}?view=compare&tour=`}>Guided tours</a>
+        <a href={`${BASE}?view=compare&tour=list`}>Guided tours</a>
       </nav>
       {error && <p role="alert" className="wb-error">{error}</p>}
       {!course && !error && <p role="status" className="wb-section">Loading the course…</p>}
@@ -207,7 +207,7 @@ function ModulePage({ course, module: m, go }: { course: Course; module: Module;
       <li key={l.id}><a href={href({ lesson: l.id, step: 'predict' })} onClick={(e) => { e.preventDefault(); go({ lesson: l.id, step: 'predict' }); }}>{l.title}</a>{' '}
         <span className={`course-chip ${l.track}`}>{TRACKS.find((t) => t.id === l.track)!.title}</span> <Stars n={stars(lessonProgress(l.id))} /></li>))}
     </ol>
-    {m.mission && <p><a href={`${BASE}?view=compare&tour=${m.mission}`}>The guided tour for this module (claims and recordings)</a></p>}
+    {m.mission && <p><a href={`${BASE}?view=compare&tour=list${m.mission}`}>The guided tour for this module (claims and recordings)</a></p>}
     <CompletionMaker course={course} title={`Module ${m.number}: ${m.title}`} lessonIds={passed.map((l) => l.id)} askName />
   </section>;
 }
@@ -465,6 +465,12 @@ function Hints({ e, lesson, onChange }: { e: Exercise; lesson: Lesson; onChange:
 
 // -- check ---------------------------------------------------------------------------------------
 
+const checkTerms: Record<string, string> = {
+  ...META.labels,
+  ...Object.fromEntries(Object.values(META.metrics).flat().map(m => [m.id, m.label.toLowerCase()])),
+  h0: 'zero heuristic',
+};
+
 function CheckStep({ e, grade: g, lesson, onRetry }: { e: Exercise; grade: Grade | null; lesson: Lesson; onRetry: () => void }) {
   const p = lessonProgress(lesson.id);
   if (!g) return <div><p>{p.passed ? <>You passed this lesson <Stars n={stars(p)} label="this lesson" />.</> : 'Nothing checked yet.'}</p>
@@ -479,7 +485,7 @@ function CheckStep({ e, grade: g, lesson, onRetry }: { e: Exercise; grade: Grade
       <thead><tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Set</th><th scope="col">Scenario</th><th scope="col">What was measured</th><th scope="col">See a failure</th></tr></thead>
       <tbody>{g.results.map((r, k) => (
         <tr key={k} className={r.passed ? 'ok' : 'bad'}>
-          <td>{r.passed ? '✓ pass' : '✗ fail'}</td><td>{r.label}</td><td>{r.which}</td><td>{r.scenario?.replaceAll('_', ' ') ?? 'All routes'}</td><td>{r.message}</td>
+          <td>{r.passed ? '✓ pass' : '✗ fail'}</td><td>{r.label}</td><td>{r.which}</td><td>{r.scenario?.replaceAll('_', ' ') ?? 'All routes'}</td><td>{r.message.replace(/\b[a-z][a-z0-9_]*\b/g, word => Object.hasOwn(checkTerms, word) ? checkTerms[word] : word)}</td>
           <td>{!r.passed && r.scenario && scen.get(r.scenario) && e.world && e.family && <a href={compareFor(e, scen.get(r.scenario)!)} data-testid="open-compare">Open in Compare</a>}{r.passed && <span aria-label="nothing to see: passed">—</span>}</td>
         </tr>))}</tbody>
     </table></div>
