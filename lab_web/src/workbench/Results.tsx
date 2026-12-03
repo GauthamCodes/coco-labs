@@ -8,6 +8,7 @@
  * in the table, failures and timeouts included. The numbers come from
  * coco_lab.exp_stats in a worker (summary.json); this file only lays them out.
  */
+import { FailureReason, type DiagnoseRun } from './FailureReason';
 import { useMemo, useState } from 'react';
 import { BoxPlot, fmt, Heatmap, iqr, Legend, Scatter, seriesColour, seriesShape, Mark, SuccessBars, SweepLine, type Series } from './charts';
 import type { PlanInfo, Progress, RunRecord } from './pool';
@@ -34,7 +35,7 @@ export function ProgressBar({ p, onPause, onResume, onCancel }: { p: Progress; o
   </div>;
 }
 
-export function Results({ spec, plan, records, summary, compareHref, onPick }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref: (r: RunRecord) => string; onPick?: (r: RunRecord) => void }) {
+export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun }) {
   const family = spec.family;
   const metrics = META.metrics[family];
   const algos = (plan.spec.algorithms as { id: string; label: string }[]);
@@ -135,7 +136,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick }: {
         <td>{r.index}</td>{sweepNames.map((n) => <td key={n}>{String(r.sweep[n])}</td>)}<td>{byId.get(r.algorithm)?.label ?? r.algorithm}</td><td>{r.scenario}</td>
         <td>{r.success ? r.status : <b>{r.status}</b>}{r.error ? ` (${r.error})` : ''}</td>
         {shownMetrics.slice(0, 6).map((x) => <td key={x.id}>{typeof r.metrics[x.id] === 'boolean' ? String(r.metrics[x.id]) : fmt(r.metrics[x.id] as number | null)}</td>)}
-        <td><a href={compareHref(r)}>{r.success ? 'Replay' : `Replay${r.fail_tick !== null ? ` at tick ${r.fail_tick}` : ''}`}</a></td></tr>)}</tbody></table></div>
+        <td><a href={compareHref(r)}>{r.success ? 'Replay' : `Replay${r.fail_tick !== null ? ` at tick ${r.fail_tick}` : ''}`}</a>{!r.success && diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}</td></tr>)}</tbody></table></div>
     {rows.length > PAGE && <div className="wb-controls"><button disabled={page === 0} onClick={() => setPage((x) => x - 1)}>Previous</button><span>page {page + 1} of {Math.ceil(rows.length / PAGE)}</span><button disabled={(page + 1) * PAGE >= rows.length} onClick={() => setPage((x) => x + 1)}>Next</button></div>}
   </section>;
 }

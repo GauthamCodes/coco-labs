@@ -220,6 +220,12 @@ def run(request_json):
     if op == 'summary':
         return _dumps(experiments.plain(experiments.summarise(p, req['records'])))
     _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'ms': 0}))
+    if op == 'diagnosis':
+        from coco_lab.diagnosis import explain_failure
+        index = req['index']
+        if type(index) is not int or not 0 <= index < len(p['runs']):
+            raise ValueError('Invalid run index')
+        return _dumps(explain_failure(p['runs'][index], req['chain']))
     if op == 'runs':
         return _dumps(experiments.plain([experiments.run_one(p['runs'][int(i)])
                                          for i in req['indices']]))

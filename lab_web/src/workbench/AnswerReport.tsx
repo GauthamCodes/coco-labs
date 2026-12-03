@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useState } from 'react';
+import { FailureReason, type DiagnoseRun } from './FailureReason';
 import { finding, percent } from './answer';
 import { BoxPlot, SuccessBars, type Series } from './charts';
 import { saveBytes } from './exports';
@@ -15,9 +16,9 @@ const absolute = (href: string) => new URL(href, window.location.href).href;
 const escapeMarkdown = (text: string) => text.replace(/[\\`*_{}\[\]<>()#+.!|]/g, '\\$&');
 const caveat = 'The MODEL results come from the browser simulation. Related STACK runs use ROS 2 in Gazebo and may use different implementations, sensors and motion rules. Treat them as a comparison of systems under recorded conditions.';
 
-export function AnswerReport({ question, description, metric, spec, plan, summary, records, questionId }: {
+export function AnswerReport({ question, description, metric, spec, plan, summary, records, questionId, diagnose }: {
   question: string; description: string; metric: string; spec: ExperimentSpec; plan: PlanInfo;
-  summary: Summary; records: RunRecord[]; questionId: string;
+  summary: Summary; records: RunRecord[]; questionId: string; diagnose?: DiagnoseRun;
 }) {
   const suite = spec.scenarios.kind === 'suite' ? spec.scenarios.id : null;
   const gapHref = suite && `${BASE}?view=workbench&tab=gap#gap-${suite}-${spec.family}`;
@@ -81,6 +82,7 @@ export function AnswerReport({ question, description, metric, spec, plan, summar
     <h3>Failed runs ({failures.length})</h3>
     {failures.length ? <ul>{failures.map(r => <li key={r.index}>
       {names.get(r.algorithm)} · {r.scenario} · {r.status.replaceAll('_', ' ')} · <a href={compareHrefFor(spec, r)}>Replay run {r.index}</a>
+      {diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}
     </li>)}</ul> : <p>Every run met the success condition.</p>}
     {hasStack && gapHref && <p>{caveat} <a href={gapHref}>See the recorded ROS 2 results</a></p>}
   </section>;

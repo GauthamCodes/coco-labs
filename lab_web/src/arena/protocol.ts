@@ -59,7 +59,7 @@ export interface LoopFrame { pose: [number, number, number]; truth: [number, num
  * R1: an experiment request (coco_lab.experiments through arena_glue.experiment), queued
  * like a game query; `world` names a shipped World Spec the worker fetches once.
  */
-export interface ExperimentRequest { type: 'experiment'; id: number; op: 'plan' | 'run' | 'summary' | 'export' | 'digest' | 'replay' | 'trace' | 'fleet_map' | 'fleet_replay' | 'fleet_free_init' | 'fleet_free_step'; spec: string; world: string; arg?: string;
+export interface ExperimentRequest { type: 'experiment'; id: number; op: 'plan' | 'run' | 'summary' | 'export' | 'digest' | 'replay' | 'trace' | 'diagnosis' | 'fleet_map' | 'fleet_replay' | 'fleet_free_init' | 'fleet_free_step'; spec: string; world: string; arg?: string;
   /** R5.5: the World Spec of `world` given inline (a world-editor level), registered instead of a shipped file */
   worldSpec?: string }
 /** R1.7: one tick of a replayed experiment run (Compare), the frame a Compare loop pane draws. */

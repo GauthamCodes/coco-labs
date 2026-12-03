@@ -1317,7 +1317,7 @@ def _rules(game: str, arg, rules: int = 1, mode: Optional[str] = None,
     raise ArenaError(f'unknown game {game!r}')
 
 
-def play(spec, record: Dict[str, object]) -> Dict[str, object]:
+def play(spec, record: Dict[str, object], on_tick=None) -> Dict[str, object]:
     """
     Replay a game record; return the scorecard and the state-hash chain.
 
@@ -1342,6 +1342,8 @@ def play(spec, record: Dict[str, object]) -> Dict[str, object]:
         rules.observe(a, t)
         last = t.state_hash
         chain.update(last.encode())
+        if on_tick is not None:
+            on_tick(a, t)
     return {'scorecard': _card(rules, a), 'hash_chain': chain.hexdigest(), 'last_hash': last}
 
 
