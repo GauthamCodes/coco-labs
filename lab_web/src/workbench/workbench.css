@@ -112,3 +112,36 @@
 @media (orientation:landscape) and (max-height:500px) {
   .r5-ed-canvas { max-height: 72dvh; overflow: auto; align-self: start; }
 }
+
+.wb-print-digest { display: none; }
+@media print {
+  html:has(body[data-print-answer]), body[data-print-answer] {
+    color-scheme: only light !important;
+    background: white !important;
+    --bg: #fff;
+    --panel: #f5f7fa;
+    --fg: #131921;
+    --muted: #455364;
+    --line: #adb8c5;
+  }
+  body[data-print-answer] .wb {
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  body[data-print-answer] .wb > :not(.wb-answer), body[data-print-answer] .wb-answer button {
+    display: none !important;
+  }
+  body[data-print-answer] .wb-answer {
+    color: #111;
+    background: white;
+    border: 0;
+    padding: 0;
+  }
+  body[data-print-answer] .wb-answer .wb-actions { padding: 0; }
+  body[data-print-answer] .wb-answer a { color: #004a80; }
+  body[data-print-answer] .wb-print-digest { display: inline; overflow-wrap: anywhere; }
+  body[data-print-answer] .wb-answer figure { break-inside: avoid; }
+  body[data-print-answer] .wb-answer .wb-chart { print-color-adjust: exact; }
+}

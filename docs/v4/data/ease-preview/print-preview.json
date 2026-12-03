@@ -1,0 +1,7 @@
+{
+  "finding": "Map cells checked before the search ends. A* had a median of 9523.5 (middle half 6034.3 to 15864, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). Dijkstra had a median of 89111 (middle half 65986 to 100120, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). Across 30 matched routes, the estimated difference (A* minus Dijkstra) was -70480, with rank-biserial effect size -1. The paired test found a significant difference (p = 1.8626e-9).",
+  "figures": 2,
+  "failureLinks": 0,
+  "digest": "· digest 2df1d0bd96951082adee00ff9f1c61e1db206387ed9762d3fd5bf69e20953630",
+  "pass": true
+}

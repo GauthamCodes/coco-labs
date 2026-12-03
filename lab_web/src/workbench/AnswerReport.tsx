@@ -49,6 +49,11 @@ export function AnswerReport({ question, description, metric, spec, plan, summar
   const reproduce = new URL(experimentLink(spec, absolute(BASE), summary.digest));
   reproduce.searchParams.set('intent', 'research');
   reproduce.searchParams.set('question', questionId);
+  const printAnswer = () => {
+    document.body.dataset.printAnswer = '';
+    window.addEventListener('afterprint', () => { delete document.body.dataset.printAnswer; }, { once: true });
+    window.print();
+  };
   const exportMd = () => {
     const md = [`# ${escapeMarkdown(question)}`, '', words, '',
       `MODEL · ${summary.n_runs} runs · digest ${summary.digest}`, '',
@@ -65,11 +70,12 @@ export function AnswerReport({ question, description, metric, spec, plan, summar
   };
   return <section className="wb-section wb-answer" aria-labelledby="answer-title" data-testid="research-answer">
     <h2 id="answer-title">{question}</h2>
-    <p><b>MODEL</b> · {summary.n_runs} runs</p>
+    <p><b>MODEL</b> · {summary.n_runs} runs <span className="wb-print-digest">· digest {summary.digest}</span></p>
     <p data-testid="research-finding">{words}</p>
     <div className="wb-actions">
       <a href={reproduce.href}>Reproduce this experiment</a>
       <button onClick={exportMd} disabled={hasStack === null}>Download Markdown</button>
+      <button onClick={printAnswer} disabled={hasStack === null}>Print or save as PDF</button>
     </div>
     <div className="wb-charts">
       <figure><figcaption>Success rate, with 95% intervals</figcaption>

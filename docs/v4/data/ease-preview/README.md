@@ -22,3 +22,5 @@ V3 recorded its remaining list in `docs/v3/V3_STATUS.md`, §A3. This covers the 
 | R-P2-18 and R-P2-19 | The default desktop SIM image shows obstacles, laser returns and the cost overlay. The control code is an empty password field when the sheet opens. |
 
 The physical phone and a full run through a COCO container on this laptop remain unverified. The V4.4 PR adds a hosted check against the pinned container image. The independent V4.7 timing check remains due.
+
+[The print preview](print-preview.json) ran the 60-run narrow-aisle question in Chromium. Its single A4 page preserved the digest, finding, charts and the clickable links for reproduction and the Gazebo comparison. This run had zero failures. The browser failure links were tested separately using the fleet template.
