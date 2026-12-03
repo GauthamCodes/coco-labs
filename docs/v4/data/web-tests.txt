@@ -1,0 +1,12 @@
+
+> coco-lab-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.2 /home/gautham/coco_labs_ws/worktrees/v4/lab_web
+
+
+ Test Files  94 passed (94)
+      Tests  704 passed (704)
+   Start at  02:00:50
+   Duration  39.01s (tests 94%, import 3%, transform 3%)

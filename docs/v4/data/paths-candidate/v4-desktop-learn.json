@@ -1,0 +1,19 @@
+{
+  "site": "http://127.0.0.1:4196/coco-labs/",
+  "version": "v4",
+  "size": "desktop",
+  "intent": "learn",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-02T20:39:35.995Z",
+  "actions": [
+    "learn",
+    "Make prediction"
+  ],
+  "errors": [],
+  "build": "502f76e308e05e1a9d9b50641d3f907f4c8ff43ad2318e9ca17fc0c9cdfc81c2",
+  "result": "Yes. Now watch it happen.",
+  "goal": "Graded first prediction",
+  "seconds": 0.582,
+  "clicks_or_selections": 2,
+  "pass": true
+}
