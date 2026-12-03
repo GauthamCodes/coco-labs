@@ -1,0 +1,111 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+// Local rehearsal of the full V4.7 path endpoints. An independent reviewer
+// should perform the audit on the live release candidate in a fresh session.
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+
+const [site, out, desired, sizeFilter] = process.argv.slice(2);
+const profiles = { desktop: { viewport: { width: 1280, height: 900 } }, landscape: nothingPhone1(true), portrait: nothingPhone1(false) };
+await mkdir(out, { recursive: true });
+const b = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+
+try {
+  for (const [size, opts] of Object.entries(profiles)) {
+    if (sizeFilter && sizeFilter !== size) continue;
+    for (const intent of ['play', 'learn', 'research', 'develop']) {
+      if (desired && desired !== intent) continue;
+      const ctx = await b.newContext(opts);
+      const p = await ctx.newPage();
+      const report = { site, size, intent, actions: [], checkpoints: [], errors: [] };
+      p.on('pageerror', e => report.errors.push(e.message));
+      const start = performance.now();
+      const seconds = () => +((performance.now() - start) / 1000).toFixed(3);
+      const click = async (el, label) => { await el.click(); report.actions.push(label); report.checkpoints.push([label, seconds()]); };
+      const test = id => p.getByTestId(id);
+      try {
+        await p.goto(site, { waitUntil: 'domcontentloaded' });
+        report.build = await p.evaluate(() => document.querySelector('meta[name=coco-build]')?.content ?? null);
+        await click(test('intent-' + intent), intent);
+        if (intent === 'play') {
+          await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 120000 });
+          await click(test(size === 'portrait' ? 'g1-rotate-portrait' : 'g1-play'), 'Start Play');
+          await p.waitForFunction(() => !!window.__cocoGame?.tick?.pose);
+          const initial = await p.evaluate(() => window.__cocoGame.tick.pose);
+          if (size === 'desktop') await p.keyboard.down('KeyW');
+          else {
+            const view = p.viewportSize();
+            const cdp = await ctx.newCDPSession(p);
+            const x = Math.round(view.width * 0.25);
+            const y = Math.round(view.height * 0.68);
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 52 }] });
+            report.touch = { cdp };
+          }
+          const moved = await p.waitForFunction(([x, y]) => {
+            const pose = window.__cocoGame?.tick?.pose;
+            return pose && Math.hypot(pose[0] - x, pose[1] - y) > 0.05;
+          }, initial, { timeout: 15000 });
+          assert.ok(moved);
+          report.seconds = seconds();
+          report.actions.push(size === 'desktop' ? 'Hold W' : 'Drag joystick');
+          if (size === 'desktop') await p.keyboard.up('KeyW');
+          else { await report.touch.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); delete report.touch; }
+          await click(test('hud-stop'), 'Stop');
+          await p.waitForFunction(() => window.__cocoGame?.tick?.source === 'stop');
+        } else if (intent === 'learn') {
+          await click(p.getByRole('radio', { name: /Neither/i }), 'Answer prediction');
+          assert.match(await test('verdict').innerText(), /Yes/);
+          for (const name of ['Observe', 'Explain', 'Try']) await click(test('next'), name);
+          const slider = p.locator('input[type=range]').first();
+          await slider.fill('3');
+          report.actions.push('Set weight to 3');
+          await click(test('check'), 'Check my values');
+          await p.locator('[data-testid=verdict][data-passed=true]').waitFor({ timeout: 120000 });
+          report.checkpoints.push(['Grade available', seconds()]);
+          await click(test('next'), 'ROS 2 evidence');
+          await click(p.getByRole('link', { name: 'My progress', exact: true }), 'My progress');
+          await test('progress').getByText('A* against Dijkstra', { exact: true }).waitFor();
+          report.seconds = seconds();
+        } else if (intent === 'research') {
+          await click(p.getByRole('button', { name: 'Run this experiment', exact: true }), 'Run 200 benchmark runs');
+          const digest = await test('wb-digest').innerText({ timeout: 600000 });
+          assert.match(digest, /637199ac68f3e433/);
+          report.completeSeconds = seconds();
+          const link = p.getByRole('link', { name: 'Reproduce this experiment' });
+          const href = await link.getAttribute('href');
+          const download = p.waitForEvent('download');
+          await click(p.getByRole('button', { name: 'Export results (zip)' }), 'Download ZIP');
+          assert.equal(await (await download).failure(), null);
+          const fresh = await b.newContext(opts);
+          try {
+            const reproduction = await fresh.newPage();
+            await reproduction.goto(new URL(href, site).href);
+            report.actions.push('Open reproduction in a fresh context');
+            await reproduction.getByText(/Reproduced exactly/).waitFor({ timeout: 600000 });
+            assert.match(await reproduction.getByTestId('wb-digest').innerText(), /637199ac68f3e433/);
+            report.seconds = seconds();
+          } finally { await fresh.close(); }
+        } else {
+          const pkg = p.waitForEvent('download');
+          await click(test('studio-ros2'), 'Download ROS 2 planner');
+          assert.equal((await pkg).suggestedFilename(), 'coco_user_planner_astar.zip');
+          report.seconds = seconds();
+        }
+        assert.deepEqual(report.errors, []);
+        report.pass = true;
+      } catch (e) {
+        report.failure = String(e);
+        process.exitCode = 1;
+      } finally {
+        delete report.touch;
+        console.log(JSON.stringify(report));
+        await writeFile(join(out, `${size}-${intent}.json`), `${JSON.stringify(report, null, 2)}\n`);
+        await ctx.close();
+      }
+    }
+  }
+} finally { await b.close(); }
