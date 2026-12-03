@@ -1,0 +1,29 @@
+{
+  "site": "http://127.0.0.1:4214/coco-labs/",
+  "size": "landscape",
+  "intent": "play",
+  "actions": [
+    "play",
+    "Start Play",
+    "Drag joystick",
+    "Stop"
+  ],
+  "checkpoints": [
+    [
+      "play",
+      0.494
+    ],
+    [
+      "Start Play",
+      4.073
+    ],
+    [
+      "Stop",
+      4.359
+    ]
+  ],
+  "errors": [],
+  "build": null,
+  "seconds": 4.304,
+  "pass": true
+}

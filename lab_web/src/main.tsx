@@ -3,6 +3,7 @@
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { needsRunIds, route } from './landing';
+import { warmModel } from './arena/worker_pool';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
 import { applyTheme, isTheme } from './ui/theme';
@@ -72,7 +73,12 @@ async function display() {
       case 'play': {
         // G1: the game shell owns ?view=play; every M5 challenge link (c, l, s, z, list) keeps M5's Play
         if (['c', 'l', 's', 'z', 'list'].some((key) => params.has(key))) { const { PlayApp } = await import('./play/PlayApp'); node = <PlayApp />; }
-        else { const { GameApp } = await import('./game/GameApp'); node = <GameApp />; }
+        else {
+          // Start the interpreter while this game's drawing code loads.
+          if (params.get('game') && typeof Worker !== 'undefined') warmModel();
+          const { GameApp } = await import('./game/GameApp');
+          node = <GameApp />;
+        }
         break;
       }
       case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }
