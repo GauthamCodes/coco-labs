@@ -4,4 +4,4 @@ Reuse inventory: Workbench's validated experiment specs, Pyodide worker pool, na
 
 The browser probe selected the narrow-aisle template, ran all 60 planned runs, inspected the two figures, downloaded the Markdown and reproduced the digest in a fresh context. [Probe record](browser.json) · [report](coco-answer-narrow-search.md) · [screenshot](answer.jpg).
 
-The eight-template native check and review of the remaining failure replay paths are in progress. This branch follows V4.1's merge, deployment and live smoke.
+All eight templates ran to completion natively. The narrow-aisle and fleet templates reproduced their native digests and finding text in Chromium. The fleet report listed seven failed runs. [Native records](native-eight-templates.json) · [fleet browser record](fleet/browser.json) · [fleet report](fleet/coco-answer-fleet-deadlocks.md).

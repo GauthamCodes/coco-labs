@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-// node tools/v4/answer_evidence.mjs OUT_JSON PYTHON [RUNS_PER_METHOD]
+// node tools/v4/answer_evidence.mjs OUT_JSON PYTHON [RUNS_PER_METHOD] [TEMPLATE_ID]
 // Use the same native runner and report formatter as the browser. Default: all planned runs.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -8,7 +8,7 @@ import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createServer } from 'vite';
 
-const [out, python, limit] = process.argv.slice(2);
+const [out, python, limit, templateId] = process.argv.slice(2);
 assert.ok(out && python);
 const samples = limit === undefined ? null : Number(limit);
 assert.ok(samples === null || (Number.isSafeInteger(samples) && samples > 0));
@@ -19,8 +19,10 @@ try {
   const { finding } = await vite.ssrLoadModule('/src/workbench/answer.ts');
   const { label } = await vite.ssrLoadModule('/src/workbench/spec.ts');
   assert.ok(QUESTIONS.length >= 8);
+  const included = templateId ? QUESTIONS.filter(q => q.id === templateId) : QUESTIONS;
+  assert.ok(included.length > 0, 'unknown template');
   const reports = [];
-  for (const q of QUESTIONS) {
+  for (const q of included) {
     const r = spawnSync(python, ['-P', '-c', `
 import json, sys
 from coco_lab import experiments as ex
