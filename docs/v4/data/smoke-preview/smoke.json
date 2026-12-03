@@ -1,0 +1,63 @@
+{
+ "site": "http://127.0.0.1:4196/coco-labs/",
+ "started_utc": "2026-12-02T20:41:24.871Z",
+ "steps": [
+  {
+   "name": "title screen",
+   "ok": true,
+   "title": "COCO Lab"
+  },
+  {
+   "name": "Play: a Fetch Rush round starts and COCO moves under AUTO",
+   "ok": true,
+   "a": {
+    "tick": 11,
+    "pose": [
+     9.950000000000001,
+     6.050000000000001,
+     -0.7853981633974492
+    ]
+   },
+   "b": {
+    "tick": 37,
+    "pose": [
+     10.473259018078053,
+     5.526740981921948,
+     -0.7853981633974492
+    ]
+   }
+  },
+  {
+   "name": "Compare: the workspace is ready",
+   "ok": true
+  },
+  {
+   "name": "Workbench: a small experiment runs",
+   "ok": true,
+   "digest": "Digest d4d0646135b6bd5a… · 6 workers"
+  },
+  {
+   "name": "Studio: the A* starter runs",
+   "ok": true,
+   "status": "found ✓"
+  },
+  {
+   "name": "Leaderboard: the boards render",
+   "ok": true,
+   "theta_listed": true
+  },
+  {
+   "name": "Learn renders",
+   "ok": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "n": 0
+  }
+ ],
+ "errors": [],
+ "page_errors": 0,
+ "finished_utc": "2026-12-02T20:43:06.514Z",
+ "pass": true
+}

@@ -1,0 +1,20 @@
+{
+  "site": "http://127.0.0.1:4196/coco-labs/",
+  "version": "v4",
+  "size": "landscape",
+  "intent": "research",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-02T20:36:50.779Z",
+  "actions": [
+    "research",
+    "Run A* and Dijkstra"
+  ],
+  "errors": [],
+  "build": "502f76e308e05e1a9d9b50641d3f907f4c8ff43ad2318e9ca17fc0c9cdfc81c2",
+  "result": "Digest 637199ac68f3e433… · 2 workers",
+  "digest": "637199ac68f3e433",
+  "goal": "200 depot-nav-100 runs",
+  "seconds": 108.472,
+  "clicks_or_selections": 2,
+  "pass": true
+}

@@ -1,0 +1,19 @@
+{
+  "site": "http://127.0.0.1:4196/coco-labs/",
+  "version": "v4",
+  "size": "portrait",
+  "intent": "develop",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-02T20:41:21.270Z",
+  "actions": [
+    "develop",
+    "Export ROS 2 package"
+  ],
+  "errors": [],
+  "build": "502f76e308e05e1a9d9b50641d3f907f4c8ff43ad2318e9ca17fc0c9cdfc81c2",
+  "result": "coco_user_planner_astar.zip",
+  "goal": "Download the starter ROS 2 package",
+  "seconds": 3.263,
+  "clicks_or_selections": 2,
+  "pass": true
+}
