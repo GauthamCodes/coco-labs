@@ -6,9 +6,8 @@ every failure listed.
 
 ## A first experiment on depot-nav-100
 
-1. Open **Workbench → Experiments**. Choose the family *Global planning*, the world *COCO Depot*, and the scenarios
-   *suite: depot-nav-100*. Add two algorithms (A* and Dijkstra).
-2. **Run.** The runs are shared between a few Web Workers on your device; results stream in.
+1. Choose **Answer a research question** on the home page. The first experiment compares A* and Dijkstra on depot-nav-100. Open **Change the experiment** to edit it.
+2. Press **Run this experiment**. The results appear as each route finishes.
 3. **Copy link.** The link carries the whole experiment. Anyone who opens it runs it again and sees
    *Reproduced exactly* when every count matches (a hash over every run).
 4. **Export results (zip):** the spec, every run, a CSV, the summary and a manifest.

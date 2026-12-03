@@ -1,10 +1,8 @@
 # First visit
 
-1. **Open the site** (<https://gauthamcodes.github.io/coco-labs/>). The first time, a three-step welcome says
-   what COCO Lab is, shows its three doors and suggests what to try first. Skip it at any time; it does not
-   come back (your browser remembers, nothing leaves it).
-2. **Play.** Choose *Play*, then a game, then **PLAY**. COCO wakes up in a few seconds (the robot model loads in
-   your browser). Drive with **W A S D** or the arrow keys; on a phone, drag on the left half of the screen. Press
+1. **Open the site** and choose **Play with a robot**. This takes you straight to Free Drive in the Depot.
+   For the full list of games and tools, choose **Skip to everything** on the home page.
+2. **Press PLAY** when the robot is ready. Drive with **W A S D** or the arrow keys; on a phone, drag on the left half of the screen. Press
    **SPACE** or **STOP** at any time: STOP always wins.
 3. **See what COCO computes.** Switch the view to **SIM**: the same moment drawn the way ROS's RViz would draw it
    (frames, LiDAR, costmaps, the planned path). Everything there is the **MODEL**, labelled as such.

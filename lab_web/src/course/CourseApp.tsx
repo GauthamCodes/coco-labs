@@ -13,6 +13,8 @@
  * sandbox worker); it decides no verdict except a predict question's, which is equality with the
  * answer in the data (the same comparison the Python grader makes when a link is re-verified).
  */
+import { PathStep } from '../shell/PathStep';
+import { following } from '../shell/intent';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ModeNav } from '../ui/ModeNav';
 import { codeFragment } from '../studio/codelink';
@@ -46,6 +48,7 @@ function readWhere(): Where {
 }
 function href(p: Record<string, string | null | undefined>): string {
   const q = new URLSearchParams({ view: 'learn' });
+  if (p.lesson && following('learn')) q.set('intent', 'learn');
   for (const [k, v] of Object.entries(p)) if (v) q.set(k, v);
   return `${BASE}?${q.toString()}`;
 }
@@ -221,6 +224,7 @@ function LessonPlayer({ course, module: m, lesson: l, step, go, onChange }: {
   useEffect(() => { if (tryEx && tryEx.type !== 'predict') warmUp(); }, [tryEx]);
   const to = (s: Step) => go({ lesson: l.id, step: s });
   return <article className="wb-section course-lesson" data-testid="lesson" data-lesson={l.id}>
+    <PathStep intent="learn" step={`Learn · ${i + 1} of ${STEPS.length} · ${STEP_TITLE[step]}`} />
     <p className="eyebrow"><a href={href({ module: m.id })} onClick={(e) => { e.preventDefault(); go({ module: m.id }); }}>Module {m.number} · {m.title}</a>
       {' '}· <span className={`course-chip ${l.track}`}>{TRACKS.find((t) => t.id === l.track)!.title}</span></p>
     <h1 className="course-h1">{l.title}</h1>

@@ -103,7 +103,7 @@ with every number generated from committed data, is in [`docs/paper/`](docs/pape
 | **Compare** | See how algorithms differ, through the costmaps they actually work on | Learners, instructors | Picks two algorithms and a goal, watches both search the same costmap side by side |
 | **Research** | Reproducible experiments and real ROS 2 recordings | Students, researchers | Builds an experiment, runs many seeds, exports results, or opens a recorded ROS 2 run |
 
-The first screen is a **title screen**: COCO idling in its world at night under a work light, the logo, and three large cards, Play · Compare · Research. Everything else is behind one of those doors or on a quiet About page.
+V4 starts with “What do you want to do?” Choose to play, learn, answer a research question, or test your own algorithm and connect ROS 2. Returning visitors can open the full tool directory.
 
 - **Tagline:** *See what the robot computes.*
 - **The design question every feature answers:** what is the robot computing right now, and how can the user see and understand it?
@@ -916,6 +916,20 @@ Gated on:
 ---
 
 ## 9. Rules for coding agents
+
+**V4 authority** Earlier authority entries below describe previous milestones.
+
+Gautham granted Codex authority on 2026-12-02 to open, update and merge PRs with merge commits, deploy with
+`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`, create tags and GitHub releases, and push images to GHCR.
+Codex may retarget work, rebase unpushed commits, delete merged feature branches, remove worktrees it created, and
+change CI, dependencies, structure and design for V4. The exact-head merge gate still applies. Run the live smoke
+after every deploy. On failure, immediately prepare a revert with `git revert -m 1 <merge>`, merge it, redeploy,
+smoke-test and report. Stop if the revert fails to restore the site.
+
+Gautham reserves rewriting or force-pushing main, deleting evidence (including `~/coco_lab_runs/`, recorded datasets
+and the history of `docs/RESULTS.md`), touching the COCO robot repo or `~/ros2_ws(personal)`, publishing outside
+GitHub, exposing or rotating secrets, spending money, and running Gazebo or heavy jobs during FR3 or Isaac
+internship work. Check for that work before starting a heavy job.
 
 **Publication gate (Gautham, 2026-10-20).** A push or merge to main builds and tests
 everything but does not publish Pages. The public site stays on M4 until Gautham

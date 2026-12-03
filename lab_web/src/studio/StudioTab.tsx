@@ -8,6 +8,8 @@
  * Everything the file does happens in the user-code sandbox (sandbox.ts; ADR 0012). Code from a
  * link is shown, never run, until the reader presses "Run this code".
  */
+import { PathStep } from '../shell/PathStep';
+import { intentHref } from '../shell/intent';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readPref, writePref } from '../prefs';
 import { label as algoLabel, META, type ExperimentSpec } from '../workbench/spec';
@@ -302,8 +304,13 @@ export default function StudioTab() {
   const main = panes[0];
   const rep = main?.rec?.report;
   return <section className="studio" data-testid="studio">
+    <PathStep intent="develop" step={main ? 'Inspect the run' : 'Try your code'}>
+      <a href={intentHref('develop', '?view=live')}>Connect to ROS 2 instead</a>
+    </PathStep>
     <div className="studio-intro">
-      <p>Write a <b>planner</b>, <b>controller</b> or <b>localiser</b> in Python against <code>coco_lab.api</code> (ROS 2 message shapes). It runs in a sandbox in your browser: no network, no storage, a time and a memory limit. The same file runs natively and as a ROS 2 node. <a href={API_DOC} target="_blank" rel="noreferrer">API reference</a></p>
+      <p>Pick a starter or edit the Python code below. Choose “Run on this scenario” to see what your robot does.</p>
+      <details><summary>ⓘ How the code runs</summary><p>A planner finds a path, a controller steers, and a localiser estimates position.
+        The code runs in your browser with time and memory limits and no network or storage access. You can use the same file in ROS 2. <a href={API_DOC} target="_blank" rel="noreferrer">Python API reference</a></p></details>
     </div>
     {linkError && <p className="wb-error" role="alert">{linkError}</p>}
     {linked && !linked.consented && <div className="studio-consent" role="alert" data-testid="studio-consent">

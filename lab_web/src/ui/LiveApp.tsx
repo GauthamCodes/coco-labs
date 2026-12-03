@@ -8,6 +8,8 @@
  * Learn and the frozen v1 build.
  */
 
+import { PathStep } from '../shell/PathStep';
+import { intentHref } from '../shell/intent';
 import { useEffect, useState } from 'react';
 
 import { LiveView } from './LiveView';
@@ -27,6 +29,9 @@ export function LiveApp() {
         <h1>Live Stack <span className="sub">COCO's ROS 2 stack in Gazebo</span></h1>
         <span className="mode-badge mode-live" data-testid="mode-badge">{liveText}</span>
       </header>
+      <PathStep intent="develop" step="Connect to the COCO simulation">
+        <a href={intentHref('develop')}>Test a Python algorithm instead</a>
+      </PathStep>
       <LiveView onLabel={setLiveText} onLocal={setLocal} />
     </div>
   );

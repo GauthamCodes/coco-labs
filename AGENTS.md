@@ -2,6 +2,20 @@
 
 ## Authority and read first
 
+**V4 is active.** Follow [the prompt](docs/v4/V4_PROMPT.md) and [V4 status](docs/v4/V4_STATUS.md). Earlier authority entries below describe previous milestones.
+
+Gautham granted Codex authority on 2026-12-02 to open, update and merge PRs with merge commits, deploy with
+`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`, create tags and GitHub releases, and push images to GHCR.
+Codex may retarget work, rebase unpushed commits, delete merged feature branches, remove worktrees it created, and
+change CI, dependencies, structure and design for V4. The exact-head merge gate still applies. Run the live smoke
+after every deploy. On failure, immediately prepare a revert with `git revert -m 1 <merge>`, merge it, redeploy,
+smoke-test and report. Stop if the revert fails to restore the site.
+
+Gautham reserves rewriting or force-pushing main, deleting evidence (including `~/coco_lab_runs/`, recorded datasets
+and the history of `docs/RESULTS.md`), touching the COCO robot repo or `~/ros2_ws(personal)`, publishing outside
+GitHub, exposing or rotating secrets, spending money, and running Gazebo or heavy jobs during FR3 or Isaac
+internship work. Check for that work before starting a heavy job.
+
 1. Read README.md (master plan), this file, then docs/STATUS.md.
 2. Read docs/HANDOVER.md (2026-12-02): v3.0.0 is released and no milestone
    is active; the next one is Gautham's to set. When one is set, read its

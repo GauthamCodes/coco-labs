@@ -1,0 +1,6 @@
+.intent-step {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+  gap: .4rem 1rem; padding: .5rem 1rem; margin: .5rem 0; border-inline-start: 3px solid #ff852c;
+  background: #17202c; color: #f4f6f9; font: 500 14px/1.45 'Manrope Variable', system-ui, sans-serif;
+}
+.intent-step a { color: #a8d8ff; padding-block: .35rem; }
