@@ -1,0 +1,33 @@
+.game-lesson {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem;
+  color: #f0f4fa;
+}
+.game-lesson h1 { margin: .3rem 0; }
+.game-lesson a { color: #9bd6ff; }
+.game-lesson button { padding: .6rem .8rem; min-height: 44px; }
+.lesson-game-boards { display: flex; align-items: start; gap: 1rem; margin: 1rem 0; }
+.lesson-game-boards[hidden] { display: none; }
+.lesson-game-boards canvas {
+  display: block;
+  object-fit: contain;
+  width: auto;
+  height: auto;
+  max-width: 65%;
+  max-height: min(50dvh, 520px);
+  cursor: crosshair;
+}
+.lesson-game-boards canvas + canvas { max-width: 30%; }
+.lesson-game-drive, .game-debrief nav { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+.lesson-game-drive button { touch-action: none; }
+.game-debrief {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  margin: auto;
+  height: fit-content;
+  max-height: 100dvh;
+  overflow: auto;
+  background: #131a23;
+}
