@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * R5.2: a READ-ONLY client of foxglove_bridge (the Foxglove WebSocket protocol), for LIVE topics.
+ * A Foxglove WebSocket client for LIVE topics. Publishing is opt-in for the external robot view.
  *
  * foxglove_bridge 3.x accepts only the subprotocol `foxglove.sdk.v1` (measured: CI run 45862342162,
  * "expected sec-websocket-protocol header foxglove.sdk.v1"); older bridges speak
@@ -11,9 +11,10 @@
  *   JSON  serverInfo, status, advertise, unadvertise, connectionGraphUpdate;
  *   binary op 0x01 MessageData = [u32 subscriptionId][u64 receive time ns][CDR payload],
  *          op 0x02 Time = [u64 ns] (the server's /clock, when it has the `time` capability).
- * It sends only `subscribe`, `unsubscribe` and `subscribeConnectionGraph`: never `advertise` or
- * `publish` (LIVE control goes through COCO's coco.v1 gateway; README invariants 2 and 3).
+ * COCO's own LIVE control uses the coco.v1 gateway (README invariants 2 and 3).
  */
+
+import { serializeTwist } from './cdr';
 
 export const SUBPROTOCOLS = ['foxglove.sdk.v1', 'foxglove.websocket.v1'] as const;
 
@@ -46,7 +47,7 @@ export interface SocketLike {
   onmessage: ((ev: { data: unknown }) => void) | null;
   onerror: ((ev: unknown) => void) | null;
   onclose: ((ev: { code: number; reason: string }) => void) | null;
-  send(data: string): void;
+  send(data: string | Uint8Array): void;
   close(): void;
 }
 export type SocketFactory = (url: string, protocols: string[]) => SocketLike;
@@ -72,8 +73,41 @@ export class FoxgloveClient {
   private opened = false;
   private graph: LiveGraph = { publishers: new Map(), subscribers: new Map() };
   private failed = false;
+  private velocity = false;
 
-  constructor(readonly url: string, private ev: FoxgloveEvents = {}, private factory: SocketFactory = defaultFactory) {}
+  constructor(readonly url: string, private ev: FoxgloveEvents = {}, private factory: SocketFactory = defaultFactory,
+    private readonly allowExternalVelocity = false) {}
+
+  enableVelocity(topic: string) {
+    if (!this.allowExternalVelocity || this.failed || !this.info?.capabilities.includes('clientPublish'))
+      throw new Error('The bridge has not enabled client publishing.');
+    if (this.velocity || !/^\/(?:[a-zA-Z_][a-zA-Z0-9_]*\/)*[a-zA-Z_][a-zA-Z0-9_]*$/.test(topic))
+      throw new Error('Enter an absolute velocity topic such as /cmd_vel.');
+    this.send({ op: 'advertise', channels: [{ id: 1, topic, encoding: 'cdr', schemaName: 'geometry_msgs/msg/Twist' }] });
+    this.velocity = true;
+  }
+
+  commandVelocity(linear: number, angular: number) {
+    if (!this.velocity || this.failed || !Number.isFinite(linear) || !Number.isFinite(angular)) return;
+    const msg = serializeTwist({
+      linear: { x: Math.max(-0.15, Math.min(0.15, linear)), y: 0, z: 0 },
+      angular: { x: 0, y: 0, z: Math.max(-0.35, Math.min(0.35, angular)) },
+    });
+    const frame = new Uint8Array(5 + msg.length);
+    frame[0] = 1;
+    new DataView(frame.buffer).setUint32(1, 1, true);
+    frame.set(msg, 5);
+    this.ws?.send(frame);
+  }
+
+  disableVelocity() {
+    if (!this.velocity) return;
+    if (!this.failed) {
+      this.commandVelocity(0, 0);
+      this.send({ op: 'unadvertise', channelIds: [1] });
+    }
+    this.velocity = false;
+  }
 
   connect(): void {
     const ws = this.factory(this.url, [...SUBPROTOCOLS]);
@@ -103,6 +137,7 @@ export class FoxgloveClient {
   }
 
   close(): void {
+    this.disableVelocity();
     this.failed = true;                               // a requested close is not a failure
     this.ws?.close();
     this.ws = null;

@@ -13,6 +13,7 @@ import { intentHref } from '../shell/intent';
 import { useEffect, useState } from 'react';
 
 import { LiveView } from './LiveView';
+import { ExternalRobot } from './ExternalRobot';
 import { ModeNav } from './ModeNav';
 
 
@@ -21,6 +22,8 @@ export function LiveApp() {
   const [liveText, setLiveText] = useState('Live Stack (simulated) — local');
   // V3 (re-audit R-P0-2): the badge says what this page shows: your own container (LIVE) or the scheduled demo (REMOTE)
   const [local, setLocal] = useState(true);
+  const external = new URLSearchParams(window.location.search).get('robot') === 'external';
+  if (external) return <div className="app"><ModeNav current="about" evidence="LIVE" /><ExternalRobot /></div>;
   return (
     <div className="app">
       {/* V3 (audit A-P1-9): the site's one top bar; this page is About's "Live Stack" */}
@@ -30,6 +33,7 @@ export function LiveApp() {
         <span className="mode-badge mode-live" data-testid="mode-badge">{liveText}</span>
       </header>
       <PathStep intent="develop" step="Connect to the COCO simulation">
+        <a href={`${import.meta.env.BASE_URL}?view=live&robot=external`}>Connect my ROS 2 robot</a>
         <a href={intentHref('develop')}>Test a Python algorithm instead</a>
       </PathStep>
       <LiveView onLabel={setLiveText} onLocal={setLocal} />
