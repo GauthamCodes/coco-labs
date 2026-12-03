@@ -1,0 +1,5 @@
+{
+  "href": "http://127.0.0.1:4197/coco-labs/?view=workbench&tab=fleet&xrun=1#xexp=eyJzY2hlbWEiOiJjb2NvLmV4cGVyaW1lbnQudjEiLCJzZWVkIjoxLCJ0aXRsZSI6IkRvIG1vcmUgcm9ib3RzIGdldCBzdHVjayB3aGVuIHRoZXkgcGxhbiBhbG9uZT8iLCJ3b3JsZCI6ImNvY29fZGVwb3RfdjEiLCJmYW1pbHkiOiJtdWx0aXJvYm90IiwiYWxnb3JpdGhtcyI6W3sibmFtZSI6ImluZGVwZW5kZW50In0seyJuYW1lIjoiY2JzIn1dLCJzY2VuYXJpb3MiOnsia2luZCI6InN1aXRlIiwiaWQiOiJtdWx0aS1kZXBvdC0zMCIsInZlcnNpb24iOjF9LCJsaW1pdHMiOnsibWF4X3RpY2tzIjo2MDAwfX0",
+  "linked": "Showing run 1 of the Workbench experiment you opened (its record is the table's).",
+  "status": "deadlock"
+}

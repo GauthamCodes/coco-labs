@@ -8,6 +8,8 @@
  * exactly. Verify re-runs a random 10% of the runs and checks each one's hash chain
  * and counts against the records already on the page.
  */
+import { AnswerReport } from './AnswerReport';
+import { QUESTIONS, questionFor } from './questions';
 import { PathStep } from '../shell/PathStep';
 import { following } from '../shell/intent';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -43,13 +45,10 @@ function hostInfo(workers: number) {
 
 export function Experiments() {
   const opened = useMemo(() => { try { return { link: readExperimentLink(window.location.search, window.location.hash), error: '' }; } catch (e) { return { link: null, error: String((e as Error).message) }; } }, []);
-  const [spec, setSpec] = useState<ExperimentSpec>(() => {
-    if (opened.link) return opened.link.spec;
-    const initial = defaultSpec('planning');
-    if (!following('research')) return initial;
-    // run chains include the experiment's title. Keep the spec the same as a V3 suite run.
-    return { ...initial, scenarios: { kind: 'suite', id: 'depot-nav-100' } };
-  });
+  const guided = following('research');
+  const [question, setQuestion] = useState(() => questionFor(new URLSearchParams(window.location.search).get('question')));
+  const [search, setSearch] = useState('');
+  const [spec, setSpec] = useState<ExperimentSpec>(() => opened.link?.spec ?? (guided ? question.spec : defaultSpec('planning')));
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [records, setRecords] = useState<RunRecord[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -72,7 +71,7 @@ export function Experiments() {
   useEffect(() => { document.title = 'Workbench · COCO Lab'; }, []);
 
   const run = async (s: ExperimentSpec = spec) => {
-    setError(''); setCheck(null); setSummary(null); setRecords([]); setPlan(null);
+    setError(''); setCheck(null); setSummary(null); setRecords([]); setPlan(null); setCopied(null);
     const text = JSON.stringify(s), world = worldId(s);
     try {
       setBusy('Preparing the model in the workers…');
@@ -128,26 +127,43 @@ export function Experiments() {
     // the link is always shown too: a browser may refuse the clipboard, and it is worth seeing
     try { await navigator.clipboard.writeText(l); setCopied({ link: l, ok: true }); } catch { setCopied({ link: l, ok: false }); }
   };
-  const guided = following('research');
+  const selectQuestion = (next: typeof question) => {
+    setQuestion(next);
+    setSpec(next.spec);
+    setSummary(null); setPlan(null); setRecords([]); setError(''); setCopied(null); setCheck(null);
+  };
+  const questions = QUESTIONS.filter(q => q.question.toLowerCase().includes(search.trim().toLowerCase()));
+  const activeQuestion = guided && JSON.stringify(spec) === JSON.stringify(question.spec) ? question : null;
   const running = handle.current !== null || busy !== '';
   return <>
     {opened.link && <p className="wb-note" role="note">Opened from a link: this experiment is being rebuilt from its spec and re-run in your browser.{opened.link.digest ? ' The page will say whether every count matches the creator’s.' : ''}</p>}
     {check?.kind === 'link' && <p className={check.ok ? 'wb-ok' : 'wb-error'} role="status" data-testid="wb-link-check">{check.ok
       ? `Reproduced exactly: every run's status, hash chain and counts match the link (digest ${check.digest.slice(0, 16)}…).`
       : `DIFFERS from the link: digest ${check.digest.slice(0, 16)}… here, ${check.expected.slice(0, 16)}… in the link. Please report this.`}</p>}
-    {guided ? <section className="wb-section">
-      <PathStep intent="research" step={running ? 'Run the experiment' : summary ? 'Read the results' : 'Choose an experiment'} />
-      <h2>Compare how two methods find a path</h2>
-      <p>Run the selected methods under the same conditions. Then compare their results and open individual runs.</p>
-      <button className="wb-primary" disabled={running} onClick={() => void run()}>{running ? 'Running…' : 'Run this experiment'}</button>
+    {activeQuestion ? <section className="wb-section">
+      <PathStep intent="research" step={running ? 'Run the experiment' : summary?.complete ? 'Read the answer' : 'Choose a question'} />
+      {!opened.link && <>
+        <fieldset disabled={running}>
+          <legend>Research question</legend>
+          <label>Search questions<input type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
+          <label>Choose a question<select value={questions.some(q => q.id === question.id) ? question.id : ''} onChange={e => selectQuestion(questionFor(e.target.value))}>
+            <option value="" disabled>{questions.length ? 'Choose a matching question' : 'No questions match'}</option>
+            {questions.map(q => <option key={q.id} value={q.id}>{q.question}</option>)}
+          </select></label>
+        </fieldset>
+        <p>{activeQuestion.measure}.</p>
+        <button className="wb-primary" disabled={running || !questions.some(q => q.id === question.id)} onClick={() => void run()}>
+          {running ? 'Running…' : 'Run this experiment'}
+        </button>
+      </>}
       {error && <p role="alert">{error}</p>}
-      <details><summary>Change the experiment</summary>
-        <Builder spec={spec} onSpec={setSpec} onRun={() => void run()} running={running} error="" />
-      </details>
+      <p><a href={BASE + '?view=workbench'}>Build your own experiment</a> · <a href={BASE + '?view=workbench&tab=studio'}>Test your own code</a></p>
     </section> : <Builder spec={spec} onSpec={setSpec} onRun={() => void run()} running={running} error={error} />}
     <div ref={below} />
     {busy && <p role="status" className="wb-muted">{busy}</p>}
     {progress && <ProgressBar p={progress} onPause={() => handle.current?.pause()} onResume={() => handle.current?.resume()} onCancel={() => void cancel()} />}
+    {activeQuestion && plan && summary?.complete && <AnswerReport question={activeQuestion.question} description={activeQuestion.measure}
+      metric={activeQuestion.metric} questionId={activeQuestion.id} spec={spec} plan={plan} summary={summary} records={records} />}
     {plan && <div className="wb-actions">
       <button onClick={() => void copy()} disabled={!summary}>Copy link</button>
       <button onClick={() => void verify()} disabled={!summary || running} title={!summary ? 'Run the experiment first' : undefined} data-testid="wb-verify">Verify (re-run a random 10%)</button>

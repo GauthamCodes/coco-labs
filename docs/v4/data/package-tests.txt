@@ -1,0 +1,14 @@
+coco_config          ok   93 passed in 0.51s
+coco_sim             ok   323 passed in 1.97s
+coco_mission         ok   371 passed in 9.10s
+coco_web             ok   867 passed, 12 warnings in 21.33s
+gazebo_models        ok   231 passed in 12.46s
+coco_rl              ok   251 passed in 7.84s
+coco_perception      ok   139 passed, 12 warnings in 1.61s
+coco_moveit_config   ok   12 passed in 0.48s
+custom_teleop        ok   75 passed, 12 warnings in 1.39s
+coco_lab             ok   1510 passed in 2877.56s (0:47:57)
+coco_lab_ros         ok   165 passed, 15 warnings in 23.02s
+coco_schemas         ok   241 passed, 3 warnings in 6.81s
+==================================================
+[tests] all 12 packages passed

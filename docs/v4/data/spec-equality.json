@@ -1,0 +1,40 @@
+{
+  "v3": {
+    "schema": "coco.experiment.v1",
+    "seed": 1,
+    "title": "Is A* always faster than Dijkstra?",
+    "world": "coco_depot_v1",
+    "family": "planning",
+    "algorithms": [
+      {
+        "name": "astar"
+      },
+      {
+        "name": "dijkstra"
+      }
+    ],
+    "scenarios": {
+      "kind": "suite",
+      "id": "depot-nav-100"
+    }
+  },
+  "v4": {
+    "schema": "coco.experiment.v1",
+    "seed": 1,
+    "title": "Is A* always faster than Dijkstra?",
+    "world": "coco_depot_v1",
+    "family": "planning",
+    "algorithms": [
+      {
+        "name": "astar"
+      },
+      {
+        "name": "dijkstra"
+      }
+    ],
+    "scenarios": {
+      "kind": "suite",
+      "id": "depot-nav-100"
+    }
+  }
+}

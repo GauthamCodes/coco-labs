@@ -1,0 +1,73 @@
+{
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "started_utc": "2026-12-03T01:43:58.028Z",
+ "steps": [
+  {
+   "name": "an open tab shows \"New version ready\" and was not reloaded",
+   "ok": true,
+   "shown": true,
+   "reloaded": false
+  },
+  {
+   "name": "title screen",
+   "ok": true,
+   "title": "COCO Lab"
+  },
+  {
+   "name": "Play: a Fetch Rush round starts and COCO moves under AUTO",
+   "ok": true,
+   "a": {
+    "tick": 7,
+    "pose": [
+     9.950000000000001,
+     6.050000000000001,
+     -0.7853981633974492
+    ]
+   },
+   "b": {
+    "tick": 34,
+    "pose": [
+     10.49447222151365,
+     5.505527778486352,
+     -0.7853981633974492
+    ]
+   }
+  },
+  {
+   "name": "Compare: the workspace is ready",
+   "ok": true
+  },
+  {
+   "name": "Workbench: a small experiment runs",
+   "ok": true,
+   "digest": "Digest d4d0646135b6bd5a… · 6 workers"
+  },
+  {
+   "name": "Studio: the A* starter runs",
+   "ok": true,
+   "status": "found ✓"
+  },
+  {
+   "name": "Leaderboard: the boards render",
+   "ok": true,
+   "theta_listed": true
+  },
+  {
+   "name": "Learn renders",
+   "ok": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "n": 0
+  }
+ ],
+ "errors": [],
+ "open_tab_before": {
+  "controlled": false,
+  "build": "e795084a5c86a700c2210c58432f2ecf89a1bc94386e666b36981b21deec169a"
+ },
+ "page_errors": 0,
+ "finished_utc": "2026-12-03T13:27:39.779Z",
+ "pass": true
+}

@@ -1,0 +1,21 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "version": "v3",
+  "size": "portrait",
+  "intent": "learn",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-02T20:37:16.483Z",
+  "actions": [
+    "Skip welcome",
+    "learn",
+    "A* against Dijkstra",
+    "Make prediction"
+  ],
+  "errors": [],
+  "build": "e795084a5c86a700c2210c58432f2ecf89a1bc94386e666b36981b21deec169a",
+  "result": "Yes. Now watch it happen.",
+  "goal": "Graded first prediction",
+  "seconds": 1.86,
+  "clicks_or_selections": 4,
+  "pass": true
+}

@@ -1,0 +1,9 @@
+{
+  "site": "http://127.0.0.1:4197/coco-labs/",
+  "question": "fleet-deadlocks",
+  "finding": "Number of robots in a deadlock per run. Independent A* (no coordination) had a median of 0 (middle half 0 to 0, 30 measured runs). It succeeded in 23 of 30 runs (95% interval 59.072% to 88.208%). CBS had a median of 0 (middle half 0 to 0, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). Across 30 matched routes, the estimated difference (Independent A* (no coordination) minus CBS) was 0, with rank-biserial effect size 1. The paired test found a significant difference (p = 0.015625).",
+  "digest": "7ff7902947f24f7f7b9588ea8d637fe1804424bbcad1d356fa02a5989d86e790",
+  "check": "Reproduced exactly: every run's status, hash chain and counts match the link (digest 7ff7902947f24f7f…).",
+  "failLinks": 7,
+  "errors": []
+}

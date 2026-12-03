@@ -1,0 +1,5440 @@
+{
+  "runs_per_method_limit": null,
+  "reports": [
+    {
+      "template": "depot-search",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "Is A* always faster than Dijkstra?",
+        "world": "coco_depot_v1",
+        "family": "planning",
+        "algorithms": [
+          {
+            "name": "astar"
+          },
+          {
+            "name": "dijkstra"
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "depot-nav-100"
+        }
+      },
+      "metric": "expansions",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "b897761eee0ccb8c",
+        "family": "planning",
+        "n_runs": 200,
+        "n_planned": 200,
+        "complete": true,
+        "digest": "637199ac68f3e433cdf9913665ada4d9a6f68a11dd8b924a6264c5ffc539b6c5",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "expansions",
+            "label": "Expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "pushes",
+            "label": "Pushes",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Path length",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_cost",
+            "label": "Path cost",
+            "unit": "cost",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_steps",
+            "label": "Path steps",
+            "unit": "cells",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "min_clearance_m",
+            "label": "Minimum clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_clearance_m",
+            "label": "Mean clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "heading_change_rad",
+            "label": "Total heading change",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "start_snap_m",
+            "label": "Start snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "goal_snap_m",
+            "label": "Goal snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "astar",
+            "n": 100,
+            "successes": 100,
+            "success": {
+              "rate": 1,
+              "low": 0.9630065017930143,
+              "high": 1
+            },
+            "status": {
+              "found": 100
+            },
+            "metrics": {
+              "expansions": {
+                "n": 100,
+                "median": 12872.5,
+                "q1": 4060,
+                "q3": 22323.75,
+                "iqr": 18263.75,
+                "min": 70,
+                "max": 64730,
+                "timing": false
+              },
+              "pushes": {
+                "n": 100,
+                "median": 13336.5,
+                "q1": 4688.25,
+                "q3": 23185.75,
+                "iqr": 18497.5,
+                "min": 269,
+                "max": 65627,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 100,
+                "median": 30.212846301849655,
+                "q1": 24.189875528840428,
+                "q3": 38.728479425772576,
+                "iqr": 14.538603896932148,
+                "min": 6.121320343559643,
+                "max": 57.58355697996831,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 100,
+                "median": 305.21105312176985,
+                "q1": 243.02861861449813,
+                "q3": 393.4841504859877,
+                "iqr": 150.45553187148957,
+                "min": 67.94112549695427,
+                "max": 578.0418388372406,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 100,
+                "median": 274.5,
+                "q1": 209.5,
+                "q3": 347.5,
+                "iqr": 138,
+                "min": 55,
+                "max": 534,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 100,
+                "median": 0.20615528128088303,
+                "q1": 0.15000000000000002,
+                "q3": 0.25,
+                "iqr": 0.09999999999999998,
+                "min": 0.11055512754639896,
+                "max": 1.85,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 100,
+                "median": 0.806056903519141,
+                "q1": 0.4940465690816734,
+                "q3": 1.240871974916851,
+                "iqr": 0.7468254058351778,
+                "min": 0.35375889529781024,
+                "max": 3.509467475180324,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 100,
+                "median": 14.13716694115508,
+                "q1": 7.8539816339774795,
+                "q3": 18.849555921539217,
+                "iqr": 10.995574287561737,
+                "min": 2.356194490192583,
+                "max": 33.77212102609153,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 100,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 100,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 100,
+                "median": 158.24826099560596,
+                "q1": 55.260447508771904,
+                "q3": 310.72544753260445,
+                "iqr": 255.46500002383254,
+                "min": 1.5237070037983358,
+                "max": 918.7049479805864,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "dijkstra",
+            "n": 100,
+            "successes": 100,
+            "success": {
+              "rate": 1,
+              "low": 0.9630065017930143,
+              "high": 1
+            },
+            "status": {
+              "found": 100
+            },
+            "metrics": {
+              "expansions": {
+                "n": 100,
+                "median": 75898.5,
+                "q1": 41416.75,
+                "q3": 101936.25,
+                "iqr": 60519.5,
+                "min": 3378,
+                "max": 119772,
+                "timing": false
+              },
+              "pushes": {
+                "n": 100,
+                "median": 76472,
+                "q1": 41976.75,
+                "q3": 102324.5,
+                "iqr": 60347.75,
+                "min": 3517,
+                "max": 119866,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 100,
+                "median": 30.212846301849645,
+                "q1": 24.189875528840425,
+                "q3": 38.728479425772576,
+                "iqr": 14.538603896932152,
+                "min": 6.121320343559643,
+                "max": 57.58355697996831,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 100,
+                "median": 305.21105312176985,
+                "q1": 243.0286186144981,
+                "q3": 393.4841504859877,
+                "iqr": 150.4555318714896,
+                "min": 67.94112549695427,
+                "max": 578.0418388372404,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 100,
+                "median": 274.5,
+                "q1": 209.5,
+                "q3": 347.5,
+                "iqr": 138,
+                "min": 55,
+                "max": 534,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 100,
+                "median": 0.20615528128088303,
+                "q1": 0.15000000000000002,
+                "q3": 0.25,
+                "iqr": 0.09999999999999998,
+                "min": 0.11055512754639896,
+                "max": 1.85,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 100,
+                "median": 0.8045631745673226,
+                "q1": 0.49587526260819104,
+                "q3": 1.28141080519013,
+                "iqr": 0.785535542581939,
+                "min": 0.3778508204334373,
+                "max": 3.1255356520112296,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 100,
+                "median": 13.351768777756877,
+                "q1": 7.0685834705787265,
+                "q3": 19.63495408493699,
+                "iqr": 12.566370614358263,
+                "min": 0.7853981633975549,
+                "max": 29.059732045707246,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 100,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 100,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 100,
+                "median": 865.0775569840334,
+                "q1": 461.62328599893954,
+                "q3": 1127.6156177482335,
+                "iqr": 665.992331749294,
+                "min": 37.714638048782945,
+                "max": 1671.5172519907355,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "astar",
+            "b": "dijkstra",
+            "n_shared": 100,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 100,
+              "n_excluded": 0,
+              "a_only": 0,
+              "b_only": 0,
+              "risk_difference": 0,
+              "p": null,
+              "reason": "no discordant pairs: identical outcomes, test undefined",
+              "p_holm": null,
+              "verdict": "no test"
+            },
+            "metrics": {
+              "expansions": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 100,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 100,
+                "median_diff": -58413.5,
+                "w_plus": 0,
+                "w_minus": 5050,
+                "p": 3.955911474980695e-18,
+                "method": "normal_approximation",
+                "rank_biserial": -1,
+                "hodges_lehmann": -55920.5,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "z": -8.680051067684394,
+                "timing": false,
+                "p_holm": 3.955911474980695e-18,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 100,
+                "n_excluded": 0,
+                "n_zero": 76,
+                "n_nonzero": 24,
+                "median_diff": 0,
+                "w_plus": 211.5,
+                "w_minus": 88.5,
+                "p": 0.0743565559387207,
+                "method": "exact",
+                "rank_biserial": 0.41,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.0743565559387207,
+                "verdict": "no significant difference"
+              },
+              "path_cost": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 100,
+                "n_excluded": 0,
+                "n_zero": 76,
+                "n_nonzero": 24,
+                "median_diff": 0,
+                "w_plus": 300,
+                "w_minus": 0,
+                "p": 1.1920928955078125e-7,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 1.1920928955078125e-7,
+                "verdict": "significant difference"
+              },
+              "min_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 100,
+                "n_excluded": 0,
+                "n_zero": 98,
+                "n_nonzero": 2,
+                "median_diff": 0,
+                "w_plus": 3,
+                "w_minus": 0,
+                "p": null,
+                "method": null,
+                "rank_biserial": 1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "too few non-zero pairs for a test (2 < 6)",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "mean_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 100,
+                "n_excluded": 0,
+                "n_zero": 3,
+                "n_nonzero": 97,
+                "median_diff": 0.002180031998983062,
+                "w_plus": 2538,
+                "w_minus": 2215,
+                "p": 0.5623761373623922,
+                "method": "normal_approximation",
+                "rank_biserial": 0.06795707973911214,
+                "hodges_lehmann": 0.005109152369923722,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "z": 0.5793156836991877,
+                "timing": false,
+                "p_holm": 0.5623761373623922,
+                "verdict": "no significant difference"
+              },
+              "heading_change_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 100,
+                "n_excluded": 0,
+                "n_zero": 2,
+                "n_nonzero": 98,
+                "median_diff": 1.5707963267948668,
+                "w_plus": 3592.5,
+                "w_minus": 1258.5,
+                "p": 0.000035714186169965875,
+                "method": "normal_approximation",
+                "rank_biserial": 0.4811379097093383,
+                "hodges_lehmann": 1.1780972450964136,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "z": 4.133589043877715,
+                "timing": false,
+                "p_holm": 0.000035714186169965875,
+                "verdict": "significant difference"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 100,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 100,
+                "median_diff": -607.0952909940388,
+                "w_plus": 0,
+                "w_minus": 5050,
+                "p": 3.955911474980695e-18,
+                "method": "normal_approximation",
+                "rank_biserial": -1,
+                "hodges_lehmann": -587.3011174990097,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "z": -8.680051067684394,
+                "timing": true,
+                "p_holm": 3.955911474980695e-18,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "depot-nav-100",
+          "suite_version": 0
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "Is A* always faster than Dijkstra?",
+        "world": "coco_depot_v1",
+        "family": "planning",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "astar",
+            "name": "astar",
+            "label": "A*",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            }
+          },
+          {
+            "id": "dijkstra",
+            "name": "dijkstra",
+            "label": "Dijkstra",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "depot-nav-100"
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 3000
+        },
+        "options": {},
+        "metrics": [
+          "expansions",
+          "pushes",
+          "path_length_m",
+          "path_cost",
+          "path_steps",
+          "min_clearance_m",
+          "mean_clearance_m",
+          "heading_change_rad",
+          "start_snap_m",
+          "goal_snap_m",
+          "compute_ms"
+        ],
+        "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+      },
+      "runs": 200,
+      "failures": 0,
+      "finding": "Map cells checked before the search ends. A* had a median of 12873 (middle half 4060 to 22324, 100 measured runs). It succeeded in 100 of 100 runs (95% interval 96.301% to 100%). Dijkstra had a median of 75899 (middle half 41417 to 101940, 100 measured runs). It succeeded in 100 of 100 runs (95% interval 96.301% to 100%). Across 100 matched routes, the estimated difference (A* minus Dijkstra) was -55921, with rank-biserial effect size -1. The paired test found a significant difference (p = 3.9559e-18)."
+    },
+    {
+      "template": "narrow-search",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "Does A* check fewer places in narrow aisles?",
+        "world": "coco_depot_v1",
+        "family": "planning",
+        "algorithms": [
+          {
+            "name": "astar"
+          },
+          {
+            "name": "dijkstra"
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "depot-narrow-30",
+          "version": 1
+        }
+      },
+      "metric": "expansions",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "87c562b72d3ec018",
+        "family": "planning",
+        "n_runs": 60,
+        "n_planned": 60,
+        "complete": true,
+        "digest": "2df1d0bd96951082adee00ff9f1c61e1db206387ed9762d3fd5bf69e20953630",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "expansions",
+            "label": "Expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "pushes",
+            "label": "Pushes",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Path length",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_cost",
+            "label": "Path cost",
+            "unit": "cost",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_steps",
+            "label": "Path steps",
+            "unit": "cells",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "min_clearance_m",
+            "label": "Minimum clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_clearance_m",
+            "label": "Mean clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "heading_change_rad",
+            "label": "Total heading change",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "start_snap_m",
+            "label": "Start snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "goal_snap_m",
+            "label": "Goal snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "astar",
+            "n": 30,
+            "successes": 30,
+            "success": {
+              "rate": 1,
+              "low": 0.8864866068260312,
+              "high": 1
+            },
+            "status": {
+              "found": 30
+            },
+            "metrics": {
+              "expansions": {
+                "n": 30,
+                "median": 9523.5,
+                "q1": 6034.25,
+                "q3": 15864,
+                "iqr": 9829.75,
+                "min": 103,
+                "max": 45847,
+                "timing": false
+              },
+              "pushes": {
+                "n": 30,
+                "median": 10475,
+                "q1": 6822.5,
+                "q3": 16697.75,
+                "iqr": 9875.25,
+                "min": 316,
+                "max": 46811,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 38.43650070512059,
+                "q1": 29.11751442127222,
+                "q3": 44.36388706585825,
+                "iqr": 15.246372644586032,
+                "min": 10.282842712474618,
+                "max": 51.02914139223991,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 30,
+                "median": 387.16771067285123,
+                "q1": 294.6159373446744,
+                "q3": 448.29450351397435,
+                "iqr": 153.67856616929993,
+                "min": 102.82842712474618,
+                "max": 514.0690313625933,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 30,
+                "median": 335.5,
+                "q1": 270,
+                "q3": 412.25,
+                "iqr": 142.25,
+                "min": 102,
+                "max": 461,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.25,
+                "q1": 0.15000000000000002,
+                "q3": 0.25,
+                "iqr": 0.09999999999999998,
+                "min": 0.15000000000000002,
+                "max": 0.55,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 0.7278768865027085,
+                "q1": 0.5031133711136871,
+                "q3": 1.0066971339858468,
+                "iqr": 0.5035837628721597,
+                "min": 0.4254336879797034,
+                "max": 3.420141222427132,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 16.886060513045916,
+                "q1": 12.566370614360144,
+                "q3": 22.187498115979974,
+                "iqr": 9.62112750161983,
+                "min": 0.7853981633974572,
+                "max": 32.20132469929648,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 166.63290548603982,
+                "q1": 91.73622127855197,
+                "q3": 253.23255901457742,
+                "iqr": 161.49633773602545,
+                "min": 2.3872259771451354,
+                "max": 746.1526480037719,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "dijkstra",
+            "n": 30,
+            "successes": 30,
+            "success": {
+              "rate": 1,
+              "low": 0.8864866068260312,
+              "high": 1
+            },
+            "status": {
+              "found": 30
+            },
+            "metrics": {
+              "expansions": {
+                "n": 30,
+                "median": 89111,
+                "q1": 65985.75,
+                "q3": 100120.5,
+                "iqr": 34134.75,
+                "min": 6003,
+                "max": 118650,
+                "timing": false
+              },
+              "pushes": {
+                "n": 30,
+                "median": 89642,
+                "q1": 66590.5,
+                "q3": 100496.5,
+                "iqr": 33906,
+                "min": 6217,
+                "max": 118748,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 38.43650070512058,
+                "q1": 29.11751442127222,
+                "q3": 44.36388706585825,
+                "iqr": 15.246372644586032,
+                "min": 10.282842712474618,
+                "max": 51.02914139223991,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 30,
+                "median": 387.1677106728512,
+                "q1": 294.6159373446744,
+                "q3": 448.29450351397435,
+                "iqr": 153.67856616929993,
+                "min": 102.82842712474618,
+                "max": 514.0690313625933,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 30,
+                "median": 335.5,
+                "q1": 270,
+                "q3": 412.25,
+                "iqr": 142.25,
+                "min": 102,
+                "max": 461,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.25,
+                "q1": 0.15000000000000002,
+                "q3": 0.25,
+                "iqr": 0.09999999999999998,
+                "min": 0.15000000000000002,
+                "max": 0.55,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 0.7308033586338019,
+                "q1": 0.46791720891609667,
+                "q3": 1.0752929674398186,
+                "iqr": 0.6073757585237219,
+                "min": 0.36309859089912727,
+                "max": 3.0800325967999616,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 15.70796326795107,
+                "q1": 10.995574287564569,
+                "q3": 21.99114857513018,
+                "iqr": 10.99557428756561,
+                "min": 0.7853981633974483,
+                "max": 29.84513020910485,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 1024.1393530159257,
+                "q1": 766.9326825125609,
+                "q3": 1167.4098227667855,
+                "iqr": 400.47714025422465,
+                "min": 65.0618729996495,
+                "max": 1366.0522479913197,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "astar",
+            "b": "dijkstra",
+            "n_shared": 30,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 30,
+              "n_excluded": 0,
+              "a_only": 0,
+              "b_only": 0,
+              "risk_difference": 0,
+              "p": null,
+              "reason": "no discordant pairs: identical outcomes, test undefined",
+              "p_holm": null,
+              "verdict": "no test"
+            },
+            "metrics": {
+              "expansions": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -72713,
+                "w_plus": 0,
+                "w_minus": 465,
+                "p": 1.862645149230957e-9,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": -70479.5,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 1.862645149230957e-9,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 22,
+                "n_nonzero": 8,
+                "median_diff": 0,
+                "w_plus": 28.5,
+                "w_minus": 7.5,
+                "p": 0.1875,
+                "method": "exact",
+                "rank_biserial": 0.5833333333333334,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.1875,
+                "verdict": "no significant difference"
+              },
+              "path_cost": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 24,
+                "n_nonzero": 6,
+                "median_diff": 0,
+                "w_plus": 21,
+                "w_minus": 0,
+                "p": 0.03125,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.03125,
+                "verdict": "significant difference"
+              },
+              "min_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 30,
+                "n_nonzero": 0,
+                "median_diff": 0,
+                "w_plus": null,
+                "w_minus": null,
+                "p": null,
+                "method": null,
+                "rank_biserial": null,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "all paired differences are 0: no difference, test undefined",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "mean_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.016295027971481163,
+                "w_plus": 279,
+                "w_minus": 186,
+                "p": 0.3492113798856735,
+                "method": "exact",
+                "rank_biserial": 0.2,
+                "hodges_lehmann": 0.014845881193668586,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.3492113798856735,
+                "verdict": "no significant difference"
+              },
+              "heading_change_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 9.592326932761353e-14,
+                "w_plus": 278,
+                "w_minus": 187,
+                "p": 0.3571781851351261,
+                "method": "exact",
+                "rank_biserial": 0.1956989247311828,
+                "hodges_lehmann": 0.39269908169873924,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.3571781851351261,
+                "verdict": "no significant difference"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -804.5885265164543,
+                "w_plus": 0,
+                "w_minus": 465,
+                "p": 1.862645149230957e-9,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": -743.6844569747336,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": true,
+                "p_holm": 1.862645149230957e-9,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "depot-narrow-30",
+          "suite_version": 1
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "Does A* check fewer places in narrow aisles?",
+        "world": "coco_depot_v1",
+        "family": "planning",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "astar",
+            "name": "astar",
+            "label": "A*",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            }
+          },
+          {
+            "id": "dijkstra",
+            "name": "dijkstra",
+            "label": "Dijkstra",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "depot-narrow-30",
+          "version": 1
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 3000
+        },
+        "options": {},
+        "metrics": [
+          "expansions",
+          "pushes",
+          "path_length_m",
+          "path_cost",
+          "path_steps",
+          "min_clearance_m",
+          "mean_clearance_m",
+          "heading_change_rad",
+          "start_snap_m",
+          "goal_snap_m",
+          "compute_ms"
+        ],
+        "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+      },
+      "runs": 60,
+      "failures": 0,
+      "finding": "Map cells checked before the search ends. A* had a median of 9523.5 (middle half 6034.3 to 15864, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). Dijkstra had a median of 89111 (middle half 65986 to 100120, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). Across 30 matched routes, the estimated difference (A* minus Dijkstra) was -70480, with rank-biserial effect size -1. The paired test found a significant difference (p = 1.8626e-9)."
+    },
+    {
+      "template": "search-cost",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "Do A* and Dijkstra find paths with the same cost?",
+        "world": "coco_arena_v1",
+        "family": "planning",
+        "algorithms": [
+          {
+            "name": "astar"
+          },
+          {
+            "name": "dijkstra"
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "arena-nav-50",
+          "version": 1
+        }
+      },
+      "metric": "path_cost",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "30e153efa241b231",
+        "family": "planning",
+        "n_runs": 100,
+        "n_planned": 100,
+        "complete": true,
+        "digest": "aa39998dd37a51b5ec2739daee1fd12735d1086f3c58a0ac16b2e92e9d02fbd2",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "expansions",
+            "label": "Expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "pushes",
+            "label": "Pushes",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Path length",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_cost",
+            "label": "Path cost",
+            "unit": "cost",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_steps",
+            "label": "Path steps",
+            "unit": "cells",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "min_clearance_m",
+            "label": "Minimum clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_clearance_m",
+            "label": "Mean clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "heading_change_rad",
+            "label": "Total heading change",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "start_snap_m",
+            "label": "Start snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "goal_snap_m",
+            "label": "Goal snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "astar",
+            "n": 50,
+            "successes": 50,
+            "success": {
+              "rate": 1,
+              "low": 0.9286524008666414,
+              "high": 1
+            },
+            "status": {
+              "found": 50
+            },
+            "metrics": {
+              "expansions": {
+                "n": 50,
+                "median": 12105,
+                "q1": 3149.75,
+                "q3": 27623.5,
+                "iqr": 24473.75,
+                "min": 86,
+                "max": 77175,
+                "timing": false
+              },
+              "pushes": {
+                "n": 50,
+                "median": 13184,
+                "q1": 3653.5,
+                "q3": 28215,
+                "iqr": 24561.5,
+                "min": 377,
+                "max": 77905,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 50,
+                "median": 17.651828996322998,
+                "q1": 11.42769119345813,
+                "q3": 22.096766760743215,
+                "iqr": 10.669075567285084,
+                "min": 5.45121933088197,
+                "max": 30.74655121145943,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 50,
+                "median": 354.92951900807026,
+                "q1": 229.90809231867095,
+                "q3": 442.5702558497849,
+                "iqr": 212.66216353111398,
+                "min": 109.0243866176394,
+                "max": 620.4352627578354,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 50,
+                "median": 314.5,
+                "q1": 211.75,
+                "q3": 399,
+                "iqr": 187.25,
+                "min": 85,
+                "max": 552,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 50,
+                "median": 0.25,
+                "q1": 0.2,
+                "q3": 0.25,
+                "iqr": 0.04999999999999999,
+                "min": 0.10000000000000003,
+                "max": 0.5562257748298549,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 50,
+                "median": 0.46820575609143655,
+                "q1": 0.42128298584134277,
+                "q3": 0.5436427386946556,
+                "iqr": 0.12235975285331285,
+                "min": 0.32666216168326606,
+                "max": 0.9258803859583379,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 50,
+                "median": 17.278759594744663,
+                "q1": 12.762720155209031,
+                "q3": 26.310838473816602,
+                "iqr": 13.548118318607571,
+                "min": 3.9269908169881917,
+                "max": 43.98229715025873,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 50,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 50,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 50,
+                "median": 164.8401744896546,
+                "q1": 42.41035773884505,
+                "q3": 359.3882260029204,
+                "iqr": 316.97786826407537,
+                "min": 1.9670469919219613,
+                "max": 1061.8263770011254,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "dijkstra",
+            "n": 50,
+            "successes": 50,
+            "success": {
+              "rate": 1,
+              "low": 0.9286524008666414,
+              "high": 1
+            },
+            "status": {
+              "found": 50
+            },
+            "metrics": {
+              "expansions": {
+                "n": 50,
+                "median": 67902,
+                "q1": 41760.25,
+                "q3": 89086.25,
+                "iqr": 47326,
+                "min": 12647,
+                "max": 109997,
+                "timing": false
+              },
+              "pushes": {
+                "n": 50,
+                "median": 68350.5,
+                "q1": 42193.5,
+                "q3": 89461.5,
+                "iqr": 47268,
+                "min": 12926,
+                "max": 110076,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 50,
+                "median": 17.651828996322994,
+                "q1": 11.42769119345813,
+                "q3": 22.096766760743215,
+                "iqr": 10.669075567285084,
+                "min": 5.451219330881969,
+                "max": 30.74655121145943,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 50,
+                "median": 354.9295190080702,
+                "q1": 229.90809231867095,
+                "q3": 442.5702558497849,
+                "iqr": 212.66216353111398,
+                "min": 109.02438661763937,
+                "max": 620.4352627578354,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 50,
+                "median": 314.5,
+                "q1": 211.75,
+                "q3": 399,
+                "iqr": 187.25,
+                "min": 85,
+                "max": 552,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 50,
+                "median": 0.25,
+                "q1": 0.2,
+                "q3": 0.25,
+                "iqr": 0.04999999999999999,
+                "min": 0.10000000000000003,
+                "max": 0.38639610306789285,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 50,
+                "median": 0.48251669453817786,
+                "q1": 0.42137521812715795,
+                "q3": 0.6082182881079254,
+                "iqr": 0.1868430699807675,
+                "min": 0.3255856028306886,
+                "max": 0.9519898048091792,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 50,
+                "median": 14.529866022853412,
+                "q1": 7.2649330114268915,
+                "q3": 22.383847656829264,
+                "iqr": 15.118914645402374,
+                "min": 1.5707963267952962,
+                "max": 43.9822971502593,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 50,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 50,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 50,
+                "median": 702.6146344724111,
+                "q1": 413.7741272425046,
+                "q3": 920.4654697532533,
+                "iqr": 506.69134251074865,
+                "min": 128.11814999440685,
+                "max": 1177.0395960193127,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "astar",
+            "b": "dijkstra",
+            "n_shared": 50,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 50,
+              "n_excluded": 0,
+              "a_only": 0,
+              "b_only": 0,
+              "risk_difference": 0,
+              "p": null,
+              "reason": "no discordant pairs: identical outcomes, test undefined",
+              "p_holm": null,
+              "verdict": "no test"
+            },
+            "metrics": {
+              "expansions": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 50,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 50,
+                "median_diff": -49586,
+                "w_plus": 0,
+                "w_minus": 1275,
+                "p": 1.7763568394002505e-15,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": -47108.5,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 1.7763568394002505e-15,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 50,
+                "n_excluded": 0,
+                "n_zero": 30,
+                "n_nonzero": 20,
+                "median_diff": 0,
+                "w_plus": 186,
+                "w_minus": 24,
+                "p": 0.00107574462890625,
+                "method": "exact",
+                "rank_biserial": 0.7714285714285715,
+                "hodges_lehmann": 4.440892098500626e-16,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.00107574462890625,
+                "verdict": "significant difference"
+              },
+              "path_cost": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 50,
+                "n_excluded": 0,
+                "n_zero": 35,
+                "n_nonzero": 15,
+                "median_diff": 0,
+                "w_plus": 120,
+                "w_minus": 0,
+                "p": 0.00006103515625,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 1.4210854715202004e-14,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.00006103515625,
+                "verdict": "significant difference"
+              },
+              "min_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 50,
+                "n_excluded": 0,
+                "n_zero": 45,
+                "n_nonzero": 5,
+                "median_diff": 0,
+                "w_plus": 5,
+                "w_minus": 10,
+                "p": null,
+                "method": null,
+                "rank_biserial": -0.3333333333333333,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "too few non-zero pairs for a test (5 < 6)",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "mean_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 50,
+                "n_excluded": 0,
+                "n_zero": 1,
+                "n_nonzero": 49,
+                "median_diff": -0.0021018963616006303,
+                "w_plus": 518,
+                "w_minus": 707,
+                "p": 0.3529225223167778,
+                "method": "exact",
+                "rank_biserial": -0.15428571428571428,
+                "hodges_lehmann": -0.00492889794762888,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.3529225223167778,
+                "verdict": "no significant difference"
+              },
+              "heading_change_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 50,
+                "n_excluded": 0,
+                "n_zero": 1,
+                "n_nonzero": 49,
+                "median_diff": 3.1415926535897425,
+                "w_plus": 978,
+                "w_minus": 247,
+                "p": 0.00016722716564743223,
+                "method": "exact",
+                "rank_biserial": 0.5967346938775511,
+                "hodges_lehmann": 3.534291735288651,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.00016722716564743223,
+                "verdict": "significant difference"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 50,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 50,
+                "median_diff": -425.2770330349449,
+                "w_plus": 0,
+                "w_minus": 1275,
+                "p": 1.7763568394002505e-15,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": -408.65595603827387,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": true,
+                "p_holm": 1.7763568394002505e-15,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "arena-nav-50",
+          "suite_version": 1
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "Do A* and Dijkstra find paths with the same cost?",
+        "world": "coco_arena_v1",
+        "family": "planning",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "astar",
+            "name": "astar",
+            "label": "A*",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            }
+          },
+          {
+            "id": "dijkstra",
+            "name": "dijkstra",
+            "label": "Dijkstra",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "arena-nav-50",
+          "version": 1
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 3000
+        },
+        "options": {},
+        "metrics": [
+          "expansions",
+          "pushes",
+          "path_length_m",
+          "path_cost",
+          "path_steps",
+          "min_clearance_m",
+          "mean_clearance_m",
+          "heading_change_rad",
+          "start_snap_m",
+          "goal_snap_m",
+          "compute_ms"
+        ],
+        "world_sha256": "87f5d88f40af39bc98bc0b9cfac5dd2ce1686370fcca7aec8d171ff0181290f0"
+      },
+      "runs": 100,
+      "failures": 0,
+      "finding": "Path cost combines distance and how close the route passes to obstacles. A* had a median of 354.93 (middle half 229.91 to 442.57, 50 measured runs). It succeeded in 50 of 50 runs (95% interval 92.865% to 100%). Dijkstra had a median of 354.93 (middle half 229.91 to 442.57, 50 measured runs). It succeeded in 50 of 50 runs (95% interval 92.865% to 100%). Across 50 matched routes, the estimated difference (A* minus Dijkstra) was 1.4211e-14, with rank-biserial effect size 1. The paired test found a significant difference (p = 0.000061035)."
+    },
+    {
+      "template": "any-angle",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "Does Theta* find shorter paths than A*?",
+        "world": "coco_depot_v1",
+        "family": "planning",
+        "algorithms": [
+          {
+            "name": "theta_star"
+          },
+          {
+            "name": "astar"
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "depot-narrow-30",
+          "version": 1
+        }
+      },
+      "metric": "path_length_m",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "441162dbf9645f90",
+        "family": "planning",
+        "n_runs": 60,
+        "n_planned": 60,
+        "complete": true,
+        "digest": "4d38a79ade57603b7af7a13f294216ae372957358e75c26bdf41962ec488919e",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "expansions",
+            "label": "Expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "pushes",
+            "label": "Pushes",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Path length",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_cost",
+            "label": "Path cost",
+            "unit": "cost",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_steps",
+            "label": "Path steps",
+            "unit": "cells",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "min_clearance_m",
+            "label": "Minimum clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_clearance_m",
+            "label": "Mean clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "heading_change_rad",
+            "label": "Total heading change",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "start_snap_m",
+            "label": "Start snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "goal_snap_m",
+            "label": "Goal snap",
+            "unit": "m",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "theta_star",
+            "n": 30,
+            "successes": 30,
+            "success": {
+              "rate": 1,
+              "low": 0.8864866068260312,
+              "high": 1
+            },
+            "status": {
+              "found": 30
+            },
+            "metrics": {
+              "expansions": {
+                "n": 30,
+                "median": 15812.5,
+                "q1": 7568.25,
+                "q3": 28512.5,
+                "iqr": 20944.25,
+                "min": 103,
+                "max": 59631,
+                "timing": false
+              },
+              "pushes": {
+                "n": 0,
+                "median": null,
+                "q1": null,
+                "q3": null,
+                "iqr": null,
+                "min": null,
+                "max": null,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 36.625416254744685,
+                "q1": 27.88494546874729,
+                "q3": 43.95961713236154,
+                "iqr": 16.074671663614247,
+                "min": 10.201960595885481,
+                "max": 48.4727162546789,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 0,
+                "median": null,
+                "q1": null,
+                "q3": null,
+                "iqr": null,
+                "min": null,
+                "max": null,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 30,
+                "median": 11,
+                "q1": 8,
+                "q3": 14,
+                "iqr": 6,
+                "min": 1,
+                "max": 57,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.03284271247461906,
+                "q1": 0.03284271247461906,
+                "q3": 0.050000000000000044,
+                "iqr": 0.017157287525380982,
+                "min": 0.03284271247461906,
+                "max": 0.55,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 0.7955747042992178,
+                "q1": 0.4953328203472639,
+                "q3": 1.1729256170646432,
+                "iqr": 0.6775927967173793,
+                "min": 0.31082948939509464,
+                "max": 2.6579769167866147,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 6.383919606583813,
+                "q1": 4.7697068099888895,
+                "q3": 8.706279222540605,
+                "iqr": 3.9365724125517154,
+                "min": 0,
+                "max": 17.32404495146953,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 1014.1227535204962,
+                "q1": 362.94187378371134,
+                "q3": 2218.4602620109217,
+                "iqr": 1855.5183882272104,
+                "min": 4.214174987282604,
+                "max": 5588.684080983512,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "astar",
+            "n": 30,
+            "successes": 30,
+            "success": {
+              "rate": 1,
+              "low": 0.8864866068260312,
+              "high": 1
+            },
+            "status": {
+              "found": 30
+            },
+            "metrics": {
+              "expansions": {
+                "n": 30,
+                "median": 9523.5,
+                "q1": 6034.25,
+                "q3": 15864,
+                "iqr": 9829.75,
+                "min": 103,
+                "max": 45847,
+                "timing": false
+              },
+              "pushes": {
+                "n": 30,
+                "median": 10475,
+                "q1": 6822.5,
+                "q3": 16697.75,
+                "iqr": 9875.25,
+                "min": 316,
+                "max": 46811,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 38.43650070512059,
+                "q1": 29.11751442127222,
+                "q3": 44.36388706585825,
+                "iqr": 15.246372644586032,
+                "min": 10.282842712474618,
+                "max": 51.02914139223991,
+                "timing": false
+              },
+              "path_cost": {
+                "n": 30,
+                "median": 387.16771067285123,
+                "q1": 294.6159373446744,
+                "q3": 448.29450351397435,
+                "iqr": 153.67856616929993,
+                "min": 102.82842712474618,
+                "max": 514.0690313625933,
+                "timing": false
+              },
+              "path_steps": {
+                "n": 30,
+                "median": 335.5,
+                "q1": 270,
+                "q3": 412.25,
+                "iqr": 142.25,
+                "min": 102,
+                "max": 461,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.25,
+                "q1": 0.15000000000000002,
+                "q3": 0.25,
+                "iqr": 0.09999999999999998,
+                "min": 0.15000000000000002,
+                "max": 0.55,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 0.7278768865027085,
+                "q1": 0.5031133711136871,
+                "q3": 1.0066971339858468,
+                "iqr": 0.5035837628721597,
+                "min": 0.4254336879797034,
+                "max": 3.420141222427132,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 16.886060513045916,
+                "q1": 12.566370614360144,
+                "q3": 22.187498115979974,
+                "iqr": 9.62112750161983,
+                "min": 0.7853981633974572,
+                "max": 32.20132469929648,
+                "timing": false
+              },
+              "start_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "goal_snap_m": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 213.11439803685062,
+                "q1": 133.13877227483317,
+                "q3": 344.39373850182164,
+                "iqr": 211.25496622698847,
+                "min": 3.142641973681748,
+                "max": 1076.407742977608,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "theta_star",
+            "b": "astar",
+            "n_shared": 30,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 30,
+              "n_excluded": 0,
+              "a_only": 0,
+              "b_only": 0,
+              "risk_difference": 0,
+              "p": null,
+              "reason": "no discordant pairs: identical outcomes, test undefined",
+              "p_holm": null,
+              "verdict": "no test"
+            },
+            "metrics": {
+              "expansions": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 1,
+                "n_nonzero": 29,
+                "median_diff": 4063.5,
+                "w_plus": 408,
+                "w_minus": 27,
+                "p": 0.000004697591066360474,
+                "method": "exact",
+                "rank_biserial": 0.8758620689655172,
+                "hodges_lehmann": 5257.5,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.000004697591066360474,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -1.2603317850182023,
+                "w_plus": 2,
+                "w_minus": 463,
+                "p": 5.587935447692871e-9,
+                "method": "exact",
+                "rank_biserial": -0.9913978494623656,
+                "hodges_lehmann": -1.292718974984254,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 5.587935447692871e-9,
+                "verdict": "significant difference"
+              },
+              "path_cost": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 0,
+                "n_excluded": 30,
+                "n_zero": 0,
+                "n_nonzero": 0,
+                "median_diff": null,
+                "w_plus": null,
+                "w_minus": null,
+                "p": null,
+                "method": null,
+                "rank_biserial": null,
+                "hodges_lehmann": null,
+                "hl_method": null,
+                "reason": "no pairs",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "min_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 1,
+                "n_nonzero": 29,
+                "median_diff": -0.19999999999999996,
+                "w_plus": 0,
+                "w_minus": 435,
+                "p": 3.725290298461914e-9,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": -0.16715728752538095,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 3.725290298461914e-9,
+                "verdict": "significant difference"
+              },
+              "mean_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -0.014970850792099866,
+                "w_plus": 251,
+                "w_minus": 214,
+                "p": 0.7151329666376114,
+                "method": "exact",
+                "rank_biserial": 0.07956989247311828,
+                "hodges_lehmann": 0.009416741032347964,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.7151329666376114,
+                "verdict": "no significant difference"
+              },
+              "heading_change_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -9.264018724020506,
+                "w_plus": 0,
+                "w_minus": 465,
+                "p": 1.862645149230957e-9,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": -9.799313611820912,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 1.862645149230957e-9,
+                "verdict": "significant difference"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 688.3210414671339,
+                "w_plus": 465,
+                "w_minus": 0,
+                "p": 1.862645149230957e-9,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 1074.0290195099078,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": true,
+                "p_holm": 1.862645149230957e-9,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "depot-narrow-30",
+          "suite_version": 1
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "Does Theta* find shorter paths than A*?",
+        "world": "coco_depot_v1",
+        "family": "planning",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "theta_star",
+            "name": "theta_star",
+            "label": "Lazy Theta* (G. Anil)",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            },
+            "api": 1,
+            "code_sha256": "ca3a6d9b8b769800706ab927a3bf747c7ed68529816a3131e1500e156eeb4cfd"
+          },
+          {
+            "id": "astar",
+            "name": "astar",
+            "label": "A*",
+            "params": {
+              "inflation_radius": 0.5,
+              "cost_scaling_factor": 10,
+              "robot_radius": 0.25,
+              "cost_weight": 2,
+              "connectivity": 8
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "depot-narrow-30",
+          "version": 1
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 3000
+        },
+        "options": {},
+        "metrics": [
+          "expansions",
+          "pushes",
+          "path_length_m",
+          "path_cost",
+          "path_steps",
+          "min_clearance_m",
+          "mean_clearance_m",
+          "heading_change_rad",
+          "start_snap_m",
+          "goal_snap_m",
+          "compute_ms"
+        ],
+        "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+      },
+      "runs": 60,
+      "failures": 0,
+      "finding": "Length of the route in metres. Lazy Theta* (G. Anil) had a median of 36.625 (middle half 27.885 to 43.96, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). A* had a median of 38.437 (middle half 29.118 to 44.364, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). Across 30 matched routes, the estimated difference (Lazy Theta* (G. Anil) minus A*) was -1.2927, with rank-biserial effect size -0.9914. The paired test found a significant difference (p = 5.5879e-9)."
+    },
+    {
+      "template": "forklift-contacts",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "Which steering method makes fewer contacts near forklifts?",
+        "world": "coco_depot_v1",
+        "family": "control",
+        "algorithms": [
+          {
+            "name": "dwa"
+          },
+          {
+            "name": "rpp"
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "ctrl-dynamic-30",
+          "version": 1
+        },
+        "limits": {
+          "max_ticks": 1500
+        }
+      },
+      "metric": "contacts",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "1a4667c12af79096",
+        "family": "control",
+        "n_runs": 60,
+        "n_planned": 60,
+        "complete": true,
+        "digest": "ea083b34fb177e2328728029d5e90306c1e55446e1404fe3d1fb6a1b613fb29f",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "time_s",
+            "label": "Time to goal or end",
+            "unit": "s",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "ticks",
+            "label": "Ticks",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Distance driven",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "min_clearance_m",
+            "label": "Minimum clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_clearance_m",
+            "label": "Mean clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "heading_change_rad",
+            "label": "Total heading change",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "contacts",
+            "label": "Contacts",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "expansions",
+            "label": "Global planner expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "plans",
+            "label": "Plans made",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "final_goal_distance_m",
+            "label": "Final distance to goal",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "dwa",
+            "n": 30,
+            "successes": 13,
+            "success": {
+              "rate": 0.43333333333333335,
+              "low": 0.2737748557646652,
+              "high": 0.6080269299918639
+            },
+            "status": {
+              "failed_to_make_progress": 10,
+              "succeeded": 13,
+              "timeout": 2,
+              "no_valid_control": 5
+            },
+            "metrics": {
+              "time_s": {
+                "n": 30,
+                "median": 44.550000000000004,
+                "q1": 35.800000000000004,
+                "q3": 103.47500000000001,
+                "iqr": 67.67500000000001,
+                "min": 5.1000000000000005,
+                "max": 150,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 445.5,
+                "q1": 358,
+                "q3": 1034.75,
+                "iqr": 676.75,
+                "min": 51,
+                "max": 1500,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 11.681943796181415,
+                "q1": 8.461032853461129,
+                "q3": 29.466069383789495,
+                "iqr": 21.00503653032837,
+                "min": 0,
+                "max": 44.447482130925245,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.14055512754639896,
+                "q1": 0.096227766016838,
+                "q3": 1.8136109034580183,
+                "iqr": 1.7173831374411803,
+                "min": 0.06284271247461906,
+                "max": 4.380000000000001,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 1.9866516742316742,
+                "q1": 1.0527468185007636,
+                "q3": 3.419353593721998,
+                "iqr": 2.3666067752212343,
+                "min": 0.41520016986869934,
+                "max": 4.56782003169219,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 4.0736926339999835,
+                "q1": 2.7373816652062515,
+                "q3": 5.683870580000007,
+                "iqr": 2.9464889147937554,
+                "min": 0.6111999999999975,
+                "max": 11.482800149999978,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 1,
+                "iqr": 1,
+                "min": 0,
+                "max": 4,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 7516,
+                "q1": 1567,
+                "q3": 16934.5,
+                "iqr": 15367.5,
+                "min": 81,
+                "max": 77441,
+                "timing": false
+              },
+              "plans": {
+                "n": 30,
+                "median": 1,
+                "q1": 1,
+                "q3": 1,
+                "iqr": 0,
+                "min": 1,
+                "max": 1,
+                "timing": false
+              },
+              "final_goal_distance_m": {
+                "n": 30,
+                "median": 7.326222822837754,
+                "q1": 0.24820449241275316,
+                "q3": 17.900569084219534,
+                "iqr": 17.65236459180678,
+                "min": 0.24127459009661137,
+                "max": 38.30396815230355,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 31368.985255016014,
+                "q1": 20827.682105009444,
+                "q3": 59056.78272350633,
+                "iqr": 38229.10061849689,
+                "min": 2658.732192008756,
+                "max": 108377.48065503547,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "rpp",
+            "n": 30,
+            "successes": 12,
+            "success": {
+              "rate": 0.4,
+              "low": 0.24590628116801852,
+              "high": 0.5767963974667752
+            },
+            "status": {
+              "no_valid_control": 18,
+              "succeeded": 12
+            },
+            "metrics": {
+              "time_s": {
+                "n": 30,
+                "median": 37.5,
+                "q1": 30.200000000000003,
+                "q3": 74.30000000000001,
+                "iqr": 44.10000000000001,
+                "min": 5.1000000000000005,
+                "max": 113.60000000000001,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 375,
+                "q1": 302,
+                "q3": 743,
+                "iqr": 441,
+                "min": 51,
+                "max": 1136,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 10.775349309485183,
+                "q1": 8.747938743284912,
+                "q3": 21.396214121848814,
+                "iqr": 12.648275378563902,
+                "min": 1.0236795662583509,
+                "max": 33.27810894984568,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.14055512754639896,
+                "q1": 0.096227766016838,
+                "q3": 1.8331222920256962,
+                "iqr": 1.7368945260088582,
+                "min": 0.06284271247461906,
+                "max": 3.0449655434629017,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 2.206531058690824,
+                "q1": 1.006421757611385,
+                "q3": 3.048056436893266,
+                "iqr": 2.0416346792818807,
+                "min": 0.46097628179263195,
+                "max": 4.682877194585102,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 3.4347229817816616,
+                "q1": 2.373333948045731,
+                "q3": 4.319491052542523,
+                "iqr": 1.9461571044967925,
+                "min": 0.781447729546755,
+                "max": 10.994554511431074,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 3,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 7516,
+                "q1": 1567,
+                "q3": 16934.5,
+                "iqr": 15367.5,
+                "min": 81,
+                "max": 77441,
+                "timing": false
+              },
+              "plans": {
+                "n": 30,
+                "median": 1,
+                "q1": 1,
+                "q3": 1,
+                "iqr": 0,
+                "min": 1,
+                "max": 1,
+                "timing": false
+              },
+              "final_goal_distance_m": {
+                "n": 30,
+                "median": 11.285192064735075,
+                "q1": 0.24463785133953414,
+                "q3": 20.794438929244517,
+                "iqr": 20.549801077904984,
+                "min": 0.23976486128846097,
+                "max": 39.32306214599718,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 8437.661169969942,
+                "q1": 5975.18046348705,
+                "q3": 13608.075212250696,
+                "iqr": 7632.894748763647,
+                "min": 689.2972049536183,
+                "max": 25642.50140998047,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "dwa",
+            "b": "rpp",
+            "n_shared": 30,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 30,
+              "n_excluded": 0,
+              "a_only": 3,
+              "b_only": 2,
+              "risk_difference": 0.03333333333333333,
+              "p": 1,
+              "reason": null,
+              "p_holm": 1,
+              "verdict": "no significant difference"
+            },
+            "metrics": {
+              "time_s": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 2,
+                "n_nonzero": 28,
+                "median_diff": 3.6500000000000004,
+                "w_plus": 301,
+                "w_minus": 105,
+                "p": 0.02433859556913376,
+                "method": "exact",
+                "rank_biserial": 0.4827586206896552,
+                "hodges_lehmann": 5.600000000000001,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.02433859556913376,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.126027443820651,
+                "w_plus": 369,
+                "w_minus": 96,
+                "p": 0.003954235464334488,
+                "method": "exact",
+                "rank_biserial": 0.5870967741935483,
+                "hodges_lehmann": 0.18783844214698142,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.003954235464334488,
+                "verdict": "significant difference"
+              },
+              "min_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 16,
+                "n_nonzero": 14,
+                "median_diff": 0,
+                "w_plus": 45,
+                "w_minus": 60,
+                "p": 0.662109375,
+                "method": "exact",
+                "rank_biserial": -0.14285714285714285,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.662109375,
+                "verdict": "no significant difference"
+              },
+              "mean_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -0.0012810365427793347,
+                "w_plus": 263,
+                "w_minus": 202,
+                "p": 0.5391066092997789,
+                "method": "exact",
+                "rank_biserial": 0.13118279569892474,
+                "hodges_lehmann": 0.10588820483607453,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.5391066092997789,
+                "verdict": "no significant difference"
+              },
+              "heading_change_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.5467840827138197,
+                "w_plus": 409,
+                "w_minus": 56,
+                "p": 0.00010727159678936005,
+                "method": "exact",
+                "rank_biserial": 0.7591397849462366,
+                "hodges_lehmann": 0.6148028194080777,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.00010727159678936005,
+                "verdict": "significant difference"
+              },
+              "contacts": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 22,
+                "n_nonzero": 8,
+                "median_diff": 0,
+                "w_plus": 36,
+                "w_minus": 0,
+                "p": 0.0078125,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.0078125,
+                "verdict": "significant difference"
+              },
+              "final_goal_distance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -0.12898541155573007,
+                "w_plus": 96,
+                "w_minus": 369,
+                "p": 0.003953991457819939,
+                "method": "exact",
+                "rank_biserial": -0.5870967741935483,
+                "hodges_lehmann": -0.20161642592614726,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.003953991457819939,
+                "verdict": "significant difference"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 24726.57513053855,
+                "w_plus": 447,
+                "w_minus": 18,
+                "p": 4.7124922275543213e-7,
+                "method": "exact",
+                "rank_biserial": 0.9225806451612903,
+                "hodges_lehmann": 26680.028570030117,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": true,
+                "p_holm": 4.7124922275543213e-7,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "ctrl-dynamic-30",
+          "suite_version": 1
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "Which steering method makes fewer contacts near forklifts?",
+        "world": "coco_depot_v1",
+        "family": "control",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "dwa",
+            "name": "dwa",
+            "label": "DWA",
+            "params": {
+              "planner": "astar",
+              "window.robot_radius": 0.25,
+              "window.inflation_radius": 0.5,
+              "window.cost_scaling_factor": 65,
+              "dwa.v_max": 0.3,
+              "dwa.w_max": 1,
+              "dwa.acc_x": 3,
+              "dwa.decel_x": -2.5,
+              "dwa.acc_theta": 3.2,
+              "dwa.period": 0.1,
+              "dwa.vx_samples": 11,
+              "dwa.vtheta_samples": 21,
+              "dwa.sim_time": 1.5,
+              "dwa.forward_point_distance": 0.1,
+              "dwa.scales": [
+                8,
+                32,
+                24,
+                32,
+                24
+              ]
+            }
+          },
+          {
+            "id": "rpp",
+            "name": "rpp",
+            "label": "Regulated Pure Pursuit",
+            "params": {
+              "planner": "astar",
+              "window.robot_radius": 0.25,
+              "window.inflation_radius": 0.5,
+              "window.cost_scaling_factor": 65,
+              "rpp.desired_linear_vel": 0.3,
+              "rpp.lookahead_dist": 0.6,
+              "rpp.rotate_to_heading_angular_vel": 1,
+              "rpp.rotate_to_heading_min_angle": 0.785,
+              "rpp.max_angular_accel": 3.2,
+              "rpp.regulated_linear_scaling_min_radius": 0.9,
+              "rpp.regulated_linear_scaling_min_speed": 0.25,
+              "rpp.approach_velocity_scaling_dist": 0.6,
+              "rpp.min_approach_linear_velocity": 0.05,
+              "rpp.max_allowed_time_to_collision_up_to_carrot": 1
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "ctrl-dynamic-30",
+          "version": 1
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 1500
+        },
+        "options": {},
+        "metrics": [
+          "time_s",
+          "ticks",
+          "path_length_m",
+          "min_clearance_m",
+          "mean_clearance_m",
+          "heading_change_rad",
+          "contacts",
+          "expansions",
+          "plans",
+          "final_goal_distance_m",
+          "compute_ms"
+        ],
+        "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+      },
+      "runs": 60,
+      "failures": 35,
+      "finding": "Number of contacts per drive on the moving-obstacle course. DWA had a median of 0 (middle half 0 to 1, 30 measured runs). It succeeded in 13 of 30 runs (95% interval 27.377% to 60.803%). Regulated Pure Pursuit had a median of 0 (middle half 0 to 0, 30 measured runs). It succeeded in 12 of 30 runs (95% interval 24.591% to 57.68%). Across 30 matched routes, the estimated difference (DWA minus Regulated Pure Pursuit) was 0, with rank-biserial effect size 1. The paired test found a significant difference (p = 0.0078125)."
+    },
+    {
+      "template": "corner-time",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "How long do drives last around corners?",
+        "world": "coco_depot_v1",
+        "family": "control",
+        "algorithms": [
+          {
+            "name": "dwa"
+          },
+          {
+            "name": "rpp"
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "ctrl-corners-30",
+          "version": 1
+        },
+        "limits": {
+          "max_ticks": 1500
+        }
+      },
+      "metric": "time_s",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "a922124b80993325",
+        "family": "control",
+        "n_runs": 60,
+        "n_planned": 60,
+        "complete": true,
+        "digest": "f25aa9b4b31c361ac697f4c9284e5cfca0552359b26159df0e23171f54852a2b",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "time_s",
+            "label": "Time to goal or end",
+            "unit": "s",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "ticks",
+            "label": "Ticks",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Distance driven",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "min_clearance_m",
+            "label": "Minimum clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_clearance_m",
+            "label": "Mean clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "heading_change_rad",
+            "label": "Total heading change",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "contacts",
+            "label": "Contacts",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "expansions",
+            "label": "Global planner expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "plans",
+            "label": "Plans made",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "final_goal_distance_m",
+            "label": "Final distance to goal",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "dwa",
+            "n": 30,
+            "successes": 27,
+            "success": {
+              "rate": 0.9,
+              "low": 0.7437891742081593,
+              "high": 0.9654001112526658
+            },
+            "status": {
+              "succeeded": 27,
+              "failed_to_make_progress": 2,
+              "no_valid_control": 1
+            },
+            "metrics": {
+              "time_s": {
+                "n": 30,
+                "median": 74.05000000000001,
+                "q1": 62.325,
+                "q3": 88.075,
+                "iqr": 25.75,
+                "min": 23.200000000000003,
+                "max": 97.7,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 740.5,
+                "q1": 623.25,
+                "q3": 880.75,
+                "iqr": 257.5,
+                "min": 232,
+                "max": 977,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 21.813098894936772,
+                "q1": 17.672918077268204,
+                "q3": 25.84893402883952,
+                "iqr": 8.176015951571316,
+                "min": 2.661974721555267,
+                "max": 28.595230659544324,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.11839144678161848,
+                "q1": 0.096227766016838,
+                "q3": 0.14055512754639896,
+                "iqr": 0.04432736152956096,
+                "min": 0.06284271247461906,
+                "max": 0.4203124237432849,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 1.0369137466894522,
+                "q1": 0.5038118056639377,
+                "q3": 2.2693094025486698,
+                "iqr": 1.7654975968847322,
+                "min": 0.18000000000000002,
+                "max": 3.361523996106789,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 6.119317667895085,
+                "q1": 5.438876777499921,
+                "q3": 7.573130000000001,
+                "iqr": 2.13425322250008,
+                "min": 2.7529840308736278,
+                "max": 9.858133439999985,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 6049.5,
+                "q1": 2840.5,
+                "q3": 8494.75,
+                "iqr": 5654.25,
+                "min": 463,
+                "max": 25051,
+                "timing": false
+              },
+              "plans": {
+                "n": 30,
+                "median": 1,
+                "q1": 1,
+                "q3": 1,
+                "iqr": 0,
+                "min": 1,
+                "max": 1,
+                "timing": false
+              },
+              "final_goal_distance_m": {
+                "n": 30,
+                "median": 0.2450651889951419,
+                "q1": 0.2428878070832655,
+                "q3": 0.2487097984565757,
+                "iqr": 0.005821991373310215,
+                "min": 0.23829149212831857,
+                "max": 9.10811915827191,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 23358.657545497408,
+                "q1": 20185.81093600369,
+                "q3": 27975.50399423926,
+                "iqr": 7789.693058235571,
+                "min": 7083.66639300948,
+                "max": 32199.408904009033,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "rpp",
+            "n": 30,
+            "successes": 18,
+            "success": {
+              "rate": 0.6,
+              "low": 0.42320360253322475,
+              "high": 0.7540937188319815
+            },
+            "status": {
+              "succeeded": 18,
+              "no_valid_control": 12
+            },
+            "metrics": {
+              "time_s": {
+                "n": 30,
+                "median": 59.300000000000004,
+                "q1": 28.825000000000003,
+                "q3": 82.47500000000001,
+                "iqr": 53.650000000000006,
+                "min": 2.3000000000000003,
+                "max": 98.2,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 593,
+                "q1": 288.25,
+                "q3": 824.75,
+                "iqr": 536.5,
+                "min": 23,
+                "max": 982,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 17.34061488917539,
+                "q1": 8.02656035935684,
+                "q3": 23.890345374300832,
+                "iqr": 15.863785014943993,
+                "min": 0,
+                "max": 28.567356693188355,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.14055512754639896,
+                "q1": 0.096227766016838,
+                "q3": 0.18000000000000002,
+                "iqr": 0.08377223398316203,
+                "min": 0.06284271247461906,
+                "max": 0.4203124237432849,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 1.0336241249516485,
+                "q1": 0.4828304322632173,
+                "q3": 2.259126157618627,
+                "iqr": 1.7762957253554095,
+                "min": 0.18000000000000002,
+                "max": 3.3621301753648396,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 4.856408808594641,
+                "q1": 2.927287347425101,
+                "q3": 5.863812685503424,
+                "iqr": 2.936525338078323,
+                "min": 0.5751521966204365,
+                "max": 7.3787389608347755,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 6049.5,
+                "q1": 2840.5,
+                "q3": 8494.75,
+                "iqr": 5654.25,
+                "min": 463,
+                "max": 25051,
+                "timing": false
+              },
+              "plans": {
+                "n": 30,
+                "median": 1,
+                "q1": 1,
+                "q3": 1,
+                "iqr": 0,
+                "min": 1,
+                "max": 1,
+                "timing": false
+              },
+              "final_goal_distance_m": {
+                "n": 30,
+                "median": 0.24503682810185617,
+                "q1": 0.24377372076641843,
+                "q3": 8.315050213936226,
+                "iqr": 8.071276493169808,
+                "min": 0.23893365499815544,
+                "max": 20.168529307736765,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 6699.198132992024,
+                "q1": 3315.3798587591155,
+                "q3": 10667.396856239066,
+                "iqr": 7352.01699747995,
+                "min": 315.50910702208057,
+                "max": 12871.088574000169,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "dwa",
+            "b": "rpp",
+            "n_shared": 30,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 30,
+              "n_excluded": 0,
+              "a_only": 10,
+              "b_only": 1,
+              "risk_difference": 0.3,
+              "p": 0.01171875,
+              "reason": null,
+              "p_holm": 0.01171875,
+              "verdict": "significant difference"
+            },
+            "metrics": {
+              "time_s": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 1,
+                "n_nonzero": 29,
+                "median_diff": 1.0499999999999972,
+                "w_plus": 340,
+                "w_minus": 95,
+                "p": 0.006795845925807953,
+                "method": "exact",
+                "rank_biserial": 0.5632183908045977,
+                "hodges_lehmann": 10.149999999999997,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.006795845925807953,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.07962381113914851,
+                "w_plus": 429,
+                "w_minus": 36,
+                "p": 0.000009220093488693237,
+                "method": "exact",
+                "rank_biserial": 0.8451612903225807,
+                "hodges_lehmann": 2.015720272264094,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.000009220093488693237,
+                "verdict": "significant difference"
+              },
+              "min_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 16,
+                "n_nonzero": 14,
+                "median_diff": 0,
+                "w_plus": 27.5,
+                "w_minus": 77.5,
+                "p": 0.1219482421875,
+                "method": "exact",
+                "rank_biserial": -0.47619047619047616,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.1219482421875,
+                "verdict": "no significant difference"
+              },
+              "mean_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 1,
+                "n_nonzero": 29,
+                "median_diff": 0.003120729113143289,
+                "w_plus": 225,
+                "w_minus": 210,
+                "p": 0.8815100230276585,
+                "method": "exact",
+                "rank_biserial": 0.034482758620689655,
+                "hodges_lehmann": 0.001343140282499905,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.8815100230276585,
+                "verdict": "no significant difference"
+              },
+              "heading_change_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.8885320505943097,
+                "w_plus": 447,
+                "w_minus": 18,
+                "p": 4.7124922275543213e-7,
+                "method": "exact",
+                "rank_biserial": 0.9225806451612903,
+                "hodges_lehmann": 1.5549020409833791,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 4.7124922275543213e-7,
+                "verdict": "significant difference"
+              },
+              "contacts": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 30,
+                "n_nonzero": 0,
+                "median_diff": 0,
+                "w_plus": null,
+                "w_minus": null,
+                "p": null,
+                "method": null,
+                "rank_biserial": null,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "all paired differences are 0: no difference, test undefined",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "final_goal_distance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -0.0021651856535896963,
+                "w_plus": 142,
+                "w_minus": 323,
+                "p": 0.0635564886033535,
+                "method": "exact",
+                "rank_biserial": -0.38924731182795697,
+                "hodges_lehmann": -1.7747606509666256,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.0635564886033535,
+                "verdict": "no significant difference"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 16222.724064980866,
+                "w_plus": 465,
+                "w_minus": 0,
+                "p": 1.862645149230957e-9,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 16008.572611463023,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": true,
+                "p_holm": 1.862645149230957e-9,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "ctrl-corners-30",
+          "suite_version": 1
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "How long do drives last around corners?",
+        "world": "coco_depot_v1",
+        "family": "control",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "dwa",
+            "name": "dwa",
+            "label": "DWA",
+            "params": {
+              "planner": "astar",
+              "window.robot_radius": 0.25,
+              "window.inflation_radius": 0.5,
+              "window.cost_scaling_factor": 65,
+              "dwa.v_max": 0.3,
+              "dwa.w_max": 1,
+              "dwa.acc_x": 3,
+              "dwa.decel_x": -2.5,
+              "dwa.acc_theta": 3.2,
+              "dwa.period": 0.1,
+              "dwa.vx_samples": 11,
+              "dwa.vtheta_samples": 21,
+              "dwa.sim_time": 1.5,
+              "dwa.forward_point_distance": 0.1,
+              "dwa.scales": [
+                8,
+                32,
+                24,
+                32,
+                24
+              ]
+            }
+          },
+          {
+            "id": "rpp",
+            "name": "rpp",
+            "label": "Regulated Pure Pursuit",
+            "params": {
+              "planner": "astar",
+              "window.robot_radius": 0.25,
+              "window.inflation_radius": 0.5,
+              "window.cost_scaling_factor": 65,
+              "rpp.desired_linear_vel": 0.3,
+              "rpp.lookahead_dist": 0.6,
+              "rpp.rotate_to_heading_angular_vel": 1,
+              "rpp.rotate_to_heading_min_angle": 0.785,
+              "rpp.max_angular_accel": 3.2,
+              "rpp.regulated_linear_scaling_min_radius": 0.9,
+              "rpp.regulated_linear_scaling_min_speed": 0.25,
+              "rpp.approach_velocity_scaling_dist": 0.6,
+              "rpp.min_approach_linear_velocity": 0.05,
+              "rpp.max_allowed_time_to_collision_up_to_carrot": 1
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "ctrl-corners-30",
+          "version": 1
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 1500
+        },
+        "options": {},
+        "metrics": [
+          "time_s",
+          "ticks",
+          "path_length_m",
+          "min_clearance_m",
+          "mean_clearance_m",
+          "heading_change_rad",
+          "contacts",
+          "expansions",
+          "plans",
+          "final_goal_distance_m",
+          "compute_ms"
+        ],
+        "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+      },
+      "runs": 60,
+      "failures": 15,
+      "finding": "Simulated time in seconds, including drives that end early or time out. DWA had a median of 74.05 (middle half 62.325 to 88.075, 30 measured runs). It succeeded in 27 of 30 runs (95% interval 74.379% to 96.54%). Regulated Pure Pursuit had a median of 59.3 (middle half 28.825 to 82.475, 30 measured runs). It succeeded in 18 of 30 runs (95% interval 42.32% to 75.409%). Across 30 matched routes, the estimated difference (DWA minus Regulated Pure Pursuit) was 10.15, with rank-biserial effect size 0.56322. The paired test found a significant difference (p = 0.0067958)."
+    },
+    {
+      "template": "position-error",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "Which position estimate stays closer to the true position?",
+        "world": "coco_depot_v1",
+        "family": "localisation",
+        "algorithms": [
+          {
+            "name": "mcl",
+            "params": {
+              "mcl.particles": 60,
+              "mcl.beams": 12
+            }
+          },
+          {
+            "name": "ekf",
+            "params": {
+              "ekf.beams": 12
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "loc-track-30",
+          "version": 1
+        },
+        "limits": {
+          "max_ticks": 1200
+        }
+      },
+      "metric": "mean_err_xy_m",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "ac6eadf9c1e85b28",
+        "family": "localisation",
+        "n_runs": 60,
+        "n_planned": 60,
+        "complete": true,
+        "digest": "974f8342acf9fb3754ec3f0d46cc99cbecadc49af9cf0b3a452b6ed5893537b2",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "time_s",
+            "label": "Time to goal or end",
+            "unit": "s",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "ticks",
+            "label": "Ticks",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Distance driven",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "min_clearance_m",
+            "label": "Minimum clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_clearance_m",
+            "label": "Mean clearance",
+            "unit": "m",
+            "better": "higher",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "heading_change_rad",
+            "label": "Total heading change",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "contacts",
+            "label": "Contacts",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "expansions",
+            "label": "Global planner expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "plans",
+            "label": "Plans made",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "final_goal_distance_m",
+            "label": "Final distance to goal",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "final_err_xy_m",
+            "label": "Final position error",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "final_err_yaw_rad",
+            "label": "Final heading error",
+            "unit": "rad",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "mean_err_xy_m",
+            "label": "Mean position error",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "max_err_xy_m",
+            "label": "Maximum position error",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "converged_s",
+            "label": "Convergence time",
+            "unit": "s",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "recovery_s",
+            "label": "Recovery time after kidnap",
+            "unit": "s",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "mcl",
+            "n": 30,
+            "successes": 19,
+            "success": {
+              "rate": 0.6333333333333333,
+              "low": 0.4551356365479487,
+              "high": 0.7812607919389929
+            },
+            "status": {
+              "timeout": 11,
+              "localised": 19
+            },
+            "metrics": {
+              "time_s": {
+                "n": 30,
+                "median": 88.2,
+                "q1": 61,
+                "q3": 120,
+                "iqr": 59,
+                "min": 28.6,
+                "max": 120,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 882,
+                "q1": 610,
+                "q3": 1200,
+                "iqr": 590,
+                "min": 286,
+                "max": 1200,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 19.10249634896285,
+                "q1": 11.860641649832441,
+                "q3": 24.688886029498853,
+                "iqr": 12.828244379666412,
+                "min": 5.22981620610534,
+                "max": 34.50556162216866,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": -0.0081966011250105,
+                "q1": -0.01999999999999999,
+                "q3": 0.17013878188659975,
+                "iqr": 0.19013878188659974,
+                "min": -0.07857864376269047,
+                "max": 2.58,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 1.0454911501743476,
+                "q1": 0.3939814926195099,
+                "q3": 2.4413266332839623,
+                "iqr": 2.0473451406644525,
+                "min": 0.040770305507788096,
+                "max": 5.5867367757939945,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 12.21211105489325,
+                "q1": 8.925012424442656,
+                "q3": 18.682221528800675,
+                "iqr": 9.757209104358019,
+                "min": 4.605568649078112,
+                "max": 31.593692742547432,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 2,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 4362,
+                "q1": 1048.25,
+                "q3": 7592.25,
+                "iqr": 6544,
+                "min": 81,
+                "max": 29032,
+                "timing": false
+              },
+              "plans": {
+                "n": 30,
+                "median": 1,
+                "q1": 1,
+                "q3": 1,
+                "iqr": 0,
+                "min": 1,
+                "max": 1,
+                "timing": false
+              },
+              "final_goal_distance_m": {
+                "n": 30,
+                "median": 0.25282117790106906,
+                "q1": 0.16961443413886698,
+                "q3": 3.088000956235061,
+                "iqr": 2.918386522096194,
+                "min": 0.07583643950376479,
+                "max": 29.08641654434458,
+                "timing": false
+              },
+              "final_err_xy_m": {
+                "n": 30,
+                "median": 0.20478703702951337,
+                "q1": 0.1660900285886765,
+                "q3": 0.24936997169829284,
+                "iqr": 0.08327994310961634,
+                "min": 0.0361659666305988,
+                "max": 0.5062193987280321,
+                "timing": false
+              },
+              "final_err_yaw_rad": {
+                "n": 30,
+                "median": 0.03928482200526773,
+                "q1": 0.020789809361496103,
+                "q3": 0.06424810397847525,
+                "iqr": 0.04345829461697914,
+                "min": 0.00010578091661139766,
+                "max": 0.20138219241379174,
+                "timing": false
+              },
+              "mean_err_xy_m": {
+                "n": 30,
+                "median": 0.17287644922141254,
+                "q1": 0.13314758315398573,
+                "q3": 0.2363040481209195,
+                "iqr": 0.10315646496693379,
+                "min": 0.09670496782734306,
+                "max": 0.395034285665256,
+                "timing": false
+              },
+              "max_err_xy_m": {
+                "n": 30,
+                "median": 0.367406817732013,
+                "q1": 0.2861340104806549,
+                "q3": 0.4532109411898299,
+                "iqr": 0.167076930709175,
+                "min": 0.2066758788212429,
+                "max": 0.6874295771324044,
+                "timing": false
+              },
+              "converged_s": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 2,
+                "timing": false
+              },
+              "recovery_s": {
+                "n": 0,
+                "median": null,
+                "q1": null,
+                "q3": null,
+                "iqr": null,
+                "min": null,
+                "max": null,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 119422.2382720036,
+                "q1": 81088.29399297247,
+                "q3": 156026.93456975976,
+                "iqr": 74938.6405767873,
+                "min": 38263.775299012195,
+                "max": 161320.0614140369,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "ekf",
+            "n": 30,
+            "successes": 23,
+            "success": {
+              "rate": 0.7666666666666667,
+              "low": 0.5907167384187784,
+              "high": 0.8820761185551049
+            },
+            "status": {
+              "timeout": 6,
+              "localised": 23,
+              "not_localised": 1
+            },
+            "metrics": {
+              "time_s": {
+                "n": 30,
+                "median": 75.2,
+                "q1": 50.125,
+                "q3": 100.80000000000001,
+                "iqr": 50.67500000000001,
+                "min": 30.5,
+                "max": 120,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 752,
+                "q1": 501.25,
+                "q3": 1008,
+                "iqr": 506.75,
+                "min": 305,
+                "max": 1200,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 21.355840461340094,
+                "q1": 13.474185852283563,
+                "q3": 28.960569795662217,
+                "iqr": 15.486383943378653,
+                "min": 7.755837386146524,
+                "max": 34.54815903380864,
+                "timing": false
+              },
+              "min_clearance_m": {
+                "n": 30,
+                "median": 0.06284271247461906,
+                "q1": -0.014098300562505245,
+                "q3": 0.08000000000000004,
+                "iqr": 0.09409830056250529,
+                "min": -0.07857864376269047,
+                "max": 3.08,
+                "timing": false
+              },
+              "mean_clearance_m": {
+                "n": 30,
+                "median": 1.0356551681842519,
+                "q1": 0.5521933529895834,
+                "q3": 2.370481564343681,
+                "iqr": 1.8182882113540977,
+                "min": 0.24460721725493864,
+                "max": 5.575702493878906,
+                "timing": false
+              },
+              "heading_change_rad": {
+                "n": 30,
+                "median": 10.528662858101644,
+                "q1": 7.49513472451157,
+                "q3": 14.637480441252468,
+                "iqr": 7.1423457167408975,
+                "min": 3.5043682781397627,
+                "max": 29.67655766930731,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 2,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 4362,
+                "q1": 1048.25,
+                "q3": 7592.25,
+                "iqr": 6544,
+                "min": 81,
+                "max": 29032,
+                "timing": false
+              },
+              "plans": {
+                "n": 30,
+                "median": 1,
+                "q1": 1,
+                "q3": 1,
+                "iqr": 0,
+                "min": 1,
+                "max": 1,
+                "timing": false
+              },
+              "final_goal_distance_m": {
+                "n": 30,
+                "median": 0.09512056554453435,
+                "q1": 0.06657415921005691,
+                "q3": 0.26713794265168306,
+                "iqr": 0.20056378344162615,
+                "min": 0.010732003807193012,
+                "max": 9.471157966963215,
+                "timing": false
+              },
+              "final_err_xy_m": {
+                "n": 30,
+                "median": 0.024170439222746858,
+                "q1": 0.010661477322154576,
+                "q3": 0.14131925819791885,
+                "iqr": 0.13065778087576427,
+                "min": 0.00292389711513045,
+                "max": 0.7101136392984163,
+                "timing": false
+              },
+              "final_err_yaw_rad": {
+                "n": 30,
+                "median": 0.003174835686054145,
+                "q1": 0.0004551511713751788,
+                "q3": 0.009516626700960429,
+                "iqr": 0.00906147552958525,
+                "min": 0.0000166038044717709,
+                "max": 0.05479347173629101,
+                "timing": false
+              },
+              "mean_err_xy_m": {
+                "n": 30,
+                "median": 0.11281458553213067,
+                "q1": 0.10265729469549968,
+                "q3": 0.13073433480211008,
+                "iqr": 0.0280770401066104,
+                "min": 0.08317766115346159,
+                "max": 0.264125214910673,
+                "timing": false
+              },
+              "max_err_xy_m": {
+                "n": 30,
+                "median": 0.29302919377521064,
+                "q1": 0.27503274853106835,
+                "q3": 0.36685270118266433,
+                "iqr": 0.09181995265159598,
+                "min": 0.2353103755834954,
+                "max": 0.8758509157555581,
+                "timing": false
+              },
+              "converged_s": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "recovery_s": {
+                "n": 0,
+                "median": null,
+                "q1": null,
+                "q3": null,
+                "iqr": null,
+                "min": null,
+                "max": null,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 7476.480835990515,
+                "q1": 4456.016487747547,
+                "q3": 8823.96268750017,
+                "iqr": 4367.946199752623,
+                "min": 2401.8585609737784,
+                "max": 12308.260283025447,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "mcl",
+            "b": "ekf",
+            "n_shared": 30,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 30,
+              "n_excluded": 0,
+              "a_only": 1,
+              "b_only": 5,
+              "risk_difference": -0.13333333333333333,
+              "p": 0.21875,
+              "reason": null,
+              "p_holm": 0.21875,
+              "verdict": "no significant difference"
+            },
+            "metrics": {
+              "time_s": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 6,
+                "n_nonzero": 24,
+                "median_diff": 0.3500000000000014,
+                "w_plus": 227.5,
+                "w_minus": 72.5,
+                "p": 0.025350451469421387,
+                "method": "exact",
+                "rank_biserial": 0.5166666666666667,
+                "hodges_lehmann": 1.4499999999999957,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.025350451469421387,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": -0.10443724416058586,
+                "w_plus": 151,
+                "w_minus": 314,
+                "p": 0.09610157273709774,
+                "method": "exact",
+                "rank_biserial": -0.35053763440860214,
+                "hodges_lehmann": -0.21496432996111547,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.09610157273709774,
+                "verdict": "no significant difference"
+              },
+              "min_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 10,
+                "n_nonzero": 20,
+                "median_diff": 0,
+                "w_plus": 100,
+                "w_minus": 110,
+                "p": 0.8621044158935547,
+                "method": "exact",
+                "rank_biserial": -0.047619047619047616,
+                "hodges_lehmann": -0.01180339887498949,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.8621044158935547,
+                "verdict": "no significant difference"
+              },
+              "mean_clearance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.009648319819997142,
+                "w_plus": 241,
+                "w_minus": 224,
+                "p": 0.871207794174552,
+                "method": "exact",
+                "rank_biserial": 0.03655913978494624,
+                "hodges_lehmann": 0.003254091487679092,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.871207794174552,
+                "verdict": "no significant difference"
+              },
+              "heading_change_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 2.2173247426358254,
+                "w_plus": 336,
+                "w_minus": 129,
+                "p": 0.03272089920938015,
+                "method": "exact",
+                "rank_biserial": 0.44516129032258067,
+                "hodges_lehmann": 1.9498531755477018,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.03272089920938015,
+                "verdict": "significant difference"
+              },
+              "contacts": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 22,
+                "n_nonzero": 8,
+                "median_diff": 0,
+                "w_plus": 28.5,
+                "w_minus": 7.5,
+                "p": 0.1875,
+                "method": "exact",
+                "rank_biserial": 0.5833333333333334,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.1875,
+                "verdict": "no significant difference"
+              },
+              "final_goal_distance_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.1211274372829545,
+                "w_plus": 350,
+                "w_minus": 115,
+                "p": 0.01453801617026329,
+                "method": "exact",
+                "rank_biserial": 0.5053763440860215,
+                "hodges_lehmann": 0.15044435980566523,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.01453801617026329,
+                "verdict": "significant difference"
+              },
+              "final_err_xy_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.14928560603833047,
+                "w_plus": 383,
+                "w_minus": 82,
+                "p": 0.001340603455901146,
+                "method": "exact",
+                "rank_biserial": 0.6473118279569893,
+                "hodges_lehmann": 0.12887471656356753,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.001340603455901146,
+                "verdict": "significant difference"
+              },
+              "final_err_yaw_rad": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.03528666486446452,
+                "w_plus": 420,
+                "w_minus": 45,
+                "p": 0.00003049522638320923,
+                "method": "exact",
+                "rank_biserial": 0.8064516129032258,
+                "hodges_lehmann": 0.033627198073264974,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.00003049522638320923,
+                "verdict": "significant difference"
+              },
+              "mean_err_xy_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.0566410818462531,
+                "w_plus": 420,
+                "w_minus": 45,
+                "p": 0.00003049522638320923,
+                "method": "exact",
+                "rank_biserial": 0.8064516129032258,
+                "hodges_lehmann": 0.0632188996727108,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.00003049522638320923,
+                "verdict": "significant difference"
+              },
+              "max_err_xy_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 0.02897746593923907,
+                "w_plus": 325,
+                "w_minus": 140,
+                "p": 0.05768792890012264,
+                "method": "exact",
+                "rank_biserial": 0.3978494623655914,
+                "hodges_lehmann": 0.056121251826479174,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.05768792890012264,
+                "verdict": "no significant difference"
+              },
+              "converged_s": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 29,
+                "n_nonzero": 1,
+                "median_diff": 0,
+                "w_plus": 1,
+                "w_minus": 0,
+                "p": null,
+                "method": null,
+                "rank_biserial": 1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "too few non-zero pairs for a test (1 < 6)",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "recovery_s": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 0,
+                "n_excluded": 30,
+                "n_zero": 0,
+                "n_nonzero": 0,
+                "median_diff": null,
+                "w_plus": null,
+                "w_minus": null,
+                "p": null,
+                "method": null,
+                "rank_biserial": null,
+                "hodges_lehmann": null,
+                "hl_method": null,
+                "reason": "no pairs",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 111229.82655998203,
+                "w_plus": 465,
+                "w_minus": 0,
+                "p": 1.862645149230957e-9,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 105816.81564095197,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": true,
+                "p_holm": 1.862645149230957e-9,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "loc-track-30",
+          "suite_version": 1
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "Which position estimate stays closer to the true position?",
+        "world": "coco_depot_v1",
+        "family": "localisation",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "mcl",
+            "name": "mcl",
+            "label": "MCL",
+            "params": {
+              "mcl.particles": 60,
+              "mcl.alphas": [
+                0.02,
+                0.02,
+                0.02,
+                0.02
+              ],
+              "mcl.sigma_hit": 0.2,
+              "mcl.beams": 12,
+              "mcl.init": "tracking",
+              "mcl.alpha_slow": 0.001,
+              "mcl.alpha_fast": 0.1,
+              "mcl.inject_fraction": 0.05,
+              "mcl.resample": "always",
+              "mcl.aggregate": "amcl"
+            }
+          },
+          {
+            "id": "ekf",
+            "name": "ekf",
+            "label": "EKF",
+            "params": {
+              "ekf.alphas": [
+                0.02,
+                0.02,
+                0.02,
+                0.02
+              ],
+              "ekf.sigma_hit": 0.2,
+              "ekf.beams": 12,
+              "ekf.init": "tracking",
+              "ekf.gate": 9
+            }
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "loc-track-30",
+          "version": 1
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 1200
+        },
+        "options": {},
+        "metrics": [
+          "time_s",
+          "ticks",
+          "path_length_m",
+          "min_clearance_m",
+          "mean_clearance_m",
+          "heading_change_rad",
+          "contacts",
+          "expansions",
+          "plans",
+          "final_goal_distance_m",
+          "final_err_xy_m",
+          "final_err_yaw_rad",
+          "mean_err_xy_m",
+          "max_err_xy_m",
+          "converged_s",
+          "recovery_s",
+          "compute_ms"
+        ],
+        "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+      },
+      "runs": 60,
+      "failures": 18,
+      "finding": "Mean position error in metres. MCL had a median of 0.17288 (middle half 0.13315 to 0.2363, 30 measured runs). It succeeded in 19 of 30 runs (95% interval 45.514% to 78.126%). EKF had a median of 0.11281 (middle half 0.10266 to 0.13073, 30 measured runs). It succeeded in 23 of 30 runs (95% interval 59.072% to 88.208%). Across 30 matched routes, the estimated difference (MCL minus EKF) was 0.063219, with rank-biserial effect size 0.80645. The paired test found a significant difference (p = 0.000030495)."
+    },
+    {
+      "template": "fleet-deadlocks",
+      "spec": {
+        "schema": "coco.experiment.v1",
+        "seed": 1,
+        "title": "Do more robots get stuck when they plan alone?",
+        "world": "coco_depot_v1",
+        "family": "multirobot",
+        "algorithms": [
+          {
+            "name": "independent"
+          },
+          {
+            "name": "cbs"
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "multi-depot-30",
+          "version": 1
+        },
+        "limits": {
+          "max_ticks": 6000
+        }
+      },
+      "metric": "deadlocked_robots",
+      "summary": {
+        "schema": "coco.experiment.summary.v1",
+        "experiment": "3113257e77628260",
+        "family": "multirobot",
+        "n_runs": 60,
+        "n_planned": 60,
+        "complete": true,
+        "digest": "7ff7902947f24f7f7b9588ea8d637fe1804424bbcad1d356fa02a5989d86e790",
+        "alpha": 0.05,
+        "metrics": [
+          {
+            "id": "robots",
+            "label": "Robots",
+            "unit": "count",
+            "better": "higher",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "makespan_s",
+            "label": "Makespan (driven)",
+            "unit": "s",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "sum_of_times_s",
+            "label": "Sum of arrival times (driven)",
+            "unit": "s",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "makespan_steps",
+            "label": "Makespan (plan)",
+            "unit": "steps",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "soc_steps",
+            "label": "Sum of costs (plan)",
+            "unit": "steps",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "plan_conflicts",
+            "label": "Conflicts in the plan",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "contacts",
+            "label": "Robot-robot contacts",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "deadlocked_robots",
+            "label": "Robots deadlocked",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "path_length_m",
+            "label": "Distance driven (all robots)",
+            "unit": "m",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "expansions",
+            "label": "Search expansions",
+            "unit": "count",
+            "better": "lower",
+            "test": true,
+            "timing": false
+          },
+          {
+            "id": "cbs_nodes",
+            "label": "CBS nodes",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "ticks",
+            "label": "Ticks",
+            "unit": "count",
+            "better": "lower",
+            "test": false,
+            "timing": false
+          },
+          {
+            "id": "compute_ms",
+            "label": "Plan compute time",
+            "unit": "ms",
+            "better": "lower",
+            "test": true,
+            "timing": true
+          }
+        ],
+        "groups": [
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "independent",
+            "n": 30,
+            "successes": 23,
+            "success": {
+              "rate": 0.7666666666666667,
+              "low": 0.5907167384187784,
+              "high": 0.8820761185551049
+            },
+            "status": {
+              "succeeded": 23,
+              "deadlock": 7
+            },
+            "metrics": {
+              "robots": {
+                "n": 30,
+                "median": 3,
+                "q1": 2,
+                "q3": 4,
+                "iqr": 2,
+                "min": 2,
+                "max": 4,
+                "timing": false
+              },
+              "makespan_s": {
+                "n": 23,
+                "median": 79.80000000000001,
+                "q1": 60.6,
+                "q3": 116,
+                "iqr": 55.4,
+                "min": 40.1,
+                "max": 148.3,
+                "timing": false
+              },
+              "sum_of_times_s": {
+                "n": 23,
+                "median": 183,
+                "q1": 120.5,
+                "q3": 233.3,
+                "iqr": 112.80000000000001,
+                "min": 75.8,
+                "max": 357.3,
+                "timing": false
+              },
+              "makespan_steps": {
+                "n": 30,
+                "median": 32,
+                "q1": 30,
+                "q3": 55,
+                "iqr": 25,
+                "min": 20,
+                "max": 74,
+                "timing": false
+              },
+              "soc_steps": {
+                "n": 30,
+                "median": 103,
+                "q1": 63.25,
+                "q3": 117.5,
+                "iqr": 54.25,
+                "min": 38,
+                "max": 173,
+                "timing": false
+              },
+              "plan_conflicts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 3,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "deadlocked_robots": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 4,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 52.31368163432286,
+                "q1": 33.049451119435005,
+                "q3": 66.24713384321073,
+                "iqr": 33.19768272377573,
+                "min": 13.751601914950374,
+                "max": 101.11880342164098,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 105.5,
+                "q1": 65.25,
+                "q3": 121.25,
+                "iqr": 56,
+                "min": 40,
+                "max": 177,
+                "timing": false
+              },
+              "cbs_nodes": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 632,
+                "q1": 542,
+                "q3": 1078.75,
+                "iqr": 536.75,
+                "min": 238,
+                "max": 1483,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 2.918393991421908,
+                "q1": 1.6385962517233565,
+                "q3": 4.222385250614025,
+                "iqr": 2.583788998890668,
+                "min": 0.30453898943960667,
+                "max": 7.758698018733412,
+                "timing": true
+              }
+            }
+          },
+          {
+            "sweep_index": 0,
+            "sweep": {},
+            "algorithm": "cbs",
+            "n": 30,
+            "successes": 30,
+            "success": {
+              "rate": 1,
+              "low": 0.8864866068260312,
+              "high": 1
+            },
+            "status": {
+              "succeeded": 30
+            },
+            "metrics": {
+              "robots": {
+                "n": 30,
+                "median": 3,
+                "q1": 2,
+                "q3": 4,
+                "iqr": 2,
+                "min": 2,
+                "max": 4,
+                "timing": false
+              },
+              "makespan_s": {
+                "n": 30,
+                "median": 67.2,
+                "q1": 60.6,
+                "q3": 110.7,
+                "iqr": 50.1,
+                "min": 40.1,
+                "max": 148.3,
+                "timing": false
+              },
+              "sum_of_times_s": {
+                "n": 30,
+                "median": 208.75,
+                "q1": 127.125,
+                "q3": 239.975,
+                "iqr": 112.85,
+                "min": 75.8,
+                "max": 357.3,
+                "timing": false
+              },
+              "makespan_steps": {
+                "n": 30,
+                "median": 32,
+                "q1": 30,
+                "q3": 55,
+                "iqr": 25,
+                "min": 20,
+                "max": 74,
+                "timing": false
+              },
+              "soc_steps": {
+                "n": 30,
+                "median": 103,
+                "q1": 63.25,
+                "q3": 118,
+                "iqr": 54.75,
+                "min": 38,
+                "max": 173,
+                "timing": false
+              },
+              "plan_conflicts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "contacts": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "deadlocked_robots": {
+                "n": 30,
+                "median": 0,
+                "q1": 0,
+                "q3": 0,
+                "iqr": 0,
+                "min": 0,
+                "max": 0,
+                "timing": false
+              },
+              "path_length_m": {
+                "n": 30,
+                "median": 61.11728676632464,
+                "q1": 37.44417960342965,
+                "q3": 69.70216659081878,
+                "iqr": 32.257986987389124,
+                "min": 22.178891924170408,
+                "max": 101.11880342164098,
+                "timing": false
+              },
+              "expansions": {
+                "n": 30,
+                "median": 115,
+                "q1": 79,
+                "q3": 166,
+                "iqr": 87,
+                "min": 40,
+                "max": 1637,
+                "timing": false
+              },
+              "cbs_nodes": {
+                "n": 30,
+                "median": 1,
+                "q1": 1,
+                "q3": 1,
+                "iqr": 0,
+                "min": 1,
+                "max": 21,
+                "timing": false
+              },
+              "ticks": {
+                "n": 30,
+                "median": 672,
+                "q1": 606,
+                "q3": 1107,
+                "iqr": 501,
+                "min": 401,
+                "max": 1483,
+                "timing": false
+              },
+              "compute_ms": {
+                "n": 30,
+                "median": 0.49880301230587065,
+                "q1": 0.34967575629707426,
+                "q3": 0.6426527543226257,
+                "iqr": 0.29297699802555144,
+                "min": 0.17103302525356412,
+                "max": 5.707197997253388,
+                "timing": true
+              }
+            }
+          }
+        ],
+        "paired": [
+          {
+            "sweep_index": 0,
+            "a": "independent",
+            "b": "cbs",
+            "n_shared": 30,
+            "success": {
+              "test": "mcnemar_exact",
+              "n_pairs": 30,
+              "n_excluded": 0,
+              "a_only": 0,
+              "b_only": 7,
+              "risk_difference": -0.23333333333333334,
+              "p": 0.015625,
+              "reason": null,
+              "p_holm": 0.015625,
+              "verdict": "significant difference"
+            },
+            "metrics": {
+              "makespan_s": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 23,
+                "n_excluded": 7,
+                "n_zero": 23,
+                "n_nonzero": 0,
+                "median_diff": 0,
+                "w_plus": null,
+                "w_minus": null,
+                "p": null,
+                "method": null,
+                "rank_biserial": null,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "all paired differences are 0: no difference, test undefined",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "sum_of_times_s": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 23,
+                "n_excluded": 7,
+                "n_zero": 23,
+                "n_nonzero": 0,
+                "median_diff": 0,
+                "w_plus": null,
+                "w_minus": null,
+                "p": null,
+                "method": null,
+                "rank_biserial": null,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "all paired differences are 0: no difference, test undefined",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "makespan_steps": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 28,
+                "n_nonzero": 2,
+                "median_diff": 0,
+                "w_plus": 0,
+                "w_minus": 3,
+                "p": null,
+                "method": null,
+                "rank_biserial": -1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "too few non-zero pairs for a test (2 < 6)",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "soc_steps": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 28,
+                "n_nonzero": 2,
+                "median_diff": 0,
+                "w_plus": 0,
+                "w_minus": 3,
+                "p": null,
+                "method": null,
+                "rank_biserial": -1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "too few non-zero pairs for a test (2 < 6)",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "plan_conflicts": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 23,
+                "n_nonzero": 7,
+                "median_diff": 0,
+                "w_plus": 28,
+                "w_minus": 0,
+                "p": 0.015625,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.015625,
+                "verdict": "significant difference"
+              },
+              "contacts": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 30,
+                "n_nonzero": 0,
+                "median_diff": 0,
+                "w_plus": null,
+                "w_minus": null,
+                "p": null,
+                "method": null,
+                "rank_biserial": null,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": "all paired differences are 0: no difference, test undefined",
+                "timing": false,
+                "p_holm": null,
+                "verdict": "no test"
+              },
+              "deadlocked_robots": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 23,
+                "n_nonzero": 7,
+                "median_diff": 0,
+                "w_plus": 28,
+                "w_minus": 0,
+                "p": 0.015625,
+                "method": "exact",
+                "rank_biserial": 1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.015625,
+                "verdict": "significant difference"
+              },
+              "path_length_m": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 23,
+                "n_nonzero": 7,
+                "median_diff": 0,
+                "w_plus": 0,
+                "w_minus": 28,
+                "p": 0.015625,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.015625,
+                "verdict": "significant difference"
+              },
+              "expansions": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 23,
+                "n_nonzero": 7,
+                "median_diff": 0,
+                "w_plus": 0,
+                "w_minus": 28,
+                "p": 0.015625,
+                "method": "exact",
+                "rank_biserial": -1,
+                "hodges_lehmann": 0,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": false,
+                "p_holm": 0.015625,
+                "verdict": "significant difference"
+              },
+              "compute_ms": {
+                "test": "wilcoxon_signed_rank",
+                "n_pairs": 30,
+                "n_excluded": 0,
+                "n_zero": 0,
+                "n_nonzero": 30,
+                "median_diff": 2.5937130267266184,
+                "w_plus": 400,
+                "w_minus": 65,
+                "p": 0.000283263623714447,
+                "method": "exact",
+                "rank_biserial": 0.7204301075268817,
+                "hodges_lehmann": 2.53884049016051,
+                "hl_method": "walsh_averages",
+                "reason": null,
+                "timing": true,
+                "p_holm": 0.000283263623714447,
+                "verdict": "significant difference"
+              }
+            }
+          }
+        ],
+        "scenario_info": {
+          "kind": "suite",
+          "suite": "multi-depot-30",
+          "suite_version": 1
+        },
+        "notes": [
+          "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+          "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+          "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+        ]
+      },
+      "plan": {
+        "schema": "coco.experiment.v1",
+        "title": "Do more robots get stuck when they plan alone?",
+        "world": "coco_depot_v1",
+        "family": "multirobot",
+        "seed": 1,
+        "model": {
+          "hash_version": 3,
+          "experiment": 1
+        },
+        "algorithms": [
+          {
+            "id": "independent",
+            "name": "independent",
+            "label": "Independent A* (no coordination)",
+            "params": {}
+          },
+          {
+            "id": "cbs",
+            "name": "cbs",
+            "label": "CBS",
+            "params": {}
+          }
+        ],
+        "scenarios": {
+          "kind": "suite",
+          "id": "multi-depot-30",
+          "version": 1
+        },
+        "sweep": {
+          "params": []
+        },
+        "limits": {
+          "max_ticks": 6000
+        },
+        "options": {},
+        "metrics": [
+          "robots",
+          "makespan_s",
+          "sum_of_times_s",
+          "makespan_steps",
+          "soc_steps",
+          "plan_conflicts",
+          "contacts",
+          "deadlocked_robots",
+          "path_length_m",
+          "expansions",
+          "cbs_nodes",
+          "ticks",
+          "compute_ms"
+        ],
+        "world_sha256": "1f912fcd8bb4055a411c97bb00b7472a727740ba671074978968bcb177b74841"
+      },
+      "runs": 60,
+      "failures": 7,
+      "finding": "Number of robots in a deadlock per run. Independent A* (no coordination) had a median of 0 (middle half 0 to 0, 30 measured runs). It succeeded in 23 of 30 runs (95% interval 59.072% to 88.208%). CBS had a median of 0 (middle half 0 to 0, 30 measured runs). It succeeded in 30 of 30 runs (95% interval 88.649% to 100%). Across 30 matched routes, the estimated difference (Independent A* (no coordination) minus CBS) was 0, with rank-biserial effect size 1. The paired test found a significant difference (p = 0.015625)."
+    }
+  ]
+}
