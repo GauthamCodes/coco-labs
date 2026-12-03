@@ -22,7 +22,8 @@ def _recorded_case(root, scenario, status):
 
 @pytest.mark.parametrize('root, scenario, status, cause', [
     ('r6/bench/multi-depot-30/multirobot/public', 'm002', 'deadlock', 'deadlock'),
-    ('r6/bench/loc-kidnap-20/localisation/public', 'q001', 'not_localised', 'localisation_divergence'),
+    ('r6/bench/loc-kidnap-20/localisation/public',
+     'q001', 'not_localised', 'localisation_divergence'),
     ('r3/bench/ctrl-dynamic-30/control/public', 'd001_yield', 'timeout', 'timeout'),
     ('r3/bench/ctrl-corners-30/control/public', 't026', 'failed_to_make_progress', 'oscillation'),
     ('r3/bench/ctrl-corridor-30/control/public', 'k009', 'no_valid_control', 'unknown'),

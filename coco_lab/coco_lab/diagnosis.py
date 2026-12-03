@@ -47,7 +47,8 @@ def _planning_facts(descriptor, status):
     world = experiments.world(descriptor['world'])
     lab_map = world.lab_map
     cfg = descriptor['params']
-    params = InflationParams(cfg['inflation_radius'], cfg['cost_scaling_factor'], cfg['robot_radius'])
+    params = InflationParams(
+        cfg['inflation_radius'], cfg['cost_scaling_factor'], cfg['robot_radius'])
     layers, _ = COSTMAPS.get(world, params, cfg['connectivity'], cfg['cost_weight'])
     start = lab_map.cell_at(*descriptor['scenario']['start'][:2])
     goal = lab_map.cell_at(*descriptor['scenario']['goal'][:2])
@@ -64,8 +65,10 @@ def _planning_facts(descriptor, status):
     if cell is None:
         return {'endpoint_cost': {'endpoint': endpoint, 'cell': None}}
     index = cell[0] * lab_map.width + cell[1]
-    return {'endpoint_cost': {'endpoint': endpoint, 'cell': list(cell), 'static': layers.static[index],
-                              'inflation': layers.inflation[index], 'combined': layers.combined[index]}}
+    return {'endpoint_cost': {
+        'endpoint': endpoint, 'cell': list(cell), 'static': layers.static[index],
+        'inflation': layers.inflation[index], 'combined': layers.combined[index],
+    }}
 
 
 def _terminal_cause(record, descriptor, facts):
@@ -86,9 +89,10 @@ def _terminal_cause(record, descriptor, facts):
         )
         if outside_and_worsened:
             return 'localisation_divergence'
-    if status == 'failed_to_make_progress' and facts.get('steering_reversals', 0) >= STEERING_REVERSALS:
-        if facts['progress_window_displacement_m'] <= PROGRESS_RADIUS:
-            return 'oscillation'
+    if (status == 'failed_to_make_progress'
+            and facts.get('steering_reversals', 0) >= STEERING_REVERSALS
+            and facts['progress_window_displacement_m'] <= PROGRESS_RADIUS):
+        return 'oscillation'
     if status == 'deadlock' and facts.get('fleet_wait_cycle') is True:
         return 'deadlock'
     if status == 'timeout' and record['metrics'].get('ticks') == descriptor['max_ticks']:
@@ -123,21 +127,24 @@ def explain_failure(descriptor, expected_chain):
         facts['fleet_wait_cycle'] = fleet.deadlocked()
         latest[:] = [_drive_step(state, None) for state in states]
 
-    callback = {'control': observe, 'localisation': observe, 'multirobot': observe_fleet}.get(descriptor['family'])
+    callbacks = {'control': observe, 'localisation': observe, 'multirobot': observe_fleet}
+    callback = callbacks.get(descriptor['family'])
     record = experiments.run_one(descriptor, on_tick=callback, twice=False)
     if record['chain'] != expected_chain or record['success']:
         raise ValueError('The replay did not match this failed run.')
     if descriptor['family'] == 'fulltask' and record.get('record'):
         from . import games
         with numerics.version(3):
-            replay = games.play(experiments.world(descriptor['world']).spec, record['record'], observe)
+            world = experiments.world(descriptor['world'])
+            replay = games.play(world.spec, record['record'], observe)
         if replay['hash_chain'] != record['game_chain']:
             raise ValueError('The game trace did not match this failed run.')
     if samples:
         directions = [1 if w > 0 else -1 for _, _, w in samples if w is not None and w != 0]
         facts['steering_reversals'] = sum(a != b for a, b in zip(directions, directions[1:]))
         x0, y0 = samples[0][1]
-        facts['progress_window_displacement_m'] = max(hypot(x - x0, y - y0) for _, (x, y), _ in samples)
+        facts['progress_window_displacement_m'] = max(
+            hypot(x - x0, y - y0) for _, (x, y), _ in samples)
     if last_plan:
         facts['last_plan'] = last_plan
     if record['status'] == 'timeout':
