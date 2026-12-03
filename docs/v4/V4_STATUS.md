@@ -3,7 +3,7 @@
 Started on the Acer Nitro laptop, 2026-12-03 IST. Base `5fd54a1` (after v3.0.0).
 Worktree `~/coco_labs_ws/worktrees/v4`, branch `v4/purpose`. Owner authority and rollback procedure are in README §9, AGENTS.md and docs/STATUS.md.
 
-## V4.1 · merged, deploy in progress
+## V4.1 · deployed
 
 Existing pieces inspected before implementation: TitleScreen, Welcome and the shared same-document router, the Free Drive route, the A* against Dijkstra lesson, the experiment builder and statistics, Algorithm Studio, Live Stack, and the About guide. Use those destinations. The title should offer four intents on first paint, with a visible path on arrival and access to the full directory. V3 comparison endpoints and timings are in [audit 2](../v3/AUDIT2.md#time-per-persona).
 
@@ -11,11 +11,11 @@ Laptop preflight: charger online, lid open, gh logged in as GauthamCodes. No run
 
 ## Outstanding
 
-V4.1 live deployment and smoke pending. V4.2 is prepared and follows the V4.1 live smoke. V4.3 is under local development. The games, external ROS 2 connections, independent audit and release are pending. Reconcile the P2 IDs against V3_STATUS §A3 during V4.4.
+V4.1 is live. V4.2 is in PR #61. The later stages have separate local worktrees and ship in order.
 
-## V4.1 verification in progress
+## V4.1 verification
 
-[PR #60](https://github.com/GauthamCodes/coco-labs/pull/60) is open. Local package suites passed 12/12, including 1,510 coco_lab tests. Build-tool tests passed 330/330 and web tests passed 704/704. The catalog and arena builds replayed the recorded runs. Production build and distribution checks passed. The real phone is absent from ADB.
+Local package suites passed 12/12, including 1,510 coco_lab tests. Build-tool tests passed 330/330 and web tests passed 704/704. The catalog and arena builds replayed the recorded runs. Production build and distribution checks passed. The real phone is absent from ADB.
 
 The first research preview returned `162261362f8f434e`. The V3 audit reported `637199ac68f3e433`. The title in an experiment spec contributes to its ID, and the ID is hashed into each run chain. The guided preview initially wrote its display heading into the spec title. The guided page now renders that heading separately and uses the V3 default title in the spec. Verify the same A* and Dijkstra spec in the live baseline and current preview before merging. The model archive and Depot world JSON in live V3 and preview V4 were independently downloaded and have matching SHA-256 values, respectively `acaf2d7949d49fed5e43a441aca9b471d989bb6cc1b946b6055f1645ced99066` and `11b39c5aa9e5c1530d50babd582a8d08e0858e8605ebb9fe82fa80504b9c7e04`.
 
@@ -36,8 +36,21 @@ V4.2 preparation is in the separate local `v4/answers` worktree. Existing parts 
 
 ### Merge and deployment
 
-[PR #60](https://github.com/GauthamCodes/coco-labs/pull/60) merged as `bb293114` after the [Lab checks for `27c5453`](https://github.com/GauthamCodes/coco-labs/actions/runs/46964646753), ROS CI and Paper checks passed. Lab includes Chromium, Firefox and WebKit determinism and the native/Pyodide parity checks. The [manual Pages deploy](https://github.com/GauthamCodes/coco-labs/actions/runs/47013429923) is running. The live smoke has opened a tab on the previous live build and is waiting for the deploy. The [preview smoke](data/smoke-preview/smoke.json) passed 8/8.
+[PR #60](https://github.com/GauthamCodes/coco-labs/pull/60) merged as `bb293114` after the [Lab checks for `27c5453`](https://github.com/GauthamCodes/coco-labs/actions/runs/46964646753), ROS CI and Paper checks passed. Lab includes Chromium, Firefox and WebKit determinism and the native/Pyodide parity checks. The [manual Pages deploy](https://github.com/GauthamCodes/coco-labs/actions/runs/47013429923) completed. [Live smoke](data/smoke-live/smoke.json) passed 9/9, including the update notice on the About tab opened before deployment. The [preview smoke](data/smoke-preview/smoke.json) passed 8/8.
 
 A one-minute desktop Play run on AC and the RTX 4050 drew a median 59.73 fps, with no context loss or page errors. The machine also ran experiment checks during that measurement. [Raw Play measurements](data/play-fps/v4-preview-desktop.json).
 
 V4.2's [separate branch](https://github.com/GauthamCodes/coco-labs/tree/v4/answers) has full computed records for eight question templates. Narrow-aisle and fleet results reproduced the native digests and finding text in Chromium, with a Markdown export for each.
+
+## 2026-12-03 evening session
+
+The charger was reconnected and reported online. The lid was open during preflight. Disk had 8.6 GB free near the end of these local previews. No Gazebo or internship jobs were started.
+
+- **V4.2 · Answers.** [PR #61](https://github.com/GauthamCodes/coco-labs/pull/61) is open on `v4/answers`, head `70c6f22`. ROS and Paper passed. [Lab](https://github.com/GauthamCodes/coco-labs/actions/runs/47116083077) is running. A local shell process records the merge SHA and manual deploy ID after CI and AC checks, then runs the smoke test from a tab opened before deployment. Its logs are `/tmp/coco-v42-ship.log` and `/tmp/coco-v42-live/`. On smoke failure, revert the merge immediately, merge the revert, redeploy, and smoke-test the rollback. Consult remote state before repeating any GitHub action. Eight templates completed 660 native runs. Chromium verified narrow-aisle and fleet digests, Markdown export, exact reproduction, and a failure replay. In 30 matched narrow-aisle routes, A* checked a median 9,523.5 cells and Dijkstra 89,111. Both found paths in all 30. The paired rank-biserial effect for cells checked was −1. Evidence is in `v4-answers/docs/v4/data/answers-preview/`.
+- **V4.3 · Diagnosis.** Local head `5a59799` in `v4-diagnosis`. Seven native tests passed. They exercise inflation, lethal goal, oscillation, divergence, deadlock, timeout and unknown. The lethal-goal fixture moves an existing benchmark goal onto lethal geometry. Chromium opened a real failed plan and showed the inflation diagnosis. Of 109 recorded no-progress failures replayed, 64 matched oscillation and 45 remained unknown. Other failure groups have spot checks. The browser model archive SHA stayed `acaf2d7949d49fed5e43a441aca9b471d989bb6cc1b946b6055f1645ced99066`. Evidence is in `v4-diagnosis/docs/v4/data/diagnosis-preview/`. After #61 deploys and passes smoke, rebase V4.3 onto merged main from `ea84489`, publish and create the next PR.
+- **V4.4 · Easier tools.** Local head `3a7b503` in `v4-ease`. Chromium ran a 20-run preset and displayed the answer, selected the 100-run preset, ran the Studio starter in about 7.3 seconds, validated three world templates, dragged and undid a box, and verified Compare controls above the map in portrait. The connection checklist used the existing local gateway fixture. The Docker version came from Docker itself. A full 100-run benchmark, a real COCO container, the physical phone, and a complete check of all P2s are pending. See `v4-ease/docs/v4/data/ease-preview/`.
+- **V4.5 · Games.** Local head `2b22383` in `v4-games`. Rush Hour uses the existing M6 rules and a native reference replay. Seven selected native game tests passed. Chromium reached the Rush Hour course and issued an AUTO plan, observed Fog Scout change its map while driving, and reached the Lost & Found debrief with a measured error. The games link to the Learn lessons for changing routes, mapping and finding your position. Rush Hour and Lost & Found link to prepared questions and Fog Scout links to the mapping exercise. Full Rush Hour and Fog Scout completions in the browser remain unchecked. See `v4-games/docs/v4/data/games-preview/`.
+- **V4.6 · External ROS 2.** Local head `a928f71` in `v4-external`. Foxglove Bridge 3.6.3 connected to a ROS 2 Jazzy fixture on isolated domain 118. It received `/scan`, `/odom`, `/tf`, `/tf_static`, `/map` and `/plan`. Frames were `test_map`, `test_odom`, `test_base` and `test_laser`. Playwright verified the default read-only connection, explicit opt-in for driving, a velocity command received by the test node, and zero on release. MODEL used the fixture occupancy grid and reached the fixture goal. The short LIVE interval ended before that goal and its remaining distance is shown. The trial was a software fixture. Physical robot compatibility, route-complete LIVE comparison, and remote forwarding remain unchecked. Sixty-three focused tests passed. A full suite in the sparse checkout lacked tracked test fixtures. See `v4-external/docs/v4/data/external-preview/`.
+- **V4.7 · Release.** The fresh independent audit, report against V3 timings, release tag, citation, demo video and GIFs are pending the earlier live deploys. The V4.1 path timings above cover first goals and do not replace V4.7's full tasks.
+
+Local later branches are stacked. V4.4 starts from V4.3's `517650f`. V4.5 starts from V4.4's `c467f7d`. V4.6 starts from V4.5's `1eb7372`. Rebase each unpushed branch onto main when its predecessor is live, using that original fork as the upstream boundary. Retain the local evidence trees and check `gh pr checks` before each merge.
