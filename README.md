@@ -20,10 +20,11 @@ Nav2 and Gazebo.** Live, no install: **<https://gauthamcodes.github.io/coco-labs
   watch it think. Submit it ([`leaderboard/CONTRIBUTING.md`](leaderboard/CONTRIBUTING.md)), or export it as a
   ROS 2 node.
 - **Connect to ROS 2**: one Docker image runs COCO's ROS 2 stack (Nav2 in Gazebo), and the site drives it LIVE.
+  Use [Connect my ROS 2 robot](docs/v4/ROS2.md) to view your own robot through Foxglove Bridge.
 
 Every result is labelled **MODEL** (the browser model, kinematic), **STACK** (the full ROS 2 stack in Gazebo, a
-simulation) or **LIVE** (that stack running now on your machine). No physical robot exists, and failures stay
-visible.
+simulation) or **LIVE** (a connected stack running now). COCO Lab’s reference robot runs in simulation.
+The external connection shows the topics a visitor’s robot publishes. Failures stay visible.
 
 ## Quick starts
 

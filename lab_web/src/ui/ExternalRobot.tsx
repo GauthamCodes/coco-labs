@@ -8,7 +8,7 @@ import type { MapFrame } from '../live/protocol';
 import { compose, ExternalRead, fromPose, inverse, TOPIC_TYPES, topicNames } from '../ros/external_read';
 import { compareModel, OdomLeg, type GroundPoint } from '../ros/external_comparison';
 import type { Side } from '../live/model_vs_live';
-import { FoxgloveClient, isLocalHost, normaliseUrl } from '../ros/foxglove';
+import { FoxgloveClient, normaliseUrl } from '../ros/foxglove';
 
 const base = import.meta.env.BASE_URL;
 const point = ([x, y, yaw]: [number, number, number]) => ({ x, y, yaw });
@@ -79,7 +79,7 @@ export function ExternalRobot() {
     try {
       const target = normaliseUrl(url);
       const parsed = new URL(target);
-      if (!isLocalHost(parsed.hostname) || parsed.username || parsed.password)
+      if (!['localhost', '127.0.0.1'].includes(parsed.hostname) || parsed.protocol !== 'ws:' || parsed.username || parsed.password)
         throw new Error('Use a bridge on localhost. For a robot on another computer, forward its bridge port to localhost.');
       const read = rover.current;
       const socket = new FoxgloveClient(target, {
