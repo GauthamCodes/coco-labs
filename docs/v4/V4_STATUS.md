@@ -71,3 +71,9 @@ Local later branches are stacked. V4.4 starts from V4.3's `517650f`. V4.5 starts
 - V4.7 demo capture and cutting scripts rehearsed on a local build. Preserve the local video as rehearsal evidence. Record the actual replacement video and README GIFs from the live candidate after V4.6 deploys. The independent audit, release date, tag and release remain pending.
 
 The shell at `/tmp/coco-v4-prepare-draft.sh` prepares the next draft after its predecessor’s merge. The later gates are in `/tmp/coco-v4-later-gates.sh`. Each merge waits for its predecessor’s live smoke and for its own PR checks. Deployment records, smoke results and any rollback marker are in `/tmp/coco-v4{3,4,5,6}-live/`. The stages can be inspected with `gh pr view` and `gh run view` before resuming after an interruption.
+
+## 2026-12-04 morning continuation
+
+- **V4.2 is live.** The [Pages retry](https://github.com/GauthamCodes/coco-labs/actions/runs/47128112210/attempts/2) succeeded and live smoke passed 9/9. The already-open About tab showed the new version without a reload. Smoke evidence is `/tmp/coco-v42-retry/smoke/smoke.json` and is committed in the V4.3 branch.
+- **V4.3 remains in draft.** The first CI had one native failure among 1,512 tests. The shared determinism guard caught a direct `math` import in diagnosis. Commit `74000a0` uses the model’s numeric facade and triggered new checks on [PR #62](https://github.com/GauthamCodes/coco-labs/pull/62). Its merge and deploy gate was restarted. See `/tmp/coco-v43-ship-retry.log`.
+- The V4.4 draft preparation and later release gates were restarted. They follow the preceding checks and live smoke. Disk was 8.76 GB free after replacing a duplicate, reproducible dependency directory with the same lockfile installation from the diagnosis worktree.
