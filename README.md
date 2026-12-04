@@ -926,6 +926,8 @@ change CI, dependencies, structure and design for V4. The exact-head merge gate 
 after every deploy. On failure, immediately prepare a revert with `git revert -m 1 <merge>`, merge it, redeploy,
 smoke-test and report. Stop if the revert fails to restore the site.
 
+On 2026-12-05 Gautham clarified that AC power is required for performance measurements. Merges, deploys and functional smoke tests may run on battery. Compare timings from the live site against live V3 measurements with matching goals and workloads.
+
 Gautham reserves rewriting or force-pushing main, deleting evidence (including `~/coco_lab_runs/`, recorded datasets
 and the history of `docs/RESULTS.md`), touching the COCO robot repo or `~/ros2_ws(personal)`, publishing outside
 GitHub, exposing or rotating secrets, spending money, and running Gazebo or heavy jobs during FR3 or Isaac

@@ -105,3 +105,13 @@ Release: v4.0.0 tag, release URL, changelog
 Not verified (honest list):
 Tests, determinism, parity, Play fps, disk free:
 Questions for Gautham:
+
+
+## Gautham · 2026-12-05
+
+1. The charger requirement applies to performance measurements. Carry on with merges, deploys and functional smoke tests on battery if needed.
+2. Re-measure every V4 persona and first goal on the live site after deploy. Compare with the V3 live numbers using the same endpoints and workloads.
+3. Default the phone researcher path to about 20 runs and show the answer as runs finish. The landscape target is 172.7 s. Record the quick phone path and the matching 200-run workload separately.
+4. Study all 45 unknown no-progress failures. Add tested rules where the trace supports them and report coverage before and after. Keep unknown for the rest.
+5. No physical COCO robot exists. Physical robot verification is outside this release.
+6. Ship V4.4–V4.6, audit the live site independently in a fresh session, check the real COCO container wizard, refresh the demo and README media, and release v4.0.0.
