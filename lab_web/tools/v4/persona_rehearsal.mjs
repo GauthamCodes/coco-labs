@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 
-const [site, out, desired, sizeFilter] = process.argv.slice(2);
+const [site, out, desired, sizeFilter, researchMode = 'benchmark'] = process.argv.slice(2);
+assert(['benchmark', 'quick'].includes(researchMode));
 const profiles = { desktop: { viewport: { width: 1280, height: 900 } }, landscape: nothingPhone1(true), portrait: nothingPhone1(false) };
 await mkdir(out, { recursive: true });
 const b = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
@@ -71,16 +72,29 @@ try {
           report.checkpoints.push(['Grade available', seconds()]);
           await click(test('next'), 'ROS 2 evidence');
           await click(p.getByRole('link', { name: 'My progress', exact: true }), 'My progress');
-          await test('progress').getByText('A* against Dijkstra', { exact: true }).waitFor();
+          const lessonRow = test('progress').getByRole('row').filter({ hasText: 'A* against Dijkstra' });
+          await lessonRow.getByLabel(/^3 of 3 stars/).waitFor();
+          report.checkpoints.push(['Progress shows three stars', seconds()]);
+          if (size === 'desktop') {
+            await click(p.getByRole('link', { name: 'Course', exact: true }), 'Open Course');
+            await p.getByText('1 of 20 lessons passed.', { exact: true }).waitFor();
+          }
           report.seconds = seconds();
         } else if (intent === 'research') {
-          await click(p.getByRole('button', { name: 'Run this experiment', exact: true }), 'Run 200 benchmark runs');
+          const presetName = researchMode === 'quick' ? 'Quick · 20 runs' : 'Recorded benchmark · 200 runs';
+          const preset = p.getByRole('button', { name: presetName });
+          if (await preset.count() && await preset.getAttribute('aria-pressed') !== 'true') await click(preset, presetName);
+          report.researchMode = researchMode;
+          await click(p.getByRole('button', { name: 'Run this experiment', exact: true }),
+            researchMode === 'quick' ? 'Run 20 sampled runs' : 'Run 200 benchmark runs');
           const digest = await test('wb-digest').innerText({ timeout: 600000 });
-          assert.match(digest, /637199ac68f3e433/);
+          const digestPrefix = digest.match(/Digest ([0-9a-f]{16})/)?.[1];
+          assert.ok(digestPrefix);
+          if (researchMode === 'benchmark') assert.equal(digestPrefix, '637199ac68f3e433');
           report.digest = digest;
           report.completeSeconds = seconds();
-          const link = p.getByRole('link', { name: 'Reproduce this experiment' });
-          const href = await link.getAttribute('href');
+          await click(p.getByRole('button', { name: 'Copy link', exact: true }), 'Copy link');
+          const href = await test('wb-link').inputValue();
           const download = p.waitForEvent('download');
           await click(p.getByRole('button', { name: 'Export results (zip)' }), 'Download ZIP');
           assert.equal(await (await download).failure(), null);
@@ -90,7 +104,7 @@ try {
             await reproduction.goto(new URL(href, site).href);
             report.actions.push('Open reproduction in a fresh context');
             await reproduction.getByText(/Reproduced exactly/).waitFor({ timeout: 600000 });
-            assert.match(await reproduction.getByTestId('wb-digest').innerText(), /637199ac68f3e433/);
+            assert.match(await reproduction.getByTestId('wb-digest').innerText(), new RegExp(digestPrefix));
             report.seconds = seconds();
           } finally { await fresh.close(); }
         } else {

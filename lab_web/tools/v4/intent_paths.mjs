@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-// node tools/v4/intent_paths.mjs SITE OUT [v3|v4] [desktop|landscape|portrait] [intent] [expected digest prefix]
+// node tools/v4/intent_paths.mjs SITE OUT [v3|v4] [desktop|landscape|portrait] [intent] [expected digest prefix] [benchmark|quick]
 // Fresh context per goal. Timings stop at the same first useful action in both versions.
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,8 +8,10 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 
-const [site, out, version = 'v4', sizeFilter, intentFilter, expectedDigest] = process.argv.slice(2);
+const [site, out, version = 'v4', sizeFilter, intentFilter, expectedDigest, researchMode = 'benchmark'] = process.argv.slice(2);
 assert(['v3', 'v4'].includes(version));
+assert(['benchmark', 'quick'].includes(researchMode));
+assert(version !== 'v3' || researchMode === 'benchmark');
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
 const profiles = { desktop: { viewport: { width: 1280, height: 900 } },
@@ -61,12 +63,20 @@ try {
           assert.match(record.result, /Yes/);
           record.goal = 'Graded first prediction';
         } else if (intent === 'research') {
+          if (version === 'v4') {
+            const name = researchMode === 'quick' ? 'Quick · 20 runs' : 'Recorded benchmark · 200 runs';
+            const preset = p.getByRole('button', { name });
+            if (await preset.count() && await preset.getAttribute('aria-pressed') !== 'true') {
+              await click(preset, name);
+            }
+          }
           await click(p.getByRole('button', { name: version === 'v3' ? 'Run 200 runs' : 'Run this experiment', exact: true }), 'Run A* and Dijkstra');
           record.result = await p.getByTestId('wb-digest').innerText({ timeout: 600000 });
           record.digest = record.result.match(/Digest ([0-9a-f]{16})/)?.[1];
           assert.ok(record.digest);
           if (expectedDigest) assert.ok(record.digest.startsWith(expectedDigest), record.result);
-          record.goal = '200 depot-nav-100 runs';
+          record.goal = researchMode === 'quick' ? '20 sampled Depot runs' : '200 depot-nav-100 runs';
+          record.researchMode = researchMode;
         } else {
           const download = p.waitForEvent('download');
           await click(p.getByTestId('studio-ros2'), 'Export ROS 2 package');
@@ -85,7 +95,7 @@ try {
             await p.getByRole('navigation').getByText(/You are here.*Observe/i).waitFor();
           }
           if (intent === 'develop') {
-            await p.getByText('Connect to ROS 2 instead', { exact: true }).click();
+            await p.getByRole('link', { name: /Connect.*ROS 2/i }).first().click();
             await p.getByRole('navigation').getByText(/You are here.*Connect/).waitFor();
           }
           if (intent === 'play') {
