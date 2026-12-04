@@ -41,8 +41,8 @@ try {
     const ctx0 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p0 = await ctx0.newPage();
     watch(p0, 'open-tab');
-    await p0.goto(site);
-    await p0.waitForTimeout(8000);   // the service worker installs and controls the page
+    await p0.goto(new URL('?view=about', site).href);
+    await p0.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 90000 });
     const before = await p0.evaluate(() => ({ controlled: !!navigator.serviceWorker?.controller, build: document.querySelector('meta[name="coco-build"]')?.getAttribute('content') ?? null }));
     report.open_tab_before = before;
     console.log('open tab ready; waiting for', signal);
@@ -54,7 +54,11 @@ try {
       await p0.waitForTimeout(10000);
       shown = await p0.locator('[data-testid="update-notice"]').isVisible().catch(() => false);
     }
-    const reloaded = await p0.evaluate(() => performance.getEntriesByType('navigation')[0]?.type === 'reload');
+    const after = await p0.evaluate(() => ({
+      navigation: performance.getEntriesByType('navigation')[0]?.type,
+      build: document.querySelector('meta[name="coco-build"]')?.getAttribute('content') ?? null,
+    }));
+    const reloaded = after.navigation === 'reload' || after.build !== before.build;
     step('an open tab shows "New version ready" and was not reloaded', shown && !reloaded, { shown, reloaded });
     await shot(p0, join(out, 'open-tab-update.png'));
     await ctx0.close();
