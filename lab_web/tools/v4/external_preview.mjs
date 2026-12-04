@@ -10,6 +10,9 @@ const [site, out, followSignal] = process.argv.slice(2);
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+if (new URL(site).protocol === 'https:') {
+  await context.grantPermissions(['local-network-access'], { origin: new URL(site).origin });
+}
 const page = await context.newPage();
 const errors = [];
 const sent = [];
