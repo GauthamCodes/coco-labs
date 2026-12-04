@@ -94,6 +94,14 @@ export function defaultSpec(family: Family = 'planning'): ExperimentSpec {
     scenarios: { kind: 'rounds', game: 'fetch_colour', colours: ['red', 'green', 'blue', 'yellow'] } };
 }
 
+export type PlanningPreset = 'quick' | 'thorough';
+
+export function planningPreset(size: PlanningPreset): ExperimentSpec {
+  const spec = defaultSpec('planning');
+  return { ...spec, scenarios: { kind: 'sampled', n: size === 'quick' ? 10 : 50,
+    seed: spec.seed, min_separation_m: 5 } };
+}
+
 /** The world id a spec runs on (a full task's is its game's). */
 export function worldId(spec: ExperimentSpec): string {
   if (spec.family === 'fulltask') {

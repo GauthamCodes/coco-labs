@@ -19,7 +19,7 @@ import type { DiagnoseRun } from './FailureReason';
 import { defaultPoolSize, ExperimentPool, type PlanInfo, type Progress, type RunRecord } from './pool';
 import { ProgressBar, Results, type Summary } from './Results';
 import { experimentLink, readExperimentLink } from './links';
-import { defaultSpec, runCount, worldId, type ExperimentSpec } from './spec';
+import { defaultSpec, planningPreset, runCount, worldId, type ExperimentSpec, type PlanningPreset } from './spec';
 import { downloadExport } from './exports';
 import { BenchmarksTab } from './Benchmarks';
 import { DatasetsTab } from './Datasets';
@@ -49,8 +49,11 @@ export function Experiments() {
   const guided = following('research');
   const [question, setQuestion] = useState(() => questionFor(new URLSearchParams(window.location.search).get('question')));
   const [search, setSearch] = useState('');
-  const [preset, setPreset] = useState<'quick' | 'thorough' | null>(null);
-  const [spec, setSpec] = useState<ExperimentSpec>(() => opened.link?.spec ?? (guided ? question.spec : defaultSpec('planning')));
+  const phone = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  const [preset, setPreset] = useState<PlanningPreset | null>(
+    () => !opened.link && phone && (!guided || question.id === 'depot-search') ? 'quick' : null);
+  const [spec, setSpec] = useState<ExperimentSpec>(
+    () => opened.link?.spec ?? (preset ? planningPreset(preset) : guided ? question.spec : defaultSpec('planning')));
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [records, setRecords] = useState<RunRecord[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -66,8 +69,6 @@ export function Experiments() {
   // the results open below a long form: bring them into view when a run starts (phones above all)
   const reveal = () => requestAnimationFrame(() => below.current?.scrollIntoView({
     behavior: document.documentElement.dataset.motion === 'reduced' ? 'auto' : 'smooth', block: 'start' }));
-  // phones get at most two interpreters (each is a full Pyodide); others their cores less one, capped
-  const phone = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
   const getPool = () => (pool.current ??= new ExperimentPool(defaultPoolSize(navigator as Navigator & { deviceMemory?: number }, phone)));
   useEffect(() => () => pool.current?.close(), []);
 
@@ -81,7 +82,7 @@ export function Experiments() {
       setPlan(p); setBusy(''); reveal();
       const got: RunRecord[] = [];
       const h = getPool().run(text, world, [...Array(p.n_runs).keys()], {
-        onRecord: (r) => { got.push(r); if (got.length % 4 === 0 || got.length === p.n_runs) setRecords([...got]); },
+        onRecord: (r) => { got.push(r); if (got.length === 1 || got.length % 4 === 0 || got.length === p.n_runs) setRecords([...got]); },
         onProgress: setProgress,
       });
       handle.current = h;
@@ -129,25 +130,34 @@ export function Experiments() {
     // the link is always shown too: a browser may refuse the clipboard, and it is worth seeing
     try { await navigator.clipboard.writeText(l); setCopied({ link: l, ok: true }); } catch { setCopied({ link: l, ok: false }); }
   };
-  const selectQuestion = (next: typeof question) => {
-    setQuestion(next);
-    setSpec(next.spec);
+  const changeSpec = (next: ExperimentSpec, size: PlanningPreset | null = null) => {
+    setSpec(next); setPreset(size);
     setSummary(null); setPlan(null); setRecords([]); setError(''); setCopied(null); setCheck(null);
   };
-  const usePreset = (size: 'quick' | 'thorough') => {
-    const spec = defaultSpec('planning');
-    setSpec({ ...spec, scenarios: { kind: 'sampled', n: size === 'quick' ? 10 : 50, seed: spec.seed, min_separation_m: 5 } });
-    setPreset(size); setSummary(null); setPlan(null); setRecords([]); setError(''); setCopied(null); setCheck(null);
+  const selectQuestion = (next: typeof question) => {
+    setQuestion(next);
+    if (phone && next.id === 'depot-search') changeSpec(planningPreset('quick'), 'quick');
+    else changeSpec(next.spec);
   };
+  const usePreset = (size: PlanningPreset) => changeSpec(planningPreset(size), size);
   // Scale the measured 200-run V4.1 experiment as a rough reference, including the browser's setup.
   // Evidence: docs/v4/data/paths-candidate/v4-{desktop,landscape}-research.json.
   const referenceSeconds = phone ? 108.472 : 67.018;
   const estimate = Math.ceil(referenceSeconds * runCount(spec) / 200);
   const questions = QUESTIONS.filter(q => q.question.toLowerCase().includes(search.trim().toLowerCase()));
-  const activeQuestion = guided && JSON.stringify(spec) === JSON.stringify(question.spec) ? question : null;
+  const activeQuestion = guided && [question.spec, ...(question.id === 'depot-search'
+    ? [planningPreset('quick'), planningPreset('thorough')] : [])]
+    .some(candidate => JSON.stringify(spec) === JSON.stringify(candidate)) ? question : null;
   const running = handle.current !== null || busy !== '';
   const diagnose: DiagnoseRun | undefined = summary && ran.current ? (record) =>
     getPool().diagnose(ran.current, worldId(JSON.parse(ran.current) as ExperimentSpec), record) : undefined;
+  const showPresets = !activeQuestion || activeQuestion.id === 'depot-search';
+  const presetChoices = showPresets && <div className="wb-row" role="group" aria-label="Experiment presets">
+    <button disabled={running} aria-pressed={preset === 'quick'} onClick={() => usePreset('quick')}>Quick · 20 runs</button>
+    <button disabled={running} aria-pressed={preset === 'thorough'} onClick={() => usePreset('thorough')}>Thorough · 100 runs</button>
+    {activeQuestion && <button disabled={running} aria-pressed={preset === null}
+      onClick={() => changeSpec(activeQuestion.spec)}>Recorded benchmark · {runCount(activeQuestion.spec)} runs</button>}
+  </div>;
   return <>
     {opened.link && <p className="wb-note" role="note">Opened from a link: this experiment is being rebuilt from its spec and re-run in your browser.{opened.link.digest ? ' The page will say whether every count matches the creator’s.' : ''}</p>}
     {check?.kind === 'link' && <p className={check.ok ? 'wb-ok' : 'wb-error'} role="status" data-testid="wb-link-check">{check.ok
@@ -165,6 +175,8 @@ export function Experiments() {
           </select></label>
         </fieldset>
         <p>{activeQuestion.measure}.</p>
+        {presetChoices}
+        {preset && <p>About {estimate} seconds on the reference laptop. Your browser may take longer.</p>}
         <button className="wb-primary" disabled={running || !questions.some(q => q.id === question.id)} onClick={() => void run()}>
           {running ? 'Running…' : 'Run this experiment'}
         </button>
@@ -174,21 +186,28 @@ export function Experiments() {
     </section> : <>
       <section className="wb-section">
         <h2>Start with a preset</h2>
-        <div className="wb-row" role="group" aria-label="Experiment presets">
-          <button disabled={running} aria-pressed={preset === 'quick'} onClick={() => usePreset('quick')}>Quick · 20 runs</button>
-          <button disabled={running} aria-pressed={preset === 'thorough'} onClick={() => usePreset('thorough')}>Thorough · 100 runs</button>
-        </div>
+        {presetChoices}
         {preset && <p role="status">About {estimate} seconds on the reference laptop. Your browser may take longer.</p>}
         <details><summary>ⓘ How the time is estimated</summary><p>The estimate scales a measured 200-run A* and Dijkstra experiment on the Depot. The reference phone size uses emulation on the same laptop.</p></details>
       </section>
       <Builder spec={spec} onSpec={next => {
         if (running) return;
-        setSpec(next); setPreset(null); setSummary(null); setPlan(null); setRecords([]); setError(''); setCopied(null); setCheck(null);
+        changeSpec(next);
       }} onRun={() => void run()} running={running} error={error} />
     </>}
     <div ref={below} />
     {busy && <p role="status" className="wb-muted">{busy}</p>}
     {progress && <ProgressBar p={progress} onPause={() => handle.current?.pause()} onResume={() => handle.current?.resume()} onCancel={() => void cancel()} />}
+    {running && plan && records.length > 0 && !summary && <section className="wb-section" aria-label="Answer so far" data-testid="answer-so-far">
+      <h2>Answer so far</h2>
+      <p>MODEL · {records.length} of {plan.n_runs} runs received. Final statistics will use all completed runs.</p>
+      <ul>{(plan.spec.algorithms as { id: string; label: string }[]).map(method => {
+        const completed = records.filter(row => row.algorithm === method.id);
+        return <li key={method.id}>{method.label || method.id}: {completed.length
+          ? `${completed.filter(row => row.success).length} of ${completed.length} runs succeeded.`
+          : 'Waiting for the first result.'}</li>;
+      })}</ul>
+    </section>}
     {activeQuestion && plan && summary?.complete && <AnswerReport question={activeQuestion.question} description={activeQuestion.measure}
       metric={activeQuestion.metric} questionId={activeQuestion.id} spec={spec} plan={plan} summary={summary} records={records} diagnose={diagnose} />}
     {!activeQuestion && summary?.complete && <section className="wb-section" aria-label="Answer" data-testid="experiment-answer">
