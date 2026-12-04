@@ -15,15 +15,15 @@ type Scenario = { id: string; start: Pose; goal: Point };
 const base = import.meta.env.BASE_URL;
 const lessons = {
   rush_hour: {
-    name: 'Rush Hour', lesson: 'replan-or-repair', experiment: 'forklift-contacts',
+    name: 'Rush Hour', lesson: 'replan-or-repair', experiment: '?view=workbench&intent=research&question=forklift-contacts',
     finding: 'A route can be clear when you plan it and blocked when you get there. The moving forklifts change when it is safe to cross.',
   },
   fog_scout: {
-    name: 'Fog Scout', lesson: 'chicken-and-egg', experiment: null,
+    name: 'Fog Scout', lesson: 'chicken-and-egg', experiment: '?view=arena&lens=map&level=inspect&camera=topdown',
     finding: 'Each laser sweep reveals the space its beams can reach. To see what is behind a wall, you have to drive to a new spot.',
   },
   lost_found: {
-    name: 'Lost & Found', lesson: 'drift-and-kidnap', experiment: 'position-error',
+    name: 'Lost & Found', lesson: 'drift-and-kidnap', experiment: '?view=workbench&intent=research&question=position-error',
     finding: 'A scan only shows the space around the robot. Matching those shapes to a map gives a position estimate. Similar rooms can make two places look alike.',
   },
 } as const;
@@ -45,7 +45,7 @@ export function GameDebrief({ kind, onAgain, stats, children }: {
     {children}
     <nav aria-label="Next steps">
       <a href={`${base}?view=learn&lesson=${lesson}`}>Open the lesson</a>
-      <a href={experiment ? `${base}?view=workbench&intent=research&question=${experiment}` : `${base}?view=learn&lesson=${lesson}&step=try`}>Try the experiment</a>
+      <a href={base + experiment}>Try the experiment</a>
       <button onClick={onAgain}>Play again</button>
       <a href={`${base}?view=play`}>All games</a>
     </nav>

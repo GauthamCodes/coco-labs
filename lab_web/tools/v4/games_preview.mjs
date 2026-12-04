@@ -73,6 +73,11 @@ try {
     report.fog.debrief = await explored.innerText();
     report.fog.lesson = await page.getByRole('link', { name: 'Open the lesson' }).getAttribute('href');
     report.fog.experiment = await page.getByRole('link', { name: 'Try the experiment' }).getAttribute('href');
+    await page.getByRole('link', { name: 'Try the experiment' }).click();
+    await page.getByTestId('lens-inspect').waitFor({ timeout: 90000 });
+    const mappingView = new URL(page.url());
+    assert.equal(mappingView.searchParams.get('lens'), 'map');
+    report.fog.mappingExperimentOpened = true;
   }
 
   await page.goto(`${site}?view=play&game=rush_hour&tier=low`);
