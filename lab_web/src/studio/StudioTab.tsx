@@ -280,17 +280,31 @@ export default function StudioTab() {
     if (f.size > MAX_FILE) { setGuard([{ line: 0, message: `${f.name} is over ${MAX_FILE / 1024} KB` }]); return; }
     void f.text().then((t) => { setCode(t); setFile(f.name.replace(/[^\w.-]/g, '_')); setTemplate(''); editor.current?.setText(t); setPanes([]); setGuard([]); });
   };
-  /** R2.7: the same file as a ROS 2 package (coco_lab.ros2_export, run in the sandbox). */
+  /** Download the committed starter immediately. Export edited files in the sandbox. */
   const exportRos = async () => {
     if (blocked || !family) return;
     const name = file.replace(/\.py$/, '').toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/^[^a-z]+/, '').slice(0, 40) || 'algorithm';
     setBusy('Generating the ROS 2 package…');
-    const e = await box().run({ op: 'export', code: [code], name }, family);
-    setBusy('');
-    if (!e.ok) { setGuard([{ line: 0, message: e.message }]); return; }
-    const files = JSON.parse(e.result) as Record<string, string>;
-    const enc = new TextEncoder();
-    saveBytes(`coco_user_${name}.zip`, zipFiles(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, enc.encode(v)]))));
+    try {
+      let files: Record<string, string> | undefined;
+      if (name === 'planner_astar' && code === templateById('planner_astar')?.source) {
+        const starter = await fetch(`${BASE}generated/studio-starter.json`)
+          .then(r => r.ok ? r.json() as Promise<{ sha256: string; files: Record<string, string> }> : undefined)
+          .catch(() => undefined);
+        if (starter && starter.sha256 === await codeSha256(code).catch(() => undefined)) files = starter.files;
+      }
+      if (!files) {
+        const result = await box().run({ op: 'export', code: [code], name }, family);
+        if (!result.ok) { setGuard([{ line: 0, message: result.message }]); return; }
+        files = JSON.parse(result.result) as Record<string, string>;
+      }
+      const enc = new TextEncoder();
+      saveBytes(`coco_user_${name}.zip`, zipFiles(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, enc.encode(v)]))));
+    } catch (error) {
+      setGuard([{ line: 0, message: String((error as Error).message) }]);
+    } finally {
+      setBusy('');
+    }
   };
   const copyLink = async () => {
     try {

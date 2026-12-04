@@ -1,0 +1,19 @@
+{
+  "site": "http://127.0.0.1:4237/coco-labs/",
+  "bytes": 14211,
+  "fileHashes": {
+    "coco_user_planner_astar/package.xml": "ab38f0b7e2c420d12c8bcd80953ab2e3cd2c176749d4029ee5572935e71b9f75",
+    "coco_user_planner_astar/setup.py": "76a7212c574ad2eee59e801b5ebef770386bbddf3708b9439ba2c92f6359076a",
+    "coco_user_planner_astar/setup.cfg": "eaf09a5de00d2cc41a1a0033096ad57c91e9db34a79ef1e458275295677a6a52",
+    "coco_user_planner_astar/resource/coco_user_planner_astar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "coco_user_planner_astar/coco_user_planner_astar/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "coco_user_planner_astar/coco_user_planner_astar/algorithm.py": "31ba4f6601c2c460ba08a4b6d73b81230dbf1f9b1b16c816d895e147e6bed836",
+    "coco_user_planner_astar/coco_user_planner_astar/node.py": "106b08c2f987992525eef3b33aef56ba757a07e4650f92823b77ef62abdbe947",
+    "coco_user_planner_astar/launch/coco_user_planner_astar.launch.py": "5b48cd59e6b63c8972a6c28269ce7b88b283c04266f909fc425f6db93dd8490f",
+    "coco_user_planner_astar/README.md": "d36b330e0ce692756b5d2e8a95cef2ebda8a70c9740cec3098cf36a4bab43073",
+    "coco_user_planner_astar/bt/navigate_to_pose.xml": "b60e5c938e21a8ff581a2a48869f7436bb0d1e8cdf576bde0a1e5df75456f566"
+  },
+  "samePackage": true,
+  "fallbackVerified": true,
+  "errors": []
+}
