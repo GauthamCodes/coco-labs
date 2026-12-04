@@ -86,3 +86,9 @@ The shell at `/tmp/coco-v4-prepare-draft.sh` prepares the next draft after its p
 - The live V4.2 desktop researcher rehearsal took 120.90 s through exact reproduction, compared with V3’s 115.3 s. The V4.4 worker startup change and desktop worker-cap experiment took 99.86 s locally, down from 111.41 s on the local baseline. Those runs used the same 200-run digest. V4.4 head is `483a367`.
 - V4.5 head `b7c6310` links Fog Scout to the prepared Map lens experiment. Chromium completed the game and opened that experiment.
 - V4.6 head `3b6961b` completes a read-only route comparison using Foxglove Bridge and the ROS 2 Jazzy fixture. The LIVE viewer measured 5.83 m of odometry and a 0.00 m endpoint error. A physical robot remains unverified.
+
+## 2026-12-04 evening checkpoint
+
+- [V4.3 PR #62](https://github.com/GauthamCodes/coco-labs/pull/62) is clean and remains in draft at `74000a0`. All five checks passed on that head. [Lab CI](https://github.com/GauthamCodes/coco-labs/actions/runs/47254382050) passed native tests, determinism across browser engines and parity. A transient GitHub connection error interrupted the merge before any new deployment. The live site is V4.2.
+- The laptop reported battery power and an open lid. Deployment waits for power. The updated gate retries read-only GitHub queries and checks GitHub’s recorded state after an uncertain write. After power returns, start `/tmp/coco-v4-gated-ship.sh` for PR 62 with the V4.2 smoke result as its prerequisite, and restart the V4.4 draft preparation and later gates.
+- The local landscape researcher rehearsal kept two workers and reproduced the same digest. Its full path took 211.76 s versus the V3 audit’s 172.7 s. The independent live timing gate remains open. [Raw rehearsal](data/persona-rehearsal/local-landscape-research.json).
