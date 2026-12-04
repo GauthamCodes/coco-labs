@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Explain observable experiment failures from a verified replay."""
 from collections import deque
-from math import atan2, cos, hypot, isfinite, sin
 
 from . import experiments, numerics
 from .costmap import INSCRIBED, LETHAL, InflationParams
@@ -10,6 +9,7 @@ from .exp_families import COSTMAPS
 from .grid import Grid
 from .localise import OK_XY, OK_YAW
 from .move_arena import PROGRESS_RADIUS, PROGRESS_TIME
+from .numerics import math
 from .search import collect, search_events
 
 # Require several alternating steering decisions within the model's progress window.
@@ -18,7 +18,7 @@ STEERING_REVERSALS = 3
 
 def _drive_step(tick, decision):
     """Save a decision and measurements without retaining the full scan."""
-    valid = [x for x in tick.ranges if isfinite(x) and x >= 0]
+    valid = [x for x in tick.ranges if math.isfinite(x) and x >= 0]
     return {
         'tick': tick.tick,
         'scan_min_m': min(valid, default=None),
@@ -35,7 +35,8 @@ def _pose_error(state):
         return None
     x, y, yaw = state.pose
     bx, by, byaw = state.belief
-    return [hypot(x - bx, y - by), abs(atan2(sin(yaw - byaw), cos(yaw - byaw)))]
+    yaw_error = yaw - byaw
+    return [math.hypot(x - bx, y - by), abs(math.atan2(math.sin(yaw_error), math.cos(yaw_error)))]
 
 
 def _planning_facts(descriptor, status):
@@ -144,7 +145,7 @@ def explain_failure(descriptor, expected_chain):
         facts['steering_reversals'] = sum(a != b for a, b in zip(directions, directions[1:]))
         x0, y0 = samples[0][1]
         facts['progress_window_displacement_m'] = max(
-            hypot(x - x0, y - y0) for _, (x, y), _ in samples)
+            math.hypot(x - x0, y - y0) for _, (x, y), _ in samples)
     if last_plan:
         facts['last_plan'] = last_plan
     if record['status'] == 'timeout':
