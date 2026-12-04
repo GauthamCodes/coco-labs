@@ -75,8 +75,8 @@ async function display() {
         if (['c', 'l', 's', 'z', 'list'].some((key) => params.has(key))) { const { PlayApp } = await import('./play/PlayApp'); node = <PlayApp />; }
         else {
           // Start the interpreter while this game's drawing code loads.
-          if (params.get('game') && typeof Worker !== 'undefined') warmModel();
-          const { GameApp } = await import('./game/GameApp');
+          const warmed = params.get('game') && typeof Worker !== 'undefined' ? warmModel() : undefined;
+          const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
           node = <GameApp />;
         }
         break;

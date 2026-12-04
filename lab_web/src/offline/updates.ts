@@ -14,6 +14,7 @@ const BASE = import.meta.env.BASE_URL;
 const BUILD = /^[0-9a-f]{64}$/;
 
 let pins = false;
+let initialHello: Promise<void> | undefined;
 let latest: string | null = null;
 const listeners = new Set<() => void>();
 type Saved = { name: string; data: unknown } | null;
@@ -30,6 +31,11 @@ export function documentBuild(): string | null {
 export function pinnedBase(): string {
   const b = documentBuild();
   return pins && b ? `${BASE}__b/${b}/` : BASE;
+}
+
+/** Let early worker loads use pinned paths when a service worker controls this page. */
+export function workerPathsReady(): Promise<void> | undefined {
+  return pins ? undefined : initialHello;
 }
 
 /** A build other than this page's is installed and ready. */
@@ -64,7 +70,7 @@ async function hello(worker: ServiceWorker | null) {
 export function initUpdates(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const sw = navigator.serviceWorker;
-  void hello(sw.controller).catch(() => {});
+  if (sw.controller) initialHello = hello(sw.controller).catch(() => {});
   sw.addEventListener('controllerchange', () => { void hello(sw.controller).catch(() => {}); });
   sw.addEventListener('message', (e) => { if (e.data?.type === 'coco-build') saw(e.data.version); });
   let last = Date.now();

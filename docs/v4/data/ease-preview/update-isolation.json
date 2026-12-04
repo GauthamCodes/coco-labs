@@ -1,0 +1,185 @@
+{
+ "scope": "Functional deploy test (G1.8 update isolation), not a timing measurement",
+ "errors": [],
+ "checks": {
+  "openDocumentMixed_false": true,
+  "page_A_reads_A": true,
+  "new_version_notice": true,
+  "no_forced_reload": true,
+  "old_cache_kept_while_open": true,
+  "old_cache_deleted_once_closed": true,
+  "reload_consistent_B": true,
+  "model_worker_pinned": true,
+  "no_page_errors": true
+ },
+ "versionA": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+ "before": {
+  "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+  "asset": "A",
+  "pinnedAsset": "A",
+  "controller": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa"
+ },
+ "versionB": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0",
+ "observations": [
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  },
+  {
+   "documentBuild": "8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+   "asset": "A",
+   "pinnedAsset": "A",
+   "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+  }
+ ],
+ "openDocumentMixed": false,
+ "stableBSeen": true,
+ "noticeShown": true,
+ "noticeButtons": [
+  "Save run",
+  "Reload"
+ ],
+ "notReloaded": true,
+ "cachesWhileAOpen": [
+  "coco-build-%2Fcoco-labs%2F-8f32590302597bc27227645fe083cd8b4234e3c2f00478212c0bc2c268cdb1aa",
+  "coco-build-%2Fcoco-labs%2F-clients",
+  "coco-build-%2Fcoco-labs%2F-02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+ ],
+ "aCacheKeptWhileOpen": true,
+ "afterReload": {
+  "documentBuild": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0",
+  "asset": "B",
+  "pinnedAsset": "B",
+  "controller": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+ },
+ "hardReloadConsistent": true,
+ "cachesAfterReload": [
+  "coco-build-%2Fcoco-labs%2F-clients",
+  "coco-build-%2Fcoco-labs%2F-02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0"
+ ],
+ "aCacheDeletedOnceClosed": true,
+ "controllerAfterReload": "02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0",
+ "pinnedRequests": [
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/arena/manifest.json",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/arena/coco_lab.zip",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/pyodide/pyodide.mjs",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/pyodide/pyodide-lock.json",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/pyodide/python_stdlib.zip",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/pyodide/pyodide.asm.wasm",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/pyodide/pyodide.asm.mjs",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/arena/coco_arena_v1.json",
+  "__b/02e4819c35a2fea894134abdf4f7627cc82f8810118fd7f826169535a3077bf0/generated/arena/coco_lab_game.zip"
+ ],
+ "pinnedWorkerBoots": true,
+ "passed": true
+}

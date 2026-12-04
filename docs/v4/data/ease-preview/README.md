@@ -28,3 +28,5 @@ The physical phone and a full run through a COCO container on this laptop remain
 ## Researcher task timing
 
 The live V4.2 desktop rehearsal took 120.90 s from home through export and reproduction, compared with the V3 audit’s 115.3 s. On local builds of the same candidate, the task took 111.41 s before worker startup changes, 106.10 s with startup overlapping spec preparation, and 99.86 s with eight workers. Each run reproduced `637199ac68f3e433`. The last run reported 12 logical cores and 16 GB of memory. Phone layouts and devices with at most 4 GB still get at most two workers. The local runs use different hosting conditions from the live site and the independent timing gate remains open. [Raw timings](research/).
+
+The [COCO container wizard](real-container.json) passed against the pinned ROS 2 release image in GitHub Actions. The [update check](update-isolation.json) confirmed that Play's prewarmed worker used the page build for both its interpreter and model downloads.

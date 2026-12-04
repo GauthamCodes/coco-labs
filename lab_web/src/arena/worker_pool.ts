@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /** One warm interpreter, no running model or personal data. Claimed once. */
 import { perf } from './perf';
-import { pinnedBase } from '../offline/updates';
+import { pinnedBase, workerPathsReady } from '../offline/updates';
 let warm: Worker | null = null;
 export function createArenaWorker(): Worker {
   return new Worker(new URL('./arena.worker.ts', import.meta.url), { type: 'module' });
 }
-export function warmModel(): void {
+export async function warmModel(): Promise<void> {
+  const ready = workerPathsReady();
+  if (ready) await ready;
   if (warm) return;
   warm = createArenaWorker();
   warm.addEventListener('message', event => { if (event.data.type === 'mark') perf.mark(event.data.name, event.data.at); });
