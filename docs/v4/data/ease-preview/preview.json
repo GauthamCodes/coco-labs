@@ -1,0 +1,43 @@
+{
+  "site": "http://127.0.0.1:4199/coco-labs/",
+  "emulated": true,
+  "steps": {
+    "workbench": {
+      "eta": "About 11 seconds on the reference laptop. Your browser may take longer.",
+      "answer": "Answer\n\nMODEL · 20 runs finished. 20 met the success condition.\n\nastar succeeded in 10 of 10 runs.\ndijkstra succeeded in 10 of 10 runs.\n\nThe report below gives the measured differences and shows every run."
+    },
+    "studio": {
+      "seconds": 7.287577079999999,
+      "status": "found ✓"
+    },
+    "templates": [
+      {
+        "name": "Corridor",
+        "checked": true
+      },
+      {
+        "name": "Warehouse aisle",
+        "checked": true
+      },
+      {
+        "name": "Maze",
+        "checked": true
+      }
+    ],
+    "drag": {
+      "placedAndUndid": true
+    },
+    "live": {
+      "fixture": "local coco.v1 test server",
+      "state": "Connect COCO’s simulation\nDocker running\n\nRun docker info --format '{{.ServerVersion}}' in a terminal. If it fails, start Docker and try the command again.\n\nDocker version from your terminal \n\nVersion entered.\n\nContainer healthy\n\nThe COCO health check passed.\n\nBrowser permission\n\nLocal access is available.\n\nConnected\n\nThe browser received the COCO gateway’s welcome message."
+    },
+    "compare": {
+      "labelsAboveMap": true
+    },
+    "chooser": {
+      "freeDriveTitleOpensGame": true
+    }
+  },
+  "errors": [],
+  "pass": true
+}

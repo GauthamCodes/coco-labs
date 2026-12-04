@@ -94,12 +94,15 @@ export function BenchmarksTab() {
     return () => { alive = false; };
   }, []);
   return <section className="wb-section" aria-label="Benchmarks">
-    <h2>COCO-Bench <small className="wb-muted">· v1: 12 frozen suites</small></h2>
-    <p data-testid="bench-v1">The benchmark is <b>COCO-Bench v1</b>: 12 frozen suites with difficulty tiers, held-out scenarios and
+    <h2>COCO-Bench <small className="wb-muted">· v1: {META.suitesV1.length} frozen suites</small></h2>
+    <p data-testid="bench-v1">The benchmark is <b>COCO-Bench v1</b>: {META.suitesV1.length} frozen suites with difficulty tiers, held-out scenarios and
       a datasheet each (<a href={`${REPO}docs/bench/v1/README.md`}>datasheets</a>), ranked on the <a href={`${BASE}?view=workbench&tab=leaderboard`}>Leaderboard</a>,
-      with Gazebo + Nav2 runs of a subset on <a href={`${BASE}?view=workbench&tab=gap`}>Model vs ROS 2</a>. Below are its first four suites
-      as <b>v0</b>, each with reference runs of every built-in: v1 keeps their scenarios exactly and adds tiers.</p>
-    <p className="wb-muted">Each suite is frozen: a fixed list of scenarios and metrics, versioned (v0). Reference results are MODEL runs of every built-in algorithm at its default parameters, computed with <code>coco experiment run</code> and committed; re-running one in the browser gives the same counts and digest.</p>
+      with Gazebo + Nav2 runs of a subset on <a href={`${BASE}?view=workbench&tab=gap`}>Model vs ROS 2</a>. Choose a datasheet to see its scenario list and testing rules.</p>
+    <ul>{META.suitesV1.map(s => <li key={s.id}>
+      <a href={REPO + 'docs/bench/v1/' + s.id + '.md'}>{s.id}</a> · {s.n} scenarios
+    </li>)}</ul>
+    <h3>Earlier v0 results</h3>
+    <p className="wb-muted">Each older suite is frozen: a fixed list of scenarios and metrics, versioned (v0). Reference results are MODEL runs of every built-in algorithm at its default parameters, computed with <code>coco experiment run</code> and committed; re-running one in the browser gives the same counts and digest.</p>
     {error && <p role="alert">{error}</p>}
     {!suites.length && !error && <p role="status">Loading the suites…</p>}
     {suites.map((s) => <article key={s.id} className="wb-bench" id={s.id} data-testid={`suite-${s.id}`}>

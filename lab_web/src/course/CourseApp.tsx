@@ -20,7 +20,7 @@ import { ModeNav } from '../ui/ModeNav';
 import { codeFragment } from '../studio/codelink';
 import { experimentLink } from '../workbench/links';
 import { compareHrefFor } from '../workbench/compare_link';
-import type { ExperimentSpec } from '../workbench/spec';
+import { META, type ExperimentSpec } from '../workbench/spec';
 import type { RunRecord } from '../workbench/pool';
 import { evidenceHref, LABEL_MEANING } from '../learn/LearnApp';
 import { Diagram } from './diagrams';
@@ -99,7 +99,7 @@ export function CourseApp() {
         <a href={href({ page: 'glossary' })} onClick={(e) => { e.preventDefault(); go({ page: 'glossary' }); }}>Glossary</a>
         <a href={href({ page: 'progress' })} onClick={(e) => { e.preventDefault(); go({ page: 'progress' }); }}>My progress</a>
         <a href={href({ page: 'teacher' })} onClick={(e) => { e.preventDefault(); go({ page: 'teacher' }); }}>Teachers</a>
-        <a href={`${BASE}?view=compare&tour=`}>Guided tours</a>
+        <a href={`${BASE}?view=compare&tour=list`}>Guided tours</a>
       </nav>
       {error && <p role="alert" className="wb-error">{error}</p>}
       {!course && !error && <p role="status" className="wb-section">Loading the course…</p>}
@@ -465,6 +465,12 @@ function Hints({ e, lesson, onChange }: { e: Exercise; lesson: Lesson; onChange:
 
 // -- check ---------------------------------------------------------------------------------------
 
+const checkTerms: Record<string, string> = {
+  ...META.labels,
+  ...Object.fromEntries(Object.values(META.metrics).flat().map(m => [m.id, m.label.toLowerCase()])),
+  h0: 'zero heuristic',
+};
+
 function CheckStep({ e, grade: g, lesson, onRetry }: { e: Exercise; grade: Grade | null; lesson: Lesson; onRetry: () => void }) {
   const p = lessonProgress(lesson.id);
   if (!g) return <div><p>{p.passed ? <>You passed this lesson <Stars n={stars(p)} label="this lesson" />.</> : 'Nothing checked yet.'}</p>
@@ -474,11 +480,12 @@ function CheckStep({ e, grade: g, lesson, onRetry }: { e: Exercise; grade: Grade
     <p className={g.passed ? 'wb-ok' : 'wb-error'} role="status" data-testid="verdict" data-digest={g.digest} data-passed={String(g.passed)}>
       {g.passed ? <><b>Passed.</b> {g.checks_passed} of {g.checks} checks. <Stars n={stars(p)} label="this lesson" /></>
         : <><b>Not yet.</b> {g.checks_passed} of {g.checks} checks passed. Read what failed, then try again.</>}</p>
-    <div className="course-table-wrap"><table className="course-results">
+    <p className="wb-scroll-hint" id="check-table-hint">Swipe the results table sideways to see the failure links.</p>
+    <div className="course-table-wrap" tabIndex={0} role="region" aria-label="Check results" aria-describedby="check-table-hint"><table className="course-results">
       <thead><tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Set</th><th scope="col">Scenario</th><th scope="col">What was measured</th><th scope="col">See a failure</th></tr></thead>
       <tbody>{g.results.map((r, k) => (
         <tr key={k} className={r.passed ? 'ok' : 'bad'}>
-          <td>{r.passed ? '✓ pass' : '✗ fail'}</td><td>{r.label}</td><td>{r.which}</td><td>{r.scenario ?? 'all'}</td><td>{r.message}</td>
+          <td>{r.passed ? '✓ pass' : '✗ fail'}</td><td>{r.label}</td><td>{r.which}</td><td>{r.scenario?.replaceAll('_', ' ') ?? 'All routes'}</td><td>{r.message.replace(/\b[a-z][a-z0-9_]*\b/g, word => Object.hasOwn(checkTerms, word) ? checkTerms[word] : word)}</td>
           <td>{!r.passed && r.scenario && scen.get(r.scenario) && e.world && e.family && <a href={compareFor(e, scen.get(r.scenario)!)} data-testid="open-compare">Open in Compare</a>}{r.passed && <span aria-label="nothing to see: passed">—</span>}</td>
         </tr>))}</tbody>
     </table></div>

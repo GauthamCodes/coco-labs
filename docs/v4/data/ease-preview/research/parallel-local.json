@@ -1,0 +1,30 @@
+{
+  "site": "http://127.0.0.1:4218/coco-labs/",
+  "size": "desktop",
+  "intent": "research",
+  "actions": [
+    "research",
+    "Run 200 benchmark runs",
+    "Download ZIP",
+    "Open reproduction in a fresh context"
+  ],
+  "checkpoints": [
+    [
+      "research",
+      0.465
+    ],
+    [
+      "Run 200 benchmark runs",
+      0.534
+    ],
+    [
+      "Download ZIP",
+      53.115
+    ]
+  ],
+  "errors": [],
+  "build": null,
+  "completeSeconds": 53.066,
+  "seconds": 106.103,
+  "pass": true
+}

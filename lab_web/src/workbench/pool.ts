@@ -10,7 +10,7 @@
  * handing out runs (those in flight finish); cancel stops at once, terminating busy
  * workers, and keeps every record already received. Nothing here computes a result.
  */
-import { createArenaWorker } from '../arena/worker_pool';
+import { claimWarmWorker } from '../arena/worker_pool';
 import { pinnedBase } from '../offline/updates';
 import type { Diagnosis } from './FailureReason';
 import type { ExperimentRequest, FromWorker } from '../arena/protocol';
@@ -37,7 +37,9 @@ type Op = ExperimentRequest['op'];
 export function defaultPoolSize(nav: { hardwareConcurrency?: number; deviceMemory?: number } = globalThis.navigator ?? {},
   phone = false): number {
   const cores = Math.max(1, (nav.hardwareConcurrency ?? 2) - 1);
-  const cap = phone || (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) ? 2 : 6;
+  const constrained = phone || (nav.deviceMemory !== undefined && nav.deviceMemory <= 4);
+  const highCapacity = (nav.deviceMemory ?? 0) >= 8 && cores >= 11;
+  const cap = constrained ? 2 : highCapacity ? 8 : 6;
   return Math.max(1, Math.min(cores, cap));
 }
 
@@ -55,7 +57,7 @@ interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: M
 export class ExperimentPool {
   private slots: Slot[] = [];
   private nextId = 1;
-  constructor(readonly size: number = defaultPoolSize(), private readonly makeWorker: () => Worker = createArenaWorker,
+  constructor(readonly size: number = defaultPoolSize(), private readonly makeWorker: () => Worker = () => claimWarmWorker(true),
     private readonly base: string = pinnedBase()) {}
 
   private spawn(): Slot {
@@ -99,9 +101,10 @@ export class ExperimentPool {
     return { result: m.result, ms: m.ms ?? 0 };
   }
 
-  /** The filled spec, its id, scenarios and run count (one worker). */
-  async plan(spec: string, world: string): Promise<PlanInfo> {
-    return JSON.parse((await this.ask(this.ensure(1)[0], 'plan', spec, world)).result) as PlanInfo;
+  /** Validate the spec on one worker while the other workers start their interpreters. */
+  async plan(spec: string, world: string, anticipatedRuns = 1): Promise<PlanInfo> {
+    const workers = Math.max(1, Math.min(this.size, Math.floor(anticipatedRuns) || 1));
+    return JSON.parse((await this.ask(this.ensure(workers)[0], 'plan', spec, world)).result) as PlanInfo;
   }
 
   async summary(spec: string, world: string, records: RunRecord[]): Promise<Record<string, unknown>> {

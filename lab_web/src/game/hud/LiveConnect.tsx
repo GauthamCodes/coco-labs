@@ -33,7 +33,7 @@ export function LiveConnect(p: LiveConnectProps) {
       localhost, where the container runs.</p>}
     {!p.on && <form onSubmit={(e) => { e.preventDefault(); p.onConnect(url, code.trim()); }}>
       <label>Bridge URL <input data-testid="r5-live-url" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} autoComplete="off" /></label>
-      <label>Control code <input data-testid="r5-live-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="8 characters" spellCheck={false} autoComplete="off" /></label>
+      <label>Control code <input type="password" data-testid="r5-live-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="8 characters" spellCheck={false} autoComplete="off" /></label>
       <button type="submit" className="main" data-testid="r5-live-connect">Connect</button>
     </form>}
     {p.on && <button className="main" data-testid="r5-live-disconnect" onClick={p.onDisconnect}>Disconnect (back to MODEL)</button>}

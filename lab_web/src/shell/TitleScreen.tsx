@@ -27,7 +27,7 @@ export function TitleScreen() {
     if (!ready) return;
     let idle: number | undefined;
     let started = false;
-    const start = () => { if (started) return; started = true; warmModel(); };
+    const start = () => { if (started) return; started = true; void warmModel(); };
     window.addEventListener('pointerdown', start, { once: true });
     window.addEventListener('keydown', start, { once: true });
     const frame = requestAnimationFrame(() => { if ('requestIdleCallback' in window) idle = window.requestIdleCallback(start); });

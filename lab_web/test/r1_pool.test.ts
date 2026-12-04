@@ -71,6 +71,8 @@ describe('the Workbench worker pool', () => {
     expect(defaultPoolSize({ hardwareConcurrency: 8 }, true)).toBe(2);
     expect(defaultPoolSize({ hardwareConcurrency: 1 })).toBe(1);
     expect(defaultPoolSize({ hardwareConcurrency: 8, deviceMemory: 4 })).toBe(2);
+    expect(defaultPoolSize({ hardwareConcurrency: 12, deviceMemory: 8 })).toBe(8);
+    expect(defaultPoolSize({ hardwareConcurrency: 12, deviceMemory: 8 }, true)).toBe(2);
     expect(etaMs([], 5, 2)).toBeNull();
     expect(etaMs([10, 30, 20], 6, 2)).toBe(60);
     expect(etaMs([10], 0, 2)).toBe(0);

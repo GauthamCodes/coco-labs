@@ -26,6 +26,10 @@ def _recorded_case(root, scenario, status):
      'q001', 'not_localised', 'localisation_divergence'),
     ('r3/bench/ctrl-dynamic-30/control/public', 'd001_yield', 'timeout', 'timeout'),
     ('r3/bench/ctrl-corners-30/control/public', 't026', 'failed_to_make_progress', 'oscillation'),
+    ('r3/bench/arena-nav-50/control/public', 's001', 'failed_to_make_progress', 'turning_in_place'),
+    ('r3/bench/arena-nav-50/control/public', 's005', 'failed_to_make_progress', 'turning_in_place'),
+    ('r3/bench/ctrl-corridor-30/control/public', 'k025', 'failed_to_make_progress', 'unknown'),
+    ('r3/bench/ctrl-corridor-30/control/public', 'k026', 'failed_to_make_progress', 'unknown'),
     ('r3/bench/ctrl-corridor-30/control/public', 'k009', 'no_valid_control', 'unknown'),
 ])
 def test_recorded_failure(root, scenario, status, cause):
@@ -35,6 +39,9 @@ def test_recorded_failure(root, scenario, status, cause):
     assert answer['status'] == status
     assert answer['cause'] == cause
     assert answer['steps'][0]['tick'] == answer['tick']
+    if cause == 'turning_in_place':
+        assert answer['facts']['rotation_only_cycles'] > 0
+        assert answer['facts']['progress_window_displacement_m'] == 0
 
 
 def _planning_case(world, scenarios, radius):

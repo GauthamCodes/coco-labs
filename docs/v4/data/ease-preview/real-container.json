@@ -1,0 +1,7 @@
+{
+  "site": "http://127.0.0.1:4174/coco-labs/",
+  "socket": "ws://localhost:8766/ws",
+  "errors": [],
+  "pass": true,
+  "checklist": "Connect COCO’s simulation\nDocker running\n\nRun docker info --format '{{.ServerVersion}}' in a terminal. If it fails, start Docker and try the command again.\n\nDocker version from your terminal \n\nVersion entered.\n\nContainer healthy\n\nThe COCO health check passed.\n\nBrowser permission\n\nLocal access is available.\n\nConnected\n\nThe browser received the COCO gateway’s welcome message."
+}

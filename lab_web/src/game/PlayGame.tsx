@@ -756,14 +756,14 @@ export function PlayGame(p: PlayProps) {
       aria-label="COCO's world. Drive with WASD or the left thumb; click the floor for a goal" />
     {!started && <section className="g1-screen" data-testid="g1-loading" style={{ justifyContent: 'flex-end' }}>
       <PathStep intent="play" step="Play · Start Free Drive" />
-      <div className="g1-eyebrow">{modelReady ? 'COCO IS AWAKE' : `LOADING COCO'S BRAIN · STEP ${Math.min(loadIndex + 1, LOAD_STAGES.length)} OF ${LOAD_STAGES.length}`}</div>
+      <div className="g1-eyebrow">{modelReady ? 'COCO IS AWAKE' : `GETTING COCO READY · STEP ${Math.min(loadIndex + 1, LOAD_STAGES.length)} OF ${LOAD_STAGES.length}`}</div>
       <div className="g1-loading-bar">
         <div className="g1-bar" role="progressbar" aria-valuemin={0} aria-valuemax={LOAD_STAGES.length} aria-valuenow={modelReady ? LOAD_STAGES.length : loadIndex}><i style={{ width: `${(modelReady ? 1 : loadIndex / LOAD_STAGES.length) * 100}%` }} /></div>
         <div className="g1-stages">{LOAD_STAGES.map((x, k) => <span key={x.id} className={modelReady || k < loadIndex ? 'done' : k === loadIndex ? 'now' : ''}>{modelReady || k < loadIndex ? '✓' : k === loadIndex ? '●' : '○'} {x.label}</span>)}</div>
       </div>
       <p className="g1-tip g1-glass">💡 {TIPS[tip]}</p>
       <button className="g1-big" data-testid="g1-play" onClick={begin} disabled={!modelReady || !sceneReady}>▶ PLAY</button>
-      <p className="g1-eyebrow">{sceneReady ? 'DRAG TO LOOK AROUND WHILE COCO WAKES UP' : 'BUILDING THE WORLD'}</p>
+      {(!sceneReady || !modelReady) && <p className="g1-eyebrow">{sceneReady ? 'Drag to look around' : 'Loading the world'}</p>}
       {error && <p role="alert" className="g1-note" style={{ color: 'var(--g1-danger)' }}>{error}</p>}
     </section>}
     {started && <div className="g1-safe">

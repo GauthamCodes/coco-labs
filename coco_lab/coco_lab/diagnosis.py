@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Explain observable experiment failures from a verified replay."""
 from collections import deque
+from typing import NamedTuple
 
 from . import experiments, numerics
 from .costmap import INSCRIBED, LETHAL, InflationParams
@@ -14,6 +15,22 @@ from .search import collect, search_events
 
 # Require several alternating steering decisions within the model's progress window.
 STEERING_REVERSALS = 3
+
+
+class _DriveSample(NamedTuple):
+    time: float
+    xy: tuple[float, float]
+    turn: float | None
+    cycle: int | None
+    prefers_rotation: bool
+
+
+def _prefers_rotation(decision):
+    if decision is None or decision.status != 'ok' or decision.v != 0 or decision.w == 0:
+        return False
+    forward_costs = [c.cost for c in decision.candidates if c.valid and c.v > 0]
+    return (decision.chosen >= 0 and bool(forward_costs)
+            and decision.candidates[decision.chosen].cost < min(forward_costs))
 
 
 def _drive_step(tick, decision):
@@ -94,6 +111,8 @@ def _terminal_cause(record, descriptor, facts):
             and facts.get('steering_reversals', 0) >= STEERING_REVERSALS
             and facts['progress_window_displacement_m'] <= PROGRESS_RADIUS):
         return 'oscillation'
+    if status == 'failed_to_make_progress' and facts.get('rotation_only_cycles'):
+        return 'turning_in_place'
     if status == 'deadlock' and facts.get('fleet_wait_cycle') is True:
         return 'deadlock'
     if status == 'timeout' and record['metrics'].get('ticks') == descriptor['max_ticks']:
@@ -107,9 +126,11 @@ def explain_failure(descriptor, expected_chain):
     facts = {}
     latest = []
     last_plan = None
+    step_period = None
 
     def observe(arena, state):
-        nonlocal last_plan
+        nonlocal last_plan, step_period
+        step_period = arena.dt
         move = arena.subsystems.get('move')
         decision = move.last if move is not None else None
         step = _drive_step(state, decision)
@@ -120,8 +141,11 @@ def explain_failure(descriptor, expected_chain):
         if error is not None:
             facts.setdefault('initial_pose_error', error)
             facts['final_pose_error'] = error
-        samples.append((state.t_world, state.pose[:2], None if decision is None else decision.w))
-        while samples[0][0] < state.t_world - PROGRESS_TIME:
+        samples.append(_DriveSample(
+            state.t_world, state.pose[:2], None if decision is None else decision.w,
+            None if move is None else move.cycle,
+            move is not None and move.controller == 'dwa' and _prefers_rotation(decision)))
+        while samples[0].time < state.t_world - PROGRESS_TIME:
             samples.popleft()
 
     def observe_fleet(fleet, states):
@@ -141,11 +165,17 @@ def explain_failure(descriptor, expected_chain):
         if replay['hash_chain'] != record['game_chain']:
             raise ValueError('The game trace did not match this failed run.')
     if samples:
-        directions = [1 if w > 0 else -1 for _, _, w in samples if w is not None and w != 0]
+        directions = [1 if sample.turn > 0 else -1 for sample in samples if sample.turn]
         facts['steering_reversals'] = sum(a != b for a, b in zip(directions, directions[1:]))
-        x0, y0 = samples[0][1]
-        facts['progress_window_displacement_m'] = max(
-            math.hypot(x - x0, y - y0) for _, (x, y), _ in samples)
+        x0, y0 = samples[0].xy
+        displacement = max(math.hypot(x - x0, y - y0) for x, y in (s.xy for s in samples))
+        facts['progress_window_displacement_m'] = displacement
+        # Allow the two ticks at the progress-window boundaries to fall outside the samples.
+        if (record['status'] == 'failed_to_make_progress' and displacement == 0
+                and samples[-1].time - samples[0].time >= PROGRESS_TIME - 2 * step_period
+                and len(set(directions)) == 1 and all(s.prefers_rotation for s in samples)
+                and samples[-1].cycle - samples[0].cycle + 1 == len(samples)):
+            facts['rotation_only_cycles'] = len(samples)
     if last_plan:
         facts['last_plan'] = last_plan
     if record['status'] == 'timeout':

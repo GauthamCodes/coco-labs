@@ -1,0 +1,29 @@
+{
+  "site": "http://127.0.0.1:4214/coco-labs/",
+  "size": "desktop",
+  "intent": "play",
+  "actions": [
+    "play",
+    "Start Play",
+    "Hold W",
+    "Stop"
+  ],
+  "checkpoints": [
+    [
+      "play",
+      0.471
+    ],
+    [
+      "Start Play",
+      3.789
+    ],
+    [
+      "Stop",
+      4.054
+    ]
+  ],
+  "errors": [],
+  "build": null,
+  "seconds": 4.014,
+  "pass": true
+}

@@ -83,11 +83,12 @@ function ScenarioEditor({ spec, onChange }: { spec: ExperimentSpec; onChange: (s
       <p className="wb-muted">A full-task experiment plays the committed rounds only: Fetch Rush seeds 1–6 in phone and full mode, and the four rods.</p>
     </fieldset>;
   }
-  const suites = META.suites.filter((s) => s.world === spec.world && s.families.includes(spec.family));
+  const suites = [...META.suites, ...META.suitesV1].filter(s => s.world === spec.world && s.families.includes(spec.family));
+  const suiteValue = (id: string, version = 0) => version === 0 ? id : id + ':v' + version;
   return <fieldset><legend>Scenarios</legend>
     <div className="wb-row" role="radiogroup" aria-label="Scenario source">
       {(['sampled', 'suite', 'pairs'] as const).map((k) => <label key={k} className="wb-check"><input type="radio" name="sc-kind" checked={sc.kind === k} disabled={k === 'suite' && !suites.length}
-        onChange={() => onChange(k === 'sampled' ? { kind: 'sampled', n: 20, seed: spec.seed ?? 1, min_separation_m: 3 } : k === 'suite' ? { kind: 'suite', id: suites[0].id } : { kind: 'pairs', pairs: [] })} />
+        onChange={() => onChange(k === 'sampled' ? { kind: 'sampled', n: 20, seed: spec.seed ?? 1, min_separation_m: 3 } : k === 'suite' ? { kind: 'suite', id: suites[0].id, ...(suites[0].version ? { version: suites[0].version } : {}) } : { kind: 'pairs', pairs: [] })} />
         {{ sampled: 'Seeded random pairs', suite: 'Benchmark suite', pairs: 'Hand-placed pairs' }[k]}</label>)}
     </div>
     {sc.kind === 'sampled' && <><div className="wb-row">
@@ -104,7 +105,12 @@ function ScenarioEditor({ spec, onChange }: { spec: ExperimentSpec; onChange: (s
       </div>}
       <label className="wb-check"><input type="checkbox" checked={sc.require_reachable !== false} onChange={(e) => onChange({ ...sc, require_reachable: e.target.checked })} />only pairs connected on the planning grid (rejections are counted and reported)</label>
     </>}
-    {sc.kind === 'suite' && <label>Suite<select value={sc.id} onChange={(e) => onChange({ kind: 'suite', id: e.target.value })}>{suites.map((s) => <option key={s.id} value={s.id}>{s.id} v{s.version} · {s.n} scenarios</option>)}</select></label>}
+    {sc.kind === 'suite' && <label>Suite<select value={suiteValue(sc.id, sc.version)} onChange={e => {
+      const suite = suites.find(s => suiteValue(s.id, s.version) === e.target.value);
+      if (suite) onChange({ kind: 'suite', id: suite.id, ...(suite.version ? { version: suite.version } : {}) });
+    }}>{suites.map(s => <option key={suiteValue(s.id, s.version)} value={suiteValue(s.id, s.version)}>
+      {s.id} · {s.version === 0 ? 'legacy v0' : 'COCO-Bench v1'} · {s.n} scenarios
+    </option>)}</select></label>}
     {sc.kind === 'pairs' && <label>One pair per line: start x, start y, [heading], goal x, goal y (metres, map frame)
       <textarea rows={5} value={sc.pairs.map((p) => [...p.start, ...p.goal].join(', ')).join('\n')} onChange={(e) => onChange({ kind: 'pairs', pairs: e.target.value.split('\n').map((ln) => ln.split(',').map((x) => Number(x.trim()))).filter((v) => v.length === 4 || v.length === 5).map((v) => v.length === 4 ? { start: [v[0], v[1], 0], goal: [v[2], v[3]] } : { start: [v[0], v[1], v[2]], goal: [v[3], v[4]] }) })} /></label>}
   </fieldset>;

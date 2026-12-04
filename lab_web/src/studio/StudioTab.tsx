@@ -317,6 +317,16 @@ export default function StudioTab() {
     <PathStep intent="develop" step={main ? 'Inspect the run' : 'Try your code'}>
       <a href={intentHref('develop', '?view=live')}>Connect to ROS 2 instead</a>
     </PathStep>
+    <details className="studio-exp" open={!linked}>
+      <summary>Your first run</summary>
+      <ol>
+        <li>Load a starter to see the Python function that finds a route.
+          <button onClick={() => pickTemplate('planner_astar')} disabled={!!busy || !!linked}>Load the A* starter</button></li>
+        <li>Choose <strong>Run on this scenario</strong>. Watch the map and see whether the robot found a route.</li>
+        <li>Change one part of the code, run it again and compare the two routes.</li>
+      </ol>
+      {main?.rec && <p role="status">Your run finished. Check its result below.</p>}
+    </details>
     <div className="studio-intro">
       <p>Pick a starter or edit the Python code below. Choose “Run on this scenario” to see what your robot does.</p>
       <details><summary>ⓘ How the code runs</summary><p>A planner finds a path, a controller steers, and a localiser estimates position.

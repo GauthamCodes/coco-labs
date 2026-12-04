@@ -3,6 +3,7 @@
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { needsRunIds, route } from './landing';
+import { warmModel } from './arena/worker_pool';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
 import { applyTheme, isTheme } from './ui/theme';
@@ -53,6 +54,11 @@ async function display() {
       if (ownGeneration === generation) render(<main><p role="alert">Share link refused: {linkError}</p></main>);
       return;
     }
+    const titles = { title: '', directory: 'All tools', about: 'About', compare: 'Compare',
+      workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
+      casefiles: 'Recordings', play: 'Play', live: 'Live Stack' };
+    const area = titles[destination.app];
+    document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { TitleScreen } = await import('./shell/TitleScreen'); node = <TitleScreen />; break; }
       case 'directory': { const { Directory } = await import('./shell/Directory'); node = <Directory />; break; }
@@ -67,7 +73,12 @@ async function display() {
       case 'play': {
         // G1: the game shell owns ?view=play; every M5 challenge link (c, l, s, z, list) keeps M5's Play
         if (['c', 'l', 's', 'z', 'list'].some((key) => params.has(key))) { const { PlayApp } = await import('./play/PlayApp'); node = <PlayApp />; }
-        else { const { GameApp } = await import('./game/GameApp'); node = <GameApp />; }
+        else {
+          // Start the interpreter while this game's drawing code loads.
+          const warmed = params.get('game') && typeof Worker !== 'undefined' ? warmModel() : undefined;
+          const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
+          node = <GameApp />;
+        }
         break;
       }
       case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }

@@ -199,7 +199,9 @@ jobs:
     name: lab_web in Chromium, Firefox and WebKit (determinism, screenshots)
     runs-on: ubuntu-24.04
     # R3 (2026-11-09): 42:40 of 45 on run 42546497882; headroom, so 60
-    timeout-minutes: 60
+    # A 37-minute environment setup left this job too little time to finish during
+    # Pages run 47128112210. Retain every browser check.
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -285,6 +287,56 @@ jobs:
       - name: Compare replays experiment runs (R1)
         working-directory: lab_web
         run: node tools/r1/compare_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_compare.json"
+
+      - name: Phone Quick experiment shows its answer and reproduces it (V4)
+        working-directory: lab_web
+        run: node tools/v4/phone_research.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-phone-research.json"
+
+  lab-live-wizard:
+    name: Live wizard (COCO container)
+    if: github.event_name == 'pull_request'
+    needs: [lab-web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      STACK_IMAGE: ghcr.io/gauthamcodes/coco-ros2@sha256:909c5f83c12b5557a11294686e2290c3a863c121482d23626db50fc35bc981e3
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: lab_web/.nvmrc
+          cache: npm
+          cache-dependency-path: lab_web/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/site-artifact
+      - name: Serve the Pages build and start the local stack
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/site-artifact/artifact.tar" -C "$RUNNER_TEMP/site"
+          node lab_web/tools/perf/serve_dist.mjs --root "$RUNNER_TEMP/site" > "$RUNNER_TEMP/site.log" 2>&1 &
+          docker run -d --name v4-live-wizard -p 127.0.0.1:8766:8766 "$STACK_IMAGE" --level depot
+      - name: Verify Docker, real gateway health and browser connection
+        working-directory: lab_web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8766/healthz > "$RUNNER_TEMP/live-health.json"; then break; fi
+            sleep 2
+          done
+          test -s "$RUNNER_TEMP/live-health.json"
+          node tools/v4/live_wizard_probe.mjs http://127.0.0.1:4174/coco-labs/ \
+            ws://localhost:8766/ws "$(docker info --format '{{.ServerVersion}}')" "$RUNNER_TEMP/live-wizard"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: live-wizard
+          path: ${{ runner.temp }}/live-wizard
+      - name: Stop the test container
+        if: always()
+        run: docker rm -f v4-live-wizard || true
 
   deploy:
     name: Deploy site

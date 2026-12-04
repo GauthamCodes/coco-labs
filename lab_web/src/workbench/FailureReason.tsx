@@ -6,6 +6,7 @@ import type { RunRecord } from './pool';
 const CAUSES = {
   blocked_by_inflation: 'Blocked by the safety margin around an obstacle',
   oscillation: 'Repeated steering reversals without progress',
+  turning_in_place: 'The controller kept turning in place',
   localisation_divergence: 'The estimated position drifted out of tolerance',
   deadlock: 'The robots were waiting for each other',
   goal_in_lethal_cost: 'The goal was in a blocked cell',
@@ -35,6 +36,7 @@ export interface Diagnosis {
     final_pose_error?: [number, number];
     progress_window_displacement_m?: number;
     steering_reversals?: number;
+    rotation_only_cycles?: number;
     fleet_wait_cycle?: boolean;
     path_without_inflation?: boolean;
     last_plan?: { tick: number; statuses: string[] };
@@ -82,6 +84,8 @@ export function FailureReason({ run, diagnose }: { run: RunRecord; diagnose: Dia
     {evidence.path_without_inflation && <p>The same map has a route when the safety margin is removed.</p>}
     {finding.cause === 'oscillation' && <p>{evidence.steering_reversals} reversals in the final progress window.
       Maximum displacement {num(evidence.progress_window_displacement_m!)} m.</p>}
+    {finding.cause === 'turning_in_place' && <p>For {evidence.rotation_only_cycles} consecutive decisions,
+      the controller scored turning in place better than every usable forward option. The robot did not move forward.</p>}
     {evidence.initial_pose_error && evidence.final_pose_error && <p>
       Position error {num(evidence.initial_pose_error[0])} → {num(evidence.final_pose_error[0])} m.
       Heading error {num(evidence.initial_pose_error[1])} → {num(evidence.final_pose_error[1])} rad.
