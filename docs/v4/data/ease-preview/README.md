@@ -24,3 +24,7 @@ V3 recorded its remaining list in `docs/v3/V3_STATUS.md`, §A3. This covers the 
 The physical phone and a full run through a COCO container on this laptop remain unverified. The V4.4 PR adds a hosted check against the pinned container image. The independent V4.7 timing check remains due.
 
 [The print preview](print-preview.json) ran the 60-run narrow-aisle question in Chromium. Its single A4 page preserved the digest, finding, charts and the clickable links for reproduction and the Gazebo comparison. This run had zero failures. The browser failure links were tested separately using the fleet template.
+
+## Researcher task timing
+
+The live V4.2 desktop rehearsal took 120.90 s from home through export and reproduction, compared with the V3 audit’s 115.3 s. On local builds of the same candidate, the task took 111.41 s before worker startup changes, 106.10 s with startup overlapping spec preparation, and 99.86 s with eight workers. Each run reproduced `637199ac68f3e433`. The last run reported 12 logical cores and 16 GB of memory. Phone layouts and devices with at most 4 GB still get at most two workers. The local runs use different hosting conditions from the live site and the independent timing gate remains open. [Raw timings](research/).

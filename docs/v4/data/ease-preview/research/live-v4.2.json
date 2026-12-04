@@ -1,0 +1,30 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "intent": "research",
+  "actions": [
+    "research",
+    "Run 200 benchmark runs",
+    "Download ZIP",
+    "Open reproduction in a fresh context"
+  ],
+  "checkpoints": [
+    [
+      "research",
+      1.003
+    ],
+    [
+      "Run 200 benchmark runs",
+      1.817
+    ],
+    [
+      "Download ZIP",
+      63.451
+    ]
+  ],
+  "errors": [],
+  "build": "ea89ca4fd2d65150344500552594f986859119d660e77c536acb635ab54d686c",
+  "completeSeconds": 63.39,
+  "seconds": 120.903,
+  "pass": true
+}

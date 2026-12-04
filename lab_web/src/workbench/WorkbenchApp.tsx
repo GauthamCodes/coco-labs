@@ -76,7 +76,7 @@ export function Experiments() {
     const text = JSON.stringify(s), world = worldId(s);
     try {
       setBusy('Preparing the model in the workers…');
-      const p = await getPool().plan(text, world);
+      const p = await getPool().plan(text, world, runCount(s));
       ran.current = text;
       setPlan(p); setBusy(''); reveal();
       const got: RunRecord[] = [];
