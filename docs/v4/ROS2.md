@@ -37,3 +37,5 @@ The MODEL uses COCO's dimensions and motion limits. LIVE measures odometry, whic
 The optional controls send `geometry_msgs/msg/Twist` only after you confirm the warning and enable driving. Use the velocity topic your base accepts. Only enable the controls from where you can see the robot and reach the hardware stop. Verify the base stops when velocity commands time out. A browser cannot deliver a stop command after its connection drops.
 
 The development check used Foxglove Bridge 3.6.3 on ROS 2 Jazzy with synthetic messages. It checked the six topics, frame transforms, the read-only default, and zero velocity on release. [Preview record](data/external-preview/preview.json).
+
+A second [read-only fixture run](data/external-preview/route-complete.json) followed the full published route. The viewer measured 5.83 m of odometry and an endpoint 0.00 m from the original goal. The MODEL run reached the same goal. These timings describe a timed software fixture. Physical robot and navigation controller timing remain unverified.
