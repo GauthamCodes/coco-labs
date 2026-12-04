@@ -115,3 +115,10 @@ These measurements compare the live V3 and V4.3 site at matching goals on the la
 | Studio ROS 2 package downloaded | 4 → 2, 13.05 → 11.74 s | 4 → 2, 9.53 → 19.88 s | 4 → 2, 6.29 → 16.87 s |
 
 [Raw V4.3 timing records](data/diagnosis-live/first-goals/).
+
+### V4.4 shipping and V4.5 checks
+
+- [V4.4 PR #63](https://github.com/GauthamCodes/coco-labs/pull/63) merged at `cecd5830` after all six checks passed. Lab ran 1,516 native tests. Its browser checks passed update isolation, the phone Quick reproduction, and cross-engine determinism. Native/Pyodide experiment and algorithm-file parity passed. The real COCO container wizard passed on this head.
+- [V4.4 Pages dispatch](https://github.com/GauthamCodes/coco-labs/actions/runs/47413968531) is running. The pre-deploy About tab was controlled by the previous build's service worker before the merge. The live smoke waits on the Pages deploy job.
+- [V4.5 PR #64](https://github.com/GauthamCodes/coco-labs/pull/64) is a draft at `63986862` with its own CI. The merge remains gated on V4.4's live smoke.
+- The interim Studio comparison showed slower package export in both phone sizes. The V4.7 candidate uses the existing Python exporter during the build for the unchanged A* starter. Chromium verified that the downloaded package contains the same 10 files as the sandbox fallback, and that the fast download does not start the sandbox. [Browser evidence](data/studio-starter/browser.json)
