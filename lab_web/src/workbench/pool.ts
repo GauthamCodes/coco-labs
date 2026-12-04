@@ -12,6 +12,7 @@
  */
 import { createArenaWorker } from '../arena/worker_pool';
 import { pinnedBase } from '../offline/updates';
+import type { Diagnosis } from './FailureReason';
 import type { ExperimentRequest, FromWorker } from '../arena/protocol';
 
 export interface RunRecord {
@@ -109,6 +110,11 @@ export class ExperimentPool {
 
   async exportFiles(spec: string, world: string, records: RunRecord[], host: Record<string, unknown>): Promise<Record<string, string>> {
     return JSON.parse((await this.ask(this.ensure(1)[0], 'export', spec, world, JSON.stringify({ records, host }))).result);
+  }
+
+  async diagnose(spec: string, world: string, record: RunRecord): Promise<Diagnosis> {
+    const args = JSON.stringify({ index: record.index, chain: record.chain });
+    return JSON.parse((await this.ask(this.ensure(1)[0], 'diagnosis', spec, world, args)).result);
   }
 
   /** R1.6: re-run the given runs capturing every tick (and a full task's game record), each checked against its chain. */

@@ -91,6 +91,7 @@
    ],
    "modules": [
     "experiments.py",
+    "diagnosis.py",
     "exp_families.py",
     "exp_scenarios.py",
     "exp_stats.py",

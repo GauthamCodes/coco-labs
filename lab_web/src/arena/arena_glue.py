@@ -805,6 +805,13 @@ def experiment(op, spec_json, arg_json=None):
         return json.dumps({k: v.decode('utf-8') for k, v in files.items()})
     if op == 'digest':
         return json.dumps(experiments.digest(json.loads(arg_json)))
+    if op == 'diagnosis':
+        from coco_lab.diagnosis import explain_failure
+        args = json.loads(arg_json)
+        index = args['index']
+        if type(index) is not int or not 0 <= index < len(p['runs']):
+            raise ValueError('Invalid run index')
+        return json.dumps(explain_failure(p['runs'][index], args['chain']), allow_nan=False)
     if op == 'trace':
         # R1.6: each Arena run's ticks for its MCAP trace (the same run: its chain is checked)
         out = []

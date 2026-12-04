@@ -1,0 +1,36 @@
+{
+  "spec": {
+    "schema": "coco.experiment.v1",
+    "world": "coco_depot_v1",
+    "family": "planning",
+    "algorithms": [
+      {
+        "name": "astar",
+        "params": {
+          "robot_radius": 1.0,
+          "inflation_radius": 1.0
+        }
+      }
+    ],
+    "scenarios": {
+      "kind": "suite",
+      "id": "depot-narrow-30",
+      "version": 1
+    }
+  },
+  "run": 0,
+  "scenario": "n001",
+  "diagnosis": {
+    "version": 1,
+    "cause": "blocked_by_inflation",
+    "tick": null,
+    "failure_index": null,
+    "status": "no_path",
+    "method": "astar",
+    "chain": "8bb41f807774a3ddf885f6d45faffeeb0cb67d6542523565e07d2bc65e81df74",
+    "steps": [],
+    "facts": {
+      "path_without_inflation": true
+    }
+  }
+}

@@ -11,7 +11,7 @@ Laptop preflight: charger online, lid open, gh logged in as GauthamCodes. No run
 
 ## Outstanding
 
-V4.1 passed live smoke. V4.2 is ready for PR checks. V4.3 is under local development. The games, external ROS 2 connections, independent audit and release are pending. Reconcile the P2 IDs against V3_STATUS §A3 during V4.4.
+V4.1 and V4.2 passed live smoke. V4.3 is in a draft pull request. The games, external ROS 2 connections, independent audit and release are pending. Reconcile the P2 IDs against V3_STATUS §A3 during V4.4.
 
 ## V4.1 verification in progress
 
@@ -41,3 +41,17 @@ V4.2 preparation is in the separate local `v4/answers` worktree. Existing parts 
 A one-minute desktop Play run on AC and the RTX 4050 drew a median 59.73 fps, with no context loss or page errors. The machine also ran experiment checks during that measurement. [Raw Play measurements](data/play-fps/v4-preview-desktop.json).
 
 V4.2's [separate branch](https://github.com/GauthamCodes/coco-labs/tree/v4/answers) has full computed records for eight question templates. Narrow-aisle and fleet results reproduced the native digests and finding text in Chromium, with a Markdown export for each.
+
+## V4.2 · deployed
+
+[PR #61](https://github.com/GauthamCodes/coco-labs/pull/61) merged as `1ce30ada` after all PR checks passed.
+The first Pages attempt timed out in the browser job after a slow dependency installation.
+Pages continued to serve V4.1 until [attempt 2](https://github.com/GauthamCodes/coco-labs/actions/runs/47128112210/attempts/2) completed.
+[Live smoke](data/answers-live/smoke.json) passed 9/9, including the update notice on the tab opened before deployment.
+
+## V4.3 · diagnosis
+
+[Draft PR #62](https://github.com/GauthamCodes/coco-labs/pull/62) adds chain-verified diagnoses for six causes.
+The first full CI run passed its browser checks and found a direct `math` import in the native determinism guard.
+Diagnosis now uses the same numeric facade as the rest of the model. The PR requires green checks before merge.
+[Local diagnosis evidence](data/diagnosis-preview/README.md).

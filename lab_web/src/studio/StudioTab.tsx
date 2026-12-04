@@ -13,6 +13,7 @@ import { intentHref } from '../shell/intent';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readPref, writePref } from '../prefs';
 import { label as algoLabel, META, type ExperimentSpec } from '../workbench/spec';
+import { FailureReason, type Diagnosis, type DiagnoseRun } from '../workbench/FailureReason';
 import { Results, type Summary } from '../workbench/Results';
 import type { PlanInfo, RunRecord } from '../workbench/pool';
 import { Sandbox, type Chunk, type Ended, type Family } from './sandbox';
@@ -40,8 +41,8 @@ interface Report {
   calls: number; call_ms_max?: number; call_ms_total?: number; dropped_events: number; console: string;
   error: { type: string; message: string; line: number | null; frames: { line: number; function: string }[]; problems?: { line: number; message: string }[] } | null;
 }
-interface Rec { status: string; success: boolean; metrics: Record<string, number | boolean | null>; chain: string; deterministic?: boolean; report?: Report; error?: string; draw?: { path_cells: number[][]; cut: number } }
-interface Pane { draw: RunDraw; rec: Rec | null; failure: Ended | null; title: string }
+interface Rec extends RunRecord { deterministic?: boolean; report?: Report; draw?: { path_cells: number[][]; cut: number } }
+interface Pane { draw: RunDraw; rec: Rec | null; failure: Ended | null; title: string; diagnose?: DiagnoseRun }
 export interface StackEntry { label: string; rows: { metric: string; model: string; stack: string; gap: string }[]; source: string }
 
 /** R2.7: the same file in the browser's model and as a real ROS 2 node in Gazebo + Nav2, labelled. */
@@ -86,7 +87,7 @@ export default function StudioTab() {
   const [rival, setRival] = useState('astar');
   const [share, setShare] = useState<{ url?: string; error?: string } | null>(null);
   const [tab, setTab] = useState<'results' | 'console' | 'validation'>('results');
-  const [exp, setExp] = useState<{ spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; progress: PoolProgress | null } | null>(null);
+  const [exp, setExp] = useState<{ spec: ExperimentSpec; source: string; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; progress: PoolProgress | null } | null>(null);
   const [rivals, setRivals] = useState<string[]>(['astar']);
   const [probe, setProbe] = useState<Record<string, string> | null>(null);
   const [stack, setStack] = useState<StackEntry | null>(null);
@@ -197,6 +198,15 @@ export default function StudioTab() {
       scenarios: { kind: 'suite', id: suite.id }, limits: { max_ticks: 3000 } };
   };
 
+  const explainInSandbox = async (spec: ExperimentSpec, source: string, run: RunRecord): Promise<Diagnosis> => {
+    if (!/^[0-9a-f]{64}$/.test(run.chain)) throw new Error('The sandbox stopped before it could save a trace.');
+    const mode = spec.family;
+    if (mode === 'fulltask' || mode === 'multirobot') throw new Error('This experiment uses a different runner.');
+    const result = await box().run({ op: 'diagnosis', spec, code: [source], index: run.index, chain: run.chain }, mode);
+    if (!result.ok) throw new Error(result.message);
+    return JSON.parse(result.result) as Diagnosis;
+  };
+
   /** One run, drawn as it streams; returns its pane. */
   const runPane = async (spec: ExperimentSpec, runIndex: number, title: string, slot: number): Promise<void> => {
     const sc = suite.scenarios[index];
@@ -219,7 +229,7 @@ export default function StudioTab() {
       rec = JSON.parse(e.result) as Rec;
       draw.pathCells = rec.draw?.path_cells ?? [];
     }
-    setPanes((ps) => { const next = [...ps]; next[slot] = { draw: { ...draw }, rec, failure: e.ok ? null : e, title }; return next; });
+    setPanes((ps) => { const next = [...ps]; next[slot] = { draw: { ...draw }, rec, failure: e.ok ? null : e, title, diagnose: (run) => explainInSandbox(spec, code, run) }; return next; });
     const err = rec?.report?.error;
     if (slot === 0 && err?.line) editor.current?.mark([{ line: err.line, message: `${err.type}: ${err.message}` }]);
   };
@@ -255,7 +265,7 @@ export default function StudioTab() {
       const plan = JSON.parse(await p.call('plan', { spec, code: [code] }, family)) as PlanInfo;
       const nScen = plan.scenarios.length;
       const algos = plan.spec.algorithms as { id: string; name: string }[];
-      setExp({ spec, plan, records: [], summary: null, progress: { done: 0, total: plan.n_runs, failed: 0 } });
+      setExp({ spec, source: code, plan, records: [], summary: null, progress: { done: 0, total: plan.n_runs, failed: 0 } });
       setBusy('');
       const got: RunRecord[] = [];
       const all = await p.run(spec, [code], family, [...Array(plan.n_runs).keys()], (r) => { got.push(r); setExp((x) => x && { ...x, records: [...got] }); },
@@ -354,7 +364,11 @@ export default function StudioTab() {
         {main && <div className="studio-tabs" role="tablist">
           {(['results', 'console', 'validation'] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t === 'results' ? 'Results' : t === 'console' ? 'Console' : 'Validation'}</button>)}
         </div>}
-        {main && tab === 'results' && <ResultsTable panes={panes} />}
+        {main && tab === 'results' && <>
+          <ResultsTable panes={panes} />
+          {panes.map(p => p.rec && !p.rec.success && p.diagnose
+            ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
+        </>}
         {main && tab === 'console' && <pre className="studio-console" data-testid="studio-console">{rep?.console || '(nothing printed)'}{rep?.error ? `\n${rep.error.type}: ${rep.error.message}${rep.error.frames.map((f) => `\n  line ${f.line}, in ${f.function}`).join('')}` : ''}</pre>}
         {main && tab === 'validation' && <Validation pane={main} onLine={(l) => editor.current?.goto(l)} />}
       </div>
@@ -385,7 +399,8 @@ export default function StudioTab() {
       </fieldset>
       <button onClick={() => void runExperiment()} disabled={blocked || !!busy || !family || !suite} data-testid="studio-experiment">Run on {suite ? `all ${suite.scenarios.length} scenarios of ${suite.id}` : 'the suite'}</button>
       {exp?.progress && <p role="status" className="studio-muted">{exp.progress.done} / {exp.progress.total} runs{exp.progress.failed ? ` · ${exp.progress.failed} stopped by the sandbox` : ''} <button onClick={() => pool.current?.cancel()}>Cancel</button></p>}
-      {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} compareHref={() => '#'} />}
+      {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} compareHref={() => '#'}
+        diagnose={exp.summary ? (run) => explainInSandbox(exp.spec, exp.source, run) : undefined} />}
     </details>
   </section>;
 }

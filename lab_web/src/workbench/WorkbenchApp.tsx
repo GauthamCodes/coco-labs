@@ -15,6 +15,7 @@ import { following } from '../shell/intent';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ModeNav } from '../ui/ModeNav';
 import { Builder } from './Builder';
+import type { DiagnoseRun } from './FailureReason';
 import { defaultPoolSize, ExperimentPool, type PlanInfo, type Progress, type RunRecord } from './pool';
 import { ProgressBar, Results, type Summary } from './Results';
 import { experimentLink, readExperimentLink } from './links';
@@ -76,6 +77,7 @@ export function Experiments() {
     try {
       setBusy('Preparing the model in the workers…');
       const p = await getPool().plan(text, world);
+      ran.current = text;
       setPlan(p); setBusy(''); reveal();
       const got: RunRecord[] = [];
       const h = getPool().run(text, world, [...Array(p.n_runs).keys()], {
@@ -135,6 +137,8 @@ export function Experiments() {
   const questions = QUESTIONS.filter(q => q.question.toLowerCase().includes(search.trim().toLowerCase()));
   const activeQuestion = guided && JSON.stringify(spec) === JSON.stringify(question.spec) ? question : null;
   const running = handle.current !== null || busy !== '';
+  const diagnose: DiagnoseRun | undefined = summary && ran.current ? (record) =>
+    getPool().diagnose(ran.current, worldId(JSON.parse(ran.current) as ExperimentSpec), record) : undefined;
   return <>
     {opened.link && <p className="wb-note" role="note">Opened from a link: this experiment is being rebuilt from its spec and re-run in your browser.{opened.link.digest ? ' The page will say whether every count matches the creator’s.' : ''}</p>}
     {check?.kind === 'link' && <p className={check.ok ? 'wb-ok' : 'wb-error'} role="status" data-testid="wb-link-check">{check.ok
@@ -163,7 +167,7 @@ export function Experiments() {
     {busy && <p role="status" className="wb-muted">{busy}</p>}
     {progress && <ProgressBar p={progress} onPause={() => handle.current?.pause()} onResume={() => handle.current?.resume()} onCancel={() => void cancel()} />}
     {activeQuestion && plan && summary?.complete && <AnswerReport question={activeQuestion.question} description={activeQuestion.measure}
-      metric={activeQuestion.metric} questionId={activeQuestion.id} spec={spec} plan={plan} summary={summary} records={records} />}
+      metric={activeQuestion.metric} questionId={activeQuestion.id} spec={spec} plan={plan} summary={summary} records={records} diagnose={diagnose} />}
     {plan && <div className="wb-actions">
       <button onClick={() => void copy()} disabled={!summary}>Copy link</button>
       <button onClick={() => void verify()} disabled={!summary || running} title={!summary ? 'Run the experiment first' : undefined} data-testid="wb-verify">Verify (re-run a random 10%)</button>
@@ -177,7 +181,7 @@ export function Experiments() {
     {check?.kind === 'verify' && <p className={check.bad.length ? 'wb-error' : 'wb-ok'} role="status" data-testid="wb-verify-result">{check.bad.length
       ? `Verify: ${check.bad.length} of ${check.checked} re-run(s) differ (runs ${check.bad.join(', ')}).`
       : `Verify: ${check.checked} randomly chosen run(s) re-run; every hash chain and count matches.`}</p>}
-    {plan && <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={(r) => compareHrefFor(spec, r)} />}
+    {plan && <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={(r) => compareHrefFor(spec, r)} diagnose={diagnose} />}
   </>;
 }
 
