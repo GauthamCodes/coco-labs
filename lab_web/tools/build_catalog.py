@@ -55,7 +55,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import coco_lab  # noqa: E402
-from coco_lab import bundle, maps  # noqa: E402
+from coco_lab import bundle, maps, ros2_export  # noqa: E402
 from coco_lab.graph import HEURISTICS  # noqa: E402
 from coco_lab.heuristics import analyse, MoveModel, SQRT2  # noqa: E402
 from coco_lab.search import (ALGORITHMS, search,  # noqa: E402
@@ -506,6 +506,18 @@ def leaderboard_index(path):
     mod.index(Path(path))
 
 
+def studio_starter(path):
+    """Generate the public A* package with the same exporter used by Studio."""
+    source_path = os.path.join(common.REPO, 'coco_lab', 'coco_lab', 'templates', 'planner_astar.py')
+    with open(source_path, encoding='utf-8') as f:
+        source = f.read()
+    result = {'sha256': hashlib.sha256(source.encode()).hexdigest(),
+              'files': ros2_export.export(source, 'planner_astar')}
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(result, f, ensure_ascii=False)
+        f.write('\n')
+
+
 def level_templates(path):
     """R5.4: the three repository files coco_lab.level_files needs, for the browser (JSON)."""
     import yaml
@@ -668,6 +680,7 @@ def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
     # worker): the world template as text, nav2_params.yaml and coco_controllers.yaml parsed (the browser
     # has no PyYAML); each with its repository path and sha256
     level_templates(os.path.join(out, 'levels', 'templates.json'))
+    studio_starter(os.path.join(out, 'studio-starter.json'))
     with open(os.path.join(out, 'catalog.json'), 'w') as f:
         f.write(json.dumps(catalog, indent=1, sort_keys=True) + '\n')
     return catalog
