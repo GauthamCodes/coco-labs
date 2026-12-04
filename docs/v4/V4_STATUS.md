@@ -102,3 +102,16 @@ The shell at `/tmp/coco-v4-prepare-draft.sh` prepares the next draft after its p
 - V4.4 draft head `6377eb83` adds the phone's default 20-run Quick experiment, an interim answer from received runs, and the option to run the same 200-run workload used in V3. The [functional phone test](data/ease-preview/phone-research.json) saw the answer after the first result, exported a ZIP, and reproduced the finding and digest in a fresh landscape context.
 - The no-progress diagnosis review replayed all 109 original chains. Coverage moved from 64 of 109 to 80 of 109. Sixteen cases now match the tested turning-in-place rule, and 29 remain unknown. All 64 oscillation findings were unchanged. Thirty-three focused tests passed. The live V4.3 model and rebuilt V4.4 core archive hashes agree. [Coverage evidence](data/diagnosis-coverage/)
 - The V4.4–V4.6 shipping gate is running. It waits for PR #63 CI and merges each stage only after the previous live smoke passed. Functional deployment and smoke are allowed on battery. The live first-goal and independent persona timing checks will run on AC after V4.6. The full 200-run phone comparison and the default Quick experience are recorded separately.
+
+### Interim live first goals on AC
+
+These measurements compare the live V3 and V4.3 site at matching goals on the laptop in balanced mode. Each cell gives clicks or selections, then seconds, before → after. The phone browser sizes were emulated. One landscape Studio navigation timed out and was retried in a fresh context. The final live run will use the release candidate.
+
+| First goal | Desktop | Emulated landscape | Emulated portrait |
+| --- | --- | --- | --- |
+| Free Drive HUD visible | 4 → 2, 9.49 → 9.54 s | 4 → 2, 13.73 → 7.95 s | 4 → 2, 7.19 → 8.05 s |
+| First lesson prediction graded | 4 → 2, 1.65 → 2.46 s | 4 → 2, 2.19 → 1.73 s | 4 → 2, 1.86 → 2.87 s |
+| 200 Depot benchmark runs complete | 5 → 2, 126.03 → 67.64 s | 5 → 2, 145.94 → 98.75 s | 5 → 2, 106.89 → 82.54 s |
+| Studio ROS 2 package downloaded | 4 → 2, 13.05 → 11.74 s | 4 → 2, 9.53 → 19.88 s | 4 → 2, 6.29 → 16.87 s |
+
+[Raw V4.3 timing records](data/diagnosis-live/first-goals/).
