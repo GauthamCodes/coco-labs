@@ -10,7 +10,9 @@ await mkdir(out, { recursive: true });
 const viewport = { width: 1280, height: 720 };
 const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport, recordVideo: { dir: out, size: viewport } });
-await context.grantPermissions(['loopback-network'], { origin: new URL(site).origin }).catch(() => {});
+if (bridge && new URL(site).protocol === 'https:') {
+  await context.grantPermissions(['local-network-access'], { origin: new URL(site).origin });
+}
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
