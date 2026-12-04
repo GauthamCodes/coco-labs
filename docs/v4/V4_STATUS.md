@@ -92,3 +92,9 @@ The shell at `/tmp/coco-v4-prepare-draft.sh` prepares the next draft after its p
 - [V4.3 PR #62](https://github.com/GauthamCodes/coco-labs/pull/62) is clean and remains in draft at `74000a0`. All five checks passed on that head. [Lab CI](https://github.com/GauthamCodes/coco-labs/actions/runs/47254382050) passed native tests, determinism across browser engines and parity. A transient GitHub connection error interrupted the merge before any new deployment. The live site is V4.2.
 - The laptop reported battery power and an open lid. Deployment waits for power. The updated gate retries read-only GitHub queries and checks GitHub’s recorded state after an uncertain write. After power returns, start `/tmp/coco-v4-gated-ship.sh` for PR 62 with the V4.2 smoke result as its prerequisite, and restart the V4.4 draft preparation and later gates.
 - The local landscape researcher rehearsal kept two workers and reproduced the same digest. Its full path took 211.76 s versus the V3 audit’s 172.7 s. The independent live timing gate remains open. [Raw rehearsal](data/persona-rehearsal/local-landscape-research.json).
+
+### Resume after the power interruption
+
+- GitHub confirmed [PR #62](https://github.com/GauthamCodes/coco-labs/pull/62) was still a draft at `74000a0`, with five passing checks and no merge. The lid was open and GitHub CLI was authenticated. The laptop was still on battery.
+- The V4.3 gate is queued locally in `/tmp/coco-v4-resume-on-ac.sh`. It waits for the charger to report online and the lid to be open. The log is `/tmp/coco-v4-resume-on-ac.log`. If the process has exited, inspect the PR and Pages state before restarting it.
+- Removed the clean V4.2 worktree after confirming its head was an ancestor of `origin/main`. Its committed evidence is on main. The removal cleared duplicate generated files and left 9.09 GB free.
