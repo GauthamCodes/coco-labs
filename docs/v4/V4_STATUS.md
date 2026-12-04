@@ -77,3 +77,12 @@ The shell at `/tmp/coco-v4-prepare-draft.sh` prepares the next draft after its p
 - **V4.2 is live.** The [Pages retry](https://github.com/GauthamCodes/coco-labs/actions/runs/47128112210/attempts/2) succeeded and live smoke passed 9/9. The already-open About tab showed the new version without a reload. Smoke evidence is `/tmp/coco-v42-retry/smoke/smoke.json` and is committed in the V4.3 branch.
 - **V4.3 remains in draft.** The first CI had one native failure among 1,512 tests. The shared determinism guard caught a direct `math` import in diagnosis. Commit `74000a0` uses the model’s numeric facade and triggered new checks on [PR #62](https://github.com/GauthamCodes/coco-labs/pull/62). Its merge and deploy gate was restarted. See `/tmp/coco-v43-ship-retry.log`.
 - The V4.4 draft preparation and later release gates were restarted. They follow the preceding checks and live smoke. Disk was 8.76 GB free after replacing a duplicate, reproducible dependency directory with the same lockfile installation from the diagnosis worktree.
+
+### Additional morning verification
+
+- The live narrow-aisle template produced and reproduced digest `2df1d0bd96951082ad…`. Both methods found routes in 30 of 30 cases. [Live finding and Markdown export](data/answers-live/).
+- The typecheck and rebuilt diagnostic preview passed. The 27 native diagnosis and numerics tests passed. [Diagnosis repeat](data/diagnosis-recheck/).
+- An integrated local build from the staged V4.3–V4.6 branches passed the Workbench, Studio, editor, game entry and external ROS 2 previews. The combined preview kept the core model hash.
+- The live V4.2 desktop researcher rehearsal took 120.90 s through exact reproduction, compared with V3’s 115.3 s. The V4.4 worker startup change and desktop worker-cap experiment took 99.86 s locally, down from 111.41 s on the local baseline. Those runs used the same 200-run digest. V4.4 head is `483a367`.
+- V4.5 head `b7c6310` links Fog Scout to the prepared Map lens experiment. Chromium completed the game and opened that experiment.
+- V4.6 head `3b6961b` completes a read-only route comparison using Foxglove Bridge and the ROS 2 Jazzy fixture. The LIVE viewer measured 5.83 m of odometry and a 0.00 m endpoint error. A physical robot remains unverified.

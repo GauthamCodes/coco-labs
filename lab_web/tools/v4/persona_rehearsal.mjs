@@ -28,6 +28,9 @@ try {
       const test = id => p.getByTestId(id);
       try {
         await p.goto(site, { waitUntil: 'domcontentloaded' });
+        report.hardware = await p.evaluate(() => ({
+          logicalCores: navigator.hardwareConcurrency, deviceMemoryGB: navigator.deviceMemory ?? null,
+        }));
         report.build = await p.evaluate(() => document.querySelector('meta[name=coco-build]')?.content ?? null);
         await click(test('intent-' + intent), intent);
         if (intent === 'play') {
@@ -74,6 +77,7 @@ try {
           await click(p.getByRole('button', { name: 'Run this experiment', exact: true }), 'Run 200 benchmark runs');
           const digest = await test('wb-digest').innerText({ timeout: 600000 });
           assert.match(digest, /637199ac68f3e433/);
+          report.digest = digest;
           report.completeSeconds = seconds();
           const link = p.getByRole('link', { name: 'Reproduce this experiment' });
           const href = await link.getAttribute('href');
