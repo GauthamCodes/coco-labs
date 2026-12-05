@@ -45,10 +45,10 @@ export const colourObjective = (c: FetchColourId, carried: boolean, drop = 'DISP
   carried ? `CARRY THE ${c.toUpperCase()} ROD → ${drop.toUpperCase()}` : `FETCH THE ${c.toUpperCase()} ROD → ${drop.toUpperCase()}`;
 
 export const LOAD_STAGES = [
-  { id: 'worker', label: 'WORKER', marks: ['worker_boot'] },
-  { id: 'pyodide', label: 'PYODIDE', marks: ['pyodide_module', 'pyodide_ready'] },
-  { id: 'coco_lab', label: 'COCO_LAB', marks: ['coco_lab_ready', 'pack_game_ready'] },
-  { id: 'arena', label: 'ARENA', marks: ['arena_ready'] },
+  { id: 'worker', label: 'Browser engine', marks: ['worker_boot'] },
+  { id: 'pyodide', label: 'Python runtime', marks: ['pyodide_ready'] },
+  { id: 'coco_lab', label: 'Navigation model', marks: ['coco_lab_ready', 'pack_game_ready'] },
+  { id: 'arena', label: 'Robot world', marks: ['arena_ready'] },
 ] as const;
 
 /** One-line tips for the loading screen: each names something the game really shows. */

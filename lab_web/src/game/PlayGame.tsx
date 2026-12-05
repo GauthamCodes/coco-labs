@@ -62,7 +62,7 @@ export interface PlayProps {
   world: WorldId; game: GameKind; seed: number; tier: Tier;
   /** G1.12: Fetch Rush's mode: the phone round (2 orders) or the Full shift (3) */
   mode?: FetchRushMode;
-  onPause: () => void; paused: boolean; onResult: (r: GameResult) => void; restartKey: number;
+  onPause: () => void; onRetry: () => void; paused: boolean; onResult: (r: GameResult) => void; restartKey: number;
   /** R5.2: bumped by the pause menu's CONNECT TO ROS 2 (Free drive only) */
   liveAsk?: number;
   /** R5.4: bumped by the pause menu's DOWNLOAD AS ROS 2 PACKAGE (Free drive only) */
@@ -124,6 +124,13 @@ export function PlayGame(p: PlayProps) {
   const [stage, setStage] = useState<string>('worker');
   const [sceneReady, setSceneReady] = useState(false);
   const [modelReady, setModelReady] = useState(false);
+  const [slowStart, setSlowStart] = useState(false);
+  const readyToPlay = modelReady && sceneReady;
+  useEffect(() => {
+    if (readyToPlay) return;
+    const timer = window.setTimeout(() => setSlowStart(true), 15000);
+    return () => window.clearTimeout(timer);
+  }, [readyToPlay]);
   const [started, setStarted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [world, setWorld] = useState<(World & { game: GameInfo }) | null>(null);
@@ -765,6 +772,11 @@ export function PlayGame(p: PlayProps) {
       <button className="g1-big" data-testid="g1-play" onClick={begin} disabled={!modelReady || !sceneReady}>▶ PLAY</button>
       {(!sceneReady || !modelReady) && <p className="g1-eyebrow">{sceneReady ? 'Drag to look around' : 'Loading the world'}</p>}
       {error && <p role="alert" className="g1-note" style={{ color: 'var(--g1-danger)' }}>{error}</p>}
+      {!readyToPlay && (slowStart || error) && <div className="g1-menu g1-glass">
+        {!error && <p role="status">The robot is still loading. You can wait here or try again.</p>}
+        <button onClick={p.onRetry}>Try again</button>
+        <a href={BASE + '?view=play'}>Back to games</a>
+      </div>}
     </section>}
     {started && <div className="g1-safe">
       <FloatJoystick enabled={!latched && !p.paused} hint={desktop ? 'WASD / ARROWS' : 'DRAG TO DRIVE'} onChange={(f, t) => { if ((f || t) && !stick.current[0] && !stick.current[1]) perf.driveInput(); else if (!f && !t) perf.driveRelease(); stick.current = [f, t]; if (f || t) setAuto(false); driveCmd(f, t); }} />
