@@ -16,10 +16,9 @@
 import { levelFromHash, type EditorLevel } from '../editor/level_link';
 import { chosenPlanner, PLANNER_LABEL, PLANNER_WHAT, PLAY_PLANNERS, type PlayPlanner } from './planners';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { isBool, readPref, readRaw, writePref, writeRaw } from '../prefs';
 import { navigate } from '../ui/navigation';
-import { GameLesson, GameDebrief } from './GameLesson';
 import { PlayGame } from './PlayGame';
 import type { FetchColourId, GameKind, WorldId } from './session';
 import { FETCH_COLOUR_RULES, colourBestKey, colourFromQuery, colourHref } from './fetch_colour';
@@ -75,10 +74,7 @@ const starText = (n: number | null) => (n === null ? '☆☆☆' : '★'.repeat(
 
 export function GameApp() {
   const q = new URLSearchParams(window.location.search);
-  const requested = q.get('game');
-  if (requested === 'fog_scout' || requested === 'lost_found') return <GameLesson kind={requested} />;
-  const game = requested as GameKind | null;
-  if (game === 'rush_hour') return <GameRun game={game} world="depot" seed={1} mode="phone" race={false} planner={chosenPlanner(q.get('planner'))} />;
+  const game = q.get('game') as GameKind | null;
   if (game === 'fetch_colour') {
     // owner request 2026-10-24: a missing or unknown colour opens the choice of colour
     const colour = colourFromQuery(q), planner = chosenPlanner(q.get('planner'));
@@ -135,7 +131,7 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { g
       onTutorialDone={() => { writePref('tutorial', true); setTutorialSeen(true); }} race={race} planner={planner} colour={colour}
       onRecommended={(to) => { writePref('quality', to.quality); writePref('phone120', to.phone120); setTier(to.quality); restart(); }} />
     {paused && !result && !settings && <section className="g1 g1-screen dim" data-testid="g1-pause-menu" style={{ position: 'fixed', zIndex: 25, background: 'rgba(8,10,14,.62)' }}>
-      <div className="g1-eyebrow">PAUSED · {game === 'fetch_colour' ? `FETCH BY COLOUR · ${colourChip(colour ?? 'red')}` : game === 'fetch_rush' ? `FETCH RUSH · SHIFT ${seed}${mode === 'full' ? ' · FULL' : ''}` : game === 'rush_hour' ? 'RUSH HOUR' : `FREE DRIVE · ${world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}`}</div>
+      <div className="g1-eyebrow">PAUSED · {game === 'fetch_colour' ? `FETCH BY COLOUR · ${colourChip(colour ?? 'red')}` : game === 'fetch_rush' ? `FETCH RUSH · SHIFT ${seed}${mode === 'full' ? ' · FULL' : ''}` : `FREE DRIVE · ${world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}`}</div>
       <nav className="g1-menu">
         <button className="main" autoFocus onClick={() => setPaused(false)}>RESUME</button>
         <button onClick={restart}>RESTART</button>
@@ -147,8 +143,7 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { g
       </nav>
     </section>}
     {settings && <Settings tier={tier} onTier={setTier} ghost={ghost} onGhost={(g) => { writePref('ghost', g); setGhost(g); }} onClose={() => setSettings(false)} />}
-    {result && game === 'rush_hour' && <GameDebrief kind={game} onAgain={restart} stats={result.card} />}
-    {result && game !== 'rush_hour' && <Results r={result} onAgain={restart} planner={race ? null : planner} colour={game === 'fetch_colour' ? colour ?? 'red' : null} />}
+    {result && <Results r={result} onAgain={restart} planner={race ? null : planner} colour={game === 'fetch_colour' ? colour ?? 'red' : null} />}
   </>;
 }
 
@@ -233,13 +228,7 @@ function ModeSelect() {
       <ColourCard planner={planner} art={art('0% 0%')} ghosts={ghosts} />
       <div role="listitem" className="g1-modecard" data-testid="mode-free-drive"><div className="art" style={art('50% 0%')} /><h3><a href={withPlanner(BASE + "?view=play&game=free&world=depot")}>Free Drive</a></h3><p>No clock. Drive, explore, pick things up.</p>
         <div className="opts"><a href={withPlanner(`${BASE}?view=play&game=free&world=depot`)}>DEPOT</a><a href={withPlanner(`${BASE}?view=play&game=free&world=proving`)}>PROVING GROUND</a></div></div>
-      {[
-        ['rush_hour', 'Rush Hour', 'Carry a canister past moving forklifts.'],
-        ['fog_scout', 'Fog Scout', 'Make a map from laser scans and find the marker.'],
-        ['lost_found', 'Lost & Found', 'Work out where the robot is from one scan.'],
-      ].map(([game, title, text]) => <a className="g1-modecard" role="listitem" key={game} href={withPlanner(BASE + '?view=play&game=' + game)}>
-        <div className="art" style={art('100% 0%')} /><h3>{title}</h3><p>{text}</p>
-      </a>)}
+      {[['Rush Hour', 'Cross the forklift lanes.'], ['Fog Scout', 'The map starts dark.'], ['Lost & Found', 'Where am I?']].map(([t, d]) => <div role="listitem" key={t} className="g1-modecard locked" aria-disabled="true"><div className="art" style={art('100% 0%')} /><span className="lock"><Lock size={9} /> SOON</span><h3>{t}</h3><p>{d}</p></div>)}
       <a role="listitem" className="g1-modecard" data-testid="mode-challenges" href={`${BASE}?view=play&list=challenges`} onClick={(e) => { e.preventDefault(); navigate(`${BASE}?view=play&list=challenges`); }}><div className="art" style={art('25% 0%')} /><h3>Challenges</h3><p>Beat the planner, race the ghost, and three more.</p></a>
     </div>
     <section className="g2-planner-pick g1-glass" data-testid="planner-pick" aria-label="The planner AUTO uses">
