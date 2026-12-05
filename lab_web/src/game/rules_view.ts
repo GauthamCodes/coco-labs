@@ -91,26 +91,29 @@ const STAGES = ['approach', 'align', 'reach', 'release'];
  * autonomy is off; otherwise greyed with the reason, from Grasp Assist's own
  * refusal codes.
  */
+export const hasCargoOrder = (game: GameKind) => isFetch(game) || game === 'rush_hour';
+export const cargoOrder = (tick: GameTick | null | undefined) => tick?.game?.fetch?.order ?? tick?.game?.rush?.order ?? null;
+
 export function primaryAction(o: { game: GameKind; tick: GameTick | null; cands: Candidate[]; zones: GameZone[]; goal: [number, number] | null; auto: boolean; latched: boolean }): Primary {
   const a = o.tick?.game?.assist;
   if (o.latched) return { kind: 'none', label: 'GRAB', enabled: false, why: 'STOPPED' };
   if (a && STAGES.includes(a.phase)) {
     return { kind: 'busy', label: a.phase === 'release' ? 'DROPPING' : 'GRABBING', enabled: false, why: a.phase, progress: (STAGES.indexOf(a.phase) + 1) / (STAGES.length + 1) };
   }
-  const order = o.tick?.game?.fetch?.order ?? null;
+  const order = cargoOrder(o.tick);
   if (a?.carried) {
     const pose = o.tick!.pose;
-    const drops = o.zones.filter((z) => z.role === 'drop' && (!isFetch(o.game) || z.id === order?.[1]));
+    const drops = o.zones.filter((z) => z.role === 'drop' && (!hasCargoOrder(o.game) || z.id === order?.[1]));
     const at = drops.find((z) => inside(z, pose[0], pose[1]));
     if (at) return { kind: 'drop', label: 'DROP', enabled: true, target: at.id };
     const want = drops[0];
     return { kind: 'drop', label: 'DROP', enabled: false, why: want ? `Go to ${(want.label ?? want.id).toUpperCase()}` : 'Not at a drop zone' };
   }
   if (o.cands.length) {
-    const mine = isFetch(o.game) ? o.cands.find((c) => c.object_id === order?.[0]) : o.cands.find((c) => c.rank === 0);
+    const mine = hasCargoOrder(o.game) ? o.cands.find((c) => c.object_id === order?.[0]) : o.cands.find((c) => c.rank === 0);
     if (mine && !mine.reason) return { kind: 'grab', label: 'GRAB', enabled: true, target: mine.object_id };
     if (mine) return { kind: 'grab', label: 'GRAB', enabled: false, why: REASON_SHORT[mine.reason] ?? mine.reason, target: mine.object_id };
-    if (isFetch(o.game)) return { kind: 'grab', label: 'GRAB', enabled: false, why: o.game === 'fetch_colour' ? 'Not that colour' : 'Not the order' };
+    if (hasCargoOrder(o.game)) return { kind: 'grab', label: 'GRAB', enabled: false, why: o.game === 'fetch_colour' ? 'Not that colour' : 'Not the order' };
   }
   if (o.goal && !o.auto) return { kind: 'go', label: 'GO', enabled: true };
   return { kind: 'none', label: 'GRAB', enabled: false, why: 'Nothing in range' };

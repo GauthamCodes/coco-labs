@@ -45,7 +45,7 @@ import { GameSession, SPEC_FOR, type Candidate, type FetchColourId, type GameInf
 import { FloatJoystick } from './hud/FloatJoystick';
 import { Minimap, TacticalMap, type MapMarks } from './hud/Maps';
 import { GameSound, haptic } from './sound';
-import { LOAD_STAGES, TIPS, colourChip, colourObjective, isFetch, primaryAction, type FetchRushMode, type Primary } from './rules_view';
+import { cargoOrder, hasCargoOrder, LOAD_STAGES, TIPS, colourChip, colourObjective, isFetch, primaryAction, type FetchRushMode, type Primary } from './rules_view';
 import type { GameResult } from './GameApp';
 import { enterPhonePlay, FrameGate, isPhone, leavePhonePlay, phoneFrameCap } from '../play/phone';
 import { FpsWatch, heavier, recommendedSettings, type PlaySettings } from './fps_watch';
@@ -374,7 +374,7 @@ export function PlayGame(p: PlayProps) {
     }
     if (g?.actors_held?.length && !before?.game?.actors_held?.length) say(g.actors_held[0].startsWith('walker') ? 'The walker stopped for COCO' : 'The forklift stopped for COCO');
     if (stackGhost.current && f) rr.setStackGhost(ghostPoseAt(stackGhost.current.track, f.t));
-    if (f?.over && !bf?.over) void finish();
+    if ((f?.over && !bf?.over) || (g?.rush?.over && !before?.game?.rush?.over)) void finish();
     // G2.3: the model's events as /rosout lines; the clock's sim time and iterations
     const scan = w?.game.ros?.scan;
     if (rosout.current.feed({ tick: t.tick, t_world: t.t_world, source: t.source ?? 'idle', blocked: t.blocked, arrived: t.arrived, plans: t.plans, pose: t.pose, avoid: av ?? null },
@@ -446,13 +446,13 @@ export function PlayGame(p: PlayProps) {
       if (alive && res?.rows) {
         const was = cands.some((c) => !c.reason);
         setCands(res.rows);
-        if (!was && res.rows.some((c) => !c.reason && (!isFetch(p.game) || c.object_id === lt.game?.fetch?.order?.[0]))) say('In range: tap GRAB');
+        if (!was && res.rows.some((c) => !c.reason && (!hasCargoOrder(p.game) || c.object_id === cargoOrder(lt)?.[0]))) say('In range: tap GRAB');
       }
     }, 500);
     return () => { alive = false; clearInterval(t); };
   }, [started, world, cands]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const order = tick?.game?.fetch?.order ?? null;
+  const order = cargoOrder(tick);
   const zones = world?.game.zones ?? [];
   const primary: Primary = useMemo(() => primaryAction({ game: p.game, tick, cands, zones, goal, auto, latched }), [p.game, tick, cands, zones, goal, auto, latched]);
 
@@ -461,10 +461,10 @@ export function PlayGame(p: PlayProps) {
     const rr = r.current;
     if (!rr || !tick) return;
     const a = tick.game?.assist;
-    const target = isFetch(p.game) ? (a?.carried ? null : order?.[0] ?? null) : (primary.kind === 'grab' ? primary.target ?? null : a?.target ?? null);
+    const target = hasCargoOrder(p.game) ? (a?.carried ? null : order?.[0] ?? null) : (primary.kind === 'grab' ? primary.target ?? null : a?.target ?? null);
     const stages = ['approach', 'align', 'reach'];
     rr.setTarget(target, a && stages.includes(a.phase) ? (stages.indexOf(a.phase) + 1) / (stages.length + 1) : null);
-    rr.setDropZone(isFetch(p.game) ? order?.[1] ?? null : primary.kind === 'drop' ? primary.target ?? null : null, !!a?.carried);
+    rr.setDropZone(hasCargoOrder(p.game) ? order?.[1] ?? null : primary.kind === 'drop' ? primary.target ?? null : null, !!a?.carried);
   }, [tick, primary]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = () => {
@@ -565,7 +565,7 @@ export function PlayGame(p: PlayProps) {
       liveSrc.current.goal(goal[0], goal[1]); startCompare(goal); setAuto(true); say('AUTO: Nav2 to the goal (LIVE)'); return;
     }
     if (auto) { ss.manual(); setAuto(false); say('Manual: you drive'); return; }
-    if (isFetch(p.game)) {
+    if (hasCargoOrder(p.game)) {
       const gTo = await ss.query<{ x: number; y: number; why: string } | null>('auto_goal');
       if (!gTo) { say('No path for the planner from here'); return; }
       ss.goal(gTo.x, gTo.y); setGoal([gTo.x, gTo.y]); r.current?.setGoal([gTo.x, gTo.y]);
@@ -761,7 +761,7 @@ export function PlayGame(p: PlayProps) {
         <div className="g1-bar" role="progressbar" aria-valuemin={0} aria-valuemax={LOAD_STAGES.length} aria-valuenow={modelReady ? LOAD_STAGES.length : loadIndex}><i style={{ width: `${(modelReady ? 1 : loadIndex / LOAD_STAGES.length) * 100}%` }} /></div>
         <div className="g1-stages">{LOAD_STAGES.map((x, k) => <span key={x.id} className={modelReady || k < loadIndex ? 'done' : k === loadIndex ? 'now' : ''}>{modelReady || k < loadIndex ? '✓' : k === loadIndex ? '●' : '○'} {x.label}</span>)}</div>
       </div>
-      <p className="g1-tip g1-glass">💡 {TIPS[tip]}</p>
+      <p className="g1-tip g1-glass">{p.game === 'rush_hour' ? 'Take the canister to Dispatch. Stop and watch for forklifts before you cross a lane.' : <>💡 {TIPS[tip]}</>}</p>
       <button className="g1-big" data-testid="g1-play" onClick={begin} disabled={!modelReady || !sceneReady}>▶ PLAY</button>
       {(!sceneReady || !modelReady) && <p className="g1-eyebrow">{sceneReady ? 'Drag to look around' : 'Loading the world'}</p>}
       {error && <p role="alert" className="g1-note" style={{ color: 'var(--g1-danger)' }}>{error}</p>}
@@ -771,6 +771,8 @@ export function PlayGame(p: PlayProps) {
       {world && occ.current && <Minimap world={world} occupancy={occ.current} marks={marks} headingUp={false} onOpen={() => setMapOpen(true)} />}
       <div className="g1-pill g1-glass" data-testid="objective">{p.game === 'fetch_colour'
         ? fr ? <><span className="g2-colour-dot" data-colour={p.colour ?? 'red'} aria-hidden /><span data-testid="colour-objective">{fr.deliveries ? `DELIVERED THE ${(p.colour ?? 'red').toUpperCase()} ROD` : colourObjective(p.colour ?? 'red', !!tick?.game?.assist?.carried, world?.game.colour?.drop_label)}</span><span className="sep">·</span><span className={`num${fr.seconds - fr.t < 30 ? ' low' : ''}`}>⏱ {fmt(fr.seconds - fr.t)}</span>{fr.contacts > 0 && <><span className="sep">·</span><span className="num">✖ {fr.contacts}</span></>}</> : <span>FETCH BY COLOUR · {colourChip(p.colour ?? 'red')}</span>
+        : p.game === 'rush_hour'
+          ? <span>Rush Hour · {tick?.game?.assist?.carried ? 'Take it to dispatch' : 'Pick up the canister'} · {tick?.game?.rush?.contacts ?? 0} contacts</span>
         : p.game === 'fetch_rush'
         ? fr ? <><span>DELIVER {fr.deliveries}/{fr.orders}</span><span className="sep">·</span><span className={`num${fr.seconds - fr.t < 30 ? ' low' : ''}`}>⏱ {fmt(fr.seconds - fr.t)}</span>{fr.contacts > 0 && <><span className="sep">·</span><span className="num">✖ {fr.contacts}</span></>}</> : <span>FETCH RUSH</span>
         : <><span>{guidedPlay ? 'You are here · Free Drive' : 'FREE DRIVE'}</span><span className="sep">·</span><span>{p.custom ? String(p.custom.spec.title ?? 'EDITOR LEVEL').toUpperCase() : p.world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}</span></>}</div>
