@@ -87,12 +87,15 @@ describe('the foxglove_bridge client', () => {
     expect(graphs.at(-1)).toEqual(['/cmd_vel_arbiter']);
   });
 
-  it('never advertises, publishes or calls services', () => {
+  it('keeps the default connection read-only even when the server permits publishing', () => {
     const { c, sock } = setup();
     sock().open('foxglove.sdk.v1');
     c.subscribe(['/odom']);
     sock().json({ op: 'serverInfo', capabilities: ['connectionGraph', 'clientPublish', 'services'] });
     sock().json({ op: 'advertise', channels: [{ id: 3, topic: '/odom', encoding: 'cdr', schemaName: 'nav_msgs/msg/Odometry' }] });
+    expect(() => c.enableVelocity('/cmd_vel')).toThrow();
+    c.commandVelocity(0.1, 0.1);
+    c.disableVelocity();
     const ops = new Set(sock().sent.map((m) => m.op));
     for (const forbidden of ['advertise', 'publish', 'callService', 'setParameters', 'unadvertise']) expect(ops.has(forbidden)).toBe(false);
   });
