@@ -25,7 +25,7 @@ export interface BootRequest {
   /** R5.5: a World Spec given inline (the world editor's level; validated by the Python reader like any) instead of `spec` */
   specJson?: string;
   /** G1: boot a game session (coco_lab.games via the glue's game_init): 'fetch_rush' (arg = its seed), 'fetch_colour' (arg = the colour) or 'free'. */
-  game?: { game: 'fetch_rush' | 'fetch_colour' | 'free'; arg: number | string; mode?: 'phone' | 'full' };
+  game?: { game: 'fetch_rush' | 'fetch_colour' | 'rush_hour' | 'free'; arg: number | string; mode?: 'phone' | 'full' };
 }
 
 /** The World Specs the site ships (tools/build_arena_assets.mjs); v1 is every default. */
