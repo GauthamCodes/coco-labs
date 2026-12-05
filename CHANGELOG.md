@@ -5,6 +5,17 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
+## v4.0.0
+
+COCO Lab helps you understand, compare and test robot navigation in the browser. Use the browser MODEL, inspect recorded STACK runs or connect to a LIVE ROS 2 stack.
+
+- **Start with a goal.** Play, Learn, Research and Test your own algorithm each open a guided path. The full directory is available from the home page. [Intent paths](https://github.com/GauthamCodes/coco-labs/pull/60)
+- **Ask a research question.** Choose from eight templates. Each answer reports computed results, figures, failed runs and replay links. The original experiment can be repeated, downloaded as Markdown or printed to PDF. On phones the guided Depot question defaults to Quick and shows measured outcomes as they arrive. [Research reports](https://github.com/GauthamCodes/coco-labs/pull/61) · [Phone research](https://github.com/GauthamCodes/coco-labs/pull/63)
+- **Inspect a failure.** Diagnosis verifies the original run chain before explaining its recorded decisions. The turning-in-place rule brings coverage from 64 to 80 of 109 observed no-progress failures. The other 29 stay unknown. [Diagnosis](https://github.com/GauthamCodes/coco-labs/pull/62) · [Coverage](docs/v4/data/diagnosis-coverage/)
+- **Start from a working example.** Use Workbench presets, the guided A* starter, a world template or the local COCO container connection checklist. [Workbench, Studio, editor and wizard](https://github.com/GauthamCodes/coco-labs/pull/63)
+- **Play through a navigation problem.** Rush Hour, Fog Scout and Lost & Found lead to lessons and experiments about moving obstacles, mapping and localisation. Play offers a retry if the model takes a long time to start. [Games](https://github.com/GauthamCodes/coco-labs/pull/64) · [Startup recovery](https://github.com/GauthamCodes/coco-labs/pull/67)
+- **Connect your ROS 2 stack.** Foxglove Bridge supplies motion, laser, transform, map and plan data. The connection starts read-only. The viewer reports compatibility and compares a recorded LIVE route with a MODEL run. [ROS 2 setup and measured fixture](docs/v4/ROS2.md) · [External ROS 2](https://github.com/GauthamCodes/coco-labs/pull/65)
+
 ## v3.0.0 — 2026-12-02 (v2 → v3)
 
 The v2 line (M0–M5) built the lab; v3 is everything since the v2 Arena: a game look, the simulator's identity,
