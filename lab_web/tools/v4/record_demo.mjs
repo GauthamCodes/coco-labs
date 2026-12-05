@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 const [site, out, bridge] = process.argv.slice(2);
 await mkdir(out, { recursive: true });
 const viewport = { width: 1280, height: 720 };
+const modelDeadline = 600000;
 const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport, recordVideo: { dir: out, size: viewport } });
 if (bridge && new URL(site).protocol === 'https:') {
@@ -32,13 +33,13 @@ const section = async (name, duration, action) => {
 };
 const drive = async (key, duration) => { await page.keyboard.down(key); await hold(duration); await page.keyboard.up(key); };
 try {
-  await page.goto(site);
+  await page.goto(site, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.getByTestId('intent-play').waitFor();
   await section('title', 6500);
 
   await page.getByTestId('intent-play').click();
   const ready = page.locator('[data-testid=g1-play]:not([disabled])');
-  await ready.waitFor({ timeout: 120000 });
+  await ready.waitFor({ timeout: modelDeadline });
   await ready.click();
   await page.getByTestId('objective').waitFor();
   await section('play', 1700, async () => { await drive('KeyW', 2800); await drive('KeyA', 650); await drive('KeyW', 1800); });
@@ -46,28 +47,28 @@ try {
   await page.getByTestId('g2-sim-caption').waitFor();
   await section('sim', 2500, async () => { await drive('KeyW', 2400); await drive('KeyD', 700); await drive('KeyW', 1600); });
 
-  await page.goto(site);
+  await page.goto(site, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.getByTestId('intent-research').click();
   await page.getByLabel('Choose a question').selectOption('narrow-search');
   await section('question', 5500);
   mark('experiment');
   await page.getByRole('button', { name: 'Run this experiment', exact: true }).click();
   const answer = page.getByTestId('research-answer');
-  await answer.waitFor({ timeout: 360000 });
+  await answer.waitFor({ timeout: modelDeadline });
   mark('experiment_end');
   await answer.evaluate(el => el.scrollIntoView({ block: 'start' }));
   await section('answer', 7600);
   await answer.locator('.wb-charts').evaluate(el => el.scrollIntoView({ block: 'center' }));
   await section('figures', 6500);
 
-  await page.goto(site);
+  await page.goto(site, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.getByTestId('intent-develop').click();
   const starter = page.getByRole('button', { name: 'Load the A* starter' });
   await starter.click();
   const studioRun = page.locator('[data-testid=studio-run]:enabled');
-  await studioRun.click({ timeout: 120000 });
+  await studioRun.click({ timeout: modelDeadline });
   const studioStatus = page.getByTestId('studio-status-0').filter({ hasText: 'found' });
-  await studioStatus.waitFor({ timeout: 120000 });
+  await studioStatus.waitFor({ timeout: modelDeadline });
   await studioStatus.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await section('studio', 6500);
 
@@ -82,11 +83,11 @@ try {
   }
 
   await page.goto(`${site}?view=workbench&tab=fleet`);
-  await page.getByRole('button', { name: 'Free Drive', exact: true }).click({ timeout: 120000 });
+  await page.getByRole('button', { name: 'Free Drive', exact: true }).click({ timeout: modelDeadline });
   await page.locator('[data-testid=fleet-free-start]:enabled').click({ timeout: 180000 });
   const fleet = page.getByTestId('fleet-sim3d');
   await fleet.evaluate(el => el.scrollIntoView({ block: 'center' }));
-  await page.waitForFunction(() => /t = ([1-9]\d*\.\d) s/.test(document.body.innerText) && /driving/.test(document.body.innerText), null, { timeout: 120000 });
+  await page.waitForFunction(() => /t = ([1-9]\d*\.\d) s/.test(document.body.innerText) && /driving/.test(document.body.innerText), null, { timeout: modelDeadline });
   await section('fleet', 8000);
   if (errors.length) throw new Error(errors.join('\n'));
 } catch (e) {
