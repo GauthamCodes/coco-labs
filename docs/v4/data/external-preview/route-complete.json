@@ -1,0 +1,9 @@
+{
+  "site": "http://127.0.0.1:4221/coco-labs/",
+  "errors": [],
+  "frames": "Frames received over TF · test_base, test_laser, test_map, test_odom",
+  "live": "LIVE · 5.83 m in 6.6 s · ended 0.00 m from the original goal",
+  "readOnlyThroughout": true,
+  "model": "MODEL · 5.72 m in 19.8 simulated seconds · succeeded",
+  "pass": true
+}

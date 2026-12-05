@@ -98,6 +98,12 @@ export const SERIALIZE: Record<string, (w: CdrWriter, m: never) => void> = {
   },
 };
 
+export function serializeTwist(message: Twist): Uint8Array {
+  const w = new CdrWriter(52);
+  twist(w, message);
+  return w.bytes();
+}
+
 /** One message of `type` as CDR bytes (the encapsulation header first). */
 export function serialize(type: string, msg: unknown, sizeHint = 256): Uint8Array {
   const f = SERIALIZE[type];

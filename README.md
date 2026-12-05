@@ -13,17 +13,18 @@ Nav2 and Gazebo.** Live, no install: **<https://gauthamcodes.github.io/coco-labs
 - **Learn**: a free 10-module course. Predict, watch, try, and get checked exactly.
 - **Compare**: two algorithms on the same map, start, goal and seed.
 - **Workbench**: experiments with honest statistics, shared as links that reproduce exactly. Every tick is
-  hashed, and the same run gives the same hashes in every browser and natively. COCO-Bench v1 has 12 frozen
+  hashed, and the same run gives the same hashes in every browser and natively. COCO-Bench v1 has frozen
   suites ([`docs/bench/v1/`](docs/bench/v1/README.md)), a leaderboard, multi-robot fleets and the
   model-vs-ROS 2 gap.
 - **Algorithm Studio**: write a planner, controller or localiser in Python against ROS 2-shaped messages and
   watch it think. Submit it ([`leaderboard/CONTRIBUTING.md`](leaderboard/CONTRIBUTING.md)), or export it as a
   ROS 2 node.
 - **Connect to ROS 2**: one Docker image runs COCO's ROS 2 stack (Nav2 in Gazebo), and the site drives it LIVE.
+  Use [Connect my ROS 2 robot](docs/v4/ROS2.md) to view your own robot through Foxglove Bridge.
 
 Every result is labelled **MODEL** (the browser model, kinematic), **STACK** (the full ROS 2 stack in Gazebo, a
-simulation) or **LIVE** (that stack running now on your machine). No physical robot exists, and failures stay
-visible.
+simulation) or **LIVE** (a connected stack running now). COCO Lab’s reference robot runs in simulation.
+The external connection shows the topics a visitor’s robot publishes. Failures stay visible.
 
 ## Quick starts
 

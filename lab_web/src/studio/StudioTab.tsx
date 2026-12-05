@@ -316,6 +316,7 @@ export default function StudioTab() {
   return <section className="studio" data-testid="studio">
     <PathStep intent="develop" step={main ? 'Inspect the run' : 'Try your code'}>
       <a href={intentHref('develop', '?view=live')}>Connect to ROS 2 instead</a>
+      <a href={intentHref('develop', '?view=live&robot=external')}>Connect my ROS 2 robot</a>
     </PathStep>
     <details className="studio-exp" open={!linked}>
       <summary>Your first run</summary>
