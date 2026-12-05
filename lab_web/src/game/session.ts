@@ -41,7 +41,7 @@ import { SPEC_FILES, type FamilyMessage, type InputRow, type SpecFile, type Tick
 import type { RosInfo, TFMessage } from '../ros/shapes';
 
 /** owner request 2026-10-24: 'fetch_colour' -- Fetch by colour, on its own level (the Depot plus four rods) */
-export type GameKind = 'fetch_rush' | 'fetch_colour' | 'rush_hour' | 'free';
+export type GameKind = 'fetch_rush' | 'fetch_colour' | 'free';
 export type WorldId = 'depot' | 'proving' | 'depot_colours';
 export const SPEC_FOR: Record<WorldId, SpecFile> = { depot: SPEC_FILES.depot, proving: SPEC_FILES.v1, depot_colours: SPEC_FILES.depot_colours };
 /** Fetch by colour's colours (coco_lab.games.FETCH_COLOURS; a test keeps them equal) */
@@ -61,7 +61,6 @@ export interface FetchState { t: number; seconds: number; over: boolean; order: 
 /** G2 rules 5: AUTO's reaction to the actors (coco_lab.games.ActorAvoid.view); `waypoints` on a re-plan's tick */
 export interface AvoidState { state: 'clear' | 'waiting' | 'go' | 'replanned' | 'blocked' | 'backing'; actor: string; replans: number; replanned: number; waypoints?: [number, number][] }
 export interface GameBlock { assist?: AssistState; objects?: [string, number, number, number, string][]; actors?: [string, number, number, number][]; clearance?: number; fetch?: FetchState;
-  rush?: { over: boolean; order: [string, string]; contacts: number; elapsed_s: number };
   /** G2 rules 5: the actors stopped for COCO this tick, and AUTO's reaction */
   actors_held?: string[]; avoid?: AvoidState }
 /** G2.2: `ros.tf` -- the model's dynamic frames this tick, as coco_lab.ros_shapes.tf built them */
@@ -119,7 +118,7 @@ export class GameSession {
       onTick: (t, ranges) => this.arrived(t as GameTick, ranges),
       onError: (stage, m) => { this.inFlight = false; ev.onError(stage, m); },
       onFamily: (msg) => ev.onFamily?.(msg),
-    }, { hashVersion: 3, seed: 1, ...(specJson ? { specJson } : { spec: SPEC_FOR[world] }), game: { game, arg: game === 'fetch_rush' ? seed : game === 'fetch_colour' ? colour : game === 'rush_hour' ? 'aisle_to_dispatch' : 0, ...(game === 'fetch_rush' ? { mode } : {}) } });
+    }, { hashVersion: 3, seed: 1, ...(specJson ? { specJson } : { spec: SPEC_FOR[world] }), game: { game, arg: game === 'fetch_rush' ? seed : game === 'fetch_colour' ? colour : 0, ...(game === 'fetch_rush' ? { mode } : {}) } });
   }
 
   whenReady() { return this.client.whenReady(); }

@@ -555,10 +555,6 @@ def _game_block(t):
         if av.replanned == a.tick:
             out['avoid']['waypoints'] = [list(w) for w in a.waypoints]
     r = g['rules']
-    if isinstance(r, games.RushHour) and r.started:
-        objective = games.RUSH_HOUR[r.objective]
-        out['rush'] = {'over': r.over, 'order': [objective['object'], objective['drop']],
-                       'contacts': r.contacts, 'elapsed_s': a.t_world - r.t0}
     if isinstance(r, games.FetchRush) and r.started:
         cur = r.current()
         out['fetch'] = {'t': a.t_world - r.t0, 'seconds': r.seconds,
@@ -641,14 +637,9 @@ def _auto_goal():
     a = _arena
     r = _game['rules'] if _game else None
     assist = a.subsystems.get('assist')
-    if isinstance(r, games.RushHour) and not getattr(r, 'over', False):
-        objective = games.RUSH_HOUR[r.objective]
-        order = objective['object'], objective['drop']
-    else:
-        order = r.current() if isinstance(r, games.FetchRush) else None
-    if order is None or assist is None:
+    if not isinstance(r, games.FetchRush) or assist is None or r.current() is None:
         return None
-    oid, drop = order
+    oid, drop = r.current()
     if assist.carried() == oid:
         z = games.zone_rect(a.spec, drop)
         return {'x': (z[0] + z[1]) / 2, 'y': (z[2] + z[3]) / 2, 'why': 'drop'}
