@@ -127,3 +127,6 @@ These measurements compare the live V3 and V4.3 site at matching goals on the la
 
 - [V4.4 Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/47413968531) deployed `cecd5830`. [Live smoke](data/ease-live/smoke.json) passed 9/9. The old tab was already controlled and displayed the update notice without reloading.
 - [V4.5 PR #64](https://github.com/GauthamCodes/coco-labs/pull/64) passed all six checks on `63986862`, including the COCO container wizard. The gate opens an old-build tab before merging and deploying. V4.6 preparation follows the V4.5 merge.
+
+- [The live phone Quick check](data/ease-live/quick-answer.json) showed an answer after the first received run, exported a ZIP, and reproduced the same 20-run finding and digest in a fresh landscape context. No timing was taken on battery.
+- The first V4.5 pre-deploy tab reached its service-worker install deadline while the worker was still filling its cache. PR #64 was unchanged and Pages still served V4.4. The gate retried with a longer readiness window.
