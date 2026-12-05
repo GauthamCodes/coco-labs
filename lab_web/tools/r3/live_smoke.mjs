@@ -42,7 +42,7 @@ try {
     const p0 = await ctx0.newPage();
     watch(p0, 'open-tab');
     await p0.goto(new URL('?view=about', site).href);
-    await p0.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 90000 });
+    await p0.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { polling: 500, timeout: 300000 });
     const before = await p0.evaluate(() => ({ controlled: !!navigator.serviceWorker?.controller, build: document.querySelector('meta[name="coco-build"]')?.getAttribute('content') ?? null }));
     report.open_tab_before = before;
     console.log('open tab ready; waiting for', signal);

@@ -130,3 +130,9 @@ These measurements compare the live V3 and V4.3 site at matching goals on the la
 
 - [The live phone Quick check](data/ease-live/quick-answer.json) showed an answer after the first received run, exported a ZIP, and reproduced the same 20-run finding and digest in a fresh landscape context. No timing was taken on battery.
 - The first V4.5 pre-deploy tab reached its service-worker install deadline while the worker was still filling its cache. PR #64 was unchanged and Pages still served V4.4. The gate retried with a longer readiness window.
+
+### V4.5 merged and V4.6 checks started
+
+- [V4.5 PR #64](https://github.com/GauthamCodes/coco-labs/pull/64) merged at `a9c07816`. [Pages dispatch](https://github.com/GauthamCodes/coco-labs/actions/runs/47486675700) is running. The preflight retry confirmed control of the old V4.4 tab before the merge.
+- [V4.6 PR #65](https://github.com/GauthamCodes/coco-labs/pull/65) is a draft at `1a7feece`. Its checks run while V4.5 deploys. The real container wizard remains a required V4 check.
+- The laptop reports battery power. Functional checks and deployments continue. Performance measurements wait for AC.
