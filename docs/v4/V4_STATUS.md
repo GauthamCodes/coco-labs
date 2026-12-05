@@ -136,3 +136,9 @@ These measurements compare the live V3 and V4.3 site at matching goals on the la
 - [V4.5 PR #64](https://github.com/GauthamCodes/coco-labs/pull/64) merged at `a9c07816`. [Pages dispatch](https://github.com/GauthamCodes/coco-labs/actions/runs/47486675700) is running. The preflight retry confirmed control of the old V4.4 tab before the merge.
 - [V4.6 PR #65](https://github.com/GauthamCodes/coco-labs/pull/65) is a draft at `1a7feece`. Its checks run while V4.5 deploys. The real container wizard remains a required V4 check.
 - The laptop reports battery power. Functional checks and deployments continue. Performance measurements wait for AC.
+
+### V4.5 deployed and V4.6 checks rerun
+
+- [V4.5 Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/47486675700) deployed `a9c07816`. The laptop restarted during the deployment wait and closed the old tab. [Recovered smoke](data/games-live/smoke.json) passed all eight live functional checks. The deployed core model archive still has SHA-256 `acaf2d7949d49fed5e43a441aca9b471d989bb6cc1b946b6055f1645ced99066`.
+- The first V4.6 Lab run passed native and browser determinism checks. Its site-build job caught a pre-V4 assertion that banned every Foxglove topic advertisement. The COCO bridge still has a read-only connection. The revised test attempts a command even when the server allows client publishing and verifies that the default client sends none. The two focused suites passed 20 tests. [PR #65](https://github.com/GauthamCodes/coco-labs/pull/65) reruns CI at `64ef494b`.
+- The deployment queue and test outputs now use `~/coco_labs_ws/worktrees/.v4-ops`, which survives a reboot. V4.7 is staged in the local `v4-release` worktree. The laptop has AC power and the lid is open.
