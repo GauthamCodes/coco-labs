@@ -1,0 +1,10 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "partial": "Answer so far\n\nMODEL · 1 of 20 runs received. Final statistics will use all completed runs.\n\nA*: 1 of 1 runs succeeded.\nDijkstra: Waiting for the first result.",
+  "digest": "Digest 4d17e78f671fae59… · 2 workers",
+  "fullBenchmarkAvailable": true,
+  "reproducedExactly": true,
+  "sameAnswer": true,
+  "export": "ZIP",
+  "errors": []
+}

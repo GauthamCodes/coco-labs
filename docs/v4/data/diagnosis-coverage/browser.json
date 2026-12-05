@@ -1,0 +1,129 @@
+{
+  "site": "http://127.0.0.1:4234/coco-labs/",
+  "spec": {
+    "algorithms": [
+      {
+        "id": "dwa",
+        "label": "DWA",
+        "name": "dwa",
+        "params": {
+          "dwa.acc_theta": 3.2,
+          "dwa.acc_x": 3,
+          "dwa.decel_x": -2.5,
+          "dwa.forward_point_distance": 0.1,
+          "dwa.period": 0.1,
+          "dwa.scales": [
+            8,
+            32,
+            24,
+            32,
+            24
+          ],
+          "dwa.sim_time": 1.5,
+          "dwa.v_max": 0.3,
+          "dwa.vtheta_samples": 21,
+          "dwa.vx_samples": 11,
+          "dwa.w_max": 1,
+          "planner": "astar",
+          "window.cost_scaling_factor": 65,
+          "window.inflation_radius": 0.5,
+          "window.robot_radius": 0.25
+        }
+      }
+    ],
+    "family": "control",
+    "limits": {
+      "max_ticks": 3000
+    },
+    "metrics": [
+      "time_s",
+      "ticks",
+      "path_length_m",
+      "min_clearance_m",
+      "mean_clearance_m",
+      "heading_change_rad",
+      "contacts",
+      "expansions",
+      "plans",
+      "final_goal_distance_m",
+      "compute_ms"
+    ],
+    "model": {
+      "experiment": 1,
+      "hash_version": 3
+    },
+    "options": {},
+    "scenarios": {
+      "kind": "inline",
+      "scenarios": [
+        {
+          "goal": [
+            -2.775,
+            3.575000000000001
+          ],
+          "id": "s001",
+          "seed": 4254499076856295,
+          "start": [
+            8.025,
+            2.825000000000001,
+            1.1114027227290206
+          ]
+        }
+      ]
+    },
+    "schema": "coco.experiment.v1",
+    "seed": 1,
+    "sweep": {
+      "params": []
+    },
+    "title": "COCO-Bench v1 baseline: arena-nav-50, control, public",
+    "world": "coco_arena_v1"
+  },
+  "diagnosis": {
+    "version": 1,
+    "cause": "turning_in_place",
+    "tick": 102,
+    "failure_index": 101,
+    "status": "failed_to_make_progress",
+    "method": "dwa",
+    "chain": "ca056ca5a5d1a7ab4a4c25cf1b234b7e54608d443d391dfe49de4a3f8c9eb937",
+    "steps": [
+      {
+        "tick": 102,
+        "scan_min_m": 0.47397874018711317,
+        "scan_count": 480,
+        "velocity": [
+          0,
+          0
+        ],
+        "requested_velocity": [
+          0,
+          0.00855000000000028
+        ],
+        "controller_status": "ok",
+        "planner_statuses": []
+      }
+    ],
+    "facts": {
+      "initial_pose_error": [
+        0,
+        0
+      ],
+      "final_pose_error": [
+        0,
+        0
+      ],
+      "steering_reversals": 0,
+      "progress_window_displacement_m": 0,
+      "rotation_only_cycles": 100,
+      "last_plan": {
+        "tick": 1,
+        "statuses": [
+          "found"
+        ]
+      }
+    }
+  },
+  "text": "The controller kept turning in place\n\nMODEL · Tick 102 · dwa reported failed to make progress.\n\nNearest finite range reading 0.474 m (480 valid readings). Last steering decision ok. Last steering request 0 m/s, 0.00855 rad/s. Recorded velocity 0 m/s, 0 rad/s.\n\nLast plan at tick 1 reported found.\n\nFor 100 consecutive decisions, the controller scored turning in place better than every usable forward option. The robot did not move forward.\n\nPosition error 0 → 0 m. Heading error 0 → 0 rad.",
+  "errors": []
+}
