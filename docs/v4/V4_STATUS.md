@@ -122,3 +122,8 @@ These measurements compare the live V3 and V4.3 site at matching goals on the la
 - [V4.4 Pages dispatch](https://github.com/GauthamCodes/coco-labs/actions/runs/47413968531) is running. The pre-deploy About tab was controlled by the previous build's service worker before the merge. The live smoke waits on the Pages deploy job.
 - [V4.5 PR #64](https://github.com/GauthamCodes/coco-labs/pull/64) is a draft at `63986862` with its own CI. The merge remains gated on V4.4's live smoke.
 - The interim Studio comparison showed slower package export in both phone sizes. The V4.7 candidate uses the existing Python exporter during the build for the unchanged A* starter. Chromium verified that the downloaded package contains the same 10 files as the sandbox fallback, and that the fast download does not start the sandbox. [Browser evidence](data/studio-starter/browser.json)
+
+### V4.4 deployed
+
+- [V4.4 Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/47413968531) deployed `cecd5830`. [Live smoke](data/ease-live/smoke.json) passed 9/9. The old tab was already controlled and displayed the update notice without reloading.
+- [V4.5 PR #64](https://github.com/GauthamCodes/coco-labs/pull/64) passed all six checks on `63986862`, including the COCO container wizard. The gate opens an old-build tab before merging and deploying. V4.6 preparation follows the V4.5 merge.
