@@ -15,6 +15,7 @@ COCO Lab helps you understand, compare and test robot navigation in the browser.
 - **Start from a working example.** Use Workbench presets, the guided A* starter, a world template or the local COCO container connection checklist. [Workbench, Studio, editor and wizard](https://github.com/GauthamCodes/coco-labs/pull/63)
 - **Play through a navigation problem.** Rush Hour, Fog Scout and Lost & Found lead to lessons and experiments about moving obstacles, mapping and localisation. Play offers a retry if the model takes a long time to start. [Games](https://github.com/GauthamCodes/coco-labs/pull/64) · [Startup recovery](https://github.com/GauthamCodes/coco-labs/pull/67)
 - **Connect your ROS 2 stack.** Foxglove Bridge supplies motion, laser, transform, map and plan data. The connection starts read-only. The viewer reports compatibility and compares a recorded LIVE route with a MODEL run. [ROS 2 setup and measured fixture](docs/v4/ROS2.md) · [External ROS 2](https://github.com/GauthamCodes/coco-labs/pull/65)
+- **Check the first visit.** A fresh browser session exercised the four paths on desktop and both phone orientations. Play now shows the confirmed STOP state, and its portrait controls clear the telemetry. The A* starter package downloads before the Python runtime starts. [Independent audit](docs/v4/data/independent-audit/REPORT.md) · [Refreshed live demo](docs/launch/DEMO_V4.md)
 
 ## v3.0.0 — 2026-12-02 (v2 → v3)
 

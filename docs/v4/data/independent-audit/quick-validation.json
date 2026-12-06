@@ -1,0 +1,42 @@
+[
+  {
+    "size": "landscape",
+    "source": "personas/landscape-quick.json",
+    "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+    "default_was_quick": true,
+    "run_count_visible": "MODEL \u00b7 20 runs",
+    "digest": "Digest 4d17e78f671fae59\u2026 \u00b7 2 workers",
+    "end_to_end_seconds": 17.564,
+    "actions": [
+      {
+        "action": "Run an experiment",
+        "seconds": 1.397
+      },
+      {
+        "action": "Run A* and Dijkstra",
+        "seconds": 1.712
+      }
+    ],
+    "harness_note": "The timed endpoint passed. The following assertion looked for alternate summary wording. The captured live page displayed the correct 20-run badge and complete results."
+  },
+  {
+    "size": "portrait",
+    "source": "personas/portrait-quick.json",
+    "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+    "default_was_quick": true,
+    "run_count_visible": "MODEL \u00b7 20 runs",
+    "digest": "Digest 4d17e78f671fae59\u2026 \u00b7 2 workers",
+    "end_to_end_seconds": 17.249,
+    "actions": [
+      {
+        "action": "Run an experiment",
+        "seconds": 1.475
+      },
+      {
+        "action": "Run A* and Dijkstra",
+        "seconds": 2.406
+      }
+    ],
+    "harness_note": "The timed endpoint passed. The following assertion looked for alternate summary wording. The captured live page displayed the correct 20-run badge and complete results."
+  }
+]

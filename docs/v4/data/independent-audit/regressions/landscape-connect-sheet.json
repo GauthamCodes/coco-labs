@@ -1,0 +1,51 @@
+{
+  "label": "landscape-connect-sheet",
+  "query": "?view=play&game=free&world=depot",
+  "profile": {
+    "viewport": {
+      "width": 915,
+      "height": 412
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "browser": "156.0.8078.4",
+  "started": "2026-12-06T01:40:29.222Z",
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "description": "COCO Lab: a browser robotics lab for COCO, a simulated ROS 2 robot. Play, learn, run reproducible experiments, connect to ROS 2. No physical robot exists.",
+  "text": "CONNECT TO ROS 2 MODEL\n\nRun COCO's full ROS 2 stack (Jazzy, Nav2, Gazebo, headless) on your computer, then connect. It is a simulation in Gazebo, labelled LIVE while it runs; no physical robot exists.\n\ndocker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level depot\n\nThis page is the Depot (--level depot): start the container with the same level. When it is ready its log prints CONTROL CODE: …; enter it to drive. With the code you are the driver and your STOP always works; without it you only watch (a watcher's STOP is refused).\nCtrl+C\nin the container's terminal stops everything.\n\nYour browser may ask whether this site may connect to devices on your local network: choose Allow. Chrome and Firefox ask before a website can reach localhost, where the container runs.\n\nBridge URL\nControl code\nConnect\n✕",
+  "before": {
+    "x": 583,
+    "y": 92,
+    "width": 320,
+    "height": 308
+  },
+  "stop": {
+    "x": 819,
+    "y": 202,
+    "width": 68,
+    "height": 68
+  },
+  "scrolling": {
+    "h": 306,
+    "sh": 479,
+    "w": 318,
+    "sw": 318,
+    "bottom": 400,
+    "viewport": [
+      915,
+      412
+    ],
+    "pageScroll": [
+      915,
+      412
+    ]
+  },
+  "floor": "arena-canvas",
+  "primaryAfterFloor": "GO",
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=play&game=free&world=depot"
+}

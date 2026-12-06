@@ -1,0 +1,73 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "landscape",
+  "task": "explorer",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 915,
+      "height": 412
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-06T01:37:36.539Z",
+  "actions": [
+    {
+      "action": "Learn how AI works",
+      "seconds": 1.246
+    },
+    {
+      "action": "Predict Neither",
+      "seconds": 2.073
+    },
+    {
+      "action": "Observe",
+      "seconds": 2.126
+    },
+    {
+      "action": "Explain",
+      "seconds": 2.182
+    },
+    {
+      "action": "Try",
+      "seconds": 2.235
+    },
+    {
+      "action": "Set weight to 3",
+      "seconds": 2.239
+    },
+    {
+      "action": "Check my values",
+      "seconds": 2.27
+    },
+    {
+      "action": "In real ROS 2",
+      "seconds": 17.159
+    },
+    {
+      "action": "My progress",
+      "seconds": 17.214
+    },
+    {
+      "action": "Course",
+      "seconds": 17.276
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "prediction": "Yes. Now watch it happen.",
+  "firstGoalSeconds": 2.075,
+  "grade": "Passed. 16 of 16 checks. ★★★",
+  "gradeSeconds": 17.129,
+  "ros2": "COCO Lab\nPlay\nLearn\nCompare\nWorkbench\nMODEL · kinematic\nCourse\nGlossary\nMy progress\nTeachers\nGuided tours\nChoose a goal\nYou are here · Learn · 6 of 6 · In ROS 2\n\nModule 1 · How does a robot find a path? · EXPLORER\n\nA* against Dijkstra\n1. Predict\n2. Observe\n3. Explain\n4. Try\n5. Check\n6. In ROS 2\nIn ROS 2\n\nMEASURED\n\nNav2's planner server loads planner plugins. NavFn runs Dijkstra by default (A* is an option); SmacPlanner2D searches the same kind of 2D grid. On COCO's real costmap, Smac's raw search cost equalled coco_lab's optimum in all 36 comparable pairs, and A* returned Dijkstra's optimum in 50 of 50.\n\nThe evidence (3)\nMEASURED\n\nOver the same 50 pairs, SmacPlanner2D's raw search cost equalled coco_lab's optimum in all 36 pairs where the comparison applies, within the pre-registered relative tolerance of 1e-4 (the largest gap measured was 1.08e-15). NavFn's path length against Smac's returned path: median +0.57 %, from -3.1 % to +11.1 %; Smac's returned (smoothed) path is a median 2.9 % shorter than the cell-path optimum.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nMEASURED\n\nOn COCO's real costmap, over 50 start/goal pairs, A* returned Dijkstra's (C1) optimum in 50 of 50.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nINFERENCE\n\nNav2's NavFn planner declares use_astar = false by default, so it runs Dijkstra; its tolerance (0.5 m) is how far around an unreachable goal it looks for a reachable point.\n\nReasoned from the evidence, not measured directly. Evidence: docs/v2/r4/SOURCES.md > navfn\n\n← Back\nBack to the module",
+  "progress": "1\tA* against Dijkstra\texplorer\t★★★\t0\tno",
+  "progressSeconds": 17.224,
+  "courseSeconds": 17.281,
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn",
+  "ended": "2026-12-06T01:37:53.896Z"
+}

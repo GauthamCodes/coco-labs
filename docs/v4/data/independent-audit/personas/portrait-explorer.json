@@ -1,0 +1,74 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "portrait",
+  "task": "explorer",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-06T01:38:47.667Z",
+  "actions": [
+    {
+      "action": "Learn how AI works",
+      "seconds": 1.113
+    },
+    {
+      "action": "Predict Neither",
+      "seconds": 1.925
+    },
+    {
+      "action": "Observe",
+      "seconds": 1.978
+    },
+    {
+      "action": "Explain",
+      "seconds": 2.041
+    },
+    {
+      "action": "Try",
+      "seconds": 2.077
+    },
+    {
+      "action": "Set weight to 3",
+      "seconds": 2.087
+    },
+    {
+      "action": "Check my values",
+      "seconds": 2.12
+    },
+    {
+      "action": "In real ROS 2",
+      "seconds": 16.009
+    },
+    {
+      "action": "My progress",
+      "seconds": 16.065
+    },
+    {
+      "action": "Course",
+      "seconds": 16.122
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "prediction": "Yes. Now watch it happen.",
+  "firstGoalSeconds": 1.927,
+  "grade": "Passed. 16 of 16 checks. ★★★",
+  "gradeSeconds": 15.967,
+  "ros2": "COCO Lab\nPlay\nLearn\nCompare\nWorkbench\nMODEL · kinematic\nCourse\nGlossary\nMy progress\nTeachers\nGuided tours\nChoose a goal\nYou are here · Learn · 6 of 6 · In ROS 2\n\nModule 1 · How does a robot find a path? · EXPLORER\n\nA* against Dijkstra\n1. Predict\n2. Observe\n3. Explain\n4. Try\n5. Check\n6. In ROS 2\nIn ROS 2\n\nMEASURED\n\nNav2's planner server loads planner plugins. NavFn runs Dijkstra by default (A* is an option); SmacPlanner2D searches the same kind of 2D grid. On COCO's real costmap, Smac's raw search cost equalled coco_lab's optimum in all 36 comparable pairs, and A* returned Dijkstra's optimum in 50 of 50.\n\nThe evidence (3)\nMEASURED\n\nOver the same 50 pairs, SmacPlanner2D's raw search cost equalled coco_lab's optimum in all 36 pairs where the comparison applies, within the pre-registered relative tolerance of 1e-4 (the largest gap measured was 1.08e-15). NavFn's path length against Smac's returned path: median +0.57 %, from -3.1 % to +11.1 %; Smac's returned (smoothed) path is a median 2.9 % shorter than the cell-path optimum.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nMEASURED\n\nOn COCO's real costmap, over 50 start/goal pairs, A* returned Dijkstra's (C1) optimum in 50 of 50.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nINFERENCE\n\nNav2's NavFn planner declares use_astar = false by default, so it runs Dijkstra; its tolerance (0.5 m) is how far around an unreachable goal it looks for a reachable point.\n\nReasoned from the evidence, not measured directly. Evidence: docs/v2/r4/SOURCES.md > navfn\n\n← Back\nBack to the module",
+  "progress": "1\tA* against Dijkstra\texplorer\t★★★\t0\tno",
+  "progressSeconds": 16.072,
+  "pass": false,
+  "error": "TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('1 of 20 lessons passed.', { exact: true }) to be visible\u001b[22m\n\u001b[2m    34 × locator resolved to hidden <p class=\"wb-muted\">1 of 20 lessons passed.</p>\u001b[22m\n",
+  "visibleText": "COCO Lab\nPlay\nLearn\nCompare\nWorkbench\nMODEL · kinematic\nCourse\nGlossary\nMy progress\nTeachers\nGuided tours\nLearn how a robot thinks, by predicting, coding and checking.\nChoose a track\nExplorer\nNo code. Predict, watch, tune parameters and find where a run went wrong.\nFully playable on a phone.\nBuilder\nFill in one function -- a heuristic, a resampler, a goal check -- and the page checks it exactly.\nReadable on a phone; coding is easier on a laptop.\nResearcher\nWrite a whole algorithm, benchmark it, submit it to the leaderboard and run it in ROS 2.\nReadable on a phone; coding is easier on a laptop.\nModules\n\nMODULE 1\n\nHow does a robot find a path?\n\nOut of every way across the floor, how does COCO pick one -- and is it the shortest?\n\nA* against Dijkstra EXPLORER ★★★\nWrite A*'s heuristic BUILDER ☆☆☆\nImplement Dijkstra's algorithm BUILDER ☆☆☆\nBenchmark your own planner RESEARCHER ☆☆☆\n\nMODULE 2\n\nCostmaps and inflation\n\nWhy do good paths keep their distance from walls -- and how much distance?\n\nWhy paths keep their distance EXPLORER ☆☆☆\nWrite Nav2's inflation cost BUILDER ☆☆☆\n\nMODULE 3\n\nWhat if the world changes?\n\nThe robot planned on the map it had. The world disagrees. Plan again, or repair the plan?\n\nReplan or repair? EXPLORER ☆☆☆\nRespect a no-go zone BUILDER ☆☆☆\n\nMODULE 4\n\nFollowing a path\n\nA path is a line on a map. What turns it into wheel speeds -- and what does each controller optimise?\n\nFour ways to follow a path EXPLORER ☆☆☆\nChoose the lookahead BUILDER ☆☆☆\nAdd a goal tolerance BUILDER ☆☆☆\n\nMODULE 5\n\nWhere am I?\n\nThe wheels say one thing, the LiDAR another. Where is COCO -- and what happens when it is wrong?\n\nDrift, particles and the kidnapped robot EXPLORER ☆☆☆\nWrite particle-filter resampling BUILDER ☆☆☆\n\nMODULE 6\n\nBuilding a map\n\nTo map a room you need to know where you are; to know where you are you need a map. How does a robot do both?\n\nThe SLAM chicken-and-egg problem EXPLORER ☆☆☆\nUpdate a cell in log-odds BUILDER ☆☆☆\n\nMODULE 7\n\nAvoiding things that move\n\nThe path was clear when it was planned. Then a forklift moved. Who decides what the wheels do now?\n\nMoving obstacles, yielding and STOP EXPLORER ☆☆☆\n\nMODULE 8\n\nDeciding where to look\n\nCOCO is told \"fetch the red one\" -- not where it is. Four bays. Which first, and what does a miss tell it?\n\nWhich bay first? EXPLORER ☆☆☆\n\nMODULE 9\n\nWhy did the robot fail?\n\nA run ended in failure. Where in its recording did it actually go wrong?\n\nRead a recording, find the tick EXPLORER ☆☆☆\n\nMODULE 10\n\nFrom the browser to ROS 2\n\nEverything so far ran in your browser. What is the same, and what changes, on a real ROS 2 stack?\n\nTopics, messages and frames EXPLORER ☆☆☆\nExport your algorithm as a real node RESEARCHER ☆☆☆\nNote: how much does the model's world matter? (fidelity knobs)\n\nThe model is kinematic: perfect wheels, a clean LiDAR, commands that land at once. Real robots are not, and nor is COCO's Gazebo stack. In the Workbench you can turn on four knobs, each seeded and off unless set: LiDAR dropout (a beam returns no echo), odometry presets measured on COCO's own Gazebo runs (uncalibrated, the wheels report 1.2029x every turn, from 40 recorded runs; calibrated, 0.9986x), command latency and acceleration limits. A run with a knob on names it on every result and is a different experiment: compare it with the same spec without the knob.\n\nRun it: two controllers with commands 0.5 s late (MODEL)\n\nNote: five more planners, written in the same API you use\n\nGrid search (A*, Dijkstra) is not the only way to plan. COCO Lab's built-ins now include Lazy Theta*(any-angle: Gautham Anil's leaderboard entry), RRT and RRT* (random trees; RRT* keeps improving its path), PRM (a random roadmap, searched with Dijkstra) and a simple Hybrid-A* (car-like arcs: forward only, a minimum turning radius, no reversing)",
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn",
+  "ended": "2026-12-06T01:39:18.858Z"
+}

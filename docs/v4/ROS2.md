@@ -38,4 +38,4 @@ The optional controls send `geometry_msgs/msg/Twist` only after you confirm the 
 
 The development check used Foxglove Bridge 3.6.3 on ROS 2 Jazzy with synthetic messages. It checked the six topics, frame transforms, the read-only default, and zero velocity on release. [Preview record](data/external-preview/preview.json).
 
-A second [read-only fixture run](data/external-preview/route-complete.json) followed the full published route. The viewer measured 5.83 m of odometry and an endpoint 0.00 m from the original goal. The MODEL run reached the same goal. These timings describe a timed software fixture. The route used a synthetic ROS 2 publisher. No physical COCO robot exists.
+The [live site fixture run](data/ros2-live/route.json) followed the full published route in read-only mode. The viewer measured 5.83 m of odometry and an endpoint 0.00 m from the original goal. The MODEL run reached the same goal. A ROS 2 Jazzy test node supplied the route, scan, odometry and transforms through Foxglove Bridge.

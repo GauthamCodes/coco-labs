@@ -1,0 +1,38 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "landscape",
+  "task": "quick",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 915,
+      "height": 412
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-06T01:40:38.112Z",
+  "actions": [
+    {
+      "action": "Run an experiment",
+      "seconds": 1.397
+    },
+    {
+      "action": "Run A* and Dijkstra",
+      "seconds": 1.712
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "defaultQuick": true,
+  "digest": "Digest 4d17e78f671fae59… · 2 workers",
+  "runCompleteSeconds": 17.564,
+  "pass": false,
+  "error": "TimeoutError: locator.innerText: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/MODEL · (20|200) runs finished\\./)\u001b[22m\n",
+  "visibleText": "COCO Lab\nPlay\nLearn\nCompare\nWorkbench\nMODEL · kinematic\n\nWORKBENCH\n\nWhat do you want to test?\n\nRun a test in your browser (MODEL). Share a link so someone else can repeat it. Open Recordings to see how ROS 2 drove the simulated robot (STACK).\n\nAll Workbench tools\nChoose a goal\nYou are here · Read the answer\nResearch question\nSearch questions\nChoose a question\nChoose a matching question\nDoes A* check fewer places than Dijkstra?\nDoes A* check fewer places in narrow aisles?\nDo A* and Dijkstra find paths with the same cost?\nDoes Theta* find shorter paths than A*?\nWhich steering method makes fewer contacts near forklifts?\nHow long do drives last around corners?\nWhich position estimate stays closer to the true position?\nDo more robots get stuck when they plan alone?\n\nMap cells checked before the search ends.\n\nQuick · 20 runs\nThorough · 100 runs\nRecorded benchmark · 200 runs\n\nAbout 11 seconds on the reference laptop. Your browser may take longer.\n\nRun this experiment\n\nBuild your own experiment · Test your own code\n\nDoes A* check fewer places than Dijkstra?\n\nMODEL · 20 runs\n\nMap cells checked before the search ends. A* had a median of 4723 (middle half 2481.8 to 14739, 10 measured runs). It succeeded in 10 of 10 runs (95% interval 72.247% to 100%). Dijkstra had a median of 57854 (middle half 34134 to 90372, 10 measured runs). It succeeded in 10 of 10 runs (95% interval 72.247% to 100%). Across 10 matched routes, the estimated difference (A* minus Dijkstra) was -52689, with rank-biserial effect size -1. The paired test found a significant difference (p = 0.0019531).\n\nReproduce this experiment\nDownload Markdown\nPrint or save as PDF\nSuccess rate, with 95% intervals\n0%\n25%\n50%\n75%\n100%\nA*\n10/10\nDijkstra\n10/10\nMap cells checked before the search ends. Box shows the middle half of the measurements.\n25000\n50000\n75000\n100000\nA*\nN=10\nDijkstra\nN=10\nFailed runs (0)\n\nEvery run met the success condition.\n\nCopy link\nVerify (re-run a random 10%)\nExport results (zip)\nExport with traces\nTraces: planning runs are one search, with no ticks to trace.\nDigest 4d17e78f671fae59… · 2 workers\nIs A* always faster than Dijkstra? · Global planning · 20 of 20 runs\n\nSuccess means a path was found. Counts are model outputs (MODEL · kinematic) and need no device; compute time is wall time on this device. Non-integer statistics are shown to 4 significant figures; the export (summary.json) has the exact values. Scenario draws rejected: 0 unreachable, 1 too close (reported, not hidden).\n\nMetric\nExpansions (count)\nPushes (count)\nPath length (m)\nPath cost (cost)\nPath steps (cells)\nMinimum clearance (m)\nMean clearance (m)\nTotal heading change (rad)\nStart snap (m)\nGoal snap (m)\nCompute time (ms) · this device\nA*\nDijkstra\nSummary per algorithm\nAlgorithm\tN\tSuccess (Wilson 95%)\tOutcomes\tExpansions: N · median [IQR] count\n A*\t10\t10/10 · 100.0% [72.2%, 100.0%]\tfound 10\t10 · 4723 [2482–14740]\n Dijkstra\t10\t10/10 · 100.0% [72.2%, 100.0%]\tfound 10\t10 · 57854 [34134–90370]\nSuccess rate, Wilson 95% interval\n0%\n25%\n50%\n75%\n100%\nA*\n10/10\nDijkstra\n10/10\nExpansions (count): box = IQR, line = median, whiskers = min–max\n25000\n50000\n75000\n100000\nA*\nN=10\nDijkstra\nN=10\nExpansions against Path length, one point per run (select a point to open it in Compare)\n25000\n50000\n75000\n100000\n20\n40\n60\nExpansions (count)\nPath length (m)\nA*\nDijkstra\nPaired comparison on shared scenarios: Expansions (difference A − B) and success\nA vs B\tPairs used (excluded)\tMedian diff\tHodges–Lehmann\tRank-biserial r\tWilcoxon p (Holm)\tVerdict\tSuccess: A only / B only, McNemar p (Holm)\nA* vs Dijkstra\t10 (0)\t-56270\t-52690\t-1\t0.0020 (0.0020) · exact\tsignificant difference\t0 / 0, no discordant pairs: identical outcomes, test undefined\nAlgorithm\nAll\nA*\nDijkstra\nOutcome\nAll\nfound\nFailures only\n20 of 20 runs\nEvery run (failures and tim",
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&intent=research",
+  "ended": "2026-12-06T01:41:10.755Z"
+}
