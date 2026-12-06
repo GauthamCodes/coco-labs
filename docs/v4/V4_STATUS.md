@@ -154,3 +154,11 @@ These measurements compare the live V3 and V4.3 site at matching goals on the la
 - [V4.6 PR #65](https://github.com/GauthamCodes/coco-labs/pull/65) tests the integrated candidate at `1da8279e`. The press and release rules for optional driving are unchanged. Its merge still requires the restored V4.5 deployment and live smoke.
 
 - Before the rollback published, a longer run on the live V4.5 build completed Rush Hour in 102.2 simulated seconds with zero contacts and showed the lesson and experiment links. [Live reference replay](data/games-live/rush-complete.json)
+
+## 2026-12-06 · V4.6 live
+
+- The [rollback](https://github.com/GauthamCodes/coco-labs/actions/runs/47547849166) published and passed [live smoke 9/9](data/games-rollback/smoke.json).
+- [V4.5 recovery PR #67](https://github.com/GauthamCodes/coco-labs/pull/67) merged as `dfaf4321`. [Pages deployed](https://github.com/GauthamCodes/coco-labs/actions/runs/47557101050) and [live smoke passed 9/9](data/games-recovery-live/smoke.json). The live Rush Hour reference again finished in 102.2 simulated seconds with zero contacts and both debrief links. [Live replay](data/games-recovery-live/rush-complete.json)
+- [V4.6 PR #65](https://github.com/GauthamCodes/coco-labs/pull/65) merged as `85060061`. Its exact head passed all six checks, including the real COCO simulation container wizard. [Pages deployed](https://github.com/GauthamCodes/coco-labs/actions/runs/47562770291) and [live smoke passed 9/9](data/ros2-live/smoke.json).
+- The public site connected to the local ROS 2 Jazzy fixture through Foxglove Bridge. It received /scan, /odom, /tf, /tf_static, /map and /plan, and identified test_base, test_laser, test_map and test_odom. The read-only comparison measured 5.83 m of LIVE odometry and 0.00 m remaining at the goal. The MODEL finished the same route. [Live route](data/ros2-live/route.json)
+- The independent V4.7 audit started in a fresh session, on AC. The first local COCO image extraction was interrupted by the disk guard while more than 8 GB remained. Hosted CI completed the wizard check with the pinned image.
