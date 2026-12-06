@@ -5,7 +5,7 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
-## v4.0.0 — 2026-12-06
+## v4.0.0 — 2026-12-07
 
 COCO Lab helps you understand, compare and test robot navigation in the browser. Use the browser MODEL, inspect recorded STACK runs or connect to a LIVE ROS 2 stack.
 

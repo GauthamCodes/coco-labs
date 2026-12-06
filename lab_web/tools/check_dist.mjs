@@ -117,6 +117,15 @@ else if (!frameDist.equals(frameSrc)) failures.push('dist/coco/frame.js differs 
 // R3 Part A: a leaderboard entry's `paper` is a hyperlink the page shows (rel="noopener"), never
 // fetched; it is allowed only in the leaderboard file, and only as some entry's `paper` value
 const boardFile = join(dist, 'generated', 'r2', 'leaderboard.json');
+// The unchanged Studio starter is serialized from the same ROS 2 exporter as
+// the sandbox. These schema identifiers and the generated README link live in
+// the downloaded package. Studio fetches only the local JSON asset.
+const starterFile = join(dist, 'generated', 'studio-starter.json');
+const starterMetadata = new Set([
+  'http://download.ros.org/schema/package_format3.xsd',
+  'http://www.w3.org/2001/XMLSchema',
+  'https://github.com/GauthamCodes/coco-labs',
+]);
 const papers = new Set();
 try {
   for (const rows of Object.values(JSON.parse(readFileSync(boardFile, 'utf-8')).boards ?? {})) {
@@ -141,7 +150,8 @@ for (const f of files) {
       // R1.6: the Datasets tab's hyperlinks to each dataset's committed files; followed by a
       // visitor, never requested by the page (only in that one generated file)
       (f.endsWith(join('generated', 'r1', 'datasets.json')) && /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/[\w./-]+$/.test(url)) ||
-      (f === boardFile && papers.has(url));
+      (f === boardFile && papers.has(url)) ||
+      (f === starterFile && starterMetadata.has(url));
     const key = `${relative(dist, f)}: ${url}`;
     found.set(key, ok);
     if (!ok) failures.push(`external URL ${key}`);
