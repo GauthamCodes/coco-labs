@@ -129,7 +129,7 @@ function Home({ course, track, go }: { course: Course; track: Track | null; go: 
       <p className="course-privacy" data-testid="course-privacy"><b>Private by design.</b> No account, no analytics, no tracking.
         Your progress stays in this browser (export it as a file any time). Your name is never asked for, except in a
         completion link you choose to make and share.</p>
-      <p className="wb-muted">{done} of {lessons.length} lessons passed.</p>
+      <p className="wb-muted course-count">{done} of {lessons.length} lessons passed.</p>
     </header>
     <section className="wb-section"><h2>Choose a track</h2>
       <div className="course-tracks">{TRACKS.map((t) => (

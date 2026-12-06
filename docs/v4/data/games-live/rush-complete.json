@@ -1,0 +1,22 @@
+{
+  "words": "You delivered the cargo with 0 recorded contacts. Delivery took 102.2 simulated seconds.",
+  "links": [
+    "/coco-labs/?view=learn&lesson=replan-or-repair",
+    "/coco-labs/?view=workbench&intent=research&question=forklift-contacts",
+    "/coco-labs/?view=play"
+  ],
+  "errors": [],
+  "reference": {
+    "assist": "builtin",
+    "contact_log": [],
+    "contacts": 0,
+    "delivered": true,
+    "fragile_cargo": "game rule, not physics",
+    "game": "rush_hour",
+    "jerk_peak": 39.98449703760654,
+    "jerk_rms": 3.9511479889951295,
+    "min_clearance": 0.572603789922497,
+    "objective": "aisle_to_dispatch",
+    "time": 102.20000000000002
+  }
+}

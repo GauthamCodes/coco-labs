@@ -1,0 +1,20 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "errors": [],
+  "lost": {
+    "score": "Your guess was 12.19 metres from the robot.",
+    "lesson": "/coco-labs/?view=learn&lesson=drift-and-kidnap",
+    "experiment": "/coco-labs/?view=workbench&intent=research&question=position-error"
+  },
+  "fog": {
+    "mapChangedWhileDriving": true,
+    "debrief": "You found the marker and scanned 88.1 square metres along the way.",
+    "lesson": "/coco-labs/?view=learn&lesson=chicken-and-egg",
+    "experiment": "/coco-labs/?view=arena&lens=map&level=inspect&camera=topdown",
+    "mappingExperimentOpened": true
+  }
+}

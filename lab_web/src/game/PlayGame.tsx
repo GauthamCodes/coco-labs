@@ -150,6 +150,7 @@ export function PlayGame(p: PlayProps) {
   const stackGhost = useRef<StackGhost | null>(null);
   // G2.3: the /rosout console's lines and the Gazebo-style clock (model events and times)
   const rosout = useRef(new Rosout());
+  const liveRosout = useRef(new Rosout());
   const clock = useRef(new SimClock());
   const [log, setLog] = useState<LogLine[]>([]);
   const [cam, setCam] = useState<CamMode>('chase');
@@ -165,6 +166,10 @@ export function PlayGame(p: PlayProps) {
   /** a tick the model is still computing after 0.8 s (never expected in normal play since G1.11; shown if it happens) */
   const [busy, setBusy] = useState(false);
   const [tutorial, setTutorial] = useState(false);
+  const finishTutorial = useCallback(() => {
+    setTutorial(false);
+    p.onTutorialDone();
+  }, [p.onTutorialDone]);
   // V3 (audit A-P1-1): the visitor chose to play in portrait (a browser refused the landscape lock)
   const [portraitOk, setPortraitOk] = useState(false);
   const look = useRef<WorldLook | null>(null);
@@ -384,8 +389,10 @@ export function PlayGame(p: PlayProps) {
     if ((f?.over && !bf?.over) || (g?.rush?.over && !before?.game?.rush?.over)) void finish();
     // G2.3: the model's events as /rosout lines; the clock's sim time and iterations
     const scan = w?.game.ros?.scan;
-    if (rosout.current.feed({ tick: t.tick, t_world: t.t_world, source: t.source ?? 'idle', blocked: t.blocked, arrived: t.arrived, plans: t.plans, pose: t.pose, avoid: av ?? null },
-      ranges, scan ?? null, { resolution: w?.resolution ?? 0.1 }).length) setLog([...rosout.current.lines]);
+    const stopLatched = liveSrc.current?.latched ?? s.current?.latched ?? false;
+    const console = liveSrc.current ? liveRosout.current : rosout.current;
+    if (console.feed({ tick: t.tick, t_world: t.t_world, source: t.source ?? 'idle', stopLatched, blocked: t.blocked, arrived: t.arrived, plans: t.plans, pose: t.pose, avoid: av ?? null },
+      ranges, scan ?? null, { resolution: w?.resolution ?? 0.1 }).length) setLog([...console.lines]);
     clock.current.tick(t.t_world, t.tick, performance.now());
     // G2.4 / G2.5: the frame (what the model produced this tick) and the topics it published
     const tele = (t.inputs ?? []).filter((x) => x.kind === 'teleop').pop() as { linear?: number; angular?: number } | undefined;
@@ -488,14 +495,23 @@ export function PlayGame(p: PlayProps) {
     if (!p.tutorialSeen) setTutorial(true);
   };
 
-  const stop = useCallback(() => {
-    if (!s.current) return;
-    if (liveSrc.current) liveSrc.current.stop(); else s.current.stop();
+  const showStop = useCallback(() => {
     setLatched(true); setAuto(false);
     r.current?.setLed('stop');
     sound.current.stop(); haptic('stop', hapticsOn);
   }, [hapticsOn]);
-  const release = useCallback(() => { if (liveSrc.current) liveSrc.current.manual(); else s.current?.release(); setLatched(false); setHoldStart(null); }, []);
+  const stop = useCallback(() => {
+    if (liveSrc.current) { liveSrc.current.stop(); return; }
+    if (!s.current) return;
+    s.current.stop();
+    showStop();
+  }, [showStop]);
+  const release = useCallback(() => {
+    setHoldStart(null);
+    if (liveSrc.current) { liveSrc.current.manual(); return; }
+    s.current?.release();
+    setLatched(false);
+  }, []);
 
   /** R5.2: connect to COCO's ROS 2 stack (coco-ros2): the model pauses and LIVE ticks drive the views */
   const connectLive = (url: string, code: string) => {
@@ -506,7 +522,16 @@ export function PlayGame(p: PlayProps) {
       L = new LiveSource(url, code, {
         onTick: (t, ranges) => onTickRef.current(t, ranges),
         // a failure's words come from onFailure (with the docker command), a disconnect's from disconnectLive: phases must not overwrite them
-        onPhase: (ph, words) => { if (ph === 'failed' || ph === 'closed') return; setLiveWords(words); if (ph === 'live') { setLiveOn(true); setLiveSheet(false); say('LIVE: COCO\'s ROS 2 stack, running now. Tap or click the floor for a goal, then GO'); } },
+        onPhase: (ph, words) => {
+          if (ph === 'failed' || ph === 'closed') return;
+          setLiveWords(words);
+          if (ph === 'live') {
+            liveRosout.current = new Rosout();
+            setLog([]);
+            setLatched(L.latched); setLiveOn(true); setLiveSheet(false);
+            say('LIVE: COCO\'s ROS 2 stack, running now. Tap or click the floor for a goal, then GO');
+          }
+        },
         onGraph: (g) => setLiveGraph({ publishers: new Map(g.publishers), subscribers: new Map(g.subscribers) }),
         onFailure: (f) => {
           if (f.kind === 'control') { setLiveWords(`Control: ${f.detail}`); return; }
@@ -518,7 +543,12 @@ export function PlayGame(p: PlayProps) {
             .then((st) => { if (f.kind === 'unreachable' && st.state === 'denied') setLiveWords(failureWords(f, { ...ctx, localNetwork: st.state })); })
             .catch(() => undefined);
         },
-        onControl: (words) => setLiveWords(words),
+        onControl: (words) => { setLiveWords(words); say(words); },
+        onStop: (confirmed) => {
+          if (liveSrc.current !== L) return;
+          if (confirmed) showStop();
+          else { setLatched(false); setHoldStart(null); }
+        },
       });
     } catch (e) { setLiveWords(String(e)); if (started && !p.paused) s.current?.resume(); return; }
     liveSrc.current = L; L.connect(); setLiveWords('Connecting…');
@@ -526,6 +556,8 @@ export function PlayGame(p: PlayProps) {
   const disconnectLive = (byUser = true) => {
     const was = !!liveSrc.current;
     liveSrc.current?.close(); liveSrc.current = null;
+    setLatched(s.current?.latched ?? false); setHoldStart(null);
+    setLog([...rosout.current.lines]);
     setLiveOn(false); setLiveGraph(null); leg.current = null; modelPath.current = null; setCmp(null); r.current?.setCompare(null, null);
     if (was && started && !p.paused) s.current?.resume();
     if (byUser) setLiveWords('Disconnected: back to the browser model (MODEL)');
@@ -730,7 +762,7 @@ export function PlayGame(p: PlayProps) {
   const stopDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     if (!s.current) return;
-    if (!s.current.latched) { stop(); return; }
+    if (!(liveSrc.current?.latched ?? s.current.latched)) { stop(); return; }
     setHoldStart(performance.now());
   };
   useEffect(() => {
@@ -848,7 +880,7 @@ export function PlayGame(p: PlayProps) {
     </div>}
     {/* STOP: always visible, never covered: its own top layer above every overlay (the rotate card carries its own) */}
     {createPortal(<div className={`g1 g1-stop-layer ${portraitOk ? 'portrait-ok' : ''}`}><button className={`g1-stop ${latched ? 'is-latched' : ''}`} data-testid={latched ? 'hud-release' : 'hud-stop'} onPointerDown={stopDown}
-      onPointerUp={() => setHoldStart(null)} onPointerLeave={() => setHoldStart(null)} onClick={(e) => { if (e.detail === 0) { if (latched) release(); else stop(); } }}
+      onPointerUp={() => setHoldStart(null)} onPointerCancel={() => setHoldStart(null)} onPointerLeave={() => setHoldStart(null)} onClick={(e) => { if (e.detail === 0) { if (latched) release(); else stop(); } }}
       aria-label={latched ? 'STOPPED: hold to release (R)' : 'STOP (Space)'}>
       <span>{latched ? 'HOLD' : 'STOP'}{desktop && <kbd>{latched ? 'R' : 'SPACE'}</kbd>}</span>
       {holdStart !== null && <i className="hold" style={{ width: '100%', transition: `width ${STOP_HOLD_MS}ms linear` }} />}
@@ -859,7 +891,7 @@ export function PlayGame(p: PlayProps) {
       <nav className="g1-menu"><button className="main" onClick={() => window.location.reload()}>RELOAD</button><a href={`${BASE}?view=play`}>GAMES</a></nav>
     </section>}
     {mapOpen && world && occ.current && <TacticalMap world={world} occupancy={occ.current} marks={marks} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
-    {tutorial && <Tutorial desktop={!!desktop} onDone={() => { setTutorial(false); p.onTutorialDone(); }} />}
+    {tutorial && <Tutorial desktop={!!desktop} onDone={finishTutorial} />}
     <section className="g1-rotate"><Navigation2 size={32} /><h2>Rotate your phone</h2><p className="g1-note">COCO has room to play in landscape.</p>
       {/* G1.13: on the real Nothing Phone (1) the card covered PLAY, so nothing could ask for full
           screen; this tap can (a user gesture): full screen + a landscape lock, then the game starts.

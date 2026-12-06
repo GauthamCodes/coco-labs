@@ -1,0 +1,484 @@
+{
+ "label": "v46-desktop-nvidia-1min",
+ "profile": "desktop",
+ "tier": "medium",
+ "minutes": 1,
+ "game": "free",
+ "seed": "1",
+ "gpu": "nvidia",
+ "machine_start": {
+  "gpu_asked": "nvidia",
+  "power_profile": "balanced",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04, P0, 64",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-151-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "18.2 % codex (gautham)",
+   "9.1 % gnome-terminal- (gautham)",
+   "9.1 % ChatGPT (gautham)",
+   "9.1 % brave (gautham)",
+   "9.1 % top (gautham)",
+   "0.0 % systemd (root)"
+  ],
+  "nvidia_util": "6 %, 493 MiB",
+  "nvidia_procs": [
+   "Xorg sm 0 %",
+   "gnome-shell sm 4 %",
+   "brave sm - %",
+   "gnome-control-c sm 2 %",
+   "Codex sm - %",
+   "chrome-headless sm 1 %"
+  ]
+ },
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "started": "2026-12-06T06:38:30.022Z",
+ "errors": [],
+ "console_errors": [],
+ "class": "MODEL in the browser; real GPU (nvidia, see renderer); desktop viewport",
+ "title": {
+  "first_paint_ms": 744,
+  "first_contentful_paint_ms": null,
+  "title_visible_ms": 2223.10000000149,
+  "js_transferred_bytes_at_title": 268358,
+  "wall_ms_to_title": 2227
+ },
+ "loading": {
+  "mode_select_to_play_enabled_ms": 57702,
+  "perf_marks": {
+   "worker_create": 1796539113222.9,
+   "worker_boot": 1796539113268.6,
+   "pyodide_module": 1796539113389.6,
+   "pyodide_ready": 1796539167151.5,
+   "coco_lab_ready": 1796539167267.5,
+   "model_warm": 1796539167267.5,
+   "pack_game_ready": 1796539169330.7,
+   "world_received": 1796539170630.9,
+   "arena_ready": 1796539170630.7
+  },
+  "play_to_first_tick_ms": 237
+ },
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "software_gpu": false,
+ "restarts": 0,
+ "samples": [
+  {
+   "s": 1.0252999999970198,
+   "drawn": 62,
+   "fps": 60.47010631052396,
+   "tick": 13
+  },
+  {
+   "s": 1.005,
+   "drawn": 60,
+   "fps": 59.701492537313435,
+   "tick": 23
+  },
+  {
+   "s": 1.0121000000014901,
+   "drawn": 61,
+   "fps": 60.270724236646764,
+   "tick": 33
+  },
+  {
+   "s": 1.00660000000149,
+   "drawn": 60,
+   "fps": 59.6065964632537,
+   "tick": 43
+  },
+  {
+   "s": 1.0105,
+   "drawn": 61,
+   "fps": 60.36615536862939,
+   "tick": 54
+  },
+  {
+   "s": 1.0047999999970199,
+   "drawn": 60,
+   "fps": 59.71337579635545,
+   "tick": 64
+  },
+  {
+   "s": 1.0101000000014901,
+   "drawn": 61,
+   "fps": 60.3900603899713,
+   "tick": 74
+  },
+  {
+   "s": 1.00460000000149,
+   "drawn": 60,
+   "fps": 59.72526378649314,
+   "tick": 85
+  },
+  {
+   "s": 1.0121000000014901,
+   "drawn": 61,
+   "fps": 60.270724236646764,
+   "tick": 95
+  },
+  {
+   "s": 1.0055999999940395,
+   "drawn": 60,
+   "fps": 59.66587112207203,
+   "tick": 105
+  },
+  {
+   "s": 1.0115,
+   "drawn": 61,
+   "fps": 60.306475531389026,
+   "tick": 116
+  },
+  {
+   "s": 1.0075,
+   "drawn": 60,
+   "fps": 59.55334987593052,
+   "tick": 126
+  },
+  {
+   "s": 1.01060000000149,
+   "drawn": 61,
+   "fps": 60.36018206996839,
+   "tick": 137
+  },
+  {
+   "s": 1.0123999999985098,
+   "drawn": 61,
+   "fps": 60.252864480531194,
+   "tick": 147
+  },
+  {
+   "s": 1.0054000000059604,
+   "drawn": 60,
+   "fps": 59.67774020255052,
+   "tick": 158
+  },
+  {
+   "s": 1.0115999999940395,
+   "drawn": 61,
+   "fps": 60.30051403752414,
+   "tick": 168
+  },
+  {
+   "s": 1.0053000000044703,
+   "drawn": 60,
+   "fps": 59.68367651420789,
+   "tick": 179
+  },
+  {
+   "s": 1.0116000000014902,
+   "drawn": 61,
+   "fps": 60.30051403708002,
+   "tick": 189
+  },
+  {
+   "s": 1.0062999999970197,
+   "drawn": 60,
+   "fps": 59.624366491282615,
+   "tick": 200
+  },
+  {
+   "s": 1.0125,
+   "drawn": 61,
+   "fps": 60.24691358024691,
+   "tick": 210
+  },
+  {
+   "s": 1.0137000000029803,
+   "drawn": 61,
+   "fps": 60.175594357128006,
+   "tick": 220
+  },
+  {
+   "s": 1.0075,
+   "drawn": 60,
+   "fps": 59.55334987593052,
+   "tick": 231
+  },
+  {
+   "s": 1.0115999999940395,
+   "drawn": 61,
+   "fps": 60.30051403752414,
+   "tick": 241
+  },
+  {
+   "s": 1.0047000000029802,
+   "drawn": 60,
+   "fps": 59.71931919958398,
+   "tick": 252
+  },
+  {
+   "s": 1.0092000000029802,
+   "drawn": 61,
+   "fps": 60.44391597286946,
+   "tick": 262
+  },
+  {
+   "s": 1.00539999999851,
+   "drawn": 60,
+   "fps": 59.677740202992766,
+   "tick": 273
+  },
+  {
+   "s": 1.0107999999970199,
+   "drawn": 61,
+   "fps": 60.34823901877706,
+   "tick": 283
+  },
+  {
+   "s": 1.0048000000044703,
+   "drawn": 60,
+   "fps": 59.71337579591268,
+   "tick": 294
+  },
+  {
+   "s": 1.0141999999955296,
+   "drawn": 61,
+   "fps": 60.145927825151716,
+   "tick": 304
+  },
+  {
+   "s": 1.005,
+   "drawn": 60,
+   "fps": 59.701492537313435,
+   "tick": 315
+  },
+  {
+   "s": 1.009,
+   "drawn": 61,
+   "fps": 60.45589692765114,
+   "tick": 325
+  },
+  {
+   "s": 1.0062000000029803,
+   "drawn": 60,
+   "fps": 59.630292188255105,
+   "tick": 336
+  },
+  {
+   "s": 1.0051999999955297,
+   "drawn": 60,
+   "fps": 59.689614007428204,
+   "tick": 346
+  },
+  {
+   "s": 1.0083000000044704,
+   "drawn": 61,
+   "fps": 60.4978676978375,
+   "tick": 357
+  },
+  {
+   "s": 1.00510000000149,
+   "drawn": 60,
+   "fps": 59.69555268123674,
+   "tick": 367
+  },
+  {
+   "s": 1.0097999999970197,
+   "drawn": 61,
+   "fps": 60.40800158465046,
+   "tick": 378
+  },
+  {
+   "s": 1.0043999999985098,
+   "drawn": 60,
+   "fps": 59.737156511438684,
+   "tick": 388
+  },
+  {
+   "s": 1.00460000000149,
+   "drawn": 60,
+   "fps": 59.72526378649314,
+   "tick": 399
+  },
+  {
+   "s": 1.0072000000029802,
+   "drawn": 61,
+   "fps": 60.56393963445146,
+   "tick": 409
+  },
+  {
+   "s": 1.0052999999970198,
+   "drawn": 60,
+   "fps": 59.68367651465022,
+   "tick": 420
+  },
+  {
+   "s": 1.00460000000149,
+   "drawn": 60,
+   "fps": 59.72526378649314,
+   "tick": 430
+  },
+  {
+   "s": 1.00889999999851,
+   "drawn": 61,
+   "fps": 60.461889186331746,
+   "tick": 441
+  },
+  {
+   "s": 1.0075,
+   "drawn": 60,
+   "fps": 59.55334987593052,
+   "tick": 451
+  },
+  {
+   "s": 1.0107999999970199,
+   "drawn": 61,
+   "fps": 60.34823901877706,
+   "tick": 462
+  },
+  {
+   "s": 1.0314000000059604,
+   "drawn": 62,
+   "fps": 60.11246848908445,
+   "tick": 472
+  },
+  {
+   "s": 1.0055999999940395,
+   "drawn": 60,
+   "fps": 59.66587112207203,
+   "tick": 483
+  },
+  {
+   "s": 1.0068000000044703,
+   "drawn": 61,
+   "fps": 60.58800158892446,
+   "tick": 493
+  },
+  {
+   "s": 1.00460000000149,
+   "drawn": 60,
+   "fps": 59.72526378649314,
+   "tick": 504
+  },
+  {
+   "s": 1.0075,
+   "drawn": 60,
+   "fps": 59.55334987593052,
+   "tick": 514
+  },
+  {
+   "s": 1.005,
+   "drawn": 61,
+   "fps": 60.69651741293532,
+   "tick": 525
+  },
+  {
+   "s": 1.0062999999970197,
+   "drawn": 60,
+   "fps": 59.624366491282615,
+   "tick": 535
+  },
+  {
+   "s": 1.0076000000014902,
+   "drawn": 61,
+   "fps": 60.53989678434874,
+   "tick": 545
+  },
+  {
+   "s": 1.0067999999970199,
+   "drawn": 60,
+   "fps": 59.59475566167819,
+   "tick": 556
+  },
+  {
+   "s": 1.0057000000029803,
+   "drawn": 60,
+   "fps": 59.65993835122024,
+   "tick": 566
+  },
+  {
+   "s": 1.00660000000149,
+   "drawn": 61,
+   "fps": 60.60003973764127,
+   "tick": 576
+  },
+  {
+   "s": 1.0067999999970199,
+   "drawn": 60,
+   "fps": 59.59475566167819,
+   "tick": 587
+  },
+  {
+   "s": 1.0075,
+   "drawn": 61,
+   "fps": 60.54590570719603,
+   "tick": 597
+  },
+  {
+   "s": 1.0057999999970197,
+   "drawn": 60,
+   "fps": 59.654006760964194,
+   "tick": 608
+  },
+  {
+   "s": 1.0045,
+   "drawn": 60,
+   "fps": 59.73120955699353,
+   "tick": 618
+  },
+  {
+   "s": 1.0054000000059604,
+   "drawn": 61,
+   "fps": 60.672369205926366,
+   "tick": 628
+  }
+ ],
+ "play_coverage": {
+  "windows": 60,
+  "ticking": 59
+ },
+ "drawn_fps": {
+  "median": 59.737156511438684,
+  "minimum": 59.55334987593052,
+  "windows": 60,
+  "note": "hardware GPU"
+ },
+ "frame_js_ms": {
+  "median": 3.7000000029802322,
+  "p95": 6.5,
+  "max": 19.399999998509884,
+  "frames": 3632,
+  "budget_60fps_ms": 16.666666666666668
+ },
+ "drawn_frame_ms_p95": 16.791666666666668,
+ "frame_interval_ms": {
+  "median": 16.600000001490116,
+  "p95": 19.5,
+  "p99": 20.5,
+  "max": 27.19999999552965,
+  "frames": 3633,
+  "over_50": 0,
+  "note": "wall time between consecutive drawn frames (first WebGL clear of an animation frame)"
+ },
+ "machine_end": {
+  "gpu_asked": "nvidia",
+  "power_profile": "balanced",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04, P5, 60",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-151-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "45.5 % chrome-headless (gautham)",
+   "18.2 % codex (gautham)",
+   "9.1 % brave (gautham)",
+   "9.1 % brave (gautham)",
+   "9.1 % chrome-headless (gautham)",
+   "9.1 % chrome-headless (gautham)"
+  ],
+  "nvidia_util": "7 %, 580 MiB",
+  "nvidia_procs": [
+   "Xorg sm - %",
+   "gnome-shell sm - %",
+   "brave sm - %",
+   "gnome-control-c sm - %",
+   "Codex sm - %",
+   "chrome-headless sm - %"
+  ]
+ },
+ "webgl_context_lost": 0,
+ "last_tick": 634,
+ "ended": "2026-12-06T06:40:32.325Z",
+ "passed_no_errors": true
+}

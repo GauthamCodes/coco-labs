@@ -1,0 +1,18 @@
+{
+  "label": "datasets-copy",
+  "query": "?view=workbench&tab=datasets",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "browser": "156.0.8078.4",
+  "started": "2026-12-06T01:40:27.864Z",
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "description": "COCO Lab: a browser robotics lab for COCO, a simulated ROS 2 robot. Play, learn, run reproducible experiments, connect to ROS 2. No physical robot exists.",
+  "body": "COCO Lab\nPlay\nLearn\nCompare\nWorkbench\nMODEL · kinematic\n\nWORKBENCH\n\nResearch tools\n\nRun a test in your browser (MODEL). Share a link so someone else can repeat it. Open Recordings to see how ROS 2 drove the simulated robot (STACK).\n\nAlgorithm Studio\nWorld editor\nExperiments\nBenchmarks\nLeaderboard\nModel vs ROS 2\nFleet\nRecordings\nDatasets\nDatasets\n\nCommitted, checksummed, downloadable. MODEL files come from coco_lab (the model in your browser); STACK files are recorded from the full ROS 2 stack in Gazebo (a simulation; no physical robot exists). Every experiment you run exports the same file set: results.csv, summary.json, spec.json, manifest.json and, optionally, each run's MCAP trace.\n\nAnalyse an export in Python\n\nThe notebook loads an export (or a reference result below) with pandas, recomputes the summary from results.csv, checks it against summary.json, and draws the summary plots with matplotlib.\n\nanalyse_experiment.ipynbOpen in Colab\n\nThe links point at the repository's main branch.\n\nLoading the datasets index…",
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=datasets"
+}

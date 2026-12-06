@@ -1,0 +1,25 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "spec": {
+    "schema": "coco.experiment.v1",
+    "world": "coco_depot_v1",
+    "family": "planning",
+    "algorithms": [
+      {
+        "name": "astar",
+        "params": {
+          "robot_radius": 1,
+          "inflation_radius": 1
+        }
+      }
+    ],
+    "scenarios": {
+      "kind": "suite",
+      "id": "depot-narrow-30",
+      "version": 1
+    }
+  },
+  "expected": "blocked_by_inflation",
+  "text": "Blocked by the safety margin around an obstacle\n\nMODEL · Search result · astar reported no path.\n\nThe same map has a route when the safety margin is removed.",
+  "errors": []
+}

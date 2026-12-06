@@ -1,0 +1,35 @@
+{
+  "site": "http://127.0.0.1:4222/coco-labs/",
+  "size": "landscape",
+  "intent": "research",
+  "actions": [
+    "research",
+    "Run 200 benchmark runs",
+    "Download ZIP",
+    "Open reproduction in a fresh context"
+  ],
+  "checkpoints": [
+    [
+      "research",
+      0.475
+    ],
+    [
+      "Run 200 benchmark runs",
+      0.546
+    ],
+    [
+      "Download ZIP",
+      80.206
+    ]
+  ],
+  "errors": [],
+  "hardware": {
+    "logicalCores": 12,
+    "deviceMemoryGB": 16
+  },
+  "build": null,
+  "digest": "Digest 637199ac68f3e433… · 2 workers",
+  "completeSeconds": 80.161,
+  "seconds": 211.764,
+  "pass": true
+}

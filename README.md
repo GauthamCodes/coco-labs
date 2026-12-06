@@ -1,12 +1,14 @@
 # COCO Lab · COCO-Bench
 
-**A ROS 2 robot you can drive, benchmark and program in your browser, and the same code runs in ROS 2 with
-Nav2 and Gazebo.** Live, no install: **<https://gauthamcodes.github.io/coco-labs/>** · v3.0.0 ·
-[what changed](CHANGELOG.md) · [user guide](docs/guide/README.md)
+**Understand, compare and test robot navigation in your browser.** Drive COCO, try a research question,
+or connect a ROS 2 stack. COCO Lab checks its browser model against recorded ROS 2 and Gazebo runs.
 
-| Play: drive COCO, press V for SIM | Workbench: an experiment, shared as a link | Fleet: 4 COCOs in the 3D SIM view |
+[Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [Watch the demo](docs/launch/video/coco_lab_demo.mp4) ·
+[User guide](docs/guide/README.md) · [v4.0.0 changelog](CHANGELOG.md)
+
+| Drive COCO | Answer a research question | Watch four robots share the Depot |
 | --- | --- | --- |
-| ![Play and the SIM view](docs/launch/gifs/play.gif) | ![A Workbench experiment](docs/launch/gifs/workbench.gif) | ![Four robots in the 3D SIM view](docs/launch/gifs/fleet.gif) |
+| ![Play and the SIM view](docs/launch/gifs/play.gif) | ![A question and its computed Workbench answer](docs/launch/gifs/workbench.gif) | ![Four robots in the 3D SIM view](docs/launch/gifs/fleet.gif) |
 
 - **Play**: drive COCO through warehouse rounds, then switch to **SIM** to see what it computes, the way RViz
   draws it.

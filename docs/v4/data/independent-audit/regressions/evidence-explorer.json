@@ -1,0 +1,40 @@
+{
+  "label": "evidence-explorer",
+  "query": "?view=learn&lesson=astar-vs-dijkstra&step=ros2",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "browser": "156.0.8078.4",
+  "started": "2026-12-06T01:40:03.814Z",
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "description": "COCO Lab: a browser robotics lab for COCO, a simulated ROS 2 robot. Play, learn, run reproducible experiments, connect to ROS 2. No physical robot exists.",
+  "body": "In ROS 2\n\nMEASURED\n\nNav2's planner server loads planner plugins. NavFn runs Dijkstra by default (A* is an option); SmacPlanner2D searches the same kind of 2D grid. On COCO's real costmap, Smac's raw search cost equalled coco_lab's optimum in all 36 comparable pairs, and A* returned Dijkstra's optimum in 50 of 50.\n\nThe evidence (3)\nMEASURED\n\nOver the same 50 pairs, SmacPlanner2D's raw search cost equalled coco_lab's optimum in all 36 pairs where the comparison applies, within the pre-registered relative tolerance of 1e-4 (the largest gap measured was 1.08e-15). NavFn's path length against Smac's returned path: median +0.57 %, from -3.1 % to +11.1 %; Smac's returned (smoothed) path is a median 2.9 % shorter than the cell-path optimum.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nMEASURED\n\nOn COCO's real costmap, over 50 start/goal pairs, A* returned Dijkstra's (C1) optimum in 50 of 50.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nINFERENCE\n\nNav2's NavFn planner declares use_astar = false by default, so it runs Dijkstra; its tolerance (0.5 m) is how far around an unreachable goal it looks for a reachable point.\n\nReasoned from the evidence, not measured directly. Evidence: docs/v2/r4/SOURCES.md > navfn",
+  "links": [
+    [
+      "docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29)",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/RESULTS.md#coco-lab-phase-1c--the-real-stack-hook-conformance-and-three-real-runs-measured-2026-09-29"
+    ],
+    [
+      "docs/data/lab1c/conformance/conformance.json",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/data/lab1c/conformance/conformance.json"
+    ],
+    [
+      "docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29)",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/RESULTS.md#coco-lab-phase-1c--the-real-stack-hook-conformance-and-three-real-runs-measured-2026-09-29"
+    ],
+    [
+      "docs/data/lab1c/conformance/conformance.json",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/data/lab1c/conformance/conformance.json"
+    ],
+    [
+      "docs/v2/r4/SOURCES.md > navfn",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/v2/r4/SOURCES.md"
+    ]
+  ],
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn&lesson=astar-vs-dijkstra&step=ros2"
+}

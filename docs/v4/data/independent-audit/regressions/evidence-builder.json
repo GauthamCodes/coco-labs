@@ -1,0 +1,36 @@
+{
+  "label": "evidence-builder",
+  "query": "?view=learn&lesson=write-the-heuristic&step=ros2",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "browser": "156.0.8078.4",
+  "started": "2026-12-06T01:40:05.388Z",
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "description": "COCO Lab: a browser robotics lab for COCO, a simulated ROS 2 robot. Play, learn, run reproducible experiments, connect to ROS 2. No physical robot exists.",
+  "body": "In ROS 2\n\nSIMULATION RESULT\n\nThe same planner file runs as a Nav2 planner plugin node: exported, the A* starter found a plan for 60 of 60 goals in Gazebo, and Nav2 drove COCO to the goal in 4 of 5. Planning on the Depot, ROS 2 never found a path the model missed (0 of 480 runs).\n\nThe evidence (2)\nSIMULATION RESULT\n\nThe Studio's A* starter, exported as a ROS 2 package and run as Nav2's planner in Gazebo, found a plan for 60 of 60 goals; Nav2 then drove COCO to the goal in 4 of 5. Stock Nav2's planner found 42 of 60 and drove 3 of 5, but not because it plans worse: it refuses a start or goal inside inflated cost, where COCO Lab snaps them to the nearest free cell. With the same snapping, stock Nav2 also found 60 of 60. A convention, not a better planner.\n\nThe full ROS 2 stack in Gazebo, recorded. A simulation, not a physical robot (none exists). Evidence: docs/v2/r2/R2_RESULTS.md; docs/v2/r3/data/a1/README.md\n\nSIMULATION RESULT\n\nThe same planning scenarios run in Gazebo with Nav2 (4 suites x 20, 3 repeats): ROS 2 never found a path the model missed (0 of 480); the same A* file agreed with its ROS 2 node on 77 of 80 scenarios, with a median length ratio of 1.001-1.008.\n\nThe full ROS 2 stack in Gazebo, recorded. A simulation, not a physical robot (none exists). Evidence: docs/v2/r3/R3_RESULTS.md; docs/v2/r3/data/r35/README.md",
+  "links": [
+    [
+      "docs/v2/r2/R2_RESULTS.md",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/v2/r2/R2_RESULTS.md"
+    ],
+    [
+      "docs/v2/r3/data/a1/README.md",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/v2/r3/data/a1/README.md"
+    ],
+    [
+      "docs/v2/r3/R3_RESULTS.md",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/v2/r3/R3_RESULTS.md"
+    ],
+    [
+      "docs/v2/r3/data/r35/README.md",
+      "https://github.com/GauthamCodes/coco-labs/blob/main/docs/v2/r3/data/r35/README.md"
+    ]
+  ],
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn&lesson=write-the-heuristic&step=ros2"
+}

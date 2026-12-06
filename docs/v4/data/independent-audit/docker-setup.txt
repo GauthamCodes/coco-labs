@@ -1,0 +1,4 @@
+ghcr.io/gauthamcodes/coco-ros2@sha256:909c5f83c12b5557a11294686e2290c3a863c121482d23626db50fc35bc981e3: Pulling from gauthamcodes/coco-ros2
+206a39f6aa5f: Pulling fs layer
+206a39f6aa5f: Download complete
+Stopped pull at 8075350016 free bytes

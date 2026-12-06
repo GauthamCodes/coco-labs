@@ -1,0 +1,81 @@
+{
+  "site": "http://127.0.0.1:4242/coco-labs/",
+  "role": "driver",
+  "fixture": "Synthetic loopback Foxglove and gateway replies. No ROS 2, Gazebo, container or hardware.",
+  "browser": "156.0.8078.4",
+  "errors": [],
+  "build": "5ae008b73a39d016ab6787bf9990bec66b00dd8ea6161a38161d6685dbd43413",
+  "before": {
+    "page": {
+      "mode": "MANUAL",
+      "speed": "0.35m/s",
+      "telemetry": "/cmd_vel v  0.35 ω  0.00 · /odom x  24.33 y   6.00 θ   0° · sim    1.0 s"
+    },
+    "gateway": {
+      "x": 24.330000000000005,
+      "latched": false,
+      "authorize": true,
+      "releaseRequested": false
+    }
+  },
+  "afterStop": {
+    "page": {
+      "mode": "STOPPED",
+      "speed": "0.00m/s",
+      "telemetry": "/cmd_vel v  0.00 ω  0.00 · /odom x  24.33 y   6.00 θ   0° · sim    1.0 s",
+      "release": "STOPPED: hold to release (R)"
+    },
+    "gateway": {
+      "x": 24.330000000000005,
+      "latched": true,
+      "authorize": true,
+      "releaseRequested": false
+    }
+  },
+  "afterTouchHold": {
+    "page": {
+      "mode": "STOPPED",
+      "speed": "0.00m/s",
+      "telemetry": "/cmd_vel v  0.00 ω  0.00 · /odom x  24.33 y   6.00 θ   0° · sim    1.0 s",
+      "release": "STOPPED: hold to release (R)"
+    },
+    "gateway": {
+      "x": 24.330000000000005,
+      "latched": true,
+      "authorize": true,
+      "releaseRequested": true
+    }
+  },
+  "afterGatewayConfirms": {
+    "page": {
+      "mode": "MANUAL",
+      "speed": "0.35m/s",
+      "telemetry": "/cmd_vel v  0.35 ω  0.00 · /odom x  24.40 y   6.00 θ   0° · sim    1.0 s"
+    },
+    "gateway": {
+      "x": 24.400000000000006,
+      "latched": false,
+      "authorize": true,
+      "releaseRequested": true
+    }
+  },
+  "fixed": true,
+  "gatewayIntents": [
+    {
+      "type": "hello"
+    },
+    {
+      "type": "claim"
+    },
+    {
+      "type": "stop"
+    },
+    {
+      "type": "fixture-accepted-stop"
+    },
+    {
+      "type": "set_mode",
+      "mode": "teleop"
+    }
+  ]
+}

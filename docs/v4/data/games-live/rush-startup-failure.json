@@ -1,0 +1,5 @@
+{
+  "error": "TimeoutError: locator.waitFor: Timeout 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=g1-play]:not([disabled])') to be visible\u001b[22m\n",
+  "body": "GETTING COCO READY · STEP 3 OF 4\n✓ WORKER\n✓ PYODIDE\n● COCO_LAB\n○ ARENA\n\nTake the canister to Dispatch. Stop and watch for forklifts before you cross a lane.\n\n▶ PLAY\n\nLOADING THE WORLD\n\nSTOP\nSPACE",
+  "errors": []
+}

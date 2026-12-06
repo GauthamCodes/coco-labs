@@ -1,0 +1,12 @@
+{
+  "site": "http://127.0.0.1:4242/coco-labs/",
+  "checks": [
+    "The first tutorial card advanced while the model kept ticking.",
+    "An idle command leaves the model STOP latched in the controls and log.",
+    "Holding STOP releases the model and records the release.",
+    "The portrait controls clear the telemetry strip.",
+    "The course completion count is visible in portrait."
+  ],
+  "errors": [],
+  "build": "5ae008b73a39d016ab6787bf9990bec66b00dd8ea6161a38161d6685dbd43413"
+}

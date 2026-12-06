@@ -1,0 +1,83 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "role": "driver",
+  "fixture": "Synthetic loopback Foxglove and gateway replies. No ROS 2, Gazebo, container or hardware.",
+  "browser": "156.0.8078.4",
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "before": {
+    "page": {
+      "mode": "MANUAL",
+      "speed": "0.35m/s",
+      "telemetry": "/cmd_vel v  0.35 ω  0.00 · /odom x  44.38 y   6.00 θ   0° · sim    1.0 s"
+    },
+    "gateway": {
+      "x": 44.38499999999883,
+      "latched": false,
+      "authorize": true
+    }
+  },
+  "afterStop": {
+    "page": {
+      "mode": "STOPPED",
+      "speed": "0.00m/s",
+      "telemetry": "/cmd_vel v  0.00 ω  0.00 · /odom x  44.38 y   6.00 θ   0° · sim    1.0 s",
+      "release": "STOPPED: hold to release (R)"
+    },
+    "gateway": {
+      "x": 44.38499999999883,
+      "latched": true,
+      "authorize": true
+    }
+  },
+  "afterTouchHold": {
+    "page": {
+      "mode": "STOPPED",
+      "speed": "0.00m/s",
+      "telemetry": "/cmd_vel v  0.00 ω  0.00 · /odom x  44.38 y   6.00 θ   0° · sim    1.0 s",
+      "release": "STOPPED: hold to release (R)"
+    },
+    "gateway": {
+      "x": 44.38499999999883,
+      "latched": true,
+      "authorize": true
+    }
+  },
+  "afterKeyboardRelease": {
+    "page": {
+      "mode": "MANUAL",
+      "speed": "0.35m/s",
+      "telemetry": "/cmd_vel v  0.35 ω  0.00 · /odom x  44.42 y   6.00 θ   0° · sim    1.0 s"
+    },
+    "gateway": {
+      "x": 44.41999999999883,
+      "latched": false,
+      "authorize": true
+    }
+  },
+  "reproduced": true,
+  "gatewayIntents": [
+    {
+      "type": "hello"
+    },
+    {
+      "type": "claim"
+    },
+    {
+      "type": "stop"
+    },
+    {
+      "type": "fixture-accepted-stop"
+    },
+    {
+      "type": "stop"
+    },
+    {
+      "type": "fixture-accepted-stop"
+    },
+    {
+      "type": "set_mode",
+      "mode": "teleop"
+    }
+  ]
+}

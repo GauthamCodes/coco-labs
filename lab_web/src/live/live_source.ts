@@ -50,6 +50,7 @@ export interface LiveSourceEvents {
   onGraph?(g: LiveGraph): void;
   onFailure?(f: FoxgloveFailure | { kind: 'control'; detail: string }): void;
   onControl?(words: string): void;
+  onStop?(latched: boolean): void;
 }
 
 /** The two LIVE connections and a 10 Hz tick, as Play's session would give them. */
@@ -82,7 +83,13 @@ export class LiveSource {
         if (w.protocol !== 'coco.v1') ev.onFailure?.({ kind: 'control', detail: `the gateway speaks ${w.protocol}, not coco.v1` });
         if (this.code) this.control.send({ type: 'claim', code: this.code });
       },
-      onTelemetry: (t) => { this.state.telemetry = t; this.latched = !!t.platform.stop?.latched; },
+      onTelemetry: (t) => {
+        this.state.telemetry = t;
+        const latched = !!t.platform.stop?.latched;
+        if (this.latched === latched) return;
+        this.latched = latched;
+        this.ev.onStop?.(latched);
+      },
       onError: (code, message) => ev.onControl?.(`${code}: ${message}`),
     });
   }

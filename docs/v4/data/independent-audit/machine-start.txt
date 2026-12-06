@@ -1,0 +1,7 @@
+2026-12-06T07:03:50+05:30
+AC 1
+Power balanced
+state:      open
+/dev/nvme0n1p5 109421105152 92183121920 11646091264  89% /
+NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04
+No matching FR3/Isaac/Gazebo process names

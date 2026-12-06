@@ -15,7 +15,7 @@
 
 import { levelFromHash, type EditorLevel } from '../editor/level_link';
 import { chosenPlanner, PLANNER_LABEL, PLANNER_WHAT, PLAY_PLANNERS, type PlayPlanner } from './planners';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { isBool, readPref, readRaw, writePref, writeRaw } from '../prefs';
 import { navigate } from '../ui/navigation';
@@ -115,6 +115,10 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { g
   const [restartKey, setRestartKey] = useState(0);
   const [tier, setTier] = useState<Tier>(() => pickTier());
   const [tutorialSeen, setTutorialSeen] = useState(() => readPref('tutorial', false, isBool));
+  const completeTutorial = useCallback(() => {
+    writePref('tutorial', true);
+    setTutorialSeen(true);
+  }, []);
   // G1.11: the ghost route is precomputed with the round, so it is on unless switched off
   const [ghost, setGhost] = useState(() => readPref('ghost', true, isBool));
   const showPerf = new URLSearchParams(window.location.search).has('perf');
@@ -132,7 +136,7 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { g
   return <>
     <PlayGame key={`${restartKey}-${tier}`} world={world} game={game} seed={seed} mode={mode} tier={tier} paused={paused || !!result} onPause={() => setPaused((x) => !x)} liveAsk={liveAsk} packageAsk={packageAsk} custom={custom}
       onResult={onResult} onRetry={restart} restartKey={restartKey} showPerf={showPerf} tutorialSeen={tutorialSeen} ghost={ghost}
-      onTutorialDone={() => { writePref('tutorial', true); setTutorialSeen(true); }} race={race} planner={planner} colour={colour}
+      onTutorialDone={completeTutorial} race={race} planner={planner} colour={colour}
       onRecommended={(to) => { writePref('quality', to.quality); writePref('phone120', to.phone120); setTier(to.quality); restart(); }} />
     {paused && !result && !settings && <section className="g1 g1-screen dim" data-testid="g1-pause-menu" style={{ position: 'fixed', zIndex: 25, background: 'rgba(8,10,14,.62)' }}>
       <div className="g1-eyebrow">PAUSED · {game === 'fetch_colour' ? `FETCH BY COLOUR · ${colourChip(colour ?? 'red')}` : game === 'fetch_rush' ? `FETCH RUSH · SHIFT ${seed}${mode === 'full' ? ' · FULL' : ''}` : game === 'rush_hour' ? 'RUSH HOUR' : `FREE DRIVE · ${world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}`}</div>

@@ -1,0 +1,19 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "version": "v4",
+  "size": "desktop",
+  "intent": "develop",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-04T19:20:53.897Z",
+  "actions": [
+    "develop",
+    "Export ROS 2 package"
+  ],
+  "errors": [],
+  "build": "b201bf73b703384407784337aaa5d709372cb441bfc31df221d6ebfa638fdffc",
+  "result": "coco_user_planner_astar.zip",
+  "goal": "Download the starter ROS 2 package",
+  "seconds": 11.742,
+  "clicks_or_selections": 2,
+  "pass": true
+}

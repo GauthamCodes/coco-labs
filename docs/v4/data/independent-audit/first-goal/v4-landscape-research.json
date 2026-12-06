@@ -1,0 +1,22 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "version": "v4",
+  "size": "landscape",
+  "intent": "research",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-06T01:32:51.811Z",
+  "actions": [
+    "research",
+    "Recorded benchmark · 200 runs",
+    "Run A* and Dijkstra"
+  ],
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "result": "Digest 637199ac68f3e433… · 2 workers",
+  "digest": "637199ac68f3e433",
+  "goal": "200 depot-nav-100 runs",
+  "researchMode": "benchmark",
+  "seconds": 84.243,
+  "clicks_or_selections": 3,
+  "pass": true
+}

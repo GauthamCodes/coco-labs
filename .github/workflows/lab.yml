@@ -284,6 +284,15 @@ jobs:
           node tools/r1/link_e2e.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_link_long.json" --browser chromium --long
       # R1.7: Compare on chosen scenarios shows the experiments' own numbers (the committed COCO-Bench
       # reference results), opens a run from a results-table link, opens on every world, hands off to the builder
+      - name: Studio starter downloads the same ROS 2 package as the sandbox (V4)
+        working-directory: lab_web
+        run: node tools/v4/studio_starter.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-studio-starter.json"
+      - name: Portrait Play reports the STOP latch and clears the telemetry (V4)
+        working-directory: lab_web
+        run: node tools/v4/play_stop_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-play-stop.json"
+      - name: LIVE Play waits for gateway STOP confirmation (V4)
+        working-directory: lab_web
+        run: node tools/v4/live_play_controls.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-live-stop"
       - name: Compare replays experiment runs (R1)
         working-directory: lab_web
         run: node tools/r1/compare_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_compare.json"

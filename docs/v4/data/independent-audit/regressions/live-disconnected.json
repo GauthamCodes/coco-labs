@@ -1,0 +1,24 @@
+{
+  "label": "live-disconnected",
+  "query": "?view=live",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "browser": "156.0.8078.4",
+  "started": "2026-12-06T01:40:06.995Z",
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "description": "COCO Lab: a browser robotics lab for COCO, a simulated ROS 2 robot. Play, learn, run reproducible experiments, connect to ROS 2. No physical robot exists.",
+  "badge": "Live Stack (simulated) — local",
+  "nav": [
+    "PlayLearnCompareWorkbench"
+  ],
+  "server": "ws://localhost:8766/ws",
+  "stop": "STOP",
+  "stopEnabled": true,
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=live"
+}

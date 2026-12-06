@@ -13,7 +13,7 @@ import { roomBeforeStrip } from '../src/game/hud/RosHud';
 
 const GRID = { resolution: 0.1 };
 const SCAN = { angle_min: -2.0944, angle_max: 2.0944, range_min: 0.15, range_max: 12 };
-const base: TickFacts = { tick: 10, t_world: 1.0, source: 'idle', blocked: false, arrived: false, plans: [], pose: [1, 2, 0] };
+const base: TickFacts = { tick: 10, t_world: 1.0, source: 'idle', stopLatched: false, blocked: false, arrived: false, plans: [], pose: [1, 2, 0] };
 const plan = (status: string, length: number | null, expansions: number): PlanInfo => ({
   search_id: 0, planner: 'astar', goal: [5, 6], tick: 10, status, waypoints: status === 'found' ? [[2, 2], [5, 6]] : [],
   summary: { status, expansions, path_length: length, pushes: 0, relaxes: 0, path_cost: null, path_steps: null },
@@ -42,8 +42,11 @@ describe('/rosout lines', () => {
   });
 
   it('the arbiter: STOP latched and released, and who has the wheels', () => {
-    expect(formatLine(linesFor({ ...base, source: 'teleop' }, { ...base, source: 'stop' }, null, SCAN, GRID)[0])).toBe('[WARN] [1.000] [cmd_vel_arbiter]: STOP latched: zero to the wheels');
-    expect(formatLine(linesFor({ ...base, source: 'stop' }, { ...base, source: 'teleop' }, null, SCAN, GRID)[0])).toBe('[INFO] [1.000] [cmd_vel_arbiter]: STOP released; passing teleop (/cmd_vel_teleop)');
+    const stopped = { ...base, source: 'stop', stopLatched: true };
+    const stillLatched = { ...stopped, source: 'idle' };
+    expect(formatLine(linesFor({ ...base, source: 'teleop' }, stopped, null, SCAN, GRID)[0])).toBe('[WARN] [1.000] [cmd_vel_arbiter]: STOP latched: zero to the wheels');
+    expect(linesFor(stopped, stillLatched, null, SCAN, GRID)).toEqual([]);
+    expect(formatLine(linesFor(stillLatched, base, null, SCAN, GRID)[0])).toBe('[INFO] [1.000] [cmd_vel_arbiter]: STOP released');
     expect(formatLine(linesFor({ ...base, source: 'teleop' }, { ...base, source: 'planner' }, null, SCAN, GRID)[0])).toBe('[INFO] [1.000] [cmd_vel_arbiter]: passing navigation (/cmd_vel_nav)');
   });
 
@@ -58,7 +61,7 @@ describe('/rosout lines', () => {
   it('every node is one of the M6F.7 graph\'s nodes', () => {
     const graph = JSON.parse(readFileSync(new URL('../../docs/v2/m6/data/ros_graph.json', import.meta.url), 'utf-8')) as { nodes: string[] };
     const r = new Rosout();
-    const ticks: TickFacts[] = [base, { ...base, plans: [plan('found', 50, 10)] }, { ...base, source: 'planner' }, { ...base, source: 'stop', blocked: true },
+    const ticks: TickFacts[] = [base, { ...base, plans: [plan('found', 50, 10)] }, { ...base, source: 'planner' }, { ...base, source: 'stop', stopLatched: true, blocked: true },
       { ...base, source: 'teleop' }, { ...base, arrived: true }, { ...base, plans: [plan('no_path', null, 3)] }];
     for (const t of ticks) r.feed(t, new Float32Array(480).fill(1), SCAN, GRID);
     expect(r.lines.length).toBeGreaterThanOrEqual(6);

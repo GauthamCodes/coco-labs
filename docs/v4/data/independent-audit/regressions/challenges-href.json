@@ -1,0 +1,19 @@
+{
+  "label": "challenges-href",
+  "query": "?view=play",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "browser": "156.0.8078.4",
+  "started": "2026-12-06T01:40:13.012Z",
+  "errors": [],
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "description": "COCO Lab: a browser robotics lab for COCO, a simulated ROS 2 robot. Play, learn, run reproducible experiments, connect to ROS 2. No physical robot exists.",
+  "pass": false,
+  "error": "TimeoutError: locator.getAttribute: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('link', { name: /Challenges/i }).first()\u001b[22m\n",
+  "visibleText": "Choose a game\nNEW · DEPOT\nFetch Rush\n\nPick-and-deliver orders in one zone, against the reference clock.\n\n☆☆☆\nPLAY · 2 ORDERS\nFULL SHIFT · 3\nRACE NAV2 · A RECORDED ROS 2 RUN IN GAZEBO\nNEW · DEPOT\nFetch by colour\n\nPick a colour: COCO fetches that rod to Dispatch.\n\nRED · 20 mm\nGREEN · 24 mm\nBLUE · 28 mm\nYELLOW · 32 mm\nRACE NAV2 · A RECORDED ROS 2 RUN IN GAZEBO\n\nAs COCO's first Gazebo fetch: four rods, one per colour.\n\nFree Drive\n\nNo clock. Drive, explore, pick things up.\n\nDEPOT\nPROVING GROUND\nRush Hour\n\nCarry a canister past moving forklifts.\n\nFog Scout\n\nMake a map from laser scans and find the marker.\n\nLost & Found\n\nWork out where the robot is from one scan.\n\nChallenges\n\nBeat the planner, race the ghost, and three more.\n\nAUTO PLANNER\nA*\nDijkstra\nGreedy best-first\nWeighted A* (w 2)\nBreadth-first\n\nShortest path, guided by the distance still to go (octile). The shift's reference stays A*, so stars compare against A*; bests are kept per planner.\n\nFetch Rush, Fetch by colour and Free Drive run COCO's model in your browser (MODEL · kinematic). Stars and bests stay in this browser.",
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=play"
+}
