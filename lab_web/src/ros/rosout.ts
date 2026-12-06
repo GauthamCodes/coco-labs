@@ -21,6 +21,7 @@ export interface LogLine { level: Level; t: number; node: string; msg: string; t
 /** What a tick tells the console (a GameTick's fields). */
 export interface TickFacts {
   tick: number; t_world: number; source: string; blocked: boolean; arrived: boolean;
+  stopLatched: boolean;
   plans: PlanInfo[]; pose: [number, number, number];
   /** G2 rules 5: AUTO's reaction to the actors (coco_lab.games.ActorAvoid), when it is on */
   avoid?: { state: string; actor: string; waypoints?: [number, number][] } | null;
@@ -85,10 +86,12 @@ export function linesFor(prev: TickFacts | null, cur: TickFacts, ranges: ArrayLi
     const ahead = ranges && scan ? nearestAhead(ranges, scan) : null;
     line('WARN', 'local_controller', ahead !== null ? `blocked: obstacle ${fmtNum(ahead)} m ahead` : 'blocked: the next step would collide');
   }
-  if (prev && cur.source !== prev.source) {
-    if (cur.source === 'stop') line('WARN', 'cmd_vel_arbiter', 'STOP latched: zero to the wheels');
-    else if (prev.source === 'stop') line('INFO', 'cmd_vel_arbiter', `STOP released; passing ${SOURCE[cur.source] ?? cur.source}`);
-    else line('INFO', 'cmd_vel_arbiter', `passing ${SOURCE[cur.source] ?? cur.source}`);
+  if (cur.stopLatched) {
+    if (!prev?.stopLatched) line('WARN', 'cmd_vel_arbiter', 'STOP latched: zero to the wheels');
+  } else if (prev?.stopLatched) {
+    line('INFO', 'cmd_vel_arbiter', 'STOP released');
+  } else if (prev && cur.source !== prev.source && cur.source !== 'stop') {
+    line('INFO', 'cmd_vel_arbiter', `passing ${SOURCE[cur.source] ?? cur.source}`);
   }
   return out;
 }

@@ -6,12 +6,12 @@
  * /odom's, the plan is Nav2's /plan, the command source is the arbiter's (via the coco.v1 gateway),
  * and a LIVE tick carries no model hash. Messages arrive as CDR, as foxglove_bridge sends them.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { serialize } from '../src/ros/cdr';
 import { apply, buildTick, emptyState, poseInMap, sourceOf } from '../src/ros/live_read';
-import { arrivalOnce, gatewayUrl } from '../src/live/live_source';
+import { arrivalOnce, gatewayUrl, LiveSource } from '../src/live/live_source';
 import { quaternion } from '../src/ros/shapes';
-import type { Telemetry } from '../src/live/protocol';
+import type { ServerFrame, Telemetry } from '../src/live/protocol';
 
 const tf = (parent: string, child: string, x: number, y: number, yaw: number) => ({
   header: { stamp: { sec: 10, nanosec: 0 }, frame_id: parent }, child_frame_id: child,
@@ -84,6 +84,48 @@ describe('LIVE ticks', () => {
     expect(arrivalOnce(false, '200', '100', false)).toEqual({ arrived: false, seen: '100' }); // a new goal, driving
     expect(arrivalOnce(true, '200', '100', false)).toEqual({ arrived: true, seen: '200' });   // reached: once
     expect(arrivalOnce(true, '200', '200', false)).toEqual({ arrived: false, seen: '200' });  // not again
+  });
+
+  it('reports STOP and release only when gateway telemetry confirms the state', () => {
+    const sockets: Gateway[] = [];
+    class Gateway {
+      static readonly OPEN = 1;
+      readonly readyState = Gateway.OPEN;
+      onmessage?: (event: { data: string }) => void;
+      constructor() { sockets.push(this); }
+      send = vi.fn();
+      close() {}
+      receive(frame: ServerFrame) { this.onmessage?.({ data: JSON.stringify(frame) }); }
+    }
+    vi.stubGlobal('WebSocket', Gateway);
+    const onStop = vi.fn();
+    const onControl = vi.fn();
+    const live = new LiveSource('ws://localhost:8765', '', { onTick() {}, onStop, onControl });
+    try {
+      live.control.connect();
+      const gateway = sockets[0];
+      live.stop();
+      expect(JSON.parse(gateway.send.mock.calls[0][0])).toMatchObject({ type: 'stop' });
+      gateway.receive({ type: 'error', id: 1, code: 'not_driver', message: 'Only the driver can stop.' });
+      expect(onControl).toHaveBeenCalledOnce();
+      expect(live.latched).toBe(false);
+      expect(onStop).not.toHaveBeenCalled();
+
+      gateway.receive(telemetry({ stop: { latched: true, since: 1, violations: 0 } }));
+      expect(live.latched).toBe(true);
+      expect(onStop).toHaveBeenLastCalledWith(true);
+      live.manual();
+      expect(JSON.parse(gateway.send.mock.calls[1][0])).toMatchObject({ type: 'set_mode', mode: 'teleop' });
+      expect(live.latched).toBe(true);
+      expect(onStop).toHaveBeenCalledOnce();
+
+      gateway.receive(telemetry({ stop: { latched: false, since: null, violations: 0 } }));
+      expect(live.latched).toBe(false);
+      expect(onStop.mock.calls).toEqual([[true], [false]]);
+    } finally {
+      live.close();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('finds the gateway beside the bridge: same host, next port, /ws', () => {

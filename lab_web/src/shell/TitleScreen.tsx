@@ -1,8 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Info, Settings } from 'lucide-react';
-import { HeroStage } from '../game/HeroStage';
 import { StageBoundary, WebGLHelp } from '../ui/StageBoundary';
 import { warmModel } from '../arena/worker_pool';
 import { INTENTS, intentHref, type Intent } from './intent';
@@ -11,6 +10,7 @@ import '../game/fonts.css';
 import '../game/game.css';
 import './title_doors.css';
 const BASE = import.meta.env.BASE_URL;
+const HeroStage = lazy(() => import('../game/HeroStage').then(({ HeroStage }) => ({ default: HeroStage })));
 
 export function TitleScreen() {
   const [ready, setReady] = useState(false);
@@ -23,21 +23,6 @@ export function TitleScreen() {
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [info]);
-  useEffect(() => {
-    if (!ready) return;
-    let idle: number | undefined;
-    let started = false;
-    const start = () => { if (started) return; started = true; void warmModel(); };
-    window.addEventListener('pointerdown', start, { once: true });
-    window.addEventListener('keydown', start, { once: true });
-    const frame = requestAnimationFrame(() => { if ('requestIdleCallback' in window) idle = window.requestIdleCallback(start); });
-    return () => {
-      cancelAnimationFrame(frame);
-      if (idle !== undefined) window.cancelIdleCallback(idle);
-      window.removeEventListener('pointerdown', start);
-      window.removeEventListener('keydown', start);
-    };
-  }, [ready]);
   return <main className="g1" data-testid="title" data-g1="title" data-ready={ready ? 'true' : 'false'} style={{ touchAction: 'manipulation' }}>
     {/* no WebGL: the title stays usable (every door below is a link) on a plain background */}
     <StageBoundary onError={() => setReady(true)} fallback={() => <div className="g1-canvas" data-testid="title-no-3d">
@@ -46,7 +31,7 @@ export function TitleScreen() {
         <p>The browser did not give this page WebGL, so the Depot is not drawn. Play and Compare need it.</p>
         <WebGLHelp />
       </div>
-    </div>}><HeroStage onReady={() => setReady(true)} /></StageBoundary>
+    </div>}><Suspense fallback={null}><HeroStage onReady={() => setReady(true)} /></Suspense></StageBoundary>
     <div className="g1-title-top">
       <button className="g1-icon g1-glass" aria-label="Settings" onClick={openSettings}><Settings size={20} /></button>
       <button className="g1-icon g1-glass" aria-label="What is real here" aria-expanded={info} onClick={() => setInfo((x) => !x)}><Info size={20} /></button>
@@ -67,7 +52,8 @@ export function TitleScreen() {
       </div>
       <nav className="intent-choices" aria-label="Choose your goal">
         {(Object.keys(INTENTS) as Intent[]).map((intent) =>
-          <a key={intent} href={intentHref(intent)} data-testid={`intent-${intent}`}>
+          <a key={intent} href={intentHref(intent)} data-testid={`intent-${intent}`}
+            onPointerEnter={intent === 'play' && typeof Worker !== 'undefined' ? () => void warmModel() : undefined}>
             <span>{INTENTS[intent].label}</span><span aria-hidden="true">↗</span>
           </a>)}
       </nav>

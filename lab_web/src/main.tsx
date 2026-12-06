@@ -10,7 +10,7 @@ import { applyTheme, isTheme } from './ui/theme';
 import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './ui/style.css';
 import { registerStaticCache } from './offline/register';
-import { initUpdates } from './offline/updates';
+import { initUpdates, workerPathsReady } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
 import { PageError, StageBoundary } from './ui/StageBoundary';
 import { countVisit } from './offline/counter';
@@ -66,7 +66,15 @@ async function display() {
       case 'compare': { const { CompareWorkspace } = await import('./compare/CompareWorkspace'); node = <CompareWorkspace />; break; }
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
-      case 'learnhome': { const { CourseApp } = await import('./course/CourseApp'); node = <CourseApp />; break; }
+      case 'learnhome': {
+        if (params.has('lesson') && typeof Worker !== 'undefined') {
+          void Promise.all([import('./course/grader'), workerPathsReady()])
+            .then(([{ warmUp }]) => warmUp()).catch(() => {});
+        }
+        const { CourseApp } = await import('./course/CourseApp');
+        node = <CourseApp />;
+        break;
+      }
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
       case 'learn': { const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
       case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }

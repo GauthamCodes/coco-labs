@@ -397,7 +397,10 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
   .g1-play.portrait-ok .g1-gauge { bottom: calc(196px * var(--g1-s)); }
   .g1-play.portrait-ok .g1-toast { bottom: calc(270px * var(--g1-s)); max-width: 92vw; white-space: normal; text-align: center; border-radius: 14px; }
   .g1-play.portrait-ok .g2-telemetry { left: 8px; right: 8px; transform: none; white-space: normal; text-align: center; font-size: 10px; }
-  .g1-play.portrait-ok .g2-rosout { bottom: calc(44px * var(--g1-s)); max-width: 60vw; }
+  .g1-play.portrait-ok .g1-primary { bottom: calc(48px * var(--g1-s)); }
+  .g1-play.portrait-ok .g1-auto { bottom: calc(46px * var(--g1-s)); }
+  .g1-play.portrait-ok .g1-cam { bottom: calc(114px * var(--g1-s)); }
+  .g1-play.portrait-ok .g2-rosout { bottom: calc(44px * var(--g1-s)); max-width: calc(100% - 200px); }
   .g1-play.portrait-ok .g2-rosout:not(.is-open) .lines { display: none; }
 }
 
