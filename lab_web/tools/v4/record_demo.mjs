@@ -16,6 +16,7 @@ if (bridge && new URL(site).protocol === 'https:') {
 }
 const page = await context.newPage();
 const errors = [];
+let build = null;
 page.on('pageerror', e => errors.push(e.message));
 await page.addInitScript(() => localStorage.setItem('coco.prefs.v1.tutorial', 'true'));
 const start = performance.now();
@@ -35,6 +36,8 @@ const drive = async (key, duration) => { await page.keyboard.down(key); await ho
 try {
   await page.goto(site, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.getByTestId('intent-play').waitFor();
+  build = await page.locator('meta[name=coco-build]').getAttribute('content');
+  if (!build) throw new Error('The page did not identify its build.');
   await section('title', 6500);
 
   await page.getByTestId('intent-play').click();
@@ -102,6 +105,9 @@ try {
     errors.push(String(error).split('\n')[0]);
     process.exitCode = 1;
   }
-  await writeFile(join(out, 'shots.json'), `${JSON.stringify({ site, marks, errors }, null, 2)}\n`);
+  await writeFile(join(out, 'shots.json'), `${JSON.stringify({
+    site, build, browser: browser.version(), viewport,
+    liveSource: bridge ? 'ROS 2 Jazzy test publisher through Foxglove Bridge' : null, marks, errors,
+  }, null, 2)}\n`);
   await browser.close();
 }

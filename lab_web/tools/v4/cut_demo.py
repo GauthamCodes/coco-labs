@@ -30,7 +30,7 @@ def main():
         'question': 'Choose a research question',
         'experiment': 'Run the benchmark in the browser (MODEL)',
         'answer': 'Read what the experiment found',
-        'figures': 'See the measured spread and compare with ROS 2',
+        'figures': 'See how the results vary across runs',
         'studio': 'Run the A* starter in Algorithm Studio',
         'external': 'See ROS 2 topics from a live test publisher (LIVE)',
         'fleet': 'Follow four robots in the fleet (MODEL)',
@@ -71,7 +71,8 @@ def main():
     duration = float(subprocess.check_output(
         ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', demo],
         text=True))
-    result = {'site': shots['site'], 'duration_s': round(duration, 2), 'bytes': demo.stat().st_size,
+    result = {'site': shots['site'], 'build': shots['build'],
+              'duration_s': round(duration, 2), 'bytes': demo.stat().st_size,
               'segments': records, 'gif_bytes': gifs}
     (out / 'cut.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result))
