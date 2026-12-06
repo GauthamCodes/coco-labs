@@ -1,0 +1,83 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "duration_s": 67.27,
+  "bytes": 2608734,
+  "segments": [
+    {
+      "shot": "title",
+      "caption": "Choose what you want to do",
+      "start": 3.56,
+      "end": 10.062,
+      "speed": 1
+    },
+    {
+      "shot": "play",
+      "caption": "Drive COCO in the Depot (MODEL)",
+      "start": 75.842,
+      "end": 82.808,
+      "speed": 1
+    },
+    {
+      "shot": "sim",
+      "caption": "See the map, laser and cost overlay (MODEL)",
+      "start": 82.875,
+      "end": 90.086,
+      "speed": 1
+    },
+    {
+      "shot": "question",
+      "caption": "Choose a research question",
+      "start": 91.428,
+      "end": 96.93,
+      "speed": 1
+    },
+    {
+      "shot": "experiment",
+      "caption": "Run the benchmark in the browser (MODEL) (6.3\u00d7 speed)",
+      "start": 96.931,
+      "end": 134.482,
+      "speed": 6.258500000000001
+    },
+    {
+      "shot": "answer",
+      "caption": "Read what the experiment found",
+      "start": 134.514,
+      "end": 142.116,
+      "speed": 1
+    },
+    {
+      "shot": "figures",
+      "caption": "See how the results vary across runs",
+      "start": 142.129,
+      "end": 148.63,
+      "speed": 1
+    },
+    {
+      "shot": "studio",
+      "caption": "Run the A* starter in Algorithm Studio",
+      "start": 194.264,
+      "end": 200.765,
+      "speed": 1
+    },
+    {
+      "shot": "external",
+      "caption": "See ROS 2 topics from a live test publisher (LIVE)",
+      "start": 202.342,
+      "end": 208.842,
+      "speed": 1
+    },
+    {
+      "shot": "fleet",
+      "caption": "Follow four robots in the fleet (MODEL)",
+      "start": 216.574,
+      "end": 224.576,
+      "speed": 1
+    }
+  ],
+  "gif_bytes": {
+    "play": 5679606,
+    "workbench": 338154,
+    "fleet": 438998
+  }
+}

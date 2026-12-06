@@ -1,6 +1,6 @@
 # Demo video: shot list (v3.0.0; publishing is Gautham's)
 
-**The video:** [`video/coco_lab_demo.mp4`](video/coco_lab_demo.mp4) (66.4 s, 1280×720, H.264, 2.8 MB, no sound).
+**The video:** [v3.0.0 demo](https://github.com/GauthamCodes/coco-labs/blob/v3.0.0/docs/launch/video/coco_lab_demo.mp4) (66.4 s, 1280×720, H.264, 2.8 MB, no sound). See the current [V4 demo](DEMO_V4.md).
 
 **How it was made.** Playwright's own screen capture of the site, driven by
 [`lab_web/tools/v3/demo_video.mjs`](../../lab_web/tools/v3/demo_video.mjs), then cut by
@@ -33,9 +33,9 @@ ROS 2 in Gazebo (a simulation) · no physical robot".
 
 ## The README GIFs (cut from the same recording)
 
-- [`gifs/play.gif`](gifs/play.gif): shots 2–3, 640 px, 10 fps.
-- [`gifs/workbench.gif`](gifs/workbench.gif): shot 4's runs (3×) and results.
-- [`gifs/fleet.gif`](gifs/fleet.gif): shot 7.
+- [V3 Play GIF](https://github.com/GauthamCodes/coco-labs/blob/v3.0.0/docs/launch/gifs/play.gif) covers shots 2–3 at 640 px and 10 fps.
+- [V3 Workbench GIF](https://github.com/GauthamCodes/coco-labs/blob/v3.0.0/docs/launch/gifs/workbench.gif) covers shot 4's runs at 3× speed and the results.
+- [V3 Fleet GIF](https://github.com/GauthamCodes/coco-labs/blob/v3.0.0/docs/launch/gifs/fleet.gif) covers shot 7.
 
 ## Facts the voice-over relies on (check each before publishing)
 

@@ -1,0 +1,33 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "build": "568d38f1bfe59dcf778b072f0467af8fed5c5aa47278a739040b0c2454d2dcd0",
+  "browser": "156.0.8078.4",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "liveSource": "ROS 2 Jazzy test publisher through Foxglove Bridge",
+  "marks": {
+    "title": 3.56,
+    "title_end": 10.062,
+    "play": 75.842,
+    "play_end": 82.808,
+    "sim": 82.875,
+    "sim_end": 90.086,
+    "question": 91.428,
+    "question_end": 96.93,
+    "experiment": 96.931,
+    "experiment_end": 134.482,
+    "answer": 134.514,
+    "answer_end": 142.116,
+    "figures": 142.129,
+    "figures_end": 148.63,
+    "studio": 194.264,
+    "studio_end": 200.765,
+    "external": 202.342,
+    "external_end": 208.842,
+    "fleet": 216.574,
+    "fleet_end": 224.576
+  },
+  "errors": []
+}
