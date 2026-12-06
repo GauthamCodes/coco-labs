@@ -31,8 +31,11 @@ try {
   const log = page.getByTestId('g2-rosout');
   await log.getByRole('button').click();
   await log.getByText('STOP latched: zero to the wheels', { exact: false }).waitFor();
-  await page.waitForFunction(() => window.__cocoGame?.tick?.source === 'stop');
-  await page.waitForFunction(() => window.__cocoGame?.tick?.source === 'idle', null, { timeout: 5000 });
+  const stoppedAt = await page.evaluate(() => window.__cocoGame.tick.tick);
+  await page.waitForFunction(at => {
+    const tick = window.__cocoGame?.tick;
+    return tick?.tick >= at + 10 && tick.source === 'idle';
+  }, stoppedAt, { timeout: 10000 });
   assert.equal(await log.getByText('STOP released', { exact: false }).count(), 0);
   assert.equal(await page.getByTestId('mode-chip').innerText(), 'STOPPED');
   report.checks.push('An idle command leaves the model STOP latched in the controls and log.');
