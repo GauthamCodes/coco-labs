@@ -1,0 +1,18 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "version": "v4",
+  "size": "desktop",
+  "intent": "play",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-07T15:19:12.306Z",
+  "actions": [
+    "play",
+    "Start driving"
+  ],
+  "errors": [],
+  "build": "5f80f3325cbc70f43fc4b0441b3380f55a78331dc7ffad270665fb497010c4b7",
+  "goal": "Free Drive started, HUD visible",
+  "seconds": 14.448,
+  "clicks_or_selections": 2,
+  "pass": true
+}

@@ -1,0 +1,55 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "research",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-07T16:17:57.103Z",
+  "actions": [
+    {
+      "action": "Run an experiment",
+      "seconds": 0.374
+    },
+    {
+      "action": "Run A* and Dijkstra",
+      "seconds": 0.507
+    },
+    {
+      "action": "Copy link",
+      "seconds": 33.968
+    },
+    {
+      "action": "Export results (ZIP)",
+      "seconds": 34.064
+    },
+    {
+      "action": "Open copied link in a fresh Chromium context",
+      "seconds": 34.609
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "5f80f3325cbc70f43fc4b0441b3380f55a78331dc7ffad270665fb497010c4b7",
+  "defaultQuick": false,
+  "digest": "Digest 637199ac68f3e433… · 8 workers",
+  "runCompleteSeconds": 33.908,
+  "counts": "MODEL · 200 runs",
+  "answer": "Does A* check fewer places than Dijkstra?\n\nMODEL · 200 runs\n\nMap cells checked before the search ends. A* had a median of 12873 (middle half 4060 to 22324, 100 measured runs). It succeeded in 100 of 100 runs (95% interval 96.301% to 100%). Dijkstra had a median of 75899 (middle half 41417 to 101940, 100 measured runs). It succeeded in 100 of 100 runs (95% interval 96.301% to 100%). Across 100 matched routes, the estimated difference (A* minus Dijkstra) was -55921, with rank-biserial effect size -1. The paired test found a significant difference (p = 3.9559e-18).\n\nReproduce this experiment\nDownload Markdown\nPrint or save as PDF\nSuccess rate, with 95% intervals\n0%\n25%\n50%\n75%\n100%\nA*\n100/100\nDijkstra\n100/100\nMap cells checked before the search ends. Box shows the middle half of the measurements.\n25000\n50000\n75000\n100000\nA*\nN=100\nDijkstra\nN=100\nFailed runs (0)\n\nEvery run met the success condition.",
+  "linkSeconds": 33.997,
+  "copyLabel": "Copy this link:",
+  "clipboardMatches": false,
+  "reproductionLink": "https://gauthamcodes.github.io/coco-labs/?view=workbench&exp=eyJzY2hlbWEiOiJjb2NvLmV4cGVyaW1lbnQudjEiLCJzZWVkIjoxLCJ0aXRsZSI6IklzIEEqIGFsd2F5cyBmYXN0ZXIgdGhhbiBEaWprc3RyYT8iLCJ3b3JsZCI6ImNvY29fZGVwb3RfdjEiLCJmYW1pbHkiOiJwbGFubmluZyIsImFsZ29yaXRobXMiOlt7Im5hbWUiOiJhc3RhciJ9LHsibmFtZSI6ImRpamtzdHJhIn1dLCJzY2VuYXJpb3MiOnsia2luZCI6InN1aXRlIiwiaWQiOiJkZXBvdC1uYXYtMTAwIn19&d=637199ac68f3e433cdf9913665ada4d9a6f68a11dd8b924a6264c5ffc539b6c5",
+  "downloadCompleteSeconds": 34.128,
+  "download": "coco_experiment_b897761eee0ccb8c.zip",
+  "reproductionBuild": "5f80f3325cbc70f43fc4b0441b3380f55a78331dc7ffad270665fb497010c4b7",
+  "reproduction": "Reproduced exactly: every run's status, hash chain and counts match the link (digest 637199ac68f3e433…).",
+  "reproductionSeconds": 86.225,
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&intent=research",
+  "ended": "2026-12-07T16:19:23.403Z"
+}
