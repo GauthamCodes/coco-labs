@@ -1,0 +1,47 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "role": "spectator",
+  "fixture": "Synthetic loopback Foxglove and gateway replies. No ROS 2, Gazebo, container or hardware.",
+  "browser": "156.0.8078.4",
+  "errors": [],
+  "build": "5f80f3325cbc70f43fc4b0441b3380f55a78331dc7ffad270665fb497010c4b7",
+  "before": {
+    "page": {
+      "mode": "MANUAL",
+      "speed": "0.35m/s",
+      "telemetry": "/cmd_vel v  0.35 ω  0.00 · /odom x  26.01 y   6.00 θ   0° · sim    1.0 s"
+    },
+    "gateway": {
+      "x": 26.010000000000012,
+      "latched": false,
+      "authorize": false,
+      "releaseRequested": false
+    }
+  },
+  "refusalToast": "driver_required: Only the driver can STOP.",
+  "afterStop": {
+    "page": {
+      "mode": "MANUAL",
+      "speed": "0.35m/s",
+      "telemetry": "/cmd_vel v  0.35 ω  0.00 · /odom x  27.34 y   6.00 θ   0° · sim    1.0 s"
+    },
+    "gateway": {
+      "x": 27.340000000000018,
+      "latched": false,
+      "authorize": false,
+      "releaseRequested": false
+    }
+  },
+  "fixed": true,
+  "gatewayIntents": [
+    {
+      "type": "hello"
+    },
+    {
+      "type": "stop"
+    },
+    {
+      "type": "fixture-refused-stop"
+    }
+  ]
+}
