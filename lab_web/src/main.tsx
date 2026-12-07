@@ -4,6 +4,7 @@ import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { needsRunIds, route } from './landing';
 import { warmModel } from './arena/worker_pool';
+import type { Course } from './course/types';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
 import { applyTheme, isTheme } from './ui/theme';
@@ -67,12 +68,18 @@ async function display() {
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
       case 'learnhome': {
+        const course = fetch(`${BASE}generated/course.json`, { credentials: 'omit', cache: 'no-cache' })
+          .then((response): Promise<Course> => {
+            if (!response.ok) throw new Error(`course.json: HTTP ${response.status}`);
+            return response.json();
+          });
+        void course.catch(() => {}); // CourseApp displays the error once its code has loaded.
         if (params.has('lesson') && typeof Worker !== 'undefined') {
           void Promise.all([import('./course/grader'), workerPathsReady()])
             .then(([{ warmUp }]) => warmUp()).catch(() => {});
         }
         const { CourseApp } = await import('./course/CourseApp');
-        node = <CourseApp />;
+        node = <CourseApp courseRequest={course} />;
         break;
       }
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }

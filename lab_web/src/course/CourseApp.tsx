@@ -53,7 +53,7 @@ function href(p: Record<string, string | null | undefined>): string {
   return `${BASE}?${q.toString()}`;
 }
 
-export function CourseApp() {
+export function CourseApp({ courseRequest }: { courseRequest: Promise<Course> }) {
   const [course, setCourse] = useState<Course | null>(null);
   const [error, setError] = useState('');
   const [where, setWhere] = useState<Where>(readWhere);
@@ -62,14 +62,13 @@ export function CourseApp() {
   useEffect(() => { document.title = 'Learn · COCO Lab'; }, []);
   useEffect(() => {
     let alive = true;
-    fetch(`${BASE}generated/course.json`, { credentials: 'omit', cache: 'no-cache' })
-      .then((r) => { if (!r.ok) throw new Error(`course.json: HTTP ${r.status}`); return r.json(); })
+    courseRequest
       .then((c: Course) => { if (alive) setCourse(c); })
       .catch((e) => { if (alive) setError(String((e as Error).message)); });
     const back = () => setWhere(readWhere());
     window.addEventListener('popstate', back);
     return () => { alive = false; window.removeEventListener('popstate', back); };
-  }, []);
+  }, [courseRequest]);
   const go = (p: Record<string, string | null | undefined>) => {
     window.history.pushState(null, '', href(p));
     setWhere(readWhere());
