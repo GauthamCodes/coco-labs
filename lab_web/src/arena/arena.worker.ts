@@ -18,7 +18,7 @@
  */
 
 import glueSource from './arena_glue.py?raw';
-import { SPEC_FILES, wallMs, type FromWorker, type InputRow, type SearchColumns, type ToWorker } from './protocol';
+import { SPEC_FILES, wallMs, type BootRequest, type FromWorker, type InputRow, type SearchColumns, type ToWorker } from './protocol';
 
 interface PyBuf { data: ArrayBufferView & ArrayLike<number | bigint>; release(): void }
 interface PyProxy {
@@ -62,8 +62,24 @@ async function sha256(bytes: Uint8Array): Promise<string> {
 
 let glue: ReturnType<Pyodide['pyimport']> | null = null;
 interface PackInfo { file: string; bytes: number; sha256: string; requires: string[]; modules: string[] }
-let booted: { py: Pyodide; manifest: { packs?: Record<string, PackInfo> }; assetsBase: string } | null = null;
+interface Manifest { coco_lab_zip: { sha256: string }; packs?: Record<string, PackInfo> }
+let booted: { py: Pyodide; manifest: Manifest; assetsBase: string } | null = null;
+const manifests = new Map<string, Promise<Manifest>>();
 const packsLoaded = new Map<string, Promise<number>>();
+
+function getManifest(base: string): Promise<Manifest> {
+  const existing = manifests.get(base);
+  if (existing) return existing;
+  const pending = fetch(`${base}arena/manifest.json`, { credentials: 'omit' })
+    .then((response): Promise<Manifest> => response.json());
+  manifests.set(base, pending);
+  void pending.catch(() => manifests.delete(base));
+  return pending;
+}
+
+async function readArchive(base: string, file: string): Promise<ArrayBuffer> {
+  return (await fetch(`${base}arena/${file}`, { credentials: 'omit' })).arrayBuffer();
+}
 
 /**
  * A lens's Python pack (M2.2; tools/arena_packs.json), loaded the first
@@ -71,7 +87,7 @@ const packsLoaded = new Map<string, Promise<number>>();
  * against the manifest, unpacked and every module imported. Resolves with
  * the milliseconds it took (0 if it was already loaded).
  */
-function loadPack(name: string): Promise<number> {
+function loadPack(name: string, downloaded?: ArrayBuffer): Promise<number> {
   const have = packsLoaded.get(name);
   if (have) return have.then(() => 0);
   const p = (async () => {
@@ -80,7 +96,7 @@ function loadPack(name: string): Promise<number> {
     const info = booted.manifest.packs?.[name];
     if (!info) throw new Error(`no pack ${name} in the manifest`);
     for (const r of info.requires) await loadPack(r);
-    const buf = new Uint8Array(await (await fetch(`${booted.assetsBase}arena/${info.file}`, { credentials: 'omit' })).arrayBuffer());
+    const buf = new Uint8Array(downloaded ?? await readArchive(booted.assetsBase, info.file));
     const digest = await sha256(buf);
     if (digest !== info.sha256) throw new Error(`${info.file} sha256 ${digest} is not the manifest's ${info.sha256}`);
     booted.py.unpackArchive(buf, 'zip', { extractDir: '/home/pyodide' });
@@ -102,17 +118,26 @@ function column(cols: PyProxy, name: string): ArrayBufferView {
   return copy;
 }
 
-async function boot(req: Extract<ToWorker, { type: 'boot' | 'warm' }>) {
+/** Fetch boot data while any queued warm request starts the interpreter. */
+async function prepareBoot(req: BootRequest) {
+  const file = Object.values(SPEC_FILES).find((name) => name === req.spec) ?? SPEC_FILES.v1;
+  const spec = req.specJson || fetch(`${req.assetsBase}arena/${file}`, { credentials: 'omit' }).then((response) => response.text());
+  const game = req.game && getManifest(req.assetsBase).then((manifest) => {
+    const pack = manifest.packs?.game;
+    if (!pack) throw new Error('no pack game in the manifest');
+    return readArchive(req.assetsBase, pack.file);
+  });
+  return Promise.all([spec, game] as const);
+}
+
+async function boot(req: Extract<ToWorker, { type: 'boot' | 'warm' }>, prepared?: ReturnType<typeof prepareBoot>) {
   mark('worker_boot');
-  // A shipped spec (fetched by name from the allowlist), or (R5.5) a world-editor level given inline, which the
-  // Python reader validates like any spec; overlap the fetch with a cold interpreter boot.
-  const specP = req.type === 'boot' && req.specJson ? Promise.resolve(req.specJson) : req.type === 'boot' ? fetch(`${req.assetsBase}arena/${Object.values(SPEC_FILES).find((f) => f === req.spec) ?? SPEC_FILES.v1}`, { credentials: 'omit' }).then((r) => r.text()) : null;
   // The title warms the interpreter, not an Arena. A claimed worker creates a
   // fresh Arena from this request's spec/seed/hash version using the same glue.
   if (!booted) {
     const files = Promise.all([
-      fetch(`${req.assetsBase}arena/manifest.json`, { credentials: 'omit' }).then((r) => r.json()),
-      fetch(`${req.assetsBase}arena/coco_lab.zip`, { credentials: 'omit' }).then((r) => r.arrayBuffer()),
+      getManifest(req.assetsBase),
+      readArchive(req.assetsBase, 'coco_lab.zip'),
     ]);
     const runtime = import(/* @vite-ignore */ `${req.pyodideBase}pyodide.mjs`).then(async (mod) => {
       mark('pyodide_module');
@@ -135,7 +160,7 @@ async function boot(req: Extract<ToWorker, { type: 'boot' | 'warm' }>) {
   }
   if (req.type === 'warm') { mark('model_warm'); return; }
   if (!glue) throw new Error('Arena glue unavailable after warm-up');
-  const spec = await specP!;
+  const [spec, gameArchive] = await prepared!;
   amends.length = 0;
   const onBatch = (cols: PyProxy, metaJson: string) => {
     const columns = {} as Record<string, ArrayBufferView>;
@@ -164,7 +189,7 @@ async function boot(req: Extract<ToWorker, { type: 'boot' | 'warm' }>) {
   let out: PyProxy;
   if (req.game) {
     // G1: the game's rules and Grasp Assist load first (their pack), then the game session builds the Arena
-    await loadPack('game');
+    await loadPack('game', gameArchive);
     mark('pack_game_ready');
     out = glue.game_init(spec, req.game.game, req.game.arg, req.seed, onBatch, req.batchSize, onFamily, req.hashVersion ?? 3,
       req.game.mode ?? null);
@@ -336,10 +361,12 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
       .catch((e) => post({ type: 'error', stage: 'load_pack', message: e instanceof Error ? e.message : String(e) }));
     return;
   }
+  const prepared = req.type === 'boot' ? prepareBoot(req) : undefined;
+  void prepared?.catch(() => {}); // Report the failure when the queued boot runs.
   inFlight++;
   queue = queue.then(async () => {
     try {
-      if (req.type === 'boot' || req.type === 'warm') await boot(req);
+      if (req.type === 'boot' || req.type === 'warm') await boot(req, prepared);
       else if (req.type === 'compare') compare(req);
       else if (req.type === 'costmap_view') { if (!glue) throw new Error('Costmap before boot'); glue.costmap_view(!!req.delta); }
       else if (req.type === 'compare_loop') await compareLoop(req);
