@@ -1,0 +1,31 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "starter",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-07T19:12:25.192Z",
+  "actions": [
+    {
+      "action": "Develop with ROS 2",
+      "seconds": 0.262
+    },
+    {
+      "action": "Export as ROS 2 package",
+      "seconds": 1.079
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e",
+  "downloadCompleteSeconds": 1.178,
+  "download": "coco_user_planner_astar.zip",
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=studio&intent=develop",
+  "ended": "2026-12-07T19:12:26.431Z"
+}

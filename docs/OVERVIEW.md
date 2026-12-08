@@ -1,4 +1,21 @@
-# COCO Lab — overview (v2 through R6)
+# COCO Lab — overview
+
+## Current release · v4.0.0
+
+COCO Lab helps you understand, compare and test robot navigation in the browser. Start by choosing Play, Learn, a research question, or a path for testing your algorithm and connecting ROS 2. [Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [v4.0.0 release](https://github.com/GauthamCodes/coco-labs/releases/tag/v4.0.0)
+
+- **Play** includes Rush Hour, Fog Scout and Lost & Found. Each round connects what happened to a lesson and experiment.
+- **Learn** guides visitors from a prediction to an exercise they can check.
+- **Research** runs prepared questions, reports computed answers and links failed runs to their replays and trace diagnoses.
+- **Develop** guides visitors through a first Studio algorithm, world editing and ROS 2 connections. An external stack connects read-only by default.
+
+**MODEL** means the browser model. **STACK** means recorded runs from COCO’s ROS 2 stack in Gazebo. **LIVE** means a connected ROS 2 system. The reference COCO runs in simulation. [ROS 2 guide](v4/ROS2.md)
+
+All 12 final first goals improved over the V3 live baselines. The landscape 200-run research journey through export and reproduction took 155.1 seconds, down from 172.7. Desktop Play measured 60.19 fps median on the RTX 4050, and all nine live smoke checks passed. [V4 results and raw evidence](v4/V4_RESULTS.md) · [Demo and README captures](launch/DEMO_V4.md)
+
+Feature work is frozen. The physical phone run, local COCO container driving timings and remote ROS 2 forwarding remain pending.
+
+## Earlier overview · v2 through R6
 
 *Written 2026-11-28, updated 2026-11-30. A plain-English summary; every number links to the committed record it comes from.
 Labels: **MODEL** = the browser model (Python, also run natively); **STACK** = COCO's full ROS 2 stack in Gazebo,

@@ -1,0 +1,38 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "landscape",
+  "task": "quick",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 915,
+      "height": 412
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-07T19:17:20.411Z",
+  "actions": [
+    {
+      "action": "Run an experiment",
+      "seconds": 0.246
+    },
+    {
+      "action": "Run A* and Dijkstra",
+      "seconds": 0.368
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e",
+  "defaultQuick": true,
+  "digest": "Digest 4d17e78f671fae59… · 2 workers",
+  "runCompleteSeconds": 10.188,
+  "counts": "MODEL · 20 runs",
+  "answer": "Does A* check fewer places than Dijkstra?\n\nMODEL · 20 runs\n\nMap cells checked before the search ends. A* had a median of 4723 (middle half 2481.8 to 14739, 10 measured runs). It succeeded in 10 of 10 runs (95% interval 72.247% to 100%). Dijkstra had a median of 57854 (middle half 34134 to 90372, 10 measured runs). It succeeded in 10 of 10 runs (95% interval 72.247% to 100%). Across 10 matched routes, the estimated difference (A* minus Dijkstra) was -52689, with rank-biserial effect size -1. The paired test found a significant difference (p = 0.0019531).\n\nReproduce this experiment\nDownload Markdown\nPrint or save as PDF\nSuccess rate, with 95% intervals\n0%\n25%\n50%\n75%\n100%\nA*\n10/10\nDijkstra\n10/10\nMap cells checked before the search ends. Box shows the middle half of the measurements.\n25000\n50000\n75000\n100000\nA*\nN=10\nDijkstra\nN=10\nFailed runs (0)\n\nEvery run met the success condition.",
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&intent=research",
+  "ended": "2026-12-07T19:17:30.701Z"
+}
