@@ -920,6 +920,8 @@ Gated on:
 
 ## 9. Rules for coding agents
 
+Gautham’s 2026-12-07 direction makes the product the priority. COCO Lab should make robotics easy to explore for curious players, students and researchers. Put specialist controls under Advanced. The V4 feature freeze ended on 2026-12-08. The existing authority and boundaries continue in V5. [V5 prompt](docs/v5/V5_PROMPT.md) · [V5 status](docs/v5/V5_STATUS.md)
+
 **V4 authority** Earlier authority entries below describe previous milestones.
 
 Gautham granted Codex authority on 2026-12-02 to open, update and merge PRs with merge commits, deploy with

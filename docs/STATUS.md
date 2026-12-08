@@ -2,16 +2,18 @@
 
 ## Position
 
-**V4 is active.** [Owner prompt](v4/V4_PROMPT.md) · [current checkpoint and evidence](v4/V4_STATUS.md). Earlier authority entries below describe previous milestones.
+**V5 is active.** [Owner prompt](v5/V5_PROMPT.md) · [Checkpoint and evidence](v5/V5_STATUS.md). Gautham lifted the V4 feature freeze on 2026-12-08 and retained the authority and boundaries below.
+
+On 2026-12-07 Gautham made the product the priority. COCO Lab should give curious players, students and researchers a clear way to explore robotics hands-on. Put specialist controls under Advanced.
 
 Gautham granted Codex authority on 2026-12-02 to open, update and merge PRs with merge commits, deploy with
 `gh workflow run lab.yml --ref main -f confirmation=DEPLOY`, create tags and GitHub releases, and push images to GHCR.
 Codex may retarget work, rebase unpushed commits, delete merged feature branches, remove worktrees it created, and
-change CI, dependencies, structure and design for V4. The exact-head merge gate still applies. Run the live smoke
+change CI, dependencies, structure and design for V5. The exact-head merge gate still applies. Run the live smoke
 after every deploy. On failure, immediately prepare a revert with `git revert -m 1 <merge>`, merge it, redeploy,
 smoke-test and report. Stop if the revert fails to restore the site.
 
-On 2026-12-05 Gautham clarified that AC power is required for performance measurements. Merges, deploys and functional smoke tests may run on battery. Compare timings from the live site against live V3 measurements with matching goals and workloads.
+On 2026-12-05 Gautham clarified that AC power is required for performance measurements. Merges, deploys and functional smoke tests may run on battery. Compare timings from the live site against the V4 live release measurements with matching goals and workloads.
 
 Gautham reserves rewriting or force-pushing main, deleting evidence (including `~/coco_lab_runs/`, recorded datasets
 and the history of `docs/RESULTS.md`), touching the COCO robot repo or `~/ros2_ws(personal)`, publishing outside
