@@ -57,7 +57,10 @@ export function TitleScreen() {
             <span>{INTENTS[intent].label}</span><span aria-hidden="true">↗</span>
           </a>)}
       </nav>
-      <a className="intent-skip" href={`${BASE}?view=directory`}>Skip to everything</a>
+      <div className="intent-shortcuts">
+        <a className="intent-skip" href={`${BASE}?view=concepts`}>Explore robotics concepts</a>
+        <a className="intent-skip" href={`${BASE}?view=directory`}>Skip to everything</a>
+      </div>
     </div>
   </main>;
 }

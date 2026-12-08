@@ -18,7 +18,7 @@
  */
 
 import glueSource from './arena_glue.py?raw';
-import { SPEC_FILES, wallMs, type BootRequest, type FromWorker, type InputRow, type SearchColumns, type ToWorker } from './protocol';
+import { SPEC_FILES, wallMs, type BootRequest, type ConceptRequest, type FromWorker, type InputRow, type SearchColumns, type ToWorker } from './protocol';
 
 interface PyBuf { data: ArrayBufferView & ArrayLike<number | bigint>; release(): void }
 interface PyProxy {
@@ -304,6 +304,32 @@ async function experiment(req: Extract<ToWorker, { type: 'experiment' }>) {
   }
 }
 
+let conceptRunner: { run_concept: (kind: string, options: string, spec: string) => string } | undefined;
+let conceptSpec: string | undefined;
+async function runConcept(req: ConceptRequest) {
+  try {
+    if (!booted) await boot({ type: 'warm', assetsBase: req.assetsBase, pyodideBase: req.pyodideBase,
+      seed: 1, planner: 'astar', batchSize: 2048, hashVersion: 3 });
+    if (!booted) throw new Error('The model did not start');
+    if (!conceptRunner) {
+      const { default: source } = await import('./concept_glue.py?raw');
+      booted.py.FS.writeFile('/home/pyodide/concept_glue.py', source);
+      conceptRunner = booted.py.pyimport('concept_glue') as unknown as typeof conceptRunner;
+    }
+    if (req.kind === 'localisation') await loadPack('localise');
+    if (req.kind === 'planning' && ['theta', 'rrt'].includes(JSON.parse(req.options).algorithm)) await loadPack('experiments');
+    if (!conceptSpec && (req.kind === 'motion' || req.kind === 'sensing')) {
+      const response = await fetch(`${req.assetsBase}arena/${SPEC_FILES.v1}`, { credentials: 'omit' });
+      if (!response.ok) throw new Error(`Robot settings could not load (HTTP ${response.status})`);
+      conceptSpec = await response.text();
+    }
+    const result = conceptRunner!.run_concept(req.kind, req.options, conceptSpec ?? '{}');
+    post({ type: 'concept_done', id: req.id, result });
+  } catch (error) {
+    post({ type: 'concept_done', id: req.id, error: error instanceof Error ? error.message : String(error) });
+  }
+}
+
 function compare(req: Extract<ToWorker, { type: 'compare' }>) {
   if (!glue || !onBatchFn) throw new Error('compare before boot');
   const args: unknown[] = [req.a, req.b, req.x, req.y, onBatchFn, 2048];
@@ -373,6 +399,7 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
       else if (req.type === 'play') await play(req);
       else if (req.type === 'game') gameQuery(req);
       else if (req.type === 'experiment') await experiment(req);
+      else if (req.type === 'concept') await runConcept(req);
       else await step(req);
     } catch (e) {
       if (req.type === 'warm') {

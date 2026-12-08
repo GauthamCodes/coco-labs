@@ -13,12 +13,13 @@ import { openSettings } from '../shell/settings_events';
 import '../shell/shell.css';
 const BASE = import.meta.env.BASE_URL;
 
-export type ModeId = 'learn' | 'play' | 'sandbox' | 'casefiles' | 'compare' | 'research' | 'workbench' | 'about';
+export type ModeId = 'learn' | 'play' | 'sandbox' | 'casefiles' | 'compare' | 'research' | 'workbench' | 'about' | 'concepts';
 // V3 (re-audit R-P0-2): LIVE and REMOTE for the Live Stack page (additive)
 export type Evidence = 'MODEL' | 'STACK' | 'LIVE' | 'REMOTE';
 
 export const MODES: { id: ModeId; label: string; href: string }[] = [
   { id: 'play', label: 'Play', href: '?view=play' },
+  { id: 'concepts', label: 'Concepts', href: '?view=concepts' },
   { id: 'learn', label: 'Learn', href: '?view=learn' },
   { id: 'compare', label: 'Compare', href: '?view=compare' },
   { id: 'workbench', label: 'Workbench', href: '?view=workbench' },
