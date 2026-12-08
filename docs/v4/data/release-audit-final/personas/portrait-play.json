@@ -1,0 +1,223 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "portrait",
+  "task": "play",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-07T19:17:30.738Z",
+  "actions": [
+    {
+      "action": "Drive COCO",
+      "seconds": 0.24
+    },
+    {
+      "action": "Play in portrait",
+      "seconds": 3.483
+    },
+    {
+      "action": "Drag left-side joystick forward",
+      "seconds": 3.575
+    },
+    {
+      "action": "Press visible STOP while drive input held",
+      "seconds": 3.788
+    },
+    {
+      "action": "Open Play evidence explanation",
+      "seconds": 5.981
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e",
+  "playEnabledSeconds": 3.405,
+  "firstGoalSeconds": 3.486,
+  "beforeDrive": {
+    "pose": [
+      23,
+      6,
+      0
+    ],
+    "speed": 0,
+    "source": "idle",
+    "tick": 1
+  },
+  "tutorialBefore": "1 / 4\nDrag to drive\n\nPut your left thumb anywhere on the left half and drag.\n\nNEXT\nSKIP",
+  "movingSeconds": 3.728,
+  "moving": {
+    "pose": [
+      23.06,
+      6,
+      0
+    ],
+    "speed": 0.4,
+    "source": "teleop",
+    "tick": 3
+  },
+  "movingTelemetry": "/cmd_vel v  0.40 ω  0.00 · /odom x   0.07 y   0.00 θ   0° · sim    0.3 s",
+  "stopBox": {
+    "x": 316,
+    "y": 705,
+    "width": 68,
+    "height": 68
+  },
+  "stopHit": true,
+  "stoppedSeconds": 3.827,
+  "stopped": {
+    "pose": [
+      23.102753623188406,
+      6,
+      0
+    ],
+    "speed": 0,
+    "source": "stop",
+    "tick": 5
+  },
+  "after2s": {
+    "pose": [
+      23.102753623188406,
+      6,
+      0
+    ],
+    "speed": 0,
+    "source": "idle",
+    "tick": 25
+  },
+  "stopDriftM": 0,
+  "stopLabel": "STOPPED: hold to release (R)",
+  "hud": {
+    "objective": {
+      "x": 103,
+      "y": 132,
+      "w": 206,
+      "h": 61,
+      "cw": 204,
+      "sw": 204,
+      "text": "You are here · Free Drive·DEPOT",
+      "display": "flex",
+      "overflow": "hidden",
+      "visibility": "visible"
+    },
+    "g1-pause": {
+      "x": 117.828125,
+      "y": 12,
+      "w": 44,
+      "h": 44,
+      "cw": 42,
+      "sw": 42,
+      "text": "",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "r5-live-button": {
+      "x": 169.828125,
+      "y": 12,
+      "w": 44,
+      "h": 44,
+      "cw": 42,
+      "sw": 42,
+      "text": "",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "g2-panels-button": {
+      "x": 221.828125,
+      "y": 12,
+      "w": 44,
+      "h": 44,
+      "cw": 42,
+      "sw": 42,
+      "text": "",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "speed": {
+      "x": 131,
+      "y": 623,
+      "w": 150,
+      "h": 96,
+      "cw": 150,
+      "sw": 150,
+      "text": "0.00m/sSTOPPED",
+      "display": "block",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "mode-chip": {
+      "x": 166.796875,
+      "y": 695,
+      "w": 78.40625,
+      "h": 18,
+      "cw": 78,
+      "sw": 78,
+      "text": "STOPPED",
+      "display": "inline-block",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "hud-autonomy": {
+      "x": 228,
+      "y": 813,
+      "w": 56,
+      "h": 56,
+      "cw": 52,
+      "sw": 52,
+      "text": "AUTO",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "hud-camera": {
+      "x": 238,
+      "y": 745,
+      "w": 56,
+      "h": 56,
+      "cw": 52,
+      "sw": 52,
+      "text": "CAM",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "g2-telemetry": {
+      "x": 8,
+      "y": 884,
+      "w": 396,
+      "h": 26,
+      "cw": 396,
+      "sw": 396,
+      "text": "/cmd_vel v  0.00 ω  0.00 · /odom x   0.10 y   0.00 θ   0° · sim    2.5 s",
+      "display": "block",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "g2-rosout": {
+      "x": 10,
+      "y": 837,
+      "w": 96,
+      "h": 34,
+      "cw": 94,
+      "sw": 94,
+      "text": "WARN cmd_vel_arbiter: STOP latched: zero to the wheels",
+      "display": "block",
+      "overflow": "visible",
+      "visibility": "visible"
+    }
+  },
+  "playEvidence": null,
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=play&game=free&world=depot&intent=play",
+  "ended": "2026-12-07T19:17:36.721Z"
+}

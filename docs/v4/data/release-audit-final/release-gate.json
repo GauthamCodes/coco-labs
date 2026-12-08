@@ -1,0 +1,150 @@
+{
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e",
+  "all_within_ten_percent": true,
+  "rows": [
+    {
+      "profile": "desktop",
+      "intent": "play",
+      "baseline": 9.49,
+      "official": 4.011,
+      "repeats": [
+        3.929325,
+        3.614537,
+        3.975638
+      ],
+      "estimate": 3.929,
+      "delta_pct": -58.6,
+      "official_delta_pct": -57.73,
+      "pass10": true
+    },
+    {
+      "profile": "desktop",
+      "intent": "learn",
+      "baseline": 1.654,
+      "official": 1.334,
+      "repeats": [
+        1.386567,
+        0.482556,
+        1.193885
+      ],
+      "estimate": 1.194,
+      "delta_pct": -27.82,
+      "official_delta_pct": -19.35,
+      "pass10": true
+    },
+    {
+      "profile": "desktop",
+      "intent": "research",
+      "baseline": 126.026,
+      "official": 48.797,
+      "repeats": [],
+      "estimate": 48.797,
+      "delta_pct": -61.28,
+      "official_delta_pct": -61.28,
+      "pass10": true
+    },
+    {
+      "profile": "desktop",
+      "intent": "develop",
+      "baseline": 13.047,
+      "official": 2.812,
+      "repeats": [],
+      "estimate": 2.812,
+      "delta_pct": -78.45,
+      "official_delta_pct": -78.45,
+      "pass10": true
+    },
+    {
+      "profile": "landscape",
+      "intent": "play",
+      "baseline": 13.727,
+      "official": 3.562,
+      "repeats": [],
+      "estimate": 3.562,
+      "delta_pct": -74.05,
+      "official_delta_pct": -74.05,
+      "pass10": true
+    },
+    {
+      "profile": "landscape",
+      "intent": "learn",
+      "baseline": 2.191,
+      "official": 1.478,
+      "repeats": [],
+      "estimate": 1.478,
+      "delta_pct": -32.54,
+      "official_delta_pct": -32.54,
+      "pass10": true
+    },
+    {
+      "profile": "landscape",
+      "intent": "research",
+      "baseline": 145.938,
+      "official": 77.548,
+      "repeats": [],
+      "estimate": 77.548,
+      "delta_pct": -46.86,
+      "official_delta_pct": -46.86,
+      "pass10": true
+    },
+    {
+      "profile": "landscape",
+      "intent": "develop",
+      "baseline": 9.534,
+      "official": 2.271,
+      "repeats": [],
+      "estimate": 2.271,
+      "delta_pct": -76.18,
+      "official_delta_pct": -76.18,
+      "pass10": true
+    },
+    {
+      "profile": "portrait",
+      "intent": "play",
+      "baseline": 7.186,
+      "official": 4.505,
+      "repeats": [
+        3.966715,
+        3.829806,
+        4.472683
+      ],
+      "estimate": 3.967,
+      "delta_pct": -44.8,
+      "official_delta_pct": -37.31,
+      "pass10": true
+    },
+    {
+      "profile": "portrait",
+      "intent": "learn",
+      "baseline": 1.86,
+      "official": 1.282,
+      "repeats": [],
+      "estimate": 1.282,
+      "delta_pct": -31.08,
+      "official_delta_pct": -31.08,
+      "pass10": true
+    },
+    {
+      "profile": "portrait",
+      "intent": "research",
+      "baseline": 106.887,
+      "official": 78.563,
+      "repeats": [],
+      "estimate": 78.563,
+      "delta_pct": -26.5,
+      "official_delta_pct": -26.5,
+      "pass10": true
+    },
+    {
+      "profile": "portrait",
+      "intent": "develop",
+      "baseline": 6.295,
+      "official": 1.583,
+      "repeats": [],
+      "estimate": 1.583,
+      "delta_pct": -74.85,
+      "official_delta_pct": -74.85,
+      "pass10": true
+    }
+  ]
+}

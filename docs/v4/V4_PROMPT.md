@@ -106,6 +106,14 @@ Not verified (honest list):
 Tests, determinism, parity, Play fps, disk free:
 Questions for Gautham:
 
+## Gautham, 2026-12-07
+
+1. Run the final V4.7 live persona audit and Play fps on AC now.
+2. For any first goal still slower than V3, find the cause (intent page, transitions, welcome overlay, code loading before interactive, Studio editor load) and fix it if it's a real delay. Each fix needs a before/after live measurement.
+3. Release rule for v4.0.0: tag and publish when there's no open P0/P1, no first goal is more than 10% slower than V3 live (or the reason is stated and accepted in STATUS), Play stays at 60 fps, and all suites, determinism and parity pass. Then create the v4.0.0 tag and GitHub release, the GHCR image tag 4.0.0, and an updated CITATION.cff.
+4. Keep these in "pending", not blocking: the physical phone (Gautham), local real-container driving timings, and remote ROS 2 forwarding.
+5. After the release, freeze features. Write docs/v4/V4_RESULTS.md and update docs/OVERVIEW.md and ~/Downloads/COCO_Lab_STATUS.md, then stop and wait for Gautham's next direction.
+
 
 ## Gautham · 2026-12-05
 

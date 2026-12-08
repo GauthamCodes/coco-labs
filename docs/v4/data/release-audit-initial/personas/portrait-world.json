@@ -1,0 +1,67 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "portrait",
+  "task": "world",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-07T16:23:34.043Z",
+  "actions": [
+    {
+      "action": "Skip to everything",
+      "seconds": 0.528
+    },
+    {
+      "action": "World editor",
+      "seconds": 0.762
+    },
+    {
+      "action": "Select Wall",
+      "seconds": 1.625
+    },
+    {
+      "action": "Draw wall on the map",
+      "seconds": 1.72
+    },
+    {
+      "action": "Select Goal",
+      "seconds": 1.761
+    },
+    {
+      "action": "Place a goal",
+      "seconds": 1.826
+    },
+    {
+      "action": "Download as ROS 2 package",
+      "seconds": 4.664
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "5f80f3325cbc70f43fc4b0441b3380f55a78331dc7ffad270665fb497010c4b7",
+  "wallDrag": {
+    "startPoint": {
+      "x": 140,
+      "y": 751
+    },
+    "endPoint": {
+      "x": 221,
+      "y": 751
+    }
+  },
+  "check": "✓ the level is valid; COCO fits at its start; every goal is reachable",
+  "goal": "(8, 2.5) reachable, 6.91 m✕",
+  "downloadCompleteSeconds": 4.997,
+  "download": "coco_level_editor_my_level.zip",
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=editor",
+  "ended": "2026-12-07T16:23:39.096Z"
+}

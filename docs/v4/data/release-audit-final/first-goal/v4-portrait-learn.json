@@ -1,0 +1,19 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "version": "v4",
+  "size": "portrait",
+  "intent": "learn",
+  "browser": "156.0.8078.4",
+  "started": "2026-12-07T19:10:28.871Z",
+  "actions": [
+    "learn",
+    "Make prediction"
+  ],
+  "errors": [],
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e",
+  "result": "Yes. Now watch it happen.",
+  "goal": "Graded first prediction",
+  "seconds": 1.282,
+  "clicks_or_selections": 2,
+  "pass": true
+}

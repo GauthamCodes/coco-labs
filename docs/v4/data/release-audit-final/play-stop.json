@@ -1,0 +1,12 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "checks": [
+    "The first tutorial card advanced while the model kept ticking.",
+    "An idle command leaves the model STOP latched in the controls and log.",
+    "Holding STOP releases the model and records the release.",
+    "The portrait controls clear the telemetry strip.",
+    "The course completion count is visible in portrait."
+  ],
+  "errors": [],
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e"
+}

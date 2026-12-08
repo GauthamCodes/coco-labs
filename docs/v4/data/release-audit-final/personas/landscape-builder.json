@@ -1,0 +1,60 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "landscape",
+  "task": "builder",
+  "browser": "156.0.8078.4",
+  "profile": {
+    "viewport": {
+      "width": 915,
+      "height": 412
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-07T19:14:27.664Z",
+  "actions": [
+    {
+      "action": "Learn how AI works",
+      "seconds": 0.254
+    },
+    {
+      "action": "Course",
+      "seconds": 0.401
+    },
+    {
+      "action": "Write A*'s heuristic",
+      "seconds": 0.426
+    },
+    {
+      "action": "Observe",
+      "seconds": 0.46
+    },
+    {
+      "action": "Explain",
+      "seconds": 0.539
+    },
+    {
+      "action": "Try",
+      "seconds": 0.582
+    },
+    {
+      "action": "Enter octile distance in heuristic",
+      "seconds": 0.746
+    },
+    {
+      "action": "Check my code",
+      "seconds": 0.778
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e",
+  "grade": "Passed. 12 of 12 checks. ★★★",
+  "gradeSeconds": 12.105,
+  "solution": "    dx, dy = abs(cell[0] - goal[0]), abs(cell[1] - goal[1])\n    return max(dx, dy) + (2 ** 0.5 - 1) * min(dx, dy)",
+  "pass": true,
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn&lesson=write-the-heuristic&step=check",
+  "ended": "2026-12-07T19:14:39.856Z"
+}
