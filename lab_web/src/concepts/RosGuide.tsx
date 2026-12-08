@@ -40,7 +40,7 @@ export function RosGuide({ live = false }: { live?: boolean }) {
       <dt>Message type</dt><dd><code>{item.type}</code></dd>
     </dl></details>
     {live ? <p>Use the connection panel below. Open Topics and frames to see which messages the bridge is actually receiving.</p> : <>
-      <p>Try the guide with ROS 2 running on your computer. Open the connection panel to follow the messages from your robot or simulator.</p>
+      <p>Open the connection panel to follow messages from the ROS 2 process on your computer, robot or simulator.</p>
       <ul>
         <li><a href={jump('view=live&robot=external&guide=ros2')}>Follow messages from my ROS 2 setup</a></li>
         <li><a href={jump('view=live&guide=ros2')}>Open the COCO simulation connection</a></li>

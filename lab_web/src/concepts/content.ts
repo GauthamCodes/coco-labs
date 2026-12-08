@@ -81,7 +81,7 @@ export const CONCEPTS: Record<Concept | 'ros2', {
     title: 'How do the parts of a ROS 2 robot talk to each other?', area: 'ROS 2 basics',
     intro: 'Follow the route a laser scan takes from the sensor to the map, the path planner and the drive controller.',
     game: 'free&world=depot', gameName: 'Free Drive', lesson: 'topics-and-frames',
-    ros: 'Open the live connection to see messages from ROS 2 running on your computer. The guided view uses the same panel that checks whether the bridge is connected.',
+    ros: 'Open the live connection to see messages from the ROS 2 process on your computer. The guided view uses the same panel that checks whether the bridge is connected.',
     evidence: { url: '?view=learn&lesson=topics-and-frames&step=ros2', label: 'Read the ROS 2 frame and recording evidence' },
     question: 'depot-search',
   },
