@@ -1,0 +1,3 @@
+Name:      ghcr.io/gauthamcodes/coco-ros2:4.0.0
+MediaType: application/vnd.docker.distribution.manifest.v2+json
+Digest:    sha256:3ec4ee09be07fa8dc3880991e9387c6a88959f2ebffdce1a1d2f697076d9dffe
