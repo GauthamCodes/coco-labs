@@ -24,6 +24,8 @@ All 12 matched first goals beat their V3 live baselines. The 20 full persona che
 
 The exact PR passed all six checks, and the deployment passed the native suite, deterministic distribution build, Chromium, Firefox and WebKit determinism, and native/Pyodide experiment and algorithm-file parity. The live core archive matched its recorded SHA-256. The one-minute RTX 4050 run recorded 60.19 fps median across 60 one-second windows, with zero WebGL context losses and browser errors. [Exact CI](https://github.com/GauthamCodes/coco-labs/actions/runs/47866772534) · [Play fps](data/release-audit-final/play-fps.json) · [Model hash](data/release-audit-final/live-model.sha256)
 
+The versioned COCO simulation image is `ghcr.io/gauthamcodes/coco-ros2:4.0.0`. Its release workflow builds the tagged source, checks the container and tests a world package and a Studio package before pushing. [Image build and verification](https://github.com/GauthamCodes/coco-labs/actions/runs/47972579837)
+
 Browser build `bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e`. The report compares public-site runs on the laptop. Phone viewports were emulated.
 
 ## First goals
