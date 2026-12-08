@@ -646,8 +646,14 @@ def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
     bad = course.evidence_problems(mods)
     if bad:
         raise SystemExit('course: ' + '; '.join(bad))
+    full_course = course.site_json(mods)
     with open(os.path.join(out, 'course.json'), 'w') as f:
-        f.write(json.dumps(course.site_json(mods), indent=1, sort_keys=True) + '\n')
+        f.write(json.dumps(full_course, indent=1, sort_keys=True) + '\n')
+    predict_dir = os.path.join(out, 'course', 'predict')
+    os.makedirs(predict_dir, exist_ok=True)
+    for lesson_id, preview in course.predict_previews(full_course):
+        with open(os.path.join(predict_dir, lesson_id + '.json'), 'w') as f:
+            f.write(json.dumps(preview, separators=(',', ':')) + '\n')
     # M3.3: the Case Files' text and inventory, refused here on any problem (the
     # evidence check extended to Case Files); their files are copied by build_v2_runs.mjs
     if os.path.isfile(casefiles.INDEX):

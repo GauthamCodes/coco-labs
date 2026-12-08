@@ -53,22 +53,45 @@ function href(p: Record<string, string | null | undefined>): string {
   return `${BASE}?${q.toString()}`;
 }
 
-export function CourseApp({ courseRequest }: { courseRequest: Promise<Course> }) {
+async function courseData(path: string, signal: AbortSignal): Promise<Course> {
+  const response = await fetch(`${BASE}generated/${path}`, { credentials: 'omit', signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+export function CourseApp() {
   const [course, setCourse] = useState<Course | null>(null);
+  const [preview, setPreview] = useState<Course | null>(null);
   const [error, setError] = useState('');
+  const [attempt, retry] = useState(0);
   const [where, setWhere] = useState<Where>(readWhere);
   const [, bump] = useState(0);
   const refresh = useCallback(() => bump((n) => n + 1), []);
-  useEffect(() => { document.title = 'Learn · COCO Lab'; }, []);
   useEffect(() => {
-    let alive = true;
-    courseRequest
-      .then((c: Course) => { if (alive) setCourse(c); })
-      .catch((e) => { if (alive) setError(String((e as Error).message)); });
     const back = () => setWhere(readWhere());
     window.addEventListener('popstate', back);
-    return () => { alive = false; window.removeEventListener('popstate', back); };
-  }, [courseRequest]);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+  useEffect(() => {
+    const request = new AbortController();
+    const { lesson, page, step } = readWhere();
+    const load = async () => {
+      if (!page && step === 'predict' && lesson && /^[a-z0-9-]+$/.test(lesson)) {
+        try {
+          const first = await courseData(`course/predict/${lesson}.json`, request.signal);
+          if (request.signal.aborted) return;
+          setPreview(first);
+          // Give the prediction screen a paint before parsing the whole course.
+          await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        } catch { /* The full course also handles old links and cached builds. */ }
+      }
+      if (!request.signal.aborted) setCourse(await courseData('course.json', request.signal));
+    };
+    void load().catch(() => {
+      if (!request.signal.aborted) setError('The course could not load. Check your connection and try again.');
+    });
+    return () => request.abort();
+  }, [attempt]);
   const go = (p: Record<string, string | null | undefined>) => {
     window.history.pushState(null, '', href(p));
     setWhere(readWhere());
@@ -90,6 +113,10 @@ export function CourseApp({ courseRequest }: { courseRequest: Promise<Course> })
       body = m ? <ModulePage course={course} module={m} go={go} /> : <p role="alert" className="wb-error">No module &ldquo;{where.module}&rdquo;.</p>;
     } else body = <Home course={course} track={where.track} go={go} />;
   }
+  if (!course && preview && !where.page && where.lesson && where.step === 'predict') {
+    const first = findLesson(preview, where.lesson);
+    if (first) body = <LessonPlayer key={first.lesson.id} course={preview} module={first.module} lesson={first.lesson} step={where.step} go={go} onChange={refresh} />;
+  }
   return (
     <main className="wb course" data-testid="course">
       <ModeNav current="learn" evidence="MODEL" />
@@ -100,8 +127,9 @@ export function CourseApp({ courseRequest }: { courseRequest: Promise<Course> })
         <a href={href({ page: 'teacher' })} onClick={(e) => { e.preventDefault(); go({ page: 'teacher' }); }}>Teachers</a>
         <a href={`${BASE}?view=compare&tour=list`}>Guided tours</a>
       </nav>
-      {error && <p role="alert" className="wb-error">{error}</p>}
-      {!course && !error && <p role="status" className="wb-section">Loading the course…</p>}
+      {error && <p className="wb-error"><span role="alert">{error}</span>{' '}
+        <button type="button" onClick={() => { setError(''); retry(n => n + 1); }}>Try again</button></p>}
+      {!body && !error && <section className="wb-section"><h1>Learn robotics</h1><p role="status">Loading the course…</p></section>}
       {body}
     </main>
   );
@@ -220,7 +248,7 @@ function LessonPlayer({ course, module: m, lesson: l, step, go, onChange }: {
   const [last, setLast] = useState<Grade | null>(null);
   const tryEx = course.exercises[l.try];
   const claims = useMemo(() => new Map(m.claims.map((c) => [c.id, c])), [m]);
-  useEffect(() => { if (tryEx && tryEx.type !== 'predict') warmUp(); }, [tryEx]);
+  useEffect(() => { if (step !== 'predict' && tryEx && tryEx.type !== 'predict') warmUp(); }, [step, tryEx]);
   const to = (s: Step) => go({ lesson: l.id, step: s });
   return <article className="wb-section course-lesson" data-testid="lesson" data-lesson={l.id}>
     <PathStep intent="learn" step={`Learn · ${i + 1} of ${STEPS.length} · ${STEP_TITLE[step]}`} />

@@ -14,6 +14,7 @@
 }
 .intent-choices a span:last-child { color: #ffab64; }
 .intent-choices a:is(:hover,:focus-visible) { outline: 2px solid var(--g1-coco); background: #263345; }
+.intent-shortcuts { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .intent-skip { color: #c4d4e8; min-height: 36px; display: inline-flex; align-items: center; }
 .g1-title-top { z-index: 5; }
 @media (max-width: 650px) { .intent-choices { grid-template-columns: repeat(2, 1fr); } }

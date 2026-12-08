@@ -4,14 +4,13 @@ import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { needsRunIds, route } from './landing';
 import { warmModel } from './arena/worker_pool';
-import type { Course } from './course/types';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
 import { applyTheme, isTheme } from './ui/theme';
 import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './ui/style.css';
 import { registerStaticCache } from './offline/register';
-import { initUpdates, workerPathsReady } from './offline/updates';
+import { initUpdates } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
 import { PageError, StageBoundary } from './ui/StageBoundary';
 import { countVisit } from './offline/counter';
@@ -55,31 +54,22 @@ async function display() {
       if (ownGeneration === generation) render(<main><p role="alert">Share link refused: {linkError}</p></main>);
       return;
     }
-    const titles = { title: '', directory: 'All tools', about: 'About', compare: 'Compare',
+    const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', about: 'About', compare: 'Compare',
       workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
       casefiles: 'Recordings', play: 'Play', live: 'Live Stack' };
     const area = titles[destination.app];
     document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { TitleScreen } = await import('./shell/TitleScreen'); node = <TitleScreen />; break; }
+      case 'concepts': { const { ConceptsApp } = await import('./concepts/ConceptsApp'); node = <ConceptsApp />; break; }
       case 'directory': { const { Directory } = await import('./shell/Directory'); node = <Directory />; break; }
       case 'about': { const { AboutPage } = await import('./shell/AboutPage'); node = <AboutPage />; break; }
       case 'compare': { const { CompareWorkspace } = await import('./compare/CompareWorkspace'); node = <CompareWorkspace />; break; }
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
       case 'learnhome': {
-        const course = fetch(`${BASE}generated/course.json`, { credentials: 'omit', cache: 'no-cache' })
-          .then((response): Promise<Course> => {
-            if (!response.ok) throw new Error(`course.json: HTTP ${response.status}`);
-            return response.json();
-          });
-        void course.catch(() => {}); // CourseApp displays the error once its code has loaded.
-        if (params.has('lesson') && typeof Worker !== 'undefined') {
-          void Promise.all([import('./course/grader'), workerPathsReady()])
-            .then(([{ warmUp }]) => warmUp()).catch(() => {});
-        }
         const { CourseApp } = await import('./course/CourseApp');
-        node = <CourseApp courseRequest={course} />;
+        node = <CourseApp />;
         break;
       }
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }

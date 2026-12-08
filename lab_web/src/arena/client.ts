@@ -86,7 +86,7 @@ export class ArenaClient {
           this.tick = d.tick.tick;
           perf.tick(d.stepMs);
           ev.onTick?.(d.tick, d.ranges);
-        } else {
+        } else if (d.type === 'error') {
           ev.onError?.(d.stage, d.message);
           if (d.stage === 'boot') reject(new Error(d.message));
         }

@@ -227,6 +227,19 @@ def site_json(modules) -> Dict:
             'glossary': glossary(), 'max_explain_words': MAX_EXPLAIN_WORDS}
 
 
+def predict_previews(full_course):
+    """The first lesson step, small enough to load ahead of the full course."""
+    for module in full_course['modules']:
+        for lesson in module['lessons']:
+            exercise_id = lesson['predict']
+            yield lesson['id'], {
+                **full_course,
+                'modules': [{**module, 'claims': [], 'lessons': [lesson]}],
+                'exercises': {exercise_id: full_course['exercises'][exercise_id]},
+                'glossary': [],
+            }
+
+
 if __name__ == '__main__':
     ms = load()
     problems = evidence_problems(ms)

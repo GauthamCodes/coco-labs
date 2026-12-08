@@ -24,8 +24,9 @@ describe('R1 routes', () => {
     expect(route('?view=compare', 'arena')).toEqual({ app: 'compare' });
   });
 
-  it('the top bar is Play · Learn · Compare · Workbench (Gautham, 2026-10-31)', () => {
-    expect(MODES.map((m) => m.label)).toEqual(['Play', 'Learn', 'Compare', 'Workbench']);
+  it('adds the Concepts hub and its deep links to the top bar', () => {
+    expect(MODES.map((m) => m.label)).toEqual(['Play', 'Concepts', 'Learn', 'Compare', 'Workbench']);
+    expect(route('?view=concepts&topic=motion', 'arena')).toEqual({ app: 'concepts' });
   });
 
   it('bounds an experiment link like every other encoded field', () => {
