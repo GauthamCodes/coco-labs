@@ -65,3 +65,16 @@
 @media (max-width: 600px) and (orientation: portrait) {
   .concept-exhibit, .concept-more { grid-template-columns: 1fr; }
 }
+.concept-draggable { touch-action: none; cursor: grab; }
+.concept-draggable:active { cursor: grabbing; }
+.concept-room .concept-obstacle-marker { fill: var(--concept-estimate); stroke: var(--concept-background); }
+.concept-candidates .concept-trace { stroke-width: .012; opacity: .5; }
+.concept-candidates .candidate { stroke: #79b7ed; }
+.concept-candidates .rejected { stroke: #ff9b88; }
+.concept-room .concept-grip-window { fill: var(--concept-estimate); opacity: .5; }
+.concept-room .concept-grip-item { fill: #acd4ea; }
+.concept-item-base { stroke: #8499b3; stroke-width: .005; }
+.concept-grip-path { fill: none; stroke: var(--concept-truth); stroke-width: .006; }
+.concept-room .concept-outline { fill: none; stroke: var(--concept-estimate); stroke-width: .075; }
+.concept-room .concept-forklift rect { fill: #db8c81; }
+.concept-room .concept-forklift.held rect { fill: #ffcb58; }

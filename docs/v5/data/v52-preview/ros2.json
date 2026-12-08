@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "topics": [
+    "/scan",
+    "/odom",
+    "/tf",
+    "/tf_static",
+    "/map",
+    "/plan"
+  ],
+  "frames": "Frames received over TF · test_base, test_laser, test_map, test_odom",
+  "status": "read-only",
+  "fixture": "ROS 2 Jazzy publisher through Foxglove Bridge"
+}

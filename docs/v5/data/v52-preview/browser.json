@@ -1,0 +1,103 @@
+{
+  "site": "http://127.0.0.1:4242/coco-labs/",
+  "results": [
+    {
+      "device": "desktop",
+      "topic": "control",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "This test mass overshot the one-metre target by 0.00 m.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "dynamic",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "The full run had 22 ticks with contact, 0 ticks with a forklift stopped and 0 new routes.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "exploration",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "53 of 160 squares scanned. The next route ends beside unknown space.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "grasping",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "The object sits outside the gripper window.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "maps",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "160 squares add a cost in this view. Each square is half a metre wide.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "multirobot",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "Every robot reached its goal.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "ros2",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "TF tells the robot where one frame is relative to another. A laser hit only lands in the right place on the map if its frame can be connected to the map frame.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "control",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "This test mass overshot the one-metre target by 0.00 m.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "dynamic",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "The full run had 22 ticks with contact, 0 ticks with a forklift stopped and 0 new routes.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "exploration",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "53 of 160 squares scanned. The next route ends beside unknown space.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "grasping",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "The object sits outside the gripper window.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "maps",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "160 squares add a cost in this view. Each square is half a metre wide.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "multirobot",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "Every robot reached its goal.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "ros2",
+      "build": "cd984098cf609d0306c3f62e5ac939a61369a54fb38e3b41b6c6431842a6f1de",
+      "comparison": "TF tells the robot where one frame is relative to another. A laser hit only lands in the right place on the map if its frame can be connected to the map frame.",
+      "pass": true
+    }
+  ]
+}
