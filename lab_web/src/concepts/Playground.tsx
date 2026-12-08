@@ -10,7 +10,7 @@ const BASE = import.meta.env.BASE_URL;
 const two = (n: number) => n.toFixed(2);
 const same = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
 
-function Playground<K extends Concept>({ kind, children }: { kind: K; children: (
+export function Playground<K extends Concept>({ kind, children }: { kind: K; children: (
   options: Inputs<K>, set: Dispatch<SetStateAction<Inputs<K>>>, data: Frames[K] | undefined, ready: boolean
 ) => ReactNode }) {
   const [options, setOptions] = useState(() => readSetup(kind) as Inputs<K>);
@@ -42,9 +42,9 @@ function Playground<K extends Concept>({ kind, children }: { kind: K; children: 
       <section>
         <h2>Try it next</h2>
         <ul>
-          <li><a href={`${BASE}?view=play&game=${topic.game}`}>Play {topic.gameName}</a></li>
+          <li><a href={`${BASE}${topic.gamePath ?? `?view=play&game=${topic.game}`}`}>Play {topic.gameName}</a></li>
           <li><a href={`${BASE}?view=learn&lesson=${topic.lesson}`}>Open the lesson</a></li>
-          <li><a href={`${BASE}?view=workbench&intent=research&question=${topic.question}`}>Run a related experiment</a></li>
+          <li><a href={`${BASE}${topic.experiment ?? `?view=workbench&intent=research&question=${topic.question}`}`}>Run a related experiment</a></li>
         </ul>
       </section>
       <section>
@@ -56,7 +56,7 @@ function Playground<K extends Concept>({ kind, children }: { kind: K; children: 
   </>;
 }
 
-function Slider({ label, value, min, max, step, display, set }: {
+export function Slider({ label, value, min, max, step, display, set }: {
   label: string; value: number; min: number; max: number; step: number; display: string; set: (n: number) => void;
 }) {
   return <label className="concept-slider">
@@ -66,25 +66,25 @@ function Slider({ label, value, min, max, step, display, set }: {
   </label>;
 }
 
-function Room({ label, children }: { label: string; children: ReactNode }) {
-  return <svg role="img" aria-label={label} viewBox="0 0 8 5" className="concept-room">
+export function Room({ label, children, viewBox = '0 0 8 5' }: { label: string; children: ReactNode; viewBox?: string }) {
+  return <svg role="img" aria-label={label} viewBox={viewBox} className="concept-room">
     <g transform="translate(0 5) scale(1 -1)">{children}</g>
   </svg>;
 }
 
-function Walls({ walls }: { walls: Rect[] }) {
+export function Walls({ walls }: { walls: Rect[] }) {
   return <g className="concept-walls">{walls.map(([x, y, w, h]) =>
     <rect key={`${x},${y}`} x={x} y={y} width={w} height={h} />
   )}</g>;
 }
 
-function Robot({ pose: [x, y, heading], color }: { pose: Pose; color: string }) {
+export function Robot({ pose: [x, y, heading], color }: { pose: Pose; color: string }) {
   return <g transform={`translate(${x} ${y}) rotate(${heading * 180 / Math.PI})`} className={color}>
     <circle r=".115" /><path d="M 0 0 L .29 0" />
   </g>;
 }
 
-function Trace({ points, color }: { points: (Pose | Point)[]; color: string }) {
+export function Trace({ points, color }: { points: (Pose | Point)[]; color: string }) {
   return <polyline points={points.map(([x, y]) => `${x},${y}`).join(' ')} className={`concept-trace ${color}`} />;
 }
 

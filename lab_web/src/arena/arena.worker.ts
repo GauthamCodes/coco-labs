@@ -305,7 +305,7 @@ async function experiment(req: Extract<ToWorker, { type: 'experiment' }>) {
 }
 
 let conceptRunner: { run_concept: (kind: string, options: string, spec: string) => string } | undefined;
-let conceptSpec: string | undefined;
+const conceptSpecs = new Map<string, string>();
 async function runConcept(req: ConceptRequest) {
   try {
     if (!booted) await boot({ type: 'warm', assetsBase: req.assetsBase, pyodideBase: req.pyodideBase,
@@ -317,13 +317,19 @@ async function runConcept(req: ConceptRequest) {
       conceptRunner = booted.py.pyimport('concept_glue') as unknown as typeof conceptRunner;
     }
     if (req.kind === 'localisation') await loadPack('localise');
+    if (req.kind === 'maps' || req.kind === 'exploration') await loadPack('map');
+    if (req.kind === 'dynamic' || req.kind === 'grasping') await loadPack('game');
+    if (req.kind === 'multirobot') await loadPack('experiments');
+    if (req.kind === 'control') await loadPack('move');
     if (req.kind === 'planning' && ['theta', 'rrt'].includes(JSON.parse(req.options).algorithm)) await loadPack('experiments');
-    if (!conceptSpec && (req.kind === 'motion' || req.kind === 'sensing')) {
-      const response = await fetch(`${req.assetsBase}arena/${SPEC_FILES.v1}`, { credentials: 'omit' });
+    const filename = ['motion', 'sensing'].includes(req.kind) ? SPEC_FILES.v1
+      : ['dynamic', 'grasping', 'multirobot'].includes(req.kind) ? SPEC_FILES.depot : undefined;
+    if (filename && !conceptSpecs.has(filename)) {
+      const response = await fetch(`${req.assetsBase}arena/${filename}`, { credentials: 'omit' });
       if (!response.ok) throw new Error(`Robot settings could not load (HTTP ${response.status})`);
-      conceptSpec = await response.text();
+      conceptSpecs.set(filename, await response.text());
     }
-    const result = conceptRunner!.run_concept(req.kind, req.options, conceptSpec ?? '{}');
+    const result = conceptRunner!.run_concept(req.kind, req.options, filename ? conceptSpecs.get(filename)! : '{}');
     post({ type: 'concept_done', id: req.id, result });
   } catch (error) {
     post({ type: 'concept_done', id: req.id, error: error instanceof Error ? error.message : String(error) });

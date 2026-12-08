@@ -8,6 +8,7 @@
  * Learn and the frozen v1 build.
  */
 
+import { RosGuide } from '../concepts/RosGuide';
 import { PathStep } from '../shell/PathStep';
 import { intentHref } from '../shell/intent';
 import { useEffect, useState } from 'react';
@@ -22,8 +23,13 @@ export function LiveApp() {
   const [liveText, setLiveText] = useState('Live Stack (simulated) — local');
   // V3 (re-audit R-P0-2): the badge says what this page shows: your own container (LIVE) or the scheduled demo (REMOTE)
   const [local, setLocal] = useState(true);
-  const external = new URLSearchParams(window.location.search).get('robot') === 'external';
-  if (external) return <div className="app"><ModeNav current="about" evidence="LIVE" /><ExternalRobot /></div>;
+  const query = new URLSearchParams(window.location.search);
+  const external = query.get('robot') === 'external';
+  const guided = query.get('guide') === 'ros2';
+  if (external) return <div className="app"><ModeNav current="about" evidence="LIVE" />
+    {guided && <RosGuide live />}
+    <ExternalRobot />
+  </div>;
   return (
     <div className="app">
       {/* V3 (audit A-P1-9): the site's one top bar; this page is About's "Live Stack" */}
@@ -36,6 +42,7 @@ export function LiveApp() {
         <a href={`${import.meta.env.BASE_URL}?view=live&robot=external`}>Connect my ROS 2 robot</a>
         <a href={intentHref('develop')}>Test a Python algorithm instead</a>
       </PathStep>
+      {guided && <RosGuide live />}
       <LiveView onLabel={setLiveText} onLocal={setLocal} />
     </div>
   );
