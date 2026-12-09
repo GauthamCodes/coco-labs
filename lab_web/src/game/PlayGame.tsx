@@ -828,8 +828,8 @@ export function PlayGame(p: PlayProps) {
         : p.game === 'fetch_rush'
         ? fr ? <><span>DELIVER {fr.deliveries}/{fr.orders}</span><span className="sep">·</span><span className={`num${fr.seconds - fr.t < 30 ? ' low' : ''}`}>⏱ {fmt(fr.seconds - fr.t)}</span>{fr.contacts > 0 && <><span className="sep">·</span><span className="num">✖ {fr.contacts}</span></>}</> : <span>FETCH RUSH</span>
         : <><span>{guidedPlay ? 'You are here · Free Drive' : 'FREE DRIVE'}</span><span className="sep">·</span><span>{p.custom ? String(p.custom.spec.title ?? 'EDITOR LEVEL').toUpperCase() : p.world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}</span></>}</div>
+      <HelpButton area="play" className="g1-icon g1-glass g1-drive-help" beforeOpen={() => { if (!p.paused && !liveOn) p.onPause(); }} />
       <div className="g1-top-right">
-        <HelpButton area="play" className="g1-icon g1-glass" beforeOpen={() => { if (!p.paused && !liveOn) p.onPause(); }} />
         <button className="g1-icon g1-glass" data-testid="g1-pause" aria-label="Pause (Esc)" onClick={p.onPause}><Pause size={20} />{desktop && <kbd>ESC</kbd>}</button>
         {p.game === 'free' && <button className={`g1-icon g1-glass ${liveOn ? 'is-on' : ''}`} data-testid="r5-live-button" aria-pressed={liveOn} aria-label={liveOn ? 'ROS 2: LIVE (connected)' : 'Connect to ROS 2 (LIVE)'} onClick={() => setLiveSheet((x) => !x)}><Plug size={20} /></button>}
         <button className={`g1-icon g1-glass ${panels ? 'is-on' : ''}`} data-testid="g2-panels-button" aria-pressed={panels} aria-label="ROS 2 panels (P): displays, graph, topic echo, plot (model)" onClick={() => setPanels((x) => !x)}><Network size={20} />{desktop && <kbd>P</kbd>}</button>

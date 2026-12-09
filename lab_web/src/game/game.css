@@ -52,6 +52,7 @@
 .g1-pill .low { color: var(--g1-danger); }
 .g1-top-right { position: absolute; right: calc(12px * var(--g1-s)); top: calc(12px * var(--g1-s)); display: flex; gap: calc(8px * var(--g1-s)); }
 .g1-icon { width: calc(44px * var(--g1-s)); height: calc(44px * var(--g1-s)); border-radius: calc(12px * var(--g1-s)); display: grid; place-items: center; padding: 0; position: relative; }
+.g1-icon.g1-drive-help { position: absolute; left: calc(132px * var(--g1-s)); top: calc(12px * var(--g1-s)); }
 .g1-icon.is-on { box-shadow: 0 0 0 2px var(--g1-sensor) inset; color: var(--g1-sensor); }
 /* G2.9: key hints on a dark pill (they faded on light floors and SIM's old light map) */
 .g1-icon kbd, .g2-view kbd { position: absolute; bottom: -15px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; text-align: center;
