@@ -23,7 +23,7 @@ Run this from the COCO Lab repository with GitHub CLI authenticated and the brow
 ./scripts/rollback_pages.sh FULL_MERGE_SHA
 ```
 
-The command checks the target against main and the last successful manual Pages deploy. It starts a smoke browser, writes a merge revert with `git revert -m 1`, merges the revert PR, dispatches Pages, and runs the live smoke test against the restored site. It prints the directory holding the smoke output. If the smoke test fails again, retain the reports and stop for Gautham.
+The command checks the target against main and the last successful manual Pages deploy. It opens a smoke tab when the site is reachable, writes a merge revert with `git revert -m 1`, merges the revert PR, dispatches Pages, and runs the live smoke test against the restored site. If the old build is unreachable, it runs the fresh-tab smoke after redeploying. It prints the directory holding the smoke output. If the smoke test fails again, retain the reports and stop for Gautham.
 
 ## Daily check
 
