@@ -19,7 +19,11 @@ try {
     try {
       await page.goto(site);
       const routes = ['play', 'concepts', 'learn', 'research', 'connect'];
-      for (const route of routes) assert.equal(await page.getByTestId('intent-' + route).count(), 1);
+      for (const route of routes) {
+        const card = page.getByTestId('intent-' + route);
+        await card.waitFor();
+        assert.equal(await card.count(), 1);
+      }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       const hero = page.locator('.home-demo video');
       await hero.waitFor();
