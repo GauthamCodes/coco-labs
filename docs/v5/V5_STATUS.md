@@ -54,3 +54,9 @@ The candidate adds an offline manifest and cache, recovery for missing WebGL, We
 The initial preview passed ten-route checks in Chromium 156.0.8078.4, Firefox 157.0 and WebKit 27.2. Chromium passed the installability check and opened Play, Concepts and Learn offline after one visit. The automated accessibility checks reported no violations across ten routes. Native Safari and physical Android checks remain open. [Browser support](SUPPORT.md)
 
 [PR #74](https://github.com/GauthamCodes/coco-labs/pull/74) is open. Its [public GitHub Pages preview](https://gauthamcodes.github.io/coco-labs-staging/pr-74/) served the expected source SHA and concept metadata. Production browser and performance checks, daily smoke execution and live deployment are open.
+
+The [public staging deploy](https://github.com/GauthamCodes/coco-labs-staging/actions/runs/48329194084) published both PR paths. The [preview production browser run](data/v54-preview/browsers.json) passed across three engines, and [update isolation](data/v54-preview/update-isolation.json) passed all nine checks. These are preview checks. [Home and compact Play staging evidence](data/v53-staging/)
+
+## V5.5 · Preparation
+
+[The usability kit](HUMAN_TEST_KIT.html) has five tasks for a 15-minute session. Chromium printed the script and separate results sheet on two pages in both A4 and Letter. [The landscape feedback check](data/v55-preview/feedback.json) verified each response stays in its browser profile, survives reload and can be downloaded with the saved notes. The human sessions, independent live audit, final timings, refreshed live media and release are open.
