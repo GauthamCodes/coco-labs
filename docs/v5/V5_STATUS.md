@@ -45,6 +45,16 @@ V5.2’s seven live landscape checks reached a first comparison in 4.451–14.60
 
 The [local home check](data/v53-preview/browser.json) passed on desktop and emulated landscape and portrait. It checked the five starts, real 10-second clip, reduced motion, glossary, saved tour, keyboard dismissal and graded first lesson. The [hero capture](data/v53-hero/capture.json) records the live V4 build and model poses. Full-site wording review and measured V5.3 live timing remain open.
 
+[PR #73](https://github.com/GauthamCodes/coco-labs/pull/73) remains open. The hosted chase-camera check passed all 80 poses after Play help moved away from the compact landscape objective. Its separate Sim layout check found an overlap with the Sim caption. The latest head gives those two elements separate space. The recheck passed all 80 poses and four SIM layouts across desktop and three emulated landscape sizes. It also passed all three home checks on public staging. The exact-head gate and production live smoke remain open.
+
+## V5.4 · Production preview
+
+The candidate adds an offline manifest and cache, recovery for missing WebGL, WebAssembly and workers, site privacy and credits, an editable GitHub issue preview, public share pages, a sitemap, and a daily Pages smoke workflow. The existing build-hash service-worker safeguards stay in place. The [release runbook](../RELEASING.md) documents the rollback command and the public, no-cost staging repository.
+
+The initial preview passed ten-route checks in Chromium 156.0.8078.4, Firefox 157.0 and WebKit 27.2. Chromium passed the installability check and opened Play, Concepts and Learn offline after one visit. The automated accessibility checks reported no violations across ten routes. Native Safari and physical Android checks remain open. [Browser support](SUPPORT.md)
+
+[PR #74](https://github.com/GauthamCodes/coco-labs/pull/74) is open. Its [public GitHub Pages preview](https://gauthamcodes.github.io/coco-labs-staging/pr-74/) served the expected source SHA and concept metadata. Production browser and performance checks, daily smoke execution and live deployment are open.
+
 ## Resume from this checkpoint
 
 [Claude handoff](V5_HANDOFF.md) records the two open PRs, the legacy browser test fix, how to resume the merge and deploy gates, and the V5.5 branch.

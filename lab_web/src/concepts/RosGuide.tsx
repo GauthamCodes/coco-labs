@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useState } from 'react';
+import { conceptPath } from '../publicPages';
 
 const BASE = import.meta.env.BASE_URL;
 const STEPS = [
@@ -27,7 +28,7 @@ export function RosGuide({ live = false }: { live?: boolean }) {
   const [share, setShare] = useState(false);
   const item = STEPS.find(value => value.id === step) ?? STEPS[0];
   const jump = (query: string) => `${BASE}?${query}&message=${step}`;
-  const setup = new URL(jump('view=concepts&topic=ros2'), window.location.href).href;
+  const setup = new URL(conceptPath('ros2') + '?message=' + step, window.location.href).href;
   return <section className={live ? 'wb-section' : 'concepts-lead'} aria-label="ROS 2 message guide">
     {!live && <a href={`${BASE}?view=concepts`}>← All concepts</a>}
     {live ? <h2>Follow the ROS 2 messages</h2> : <h1>How do the parts of a ROS 2 robot talk to each other?</h1>}

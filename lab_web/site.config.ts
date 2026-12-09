@@ -14,6 +14,7 @@
  * worker must name exactly the same CDN directory (a test asserts it).
  */
 export const DEFAULT_BASE = '/coco-labs/';
+export const STAGING_BASE = '/coco-labs-staging/';
 
 /**
  * What the BARE URL opens: the Arena (M1.10) or the v1 labs. A build-time

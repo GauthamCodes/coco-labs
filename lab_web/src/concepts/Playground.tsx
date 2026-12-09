@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { conceptPath } from '../publicPages';
 import { GlossaryText } from '../shell/GlossaryText';
 import { CONCEPTS } from './content';
 import { ALGOS, DEFAULTS, GRID, type Concept, type Frames, type Inputs, type Point, type Pose, type Rect } from './model';
@@ -19,7 +20,7 @@ export function Playground<K extends Concept>({ kind, children }: { kind: K; chi
   const [share, setShare] = useState(false);
   const { data, ready, error, retry } = useConcept(kind, options);
   const topic = CONCEPTS[kind];
-  const link = new URL(BASE, window.location.href);
+  const link = new URL(conceptPath(kind), window.location.href);
   link.search = new URLSearchParams({ view: 'concepts', topic: kind, setup: JSON.stringify(options) }).toString();
   return <>
     <header className="concepts-lead">

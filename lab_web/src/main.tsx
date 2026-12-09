@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { entryRoute, publicPageFor } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { warmModel } from './arena/worker_pool';
+import { AccessibleEntry } from './shell/AccessibleEntry';
+import { AppFooter } from './shell/AppFooter';
 import { GlobalHelp } from './shell/help';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
@@ -13,25 +16,26 @@ import './ui/style.css';
 import { registerStaticCache } from './offline/register';
 import { initUpdates } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
-import { PageError, StageBoundary } from './ui/StageBoundary';
-import { countVisit } from './offline/counter';
-import { VISIT_COUNTER_ID } from '../site.config';
+import { BrowserModelFallback, PageError, StageBoundary } from './ui/StageBoundary';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/manrope';
 applyTheme();
 const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page
-const render = (node: ReactNode) => root.render(<StrictMode><Fragment key={window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}>{node}</StageBoundary></Fragment><GlobalSettings /><GlobalHelp /><UpdateNotice /></StrictMode>);
+const render = (node: ReactNode, footer = true) => root.render(<StrictMode><Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}><AccessibleEntry />{node}{footer && <AppFooter />}</StageBoundary></Fragment><GlobalSettings /><GlobalHelp /><UpdateNotice /></StrictMode>);
 let generation = 0;
 async function display() {
   const ownGeneration = ++generation;
-  const search = window.location.search, params = new URLSearchParams(search);
+  const params = entryRoute(window.location);
+  const search = params.size ? '?' + params.toString() : '';
   const requestedTheme = params.get('theme');
   if (isTheme(requestedTheme)) applyTheme(requestedTheme);
   const reference = params.get('reference');
   let node: ReactNode;
+  let footer = true;
   if (['title', 'play', 'compare'].includes(reference ?? '') && !['run', 'replay', 'casefile', 'play', 'c', 'l', 's', 'z'].some(key => params.has(key))) {
+    footer = false;
     const { ReferenceScreens } = await import('./ui/reference/ReferenceScreens'); node = <ReferenceScreens />;
   } else {
     let ids: Set<string> | null = null;
@@ -55,13 +59,19 @@ async function display() {
       if (ownGeneration === generation) render(<main><p role="alert">Share link refused: {linkError}</p></main>);
       return;
     }
-    const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', help: 'Help and glossary', about: 'About', compare: 'Compare',
+    const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', help: 'Help and glossary', privacy: 'Privacy', licences: 'Licences and credits', about: 'About', compare: 'Compare',
       workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
       casefiles: 'Recordings', play: 'Play', live: 'Live Stack' };
-    const area = titles[destination.app];
+    const currentPage = publicPageFor(location.pathname);
+    const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
+      ? currentPage.title
+      : undefined;
+    const area = staticTitle ?? titles[destination.app];
     document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { TitleScreen } = await import('./shell/TitleScreen'); node = <TitleScreen />; break; }
+      case 'privacy': { const { PrivacyPage } = await import('./shell/TrustPages'); node = <PrivacyPage />; break; }
+      case 'licences': { const { LicencesPage } = await import('./shell/TrustPages'); node = <LicencesPage />; break; }
       case 'help': { const { HelpPage } = await import('./shell/HelpPage'); node = <HelpPage />; break; }
       case 'concepts': { const { ConceptsApp } = await import('./concepts/ConceptsApp'); node = <ConceptsApp />; break; }
       case 'directory': { const { Directory } = await import('./shell/Directory'); node = <Directory />; break; }
@@ -78,6 +88,8 @@ async function display() {
       case 'learn': { const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
       case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }
       case 'play': {
+        if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <BrowserModelFallback />; break; }
+        footer = false;
         // G1: the game shell owns ?view=play; every M5 challenge link (c, l, s, z, list) keeps M5's Play
         if (['c', 'l', 's', 'z', 'list'].some((key) => params.has(key))) { const { PlayApp } = await import('./play/PlayApp'); node = <PlayApp />; }
         else {
@@ -91,9 +103,9 @@ async function display() {
       case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }
     }
   }
-  if (ownGeneration === generation) render(node);
+  if (ownGeneration === generation) render(node, footer);
 }
-const show = () => void display().catch(error => render(<main><p role="alert">Could not open COCO Lab: {String(error)}</p></main>));
+const show = () => void display().catch(error => render(<PageError error={error instanceof Error ? error : new Error(String(error))} />));
 window.addEventListener('popstate', show);
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -106,5 +118,4 @@ document.addEventListener('click', event => {
 });
 initUpdates();
 registerStaticCache();
-countVisit(VISIT_COUNTER_ID);
 show();

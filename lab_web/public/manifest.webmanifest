@@ -3,10 +3,10 @@
  "name": "COCO Lab",
  "short_name": "COCO",
  "description": "Drive, compare robot computations and explore recorded runs.",
- "start_url": "./?view=arena",
+ "start_url": "./",
  "scope": "./",
- "display": "fullscreen",
- "orientation": "landscape",
+ "display": "standalone",
+ "orientation": "any",
  "background_color": "#10171d",
  "theme_color": "#10171d",
  "icons": [

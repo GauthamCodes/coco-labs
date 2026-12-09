@@ -1,0 +1,58 @@
+name: Daily live smoke
+on:
+  schedule:
+    - cron: '23 02 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coco-live-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: lab_web/.nvmrc
+          cache: npm
+          cache-dependency-path: lab_web/package-lock.json
+      - name: Check the live site
+        working-directory: lab_web
+        run: |
+          npm ci
+          npx playwright install chromium
+          node tools/r3/live_smoke.mjs https://gauthamcodes.github.io/coco-labs/ "$RUNNER_TEMP/live-smoke"
+      - name: Keep the smoke report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-smoke
+          path: ${{ runner.temp }}/live-smoke
+          if-no-files-found: ignore
+
+  file-issue:
+    permissions:
+      issues: write
+    needs: smoke
+    if: failure() && needs.smoke.result == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Daily live smoke failed'
+          existing=$(gh issue list --repo "$REPOSITORY" --state open --search "in:title $title" --json number,title --jq '.[] | select(.title == "Daily live smoke failed") | .number' | head -1)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$REPOSITORY" --body "The smoke check failed again. $RUN_URL"
+          else
+            gh issue create --repo "$REPOSITORY" --title "$title" --body "The live smoke test failed. Open the Actions run and its smoke artifact for the failed check. $RUN_URL"
+          fi

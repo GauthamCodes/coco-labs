@@ -1,5 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+import { entryRoute } from '../publicPages';
 import { ModeNav } from '../ui/ModeNav';
 import { CONCEPTS } from './content';
 import type { Concept } from './model';
@@ -18,7 +19,7 @@ const PLAYGROUNDS = {
 };
 
 export function ConceptsApp() {
-  const topic = new URLSearchParams(window.location.search).get('topic') ?? '';
+  const topic = entryRoute(window.location).get('topic') ?? '';
   const Playground = Object.hasOwn(PLAYGROUNDS, topic) ? PLAYGROUNDS[topic as Concept] : null;
   return <main className="wb concepts">
     <ModeNav current="concepts" evidence="MODEL" />

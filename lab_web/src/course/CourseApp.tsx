@@ -138,7 +138,7 @@ export function CourseApp() {
 // -- home ----------------------------------------------------------------------------------------
 
 function Stars({ n, label }: { n: number; label?: string }) {
-  return <span className="course-stars" aria-label={`${n} of 3 stars${label ? ` · ${label}` : ''}`} title={`${n} of 3 stars`}>
+  return <span className="course-stars" role="img" aria-label={`${n} of 3 stars${label ? ` · ${label}` : ''}`} title={`${n} of 3 stars`}>
     {[1, 2, 3].map((i) => <span key={i} aria-hidden="true" className={i <= n ? 'on' : ''}>{i <= n ? '★' : '☆'}</span>)}
   </span>;
 }

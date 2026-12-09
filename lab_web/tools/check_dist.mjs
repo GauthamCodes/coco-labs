@@ -17,6 +17,7 @@
  */
 
 import { createHash } from 'node:crypto';
+import { imageFor } from './build_public_pages.mjs';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -74,10 +75,17 @@ const walk = (d) => readdirSync(d).sort().flatMap((n) => {
 });
 const files = walk(dist);
 
+const publicPages = JSON.parse(readFileSync(join(here, 'public_pages.json'), 'utf8'));
+const publicBase = siteConfig.match(/DEFAULT_BASE = '([^']+)'/)[1];
+const publicOrigin = 'https://gauthamcodes.github.io';
+const publicMetadata = new Set(publicPages.flatMap(page => [
+  publicOrigin + publicBase + (page.path ? page.path + '/' : ''),
+  publicOrigin + publicBase + 'social/' + imageFor(page),
+]));
 // 1 + 2: index.html
 const html = readFileSync(join(dist, 'index.html'), 'utf-8');
 for (const m of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
-  if (!(m[1].startsWith(base) || m[1].startsWith('data:'))) failures.push(`index.html: ${m[1]} is not under ${base}`);
+  if (!(m[1].startsWith(base) || m[1].startsWith('data:') || (m[0].startsWith(' href=') && publicMetadata.has(m[1])))) failures.push(`index.html: ${m[1]} is not under ${base}`);
 }
 const csp = html.match(/Content-Security-Policy"\s+content="([^"]+)"/)?.[1] ?? '';
 if (!csp.includes(`script-src 'self' 'wasm-unsafe-eval' ${pyodide};`)) failures.push(`CSP does not pin ${pyodide}: ${csp}`);
@@ -144,6 +152,7 @@ for (const f of files) {
       // by a visitor, never requested): its origin, joined to the base path at run time; About only
       (f.includes('AboutPage-') && /^https:\/\/gauthamcodes\.github\.io(\$\{\w+\})?$/.test(url)) ||
       // the configured remote session's probe origin, named in the CSP
+      (f.endsWith('index.html') && publicMetadata.has(url)) ||
       (remoteHttps !== null && f.endsWith('index.html') && url.replace(/;$/, '') === remoteHttps) ||
       // a local stack's /healthz origin, named in the CSP (checked above)
       (f.endsWith('index.html') && localHttp.includes(url.replace(/;$/, ''))) ||
