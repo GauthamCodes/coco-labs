@@ -1,66 +1,71 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Info, Settings } from 'lucide-react';
-import { StageBoundary, WebGLHelp } from '../ui/StageBoundary';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, BookOpen, FlaskConical, Gamepad2, Network, Shapes } from 'lucide-react';
+import { Term } from './GlossaryText';
+import { ModeNav } from '../ui/ModeNav';
 import { warmModel } from '../arena/worker_pool';
-import { INTENTS, intentHref, type Intent } from './intent';
-import { openSettings } from './settings_events';
-import '../game/fonts.css';
-import '../game/game.css';
-import './title_doors.css';
+import { reducedMotion } from '../prefs';
+import { intentHref } from './intent';
+import './home.css';
+
 const BASE = import.meta.env.BASE_URL;
-const HeroStage = lazy(() => import('../game/HeroStage').then(({ HeroStage }) => ({ default: HeroStage })));
+const STARTS = [
+  { id: 'play', name: 'Play', hint: 'Drive a robot and try a challenge.', href: intentHref('play'), Icon: Gamepad2 },
+  { id: 'concepts', name: 'Explore concepts', hint: 'Change one thing and see what happens.', href: BASE + '?view=concepts', Icon: Shapes },
+  { id: 'learn', name: 'Learn', hint: 'Make a prediction, then test it.', href: intentHref('learn'), Icon: BookOpen },
+  { id: 'research', name: 'Research', hint: 'Ask a question and run an experiment.', href: intentHref('research'), Icon: FlaskConical },
+  { id: 'connect', name: 'Connect ROS 2', hint: 'See messages from your robot or simulator.', href: intentHref('develop', '?view=live'), Icon: Network },
+] as const;
+
+function RobotClip() {
+  const clip = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
+  const auto = useRef(false);
+  function tryPlay() { void clip.current?.play().catch(() => {}); }
+  useEffect(() => {
+    if (reducedMotion() || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    // The navigation and poster paint without a movie download.
+    const id = window.setTimeout(() => {
+      if (!auto.current && !document.hidden) { auto.current = true; tryPlay(); }
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
+  return <figure className="home-demo">
+    <video ref={clip} muted playsInline preload="none" width="720" height="406" poster={BASE + 'hero/robot.webp'} aria-label="COCO drives into the Depot and turns across the floor"
+      onPlay={() => { setPlaying(true); setStarted(true); }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}>
+      <source src={BASE + 'hero/robot.mp4'} type="video/mp4" />
+    </video>
+    <figcaption><span><b>MODEL</b> · COCO driving in the Depot</span>
+      <button type="button" onClick={() => {
+        auto.current = true;
+        if (playing) clip.current?.pause();
+        else tryPlay();
+      }}>{playing ? 'Pause clip' : started ? 'Play clip' : 'Watch 10 seconds'}</button></figcaption>
+  </figure>;
+}
 
 export function TitleScreen() {
-  const [ready, setReady] = useState(false);
-  const [info, setInfo] = useState(false);
-  useEffect(() => { document.title = 'COCO Lab'; }, []);
-  // V3 (audit A-P2-2): Escape closes "What is real here"
-  useEffect(() => {
-    if (!info) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setInfo(false); };
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [info]);
-  return <main className="g1" data-testid="title" data-g1="title" data-ready={ready ? 'true' : 'false'} style={{ touchAction: 'manipulation' }}>
-    {/* no WebGL: the title stays usable (every door below is a link) on a plain background */}
-    <StageBoundary onError={() => setReady(true)} fallback={() => <div className="g1-canvas" data-testid="title-no-3d">
-      <div className="g1-sheet g1-glass" role="note" style={{ top: 'calc(64px + env(safe-area-inset-top))' }}>
-        <h3>3D IS OFF IN THIS BROWSER RIGHT NOW</h3>
-        <p>The browser did not give this page WebGL, so the Depot is not drawn. Play and Compare need it.</p>
-        <WebGLHelp />
+  return <main className="product-home" data-testid="title" data-ready="true">
+    <ModeNav current="home" />
+    <header className="home-intro">
+      <div>
+        <h1>Find out how robots work.</h1>
+        <p>Drive a robot, explore what it can see and test your ideas. See how the results compare with <Term term="ROS 2">ROS 2</Term>.</p>
       </div>
-    </div>}><Suspense fallback={null}><HeroStage onReady={() => setReady(true)} /></Suspense></StageBoundary>
-    <div className="g1-title-top">
-      <button className="g1-icon g1-glass" aria-label="Settings" onClick={openSettings}><Settings size={20} /></button>
-      <button className="g1-icon g1-glass" aria-label="What is real here" aria-expanded={info} onClick={() => setInfo((x) => !x)}><Info size={20} /></button>
-      <a className="g1-icon g1-glass" href={`${BASE}?view=about`} aria-label="About COCO Lab" style={{ color: 'inherit', fontWeight: 700, textDecoration: 'none' }}>?</a>
-    </div>
-    {info && <div className="g1-sheet g1-glass" role="note" style={{ top: 'calc(64px + env(safe-area-inset-top))' }}>
-      <h3>What am I seeing?</h3>
-      <p><b>MODEL</b> · Your browser models how COCO moves. The model does not run ROS 2.</p>
-      <p><b>STACK</b> · A recording of ROS 2 driving COCO in Gazebo, a simulation of the warehouse.</p>
-      <p><b>LIVE</b> · ROS 2 driving the simulated COCO on your computer right now.</p>
-      <a href={`${BASE}?view=about`}>See all evidence labels</a>
-    </div>}
-    <div className="g1-title-bottom intent-home">
-      <div className="g1-title-copy">
-        <div className="g1-logo" aria-label="COCO Lab">COCO<span>·</span>LAB</div>
-        <p className="g1-tag">Explore how robots find their way. Test ideas in your browser and check them against ROS 2.</p>
-        <h1>What do you want to do?</h1>
-      </div>
-      <nav className="intent-choices" aria-label="Choose your goal">
-        {(Object.keys(INTENTS) as Intent[]).map((intent) =>
-          <a key={intent} href={intentHref(intent)} data-testid={`intent-${intent}`}
-            onPointerEnter={intent === 'play' && typeof Worker !== 'undefined' ? () => void warmModel() : undefined}>
-            <span>{INTENTS[intent].label}</span><span aria-hidden="true">↗</span>
-          </a>)}
-      </nav>
-      <div className="intent-shortcuts">
-        <a className="intent-skip" href={`${BASE}?view=concepts`}>Explore robotics concepts</a>
-        <a className="intent-skip" href={`${BASE}?view=directory`}>Skip to everything</a>
-      </div>
-    </div>
+      <RobotClip />
+    </header>
+    <nav className="home-starts" aria-label="Where to start">
+      {STARTS.map(({ id, name, hint, href, Icon }) => <a key={id} href={href} data-testid={`intent-${id}`}
+        onPointerEnter={id === 'play' && typeof Worker !== 'undefined' ? () => void warmModel() : undefined}>
+        <Icon size={22} aria-hidden="true" /><strong>{name}</strong><span>{hint}</span><ArrowUpRight size={18} aria-hidden="true" />
+      </a>)}
+    </nav>
+    <footer className="home-tools">
+      <a href={intentHref('develop')} data-testid="intent-develop">Test an algorithm</a>
+      <a href={BASE + '?view=directory'}>Skip to everything</a>
+      <a href={BASE + '?view=about'}>About COCO Lab</a>
+    </footer>
   </main>;
 }

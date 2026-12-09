@@ -4,6 +4,7 @@ import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { needsRunIds, route } from './landing';
 import { warmModel } from './arena/worker_pool';
+import { GlobalHelp } from './shell/help';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
 import { applyTheme, isTheme } from './ui/theme';
@@ -21,7 +22,7 @@ applyTheme();
 const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page
-const render = (node: ReactNode) => root.render(<StrictMode><Fragment key={window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}>{node}</StageBoundary></Fragment><GlobalSettings /><UpdateNotice /></StrictMode>);
+const render = (node: ReactNode) => root.render(<StrictMode><Fragment key={window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}>{node}</StageBoundary></Fragment><GlobalSettings /><GlobalHelp /><UpdateNotice /></StrictMode>);
 let generation = 0;
 async function display() {
   const ownGeneration = ++generation;
@@ -54,13 +55,14 @@ async function display() {
       if (ownGeneration === generation) render(<main><p role="alert">Share link refused: {linkError}</p></main>);
       return;
     }
-    const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', about: 'About', compare: 'Compare',
+    const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', help: 'Help and glossary', about: 'About', compare: 'Compare',
       workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
       casefiles: 'Recordings', play: 'Play', live: 'Live Stack' };
     const area = titles[destination.app];
     document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { TitleScreen } = await import('./shell/TitleScreen'); node = <TitleScreen />; break; }
+      case 'help': { const { HelpPage } = await import('./shell/HelpPage'); node = <HelpPage />; break; }
       case 'concepts': { const { ConceptsApp } = await import('./concepts/ConceptsApp'); node = <ConceptsApp />; break; }
       case 'directory': { const { Directory } = await import('./shell/Directory'); node = <Directory />; break; }
       case 'about': { const { AboutPage } = await import('./shell/AboutPage'); node = <AboutPage />; break; }

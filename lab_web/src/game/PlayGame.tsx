@@ -12,6 +12,7 @@
  * own phase and refusal reasons, Fetch Rush's own orders and counts.
  */
 
+import { HelpButton } from '../shell/help';
 import { PathStep } from '../shell/PathStep';
 import { following } from '../shell/intent';
 import type { PlayPlanner } from './planners';
@@ -641,18 +642,24 @@ export function PlayGame(p: PlayProps) {
       driven_m: recorder.current.frames.reduce((acc, f, k, a) => acc + (k ? Math.hypot(f.pose[0] - a[k - 1].pose[0], f.pose[1] - a[k - 1].pose[1]) : 0), 0), planner, stack });
   };
 
-  // keyboard: WASD/arrows drive; G grab; F auto; C camera; V vision; Space STOP; R release; M map; Esc pause
+  // keyboard: WASD/arrows drive; G grab; F auto; C camera; V vision; Space STOP; R release; M map; N restart; Esc pause
   useEffect(() => {
     const keyMap: Record<string, string> = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
     const down = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.target instanceof Element && e.target.closest('input,select,textarea')) return;
-      if (e.code === 'Space') { e.preventDefault(); if (!latched) stop(); return; }
+      if (e.target instanceof Element && e.target.closest('input,select,textarea,dialog')) return;
+      if (e.code === 'Space') {
+        if (e.target instanceof Element && e.target.closest('button,summary')) return;
+        e.preventDefault();
+        if (!latched) stop();
+        return;
+      }
       if (e.code === 'Escape') { e.preventDefault(); if (mapOpen) setMapOpen(false); else p.onPause(); return; }
       if (!started || p.paused) return;
       if (keyMap[e.code]) { e.preventDefault(); if (!e.repeat && !held.current.size) perf.driveInput(e.timeStamp); held.current.add(keyMap[e.code]); sound.current.unlock(); return; }
       if (e.repeat) return;
-      if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
+      if (e.code === 'KeyN' && !liveOn) p.onRetry();
+      else if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
       else if (e.code === 'KeyF') void toggleAuto();
       else if (e.code === 'KeyC') { if (view === 'game') cycleCam(); }
       else if (e.code === 'KeyV' || e.code === 'KeyX') toggleView();
@@ -801,6 +808,7 @@ export function PlayGame(p: PlayProps) {
         <div className="g1-stages">{LOAD_STAGES.map((x, k) => <span key={x.id} className={modelReady || k < loadIndex ? 'done' : k === loadIndex ? 'now' : ''}>{modelReady || k < loadIndex ? '✓' : k === loadIndex ? '●' : '○'} {x.label}</span>)}</div>
       </div>
       <p className="g1-tip g1-glass">{p.game === 'rush_hour' ? 'Take the canister to Dispatch. Stop and watch for forklifts before you cross a lane.' : <>💡 {TIPS[tip]}</>}</p>
+      <HelpButton area="play" className="g1-icon g1-glass game-menu-help" />
       <button className="g1-big" data-testid="g1-play" onClick={begin} disabled={!modelReady || !sceneReady}>▶ PLAY</button>
       {(!sceneReady || !modelReady) && <p className="g1-eyebrow">{sceneReady ? 'Drag to look around' : 'Loading the world'}</p>}
       {error && <p role="alert" className="g1-note" style={{ color: 'var(--g1-danger)' }}>{error}</p>}
@@ -820,6 +828,7 @@ export function PlayGame(p: PlayProps) {
         : p.game === 'fetch_rush'
         ? fr ? <><span>DELIVER {fr.deliveries}/{fr.orders}</span><span className="sep">·</span><span className={`num${fr.seconds - fr.t < 30 ? ' low' : ''}`}>⏱ {fmt(fr.seconds - fr.t)}</span>{fr.contacts > 0 && <><span className="sep">·</span><span className="num">✖ {fr.contacts}</span></>}</> : <span>FETCH RUSH</span>
         : <><span>{guidedPlay ? 'You are here · Free Drive' : 'FREE DRIVE'}</span><span className="sep">·</span><span>{p.custom ? String(p.custom.spec.title ?? 'EDITOR LEVEL').toUpperCase() : p.world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}</span></>}</div>
+      <HelpButton area="play" className="g1-icon g1-glass g1-drive-help" beforeOpen={() => { if (!p.paused && !liveOn) p.onPause(); }} />
       <div className="g1-top-right">
         <button className="g1-icon g1-glass" data-testid="g1-pause" aria-label="Pause (Esc)" onClick={p.onPause}><Pause size={20} />{desktop && <kbd>ESC</kbd>}</button>
         {p.game === 'free' && <button className={`g1-icon g1-glass ${liveOn ? 'is-on' : ''}`} data-testid="r5-live-button" aria-pressed={liveOn} aria-label={liveOn ? 'ROS 2: LIVE (connected)' : 'Connect to ROS 2 (LIVE)'} onClick={() => setLiveSheet((x) => !x)}><Plug size={20} /></button>}

@@ -1,0 +1,2 @@
+0fd8434f221fee421cbf4f95581d94e12e4812545146a6149df7f5567547633c  lab_web/public/hero/robot.mp4
+857df673ad46568826ab7a001c1c56e9ada630b8d5012f2e5c27b10e8528ee9f  lab_web/public/hero/robot.webp

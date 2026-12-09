@@ -13,6 +13,7 @@
  * pause menu, settings and results live here; Play itself is PlayGame.
  */
 
+import { HelpButton } from '../shell/help';
 import { levelFromHash, type EditorLevel } from '../editor/level_link';
 import { chosenPlanner, PLANNER_LABEL, PLANNER_WHAT, PLAY_PLANNERS, type PlayPlanner } from './planners';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
@@ -142,7 +143,7 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { g
       <div className="g1-eyebrow">PAUSED · {game === 'fetch_colour' ? `FETCH BY COLOUR · ${colourChip(colour ?? 'red')}` : game === 'fetch_rush' ? `FETCH RUSH · SHIFT ${seed}${mode === 'full' ? ' · FULL' : ''}` : game === 'rush_hour' ? 'RUSH HOUR' : `FREE DRIVE · ${world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}`}</div>
       <nav className="g1-menu">
         <button className="main" autoFocus onClick={() => setPaused(false)}>RESUME</button>
-        <button onClick={restart}>RESTART</button>
+        <button onClick={restart}>Restart run</button>
         <button onClick={() => setSettings(true)}>SETTINGS</button>
         {game === 'free' && <button data-testid="r5-menu-live" onClick={() => { setPaused(false); setLiveAsk((k) => k + 1); }}>CONNECT TO ROS 2</button>}
         {game === 'free' && <button data-testid="r5-menu-package" onClick={() => { setPaused(false); setPackageAsk((k) => k + 1); }}>DOWNLOAD AS ROS 2 PACKAGE</button>}
@@ -220,6 +221,7 @@ function ModeSelect() {
   useEffect(() => { void loadGhostIndex().then(setGhosts); }, []);
   const art = (pos: string) => ({ backgroundImage: `url(${BASE}g1/modes.svg)`, backgroundPosition: pos });
   return <main className="g1 g1-screen" data-testid="play" data-g1="modes" data-ready="true" style={{ position: 'fixed', overflow: 'auto', touchAction: 'pan-x pan-y' }}>
+    <HelpButton area="play" className="g1-icon g1-glass game-menu-help" />
     <a className="g1-icon g1-glass" href={BASE} aria-label="Back to the title" style={{ position: 'absolute', left: 'calc(12px + env(safe-area-inset-left))', top: 'calc(12px + env(safe-area-inset-top))', color: 'inherit' }}><ArrowLeft size={20} /></a>
     <h1 className="g1-chooser-title">Choose a game</h1>
     <div className="g1-modes" role="list">
@@ -284,6 +286,7 @@ function ColourChoice({ planner, race }: { planner: PlayPlanner; race: boolean }
   useEffect(() => { if (race) void loadGhostIndex().then(setGhosts); }, [race]);
   const shown = race ? FETCH_COLOURS.filter((c) => ghostForColour(ghosts, FETCH_COLOUR_RULES, c.id)) : FETCH_COLOURS;
   return <main className="g1 g1-screen" data-testid="colour-choice" data-ready="true" style={{ position: 'fixed', overflow: 'auto' }}>
+    <HelpButton area="play" className="g1-icon g1-glass game-menu-help" />
     <a className="g1-icon g1-glass" href={`${BASE}?view=play`} aria-label="Back to the games" style={{ position: 'absolute', left: 'calc(12px + env(safe-area-inset-left))', top: 'calc(12px + env(safe-area-inset-top))', color: 'inherit' }}><ArrowLeft size={20} /></a>
     <div className="g1-eyebrow">{race ? 'RACE NAV2 · A RECORDED ROS 2 RUN IN GAZEBO · CHOOSE THE ROD' : 'FETCH BY COLOUR · CHOOSE THE ROD'}</div>
     <nav className="g2-colour-chips big" aria-label="Choose the rod's colour">{shown.map((c) => {

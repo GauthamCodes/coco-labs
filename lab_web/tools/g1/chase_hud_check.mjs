@@ -29,7 +29,7 @@ const shots = rest.includes('--shots') ? rest[rest.indexOf('--shots') + 1] : nul
 if (shots) mkdirSync(shots, { recursive: true });
 
 /** The HUD: everything drawn over the world while driving (transient toasts aside). */
-const HUD = ['[data-testid="objective"]', '.g1-top-right > *', '.g1-chip', '[data-testid="speed"]', '[data-testid="hud-primary"]',
+const HUD = ['[data-testid="objective"]', '.g1-top-right > *', '.g1-drive-help', '.g1-chip', '[data-testid="speed"]', '[data-testid="hud-primary"]',
   '[data-testid="hud-autonomy"]', '[data-testid="hud-camera"]', '[data-testid="hud-stop"]', '[data-testid="hud-release"]',
   '[data-testid="minimap"]', '.g1-joy',
   // G2.3: the telemetry strip and the /rosout console (always on); the Gazebo-style clock (desktop SIM)

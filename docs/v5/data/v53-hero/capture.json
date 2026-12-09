@@ -1,0 +1,24 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "build": "bd4b5d6c32654cbd2c3dac8d4219094f62e3bc46a8a298361e86df06f7b5704e",
+  "scene": "MODEL · Depot Free Drive",
+  "width": 960,
+  "height": 540,
+  "start": {
+    "pose": [
+      23,
+      6,
+      0
+    ],
+    "tick": 2
+  },
+  "end": {
+    "pose": [
+      24.059269430608136,
+      5.9634097325554,
+      -0.040000000000000036
+    ],
+    "tick": 28
+  },
+  "errors": []
+}

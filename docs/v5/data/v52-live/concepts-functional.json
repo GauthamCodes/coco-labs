@@ -1,0 +1,103 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "results": [
+    {
+      "device": "desktop",
+      "topic": "maps",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "160 squares add a cost in this view. Each square is half a metre wide.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "control",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "This test mass overshot the one-metre target by 0.00 m.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "dynamic",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "The full run had 22 ticks with contact, 0 ticks with a forklift stopped and 0 new routes.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "exploration",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "53 of 160 squares scanned. The next route ends beside unknown space.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "grasping",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "The object sits outside the gripper window.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "multirobot",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "Every robot reached its goal.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "ros2",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "TF tells the robot where one frame is relative to another. A laser hit only lands in the right place on the map if its frame can be connected to the map frame.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "maps",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "160 squares add a cost in this view. Each square is half a metre wide.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "control",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "This test mass overshot the one-metre target by 0.00 m.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "dynamic",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "The full run had 22 ticks with contact, 0 ticks with a forklift stopped and 0 new routes.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "exploration",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "53 of 160 squares scanned. The next route ends beside unknown space.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "grasping",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "The object sits outside the gripper window.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "multirobot",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "Every robot reached its goal.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "ros2",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "comparison": "TF tells the robot where one frame is relative to another. A laser hit only lands in the right place on the map if its frame can be connected to the map frame.",
+      "pass": true
+    }
+  ]
+}

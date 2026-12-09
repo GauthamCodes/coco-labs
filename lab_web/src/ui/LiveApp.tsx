@@ -26,14 +26,14 @@ export function LiveApp() {
   const query = new URLSearchParams(window.location.search);
   const external = query.get('robot') === 'external';
   const guided = query.get('guide') === 'ros2';
-  if (external) return <div className="app"><ModeNav current="about" evidence="LIVE" />
+  if (external) return <div className="app"><ModeNav current="connect" evidence="LIVE" />
     {guided && <RosGuide live />}
     <ExternalRobot />
   </div>;
   return (
     <div className="app">
       {/* V3 (audit A-P1-9): the site's one top bar; this page is About's "Live Stack" */}
-      <ModeNav current="about" evidence={local ? 'LIVE' : 'REMOTE'} />
+      <ModeNav current="connect" evidence={local ? 'LIVE' : 'REMOTE'} />
       <header className="top">
         <h1>Live Stack <span className="sub">COCO's ROS 2 stack in Gazebo</span></h1>
         <span className="mode-badge mode-live" data-testid="mode-badge">{liveText}</span>

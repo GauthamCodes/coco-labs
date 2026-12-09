@@ -5,6 +5,7 @@
  * fallback instead of taking the whole page down: with no boundary React unmounts the root and
  * the page goes blank (seen on the deployed site in Brave, 2026-10-24, when WebGL was refused).
  */
+import { HelpButton } from '../shell/help';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 const BASE = import.meta.env.BASE_URL;
@@ -55,6 +56,7 @@ export function PageError({ error }: { error: Error }) {
     <p style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
       <button onClick={() => window.location.reload()} style={{ font: 'inherit', padding: '8px 16px', borderRadius: 8, border: 0, background: '#FF7A1A', color: '#111', fontWeight: 700, cursor: 'pointer' }}>Reload</button>
       <a href={BASE} style={{ color: '#93C5FD' }}>COCO Lab title</a>
+      <HelpButton area="home" />
       {!gl && <><a href={`${BASE}?view=compare`} style={{ color: '#93C5FD' }}>Compare</a><a href={`${BASE}?view=research`} style={{ color: '#93C5FD' }}>Recordings</a></>}
     </p>
     <details style={{ color: '#93A0B5' }}><summary>Details</summary><pre style={{ whiteSpace: 'pre-wrap' }}>{error.message}</pre></details>

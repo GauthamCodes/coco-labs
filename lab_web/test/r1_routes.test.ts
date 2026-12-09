@@ -25,7 +25,7 @@ describe('R1 routes', () => {
   });
 
   it('adds the Concepts hub and its deep links to the top bar', () => {
-    expect(MODES.map((m) => m.label)).toEqual(['Play', 'Concepts', 'Learn', 'Compare', 'Workbench']);
+    expect(MODES.map((m) => m.label)).toEqual(['Play', 'Explore concepts', 'Learn', 'Research', 'Connect ROS 2']);
     expect(route('?view=concepts&topic=motion', 'arena')).toEqual({ app: 'concepts' });
   });
 

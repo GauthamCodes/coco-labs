@@ -8,21 +8,22 @@
  * to Live Stack (simulated) and the frozen v1 labs.
  */
 
+import { HelpButton, type HelpArea } from '../shell/help';
 import { Settings } from 'lucide-react';
 import { openSettings } from '../shell/settings_events';
 import '../shell/shell.css';
 const BASE = import.meta.env.BASE_URL;
 
-export type ModeId = 'learn' | 'play' | 'sandbox' | 'casefiles' | 'compare' | 'research' | 'workbench' | 'about' | 'concepts';
+export type ModeId = 'learn' | 'play' | 'sandbox' | 'casefiles' | 'compare' | 'research' | 'workbench' | 'about' | 'concepts' | 'connect' | 'home';
 // V3 (re-audit R-P0-2): LIVE and REMOTE for the Live Stack page (additive)
 export type Evidence = 'MODEL' | 'STACK' | 'LIVE' | 'REMOTE';
 
 export const MODES: { id: ModeId; label: string; href: string }[] = [
   { id: 'play', label: 'Play', href: '?view=play' },
-  { id: 'concepts', label: 'Concepts', href: '?view=concepts' },
+  { id: 'concepts', label: 'Explore concepts', href: '?view=concepts' },
   { id: 'learn', label: 'Learn', href: '?view=learn' },
-  { id: 'compare', label: 'Compare', href: '?view=compare' },
-  { id: 'workbench', label: 'Workbench', href: '?view=workbench' },
+  { id: 'workbench', label: 'Research', href: '?view=workbench' },
+  { id: 'connect', label: 'Connect ROS 2', href: '?view=live' },
 ];
 
 /** What each class means, said where the badge is (README §3). */
@@ -41,8 +42,10 @@ export function EvidenceBadge({ evidence }: { evidence: Evidence }) {
   );
 }
 
-export function ModeNav({ current, evidence }: { current: ModeId; evidence: Evidence }) {
-  const mode = current === 'sandbox' ? 'play' : current === 'casefiles' || current === 'research' ? 'workbench' : current;
+export function ModeNav({ current, evidence }: { current: ModeId; evidence?: Evidence }) {
+  const mode = current === 'sandbox' ? 'play'
+    : current === 'casefiles' || current === 'research' || current === 'compare' ? 'workbench' : current;
+  const helpArea: HelpArea = mode === 'workbench' ? 'research' : mode;
   return (
     <header className="mode-head" data-testid="mode-head">
       <a className="brand" href={BASE}>COCO Lab</a>
@@ -52,8 +55,11 @@ export function ModeNav({ current, evidence }: { current: ModeId; evidence: Evid
             aria-current={m.id === mode ? 'page' : undefined}>{m.label}</a>
         ))}
       </nav>
-      <EvidenceBadge evidence={evidence} />
-      <button className="settings-gear" aria-label="Settings" onClick={openSettings}><Settings size={20}/></button>
+      {evidence && <EvidenceBadge evidence={evidence} />}
+      <div className="mode-actions">
+        <HelpButton area={helpArea} />
+        <button className="settings-gear" aria-label="Settings" onClick={openSettings}><Settings size={20}/></button>
+      </div>
     </header>
   );
 }

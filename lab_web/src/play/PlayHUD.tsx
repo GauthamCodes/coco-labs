@@ -1,5 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+import { HelpButton } from '../shell/help';
 import {trapDialogTab} from '../ui/dialog';
 import {useEffect,useRef,useState} from 'react';
 import {Camera,Hand,Navigation2,Route,ScanEye,Settings,Square} from 'lucide-react';
@@ -91,6 +92,7 @@ export function PlayHUD({model:m}:{model:ArenaSceneModel}){
   <div className="night-play-world"><canvas ref={m.canvas} className="arena-canvas night-game-canvas" data-testid="arena-canvas" tabIndex={0} role="application" aria-label="Click the floor for a goal; drive with WASD"/></div>
   <section className="night-objective night-glass"><span className="night-eyebrow">{m.playParam?.replaceAll('-',' ')??'FREE ROAM'}</span><strong>{m.raceOn?'Drive to the flag.':m.lastTick.current?.arrived?'Goal reached.':'Make your own path.'}</strong><span className="night-timer">{Math.floor(elapsed/60).toString().padStart(2,'0')}:{Math.floor(elapsed%60).toString().padStart(2,'0')}</span></section>
   <Minimap model={m}/>
+  <HelpButton area="play" className="night-icon-button game-menu-help" />
   <button className="night-settings night-icon-button" aria-label="Settings" onClick={openSettings}><Settings size={20}/></button>
   <button className={`night-vision night-icon-button ${vision?'is-active':''}`} aria-label={`Robot vision (X): ${phases[vision]}`} onClick={()=>{setVision(v=>(v+1)%5);setToast(`Robot vision: ${phases[(vision+1)%5]}`);}}><ScanEye size={20}/><span>Vision</span></button>
   <section className="night-drive-readout night-glass"><strong>{m.tick?Math.abs(m.tick.v).toFixed(2):'—'} <span>m/s</span></strong><span className="night-source">{source}</span><div className="night-wheel-bars">{[0,1].map(side=><div key={side} className="night-wheel-track"><i style={{width:`${Math.min(100,Math.abs(m.tick?.wheels?.[side]??0)/m.fullWheel.current*100)}%`}}/></div>)}</div></section>

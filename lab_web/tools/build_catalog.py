@@ -649,6 +649,8 @@ def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
     full_course = course.site_json(mods)
     with open(os.path.join(out, 'course.json'), 'w') as f:
         f.write(json.dumps(full_course, indent=1, sort_keys=True) + '\n')
+    with open(os.path.join(out, 'glossary.json'), 'w') as f:
+        f.write(json.dumps(full_course['glossary'], separators=(',', ':')) + '\n')
     predict_dir = os.path.join(out, 'course', 'predict')
     os.makedirs(predict_dir, exist_ok=True)
     for lesson_id, preview in course.predict_previews(full_course):

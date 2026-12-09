@@ -148,11 +148,10 @@ function Home({ course, track, go }: { course: Course; track: Track | null; go: 
   const done = lessons.filter((l) => lessonProgress(l.id).passed).length;
   return <>
     <header className="wb-head"><p className="eyebrow">LEARN · A FREE ROBOTICS COURSE</p>
-      <h1>Learn how a robot thinks, by predicting, coding and checking.</h1>
-      <p>Ten modules, from finding a path to running your own algorithm in ROS 2. Every lesson asks you to predict
-        first, shows you the run, explains it, lets you try it, and checks your answer automatically and exactly --
-        the robot model is deterministic, so a check is a measurement, not an opinion. Each lesson ends with how
-        ROS 2 and Nav2 do the same thing, with the evidence for it.</p>
+      <h1>Learn how robots navigate.</h1>
+      <p>Start with a guess. Then watch a robot try it and check your answer. Work through ten modules,
+        from finding a path to testing your own code. Each lesson shows how a ROS 2 robot handles
+        the same problem and links to the evidence.</p>
       <p className="course-privacy" data-testid="course-privacy"><b>Private by design.</b> No account, no analytics, no tracking.
         Your progress stays in this browser (export it as a file any time). Your name is never asked for, except in a
         completion link you choose to make and share.</p>

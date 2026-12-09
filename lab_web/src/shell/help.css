@@ -1,0 +1,20 @@
+/* Copyright 2026 Gautham Anil
+ * SPDX-License-Identifier: Apache-2.0 */
+.context-help-button { display: inline-flex; align-items: center; justify-content: center; width: var(--touch); min-height: var(--touch); padding: 0; color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); font: 700 1rem/1 var(--font-ui, system-ui); cursor: pointer; }
+.help-dialog { width: min(92vw, 33rem); max-height: 88dvh; overflow: auto; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.2rem; }
+.help-dialog::backdrop { background: #0009; }
+.help-dialog header, .help-options { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.help-dialog header { justify-content: space-between; }
+.help-dialog h2 { margin: 0; }
+.help-dialog button, .help-dialog .help-options a, .help-page input, .help-page button { min-height: var(--touch); padding: .4rem .65rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel2); color: var(--fg); font: inherit; }
+.help-dialog .help-options a { display: inline-flex; align-items: center; }
+.help-tours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); list-style: none; margin: 0 0 1rem; padding: 0; gap: .4rem; }
+.help-tours button { width: 100%; text-align: left; }
+.help-step { color: var(--muted); }
+.help-page section { margin-bottom: 2rem; }
+.help-page summary { display: list-item; min-height: var(--touch); padding: .45rem .5rem; cursor: pointer; }
+.help-page details { border-bottom: 1px solid var(--line); }
+.help-page input { display: block; width: min(28rem, 100%); }
+.glossary-term { display: inline; }
+:is(.wb, .about-page, .product-home) .glossary-term > button { color: inherit; background: transparent; border: 0; padding: 0; font: inherit; min-height: 24px; text-decoration: underline dotted; text-underline-offset: .17em; cursor: pointer; }
+.glossary-popover { display: block; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); margin: .3rem 0; padding: .55rem .65rem; font-size: var(--type-label); }

@@ -52,6 +52,7 @@
 .g1-pill .low { color: var(--g1-danger); }
 .g1-top-right { position: absolute; right: calc(12px * var(--g1-s)); top: calc(12px * var(--g1-s)); display: flex; gap: calc(8px * var(--g1-s)); }
 .g1-icon { width: calc(44px * var(--g1-s)); height: calc(44px * var(--g1-s)); border-radius: calc(12px * var(--g1-s)); display: grid; place-items: center; padding: 0; position: relative; }
+.g1-icon.g1-drive-help { position: absolute; left: calc(132px * var(--g1-s)); top: calc(12px * var(--g1-s)); }
 .g1-icon.is-on { box-shadow: 0 0 0 2px var(--g1-sensor) inset; color: var(--g1-sensor); }
 /* G2.9: key hints on a dark pill (they faded on light floors and SIM's old light map) */
 .g1-icon kbd, .g2-view kbd { position: absolute; bottom: -15px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; text-align: center;
@@ -217,7 +218,8 @@
 /* SIM: the HUD shrinks to STOP, the joystick, the primary action and the switch (pause and the MODEL chip stay) */
 .g1-play.is-sim .g1-minimap, .g1-play.is-sim .g1-gauge, .g1-play.is-sim .g1-auto, .g1-play.is-sim .g1-cam, .g1-play.is-sim .g1-pill { display: none; }
 /* G2.2: what SIM view is, always on screen there (honesty: a model, drawn RViz-style) */
-.g2-sim-caption { position: absolute; left: calc(12px * var(--g1-s)); top: calc(12px * var(--g1-s)); margin: 0; padding: calc(6px * var(--g1-s)) calc(10px * var(--g1-s));
+.g1-play.is-sim .g1-drive-help { left: calc(12px * var(--g1-s)); }
+.g2-sim-caption { position: absolute; left: calc(64px * var(--g1-s)); top: calc(12px * var(--g1-s)); margin: 0; padding: calc(6px * var(--g1-s)) calc(10px * var(--g1-s));
   border-radius: calc(10px * var(--g1-s)); font: 500 calc(11px * var(--g1-s)) / 1.2 ui-monospace, 'JetBrains Mono', monospace; max-width: 46vw; }
 .g2-sim-caption b { color: #7dd3fc; font-weight: 700; }
 /* G2.3: telemetry under the gauge, the Gazebo-style clock (desktop SIM) and /rosout (bottom-left); all MODEL values */
@@ -393,6 +395,7 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
    the LIVE banner and the telemetry line wrap inside the screen; the log box stays closed to its header. */
 @media (orientation: portrait) and (max-width: 700px) {
   .g1-play.portrait-ok .g1-pill { top: calc(132px * var(--g1-s)); max-width: 92vw; white-space: normal; text-align: center; }
+  .g1-play.portrait-ok .g2-sim-caption { left: 8px; top: calc(64px * var(--g1-s)); }
   .g1-play.portrait-ok .g1-tut { padding-top: calc(184px * var(--g1-s)); }
   .g1-play.portrait-ok .g1-gauge { bottom: calc(196px * var(--g1-s)); }
   .g1-play.portrait-ok .g1-toast { bottom: calc(270px * var(--g1-s)); max-width: 92vw; white-space: normal; text-align: center; border-radius: 14px; }
@@ -412,3 +415,5 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
   .g1-modes .g1-modecard { width: auto; min-width: 0; height: auto; min-height: 150px; }
   .g1-modes .g1-modecard .opts a { white-space: normal; }
 }
+
+.game-menu-help { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
