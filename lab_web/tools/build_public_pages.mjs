@@ -12,7 +12,7 @@ const htmlEscape = (value) => value.replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 const urlFor = path => new URL(path ? path + '/' : '', publicSite).href;
-const imageFor = path => (path.replaceAll('/', '-') || 'home') + '.jpg';
+export const imageFor = page => page.image ?? (page.path.replaceAll('/', '-') || 'home') + '.jpg';
 
 export function buildPublicPages(root, base) {
   const sourceFile = join(root, 'index.html');
@@ -26,8 +26,8 @@ export function buildPublicPages(root, base) {
     const title = htmlEscape(page.title + ' · COCO Lab');
     const description = htmlEscape(page.description);
     const url = htmlEscape(urlFor(path));
-    const image = new URL('social/' + imageFor(path), publicSite).href;
-    readFileSync(join(root, 'social', imageFor(path)));
+    const image = new URL('social/' + imageFor(page), publicSite).href;
+    readFileSync(join(root, 'social', imageFor(page)));
     const imageAlt = htmlEscape(page.title + ' above a scene from COCO Lab’s browser model');
     const head = [
       `<title>${title}</title>`, `<meta name="description" content="${description}">`,

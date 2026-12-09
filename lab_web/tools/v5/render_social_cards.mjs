@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { imageFor } from '../build_public_pages.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const pages = JSON.parse(readFileSync(join(root, 'public_pages.json'), 'utf8'));
@@ -25,7 +26,7 @@ try {
       img{display:block;width:100%;height:295px;object-fit:cover}figcaption{padding:15px 20px;color:#ebd4b2;font-size:19px}
     </style><main><p class="brand">COCO Lab</p><h1>${escape(entry.title)}</h1><p class="description">${escape(entry.description)}</p></main>
     <figure><img src="${poster}" alt=""><figcaption>MODEL · COCO driving in the Depot</figcaption></figure>`);
-    await page.screenshot({ type:'jpeg', quality:81, path:join(target, (entry.path.replaceAll('/', '-') || 'home') + '.jpg') });
+    await page.screenshot({ type:'jpeg', quality:81, path:join(target, imageFor(entry)) });
   }
 } finally {
   await browser.close();

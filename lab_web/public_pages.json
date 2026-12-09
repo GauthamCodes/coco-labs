@@ -21,5 +21,5 @@
   {"path":"concepts/exploration","view":"concepts","topic":"exploration","title":"Where does a robot go when the map is blank?","description":"Follow the edge of what a robot has scanned to uncover more of the room."},
   {"path":"concepts/grasping","view":"concepts","topic":"grasping","title":"Why can the robot pick up some objects and refuse others?","description":"Find out whether an object fits the gripper, sits within reach and sticks to the magnet."},
   {"path":"concepts/multirobot","view":"concepts","topic":"multirobot","title":"How can two robots get past each other in a narrow aisle?","description":"Create a deadlock and see how robots can plan around it."},
-  {"path":"concepts/ros2","view":"concepts","topic":"ros2","title":"How do the parts of a ROS 2 robot talk to each other?","description":"Follow laser, motion and map messages through the robot’s route planner."}
+  {"path":"concepts/ros2","image":"concepts-robot-messages.jpg","view":"concepts","topic":"ros2","title":"How do the parts of a ROS 2 robot talk to each other?","description":"Follow laser, motion and map messages through the robot’s route planner."}
 ]
