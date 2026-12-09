@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-import { DEFAULT_BASE } from '../site.config';
+import { STAGING_BASE } from '../site.config';
 
 /**
  * Preferences (M4.5): the ONE module that touches browser storage.
@@ -40,7 +40,7 @@ const KEY: Record<PrefName, string> = {
 };
 
 const base = import.meta.env.BASE_URL;
-const previewPrefix = base !== DEFAULT_BASE ? `coco.preview.${base}:` : '';
+const previewPrefix = base.startsWith(STAGING_BASE) ? `coco.preview.${base}:` : '';
 
 export const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 
