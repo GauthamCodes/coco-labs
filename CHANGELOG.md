@@ -5,6 +5,14 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
+## Unreleased
+
+- **Explore robotics concepts.** Eleven interactive playgrounds connect motion, sensing, maps, localisation, planning, control, dynamic obstacles, exploration, grasping, multi-robot routes and ROS 2 messages with lessons, games, experiments and evidence.
+- **Find a place to start.** The home page offers Play, Concepts, Learn, Research and Connect ROS 2. Contextual help, a searchable glossary and skippable tours are available from the main views.
+- **Keep learning offline.** Install COCO Lab to use Play, Concepts and Learn after the offline files download. Check the privacy and credits pages for information about the browser's local files and project assets.
+- **Share and report problems.** Public playground links include preview metadata. The problem report shows editable diagnostic text before opening GitHub. The optional playground feedback is stored in the browser and can be downloaded.
+- **Verify and recover.** GitHub Pages hosts pull-request previews for same-repository branches. The release runbook describes daily production smoke checks and the Pages rollback command.
+
 ## v4.0.0 — 2026-12-07
 
 COCO Lab helps you understand, compare and test robot navigation in the browser. Use the browser MODEL, inspect recorded STACK runs or connect to a LIVE ROS 2 stack.
