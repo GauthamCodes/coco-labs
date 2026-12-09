@@ -29,7 +29,8 @@ export function PrivacyPage() {
     <ModeNav current="about" />
     <h1>Privacy and data on this device</h1>
     <p>COCO Lab has no accounts, tracking cookies or visitor analytics. It saves settings, game records,
-      course progress and Studio drafts in your browser. The offline copy stores site files on this device.</p>
+      course progress, Studio drafts and optional playground feedback in your browser.
+      Use Download feedback on a playground to save a copy. The offline copy stores site files on this device.</p>
     <p>GitHub Pages serves the site. When you connect ROS 2, your browser talks directly to the bridge you select.
       If you open GitHub to report a problem, you can see and edit the diagnostic text before you choose to send it.</p>
     <p>A shared setup, experiment or completion link contains the settings or answers needed to open it.

@@ -19,7 +19,7 @@ import { STAGING_BASE } from '../site.config';
 export const PREF_PREFIXES = ['coco.play.best.v1.', 'coco.prefs.v1.'] as const;
 
 /** The named preferences (one key each). */
-export type PrefName = 'keys' | 'camera' | 'quality' | 'sound' | 'motion' | 'bars' | 'tank' | 'theme' | 'walls' | 'phone120' | 'haptics' | 'tutorial' | 'ghost' | 'view' | 'displays' | 'planner' | 'studio' | 'course' | 'welcome' | 'tours';
+export type PrefName = 'keys' | 'camera' | 'quality' | 'sound' | 'motion' | 'bars' | 'tank' | 'theme' | 'walls' | 'phone120' | 'haptics' | 'tutorial' | 'ghost' | 'view' | 'displays' | 'planner' | 'studio' | 'course' | 'welcome' | 'tours' | 'concept-feedback';
 const KEY: Record<PrefName, string> = {
   phone120: 'coco.prefs.v1.phone120', haptics: 'coco.prefs.v1.haptics', tutorial: 'coco.prefs.v1.tutorial', ghost: 'coco.prefs.v1.ghost',
   // G2.2: GAME or SIM, and SIM's displays (RViz's names) and their options
@@ -33,6 +33,7 @@ const KEY: Record<PrefName, string> = {
   // V3: the first visit's three-step welcome was seen or skipped (it is not shown again)
   welcome: 'coco.prefs.v1.welcome',
   tours: 'coco.prefs.v1.tours',
+  'concept-feedback': 'coco.prefs.v1.concept-feedback',
   theme: 'coco.prefs.v1.theme',
   walls: 'coco.prefs.v1.walls',
   keys: 'coco.prefs.v1.keys', camera: 'coco.prefs.v1.camera', quality: 'coco.prefs.v1.quality',
