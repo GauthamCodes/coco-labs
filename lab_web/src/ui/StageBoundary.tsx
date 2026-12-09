@@ -5,6 +5,7 @@
  * fallback instead of taking the whole page down: with no boundary React unmounts the root and
  * the page goes blank (seen on the deployed site in Brave, 2026-10-24, when WebGL was refused).
  */
+import { ReportProblem } from '../shell/ReportProblem';
 import { HelpButton } from '../shell/help';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
@@ -40,7 +41,10 @@ export function WebGLHelp() {
 export function NoWebGLLinks() {
   const link = { color: '#93C5FD' };
   return <ul data-testid="no-webgl-links" style={{ margin: '8px 0', paddingLeft: 20, lineHeight: 1.6 }}>
-    <li><a href={`${BASE}?view=compare`} style={link}>Compare</a>: the algorithms' results and numbers (the map is not drawn without WebGL).</li>
+    <li><a href={`${BASE}?view=play&game=lost_found`} style={link}>Lost &amp; Found</a>: a 2D challenge using a laser scan.</li>
+    <li><a href={`${BASE}?view=concepts`} style={link}>Explore concepts</a>: try the model with diagrams.</li>
+    <li><a href={`${BASE}?view=learn`} style={link}>Learn</a>: make a prediction and read the lessons.</li>
+    <li><a href={`${BASE}?view=compare`} style={link}>Compare</a>: read the algorithms’ results.</li>
     <li><a href={`${BASE}?view=research`} style={link}>Recordings</a>: the ROS 2 in Gazebo (STACK) recordings and Case Files.</li>
   </ul>;
 }
@@ -57,8 +61,22 @@ export function PageError({ error }: { error: Error }) {
       <button onClick={() => window.location.reload()} style={{ font: 'inherit', padding: '8px 16px', borderRadius: 8, border: 0, background: '#FF7A1A', color: '#111', fontWeight: 700, cursor: 'pointer' }}>Reload</button>
       <a href={BASE} style={{ color: '#93C5FD' }}>COCO Lab title</a>
       <HelpButton area="home" />
+      <ReportProblem />
       {!gl && <><a href={`${BASE}?view=compare`} style={{ color: '#93C5FD' }}>Compare</a><a href={`${BASE}?view=research`} style={{ color: '#93C5FD' }}>Recordings</a></>}
     </p>
     <details style={{ color: '#93A0B5' }}><summary>Details</summary><pre style={{ whiteSpace: 'pre-wrap' }}>{error.message}</pre></details>
+  </main>;
+}
+
+export function BrowserModelFallback() {
+  return <main className="about-page">
+    <h1>Play needs browser model support</h1>
+    <p>This browser did not provide WebAssembly or background workers. You can still make a prediction and read the lessons.</p>
+    <ul>
+      <li><a href={`${BASE}?view=learn`}>Open Learn</a></li>
+      <li><a href={`${BASE}?view=about`}>See how the robot is modelled</a></li>
+      <li><a href={BASE}>Return to the home page</a></li>
+    </ul>
+    <HelpButton area="play" />{' '}<ReportProblem />
   </main>;
 }

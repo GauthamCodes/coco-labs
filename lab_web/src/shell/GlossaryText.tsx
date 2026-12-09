@@ -18,7 +18,7 @@ export function Term({ term, children }: { term: string; children: string }) {
   const [definition, setDefinition] = useState('');
   const [failed, setFailed] = useState(false);
   return <span className="glossary-term">
-    <button type="button" title={`Define ${term}`} aria-label={`${children}, show definition`} aria-expanded={open}
+    <button type="button" title={`Define ${term}`} aria-label={children} aria-expanded={open}
       aria-controls={open ? id : undefined}
       onClick={() => {
         setOpen(!open);
@@ -30,7 +30,7 @@ export function Term({ term, children }: { term: string; children: string }) {
           else setFailed(true);
         }).catch(() => setFailed(true));
       }} onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); } }}>
-      {children}<span aria-hidden="true"> ⓘ</span>
+      {children}
     </button>
     {open && <span className="glossary-popover" id={id}>
       {definition || (failed ? 'This definition could not load.' : 'Loading definition…')}{' '}

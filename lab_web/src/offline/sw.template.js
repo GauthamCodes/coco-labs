@@ -9,7 +9,7 @@
  * from that build's cache. A newer worker never deletes a build's cache while a page of
  * that build is open; it tells pages a new build is ready and never reloads them. */
 const manifest=/*__COCO_MANIFEST__*/;
-const BASE=new URL('./',self.location.href),INDEX=new URL('index.html',BASE).href;
+const BASE=new URL('./',self.location.href);
 const SCOPE=encodeURIComponent(BASE.pathname),PREFIX='coco-build-'+SCOPE+'-',LEGACY='coco-static-'+SCOPE+'-';
 const NAME=PREFIX+manifest.version,CLIENTS=PREFIX+'clients',MANIFEST_KEY=new URL('__coco_manifest__',BASE).href;
 const PIN=/^__b\/([0-9a-f]{64})\/(.*)$/;
@@ -79,18 +79,33 @@ async function buildFor(event,path){
  for(const name of await caches.keys()){if(!name.startsWith(PREFIX)||name===CLIENTS)continue;const m=await manifestOf(name.slice(PREFIX.length));if(m&&Object.prototype.hasOwnProperty.call(m.assets,path))return m.version}
  return manifest.version;
 }
+/** The installable app can seek a cached clip, including in WebKit. */
+async function serveClip(event,path){
+ const response=await serve(await buildFor(event,path),path,event.request);
+ const range=event.request.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/);
+ if(!range||!response.ok||response.status===206)return response;
+ const bytes=await response.arrayBuffer(),length=bytes.byteLength;
+ const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),length-1):length-1;
+ if(start>=length||start>end)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${length}`}});
+ const headers=new Headers({'Content-Type':'video/mp4','Accept-Ranges':'bytes',
+  'Content-Range':`bytes ${start}-${end}/${length}`, 'Content-Length':String(end-start+1)});
+ return new Response(bytes.slice(start,end+1),{status:206,headers});
+}
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==BASE.origin||!url.pathname.startsWith(BASE.pathname))return;
  const rel=url.pathname.slice(BASE.pathname.length),pin=rel.match(PIN);
  if(pin){event.respondWith(serve(pin[1],pin[2],null));return}
  const path=rel;
- if(request.mode==='navigate'&&(path===''||path==='index.html')){
+ const navPath = path === '' ? 'index.html' : path.endsWith('/') ? path + 'index.html'
+   : Object.hasOwn(manifest.assets, path + '/index.html') ? path + '/index.html' : path;
+ if(request.mode==='navigate'&&(navPath==='index.html'||(navPath.endsWith('/index.html')&&Object.hasOwn(manifest.assets,navPath)))){
   // Always fetch/cache the canonical static index, never personal query strings; the new
   // page is recorded as the build of the index it is given.
-  event.respondWith((async()=>{const cache=await caches.open(NAME);try{const response=await fetch(INDEX,{credentials:'omit',cache:'no-store'});if(!response.ok)throw Error('Index unavailable');const html=await response.clone().text();const version=html.match(/name="coco-build" content="([^"]+)"/)?.[1];await setOwner(event.resultingClientId,version);if(version&&version!==manifest.version){void self.registration.update();return response}await remember(cache,manifest,'index.html',response);return response}catch(error){const saved=await cache.match(keyFor(manifest,'index.html'));if(saved){await setOwner(event.resultingClientId,manifest.version);return saved}throw error}})());return;
+  event.respondWith((async()=>{const cache=await caches.open(NAME);try{const response=await get(navPath);if(!response.ok)throw Error('Page unavailable');const html=await response.clone().text();const version=html.match(/name="coco-build" content="([^"]+)"/)?.[1];await setOwner(event.resultingClientId,version);if(version&&version!==manifest.version){void self.registration.update();return response}await remember(cache,manifest,navPath,response);return response}catch(error){const saved=await cache.match(keyFor(manifest,navPath));if(saved){await setOwner(event.resultingClientId,manifest.version);return saved}throw error}})());return;
  }
  // Even an allowlisted file with a visitor's query is never stored.
  if(url.search)return;
+ if(path==='hero/robot.mp4'&&request.headers.has('range')){event.respondWith(serveClip(event,path));return}
  event.respondWith((async()=>serve(await buildFor(event,path),path,request))());
 });

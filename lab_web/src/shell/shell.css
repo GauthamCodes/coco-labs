@@ -42,3 +42,10 @@
   .night-workspace-header .mode-head { display: flex; flex-wrap: wrap; }
   .night-workspace-header .mode-head .modes { flex-wrap: wrap; }
 }
+.app-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; width: min(100%, 1300px); margin: 1.3rem auto 0; padding: .85rem max(20px, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: var(--type-label); color: var(--muted); }
+.app-footer a { min-height: var(--touch); display: inline-flex; align-items: center; }
+.app-footer button { color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); min-height: var(--touch); padding: .35rem .7rem; }
+.settings-drawer .app-footer { width: 100%; padding-inline: 0; }
+.help-dialog textarea { display:block; width:100%; resize:vertical; color:var(--fg); background:var(--bg); border:1px solid var(--line); padding:.45rem; font:inherit; }
+.skip-content { position: fixed; z-index: 99; inset: 8px auto auto 8px; transform: translateY(calc(-100% - 12px)); padding: .65rem .9rem; border-radius: var(--radius-sm); color: var(--fg); background: var(--panel2); }
+.skip-content:focus { transform: none; }

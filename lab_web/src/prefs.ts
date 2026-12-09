@@ -38,6 +38,9 @@ const KEY: Record<PrefName, string> = {
   sound: 'coco.prefs.v1.sound', motion: 'coco.prefs.v1.motion', bars: 'coco.prefs.v1.bars', tank: 'coco.prefs.v1.tank',
 };
 
+const base = import.meta.env.BASE_URL;
+const previewPrefix = base.startsWith('/coco-labs-staging/') ? `coco.preview.${base}:` : '';
+
 export const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 
 function allowed(key: string): boolean {
@@ -48,7 +51,7 @@ function allowed(key: string): boolean {
 export function readRaw(key: string): string | null {
   if (!allowed(key)) return null;
   try {
-    return window.localStorage.getItem(key);
+    return window.localStorage.getItem(previewPrefix + key);
   } catch {
     return null;
   }
@@ -58,7 +61,7 @@ export function readRaw(key: string): string | null {
 export function writeRaw(key: string, value: string): boolean {
   if (!allowed(key)) return false;
   try {
-    window.localStorage.setItem(key, value);
+    window.localStorage.setItem(previewPrefix + key, value);
     return true;
   } catch {
     return false;
@@ -69,7 +72,7 @@ export function writeRaw(key: string, value: string): boolean {
 export function removeRaw(key: string): void {
   if (!allowed(key)) return;
   try {
-    window.localStorage.removeItem(key);
+    window.localStorage.removeItem(previewPrefix + key);
   } catch {
     /* nothing remembered, nothing to forget */
   }
@@ -104,4 +107,16 @@ export function reducedMotion(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Remove only this app's stored preferences and results at the shared Pages origin. */
+export function clearPreferences(): boolean {
+  try {
+    const storage = window.localStorage;
+    const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+    for (const key of keys) {
+      if (key && PREF_PREFIXES.some(prefix => key.startsWith(previewPrefix + prefix))) storage.removeItem(key);
+    }
+    return true;
+  } catch { return false; }
 }

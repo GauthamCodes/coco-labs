@@ -6,7 +6,7 @@ Gautham’s 2026-12-07 direction prioritises the product. Curious players, stude
 
 The [V4 live results](../v4/V4_RESULTS.md) record all 12 first goals, the full personas, 60.19 fps Play and the 155.073 s landscape research journey. The Learn startup repeat median was 1.194 s after a previous 0.504 s. Use live comparisons on AC.
 
-## V5.1 · In progress
+## V5.1 · Concepts and Learn
 
 The checkpoint passes when the Concepts hub and the four initial playgrounds work through the normal routes, the Learn startup change is checked, and the deployed step passes live smoke and measurement. Existing code includes the differential-drive and LiDAR methods in Sketch and Arena, the Python grid planners and RRT, and the live MCL and EKF filters. Rendering can use the existing model traces without a second implementation of the algorithms.
 
@@ -16,19 +16,19 @@ The first four playgrounds run the shipped MODEL. Motion uses the wheel geometry
 
 Learn loads a 3,152-byte prediction preview for the first guided lesson. The full 229,390-byte course starts after the preview appears. A browser check held back the full course, graded the prediction, then opened Observe and the glossary after release. Further AC samples of the released V4 desktop Learn goal took 3.422 s, 2.423 s and 0.890 s, using the matched first-goal tool. Keep those alongside the original V4 profile median of 1.194 s and compare each sampling method with its V5 equivalent.
 
-Local web tests passed (708). The built site check passed and its core model archive still matches V4. Hosted checks, Pages smoke and fresh AC measurements are required before closing this step. V5.2 through V5.5 are open.
+Local web tests passed (708). The built site check passed and its core model archive still matches V4. The hosted and live results appear below.
 
-[PR #71](https://github.com/GauthamCodes/coco-labs/pull/71) merged as `2d1ed767`. All six exact-head hosted checks passed, including [Lab determinism, parity and the real COCO container wizard](https://github.com/GauthamCodes/coco-labs/actions/runs/48103684554). The [Pages workflow](https://github.com/GauthamCodes/coco-labs/actions/runs/48119668578) is building that merge. The live tab was opened on V4 before deployment so the smoke test can check the update notice.
+[PR #71](https://github.com/GauthamCodes/coco-labs/pull/71) merged as `2d1ed767`. All six exact-head hosted checks passed, including [Lab determinism, parity and the real COCO container wizard](https://github.com/GauthamCodes/coco-labs/actions/runs/48103684554). The live tab was opened on V4 before deployment. The smoke test verified the update notice.
 
 All eight local desktop and landscape concept checks, 330 Python tool tests and 708 web unit tests passed. The first full local package run reported two lint failures in unchanged diagnosis files. Both reproduced on the exact v4.0.0 source. The launch and static Nav2 smoke tests passed with a private COCO overlay. A static smoke retry initially saw a stale raw plan, then passed on both V4 and the V5.1 head.
 
-## V5.2 · Preparation
+## V5.2 · Applied playgrounds
 
 The second checkpoint uses the existing occupancy grid and costmap layers, Pure Pursuit and DWA, Depot actor and replanning rules, Grasp Assist and the fleet planner. The exploration scene picks routes to the edges of its scan-built map using the existing grid search. The PID response is the stated simulation of a unit mass with drag. It makes no claim about COCO’s motors. The ROS 2 guide opens the existing connections with the visitor’s selected message in view.
 
 Local native checks confirmed the aisle case with two robots that deadlock when planning alone and reach both goals with prioritised planning or CBS. In the head-on forklift example, the full safety rules produced one new route and zero ticks with contact. The static grasp cases distinguish the finger width, magnet and arm reach.
 
-[All 14 browser checks](data/v52-preview/browser.json) passed across desktop and emulated phone landscape. Checks included a dragged map obstacle, spread of costs, lookahead, DWA refusing trajectories, PID overshoot, the forklift replan, exploration, four grasp outcomes and two to four robots planning. The [guided ROS 2 connection](data/v52-preview/ros2.json) stayed read-only with a ROS 2 Jazzy test publisher through Foxglove Bridge. It received `/scan`, `/odom`, `/tf`, `/tf_static`, `/map` and `/plan` in four fixture frames. Live performance and live smoke remain open.
+[All 14 browser checks](data/v52-preview/browser.json) passed across desktop and emulated phone landscape. Checks included a dragged map obstacle, spread of costs, lookahead, DWA refusing trajectories, PID overshoot, the forklift replan, exploration, four grasp outcomes and two to four robots planning. The [guided ROS 2 connection](data/v52-preview/ros2.json) stayed read-only with a ROS 2 Jazzy test publisher through Foxglove Bridge. It received `/scan`, `/odom`, `/tf`, `/tf_static`, `/map` and `/plan` in four fixture frames. The subsequent Pages deploy, smoke and live results appear below.
 
 ## V5.1 and V5.2 · Live
 
@@ -44,3 +44,13 @@ The home and navigation reuse V4’s guided starts and the existing settings. Pl
 V5.2’s seven live landscape checks reached a first comparison in 4.451–14.604 s under the same AC, 4G and 4× CPU proxy. Each recorded 59.88 Hz median requestAnimationFrame cadence. The ROS 2 guide timing covers the guide’s first message explanation. The connection used a separate fixture check. [V5.2 timing record](data/v52-live/concepts-4g.json)
 
 The [local home check](data/v53-preview/browser.json) passed on desktop and emulated landscape and portrait. It checked the five starts, real 10-second clip, reduced motion, glossary, saved tour, keyboard dismissal and graded first lesson. The [hero capture](data/v53-hero/capture.json) records the live V4 build and model poses. Full-site wording review and measured V5.3 live timing remain open.
+
+[PR #73](https://github.com/GauthamCodes/coco-labs/pull/73) remains open. The hosted chase-camera check passed all 80 poses after Play help moved away from the compact landscape objective. Its separate Sim layout check found an overlap with the Sim caption. The latest head gives those two elements separate space. The exact-head gate and live smoke remain open.
+
+## V5.4 · Production preview
+
+The candidate adds an offline manifest and cache, recovery for missing WebGL, WebAssembly and workers, site privacy and credits, an editable GitHub issue preview, public share pages, a sitemap, and a daily Pages smoke workflow. The existing build-hash service-worker safeguards stay in place. The [release runbook](../RELEASING.md) documents the rollback command and the public, no-cost staging repository.
+
+The initial preview passed ten-route checks in Chromium 156.0.8078.4, Firefox 157.0 and WebKit 27.2. Chromium passed the installability check and opened Play, Concepts and Learn offline after one visit. The automated accessibility checks reported no violations across ten routes. Native Safari and physical Android checks remain open. [Browser support](SUPPORT.md)
+
+Live production browser and performance checks, daily smoke execution and the public staging preview are open.

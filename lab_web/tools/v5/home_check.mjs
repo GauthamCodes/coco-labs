@@ -30,7 +30,7 @@ try {
       assert.ok(clip.duration >= 9.8 && clip.duration <= 10.2);
       assert.ok(clip.width > 0);
       await page.getByRole('button', { name: 'Pause clip' }).click();
-      const term = page.getByRole('button', { name: 'ROS 2, show definition' });
+      const term = page.getByRole('button', { name: 'ROS 2', exact: true });
       await term.click();
       await page.getByText(/Robot Operating System 2/).waitFor();
       await term.press('Escape');

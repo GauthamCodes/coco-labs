@@ -8,12 +8,19 @@ import { fileURLToPath } from 'node:url';
 export function buildServiceWorker(root, template) {
  const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='v1'?[]:walk(join(dir,e.name))):[join(dir,e.name)]);
  const files=walk(root).filter(p=>!['sw.js','cache-manifest.json','index.html'].includes(relative(root,p))&&!p.endsWith('.map')).sort();
- const assets=Object.fromEntries(files.map(p=>[relative(root,p).split('\\').join('/'),createHash('sha256').update(readFileSync(p)).digest('hex')]));
- const original=readFileSync(join(root,'index.html'),'utf8').replace(/<meta name="coco-build" content="[^"]*">/g,'');
- const version=createHash('sha256').update(JSON.stringify(assets)).update(original).update(template).digest('hex');
- writeFileSync(join(root,'index.html'),original.replace('</head>',`<meta name="coco-build" content="${version}"></head>`));
- assets['index.html']=createHash('sha256').update(readFileSync(join(root,'index.html'))).digest('hex');
- const critical=Object.keys(assets).filter(p=>p==='index.html'||p==='manifest.webmanifest'||p.startsWith('assets/')||p.startsWith('icons/')||p.startsWith('generated/pyodide/')||p.startsWith('generated/arena/')||p.startsWith('generated/py/')||p.startsWith('assets3d/')||(/^generated\/.*\.json$/.test(p))||p==='generated/casefiles/world.grid.bin');
+ const read = path => readFileSync(path, 'utf8').replace(/<meta name="coco-build" content="[^"]*">/g, '');
+ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+ const aliases = files.filter(path => path.endsWith('/index.html'));
+ const htmlFiles = [join(root,'index.html'), ...aliases];
+ const assets = Object.fromEntries(files.map(path => [relative(root,path).split('\\').join('/'),
+   hash(path.endsWith('/index.html') ? read(path) : readFileSync(path))]));
+ const version = createHash('sha256').update(JSON.stringify(assets)).update(read(htmlFiles[0])).update(template).digest('hex');
+ for (const path of htmlFiles) {
+   const html = read(path).replace('</head>', `<meta name="coco-build" content="${version}"></head>`);
+   writeFileSync(path, html);
+   assets[relative(root,path).split('\\').join('/')] = hash(html);
+ }
+ const critical=Object.keys(assets).filter(p=>p==='index.html'||p.endsWith('/index.html')||p==='manifest.webmanifest'||p.startsWith('assets/')||p.startsWith('icons/')||p.startsWith('generated/pyodide/')||p.startsWith('generated/arena/')||p.startsWith('generated/py/')||p.startsWith('generated/g1/')||p.startsWith('assets3d/')||p.startsWith('hero/')||(/^generated\/.*\.json$/.test(p))||p==='generated/casefiles/world.grid.bin');
  const manifest={version,assets,critical};
  writeFileSync(join(root,'cache-manifest.json'),JSON.stringify(manifest,null,1)+'\n');
  writeFileSync(join(root,'sw.js'),template.replace('/*__COCO_MANIFEST__*/',JSON.stringify(manifest)));

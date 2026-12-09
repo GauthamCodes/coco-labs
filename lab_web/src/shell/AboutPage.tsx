@@ -19,7 +19,7 @@ export function AboutPage() {
   return <main className="about-page" data-testid="about">
     <ModeNav current="about" evidence="MODEL"/>
     <h1>See what the robot computes.</h1>
-    <p>COCO Lab is a glass-box robot lab. Drive COCO in Play, learn how it decides in Learn, compare its algorithms side by side in Compare, or run reproducible experiments in the Workbench.</p>
+    <p>Drive COCO, see what it can sense and test how it makes decisions. Research runs the same experiment for different methods so you can compare their results.</p>
     <p>The live browser model uses differential-drive kinematics. It shows decisions and geometry; it does not simulate wheel slip, tipping, friction or contact forces. COCO has two gripper fingers and a magnet; the magnet holds the object. No physical COCO robot exists.</p>
     <h2>What the evidence labels mean</h2>
     <dl>
@@ -27,7 +27,7 @@ export function AboutPage() {
       <dt>STACK</dt><dd>The full ROS 2 stack in Gazebo, recorded on a laptop. A simulation, with its failures kept visible.</dd>
       <dt>LIVE</dt><dd>Your browser connected to COCO's ROS 2 stack running now, in Gazebo, in a Docker container on your own machine. A simulation.</dd>
       <dt>REMOTE</dt><dd>That simulated stack, controlled over a network.</dd>
-      <dt>EXTERNAL</dt><dd>A visitor's own ROS 2 system. Not built yet.</dd>
+      <dt>EXTERNAL</dt><dd>Messages from the visitor’s own ROS 2 system, when the browser connects to it.</dd>
       <dt>HARDWARE</dt><dd>A physical robot. There are no COCO hardware results.</dd>
       <dt>UNRESOLVED</dt><dd>A result that is unexplained, untested or statistically inconclusive.</dd>
       <dt>CONCEPT</dt><dd>An idea that has been discussed but not built.</dd>

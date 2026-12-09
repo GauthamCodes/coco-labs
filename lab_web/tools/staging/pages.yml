@@ -1,0 +1,132 @@
+name: Publish PR previews
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coco-staging-pages
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      prs: ${{ steps.open.outputs.prs }}
+    steps:
+      - id: open
+        env:
+          SOURCE_REPO: GauthamCodes/coco-labs
+        run: |
+          prs=$(curl -fsS --retry 4 "https://api.github.com/repos/$SOURCE_REPO/pulls?state=open&per_page=100" |
+            jq -ce --arg repo "$SOURCE_REPO" '[.[] | select(.head.repo.full_name == $repo) | {number, sha:.head.sha}]')
+          printf 'prs=%s\n' "$prs" >> "$GITHUB_OUTPUT"
+          printf 'Open same-repository previews: %s\n' "$prs"
+
+  build:
+    needs: discover
+    if: needs.discover.outputs.prs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        pr: ${{ fromJSON(needs.discover.outputs.prs) }}
+    env:
+      PR: ${{ matrix.pr.number }}
+      REVISION: ${{ matrix.pr.sha }}
+    steps:
+      - name: Check out the exact public PR commit
+        run: |
+          [[ "$PR" =~ ^[0-9]+$ && "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git init .
+          git remote add origin https://github.com/GauthamCodes/coco-labs.git
+          git fetch --depth=1 origin "refs/pull/$PR/head"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$REVISION"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: lab_web/.nvmrc
+          cache: npm
+          cache-dependency-path: lab_web/package-lock.json
+      - name: Build the static model and pages
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          cp -r coco_lab "$RUNNER_TEMP/coco_lab_src"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
+          "$RUNNER_TEMP/venv/bin/python" lab_web/tools/build_catalog.py
+          cd lab_web
+          npm ci
+          export LAB_BASE="/coco-labs-staging/pr-$PR/"
+          export GITHUB_SHA="$REVISION"
+          npm run build
+          node tools/check_dist.mjs
+          jq -n --arg sha "$REVISION" --arg pr "$PR" '{sha:$sha,pull_request:($pr|tonumber)}' > dist/preview.json
+          mkdir -p preview
+          mv dist "preview/pr-$PR"
+          printf 'Preview after publish: https://gauthamcodes.github.io%s\n' "$LAB_BASE" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pr-${{ matrix.pr.number }}
+          path: lab_web/preview
+          include-hidden-files: true
+          retention-days: 2
+
+  publish:
+    needs: [discover, build]
+    if: always() && needs.discover.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - if: needs.discover.outputs.prs != '[]'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: pr-*
+          path: site
+          merge-multiple: true
+      - name: List the previews
+        env:
+          PREVIEWS: ${{ needs.discover.outputs.prs }}
+        run: |
+          mkdir -p site
+          while IFS=$'\t' read -r pr sha; do
+            test -f "site/pr-$pr/index.html"
+            jq -e --arg sha "$sha" '.sha == $sha' "site/pr-$pr/preview.json" >/dev/null
+          done < <(jq -r '.[] | [.number, .sha] | @tsv' <<< "$PREVIEWS")
+          {
+            printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>COCO Lab staging</title><h1>COCO Lab previews</h1><ul>'
+            jq -r '.[] | "<li><a href=\"pr-\(.number)/\">PR #\(.number)</a> · \(.sha[0:12])</li>"' <<< "$PREVIEWS"
+            printf '%s\n' '</ul></html>'
+          } > site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - name: Wait until Pages can find the uploaded artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 12); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" |
+              jq -e 'any(.artifacts[]; .name == "github-pages" and (.expired | not))' >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - id: pages
+        uses: actions/deploy-pages@v5

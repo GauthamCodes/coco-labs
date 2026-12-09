@@ -3,6 +3,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {ACTIONS,keyLabel,loadBindings,rebind,resetBindings,type Action} from '../arena/controls';
 import {TIER_CHOICES,type TierChoice} from '../arena/render/quality';
+import { AppFooter } from './AppFooter';
 import { MODES } from '../ui/ModeNav';
 import {isBool,readPref,reducedMotion,writePref} from '../prefs';
 import {activeTheme,applyTheme,applyMotion} from '../ui/theme';
@@ -43,5 +44,6 @@ export default function SettingsDrawer({onClose}:{onClose:()=>void}){
   <h2>Key bindings</h2>
   <table><tbody>{ACTIONS.map(action=><tr key={action.id}><th scope="row">{action.label}</th><td>{bindings[action.id].map(keyLabel).join(' / ')}</td><td><button aria-pressed={waiting===action.id} onClick={()=>setWaiting(action.id)} aria-label={`Change ${action.label}`}>{waiting===action.id?'Press a key…':'Change'}</button></td></tr>)}</tbody></table>
   <button onClick={()=>{setBindings(resetBindings());notifySettings();}}>Restore default keys</button>
+  <AppFooter />
  </dialog>;
 }

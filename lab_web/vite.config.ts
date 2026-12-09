@@ -16,6 +16,9 @@ import { DEFAULT_BASE, DEFAULT_LANDING, counterConnectSrc, liveConnectSrc, PYODI
 const FRAME_JS = fileURLToPath(new URL('../coco_web/web/frame.js', import.meta.url));
 
 const base = process.env.LAB_BASE ?? DEFAULT_BASE;
+const citation = readFileSync(new URL('../CITATION.cff', import.meta.url), 'utf8');
+const labVersion = citation.match(/^version:\s*['"]?([0-9]+\.[0-9]+\.[0-9]+)/m)?.[1];
+if (!labVersion) throw new Error('CITATION.cff needs a semantic version');
 
 /** What the bare URL opens (site.config.ts): `LANDING=arena|v1` overrides the default for one build. */
 const landing = process.env.LANDING ?? DEFAULT_LANDING;
@@ -84,6 +87,7 @@ export default defineConfig({
   define: {
     // The site footer names the commit it was built from. Local builds say
     // "local" so two local builds stay byte-identical.
+    __LAB_VERSION__: JSON.stringify(labVersion),
     __BUILD_COMMIT__: JSON.stringify(process.env.GITHUB_SHA ?? 'local'),
     __PYODIDE_VERSION__: JSON.stringify(PYODIDE_VERSION),
     __LANDING__: JSON.stringify(landing),

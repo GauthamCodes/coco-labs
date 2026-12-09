@@ -269,8 +269,8 @@ function ColourCard({ planner, art, ghosts }: { planner: PlayPlanner; art: CSSPr
     <p>Pick a colour: COCO fetches that rod to Dispatch.</p>
     <div className="g2-colour-chips" role="group" aria-label="Choose the rod's colour">{FETCH_COLOURS.map((c) => {
       const href = colourHref(BASE, c.id, planner), best = readColourStars(c.id, planner);
-      return <a key={c.id} data-testid={`mode-fetch-colour-${c.id}`} data-colour={c.id} href={href} aria-label={`${c.label}, ${c.mm} millimetre rod${best !== null ? `, best ${best} of 3 stars` : ''}`}
-        onClick={(e) => { e.preventDefault(); navigate(href); }}><b>{c.label}</b> · {c.mm} mm{best !== null && <i className="st"> {starText(best)}</i>}</a>;
+      return <a key={c.id} data-testid={`mode-fetch-colour-${c.id}`} data-colour={c.id} href={href} aria-label={`${c.label} · ${c.mm} mm rod${best !== null ? `, best ${best} of 3 stars` : ''}`}
+        onClick={(e) => { e.preventDefault(); navigate(href); }}><b>{c.label}</b> · {c.mm} mm{best !== null && <i className="st" aria-hidden="true"> {starText(best)}</i>}</a>;
     })}</div>
     {FETCH_COLOURS.some((c) => ghostForColour(ghosts, FETCH_COLOUR_RULES, c.id)) && <div className="opts"><a data-testid="mode-race-nav2-colour" className="race" href={raceHref}
       onClick={(e) => { e.preventDefault(); navigate(raceHref); }}>RACE NAV2 · A RECORDED ROS 2 RUN IN GAZEBO</a></div>}
