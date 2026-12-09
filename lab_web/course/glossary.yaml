@@ -56,3 +56,8 @@ terms:
   - {term: Topic, module: 10, text: "A named channel in ROS 2 that carries one message type, such as /scan or /cmd_vel."}
   - {term: Twist, module: 10, text: "geometry_msgs/Twist: a velocity command, forward speed (linear.x) and turn rate (angular.z)."}
   - {term: Weighted A*, module: 1, text: "A* with its guess multiplied by w > 1: fewer expansions, paths at most w times the optimum."}
+  - {term: EKF, module: 5, text: "Extended Kalman filter. It tracks one estimate of the robot’s position and how uncertain that estimate is."}
+  - {term: PID, module: 4, text: "A controller that adjusts its effort using the current error, the error that has built up and how fast the error is changing."}
+  - {term: ROS 2, module: 10, text: "Robot Operating System 2. Its tools let programs for sensors, maps and motors share messages."}
+  - {term: RRT, module: 1, text: "Rapidly exploring random tree. It grows branches through open space by checking random places until one branch reaches the goal."}
+  - {term: Theta*, module: 1, text: "A path search that can connect two squares in a straight line when the space between them is clear."}

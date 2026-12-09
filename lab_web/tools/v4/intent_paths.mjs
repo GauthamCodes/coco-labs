@@ -101,7 +101,7 @@ try {
           if (intent === 'play') {
             await p.goto(site);
             await p.getByTestId('title').and(p.locator('[data-ready=true]')).waitFor();
-            await p.locator('canvas[data-scene-ready=true]').waitFor();
+            await p.locator('canvas[data-scene-ready=true], .home-demo video').waitFor();
             await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             await p.screenshot({ path: join(out, 'home-' + size + '.jpg'), quality: 80 });
             await p.getByText('Skip to everything').click();

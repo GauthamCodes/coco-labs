@@ -39,7 +39,7 @@ describe('the browser never claims to run ROS 2', () => {
       ['lab_web/src/game/hud/PlannerInset.tsx', /<b>MODEL<\/b>/],
       ['lab_web/src/ros/bag.ts', /\['evidence', 'MODEL'\]/],
       ['lab_web/src/game/GameApp.tsx', /· MODEL/],
-      ['lab_web/src/shell/TitleScreen.tsx', /does not run ROS 2/],
+      ['lab_web/src/shell/TitleScreen.tsx', /<b>MODEL<\/b> · COCO driving in the Depot/],
     ];
     for (const [p, re] of must) expect(re.test(ALL.find((f) => f.p === p)!.text), `${p} ${re}`).toBe(true);
   });

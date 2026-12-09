@@ -1,0 +1,37 @@
+[
+  {
+    "size": "desktop",
+    "seconds": 0.734,
+    "goal": "Graded first prediction",
+    "pass": true,
+    "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5"
+  },
+  {
+    "size": "desktop",
+    "seconds": 0.615,
+    "goal": "Graded first prediction",
+    "pass": true,
+    "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5"
+  },
+  {
+    "size": "desktop",
+    "seconds": 0.688,
+    "goal": "Graded first prediction",
+    "pass": true,
+    "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5"
+  },
+  {
+    "size": "landscape",
+    "seconds": 0.692,
+    "goal": "Graded first prediction",
+    "pass": true,
+    "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5"
+  },
+  {
+    "size": "portrait",
+    "seconds": 0.665,
+    "goal": "Graded first prediction",
+    "pass": true,
+    "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5"
+  }
+]

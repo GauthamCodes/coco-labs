@@ -1,0 +1,71 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "scope": "applied",
+  "proxy": "Emulated Nothing Phone (1), landscape, CPU 4×, 4G, AC power",
+  "measurement": "requestAnimationFrame cadence during scripted input or playback, not physical display or GPU measurement",
+  "results": [
+    {
+      "topic": "maps",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "secondsToComparison": 11.698,
+      "caption": "After 1 scans, the robot has seen 59 of 160 squares.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.7,
+      "frames": 169
+    },
+    {
+      "topic": "control",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "secondsToComparison": 10.554,
+      "caption": "The robot aims 1.50 m ahead. It follows the green arc.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.7,
+      "frames": 169
+    },
+    {
+      "topic": "dynamic",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "secondsToComparison": 14.428,
+      "caption": "The full run had 0 ticks with contact, 67 ticks with a forklift stopped and 1 new route. The robot is waiting.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.8,
+      "frames": 169
+    },
+    {
+      "topic": "exploration",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "secondsToComparison": 9.99,
+      "caption": "53 of 160 squares scanned. The next route ends beside unknown space.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.8,
+      "frames": 169
+    },
+    {
+      "topic": "grasping",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "secondsToComparison": 8.697,
+      "caption": "The fingers cannot open wide enough.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.7,
+      "frames": 169
+    },
+    {
+      "topic": "multirobot",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "secondsToComparison": 14.604,
+      "caption": "2 robots got stuck waiting for one another. Try planning around conflicts.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.8,
+      "frames": 169
+    },
+    {
+      "topic": "ros2",
+      "build": "df626c3cc936f9d6eb65eeb9d1359b65f272fd0841912dfbd263889d265c4979",
+      "secondsToComparison": 4.451,
+      "caption": "The map marks squares where the robot can travel, where it sees obstacles and where it still has no information.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.8,
+      "frames": 169
+    }
+  ]
+}

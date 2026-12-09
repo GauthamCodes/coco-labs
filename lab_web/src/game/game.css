@@ -412,3 +412,5 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
   .g1-modes .g1-modecard { width: auto; min-width: 0; height: auto; min-height: 150px; }
   .g1-modes .g1-modecard .opts a { white-space: normal; }
 }
+
+.game-menu-help { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }

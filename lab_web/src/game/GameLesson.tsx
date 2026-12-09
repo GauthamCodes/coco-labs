@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 
+import { HelpButton } from '../shell/help';
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import type { World } from '../arena/protocol';
 import { GameSession } from './session';
@@ -34,6 +35,7 @@ export function GameDebrief({ kind, onAgain, stats, children }: {
   const { name, lesson, experiment, finding } = lessons[kind];
   return <section className="game-lesson game-debrief" aria-labelledby="game-debrief-title">
     <p>{name} · MODEL</p>
+    <HelpButton area="play" />
     <h1 id="game-debrief-title">What you just saw</h1>
     {kind === 'rush_hour' && typeof stats?.contacts === 'number' && <p>
       You delivered the cargo with {stats.contacts} recorded {stats.contacts === 1 ? 'contact' : 'contacts'}.
@@ -264,6 +266,7 @@ export function GameLesson({ kind }: { kind: LessonKind }) {
     </figure>}
   </GameDebrief>;
   return <main className="game-lesson">
+    <HelpButton area="play" />
     <a href={`${base}?view=play`}>All games</a>
     <p>MODEL</p>
     <h1>{lessons[kind].name}</h1>

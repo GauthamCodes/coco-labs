@@ -1,0 +1,44 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "scope": "initial",
+  "proxy": "Emulated Nothing Phone (1), landscape, CPU 4×, 4G, AC power",
+  "measurement": "requestAnimationFrame cadence during scripted input or playback, not physical display or GPU measurement",
+  "results": [
+    {
+      "topic": "motion",
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "secondsToComparison": 8.097,
+      "caption": "The wheel speeds differ, so the robot turns left. After six seconds, the wheel estimate is 0.00 m from the robot.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.7,
+      "frames": 169
+    },
+    {
+      "topic": "sensing",
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "secondsToComparison": 8.373,
+      "caption": "40 of 40 beams report a hit. A beam can miss when its target is out of range or its reading gets dropped.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.7,
+      "frames": 169
+    },
+    {
+      "topic": "planning",
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "secondsToComparison": 8.046,
+      "caption": "Dijkstra checked 112 places. Route cost: 20.00 grid units.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.7,
+      "frames": 169
+    },
+    {
+      "topic": "localisation",
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "secondsToComparison": 8.026,
+      "caption": "Scan 1. Position error: particle filter 2.03 m, Kalman filter 2.51 m.",
+      "rafMedianHz": 59.88,
+      "rafP95Ms": 16.7,
+      "frames": 169
+    }
+  ]
+}

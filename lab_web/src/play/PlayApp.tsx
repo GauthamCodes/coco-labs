@@ -1,5 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+import { HelpButton } from '../shell/help';
 import {trapDialogTab} from '../ui/dialog';
 
 /**
@@ -65,7 +66,7 @@ export function PlayApp() {
 
   return (
     <main className={`play ${isPhone()?'play-phone':''}`} data-testid="play">
-      <header className="play-header"><h1 className="mode-title">Play</h1><EvidenceBadge evidence={c === 'case-file-detective' ? 'STACK' : 'MODEL'} /><button className="night-icon-button" aria-label="Settings" onClick={openSettings}><Settings size={20}/></button></header>
+      <header className="play-header"><h1 className="mode-title">Play</h1><HelpButton area="play" /><EvidenceBadge evidence={c === 'case-file-detective' ? 'STACK' : 'MODEL'} /><button className="night-icon-button" aria-label="Settings" onClick={openSettings}><Settings size={20}/></button></header>
       {error && <p className="error" role="alert">{error}</p>}
       {hasSharedScore(params) && !shared && <p className="error" role="alert">This challenge link is malformed; nothing was scored.</p>}
       {!levels && !error && <p>Loading the challenges…</p>}

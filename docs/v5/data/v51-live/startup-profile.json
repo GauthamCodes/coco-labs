@@ -1,0 +1,4307 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "records": [
+    {
+      "sample": 1,
+      "profile": "desktop",
+      "intent": "play",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 484,
+          "responseStart": 450.989,
+          "responseEnd": 460.586
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 483,
+          "responseStart": 379.838,
+          "responseEnd": 460.045
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 967,
+          "responseStart": 234.752,
+          "responseEnd": 245.238
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 968,
+          "responseStart": 244.168,
+          "responseEnd": 245.96
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 968,
+          "responseStart": 245.361,
+          "responseEnd": 246.756
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 967,
+          "responseStart": 246.577,
+          "responseEnd": 247.596
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 968,
+          "responseStart": 258.265,
+          "responseEnd": 260.12
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 968,
+          "responseStart": 259.831,
+          "responseEnd": 261.415
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 967,
+          "responseStart": 260.353,
+          "responseEnd": 261.962
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 968,
+          "responseStart": 271.586,
+          "responseEnd": 273.335
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 1250,
+          "responseStart": 236.502,
+          "responseEnd": 238.881
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 1252,
+          "responseStart": 236.682,
+          "responseEnd": 238.582
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 1252,
+          "responseStart": 257.059,
+          "responseEnd": 261.516
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 1251,
+          "responseStart": 255.405,
+          "responseEnd": 257.91
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 1251,
+          "responseStart": 260.917,
+          "responseEnd": 319.873
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 1296,
+          "responseStart": 273.156,
+          "responseEnd": 323.941
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 1295,
+          "responseStart": 286.809,
+          "responseEnd": 334.225
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 1340,
+          "responseStart": 295.41,
+          "responseEnd": 298.49
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 1339,
+          "responseStart": 298.279,
+          "responseEnd": 300.655
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 1337,
+          "responseStart": 274.7,
+          "responseEnd": 275.968
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 1338,
+          "responseStart": 274.763,
+          "responseEnd": 276.206
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 1338,
+          "responseStart": 285.05,
+          "responseEnd": 287.003
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 1339,
+          "responseStart": 285.37,
+          "responseEnd": 287.3
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 1338,
+          "responseStart": 286.635,
+          "responseEnd": 287.976
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 1337,
+          "responseStart": 276.382,
+          "responseEnd": 287.266
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 1340,
+          "responseStart": 285.117,
+          "responseEnd": 297.913
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 1340,
+          "responseStart": 297.667,
+          "responseEnd": 300.023
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 1339,
+          "responseStart": 298.874,
+          "responseEnd": 301.206
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 1339,
+          "responseStart": 299.79,
+          "responseEnd": 301.779
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 1338,
+          "responseStart": 298.923,
+          "responseEnd": 300.616
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 1333,
+          "responseStart": 1665.361,
+          "responseEnd": 1665.361
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.mjs",
+          "start_ms": 3004,
+          "responseStart": 429.094,
+          "responseEnd": 430.359
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 3004,
+          "responseStart": 433.179,
+          "responseEnd": 711.353
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide-lock.json",
+          "start_ms": 3448,
+          "responseStart": 268.833,
+          "responseEnd": 328.899
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 3454,
+          "responseStart": 262.593,
+          "responseEnd": 452.994
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 3098,
+          "responseStart": 341.101,
+          "responseEnd": 359.888
+        },
+        {
+          "path": "/coco-labs/assets/post-C0Pe2mux.js",
+          "start_ms": 3079,
+          "responseStart": 360.551,
+          "responseEnd": 363.733
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/python_stdlib.zip",
+          "start_ms": 3453,
+          "responseStart": 324.484,
+          "responseEnd": 2071.042
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 4547,
+          "responseStart": 662.483,
+          "responseEnd": 715.196
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 4547,
+          "responseStart": 663.373,
+          "responseEnd": 715.175
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.mjs",
+          "start_ms": 3453,
+          "responseStart": 657.721,
+          "responseEnd": 2501.747
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.wasm",
+          "start_ms": 3453,
+          "responseStart": 905.348,
+          "responseEnd": 4889.814
+        },
+        {
+          "path": "/coco-labs/assets/AboutPage-BVkKqWf-.js",
+          "start_ms": 17451,
+          "responseStart": 351.441,
+          "responseEnd": 352.185
+        },
+        {
+          "path": "/coco-labs/assets/ArenaApp-Dc6RqRTy.js",
+          "start_ms": 17451,
+          "responseStart": 386.381,
+          "responseEnd": 388.111
+        },
+        {
+          "path": "/coco-labs/assets/ArenaSceneView-nY39pBEf.js",
+          "start_ms": 17451,
+          "responseStart": 389.71,
+          "responseEnd": 599.393
+        },
+        {
+          "path": "/coco-labs/assets/CaseFilesApp-B9cWb-mY.js",
+          "start_ms": 17806,
+          "responseStart": 372.059,
+          "responseEnd": 728.356
+        },
+        {
+          "path": "/coco-labs/assets/CaseFilesApp-DYjdxxgE.css",
+          "start_ms": 17843,
+          "responseStart": 336.404,
+          "responseEnd": 368.498
+        },
+        {
+          "path": "/coco-labs/assets/CompareScene-C_Z-JsQU.js",
+          "start_ms": 18051,
+          "responseStart": 333.488,
+          "responseEnd": 537.28
+        },
+        {
+          "path": "/coco-labs/assets/CompareWorkspace-CEqZFXSH.js",
+          "start_ms": 18180,
+          "responseStart": 262.651,
+          "responseEnd": 390.873
+        },
+        {
+          "path": "/coco-labs/assets/CompareWorkspace-DlcSxGyU.css",
+          "start_ms": 18183,
+          "responseStart": 264.275,
+          "responseEnd": 265.523
+        },
+        {
+          "path": "/coco-labs/assets/ConceptsApp-DgsR-KyY.css",
+          "start_ms": 18386,
+          "responseStart": 294.398,
+          "responseEnd": 497.709
+        },
+        {
+          "path": "/coco-labs/assets/ConceptsApp-xzK8QHNw.js",
+          "start_ms": 18444,
+          "responseStart": 236.582,
+          "responseEnd": 289.459
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-BeU4xWfT.js",
+          "start_ms": 18448,
+          "responseStart": 363.756,
+          "responseEnd": 366.745
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-CWwrKo3s.css",
+          "start_ms": 18684,
+          "responseStart": 314.275,
+          "responseEnd": 549.195
+        },
+        {
+          "path": "/coco-labs/assets/Fidelity-DwmkhkAf.js",
+          "start_ms": 18814,
+          "responseStart": 233.211,
+          "responseEnd": 353.487
+        },
+        {
+          "path": "/coco-labs/assets/Directory-DG0ur8fO.js",
+          "start_ms": 18690,
+          "responseStart": 358.722,
+          "responseEnd": 359.415
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 19050,
+          "responseStart": 16.526,
+          "responseEnd": 28.311
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 19082,
+          "responseStart": 121.883,
+          "responseEnd": 153.817
+        },
+        {
+          "path": "/coco-labs/assets/FleetApp-CtUuL_Bo.css",
+          "start_ms": 19000,
+          "responseStart": 230.485,
+          "responseEnd": 415.319
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 19206,
+          "responseStart": 24.66,
+          "responseEnd": 168.686
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 19255,
+          "responseStart": 18.577,
+          "responseEnd": 38.647
+        },
+        {
+          "path": "/coco-labs/assets/FleetApp-LOZeLVTF.js",
+          "start_ms": 19048,
+          "responseStart": 226.709,
+          "responseEnd": 275.861
+        },
+        {
+          "path": "/coco-labs/assets/Help-DS4ZEjhf.js",
+          "start_ms": 19233,
+          "responseStart": 252.211,
+          "responseEnd": 289.028
+        },
+        {
+          "path": "/coco-labs/assets/LearnApp-h4oPOGPF.js",
+          "start_ms": 19275,
+          "responseStart": 226.18,
+          "responseEnd": 243.616
+        },
+        {
+          "path": "/coco-labs/assets/LiveApp-Drb4Cxka.js",
+          "start_ms": 19280,
+          "responseStart": 231.268,
+          "responseEnd": 234.605
+        },
+        {
+          "path": "/coco-labs/assets/ModeNav-OqnyxegE.js",
+          "start_ms": 19503,
+          "responseStart": 16.623,
+          "responseEnd": 18.641
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 19515,
+          "responseStart": 16.403,
+          "responseEnd": 27.213
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 19520,
+          "responseStart": 16.673,
+          "responseEnd": 20.863
+        },
+        {
+          "path": "/coco-labs/assets/Minimap-Df9BlYmI.js",
+          "start_ms": 19498,
+          "responseStart": 305.484,
+          "responseEnd": 522.672
+        },
+        {
+          "path": "/coco-labs/assets/PlayApp-BcbGsYKl.js",
+          "start_ms": 19533,
+          "responseStart": 271.075,
+          "responseEnd": 282.351
+        },
+        {
+          "path": "/coco-labs/assets/PlayApp-DCk3N89r.css",
+          "start_ms": 19538,
+          "responseStart": 266.158,
+          "responseEnd": 270.504
+        },
+        {
+          "path": "/coco-labs/assets/PlayScene-Du3Q7tVj.js",
+          "start_ms": 19805,
+          "responseStart": 306.347,
+          "responseEnd": 572.161
+        },
+        {
+          "path": "/coco-labs/assets/ReferenceScreens-Bo5y7lAI.js",
+          "start_ms": 19807,
+          "responseStart": 304.859,
+          "responseEnd": 305.462
+        },
+        {
+          "path": "/coco-labs/assets/ResearchScene-C_Z-JsQU.js",
+          "start_ms": 19807,
+          "responseStart": 304.945,
+          "responseEnd": 305.666
+        },
+        {
+          "path": "/coco-labs/assets/StudioTab-DgTtRtbe.js",
+          "start_ms": 20115,
+          "responseStart": 302.91,
+          "responseEnd": 303.99
+        },
+        {
+          "path": "/coco-labs/assets/Result-B5uaOJsM.js",
+          "start_ms": 20113,
+          "responseStart": 309.23,
+          "responseEnd": 615.091
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 20424,
+          "responseStart": 18.266,
+          "responseEnd": 327.789
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 20436,
+          "responseStart": 15.95,
+          "responseEnd": 19.937
+        },
+        {
+          "path": "/coco-labs/assets/SettingsDrawer-Ejl1v5xj.js",
+          "start_ms": 20115,
+          "responseStart": 507.08,
+          "responseEnd": 507.712
+        },
+        {
+          "path": "/coco-labs/assets/WorkbenchApp-DPG9ivrW.css",
+          "start_ms": 20444,
+          "responseStart": 226.787,
+          "responseEnd": 236.051
+        },
+        {
+          "path": "/coco-labs/assets/WorkbenchApp-pEX3b6wh.js",
+          "start_ms": 20457,
+          "responseStart": 240.25,
+          "responseEnd": 268.517
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 20715,
+          "responseStart": 20.15,
+          "responseEnd": 65.476
+        },
+        {
+          "path": "/coco-labs/assets/WorldEditor-BqH8FQB7.js",
+          "start_ms": 20623,
+          "responseStart": 231.72,
+          "responseEnd": 393.056
+        },
+        {
+          "path": "/coco-labs/assets/WorldStage-_f8efIMl.js",
+          "start_ms": 20675,
+          "responseStart": 234.008,
+          "responseEnd": 288.591
+        },
+        {
+          "path": "/coco-labs/assets/bag-DYRljPuU.js",
+          "start_ms": 20742,
+          "responseStart": 230.862,
+          "responseEnd": 257.32
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 20978,
+          "responseStart": 19.548,
+          "responseEnd": 83.167
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 21001,
+          "responseStart": 16.767,
+          "responseEnd": 40.746
+        },
+        {
+          "path": "/coco-labs/assets/browser-qEFfAuv6.js",
+          "start_ms": 20856,
+          "responseStart": 259.238,
+          "responseEnd": 372.104
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-500-normal-BR1ody1F.woff2",
+          "start_ms": 20914,
+          "responseStart": 255.259,
+          "responseEnd": 312.147
+        },
+        {
+          "path": "/coco-labs/assets/concept_glue-BjhN_QFR.js",
+          "start_ms": 21119,
+          "responseStart": 324.692,
+          "responseEnd": 423.754
+        },
+        {
+          "path": "/coco-labs/assets/controls-Cff0EsZw.js",
+          "start_ms": 21171,
+          "responseStart": 273.954,
+          "responseEnd": 323.969
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 21446,
+          "responseStart": 17.709,
+          "responseEnd": 290.571
+        },
+        {
+          "path": "/coco-labs/assets/dialog-BYb0ehSK.js",
+          "start_ms": 21449,
+          "responseStart": 298.487,
+          "responseEnd": 299.419
+        },
+        {
+          "path": "/coco-labs/assets/editor-0dQuWaC4.js",
+          "start_ms": 21464,
+          "responseStart": 284.209,
+          "responseEnd": 347.391
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 21749,
+          "responseStart": 48.363,
+          "responseEnd": 344.935
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 21798,
+          "responseStart": 21.196,
+          "responseEnd": 68.71
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 21811,
+          "responseStart": 22.618,
+          "responseEnd": 32.846
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 21820,
+          "responseStart": 17.51,
+          "responseEnd": 26.622
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 21841,
+          "responseStart": 19.132,
+          "responseEnd": 38.972
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 21846,
+          "responseStart": 16.162,
+          "responseEnd": 19.014
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 21869,
+          "responseStart": 22.388,
+          "responseEnd": 49.078
+        },
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 21913,
+          "responseStart": 23.472,
+          "responseEnd": 65.947
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 21938,
+          "responseStart": 20.78,
+          "responseEnd": 36.095
+        },
+        {
+          "path": "/coco-labs/assets/hud-DU8RsCNu.css",
+          "start_ms": 21861,
+          "responseStart": 298.13,
+          "responseEnd": 312.986
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 22163,
+          "responseStart": 21.542,
+          "responseEnd": 272.362
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 22238,
+          "responseStart": 20.854,
+          "responseEnd": 92.605
+        },
+        {
+          "path": "/coco-labs/assets/compare_link-cH5EYWLy.js",
+          "start_ms": 21019,
+          "responseStart": 1446.152,
+          "responseEnd": 1462.771
+        },
+        {
+          "path": "/coco-labs/assets/links-CrPTsrvw.js",
+          "start_ms": 22261,
+          "responseStart": 233.317,
+          "responseEnd": 254.744
+        },
+        {
+          "path": "/coco-labs/assets/manrope-cyrillic-ext-wght-normal-C8S-KRRz.woff2",
+          "start_ms": 22496,
+          "responseStart": 278.383,
+          "responseEnd": 306.348
+        },
+        {
+          "path": "/coco-labs/assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
+          "start_ms": 22775,
+          "responseStart": 238.063,
+          "responseEnd": 516.149
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+          "start_ms": 21962,
+          "responseStart": 1425.04,
+          "responseEnd": 1496.817
+        },
+        {
+          "path": "/coco-labs/assets/manrope-greek-wght-normal-DL7QRZyv.woff2",
+          "start_ms": 23015,
+          "responseStart": 1089.121,
+          "responseEnd": 1327.73
+        },
+        {
+          "path": "/coco-labs/assets/links-jXWKkVMr.js",
+          "start_ms": 22467,
+          "responseStart": 1637.668,
+          "responseEnd": 1842.239
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 24106,
+          "responseStart": 16.624,
+          "responseEnd": 691.835
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 24135,
+          "responseStart": 16.678,
+          "responseEnd": 45.201
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2",
+          "start_ms": 23440,
+          "responseStart": 795.61,
+          "responseEnd": 1220.429
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 24237,
+          "responseStart": 17.971,
+          "responseEnd": 96.991
+        },
+        {
+          "path": "/coco-labs/assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2",
+          "start_ms": 24108,
+          "responseStart": 301.788,
+          "responseEnd": 302.278
+        },
+        {
+          "path": "/coco-labs/assets/model-DageLJH3.js",
+          "start_ms": 24155,
+          "responseStart": 256.198,
+          "responseEnd": 274.013
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 24412,
+          "responseStart": 16.551,
+          "responseEnd": 177.626
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 24416,
+          "responseStart": 21.517,
+          "responseEnd": 22.941
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 24437,
+          "responseStart": 16.697,
+          "responseEnd": 39.06
+        },
+        {
+          "path": "/coco-labs/assets/post-C0Pe2mux.js",
+          "start_ms": 24439,
+          "responseStart": 16.606,
+          "responseEnd": 19.157
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-ext-wght-normal-DdQaqQDo.woff2",
+          "start_ms": 24257,
+          "responseStart": 241.435,
+          "responseEnd": 258.144
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 24500,
+          "responseStart": 16.187,
+          "responseEnd": 55.828
+        },
+        {
+          "path": "/coco-labs/assets/quality-j0dYhQ2P.js",
+          "start_ms": 24458,
+          "responseStart": 263.358,
+          "responseEnd": 282.141
+        },
+        {
+          "path": "/coco-labs/assets/reference-C5XSdbt7.css",
+          "start_ms": 24464,
+          "responseStart": 257.509,
+          "responseEnd": 261.975
+        },
+        {
+          "path": "/coco-labs/assets/sandbox-DgonCjUB.js",
+          "start_ms": 24517,
+          "responseStart": 231.012,
+          "responseEnd": 247.133
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 24749,
+          "responseStart": 17.579,
+          "responseEnd": 34.754
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 24769,
+          "responseStart": 19.345,
+          "responseEnd": 37.716
+        },
+        {
+          "path": "/coco-labs/assets/shell-DkZSStQX.css",
+          "start_ms": 24790,
+          "responseStart": 16.907,
+          "responseEnd": 33.547
+        },
+        {
+          "path": "/coco-labs/assets/sandbox.worker-CydzpGXH.js",
+          "start_ms": 24722,
+          "responseStart": 302.96,
+          "responseEnd": 508.86
+        },
+        {
+          "path": "/coco-labs/assets/scene3d-D7QqdFip.js",
+          "start_ms": 24730,
+          "responseStart": 299.046,
+          "responseEnd": 299.637
+        },
+        {
+          "path": "/coco-labs/assets/skin-Ckh3LXYI.css",
+          "start_ms": 24808,
+          "responseStart": 241.64,
+          "responseEnd": 256.766
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 25031,
+          "responseStart": 18.73,
+          "responseEnd": 242.642
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 25053,
+          "responseStart": 16.597,
+          "responseEnd": 50.564
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 25051,
+          "responseStart": 52.529,
+          "responseEnd": 110.486
+        },
+        {
+          "path": "/coco-labs/assets/tabs-0CjJesyF.js",
+          "start_ms": 25033,
+          "responseStart": 299.323,
+          "responseEnd": 299.897
+        },
+        {
+          "path": "/coco-labs/assets/tokens-CsK8nx3b.js",
+          "start_ms": 25118,
+          "responseStart": 264.272,
+          "responseEnd": 328.156
+        },
+        {
+          "path": "/coco-labs/assets/workbench-aFDuJBQZ.css",
+          "start_ms": 25145,
+          "responseStart": 238.674,
+          "responseEnd": 265.648
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 26200,
+          "responseStart": 32.654,
+          "responseEnd": 145.631
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_decide.zip",
+          "start_ms": 26329,
+          "responseStart": 335.248,
+          "responseEnd": 337.131
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_compare.zip",
+          "start_ms": 26325,
+          "responseStart": 339.449,
+          "responseEnd": 457.19
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_course.zip",
+          "start_ms": 26329,
+          "responseStart": 337.335,
+          "responseEnd": 356.308
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 26676,
+          "responseStart": 26.641,
+          "responseEnd": 91.541
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_experiments.zip",
+          "start_ms": 26669,
+          "responseStart": 301.867,
+          "responseEnd": 704.203
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_level.zip",
+          "start_ms": 26686,
+          "responseStart": 346.97,
+          "responseEnd": 379.732
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_localise.zip",
+          "start_ms": 26769,
+          "responseStart": 287.344,
+          "responseEnd": 386.767
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_map.zip",
+          "start_ms": 27034,
+          "responseStart": 346.572,
+          "responseEnd": 629.658
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_move.zip",
+          "start_ms": 27062,
+          "responseStart": 339.755,
+          "responseEnd": 384.536
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_play.zip",
+          "start_ms": 27075,
+          "responseStart": 347.714,
+          "responseEnd": 357.818
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_user.zip",
+          "start_ms": 27404,
+          "responseStart": 278.574,
+          "responseEnd": 607.462
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 1300.211,
+      "selected_ms": 1342.786,
+      "ready_ms": 17109.739,
+      "goal_ms": 27009.538,
+      "model_marks": {
+        "worker_boot": 1796755393044.5,
+        "worker_create": 1796755393139.5,
+        "pyodide_module": 1796755393489.7002,
+        "pyodide_ready": 1796755401318.8,
+        "coco_lab_ready": 1796755401529.9001,
+        "model_warm": 1796755401529.9001,
+        "pack_game_ready": 1796755401627.5,
+        "world_received": 1796755405082.7002,
+        "arena_ready": 1796755404386.9001
+      },
+      "pass": true
+    },
+    {
+      "sample": 1,
+      "profile": "portrait",
+      "intent": "play",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 129,
+          "responseStart": 20.502,
+          "responseEnd": 32.653
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 127,
+          "responseStart": 22.475,
+          "responseEnd": 89.022
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 244,
+          "responseStart": 31.829,
+          "responseEnd": 33.89
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 244,
+          "responseStart": 31.706,
+          "responseEnd": 32.586
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 245,
+          "responseStart": 31.922,
+          "responseEnd": 32.609
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 245,
+          "responseStart": 32.932,
+          "responseEnd": 33.909
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 245,
+          "responseStart": 33.249,
+          "responseEnd": 33.771
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 245,
+          "responseStart": 31.918,
+          "responseEnd": 32.644
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 244,
+          "responseStart": 32.059,
+          "responseEnd": 32.969
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 245,
+          "responseStart": 32.74,
+          "responseEnd": 33.559
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 287,
+          "responseStart": 22.408,
+          "responseEnd": 23.67
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 288,
+          "responseStart": 26.483,
+          "responseEnd": 27.584
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 287,
+          "responseStart": 27.92,
+          "responseEnd": 28.826
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 287,
+          "responseStart": 22.572,
+          "responseEnd": 23.811
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 330,
+          "responseStart": 23.325,
+          "responseEnd": 54.839
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 287,
+          "responseStart": 28.25,
+          "responseEnd": 66.115
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 330,
+          "responseStart": 28.368,
+          "responseEnd": 75.217
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 2718,
+          "responseStart": 24.661,
+          "responseEnd": 27.019
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 2838,
+          "responseStart": 26.71,
+          "responseEnd": 27.663
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 2838,
+          "responseStart": 26.316,
+          "responseEnd": 27.388
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 2718,
+          "responseStart": 303.986,
+          "responseEnd": 306.649
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 2719,
+          "responseStart": 613.779,
+          "responseEnd": 616.809
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 2716,
+          "responseStart": 303.347,
+          "responseEnd": 304.634
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 2716,
+          "responseStart": 306.291,
+          "responseEnd": 307.35
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 2717,
+          "responseStart": 306.726,
+          "responseEnd": 307.99
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 2716,
+          "responseStart": 304.198,
+          "responseEnd": 306.76
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 2715,
+          "responseStart": 308.194,
+          "responseEnd": 373.917
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 2718,
+          "responseStart": 397.023,
+          "responseEnd": 399.43
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 2716,
+          "responseStart": 399.434,
+          "responseEnd": 400.163
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 2718,
+          "responseStart": 638.726,
+          "responseEnd": 641.42
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 2717,
+          "responseStart": 639.956,
+          "responseEnd": 641.912
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 2718,
+          "responseStart": 638.125,
+          "responseEnd": 641.04
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 2714,
+          "responseStart": 693.48,
+          "responseEnd": 693.48
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.mjs",
+          "start_ms": 3410,
+          "responseStart": 42.261,
+          "responseEnd": 42.973
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide-lock.json",
+          "start_ms": 3456,
+          "responseStart": 30.774,
+          "responseEnd": 32.735
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 3410,
+          "responseStart": 43.135,
+          "responseEnd": 121.199
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 3508,
+          "responseStart": 22.626,
+          "responseEnd": 30.252
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.mjs",
+          "start_ms": 3457,
+          "responseStart": 31.221,
+          "responseEnd": 372.505
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/python_stdlib.zip",
+          "start_ms": 3456,
+          "responseStart": 31.51,
+          "responseEnd": 456.606
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 3509,
+          "responseStart": 186.354,
+          "responseEnd": 204.014
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 3509,
+          "responseStart": 186.476,
+          "responseEnd": 204.198
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.wasm",
+          "start_ms": 3456,
+          "responseStart": 228.694,
+          "responseEnd": 2941.087
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 336.854,
+      "selected_ms": 2718.202,
+      "ready_ms": 13166.018,
+      "goal_ms": 14135.06,
+      "model_marks": {
+        "worker_create": 1796755422429.4,
+        "worker_boot": 1796755422330.6,
+        "pyodide_module": 1796755422377.4001,
+        "pyodide_ready": 1796755428208.8,
+        "coco_lab_ready": 1796755428425.8,
+        "model_warm": 1796755428425.9001,
+        "pack_game_ready": 1796755428536.6,
+        "world_received": 1796755431652,
+        "arena_ready": 1796755431626.5
+      },
+      "pass": true
+    },
+    {
+      "sample": 1,
+      "profile": "desktop",
+      "intent": "learn",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 415,
+          "responseStart": 447.806,
+          "responseEnd": 456.193
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 414,
+          "responseStart": 364.466,
+          "responseEnd": 455.085
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 895,
+          "responseStart": 298.652,
+          "responseEnd": 300.087
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 894,
+          "responseStart": 301.48,
+          "responseEnd": 302.614
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 895,
+          "responseStart": 300.173,
+          "responseEnd": 300.95
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 895,
+          "responseStart": 300.571,
+          "responseEnd": 301.443
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 895,
+          "responseStart": 303.085,
+          "responseEnd": 304.052
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 894,
+          "responseStart": 302.729,
+          "responseEnd": 303.464
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 894,
+          "responseStart": 303.69,
+          "responseEnd": 305.517
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 894,
+          "responseStart": 304.624,
+          "responseEnd": 305.441
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 1210,
+          "responseStart": 271.049,
+          "responseEnd": 272.63
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 1209,
+          "responseStart": 356.733,
+          "responseEnd": 358.632
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 1210,
+          "responseStart": 272.329,
+          "responseEnd": 359.083
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 1227,
+          "responseStart": 339.184,
+          "responseEnd": 386.62
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 1210,
+          "responseStart": 353.962,
+          "responseEnd": 397.496
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 1226,
+          "responseStart": 338.807,
+          "responseEnd": 386.129
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 1210,
+          "responseStart": 355.394,
+          "responseEnd": 397.339
+        },
+        {
+          "path": "/coco-labs/assets/links-CrPTsrvw.js",
+          "start_ms": 2979,
+          "responseStart": 26.671,
+          "responseEnd": 27.7
+        },
+        {
+          "path": "/coco-labs/assets/LearnApp-h4oPOGPF.js",
+          "start_ms": 2979,
+          "responseStart": 27.369,
+          "responseEnd": 28.34
+        },
+        {
+          "path": "/coco-labs/assets/links-jXWKkVMr.js",
+          "start_ms": 2979,
+          "responseStart": 27.968,
+          "responseEnd": 28.875
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-BeU4xWfT.js",
+          "start_ms": 2978,
+          "responseStart": 25.956,
+          "responseEnd": 28.053
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 2979,
+          "responseStart": 27.546,
+          "responseEnd": 28.576
+        },
+        {
+          "path": "/coco-labs/assets/sandbox-DgonCjUB.js",
+          "start_ms": 2980,
+          "responseStart": 49.685,
+          "responseEnd": 51.546
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 2980,
+          "responseStart": 52.081,
+          "responseEnd": 53.575
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 2980,
+          "responseStart": 51.285,
+          "responseEnd": 52.804
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-CWwrKo3s.css",
+          "start_ms": 2980,
+          "responseStart": 52.237,
+          "responseEnd": 54.067
+        },
+        {
+          "path": "/coco-labs/assets/workbench-aFDuJBQZ.css",
+          "start_ms": 2981,
+          "responseStart": 52.874,
+          "responseEnd": 54.717
+        },
+        {
+          "path": "/coco-labs/assets/compare_link-cH5EYWLy.js",
+          "start_ms": 2980,
+          "responseStart": 53.909,
+          "responseEnd": 55.521
+        },
+        {
+          "path": "/coco-labs/assets/shell-DkZSStQX.css",
+          "start_ms": 2978,
+          "responseStart": 347.294,
+          "responseEnd": 348.368
+        },
+        {
+          "path": "/coco-labs/assets/ModeNav-OqnyxegE.js",
+          "start_ms": 2978,
+          "responseStart": 346.271,
+          "responseEnd": 347.642
+        },
+        {
+          "path": "/coco-labs/generated/course.json",
+          "start_ms": 3466,
+          "responseStart": 39.556,
+          "responseEnd": 268.934
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 2940.345,
+      "selected_ms": 2981.741,
+      "ready_ms": 3776.339,
+      "goal_ms": 3791.44,
+      "pass": true
+    },
+    {
+      "sample": 2,
+      "profile": "desktop",
+      "intent": "play",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 255,
+          "responseStart": 160.234,
+          "responseEnd": 470.319
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 255,
+          "responseStart": 142.959,
+          "responseEnd": 473.082
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 756,
+          "responseStart": 115.018,
+          "responseEnd": 116.15
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 756,
+          "responseStart": 152.811,
+          "responseEnd": 154.041
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 757,
+          "responseStart": 152.011,
+          "responseEnd": 154.094
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 757,
+          "responseStart": 151.593,
+          "responseEnd": 154.214
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 756,
+          "responseStart": 153.272,
+          "responseEnd": 154.79
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 756,
+          "responseStart": 151.525,
+          "responseEnd": 154.737
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 756,
+          "responseStart": 155.169,
+          "responseEnd": 156.48
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 756,
+          "responseStart": 155.198,
+          "responseEnd": 156.015
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 924,
+          "responseStart": 17.083,
+          "responseEnd": 18.674
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 925,
+          "responseStart": 136.989,
+          "responseEnd": 138.099
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 925,
+          "responseStart": 137.639,
+          "responseEnd": 138.72
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 924,
+          "responseStart": 17.724,
+          "responseEnd": 137.421
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 924,
+          "responseStart": 138.693,
+          "responseEnd": 204.866
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 938,
+          "responseStart": 190.984,
+          "responseEnd": 213.493
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 938,
+          "responseStart": 195.798,
+          "responseEnd": 214.856
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 981,
+          "responseStart": 287.951,
+          "responseEnd": 289.418
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 981,
+          "responseStart": 287.707,
+          "responseEnd": 289.304
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 979,
+          "responseStart": 286.008,
+          "responseEnd": 287.613
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 981,
+          "responseStart": 287.247,
+          "responseEnd": 288.725
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 981,
+          "responseStart": 287.436,
+          "responseEnd": 289.199
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 980,
+          "responseStart": 289.614,
+          "responseEnd": 291.221
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 980,
+          "responseStart": 289.616,
+          "responseEnd": 291
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 979,
+          "responseStart": 290.596,
+          "responseEnd": 291.599
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 978,
+          "responseStart": 286.666,
+          "responseEnd": 290.163
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 980,
+          "responseStart": 302.502,
+          "responseEnd": 304.152
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 979,
+          "responseStart": 303.572,
+          "responseEnd": 304.684
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 979,
+          "responseStart": 303.585,
+          "responseEnd": 304.556
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 980,
+          "responseStart": 304.615,
+          "responseEnd": 305.693
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 974,
+          "responseStart": 1628.875,
+          "responseEnd": 1628.875
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.mjs",
+          "start_ms": 2611,
+          "responseStart": 115.274,
+          "responseEnd": 117.407
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide-lock.json",
+          "start_ms": 2732,
+          "responseStart": 56.45,
+          "responseEnd": 57.704
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 2611,
+          "responseStart": 244.354,
+          "responseEnd": 317.819
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 2890,
+          "responseStart": 233.695,
+          "responseEnd": 236.783
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/python_stdlib.zip",
+          "start_ms": 2732,
+          "responseStart": 56.617,
+          "responseEnd": 461.201
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.mjs",
+          "start_ms": 2733,
+          "responseStart": 106.354,
+          "responseEnd": 494.017
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 2698,
+          "responseStart": 30.275,
+          "responseEnd": 44.527
+        },
+        {
+          "path": "/coco-labs/assets/post-C0Pe2mux.js",
+          "start_ms": 2683,
+          "responseStart": 314.104,
+          "responseEnd": 350.974
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 4180,
+          "responseStart": 24.985,
+          "responseEnd": 25.895
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 4180,
+          "responseStart": 24.25,
+          "responseEnd": 25.626
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.wasm",
+          "start_ms": 2733,
+          "responseStart": 182.393,
+          "responseEnd": 1415.956
+        },
+        {
+          "path": "/coco-labs/assets/AboutPage-BVkKqWf-.js",
+          "start_ms": 17342,
+          "responseStart": 292.068,
+          "responseEnd": 293.686
+        },
+        {
+          "path": "/coco-labs/assets/ArenaApp-Dc6RqRTy.js",
+          "start_ms": 17343,
+          "responseStart": 292.555,
+          "responseEnd": 294.362
+        },
+        {
+          "path": "/coco-labs/assets/ArenaSceneView-nY39pBEf.js",
+          "start_ms": 17343,
+          "responseStart": 293.223,
+          "responseEnd": 295.131
+        },
+        {
+          "path": "/coco-labs/assets/CaseFilesApp-B9cWb-mY.js",
+          "start_ms": 17640,
+          "responseStart": 301.531,
+          "responseEnd": 599.774
+        },
+        {
+          "path": "/coco-labs/assets/CompareScene-C_Z-JsQU.js",
+          "start_ms": 17646,
+          "responseStart": 296.567,
+          "responseEnd": 297.636
+        },
+        {
+          "path": "/coco-labs/assets/CaseFilesApp-DYjdxxgE.css",
+          "start_ms": 17646,
+          "responseStart": 297.046,
+          "responseEnd": 298.746
+        },
+        {
+          "path": "/coco-labs/assets/CompareWorkspace-CEqZFXSH.js",
+          "start_ms": 17943,
+          "responseStart": 305.533,
+          "responseEnd": 603.682
+        },
+        {
+          "path": "/coco-labs/assets/CompareWorkspace-DlcSxGyU.css",
+          "start_ms": 17946,
+          "responseStart": 303.625,
+          "responseEnd": 304.319
+        },
+        {
+          "path": "/coco-labs/assets/ConceptsApp-DgsR-KyY.css",
+          "start_ms": 17946,
+          "responseStart": 303.622,
+          "responseEnd": 304.413
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-BeU4xWfT.js",
+          "start_ms": 18254,
+          "responseStart": 284.583,
+          "responseEnd": 285.692
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-CWwrKo3s.css",
+          "start_ms": 18256,
+          "responseStart": 284.422,
+          "responseEnd": 284.829
+        },
+        {
+          "path": "/coco-labs/assets/ConceptsApp-xzK8QHNw.js",
+          "start_ms": 18250,
+          "responseStart": 289.982,
+          "responseEnd": 594.571
+        },
+        {
+          "path": "/coco-labs/assets/FleetApp-CtUuL_Bo.css",
+          "start_ms": 18543,
+          "responseStart": 321.138,
+          "responseEnd": 321.736
+        },
+        {
+          "path": "/coco-labs/assets/Fidelity-DwmkhkAf.js",
+          "start_ms": 18543,
+          "responseStart": 321.878,
+          "responseEnd": 322.35
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 18869,
+          "responseStart": 24.203,
+          "responseEnd": 25.194
+        },
+        {
+          "path": "/coco-labs/assets/Directory-DG0ur8fO.js",
+          "start_ms": 18541,
+          "responseStart": 356.298,
+          "responseEnd": 640.771
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 18895,
+          "responseStart": 19.448,
+          "responseEnd": 45.157
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 18901,
+          "responseStart": 16.374,
+          "responseEnd": 21.21
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 18922,
+          "responseStart": 16.911,
+          "responseEnd": 22.828
+        },
+        {
+          "path": "/coco-labs/assets/FleetApp-LOZeLVTF.js",
+          "start_ms": 18867,
+          "responseStart": 302.183,
+          "responseEnd": 626.524
+        },
+        {
+          "path": "/coco-labs/assets/Help-DS4ZEjhf.js",
+          "start_ms": 18915,
+          "responseStart": 254.813,
+          "responseEnd": 270.069
+        },
+        {
+          "path": "/coco-labs/assets/LearnApp-h4oPOGPF.js",
+          "start_ms": 18940,
+          "responseStart": 232.904,
+          "responseEnd": 248.657
+        },
+        {
+          "path": "/coco-labs/assets/ModeNav-OqnyxegE.js",
+          "start_ms": 19176,
+          "responseStart": 39.856,
+          "responseEnd": 40.378
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 19217,
+          "responseStart": 16.683,
+          "responseEnd": 58.056
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 19235,
+          "responseStart": 17.079,
+          "responseEnd": 33.832
+        },
+        {
+          "path": "/coco-labs/assets/Minimap-Df9BlYmI.js",
+          "start_ms": 19174,
+          "responseStart": 302.986,
+          "responseEnd": 303.595
+        },
+        {
+          "path": "/coco-labs/assets/PlayApp-BcbGsYKl.js",
+          "start_ms": 19254,
+          "responseStart": 230.886,
+          "responseEnd": 247.267
+        },
+        {
+          "path": "/coco-labs/assets/LiveApp-Drb4Cxka.js",
+          "start_ms": 19171,
+          "responseStart": 384.535,
+          "responseEnd": 613.614
+        },
+        {
+          "path": "/coco-labs/assets/PlayApp-DCk3N89r.css",
+          "start_ms": 19478,
+          "responseStart": 306.125,
+          "responseEnd": 528.797
+        },
+        {
+          "path": "/coco-labs/assets/PlayScene-Du3Q7tVj.js",
+          "start_ms": 19486,
+          "responseStart": 299.318,
+          "responseEnd": 307.155
+        },
+        {
+          "path": "/coco-labs/assets/ReferenceScreens-Bo5y7lAI.js",
+          "start_ms": 19559,
+          "responseStart": 228.037,
+          "responseEnd": 300.531
+        },
+        {
+          "path": "/coco-labs/assets/ResearchScene-C_Z-JsQU.js",
+          "start_ms": 19789,
+          "responseStart": 265.919,
+          "responseEnd": 496.26
+        },
+        {
+          "path": "/coco-labs/assets/SettingsDrawer-Ejl1v5xj.js",
+          "start_ms": 19791,
+          "responseStart": 266.091,
+          "responseEnd": 266.653
+        },
+        {
+          "path": "/coco-labs/assets/Result-B5uaOJsM.js",
+          "start_ms": 19791,
+          "responseStart": 266.834,
+          "responseEnd": 267.277
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 20071,
+          "responseStart": 18.897,
+          "responseEnd": 19.578
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 20071,
+          "responseStart": 19.117,
+          "responseEnd": 19.673
+        },
+        {
+          "path": "/coco-labs/assets/StudioTab-DgTtRtbe.js",
+          "start_ms": 20060,
+          "responseStart": 235.86,
+          "responseEnd": 507.652
+        },
+        {
+          "path": "/coco-labs/assets/WorkbenchApp-DPG9ivrW.css",
+          "start_ms": 20094,
+          "responseStart": 241.77,
+          "responseEnd": 266.306
+        },
+        {
+          "path": "/coco-labs/assets/WorkbenchApp-pEX3b6wh.js",
+          "start_ms": 20104,
+          "responseStart": 244.745,
+          "responseEnd": 247.712
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 20353,
+          "responseStart": 28.453,
+          "responseEnd": 41.796
+        },
+        {
+          "path": "/coco-labs/assets/WorldEditor-BqH8FQB7.js",
+          "start_ms": 20301,
+          "responseStart": 245.458,
+          "responseEnd": 442.957
+        },
+        {
+          "path": "/coco-labs/assets/WorldStage-_f8efIMl.js",
+          "start_ms": 20338,
+          "responseStart": 231.208,
+          "responseEnd": 267.793
+        },
+        {
+          "path": "/coco-labs/assets/bag-DYRljPuU.js",
+          "start_ms": 20384,
+          "responseStart": 231.099,
+          "responseEnd": 260.463
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 20617,
+          "responseStart": 16.967,
+          "responseEnd": 62.592
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 20640,
+          "responseStart": 18.153,
+          "responseEnd": 35.03
+        },
+        {
+          "path": "/coco-labs/assets/browser-qEFfAuv6.js",
+          "start_ms": 20552,
+          "responseStart": 256.465,
+          "responseEnd": 426.351
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-500-normal-BR1ody1F.woff2",
+          "start_ms": 20573,
+          "responseStart": 238.822,
+          "responseEnd": 257.591
+        },
+        {
+          "path": "/coco-labs/assets/compare_link-cH5EYWLy.js",
+          "start_ms": 20660,
+          "responseStart": 249.119,
+          "responseEnd": 267.632
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 20910,
+          "responseStart": 30.463,
+          "responseEnd": 126.237
+        },
+        {
+          "path": "/coco-labs/assets/concept_glue-BjhN_QFR.js",
+          "start_ms": 20812,
+          "responseStart": 233.915,
+          "responseEnd": 380.879
+        },
+        {
+          "path": "/coco-labs/assets/controls-Cff0EsZw.js",
+          "start_ms": 20814,
+          "responseStart": 238.203,
+          "responseEnd": 239.675
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 21055,
+          "responseStart": 19.299,
+          "responseEnd": 24.847
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 21079,
+          "responseStart": 19.14,
+          "responseEnd": 42.589
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 21101,
+          "responseStart": 19.178,
+          "responseEnd": 39.73
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 21121,
+          "responseStart": 24.088,
+          "responseEnd": 42.51
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 21147,
+          "responseStart": 60.306,
+          "responseEnd": 84.641
+        },
+        {
+          "path": "/coco-labs/assets/dialog-BYb0ehSK.js",
+          "start_ms": 20943,
+          "responseStart": 263.884,
+          "responseEnd": 296.111
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 21209,
+          "responseStart": 55.109,
+          "responseEnd": 115.939
+        },
+        {
+          "path": "/coco-labs/assets/editor-0dQuWaC4.js",
+          "start_ms": 21049,
+          "responseStart": 233.715,
+          "responseEnd": 348.529
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 21267,
+          "responseStart": 26.93,
+          "responseEnd": 90.043
+        },
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 21295,
+          "responseStart": 16.463,
+          "responseEnd": 43.619
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 21304,
+          "responseStart": 21.445,
+          "responseEnd": 22.704
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 21326,
+          "responseStart": 16.356,
+          "responseEnd": 32.254
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 21347,
+          "responseStart": 16.543,
+          "responseEnd": 36.235
+        },
+        {
+          "path": "/coco-labs/assets/hud-DU8RsCNu.css",
+          "start_ms": 21211,
+          "responseStart": 230.187,
+          "responseEnd": 230.757
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+          "start_ms": 21313,
+          "responseStart": 225.875,
+          "responseEnd": 235.307
+        },
+        {
+          "path": "/coco-labs/assets/links-CrPTsrvw.js",
+          "start_ms": 21365,
+          "responseStart": 241.134,
+          "responseEnd": 257.962
+        },
+        {
+          "path": "/coco-labs/assets/links-jXWKkVMr.js",
+          "start_ms": 21442,
+          "responseStart": 255.045,
+          "responseEnd": 331.575
+        },
+        {
+          "path": "/coco-labs/assets/manrope-cyrillic-ext-wght-normal-C8S-KRRz.woff2",
+          "start_ms": 21542,
+          "responseStart": 234.718,
+          "responseEnd": 334.298
+        },
+        {
+          "path": "/coco-labs/assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
+          "start_ms": 21607,
+          "responseStart": 222.203,
+          "responseEnd": 284.587
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 21830,
+          "responseStart": 20.115,
+          "responseEnd": 70.991
+        },
+        {
+          "path": "/coco-labs/assets/manrope-greek-wght-normal-DL7QRZyv.woff2",
+          "start_ms": 21698,
+          "responseStart": 339.229,
+          "responseEnd": 429.655
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2",
+          "start_ms": 21778,
+          "responseStart": 259.526,
+          "responseEnd": 338.99
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 22044,
+          "responseStart": 19.486,
+          "responseEnd": 210.563
+        },
+        {
+          "path": "/coco-labs/assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2",
+          "start_ms": 21851,
+          "responseStart": 221.884,
+          "responseEnd": 242.647
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 22067,
+          "responseStart": 18.122,
+          "responseEnd": 35.009
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 22088,
+          "responseStart": 40.608,
+          "responseEnd": 50.555
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 22129,
+          "responseStart": 16.768,
+          "responseEnd": 56.77
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 22147,
+          "responseStart": 16.526,
+          "responseEnd": 33.242
+        },
+        {
+          "path": "/coco-labs/assets/post-C0Pe2mux.js",
+          "start_ms": 22165,
+          "responseStart": 16.931,
+          "responseEnd": 33.752
+        },
+        {
+          "path": "/coco-labs/assets/model-DageLJH3.js",
+          "start_ms": 22050,
+          "responseStart": 240.246,
+          "responseEnd": 240.94
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-ext-wght-normal-DdQaqQDo.woff2",
+          "start_ms": 22077,
+          "responseStart": 237.318,
+          "responseEnd": 240.261
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 22316,
+          "responseStart": 17.203,
+          "responseEnd": 34.544
+        },
+        {
+          "path": "/coco-labs/assets/quality-j0dYhQ2P.js",
+          "start_ms": 22183,
+          "responseStart": 231.698,
+          "responseEnd": 249.903
+        },
+        {
+          "path": "/coco-labs/assets/reference-C5XSdbt7.css",
+          "start_ms": 22297,
+          "responseStart": 226.718,
+          "responseEnd": 339.825
+        },
+        {
+          "path": "/coco-labs/assets/sandbox-DgonCjUB.js",
+          "start_ms": 22335,
+          "responseStart": 232.773,
+          "responseEnd": 246.054
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 22571,
+          "responseStart": 16.658,
+          "responseEnd": 58.185
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 22589,
+          "responseStart": 20.311,
+          "responseEnd": 37.007
+        },
+        {
+          "path": "/coco-labs/assets/shell-DkZSStQX.css",
+          "start_ms": 22611,
+          "responseStart": 16.916,
+          "responseEnd": 34.156
+        },
+        {
+          "path": "/coco-labs/assets/sandbox.worker-CydzpGXH.js",
+          "start_ms": 22416,
+          "responseStart": 222.108,
+          "responseEnd": 297.229
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 22642,
+          "responseStart": 18.07,
+          "responseEnd": 26.45
+        },
+        {
+          "path": "/coco-labs/assets/scene3d-D7QqdFip.js",
+          "start_ms": 22526,
+          "responseStart": 229.435,
+          "responseEnd": 337.952
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 22757,
+          "responseStart": 43.482,
+          "responseEnd": 143.739
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 22810,
+          "responseStart": 45.474,
+          "responseEnd": 98.406
+        },
+        {
+          "path": "/coco-labs/assets/skin-Ckh3LXYI.css",
+          "start_ms": 22631,
+          "responseStart": 259.064,
+          "responseEnd": 277.447
+        },
+        {
+          "path": "/coco-labs/assets/tabs-0CjJesyF.js",
+          "start_ms": 22663,
+          "responseStart": 251.701,
+          "responseEnd": 269.438
+        },
+        {
+          "path": "/coco-labs/assets/tokens-CsK8nx3b.js",
+          "start_ms": 22857,
+          "responseStart": 353.45,
+          "responseEnd": 394.908
+        },
+        {
+          "path": "/coco-labs/assets/workbench-aFDuJBQZ.css",
+          "start_ms": 22893,
+          "responseStart": 317.776,
+          "responseEnd": 352.085
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 23820,
+          "responseStart": 18.342,
+          "responseEnd": 82.399
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_course.zip",
+          "start_ms": 23864,
+          "responseStart": 229.545,
+          "responseEnd": 255.583
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_compare.zip",
+          "start_ms": 23860,
+          "responseStart": 259.321,
+          "responseEnd": 297.949
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 24123,
+          "responseStart": 16.092,
+          "responseEnd": 36.9
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_decide.zip",
+          "start_ms": 23987,
+          "responseStart": 263.77,
+          "responseEnd": 387.269
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_experiments.zip",
+          "start_ms": 24121,
+          "responseStart": 226.143,
+          "responseEnd": 380.447
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_level.zip",
+          "start_ms": 24160,
+          "responseStart": 253.059,
+          "responseEnd": 290.766
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_localise.zip",
+          "start_ms": 24254,
+          "responseStart": 255.506,
+          "responseEnd": 347.504
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_map.zip",
+          "start_ms": 24370,
+          "responseStart": 218.822,
+          "responseEnd": 358.996
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_move.zip",
+          "start_ms": 24417,
+          "responseStart": 259.368,
+          "responseEnd": 304.331
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_play.zip",
+          "start_ms": 24513,
+          "responseStart": 243.496,
+          "responseEnd": 338.312
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_user.zip",
+          "start_ms": 24619,
+          "responseStart": 257.054,
+          "responseEnd": 358.957
+        },
+        {
+          "path": "/coco-labs/generated/course.json",
+          "start_ms": 25990,
+          "responseStart": 226.656,
+          "responseEnd": 357.962
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 956.232,
+      "selected_ms": 983.334,
+      "ready_ms": 15948.703,
+      "goal_ms": 25809.105,
+      "model_marks": {
+        "worker_create": 1796755439759.1,
+        "worker_boot": 1796755439672.4001,
+        "pyodide_module": 1796755439793.7002,
+        "pyodide_ready": 1796755443018.8,
+        "coco_lab_ready": 1796755443123.2002,
+        "model_warm": 1796755443123.2002,
+        "pack_game_ready": 1796755443178.6,
+        "world_received": 1796755445829.8,
+        "arena_ready": 1796755445239.6
+      },
+      "pass": true
+    },
+    {
+      "sample": 2,
+      "profile": "portrait",
+      "intent": "play",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 172,
+          "responseStart": 94.408,
+          "responseEnd": 102.164
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 171,
+          "responseStart": 25.638,
+          "responseEnd": 103.235
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 358,
+          "responseStart": 41.891,
+          "responseEnd": 44.777
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 357,
+          "responseStart": 40.523,
+          "responseEnd": 49.398
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 359,
+          "responseStart": 44.142,
+          "responseEnd": 46.9
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 359,
+          "responseStart": 45.83,
+          "responseEnd": 48.439
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 359,
+          "responseStart": 45.167,
+          "responseEnd": 47.59
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 358,
+          "responseStart": 47.469,
+          "responseEnd": 49.489
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 358,
+          "responseStart": 46.065,
+          "responseEnd": 48.081
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 358,
+          "responseStart": 47.658,
+          "responseEnd": 49.682
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 423,
+          "responseStart": 23.516,
+          "responseEnd": 24.919
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 423,
+          "responseStart": 23.651,
+          "responseEnd": 25.708
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 424,
+          "responseStart": 74.978,
+          "responseEnd": 76.635
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 424,
+          "responseStart": 74.447,
+          "responseEnd": 76.811
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 424,
+          "responseStart": 25.15,
+          "responseEnd": 77.472
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 448,
+          "responseStart": 75.517,
+          "responseEnd": 82.276
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 447,
+          "responseStart": 52.725,
+          "responseEnd": 82.642
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 2593,
+          "responseStart": 57.98,
+          "responseEnd": 65.072
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 2591,
+          "responseStart": 75.714,
+          "responseEnd": 75.714
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 2595,
+          "responseStart": 77.293,
+          "responseEnd": 79.517
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 2595,
+          "responseStart": 76.844,
+          "responseEnd": 78.498
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.mjs",
+          "start_ms": 2680,
+          "responseStart": 36.518,
+          "responseEnd": 46.409
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide-lock.json",
+          "start_ms": 2721,
+          "responseStart": 17.057,
+          "responseEnd": 20.021
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 2680,
+          "responseStart": 36.2,
+          "responseEnd": 96.244
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 2596,
+          "responseStart": 80.666,
+          "responseEnd": 82.857
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 2594,
+          "responseStart": 78.653,
+          "responseEnd": 80.235
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 2595,
+          "responseStart": 77.901,
+          "responseEnd": 79.963
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 2596,
+          "responseStart": 77.522,
+          "responseEnd": 80.049
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 2594,
+          "responseStart": 80.854,
+          "responseEnd": 81.885
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 2595,
+          "responseStart": 82.566,
+          "responseEnd": 84.092
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 2595,
+          "responseStart": 83.389,
+          "responseEnd": 84.978
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 2594,
+          "responseStart": 80.297,
+          "responseEnd": 82.799
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 2595,
+          "responseStart": 75.949,
+          "responseEnd": 77.795
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 2594,
+          "responseStart": 84.42,
+          "responseEnd": 85.984
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 2872,
+          "responseStart": 45.034,
+          "responseEnd": 51.009
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/python_stdlib.zip",
+          "start_ms": 2721,
+          "responseStart": 19.154,
+          "responseEnd": 386.111
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.mjs",
+          "start_ms": 2722,
+          "responseStart": 36.499,
+          "responseEnd": 470.477
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 2872,
+          "responseStart": 280.285,
+          "responseEnd": 308.447
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 2873,
+          "responseStart": 279.54,
+          "responseEnd": 308.405
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 2770,
+          "responseStart": 200.838,
+          "responseEnd": 545.449
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 2770,
+          "responseStart": 200.939,
+          "responseEnd": 545.247
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.wasm",
+          "start_ms": 2721,
+          "responseStart": 57.109,
+          "responseEnd": 4163.058
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 447.656,
+      "selected_ms": 2595.961,
+      "ready_ms": 13530.268,
+      "goal_ms": 14517.366,
+      "model_marks": {
+        "worker_boot": 1796755467383.8,
+        "pyodide_module": 1796755467435,
+        "worker_create": 1796755467586,
+        "pyodide_ready": 1796755474447.2002,
+        "coco_lab_ready": 1796755474645.8,
+        "model_warm": 1796755474645.9001,
+        "pack_game_ready": 1796755474744.1,
+        "world_received": 1796755477774.4001,
+        "arena_ready": 1796755477752.6
+      },
+      "pass": true
+    },
+    {
+      "sample": 2,
+      "profile": "desktop",
+      "intent": "learn",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 105,
+          "responseStart": 60.789,
+          "responseEnd": 69.541
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 104,
+          "responseStart": 29.728,
+          "responseEnd": 68.899
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 196,
+          "responseStart": 16.645,
+          "responseEnd": 17.817
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 197,
+          "responseStart": 17.045,
+          "responseEnd": 19.861
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 196,
+          "responseStart": 19.199,
+          "responseEnd": 20.082
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 198,
+          "responseStart": 18.473,
+          "responseEnd": 20.291
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 198,
+          "responseStart": 18.88,
+          "responseEnd": 20.547
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 197,
+          "responseStart": 18.559,
+          "responseEnd": 19.998
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 197,
+          "responseStart": 19.103,
+          "responseEnd": 20.183
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 196,
+          "responseStart": 18.659,
+          "responseEnd": 20.092
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 222,
+          "responseStart": 16.765,
+          "responseEnd": 17.739
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 223,
+          "responseStart": 16.845,
+          "responseEnd": 25.126
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 223,
+          "responseStart": 45.092,
+          "responseEnd": 45.927
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 223,
+          "responseStart": 45.628,
+          "responseEnd": 46.323
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 235,
+          "responseStart": 34.693,
+          "responseEnd": 42.388
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 235,
+          "responseStart": 34.191,
+          "responseEnd": 42.063
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 223,
+          "responseStart": 24.837,
+          "responseEnd": 45.44
+        },
+        {
+          "path": "/coco-labs/assets/shell-DkZSStQX.css",
+          "start_ms": 279,
+          "responseStart": 18.221,
+          "responseEnd": 19.199
+        },
+        {
+          "path": "/coco-labs/assets/ModeNav-OqnyxegE.js",
+          "start_ms": 279,
+          "responseStart": 18.591,
+          "responseEnd": 19.413
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 279,
+          "responseStart": 18.788,
+          "responseEnd": 19.646
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 280,
+          "responseStart": 19.144,
+          "responseEnd": 19.999
+        },
+        {
+          "path": "/coco-labs/assets/links-jXWKkVMr.js",
+          "start_ms": 279,
+          "responseStart": 19.163,
+          "responseEnd": 20.22
+        },
+        {
+          "path": "/coco-labs/assets/LearnApp-h4oPOGPF.js",
+          "start_ms": 279,
+          "responseStart": 20.527,
+          "responseEnd": 21.255
+        },
+        {
+          "path": "/coco-labs/assets/compare_link-cH5EYWLy.js",
+          "start_ms": 280,
+          "responseStart": 20.208,
+          "responseEnd": 21.372
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 279,
+          "responseStart": 19.99,
+          "responseEnd": 20.663
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-BeU4xWfT.js",
+          "start_ms": 279,
+          "responseStart": 19.006,
+          "responseEnd": 19.878
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-CWwrKo3s.css",
+          "start_ms": 280,
+          "responseStart": 21.869,
+          "responseEnd": 23.202
+        },
+        {
+          "path": "/coco-labs/assets/sandbox-DgonCjUB.js",
+          "start_ms": 280,
+          "responseStart": 21.389,
+          "responseEnd": 22.711
+        },
+        {
+          "path": "/coco-labs/assets/workbench-aFDuJBQZ.css",
+          "start_ms": 280,
+          "responseStart": 22.7,
+          "responseEnd": 24.243
+        },
+        {
+          "path": "/coco-labs/assets/links-CrPTsrvw.js",
+          "start_ms": 279,
+          "responseStart": 21.584,
+          "responseEnd": 22.297
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 317,
+          "responseStart": 17.304,
+          "responseEnd": 23.149
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 317,
+          "responseStart": 18.552,
+          "responseEnd": 23.912
+        },
+        {
+          "path": "/coco-labs/generated/course.json",
+          "start_ms": 387,
+          "responseStart": 17.073,
+          "responseEnd": 34.388
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 237.174,
+      "selected_ms": 280.637,
+      "ready_ms": 464.592,
+      "goal_ms": 499.596,
+      "pass": true
+    },
+    {
+      "sample": 3,
+      "profile": "desktop",
+      "intent": "play",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 114,
+          "responseStart": 57.006,
+          "responseEnd": 64.895
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 113,
+          "responseStart": 18.803,
+          "responseEnd": 63.941
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 206,
+          "responseStart": 19.88,
+          "responseEnd": 21.084
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 206,
+          "responseStart": 19.983,
+          "responseEnd": 20.76
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 206,
+          "responseStart": 19.852,
+          "responseEnd": 20.493
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 206,
+          "responseStart": 20.574,
+          "responseEnd": 21.356
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 207,
+          "responseStart": 22.802,
+          "responseEnd": 23.511
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 207,
+          "responseStart": 22.718,
+          "responseEnd": 23.709
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 207,
+          "responseStart": 23.065,
+          "responseEnd": 24.011
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 207,
+          "responseStart": 23.756,
+          "responseEnd": 24.346
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 236,
+          "responseStart": 23.174,
+          "responseEnd": 24.244
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 236,
+          "responseStart": 23.139,
+          "responseEnd": 24.09
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 253,
+          "responseStart": 33.335,
+          "responseEnd": 42.83
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 252,
+          "responseStart": 30.992,
+          "responseEnd": 40.654
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 236,
+          "responseStart": 46.315,
+          "responseEnd": 47.462
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 237,
+          "responseStart": 45.812,
+          "responseEnd": 47.64
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 236,
+          "responseStart": 23.407,
+          "responseEnd": 49.298
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 283,
+          "responseStart": 37.372,
+          "responseEnd": 37.372
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 288,
+          "responseStart": 30.78,
+          "responseEnd": 31.923
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 289,
+          "responseStart": 30.771,
+          "responseEnd": 32.519
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 290,
+          "responseStart": 30.226,
+          "responseEnd": 33.133
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 290,
+          "responseStart": 31.339,
+          "responseEnd": 33.857
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 290,
+          "responseStart": 32.255,
+          "responseEnd": 34.462
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 289,
+          "responseStart": 30.875,
+          "responseEnd": 32.432
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 292,
+          "responseStart": 31.837,
+          "responseEnd": 35.902
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 291,
+          "responseStart": 33.512,
+          "responseEnd": 36.877
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 294,
+          "responseStart": 31.389,
+          "responseEnd": 37.067
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 294,
+          "responseStart": 33.155,
+          "responseEnd": 38.297
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 293,
+          "responseStart": 30.555,
+          "responseEnd": 34.655
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 294,
+          "responseStart": 33.651,
+          "responseEnd": 39.091
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 288,
+          "responseStart": 26.675,
+          "responseEnd": 43.757
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.mjs",
+          "start_ms": 330,
+          "responseStart": 39.432,
+          "responseEnd": 44.794
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide-lock.json",
+          "start_ms": 373,
+          "responseStart": 17.978,
+          "responseEnd": 20.245
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.mjs",
+          "start_ms": 374,
+          "responseStart": 18.564,
+          "responseEnd": 34.146
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/python_stdlib.zip",
+          "start_ms": 373,
+          "responseStart": 33.594,
+          "responseEnd": 94.018
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 329,
+          "responseStart": 76.637,
+          "responseEnd": 148.532
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 488,
+          "responseStart": 40.481,
+          "responseEnd": 49.295
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 458,
+          "responseStart": 70.155,
+          "responseEnd": 89.926
+        },
+        {
+          "path": "/coco-labs/assets/post-C0Pe2mux.js",
+          "start_ms": 441,
+          "responseStart": 76.952,
+          "responseEnd": 88.413
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.wasm",
+          "start_ms": 374,
+          "responseStart": 65.873,
+          "responseEnd": 316.573
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 4516,
+          "responseStart": 41.156,
+          "responseEnd": 42.26
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 4516,
+          "responseStart": 41.362,
+          "responseEnd": 42.373
+        },
+        {
+          "path": "/coco-labs/assets/AboutPage-BVkKqWf-.js",
+          "start_ms": 15767,
+          "responseStart": 16.515,
+          "responseEnd": 17.17
+        },
+        {
+          "path": "/coco-labs/assets/ArenaApp-Dc6RqRTy.js",
+          "start_ms": 15768,
+          "responseStart": 17.287,
+          "responseEnd": 18.328
+        },
+        {
+          "path": "/coco-labs/assets/ArenaSceneView-nY39pBEf.js",
+          "start_ms": 15769,
+          "responseStart": 17.31,
+          "responseEnd": 23.833
+        },
+        {
+          "path": "/coco-labs/assets/CaseFilesApp-B9cWb-mY.js",
+          "start_ms": 15786,
+          "responseStart": 21.401,
+          "responseEnd": 40.435
+        },
+        {
+          "path": "/coco-labs/assets/CaseFilesApp-DYjdxxgE.css",
+          "start_ms": 15790,
+          "responseStart": 18.015,
+          "responseEnd": 18.457
+        },
+        {
+          "path": "/coco-labs/assets/CompareScene-C_Z-JsQU.js",
+          "start_ms": 15792,
+          "responseStart": 16.697,
+          "responseEnd": 17.758
+        },
+        {
+          "path": "/coco-labs/assets/CompareWorkspace-CEqZFXSH.js",
+          "start_ms": 15813,
+          "responseStart": 17.042,
+          "responseEnd": 37.726
+        },
+        {
+          "path": "/coco-labs/assets/CompareWorkspace-DlcSxGyU.css",
+          "start_ms": 15817,
+          "responseStart": 16.366,
+          "responseEnd": 16.838
+        },
+        {
+          "path": "/coco-labs/assets/ConceptsApp-DgsR-KyY.css",
+          "start_ms": 15818,
+          "responseStart": 17.938,
+          "responseEnd": 20.327
+        },
+        {
+          "path": "/coco-labs/assets/ConceptsApp-xzK8QHNw.js",
+          "start_ms": 15834,
+          "responseStart": 16.304,
+          "responseEnd": 32.086
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-BeU4xWfT.js",
+          "start_ms": 15842,
+          "responseStart": 40.58,
+          "responseEnd": 45.557
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-CWwrKo3s.css",
+          "start_ms": 15846,
+          "responseStart": 40.643,
+          "responseEnd": 41.67
+        },
+        {
+          "path": "/coco-labs/assets/Directory-DG0ur8fO.js",
+          "start_ms": 15853,
+          "responseStart": 33.745,
+          "responseEnd": 40.135
+        },
+        {
+          "path": "/coco-labs/assets/Fidelity-DwmkhkAf.js",
+          "start_ms": 15896,
+          "responseStart": 19.562,
+          "responseEnd": 61.725
+        },
+        {
+          "path": "/coco-labs/assets/FleetApp-CtUuL_Bo.css",
+          "start_ms": 15901,
+          "responseStart": 20.373,
+          "responseEnd": 21.601
+        },
+        {
+          "path": "/coco-labs/assets/FleetApp-LOZeLVTF.js",
+          "start_ms": 15902,
+          "responseStart": 19.147,
+          "responseEnd": 20.399
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 15917,
+          "responseStart": 16.74,
+          "responseEnd": 34.765
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 15927,
+          "responseStart": 17.455,
+          "responseEnd": 26.056
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 15937,
+          "responseStart": 16.986,
+          "responseEnd": 23.637
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 15949,
+          "responseStart": 20.604,
+          "responseEnd": 27.822
+        },
+        {
+          "path": "/coco-labs/assets/Help-DS4ZEjhf.js",
+          "start_ms": 15942,
+          "responseStart": 18.581,
+          "responseEnd": 31.101
+        },
+        {
+          "path": "/coco-labs/assets/LearnApp-h4oPOGPF.js",
+          "start_ms": 15960,
+          "responseStart": 17.073,
+          "responseEnd": 26.253
+        },
+        {
+          "path": "/coco-labs/assets/LiveApp-Drb4Cxka.js",
+          "start_ms": 15970,
+          "responseStart": 16.898,
+          "responseEnd": 25.133
+        },
+        {
+          "path": "/coco-labs/assets/Minimap-Df9BlYmI.js",
+          "start_ms": 15974,
+          "responseStart": 18.081,
+          "responseEnd": 18.681
+        },
+        {
+          "path": "/coco-labs/assets/ModeNav-OqnyxegE.js",
+          "start_ms": 15978,
+          "responseStart": 16.687,
+          "responseEnd": 20.621
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 15989,
+          "responseStart": 17.595,
+          "responseEnd": 27.644
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 15993,
+          "responseStart": 16.351,
+          "responseEnd": 18.664
+        },
+        {
+          "path": "/coco-labs/assets/PlayApp-BcbGsYKl.js",
+          "start_ms": 15996,
+          "responseStart": 16.658,
+          "responseEnd": 18.653
+        },
+        {
+          "path": "/coco-labs/assets/PlayApp-DCk3N89r.css",
+          "start_ms": 16007,
+          "responseStart": 17.529,
+          "responseEnd": 28.594
+        },
+        {
+          "path": "/coco-labs/assets/PlayScene-Du3Q7tVj.js",
+          "start_ms": 16010,
+          "responseStart": 16.599,
+          "responseEnd": 18.398
+        },
+        {
+          "path": "/coco-labs/assets/ReferenceScreens-Bo5y7lAI.js",
+          "start_ms": 16013,
+          "responseStart": 16.552,
+          "responseEnd": 18.931
+        },
+        {
+          "path": "/coco-labs/assets/ResearchScene-C_Z-JsQU.js",
+          "start_ms": 16026,
+          "responseStart": 16.778,
+          "responseEnd": 28.202
+        },
+        {
+          "path": "/coco-labs/assets/Result-B5uaOJsM.js",
+          "start_ms": 16028,
+          "responseStart": 18.136,
+          "responseEnd": 18.859
+        },
+        {
+          "path": "/coco-labs/assets/SettingsDrawer-Ejl1v5xj.js",
+          "start_ms": 16032,
+          "responseStart": 33.933,
+          "responseEnd": 37.135
+        },
+        {
+          "path": "/coco-labs/assets/StudioTab-DgTtRtbe.js",
+          "start_ms": 16044,
+          "responseStart": 22.882,
+          "responseEnd": 30.312
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 16047,
+          "responseStart": 20.937,
+          "responseEnd": 23.006
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 16071,
+          "responseStart": 16.375,
+          "responseEnd": 39.207
+        },
+        {
+          "path": "/coco-labs/assets/WorkbenchApp-DPG9ivrW.css",
+          "start_ms": 16076,
+          "responseStart": 16.813,
+          "responseEnd": 17.505
+        },
+        {
+          "path": "/coco-labs/assets/WorkbenchApp-pEX3b6wh.js",
+          "start_ms": 16077,
+          "responseStart": 17.486,
+          "responseEnd": 23.018
+        },
+        {
+          "path": "/coco-labs/assets/WorldEditor-BqH8FQB7.js",
+          "start_ms": 16088,
+          "responseStart": 17.237,
+          "responseEnd": 29.106
+        },
+        {
+          "path": "/coco-labs/assets/WorldStage-_f8efIMl.js",
+          "start_ms": 16097,
+          "responseStart": 17.676,
+          "responseEnd": 23.585
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 16100,
+          "responseStart": 17.343,
+          "responseEnd": 19.677
+        },
+        {
+          "path": "/coco-labs/assets/bag-DYRljPuU.js",
+          "start_ms": 16109,
+          "responseStart": 16.747,
+          "responseEnd": 18.127
+        },
+        {
+          "path": "/coco-labs/assets/browser-qEFfAuv6.js",
+          "start_ms": 16117,
+          "responseStart": 18.227,
+          "responseEnd": 27.184
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-500-normal-BR1ody1F.woff2",
+          "start_ms": 16126,
+          "responseStart": 17.232,
+          "responseEnd": 18.549
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 16133,
+          "responseStart": 18.382,
+          "responseEnd": 23.308
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 16141,
+          "responseStart": 16.025,
+          "responseEnd": 28.39
+        },
+        {
+          "path": "/coco-labs/assets/compare_link-cH5EYWLy.js",
+          "start_ms": 16150,
+          "responseStart": 16.803,
+          "responseEnd": 18.158
+        },
+        {
+          "path": "/coco-labs/assets/concept_glue-BjhN_QFR.js",
+          "start_ms": 16154,
+          "responseStart": 18.072,
+          "responseEnd": 21.319
+        },
+        {
+          "path": "/coco-labs/assets/controls-Cff0EsZw.js",
+          "start_ms": 16158,
+          "responseStart": 16.082,
+          "responseEnd": 19.83
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 16170,
+          "responseStart": 17.431,
+          "responseEnd": 26.475
+        },
+        {
+          "path": "/coco-labs/assets/dialog-BYb0ehSK.js",
+          "start_ms": 16176,
+          "responseStart": 15.415,
+          "responseEnd": 20.854
+        },
+        {
+          "path": "/coco-labs/assets/editor-0dQuWaC4.js",
+          "start_ms": 16179,
+          "responseStart": 16.737,
+          "responseEnd": 39.848
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 16190,
+          "responseStart": 28.118,
+          "responseEnd": 41.026
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 16196,
+          "responseStart": 24.42,
+          "responseEnd": 29.422
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 16219,
+          "responseStart": 37.523,
+          "responseEnd": 60.959
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 16231,
+          "responseStart": 27.763,
+          "responseEnd": 28.43
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 16233,
+          "responseStart": 26.462,
+          "responseEnd": 26.907
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 16259,
+          "responseStart": 17.087,
+          "responseEnd": 41.987
+        },
+        {
+          "path": "/coco-labs/assets/hud-DU8RsCNu.css",
+          "start_ms": 16262,
+          "responseStart": 17.334,
+          "responseEnd": 17.902
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 16262,
+          "responseStart": 21.011,
+          "responseEnd": 34.9
+        },
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 16278,
+          "responseStart": 19.172,
+          "responseEnd": 35.4
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 16280,
+          "responseStart": 18.504,
+          "responseEnd": 19.592
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+          "start_ms": 16298,
+          "responseStart": 17.978,
+          "responseEnd": 66.854
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 16304,
+          "responseStart": 44.777,
+          "responseEnd": 45.511
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 16304,
+          "responseStart": 44.93,
+          "responseEnd": 45.66
+        },
+        {
+          "path": "/coco-labs/assets/links-CrPTsrvw.js",
+          "start_ms": 16350,
+          "responseStart": 17.68,
+          "responseEnd": 62.988
+        },
+        {
+          "path": "/coco-labs/assets/links-jXWKkVMr.js",
+          "start_ms": 16352,
+          "responseStart": 19.948,
+          "responseEnd": 20.518
+        },
+        {
+          "path": "/coco-labs/assets/manrope-cyrillic-ext-wght-normal-C8S-KRRz.woff2",
+          "start_ms": 16353,
+          "responseStart": 19.929,
+          "responseEnd": 20.501
+        },
+        {
+          "path": "/coco-labs/assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
+          "start_ms": 16368,
+          "responseStart": 16.514,
+          "responseEnd": 36.722
+        },
+        {
+          "path": "/coco-labs/assets/manrope-greek-wght-normal-DL7QRZyv.woff2",
+          "start_ms": 16377,
+          "responseStart": 19.605,
+          "responseEnd": 27.403
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2",
+          "start_ms": 16387,
+          "responseStart": 18.578,
+          "responseEnd": 21.122
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 16391,
+          "responseStart": 27.65,
+          "responseEnd": 32.25
+        },
+        {
+          "path": "/coco-labs/assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2",
+          "start_ms": 16398,
+          "responseStart": 22.23,
+          "responseEnd": 33.131
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 16408,
+          "responseStart": 19.855,
+          "responseEnd": 26.943
+        },
+        {
+          "path": "/coco-labs/assets/model-DageLJH3.js",
+          "start_ms": 16422,
+          "responseStart": 20.753,
+          "responseEnd": 33.49
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 16428,
+          "responseStart": 18.851,
+          "responseEnd": 23.713
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-ext-wght-normal-DdQaqQDo.woff2",
+          "start_ms": 16432,
+          "responseStart": 18.839,
+          "responseEnd": 20.954
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 16444,
+          "responseStart": 19.578,
+          "responseEnd": 33.035
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 16449,
+          "responseStart": 17.942,
+          "responseEnd": 22.589
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 16454,
+          "responseStart": 18.033,
+          "responseEnd": 21.278
+        },
+        {
+          "path": "/coco-labs/assets/post-C0Pe2mux.js",
+          "start_ms": 16471,
+          "responseStart": 18.641,
+          "responseEnd": 36.136
+        },
+        {
+          "path": "/coco-labs/assets/quality-j0dYhQ2P.js",
+          "start_ms": 16474,
+          "responseStart": 17.344,
+          "responseEnd": 19.935
+        },
+        {
+          "path": "/coco-labs/assets/reference-C5XSdbt7.css",
+          "start_ms": 16480,
+          "responseStart": 18.035,
+          "responseEnd": 21.789
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 16494,
+          "responseStart": 16.904,
+          "responseEnd": 33.168
+        },
+        {
+          "path": "/coco-labs/assets/sandbox-DgonCjUB.js",
+          "start_ms": 16500,
+          "responseStart": 16.69,
+          "responseEnd": 18.708
+        },
+        {
+          "path": "/coco-labs/assets/sandbox.worker-CydzpGXH.js",
+          "start_ms": 16503,
+          "responseStart": 18.111,
+          "responseEnd": 21.875
+        },
+        {
+          "path": "/coco-labs/assets/scene3d-D7QqdFip.js",
+          "start_ms": 16513,
+          "responseStart": 16.527,
+          "responseEnd": 25.934
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 16519,
+          "responseStart": 16.249,
+          "responseEnd": 20.015
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 16525,
+          "responseStart": 16.623,
+          "responseEnd": 20.692
+        },
+        {
+          "path": "/coco-labs/assets/shell-DkZSStQX.css",
+          "start_ms": 16531,
+          "responseStart": 17.111,
+          "responseEnd": 21.953
+        },
+        {
+          "path": "/coco-labs/assets/skin-Ckh3LXYI.css",
+          "start_ms": 16537,
+          "responseStart": 16.877,
+          "responseEnd": 21.122
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 16542,
+          "responseStart": 21.894,
+          "responseEnd": 26.911
+        },
+        {
+          "path": "/coco-labs/assets/tabs-0CjJesyF.js",
+          "start_ms": 16549,
+          "responseStart": 18.448,
+          "responseEnd": 24.434
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 16554,
+          "responseStart": 18.871,
+          "responseEnd": 58.326
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 16565,
+          "responseStart": 42.938,
+          "responseEnd": 54.997
+        },
+        {
+          "path": "/coco-labs/assets/tokens-CsK8nx3b.js",
+          "start_ms": 16568,
+          "responseStart": 42.718,
+          "responseEnd": 45.096
+        },
+        {
+          "path": "/coco-labs/assets/workbench-aFDuJBQZ.css",
+          "start_ms": 16609,
+          "responseStart": 21.886,
+          "responseEnd": 62.535
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 17008,
+          "responseStart": 199.383,
+          "responseEnd": 296.925
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_compare.zip",
+          "start_ms": 17010,
+          "responseStart": 294.622,
+          "responseEnd": 295.142
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_course.zip",
+          "start_ms": 17209,
+          "responseStart": 96.382,
+          "responseEnd": 366.595
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_decide.zip",
+          "start_ms": 17308,
+          "responseStart": 72.027,
+          "responseEnd": 163.008
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_experiments.zip",
+          "start_ms": 17311,
+          "responseStart": 70.222,
+          "responseEnd": 161.342
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 17381,
+          "responseStart": 90.123,
+          "responseEnd": 445.447
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_level.zip",
+          "start_ms": 17383,
+          "responseStart": 373.866,
+          "responseEnd": 374.658
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_localise.zip",
+          "start_ms": 17477,
+          "responseStart": 281.099,
+          "responseEnd": 374.885
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_map.zip",
+          "start_ms": 17758,
+          "responseStart": 24.927,
+          "responseEnd": 459.066
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_play.zip",
+          "start_ms": 17766,
+          "responseStart": 174.742,
+          "responseEnd": 175.408
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_move.zip",
+          "start_ms": 17765,
+          "responseStart": 175.507,
+          "responseEnd": 191.462
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_user.zip",
+          "start_ms": 17945,
+          "responseStart": 31.977,
+          "responseEnd": 238.152
+        },
+        {
+          "path": "/coco-labs/generated/course.json",
+          "start_ms": 18402,
+          "responseStart": 195.956,
+          "responseEnd": 224.017
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide-lock.json",
+          "start_ms": 22400,
+          "responseStart": 28.306,
+          "responseEnd": 48.337
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.mjs",
+          "start_ms": 22449,
+          "responseStart": 42.151,
+          "responseEnd": 181.819
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.mjs",
+          "start_ms": 22743,
+          "responseStart": 113.882,
+          "responseEnd": 323.068
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/python_stdlib.zip",
+          "start_ms": 22928,
+          "responseStart": 149.967,
+          "responseEnd": 965.483
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.wasm",
+          "start_ms": 22588,
+          "responseStart": 30.453,
+          "responseEnd": 1467.98
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 254.256,
+      "selected_ms": 299.023,
+      "ready_ms": 15732.091,
+      "goal_ms": 25784.504,
+      "model_marks": {
+        "worker_boot": 1796755480307.4001,
+        "worker_create": 1796755480441.2,
+        "pyodide_module": 1796755480357.2,
+        "pyodide_ready": 1796755483138.2,
+        "coco_lab_ready": 1796755483321.1,
+        "model_warm": 1796755483321.1,
+        "pack_game_ready": 1796755483396.9001,
+        "world_received": 1796755486520.5999,
+        "arena_ready": 1796755485287.3
+      },
+      "pass": true
+    },
+    {
+      "sample": 3,
+      "profile": "portrait",
+      "intent": "play",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 179,
+          "responseStart": 24.686,
+          "responseEnd": 31.77
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 178,
+          "responseStart": 26.947,
+          "responseEnd": 87.591
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 299,
+          "responseStart": 34.345,
+          "responseEnd": 35.4
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 300,
+          "responseStart": 35.568,
+          "responseEnd": 36.489
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 300,
+          "responseStart": 36.231,
+          "responseEnd": 37.343
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 299,
+          "responseStart": 35.595,
+          "responseEnd": 36.974
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 299,
+          "responseStart": 35.51,
+          "responseEnd": 36.311
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 299,
+          "responseStart": 35.733,
+          "responseEnd": 36.735
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 299,
+          "responseStart": 37.436,
+          "responseEnd": 38.242
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 299,
+          "responseStart": 37.9,
+          "responseEnd": 38.67
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 346,
+          "responseStart": 22.825,
+          "responseEnd": 23.984
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 346,
+          "responseStart": 22.773,
+          "responseEnd": 24.568
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 346,
+          "responseStart": 56.368,
+          "responseEnd": 58.267
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 346,
+          "responseStart": 56.579,
+          "responseEnd": 58.441
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 356,
+          "responseStart": 48.51,
+          "responseEnd": 52.616
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 346,
+          "responseStart": 22.993,
+          "responseEnd": 59.844
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 356,
+          "responseStart": 49.174,
+          "responseEnd": 63.962
+        },
+        {
+          "path": "/coco-labs/assets/route-BVEbQO8y.js",
+          "start_ms": 401,
+          "responseStart": 22.586,
+          "responseEnd": 25.89
+        },
+        {
+          "path": "/coco-labs/assets/phone-5WpNsDn5.js",
+          "start_ms": 401,
+          "responseStart": 23.104,
+          "responseEnd": 26.278
+        },
+        {
+          "path": "/coco-labs/assets/exports-CUCdVJQZ.js",
+          "start_ms": 398,
+          "responseStart": 26.273,
+          "responseEnd": 27.027
+        },
+        {
+          "path": "/coco-labs/assets/client-C_emAnRI.js",
+          "start_ms": 400,
+          "responseStart": 23.837,
+          "responseEnd": 26.862
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 398,
+          "responseStart": 26.437,
+          "responseEnd": 27.656
+        },
+        {
+          "path": "/coco-labs/assets/arena.worker-DflAtvOB.js",
+          "start_ms": 394,
+          "responseStart": 34.459,
+          "responseEnd": 34.459
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-fO5XoVD6.js",
+          "start_ms": 397,
+          "responseStart": 22.131,
+          "responseEnd": 28.454
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 402,
+          "responseStart": 41.82,
+          "responseEnd": 46.31
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 401,
+          "responseStart": 42.527,
+          "responseEnd": 46.672
+        },
+        {
+          "path": "/coco-labs/assets/level_link-tAI65bU8.js",
+          "start_ms": 402,
+          "responseStart": 43.223,
+          "responseEnd": 47.074
+        },
+        {
+          "path": "/coco-labs/assets/pause-9uVbBfa3.js",
+          "start_ms": 401,
+          "responseStart": 44.343,
+          "responseEnd": 48.003
+        },
+        {
+          "path": "/coco-labs/assets/GameApp-DZNvsGCQ.css",
+          "start_ms": 402,
+          "responseStart": 43.998,
+          "responseEnd": 48.147
+        },
+        {
+          "path": "/coco-labs/assets/esm-2sf0Nk84.js",
+          "start_ms": 398,
+          "responseStart": 43.703,
+          "responseEnd": 45.572
+        },
+        {
+          "path": "/coco-labs/assets/model_vs_live-D1_dGpcf.js",
+          "start_ms": 402,
+          "responseStart": 43.907,
+          "responseEnd": 48.609
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.mjs",
+          "start_ms": 432,
+          "responseStart": 33.466,
+          "responseEnd": 34.259
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide-lock.json",
+          "start_ms": 469,
+          "responseStart": 19.042,
+          "responseEnd": 19.801
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab.zip",
+          "start_ms": 432,
+          "responseStart": 80.61,
+          "responseEnd": 131.888
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/python_stdlib.zip",
+          "start_ms": 470,
+          "responseStart": 22.561,
+          "responseEnd": 111.594
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.mjs",
+          "start_ms": 471,
+          "responseStart": 42.122,
+          "responseEnd": 118.142
+        },
+        {
+          "path": "/coco-labs/generated/arena/coco_lab_game.zip",
+          "start_ms": 567,
+          "responseStart": 18.671,
+          "responseEnd": 23.256
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 567,
+          "responseStart": 69.219,
+          "responseEnd": 85.915
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 568,
+          "responseStart": 69.067,
+          "responseEnd": 86.603
+        },
+        {
+          "path": "/coco-labs/assets/meshopt_decoder.module-DXTYc6wn.js",
+          "start_ms": 2457,
+          "responseStart": 24.954,
+          "responseEnd": 25.636
+        },
+        {
+          "path": "/coco-labs/assets/GLTFLoader-Drx42pwr.js",
+          "start_ms": 2457,
+          "responseStart": 24.45,
+          "responseEnd": 25.571
+        },
+        {
+          "path": "/coco-labs/generated/pyodide/pyodide.asm.wasm",
+          "start_ms": 470,
+          "responseStart": 76.893,
+          "responseEnd": 383.155
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 358.072,
+      "selected_ms": 401.186,
+      "ready_ms": 6050.044,
+      "goal_ms": 6843.291,
+      "model_marks": {
+        "worker_boot": 1796755508053.4,
+        "worker_create": 1796755508189.0999,
+        "pyodide_module": 1796755508091.4,
+        "pyodide_ready": 1796755510758.1,
+        "coco_lab_ready": 1796755510884,
+        "model_warm": 1796755510884,
+        "pack_game_ready": 1796755510958.8,
+        "world_received": 1796755513135.4,
+        "arena_ready": 1796755513071.1
+      },
+      "pass": true
+    },
+    {
+      "sample": 3,
+      "profile": "desktop",
+      "intent": "learn",
+      "requests": [
+        {
+          "path": "/coco-labs/assets/index-xyotAvht.css",
+          "start_ms": 164,
+          "responseStart": 32.439,
+          "responseEnd": 41.574
+        },
+        {
+          "path": "/coco-labs/assets/index-D-qudIB7.js",
+          "start_ms": 163,
+          "responseStart": 34.705,
+          "responseEnd": 105.6
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-CEI7PZBJ.js",
+          "start_ms": 293,
+          "responseStart": 42.68,
+          "responseEnd": 44.244
+        },
+        {
+          "path": "/coco-labs/assets/createLucideIcon-CYyyuVC7.js",
+          "start_ms": 294,
+          "responseStart": 43.235,
+          "responseEnd": 44.074
+        },
+        {
+          "path": "/coco-labs/assets/game-KGCxvAts.js",
+          "start_ms": 293,
+          "responseStart": 43.963,
+          "responseEnd": 44.654
+        },
+        {
+          "path": "/coco-labs/assets/settings-Cx5szMfc.js",
+          "start_ms": 294,
+          "responseStart": 43.496,
+          "responseEnd": 44.831
+        },
+        {
+          "path": "/coco-labs/assets/game-Db3tuTE6.css",
+          "start_ms": 294,
+          "responseStart": 44.123,
+          "responseEnd": 45.968
+        },
+        {
+          "path": "/coco-labs/assets/fonts-DwHcO94P.css",
+          "start_ms": 295,
+          "responseStart": 43.832,
+          "responseEnd": 45.858
+        },
+        {
+          "path": "/coco-labs/assets/TitleScreen-BJmaZUlh.css",
+          "start_ms": 295,
+          "responseStart": 44.899,
+          "responseEnd": 46.516
+        },
+        {
+          "path": "/coco-labs/assets/intent-BCvVrcia.js",
+          "start_ms": 294,
+          "responseStart": 44.017,
+          "responseEnd": 46.137
+        },
+        {
+          "path": "/coco-labs/assets/HeroStage-BWZ9xyRb.js",
+          "start_ms": 349,
+          "responseStart": 29.55,
+          "responseEnd": 31.054
+        },
+        {
+          "path": "/coco-labs/assets/tier-Cklxc-h3.js",
+          "start_ms": 350,
+          "responseStart": 29.852,
+          "responseEnd": 31.41
+        },
+        {
+          "path": "/coco-labs/assets/gltf_loader-C-K59bKs.js",
+          "start_ms": 350,
+          "responseStart": 77.822,
+          "responseEnd": 78.779
+        },
+        {
+          "path": "/coco-labs/assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2",
+          "start_ms": 362,
+          "responseStart": 66.562,
+          "responseEnd": 74.219
+        },
+        {
+          "path": "/coco-labs/assets/shapes-QMM6cCHF.js",
+          "start_ms": 350,
+          "responseStart": 78.496,
+          "responseEnd": 79.35
+        },
+        {
+          "path": "/coco-labs/assets/three-B59IAaZT.js",
+          "start_ms": 350,
+          "responseStart": 31.056,
+          "responseEnd": 80.384
+        },
+        {
+          "path": "/coco-labs/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "start_ms": 362,
+          "responseStart": 67.152,
+          "responseEnd": 85.478
+        },
+        {
+          "path": "/coco-labs/assets/shell-DkZSStQX.css",
+          "start_ms": 402,
+          "responseStart": 63.759,
+          "responseEnd": 64.635
+        },
+        {
+          "path": "/coco-labs/assets/ModeNav-OqnyxegE.js",
+          "start_ms": 402,
+          "responseStart": 63.181,
+          "responseEnd": 65.187
+        },
+        {
+          "path": "/coco-labs/assets/LearnApp-h4oPOGPF.js",
+          "start_ms": 403,
+          "responseStart": 62.005,
+          "responseEnd": 65.187
+        },
+        {
+          "path": "/coco-labs/assets/links-CrPTsrvw.js",
+          "start_ms": 403,
+          "responseStart": 65.418,
+          "responseEnd": 66.525
+        },
+        {
+          "path": "/coco-labs/assets/links-jXWKkVMr.js",
+          "start_ms": 403,
+          "responseStart": 65.951,
+          "responseEnd": 67.521
+        },
+        {
+          "path": "/coco-labs/assets/workbench-aFDuJBQZ.css",
+          "start_ms": 404,
+          "responseStart": 66.061,
+          "responseEnd": 68.199
+        },
+        {
+          "path": "/coco-labs/assets/spec-UekmNz3Z.js",
+          "start_ms": 403,
+          "responseStart": 66.375,
+          "responseEnd": 67.418
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CjmjWpQO.css",
+          "start_ms": 403,
+          "responseStart": 68.941,
+          "responseEnd": 70.104
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-CWwrKo3s.css",
+          "start_ms": 404,
+          "responseStart": 68.205,
+          "responseEnd": 70.066
+        },
+        {
+          "path": "/coco-labs/assets/sandbox-DgonCjUB.js",
+          "start_ms": 403,
+          "responseStart": 67.179,
+          "responseEnd": 68.679
+        },
+        {
+          "path": "/coco-labs/assets/compare_link-cH5EYWLy.js",
+          "start_ms": 404,
+          "responseStart": 66.701,
+          "responseEnd": 68.796
+        },
+        {
+          "path": "/coco-labs/assets/PathStep-CmyV-4vO.js",
+          "start_ms": 403,
+          "responseStart": 68.356,
+          "responseEnd": 69.465
+        },
+        {
+          "path": "/coco-labs/assets/CourseApp-BeU4xWfT.js",
+          "start_ms": 402,
+          "responseStart": 63.928,
+          "responseEnd": 66.436
+        },
+        {
+          "path": "/coco-labs/assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+          "start_ms": 490,
+          "responseStart": 25.841,
+          "responseEnd": 33.562
+        },
+        {
+          "path": "/coco-labs/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+          "start_ms": 491,
+          "responseStart": 26.763,
+          "responseEnd": 57.312
+        }
+      ],
+      "errors": [],
+      "build": "1a60e1c16b13e4171d446d9250dc915d5c7f11ff58dd2c398cc56e445d9b1bc5",
+      "choice_ms": 388.348,
+      "selected_ms": 404.719,
+      "ready_ms": 601.412,
+      "goal_ms": 640.403,
+      "pass": true
+    }
+  ]
+}

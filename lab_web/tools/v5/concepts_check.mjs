@@ -32,7 +32,9 @@ try {
         const start = performance.now();
         await page.goto(site, { waitUntil: 'domcontentloaded' });
         record.build = await page.locator('meta[name=coco-build]').getAttribute('content');
-        await page.getByRole('link', { name: 'Explore robotics concepts' }).click();
+        const homeConcepts = page.getByTestId('intent-concepts');
+        if (await homeConcepts.count()) await homeConcepts.click();
+        else await page.getByRole('link', { name: 'Explore robotics concepts' }).click();
         await page.getByRole('link', { name: ({
           motion: /How do two wheels/, sensing: /What can a robot see/, planning: /How does a robot find/,
           localisation: /How does a robot know/,

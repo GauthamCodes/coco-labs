@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { GlossaryText } from '../shell/GlossaryText';
 import { CONCEPTS } from './content';
 import { ALGOS, DEFAULTS, GRID, type Concept, type Frames, type Inputs, type Point, type Pose, type Rect } from './model';
 import { readSetup } from './setup';
@@ -24,7 +25,7 @@ export function Playground<K extends Concept>({ kind, children }: { kind: K; chi
     <header className="concepts-lead">
       <a href={`${BASE}?view=concepts`}>← All concepts</a>
       <h1>{topic.title}</h1>
-      <p>{topic.intro}</p>
+      <p><GlossaryText text={topic.intro} /></p>
     </header>
     <div className="concept-exhibit" key={reset}>
       {children(options, setOptions, data, ready)}
@@ -49,7 +50,7 @@ export function Playground<K extends Concept>({ kind, children }: { kind: K; chi
       </section>
       <section>
         <h2>How ROS 2 does this</h2>
-        <p>{topic.ros}</p>
+        <p><GlossaryText text={topic.ros} /></p>
         {topic.evidence && <a href={BASE + topic.evidence.url}><span className="concept-label">STACK</span> {topic.evidence.label}</a>}
       </section>
     </footer>

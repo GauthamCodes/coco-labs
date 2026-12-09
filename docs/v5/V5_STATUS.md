@@ -29,3 +29,18 @@ The second checkpoint uses the existing occupancy grid and costmap layers, Pure 
 Local native checks confirmed the aisle case with two robots that deadlock when planning alone and reach both goals with prioritised planning or CBS. In the head-on forklift example, the full safety rules produced one new route and zero ticks with contact. The static grasp cases distinguish the finger width, magnet and arm reach.
 
 [All 14 browser checks](data/v52-preview/browser.json) passed across desktop and emulated phone landscape. Checks included a dragged map obstacle, spread of costs, lookahead, DWA refusing trajectories, PID overshoot, the forklift replan, exploration, four grasp outcomes and two to four robots planning. The [guided ROS 2 connection](data/v52-preview/ros2.json) stayed read-only with a ROS 2 Jazzy test publisher through Foxglove Bridge. It received `/scan`, `/odom`, `/tf`, `/tf_static`, `/map` and `/plan` in four fixture frames. Live performance and live smoke remain open.
+
+## V5.1 and V5.2 · Live
+
+- V5.1 [Pages workflow](https://github.com/GauthamCodes/coco-labs/actions/runs/48119668578) succeeded. [Smoke](data/v51-live/smoke.json) passed 9/9 and [the four playgrounds](data/v51-live/concepts-functional.json) passed on desktop and emulated landscape. The [V4 archive hash](data/v51-live/live-model.sha256) matched.
+- AC desktop Learn median in the repeated startup profile improved from V4’s 1.194 s to 0.640 s. Other samples were 0.500 s and 3.791 s. Matched first-goal results were 0.688 s desktop median, 0.692 s landscape, and 0.665 s portrait, against V4’s canonical live 1.334 s, 1.478 s and 1.282 s. [Startup profile](data/v51-live/startup-profile.json) · [Matched first-goal samples](data/v51-live/learn-first-goal.json)
+- V5.1’s four playgrounds took 8.026–8.373 s from the live homepage to the first comparison under the landscape 4G/4× CPU proxy on AC. Median requestAnimationFrame cadence was 59.88 Hz for each. These are browser scheduling measurements under emulation. [Raw measurements](data/v51-live/concepts-4g.json)
+- V5.2 [PR #72](https://github.com/GauthamCodes/coco-labs/pull/72) merged as `696b2a2d`. [Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/48133782986) succeeded, [smoke](data/v52-live/smoke.json) passed 9/9 and [all 14 applied checks](data/v52-live/concepts-functional.json) passed live. The [model archive](data/v52-live/live-model.sha256) again matched. The physical phone, remote ROS 2 forwarding, and local real-container driving timings carry forward. Play’s 60.19 fps V4 GPU baseline has no comparable V5 sample yet. The laptop reported an NVIDIA driver/library mismatch during the V5.1 run.
+
+## V5.3 · In progress
+
+The home and navigation reuse V4’s guided starts and the existing settings. Play reuses its existing sound, vibration, goals and progress. Help draws definitions from the course glossary and remembers tours on the device. The homepage clip is a recording of the running browser model on the live site.
+
+V5.2’s seven live landscape checks reached a first comparison in 4.451–14.604 s under the same AC, 4G and 4× CPU proxy. Each recorded 59.88 Hz median requestAnimationFrame cadence. The ROS 2 guide timing covers the guide’s first message explanation. The connection used a separate fixture check. [V5.2 timing record](data/v52-live/concepts-4g.json)
+
+The [local home check](data/v53-preview/browser.json) passed on desktop and emulated landscape and portrait. It checked the five starts, real 10-second clip, reduced motion, glossary, saved tour, keyboard dismissal and graded first lesson. The [hero capture](data/v53-hero/capture.json) records the live V4 build and model poses. Full-site wording review and measured V5.3 live timing remain open.
