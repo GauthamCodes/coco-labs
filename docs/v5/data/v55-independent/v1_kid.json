@@ -1,0 +1,490 @@
+{
+  "tag": "v1_kid",
+  "profile": "emulated Nothing Phone (1) landscape (emulated)",
+  "audit": {
+    "gpu": "nvidia",
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "browser": "156.0.8078.4",
+    "machine": {
+      "gpu_asked": "nvidia",
+      "power_profile": "performance",
+      "ac": "on AC",
+      "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 62",
+      "mesa": "25.2.8-0ubuntu0.24.04.2",
+      "kernel": "6.8.0-155-generic",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "top_cpu_now": [
+        "9.1 % Xorg (gautham)",
+        "9.1 % gnome-shell (gautham)",
+        "0.0 % systemd (root)",
+        "0.0 % kthreadd (root)",
+        "0.0 % pool_workqueue_release (root)",
+        "0.0 % kworker/R-rcu_g (root)"
+      ],
+      "nvidia_util": "10 %, 356 MiB",
+      "nvidia_procs": [
+        "Xorg sm 13 %",
+        "gnome-shell sm - %",
+        "brave sm - %",
+        "chrome-headless sm - %"
+      ]
+    }
+  },
+  "renderer_in_page": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "log": [
+    {
+      "t": 0,
+      "what": "goto home (first page load)"
+    },
+    {
+      "t": 0.67,
+      "what": "home loaded",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    },
+    {
+      "t": 3.69,
+      "what": "screenshot",
+      "file": "v1_kid_02_home.jpg"
+    },
+    {
+      "t": 3.69,
+      "what": "tap Play card (\"Drive a robot and try a challenge.\")"
+    },
+    {
+      "t": 4.54,
+      "what": "PLAY button visible",
+      "hint": "💡 The magenta line is the plan COCO's planner found."
+    },
+    {
+      "t": 6.56,
+      "what": "screenshot",
+      "file": "v1_kid_05_preplay.jpg"
+    },
+    {
+      "t": 6.56,
+      "what": "tap ▶ PLAY"
+    },
+    {
+      "t": 10.04,
+      "what": "tutorial card",
+      "text": "Drag to drive / Put your left thumb anywhere on the left half and drag."
+    },
+    {
+      "t": 10.08,
+      "what": "screenshot",
+      "file": "v1_kid_08_tutorial1.jpg"
+    },
+    {
+      "t": 10.08,
+      "what": "drag left thumb forward for 2.5 s"
+    },
+    {
+      "t": 12.92,
+      "what": "after drive",
+      "odo": "1.46,−0.02",
+      "v": "0.50",
+      "mode": "MANUAL",
+      "toasts": [
+        "Nothing in range",
+        "Tap GRAB when the can glows"
+      ]
+    },
+    {
+      "t": 12.92,
+      "what": "drag left thumb to turn left 1 s"
+    },
+    {
+      "t": 15.86,
+      "what": "tutorial card 2/4",
+      "text": "Tap GRAB when the can glows / Grasp Assist drives in and picks it up with the arm."
+    },
+    {
+      "t": 18.36,
+      "what": "tap NEXT"
+    },
+    {
+      "t": 19.21,
+      "what": "tutorial card 4/4",
+      "text": "SIM shows what COCO computes / The same moment as RViz would draw it: frames, LiDAR, costmaps, the plan."
+    },
+    {
+      "t": 21.71,
+      "what": "tap NEXT"
+    },
+    {
+      "t": 22.6,
+      "what": "screenshot",
+      "file": "v1_kid_16_after_tutorial.jpg"
+    },
+    {
+      "t": 22.6,
+      "what": "tap AUTO (curious)"
+    },
+    {
+      "t": 23.26,
+      "what": "AUTO response",
+      "odo": "1.61,0.11",
+      "v": "0.00",
+      "mode": "MANUAL",
+      "toasts": [
+        "Nothing in range",
+        "Set a goal on the map first"
+      ]
+    },
+    {
+      "t": 23.26,
+      "what": "tap round map (minimap)"
+    },
+    {
+      "t": 25.39,
+      "what": "screenshot",
+      "file": "v1_kid_20_map.jpg"
+    },
+    {
+      "t": 25.39,
+      "what": "map hint",
+      "text": "Tap to send COCO · drag to pan · pinch to zoom · Esc or ✕ closes"
+    },
+    {
+      "t": 25.39,
+      "what": "tap a yellow mark on the map above COCO (send COCO there)"
+    },
+    {
+      "t": 26.61,
+      "what": "after map tap",
+      "odo": "1.61,0.11",
+      "v": "0.00",
+      "mode": "MANUAL",
+      "toasts": [
+        "Goal set: tap GO or AUTO"
+      ]
+    },
+    {
+      "t": 26.61,
+      "what": "tap GO"
+    },
+    {
+      "t": 27.67,
+      "what": "watching COCO drive",
+      "odo": "1.60,0.38",
+      "v": "0.30",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 30.69,
+      "what": "watching COCO drive",
+      "odo": "1.71,1.34",
+      "v": "0.30",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 33.7,
+      "what": "watching COCO drive",
+      "odo": "1.76,1.66",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 36.72,
+      "what": "watching COCO drive",
+      "odo": "1.76,1.66",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range",
+        "Forklift ahead!"
+      ]
+    },
+    {
+      "t": 36.72,
+      "what": "toast: Forklift ahead!",
+      "odo": "1.76,1.66",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range",
+        "Forklift ahead!"
+      ]
+    },
+    {
+      "t": 36.76,
+      "what": "screenshot",
+      "file": "v1_kid_30_forklift_ahead.jpg"
+    },
+    {
+      "t": 36.76,
+      "what": "COCO stopped for the forklift",
+      "odo": "1.76,1.66",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range",
+        "Forklift ahead!"
+      ]
+    },
+    {
+      "t": 39.78,
+      "what": "watching COCO drive",
+      "odo": "1.87,2.60",
+      "v": "0.30",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 42.8,
+      "what": "watching COCO drive",
+      "odo": "1.91,2.89",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 45.82,
+      "what": "watching COCO drive",
+      "odo": "1.91,2.89",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 48.84,
+      "what": "watching COCO drive",
+      "odo": "2.17,3.16",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "WARN local_controller: forklift_east_west in the path ahead: holding",
+        "Nothing in range",
+        "AUTO: waiting for the forklift"
+      ]
+    },
+    {
+      "t": 51.86,
+      "what": "watching COCO drive",
+      "odo": "2.34,3.30",
+      "v": "0.30",
+      "mode": "AUTO",
+      "toasts": [
+        "WARN local_controller: forklift_east_west in the path ahead: holding",
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 54.88,
+      "what": "watching COCO drive",
+      "odo": "2.49,3.73",
+      "v": "0.30",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 57.9,
+      "what": "watching COCO drive",
+      "odo": "2.34,4.28",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 60.91,
+      "what": "watching COCO drive",
+      "odo": "2.34,4.28",
+      "v": "0.00",
+      "mode": "AUTO",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 61.92,
+      "what": "toast: The forklift stopped for COCO",
+      "odo": "2.29,4.36",
+      "v": "0.00",
+      "mode": "IDLE",
+      "toasts": [
+        "Nothing in range",
+        "The walker stopped for COCO"
+      ]
+    },
+    {
+      "t": 61.96,
+      "what": "screenshot",
+      "file": "v1_kid_41_forklift_stopped_for_coco.jpg"
+    },
+    {
+      "t": 63.97,
+      "what": "watching COCO drive",
+      "odo": "2.29,4.36",
+      "v": "0.00",
+      "mode": "IDLE",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 66.99,
+      "what": "watching COCO drive",
+      "odo": "2.29,4.36",
+      "v": "0.00",
+      "mode": "IDLE",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 70,
+      "what": "watching COCO drive",
+      "odo": "2.29,4.36",
+      "v": "0.00",
+      "mode": "IDLE",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 73.02,
+      "what": "watching COCO drive",
+      "odo": "2.29,4.36",
+      "v": "0.00",
+      "mode": "IDLE",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 76.04,
+      "what": "watching COCO drive",
+      "odo": "2.29,4.36",
+      "v": "0.00",
+      "mode": "IDLE",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 77.05,
+      "what": "tap AUTO again to get COCO going"
+    },
+    {
+      "t": 81.11,
+      "what": "after AUTO again",
+      "odo": "2.29,4.36",
+      "v": "0.00",
+      "mode": "IDLE",
+      "toasts": [
+        "Nothing in range"
+      ]
+    },
+    {
+      "t": 81.14,
+      "what": "screenshot",
+      "file": "v1_kid_49_after_auto_again.jpg"
+    },
+    {
+      "t": 81.14,
+      "what": "tap \"MODEL · kinematic\" chip (what is this?)"
+    },
+    {
+      "t": 85.23,
+      "what": "screenshot",
+      "file": "v1_kid_51_chip_popover.jpg"
+    },
+    {
+      "t": 85.23,
+      "what": "chip popover vs STOP button geometry",
+      "chipOverlap": {
+        "stop": [
+          819,
+          202,
+          68,
+          68
+        ],
+        "popover": [
+          583,
+          92,
+          320,
+          239
+        ],
+        "overlap_px2": 4624
+      }
+    },
+    {
+      "t": 85.23,
+      "what": "tap SIM view"
+    },
+    {
+      "t": 88.27,
+      "what": "screenshot",
+      "file": "v1_kid_54_sim_view.jpg"
+    },
+    {
+      "t": 88.27,
+      "what": "SIM banner",
+      "text": "SIM · RViz-style view of the browser model MODEL · Connect to ROS 2"
+    },
+    {
+      "t": 88.27,
+      "what": "open help ?"
+    },
+    {
+      "t": 91.36,
+      "what": "screenshot",
+      "file": "v1_kid_57_help.jpg"
+    },
+    {
+      "t": 91.36,
+      "what": "help text",
+      "text": "Try first · Use the joystick, arrow keys or W, A, S and D. Use Stop to hold still. In a model run, press N to restart."
+    },
+    {
+      "t": 91.36,
+      "what": "end",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    }
+  ],
+  "console": [],
+  "visitor": 1,
+  "buildStart": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "buildEnd": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "notes": {
+    "aha": {
+      "t": 36.76,
+      "what": "Saw \"Forklift ahead!\" then COCO slowed to 0.00 m/s: cause (forklift in the lane) and effect (robot stops) shown together"
+    },
+    "aha_candidates": [
+      {
+        "t": 36.76,
+        "what": "Saw \"Forklift ahead!\" then COCO slowed to 0.00 m/s: cause (forklift in the lane) and effect (robot stops) shown together"
+      }
+    ],
+    "defects": [],
+    "wording": [
+      {
+        "where": "Play loading screen tip",
+        "text": "💡 The magenta line is the plan COCO's planner found."
+      }
+    ],
+    "fstop": 61.92
+  },
+  "forkT": 36.72,
+  "stopT": 36.76
+}

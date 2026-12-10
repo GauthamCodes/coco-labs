@@ -1,0 +1,367 @@
+{
+  "tag": "v5_phone",
+  "profile": "emulated Nothing Phone (1) portrait (emulated)",
+  "audit": {
+    "gpu": "nvidia",
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "browser": "156.0.8078.4",
+    "machine": {
+      "gpu_asked": "nvidia",
+      "power_profile": "performance",
+      "ac": "on AC",
+      "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P4, 65",
+      "mesa": "25.2.8-0ubuntu0.24.04.2",
+      "kernel": "6.8.0-155-generic",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "top_cpu_now": [
+        "9.1 % top (gautham)",
+        "0.0 % systemd (root)",
+        "0.0 % kthreadd (root)",
+        "0.0 % pool_workqueue_release (root)",
+        "0.0 % kworker/R-rcu_g (root)",
+        "0.0 % kworker/R-rcu_p (root)"
+      ],
+      "nvidia_util": "4 %, 337 MiB",
+      "nvidia_procs": [
+        "Xorg sm 10 %",
+        "gnome-shell sm - %",
+        "brave sm 4 %",
+        "chrome-headless sm - %"
+      ]
+    }
+  },
+  "renderer_in_page": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "log": [
+    {
+      "t": 0,
+      "what": "goto home (first page load)"
+    },
+    {
+      "t": 0.21,
+      "what": "home loaded",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    },
+    {
+      "t": 3.24,
+      "what": "screenshot",
+      "file": "v5_phone_02_home.jpg"
+    },
+    {
+      "t": 3.25,
+      "what": "layout check: home",
+      "scrollWidth": 412,
+      "clientWidth": 412,
+      "small_targets": [],
+      "n_small": 0,
+      "overflowing": []
+    },
+    {
+      "t": 3.25,
+      "what": "scroll down, tap Explore concepts card"
+    },
+    {
+      "t": 7.12,
+      "what": "tap \"Path planning · How does a robot find a way around a wall?\""
+    },
+    {
+      "t": 9.69,
+      "what": "concept loaded"
+    },
+    {
+      "t": 9.7,
+      "what": "screenshot",
+      "file": "v5_phone_07_concept.jpg"
+    },
+    {
+      "t": 9.7,
+      "what": "layout check: concept",
+      "scrollWidth": 412,
+      "clientWidth": 412,
+      "small_targets": [
+        "← All concepts 96x19",
+        "Play Free Drive 92x19",
+        "Open the lesson 103x19",
+        "Run a related experiment 161x19",
+        "STACK See the COCO Nav2 planning evidenc 292x19"
+      ],
+      "n_small": 5,
+      "overflowing": []
+    },
+    {
+      "t": 9.71,
+      "what": "grid cell size on phone",
+      "w": 24.25,
+      "h": 24.25
+    },
+    {
+      "t": 9.71,
+      "what": "pick Search method: Dijkstra"
+    },
+    {
+      "t": 11.72,
+      "what": "result",
+      "result": "Dijkstra checked 112 places. Route cost: 20.00 grid units. "
+    },
+    {
+      "t": 11.72,
+      "what": "pick Search method: A*"
+    },
+    {
+      "t": 13.74,
+      "what": "result",
+      "result": "A* checked 21 places. Route cost: 20.00 grid units. "
+    },
+    {
+      "t": 13.74,
+      "what": "tap three squares on the route to build a wall (Row 8, columns 8-10)"
+    },
+    {
+      "t": 16.61,
+      "what": "result after wall",
+      "result": "A* checked 21 places. Route cost: 20.00 grid units. "
+    },
+    {
+      "t": 16.62,
+      "what": "screenshot",
+      "file": "v5_phone_16_wall.jpg"
+    },
+    {
+      "t": 16.62,
+      "what": "cell states",
+      "wallState": [
+        "Row 8, column 8, wall",
+        "Row 8, column 9, wall",
+        "Row 8, column 10, wall"
+      ]
+    },
+    {
+      "t": 16.62,
+      "what": "scroll to \"Try it next\", tap \"Open the lesson\""
+    },
+    {
+      "t": 22.28,
+      "what": "screenshot",
+      "file": "v5_phone_19_predict.jpg"
+    },
+    {
+      "t": 22.28,
+      "what": "layout check: lesson predict",
+      "scrollWidth": 412,
+      "clientWidth": 412,
+      "small_targets": [
+        "Module 1 · How does a robot find a path? 254x19"
+      ],
+      "n_small": 1,
+      "overflowing": []
+    },
+    {
+      "t": 22.28,
+      "what": "tap \"It depends on the map\""
+    },
+    {
+      "t": 25.33,
+      "what": "feedback",
+      "text": "A common prediction -- and not what happens. The answer is “Neither: with a heuristic that never overestimates they cost exactly the same”. | It would depend on the map only if the heuristic could overestimate. COCO's never does, and a property test checks the tie on every map it generates. | ← Back "
+    },
+    {
+      "t": 25.34,
+      "what": "screenshot",
+      "file": "v5_phone_23_predict_feedback.jpg"
+    },
+    {
+      "t": 25.34,
+      "what": "tap Next → (Observe)"
+    },
+    {
+      "t": 27.9,
+      "what": "tap Next → (Explain)"
+    },
+    {
+      "t": 30.47,
+      "what": "screenshot",
+      "file": "v5_phone_26_explain.jpg"
+    },
+    {
+      "t": 30.47,
+      "what": "layout check: lesson explain",
+      "scrollWidth": 412,
+      "clientWidth": 412,
+      "small_targets": [
+        "Module 1 · How does a robot find a path? 254x19",
+        "coco_lab/test/test_heuristics.py 188x17"
+      ],
+      "n_small": 2,
+      "overflowing": []
+    },
+    {
+      "t": 30.47,
+      "what": "Explain figures size",
+      "fig": [
+        [
+          "svg",
+          20,
+          20
+        ],
+        [
+          "svg",
+          380,
+          181
+        ]
+      ]
+    },
+    {
+      "t": 38.5,
+      "what": "tap Next → (Try)"
+    },
+    {
+      "t": 41.04,
+      "what": "screenshot",
+      "file": "v5_phone_30_try.jpg"
+    },
+    {
+      "t": 41.04,
+      "what": "layout check: lesson try",
+      "scrollWidth": 412,
+      "clientWidth": 412,
+      "small_targets": [
+        "Module 1 · How does a robot find a path? 254x19"
+      ],
+      "n_small": 1,
+      "overflowing": []
+    },
+    {
+      "t": 41.05,
+      "what": "drag the w slider with a finger to about 3",
+      "slider": {
+        "x": 18,
+        "y": 617.734375,
+        "width": 380,
+        "height": 44
+      }
+    },
+    {
+      "t": 42.26,
+      "what": "slider label after finger drag",
+      "w": "3"
+    },
+    {
+      "t": 42.26,
+      "what": "tap \"Check these values\""
+    },
+    {
+      "t": 52.65,
+      "what": "graded on phone",
+      "w": "3",
+      "check_seconds": 9.382,
+      "verdict": "Passed. 16 of 16 checks. ★★★ "
+    },
+    {
+      "t": 52.66,
+      "what": "screenshot",
+      "file": "v5_phone_36_check.jpg"
+    },
+    {
+      "t": 52.66,
+      "what": "layout check: lesson check table",
+      "scrollWidth": 412,
+      "clientWidth": 412,
+      "small_targets": [
+        "Module 1 · How does a robot find a path? 254x19"
+      ],
+      "n_small": 1,
+      "overflowing": []
+    },
+    {
+      "t": 52.66,
+      "what": "check table fit",
+      "tbl": {
+        "table_w": 392,
+        "parent_scroll": true,
+        "vw": 412
+      }
+    },
+    {
+      "t": 52.66,
+      "what": "end",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    }
+  ],
+  "console": [],
+  "visitor": 5,
+  "buildStart": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "buildEnd": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "notes": {
+    "aha_candidates": [
+      {
+        "t": 25.34,
+        "what": "Predict feedback explains why: A common prediction -- and not what happens. The answer is “Neither: with a heuristic that never overestimates they cost exactly the same”. | It would depend on"
+      }
+    ],
+    "layout": [
+      {
+        "where": "home",
+        "scrollWidth": 412,
+        "clientWidth": 412,
+        "small_targets": [],
+        "n_small": 0,
+        "overflowing": []
+      },
+      {
+        "where": "concept",
+        "scrollWidth": 412,
+        "clientWidth": 412,
+        "small_targets": [
+          "← All concepts 96x19",
+          "Play Free Drive 92x19",
+          "Open the lesson 103x19",
+          "Run a related experiment 161x19",
+          "STACK See the COCO Nav2 planning evidenc 292x19"
+        ],
+        "n_small": 5,
+        "overflowing": []
+      },
+      {
+        "where": "lesson predict",
+        "scrollWidth": 412,
+        "clientWidth": 412,
+        "small_targets": [
+          "Module 1 · How does a robot find a path? 254x19"
+        ],
+        "n_small": 1,
+        "overflowing": []
+      },
+      {
+        "where": "lesson explain",
+        "scrollWidth": 412,
+        "clientWidth": 412,
+        "small_targets": [
+          "Module 1 · How does a robot find a path? 254x19",
+          "coco_lab/test/test_heuristics.py 188x17"
+        ],
+        "n_small": 2,
+        "overflowing": []
+      },
+      {
+        "where": "lesson try",
+        "scrollWidth": 412,
+        "clientWidth": 412,
+        "small_targets": [
+          "Module 1 · How does a robot find a path? 254x19"
+        ],
+        "n_small": 1,
+        "overflowing": []
+      },
+      {
+        "where": "lesson check table",
+        "scrollWidth": 412,
+        "clientWidth": 412,
+        "small_targets": [
+          "Module 1 · How does a robot find a path? 254x19"
+        ],
+        "n_small": 1,
+        "overflowing": []
+      }
+    ]
+  },
+  "verdict": "Passed. 16 of 16 checks. ★★★ "
+}

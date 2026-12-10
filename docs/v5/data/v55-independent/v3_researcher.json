@@ -1,0 +1,207 @@
+{
+  "tag": "v3_researcher",
+  "profile": "desktop 1280x900",
+  "audit": {
+    "gpu": "nvidia",
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "browser": "156.0.8078.4",
+    "machine": {
+      "gpu_asked": "nvidia",
+      "power_profile": "performance",
+      "ac": "on AC",
+      "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P4, 62",
+      "mesa": "25.2.8-0ubuntu0.24.04.2",
+      "kernel": "6.8.0-155-generic",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "top_cpu_now": [
+        "30.0 % brave (gautham)",
+        "10.0 % brave (gautham)",
+        "10.0 % gnome-terminal- (gautham)",
+        "10.0 % 2.1.341 (gautham)",
+        "0.0 % systemd (root)",
+        "0.0 % kthreadd (root)"
+      ],
+      "nvidia_util": "24 %, 581 MiB",
+      "nvidia_procs": [
+        "Xorg sm 22 %",
+        "gnome-shell sm - %",
+        "brave sm - %",
+        "chrome-headless sm - %"
+      ]
+    }
+  },
+  "renderer_in_page": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "log": [
+    {
+      "t": 0,
+      "what": "goto home (first page load)"
+    },
+    {
+      "t": 0.23,
+      "what": "home loaded",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    },
+    {
+      "t": 3.24,
+      "what": "click Research card (\"Ask a question and run an experiment.\")"
+    },
+    {
+      "t": 6.38,
+      "what": "choose question \"Do A* and Dijkstra find paths with the same cost?\""
+    },
+    {
+      "t": 7.89,
+      "what": "question explainer",
+      "text": "Path cost combines distance and how close the route passes to obstacles. "
+    },
+    {
+      "t": 7.89,
+      "what": "no Quick/Thorough presets offered for this question; only \"Run this experiment\""
+    },
+    {
+      "t": 7.89,
+      "what": "estimate"
+    },
+    {
+      "t": 7.89,
+      "what": "click \"Run this experiment\""
+    },
+    {
+      "t": 38.03,
+      "what": "experiment finished",
+      "run_seconds": 28.628,
+      "answer": ""
+    },
+    {
+      "t": 38.05,
+      "what": "screenshot",
+      "file": "v3_researcher_09_result.jpg"
+    },
+    {
+      "t": 38.05,
+      "what": "statistics table",
+      "text": "Metric | Expansions (count) | Pushes (count) | Path length (m) | Path cost (cost) | Path steps (cells) | Minimum clearance (m) | Mean clearance (m) | Total heading change (rad) | Start snap (m) | Goal snap (m) | Compute time (ms) · this device | A* | Dijkstra | Summary per algorithm | Algorithm\tN\tSuccess (Wilson 95%)\tOutcomes\tExpansions: N · median [IQR] count |  A*\t50\t50/50 · 100.0% [92.9%, 100.0%]\tfound 50\t50 · 12105 [3150–27620] |  Dijkstra\t50\t50/50 · 100.0% [92.9%, 100.0%]\tfound 50\t50 · 67902 [41760–89090] | Success rate, Wilson 95% interval | 0% | 25% | 50% | 75% | 100% | A* | 50/50 | Dijkstra | 50/50 | Expansions (count): box = IQR, line = median, whiskers = min–max | 25000 | 50000 | 75000 | 100000 | A* | N=50 | Dijkstra | N=50 | Expansions against Path length, one point per run (select a point to open it in Compare) | 25000 | 50000 | 75000 | 100000 | 10 | 20 | 30 | Expansions (count) | Path length (m) | A* | Dijkstra | Paired comparison on shared scenarios: Expansions (difference A − B) and success | A vs B\tPairs used (excluded)\tMedian diff\tHodges–Lehmann\tRank-biserial r\tWilcoxon p (Holm)\tVerdict\tSuccess: A only / B only, McNemar p (Holm) | A* vs Dijkstra\t50 (0)\t-49586\t-47110\t-1\t1.8e-15 (1.8e-15) · exact\tsignificant difference\t0 / 0, no discordant pairs: identical outcomes, test undefined | Algorithm | All | A* | Dijkstra | Outcome | All | found | Failures only | 100 of 100 runs | Every run (failures and timeouts included) | Run\tAlgorithm\tScenario\tOutcome\tExpansions\tPu"
+    },
+    {
+      "t": 38.05,
+      "what": "click \"Failures only\""
+    },
+    {
+      "t": 39.6,
+      "what": "failures-only view",
+      "text": "Every run met the success condition. | Copy link | Verify (re-run a random 10%) | Export results (zip) | Export with traces | Traces: planning runs are one search, with no ticks to trace. | Digest aa39998dd37a51b5… · 8 workers | Do A* and Dijkstra find paths with the same cost? · Global planning · 100 of 100 runs | Success means a path was found. Counts are model outputs (MODEL · kinematic) and ne"
+    },
+    {
+      "t": 39.64,
+      "what": "screenshot",
+      "file": "v3_researcher_13_failures_only.jpg"
+    },
+    {
+      "t": 39.64,
+      "what": "limits stated on the page",
+      "text": "Success means a path was found. Counts are model outputs (MODEL · kinematic) and need no device; compute time is wall time on this device. Non-integer statistics are shown to 4 significant figures; the export (summary.json) has the exact values. "
+    },
+    {
+      "t": 39.64,
+      "what": "click \"Verify (re-run a random 10%)\""
+    },
+    {
+      "t": 41.69,
+      "what": "verify result",
+      "text": " Path cost combines distance and how close the route passes to obstacles. A* had a median of 354.93 (middle half 229.91 to 442.57, 50 measured runs). It succeeded in 50 of 50 runs (95% interval 92.865% to 100%). Dijkstra had a median of 354.93 (middle half 229.91 to 442.57, 50 measured runs). It succeeded in 50 of 50 runs (95% interval 92.865% to 100%). Across 50 matched routes, the estimated difference (A* minus Dijkstra) was 1.4211e-14, with rank-biserial effect size 1. The paired test found a significant difference (p = 0.000061035). "
+    },
+    {
+      "t": 41.73,
+      "what": "screenshot",
+      "file": "v3_researcher_17_verify.jpg"
+    },
+    {
+      "t": 41.73,
+      "what": "click \"Export results (zip)\""
+    },
+    {
+      "t": 42.63,
+      "what": "downloaded",
+      "file": "coco_experiment_30e153efa241b231.zip"
+    },
+    {
+      "t": 42.64,
+      "what": "export contents",
+      "files": [
+        "manifest.json",
+        "results.csv",
+        "runs.jsonl",
+        "spec.json",
+        "summary.json"
+      ],
+      "digest": "aa39998dd37a51b5ec2739daee1fd12735d1086f3c58a0ac16b2e92e9d02fbd2",
+      "n_runs": 100,
+      "spec_sha256": "30e153efa241b2317641a077f6b6512b86df0ef974fc4025630b802d5c73f2b0"
+    },
+    {
+      "t": 42.86,
+      "what": "FRESH CONTEXT: goto home"
+    },
+    {
+      "t": 43.44,
+      "what": "fresh home loaded",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    },
+    {
+      "t": 46.02,
+      "what": "click \"Build your own experiment\""
+    },
+    {
+      "t": 49.06,
+      "what": "open \"Edit as JSON\", paste exported spec.json, click \"Apply the text\""
+    },
+    {
+      "t": 51.45,
+      "what": "after apply",
+      "title_field": "Do A* and Dijkstra find paths with the same cost?"
+    },
+    {
+      "t": 51.45,
+      "what": "click Run 100 runs"
+    },
+    {
+      "t": 83.59,
+      "what": "reproduction compared",
+      "digest_original": "aa39998dd37a51b5ec2739daee1fd12735d1086f3c58a0ac16b2e92e9d02fbd2",
+      "digest_reproduced": "aa39998dd37a51b5ec2739daee1fd12735d1086f3c58a0ac16b2e92e9d02fbd2",
+      "digest_equal": true,
+      "spec_sha_equal": true,
+      "rows_original": 100,
+      "rows_reproduced": 100,
+      "rows_differing_ignoring_compute_ms": 0
+    },
+    {
+      "t": 83.59,
+      "what": "end",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+      "fresh_context_build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    }
+  ],
+  "console": [],
+  "visitor": 3,
+  "buildStart": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "buildEnd": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "notes": {
+    "aha_candidates": [
+      {
+        "t": 38.05,
+        "what": "Result page: the answer plus per-metric differences on the fixed Depot map"
+      }
+    ]
+  },
+  "runSec": 28.628,
+  "repro": {
+    "digest_original": "aa39998dd37a51b5ec2739daee1fd12735d1086f3c58a0ac16b2e92e9d02fbd2",
+    "digest_reproduced": "aa39998dd37a51b5ec2739daee1fd12735d1086f3c58a0ac16b2e92e9d02fbd2",
+    "digest_equal": true,
+    "spec_sha_equal": true,
+    "rows_original": 100,
+    "rows_reproduced": 100,
+    "rows_differing_ignoring_compute_ms": 0
+  }
+}

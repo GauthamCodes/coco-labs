@@ -1,0 +1,221 @@
+{
+  "rule": "median of the rounds <= 1.1 x the V4 canonical live sample",
+  "rounds": [
+    "/home/gautham/coco_labs_ws/worktrees/.v4-ops/v55-live-audit/first-goal-1",
+    "/home/gautham/coco_labs_ws/worktrees/.v4-ops/v55-live-audit/first-goal-2",
+    "/home/gautham/coco_labs_ws/worktrees/.v4-ops/v55-live-audit/first-goal-3"
+  ],
+  "builds": [
+    "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+  ],
+  "renderers": [
+    "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  ],
+  "pass": false,
+  "rows": [
+    {
+      "profile": "desktop",
+      "intent": "play",
+      "v4Seconds": 4.011,
+      "samples": [
+        5.513,
+        4.776,
+        3.827
+      ],
+      "problems": [],
+      "median": 4.776,
+      "min": 3.827,
+      "max": 5.513,
+      "changePct": 19.073,
+      "pass": false,
+      "wasmMedian": 3.787,
+      "medianWithoutWasm": 1.609
+    },
+    {
+      "profile": "desktop",
+      "intent": "learn",
+      "v4Seconds": 1.334,
+      "samples": [
+        1.253,
+        2.537,
+        0.556
+      ],
+      "problems": [],
+      "median": 1.253,
+      "min": 0.556,
+      "max": 2.537,
+      "changePct": -6.072,
+      "pass": true
+    },
+    {
+      "profile": "desktop",
+      "intent": "research",
+      "v4Seconds": 48.797,
+      "samples": [
+        35.269,
+        38.6,
+        40.579
+      ],
+      "problems": [],
+      "median": 38.6,
+      "min": 35.269,
+      "max": 40.579,
+      "changePct": -20.897,
+      "pass": true,
+      "wasmMedian": 0.801,
+      "medianWithoutWasm": 35.029
+    },
+    {
+      "profile": "desktop",
+      "intent": "develop",
+      "v4Seconds": 2.812,
+      "samples": [
+        2.139,
+        2.443,
+        1.252
+      ],
+      "problems": [],
+      "median": 2.139,
+      "min": 1.252,
+      "max": 2.443,
+      "changePct": -23.933,
+      "pass": true
+    },
+    {
+      "profile": "landscape",
+      "intent": "play",
+      "v4Seconds": 3.562,
+      "samples": [
+        4.266,
+        23.303,
+        5.023
+      ],
+      "problems": [],
+      "median": 5.023,
+      "min": 4.266,
+      "max": 23.303,
+      "changePct": 41.016,
+      "pass": false,
+      "wasmMedian": 4.039,
+      "medianWithoutWasm": 0.984
+    },
+    {
+      "profile": "landscape",
+      "intent": "learn",
+      "v4Seconds": 1.478,
+      "samples": [
+        1.212,
+        0.576,
+        0.71
+      ],
+      "problems": [],
+      "median": 0.71,
+      "min": 0.576,
+      "max": 1.212,
+      "changePct": -51.962,
+      "pass": true
+    },
+    {
+      "profile": "landscape",
+      "intent": "research",
+      "v4Seconds": 77.548,
+      "samples": [
+        74.868,
+        74.304,
+        77.474
+      ],
+      "problems": [],
+      "median": 74.868,
+      "min": 74.304,
+      "max": 77.474,
+      "changePct": -3.456,
+      "pass": true,
+      "wasmMedian": 0.361,
+      "medianWithoutWasm": 74.628
+    },
+    {
+      "profile": "landscape",
+      "intent": "develop",
+      "v4Seconds": 2.271,
+      "samples": [
+        2.141,
+        1.447,
+        1.195
+      ],
+      "problems": [],
+      "median": 1.447,
+      "min": 1.195,
+      "max": 2.141,
+      "changePct": -36.284,
+      "pass": true
+    },
+    {
+      "profile": "portrait",
+      "intent": "play",
+      "v4Seconds": 4.505,
+      "samples": [
+        4.205,
+        4.05,
+        3.964
+      ],
+      "problems": [],
+      "median": 4.05,
+      "min": 3.964,
+      "max": 4.205,
+      "changePct": -10.1,
+      "pass": true,
+      "wasmMedian": 3.249,
+      "medianWithoutWasm": 0.875
+    },
+    {
+      "profile": "portrait",
+      "intent": "learn",
+      "v4Seconds": 1.282,
+      "samples": [
+        0.656,
+        0.712,
+        1.201
+      ],
+      "problems": [],
+      "median": 0.712,
+      "min": 0.656,
+      "max": 1.201,
+      "changePct": -44.462,
+      "pass": true
+    },
+    {
+      "profile": "portrait",
+      "intent": "research",
+      "v4Seconds": 78.563,
+      "samples": [
+        75.453,
+        78.021,
+        76.684
+      ],
+      "problems": [],
+      "median": 76.684,
+      "min": 75.453,
+      "max": 78.021,
+      "changePct": -2.392,
+      "pass": true,
+      "wasmMedian": 0.476,
+      "medianWithoutWasm": 76.208
+    },
+    {
+      "profile": "portrait",
+      "intent": "develop",
+      "v4Seconds": 1.583,
+      "samples": [
+        2.362,
+        1.397,
+        1.632
+      ],
+      "problems": [],
+      "median": 1.632,
+      "min": 1.397,
+      "max": 2.362,
+      "changePct": 3.095,
+      "pass": true
+    }
+  ]
+}

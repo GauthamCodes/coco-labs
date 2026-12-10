@@ -1,0 +1,57 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "starter",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-10T18:49:22.981Z",
+  "actions": [
+    {
+      "action": "Develop with ROS 2",
+      "seconds": 0.767
+    },
+    {
+      "action": "Export as ROS 2 package",
+      "seconds": 1.58
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "downloadCompleteSeconds": 1.623,
+  "download": "coco_user_planner_astar.zip",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 58",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)",
+      "0.0 % kworker/R-rcu_p (root)"
+    ],
+    "nvidia_util": "2 %, 310 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=studio&intent=develop",
+  "ended": "2026-12-10T18:49:25.104Z"
+}

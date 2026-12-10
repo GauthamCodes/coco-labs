@@ -1,0 +1,56 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs-staging/pr-75/",
+  "audit": {
+    "gpu": "nvidia",
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "browser": "156.0.8078.4",
+    "machine": {
+      "gpu_asked": "nvidia",
+      "power_profile": "performance",
+      "ac": "on AC",
+      "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P5, 64",
+      "mesa": "25.2.8-0ubuntu0.24.04.2",
+      "kernel": "6.8.0-155-generic",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "top_cpu_now": [
+        "36.4 % chrome-headless (gautham)",
+        "9.1 % claude (gautham)",
+        "9.1 % MainThread (gautham)",
+        "9.1 % chrome-headless (gautham)",
+        "9.1 % chrome-headless (gautham)",
+        "0.0 % systemd (root)"
+      ],
+      "nvidia_util": "6 %, 425 MiB",
+      "nvidia_procs": [
+        "Xorg sm 1 %",
+        "gnome-shell sm - %",
+        "brave sm - %",
+        "chrome-headless sm 0 %",
+        "chrome-headless sm - %"
+      ]
+    }
+  },
+  "shots": [
+    {
+      "name": "desktop",
+      "build": "29cdd5dfdf26a632dc952a29f77416750df49894ec427f067e75ee07563a89c3",
+      "earlyCaption": "The model is starting. This sentence will describe what it shows.",
+      "modelReadyAtFirstShot": false,
+      "readyCaption": "Both wheels match, so the robot goes straight. After six seconds, the wheel estimate is 0.04 m from the robot."
+    },
+    {
+      "name": "landscape",
+      "build": "29cdd5dfdf26a632dc952a29f77416750df49894ec427f067e75ee07563a89c3",
+      "earlyCaption": "The model is starting. This sentence will describe what it shows.",
+      "modelReadyAtFirstShot": false,
+      "readyCaption": "Both wheels match, so the robot goes straight. After six seconds, the wheel estimate is 0.04 m from the robot."
+    },
+    {
+      "name": "portrait",
+      "build": "29cdd5dfdf26a632dc952a29f77416750df49894ec427f067e75ee07563a89c3",
+      "earlyCaption": "The model is starting. This sentence will describe what it shows.",
+      "modelReadyAtFirstShot": false,
+      "readyCaption": "Both wheels match, so the robot goes straight. After six seconds, the wheel estimate is 0.04 m from the robot."
+    }
+  ]
+}
