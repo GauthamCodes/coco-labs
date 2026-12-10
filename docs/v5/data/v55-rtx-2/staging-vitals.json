@@ -1,0 +1,451 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs-staging/pr-75/",
+  "profile": "AC. Both profiles 170 ms and 9/1.5 Mbps. Phone CPU 4×.",
+  "method": "Lab navigation and synthetic interactions. INP is the measured scripted journey, not field data.",
+  "results": [
+    {
+      "area": "home",
+      "profile": "desktop",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 57",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)",
+          "0.0 % kworker/R-slub_ (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm 0 %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1116,
+      "inpMs": 8,
+      "cls": 0.0018545129776000979,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "play",
+      "profile": "desktop",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 57",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % thermald (root)",
+          "9.1 % top (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1084,
+      "inpMs": 88,
+      "cls": 0.006504014417860243,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "concepts",
+      "profile": "desktop",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 55",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % top (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)"
+        ],
+        "nvidia_util": "14 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 9 %"
+        ]
+      },
+      "lcpMs": 1056,
+      "inpMs": 16,
+      "cls": 0.012742671712239584,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "learn",
+      "profile": "desktop",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 54",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % top (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 2 %"
+        ]
+      },
+      "lcpMs": 1436,
+      "inpMs": 16,
+      "cls": 0.00008470018174913194,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "research",
+      "profile": "desktop",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 56",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "10.0 % 2.1.341 (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1060,
+      "inpMs": 16,
+      "cls": 0.0030379204644097224,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "connect",
+      "profile": "desktop",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 56",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % top (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)"
+        ],
+        "nvidia_util": "3 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm 0 %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1076,
+      "inpMs": 8,
+      "cls": 0,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "home",
+      "profile": "phone-landscape",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 56",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "10.0 % gnome-shell (gautham)",
+          "10.0 % top (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)"
+        ],
+        "nvidia_util": "0 %, 254 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm 0 %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 876,
+      "inpMs": 16,
+      "cls": 0,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "play",
+      "profile": "phone-landscape",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 57",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % systemd-oomd (systemd+)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm 0 %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1136,
+      "inpMs": 104,
+      "cls": 0.015318429847055996,
+      "longestTaskMs": 68,
+      "pass": true
+    },
+    {
+      "area": "concepts",
+      "profile": "phone-landscape",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 56",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % brave (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 4 %"
+        ]
+      },
+      "lcpMs": 1056,
+      "inpMs": 16,
+      "cls": 0.009730863662811179,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "learn",
+      "profile": "phone-landscape",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 56",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)",
+          "0.0 % kworker/R-slub_ (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1364,
+      "inpMs": 16,
+      "cls": 0.0002922434753970801,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "research",
+      "profile": "phone-landscape",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 57",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % top (gautham)",
+          "0.0 % systemd (root)",
+          "0.0 % kthreadd (root)",
+          "0.0 % pool_workqueue_release (root)",
+          "0.0 % kworker/R-rcu_g (root)",
+          "0.0 % kworker/R-rcu_p (root)"
+        ],
+        "nvidia_util": "0 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm - %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1044,
+      "inpMs": 16,
+      "cls": 0,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "connect",
+      "profile": "phone-landscape",
+      "build": "e8ca27e458324099d0889b5bbde18ca6aed8a6d99ee13136136794c39fed47cc",
+      "browser": "156.0.8078.4",
+      "gpu": "nvidia",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "machine": {
+        "gpu_asked": "nvidia",
+        "power_profile": "balanced",
+        "ac": "on AC",
+        "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 57",
+        "mesa": "25.2.8-0ubuntu0.24.04.2",
+        "kernel": "6.8.0-155-generic",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+        "top_cpu_now": [
+          "9.1 % kworker/u24:14-events_unbound (root)",
+          "9.1 % gnome-shell (gautham)",
+          "9.1 % brave (gautham)",
+          "9.1 % brave (gautham)",
+          "9.1 % 2.1.341 (gautham)",
+          "9.1 % top (gautham)"
+        ],
+        "nvidia_util": "1 %, 252 MiB",
+        "nvidia_procs": [
+          "Xorg sm 0 %",
+          "gnome-shell sm - %",
+          "brave sm - %",
+          "chrome-headless sm 0 %"
+        ]
+      },
+      "lcpMs": 1000,
+      "inpMs": 16,
+      "cls": 0,
+      "longestTaskMs": 0,
+      "pass": true
+    }
+  ]
+}

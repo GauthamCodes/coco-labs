@@ -1,0 +1,140 @@
+{
+  "scope": "G1.12: COCO's projected box vs every HUD rectangle, chase camera, 20 poses; G2.2: SIM view's HUD (no overlaps, STOP visible, the run goes on)",
+  "site": "https://gauthamcodes.github.io/coco-labs-staging/pr-73/",
+  "profiles": {
+    "phone-landscape": {
+      "viewport": {
+        "width": 915,
+        "height": 412
+      },
+      "poses": 20,
+      "failed": 0,
+      "errors": [],
+      "sim": {
+        "clashes": [],
+        "shown": [
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-drive-help",
+          ".g1-chip",
+          "[data-testid=\"hud-primary\"]",
+          "[data-testid=\"hud-stop\"]",
+          ".g1-joy",
+          "[data-testid=\"g2-telemetry\"]",
+          "[data-testid=\"g2-rosout\"]",
+          ".g1-joy-hint",
+          "[data-testid=\"g2-view\"]",
+          "[data-testid=\"g2-sim-caption\"]"
+        ],
+        "stop_visible": true,
+        "view": "sim",
+        "tick": 483,
+        "kept_ticking": true,
+        "ok": true
+      }
+    },
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "poses": 20,
+      "failed": 0,
+      "errors": [],
+      "sim": {
+        "clashes": [],
+        "shown": [
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-drive-help",
+          ".g1-chip",
+          "[data-testid=\"hud-primary\"]",
+          "[data-testid=\"hud-stop\"]",
+          ".g1-joy",
+          "[data-testid=\"g2-telemetry\"]",
+          "[data-testid=\"g2-rosout\"]",
+          "[data-testid=\"g2-gazebo\"]",
+          ".g1-joy-hint",
+          "[data-testid=\"g2-view\"]",
+          "[data-testid=\"g2-sim-caption\"]"
+        ],
+        "stop_visible": true,
+        "view": "sim",
+        "tick": 495,
+        "kept_ticking": true,
+        "ok": true
+      }
+    },
+    "real-phone-tab-710x269": {
+      "viewport": {
+        "width": 710,
+        "height": 269
+      },
+      "poses": 20,
+      "failed": 0,
+      "errors": [],
+      "sim": {
+        "clashes": [],
+        "shown": [
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-drive-help",
+          ".g1-chip",
+          "[data-testid=\"hud-primary\"]",
+          "[data-testid=\"hud-stop\"]",
+          ".g1-joy",
+          "[data-testid=\"g2-telemetry\"]",
+          "[data-testid=\"g2-rosout\"]",
+          ".g1-joy-hint",
+          "[data-testid=\"g2-view\"]",
+          "[data-testid=\"g2-sim-caption\"]"
+        ],
+        "stop_visible": true,
+        "view": "sim",
+        "tick": 460,
+        "kept_ticking": true,
+        "ok": true
+      }
+    },
+    "real-phone-full-803x361": {
+      "viewport": {
+        "width": 803,
+        "height": 361
+      },
+      "poses": 20,
+      "failed": 0,
+      "errors": [],
+      "sim": {
+        "clashes": [],
+        "shown": [
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-top-right > *",
+          ".g1-drive-help",
+          ".g1-chip",
+          "[data-testid=\"hud-primary\"]",
+          "[data-testid=\"hud-stop\"]",
+          ".g1-joy",
+          "[data-testid=\"g2-telemetry\"]",
+          "[data-testid=\"g2-rosout\"]",
+          ".g1-joy-hint",
+          "[data-testid=\"g2-view\"]",
+          "[data-testid=\"g2-sim-caption\"]"
+        ],
+        "stop_visible": true,
+        "view": "sim",
+        "tick": 467,
+        "kept_ticking": true,
+        "ok": true
+      }
+    }
+  },
+  "passed": true
+}

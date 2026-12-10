@@ -29,7 +29,15 @@ cpSync(resolve(dist), root, { recursive: true, filter: (p) => !p.includes('/v1')
 // --template OLD.js runs the same checks against another worker template (M5's fails them: the control)
 const ti = process.argv.indexOf('--template');
 const template = readFileSync(ti > 0 ? process.argv[ti + 1] : new URL('../src/offline/sw.template.js', import.meta.url), 'utf8');
+// V5.5: on CI only, the reload after the simulated deploy hung for 90 s on two V5.5 runs (0 of 23 elsewhere;
+// never locally, even on one core). These logs explain such a stall when it happens.
+const T0 = Date.now();
+const requestLog = [];
+const swLog = [];
 const server = createServer((req, res) => {
+  const entry = { t: Date.now() - T0, url: req.url, sw: req.headers['service-worker'] ?? null, mode: req.headers['sec-fetch-mode'] ?? null };
+  requestLog.push(entry); if (requestLog.length > 400) requestLog.shift();
+  res.on('finish', () => { entry.ms = Date.now() - T0 - entry.t; entry.status = res.statusCode; });
   const u = new URL(req.url, 'http://localhost'), path = decodeURIComponent(u.pathname.replace(/^\/coco-labs\//, '')) || 'index.html', file = resolve(root, path);
   if (!file.startsWith(root + '/') || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }
   const mime = file.endsWith('.html') ? 'text/html' : /\.m?js$/.test(file) ? 'text/javascript' : file.endsWith('.wasm') ? 'application/wasm' : file.endsWith('.json') ? 'application/json' : file.endsWith('.css') ? 'text/css' : 'application/octet-stream';
@@ -45,6 +53,9 @@ try {
   const a = buildServiceWorker(root, template); report.versionA = a.version;
   const p = await browser.newPage();
   p.on('pageerror', (e) => report.errors.push(String(e)));
+  const cdp = await p.context().newCDPSession(p);
+  cdp.on('ServiceWorker.workerVersionUpdated', (e) => { swLog.push({ t: Date.now() - T0, versions: e.versions.map((v) => ({ id: v.versionId, status: v.status, running: v.runningStatus, script: v.scriptURL.split('/').pop() })) }); if (swLog.length > 200) swLog.shift(); });
+  await cdp.send('ServiceWorker.enable').catch(() => {});
   // navigations wait for the document, then for the title -- not for every subresource ('load'),
   // which a busy CI runner has taken over 30 s to fire (twice: 05b1553, 5d3cdb2)
   const NAV = { waitUntil: 'domcontentloaded', timeout: 90000 };
@@ -82,7 +93,14 @@ try {
   report.notReloaded = await p.evaluate(() => window.__notReloaded === true);
   report.cachesWhileAOpen = await cachesOf();
   report.aCacheKeptWhileOpen = report.cachesWhileAOpen.some((n) => n.endsWith('-' + a.version));
-  await p.reload(NAV); await p.getByTestId('title').waitFor({ timeout: 90000 });
+  report.reloadStartedMs = Date.now() - T0;
+  let stallTimer;
+  const stall = new Promise((r) => { stallTimer = setTimeout(async () => {
+    const probe = p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); return { controller: !!navigator.serviceWorker.controller, active: reg?.active?.state ?? null, waiting: reg?.waiting?.state ?? null, installing: reg?.installing?.state ?? null, caches: await caches.keys() }; });
+    r({ atMs: Date.now() - T0, page: await Promise.race([probe, new Promise((q) => setTimeout(() => q('page did not answer in 5 s'), 5000))]).catch((e) => String(e)) });
+  }, 20000); });
+  try { await p.reload(NAV); } catch (e) { report.reloadStall = await Promise.race([stall, new Promise((q) => setTimeout(() => q('no stall probe'), 30000))]); throw e; } finally { clearTimeout(stallTimer); }
+  await p.getByTestId('title').waitFor({ timeout: 90000 });
   await p.waitForTimeout(1500);
   report.afterReload = await snapshot();
   report.hardReloadConsistent = report.afterReload.documentBuild === b.version && report.afterReload.asset === 'B' && report.afterReload.pinnedAsset === 'B';
@@ -111,6 +129,9 @@ try {
   report.passed = Object.values(report.checks).every(Boolean);
 } catch (e) {
   report.error = String(e); report.passed = false;
+  report.requestLog = requestLog.slice(-60);
+  report.swLog = swLog.slice(-30);
+  console.log(JSON.stringify({ diagnostics: { reloadStartedMs: report.reloadStartedMs, reloadStall: report.reloadStall, swLog: report.swLog, requestLog: report.requestLog } }));
 } finally {
   writeFileSync(join(out, 'checks.json'), JSON.stringify(report, null, 1) + '\n');
   await browser.close(); await new Promise((r) => server.close(r));

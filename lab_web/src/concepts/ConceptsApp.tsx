@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { entryRoute } from '../publicPages';
 import { ModeNav } from '../ui/ModeNav';
+import { ConceptFeedback } from './ConceptFeedback';
 import { CONCEPTS } from './content';
 import type { Concept } from './model';
 import { LocalisationPlayground, MotionPlayground, PlanningPlayground, SensingPlayground } from './Playground';
@@ -35,5 +36,6 @@ export function ConceptsApp() {
         </a>
       </li>)}</ul>
     </>}
+    {(Playground || topic === 'ros2') && <ConceptFeedback topic={topic} />}
   </main>;
 }

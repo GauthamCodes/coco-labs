@@ -7,13 +7,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { checkedRenderer, launchAudit, machine } from '../v5/audit_browser.mjs';
 
 const [site, out, version = 'v4', sizeFilter, intentFilter, expectedDigest, researchMode = 'benchmark'] = process.argv.slice(2);
 assert(['v3', 'v4'].includes(version));
 assert(['benchmark', 'quick'].includes(researchMode));
 assert(version !== 'v3' || researchMode === 'benchmark');
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+// V5.5: G1_GPU is required; every record names and checks its renderer (v5/audit_browser.mjs).
+const { browser, audit } = await launchAudit(chromium);
 const profiles = { desktop: { viewport: { width: 1280, height: 900 } },
   landscape: nothingPhone1(true), portrait: nothingPhone1(false) };
 const goals = ['play', 'learn', 'research', 'develop'];
@@ -25,9 +27,15 @@ try {
       if (intentFilter && intentFilter !== intent) continue;
       const ctx = await browser.newContext(opts);
       const p = await ctx.newPage();
+      // V5.5: the Pyodide WASM (3.5 MB gzip, the same bytes in V4 and V5) comes from the Pages CDN,
+      // whose edge served it in 0.43-9.1 s on cache hits within minutes. Record its download with
+      // each goal, so a goal's time can be read with and without the network's share.
+      const wasm = {};
+      ctx.on('request', r => { if (r.url().endsWith('/pyodide.asm.wasm')) wasm.start ??= performance.now(); });
+      ctx.on('requestfinished', r => { if (r.url().endsWith('/pyodide.asm.wasm')) wasm.end ??= performance.now(); });
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
-      const record = { site, version, size, intent, browser: browser.version(), started: new Date().toISOString(), actions: [], errors };
+      const record = { site, version, size, intent, browser: browser.version(), gpu: audit.gpu, machine: audit.machine, started: new Date().toISOString(), actions: [], errors };
       const file = join(out, version + '-' + size + '-' + intent);
       const click = async (target, label) => { await target.click(); record.actions.push(label); };
       const start = performance.now();
@@ -87,7 +95,10 @@ try {
           record.goal = 'Download the starter ROS 2 package';
         }
         record.seconds = +(0.001 * (performance.now() - start)).toFixed(3);
+        if (wasm.start !== undefined && wasm.end !== undefined) record.wasm_download_seconds = +(0.001 * (wasm.end - wasm.start)).toFixed(3);
         record.clicks_or_selections = record.actions.length;
+        record.renderer = await checkedRenderer(p);
+        record.machine = machine();  // per goal: other programs can load the GPU mid-run
         assert.deepEqual(errors, []);
         if (version === 'v4') {
           if (intent === 'learn') {

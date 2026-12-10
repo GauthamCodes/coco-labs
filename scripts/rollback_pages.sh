@@ -22,17 +22,27 @@ if [[ $latest != "$target" ]]; then
 fi
 branch="rollback/pages-${target:0:12}"
 out=$(mktemp -d "${TMPDIR:-/tmp}/coco-pages-rollback.XXXXXX")
+required=$(git ls-tree -rl "$main" | awk '$4 ~ /^[0-9]+$/ { size += $4 + 4096 } END { printf "%.0f", 8000000000 + size }')
+if [[ "$(df -B1 --output=avail "$out" | tail -1)" -lt $required ]]; then
+  printf 'The rollback worktree would exceed the 8 GB free-space reserve. Output: %s\n' "$out" >&2
+  exit 2
+fi
 gate="$out/deployed"
 site='https://gauthamcodes.github.io/coco-labs/'
 node "$repo/lab_web/tools/r3/live_smoke.mjs" "$site" "$out/smoke" --wait-signal "$gate" > "$out/smoke.log" 2>&1 &
 smoke_pid=$!
 trap 'kill "$smoke_pid" 2>/dev/null || true; printf "Rollback output: %s\n" "$out"' EXIT
-for attempt in $(seq 1 160); do
-  if rg -q 'open tab ready' "$out/smoke.log"; then break; fi
-  kill -0 "$smoke_pid"
+# An outage can prevent the pre-deploy tab from loading. The fresh-tab smoke still gates restoration.
+open_tab=false
+for attempt in $(seq 1 30); do
+  if rg -q 'open tab ready' "$out/smoke.log"; then open_tab=true; break; fi
+  kill -0 "$smoke_pid" 2>/dev/null || break
   sleep 2
 done
-rg -q 'open tab ready' "$out/smoke.log"
+if [[ $open_tab == false ]]; then
+  kill "$smoke_pid" 2>/dev/null || true
+  wait "$smoke_pid" 2>/dev/null || true
+fi
 git worktree add -b "$branch" "$out/revert" "$main"
 cd "$out/revert"
 git revert -m 1 --no-edit "$target"
@@ -49,6 +59,11 @@ for attempt in $(seq 1 120); do
 done
 test -n "$run"
 gh run watch "$run" --exit-status
-touch "$gate"
-wait "$smoke_pid"
-jq -e '.pass and (.steps | length == 9)' "$out/smoke/smoke.json" >/dev/null
+if [[ $open_tab == true ]]; then
+  touch "$gate"
+  wait "$smoke_pid"
+  jq -e '.pass and (.steps | length == 9)' "$out/smoke/smoke.json" >/dev/null
+else
+  node "$repo/lab_web/tools/r3/live_smoke.mjs" "$site" "$out/restored-smoke"
+  jq -e '.pass and (.steps | length == 8)' "$out/restored-smoke/smoke.json" >/dev/null
+fi

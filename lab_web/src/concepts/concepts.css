@@ -78,3 +78,10 @@
 .concept-room .concept-outline { fill: none; stroke: var(--concept-estimate); stroke-width: .075; }
 .concept-room .concept-forklift rect { fill: #db8c81; }
 .concept-room .concept-forklift.held rect { fill: #ffcb58; }
+
+.concept-feedback { max-width: 38rem; margin-block: 1.5rem; }
+.concept-feedback summary { cursor: pointer; width: fit-content; }
+.concept-feedback textarea { display: block; width: 100%; margin-block: .375rem .75rem; font: inherit; }
+.concept-feedback-votes { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .5rem; }
+.concept-feedback-votes button { min-height: 2.75rem; }
+.concept-feedback-votes button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }

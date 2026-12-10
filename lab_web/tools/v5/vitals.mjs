@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
+import { checkedRenderer, launchAudit } from './audit_browser.mjs';
 
 const [site, file] = process.argv.slice(2);
 assert.equal(new URL(site).origin, 'https://gauthamcodes.github.io');
@@ -44,8 +45,16 @@ const journeys = {
     page.getByRole('slider', { name: 'Right wheel speed' }).press('Home') },
   learn: { path: 'learn/?lesson=astar-vs-dijkstra', ready: page => page.getByRole('radio', { name: /Neither/i }),
     action: page => page.getByRole('radio', { name: /Neither/i }).click() },
+  // V5.5: selectOption sets the value from script, which records no Event Timing entry, so INP
+  // stayed null. A trusted key press on the focused select is a real interaction.
   research: { path: 'research/?intent=research', ready: page => page.getByLabel('Choose a question'),
-    action: page => page.getByLabel('Choose a question').selectOption('narrow-search') },
+    action: async page => {
+      const question = page.getByLabel('Choose a question');
+      const before = await question.inputValue();
+      await question.focus();
+      await page.keyboard.press('ArrowDown');
+      assert.notEqual(await question.inputValue(), before);
+    } },
   connect: { path: 'connect/', ready: page => page.getByRole('heading', { level: 1 }).first(),
     action: page => clickThenEscape(page, page.getByRole('button', { name: 'Help with Connect ROS 2' })) },
 };
@@ -53,7 +62,8 @@ const results = [];
 for (const profile of ['desktop', 'phone-landscape']) {
   for (const [area, journey] of Object.entries(journeys)) {
     ac();
-    const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+    // V5.5: G1_GPU is required; each result names and checks its renderer (audit_browser.mjs).
+    const { browser, audit } = await launchAudit(chromium);
     try {
       const context = await browser.newContext(profile === 'desktop' ? { viewport: { width: 1280, height: 900 } } : nothingPhone1(true));
       const page = await context.newPage();
@@ -68,15 +78,22 @@ for (const profile of ['desktop', 'phone-landscape']) {
       await page.goto(new URL(journey.path, site).href, { waitUntil: 'domcontentloaded' });
       const build = await page.locator('meta[name=coco-build]').getAttribute('content');
       await journey.ready(page).waitFor({ timeout: 150000 });
+      // V5.5: input ends LCP observation. On the GPU the ready element can exist before the first
+      // LCP entry is dispatched, so the scripted input left LCP unreported (null). Wait for the
+      // browser's first candidate; a visitor cannot act before the first paint either.
+      await page.waitForFunction(() => window.cocoVitals.values.LCP !== undefined, null, { timeout: 30000 });
       await page.evaluate(() => { window.cocoVitals.phase = performance.now(); });
       await journey.action(page);
+      // V5.5: the Event Timing entry can arrive after a fixed short wait; give it up to 5 s.
+      await page.waitForFunction(() => window.cocoVitals.values.INP !== undefined, null, { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(650);
       const metrics = await page.evaluate(() => window.cocoVitals);
       const { LCP: lcp = null, INP: inp = null, CLS: cls = null } = metrics.values;
       const longTask = Math.max(0, ...metrics.marks.map(mark => mark.duration));
+      const gl = await checkedRenderer(page);
       const pass = lcp !== null && lcp <= 2500 && inp !== null && inp <= 200 && cls !== null && cls <= .1 && longTask <= 200;
       ac();
-      results.push({ area, profile, build, browser: browser.version(), lcpMs: lcp, inpMs: inp, cls, longestTaskMs: longTask, pass });
+      results.push({ area, profile, build, browser: browser.version(), gpu: audit.gpu, renderer: gl, machine: audit.machine, lcpMs: lcp, inpMs: inp, cls, longestTaskMs: longTask, pass });
       console.log(JSON.stringify(results.at(-1)));
     } catch (error) {
       results.push({ area, profile, pass: false, error: String(error) });

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COCO Lab usability test kit</title>
+<style>
+  :root { font: 16px/1.4 system-ui, sans-serif; color: #15232c; }
+  body { max-width: 50rem; padding: 1rem; margin: auto; }
+  h1 { line-height: 1.15; margin-bottom: .5rem; }
+  h2 { font-size: 1.05rem; }
+  ol { padding-left: 1.5rem; }
+  li { margin-bottom: .55rem; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid #777; padding: .4rem; text-align: left; }
+  td { height: 2.2rem; }
+  th:first-child { width: 19%; }
+  th:last-child { width: 36%; }
+  .write { border-bottom: 1px solid #777; min-height: 1.8rem; }
+  .results { margin-top: 3rem; }
+  @page { margin: 15mm; }
+  @media print {
+    :root { font-size: 10.5pt; }
+    body { max-width: 100%; padding: 0; }
+    .results { break-before: page; margin-top: 0; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<section aria-labelledby="script">
+<h1 id="script">COCO Lab usability test</h1>
+<p>Facilitator script · 15 minutes</p>
+<h2>Before the session</h2>
+<p>Open <a href="https://gauthamcodes.github.io/coco-labs/">COCO Lab</a> in a fresh browser profile. Use the visitor’s usual device. If you plan to test a live connection, have an isolated read-only ROS 2 bridge ready. Record the build, device and browser.</p>
+<h2>Introduction · 1 minute</h2>
+<p>“We’re testing this website. Please say what you expect to happen and what you notice. You can stop any time. Feel free to use the site’s own help.” Start each task from Home and read only the task text.</p>
+<h2>Five tasks · about 10 minutes</h2>
+<ol>
+  <li><strong>Play.</strong> “Drive the robot a little, then stop it.” Observe motion on screen and the robot holding still.</li>
+  <li><strong>Explore.</strong> “Find out what happens when one wheel turns more slowly than the other.” Ask the visitor to describe why the path curves.</li>
+  <li><strong>Learn.</strong> “Try the first lesson and find out if your prediction was right.” Look for the site’s answer feedback.</li>
+  <li><strong>Research.</strong> “Use a prepared question to compare two ways to find a path. Find the answer.” Let the run continue in the background and mark pending if it outlasts the task.</li>
+  <li><strong>Connect.</strong> “Find out how to check whether the browser can see a robot’s laser scan.” With a ready bridge, offer its address when requested and look for scan compatibility feedback. Without one, mark the connection untested and record whether they reached the checklist.</li>
+</ol>
+<h2>Wrap up · 4 minutes</h2>
+<p>“What surprised you? Where did you hesitate? What would you try next?” Allow two minutes per task on average. Keep the stopwatch running while the page loads. Note the first observable understanding in the visitor’s own words and any help they used. Use a participant code on the results sheet.</p>
+</section>
+<section class="results" aria-labelledby="results">
+<h1 id="results">COCO Lab results sheet</h1>
+<p>Participant code __________ &nbsp; Date __________ &nbsp; Build __________________</p>
+<p>Device __________________________ &nbsp; Browser and version ____________________</p>
+<p>Input ____________________________ &nbsp; Phone orientation ______________________</p>
+<p>Mark Done, Helped, Blocked or Pending. For “Aha,” record the elapsed time and what the visitor said or did.</p>
+<table>
+  <thead><tr><th scope="col">Task</th><th scope="col">Result</th><th scope="col">Goal time</th><th scope="col">Aha time</th><th scope="col">Observation or obstacle</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Play</th><td></td><td></td><td></td><td></td></tr>
+    <tr><th scope="row">Explore</th><td></td><td></td><td></td><td></td></tr>
+    <tr><th scope="row">Learn</th><td></td><td></td><td></td><td></td></tr>
+    <tr><th scope="row">Research</th><td></td><td></td><td></td><td></td></tr>
+    <tr><th scope="row">Connect</th><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<h2>Most useful change the visitor suggested</h2>
+<div class="write"></div><div class="write"></div>
+<h2>What to retest after the change</h2>
+<div class="write"></div><div class="write"></div>
+</section>
+</body>
+</html>

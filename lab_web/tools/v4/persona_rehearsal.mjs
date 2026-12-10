@@ -7,12 +7,14 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { launchAudit } from '../v5/audit_browser.mjs';
 
 const [site, out, desired, sizeFilter, researchMode = 'benchmark'] = process.argv.slice(2);
 assert(['benchmark', 'quick'].includes(researchMode));
 const profiles = { desktop: { viewport: { width: 1280, height: 900 } }, landscape: nothingPhone1(true), portrait: nothingPhone1(false) };
 await mkdir(out, { recursive: true });
-const b = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+// V5.5: G1_GPU is required; each report names and checks the renderer (v5/audit_browser.mjs).
+const { browser: b, audit } = await launchAudit(chromium);
 
 try {
   for (const [size, opts] of Object.entries(profiles)) {
@@ -21,7 +23,7 @@ try {
       if (desired && desired !== intent) continue;
       const ctx = await b.newContext(opts);
       const p = await ctx.newPage();
-      const report = { site, size, intent, actions: [], checkpoints: [], errors: [] };
+      const report = { site, size, intent, gpu: audit.gpu, renderer: audit.renderer, machine: audit.machine, actions: [], checkpoints: [], errors: [] };
       p.on('pageerror', e => report.errors.push(e.message));
       const start = performance.now();
       const seconds = () => +((performance.now() - start) / 1000).toFixed(3);

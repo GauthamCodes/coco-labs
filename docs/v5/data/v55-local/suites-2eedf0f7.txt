@@ -1,0 +1,39 @@
+COCO Lab V5.5 local suites on 2eedf0f78b5ae0453cdedaa7ca4e458b206b4c05 (full checkout ~/coco_labs_ws/worktrees/v5, detached), 2026-12-10.
+
+## Package tests (scripts/run_all_package_tests.sh)
+coco_config          ok   93 passed in 0.64s
+coco_sim             ok   323 passed in 2.65s
+coco_mission         ok   371 passed in 10.24s
+coco_web             ok   867 passed, 12 warnings in 23.60s
+gazebo_models        ok   231 passed in 14.28s
+coco_rl              ok   251 passed in 10.13s
+coco_perception      ok   139 passed, 12 warnings in 2.28s
+coco_moveit_config   ok   12 passed in 0.65s
+custom_teleop        ok   75 passed, 12 warnings in 2.01s
+coco_lab             FAIL (pytest exit 1) 2 failed, 1519 passed in 2540.74s (0:42:20)
+coco_lab_ros         FAIL (pytest exit 1) 2 failed, 163 passed, 15 warnings in 104.93s (0:01:44)
+coco_schemas         ok   241 passed, 3 warnings in 5.43s
+
+coco_lab's 2 failures are test_flake8 and test_copyright on coco_lab/diagnosis.py and test/test_diagnosis.py; both files are unchanged since v4.0.0, and V5.1 recorded the same failures on the exact v4.0.0 source.
+coco_lab_ros's 2 failures were PackageNotFoundError without a ROS overlay. With a private overlay (scripts/build_overlay.sh into a temporary directory, --packages-up-to coco_lab_ros), test_launch.py and test_static_smoke.py passed 4/4 in 6.13 s.
+
+## lab_web
+=== pytest 15:24:43
+331 passed in 386.93s (0:06:26)
+=== rc=0
+=== catalog 15:31:10
+=== rc=0
+=== arena-assets 15:33:31
+=== rc=0
+=== typecheck 15:33:42
+=== rc=0
+=== npm-test 15:33:43
+ Test Files  95 passed (95)
+      Tests  708 passed (708)
+=== rc=0
+=== build 15:34:17
+=== rc=0
+=== check-dist 15:34:30
+=== rc=0
+=== schemas 15:34:30
+=== rc=0

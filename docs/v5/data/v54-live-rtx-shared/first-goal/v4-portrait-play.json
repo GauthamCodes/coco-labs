@@ -1,0 +1,44 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "version": "v4",
+  "size": "portrait",
+  "intent": "play",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 59",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "9.1 % brave (gautham)",
+      "9.1 % 2.1.341 (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)"
+    ],
+    "nvidia_util": "7 %, 387 MiB",
+    "nvidia_procs": [
+      "Xorg sm 1 %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm 0 %"
+    ]
+  },
+  "started": "2026-12-10T14:34:31.233Z",
+  "actions": [
+    "play",
+    "Start driving"
+  ],
+  "errors": [],
+  "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+  "goal": "Free Drive started, HUD visible",
+  "seconds": 4.624,
+  "clicks_or_selections": 2,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "pass": true
+}
