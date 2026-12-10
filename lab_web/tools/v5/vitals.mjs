@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
+import { assertGpu, launchOptions, renderer } from '../g1/gpu.mjs';
 
 const [site, file] = process.argv.slice(2);
 assert.equal(new URL(site).origin, 'https://gauthamcodes.github.io');
@@ -44,8 +45,16 @@ const journeys = {
     page.getByRole('slider', { name: 'Right wheel speed' }).press('Home') },
   learn: { path: 'learn/?lesson=astar-vs-dijkstra', ready: page => page.getByRole('radio', { name: /Neither/i }),
     action: page => page.getByRole('radio', { name: /Neither/i }).click() },
+  // V5.5: selectOption sets the value from script, which records no Event Timing entry, so INP
+  // stayed null. A trusted key press on the focused select is a real interaction.
   research: { path: 'research/?intent=research', ready: page => page.getByLabel('Choose a question'),
-    action: page => page.getByLabel('Choose a question').selectOption('narrow-search') },
+    action: async page => {
+      const question = page.getByLabel('Choose a question');
+      const before = await question.inputValue();
+      await question.focus();
+      await page.keyboard.press('ArrowDown');
+      assert.notEqual(await question.inputValue(), before);
+    } },
   connect: { path: 'connect/', ready: page => page.getByRole('heading', { level: 1 }).first(),
     action: page => clickThenEscape(page, page.getByRole('button', { name: 'Help with Connect ROS 2' })) },
 };
@@ -53,7 +62,9 @@ const results = [];
 for (const profile of ['desktop', 'phone-landscape']) {
   for (const [area, journey] of Object.entries(journeys)) {
     ac();
-    const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+    // V5.5: G1_GPU=nvidia|intel|software launches through gpu.mjs and refuses another renderer;
+    // unset keeps the V5.4 launch. Each result names the renderer it ran on.
+    const browser = await chromium.launch(process.env.G1_GPU ? launchOptions() : { args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
     try {
       const context = await browser.newContext(profile === 'desktop' ? { viewport: { width: 1280, height: 900 } } : nothingPhone1(true));
       const page = await context.newPage();
@@ -74,9 +85,11 @@ for (const profile of ['desktop', 'phone-landscape']) {
       const metrics = await page.evaluate(() => window.cocoVitals);
       const { LCP: lcp = null, INP: inp = null, CLS: cls = null } = metrics.values;
       const longTask = Math.max(0, ...metrics.marks.map(mark => mark.duration));
+      const gl = await renderer(page);
+      if (process.env.G1_GPU) assertGpu(gl);
       const pass = lcp !== null && lcp <= 2500 && inp !== null && inp <= 200 && cls !== null && cls <= .1 && longTask <= 200;
       ac();
-      results.push({ area, profile, build, browser: browser.version(), lcpMs: lcp, inpMs: inp, cls, longestTaskMs: longTask, pass });
+      results.push({ area, profile, build, browser: browser.version(), renderer: gl, lcpMs: lcp, inpMs: inp, cls, longestTaskMs: longTask, pass });
       console.log(JSON.stringify(results.at(-1)));
     } catch (error) {
       results.push({ area, profile, pass: false, error: String(error) });

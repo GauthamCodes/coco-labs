@@ -7,13 +7,18 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { assertGpu, launchOptions, renderer } from '../g1/gpu.mjs';
 
 const [site, out, version = 'v4', sizeFilter, intentFilter, expectedDigest, researchMode = 'benchmark'] = process.argv.slice(2);
 assert(['v3', 'v4'].includes(version));
 assert(['benchmark', 'quick'].includes(researchMode));
 assert(version !== 'v3' || researchMode === 'benchmark');
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+// V5.5: G1_GPU=nvidia|intel|software launches through gpu.mjs and refuses a run on another renderer.
+// Unset keeps the V4 launch, whose --use-angle=gl silently falls back to SwiftShader when the
+// installed NVIDIA libraries and the loaded driver differ (docs/v5/V5_STATUS.md). Every record
+// now names the renderer it ran on.
+const browser = await chromium.launch(process.env.G1_GPU ? launchOptions() : { args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
 const profiles = { desktop: { viewport: { width: 1280, height: 900 } },
   landscape: nothingPhone1(true), portrait: nothingPhone1(false) };
 const goals = ['play', 'learn', 'research', 'develop'];
@@ -88,6 +93,8 @@ try {
         }
         record.seconds = +(0.001 * (performance.now() - start)).toFixed(3);
         record.clicks_or_selections = record.actions.length;
+        record.renderer = await renderer(p);
+        if (process.env.G1_GPU) assertGpu(record.renderer);
         assert.deepEqual(errors, []);
         if (version === 'v4') {
           if (intent === 'learn') {
