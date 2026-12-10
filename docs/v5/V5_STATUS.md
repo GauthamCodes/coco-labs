@@ -155,3 +155,7 @@ The [public staging deploy](https://github.com/GauthamCodes/coco-labs-staging/ac
 ## V5.5 · Preparation
 
 [The usability kit](HUMAN_TEST_KIT.html) has five tasks for a 15-minute session. Chromium printed the script and separate results sheet on two pages in both A4 and Letter. [The landscape feedback check](data/v55-preview/feedback.json) verified each response stays in its browser profile, survives reload and can be downloaded with the saved notes. The human sessions, independent live audit, final timings, refreshed live media and release are open.
+
+## V5.5 · Gate for PR #75
+
+Local suites on [`2eedf0f7`](data/v55-local/suites-2eedf0f7.txt): 11 of 12 packages passed outright. `coco_lab` had 2 failures (flake8 and copyright) in `diagnosis.py` and `test_diagnosis.py`, both unchanged since v4.0.0. `coco_lab_ros` passed its launch and static-smoke tests 4/4 with a private overlay. The web suites passed again on `41abad9f`, after nine changed lines in two measurement tools: 331 tool tests, 708 web unit tests, typecheck, build, `check_dist` and schemas. The hosted cross-browser job failed once on `e09ae16b`: update isolation timed out reloading the page after the simulated deploy. Its rerun passed, and two local runs of the same check on the V5.5 build passed all nine assertions ([1](data/v55-local/update-isolation-local-1.json), [2](data/v55-local/update-isolation-local-2.json)). The timeout is recorded as a flake and has not been diagnosed.
