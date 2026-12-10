@@ -78,6 +78,10 @@ for (const profile of ['desktop', 'phone-landscape']) {
       await page.goto(new URL(journey.path, site).href, { waitUntil: 'domcontentloaded' });
       const build = await page.locator('meta[name=coco-build]').getAttribute('content');
       await journey.ready(page).waitFor({ timeout: 150000 });
+      // V5.5: input ends LCP observation. On the GPU the ready element can exist before the first
+      // LCP entry is dispatched, so the scripted input left LCP unreported (null). Wait for the
+      // browser's first candidate; a visitor cannot act before the first paint either.
+      await page.waitForFunction(() => window.cocoVitals.values.LCP !== undefined, null, { timeout: 30000 });
       await page.evaluate(() => { window.cocoVitals.phase = performance.now(); });
       await journey.action(page);
       await page.waitForTimeout(650);

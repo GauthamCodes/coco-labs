@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
-import { checkedRenderer, launchAudit } from '../v5/audit_browser.mjs';
+import { checkedRenderer, launchAudit, machine } from '../v5/audit_browser.mjs';
 
 const [site, out, version = 'v4', sizeFilter, intentFilter, expectedDigest, researchMode = 'benchmark'] = process.argv.slice(2);
 assert(['v3', 'v4'].includes(version));
@@ -91,6 +91,7 @@ try {
         record.seconds = +(0.001 * (performance.now() - start)).toFixed(3);
         record.clicks_or_selections = record.actions.length;
         record.renderer = await checkedRenderer(p);
+        record.machine = machine();  // per goal: other programs can load the GPU mid-run
         assert.deepEqual(errors, []);
         if (version === 'v4') {
           if (intent === 'learn') {

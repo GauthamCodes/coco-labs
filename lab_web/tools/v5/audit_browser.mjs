@@ -16,6 +16,8 @@
  */
 import { GPU, assertGpu, launchOptions, machine, renderer } from '../g1/gpu.mjs';
 
+export { machine };
+
 export function auditLaunchOptions() {
   if (!process.env.G1_GPU) {
     throw new Error('Set G1_GPU=nvidia for laptop timings or G1_GPU=software for a labelled SwiftShader run.');
