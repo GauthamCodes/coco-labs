@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { launchAudit } from './audit_browser.mjs';
 
 const [site, out] = process.argv.slice(2);
 assert.equal(site, 'https://gauthamcodes.github.io/coco-labs/');
 await mkdir(out, { recursive: true });
 const viewport = { width: 1280, height: 720 };
-const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+// V5.5: G1_GPU is required; the capture names and checks the renderer (audit_browser.mjs).
+const { browser, audit } = await launchAudit(chromium);
 const context = await browser.newContext({ viewport, recordVideo: { dir: out, size: viewport } });
 await context.addInitScript(() => { try { window.localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* optional */ } });
 const page = await context.newPage();
@@ -18,7 +20,7 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const start = performance.now();
 const buildTag = page.locator('meta[name=coco-build]');
-const report = { site, viewport, browser: browser.version(), build: null, chapters: {}, errors };
+const report = { site, viewport, browser: browser.version(), audit, build: null, chapters: {}, errors };
 const deadline = 180000;
 
 async function chapter(name, action) {

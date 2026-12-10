@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
+import { launchAudit } from './audit_browser.mjs';
 
 const [site, output, scope = 'all'] = process.argv.slice(2);
 assert.equal(new URL(site).origin, 'https://gauthamcodes.github.io');
@@ -38,9 +39,13 @@ const configs = {
   ...(scope !== 'initial' ? applied : {}),
 };
 const results = [];
+let audit;
 for (const [topic, config] of Object.entries(configs)) {
   ac();
-  const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+  // V5.5: G1_GPU is required; the output names and checks the renderer (audit_browser.mjs).
+  const launched = await launchAudit(chromium);
+  const browser = launched.browser;
+  audit = launched.audit;
   try {
     const context = await browser.newContext({ ...nothingPhone1(true), serviceWorkers: 'block' });
     const page = await context.newPage();
@@ -87,7 +92,7 @@ for (const [topic, config] of Object.entries(configs)) {
   } finally {
     await browser.close();
     writeFileSync(output, JSON.stringify({
-      site, scope, proxy: 'Emulated Nothing Phone (1), landscape, CPU 4×, 4G, AC power',
+      site, scope, audit, proxy: 'Emulated Nothing Phone (1), landscape, CPU 4×, 4G, AC power',
       measurement: 'requestAnimationFrame cadence during scripted input or playback, not physical display or GPU measurement',
       results,
     }, null, 2) + '\n');

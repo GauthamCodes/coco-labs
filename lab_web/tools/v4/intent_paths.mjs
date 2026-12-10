@@ -7,18 +7,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
-import { assertGpu, launchOptions, renderer } from '../g1/gpu.mjs';
+import { checkedRenderer, launchAudit } from '../v5/audit_browser.mjs';
 
 const [site, out, version = 'v4', sizeFilter, intentFilter, expectedDigest, researchMode = 'benchmark'] = process.argv.slice(2);
 assert(['v3', 'v4'].includes(version));
 assert(['benchmark', 'quick'].includes(researchMode));
 assert(version !== 'v3' || researchMode === 'benchmark');
 mkdirSync(out, { recursive: true });
-// V5.5: G1_GPU=nvidia|intel|software launches through gpu.mjs and refuses a run on another renderer.
-// Unset keeps the V4 launch, whose --use-angle=gl silently falls back to SwiftShader when the
-// installed NVIDIA libraries and the loaded driver differ (docs/v5/V5_STATUS.md). Every record
-// now names the renderer it ran on.
-const browser = await chromium.launch(process.env.G1_GPU ? launchOptions() : { args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+// V5.5: G1_GPU is required; every record names and checks its renderer (v5/audit_browser.mjs).
+const { browser, audit } = await launchAudit(chromium);
 const profiles = { desktop: { viewport: { width: 1280, height: 900 } },
   landscape: nothingPhone1(true), portrait: nothingPhone1(false) };
 const goals = ['play', 'learn', 'research', 'develop'];
@@ -32,7 +29,7 @@ try {
       const p = await ctx.newPage();
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
-      const record = { site, version, size, intent, browser: browser.version(), started: new Date().toISOString(), actions: [], errors };
+      const record = { site, version, size, intent, browser: browser.version(), gpu: audit.gpu, machine: audit.machine, started: new Date().toISOString(), actions: [], errors };
       const file = join(out, version + '-' + size + '-' + intent);
       const click = async (target, label) => { await target.click(); record.actions.push(label); };
       const start = performance.now();
@@ -93,8 +90,7 @@ try {
         }
         record.seconds = +(0.001 * (performance.now() - start)).toFixed(3);
         record.clicks_or_selections = record.actions.length;
-        record.renderer = await renderer(p);
-        if (process.env.G1_GPU) assertGpu(record.renderer);
+        record.renderer = await checkedRenderer(p);
         assert.deepEqual(errors, []);
         if (version === 'v4') {
           if (intent === 'learn') {

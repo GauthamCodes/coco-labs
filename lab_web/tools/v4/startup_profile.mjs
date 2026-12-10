@@ -6,10 +6,12 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { launchAudit } from '../v5/audit_browser.mjs';
 
 const [site, out, samples = '3'] = process.argv.slice(2);
 assert.ok(site && out && Number(samples) > 0);
-const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] });
+// V5.5: G1_GPU is required; the output names and checks the renderer (v5/audit_browser.mjs).
+const { browser, audit } = await launchAudit(chromium);
 const records = [];
 const profiles = { desktop: { viewport: { width: 1280, height: 900 } }, portrait: nothingPhone1(false) };
 const queue = [['desktop', 'play'], ['portrait', 'play'], ['desktop', 'learn']];
@@ -67,6 +69,6 @@ try {
   }
 } finally {
   await browser.close();
-  await writeFile(out, JSON.stringify({ site, records }, null, 2) + '\n');
+  await writeFile(out, JSON.stringify({ site, audit, records }, null, 2) + '\n');
 }
 assert.ok(records.every(row => row.pass));
