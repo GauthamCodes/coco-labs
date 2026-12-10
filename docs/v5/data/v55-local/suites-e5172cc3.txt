@@ -1,0 +1,37 @@
+COCO Lab V5.5 audit-fix suites on e5172cc3a4fbd41dc474a21bad0551f6e681ac79 (full checkout ~/coco_labs_ws/worktrees/v5, detached), 2026-12-11.
+
+coco_config          ok   93 passed in 0.35s
+coco_sim             ok   323 passed in 1.62s
+coco_mission         ok   371 passed in 8.58s
+coco_web             ok   867 passed, 12 warnings in 19.65s
+gazebo_models        ok   231 passed in 10.32s
+coco_rl              ok   251 passed in 6.51s
+coco_perception      ok   139 passed, 12 warnings in 1.33s
+coco_moveit_config   ok   12 passed in 0.39s
+custom_teleop        ok   75 passed, 12 warnings in 1.19s
+coco_lab             FAIL (pytest exit 1) 2 failed, 1520 passed in 2415.18s (0:40:15)
+coco_lab_ros         FAIL (pytest exit 1) 2 failed, 163 passed, 15 warnings in 104.79s (0:01:44)
+coco_schemas         ok   241 passed, 3 warnings in 5.50s
+
+coco_lab: test_flake8 and test_copyright fail on diagnosis.py / test_diagnosis.py, unchanged since v4.0.0 (same as V5.1 and 2eedf0f7). coco_lab_ros: test_launch and test_static_smoke need a ROS overlay (passed 4/4 with one on 2026-12-10; package unchanged since).
+
+=== pytest 20:27:38
+331 passed in 391.90s (0:06:31)
+=== rc=0
+=== catalog 20:34:11
+=== rc=0
+=== arena-assets 20:36:36
+=== rc=0
+=== typecheck 20:36:46
+=== rc=0
+=== npm-test 20:36:47
+      Tests  708 passed (708)
+=== rc=0
+=== build 20:37:22
+=== rc=0
+=== check-dist 20:37:35
+=== rc=0
+=== schemas 20:37:35
+=== rc=0
+
+Core model archive (dist/generated/arena/manifest.json coco_lab_zip.sha256): acaf2d7949d49fed5e43a441aca9b471d989bb6cc1b946b6055f1645ced99066
