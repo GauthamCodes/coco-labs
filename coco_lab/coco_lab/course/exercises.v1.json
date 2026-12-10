@@ -15,7 +15,7 @@
    ],
    "answer": 2,
    "misconceptions": {
-    "0": "Being guided changes how MUCH A* searches, not what it finds. With a heuristic that never overestimates, A* returns an optimal path -- the same cost as Dijkstra's.",
+    "0": "Being guided changes how MUCH A* searches, not what it finds. With a heuristic that never overestimates, A* returns an optimal path — the same cost as Dijkstra's.",
     "1": "Dijkstra does search more, but extra searching cannot beat optimal. A* with an admissible heuristic is also optimal, so the costs tie.",
     "3": "It would depend on the map only if the heuristic could overestimate. COCO's never does, and a property test checks the tie on every map it generates."
    }
@@ -33,7 +33,7 @@
    ],
    "answer": 1,
    "misconceptions": {
-    "0": "Greedy is the opposite extreme: it orders cells by h ALONE and ignores the cost so far. With h = 0, A* orders by g alone -- that is Dijkstra.",
+    "0": "Greedy is the opposite extreme: it orders cells by h ALONE and ignores the cost so far. With h = 0, A* orders by g alone — that is Dijkstra.",
     "2": "Breadth-first ignores step lengths (every step costs 1). A* with h = 0 still orders by the true cost so far, diagonals sqrt(2): Dijkstra.",
     "3": "A* works with any heuristic; h = 0 is the weakest admissible one. It stays correct, it just expands as much as Dijkstra."
    }
@@ -89,7 +89,7 @@
    "misconceptions": {
     "0": "Nothing pulls a pure shortest path to the middle: the shortest line around a corner touches the corner. That is why Nav2 adds an inflation cost.",
     "2": "Planners are deterministic: the same map and goal give the same path every time.",
-    "3": "Keeping a distance needs a cost that rises near walls -- inflation. Without it there is no reason for 0.5 m."
+    "3": "Keeping a distance needs a cost that rises near walls — inflation. Without it there is no reason for 0.5 m."
    }
   },
   {
@@ -124,7 +124,7 @@
    "answer": 2,
    "misconceptions": {
     "0": "Repair saves work only if little has changed. COCO measured D* Lite against A* on its real costmap and D* Lite did more work. Always check the claim against your own map.",
-    "1": "On a small change near the robot, repairing can beat starting over -- that is why D* Lite exists. 'Always' is wrong both ways.",
+    "1": "On a small change near the robot, repairing can beat starting over — that is why D* Lite exists. 'Always' is wrong both ways.",
     "3": "Both handle it: A* by replanning, D* Lite by repairing. The question is which costs less."
    }
   },
@@ -304,7 +304,7 @@
    "answer": 2,
    "misconceptions": {
     "0": "Order of arrival does not matter. The arbiter ranks sources: STOP above teleop above assists and autonomy.",
-    "1": "Teleop does win over autonomy -- but STOP wins over teleop.",
+    "1": "Teleop does win over autonomy — but STOP wins over teleop.",
     "3": "'Last message wins' is exactly the bug an arbiter prevents: one node, cmd_vel_arbiter, is the only one allowed to publish to the wheels."
    }
   },

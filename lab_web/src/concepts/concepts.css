@@ -85,3 +85,7 @@
 .concept-feedback-votes { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .5rem; }
 .concept-feedback-votes button { min-height: 2.75rem; }
 .concept-feedback-votes button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* V5.5 audit D13: standalone links were 19 px tall; WCAG 2.2 AA 2.5.8 asks for 24 px targets outside a sentence */
+.concepts-lead > a, .concept-more li > a, .concept-more section > a { display: inline-flex; align-items: center; min-block-size: 24px; }
+.concept-more li + li { margin-block-start: 4px; }

@@ -4,7 +4,7 @@ schema: coco.lesson.v1
 id: find-a-path
 number: 1
 title: How does a robot find a path?
-question: Out of every way across the floor, how does COCO pick one -- and is it the shortest?
+question: Out of every way across the floor, how does COCO pick one — and is it the shortest?
 mission: find-a-path
 lessons:
   - id: astar-vs-dijkstra
@@ -28,12 +28,12 @@ lessons:
         A* adds a guess, the heuristic h: how much it will still cost from this cell to the
         goal. It expands the cell with the smallest g + h, cost so far plus guess, so the
         ripple leans towards the goal. If the guess never overestimates (an admissible
-        heuristic), A* still returns the cheapest path -- the same cost as Dijkstra -- but opens
+        heuristic), A* still returns the cheapest path — the same cost as Dijkstra — but opens
         far fewer cells to get there. A* is not better at finding paths; it is less work.
 
         Weighted A* multiplies the guess by w > 1. It becomes greedier: fewer expansions again,
-        but now the path may be longer, by at most w times the optimum. That trade -- effort
-        against quality -- is what you will tune next.
+        but now the path may be longer, by at most w times the optimum. That trade — effort
+        against quality — is what you will tune next.
       claims: [astar-equals-dijkstra, bounds]
     try: m1-tune-weight
     ros2:
@@ -62,7 +62,7 @@ lessons:
 
         On an 8-connected grid a straight step costs 1 and a diagonal step costs sqrt(2), about
         1.414. If nothing is in the way, the cheapest route from (0, 0) to (dx, dy) uses as many
-        diagonal steps as it can -- min(dx, dy) of them -- and then goes straight for the rest.
+        diagonal steps as it can — min(dx, dy) of them — and then goes straight for the rest.
         That cost is the octile distance. Walls only make the real route longer, so octile can
         never overestimate: it is admissible.
 
@@ -103,7 +103,7 @@ lessons:
         Here a step's cost comes from the costmap, as on a real robot: its length (1 straight,
         sqrt(2) diagonal) made dearer near obstacles by the inflation cost. That is why the queue
         must be ordered by cost: a first-in-first-out queue gives breadth-first search, which
-        finds the path with the fewest steps -- on an empty grid often the shortest too, but not
+        finds the path with the fewest steps — on an empty grid often the shortest too, but not
         the cheapest once steps cost different amounts. The starter keeps the robot out of cells
         with cost 253 or more and stops diagonals cutting a blocked corner, so your loop only has
         to search.

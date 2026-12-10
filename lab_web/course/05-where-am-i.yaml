@@ -3,7 +3,7 @@ schema: coco.lesson.v1
 id: where-am-i
 number: 5
 title: Where am I?
-question: The wheels say one thing, the LiDAR another. Where is COCO -- and what happens when it is wrong?
+question: The wheels say one thing, the LiDAR another. Where is COCO — and what happens when it is wrong?
 mission: where-it-is
 lessons:
   - id: drift-and-kidnap
@@ -21,7 +21,7 @@ lessons:
       text: >-
         Wheel odometry counts wheel turns. It is smooth, but every small slip adds up, so it
         drifts: COCO's model drifts about 0.2 m over a 6 m straight. A LiDAR sees walls, but a
-        scan alone does not say where you are -- many places look alike.
+        scan alone does not say where you are — many places look alike.
 
         A particle filter combines them. It keeps hundreds of guesses of the pose, the
         particles. When the wheels move, every particle moves the same way, plus a little noise.
@@ -76,7 +76,7 @@ lessons:
       label: SIMULATION RESULT
       text: >-
         COCO Lab ran the Studio's particle-filter starter as a ROS 2 node in Gazebo, in place of AMCL.
-        On 12 of 20 tracking routes its success agreed with the same file in the model -- the
+        On 12 of 20 tracking routes its success agreed with the same file in the model — the
         same agreement as AMCL against the model's MCL (three repeats; every route ended the same
         way in all three). The five stack failures
         were the same routes for both.

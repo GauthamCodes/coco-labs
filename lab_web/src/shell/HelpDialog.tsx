@@ -11,7 +11,7 @@ const GUIDE: Record<HelpArea, { title: string; text: string; first: string }> = 
   home: { title: 'Find a place to start', text: 'COCO Lab lets you drive, learn and test in the browser.',
     first: 'Pick Play to drive, or Explore concepts to change one setting and see what happens.' },
   play: { title: 'Drive a robot', text: 'Free Drive gives you room to try the controls. Challenges give you a job to finish.',
-    first: 'Use the joystick, arrow keys or W, A, S and D. Use Stop to hold still. In a model run, press N to restart.' },
+    first: 'Drag the joystick, or use the arrow keys or W, A, S and D. Use Stop to hold still. To start again, choose Restart run in the pause menu, or press N on a keyboard.' },
   concepts: { title: 'Change one thing', text: 'Each playground answers one question with a small model.',
     first: 'Open the playground for wheel motion. Slow one wheel and watch the path bend.' },
   learn: { title: 'Learn by trying', text: 'Start by predicting what the robot will do. Then watch and test your answer.',

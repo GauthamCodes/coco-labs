@@ -13,10 +13,11 @@ import { FoxgloveClient, normaliseUrl } from '../ros/foxglove';
 const base = import.meta.env.BASE_URL;
 const point = ([x, y, yaw]: [number, number, number]) => ({ x, y, yaw });
 
-export function ExternalRobot() {
+export function ExternalRobot({ onConnected }: { onConnected?: (connected: boolean) => void } = {}) {
   const [url, setUrl] = useState('ws://localhost:8765');
   const [status, setStatus] = useState('Disconnected');
   const [connected, setConnected] = useState(false);
+  useEffect(() => { onConnected?.(connected); }, [connected, onConnected]);
   const [driving, setDriving] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [cmdTopic, setCmdTopic] = useState('/cmd_vel');

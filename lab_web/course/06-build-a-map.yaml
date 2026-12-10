@@ -23,7 +23,7 @@ lessons:
         cm and the walls land 10 cm off, so the next scan is matched against a slightly wrong
         map, and so on: errors compound.
 
-        SLAM -- simultaneous localisation and mapping -- estimates both together. Each new scan is
+        SLAM — simultaneous localisation and mapping — estimates both together. Each new scan is
         matched against the map built so far to correct the pose, and then added to the map
         from the corrected pose. Odometry gives the first guess between scans.
 
@@ -40,7 +40,7 @@ lessons:
         In ROS 2, slam_toolbox (built on Karto's scan matcher) and Cartographer are the common
         choices. COCO replayed one Gazebo drive into both and into its own SLAMs with identical
         scans and odometry. One honest surprise: turning loop closure on made slam_toolbox's map
-        much worse on one tour -- still unresolved.
+        much worse on one tour — still unresolved.
       claims: [slam-toolbox, s1-tour, loop-backends]
   - id: log-odds
     track: builder

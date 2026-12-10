@@ -3,7 +3,7 @@ schema: coco.lesson.v1
 id: where-to-look
 number: 8
 title: Deciding where to look
-question: COCO is told "fetch the red one" -- not where it is. Four bays. Which first, and what does a miss tell it?
+question: COCO is told "fetch the red one" — not where it is. Four bays. Which first, and what does a miss tell it?
 mission: where-to-look
 lessons:
   - id: which-bay-first

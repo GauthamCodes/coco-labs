@@ -31,7 +31,7 @@ lessons:
         COCO's Case Files do this with committed rules. Run 15, the one failed fetch, is the
         famous one: the robot believed it was 3.4 m from where it was, and the controller then
         refused every trajectory. In all nine reproductions the belief left the truth at ticks
-        30-31 and the controller refused at ticks 122-130 -- the cause 90 ticks before the
+        30-31 and the controller refused at ticks 122-130 — the cause 90 ticks before the
         symptom.
       claims: [moments, run15-original, unresolved-exact]
     try: m9-failure-stuck
