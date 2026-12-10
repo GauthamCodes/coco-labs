@@ -5,12 +5,12 @@ Updated 11 December 2026 by Claude Code. Continue the existing V5 scope and auth
 ## Where things stand
 
 - **V5.1 to V5.5 are live.** V5.5 [#75](https://github.com/GauthamCodes/coco-labs/pull/75) merged as `f013caa3` (Pages 48606367065). Smoke passed 9/9, and the model archive was still `acaf2d79…`. The post-deploy RTX audit and the independent fresh-session persona audit are in STATUS under "V5.5 · Live and the independent audit".
-- **Audit fixes continue on `v5/home`.** D1 (P1, research significance on rounding) plus D2–D7, D9, D10, D13, D14 and D16 are fixed after `f013caa3`. **D1 changes the model archive hash on purpose:** `exp_stats.py` and the course files are in the archive, so `verify-*.sh` must expect the new SHA-256 after that deploy. Experiment digests do not change.
+- **Audit fixes continue on `v5/home`.** D1 (P1, research significance on rounding) plus D2–D7, D9, D10, D13, D14 and D16 are fixed after `f013caa3`. D1 changes only the experiments and course packs. The core model archive stays `acaf2d79…`, so `verify-*.sh` keeps expecting it. Experiment digests do not change.
 - `v5/product` and `v5/production` are merged. Keep them; branch deletion is reserved.
 
 ## Next, in order
 
-1. Ship the audit fixes as their own PR with the exact-head gate. Update the model hash in a new `verify-*.sh` from the built archive before shipping, and record old → new in STATUS.
+1. Ship the audit fixes as PR #76 with the exact-head gate (`../.v4-ops/ship-v56.sh`); the model hash check stays `acaf2d79…`.
 2. After that deploy, rerun the persona endpoints over three quiet-machine rounds (the `v55_persona_rounds` method in STATUS), and the first goals and vitals with `G1_GPU=nvidia`. Re-walk D1–D16 on live.
 3. Record the demo with `lab_web/tools/v5/record_demo.mjs` (it now needs `G1_GPU`), cut the README GIFs and video, and update `CITATION.cff`, `CHANGELOG.md` and README. Publish the tag, the GitHub release and the GHCR 5.0.0 image only when the release gates pass. No v5.0.0 release exists yet.
 4. Decisions for Gautham: D8 (whether Play opens the game chooser), D15 and D17 (look changes), the Play-vs-V4 comparison that remains UNRESOLVED (network time; no same-time V4 reference exists), and the caption screenshots.
