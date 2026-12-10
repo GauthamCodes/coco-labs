@@ -360,6 +360,8 @@ export function PlayGame(p: PlayProps) {
     // G2 rules 5: AUTO re-planned around an actor this tick (the model's own new route)
     const av = g?.avoid, bav = before?.game?.avoid;
     if (av?.waypoints) rr.setPlan([[t.pose[0], t.pose[1]], ...av.waypoints]);
+    // V5.5 audit D7: reaching a goal the visitor set was silent (COCO just went IDLE)
+    if (t.arrived && !before?.arrived && planGoal.current) say('Arrived at the goal');
     if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) { rr.setPlan([]); setGoal(null); rr.setGoal(null); setAuto(false); planGoal.current = null; }
     rr.setScan(ranges, { min: w?.lidar.angle_min ?? -2.09, max: w?.lidar.angle_max ?? 2.09, samples: w?.lidar.samples ?? ranges.length }, (w?.lidar.mount ?? [0, 0, 0]) as [number, number, number], w?.lidar.range_max ?? 12,
       { tf: t.ros?.tf ?? null, tickPose: t.pose, v: t.v, w: t.w, goal: planGoal.current });
@@ -378,7 +380,14 @@ export function PlayGame(p: PlayProps) {
       if (a.phase === 'carry') { say('Got it! Take it to the drop zone'); sound.current.grab(); haptic('grab', hapticsOn); }
       else if (a.phase === 'idle' && ba.phase !== 'idle' && ba.phase !== 'release' && a.reason) { say(a.reason.length > 46 ? a.reason.slice(0, 44) + '…' : a.reason); sound.current.refuse(); }
     }
-    if (g?.clearance !== undefined && g.clearance < 1.2 && (before?.game?.clearance ?? 9) >= 1.2) say('Forklift ahead!');
+    // V5.5 audit D2: the clearance is to the nearest actor, walker or forklift; name the nearest one
+    if (g?.clearance !== undefined && g.clearance < 1.2 && (before?.game?.clearance ?? 9) >= 1.2) {
+      const nearest = (g.actors ?? []).reduce<{ id: string; d: number } | null>((best, [id, x, y]) => {
+        const d = Math.hypot(x - t.pose[0], y - t.pose[1]);
+        return !best || d < best.d ? { id, d } : best;
+      }, null);
+      say(nearest?.id.startsWith('walker') ? 'Someone walking ahead!' : 'Forklift ahead!');
+    }
     if (av && av.state !== bav?.state) {
       const who = av.actor.startsWith('walker') ? 'walker' : 'forklift';
       if (av.state === 'waiting') say(`AUTO: waiting for the ${who}`);

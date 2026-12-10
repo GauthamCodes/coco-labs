@@ -515,6 +515,9 @@ function CheckStep({ e, grade: g, lesson, onRetry }: { e: Exercise; grade: Grade
           <td>{!r.passed && r.scenario && scen.get(r.scenario) && e.world && e.family && <a href={compareFor(e, scen.get(r.scenario)!)} data-testid="open-compare">Open in Compare</a>}{r.passed && <span aria-label="nothing to see: passed">—</span>}</td>
         </tr>))}</tbody>
     </table></div>
+    {/* V5.5 audit D6: a route shorter than the reference A*'s looked like it beat the optimum */}
+    {g.results.some(r => Number(/^path_length_m \S+ is ([\d.]+)x/.exec(r.message)?.[1] ?? 1) < 1) &&
+      <p className="wb-muted" data-testid="length-note">A route can be shorter in metres than A*’s and still cost more. A* finds the lowest <em>cost</em>, and cost also counts how close the route passes to obstacles, so a shorter route that runs closer to walls costs more.</p>}
     {!g.passed && <button type="button" onClick={onRetry}>Try again</button>}
     {g.digest && <p className="wb-muted">Grade digest {g.digest.slice(0, 16)}… (the same answer gives the same digest in every browser and natively).</p>}
   </div>;

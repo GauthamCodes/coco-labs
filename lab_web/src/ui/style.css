@@ -606,3 +606,10 @@ input::placeholder{color:var(--muted);opacity:1}
 .live-checklist li { border: 1px solid var(--line); border-radius: var(--radius-md); min-width: 0; padding: 12px; background: var(--panel); }
 .live-checklist input { max-width: 100%; }
 .live-checklist pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* V5.5 audit D4: the bridge steps and Connect on the own-robot page (global: this route loads no section stylesheet) */
+.ext-steps { padding-left: 1.4em; max-width: 72ch; }
+.ext-steps li { margin: .4em 0; }
+.ext-steps pre { overflow-x: auto; max-width: 100%; padding: 8px 10px; border-radius: 6px; background: rgba(127, 127, 127, .14); }
+.ext-connect { min-height: 44px; padding: 10px 24px; font-weight: 700; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); border-radius: 8px; cursor: pointer; }
+.ext-connect:disabled { opacity: .55; cursor: default; }
