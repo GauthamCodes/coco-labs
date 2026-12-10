@@ -24,7 +24,9 @@ export function finding(summary: Summary, metric: string, description: string, n
   const [a, b] = [comparison.a, comparison.b].map(id => names.get(id) ?? id);
   let result: string;
   if (!pair?.n_pairs) result = 'No paired measurements were available for this metric.';
-  else if (!pair.n_nonzero) result = `All ${pair.n_pairs} paired differences were zero. The statistical test is undefined when all pairs tie.`;
+  else if (!pair.n_nonzero) result = `All ${pair.n_pairs} paired differences were zero` +
+    (pair.n_rounding_ties ? ` (${pair.n_rounding_ties} of them only after ignoring floating-point rounding smaller than one part in a billion)` : '') +
+    '. The statistical test is undefined when all pairs tie.';
   else {
     const difference = pair.hodges_lehmann ?? pair.median_diff;
     const p = pair.p_holm ?? pair.p;

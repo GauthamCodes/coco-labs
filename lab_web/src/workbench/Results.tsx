@@ -18,7 +18,7 @@ import { FAMILY_LABEL, label, META, SUCCESS_MEANS, type ExperimentSpec, type Met
 interface Describe { n: number; median: number | null; q1: number | null; q3: number | null; iqr: number | null; min: number | null; max: number | null; timing: boolean }
 interface Group { sweep_index: number; sweep: Record<string, number | string>; algorithm: string; n: number; successes: number; success: { rate: number; low: number; high: number } | null; status: Record<string, number>; metrics: Record<string, Describe> }
 interface Test { n_pairs: number; n_excluded: number; p: number | null; p_holm?: number | null; verdict?: string; reason: string | null; [k: string]: unknown }
-interface Paired { sweep_index: number; a: string; b: string; n_shared: number; success: Test & { a_only: number; b_only: number; risk_difference: number | null }; metrics: Record<string, Test & { median_diff: number | null; hodges_lehmann: number | null; rank_biserial: number | null; n_nonzero: number; method: string | null }> }
+interface Paired { sweep_index: number; a: string; b: string; n_shared: number; success: Test & { a_only: number; b_only: number; risk_difference: number | null }; metrics: Record<string, Test & { median_diff: number | null; hodges_lehmann: number | null; rank_biserial: number | null; n_nonzero: number; n_rounding_ties?: number; method: string | null }> }
 export interface Summary { n_runs: number; n_planned: number; complete: boolean; digest: string; groups: Group[]; paired: Paired[]; scenario_info: Record<string, unknown> }
 
 const PAGE = 50;
