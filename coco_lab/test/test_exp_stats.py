@@ -87,6 +87,22 @@ def test_wilcoxon_says_why_when_it_cannot_test():
     assert st.wilcoxon([], [])['reason'] == 'no pairs'
 
 
+def test_floating_point_rounding_is_a_tie_not_a_difference():
+    # V5.5 audit D1: equal-cost routes summed in a different order differ by ~1e-14.
+    costs = [229.91 + k * 7.3 for k in range(50)]
+    noisy = [c + c * 4e-17 * (1 + k % 3) for k, c in enumerate(costs)]
+    assert any(x != y for x, y in zip(noisy, costs))
+    res = st.wilcoxon(noisy, costs)
+    assert res['n_nonzero'] == 0 and res['p'] is None and res['median_diff'] == 0
+    assert res['n_rounding_ties'] == sum(x != y for x, y in zip(noisy, costs))
+    assert 'all paired differences are 0' in res['reason']
+    # a real difference, even a small one, is still a difference
+    real = [c + 1e-6 * c for c in costs]
+    assert st.wilcoxon(real, costs)['n_nonzero'] == 50
+    # integer counts: a difference of one expansion is never rounding
+    assert st.wilcoxon([67902.0] * 8, [67901.0] * 8)['n_nonzero'] == 8
+
+
 def test_normal_approximation_tracks_the_exact_test(monkeypatch):
     rng = random.Random(5)
     for _ in range(5):

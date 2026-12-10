@@ -1,0 +1,89 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "world",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-10T18:49:25.142Z",
+  "actions": [
+    {
+      "action": "Skip to everything",
+      "seconds": 0.254
+    },
+    {
+      "action": "World editor",
+      "seconds": 1.089
+    },
+    {
+      "action": "Select Wall",
+      "seconds": 1.964
+    },
+    {
+      "action": "Draw wall on the map",
+      "seconds": 2.084
+    },
+    {
+      "action": "Select Goal",
+      "seconds": 2.132
+    },
+    {
+      "action": "Place a goal",
+      "seconds": 2.167
+    },
+    {
+      "action": "Download as ROS 2 package",
+      "seconds": 5
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "wallDrag": {
+    "startPoint": {
+      "x": 259,
+      "y": 576
+    },
+    "endPoint": {
+      "x": 420,
+      "y": 576
+    }
+  },
+  "check": "✓ the level is valid; COCO fits at its start; every goal is reachable",
+  "goal": "(8, 3) reachable, 7.12 m✕",
+  "downloadCompleteSeconds": 5.551,
+  "download": "coco_level_editor_my_level.zip",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 57",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "40.0 % chrome-headless (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)",
+      "0.0 % kworker/R-rcu_p (root)"
+    ],
+    "nvidia_util": "0 %, 324 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=editor",
+  "ended": "2026-12-10T18:49:31.190Z"
+}

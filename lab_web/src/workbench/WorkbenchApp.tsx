@@ -231,7 +231,7 @@ export function Experiments() {
     {check?.kind === 'verify' && <p className={check.bad.length ? 'wb-error' : 'wb-ok'} role="status" data-testid="wb-verify-result">{check.bad.length
       ? `Verify: ${check.bad.length} of ${check.checked} re-run(s) differ (runs ${check.bad.join(', ')}).`
       : `Verify: ${check.checked} randomly chosen run(s) re-run; every hash chain and count matches.`}</p>}
-    {plan && <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={(r) => compareHrefFor(spec, r)} diagnose={diagnose} />}
+    {plan && <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={(r) => compareHrefFor(spec, r)} diagnose={diagnose} question={activeQuestion?.question} />}
   </>;
 }
 

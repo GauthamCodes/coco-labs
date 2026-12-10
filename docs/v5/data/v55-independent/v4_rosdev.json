@@ -1,0 +1,242 @@
+{
+  "tag": "v4_rosdev",
+  "profile": "desktop 1280x900",
+  "audit": {
+    "gpu": "nvidia",
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "browser": "156.0.8078.4",
+    "machine": {
+      "gpu_asked": "nvidia",
+      "power_profile": "performance",
+      "ac": "on AC",
+      "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P0, 67",
+      "mesa": "25.2.8-0ubuntu0.24.04.2",
+      "kernel": "6.8.0-155-generic",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "top_cpu_now": [
+        "10.0 % brave (gautham)",
+        "10.0 % brave (gautham)",
+        "0.0 % systemd (root)",
+        "0.0 % kthreadd (root)",
+        "0.0 % pool_workqueue_release (root)",
+        "0.0 % kworker/R-rcu_g (root)"
+      ],
+      "nvidia_util": "13 %, 362 MiB",
+      "nvidia_procs": [
+        "Xorg sm 5 %",
+        "gnome-shell sm 6 %",
+        "brave sm 6 %",
+        "chrome-headless sm - %"
+      ]
+    }
+  },
+  "renderer_in_page": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "log": [
+    {
+      "t": 0,
+      "what": "goto home (first page load)"
+    },
+    {
+      "t": 0.2,
+      "what": "home loaded",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    },
+    {
+      "t": 3.21,
+      "what": "click Connect ROS 2 card (\"See messages from your robot or simulator.\")"
+    },
+    {
+      "t": 8.27,
+      "what": "Connect page",
+      "header_chip": "LIVE"
+    },
+    {
+      "t": 8.3,
+      "what": "screenshot",
+      "file": "v4_rosdev_04_connect.jpg"
+    },
+    {
+      "t": 8.3,
+      "what": "click \"Connect my ROS 2 robot\""
+    },
+    {
+      "t": 11.34,
+      "what": "own-robot page",
+      "text": "COCO simulation | Connect your ROS 2 robot | Open a Foxglove Bridge on your ROS 2 network. COCO Lab shows the map, the robot’s position estimate, the laser scan and its planned route. | Foxglove Bridge address  Connect | Disconnected"
+    },
+    {
+      "t": 11.36,
+      "what": "screenshot",
+      "file": "v4_rosdev_07_own_robot.jpg"
+    },
+    {
+      "t": 11.36,
+      "what": "does the own-robot page give a command to start Foxglove Bridge?",
+      "hasCmd": false
+    },
+    {
+      "t": 11.36,
+      "what": "click the \"?\" help (What can I do here?)"
+    },
+    {
+      "t": 13.91,
+      "what": "help",
+      "text": "Connect ROS 2\nLIVE\n?"
+    },
+    {
+      "t": 13.93,
+      "what": "screenshot",
+      "file": "v4_rosdev_11_help.jpg"
+    },
+    {
+      "t": 13.93,
+      "what": "click \"Frequently asked questions and glossary\""
+    },
+    {
+      "t": 16.46,
+      "what": "open \"What do MODEL, STACK and LIVE mean?\""
+    },
+    {
+      "t": 18.97,
+      "what": "FAQ answer",
+      "text": "What do MODEL, STACK and LIVE mean? | MODEL is the browser model. STACK is data recorded from ROS 2 in Gazebo. LIVE comes over a connection from a ROS 2 process that is running now. | Where should I start? | Can I use my own planner? | What if the robot view stays empty? | What is saved on this device? | Glossary | Search terms | A* | A grid search that expands the cell with the smallest cost-so-far plus a guess of the cost still to go. With a guess that never overestimates, it finds the cheapest path. | Admissible heuristic | A guess of the remaining cost that is never more than the true remaining cost. It keeps A* optimal. | AMCL | Adaptive Monte Carlo Localisation: Nav2's particle filter. It publishes where the robot is on the map, as the transform map -> odom. | Benchmark | One question asked over many scenarios with everything else fixed, so results can be compared fairly. | Breadth"
+    },
+    {
+      "t": 19,
+      "what": "screenshot",
+      "file": "v4_rosdev_15_faq_model_stack.jpg"
+    },
+    {
+      "t": 19,
+      "what": "click nav Research, open \"All Workbench tools\", click \"Model vs ROS 2\""
+    },
+    {
+      "t": 25.55,
+      "what": "Model vs ROS 2 page",
+      "text": "The same scenarios in the browser model (MODEL, kinematic) and in the full ROS 2 Nav2 stack in Gazebo (STACK, a simulation; no physical robot). \"Model only\" = the model succeeds where ROS 2 fails (the model is optimistic); \"ROS 2 only\" = the reverse. Pairs of the same file (the A* starter as a ROS 2 node) compare one algorithm; Nav2's own planners and controllers are counterparts, not the same code. Method and findings | 9 tables on this page, one per suite and family: planning: depot-clutter-50, depot-long-50, depot-narrow-30, depot-nav-100. control: ctrl-corners-30, ctrl-corridor-30, ctrl-dynamic-30, ctrl-dynamic-30 (actors keep schedule). localisation: loc-track-30. | depot-clutter-50 · p"
+    },
+    {
+      "t": 25.57,
+      "what": "screenshot",
+      "file": "v4_rosdev_18_gap.jpg"
+    },
+    {
+      "t": 25.57,
+      "what": "suite names vs n in first row",
+      "suites": [
+        {
+          "suite": "depot-clutter-50",
+          "first_pair": "model A* vs Nav2 Smac 2D, stock",
+          "n": 20
+        },
+        {
+          "suite": "depot-long-50",
+          "first_pair": "model A* vs Nav2 Smac 2D, stock",
+          "n": 20
+        },
+        {
+          "suite": "depot-narrow-30",
+          "first_pair": "model A* vs Nav2 Smac 2D, stock",
+          "n": 20
+        },
+        {
+          "suite": "depot-nav-100",
+          "first_pair": "model A* vs Nav2 Smac 2D, stock",
+          "n": 20
+        }
+      ]
+    },
+    {
+      "t": 25.57,
+      "what": "click Algorithm Studio tab"
+    },
+    {
+      "t": 30.63,
+      "what": "screenshot",
+      "file": "v4_rosdev_21_studio.jpg"
+    },
+    {
+      "t": 30.63,
+      "what": "click \"Export as ROS 2 package\""
+    },
+    {
+      "t": 30.7,
+      "what": "downloaded",
+      "file": "coco_user_planner_astar.zip"
+    },
+    {
+      "t": 32.2,
+      "what": "page after export",
+      "text": " Export as ROS 2 package "
+    },
+    {
+      "t": 32.2,
+      "what": "end of browser part",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    },
+    {
+      "t": 32.21,
+      "what": "package files",
+      "listing": [
+        "./coco_user_planner_astar/bt/navigate_to_pose.xml",
+        "./coco_user_planner_astar/coco_user_planner_astar/algorithm.py",
+        "./coco_user_planner_astar/coco_user_planner_astar/__init__.py",
+        "./coco_user_planner_astar/coco_user_planner_astar/node.py",
+        "./coco_user_planner_astar/launch/coco_user_planner_astar.launch.py",
+        "./coco_user_planner_astar/package.xml",
+        "./coco_user_planner_astar/README.md",
+        "./coco_user_planner_astar/resource/coco_user_planner_astar",
+        "./coco_user_planner_astar/setup.cfg",
+        "./coco_user_planner_astar/setup.py"
+      ]
+    },
+    {
+      "t": 32.22,
+      "what": "package.xml (head)",
+      "text": "<?xml version=\"1.0\"?>\n<?xml-model href=\"http://download.ros.org/schema/package_format3.xsd\" schematypelocation=\"http://www.w3.org/2001/XMLSchema\"?>\n<package format=\"3\">\n  <name>coco_user_planner_astar</name>\n  <version>0.1.0</version>\n  <description>Planner \"planner_astar\" written against coco_lab.api, as a ROS 2 node in COCO's Nav2 (generated by COCO Lab's Algorithm Studio).</description>\n  <maintainer email=\"noreply@example.invalid\">COCO Lab user</maintainer>\n  <license>MIT</license>\n\n  <exec_depend>rclpy</exec_depend>\n  <exec_depend>coco_lab</exec_depend>\n  <exec_depend>geometry_msgs</exec_depend>\n  <exec_depend>nav_msgs</exec_depend>\n  <exec_depend>nav2_msgs</exec_depend>\n  <exec_depend>sensor_msgs</exec_depend>\n  <exec_depend>tf2_ros</exec_depend>\n  <exec_depend>nav2_bringup</exec_depend>\n  <exec_depend>nav2_common</exec_depend>\n  <exec_depend>gazebo_models</exec_depend>\n  <exec_depend>custom_teleop</exec_depend>\n\n  <export>\n    <build_type>ament_python</build_type>\n  </export>\n</package>\n"
+    },
+    {
+      "t": 32.22,
+      "what": "package not built: running colcon on a downloaded archive was out of scope for this audit (static inspection only)"
+    }
+  ],
+  "console": [],
+  "visitor": 4,
+  "buildStart": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "buildEnd": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "notes": {
+    "aha_candidates": [
+      {
+        "t": 19,
+        "what": "FAQ \"What do MODEL, STACK and LIVE mean?\" read"
+      },
+      {
+        "t": 25.57,
+        "what": "\"Model only\" = the model succeeds where ROS 2 fails (the model is optimistic): a stated cause for the MODEL/STACK gap with per-suite counts"
+      }
+    ]
+  },
+  "hasCmd": false,
+  "suites": [
+    {
+      "suite": "depot-clutter-50",
+      "first_pair": "model A* vs Nav2 Smac 2D, stock",
+      "n": 20
+    },
+    {
+      "suite": "depot-long-50",
+      "first_pair": "model A* vs Nav2 Smac 2D, stock",
+      "n": 20
+    },
+    {
+      "suite": "depot-narrow-30",
+      "first_pair": "model A* vs Nav2 Smac 2D, stock",
+      "n": 20
+    },
+    {
+      "suite": "depot-nav-100",
+      "first_pair": "model A* vs Nav2 Smac 2D, stock",
+      "n": 20
+    }
+  ]
+}

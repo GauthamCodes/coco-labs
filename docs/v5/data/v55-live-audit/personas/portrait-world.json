@@ -1,0 +1,93 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "portrait",
+  "task": "world",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-10T18:55:17.750Z",
+  "actions": [
+    {
+      "action": "Skip to everything",
+      "seconds": 0.362
+    },
+    {
+      "action": "World editor",
+      "seconds": 0.497
+    },
+    {
+      "action": "Select Wall",
+      "seconds": 1.377
+    },
+    {
+      "action": "Draw wall on the map",
+      "seconds": 1.487
+    },
+    {
+      "action": "Select Goal",
+      "seconds": 1.526
+    },
+    {
+      "action": "Place a goal",
+      "seconds": 1.577
+    },
+    {
+      "action": "Download as ROS 2 package",
+      "seconds": 4.91
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "wallDrag": {
+    "startPoint": {
+      "x": 140,
+      "y": 751
+    },
+    "endPoint": {
+      "x": 221,
+      "y": 751
+    }
+  },
+  "check": "✓ the level is valid; COCO fits at its start; every goal is reachable",
+  "goal": "(8, 2.5) reachable, 6.91 m✕",
+  "downloadCompleteSeconds": 5.24,
+  "download": "coco_level_editor_my_level.zip",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 61",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "10.0 % brave (gautham)",
+      "10.0 % chrome-headless (gautham)",
+      "10.0 % top (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)"
+    ],
+    "nvidia_util": "9 %, 417 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=editor",
+  "ended": "2026-12-10T18:55:23.527Z"
+}

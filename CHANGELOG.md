@@ -12,6 +12,9 @@ visitor runs). No physical robot exists.
 - **Keep learning offline.** Install COCO Lab to use Play, Concepts and Learn after the offline files download. Check the privacy and credits pages for information about the browser's local files and project assets.
 - **Share and report problems.** Public playground links include preview metadata. The problem report shows editable diagnostic text before opening GitHub. The optional playground feedback is stored in the browser and can be downloaded.
 - **Verify and recover.** GitHub Pages hosts pull-request previews for same-repository branches. The release runbook describes daily production smoke checks and the Pages rollback command.
+- **Trust research answers about equal costs.** Paired tests treat differences smaller than floating-point rounding as ties. Before this fix, "Do A* and Dijkstra find paths with the same cost?" reported a significant difference of 1.4e-14. Experiment digests are unchanged. [Independent audit](docs/v5/data/v55-independent/REPORT.md)
+- **See what each playground is doing.** A concept's caption appears with the page and says when the model is starting or working on your change. On an emulated phone, Concepts now paints its largest content in under a second (it took 11.6 s).
+- **Clearer Play and Connect.** Play names the obstacle it sees, says when COCO reaches your goal, and keeps its explanations clear of the STOP button. Connect my ROS 2 robot gives the Foxglove Bridge commands.
 
 ## v4.0.0 — 2026-12-07
 

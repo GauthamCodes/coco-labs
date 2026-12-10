@@ -23,12 +23,14 @@ export function LiveApp() {
   const [liveText, setLiveText] = useState('Live Stack (simulated) — local');
   // V3 (re-audit R-P0-2): the badge says what this page shows: your own container (LIVE) or the scheduled demo (REMOTE)
   const [local, setLocal] = useState(true);
+  // V5.5 audit D10: the own-robot page said LIVE before anything connected
+  const [externalLive, setExternalLive] = useState(false);
   const query = new URLSearchParams(window.location.search);
   const external = query.get('robot') === 'external';
   const guided = query.get('guide') === 'ros2';
-  if (external) return <div className="app"><ModeNav current="connect" evidence="LIVE" />
+  if (external) return <div className="app"><ModeNav current="connect" evidence={externalLive ? 'LIVE' : undefined} />
     {guided && <RosGuide live />}
-    <ExternalRobot />
+    <ExternalRobot onConnected={setExternalLive} />
   </div>;
   return (
     <div className="app">

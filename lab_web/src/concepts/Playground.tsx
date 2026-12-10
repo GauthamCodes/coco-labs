@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-import { Children, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { Children, createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { conceptPath } from '../publicPages';
 import { GlossaryText } from '../shell/GlossaryText';
 import { CONCEPTS } from './content';
@@ -29,7 +29,7 @@ export function Playground<K extends Concept>({ kind, children }: { kind: K; chi
       <p><GlossaryText text={topic.intro} /></p>
     </header>
     <div className="concept-exhibit" key={reset}>
-      {children(options, setOptions, data, ready)}
+      <ModelState.Provider value={{ started: data !== undefined, ready }}>{children(options, setOptions, data, ready)}</ModelState.Provider>
     </div>
     {!ready && !error && <p role="status">Working out what happens…</p>}
     {error && <p className="wb-error"><span role="alert">{error}</span>{' '}<button type="button" onClick={retry}>Try again</button></p>}
@@ -91,9 +91,13 @@ export function Robot({ pose: [x, y, heading], color }: { pose: Pose; color: str
  * starting; the result then changes its words in place. Painting it only after Pyodide made the
  * caption the page's largest late element (7.4 s LCP on the emulated phone).
  */
+const ModelState = createContext({ started: false, ready: false });
 export function Caption({ children }: { children?: ReactNode }) {
-  const said = Children.toArray(children).length > 0;
-  return <p data-testid="concept-caption">{said ? children : 'The model is starting. This sentence will describe what it shows.'}</p>;
+  // V5.5 audit D14: while the model works on a change, the previous run's sentence describes the wrong run
+  const { started, ready } = useContext(ModelState);
+  if (!started) return <p data-testid="concept-caption">The model is starting. This sentence will describe what it shows.</p>;
+  if (!ready) return <p data-testid="concept-caption">Working out what your change does…</p>;
+  return <p data-testid="concept-caption">{Children.toArray(children).length > 0 ? children : null}</p>;
 }
 
 export function Trace({ points, color }: { points: (Pose | Point)[]; color: string }) {

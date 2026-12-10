@@ -54,9 +54,9 @@ claims:
   - id: astar-equals-dijkstra
     label: TESTED
     text: >-
-      With an admissible heuristic A* returns exactly Dijkstra's cost, on every map
-      the property tests generate -- it can only open fewer cells, never find a
-      cheaper path.
+      With an admissible heuristic A* returns Dijkstra's cost, equal up to
+      floating-point rounding, on every map the property tests generate. It can
+      only open fewer cells, never find a cheaper path.
     evidence:
       - coco_lab/test/test_properties.py::test_astar_cost_equals_dijkstra_with_admissible_heuristic
       - coco_lab/test/test_properties.py::test_astar_expands_a_subset_of_dijkstra_up_to_ties

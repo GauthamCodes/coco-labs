@@ -3,7 +3,7 @@ schema: coco.lesson.v1
 id: follow-a-path
 number: 4
 title: Following a path
-question: A path is a line on a map. What turns it into wheel speeds -- and what does each controller optimise?
+question: A path is a line on a map. What turns it into wheel speeds — and what does each controller optimise?
 mission: avoid-things
 lessons:
   - id: what-controllers-optimise
@@ -27,8 +27,8 @@ lessons:
         and drives the circular arc that passes through it. Regulated Pure Pursuit, Nav2's
         version, adds rules: slow down on tight curves and near obstacles.
 
-        DWA (Nav2's DWB) generates candidate trajectories -- many pairs of speed and turn rate,
-        each rolled forward a second or two -- and scores each with critics: how close it stays
+        DWA (Nav2's DWB) generates candidate trajectories — many pairs of speed and turn rate,
+        each rolled forward a second or two — and scores each with critics: how close it stays
         to the path, how near it goes to obstacles, how much progress it makes. It picks the
         best. MPPI samples thousands of noisy control sequences, scores them the same way, and
         averages them, weighting the good ones exponentially more.
@@ -88,7 +88,7 @@ lessons:
     observe:
       text: >-
         Watch any run's last second in the Move lens: the robot slows, and stops when it is
-        close enough -- not exactly on the goal.
+        close enough — not exactly on the goal.
       arena: {lens: move, level: watch, camera: follow}
     explain:
       diagram: follow

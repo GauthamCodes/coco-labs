@@ -1,0 +1,349 @@
+{
+  "tag": "v2_student",
+  "profile": "desktop 1280x900",
+  "audit": {
+    "gpu": "nvidia",
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "browser": "156.0.8078.4",
+    "machine": {
+      "gpu_asked": "nvidia",
+      "power_profile": "performance",
+      "ac": "on AC",
+      "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 66",
+      "mesa": "25.2.8-0ubuntu0.24.04.2",
+      "kernel": "6.8.0-155-generic",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "top_cpu_now": [
+        "27.3 % brave (gautham)",
+        "9.1 % gnome-shell (gautham)",
+        "9.1 % brave (gautham)",
+        "9.1 % 2.1.341 (gautham)",
+        "9.1 % brave (gautham)",
+        "0.0 % systemd (root)"
+      ],
+      "nvidia_util": "8 %, 646 MiB",
+      "nvidia_procs": [
+        "Xorg sm 11 %",
+        "gnome-shell sm - %",
+        "brave sm 2 %",
+        "chrome-headless sm - %"
+      ]
+    }
+  },
+  "renderer_in_page": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "log": [
+    {
+      "t": 0,
+      "what": "goto home (first page load)"
+    },
+    {
+      "t": 0.77,
+      "what": "home loaded",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    },
+    {
+      "t": 3.77,
+      "what": "click Explore concepts card"
+    },
+    {
+      "t": 7.13,
+      "what": "click \"Path planning · How does a robot find a way around a wall?\""
+    },
+    {
+      "t": 8.68,
+      "what": "concept loaded"
+    },
+    {
+      "t": 8.71,
+      "what": "screenshot",
+      "file": "v2_student_05_concept.jpg"
+    },
+    {
+      "t": 11.71,
+      "what": "choose Search method: Dijkstra"
+    },
+    {
+      "t": 13.22,
+      "what": "result",
+      "result": "Dijkstra checked 112 places. Route cost: 20.00 grid units. "
+    },
+    {
+      "t": 13.25,
+      "what": "screenshot",
+      "file": "v2_student_08_dijkstra.jpg"
+    },
+    {
+      "t": 13.25,
+      "what": "choose Search method: A*"
+    },
+    {
+      "t": 14.76,
+      "what": "result",
+      "result": "A* checked 21 places. Route cost: 20.00 grid units. "
+    },
+    {
+      "t": 14.76,
+      "what": "open Advanced"
+    },
+    {
+      "t": 16.77,
+      "what": "advanced text",
+      "text": "The grid methods step between neighbouring squares. Theta* and RRT can cross open space in straight lines. The cost here is route length. "
+    },
+    {
+      "t": 16.77,
+      "what": "Map tool: Draw walls; tap 3 cells to extend the wall"
+    },
+    {
+      "t": 18.37,
+      "what": "after wall",
+      "result": "A* checked 21 places. Route cost: 20.00 grid units. "
+    },
+    {
+      "t": 18.39,
+      "what": "screenshot",
+      "file": "v2_student_15_wall.jpg"
+    },
+    {
+      "t": 18.39,
+      "what": "click \"Open the lesson\""
+    },
+    {
+      "t": 22.51,
+      "what": "screenshot",
+      "file": "v2_student_17_predict.jpg"
+    },
+    {
+      "t": 22.51,
+      "what": "Predict: choose \"A*'s: it is guided towards the goal\" (a natural first guess)"
+    },
+    {
+      "t": 25.06,
+      "what": "feedback",
+      "text": "Correct answer: | Neither: with a heuristic that never overestimates they cost exactly the same | It depends on the map | A common prediction -- and not what happens. The answer is “Neither: with a heuristic that never overestimates they cost exactly the same”. | Being guided changes how MUCH A* searches, not what it finds. With a heuristic that never overestimates, A* returns an optimal path -- the same cost as Dijkstra's. "
+    },
+    {
+      "t": 25.08,
+      "what": "screenshot",
+      "file": "v2_student_20_predict_feedback.jpg"
+    },
+    {
+      "t": 25.08,
+      "what": "Next →"
+    },
+    {
+      "t": 28.63,
+      "what": "Observe",
+      "text": "Observe | Run A* and Dijkstra on the same three Depot routes. Look at two numbers for each: the path length and how many cells each one expanded (opened) before it found the goal. "
+    },
+    {
+      "t": 28.63,
+      "what": "click \"Run it in the Workbench (MODEL, in your browser) →\""
+    },
+    {
+      "t": 28.69,
+      "what": "workbench opened",
+      "in_new_tab": true,
+      "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&exp=eyJzY2hlbWEiOiJjb2NvLmV4cGVyaW1lbnQudjEiLCJ0aXRsZSI6IkZyb20gdGhlIExlYXJuIGNvdXJzZSIsIndvcmxkIjoiY29jb19kZXBvdF92MSIsImZhbWlseSI6InBsYW5uaW5nIiwic2VlZCI6MSwiYWxnb3JpdGhtcyI6W3sibmFtZSI6ImFzdGFyIn0seyJuYW1lIjoiZGlqa3N0cmEifV0sInNjZW5hcmlvcyI6eyJraW5kIjoiaW5saW5lIiwic2NlbmFyaW9zIjpbeyJpZCI6InAxIiwic3RhcnQiOlsyLjk1LDMwLjk1LDIuMDE5Mjc0XSwiZ29hbCI6WzE3LjI1LDYuNTVdLCJzZWVkIjo1MDc5Mzk5Njg4Mzg4OTc5fSx7ImlkIjoicDIiLCJzdGFydCI6WzMyLjE1LDYuODUsLTIuMzkwMTgxXSwiZ29hbCI6WzUuMDUsMTMuMDVdLCJzZWVkIjo2NDU4MDA2ODc0OTcyMjY2fSx7ImlkIjoicDMiLCJzdGFydCI6WzIzLjU1LDIzLjQ1LC0wLjg3MTE5XSwiZ29hbCI6WzQ3LjA1LDIyLjk1XSwic2VlZCI6ODI0Mjg2NDk0NDk3MDc2fV19fQ"
+    },
+    {
+      "t": 32.7,
+      "what": "workbench page",
+      "text": "COCO Lab | Play | Explore concepts | Learn | Research | Connect ROS 2 | MODEL · kinematic | ? | WORKBENCH | What do you want to test? | Run a test in your browser (MODEL). Share a link so someone else can repeat it. Open Recordings to see how ROS 2 drove the simulated robot (STACK). | Algorithm Studio | World editor | Experiments | Benchmarks | Leaderboard | Model vs ROS 2 | Fleet | Recordings | Datasets | Opened from a link: this experiment is being rebuilt from its spec and re-run in your browser. | Start with a preset | Quick · 20 runs | Thorough · 100 runs | ⓘ How the time is estimated | T"
+    },
+    {
+      "t": 32.73,
+      "what": "click Running…"
+    },
+    {
+      "t": 40.45,
+      "what": "workbench result",
+      "text": "Answer | MODEL · 6 runs finished. 6 met the success condition. | astar succeeded in 3 of 3 runs. | dijkstra succeeded in 3 of 3 runs. | The report below gives the measured differences and shows every run. | Copy link | Verify (re-run a random 10%) | Export results (zip) | Export with traces | Traces: planning runs are one search, with no ticks to trace. | Digest a16c4b0982bfa251… · 8 workers | From the Learn course · Global planning · 6 of 6 runs | Success means a path was found. Counts are model outputs (MODEL · kinematic) and need no device; compute time is wall time on this device. Non-integer statistics are shown to 4 significant figures; the export (summary.json) has the exact values. | Metric | Expansions (count) | Pushes (count) | Path length (m) | Path cost (cost) | Path steps (cells) | Minimum clearance (m) | Mean clearance (m) | Total heading change (rad) | Start snap (m) | Goa"
+    },
+    {
+      "t": 40.5,
+      "what": "screenshot",
+      "file": "v2_student_28_observe_workbench.jpg"
+    },
+    {
+      "t": 40.51,
+      "what": "lesson after returning",
+      "url": "https://gauthamcodes.github.io/coco-labs/?view=learn&lesson=astar-vs-dijkstra&step=observe"
+    },
+    {
+      "t": 40.51,
+      "what": "Next → Explain"
+    },
+    {
+      "t": 42.55,
+      "what": "Explain text read",
+      "text": "A* adds a guess, the heuristic h: how much it will still cost from this cell to the goal. It expands the cell with the smallest g + h, cost so far plus guess, so the ripple leans towards the goal. If the guess never overestimates (an admissible heuristic), A* still returns the cheapest path -- the same cost as Dijkstra -- but opens far fewer cells to get there. A* is not better at finding paths; it is less work. "
+    },
+    {
+      "t": 42.58,
+      "what": "screenshot",
+      "file": "v2_student_32_explain.jpg"
+    },
+    {
+      "t": 57.59,
+      "what": "Next → Try"
+    },
+    {
+      "t": 60.6,
+      "what": "Try",
+      "text": "Targets: every path found; each path at most 10 % longer than A*'s; at most half of A*'s expansions in total. "
+    },
+    {
+      "t": 60.63,
+      "what": "screenshot",
+      "file": "v2_student_35_try.jpg"
+    },
+    {
+      "t": 61.45,
+      "what": "set heuristic weight w = 1.5 and click \"Check these values\""
+    },
+    {
+      "t": 69.81,
+      "what": "graded",
+      "w": "1.5",
+      "check_seconds": 7.853,
+      "verdict": "Not yet. 15 of 16 checks passed. Read what failed, then try again. ",
+      "fails": [
+        "✗ fail at most half of A*'s expansions in total hidden All routes expansions: 31934 in total, 0.633x the A*'s 50486 (at most 0.5x) "
+      ]
+    },
+    {
+      "t": 69.83,
+      "what": "screenshot",
+      "file": "v2_student_38_check_w1.5.jpg"
+    },
+    {
+      "t": 73.84,
+      "what": "click \"4. Try\" to adjust"
+    },
+    {
+      "t": 76.17,
+      "what": "set heuristic weight w = 2 and click \"Check these values\""
+    },
+    {
+      "t": 82,
+      "what": "graded",
+      "w": "2",
+      "check_seconds": 5.329,
+      "verdict": "Not yet. 15 of 16 checks passed. Read what failed, then try again. ",
+      "fails": [
+        "✗ fail at most half of A*'s expansions in total hidden All routes expansions: 26864 in total, 0.532x the A*'s 50486 (at most 0.5x) "
+      ]
+    },
+    {
+      "t": 82.03,
+      "what": "screenshot",
+      "file": "v2_student_42_check_w2.jpg"
+    },
+    {
+      "t": 86.03,
+      "what": "click \"4. Try\" to adjust"
+    },
+    {
+      "t": 88.37,
+      "what": "set heuristic weight w = 3 and click \"Check these values\""
+    },
+    {
+      "t": 94.2,
+      "what": "graded",
+      "w": "3",
+      "check_seconds": 5.327,
+      "verdict": "Passed. 16 of 16 checks. ★★★ ",
+      "fails": []
+    },
+    {
+      "t": 94.22,
+      "what": "screenshot",
+      "file": "v2_student_46_check_w3.jpg"
+    },
+    {
+      "t": 94.23,
+      "what": "rows where the weighted path is SHORTER than A*'s \"optimal\" path",
+      "rows": [
+        "✓ pass each path at most 10 % longer than A*'s public p3 path length 23.87 is 0.9897x the A*'s 24.12 (at most 1.1x) —"
+      ]
+    },
+    {
+      "t": 94.23,
+      "what": "Next → In ROS 2"
+    },
+    {
+      "t": 97.25,
+      "what": "In ROS 2",
+      "text": "MEASURED | Nav2's planner server loads planner plugins. NavFn runs Dijkstra by default (A* is an option); SmacPlanner2D searches the same kind of 2D grid. On COCO's real costmap, Smac's raw search cost equalled coco_lab's optimum in all 36 comparable pairs, and A* returned Dijkstra's optimum in 50 of 50. "
+    },
+    {
+      "t": 97.28,
+      "what": "screenshot",
+      "file": "v2_student_50_ros2.jpg"
+    },
+    {
+      "t": 97.28,
+      "what": "open My progress"
+    },
+    {
+      "t": 99.82,
+      "what": "progress",
+      "text": "COCO Lab | Play | Explore concepts | Learn | Research | Connect ROS 2 | MODEL · kinematic | ? | Course | Glossary | My progress | Teachers | Guided tours | My progress | Kept in this browser only. Export it as a file to move it to another browser or keep a copy. | Export progress (file) | Import progress | Clear my progress | Module\tLesson\tTrack\tStars\tHints\tSolution viewed | 1\tA* against Dijkstra\texplorer\t★★★\t0\tno | 1\tWrite A*'s heuristic\tbuilder\t☆☆☆\t0\tno | 1\tImplement Dijkstra's algorithm\tbuild"
+    },
+    {
+      "t": 99.84,
+      "what": "screenshot",
+      "file": "v2_student_53_progress.jpg"
+    },
+    {
+      "t": 99.84,
+      "what": "end",
+      "build": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b"
+    }
+  ],
+  "console": [],
+  "visitor": 2,
+  "buildStart": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "buildEnd": "ba9948120f49817c72baea4410160afb69cada1db50f81d5eb4a12b32c5a9c2b",
+  "notes": {
+    "aha_candidates": [
+      {
+        "t": 14.76,
+        "what": "Switching method changes the work: \"Dijkstra checked 112 places. Route cost: 20.00 grid units. \" vs \"A* checked 21 places. Route cost: 20.00 grid units. \" with the same route cost (effect shown, cause not yet explained on this page)"
+      },
+      {
+        "t": 42.58,
+        "what": "Explain step: \"A* adds a guess, the heuristic h ... so the ripple leans towards the goal ... same cost as Dijkstra ... but opens far fewer cells\" — cause (heuristic) and effect (fewer expansions, same cost) explained"
+      }
+    ],
+    "wording": []
+  },
+  "grades": [
+    {
+      "w": "1.5",
+      "sec": 7.853,
+      "verdict": "Not yet. 15 of 16 checks passed. Read what failed, then try again. ",
+      "fails": [
+        "✗ fail at most half of A*'s expansions in total hidden All routes expansions: 31934 in total, 0.633x the A*'s 50486 (at most 0.5x) "
+      ]
+    },
+    {
+      "w": "2",
+      "sec": 5.329,
+      "verdict": "Not yet. 15 of 16 checks passed. Read what failed, then try again. ",
+      "fails": [
+        "✗ fail at most half of A*'s expansions in total hidden All routes expansions: 26864 in total, 0.532x the A*'s 50486 (at most 0.5x) "
+      ]
+    },
+    {
+      "w": "3",
+      "sec": 5.327,
+      "verdict": "Passed. 16 of 16 checks. ★★★ ",
+      "fails": []
+    }
+  ],
+  "shorter": [
+    "✓ pass each path at most 10 % longer than A*'s public p3 path length 23.87 is 0.9897x the A*'s 24.12 (at most 1.1x) —"
+  ]
+}

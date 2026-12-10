@@ -13,10 +13,11 @@ import { FoxgloveClient, normaliseUrl } from '../ros/foxglove';
 const base = import.meta.env.BASE_URL;
 const point = ([x, y, yaw]: [number, number, number]) => ({ x, y, yaw });
 
-export function ExternalRobot() {
+export function ExternalRobot({ onConnected }: { onConnected?: (connected: boolean) => void } = {}) {
   const [url, setUrl] = useState('ws://localhost:8765');
   const [status, setStatus] = useState('Disconnected');
   const [connected, setConnected] = useState(false);
+  useEffect(() => { onConnected?.(connected); }, [connected, onConnected]);
   const [driving, setDriving] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [cmdTopic, setCmdTopic] = useState('/cmd_vel');
@@ -198,9 +199,17 @@ export function ExternalRobot() {
     <p><a href={`${base}?view=live`}>COCO simulation</a></p>
     <h2>Connect your ROS 2 robot</h2>
     <p>Open a Foxglove Bridge on your ROS 2 network. COCO Lab shows the map, the robot’s position estimate, the laser scan and its planned route.</p>
+    {/* V5.5 audit D4: the page named the bridge but gave no command (the same steps as docs/v4/ROS2.md) */}
+    <ol className="ext-steps" data-testid="ext-bridge-steps">
+      <li>On the computer that runs your ROS 2 nodes, with the <code>foxglove_bridge</code> package installed, start the bridge:
+        <pre><code>ros2 run foxglove_bridge foxglove_bridge --ros-args -p address:=127.0.0.1 -p port:=8765</code></pre></li>
+      <li>If the robot is another computer you can reach with SSH, keep the bridge on loopback and forward its port from this computer:
+        <pre><code>ssh -N -L 8765:127.0.0.1:8765 robot-host</code></pre></li>
+      <li>Connect to <code>ws://localhost:8765</code>, and allow local network access if the browser asks. The connection starts read-only.</li>
+    </ol>
     <form onSubmit={e => { e.preventDefault(); connect(); }}>
       <label>Foxglove Bridge address <input type="text" value={url} onChange={e => setUrl(e.target.value)} /></label>{' '}
-      <button type="submit" disabled={active}>Connect</button>{' '}
+      <button type="submit" className="ext-connect" disabled={active}>Connect</button>{' '}
       {active && <button type="button" onClick={disconnect}>Disconnect</button>}
     </form>
     <p role="status">{driving ? status.replace('read-only', 'driving enabled') : status}</p>

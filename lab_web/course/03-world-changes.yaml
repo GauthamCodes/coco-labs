@@ -29,7 +29,7 @@ lessons:
         than starting over.
 
         COCO measured both. Over 200 seeded worlds D* Lite's total work was below A*'s in 191,
-        with a median of 0.59 of A*'s work -- yet in 188 of 2,204 single replans it did more. On a
+        with a median of 0.59 of A*'s work — yet in 188 of 2,204 single replans it did more. On a
         real Nav2 costmap change saved from Gazebo, D* Lite touched 3,209 cells where A* from
         scratch touched 1,114. Both found the same cost every time. The lesson is not "D* Lite is
         faster"; it is "measure on your map".

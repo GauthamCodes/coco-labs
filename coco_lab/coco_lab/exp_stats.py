@@ -26,7 +26,9 @@ needs, :func:`coco_lab.numerics.exp` (fdlibm, deterministic: ADR 0010).
   Fan's type 7, numpy's and pandas' default, so the notebook reproduces it).
 - :func:`describe`: N, median, IQR, min and max of the defined values.
 - :func:`wilcoxon`: the Wilcoxon signed-rank test on paired differences. Zero
-  differences are dropped (Wilcoxon's own treatment); ties get midranks. The
+  differences are dropped (Wilcoxon's own treatment); ties get midranks. A
+  difference within :data:`TIE_REL` of the larger value is floating-point
+  rounding, not a difference, and counts as zero. The
   p-value is exact (the conditional distribution of the signed-rank sum, by
   dynamic programming over doubled ranks, with integer counts) for up to
   :data:`EXACT_MAX` non-zero pairs; above that it is the normal approximation
@@ -56,6 +58,10 @@ EXACT_MAX = 50
 #: fewer non-zero pairs than this: no test (the smallest exact two-sided p
 #: with n = 5 is 0.0625, so a test could never reject at 0.05)
 MIN_PAIRS = 6
+#: a paired difference within this fraction of the larger |value| is rounding and
+#: counts as zero. Equal-cost A* and Dijkstra routes summed in a different order
+#: differed by about 1e-14, which the test then called significant (V5.5 audit D1).
+TIE_REL = 1e-9
 #: Hodges-Lehmann from all Walsh averages up to this many pairs, else the
 #: median difference (stated in the result)
 HL_MAX = 2000
@@ -165,10 +171,12 @@ def wilcoxon(a: Sequence[Optional[float]], b: Sequence[Optional[float]]) -> Dict
     """
     pairs = [(x, y) for x, y in zip(a, b) if x is not None and y is not None]
     excluded = len(a) - len(pairs)
-    d = [x - y for x, y in pairs]
+    raw = [x - y for x, y in pairs]
+    d = [0.0 if abs(v) <= TIE_REL * max(abs(x), abs(y)) else v for v, (x, y) in zip(raw, pairs)]
     nz = [v for v in d if v != 0]
     out = {'test': 'wilcoxon_signed_rank', 'n_pairs': len(d), 'n_excluded': excluded,
            'n_zero': len(d) - len(nz), 'n_nonzero': len(nz),
+           'n_rounding_ties': sum(1 for v, w in zip(raw, d) if v != 0 and w == 0),
            'median_diff': _median(d) if d else None,
            'w_plus': None, 'w_minus': None, 'p': None, 'method': None,
            'rank_biserial': None, 'hodges_lehmann': None, 'hl_method': None,

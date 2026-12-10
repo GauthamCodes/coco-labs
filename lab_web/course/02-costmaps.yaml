@@ -3,7 +3,7 @@ schema: coco.lesson.v1
 id: costmaps
 number: 2
 title: Costmaps and inflation
-question: Why do good paths keep their distance from walls -- and how much distance?
+question: Why do good paths keep their distance from walls — and how much distance?
 mission: build-a-map
 lessons:
   - id: why-paths-keep-distance
@@ -62,8 +62,8 @@ lessons:
 
         One detail matters for an exact match: Nav2 stores a cost as one byte, an unsigned char,
         so the exponential is truncated to a whole number, never rounded. 252 x exp(-0.5) is
-        152.84; Nav2 stores 152. Your check calls your function at many distances -- some exactly
-        on the radius, some exactly on the inflation radius -- and compares every value.
+        152.84; Nav2 stores 152. Your check calls your function at many distances — some exactly
+        on the radius, some exactly on the inflation radius — and compares every value.
 
         The order of the tests matters too. Distance 0 must be lethal before anything else is
         checked.

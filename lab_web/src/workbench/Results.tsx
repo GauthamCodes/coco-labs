@@ -18,7 +18,7 @@ import { FAMILY_LABEL, label, META, SUCCESS_MEANS, type ExperimentSpec, type Met
 interface Describe { n: number; median: number | null; q1: number | null; q3: number | null; iqr: number | null; min: number | null; max: number | null; timing: boolean }
 interface Group { sweep_index: number; sweep: Record<string, number | string>; algorithm: string; n: number; successes: number; success: { rate: number; low: number; high: number } | null; status: Record<string, number>; metrics: Record<string, Describe> }
 interface Test { n_pairs: number; n_excluded: number; p: number | null; p_holm?: number | null; verdict?: string; reason: string | null; [k: string]: unknown }
-interface Paired { sweep_index: number; a: string; b: string; n_shared: number; success: Test & { a_only: number; b_only: number; risk_difference: number | null }; metrics: Record<string, Test & { median_diff: number | null; hodges_lehmann: number | null; rank_biserial: number | null; n_nonzero: number; method: string | null }> }
+interface Paired { sweep_index: number; a: string; b: string; n_shared: number; success: Test & { a_only: number; b_only: number; risk_difference: number | null }; metrics: Record<string, Test & { median_diff: number | null; hodges_lehmann: number | null; rank_biserial: number | null; n_nonzero: number; n_rounding_ties?: number; method: string | null }> }
 export interface Summary { n_runs: number; n_planned: number; complete: boolean; digest: string; groups: Group[]; paired: Paired[]; scenario_info: Record<string, unknown> }
 
 const PAGE = 50;
@@ -35,7 +35,7 @@ export function ProgressBar({ p, onPause, onResume, onCancel }: { p: Progress; o
   </div>;
 }
 
-export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun }) {
+export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, question }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; question?: string }) {
   const family = spec.family;
   const metrics = META.metrics[family];
   const algos = (plan.spec.algorithms as { id: string; label: string }[]);
@@ -72,7 +72,9 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
     <button className="wb-sort" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (-s.dir as 1 | -1) : 1 }))}>{text}</button></th>;
 
   return <section className="wb-results" aria-label="Results">
-    <h2>{spec.title || 'Experiment'} <small className="wb-muted">· {FAMILY_LABEL[family]} · {records.length} of {plan.n_runs} runs</small></h2>
+    <h2>{question || spec.title || 'Experiment'} <small className="wb-muted">· {FAMILY_LABEL[family]} · {records.length} of {plan.n_runs} runs</small></h2>
+    {/* V5.5 audit D5: a guided question can keep an older stored title so its digest stays comparable */}
+    {question && spec.title && question !== spec.title && <p className="wb-muted" data-testid="wb-stored-title">The export stores this experiment under its earlier title, “{spec.title}”. Changing the title would change its digest, which earlier versions of COCO Lab share.</p>}
     <p className="wb-muted">Success means {SUCCESS_MEANS[family]}. Counts are model outputs (MODEL · kinematic) and need no device; compute time is wall time on this device. Non-integer statistics are shown to 4 significant figures; the export (summary.json) has the exact values.
       {plan.scenario_info.kind === 'sampled' && ` Scenario draws rejected: ${plan.scenario_info.rejected_unreachable} unreachable, ${plan.scenario_info.rejected_separation} too close (reported, not hidden).`}</p>
     {spec.fidelity && <p className="wb-fidelity-chip" data-testid="wb-fidelity-chip" role="note"><b>Fidelity knobs on:</b> {fidelityText(spec.fidelity)} (MODEL; these runs are not comparable with runs without them)</p>}

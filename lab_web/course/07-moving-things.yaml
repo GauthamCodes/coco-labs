@@ -13,8 +13,8 @@ lessons:
     observe:
       text: >-
         Below is a recorded MODEL run: Regulated Pure Pursuit crossing the Depot while forklifts
-        and walkers that do NOT yield move along their lanes. Read the timeline -- speed,
-        clearance and contact -- and find the first contact.
+        and walkers that do NOT yield move along their lanes. Read the timeline — speed,
+        clearance and contact — and find the first contact.
       timeline: m7-failure-contact
     explain:
       diagram: arbiter
@@ -28,8 +28,8 @@ lessons:
         autonomy, a person with a joystick, assists. COCO allows exactly one node to publish to
         the wheels, the cmd_vel arbiter, and it ranks the sources. Teleop preempts every
         autonomous mode. STOP is above both: once pressed, the server refuses drive and goal
-        commands until someone explicitly picks a mode again, so nothing -- not even the mission
-        executive -- can quietly start the wheels after a stop.
+        commands until someone explicitly picks a mode again, so nothing — not even the mission
+        executive — can quietly start the wheels after a stop.
 
         Why so strict? Before the latch, STOP sent a single zero. The wheels stopped in 1.5 ms,
         and then the mission re-asserted its mode and they were moving again at 723 ms.
@@ -40,7 +40,7 @@ lessons:
       text: >-
         On COCO's stack the arbiter is a ROS 2 node (custom_teleop/cmd_vel_arbiter) between
         every command source and the wheels. In Gazebo, a person walking down the path was seen
-        by the LiDAR but had no collision body, so DWB and MPPI "succeeded" with a contact -- the
+        by the LiDAR but had no collision body, so DWB and MPPI "succeeded" with a contact — the
         actor walked into a stopped robot. The Arena's actor is solid. Nobody swerved in either.
       claims: [head-on, actor]
 claims:

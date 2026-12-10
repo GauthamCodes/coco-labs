@@ -22,7 +22,7 @@ terms:
   - {term: Expansion, module: 1, text: "One cell taken off the search queue and examined. Fewer expansions means less work."}
   - {term: Frame, module: 10, text: "A coordinate system positions are measured in, such as map, odom or base_link."}
   - {term: Goal checker, module: 4, text: "The rule that decides the robot has arrived: within a distance and a heading tolerance."}
-  - {term: Grading (exact), module: 0, text: "The course's checks compare numbers from deterministic runs -- path length, expansions, clearance, success -- never the text of your answer."}
+  - {term: Grading (exact), module: 0, text: "The course's checks compare numbers from deterministic runs — path length, expansions, clearance, success — never the text of your answer."}
   - {term: Heuristic, module: 1, text: "A quick guess of how much it will cost to reach the goal from a cell."}
   - {term: Hidden scenarios, module: 1, text: "Check scenarios you do not see in advance, drawn from a seed that includes your file's hash: they change whenever your code changes."}
   - {term: Inflation, module: 2, text: "Adding a cost around every obstacle that falls with distance, so planners keep their distance from walls."}
