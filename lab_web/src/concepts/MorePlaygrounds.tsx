@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useRef, useState, type Dispatch, type PointerEvent, type SetStateAction } from 'react';
-import { Playground, Robot, Room, Slider, Trace, Walls } from './Playground';
+import { Caption, Playground, Robot, Room, Slider, Trace, Walls } from './Playground';
 import { GRID, type Frames, type Inputs, type Point, type Rect } from './model';
 
 type Set<T> = Dispatch<SetStateAction<T>>;
@@ -60,9 +60,9 @@ function MapDemo({ options, set, data, ready }: {
         {step === (data?.scans.length ?? 0) - 1 ? 'Clear the scans' : 'Add a scan'}
       </button> : <Slider label="Buffer around obstacles" value={options.inflation} min={.25} max={2} step={.25}
         display={`${options.inflation} m`} set={inflation => set({ ...options, inflation })} />}
-      <p data-testid="concept-caption">{grid && (showMap
+      <Caption>{grid && (showMap
         ? `After ${step} scans, the robot has seen ${grid.filter(v => v !== 255).length} of ${grid.length} squares.`
-        : `${grid.filter(v => v > 0).length} squares add a cost in this view. Each square is half a metre wide.`)}</p>
+        : `${grid.filter(v => v > 0).length} squares add a cost in this view. Each square is half a metre wide.`)}</Caption>
       <details><summary>Advanced</summary>
         <label>Map view<select value={layer} onChange={event => setLayer(event.target.value as typeof layer)}>
           <option value="scan">From scans</option><option value="combined">Full costmap</option><option value="static">Walls</option>
@@ -113,12 +113,12 @@ function ControlDemo({ o, set, data, ready }: {
       <label>Steering method<select value={o.mode} onChange={event => set({ ...o, mode: event.target.value as typeof o.mode })}>
         <option value="rpp">Pure Pursuit</option><option value="dwa">Dynamic Window (DWA)</option><option value="pid">Position control (PID)</option>
       </select></label>
-      <p data-testid="concept-caption">{data && ready && (data.mode === 'pid'
+      <Caption>{data && ready && (data.mode === 'pid'
         ? `This test mass overshot the one-metre target by ${data.overshoot.toFixed(2)} m.`
         : data.mode === 'dwa'
           ? `The robot tried ${data.total} moves. ${data.total - data.valid} were unsafe in this model.`
           : data.target ? `The robot aims ${Math.hypot(data.target[0] - data.pose[0], data.target[1] - data.pose[1]).toFixed(2)} m ahead. ${data.valid ? 'It follows the green arc.' : 'It stops because the arc is blocked.'}`
-            : 'The robot has no point to aim at.')}</p>
+            : 'The robot has no point to aim at.')}</Caption>
       <details key={o.mode} open={o.mode === 'rpp' || o.mode === 'pid'}><summary>Advanced</summary>
         {o.mode === 'rpp' && <Slider label="Look ahead" value={o.lookahead} min={.25} max={1.5} step={.05}
           display={`${o.lookahead} m`} set={lookahead => set({ ...o, lookahead })} />}

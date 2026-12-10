@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useRef, useState, type Dispatch, type CSSProperties, type ReactNode, type SetStateAction } from 'react';
-import { Playground, Robot, Room, Slider, Trace, Walls } from './Playground';
+import { Caption, Playground, Robot, Room, Slider, Trace, Walls } from './Playground';
 import { GRID, type Frames, type Inputs, type Pose } from './model';
 
 type Set<T> = Dispatch<SetStateAction<T>>;
@@ -26,9 +26,9 @@ function ExploreDemo({ options, set, data, ready }: {
       <button className="wb-primary" type="button" disabled={!ready || !data} onClick={() => setStep(n => final ? 0 : n + 1)}>
         {final && data ? 'Start exploring again' : 'Explore the next spot'}
       </button>
-      <p data-testid="concept-caption">{frame && <>{frame.cells.filter(v => v !== 255).length} of {frame.cells.length} squares scanned.
+      <Caption>{frame && <>{frame.cells.filter(v => v !== 255).length} of {frame.cells.length} squares scanned.
         {frame.blocked ? ' The route is blocked in the room.' : !frame.path.length ? ' The robot found no reachable edge to explore.'
-          : final ? ' This run reached its scan limit.' : ' The next route ends beside unknown space.'}</>}</p>
+          : final ? ' This run reached its scan limit.' : ' The next route ends beside unknown space.'}</>}</Caption>
       <details><summary>Advanced</summary>
         <Slider label="Laser range" value={options.range} min={1.25} max={3.5} step={.25}
           display={`${options.range} m`} set={range => { setStep(0); set({ ...options, range }); }} />
@@ -68,8 +68,8 @@ export function GraspingPlayground() {
       <label>Object<select aria-label="Object" value={o.item} onChange={e => set({ ...o, item: e.target.value as typeof o.item })}>
         {Object.entries(ITEM_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select></label>
-      <p data-testid="concept-caption">{ready && d && (d.reasons.length ? d.reasons.map(reason => REASONS[reason]).join(' ')
-        : 'The object fits in the window, the arm can reach it, and the magnet can hold it.')}</p>
+      <Caption>{ready && d && (d.reasons.length ? d.reasons.map(reason => REASONS[reason]).join(' ')
+        : 'The object fits in the window, the arm can reach it, and the magnet can hold it.')}</Caption>
       <details><summary>Advanced</summary>
         <Slider label="Move the object forward or back" value={o.offset} min={-20} max={20} step={1}
           display={`${o.offset} mm from the window centre`} set={offset => set({ ...o, offset })} />
@@ -159,8 +159,8 @@ function DynamicDemo({ options, set, data, ready }: {
         <option value="none">Keep to the original route</option>
       </select></label>
       <button className="wb-primary" type="button" disabled={!ready || !data} onClick={timeline.start}>{timeline.active ? 'Pause the run' : 'Watch the run'}</button>
-      <p data-testid="concept-caption">{ready && latest && `The full run had ${latest.contacts} ticks with contact, ${latest.holds} ticks with a forklift stopped and ${latest.replans} ${latest.replans === 1 ? 'new route' : 'new routes'}.`}
-        {timeline.active && frame && (frame.waiting ? ' The robot is waiting.' : frame.forklifts.some(f => f.held) ? ' A forklift is holding for the robot.' : ' The robot is clear to move.')}</p>
+      <Caption>{ready && latest && `The full run had ${latest.contacts} ticks with contact, ${latest.holds} ticks with a forklift stopped and ${latest.replans} ${latest.replans === 1 ? 'new route' : 'new routes'}.`}
+        {timeline.active && frame && (frame.waiting ? ' The robot is waiting.' : frame.forklifts.some(f => f.held) ? ' A forklift is holding for the robot.' : ' The robot is clear to move.')}</Caption>
       <details><summary>Advanced</summary>
         <label>Starting route<select value={options.scene} onChange={e => set({ ...options, scene: e.target.value as typeof options.scene })}>
           <option value="lane">Along the lane</option><option value="crossing">Across the lane</option>
@@ -202,9 +202,9 @@ function FleetDemo({ options, set, data, ready }: {
         <option value="independent">Plan alone</option><option value="prioritised">Plan in order</option><option value="cbs">Plan around conflicts (CBS)</option>
       </select></label>
       <button className="wb-primary" type="button" disabled={!ready || !data} onClick={timeline.start}>{timeline.active ? 'Pause the robots' : 'Watch the robots'}</button>
-      <p data-testid="concept-caption">{ready && data && (data.status === 'deadlock'
+      <Caption>{ready && data && (data.status === 'deadlock'
         ? `${data.deadlocked} robots got stuck waiting for one another. Try planning around conflicts.`
-        : data.status === 'succeeded' ? 'Every robot reached its goal.' : `The robots did not all reach their goals. Model result: ${data.status}.`)}</p>
+        : data.status === 'succeeded' ? 'Every robot reached its goal.' : `The robots did not all reach their goals. Model result: ${data.status}.`)}</Caption>
       <details><summary>Advanced</summary>
         <Slider label="Number of robots" value={options.count} min={2} max={4} step={1}
           display={String(options.count)} set={count => set({ ...options, count })} />

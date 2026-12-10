@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { Children, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { conceptPath } from '../publicPages';
 import { GlossaryText } from '../shell/GlossaryText';
 import { CONCEPTS } from './content';
@@ -86,6 +86,16 @@ export function Robot({ pose: [x, y, heading], color }: { pose: Pose; color: str
   </g>;
 }
 
+/**
+ * V5.5: the caption paints with the page. Before the model's first result it says the model is
+ * starting; the result then changes its words in place. Painting it only after Pyodide made the
+ * caption the page's largest late element (7.4 s LCP on the emulated phone).
+ */
+export function Caption({ children }: { children?: ReactNode }) {
+  const said = Children.toArray(children).length > 0;
+  return <p data-testid="concept-caption">{said ? children : 'The model is starting. This sentence will describe what it shows.'}</p>;
+}
+
 export function Trace({ points, color }: { points: (Pose | Point)[]; color: string }) {
   return <polyline points={points.map(([x, y]) => `${x},${y}`).join(' ')} className={`concept-trace ${color}`} />;
 }
@@ -106,10 +116,10 @@ export function MotionPlayground() {
     </div>
     <div className="concept-controls">
       <Slider label="Right wheel speed" value={o.right} min={-6} max={6} step={0.25} display={`${o.right} rad/s`} set={right => set({ ...o, right })} />
-      <p data-testid="concept-caption">{d && (Math.abs(d.turn) < 0.001
+      <Caption>{d && (Math.abs(d.turn) < 0.001
         ? `Both wheels match, so the robot ${d.speed === 0 ? 'stays still' : 'goes straight'}.`
         : `The wheel speeds differ, so the robot turns ${d.turn > 0 ? 'left' : 'right'}.`)}
-        {d && ` After six seconds, the wheel estimate is ${two(d.error)} m from the robot.`}</p>
+        {d && ` After six seconds, the wheel estimate is ${two(d.error)} m from the robot.`}</Caption>
       <details><summary>Advanced</summary>
         <Slider label="Left wheel speed" value={o.left} min={-6} max={6} step={0.25} display={`${o.left} rad/s`} set={left => set({ ...o, left })} />
         <Slider label="Noise in wheel readings" value={o.drift} min={0} max={0.1} step={0.005} display={String(o.drift)} set={drift => set({ ...o, drift })} />
@@ -135,7 +145,7 @@ export function SensingPlayground() {
       </div>
       <div className="concept-controls">
         <Slider label="Turn the laser" value={o.heading} min={-180} max={180} step={5} display={`${o.heading}°`} set={heading => set({ ...o, heading })} />
-        <p data-testid="concept-caption">{d && `${hits} of ${d.angles.length} beams report a hit. A beam can miss when its target is out of range or its reading gets dropped.`}</p>
+        <Caption>{d && `${hits} of ${d.angles.length} beams report a hit. A beam can miss when its target is out of range or its reading gets dropped.`}</Caption>
         <details><summary>Advanced</summary>
           <Slider label="Maximum range" value={o.range} min={1} max={10} step={0.25} display={`${o.range} m`} set={range => set({ ...o, range })} />
           <Slider label="Distance noise" value={o.noise} min={0} max={0.5} step={0.025} display={`${o.noise} m`} set={noise => set({ ...o, noise })} />
@@ -236,9 +246,9 @@ function PlanDemo({ o, set, d, ready }: {
       <label>Search method<select value={o.algorithm} onChange={e => set({ ...o, algorithm: e.target.value as typeof o.algorithm })}>
         {Object.entries(ALGOS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
-      <p data-testid="concept-caption">{d && ready && (d.length !== null
+      <Caption>{d && ready && (d.length !== null
         ? `${ALGOS[o.algorithm]} ${o.algorithm === 'rrt' ? 'added' : 'checked'} ${d.visited.length} places. Route cost: ${two(d.length)} grid units.`
-        : d.limited ? 'RRT reached its sampling limit without finding a route.' : 'This search found no route.')}</p>
+        : d.limited ? 'RRT reached its sampling limit without finding a route.' : 'This search found no route.')}</Caption>
       <details><summary>Advanced</summary>
         <label>Map tool<select value={edit} onChange={e => setEdit(e.target.value as Edit)}>
           <option value="draw">Draw walls</option><option value="erase">Erase walls</option><option value="goal">Move the goal</option>
@@ -279,10 +289,10 @@ function LocDemo({ o, set, d, ready }: {
       <button className="wb-primary" type="button" disabled={!ready || !d} onClick={() => setIndex(i => (i + 1) % (d?.frames.length ?? 1))}>
         {index === (d?.frames.length ?? 0) - 1 ? 'Start the scans again' : 'Take the next scan'}
       </button>
-      <p data-testid="concept-caption">{frame && (
+      <Caption>{frame && (
         index === 0 ? 'Before the first scan, the particle filter has a set of possible starting positions.'
           : `${d?.jump === index ? 'The robot was moved. Its wheels did not turn. ' : ''}Scan ${index}. Position error: particle filter ${two(frame.mclError!)} m, Kalman filter ${two(frame.ekfError)} m.`
-      )}</p>
+      )}</Caption>
       <details><summary>Advanced</summary>
         <label>Starting guesses<select value={o.start} onChange={e => { setIndex(0); set({ ...o, start: e.target.value as typeof o.start }); }}>
           <option value="spread">Across the room</option><option value="nearby">Near the start</option>
