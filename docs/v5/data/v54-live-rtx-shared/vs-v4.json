@@ -1,0 +1,127 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+  "pass": false,
+  "rows": [
+    {
+      "profile": "desktop",
+      "intent": "play",
+      "v4Seconds": 4.011,
+      "v4Clicks": 2,
+      "pass": false,
+      "v5Seconds": 6.975,
+      "v5Clicks": 2,
+      "changePct": 73.9
+    },
+    {
+      "profile": "desktop",
+      "intent": "learn",
+      "v4Seconds": 1.334,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 1.29,
+      "v5Clicks": 2,
+      "changePct": -3.3
+    },
+    {
+      "profile": "desktop",
+      "intent": "research",
+      "v4Seconds": 48.797,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 47.855,
+      "v5Clicks": 2,
+      "changePct": -1.93
+    },
+    {
+      "profile": "desktop",
+      "intent": "develop",
+      "v4Seconds": 2.812,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 2.46,
+      "v5Clicks": 2,
+      "changePct": -12.52
+    },
+    {
+      "profile": "landscape",
+      "intent": "play",
+      "v4Seconds": 3.562,
+      "v4Clicks": 2,
+      "pass": false,
+      "v5Seconds": 6.949,
+      "v5Clicks": 2,
+      "changePct": 95.09
+    },
+    {
+      "profile": "landscape",
+      "intent": "learn",
+      "v4Seconds": 1.478,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 1.378,
+      "v5Clicks": 2,
+      "changePct": -6.77
+    },
+    {
+      "profile": "landscape",
+      "intent": "research",
+      "v4Seconds": 77.548,
+      "v4Clicks": 3,
+      "pass": true,
+      "v5Seconds": 83.37,
+      "v5Clicks": 3,
+      "changePct": 7.51
+    },
+    {
+      "profile": "landscape",
+      "intent": "develop",
+      "v4Seconds": 2.271,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 1.17,
+      "v5Clicks": 2,
+      "changePct": -48.48
+    },
+    {
+      "profile": "portrait",
+      "intent": "play",
+      "v4Seconds": 4.505,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 4.624,
+      "v5Clicks": 2,
+      "changePct": 2.64
+    },
+    {
+      "profile": "portrait",
+      "intent": "learn",
+      "v4Seconds": 1.282,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 0.578,
+      "v5Clicks": 2,
+      "changePct": -54.91
+    },
+    {
+      "profile": "portrait",
+      "intent": "research",
+      "v4Seconds": 78.563,
+      "v4Clicks": 3,
+      "pass": true,
+      "v5Seconds": 79.163,
+      "v5Clicks": 3,
+      "changePct": 0.76
+    },
+    {
+      "profile": "portrait",
+      "intent": "develop",
+      "v4Seconds": 1.583,
+      "v4Clicks": 2,
+      "pass": true,
+      "v5Seconds": 1.517,
+      "v5Clicks": 2,
+      "changePct": -4.17
+    }
+  ]
+}

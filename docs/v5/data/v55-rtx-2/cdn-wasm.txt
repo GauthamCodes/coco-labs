@@ -1,0 +1,15 @@
+Pyodide WASM delivery from GitHub Pages, 2026-12-10 evening (IST), laptop on home broadband.
+sha256 of generated/pyodide/pyodide.asm.wasm, first 16 hex: cc36e3cab04fdfc9 in the V4 build (v4-release dist) and on the live site. The bytes are identical.
+
+curl --compressed on the exact URL the app requests (no query string):
+gzip  3582449B 9.107821s cache-control: max-age=600 age: 165 x-served-by: cache-bom-vanm7210065-BOM x-cache: HIT
+gzip  3582449B 4.817485s cache-control: max-age=600 age: 174 x-served-by: cache-bom-vanm7210074-BOM x-cache: HIT
+gzip  3582449B 0.434154s cache-control: max-age=600 age: 179 x-served-by: cache-bom-vanm7210090-BOM x-cache: HIT
+Identity encoding:
+ident 9598218B 38.421893s age: 0 x-cache: MISS
+ident 9598218B 4.127923s age: 38 x-cache: HIT
+
+Chromium main-thread fetch and compile (G1_GPU=nvidia, three fresh contexts, cache: no-store):
+0 {"status":200,"enc":"gzip","type":"application/wasm","bytes":9598218,"headersMs":26,"bodyMs":7806,"compileMs":10}
+1 {"status":200,"enc":"gzip","type":"application/wasm","bytes":9598218,"headersMs":45,"bodyMs":2521,"compileMs":10}
+2 {"status":200,"enc":"gzip","type":"application/wasm","bytes":9598218,"headersMs":31,"bodyMs":8941,"compileMs":11}

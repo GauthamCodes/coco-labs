@@ -84,6 +84,8 @@ for (const profile of ['desktop', 'phone-landscape']) {
       await page.waitForFunction(() => window.cocoVitals.values.LCP !== undefined, null, { timeout: 30000 });
       await page.evaluate(() => { window.cocoVitals.phase = performance.now(); });
       await journey.action(page);
+      // V5.5: the Event Timing entry can arrive after a fixed short wait; give it up to 5 s.
+      await page.waitForFunction(() => window.cocoVitals.values.INP !== undefined, null, { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(650);
       const metrics = await page.evaluate(() => window.cocoVitals);
       const { LCP: lcp = null, INP: inp = null, CLS: cls = null } = metrics.values;

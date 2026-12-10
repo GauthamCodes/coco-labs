@@ -1,0 +1,32 @@
+Local A/B of the Play loading screen and start, 2026-12-10 (before the reboot), on the laptop.
+V4 build: ~/coco_labs_ws/worktrees/v4-release/lab_web/dist (cache-manifest 74391122198c; v4/results 96a93369, which contains v4.0.0 af0488d3).
+V5.4 build: ~/coco_labs_ws/worktrees/v5-production/lab_web/dist (cache-manifest 7814d01a1647).
+Both builds were served from 127.0.0.1 under /coco-labs/ by python3 -m http.server. Each run used a fresh desktop context at 1280x900 and recorded requestAnimationFrame intervals.
+Diagnostic script: play_fps.mjs (home, then intent-play; wait for PLAY enabled; click; wait for the objective HUD).
+
+--use-angle=gl (the launch in intent_paths.mjs and vitals.mjs at the time), installed libraries 580.196.07 under loaded driver 580.178.04:
+== V4 (port 8704)
+renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+enabled 20.58 clicked 29.16 hud 32.34
+before enabled (-3s): 2 frames, median 1083.4 ms, max 1083 ms
+enabled→clicked: 9 frames, median 1083.3 ms, max 1100 ms
+clicked→hud: 3 frames, median 1033.2 ms, max 1033 ms
+== V5.4 (port 8705)
+renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+enabled 13.68 clicked 23.97 hud 27.37
+before enabled (-3s): 3 frames, median 916.6 ms, max 917 ms
+enabled→clicked: 10 frames, median 1116.6 ms, max 1383 ms
+clicked→hud: 3 frames, median 1083.3 ms, max 1083 ms
+
+--use-angle=gl-egl (tools/g1/gpu.mjs G1_GPU=nvidia) with matching 580.178.04 user-space libraries from ../.v4-ops/v5-nvidia-env.sh:
+== V4 (port 8704)
+renderer: ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+enabled 3.13 clicked 3.19 hud 3.19
+before enabled (-3s): 133 frames, median 16.7 ms, max 317 ms
+== V5.4 (port 8705)
+renderer: ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+enabled 3.03 clicked 3.09 hud 3.09
+before enabled (-3s): 128 frames, median 16.7 ms, max 350 ms
+
+dpkg.log: 2026-12-08 06:06:28/29 upgrade libnvidia-gl-580 580.178.04 -> 580.196.07; /proc/driver/nvidia/version stayed 580.178.04 until the 2026-12-10 reboot.
+After the reboot, both G1_GPU=nvidia (gl-egl, OpenGL ES 3.2) and the old --use-angle=gl launch (OpenGL 4.5.0) rendered on the RTX 4050.

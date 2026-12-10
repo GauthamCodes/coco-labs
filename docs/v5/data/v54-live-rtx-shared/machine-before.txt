@@ -1,0 +1,6 @@
+2026-12-10T20:01:55+05:30
+AC 1
+Power balanced (was performance)
+NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07
+kernel module 580.196.07
+G1_GPU=nvidia

@@ -27,6 +27,12 @@ try {
       if (intentFilter && intentFilter !== intent) continue;
       const ctx = await browser.newContext(opts);
       const p = await ctx.newPage();
+      // V5.5: the Pyodide WASM (3.5 MB gzip, the same bytes in V4 and V5) comes from the Pages CDN,
+      // whose edge served it in 0.43-9.1 s on cache hits within minutes. Record its download with
+      // each goal, so a goal's time can be read with and without the network's share.
+      const wasm = {};
+      ctx.on('request', r => { if (r.url().endsWith('/pyodide.asm.wasm')) wasm.start ??= performance.now(); });
+      ctx.on('requestfinished', r => { if (r.url().endsWith('/pyodide.asm.wasm')) wasm.end ??= performance.now(); });
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
       const record = { site, version, size, intent, browser: browser.version(), gpu: audit.gpu, machine: audit.machine, started: new Date().toISOString(), actions: [], errors };
@@ -89,6 +95,7 @@ try {
           record.goal = 'Download the starter ROS 2 package';
         }
         record.seconds = +(0.001 * (performance.now() - start)).toFixed(3);
+        if (wasm.start !== undefined && wasm.end !== undefined) record.wasm_download_seconds = +(0.001 * (wasm.end - wasm.start)).toFixed(3);
         record.clicks_or_selections = record.actions.length;
         record.renderer = await checkedRenderer(p);
         record.machine = machine();  // per goal: other programs can load the GPU mid-run
