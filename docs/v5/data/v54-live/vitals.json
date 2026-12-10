@@ -1,0 +1,139 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "profile": "AC. Both profiles 170 ms and 9/1.5 Mbps. Phone CPU 4×.",
+  "method": "Lab navigation and synthetic interactions. INP is the measured scripted journey, not field data.",
+  "results": [
+    {
+      "area": "home",
+      "profile": "desktop",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1600,
+      "inpMs": 16,
+      "cls": 0.0018545129776000979,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "play",
+      "profile": "desktop",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1728,
+      "inpMs": 240,
+      "cls": 0.010074717542860243,
+      "longestTaskMs": 184,
+      "pass": false
+    },
+    {
+      "area": "concepts",
+      "profile": "desktop",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1016,
+      "inpMs": 24,
+      "cls": 0.012604130045572917,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "learn",
+      "profile": "desktop",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1600,
+      "inpMs": 16,
+      "cls": 0.00008470018174913194,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "research",
+      "profile": "desktop",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1204,
+      "inpMs": null,
+      "cls": 0.005008037651909722,
+      "longestTaskMs": 0,
+      "pass": false
+    },
+    {
+      "area": "connect",
+      "profile": "desktop",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1244,
+      "inpMs": 8,
+      "cls": 0,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "home",
+      "profile": "phone-landscape",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1404,
+      "inpMs": 16,
+      "cls": 0.0022211060301063935,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "play",
+      "profile": "phone-landscape",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1224,
+      "inpMs": 216,
+      "cls": 0.022706034451393547,
+      "longestTaskMs": 185,
+      "pass": false
+    },
+    {
+      "area": "concepts",
+      "profile": "phone-landscape",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 7360,
+      "inpMs": 8,
+      "cls": 0.006487242441874118,
+      "longestTaskMs": 0,
+      "pass": false
+    },
+    {
+      "area": "learn",
+      "profile": "phone-landscape",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1216,
+      "inpMs": 16,
+      "cls": 0.0002922434753970801,
+      "longestTaskMs": 0,
+      "pass": true
+    },
+    {
+      "area": "research",
+      "profile": "phone-landscape",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 1028,
+      "inpMs": null,
+      "cls": 0.0007315089442497711,
+      "longestTaskMs": 0,
+      "pass": false
+    },
+    {
+      "area": "connect",
+      "profile": "phone-landscape",
+      "build": "b107a577b76af203bf6cfc79712f96e40837a7bb7aa987572a20bed85900bca8",
+      "browser": "156.0.8078.4",
+      "lcpMs": 952,
+      "inpMs": 16,
+      "cls": 0,
+      "longestTaskMs": 0,
+      "pass": true
+    }
+  ]
+}
