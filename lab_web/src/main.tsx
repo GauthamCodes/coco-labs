@@ -117,9 +117,5 @@ document.addEventListener('click', event => {
   event.preventDefault(); navigate(url.pathname + url.search + url.hash);
 });
 initUpdates();
-registerStaticCache(() => {
-  const params = entryRoute(window.location);
-  const view = params.get('view');
-  return view !== 'workbench' && (view !== 'play' || !params.has('game'));
-});
+registerStaticCache();
 show();

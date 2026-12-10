@@ -1,7 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useState } from 'react';
-import { startOfflineCache } from '../offline/register';
 
 interface InstallEvent extends Event {
   prompt(): Promise<{ outcome: string }>;
@@ -21,7 +20,6 @@ export function InstallApp() {
   if (installed) return null;
   return <>
     <button type="button" aria-expanded={help} onClick={() => {
-      startOfflineCache();
       if (prompt) {
         setPrompt(null);
         void prompt.prompt().then(({ outcome }) => { if (outcome === 'accepted') setInstalled(true); })
