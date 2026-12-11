@@ -148,7 +148,7 @@ Every first "aha" came in under 60 s, and the auditor found no P0 defects. Fixes
 
 V5's own part of each journey fits inside V4's whole time. Its WASM downloads took 1.9–4.8 s, and V4's single sample did not record its own, so these rows are **UNRESOLVED**, not V5 regressions.
 
-The **Studio starter** journey involves no WASM. It is consistently 0.4–0.6 s slower: 1.55–1.69 s against 1.07–1.18 s. The extra time is in the first click from the redesigned home. That home blocks rendering on `help.css` and then loads a second wave of 8 lazy chunks, so more CDN files sit on its critical path. **This is a measured V5.3 regression**, and the next fix candidate is to preload the home's chunks and stop `help.css` blocking the first paint.
+The **Studio starter** journey involves no WASM. It is consistently 0.4–0.6 s slower: 1.55–1.69 s against 1.07–1.18 s. The extra time is in the first click from the redesigned home. That home blocks rendering on `help.css` and then loads a second wave of 8 lazy chunks, so more CDN files sit on its critical path. **This is a measured V5.3 regression.** The V5.7 fix preloads the home's lazy chunks from the root `index.html`, using a Vite post-hook built from the bundle graph, and the public pages leave them out. A local A/B on the same build at 170 ms latency took a clickable home from 1.473 s to 0.971 s on desktop and from 1.517 s to 1.018 s on the emulated phone ([A/B](data/v57-preview/home-preload-ab.txt)). The live effect is measured after the deploy.
 
 Opening a lesson straight from the Course list takes about 0.2 s more than in V4. That is V5.1's deliberate trade: the Learn page renders from a 3 KB preview and loads the 229 KB course afterwards, which took the desktop Learn first goal from 1.194 s to 0.640 s.
 
