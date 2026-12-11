@@ -49,3 +49,13 @@
 .help-dialog textarea { display:block; width:100%; resize:vertical; color:var(--fg); background:var(--bg); border:1px solid var(--line); padding:.45rem; font:inherit; }
 .skip-content { position: fixed; z-index: 99; inset: 8px auto auto 8px; transform: translateY(calc(-100% - 12px)); padding: .65rem .9rem; border-radius: var(--radius-sm); color: var(--fg); background: var(--panel2); }
 .skip-content:focus { transform: none; }
+
+/* QA 2026-12-12: on a phone the five modes (and Learn's sub-nav) sit on ONE row that scrolls sideways, instead of
+   wrapping to two or three rows that pushed the page ~340 px down on a 915 px screen. The fade says there is more. */
+@media (max-width: 680px) {
+  header.mode-head > nav.modes, .night-workspace-header header.mode-head nav.modes {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; white-space: nowrap;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  header.mode-head > nav.modes::-webkit-scrollbar { display: none; }
+  header.mode-head > nav.modes a { flex: 0 0 auto; }
+}

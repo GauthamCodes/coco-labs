@@ -49,7 +49,10 @@ export function ModeNav({ current, evidence }: { current: ModeId; evidence?: Evi
   return (
     <header className="mode-head" data-testid="mode-head">
       <a className="brand" href={BASE}>COCO Lab</a>
-      <nav className="modes" aria-label="Modes">
+      <nav className="modes" aria-label="Modes" ref={(el) => {   // QA 2026-12-12: on a phone the row scrolls; show the current mode
+        const cur = el?.querySelector<HTMLElement>('[aria-current=page]');
+        if (el && cur && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, cur.offsetLeft - el.offsetLeft - 24);
+      }}>
         {MODES.map((m) => (
           <a key={m.id} href={`${BASE}${m.href}`} data-testid={`mode-${m.id}`}
             aria-current={m.id === mode ? 'page' : undefined}>{m.label}</a>

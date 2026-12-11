@@ -687,8 +687,11 @@ export function PlayGame(p: PlayProps) {
     const L = liveSrc.current;
     if (!L) { s.current?.drive(f, t); return; }
     const lim = (s.current?.world?.limits ?? {}) as Record<string, number>;
-    L.drive(f * (lim.teleop_linear ?? 0.5), t * (lim.teleop_angular ?? 1.2));
+    const sent = L.drive(f * (lim.teleop_linear ?? 0.5), t * (lim.teleop_angular ?? 1.2));
+    // STOP latched in Gazebo (yours, or the gateway's when the last driver left): say how to release, at most every 4 s
+    if (!sent && (f || t) && performance.now() - stopHint.current > 4000) { stopHint.current = performance.now(); say('STOP is on in Gazebo: hold STOP to release it, then drive (LIVE)'); }
   };
+  const stopHint = useRef(-1e9);
   const lastKeys = useRef('');
   const applyHeld = () => {
     const h = held.current, ss = s.current;

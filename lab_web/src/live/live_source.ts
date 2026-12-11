@@ -123,11 +123,16 @@ export class LiveSource {
    * picks teleop first, the explicit manual choice the gateway expects.
    */
   drive(linear: number, angular: number) {
+    // QA 2026-12-12: STOP wins over teleop. While the gateway reports STOP latched, drive input is ignored, as the
+    // browser model's session ignores it: the set_mode teleop below would otherwise RELEASE the latch (choosing a
+    // mode is what releases it), so a drive key silently undid STOP. Releasing is release(): hold STOP.
+    if (this.latched) { this.held = [0, 0]; return false; }
     const was = this.held;
     this.held = [linear, angular];
     const moving = linear !== 0 || angular !== 0;
     if (moving && !was[0] && !was[1] && this.state.telemetry?.platform.arbiter.mode !== 'teleop') this.control.send({ type: 'set_mode', mode: 'teleop' });
     if (moving || was[0] || was[1]) this.control.send({ type: 'drive', linear, angular });
+    return true;
   }
   stop() { this.held = [0, 0]; this.control.send({ type: 'stop' }); }
   /** Picking a mode is what releases a latched STOP (coco_web stop_latch). */

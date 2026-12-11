@@ -4,8 +4,11 @@
 /**
  * G1.3: the floating joystick (PUBG-style). It appears where the left thumb
  * lands anywhere in the left half below the top quarter, rests as a ghost at
- * bottom-left, travels 60 px with an 8 % dead zone. Dragging past the ring
- * "nudges" the base along, so the thumb never runs off its stick.
+ * bottom-left, travels 60 px (scaled with the HUD, --g1-s) with an 8 % dead zone.
+ * QA 2026-12-12: the base stays where the thumb landed. Dragging past the ring
+ * clamps the knob at the ring's edge (full deflection) instead of sliding the
+ * whole stick along after the thumb, which made it wander across the screen.
+ * Losing the pointer or the window always stops the robot.
  *
  * It reports (forward, turn) in [-1, 1]; the session scales them to the
  * robot's real limits (it turns in place, never strafes).
@@ -15,23 +18,41 @@ import { useEffect, useRef, useState } from 'react';
 
 export const JOY = { size: 130, travel: 60, dead: 0.08 };
 
+/**
+ * QA 2026-12-12: the thumb's offset from the base -> the knob's offset (clamped to the ring; the base never moves)
+ * and the command (forward up, turn left positive), with the dead zone rescaled so full deflection is exactly 1.
+ */
+export function stickVector(dx: number, dy: number, travel: number = JOY.travel, dead: number = JOY.dead) {
+  const d = Math.hypot(dx, dy);
+  const knob: [number, number] = d > travel ? [(dx * travel) / d, (dy * travel) / d] : [dx, dy];
+  const m = Math.min(d, travel) / travel;
+  if (m < dead) return { knob, forward: 0, turn: 0 };
+  const k = Math.min(1, (m - dead) / (1 - dead)) / m;
+  const c = (v: number) => Math.max(-1, Math.min(1, v));
+  return { knob, forward: c((-knob[1] / travel) * k) + 0, turn: c((-knob[0] / travel) * k) + 0 };
+}
+
 export function FloatJoystick({ onChange, enabled, hint }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string }) {
   const zone = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<{ id: number; bx: number; by: number; kx: number; ky: number } | null>(null);
   const s = useRef(state);
   s.current = state;
-  const emit = (dx: number, dy: number) => {
-    const m = Math.hypot(dx, dy) / JOY.travel;
-    if (m < JOY.dead) { onChange(0, 0); return; }
-    const k = Math.min(1, (m - JOY.dead) / (1 - JOY.dead)) / m;
-    onChange(Math.max(-1, Math.min(1, (-dy / JOY.travel) * k)), Math.max(-1, Math.min(1, (-dx / JOY.travel) * k)));
-  };
+  const travel = useRef(JOY.travel);
+  const release = () => { if (!s.current) return; setState(null); onChange(0, 0); };
+  useEffect(() => {   // a blurred tab or window never keeps driving
+    const stop = () => release();
+    window.addEventListener('blur', stop);
+    document.addEventListener('visibilitychange', stop);
+    return () => { window.removeEventListener('blur', stop); document.removeEventListener('visibilitychange', stop); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!enabled && s.current) { setState(null); onChange(0, 0); } }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
   const down = (e: React.PointerEvent) => {
     if (!enabled || s.current) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const r = zone.current!.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
+    const scale = parseFloat(getComputedStyle(zone.current!).getPropertyValue('--g1-s')) || 1;
+    travel.current = JOY.travel * scale;   // the knob's reach matches the ring as drawn
     zone.current!.setPointerCapture(e.pointerId);
     setState({ id: e.pointerId, bx: x, by: y, kx: x, ky: y });
     e.preventDefault();
@@ -40,21 +61,18 @@ export function FloatJoystick({ onChange, enabled, hint }: { onChange: (forward:
     const st = s.current;
     if (!st || e.pointerId !== st.id) return;
     const r = zone.current!.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    let bx = st.bx, by = st.by;
-    const dx = x - bx, dy = y - by, d = Math.hypot(dx, dy);
-    if (d > JOY.travel) { bx += (dx / d) * (d - JOY.travel); by += (dy / d) * (d - JOY.travel); } // nudge the base along
-    setState({ ...st, bx, by, kx: x, ky: y });
-    emit(x - bx, y - by);
+    const v = stickVector(e.clientX - r.left - st.bx, e.clientY - r.top - st.by, travel.current);   // the base stays put; the knob stops at the ring
+    setState({ ...st, kx: st.bx + v.knob[0], ky: st.by + v.knob[1] });
+    onChange(v.forward, v.turn);
   };
   const up = (e: React.PointerEvent) => {
     const st = s.current;
     if (!st || e.pointerId !== st.id) return;
-    setState(null);
-    onChange(0, 0);
+    release();
   };
   return <div ref={zone} className="g1-joyzone" data-testid="joystick-zone" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-    role="application" aria-label="Drive: drag anywhere on the left half">
+    onLostPointerCapture={up}
+    role="application" aria-label="Drive: drag the stick (on a touch screen, anywhere on the left half; with a keyboard, WASD or the arrows)">
     {state
       ? <div className="g1-joy is-active" style={{ left: state.bx, top: state.by }}><i style={{ transform: `translate(${state.kx - state.bx}px, ${state.ky - state.by}px)` }} /></div>
       : <div className="g1-joy is-ghost">{hint && <span className="g1-joy-hint">{hint}</span>}<i /></div>}

@@ -1,0 +1,592 @@
+[
+ {
+  "view": "(home)",
+  "size": "phone",
+  "s": "2.4",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "button[ROS 2] 63x24"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "COCO Lab",
+  "h1": "Find out how robots work.",
+  "errs": []
+ },
+ {
+  "view": "?view=play",
+  "size": "phone",
+  "s": "2.5",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "a[Free Drive] 86x24"
+  ],
+  "minFont": 9,
+  "wide": [],
+  "title": "Play · COCO Lab",
+  "h1": "Choose a game",
+  "errs": []
+ },
+ {
+  "view": "?view=concepts",
+  "size": "phone",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "Explore robotics concepts · COCO Lab",
+  "h1": "Explore robotics concepts",
+  "errs": []
+ },
+ {
+  "view": "?view=learnhome",
+  "size": "phone",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "button[ROS 2] 63x24"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "COCO Lab",
+  "h1": "Find out how robots work.",
+  "errs": []
+ },
+ {
+  "view": "?view=learn",
+  "size": "phone",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 11,
+  "wide": [],
+  "title": "Learn · COCO Lab",
+  "h1": "Learn how robots navigate.",
+  "errs": []
+ },
+ {
+  "view": "?view=workbench",
+  "size": "phone",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 14,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "input[] 19x20",
+   "input[] 20x20",
+   "input[] 20x20",
+   "input[] 20x20",
+   "input[] 20x20"
+  ],
+  "minFont": 13,
+  "wide": [],
+  "title": "Experiments · COCO Lab",
+  "h1": "What do you want to test?",
+  "errs": []
+ },
+ {
+  "view": "?view=live",
+  "size": "phone",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 4,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "a[Replay recorded runs] 155x22",
+   "a[run COCO yourself (Docker qu] 285x22",
+   "input[live-truth] 13x13"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "Live Stack · COCO Lab",
+  "h1": "Live Stack COCO's ROS 2 stack in Gazebo",
+  "errs": []
+ },
+ {
+  "view": "?view=compare",
+  "size": "phone",
+  "s": "7.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13,
+  "wide": [],
+  "title": "Compare · COCO Lab",
+  "h1": "One world.Different decisions.",
+  "errs": []
+ },
+ {
+  "view": "?view=arena",
+  "size": "phone",
+  "s": "7.4",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "Inspect the robot · COCO Lab",
+  "h1": "Rotate your phone",
+  "errs": []
+ },
+ {
+  "view": "?view=casefiles",
+  "size": "phone",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 11,
+  "wide": [],
+  "title": "Recordings · COCO Lab",
+  "h1": "Every run has a story.",
+  "errs": []
+ },
+ {
+  "view": "?view=help",
+  "size": "phone",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "Help and glossary · COCO Lab",
+  "h1": "Help and glossary",
+  "errs": []
+ },
+ {
+  "view": "?view=about",
+  "size": "phone",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "About · COCO Lab",
+  "h1": "See what the robot computes.",
+  "errs": []
+ },
+ {
+  "view": "?view=directory",
+  "size": "phone",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "All tools · COCO Lab",
+  "h1": "All tools",
+  "errs": []
+ },
+ {
+  "view": "?view=title",
+  "size": "phone",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "button[ROS 2] 63x24"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "COCO Lab",
+  "h1": "Find out how robots work.",
+  "errs": []
+ },
+ {
+  "view": "?view=privacy",
+  "size": "phone",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "Privacy · COCO Lab",
+  "h1": "Privacy and data on this device",
+  "errs": []
+ },
+ {
+  "view": "?view=licences",
+  "size": "phone",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [
+   "a."
+  ],
+  "title": "Licences and credits · COCO Lab",
+  "h1": "Licences and credits",
+  "errs": []
+ },
+ {
+  "view": "?view=learn&lesson=astar-vs-dijkstra",
+  "size": "phone",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 412,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 11,
+  "wide": [],
+  "title": "Learn · COCO Lab",
+  "h1": "A* against Dijkstra",
+  "errs": []
+ },
+ {
+  "view": "(home)",
+  "size": "desk",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "button[ROS 2] 78x30"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "COCO Lab",
+  "h1": "Find out how robots work.",
+  "errs": []
+ },
+ {
+  "view": "?view=play",
+  "size": "desk",
+  "s": "2.4",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "a[Free Drive] 102x29"
+  ],
+  "minFont": 10,
+  "wide": [
+   "a.g1-modecard",
+   "div.art",
+   "h3."
+  ],
+  "title": "Play · COCO Lab",
+  "h1": "Choose a game",
+  "errs": []
+ },
+ {
+  "view": "?view=concepts",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "Explore robotics concepts · COCO Lab",
+  "h1": "Explore robotics concepts",
+  "errs": []
+ },
+ {
+  "view": "?view=learnhome",
+  "size": "desk",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "button[ROS 2] 78x30"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "COCO Lab",
+  "h1": "Find out how robots work.",
+  "errs": []
+ },
+ {
+  "view": "?view=learn",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 11,
+  "wide": [],
+  "title": "Learn · COCO Lab",
+  "h1": "Learn how robots navigate.",
+  "errs": []
+ },
+ {
+  "view": "?view=workbench",
+  "size": "desk",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 14,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "input[] 20x20",
+   "input[] 20x20",
+   "input[] 20x20",
+   "input[] 20x20",
+   "input[] 20x20"
+  ],
+  "minFont": 13,
+  "wide": [],
+  "title": "Experiments · COCO Lab",
+  "h1": "What do you want to test?",
+  "errs": []
+ },
+ {
+  "view": "?view=live",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 4,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "a[Replay recorded runs] 155x22",
+   "a[run COCO yourself (Docker qu] 285x22",
+   "input[live-truth] 13x13"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "Live Stack · COCO Lab",
+  "h1": "Live Stack COCO's ROS 2 stack in Gazebo",
+  "errs": []
+ },
+ {
+  "view": "?view=compare",
+  "size": "desk",
+  "s": "7.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13,
+  "wide": [],
+  "title": "Compare · COCO Lab",
+  "h1": "One world.Different decisions.",
+  "errs": []
+ },
+ {
+  "view": "?view=arena",
+  "size": "desk",
+  "s": "7.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 11.6667,
+  "wide": [],
+  "title": "Inspect the robot · COCO Lab",
+  "h1": "Rotate your phone",
+  "errs": []
+ },
+ {
+  "view": "?view=casefiles",
+  "size": "desk",
+  "s": "2.3",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 11,
+  "wide": [],
+  "title": "Recordings · COCO Lab",
+  "h1": "Every run has a story.",
+  "errs": []
+ },
+ {
+  "view": "?view=help",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "Help and glossary · COCO Lab",
+  "h1": "Help and glossary",
+  "errs": []
+ },
+ {
+  "view": "?view=about",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "About · COCO Lab",
+  "h1": "See what the robot computes.",
+  "errs": []
+ },
+ {
+  "view": "?view=directory",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "All tools · COCO Lab",
+  "h1": "All tools",
+  "errs": []
+ },
+ {
+  "view": "?view=title",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 2,
+  "smallEx": [
+   "a[Skip to page content] 179x43",
+   "button[ROS 2] 78x30"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "COCO Lab",
+  "h1": "Find out how robots work.",
+  "errs": []
+ },
+ {
+  "view": "?view=privacy",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "Privacy · COCO Lab",
+  "h1": "Privacy and data on this device",
+  "errs": []
+ },
+ {
+  "view": "?view=licences",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 13.3333,
+  "wide": [],
+  "title": "Licences and credits · COCO Lab",
+  "h1": "Licences and credits",
+  "errs": []
+ },
+ {
+  "view": "?view=learn&lesson=astar-vs-dijkstra",
+  "size": "desk",
+  "s": "2.2",
+  "hscroll": false,
+  "scrollW": 1440,
+  "small": 1,
+  "smallEx": [
+   "a[Skip to page content] 179x43"
+  ],
+  "minFont": 11,
+  "wide": [],
+  "title": "Learn · COCO Lab",
+  "h1": "A* against Dijkstra",
+  "errs": []
+ }
+]
