@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use COCO Lab or COCO-Bench, please cite it as below."
 title: "COCO Lab and COCO-Bench: reproducible, browser-based benchmarking of mobile-robot navigation, validated against ROS 2 and Gazebo"
 type: software
-version: "4.0.0"
-date-released: "2026-12-07"
+version: "5.0.0"
+date-released: "2026-12-11"
 authors:
   # no affiliation (Gautham, 2026-11-07)
   - given-names: Gautham

@@ -141,3 +141,12 @@ V4 (#78 reopened) against live V5.8 build `52a032b6`, using the frame-precise to
 - **Open and non-blocking:** physical phone, native Safari, full WCAG 2.2 AA, and the intermittent CI update-isolation stall.
 
 The release itself (tag, GitHub release, GHCR image) is ready on branch `v5/release`, with `publish-v50.sh` and `publish-v50-image.sh` in `.v4-ops`, and waits for Gautham's approval.
+
+## V5.9 · Tooling live (#81)
+
+#81 merged as `be664e13` and deployed build `4ceeb17c`. The model archive is still `acaf2d79`. The live smoke passed 9/9, and frame-precise desktop Learn took 0.361 s on the RTX 4050. [Evidence](data/v510-live/)
+
+- **Local suites at `c1d7b68e`:** the same state as every earlier gate. Web suites, 331 tool tests, 710 web unit tests, typecheck, build, `check_dist` and schemas passed. `coco_lab`'s two lint failures sit in files unchanged since v4.0.0; fixing `diagnosis.py` would change the model hash. `coco_lab_ros` passed 4/4 with a private overlay.
+- **Update isolation:** the check now prints the worker trace on every run. On this deploy's CI run it passed. Build B installed in 1.4 s, with all 286 fetches, body reads and digests and 288 cache puts finished by the first 1 s heartbeat, and both reload navigations were answered within 4 ms ([trace](data/v510-live/update-isolation-ci-trace.json)). The one local stall (18 s install, unsettled navigation) has not recurred in 8 local runs since. The cause remains **UNRESOLVED**; the next CI stall will show which stage stops advancing.
+- **Gate note:** `ship-v510.sh` first pointed at #80's failed first-attempt smoke and stopped before merging. The passing rerun smoke (8/8) is the correct previous record.
+- **Release:** draft PR #82 (`v5/release`) carries CITATION 5.0.0, the changelog heading and the V5 demo video and GIFs. It waits for Gautham. The staging 403 fix is coco-labs-staging PR #1, also Gautham's to merge.
