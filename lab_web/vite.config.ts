@@ -75,13 +75,15 @@ export default defineConfig({
           const home = Object.values(bundle).find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith('/src/shell/TitleScreen.tsx'));
           if (!home || home.type !== 'chunk') throw new Error('coco-lab-home-preload: no TitleScreen chunk in the bundle');
           const loaded = new Set([ctx.chunk.fileName, ...ctx.chunk.imports]);
+          const entryCss = new Set([ctx.chunk, ...ctx.chunk.imports.map(f => bundle[f])]
+            .flatMap(c => (c?.type === 'chunk' ? [...(c.viteMetadata?.importedCss ?? [])] : [])));
           const js: string[] = [];
           const css = new Set<string>();
           const visit = (file: string) => {
             const c = bundle[file];
             if (loaded.has(file) || js.includes(file) || !c || c.type !== 'chunk') return;
             js.push(file);
-            for (const sheet of c.viteMetadata?.importedCss ?? []) css.add(sheet);
+            for (const sheet of c.viteMetadata?.importedCss ?? []) if (!entryCss.has(sheet)) css.add(sheet);
             c.imports.forEach(visit);
           };
           visit(home.fileName);
