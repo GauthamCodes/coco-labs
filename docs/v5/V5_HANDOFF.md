@@ -12,7 +12,9 @@ Updated 11 December 2026 by Claude Code. Continue the existing V5 scope and auth
 ## Next, in order
 
 1. **Gautham decides on v5.0.0:** accept Develop as UNRESOLVED (V5's post-click chain is equal or faster) or ask for more rounds. When approved, record the demo with `record_demo.mjs` (`G1_GPU` required), cut the README GIFs and video, and update `CITATION.cff`, `CHANGELOG.md` and README. Then tag, publish the GitHub release, and push GHCR 5.0.0.
-2. Investigate the two UNRESOLVED harness effects: CI's intermittent update-isolation reload stall (traces in `data/v57-live/`) and the slowdown when goals run back to back.
+2. Investigate the two UNRESOLVED harness effects.
+   - **CI's intermittent update-isolation reload stall.** Two traces in `data/v57-live/update-isolation-stall-*.json` match. In both, build B's worker installs for about 17 s on the CI runner; the page re-requests `sw.js` during the install (the app's 15 s registration timer); the reload starts as B activates; then no request reaches the server, and the old page stops answering. It never reproduced locally, where installs finish in about 1 s. Next step: capture the service worker's console and its fetch events (CDP `ServiceWorker` and `Target` attach) in the check.
+   - The slowdown when goals run back to back.
 3. Decisions for Gautham: D8 (Play opens the game chooser?), D15 and D17 (look changes), and the screenshots under `docs/v5/data/v55-preview/screens/` and `v56-live/rewalk/`.
 4. Staging's discover step calls the GitHub API without a token and has failed twice with 403. Adding `-H "Authorization: Bearer ${{ github.token }}"` to its `curl` would remove the anonymous rate limit (staging repository; not changed here).
 
