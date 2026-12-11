@@ -16,7 +16,7 @@
  *   node tools/update_isolation_check.mjs DIST OUTDIR [--template SW_TEMPLATE.js]
  */
 import { chromium } from 'playwright';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -135,6 +135,8 @@ try {
 } finally {
   writeFileSync(join(out, 'checks.json'), JSON.stringify(report, null, 1) + '\n');
   await browser.close(); await new Promise((r) => server.close(r));
+  // V5.5: each run copied the whole site (~98 MB) into the temp directory and left it there
+  rmSync(root, { recursive: true, force: true });
 }
 console.log(JSON.stringify({ passed: report.passed, checks: report.checks, error: report.error }));
 process.exitCode = report.passed ? 0 : 1;
