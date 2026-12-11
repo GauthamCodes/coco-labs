@@ -41,7 +41,9 @@ export function buildPublicPages(root, base) {
       ...((base !== defaultBase) ? ['<meta name="robots" content="noindex, nofollow">'] : []),
     ];
     mkdirSync(target, { recursive: true });
-    writeFileSync(join(target, 'index.html'), template.replace('</head>', `  <!-- coco-public-page -->\n    ${head.join('\n    ')}\n  <!-- /coco-public-page -->\n  </head>`));
+    // V5.5: the home's chunk preloads (vite.config.ts, coco-lab-home-preload) belong only on the home page
+    const page_template = path === '' ? template : template.replace(/<!-- coco-home-preload -->[\s\S]*?<!-- \/coco-home-preload -->\n?\s*/g, '');
+    writeFileSync(join(target, 'index.html'), page_template.replace('</head>', `  <!-- coco-public-page -->\n    ${head.join('\n    ')}\n  <!-- /coco-public-page -->\n  </head>`));
   }
   const links = pages.map(page => `  <url><loc>${htmlEscape(urlFor(page.path))}</loc></url>`);
   writeFileSync(join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

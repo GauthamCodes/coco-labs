@@ -61,6 +61,39 @@ export default defineConfig({
       },
     },
     {
+      // V5.5: the home renders only after a second wave of lazy chunks (TitleScreen and the nav, glossary and
+      // icon chunks it imports), which could start only once the entry had run. Preloading them from the root
+      // index.html overlaps that wave with the entry. Local A/B at 170 ms latency: a clickable home took 1.47 s
+      // and now 0.97 s on desktop, and 1.52 s and now 1.02 s on the emulated phone (docs/v5/V5_STATUS.md). The links are
+      // marked so build_public_pages.mjs leaves them out of every page but the home.
+      name: 'coco-lab-home-preload',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+          if (!ctx.bundle || !ctx.chunk || ctx.path !== '/index.html') return html;
+          const bundle = ctx.bundle;
+          const home = Object.values(bundle).find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith('/src/shell/TitleScreen.tsx'));
+          if (!home || home.type !== 'chunk') throw new Error('coco-lab-home-preload: no TitleScreen chunk in the bundle');
+          const loaded = new Set([ctx.chunk.fileName, ...ctx.chunk.imports]);
+          const js: string[] = [];
+          const css = new Set<string>();
+          const visit = (file: string) => {
+            const c = bundle[file];
+            if (loaded.has(file) || js.includes(file) || !c || c.type !== 'chunk') return;
+            js.push(file);
+            for (const sheet of c.viteMetadata?.importedCss ?? []) css.add(sheet);
+            c.imports.forEach(visit);
+          };
+          visit(home.fileName);
+          const links = [...js.map(f => `<link rel="modulepreload" crossorigin href="${base}${f}">`),
+            ...[...css].map(f => `<link rel="preload" as="style" crossorigin href="${base}${f}">`)];
+          const at = html.indexOf('<link rel="stylesheet"');
+          if (at < 0) throw new Error('coco-lab-home-preload: no stylesheet link to insert before');
+          return `${html.slice(0, at)}<!-- coco-home-preload -->${links.join('')}<!-- /coco-home-preload -->\n    ${html.slice(at)}`;
+        },
+      },
+    },
+    {
       // index.html's CSP names the pinned Pyodide directory; fill it from
       // site.config.ts so the two can never disagree.
       name: 'coco-lab-csp',
