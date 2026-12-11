@@ -28,13 +28,34 @@ const root = mkdtempSync(join(tmpdir(), 'g1-update-'));
 cpSync(resolve(dist), root, { recursive: true, filter: (p) => !p.includes('/v1') });
 // --template OLD.js runs the same checks against another worker template (M5's fails them: the control)
 const ti = process.argv.indexOf('--template');
-const template = readFileSync(ti > 0 ? process.argv[ti + 1] : new URL('../src/offline/sw.template.js', import.meta.url), 'utf8');
+// V5.5: a tracer is prepended to the worker under test. It reports lifecycle events, each navigation's respondWith
+// and when it settles, and cache deletions, as GET /__swlog?... to this test server. A worker's own fetches bypass
+// its fetch handler, so the trace survives a frozen page. The production template is unchanged.
+const SW_TRACER = `const __swT=(...a)=>{try{fetch(self.registration.scope+'__swlog?'+encodeURIComponent(a.join(' ')),{cache:'no-store'}).catch(()=>{})}catch{}};
+self.addEventListener('install',()=>__swT('install'));self.addEventListener('activate',()=>__swT('activate'));
+self.addEventListener('message',e=>__swT('message',typeof e.data==='string'?e.data:(e.data&&e.data.type)||'?'));
+{const rw=FetchEvent.prototype.respondWith;FetchEvent.prototype.respondWith=function(p){const nav=this.request.mode==='navigate';
+if(nav){__swT('respondWith navigate',new URL(this.request.url).pathname);Promise.resolve(p).then(()=>__swT('responded navigate'),e=>__swT('respond failed navigate',String(e)))}return rw.call(this,p)}}
+{const del=CacheStorage.prototype.delete;CacheStorage.prototype.delete=function(n){__swT('caches.delete start',n);return del.call(this,n).then(r=>{__swT('caches.delete done',n);return r})}}
+const __c={fetch:[0,0],body:[0,0],digest:[0,0],put:[0,0]};const __w=(k,p)=>{__c[k][0]++;return p.then(r=>{__c[k][1]++;return r})};
+{const f=self.fetch.bind(self);self.fetch=(...a)=>String(a[0]).includes('__swlog')?f(...a):__w('fetch',f(...a))}
+{const ab=Response.prototype.arrayBuffer;Response.prototype.arrayBuffer=function(){return __w('body',ab.call(this))}}
+{const dg=SubtleCrypto.prototype.digest;SubtleCrypto.prototype.digest=function(...a){return __w('digest',dg.apply(this,a))}}
+{const put=Cache.prototype.put;Cache.prototype.put=function(...a){return __w('put',put.apply(this,a))}}
+let __hb;self.addEventListener('install',()=>{__hb=setInterval(()=>__swT('hb',JSON.stringify(__c)),1000)});self.addEventListener('activate',()=>clearInterval(__hb));
+`;
+const template = SW_TRACER + readFileSync(ti > 0 ? process.argv[ti + 1] : new URL('../src/offline/sw.template.js', import.meta.url), 'utf8');
 // V5.5: on CI only, the reload after the simulated deploy hung for 90 s on two V5.5 runs (0 of 23 elsewhere;
 // never locally, even on one core). These logs explain such a stall when it happens.
 const T0 = Date.now();
 const requestLog = [];
 const swLog = [];
+const swTrace = [];
 const server = createServer((req, res) => {
+  if (req.url.includes('/__swlog?')) {
+    swTrace.push({ t: Date.now() - T0, msg: decodeURIComponent(req.url.split('/__swlog?')[1]) }); if (swTrace.length > 300) swTrace.shift();
+    res.writeHead(204).end(); return;
+  }
   const entry = { t: Date.now() - T0, url: req.url, sw: req.headers['service-worker'] ?? null, mode: req.headers['sec-fetch-mode'] ?? null };
   requestLog.push(entry); if (requestLog.length > 400) requestLog.shift();
   res.on('finish', () => { entry.ms = Date.now() - T0 - entry.t; entry.status = res.statusCode; });
@@ -131,8 +152,12 @@ try {
   report.error = String(e); report.passed = false;
   report.requestLog = requestLog.slice(-60);
   report.swLog = swLog.slice(-30);
-  console.log(JSON.stringify({ diagnostics: { reloadStartedMs: report.reloadStartedMs, reloadStall: report.reloadStall, swLog: report.swLog, requestLog: report.requestLog } }));
+  report.swTrace = swTrace.slice(-60);
+  console.log(JSON.stringify({ diagnostics: { reloadStartedMs: report.reloadStartedMs, reloadStall: report.reloadStall, swLog: report.swLog, swTrace: report.swTrace, requestLog: report.requestLog } }));
 } finally {
+  report.swTrace ??= swTrace.slice(-60);
+  // one line on every run, so a stalled run can be read against a normal one
+  console.log(JSON.stringify({ swTraceSummary: report.swTrace.filter((x) => !x.msg.startsWith('message')).map((x) => `${x.t} ${x.msg}`) }));
   writeFileSync(join(out, 'checks.json'), JSON.stringify(report, null, 1) + '\n');
   await browser.close(); await new Promise((r) => server.close(r));
   // V5.5: each run copied the whole site (~98 MB) into the temp directory and left it there
