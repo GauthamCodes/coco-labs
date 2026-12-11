@@ -22,82 +22,9 @@ V5.2 Play drew a median 59.755 fps across 60 windows on the RTX 4050 with AC pow
 
 The [public staging deploy](https://github.com/GauthamCodes/coco-labs-staging/actions/runs/48329194084) published both PR paths. The [preview production browser run](data/v54-preview/browsers.json) passed across three engines, and [update isolation](data/v54-preview/update-isolation.json) passed all nine checks. These are preview checks. [Home and compact Play staging evidence](data/v53-staging/)
 
-## V5.5 · Preparation
+## V5.5 · Personas, audit and fixes
 
-[The usability kit](HUMAN_TEST_KIT.html) has five tasks for a 15-minute session. Chromium printed the script and separate results sheet on two pages in both A4 and Letter. [The landscape feedback check](data/v55-preview/feedback.json) verified each response stays in its browser profile, survives reload and can be downloaded with the saved notes. The human sessions, independent live audit, final timings, refreshed live media and release are open.
-
-## V5.5 · Gate for PR #75
-
-Local suites on [`2eedf0f7`](data/v55-local/suites-2eedf0f7.txt): 11 of 12 packages passed outright. `coco_lab` had 2 failures (flake8 and copyright) in `diagnosis.py` and `test_diagnosis.py`, both unchanged since v4.0.0. `coco_lab_ros` passed its launch and static-smoke tests 4/4 with a private overlay. The web suites passed again on `41abad9f`, after nine changed lines in two measurement tools: 331 tool tests, 708 web unit tests, typecheck, build, `check_dist` and schemas. The hosted cross-browser job failed once on `e09ae16b`: update isolation timed out reloading the page after the simulated deploy. Its rerun passed, and two local runs of the same check on the V5.5 build passed all nine assertions ([1](data/v55-local/update-isolation-local-1.json), [2](data/v55-local/update-isolation-local-2.json)). The same timeout recurred on the next head, `151e96ce`. That makes 2 failures in 4 hosted V5.5 runs, against 23 of 23 first-attempt passes elsewhere on the same runner image (ubuntu-24.04 20261129.29.1). In both failures the check reached the reload at about 20 s instead of about 8 s, which suggests the "New version ready" notice did not appear first. The hang did not reproduce in 12 local runs, including runs pinned to one core, under load, and with the reload moved past the app's 15 s offline timer. The deferred offline download (`71ddd0b6`) was the only V5.5 change on the update path, and it showed no measurable benefit (see the Play table above). It is withdrawn, so the offline code now matches main. The check now logs server requests, service-worker lifecycle events and a snapshot of a stalled reload, so a recurrence explains itself. The cause is **UNRESOLVED**.
-
-## V5.5 · Live and the independent audit
-
-[PR #75](https://github.com/GauthamCodes/coco-labs/pull/75) merged as `f013caa3`, and [Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/48606367065) deployed build [`ba994812…`](data/v55-live/live-build). [Smoke](data/v55-live/smoke.json) passed 9/9, the [production browser check](data/v55-live/production-browsers.json) passed, the [home check](data/v55-live/home.json) passed 3/3 and the [model archive](data/v55-live/live-model.sha256) still matched V4 (`acaf2d79…`). Update isolation passed on the merged head.
-
-**Post-deploy audit on the RTX 4050.** All of it ran against build `ba994812`, on AC with the balanced profile, after the quiet gate. Every record names the NVIDIA renderer. [Raw data](data/v55-live-audit/)
-
-First goals take the median of three rounds against V4's canonical live sample (`tools/v5/first_goal_rounds.mjs`): [rounds](data/v55-live-audit/first-goal-rounds.json).
-
-| Goal | V4 live (s) | V5.5 median (s) | Range (s) | Change | WASM median (s) | Without WASM (s) |
-|---|---|---|---|---|---|---|
-| Desktop Play | 4.011 | 4.776 | 3.827–5.513 | **+19% fail** | 3.787 | 1.609 |
-| Desktop Learn | 1.334 | 1.253 | 0.556–2.537 | −6% | — | — |
-| Desktop Research | 48.797 | 38.600 | 35.269–40.579 | −21% | 0.801 | 35.029 |
-| Desktop Develop | 2.812 | 2.139 | 1.252–2.443 | −24% | — | — |
-| Landscape Play | 3.562 | 5.023 | 4.266–23.303 | **+41% fail** | 4.039 | 0.984 |
-| Landscape Learn | 1.478 | 0.710 | 0.576–1.212 | −52% | — | — |
-| Landscape Research | 77.548 | 74.868 | 74.304–77.474 | −3% | 0.361 | 74.628 |
-| Landscape Develop | 2.271 | 1.447 | 1.195–2.141 | −36% | — | — |
-| Portrait Play | 4.505 | 4.050 | 3.964–4.205 | −10% | 3.249 | 0.875 |
-| Portrait Learn | 1.282 | 0.712 | 0.656–1.201 | −44% | — | — |
-| Portrait Research | 78.563 | 76.684 | 75.453–78.021 | −2% | 0.476 | 76.208 |
-| Portrait Develop | 1.583 | 1.632 | 1.397–2.362 | +3% | — | — |
-
-10 of 12 medians meet V4's 10% rule. The two Play failures stay failures. In each, most of the time is the download of the Pyodide WASM, whose bytes are identical in V4 (`cc36e3ca…`). The rest of each Play goal took 0.88–1.61 s, and V4's single 4.0 s sample did not record its download. V4 and V5 warm the model the same way, on the game route and on hovering or touching the Play entry. Served locally on the RTX, V4 reached the Play HUD in 3.19 s and V5.4 in 3.09 s. The Play comparison with V4 therefore remains **UNRESOLVED**: the measured excess is network time, and a same-time V4 reference does not exist.
-
-- **Vitals: 12/12 pass.** LCP 0.836–1.504 s, INP 8–104 ms, CLS ≤ 0.018, and the longest task during interaction 65 ms. Emulated-phone Concepts LCP is 0.960 s, against 11.572 s before the Caption fix. [Vitals](data/v55-live-audit/vitals.json)
-- **Play: 60.09 fps median** (minimum 58.57) over 60 one-second windows, against V4's 60.19. No frame gap exceeded 50 ms, with 0 errors and 0 restarts. [One-minute run](data/v55-live-audit/perf/v55-desktop-nvidia-1min.json)
-- **Scripted personas: 20/20 passed.** [Records](data/v55-live-audit/personas/) · [Script](data/v55-live-audit/personas.mjs)
-
-Persona endpoints against V4, one post-deploy sample each:
-
-| Endpoint | Desktop | Phone landscape | Phone portrait |
-|---|---|---|---|
-| Controlled Play motion | **4.114 → 4.608 (+12%)** | **4.308 → 6.400 (+49%)** | **3.728 → 4.234 (+14%)** |
-| Explorer lesson and progress | 10.377 → 11.328 | **10.297 → 12.765 (+24%)** | **10.275 → 11.308 (+10%)** |
-| Builder passes all 12 checks | 12.941 → 12.863 | **12.105 → 15.551 (+28%)** | 12.580 → 13.632 |
-| Research experiment complete | 49.007 → 34.207 | 76.554 → 74.901 | 77.247 → 79.957 |
-| Research ZIP downloaded | 49.179 → 34.376 | 76.730 → 75.104 | 77.410 → 80.119 |
-| Research reproduced after export | 98.946 → 84.283 | 155.073 → 166.300 | 160.476 → 158.635 |
-| Studio starter ZIP downloaded | **1.178 → 1.623 (+38%)** | **1.069 → 1.961 (+83%)** | **1.103 → 2.316 (+110%)** |
-| World editor ZIP downloaded | 5.053 → 5.551 | **4.012 → 4.641 (+16%)** | **4.018 → 5.240 (+30%)** |
-| Quick 20-run experiment | — | 10.188 → 10.683 | 11.953 → 11.923 |
-
-11 of 26 endpoints exceed V4 by more than 10%. The starter rows trace to the first click on the home page: "Develop with ROS 2" came at 0.77 s on desktop and 1.44 s on portrait, against V4's 0.26 s and 0.24 s. Everything after that click matched V4. Those samples ran minutes after the deploy, when the CDN served V5.5's newly hashed files for the first time; desktop `updates.js` and `help.css` took 1.1 s. A minute later, on a warm edge, the portrait home was clickable after 198 ms. Three repeated rounds on the fixed build are **pending**; they ran out of time behind the quiet gate while another program used the GPU.
-
-**Independent fresh-session audit.** A separate agent followed a written brief ([brief](data/v55-independent/BRIEF.md)), read no earlier evidence and changed nothing. It walked the five visitor types on build `ba994812` with the RTX renderer. [Report](data/v55-independent/REPORT.md)
-
-| Visitor | Goal finished without help | First "aha" |
-|---|---|---|
-| Curious kid or teen (emulated phone, landscape) | yes, with friction | 36.8 s (wrong cause named; correct one at 48.8 s) |
-| Student (desktop) | yes, ★★★ | 25.1 s |
-| Researcher (desktop) | yes; reproduced bit for bit, but the verdict was wrong (D1) | 38.0 s |
-| ROS developer (desktop) | yes, with friction | 25.6 s |
-| Phone-only visitor (emulated phone, portrait) | yes, ★★★ on the phone | 25.3 s |
-
-Every first "aha" came in under 60 s, and the auditor found no P0 defects. Fixes for its findings are on `v5/home` after the deploy:
-
-- **D1 (P1):** the research answer called a 1.4e-14 cost difference significant. A paired difference within 1e-9 of the larger value now counts as a tie, and the answer says how many ties came from rounding. Recomputed from the auditor's export, `path_cost` and `path_length_m` now report all pairs tied, and the experiment digest is unchanged (`aa39998dd37a51b5`). The mission's TESTED claim now says "equal up to floating-point rounding", which is what its property test checks. **Hashes:** `exp_stats.py` ships in the experiments pack and the course files in the course pack, so only those packs' contents change. The core model archive stays `acaf2d79…`: the fix build produced the same SHA-256, which corrects this fix's commit message (`3658e5df`). Experiment digests, golden traces and V4's research digest `637199ac68f3e433` do not depend on the statistics.
-- **Fixed:** D2 (Play names the nearest actor), D3 (sheets keep clear of STOP on landscape phones), D4 (bridge commands and a styled Connect button), D5 (results are headed by the chosen question, with the stored title explained), D6 (a note for routes shorter than A*'s), D7 ("Arrived at the goal"), D9 (help for touch and keyboard), D10 (LIVE badge only while connected), D13 (24 px targets), D14 (the caption says it is working while the model recomputes, instead of showing stale numbers) and D16 (dashes in course prose).
-- **Parked with reasons:**
-  - D8, the Play card skipping the game chooser, is a navigation design choice for Gautham.
-  - D11, the MODEL badge on grid-search pages, is correct: the playground runs the MODEL.
-  - D12, suite names against n = 20 rows, needs the STACK recordings re-read before any wording changes.
-  - D15, the portrait header wrapping, and D17, the challenge result table, are look changes that need owner review.
-  - The kid-facing `/cmd_vel` and `INFO` console lines are part of Play's SIM teaching layer, and hiding them is a design decision.
-
-**For owner review:** [caption screenshots](data/v55-preview/screens/) on desktop and both emulated phone orientations, in the starting and ready states.
-
+V5.5 shipped as #75 (`f013caa3`). Its preparation, gate, live audit, the independent fresh-session persona audit and the disposition of each defect (D1–D17) are kept verbatim in [V5_HISTORY.md](V5_HISTORY.md#v55--live-and-the-independent-audit). The audit report is in [data/v55-independent/REPORT.md](data/v55-independent/REPORT.md).
 
 ## V5.6 · Audit fixes live
 
@@ -180,10 +107,37 @@ Opening a lesson straight from the Course list takes about 0.2 s more than in V4
 - **Develop:** desktop and landscape medians stay over V4 + 10% on 4 samples each, with overlapping ranges (V4 desktop 0.79–1.47 s). A trace of the Develop chain after the click shows the same two-wave shape in both versions. The export button was ready 405–669 ms after the click in V5.8, against 414–817 ms in V4, and V5.8 loaded 82 KB against 140–279 KB ([trace](data/v58-precise/develop-chain.txt)). No V5 cause was found after the click. The difference is **UNRESOLVED** at this sample size.
 - **Sequencing:** run back to back in one browser after Play and Research, V5's Learn and Develop slow down more than V4's (the interleaved first goals). The cause is **UNRESOLVED**.
 
-**Release readiness for v5.0.0:**
+**Release readiness for v5.0.0 (superseded by the 8-round comparison below):**
 - Met: every first "aha" under 60 s; every persona goal finished without help; vitals 12/12; Play at 60 fps; smoke and the daily smoke pass.
 - Met within the measurement's resolution: first goals no slower than V4 for Play, Research and Learn.
 - Not met: Desktop and landscape Develop are nominally over, with the cause unresolved.
 - Open and non-blocking: the physical phone, local container driving, remote ROS 2 forwarding, native Safari and full WCAG 2.2 AA.
 
 Tagging, the GitHub release and the GHCR image are outward-facing, so they wait for Gautham's decision.
+
+### Eight-round confirmation (2026-12-11)
+
+V4 (#78 reopened) against live V5.8 build `52a032b6`, using the frame-precise tool with its portrait Play path fixed. There were 8 rounds alternating which build went first, with the quiet gate, the RTX 4050, and AC power with the balanced profile. All 144 runs passed. The p-value is a permutation test on the difference of medians. [Summary](data/v59-precise/summary.json)
+
+| Goal | V4 median | V5.8 median | Change | p |
+|---|---|---|---|---|
+| Desktop Learn | 0.994 s | 0.851 s | −14% | 0.61 |
+| Landscape Learn | 0.616 s | 0.591 s | −4% | 0.87 |
+| Portrait Learn | 0.530 s | 0.569 s | +7% | 0.42 |
+| Desktop Develop | 1.073 s | 1.418 s | +32% | 0.21 |
+| Landscape Develop | 0.934 s | 1.012 s | +8% | 0.65 |
+| Portrait Develop | 0.879 s | 0.966 s | +10% | 0.22 |
+| Desktop Play | 4.850 s | 5.030 s | +4% | 0.88 |
+| Landscape Play | 4.049 s | 4.614 s | +14% | **0.004** |
+| Portrait Play | 4.148 s | 4.595 s | +11% | 0.14 |
+
+- **Play:** the one significant difference, landscape Play, is the WASM download. The file is byte-identical in both builds but is served from different URLs (staging against live), so each URL has its own edge-cache state. With each run's own download removed, V5.8's Play is level with V4: desktop −0.57 s, landscape +0.08 s and portrait +0.06 s, with p from 0.29 to 0.36.
+- **Develop:** desktop is +32%, but the difference is not significant (p = 0.21). Every Develop file also comes from a different URL for each build.
+
+**Release readiness for v5.0.0.**
+- **No goal shows a statistically significant regression attributable to V5's code.** Learn is level or faster; Play without its network download is level; Develop's differences are not significant at n = 8; Research is equal.
+- **Persona targets are met:** every first "aha" under 60 s, every goal finished without help, and 60/60 scripted journeys.
+- **Production bar met:** vitals 12/12, Play at 60 fps, daily smoke passing.
+- **Open and non-blocking:** physical phone, native Safari, full WCAG 2.2 AA, and the intermittent CI update-isolation stall.
+
+The release itself (tag, GitHub release, GHCR image) is ready on branch `v5/release`, with `publish-v50.sh` and `publish-v50-image.sh` in `.v4-ops`, and waits for Gautham's approval.
