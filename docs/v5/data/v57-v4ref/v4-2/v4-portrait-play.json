@@ -1,0 +1,44 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs-staging/pr-78/",
+  "version": "v4",
+  "size": "portrait",
+  "intent": "play",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 56",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "72.7 % chrome-headless (gautham)",
+      "27.3 % brave (gautham)",
+      "18.2 % top (gautham)",
+      "9.1 % pipewire-pulse (gautham)",
+      "9.1 % Xorg (gautham)",
+      "9.1 % brave (gautham)"
+    ],
+    "nvidia_util": "15 %, 265 MiB",
+    "nvidia_procs": [
+      "Xorg sm 11 %",
+      "gnome-shell sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "started": "2026-12-11T04:44:28.206Z",
+  "actions": [
+    "play",
+    "Start driving"
+  ],
+  "errors": [],
+  "build": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+  "goal": "Free Drive started, HUD visible",
+  "seconds": 4.076,
+  "wasm_download_seconds": 3.152,
+  "clicks_or_selections": 2,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "pass": true
+}

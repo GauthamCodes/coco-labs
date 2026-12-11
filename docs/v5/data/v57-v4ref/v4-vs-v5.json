@@ -1,0 +1,415 @@
+{
+ "method": "3 interleaved rounds (V4 first in odd rounds), RTX 4050, quiet gate, AC balanced; V4 = v4.0.0 tree on coco-labs-staging/pr-78, V5 = live",
+ "rule": "V5 median <= 1.1 x V4 median, same time and CDN",
+ "pass": false,
+ "rows": [
+  {
+   "profile": "desktop",
+   "intent": "play",
+   "v4": [
+    7.07,
+    7.207,
+    4.906
+   ],
+   "v5": [
+    5.045,
+    4.841,
+    6.459
+   ],
+   "v4_median": 7.07,
+   "v5_median": 5.045,
+   "change_pct": -28.64,
+   "pass_10pct": true,
+   "wasm_v4": [
+    4.468,
+    4.462,
+    3.926
+   ],
+   "wasm_v5": [
+    3.704,
+    3.955,
+    4.587
+   ],
+   "rest_v4_median": 2.6020000000000003,
+   "rest_v5_median": 1.3409999999999997,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "desktop",
+   "intent": "learn",
+   "v4": [
+    1.375,
+    1.268,
+    0.696
+   ],
+   "v5": [
+    1.137,
+    1.114,
+    1.139
+   ],
+   "v4_median": 1.268,
+   "v5_median": 1.137,
+   "change_pct": -10.33,
+   "pass_10pct": true,
+   "wasm_v4": [
+    null,
+    null,
+    null
+   ],
+   "wasm_v5": [
+    null,
+    null,
+    null
+   ],
+   "rest_v4_median": null,
+   "rest_v5_median": null,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "desktop",
+   "intent": "research",
+   "v4": [
+    36.218,
+    48.364,
+    44.042
+   ],
+   "v5": [
+    51.316,
+    54.853,
+    46.756
+   ],
+   "v4_median": 44.042,
+   "v5_median": 51.316,
+   "change_pct": 16.52,
+   "pass_10pct": false,
+   "wasm_v4": [
+    0.382,
+    0.278,
+    0.542
+   ],
+   "wasm_v5": [
+    0.408,
+    1.182,
+    0.369
+   ],
+   "rest_v4_median": 43.5,
+   "rest_v5_median": 50.908,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "desktop",
+   "intent": "develop",
+   "v4": [
+    2.037,
+    1.263,
+    1.147
+   ],
+   "v5": [
+    1.367,
+    1.649,
+    1.71
+   ],
+   "v4_median": 1.263,
+   "v5_median": 1.649,
+   "change_pct": 30.56,
+   "pass_10pct": false,
+   "wasm_v4": [
+    null,
+    null,
+    null
+   ],
+   "wasm_v5": [
+    null,
+    null,
+    null
+   ],
+   "rest_v4_median": null,
+   "rest_v5_median": null,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "landscape",
+   "intent": "play",
+   "v4": [
+    5.272,
+    4.558,
+    4.011
+   ],
+   "v5": [
+    5.11,
+    4.4,
+    4.263
+   ],
+   "v4_median": 4.558,
+   "v5_median": 4.4,
+   "change_pct": -3.47,
+   "pass_10pct": true,
+   "wasm_v4": [
+    4.169,
+    3.528,
+    3.523
+   ],
+   "wasm_v5": [
+    3.822,
+    3.709,
+    3.59
+   ],
+   "rest_v4_median": 1.0299999999999998,
+   "rest_v5_median": 0.6910000000000003,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "landscape",
+   "intent": "learn",
+   "v4": [
+    1.376,
+    0.535,
+    0.548
+   ],
+   "v5": [
+    1.113,
+    1.247,
+    1.08
+   ],
+   "v4_median": 0.548,
+   "v5_median": 1.113,
+   "change_pct": 103.1,
+   "pass_10pct": false,
+   "wasm_v4": [
+    null,
+    null,
+    null
+   ],
+   "wasm_v5": [
+    null,
+    null,
+    null
+   ],
+   "rest_v4_median": null,
+   "rest_v5_median": null,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "landscape",
+   "intent": "research",
+   "v4": [
+    80.713,
+    83.292,
+    83.324
+   ],
+   "v5": [
+    85.381,
+    82.087,
+    83.309
+   ],
+   "v4_median": 83.292,
+   "v5_median": 83.309,
+   "change_pct": 0.02,
+   "pass_10pct": true,
+   "wasm_v4": [
+    0.275,
+    0.177,
+    0.198
+   ],
+   "wasm_v5": [
+    0.355,
+    0.972,
+    0.225
+   ],
+   "rest_v4_median": 83.115,
+   "rest_v5_median": 83.084,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "landscape",
+   "intent": "develop",
+   "v4": [
+    1.147,
+    1.118,
+    1.233
+   ],
+   "v5": [
+    1.391,
+    1.708,
+    1.788
+   ],
+   "v4_median": 1.147,
+   "v5_median": 1.708,
+   "change_pct": 48.91,
+   "pass_10pct": false,
+   "wasm_v4": [
+    null,
+    null,
+    null
+   ],
+   "wasm_v5": [
+    null,
+    null,
+    null
+   ],
+   "rest_v4_median": null,
+   "rest_v5_median": null,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "portrait",
+   "intent": "play",
+   "v4": [
+    3.982,
+    4.076,
+    3.92
+   ],
+   "v5": [
+    4.529,
+    3.709,
+    3.988
+   ],
+   "v4_median": 3.982,
+   "v5_median": 3.988,
+   "change_pct": 0.15,
+   "pass_10pct": true,
+   "wasm_v4": [
+    3.535,
+    3.152,
+    3.278
+   ],
+   "wasm_v5": [
+    3.351,
+    1.696,
+    3.382
+   ],
+   "rest_v4_median": 0.6419999999999999,
+   "rest_v5_median": 1.178,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "portrait",
+   "intent": "learn",
+   "v4": [
+    0.793,
+    0.856,
+    1.26
+   ],
+   "v5": [
+    1.141,
+    1.082,
+    1.186
+   ],
+   "v4_median": 0.856,
+   "v5_median": 1.141,
+   "change_pct": 33.29,
+   "pass_10pct": false,
+   "wasm_v4": [
+    null,
+    null,
+    null
+   ],
+   "wasm_v5": [
+    null,
+    null,
+    null
+   ],
+   "rest_v4_median": null,
+   "rest_v5_median": null,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "portrait",
+   "intent": "research",
+   "v4": [
+    76.263,
+    79.804,
+    76.798
+   ],
+   "v5": [
+    81.414,
+    78.305,
+    79.855
+   ],
+   "v4_median": 76.798,
+   "v5_median": 79.855,
+   "change_pct": 3.98,
+   "pass_10pct": true,
+   "wasm_v4": [
+    0.195,
+    0.232,
+    0.224
+   ],
+   "wasm_v5": [
+    0.294,
+    0.471,
+    1.243
+   ],
+   "rest_v4_median": 76.574,
+   "rest_v5_median": 78.61200000000001,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  },
+  {
+   "profile": "portrait",
+   "intent": "develop",
+   "v4": [
+    1.183,
+    1.134,
+    1.137
+   ],
+   "v5": [
+    1.444,
+    1.647,
+    1.342
+   ],
+   "v4_median": 1.137,
+   "v5_median": 1.444,
+   "change_pct": 27.0,
+   "pass_10pct": false,
+   "wasm_v4": [
+    null,
+    null,
+    null
+   ],
+   "wasm_v5": [
+    null,
+    null,
+    null
+   ],
+   "rest_v4_median": null,
+   "rest_v5_median": null,
+   "builds": {
+    "v4": "a17590dbd27f2183228b5d8e51de13a7ef2e7297f788b7f54264ffc9b932b430",
+    "v5": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad"
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+youarehere.mjs, 2026-12-11, RTX 4050 (G1_GPU=nvidia), v4 = coco-labs-staging/pr-78 (v4.0.0 tree), v5 = live 3f604325.
+Milliseconds from navigation start; goalReady = the goal's first control, youAreHere = the nav text intent_paths waits for.
+v4 learn desktop {"clicked":278,"goalReady":457,"youAreHere":457}
+v5 learn desktop {"clicked":243,"goalReady":1529,"youAreHere":1530}
+v4 learn portrait {"clicked":350,"goalReady":527,"youAreHere":527}
+v5 learn portrait {"clicked":364,"goalReady":542,"youAreHere":542}
+v4 develop desktop {"clicked":366,"goalReady":1148,"youAreHere":1149}
+v5 develop desktop {"clicked":279,"goalReady":1060,"youAreHere":1060}
+v4 develop portrait {"clicked":333,"goalReady":1113,"youAreHere":1114}
+v5 develop portrait {"clicked":268,"goalReady":1047,"youAreHere":1048}
+v4 learn desktop {"clicked":393,"goalReady":570,"youAreHere":571}
+v5 learn desktop {"clicked":271,"goalReady":449,"youAreHere":450}
+v4 learn portrait {"clicked":377,"goalReady":556,"youAreHere":556}
+v5 learn portrait {"clicked":291,"goalReady":469,"youAreHere":469}
+v4 develop desktop {"clicked":299,"goalReady":1081,"youAreHere":1081}
+v5 develop desktop {"clicked":319,"goalReady":1102,"youAreHere":1102}
+v4 develop portrait {"clicked":307,"goalReady":1087,"youAreHere":1087}
+v5 develop portrait {"clicked":310,"goalReady":1090,"youAreHere":1090}
+The nav text appears with the goal's control in both versions; it is not the cause of the interleaved difference.
