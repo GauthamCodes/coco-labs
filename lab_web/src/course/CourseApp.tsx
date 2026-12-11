@@ -31,6 +31,7 @@ import { findLesson, STEPS, STEP_TITLE, TRACKS, type Answer, type Claim, type Co
 import '../workbench/workbench.css';
 import '../game/fonts.css';
 import './course.css';
+import { takeEarly } from './early';
 
 const BASE = import.meta.env.BASE_URL;
 const SITE = () => new URL(BASE, window.location.href).href;
@@ -54,7 +55,7 @@ function href(p: Record<string, string | null | undefined>): string {
 }
 
 async function courseData(path: string, signal: AbortSignal): Promise<Course> {
-  const response = await fetch(`${BASE}generated/${path}`, { credentials: 'omit', signal });
+  const response = await (takeEarly(path) ?? fetch(`${BASE}generated/${path}`, { credentials: 'omit', signal }));
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
