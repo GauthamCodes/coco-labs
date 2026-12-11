@@ -25,6 +25,8 @@ export function LiveApp() {
   const [local, setLocal] = useState(true);
   // V5.5 audit D10: the own-robot page said LIVE before anything connected
   const [externalLive, setExternalLive] = useState(false);
+  // QA 2026-12-11: the same rule for the COCO simulation page -- LIVE/REMOTE only once a stack is connected
+  const [connected, setConnected] = useState(false);
   const query = new URLSearchParams(window.location.search);
   const external = query.get('robot') === 'external';
   const guided = query.get('guide') === 'ros2';
@@ -35,17 +37,19 @@ export function LiveApp() {
   return (
     <div className="app">
       {/* V3 (audit A-P1-9): the site's one top bar; this page is About's "Live Stack" */}
-      <ModeNav current="connect" evidence={local ? 'LIVE' : 'REMOTE'} />
+      <ModeNav current="connect" evidence={connected ? (local ? 'LIVE' : 'REMOTE') : undefined} />
       <header className="top">
         <h1>Live Stack <span className="sub">COCO's ROS 2 stack in Gazebo</span></h1>
-        <span className="mode-badge mode-live" data-testid="mode-badge">{liveText}</span>
+        <span className={connected ? 'mode-badge mode-live' : 'mode-badge mode-live not-connected'} data-testid="mode-badge">
+          {connected ? liveText : `${liveText} · not connected`}
+        </span>
       </header>
       <PathStep intent="develop" step="Connect to the COCO simulation">
         <a href={`${import.meta.env.BASE_URL}?view=live&robot=external`}>Connect my ROS 2 robot</a>
         <a href={intentHref('develop')}>Test a Python algorithm instead</a>
       </PathStep>
       {guided && <RosGuide live />}
-      <LiveView onLabel={setLiveText} onLocal={setLocal} />
+      <LiveView onLabel={setLiveText} onLocal={setLocal} onConnected={setConnected} />
     </div>
   );
 }

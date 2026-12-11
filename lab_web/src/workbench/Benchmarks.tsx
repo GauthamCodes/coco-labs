@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import { iqr } from './charts';
 import { experimentLink } from './links';
-import { FAMILY_LABEL, label, META, SUCCESS_MEANS, worldOf, type ExperimentSpec, type Family } from './spec';
+import { FAMILY_LABEL, KEY_METRICS, label, META, SUCCESS_MEANS, worldOf, type ExperimentSpec, type Family } from './spec';
 import { REPO_BLOB_URL } from '../../site.config';
 
 const BASE = import.meta.env.BASE_URL;
@@ -30,11 +30,6 @@ interface Reference { family: Family; summary: { n_runs: number; groups: Group[]
 export const REFERENCE_FAMILIES: Record<string, Family[]> = {
   'arena-nav-50': ['planning', 'control', 'localisation'], 'depot-nav-100': ['planning', 'control'],
   'depot-narrow-30': ['planning', 'control'], 'colour-fetch-4': ['fulltask'],
-};
-const KEY_METRICS: Record<Family, string[]> = {
-  planning: ['expansions', 'path_length_m', 'path_cost'], control: ['time_s', 'path_length_m', 'contacts'],
-  localisation: ['final_err_xy_m', 'mean_err_xy_m', 'time_s'], fulltask: ['time_to_complete_s', 'path_efficiency', 'contacts'],
-  multirobot: ['makespan_s', 'soc_steps', 'deadlocked_robots'],
 };
 
 function ScenarioMap({ suite }: { suite: Suite }) {

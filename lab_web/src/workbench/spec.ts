@@ -43,6 +43,13 @@ export const META = meta as unknown as {
   fulltask: { fetch_rush: { world: string; seeds: number[]; modes: string[]; rules: number }; fetch_colour: { world: string; colours: string[]; rules: number } };
 };
 
+/** The three metrics each family's summaries lead with (Benchmarks; the Learn Observe step, QA 2026-12-11). */
+export const KEY_METRICS: Record<Family, string[]> = {
+  planning: ['expansions', 'path_length_m', 'path_cost'], control: ['time_s', 'path_length_m', 'contacts'],
+  localisation: ['final_err_xy_m', 'mean_err_xy_m', 'time_s'], fulltask: ['time_to_complete_s', 'path_efficiency', 'contacts'],
+  multirobot: ['makespan_s', 'soc_steps', 'deadlocked_robots'],
+};
+
 export const FAMILY_LABEL: Record<Family, string> = {
   planning: 'Global planning', control: 'Local control', localisation: 'Localisation', fulltask: 'Full task (Fetch)',
   multirobot: 'Multi-robot (fleet)',
