@@ -1,0 +1,358 @@
+{
+ "method": "tools/v5/first_goals_precise.mjs (raf-polled waits), 8 rounds alternating V4/V5, quiet gate, RTX 4050, AC balanced",
+ "arms": {
+  "v4": "v4.0.0 tree on coco-labs-staging/pr-78",
+  "v5": "live V5.8 build 52a032b6"
+ },
+ "failures": [],
+ "rows": [
+  {
+   "profile": "desktop",
+   "intent": "develop",
+   "v4": [
+    1.685,
+    1.813,
+    1.161,
+    1.329,
+    0.842,
+    0.985,
+    0.826,
+    0.795
+   ],
+   "v5": [
+    2.151,
+    1.565,
+    1.399,
+    1.23,
+    1.484,
+    1.005,
+    1.437,
+    0.953
+   ],
+   "v4_median": 1.073,
+   "v5_median": 1.4180000000000001,
+   "change_pct": 32.15,
+   "within_10pct": false,
+   "permutation_p_median_diff": 0.21375
+  },
+  {
+   "profile": "desktop",
+   "intent": "learn",
+   "v4": [
+    1.05,
+    1.055,
+    1.758,
+    0.937,
+    1.836,
+    0.532,
+    0.51,
+    0.476
+   ],
+   "v5": [
+    1.029,
+    1.012,
+    0.816,
+    0.886,
+    1.025,
+    0.519,
+    0.514,
+    0.489
+   ],
+   "v4_median": 0.9935,
+   "v5_median": 0.851,
+   "change_pct": -14.34,
+   "within_10pct": true,
+   "permutation_p_median_diff": 0.61125
+  },
+  {
+   "profile": "desktop",
+   "intent": "play",
+   "v4": [
+    6.406,
+    7.127,
+    4.237,
+    7.892,
+    4.05,
+    5.442,
+    4.258,
+    3.823
+   ],
+   "v5": [
+    8.956,
+    6.179,
+    5.545,
+    3.95,
+    4.854,
+    4.399,
+    5.206,
+    3.67
+   ],
+   "v4_median": 4.85,
+   "v5_median": 5.03,
+   "change_pct": 3.71,
+   "within_10pct": true,
+   "permutation_p_median_diff": 0.87925
+  },
+  {
+   "profile": "landscape",
+   "intent": "develop",
+   "v4": [
+    1.475,
+    0.875,
+    1.361,
+    0.794,
+    1.298,
+    0.815,
+    0.994,
+    0.829
+   ],
+   "v5": [
+    1.024,
+    1,
+    0.891,
+    1.356,
+    0.819,
+    1.373,
+    0.998,
+    1.444
+   ],
+   "v4_median": 0.9345,
+   "v5_median": 1.012,
+   "change_pct": 8.29,
+   "within_10pct": true,
+   "permutation_p_median_diff": 0.65125
+  },
+  {
+   "profile": "landscape",
+   "intent": "learn",
+   "v4": [
+    0.755,
+    0.658,
+    1.156,
+    0.574,
+    1.085,
+    0.551,
+    0.465,
+    0.53
+   ],
+   "v5": [
+    1.115,
+    0.615,
+    0.507,
+    0.896,
+    0.456,
+    0.683,
+    0.513,
+    0.567
+   ],
+   "v4_median": 0.616,
+   "v5_median": 0.591,
+   "change_pct": -4.06,
+   "within_10pct": true,
+   "permutation_p_median_diff": 0.86825
+  },
+  {
+   "profile": "landscape",
+   "intent": "play",
+   "v4": [
+    3.955,
+    4.583,
+    4.343,
+    3.837,
+    3.639,
+    3.754,
+    4.176,
+    4.142
+   ],
+   "v5": [
+    6.046,
+    4.547,
+    4.682,
+    4.917,
+    4.259,
+    4.233,
+    4.453,
+    4.803
+   ],
+   "v4_median": 4.048500000000001,
+   "v5_median": 4.6145,
+   "change_pct": 13.98,
+   "within_10pct": false,
+   "permutation_p_median_diff": 0.00425
+  },
+  {
+   "profile": "portrait",
+   "intent": "develop",
+   "v4": [
+    0.941,
+    0.99,
+    0.885,
+    0.849,
+    0.745,
+    1.894,
+    0.793,
+    0.874
+   ],
+   "v5": [
+    1.773,
+    1.277,
+    1.352,
+    0.947,
+    0.86,
+    0.986,
+    0.884,
+    0.903
+   ],
+   "v4_median": 0.8795,
+   "v5_median": 0.9664999999999999,
+   "change_pct": 9.89,
+   "within_10pct": true,
+   "permutation_p_median_diff": 0.2185
+  },
+  {
+   "profile": "portrait",
+   "intent": "learn",
+   "v4": [
+    0.774,
+    0.653,
+    0.575,
+    0.513,
+    0.49,
+    0.514,
+    0.516,
+    0.544
+   ],
+   "v5": [
+    1.975,
+    1.41,
+    0.641,
+    0.561,
+    0.558,
+    0.491,
+    0.457,
+    0.576
+   ],
+   "v4_median": 0.53,
+   "v5_median": 0.5685,
+   "change_pct": 7.26,
+   "within_10pct": true,
+   "permutation_p_median_diff": 0.4245
+  },
+  {
+   "profile": "portrait",
+   "intent": "play",
+   "v4": [
+    6.34,
+    4.455,
+    3.614,
+    3.854,
+    4.147,
+    4.482,
+    4.149,
+    3.712
+   ],
+   "v5": [
+    6.273,
+    6.048,
+    4.5,
+    4.467,
+    4.691,
+    5.165,
+    4.023,
+    4.075
+   ],
+   "v4_median": 4.148,
+   "v5_median": 4.5954999999999995,
+   "change_pct": 10.79,
+   "within_10pct": false,
+   "permutation_p_median_diff": 0.141
+  }
+ ],
+ "play_without_wasm": {
+  "desktop": {
+   "v4": {
+    "samples": [
+     2.404,
+     2.458,
+     0.566,
+     1.946,
+     0.527,
+     1.193,
+     0.72,
+     1.697
+    ],
+    "median": 1.445
+   },
+   "v5": {
+    "samples": [
+     1.68,
+     0.882,
+     0.91,
+     0.564,
+     0.759,
+     0.634,
+     0.868,
+     1.922
+    ],
+    "median": 0.875
+   }
+  },
+  "landscape": {
+   "v4": {
+    "samples": [
+     0.573,
+     0.636,
+     1.047,
+     0.491,
+     1.869,
+     0.667,
+     0.552,
+     0.515
+    ],
+    "median": 0.6045
+   },
+   "v5": {
+    "samples": [
+     1.0,
+     0.584,
+     0.692,
+     0.752,
+     0.625,
+     0.582,
+     0.679,
+     0.797
+    ],
+    "median": 0.6855
+   }
+  },
+  "portrait": {
+   "v4": {
+    "samples": [
+     1.183,
+     0.59,
+     0.464,
+     0.51,
+     0.463,
+     0.64,
+     0.589,
+     0.468
+    ],
+    "median": 0.5495
+   },
+   "v5": {
+    "samples": [
+     1.205,
+     1.018,
+     0.574,
+     0.635,
+     0.487,
+     0.648,
+     0.564,
+     0.545
+    ],
+    "median": 0.6045
+   }
+  }
+ },
+ "note": "Play waits on the 3.5 MB Pyodide WASM, byte-identical in both builds but served from different URLs (staging pr-78 vs live), so each URL has its own edge-cache state. Play without the WASM is level (no significant difference). Permutation p-values test the difference of medians (4000 shuffles)."
+}
