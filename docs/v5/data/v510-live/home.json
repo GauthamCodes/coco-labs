@@ -1,0 +1,29 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "results": [
+    {
+      "device": "desktop",
+      "pass": true,
+      "clip": {
+        "duration": 10,
+        "width": 722
+      }
+    },
+    {
+      "device": "landscape",
+      "pass": true,
+      "clip": {
+        "duration": 10,
+        "width": 722
+      }
+    },
+    {
+      "device": "portrait",
+      "pass": true,
+      "clip": {
+        "duration": 10,
+        "width": 722
+      }
+    }
+  ]
+}
