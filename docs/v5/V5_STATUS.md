@@ -1,5 +1,7 @@
 # COCO Lab V5 status
 
+**2026-12-11: v5.0.0 is released** (Gautham approved). See "V5 · Released" at the end.
+
 2026-12-08. Gautham lifted the V4 feature freeze and retained the V4 authority and boundaries. The worktree is `~/coco_labs_ws/worktrees/v5` on `v5/product`, based on main at `ce63db81`, after the `v4.0.0` release commit `af0488d3`.
 
 Gautham’s 2026-12-07 direction prioritises the product. Curious players, students and researchers should be able to explore robotics hands-on. Put specialist options under Advanced.
@@ -150,3 +152,12 @@ The release itself (tag, GitHub release, GHCR image) is ready on branch `v5/rele
 - **Update isolation:** the check now prints the worker trace on every run. On this deploy's CI run it passed. Build B installed in 1.4 s, with all 286 fetches, body reads and digests and 288 cache puts finished by the first 1 s heartbeat, and both reload navigations were answered within 4 ms ([trace](data/v510-live/update-isolation-ci-trace.json)). The one local stall (18 s install, unsettled navigation) has not recurred in 8 local runs since. The cause remains **UNRESOLVED**; the next CI stall will show which stage stops advancing.
 - **Gate note:** `ship-v510.sh` first pointed at #80's failed first-attempt smoke and stopped before merging. The passing rerun smoke (8/8) is the correct previous record.
 - **Release:** draft PR #82 (`v5/release`) carries CITATION 5.0.0, the changelog heading and the V5 demo video and GIFs. It waits for Gautham. The staging 403 fix is coco-labs-staging PR #1, also Gautham's to merge.
+
+## V5 · Released v5.0.0 (2026-12-11)
+
+Gautham approved the release on 2026-12-11. #82 (`v5/release`) passed the gate: exact-head CI 6/6, local suites the same as every earlier gate, the self-review, and a staging preview at the head. It merged as `a6731ac8` and deployed build `dee8eaf1`. The model archive is still `acaf2d79`. [Evidence](data/v511-live/)
+
+- **Live:** smoke 9/9; the footer reads "Latest release v5.0.0" ([check](data/v511-live/footer.json)); precise desktop Learn took 0.384 s on the RTX 4050.
+- **Tag and release:** [`v5.0.0`](https://github.com/GauthamCodes/coco-labs/releases/tag/v5.0.0) points to `a6731ac8` and is marked Latest. It carries the [release notes](data/v511-live/release-notes.md) and the demo video. Every number in the notes traces to this file or V5_HISTORY, and they state the open negatives (Develop +8% to +32% unresolved; 9 of 26 persona endpoints more than 10% slower than V4).
+- **GHCR image:** `ghcr.io/gauthamcodes/coco-ros2:5.0.0`, digest `sha256:7510691fcc22cef0ebc28b2d08e049f0ed88376d6f2d5affaa9a7815c3e8189e`, built and pushed by [CI run 48820300339](https://github.com/GauthamCodes/coco-labs/actions/runs/48820300339) from `a6731ac8`. Its manifest is byte-identical to `sha-a6731ac8edce` ([inspect](data/v511-live/image-inspect.txt)).
+- **Staging:** Gautham merged coco-labs-staging PR #1 (`3b0acbef`). Its first run discovered open PRs with the workflow token and published #82's preview.
