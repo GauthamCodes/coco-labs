@@ -1,0 +1,49 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "portrait",
+  "intent": "develop",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "method": "raf-polled waits",
+  "started": "2026-12-11T06:00:49.202Z",
+  "actions": [
+    {
+      "action": "develop",
+      "seconds": 0.323
+    },
+    {
+      "action": "Export ROS 2 package",
+      "seconds": 0.978
+    }
+  ],
+  "errors": [],
+  "build": "3f6043253a33665eac087eff2c7661a29cfcb107bf26835e4e391f533a7be2ad",
+  "result": "coco_user_planner_astar.zip",
+  "goal": "Download the starter ROS 2 package",
+  "seconds": 1.036,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 51",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "145.5 % chrome-headless (gautham)",
+      "63.6 % brave (gautham)",
+      "18.2 % Xorg (gautham)",
+      "9.1 % brave (gautham)",
+      "9.1 % brave (gautham)",
+      "9.1 % chrome-headless (gautham)"
+    ],
+    "nvidia_util": "22 %, 203 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "pass": true
+}

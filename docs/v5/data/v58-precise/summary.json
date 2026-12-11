@@ -1,0 +1,288 @@
+{
+ "method": "tools/v5/first_goals_precise.mjs (raf-polled waits); 4 rounds, arm order rotated; quiet gate; RTX 4050; AC balanced",
+ "arms": {
+  "v4": "v4.0.0 tree, coco-labs-staging/pr-78",
+  "v57": "live V5.7 (3f604325)",
+  "v58": "PR #79 head 802deb29 on coco-labs-staging/pr-79"
+ },
+ "failures": [
+  [
+   "v4-1/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v4-2/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v4-3/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v4-4/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v57-1/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v57-2/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v57-3/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v57-4/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v58-1/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v58-2/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v58-3/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ],
+  [
+   "v58-4/portrait-play.json",
+   "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+  ]
+ ],
+ "rows": [
+  {
+   "profile": "desktop",
+   "intent": "develop",
+   "v4": [
+    1.467,
+    0.906,
+    0.789,
+    0.817
+   ],
+   "v57": [
+    1.7,
+    1.103,
+    1.549,
+    1.101
+   ],
+   "v58": [
+    1.362,
+    0.883,
+    0.939,
+    1.217
+   ],
+   "median": {
+    "v4": 0.8614999999999999,
+    "v57": 1.326,
+    "v58": 1.078
+   }
+  },
+  {
+   "profile": "desktop",
+   "intent": "learn",
+   "v4": [
+    0.955,
+    0.531,
+    0.454,
+    0.587
+   ],
+   "v57": [
+    1.315,
+    1.03,
+    1.188,
+    1.055
+   ],
+   "v58": [
+    0.693,
+    0.533,
+    0.421,
+    0.668
+   ],
+   "median": {
+    "v4": 0.5589999999999999,
+    "v57": 1.1215,
+    "v58": 0.6005
+   }
+  },
+  {
+   "profile": "desktop",
+   "intent": "play",
+   "v4": [
+    6.048,
+    5.476,
+    4.034,
+    3.75
+   ],
+   "v57": [
+    6.21,
+    3.922,
+    6.385,
+    4.613
+   ],
+   "v58": [
+    5.559,
+    3.94,
+    4.068,
+    4.268
+   ],
+   "median": {
+    "v4": 4.755,
+    "v57": 5.4115,
+    "v58": 4.167999999999999
+   }
+  },
+  {
+   "profile": "landscape",
+   "intent": "develop",
+   "v4": [
+    0.789,
+    0.792,
+    0.837,
+    0.776
+   ],
+   "v57": [
+    0.848,
+    0.811,
+    0.885,
+    0.938
+   ],
+   "v58": [
+    0.888,
+    0.968,
+    0.846,
+    0.888
+   ],
+   "median": {
+    "v4": 0.7905,
+    "v57": 0.8665,
+    "v58": 0.888
+   }
+  },
+  {
+   "profile": "landscape",
+   "intent": "learn",
+   "v4": [
+    0.544,
+    0.555,
+    0.531,
+    0.542
+   ],
+   "v57": [
+    0.542,
+    0.612,
+    0.558,
+    0.489
+   ],
+   "v58": [
+    0.505,
+    0.481,
+    0.459,
+    0.463
+   ],
+   "median": {
+    "v4": 0.543,
+    "v57": 0.55,
+    "v58": 0.472
+   }
+  },
+  {
+   "profile": "landscape",
+   "intent": "play",
+   "v4": [
+    3.925,
+    3.839,
+    3.672,
+    3.661
+   ],
+   "v57": [
+    4.218,
+    4.276,
+    3.93,
+    3.68
+   ],
+   "v58": [
+    4.122,
+    4.483,
+    3.965,
+    4.018
+   ],
+   "median": {
+    "v4": 3.7555,
+    "v57": 4.074,
+    "v58": 4.07
+   }
+  },
+  {
+   "profile": "portrait",
+   "intent": "develop",
+   "v4": [
+    1.354,
+    1.127,
+    0.786,
+    1.295
+   ],
+   "v57": [
+    0.996,
+    1.036,
+    1.02,
+    1.008
+   ],
+   "v58": [
+    1.039,
+    0.734,
+    1.23,
+    0.739
+   ],
+   "median": {
+    "v4": 1.2109999999999999,
+    "v57": 1.014,
+    "v58": 0.889
+   }
+  },
+  {
+   "profile": "portrait",
+   "intent": "learn",
+   "v4": [
+    1.819,
+    1.141,
+    0.386,
+    1.849
+   ],
+   "v57": [
+    1.177,
+    0.701,
+    1.507,
+    1.079
+   ],
+   "v58": [
+    0.974,
+    0.477,
+    0.823,
+    0.453
+   ],
+   "median": {
+    "v4": 1.48,
+    "v57": 1.1280000000000001,
+    "v58": 0.6499999999999999
+   }
+  },
+  {
+   "profile": "portrait",
+   "intent": "play",
+   "v4": [],
+   "v57": [],
+   "v58": [],
+   "median": {
+    "v4": null,
+    "v57": null,
+    "v58": null
+   }
+  }
+ ]
+}

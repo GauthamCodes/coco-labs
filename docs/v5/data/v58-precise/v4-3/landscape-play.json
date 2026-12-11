@@ -1,0 +1,49 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs-staging/pr-78/",
+  "size": "landscape",
+  "intent": "play",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "method": "raf-polled waits",
+  "started": "2026-12-11T06:07:57.086Z",
+  "actions": [
+    {
+      "action": "play",
+      "seconds": 0.362
+    },
+    {
+      "action": "Start driving",
+      "seconds": 3.665
+    }
+  ],
+  "errors": [],
+  "build": "bb2dbb3e24f366df1b3797b08eaf94a2f78424f81fc15e54fb6631df31ef7a07",
+  "goal": "Free Drive started, HUD visible",
+  "seconds": 3.672,
+  "wasm_download_seconds": 1.806,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 53",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "54.5 % chrome-headless (gautham)",
+      "27.3 % brave (gautham)",
+      "18.2 % brave (gautham)",
+      "18.2 % chrome-headless (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)"
+    ],
+    "nvidia_util": "13 %, 274 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "chrome-headless sm 22 %"
+    ]
+  },
+  "pass": true
+}

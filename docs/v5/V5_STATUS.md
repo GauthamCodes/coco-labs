@@ -152,4 +152,38 @@ The **Studio starter** journey involves no WASM. It is consistently 0.4–0.6 s 
 
 Opening a lesson straight from the Course list takes about 0.2 s more than in V4. That is V5.1's deliberate trade: the Learn page renders from a 3 KB preview and loads the 229 KB course afterwards, which took the desktop Learn first goal from 1.194 s to 0.640 s.
 
-**Release readiness.** v5.0.0 is not tagged. The V5 prompt's target that every first goal is no slower than V4 live is not met in 3 of 12 rows. The two Play rows are network-bound and UNRESOLVED without a same-time V4 reference. Portrait Develop, like the persona starter rows, runs through the home's first click, which is the measured V5.3 regression above. The other persona targets are met: every first "aha" came in under 60 s, and every goal was finished without help.
+**Release readiness (superseded below).** v5.0.0 is not tagged. The V5 prompt's target that every first goal is no slower than V4 live is not met in 3 of 12 rows. The two Play rows are network-bound and UNRESOLVED without a same-time V4 reference. Portrait Develop, like the persona starter rows, runs through the home's first click, which is the measured V5.3 regression above. The other persona targets are met: every first "aha" came in under 60 s, and every goal was finished without help.
+
+## V5.7 and V5.8 · First click, Learn and a same-CDN V4 reference
+
+- **V5.7** ([PR #77](https://github.com/GauthamCodes/coco-labs/pull/77), merged as `8a1e9eb9`, [Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/48702346487)): the root `index.html` preloads the home's lazy chunks, which a Vite post-hook derives from the bundle graph. Public pages leave them out. Smoke passed 9/9, the core archive is `acaf2d79`, and the live root carries the preload while the concept pages do not ([deploy](data/v57-live/)). In a local A/B at 170 ms latency, a clickable home went from 1.473 s to 0.971 s on desktop and from 1.517 s to 1.018 s on the emulated phone ([A/B](data/v57-preview/home-preload-ab.txt)).
+- **V5.8** ([PR #79](https://github.com/GauthamCodes/coco-labs/pull/79), merged as `b72b8a84`, [Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/48727700302)): a Learn link's prediction file now starts with the route instead of after the Learn code mounts. Smoke passed 9/9, browsers and home passed, and the core archive is still `acaf2d79`. On live build `7bb7e465`, the frame-precise desktop Learn goal took 0.404 s ([deploy](data/v58-live/)).
+
+**Same-CDN V4 reference.** V4 is no longer live, and its single recorded sample cannot separate code from the CDN. Draft [PR #78](https://github.com/GauthamCodes/coco-labs/pull/78) (do not merge) puts an empty commit on the v4.0.0 tree, so the staging site publishes V4 on the same GitHub Pages CDN as V5.
+
+**Measurement correction.** Playwright's locator waits and clicks poll in steps that grow to 500 ms. A button that appears 300 ms after a wait starts is seen at 782 ms ([record](data/v57-v4ref/playwright-quantization.txt)). The first-goal tool, the persona script and V4's canonical baseline therefore carry up to about 0.5 s of quantization per waiting step, and differences below that on goals under 2 s were not being measured. [`tools/v5/first_goals_precise.mjs`](../../lab_web/tools/v5/first_goals_precise.mjs) runs the same route with `requestAnimationFrame`-polled waits.
+
+**Frame-precise comparison**, 4 rounds with the arm order rotated, quiet gate, RTX 4050, AC with the balanced profile ([summary](data/v58-precise/summary.json)):
+
+| Goal (median) | V4 (pr-78) | V5.7 live | V5.8 (pr-79) | V5.8 vs V4 |
+|---|---|---|---|---|
+| Desktop Learn | 0.559 s | 1.121 s | 0.601 s | +7% |
+| Landscape Learn | 0.543 s | 0.550 s | 0.472 s | −13% |
+| Portrait Learn | 1.480 s | 1.128 s | 0.650 s | −56% |
+| Desktop Play | 4.755 s | 5.412 s | 4.168 s | −12% |
+| Landscape Play | 3.756 s | 4.074 s | 4.070 s | +8% |
+| Desktop Develop | 0.861 s | 1.326 s | 1.078 s | **+25%** |
+| Landscape Develop | 0.790 s | 0.867 s | 0.888 s | **+12%** |
+| Portrait Develop | 1.211 s | 1.014 s | 0.889 s | −27% |
+
+- **Portrait Play failed for all three builds in this tool** (a gap in its portrait path, not a site result), and it is not reported. The interleaved `intent_paths.mjs` comparison put it at +0.2% ([v4-vs-v5](data/v57-v4ref/v4-vs-v5.json)). Research is equal in isolated runs: V5 51.1 and 55.2 s against V4 56.2 and 54.7 s.
+- **Develop:** desktop and landscape medians stay over V4 + 10% on 4 samples each, with overlapping ranges (V4 desktop 0.79–1.47 s). A trace of the Develop chain after the click shows the same two-wave shape in both versions. The export button was ready 405–669 ms after the click in V5.8, against 414–817 ms in V4, and V5.8 loaded 82 KB against 140–279 KB ([trace](data/v58-precise/develop-chain.txt)). No V5 cause was found after the click. The difference is **UNRESOLVED** at this sample size.
+- **Sequencing:** run back to back in one browser after Play and Research, V5's Learn and Develop slow down more than V4's (the interleaved first goals). The cause is **UNRESOLVED**.
+
+**Release readiness for v5.0.0:**
+- Met: every first "aha" under 60 s; every persona goal finished without help; vitals 12/12; Play at 60 fps; smoke and the daily smoke pass.
+- Met within the measurement's resolution: first goals no slower than V4 for Play, Research and Learn.
+- Not met: Desktop and landscape Develop are nominally over, with the cause unresolved.
+- Open and non-blocking: the physical phone, local container driving, remote ROS 2 forwarding, native Safari and full WCAG 2.2 AA.
+
+Tagging, the GitHub release and the GHCR image are outward-facing, so they wait for Gautham's decision.
