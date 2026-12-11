@@ -1,0 +1,314 @@
+[
+ {
+  "endpoint": "Controlled Play motion",
+  "profile": "desktop",
+  "v4": 4.114,
+  "samples": [
+   4.543,
+   4.223,
+   3.981
+  ],
+  "median": 4.223,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Controlled Play motion",
+  "profile": "landscape",
+  "v4": 4.308,
+  "samples": [
+   3.947,
+   4.596,
+   4.393
+  ],
+  "median": 4.393,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Controlled Play motion",
+  "profile": "portrait",
+  "v4": 3.728,
+  "samples": [
+   4.046,
+   4.008,
+   4.854
+  ],
+  "median": 4.046,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Explorer lesson and progress",
+  "profile": "desktop",
+  "v4": 10.377,
+  "samples": [
+   11.527,
+   11.345,
+   11.404
+  ],
+  "median": 11.404,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Explorer lesson and progress",
+  "profile": "landscape",
+  "v4": 10.297,
+  "samples": [
+   11.466,
+   11.522,
+   11.541
+  ],
+  "median": 11.522,
+  "over10pct": true
+ },
+ {
+  "endpoint": "Explorer lesson and progress",
+  "profile": "portrait",
+  "v4": 10.275,
+  "samples": [
+   11.74,
+   10.781,
+   12.375
+  ],
+  "median": 11.74,
+  "over10pct": true
+ },
+ {
+  "endpoint": "Builder passes all 12 checks",
+  "profile": "desktop",
+  "v4": 12.941,
+  "samples": [
+   12.893,
+   14.547,
+   13.487
+  ],
+  "median": 13.487,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Builder passes all 12 checks",
+  "profile": "landscape",
+  "v4": 12.105,
+  "samples": [
+   13.611,
+   13.811,
+   13.656
+  ],
+  "median": 13.656,
+  "over10pct": true
+ },
+ {
+  "endpoint": "Builder passes all 12 checks",
+  "profile": "portrait",
+  "v4": 12.58,
+  "samples": [
+   13.7,
+   14.649,
+   13.297
+  ],
+  "median": 13.7,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research experiment complete",
+  "profile": "desktop",
+  "v4": 49.007,
+  "samples": [
+   45.186,
+   47.212,
+   46.322
+  ],
+  "median": 46.322,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research experiment complete",
+  "profile": "landscape",
+  "v4": 76.554,
+  "samples": [
+   75.943,
+   77.911,
+   79.222
+  ],
+  "median": 77.911,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research experiment complete",
+  "profile": "portrait",
+  "v4": 77.247,
+  "samples": [
+   77.351,
+   76.425,
+   79.669
+  ],
+  "median": 77.351,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research ZIP downloaded",
+  "profile": "desktop",
+  "v4": 49.179,
+  "samples": [
+   45.399,
+   47.386,
+   46.49
+  ],
+  "median": 46.49,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research ZIP downloaded",
+  "profile": "landscape",
+  "v4": 76.73,
+  "samples": [
+   76.132,
+   78.123,
+   79.437
+  ],
+  "median": 78.123,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research ZIP downloaded",
+  "profile": "portrait",
+  "v4": 77.41,
+  "samples": [
+   77.527,
+   76.624,
+   79.837
+  ],
+  "median": 77.527,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research reproduced after export",
+  "profile": "desktop",
+  "v4": 98.946,
+  "samples": [
+   93.858,
+   97.175,
+   94.569
+  ],
+  "median": 94.569,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research reproduced after export",
+  "profile": "landscape",
+  "v4": 155.073,
+  "samples": [
+   152.96,
+   158.418,
+   157.611
+  ],
+  "median": 157.611,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Research reproduced after export",
+  "profile": "portrait",
+  "v4": 160.476,
+  "samples": [
+   158.438,
+   155.161,
+   159.046
+  ],
+  "median": 158.438,
+  "over10pct": false
+ },
+ {
+  "endpoint": "Studio starter ZIP downloaded",
+  "profile": "desktop",
+  "v4": 1.178,
+  "samples": [
+   1.305,
+   1.742,
+   1.226
+  ],
+  "median": 1.305,
+  "over10pct": true
+ },
+ {
+  "endpoint": "Studio starter ZIP downloaded",
+  "profile": "landscape",
+  "v4": 1.069,
+  "samples": [
+   1.183,
+   2.287,
+   1.557
+  ],
+  "median": 1.557,
+  "over10pct": true
+ },
+ {
+  "endpoint": "Studio starter ZIP downloaded",
+  "profile": "portrait",
+  "v4": 1.103,
+  "samples": [
+   1.182,
+   1.704,
+   2.252
+  ],
+  "median": 1.704,
+  "over10pct": true
+ },
+ {
+  "endpoint": "World editor ZIP downloaded",
+  "profile": "desktop",
+  "v4": 5.053,
+  "samples": [
+   5.269,
+   5.368,
+   4.056
+  ],
+  "median": 5.269,
+  "over10pct": false
+ },
+ {
+  "endpoint": "World editor ZIP downloaded",
+  "profile": "landscape",
+  "v4": 4.012,
+  "samples": [
+   5.285,
+   5.786,
+   4.594
+  ],
+  "median": 5.285,
+  "over10pct": true
+ },
+ {
+  "endpoint": "World editor ZIP downloaded",
+  "profile": "portrait",
+  "v4": 4.018,
+  "samples": [
+   5.616,
+   5.26,
+   7.377
+  ],
+  "median": 5.616,
+  "over10pct": true
+ },
+ {
+  "endpoint": "Quick 20-run experiment",
+  "profile": "landscape",
+  "v4": 10.188,
+  "samples": [
+   13.086,
+   11.469,
+   10.297
+  ],
+  "median": 11.469,
+  "over10pct": true
+ },
+ {
+  "endpoint": "Quick 20-run experiment",
+  "profile": "portrait",
+  "v4": 11.953,
+  "samples": [
+   12.589,
+   11.718,
+   12.604
+  ],
+  "median": 12.589,
+  "over10pct": false
+ }
+]

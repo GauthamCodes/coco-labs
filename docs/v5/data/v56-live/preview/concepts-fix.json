@@ -1,0 +1,63 @@
+{
+  "site": "http://127.0.0.1:8706/coco-labs/",
+  "browser": "156.0.8078.4",
+  "measuredOnAC": false,
+  "results": [
+    {
+      "device": "desktop",
+      "topic": "motion",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "The wheel speeds differ, so the robot turns right. After six seconds, the wheel estimate is 0.12 m from the robot.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "sensing",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "40 of 40 beams report a hit. A beam can miss when its target is out of range or its reading gets dropped.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "planning",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "Dijkstra checked 112 places. Route cost: 20.00 grid units.",
+      "pass": true
+    },
+    {
+      "device": "desktop",
+      "topic": "localisation",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "Scan 1. Position error: particle filter 2.03 m, Kalman filter 2.51 m.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "motion",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "The wheel speeds differ, so the robot turns right. After six seconds, the wheel estimate is 0.12 m from the robot.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "sensing",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "40 of 40 beams report a hit. A beam can miss when its target is out of range or its reading gets dropped.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "planning",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "Dijkstra checked 112 places. Route cost: 20.00 grid units.",
+      "pass": true
+    },
+    {
+      "device": "landscape",
+      "topic": "localisation",
+      "build": "b6292584f01eb979734ad03b58b4bbb0d5bd7d9189f20a67ba46b43c7641ffb5",
+      "firstComparison": "Scan 1. Position error: particle filter 2.03 m, Kalman filter 2.51 m.",
+      "pass": true
+    }
+  ]
+}

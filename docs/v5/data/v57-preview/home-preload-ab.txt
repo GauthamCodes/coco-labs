@@ -1,0 +1,15 @@
+V5.7 home chunk preload: local A/B, 2026-12-11, RTX 4050 renderer (G1_GPU=nvidia), laptop on AC.
+Build: 9410d9297f4b4b94948a7528776c2fa2a9109701 (lab_web/dist). The coco-lab-home-preload plugin changes only index.html.
+A = that build with the <!-- coco-home-preload --> block removed (the pre-fix home, byte for byte otherwise).
+B = the plugin's output: modulepreload for TitleScreen, createLucideIcon, arrow-up-right, network, ModeNav,
+    GlossaryText, glossary, intent; preload as style for TitleScreen.css.
+Both served from 127.0.0.1 under /coco-labs/ by python3 -m http.server. Fresh context per sample; 5 rounds, A/B order alternating.
+Desktop 1280x900 with CDP network emulation 170 ms latency, 9/1.5 Mbps (vitals.mjs's desktop profile).
+Portrait: emulated Nothing Phone (1) 412x915 with throttlePhone (4x CPU, 4G), tools/phone/nothing-phone-1.mjs.
+Measured: navigation commit to data-testid="intent-develop" visible (the home's first click target), in ms.
+
+desktop  A 1483,1472,1474,1471,1473 median 1473 | B 970,969,973,971,977 median 971
+portrait A 1514,1519,1517,1511,1517 median 1517 | B 1016,1018,1018,1023,1019 median 1018
+
+An earlier hand-built B (the same links added by hand to the e5172cc3 build's index.html) measured desktop 1474 -> 970 and portrait 1515 -> 1016.
+This is a local emulation of latency, not the public CDN. The live effect needs the persona and first-goal rounds after deploy.

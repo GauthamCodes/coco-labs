@@ -1,0 +1,13 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "d1_digest": "aa39998dd37a51b5",
+  "d1_answer": " All 50 paired differences were zero (15 of them only after ignoring floating-point rounding smaller than one part in a billion). The statistical test is undefined when all pairs tie.",
+  "d1_pass": true,
+  "d1_heading": "Do A* and Dijkstra find paths with the same cost? · Global planning · 100 of 100 runs",
+  "d5_heading_before_run": null,
+  "d5_heading": "Does A* check fewer places than Dijkstra? · Global planning · 20 of 20 runs",
+  "d5_note": "The export stores this experiment under its earlier title, “Is A* always faster than Dijkstra?”. Changing the title would change its digest, which earlier versions of COCO Lab share.",
+  "d5_pass": true
+}

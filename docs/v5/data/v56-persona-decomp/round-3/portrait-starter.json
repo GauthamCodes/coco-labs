@@ -1,0 +1,73 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "portrait",
+  "task": "starter",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-11T00:26:32.637Z",
+  "actions": [
+    {
+      "action": "Develop with ROS 2",
+      "seconds": 1.105
+    },
+    {
+      "action": "Export as ROS 2 package",
+      "seconds": 1.91
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "downloadCompleteSeconds": 1.958,
+  "download": "coco_user_planner_astar.zip",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 57",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "100.0 % chrome-headless (gautham)",
+      "9.1 % nv_queue (root)",
+      "9.1 % brave (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)"
+    ],
+    "nvidia_util": "18 %, 344 MiB",
+    "nvidia_procs": [
+      "Xorg sm 35 %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "downloads": [
+    {
+      "url": "python_stdlib.zip",
+      "start_s": 1.186,
+      "seconds": 0.151
+    },
+    {
+      "url": "pyodide.asm.wasm",
+      "start_s": 1.186,
+      "seconds": null
+    }
+  ],
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=studio&intent=develop",
+  "ended": "2026-12-11T00:26:35.281Z"
+}

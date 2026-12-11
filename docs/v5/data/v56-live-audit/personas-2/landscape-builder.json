@@ -1,0 +1,86 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "landscape",
+  "task": "builder",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 915,
+      "height": 412
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-11T00:01:23.660Z",
+  "actions": [
+    {
+      "action": "Learn how AI works",
+      "seconds": 0.587
+    },
+    {
+      "action": "Course",
+      "seconds": 0.7
+    },
+    {
+      "action": "Write A*'s heuristic",
+      "seconds": 0.922
+    },
+    {
+      "action": "Observe",
+      "seconds": 0.973
+    },
+    {
+      "action": "Explain",
+      "seconds": 1.026
+    },
+    {
+      "action": "Try",
+      "seconds": 1.07
+    },
+    {
+      "action": "Enter octile distance in heuristic",
+      "seconds": 1.904
+    },
+    {
+      "action": "Check my code",
+      "seconds": 1.947
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "grade": "Passed. 12 of 12 checks. ★★★",
+  "gradeSeconds": 13.811,
+  "solution": "    dx, dy = abs(cell[0] - goal[0]), abs(cell[1] - goal[1])\n    return max(dx, dy) + (2 ** 0.5 - 1) * min(dx, dy)",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 61",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)",
+      "0.0 % kworker/R-rcu_p (root)"
+    ],
+    "nvidia_util": "0 %, 314 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn&lesson=write-the-heuristic&step=check",
+  "ended": "2026-12-11T00:01:37.987Z"
+}

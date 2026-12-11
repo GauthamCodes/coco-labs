@@ -1,0 +1,94 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "builder",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-11T00:22:32.660Z",
+  "actions": [
+    {
+      "action": "Learn how AI works",
+      "seconds": 0.475
+    },
+    {
+      "action": "Course",
+      "seconds": 0.599
+    },
+    {
+      "action": "Write A*'s heuristic",
+      "seconds": 0.822
+    },
+    {
+      "action": "Observe",
+      "seconds": 0.874
+    },
+    {
+      "action": "Explain",
+      "seconds": 0.928
+    },
+    {
+      "action": "Try",
+      "seconds": 0.971
+    },
+    {
+      "action": "Enter octile distance in heuristic",
+      "seconds": 1.182
+    },
+    {
+      "action": "Check my code",
+      "seconds": 1.214
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "grade": "Passed. 12 of 12 checks. ★★★",
+  "gradeSeconds": 13.597,
+  "solution": "    dx, dy = abs(cell[0] - goal[0]), abs(cell[1] - goal[1])\n    return max(dx, dy) + (2 ** 0.5 - 1) * min(dx, dy)",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 59",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "9.1 % 2.1.341 (gautham)",
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)"
+    ],
+    "nvidia_util": "0 %, 287 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "downloads": [
+    {
+      "url": "python_stdlib.zip",
+      "start_s": 0.978,
+      "seconds": 0.422
+    },
+    {
+      "url": "pyodide.asm.wasm",
+      "start_s": 0.978,
+      "seconds": 2.397
+    }
+  ],
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn&lesson=write-the-heuristic&step=check",
+  "ended": "2026-12-11T00:22:46.859Z"
+}
