@@ -1,0 +1,17 @@
+{
+  "source_job": "https://github.com/GauthamCodes/coco-labs/actions/runs/48782665035/job/149974915394",
+  "run": "main be664e13 deploy run, update isolation check passed",
+  "swTraceSummary": [
+    "2999 install",
+    "3471 activate",
+    "4092 install",
+    "5091 hb {\"fetch\":[286,286],\"body\":[286,286],\"digest\":[286,286],\"put\":[288,288]}",
+    "5503 activate",
+    "6236 respondWith navigate /coco-labs/",
+    "6240 responded navigate",
+    "6269 caches.delete start coco-build-%2Fcoco-labs%2F-ade1aa38f2470ccdc99ecf9bde0475c54000b3ca46b9782574f0b61e8e723ec2",
+    "6269 caches.delete done coco-build-%2Fcoco-labs%2F-ade1aa38f2470ccdc99ecf9bde0475c54000b3ca46b9782574f0b61e8e723ec2",
+    "7804 respondWith navigate /coco-labs/",
+    "7807 responded navigate"
+  ]
+}
