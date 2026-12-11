@@ -1,0 +1,33 @@
+{
+  "d13_links": [
+    {
+      "text": "← All concepts",
+      "h": 24
+    },
+    {
+      "text": "Play Free Drive",
+      "h": 24
+    },
+    {
+      "text": "Open the lesson",
+      "h": 24
+    },
+    {
+      "text": "Run a related experiment",
+      "h": 24
+    },
+    {
+      "text": "STACK See the COCO Nav2 planni",
+      "h": 24
+    }
+  ],
+  "d13_pass": true,
+  "d14_before": "A* checked 21 places. Route cost: 20.00 grid units.",
+  "d14_seen": [
+    "Working out what your change does…",
+    "Dijkstra checked 112 places. Route cost: 20.00 grid units."
+  ],
+  "d14_pass": true,
+  "d9_text": "Drive a robot Close Free Drive gives you room to try the controls. Challenges give you a job to finish. Try first · Drag the joystick, or use the arrow keys or W, A, S and D. Use Stop to hold still. To start again, choose Restart run in the pause menu, or press N on a keyboard. Getting started I want to play I want to learn I want to test an idea I want to connect ROS 2 Frequently asked questions ",
+  "d9_pass": true
+}

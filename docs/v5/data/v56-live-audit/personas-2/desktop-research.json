@@ -1,0 +1,81 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "research",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-10T23:59:26.223Z",
+  "actions": [
+    {
+      "action": "Run an experiment",
+      "seconds": 0.46
+    },
+    {
+      "action": "Run A* and Dijkstra",
+      "seconds": 0.597
+    },
+    {
+      "action": "Copy link",
+      "seconds": 47.256
+    },
+    {
+      "action": "Export results (ZIP)",
+      "seconds": 47.32
+    },
+    {
+      "action": "Open copied link in a fresh Chromium context",
+      "seconds": 47.982
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "defaultQuick": false,
+  "digest": "Digest 637199ac68f3e433… · 8 workers",
+  "runCompleteSeconds": 47.212,
+  "counts": "MODEL · 200 runs",
+  "answer": "Does A* check fewer places than Dijkstra?\n\nMODEL · 200 runs\n\nMap cells checked before the search ends. A* had a median of 12873 (middle half 4060 to 22324, 100 measured runs). It succeeded in 100 of 100 runs (95% interval 96.301% to 100%). Dijkstra had a median of 75899 (middle half 41417 to 101940, 100 measured runs). It succeeded in 100 of 100 runs (95% interval 96.301% to 100%). Across 100 matched routes, the estimated difference (A* minus Dijkstra) was -55921, with rank-biserial effect size -1. The paired test found a significant difference (p = 3.9559e-18).\n\nReproduce this experiment\nDownload Markdown\nPrint or save as PDF\nSuccess rate, with 95% intervals\n0%\n25%\n50%\n75%\n100%\nA*\n100/100\nDijkstra\n100/100\nMap cells checked before the search ends. Box shows the middle half of the measurements.\n25000\n50000\n75000\n100000\nA*\nN=100\nDijkstra\nN=100\nFailed runs (0)\n\nEvery run met the success condition.\n\nThe MODEL results come from the browser simulation. Related STACK runs use ROS 2 in Gazebo and may use different implementations, sensors and motion rules. Treat them as a comparison of systems under recorded conditions. See the recorded ROS 2 results",
+  "linkSeconds": 47.289,
+  "copyLabel": "Copy this link:",
+  "clipboardMatches": false,
+  "reproductionLink": "https://gauthamcodes.github.io/coco-labs/?view=workbench&exp=eyJzY2hlbWEiOiJjb2NvLmV4cGVyaW1lbnQudjEiLCJzZWVkIjoxLCJ0aXRsZSI6IklzIEEqIGFsd2F5cyBmYXN0ZXIgdGhhbiBEaWprc3RyYT8iLCJ3b3JsZCI6ImNvY29fZGVwb3RfdjEiLCJmYW1pbHkiOiJwbGFubmluZyIsImFsZ29yaXRobXMiOlt7Im5hbWUiOiJhc3RhciJ9LHsibmFtZSI6ImRpamtzdHJhIn1dLCJzY2VuYXJpb3MiOnsia2luZCI6InN1aXRlIiwiaWQiOiJkZXBvdC1uYXYtMTAwIn19&d=637199ac68f3e433cdf9913665ada4d9a6f68a11dd8b924a6264c5ffc539b6c5",
+  "downloadCompleteSeconds": 47.386,
+  "download": "coco_experiment_b897761eee0ccb8c.zip",
+  "reproductionBuild": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "reproduction": "Reproduced exactly: every run's status, hash chain and counts match the link (digest 637199ac68f3e433…).",
+  "reproductionSeconds": 97.175,
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 63",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)",
+      "0.0 % kworker/R-rcu_p (root)",
+      "0.0 % kworker/R-slub_ (root)"
+    ],
+    "nvidia_util": "4 %, 297 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&intent=research",
+  "ended": "2026-12-11T00:01:04.124Z"
+}

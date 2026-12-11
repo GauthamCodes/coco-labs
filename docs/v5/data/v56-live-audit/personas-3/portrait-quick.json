@@ -1,0 +1,64 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "portrait",
+  "task": "quick",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-11T00:17:24.362Z",
+  "actions": [
+    {
+      "action": "Run an experiment",
+      "seconds": 0.902
+    },
+    {
+      "action": "Run A* and Dijkstra",
+      "seconds": 1.73
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "defaultQuick": true,
+  "digest": "Digest 4d17e78f671fae59… · 2 workers",
+  "runCompleteSeconds": 12.604,
+  "counts": "MODEL · 20 runs",
+  "answer": "Does A* check fewer places than Dijkstra?\n\nMODEL · 20 runs\n\nMap cells checked before the search ends. A* had a median of 4723 (middle half 2481.8 to 14739, 10 measured runs). It succeeded in 10 of 10 runs (95% interval 72.247% to 100%). Dijkstra had a median of 57854 (middle half 34134 to 90372, 10 measured runs). It succeeded in 10 of 10 runs (95% interval 72.247% to 100%). Across 10 matched routes, the estimated difference (A* minus Dijkstra) was -52689, with rank-biserial effect size -1. The paired test found a significant difference (p = 0.0019531).\n\nReproduce this experiment\nDownload Markdown\nPrint or save as PDF\nSuccess rate, with 95% intervals\n0%\n25%\n50%\n75%\n100%\nA*\n10/10\nDijkstra\n10/10\nMap cells checked before the search ends. Box shows the middle half of the measurements.\n25000\n50000\n75000\n100000\nA*\nN=10\nDijkstra\nN=10\nFailed runs (0)\n\nEvery run met the success condition.",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 62",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "9.1 % irq/193-iwlwifi:default_queue (root)",
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)"
+    ],
+    "nvidia_util": "1 %, 323 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm 7 %"
+    ]
+  },
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=workbench&intent=research",
+  "ended": "2026-12-11T00:17:37.523Z"
+}

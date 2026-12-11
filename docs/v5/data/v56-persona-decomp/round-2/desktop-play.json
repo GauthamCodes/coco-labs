@@ -1,0 +1,259 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "play",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-11T00:22:07.590Z",
+  "actions": [
+    {
+      "action": "Drive COCO",
+      "seconds": 0.596
+    },
+    {
+      "action": "PLAY",
+      "seconds": 5.05
+    },
+    {
+      "action": "Hold W",
+      "seconds": 5.122
+    },
+    {
+      "action": "Press visible STOP while drive input held",
+      "seconds": 5.351
+    },
+    {
+      "action": "Manually advance tutorial",
+      "seconds": 12.033
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "playEnabledSeconds": 4.989,
+  "firstGoalSeconds": 5.052,
+  "beforeDrive": {
+    "pose": [
+      23,
+      6,
+      0
+    ],
+    "speed": 0,
+    "source": "idle",
+    "tick": 1
+  },
+  "tutorialBefore": "1 / 4\nDrive with W A S D\n\nOr the arrow keys, or drag on the left half.\n\nNEXT\nSKIP",
+  "movingSeconds": 5.264,
+  "moving": {
+    "pose": [
+      23.06,
+      6,
+      0
+    ],
+    "speed": 0.4,
+    "source": "teleop",
+    "tick": 3
+  },
+  "movingTelemetry": "/cmd_vel v  0.40 ω  0.00 · /odom x   0.07 y   0.00 θ   0° · sim    0.3 s",
+  "stopBox": {
+    "x": 1160,
+    "y": 637.5,
+    "width": 85,
+    "height": 85
+  },
+  "stopHit": true,
+  "stoppedSeconds": 5.397,
+  "stopped": {
+    "pose": [
+      23.11,
+      6,
+      0
+    ],
+    "speed": 0,
+    "source": "stop",
+    "tick": 5
+  },
+  "after2s": {
+    "pose": [
+      23.11,
+      6,
+      0
+    ],
+    "speed": 0,
+    "source": "idle",
+    "tick": 25
+  },
+  "stopDriftM": 0,
+  "stopLabel": "STOPPED: hold to release (R)",
+  "hud": {
+    "objective": {
+      "x": 458.1875,
+      "y": 15,
+      "w": 363.625,
+      "h": 38.25,
+      "cw": 362,
+      "sw": 362,
+      "text": "You are here · Free Drive·DEPOT",
+      "display": "flex",
+      "overflow": "hidden",
+      "visibility": "visible"
+    },
+    "g1-pause": {
+      "x": 912.796875,
+      "y": 15,
+      "w": 55,
+      "h": 55,
+      "cw": 53,
+      "sw": 53,
+      "text": "ESC",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "r5-live-button": {
+      "x": 977.796875,
+      "y": 15,
+      "w": 55,
+      "h": 55,
+      "cw": 53,
+      "sw": 53,
+      "text": "",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "g2-panels-button": {
+      "x": 1042.796875,
+      "y": 15,
+      "w": 55,
+      "h": 55,
+      "cw": 53,
+      "sw": 53,
+      "text": "P",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "speed": {
+      "x": 546.25,
+      "y": 747.5,
+      "w": 187.5,
+      "h": 120,
+      "cw": 188,
+      "sw": 188,
+      "text": "0.00m/sSTOPPED",
+      "display": "block",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "mode-chip": {
+      "x": 592.75,
+      "y": 837.5,
+      "w": 94.5,
+      "h": 22.5,
+      "cw": 95,
+      "sw": 95,
+      "text": "STOPPED",
+      "display": "inline-block",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "hud-autonomy": {
+      "x": 1050,
+      "y": 800,
+      "w": 70,
+      "h": 70,
+      "cw": 66,
+      "sw": 66,
+      "text": "AUTOF",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "hud-camera": {
+      "x": 1062.5,
+      "y": 715,
+      "w": 70,
+      "h": 70,
+      "cw": 66,
+      "sw": 66,
+      "text": "CAMC",
+      "display": "grid",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "g2-telemetry": {
+      "x": 350.59375,
+      "y": 876,
+      "w": 578.8125,
+      "h": 17.75,
+      "cw": 579,
+      "sw": 579,
+      "text": "/cmd_vel v  0.00 ω  0.00 · /odom x   0.10 y   0.00 θ   0° · sim    2.5 s",
+      "display": "block",
+      "overflow": "visible",
+      "visibility": "visible"
+    },
+    "g2-rosout": {
+      "x": 12.5,
+      "y": 854.25,
+      "w": 330,
+      "h": 42,
+      "cw": 328,
+      "sw": 328,
+      "text": "WARN cmd_vel_arbiter: STOP latched: zero to the wheels",
+      "display": "block",
+      "overflow": "visible",
+      "visibility": "visible"
+    }
+  },
+  "tutorialAfter7s": "2 / 4\nPress G (or GRAB) when the can glows\n\nGrasp Assist drives in and picks it up with the arm.\n\nNEXT\nSKIP",
+  "tutorialPointerEvents": "none",
+  "tutorialAfterNext": "3 / 4\nSTOP stops everything\n\nSpace or the STOP button; R (or holding STOP) releases it. STOP always wins.\n\nNEXT\nSKIP",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P0, 60",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "72.7 % chrome-headless (gautham)",
+      "18.2 % chrome-headless (gautham)",
+      "9.1 % adb (gautham)",
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)"
+    ],
+    "nvidia_util": "17 %, 523 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm 37 %"
+    ]
+  },
+  "downloads": [
+    {
+      "url": "python_stdlib.zip",
+      "start_s": 0.915,
+      "seconds": 0.71
+    },
+    {
+      "url": "pyodide.asm.wasm",
+      "start_s": 0.915,
+      "seconds": 4.034
+    }
+  ],
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=play&game=free&world=depot&intent=play",
+  "ended": "2026-12-11T00:22:20.136Z"
+}

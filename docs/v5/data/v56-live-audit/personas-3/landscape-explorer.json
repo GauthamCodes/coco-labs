@@ -1,0 +1,99 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "landscape",
+  "task": "explorer",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 915,
+      "height": 412
+    },
+    "deviceScaleFactor": 2.625,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; Nothing Phone (1)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+  },
+  "started": "2026-12-11T00:10:36.120Z",
+  "actions": [
+    {
+      "action": "Learn how AI works",
+      "seconds": 0.504
+    },
+    {
+      "action": "Predict Neither",
+      "seconds": 1.318
+    },
+    {
+      "action": "Observe",
+      "seconds": 1.376
+    },
+    {
+      "action": "Explain",
+      "seconds": 1.43
+    },
+    {
+      "action": "Try",
+      "seconds": 1.472
+    },
+    {
+      "action": "Set weight to 3",
+      "seconds": 1.482
+    },
+    {
+      "action": "Check my values",
+      "seconds": 1.52
+    },
+    {
+      "action": "In real ROS 2",
+      "seconds": 11.424
+    },
+    {
+      "action": "My progress",
+      "seconds": 11.478
+    },
+    {
+      "action": "Course",
+      "seconds": 11.533
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "prediction": "Yes. Now watch it happen.",
+  "firstGoalSeconds": 1.321,
+  "grade": "Passed. 16 of 16 checks. ★★★",
+  "gradeSeconds": 11.38,
+  "ros2": "COCO Lab\nPlay\nExplore concepts\nLearn\nResearch\nConnect ROS 2\nMODEL · kinematic\n?\nCourse\nGlossary\nMy progress\nTeachers\nGuided tours\nChoose a goal\nYou are here · Learn · 6 of 6 · In ROS 2\n\nModule 1 · How does a robot find a path? · EXPLORER\n\nA* against Dijkstra\n1. Predict\n2. Observe\n3. Explain\n4. Try\n5. Check\n6. In ROS 2\nIn ROS 2\n\nMEASURED\n\nNav2's planner server loads planner plugins. NavFn runs Dijkstra by default (A* is an option); SmacPlanner2D searches the same kind of 2D grid. On COCO's real costmap, Smac's raw search cost equalled coco_lab's optimum in all 36 comparable pairs, and A* returned Dijkstra's optimum in 50 of 50.\n\nThe evidence (3)\nMEASURED\n\nOver the same 50 pairs, SmacPlanner2D's raw search cost equalled coco_lab's optimum in all 36 pairs where the comparison applies, within the pre-registered relative tolerance of 1e-4 (the largest gap measured was 1.08e-15). NavFn's path length against Smac's returned path: median +0.57 %, from -3.1 % to +11.1 %; Smac's returned (smoothed) path is a median 2.9 % shorter than the cell-path optimum.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nMEASURED\n\nOn COCO's real costmap, over 50 start/goal pairs, A* returned Dijkstra's (C1) optimum in 50 of 50.\n\nA number from a committed run or measurement. Evidence: docs/RESULTS.md > COCO Lab Phase 1C — the real-stack hook, conformance and three real runs (measured 2026-09-29); docs/data/lab1c/conformance/conformance.json\n\nINFERENCE\n\nNav2's NavFn planner declares use_astar = false by default, so it runs Dijkstra; its tolerance (0.5 m) is how far around an unreachable goal it looks for a reachable point.\n\nReasoned from the evidence, not measured directly. Evidence: docs/v2/r4/SOURCES.md > navfn\n\n← Back\nBack to the module",
+  "progress": "1\tA* against Dijkstra\texplorer\t★★★\t0\tno",
+  "progressSeconds": 11.492,
+  "courseSeconds": 11.541,
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 62",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)",
+      "0.0 % kthreadd (root)",
+      "0.0 % pool_workqueue_release (root)",
+      "0.0 % kworker/R-rcu_g (root)",
+      "0.0 % kworker/R-rcu_p (root)"
+    ],
+    "nvidia_util": "0 %, 307 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn",
+  "ended": "2026-12-11T00:10:48.196Z"
+}

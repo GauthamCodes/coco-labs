@@ -12,92 +12,7 @@ The V5.1 Concepts and Learn, V5.2 applied playgrounds, V5.3 home and help, and V
 
 ## V5.3 and V5.4 · Live
 
-Claude Code resumed the queue from the handoff. Both exact heads passed all six required hosted checks: #73 at `6680f0ee` ([Lab run](https://github.com/GauthamCodes/coco-labs/actions/runs/48389771503)) and #74 at `4975d77f` ([Lab run](https://github.com/GauthamCodes/coco-labs/actions/runs/48389794903)). The corrected legacy URL test passed in both.
-
-- V5.3 [PR #73](https://github.com/GauthamCodes/coco-labs/pull/73) merged as `91d31370`. [Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/48415715959) succeeded. [Smoke](data/v53-live/smoke.json) passed 9/9, the [home check](data/v53-live/home.json) passed 3/3, and the [model archive](data/v53-live/live-model.sha256) matched V4.
-- V5.4 [PR #74](https://github.com/GauthamCodes/coco-labs/pull/74) merged as `cfe3d67a`. [Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/48431386814) succeeded. [Smoke](data/v54-live/smoke.json) passed 9/9, and the [production browser check](data/v54-live/production-browsers.json) passed in Chromium 156.0.8078.4, Firefox 157.0 and WebKit 27.2. That check covered metadata on 23 pages, installability, offline Play, Concepts and Learn, the three runtime fallbacks, and zero automated axe violations. The [model archive](data/v54-live/live-model.sha256) matched V4.
-
-### Why the first V5.3 and V5.4 timings are invalid
-
-On 2026-12-08 at 06:06, apt upgraded `libnvidia-gl-580` to 580.196.07, but the loaded kernel driver stayed at 580.178.04 until Gautham rebooted on 2026-12-10. During that time, the bare `--use-angle=gl` launch in `intent_paths.mjs` and `vitals.mjs` silently rendered on SwiftShader, at about one frame per second. The tools did not record the renderer, so nothing flagged the change. V4's release audit ran at 00:37 on 2026-12-08, before the upgrade. The two tables below therefore compare software rendering against GPU rendering. They stay here, marked invalid, and the RTX remeasurement that replaces them follows. Served locally on the RTX before the reboot, the V4 build reached the Play HUD in 3.19 s and the V5.4 build in 3.09 s, both at 60 fps. On SwiftShader, the same V4 build took 32.3 s. [A/B record](data/v55-local/play-ab-before-reboot.txt)
-
-**Invalid: V5.3 matched first goals, measured on SwiftShader.** These rows originally reported 4 of 12 failing against V4's canonical live results under the 10% rule. Each is one sample taken on AC with the balanced profile, against live build [`93170996…`](data/v53-live/live-build). [Comparison](data/v53-live/vs-v4.json) · [Raw goals](data/v53-live/first-goal/)
-
-| Goal | V4 live (s) | V5.3 live (s) | Change |
-|---|---|---|---|
-| Desktop Play | 4.011 | 20.181 | **+403% fail** |
-| Landscape Play | 3.562 | 9.484 | **+166% fail** |
-| Portrait Play | 4.505 | 6.385 | **+42% fail** |
-| Portrait Learn | 1.282 | 1.443 | **+12.6% fail** |
-| Desktop Learn | 1.334 | 0.605 | −55% |
-| Landscape Learn | 1.478 | 1.432 | −3% |
-| Desktop Research | 48.797 | 32.453 | −33% |
-| Landscape Research | 77.548 | 74.948 | −3% |
-| Portrait Research | 78.563 | 76.474 | −3% |
-| Desktop Develop | 2.812 | 1.766 | −37% |
-| Landscape Develop | 2.271 | 1.749 | −23% |
-| Portrait Develop | 1.583 | 1.372 | −13% |
-
-
-**Invalid: V5.4 production Web Vitals, measured on SwiftShader.** These rows originally reported 7 of 12 areas passing. The measurement used live build [`b107a577…`](data/v54-live/live-build), unchanged before and after. It ran on AC with the balanced profile in Chromium 156, with both profiles at 170 ms latency and 9/1.5 Mbps and the emulated landscape phone at 4× CPU slowdown. INP comes from a scripted journey, not field data. [Raw data](data/v54-live/vitals.json)
-
-| Area | Desktop LCP / INP / CLS | Emulated phone landscape LCP / INP / CLS |
-|---|---|---|
-| Home | 1.600 s / 16 ms / 0.002 | 1.404 s / 16 ms / 0.002 |
-| Play | 1.728 s / **240 ms fail** / 0.010 | 1.224 s / **216 ms fail** / 0.023 |
-| Concepts | 1.016 s / 24 ms / 0.013 | **7.360 s fail** / 8 ms / 0.006 |
-| Learn | 1.600 s / 16 ms / 0.000 | 1.216 s / 16 ms / 0.000 |
-| Research | 1.204 s / **not captured** / 0.005 | 1.028 s / **not captured** / 0.001 |
-| Connect | 1.244 s / 8 ms / 0 | 0.952 s / 16 ms / 0 |
-
-Research INP was not captured because Playwright's `selectOption` sets the value from script, and that records no Event Timing entry. The [daily live smoke workflow](https://github.com/GauthamCodes/coco-labs/actions/runs/48454746278), dispatched on main after the V5.4 deploy, passed. Its issue-filing step was skipped because nothing failed.
-
-### RTX 4050 remeasurement (replaces both tables above)
-
-After the reboot, the driver and libraries both reported 580.196.07. Every live audit tool now launches through [`tools/v5/audit_browser.mjs`](../../lab_web/tools/v5/audit_browser.mjs). A run must set `G1_GPU`. Each record names the renderer it got, together with the AC state, power profile and driver, and a run on any other renderer stops. All records below rendered on `ANGLE (NVIDIA … RTX 4050 Laptop GPU … OpenGL ES 3.2)`, on AC with the balanced profile. A quiet gate waited for three 20-second samples with the GPU under 25% and no process above 50% CPU before starting. Each run measured live V5.4 [`b107a577…`](data/v55-rtx/live-build) and then [PR #75's staging preview](https://gauthamcodes.github.io/coco-labs-staging/pr-75/) [`e8ca27e4…`](data/v55-rtx/staging-build), which serves V5.5 source `e09ae16b` (the Caption and deferral fixes). Both builds were unchanged before and after each run.
-
-**First goals, one sample each, against V4's canonical live results.** [Live comparison](data/v55-rtx/live-vs-v4.json) · [Staging comparison](data/v55-rtx/staging-vs-v4.json)
-
-| Goal | V4 live (s) | V5.4 live, RTX (s) | V5.5 staging, RTX (s) |
-|---|---|---|---|
-| Desktop Play | 4.011 | **23.637 (+489%)** | **17.725 (+342%)** |
-| Landscape Play | 3.562 | **19.172 (+438%)** | **18.460 (+418%)** |
-| Portrait Play | 4.505 | **15.284 (+239%)** | **15.640 (+247%)** |
-| Desktop Learn | 1.334 | 1.126 | **1.616 (+21%)** |
-| Landscape Learn | 1.478 | 1.264 | 1.170 |
-| Portrait Learn | 1.282 | 0.845 | 1.148 |
-| Desktop Research | 48.797 | 44.942 | **56.515 (+16%)** |
-| Landscape Research | 77.548 | **87.986 (+13%)** | 83.908 (+8%) |
-| Portrait Research | 78.563 | 79.353 (+1%) | 85.509 (+9%) |
-| Desktop Develop | 2.812 | 2.195 | **3.747 (+33%)** |
-| Landscape Develop | 2.271 | 1.161 | 2.347 (+3%) |
-| Portrait Develop | 1.583 | 1.215 | **3.094 (+95%)** |
-
-Live V5.4 fails 4 of 12 and staging V5.5 fails 7 of 12 under the 10% rule. Every non-Play row is a single sample on a public CDN, so this run cannot tell a code change from network noise. That includes the four staging failures in Learn, Research and Develop, whose code V5.5 does not change. They stay open until the repeated live measurement after the V5.5 deploy.
-
-**Play is dominated by downloading one file.** Its goal waits for the Pyodide WebAssembly file, 3.5 MB gzipped, byte-identical in V4 and V5 (`cc36e3ca…`). Three interleaved rounds recorded that download with each goal. [Raw rounds](data/v55-rtx-2/)
-
-| Play, 3 rounds × 3 profiles | Whole goal (s) | WASM download (s) | Goal minus the download (s) |
-|---|---|---|---|
-| V5.4 live | 10.558–31.063 | 8.545–29.592 | 0.551–2.013 |
-| V5.5 staging | 13.672–28.566 | 11.114–25.867 | 0.501–2.699 |
-
-On the same evening, `curl` fetched that file from the Pages CDN in 0.43 s, 4.8 s and 9.1 s on three cache hits, and in 38 s on a cache miss. [CDN record](data/v55-rtx-2/cdn-wasm.txt) The rest of every Play goal took 0.50–2.70 s, under V4's whole 4.0 s goal. V4's single live sample does not record its download time. The Play comparison is therefore **UNRESOLVED** rather than a measured V5 regression. The deferral fix shows no measurable effect while the download dominates.
-
-**Web Vitals on the RTX.** These come from the second run, after two `vitals.mjs` fixes. First, it now waits for the first LCP candidate before interacting. On the GPU, input sometimes arrived before that candidate, and LCP went unreported for desktop Research, desktop Connect and phone Home. Second, it waits up to 5 s for the INP entry after the interaction. Research now uses a trusted key press. [V5.4 live](data/v55-rtx-2/live-vitals.json) · [V5.5 staging](data/v55-rtx-2/staging-vitals.json)
-
-| Area | V5.4 live desktop | V5.4 live phone (emulated) | V5.5 staging desktop | V5.5 staging phone (emulated) |
-|---|---|---|---|---|
-| Home | 0.808 s / 8 ms / 0 | 0.876 s / 16 ms / 0 | 1.116 s / 8 ms / 0.002 | 0.876 s / 16 ms / 0 |
-| Play | 1.096 s / 56 ms / 0.007 | 1.696 s / 104 ms / 0.015 | 1.084 s / 88 ms / 0.007 | 1.136 s / 104 ms / 0.015 |
-| Concepts | 0.996 s / 16 ms / 0.013 | **11.572 s** / 16 ms / 0.006 | 1.056 s / 16 ms / 0.013 | 1.056 s / 16 ms / 0.010 |
-| Learn | 1.420 s / 24 ms / 0.002 | 1.148 s / 16 ms / 0 | 1.436 s / 16 ms / 0 | 1.364 s / 16 ms / 0 |
-| Research | 1.068 s / 8 ms / 0.003 | 0.916 s / 16 ms / 0 | 1.060 s / 16 ms / 0.003 | 1.044 s / 16 ms / 0 |
-| Connect | 1.084 s / 8 ms / 0.044 | 0.960 s / 16 ms / 0 | 1.076 s / 8 ms / 0 | 1.000 s / 16 ms / 0 |
-
-Each cell gives LCP / INP / CLS. **Live V5.4 passes 11 of 12 and staging V5.5 passes 12 of 12.** The Caption fix brings emulated-phone Concepts LCP from 11.572 s to 1.056 s. On the RTX, Play INP is 56–104 ms against the 200 ms target. The 240/216 ms Play INP above was a SwiftShader artefact. The longest Play task was 71 ms on the live phone and 68 ms on staging.
-
-The first quiet run, before those two tool fixes, recorded three LCPs of about 16.1 s: live phone Play, live phone Concepts and staging desktop Play. It also recorded no INP for staging Research (both profiles) and staging phone Concepts. [First run](data/v55-rtx/) The 16 s LCPs line up with the download times above. An earlier attempt, before the quiet gate existed, shared the GPU with another browser using 110% CPU and up to 94% of the GPU. It is kept as [shared-machine evidence](data/v54-live-rtx-shared/) and is not used above.
+#73 and #74 shipped on 2026-12-09/10, each with 9/9 live smoke. Their first timings rendered on SwiftShader and are **invalid**; the invalid rows, the reason (an NVIDIA library upgrade under a loaded driver) and the RTX remeasurement are kept verbatim in [V5_HISTORY.md](V5_HISTORY.md#v53-and-v54--live).
 
 ## Resume from this checkpoint
 
@@ -182,3 +97,59 @@ Every first "aha" came in under 60 s, and the auditor found no P0 defects. Fixes
   - The kid-facing `/cmd_vel` and `INFO` console lines are part of Play's SIM teaching layer, and hiding them is a design decision.
 
 **For owner review:** [caption screenshots](data/v55-preview/screens/) on desktop and both emulated phone orientations, in the starting and ready states.
+
+
+## V5.6 · Audit fixes live
+
+[PR #76](https://github.com/GauthamCodes/coco-labs/pull/76) merged as `d0dccc3f`, and [Pages](https://github.com/GauthamCodes/coco-labs/actions/runs/48657953127) deployed build [`aa0de080…`](data/v56-live/live-build). [Smoke](data/v56-live/smoke.json) passed 9/9, [production browsers](data/v56-live/production-browsers.json) passed, the [home check](data/v56-live/home.json) passed 3/3, and the [core model archive](data/v56-live/live-model.sha256) is still `acaf2d79…`. Before merge, CI's concept checks passed 8/8 and 14/14 on the fix build ([checks](data/v56-live/preview/)).
+
+**Defects re-walked on production** (RTX renderer, [records](data/v56-live/rewalk/)):
+
+- **D1:** "All 50 paired differences were zero (15 of them only after ignoring floating-point rounding smaller than one part in a billion)." The digest stays `aa39998dd37a51b5`, the same as the auditor's.
+- **D5:** the result is headed by the chosen question, with the stored-title note.
+- **D3:** the sheet ends at x = 807 of 915, clear of STOP.
+- **D4:** Connect is 44 px on desktop and portrait, with no horizontal overflow.
+- **D10:** no LIVE badge before connecting.
+- **D13:** all 5 standalone Concepts links are 24 px.
+- **D14:** after a change, the caption read "Working out what your change does…" and then "Dijkstra checked 112 places…".
+- **D9:** the help names Restart run.
+- **D2 and D7** depend on the actor schedule; they are reviewed in code, not re-walked.
+
+**Full audit of build `aa0de080` on the RTX 4050.** The quiet gate passed, power was on AC with the balanced profile, and every record names the NVIDIA renderer. [Raw data](data/v56-live-audit/)
+
+| Goal | V4 live (s) | Median (s) | Samples (s) | Change | WASM median (s) | Without WASM (s) |
+|---|---|---|---|---|---|---|
+| Desktop Play | 4.011 | 4.647 | 4.647, 4.701, 3.675 | **+16% fail** | 1.548 | 2.127 |
+| Desktop Learn | 1.334 | 1.211 | 1.211, 1.402, 1.143 | −9% | — | — |
+| Desktop Research | 48.797 | 46.198 | 35.726, 46.743, 46.198 | −5% | 1.06 | 45.493 |
+| Desktop Develop | 2.812 | 1.829 | 2.293, 1.260, 1.829 | −35% | — | — |
+| Landscape Play | 3.562 | 4.299 | 4.299, 3.794, 4.311 | **+21% fail** | 3.281 | 1.03 |
+| Landscape Learn | 1.478 | 1.357 | 1.283, 1.495, 1.357 | −8% | — | — |
+| Landscape Research | 77.548 | 77.919 | 77.919, 76.623, 78.155 | +0% | 0.77 | 76.837 |
+| Landscape Develop | 2.271 | 1.654 | 1.918, 1.304, 1.654 | −27% | — | — |
+| Portrait Play | 4.505 | 4.075 | 4.075, 3.527, 4.594 | −10% | 2.998 | 1.224 |
+| Portrait Learn | 1.282 | 0.865 | 1.263, 0.680, 0.865 | −33% | — | — |
+| Portrait Research | 78.563 | 77.352 | 78.980, 76.413, 77.352 | −2% | 0.371 | 77.076 |
+| Portrait Develop | 1.583 | 2.160 | 1.272, 2.635, 2.160 | **+36% fail** | — | — |
+
+- **First goals: 9 of 12 medians** meet V4's 10% rule, and the three failures stay failures. In both Play rows the Pyodide WASM download, the same bytes as V4's, is part of the time, and one desktop sample (3.675 s) beat V4. Portrait Develop's samples (1.272, 2.635, 2.160 s) straddle V4's 1.583 s; it passed at +3% on build `ba994812`.
+- **Vitals: 12/12.** LCP 0.936–1.384 s, INP 8–104 ms, CLS ≤ 0.018, longest task 63 ms. [Vitals](data/v56-live-audit/vitals.json)
+- **Play: 60.13 fps median** (minimum 59.21), with no frame gap over 50 ms and 0 errors. [Run](data/v56-live-audit/perf/v56-desktop-nvidia-1min.json)
+- **Scripted personas: 60/60** over three rounds. By the median of three, 9 of 26 endpoints exceed V4 by more than 10% (11 on single samples before). [Medians](data/v56-live-audit/persona-rounds.json)
+
+**Where the persona time goes.** A further three rounds recorded each journey's own downloads ([data](data/v56-persona-decomp/)). With each journey's WASM download removed, the medians are:
+
+| Journey | V4 whole journey | V5 without the download |
+|---|---|---|
+| Play | 3.73–4.31 s | 1.19–1.49 s |
+| Explorer | 10.28–10.38 s | 9.57–10.14 s |
+| Builder | 12.11–12.94 s | 11.25–11.52 s |
+| World editor | 4.01–5.05 s | 1.98–2.64 s |
+
+V5's own part of each journey fits inside V4's whole time. Its WASM downloads took 1.9–4.8 s, and V4's single sample did not record its own, so these rows are **UNRESOLVED**, not V5 regressions.
+
+The **Studio starter** journey involves no WASM. It is consistently 0.4–0.6 s slower: 1.55–1.69 s against 1.07–1.18 s. The extra time is in the first click from the redesigned home. That home blocks rendering on `help.css` and then loads a second wave of 8 lazy chunks, so more CDN files sit on its critical path. **This is a measured V5.3 regression**, and the next fix candidate is to preload the home's chunks and stop `help.css` blocking the first paint.
+
+Opening a lesson straight from the Course list takes about 0.2 s more than in V4. That is V5.1's deliberate trade: the Learn page renders from a 3 KB preview and loads the 229 KB course afterwards, which took the desktop Learn first goal from 1.194 s to 0.640 s.
+
+**Release readiness.** v5.0.0 is not tagged. The V5 prompt's target that every first goal is no slower than V4 live is not met in 3 of 12 rows. The two Play rows are network-bound and UNRESOLVED without a same-time V4 reference. Portrait Develop, like the persona starter rows, runs through the home's first click, which is the measured V5.3 regression above. The other persona targets are met: every first "aha" came in under 60 s, and every goal was finished without help.

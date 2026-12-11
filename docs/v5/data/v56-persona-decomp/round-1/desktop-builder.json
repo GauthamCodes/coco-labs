@@ -1,0 +1,94 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "task": "builder",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "profile": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "started": "2026-12-11T00:20:16.523Z",
+  "actions": [
+    {
+      "action": "Learn how AI works",
+      "seconds": 0.398
+    },
+    {
+      "action": "Course",
+      "seconds": 0.508
+    },
+    {
+      "action": "Write A*'s heuristic",
+      "seconds": 0.83
+    },
+    {
+      "action": "Observe",
+      "seconds": 0.881
+    },
+    {
+      "action": "Explain",
+      "seconds": 0.938
+    },
+    {
+      "action": "Try",
+      "seconds": 0.98
+    },
+    {
+      "action": "Enter octile distance in heuristic",
+      "seconds": 1.841
+    },
+    {
+      "action": "Check my code",
+      "seconds": 1.877
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "build": "aa0de080e44b530044698b7143a3d2b2a9be1ec361e45ef140b7fedea0a1a56a",
+  "grade": "Passed. 12 of 12 checks. ★★★",
+  "gradeSeconds": 15.269,
+  "solution": "    dx, dy = abs(cell[0] - goal[0]), abs(cell[1] - goal[1])\n    return max(dx, dy) + (2 ** 0.5 - 1) * min(dx, dy)",
+  "pass": true,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "balanced",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 58",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "9.1 % brave (gautham)",
+      "9.1 % brave (gautham)",
+      "9.1 % brave (gautham)",
+      "9.1 % chrome-headless (gautham)",
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)"
+    ],
+    "nvidia_util": "1 %, 287 MiB",
+    "nvidia_procs": [
+      "Xorg sm - %",
+      "gnome-shell sm - %",
+      "brave sm - %",
+      "chrome-headless sm - %"
+    ]
+  },
+  "downloads": [
+    {
+      "url": "python_stdlib.zip",
+      "start_s": 1.001,
+      "seconds": 1.202
+    },
+    {
+      "url": "pyodide.asm.wasm",
+      "start_s": 1.001,
+      "seconds": 3.92
+    }
+  ],
+  "url": "https://gauthamcodes.github.io/coco-labs/?view=learn&lesson=write-the-heuristic&step=check",
+  "ended": "2026-12-11T00:20:32.380Z"
+}
