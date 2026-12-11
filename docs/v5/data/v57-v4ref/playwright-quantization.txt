@@ -1,0 +1,19 @@
+Playwright wait and click latency, 2026-12-11 (pw_quant.mjs: a button appended after a known delay; one Chromium, headless).
+appears 100 ms -> waitFor resolves 194 ms, click lands 186 ms
+appears 200 ms -> waitFor resolves 281 ms, click lands 295 ms
+appears 300 ms -> waitFor resolves 782 ms, click lands 798 ms
+appears 400 ms -> waitFor resolves 780 ms, click lands 800 ms
+appears 500 ms -> waitFor resolves 782 ms, click lands 798 ms
+appears 600 ms -> waitFor resolves 779 ms, click lands 784 ms
+appears 800 ms -> waitFor resolves 1282 ms, click lands 1298 ms
+appears 1000 ms -> waitFor resolves 1285 ms, click lands 1296 ms
+appears 1200 ms -> waitFor resolves 1285 ms, click lands 1297 ms
+Locator waits and clicks poll with a back-off that reaches 500 ms steps after about 280 ms. Each waiting step in
+intent_paths.mjs, the persona script and V4's canonical first goals can add up to about 0.5 s. Differences smaller
+than that on goals under 2 s are not measured by those tools. tools/v5/first_goals_precise.mjs polls on
+requestAnimationFrame instead.
+
+Learn milestones measured in-page (MutationObserver), local build, 170 ms latency, 3 runs each:
+A (V5.7, preview fetched after CourseApp mounts): question shown at 1617, 1616, 1629 ms
+B (36eb894c, preview started with the route):    question shown at 1425, 1444, 1442 ms
+The Playwright-timed A/B of the same builds read 1794 ms against 1789 ms (desktop), because both fell in the same poll step.

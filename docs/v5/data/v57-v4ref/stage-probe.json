@@ -1,0 +1,624 @@
+[
+ {
+  "v": "v4",
+  "goal": "develop",
+  "prof": "desktop",
+  "round": 0,
+  "stages": {
+   "dcl": 670,
+   "homeClickable": 1476,
+   "clicked": 1629,
+   "exportVisible": 2467,
+   "downloaded": 2746
+  },
+  "requestsAfterClick": [
+   "1897 image depot.light.png",
+   "2042 script StudioTab-BBMdwh21.js",
+   "2042 script codelink-DFbsN34J.js",
+   "2042 script sandbox-CvLPwnjb.js",
+   "2051 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "2051 font outfit-latin-wght-normal-Bc-8i84L.woff2",
+   "2343 fetch arena-nav-50.v0.json",
+   "2343 script editor-0dQuWaC4.js",
+   "2343 fetch stack.json",
+   "2465 script GLTFLoader-Drx42pwr.js",
+   "2465 script meshopt_decoder.module-DXTYc6wn.js",
+   "2492 fetch studio-starter.json",
+   "2718 fetch robot_low.glb"
+  ],
+  "nRequestsBeforeClick": 33
+ },
+ {
+  "v": "v5",
+  "goal": "develop",
+  "prof": "desktop",
+  "round": 0,
+  "stages": {
+   "dcl": 173,
+   "homeClickable": 207,
+   "clicked": 276,
+   "exportVisible": 1559,
+   "downloaded": 1627
+  },
+  "requestsAfterClick": [
+   "906 script StudioTab-Bgco44Xt.js",
+   "906 script sandbox-DaVWAWLz.js",
+   "1213 fetch arena-nav-50.v0.json",
+   "1213 script editor-0dQuWaC4.js",
+   "1213 fetch stack.json",
+   "1574 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 33
+ },
+ {
+  "v": "v4",
+  "goal": "develop",
+  "prof": "portrait",
+  "round": 0,
+  "stages": {
+   "dcl": 251,
+   "homeClickable": 339,
+   "clicked": 361,
+   "exportVisible": 1140,
+   "downloaded": 1213
+  },
+  "requestsAfterClick": [
+   "426 script StudioTab-BBMdwh21.js",
+   "426 script codelink-DFbsN34J.js",
+   "426 script sandbox-CvLPwnjb.js",
+   "433 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "434 font outfit-latin-wght-normal-Bc-8i84L.woff2",
+   "734 fetch arena-nav-50.v0.json",
+   "734 script editor-0dQuWaC4.js",
+   "734 fetch stack.json",
+   "1159 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v5",
+  "goal": "develop",
+  "prof": "portrait",
+  "round": 0,
+  "stages": {
+   "dcl": 280,
+   "homeClickable": 311,
+   "clicked": 380,
+   "exportVisible": 1158,
+   "downloaded": 1226
+  },
+  "requestsAfterClick": [
+   "428 script StudioTab-Bgco44Xt.js",
+   "428 script sandbox-DaVWAWLz.js",
+   "730 fetch arena-nav-50.v0.json",
+   "730 script editor-0dQuWaC4.js",
+   "730 fetch stack.json",
+   "1178 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 33
+ },
+ {
+  "v": "v4",
+  "goal": "learn",
+  "prof": "desktop",
+  "round": 0,
+  "stages": {
+   "dcl": 291,
+   "homeClickable": 379,
+   "clicked": 408,
+   "predictVisible": 1460,
+   "graded": 1475
+  },
+  "requestsAfterClick": [
+   "954 fetch coco_depot_v1.json",
+   "958 script f6be5171-7a0c-43e5-86a2-b6487c9208e0",
+   "963 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "964 script sandbox.worker-CydzpGXH.js",
+   "975 font outfit-latin-wght-normal-Bc-8i84L.woff2",
+   "993 image depot.light.png",
+   "1126 script GLTFLoader-Drx42pwr.js",
+   "1126 script meshopt_decoder.module-DXTYc6wn.js",
+   "1178 fetch robot_low.glb",
+   "1237 script pyodide.mjs",
+   "1237 fetch manifest.json"
+  ],
+  "nRequestsBeforeClick": 34
+ },
+ {
+  "v": "v5",
+  "goal": "learn",
+  "prof": "desktop",
+  "round": 0,
+  "stages": {
+   "dcl": 255,
+   "homeClickable": 280,
+   "clicked": 316,
+   "predictVisible": 1098,
+   "graded": 1132
+  },
+  "requestsAfterClick": [
+   "675 fetch astar-vs-dijkstra.json",
+   "1109 fetch course.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v4",
+  "goal": "learn",
+  "prof": "portrait",
+  "round": 0,
+  "stages": {
+   "dcl": 259,
+   "homeClickable": 344,
+   "clicked": 382,
+   "predictVisible": 558,
+   "graded": 618
+  },
+  "requestsAfterClick": [
+   "413 script fca29667-fe19-4d9f-8b60-c0e73d7e629f",
+   "417 script sandbox.worker-CydzpGXH.js",
+   "426 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "451 script pyodide.mjs",
+   "451 fetch manifest.json",
+   "485 fetch pyodide-lock.json",
+   "486 fetch python_stdlib.zip",
+   "486 fetch pyodide.asm.wasm",
+   "486 script pyodide.asm.mjs",
+   "486 fetch coco_lab.zip",
+   "486 fetch coco_lab_localise.zip",
+   "486 fetch coco_lab_move.zip",
+   "486 fetch coco_lab_game.zip",
+   "486 fetch coco_lab_user.zip",
+   "486 fetch coco_lab_experiments.zip",
+   "486 fetch coco_lab_course.zip",
+   "486 fetch coco_arena_v1.json",
+   "486 fetch coco_arena_v2.json",
+   "486 fetch coco_depot_v1.json",
+   "486 fetch coco_depot_colours_v1.json",
+   "486 fetch coco_depot_clutter_v1.json",
+   "532 font outfit-latin-wght-normal-Bc-8i84L.woff2"
+  ],
+  "nRequestsBeforeClick": 34
+ },
+ {
+  "v": "v5",
+  "goal": "learn",
+  "prof": "portrait",
+  "round": 0,
+  "stages": {
+   "dcl": 213,
+   "homeClickable": 240,
+   "clicked": 263,
+   "predictVisible": 544,
+   "graded": 562
+  },
+  "requestsAfterClick": [
+   "318 fetch astar-vs-dijkstra.json",
+   "458 fetch course.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v5",
+  "goal": "develop",
+  "prof": "desktop",
+  "round": 1,
+  "stages": {
+   "dcl": 293,
+   "homeClickable": 320,
+   "clicked": 345,
+   "exportVisible": 1125,
+   "downloaded": 1192
+  },
+  "requestsAfterClick": [
+   "407 script StudioTab-Bgco44Xt.js",
+   "407 script sandbox-DaVWAWLz.js",
+   "708 fetch arena-nav-50.v0.json",
+   "708 script editor-0dQuWaC4.js",
+   "708 fetch stack.json",
+   "1144 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 33
+ },
+ {
+  "v": "v4",
+  "goal": "develop",
+  "prof": "desktop",
+  "round": 1,
+  "stages": {
+   "dcl": 240,
+   "homeClickable": 326,
+   "clicked": 336,
+   "exportVisible": 1117,
+   "downloaded": 1182
+  },
+  "requestsAfterClick": [
+   "396 script StudioTab-BBMdwh21.js",
+   "396 script codelink-DFbsN34J.js",
+   "396 script sandbox-CvLPwnjb.js",
+   "399 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "399 font outfit-latin-wght-normal-Bc-8i84L.woff2",
+   "703 fetch arena-nav-50.v0.json",
+   "703 script editor-0dQuWaC4.js",
+   "703 fetch stack.json",
+   "1134 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v5",
+  "goal": "develop",
+  "prof": "portrait",
+  "round": 1,
+  "stages": {
+   "dcl": 322,
+   "homeClickable": 347,
+   "clicked": 370,
+   "exportVisible": 1150,
+   "downloaded": 1202
+  },
+  "requestsAfterClick": [
+   "381 script arena.worker-qjCpLChN.js",
+   "425 script StudioTab-Bgco44Xt.js",
+   "425 script sandbox-DaVWAWLz.js",
+   "426 fetch manifest.json",
+   "427 fetch coco_lab.zip",
+   "427 script pyodide.mjs",
+   "470 fetch pyodide-lock.json",
+   "471 fetch python_stdlib.zip",
+   "471 fetch pyodide.asm.wasm",
+   "471 script pyodide.asm.mjs",
+   "730 fetch arena-nav-50.v0.json",
+   "730 script editor-0dQuWaC4.js",
+   "730 fetch stack.json",
+   "1170 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 33
+ },
+ {
+  "v": "v4",
+  "goal": "develop",
+  "prof": "portrait",
+  "round": 1,
+  "stages": {
+   "dcl": 195,
+   "homeClickable": 236,
+   "clicked": 261,
+   "exportVisible": 1043,
+   "downloaded": 1097
+  },
+  "requestsAfterClick": [
+   "305 script StudioTab-BBMdwh21.js",
+   "305 script codelink-DFbsN34J.js",
+   "305 script sandbox-CvLPwnjb.js",
+   "308 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "308 font outfit-latin-wght-normal-Bc-8i84L.woff2",
+   "607 fetch arena-nav-50.v0.json",
+   "607 script editor-0dQuWaC4.js",
+   "607 fetch stack.json",
+   "1061 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v5",
+  "goal": "learn",
+  "prof": "desktop",
+  "round": 1,
+  "stages": {
+   "dcl": 229,
+   "homeClickable": 258,
+   "clicked": 298,
+   "predictVisible": 477,
+   "graded": 495
+  },
+  "requestsAfterClick": [
+   "337 fetch astar-vs-dijkstra.json",
+   "424 fetch course.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v4",
+  "goal": "learn",
+  "prof": "desktop",
+  "round": 1,
+  "stages": {
+   "dcl": 198,
+   "homeClickable": 286,
+   "clicked": 319,
+   "predictVisible": 496,
+   "graded": 520
+  },
+  "requestsAfterClick": [
+   "360 script 5c9b666a-0be0-4c77-98f8-cf3d771c6717",
+   "366 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "366 script sandbox.worker-CydzpGXH.js",
+   "396 script pyodide.mjs",
+   "396 fetch manifest.json",
+   "420 fetch pyodide-lock.json",
+   "420 fetch python_stdlib.zip",
+   "420 fetch pyodide.asm.wasm",
+   "420 script pyodide.asm.mjs",
+   "445 fetch coco_lab.zip",
+   "445 fetch coco_lab_localise.zip",
+   "445 fetch coco_lab_move.zip",
+   "445 fetch coco_lab_game.zip",
+   "445 fetch coco_lab_user.zip",
+   "445 fetch coco_lab_experiments.zip",
+   "445 fetch coco_lab_course.zip",
+   "445 fetch coco_arena_v1.json",
+   "445 fetch coco_arena_v2.json",
+   "445 fetch coco_depot_v1.json",
+   "445 fetch coco_depot_colours_v1.json",
+   "445 fetch coco_depot_clutter_v1.json",
+   "464 font outfit-latin-wght-normal-Bc-8i84L.woff2"
+  ],
+  "nRequestsBeforeClick": 34
+ },
+ {
+  "v": "v5",
+  "goal": "learn",
+  "prof": "portrait",
+  "round": 1,
+  "stages": {
+   "dcl": 247,
+   "homeClickable": 272,
+   "clicked": 295,
+   "predictVisible": 474,
+   "graded": 496
+  },
+  "requestsAfterClick": [
+   "295 stylesheet fonts-DwHcO94P.css",
+   "332 fetch astar-vs-dijkstra.json",
+   "424 fetch course.json"
+  ],
+  "nRequestsBeforeClick": 31
+ },
+ {
+  "v": "v4",
+  "goal": "learn",
+  "prof": "portrait",
+  "round": 1,
+  "stages": {
+   "dcl": 190,
+   "homeClickable": 277,
+   "clicked": 314,
+   "predictVisible": 490,
+   "graded": 513
+  },
+  "requestsAfterClick": [
+   "360 script 50ccdd14-ffb6-4e16-8eea-b9db6255d45c",
+   "364 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "366 script sandbox.worker-CydzpGXH.js",
+   "394 script pyodide.mjs",
+   "394 fetch manifest.json",
+   "422 fetch pyodide-lock.json",
+   "422 fetch python_stdlib.zip",
+   "422 fetch pyodide.asm.wasm",
+   "422 script pyodide.asm.mjs",
+   "449 fetch coco_lab.zip",
+   "449 fetch coco_lab_localise.zip",
+   "449 fetch coco_lab_move.zip",
+   "449 fetch coco_lab_game.zip",
+   "449 fetch coco_lab_user.zip",
+   "449 fetch coco_lab_experiments.zip",
+   "450 fetch coco_lab_course.zip",
+   "450 fetch coco_arena_v1.json",
+   "450 fetch coco_arena_v2.json",
+   "450 fetch coco_depot_v1.json",
+   "450 fetch coco_depot_colours_v1.json",
+   "450 fetch coco_depot_clutter_v1.json",
+   "461 font outfit-latin-wght-normal-Bc-8i84L.woff2"
+  ],
+  "nRequestsBeforeClick": 34
+ },
+ {
+  "v": "v4",
+  "goal": "develop",
+  "prof": "desktop",
+  "round": 2,
+  "stages": {
+   "dcl": 199,
+   "homeClickable": 248,
+   "clicked": 281,
+   "exportVisible": 1060,
+   "downloaded": 1119
+  },
+  "requestsAfterClick": [
+   "315 script StudioTab-BBMdwh21.js",
+   "315 script codelink-DFbsN34J.js",
+   "315 script sandbox-CvLPwnjb.js",
+   "318 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "318 font outfit-latin-wght-normal-Bc-8i84L.woff2",
+   "622 fetch arena-nav-50.v0.json",
+   "622 script editor-0dQuWaC4.js",
+   "622 fetch stack.json",
+   "1079 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v5",
+  "goal": "develop",
+  "prof": "desktop",
+  "round": 2,
+  "stages": {
+   "dcl": 198,
+   "homeClickable": 223,
+   "clicked": 259,
+   "exportVisible": 1038,
+   "downloaded": 1089
+  },
+  "requestsAfterClick": [
+   "259 stylesheet WorkbenchApp-DPG9ivrW.css",
+   "259 stylesheet fonts-DwHcO94P.css",
+   "291 script StudioTab-Bgco44Xt.js",
+   "291 script sandbox-DaVWAWLz.js",
+   "593 fetch arena-nav-50.v0.json",
+   "593 script editor-0dQuWaC4.js",
+   "593 fetch stack.json",
+   "1055 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 31
+ },
+ {
+  "v": "v4",
+  "goal": "develop",
+  "prof": "portrait",
+  "round": 2,
+  "stages": {
+   "dcl": 204,
+   "homeClickable": 289,
+   "clicked": 316,
+   "exportVisible": 1096,
+   "downloaded": 1151
+  },
+  "requestsAfterClick": [
+   "353 script StudioTab-BBMdwh21.js",
+   "353 script codelink-DFbsN34J.js",
+   "353 script sandbox-CvLPwnjb.js",
+   "356 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "356 font outfit-latin-wght-normal-Bc-8i84L.woff2",
+   "661 fetch arena-nav-50.v0.json",
+   "661 script editor-0dQuWaC4.js",
+   "661 fetch stack.json",
+   "1114 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v5",
+  "goal": "develop",
+  "prof": "portrait",
+  "round": 2,
+  "stages": {
+   "dcl": 174,
+   "homeClickable": 208,
+   "clicked": 278,
+   "exportVisible": 1057,
+   "downloaded": 1137
+  },
+  "requestsAfterClick": [
+   "321 script StudioTab-Bgco44Xt.js",
+   "321 script sandbox-DaVWAWLz.js",
+   "622 fetch arena-nav-50.v0.json",
+   "622 script editor-0dQuWaC4.js",
+   "622 fetch stack.json",
+   "1076 fetch studio-starter.json"
+  ],
+  "nRequestsBeforeClick": 33
+ },
+ {
+  "v": "v4",
+  "goal": "learn",
+  "prof": "desktop",
+  "round": 2,
+  "stages": {
+   "dcl": 217,
+   "homeClickable": 305,
+   "clicked": 333,
+   "predictVisible": 509,
+   "graded": 533
+  },
+  "requestsAfterClick": [
+   "413 script 835299b1-895e-4a64-8bac-e32b4e36c9eb",
+   "418 script sandbox.worker-CydzpGXH.js",
+   "419 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "442 script pyodide.mjs",
+   "442 fetch manifest.json",
+   "467 fetch coco_lab.zip",
+   "467 fetch coco_lab_localise.zip",
+   "467 fetch coco_lab_move.zip",
+   "467 fetch coco_lab_game.zip",
+   "467 fetch coco_lab_user.zip",
+   "467 fetch coco_lab_experiments.zip",
+   "467 fetch coco_lab_course.zip",
+   "467 fetch coco_arena_v1.json",
+   "468 fetch coco_arena_v2.json",
+   "468 fetch coco_depot_v1.json",
+   "468 fetch coco_depot_colours_v1.json",
+   "468 fetch coco_depot_clutter_v1.json",
+   "472 fetch pyodide-lock.json",
+   "472 fetch python_stdlib.zip",
+   "472 fetch pyodide.asm.wasm",
+   "472 script pyodide.asm.mjs",
+   "473 font outfit-latin-wght-normal-Bc-8i84L.woff2"
+  ],
+  "nRequestsBeforeClick": 34
+ },
+ {
+  "v": "v5",
+  "goal": "learn",
+  "prof": "desktop",
+  "round": 2,
+  "stages": {
+   "dcl": 228,
+   "homeClickable": 255,
+   "clicked": 282,
+   "predictVisible": 460,
+   "graded": 498
+  },
+  "requestsAfterClick": [
+   "335 fetch astar-vs-dijkstra.json",
+   "428 fetch course.json"
+  ],
+  "nRequestsBeforeClick": 32
+ },
+ {
+  "v": "v4",
+  "goal": "learn",
+  "prof": "portrait",
+  "round": 2,
+  "stages": {
+   "dcl": 243,
+   "homeClickable": 430,
+   "clicked": 446,
+   "predictVisible": 624,
+   "graded": 647
+  },
+  "requestsAfterClick": [
+   "491 script f8b8ef70-29d1-449b-b9d7-fcf07de13b7b",
+   "496 script sandbox.worker-CydzpGXH.js",
+   "498 font manrope-latin-wght-normal-DHIcAJRg.woff2",
+   "523 script pyodide.mjs",
+   "523 fetch manifest.json",
+   "564 fetch coco_lab.zip",
+   "564 fetch coco_lab_localise.zip",
+   "564 fetch coco_lab_move.zip",
+   "564 fetch coco_lab_game.zip",
+   "564 fetch coco_lab_user.zip",
+   "564 fetch coco_lab_experiments.zip",
+   "564 fetch coco_lab_course.zip",
+   "564 fetch coco_arena_v1.json",
+   "564 fetch coco_arena_v2.json",
+   "564 fetch coco_depot_v1.json",
+   "564 fetch coco_depot_colours_v1.json",
+   "564 fetch coco_depot_clutter_v1.json",
+   "566 fetch pyodide-lock.json",
+   "566 fetch python_stdlib.zip",
+   "566 fetch pyodide.asm.wasm",
+   "566 script pyodide.asm.mjs",
+   "567 font outfit-latin-wght-normal-Bc-8i84L.woff2"
+  ],
+  "nRequestsBeforeClick": 34
+ },
+ {
+  "v": "v5",
+  "goal": "learn",
+  "prof": "portrait",
+  "round": 2,
+  "stages": {
+   "dcl": 243,
+   "homeClickable": 268,
+   "clicked": 308,
+   "predictVisible": 484,
+   "graded": 523
+  },
+  "requestsAfterClick": [
+   "351 fetch astar-vs-dijkstra.json",
+   "451 fetch course.json"
+  ],
+  "nRequestsBeforeClick": 32
+ }
+]

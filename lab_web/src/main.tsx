@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { entryRoute, publicPageFor } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { warmModel } from './arena/worker_pool';
+import { startLessonPreview } from './course/early';
 import { AccessibleEntry } from './shell/AccessibleEntry';
 import { AppFooter } from './shell/AppFooter';
 import { GlobalHelp } from './shell/help';
@@ -80,12 +81,13 @@ async function display() {
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
       case 'learnhome': {
+        startLessonPreview(window.location.search);
         const { CourseApp } = await import('./course/CourseApp');
         node = <CourseApp />;
         break;
       }
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
-      case 'learn': { const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
+      case 'learn': { startLessonPreview(window.location.search); const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
       case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }
       case 'play': {
         if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <BrowserModelFallback />; break; }
