@@ -4,7 +4,7 @@
 or connect a ROS 2 stack. COCO Lab checks its browser model against recorded ROS 2 and Gazebo runs.
 
 [Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [Watch the demo](docs/launch/video/coco_lab_demo.mp4) ·
-[User guide](docs/guide/README.md) · [v4.0.0 changelog](CHANGELOG.md)
+[User guide](docs/guide/README.md) · [v5.0.0 changelog](CHANGELOG.md)
 
 | Drive COCO | Answer a research question | Watch four robots share the Depot |
 | --- | --- | --- |

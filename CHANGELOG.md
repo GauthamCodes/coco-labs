@@ -5,7 +5,9 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
-## Unreleased
+## v5.0.0 — 2026-12-11
+
+COCO Lab is now a site for anyone curious about robots: play, explore eleven concept playgrounds, learn, research or connect your own ROS 2. Live measurements, failures included, are in [V5 status](docs/v5/V5_STATUS.md).
 
 - **Explore robotics concepts.** Eleven interactive playgrounds connect motion, sensing, maps, localisation, planning, control, dynamic obstacles, exploration, grasping, multi-robot routes and ROS 2 messages with lessons, games, experiments and evidence.
 - **Find a place to start.** The home page offers Play, Concepts, Learn, Research and Connect ROS 2. Contextual help, a searchable glossary and skippable tours are available from the main views.
