@@ -3,12 +3,12 @@
 **Understand, compare and test robot navigation in your browser.** Drive COCO, try a research question,
 or connect a ROS 2 stack. COCO Lab checks its browser model against recorded ROS 2 and Gazebo runs.
 
-[Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [Watch the demo](docs/launch/video/coco_lab_demo.mp4) ·
+[Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [Watch the demo](docs/launch/video/coco_lab_v5_demo.mp4) ·
 [User guide](docs/guide/README.md) · [v5.0.0 changelog](CHANGELOG.md)
 
-| Drive COCO | Answer a research question | Watch four robots share the Depot |
+| Drive COCO | Explore a concept | Answer a research question |
 | --- | --- | --- |
-| ![Play and the SIM view](docs/launch/gifs/play.gif) | ![A question and its computed Workbench answer](docs/launch/gifs/workbench.gif) | ![Four robots in the 3D SIM view](docs/launch/gifs/fleet.gif) |
+| ![Driving COCO, then the SIM view of the same moment](docs/launch/gifs/v5-play.gif) | ![Slowing one wheel bends the robot's path in the motion playground](docs/launch/gifs/v5-concepts.gif) | ![A research question and its computed answer](docs/launch/gifs/v5-research.gif) |
 
 - **Play**: drive COCO through warehouse rounds, then switch to **SIM** to see what it computes, the way RViz
   draws it.
