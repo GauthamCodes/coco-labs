@@ -54,6 +54,9 @@ try {
         await p.getByTestId('intent-' + intent).click(); at(intent);
         await youAreHere(p);
         if (intent === 'play') {
+          // As intent_paths.mjs: PLAY must be enabled (model and scene ready) before either start control works;
+          // the portrait control is enabled earlier, and a tap before then starts nothing.
+          await byTestId(p, 'g1-play');
           const target = size === 'portrait' ? 'g1-rotate-portrait' : 'g1-play';
           await byTestId(p, target);
           await p.getByTestId(target).click(); at('Start driving');

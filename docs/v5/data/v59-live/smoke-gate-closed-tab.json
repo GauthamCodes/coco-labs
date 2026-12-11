@@ -1,0 +1,18 @@
+{
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "started_utc": "2026-12-11T08:45:02.675Z",
+ "steps": [
+  {
+   "name": "the smoke test ran to the end",
+   "ok": false,
+   "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+  }
+ ],
+ "errors": [],
+ "open_tab_before": {
+  "controlled": true,
+  "build": "7bb7e465ba27062ab4e056883ede6d646f452b14070edf6f9912d3ebf5be14bc"
+ },
+ "finished_utc": "2026-12-11T09:38:38.944Z",
+ "pass": false
+}
