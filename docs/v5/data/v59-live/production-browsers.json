@@ -1,0 +1,92 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "steps": [
+    {
+      "label": "Metadata, share images, sitemap and missing-page recovery",
+      "pages": 23
+    },
+    {
+      "label": "Routes and interaction",
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "routes": 10
+    },
+    {
+      "label": "Installable in Chromium and Play, Concepts and Learn work offline after one visit"
+    },
+    {
+      "label": "A missing Worker falls back to Learn"
+    },
+    {
+      "label": "A missing WebAssembly runtime offers Learn and Help"
+    },
+    {
+      "label": "The 3D fallback links to the 2D challenge"
+    },
+    {
+      "label": "Routes and interaction",
+      "browser": "firefox",
+      "version": "157.0",
+      "routes": 10
+    },
+    {
+      "label": "Routes and interaction",
+      "browser": "webkit",
+      "version": "27.2",
+      "routes": 10
+    }
+  ],
+  "accessibility": [
+    {
+      "route": "",
+      "rulesPassed": 18,
+      "violations": []
+    },
+    {
+      "route": "play/",
+      "rulesPassed": 25,
+      "violations": []
+    },
+    {
+      "route": "concepts/motion/",
+      "rulesPassed": 28,
+      "violations": []
+    },
+    {
+      "route": "learn/",
+      "rulesPassed": 24,
+      "violations": []
+    },
+    {
+      "route": "research/",
+      "rulesPassed": 26,
+      "violations": []
+    },
+    {
+      "route": "connect/",
+      "rulesPassed": 30,
+      "violations": []
+    },
+    {
+      "route": "help/",
+      "rulesPassed": 25,
+      "violations": []
+    },
+    {
+      "route": "about/",
+      "rulesPassed": 22,
+      "violations": []
+    },
+    {
+      "route": "privacy/",
+      "rulesPassed": 17,
+      "violations": []
+    },
+    {
+      "route": "licences/",
+      "rulesPassed": 19,
+      "violations": []
+    }
+  ],
+  "pass": true
+}
