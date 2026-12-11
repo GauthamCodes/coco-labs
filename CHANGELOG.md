@@ -14,6 +14,7 @@ visitor runs). No physical robot exists.
 - **Verify and recover.** GitHub Pages hosts pull-request previews for same-repository branches. The release runbook describes daily production smoke checks and the Pages rollback command.
 - **Trust research answers about equal costs.** Paired tests treat differences smaller than floating-point rounding as ties. Before this fix, "Do A* and Dijkstra find paths with the same cost?" reported a significant difference of 1.4e-14. Experiment digests are unchanged. [Independent audit](docs/v5/data/v55-independent/REPORT.md)
 - **See what each playground is doing.** A concept's caption appears with the page and says when the model is starting or working on your change. On an emulated phone, Concepts now paints its largest content in under a second (it took 11.6 s).
+- **Faster first clicks.** The home preloads its own code, so it becomes clickable about 0.5 s sooner at 170 ms latency. A Learn link fetches its first question alongside the Learn code: desktop Learn's first goal now takes 0.404 s live, against 1.121 s before and 0.559 s for v4.0.0 on the same CDN. [Measurements](docs/v5/V5_STATUS.md)
 - **Clearer Play and Connect.** Play names the obstacle it sees, says when COCO reaches your goal, and keeps its explanations clear of the STOP button. Connect my ROS 2 robot gives the Foxglove Bridge commands.
 
 ## v4.0.0 — 2026-12-07

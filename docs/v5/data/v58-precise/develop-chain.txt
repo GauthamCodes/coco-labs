@@ -1,0 +1,7 @@
+develop_chain.mjs, 2026-12-11, desktop 1280x900, RTX 4050 (G1_GPU=nvidia), raf-polled waits. Times in ms after clicking intent-develop.
+v4 = coco-labs-staging/pr-78 (v4.0.0 tree), v58 = coco-labs-staging/pr-79 (802deb29).
+v4 run0: export ready 817 ms after click; 22 requests, 279 KB, last response 783 ms
+v58 run0: export ready 669 ms after click; 15 requests, 82 KB, last response 617 ms
+v4 run1: export ready 414 ms after click; 19 requests, 140 KB, last response 142 ms
+v58 run1: export ready 405 ms after click; 15 requests, 82 KB, last response 144 ms
+Both versions load the Workbench chunks first and StudioTab and sandbox second.

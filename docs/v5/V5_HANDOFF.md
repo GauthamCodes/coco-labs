@@ -4,16 +4,17 @@ Updated 11 December 2026 by Claude Code. Continue the existing V5 scope and auth
 
 ## Where things stand
 
-- **V5.1 to V5.6 are live.** V5.5 [#75](https://github.com/GauthamCodes/coco-labs/pull/75) merged as `f013caa3`, and the audit fixes [#76](https://github.com/GauthamCodes/coco-labs/pull/76) as `d0dccc3f` (Pages 48657953127, build `aa0de080`). Smoke passed 9/9, and the core model archive is still `acaf2d79…`. STATUS "V5.6 · Audit fixes live" holds the re-walk and a full RTX audit of the final build.
-- **v5.0.0 is not tagged.** 3 of 12 first-goal medians miss V4 +10%. Two are Play rows, where the CDN download of the WASM (identical in V4) is UNRESOLVED. The third, portrait Develop, is the V5.3 home's slower first click.
-- `v5/product` and `v5/production` are merged. Keep them; branch deletion is reserved.
+- **V5.1 to V5.8 are live.** V5.8 [#79](https://github.com/GauthamCodes/coco-labs/pull/79) merged as `b72b8a84` (Pages 48727700302, build `7bb7e465`). Smoke passed 9/9, the core archive is still `acaf2d79…`, and desktop Learn takes 0.404 s live. The audit fixes (#76), the home preload (#77) and the early Learn preview (#79) are all live.
+- **Same-CDN V4 reference:** draft [#78](https://github.com/GauthamCodes/coco-labs/pull/78) (do not merge; an empty commit on the v4.0.0 tree) publishes V4 at `coco-labs-staging/pr-78/`. It was closed once its measurement was recorded. Reopen it to measure again; its branch `v5/v4-reference` is kept.
+- **Timing method:** Playwright's locator waits poll in steps up to 500 ms. Use `lab_web/tools/v5/first_goals_precise.mjs` (frame-precise) for goals under 2 s, interleaved against the V4 reference. `intent_paths.mjs` is fine for long goals.
+- **v5.0.0 is not tagged.** STATUS "V5.7 and V5.8" holds the release-readiness list. Desktop and landscape Develop are nominally over V4 + 10% on 4 samples, with no cause found after the click.
 
 ## Next, in order
 
-1. **Fix the home's first click** (measured V5.3 regression, 0.4–0.6 s on the Studio starter path): preload the home's lazy chunks and stop `help.css` blocking the first paint. Ship with the exact-head gate, then rerun `first_goal_rounds` and the persona rounds on a quiet machine (G1_GPU=nvidia).
-2. **Resolve the Play comparison**, or have Gautham accept it as UNRESOLVED: a same-time V4 reference on the same CDN (for example, a V4 build on the staging Pages repository) would settle it.
-3. When the release gates pass: record the demo (`record_demo.mjs`, G1_GPU required), cut the README GIFs and video, and update `CITATION.cff`, `CHANGELOG.md` and README. Then publish the tag, the GitHub release and the GHCR 5.0.0 image.
-4. Decisions for Gautham: D8 (Play opens the game chooser?), D15 and D17 (look changes), and the screenshots in `docs/v5/data/v55-preview/screens/` and `v56-live/rewalk/`.
+1. **Gautham decides on v5.0.0:** accept Develop as UNRESOLVED (V5's post-click chain is equal or faster) or ask for more rounds. When approved, record the demo with `record_demo.mjs` (`G1_GPU` required), cut the README GIFs and video, and update `CITATION.cff`, `CHANGELOG.md` and README. Then tag, publish the GitHub release, and push GHCR 5.0.0.
+2. Investigate the two UNRESOLVED harness effects: CI's intermittent update-isolation reload stall (traces in `data/v57-live/`) and the slowdown when goals run back to back.
+3. Decisions for Gautham: D8 (Play opens the game chooser?), D15 and D17 (look changes), and the screenshots under `docs/v5/data/v55-preview/screens/` and `v56-live/rewalk/`.
+4. Staging's discover step calls the GitHub API without a token and has failed twice with 403. Adding `-H "Authorization: Bearer ${{ github.token }}"` to its `curl` would remove the anonymous rate limit (staging repository; not changed here).
 
 Pending and non-blocking: physical phone (none connected over USB on 2026-12-10/11), local real-container driving timings, remote ROS 2 forwarding, native Safari, full WCAG 2.2 AA.
 

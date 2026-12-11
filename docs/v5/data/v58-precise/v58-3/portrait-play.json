@@ -1,0 +1,23 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs-staging/pr-79/",
+  "size": "portrait",
+  "intent": "play",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "method": "raf-polled waits",
+  "started": "2026-12-11T06:05:45.128Z",
+  "actions": [
+    {
+      "action": "play",
+      "seconds": 0.36
+    },
+    {
+      "action": "Start driving",
+      "seconds": 0.692
+    }
+  ],
+  "errors": [],
+  "build": "d8b8cff09b22f935b997d56a3c266884170fa4105022bae956cc23c527f540f4",
+  "pass": false,
+  "failure": "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+}

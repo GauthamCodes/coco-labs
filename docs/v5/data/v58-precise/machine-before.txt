@@ -1,0 +1,3 @@
+2026-12-11T11:21:23+05:30
+Power balanced (was performance)
+NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07

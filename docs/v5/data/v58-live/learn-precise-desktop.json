@@ -1,0 +1,49 @@
+{
+  "site": "https://gauthamcodes.github.io/coco-labs/",
+  "size": "desktop",
+  "intent": "learn",
+  "browser": "156.0.8078.4",
+  "gpu": "nvidia",
+  "method": "raf-polled waits",
+  "started": "2026-12-11T07:25:10.691Z",
+  "actions": [
+    {
+      "action": "learn",
+      "seconds": 0.27
+    },
+    {
+      "action": "Make prediction",
+      "seconds": 0.4
+    }
+  ],
+  "errors": [],
+  "build": "7bb7e465ba27062ab4e056883ede6d646f452b14070edf6f9912d3ebf5be14bc",
+  "result": "Yes. Now watch it happen.",
+  "goal": "Graded first prediction",
+  "seconds": 0.404,
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "machine": {
+    "gpu_asked": "nvidia",
+    "power_profile": "performance",
+    "ac": "on AC",
+    "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P3, 57",
+    "mesa": "25.2.8-0ubuntu0.24.04.2",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "top_cpu_now": [
+      "63.6 % brave (gautham)",
+      "18.2 % brave (gautham)",
+      "9.1 % Xorg (gautham)",
+      "9.1 % brave (gautham)",
+      "9.1 % top (gautham)",
+      "0.0 % systemd (root)"
+    ],
+    "nvidia_util": "2 %, 211 MiB",
+    "nvidia_procs": [
+      "Xorg sm 5 %",
+      "gnome-shell sm - %",
+      "chrome-headless sm 0 %"
+    ]
+  },
+  "pass": true
+}
