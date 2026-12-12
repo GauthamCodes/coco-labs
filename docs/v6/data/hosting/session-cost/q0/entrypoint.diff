@@ -1,0 +1,12 @@
+31c31
+< COCO=/opt/coco
+---
+> COCO=/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco
+51c51
+<   source /opt/coco_ws/install/setup.bash || die "no COCO overlay at /opt/coco_ws/install"
+---
+>   source /home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/install/setup.bash; export AMENT_PREFIX_PATH=/home/gautham/.claude/jobs/e3e836c2/tmp/fxb/root/opt/ros/jazzy:$AMENT_PREFIX_PATH LD_LIBRARY_PATH=/home/gautham/.claude/jobs/e3e836c2/tmp/fxb/root/opt/ros/jazzy/lib:$LD_LIBRARY_PATH || die "no COCO overlay at /opt/coco_ws/install"
+136c136
+<   start xvfb Xvfb :99 -screen 0 1280x1024x24 +extension GLX +render -noreset -nolisten tcp
+---
+>   start xvfb /home/gautham/.claude/jobs/e3e836c2/tmp/xvfb/root/usr/bin/Xvfb :99 -screen 0 1280x1024x24 +extension GLX +render -noreset -nolisten tcp

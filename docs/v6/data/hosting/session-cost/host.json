@@ -1,0 +1,12 @@
+{
+ "utc": "2026-12-12T07:02:04Z",
+ "ac": 1,
+ "profile": "balanced",
+ "original_profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "nproc": 12,
+ "mem_gb": 15,
+ "kernel": "6.8.0-155-generic",
+ "render": "Xvfb (user-space, from the Ubuntu xvfb package) + Mesa 25.2.8 llvmpipe (LIBGL_ALWAYS_SOFTWARE=1)",
+ "power_history": "upower battery history: first discharging record today at 08:47Z (99%); every session_cost run ended by 07:48Z, so all ran on AC (balanced profile)."
+}

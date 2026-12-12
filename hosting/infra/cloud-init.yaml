@@ -1,0 +1,30 @@
+#cloud-config
+# COCO Lab V6 session host (Ubuntu 24.04). Rendered by deploy.sh: __PLACEHOLDERS__ are filled there.
+package_update: true
+packages: [docker.io, caddy, python3-venv, git, iptables]
+write_files:
+  - path: /etc/docker/daemon.json
+    permissions: '0644'
+    encoding: b64
+    content: __DAEMON_JSON_B64__
+  - path: /etc/coco-broker/broker.json
+    permissions: '0640'
+    encoding: b64
+    content: __BROKER_JSON_B64__
+  - path: /etc/systemd/system/caddy.service.d/coco.conf
+    permissions: '0644'
+    content: |
+      [Service]
+      Environment=COCO_DOMAIN=__DOMAIN__
+runcmd:
+  - [bash, -c, 'set -e; git clone --filter=blob:none https://github.com/GauthamCodes/coco-labs /opt/coco-hosting && git -C /opt/coco-hosting checkout --detach __REPO_SHA__']
+  - [bash, -c, 'id coco-broker || useradd --system --home /var/lib/coco-broker --shell /usr/sbin/nologin coco-broker']
+  - [bash, -c, 'chgrp coco-broker /etc/coco-broker/broker.json']
+  - [bash, -c, 'python3 -m venv /opt/coco-broker-venv && /opt/coco-broker-venv/bin/pip install --require-hashes --no-deps -r /opt/coco-hosting/hosting/broker/requirements.txt']
+  - [systemctl, restart, docker]
+  - [bash, -c, 'docker pull __BASE_IMAGE__ && docker build -f /opt/coco-hosting/hosting/image/Dockerfile.hosted -t coco-ros2-hosted:5.0.0-h1 /opt/coco-hosting/hosting/image']
+  - [cp, /opt/coco-hosting/hosting/infra/Caddyfile, /etc/caddy/Caddyfile]
+  - [cp, /opt/coco-hosting/hosting/infra/coco-firewall.service, /opt/coco-hosting/hosting/infra/coco-broker.service, /etc/systemd/system/]
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, coco-firewall.service, coco-broker.service]
+  - [systemctl, restart, caddy]

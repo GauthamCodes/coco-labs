@@ -1,0 +1,21 @@
+[INFO] [launch]: All log files can be found below /home/gautham/.ros/log/2026-12-12-12-53-27-264433-gautham-Nitro-ANV15-51-385147
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [cmd_vel_arbiter-1]: process started with pid [385173]
+[cmd_vel_arbiter-1] [INFO] [1797060207.778244005] [cmd_vel_arbiter]: Arbitrating /cmd_vel_teleop (preempts), /cmd_vel_gated, /cmd_vel_rl, /cmd_vel_approach -> /diff_drive_controller/cmd_vel
+[cmd_vel_arbiter-1] [INFO] [1797060207.778714999] [cmd_vel_arbiter]: mode=nav (from /mission/mode); source timeout 0.30s
+[cmd_vel_arbiter-1] [INFO] [1797060266.403997819] [cmd_vel_arbiter]: mode nav -> teleop
+[cmd_vel_arbiter-1] [INFO] [1797060266.966280945] [cmd_vel_arbiter]: source none -> teleop (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060268.865859495] [cmd_vel_arbiter]: source teleop -> none (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060269.165446942] [cmd_vel_arbiter]: source none -> teleop (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060271.065558360] [cmd_vel_arbiter]: source teleop -> none (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060271.365502776] [cmd_vel_arbiter]: source none -> teleop (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060273.266041420] [cmd_vel_arbiter]: source teleop -> none (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060273.566105616] [cmd_vel_arbiter]: source none -> teleop (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060275.465439060] [cmd_vel_arbiter]: source teleop -> none (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060275.765499319] [cmd_vel_arbiter]: source none -> teleop (mode=teleop)
+[cmd_vel_arbiter-1] [INFO] [1797060277.421551492] [cmd_vel_arbiter]: mode teleop -> nav
+[cmd_vel_arbiter-1] [INFO] [1797060277.665970007] [cmd_vel_arbiter]: source teleop -> none (mode=nav)
+[cmd_vel_arbiter-1] [INFO] [1797060278.515390810] [cmd_vel_arbiter]: source none -> nav (mode=nav)
+[cmd_vel_arbiter-1] [INFO] [1797060338.525444907] [cmd_vel_arbiter]: mode nav -> idle
+[cmd_vel_arbiter-1] [INFO] [1797060338.566098657] [cmd_vel_arbiter]: source nav -> teleop (mode=idle)
+[cmd_vel_arbiter-1] [INFO] [1797060339.865586774] [cmd_vel_arbiter]: source teleop -> none (mode=idle)

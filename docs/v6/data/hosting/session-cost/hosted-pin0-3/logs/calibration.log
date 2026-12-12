@@ -1,0 +1,10 @@
+Successfully deactivated diff_drive_controller
+Successfully unloaded controller diff_drive_controller
+[INFO] [1797061097.725914577] [spawner_diff_drive_controller]: Setting controller param "params_file" to "['/home/gautham/.claude/jobs/e3e836c2/tmp/nat_hosted/opt_coco/levels/gen/coco_depot_v1/gazebo/diff_drive_calibration.yaml']" for diff_drive_controller
+[INFO] [1797061097.743587219] [spawner_diff_drive_controller]: Loaded diff_drive_controller
+[INFO] [1797061097.779152555] [spawner_diff_drive_controller]: Configured and activated diff_drive_controller
+diff_drive_controller   diff_drive_controller/DiffDriveController              active
+gripper_controller      joint_trajectory_controller/JointTrajectoryController  active
+joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster          active
+arm_controller          joint_trajectory_controller/JointTrajectoryController  active
+Double value is: 1.323

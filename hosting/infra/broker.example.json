@@ -1,0 +1,36 @@
+{
+  "public_base": "wss://__DOMAIN__",
+  "origins": ["https://gauthamcodes.github.io"],
+  "trusted_proxies": ["127.0.0.1", "::1"],
+  "pow_bits": 18,
+  "limits": {
+    "cap": __CAP__,
+    "session_s": 600,
+    "renew_s": 300,
+    "max_renewals": 1,
+    "startup_s": 60,
+    "startup_timeout_s": 300,
+    "queue_max": 30,
+    "poll_timeout_s": 30,
+    "idle_s": 90
+  },
+  "runtime": {
+    "image": "coco-ros2-hosted:5.0.0-h1",
+    "network": "coco-sessions",
+    "cpusets": __CPUSETS__,
+    "memory_mb": 2560,
+    "pids": 1024,
+    "tmpfs_mb": 512,
+    "level": "depot",
+    "origins": "https://gauthamcodes.github.io"
+  },
+  "budget": {
+    "monthly_cap_usd": __CAP_USD__,
+    "vm_hourly_usd": __VM_HOURLY__,
+    "fixed_monthly_usd": __FIXED_MONTHLY__,
+    "warn_fraction": 0.8,
+    "state_file": "/var/lib/coco-broker/budget.json"
+  },
+  "deallocate_on_cap": true,
+  "verified_file": "/var/lib/coco-broker/security-verified.json"
+}

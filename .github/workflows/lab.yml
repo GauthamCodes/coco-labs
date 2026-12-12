@@ -115,6 +115,22 @@ jobs:
           print(f'lab_web/tools: {total} collected, {skipped} skipped')
           sys.exit(1 if total < 58 or skipped else 0)
           PY
+      - name: Hosted ROS 2 sessions -- broker and isolation tests (V6.1)
+        run: |
+          python -m venv "$RUNNER_TEMP/broker"
+          "$RUNNER_TEMP/broker/bin/pip" install -q --require-hashes --no-deps -r hosting/broker/requirements.txt
+          "$RUNNER_TEMP/broker/bin/pip" install -q pytest==7.4.4
+          PYTHONPATH=hosting/broker ISOLATION_OUT="$RUNNER_TEMP/isolation.jsonl" "$RUNNER_TEMP/broker/bin/python" -P -m pytest \
+            -q -p no:cacheprovider -rs hosting/broker/tests hosting/tests --junitxml="$RUNNER_TEMP/hosting.xml"
+          cat "$RUNNER_TEMP/isolation.jsonl"
+          python - "$RUNNER_TEMP/hosting.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          r = ET.parse(sys.argv[1]).getroot()
+          s = r if r.tag == 'testsuite' else next(r.iter('testsuite'))
+          total, skipped = int(s.get('tests')), int(s.get('skipped', 0))
+          print(f'hosting: {total} collected, {skipped} skipped')
+          sys.exit(1 if total < 55 or skipped else 0)   # the isolation tests must run, not skip
+          PY
       - name: Site data (every bundle validated and replayed by coco_lab; the wheel)
         run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
       - uses: actions/setup-node@v7

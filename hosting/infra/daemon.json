@@ -1,0 +1,9 @@
+{
+  "userns-remap": "default",
+  "no-new-privileges": true,
+  "icc": false,
+  "live-restore": false,
+  "log-driver": "local",
+  "log-opts": { "max-size": "5m", "max-file": "2" },
+  "default-ulimits": { "core": { "Name": "core", "Hard": 0, "Soft": 0 } }
+}

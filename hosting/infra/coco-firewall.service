@@ -1,0 +1,14 @@
+[Unit]
+Description=COCO session bridge firewall
+After=docker.service
+Requires=docker.service
+Before=coco-broker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/opt/coco-hosting/hosting/infra/network.sh coco-sessions
+ExecStart=/opt/coco-hosting/hosting/infra/firewall.sh
+
+[Install]
+WantedBy=multi-user.target

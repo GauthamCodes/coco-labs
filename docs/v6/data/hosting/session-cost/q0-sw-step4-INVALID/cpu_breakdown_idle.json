@@ -1,0 +1,210 @@
+{
+ "seconds": 20.0,
+ "total_cores": 4.52,
+ "processes": [
+  {
+   "name": "gz",
+   "cores": 2.44
+  },
+  {
+   "name": "component_container_isolated",
+   "cores": 0.71
+  },
+  {
+   "name": "platform_server",
+   "cores": 0.46
+  },
+  {
+   "name": "cmd_vel_arbiter",
+   "cores": 0.26
+  },
+  {
+   "name": "odom_relay.py",
+   "cores": 0.21
+  },
+  {
+   "name": "cmd_vel_relay",
+   "cores": 0.19
+  },
+  {
+   "name": "parameter_bridge",
+   "cores": 0.13
+  },
+  {
+   "name": "foxglove_bridge",
+   "cores": 0.07
+  },
+  {
+   "name": "robot_state_publisher",
+   "cores": 0.03
+  },
+  {
+   "name": "gazebo_models",
+   "cores": 0.01
+  },
+  {
+   "name": "from",
+   "cores": 0.01
+  },
+  {
+   "name": "coco-ros2.measured",
+   "cores": 0.0
+  },
+  {
+   "name": "Xvfb",
+   "cores": 0.0
+  },
+  {
+   "name": "ruby",
+   "cores": 0.0
+  },
+  {
+   "name": "custom_teleop",
+   "cores": 0.0
+  }
+ ],
+ "thread_families": [
+  {
+   "name": "gz / ruby",
+   "cores": 1.8
+  },
+  {
+   "name": "component_container_isolated / component_conta",
+   "cores": 0.66
+  },
+  {
+   "name": "gz / llvmpipe",
+   "cores": 0.59
+  },
+  {
+   "name": "platform_server / platform_server",
+   "cores": 0.44
+  },
+  {
+   "name": "cmd_vel_arbiter / cmd_vel_arbiter",
+   "cores": 0.25
+  },
+  {
+   "name": "odom_relay.py / python",
+   "cores": 0.2
+  },
+  {
+   "name": "cmd_vel_relay / cmd_vel_relay",
+   "cores": 0.17
+  },
+  {
+   "name": "parameter_bridge / parameter_bridg",
+   "cores": 0.1
+  },
+  {
+   "name": "foxglove_bridge / foxglove_bridge",
+   "cores": 0.06
+  },
+  {
+   "name": "component_container_isolated / recvMC",
+   "cores": 0.05
+  },
+  {
+   "name": "gz / ZMQbg/IO/",
+   "cores": 0.03
+  },
+  {
+   "name": "gz / recvMC",
+   "cores": 0.02
+  },
+  {
+   "name": "parameter_bridge / ZMQbg/IO/",
+   "cores": 0.02
+  },
+  {
+   "name": "robot_state_publisher / robot_state_pub",
+   "cores": 0.01
+  },
+  {
+   "name": "foxglove_bridge / recvMC",
+   "cores": 0.01
+  },
+  {
+   "name": "odom_relay.py / recvMC",
+   "cores": 0.01
+  },
+  {
+   "name": "platform_server / recvMC",
+   "cores": 0.01
+  },
+  {
+   "name": "cmd_vel_arbiter / recvMC",
+   "cores": 0.01
+  },
+  {
+   "name": "robot_state_publisher / recvMC",
+   "cores": 0.01
+  },
+  {
+   "name": "cmd_vel_relay / recvMC",
+   "cores": 0.01
+  }
+ ],
+ "threads": [
+  {
+   "name": "gz / ruby [382836]",
+   "cores": 0.8
+  },
+  {
+   "name": "gz / ruby [383004]",
+   "cores": 0.66
+  },
+  {
+   "name": "platform_server / platform_server [383542]",
+   "cores": 0.44
+  },
+  {
+   "name": "cmd_vel_arbiter / cmd_vel_arbiter [383455]",
+   "cores": 0.25
+  },
+  {
+   "name": "odom_relay.py / python3 [383128]",
+   "cores": 0.2
+  },
+  {
+   "name": "cmd_vel_relay / cmd_vel_relay [383529]",
+   "cores": 0.17
+  },
+  {
+   "name": "component_container_isolated / component_conta [383590]",
+   "cores": 0.08
+  },
+  {
+   "name": "parameter_bridge / parameter_bridg [382907]",
+   "cores": 0.08
+  },
+  {
+   "name": "gz / llvmpipe-3 [383077]",
+   "cores": 0.06
+  },
+  {
+   "name": "gz / llvmpipe-2 [383076]",
+   "cores": 0.06
+  },
+  {
+   "name": "gz / llvmpipe-0 [383074]",
+   "cores": 0.06
+  },
+  {
+   "name": "gz / llvmpipe-1 [383075]",
+   "cores": 0.06
+  },
+  {
+   "name": "gz / llvmpipe-4 [383078]",
+   "cores": 0.06
+  },
+  {
+   "name": "gz / llvmpipe-5 [383079]",
+   "cores": 0.05
+  },
+  {
+   "name": "gz / llvmpipe-6 [383080]",
+   "cores": 0.05
+  }
+ ]
+}

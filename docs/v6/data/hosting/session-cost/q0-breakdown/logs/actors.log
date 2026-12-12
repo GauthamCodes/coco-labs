@@ -1,0 +1,2 @@
+actor_scenario: driving 4 actors in coco_depot_v1 from sim t 21.42 s
+actor_scenario: {"steps": 1629, "overlap_steps": 0, "set_pose_vector_failed": 1}

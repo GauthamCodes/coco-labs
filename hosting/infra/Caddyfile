@@ -1,0 +1,32 @@
+# COCO Lab V6 hosted sessions: TLS (automatic, Let's Encrypt) in front of the broker on 127.0.0.1.
+# {$COCO_DOMAIN} is set by the systemd drop-in deploy.sh writes, e.g. coco-ros2.centralindia.cloudapp.azure.com
+{
+	admin off
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+{$COCO_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	request_body {
+		max_size 16KB
+	}
+	# websockets (the session proxy) and the JSON API: everything goes to the broker
+	reverse_proxy 127.0.0.1:8780 {
+		header_up X-Forwarded-For {remote_host}
+	}
+	# no access log: session tokens travel in websocket URLs, and visitors are not tracked
+	log {
+		output discard
+	}
+}

@@ -1,0 +1,61 @@
+{
+ "schema": "coco_hosting.visitor_load",
+ "version": 1,
+ "url": "ws://127.0.0.1:8766/ws",
+ "utc": "2026-12-12T07:07:58.372Z",
+ "seconds": 60,
+ "claim": "ack",
+ "latency_ms": [
+  234,
+  191,
+  186,
+  190,
+  191
+ ],
+ "goals": [
+  {
+   "leg": 0,
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 7.049,
+   "miss_m": 0.2670906076029898
+  },
+  {
+   "leg": 1,
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 16.845,
+   "miss_m": 0.11010188760368293
+  },
+  {
+   "leg": 2,
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 6.432,
+   "miss_m": 0.2601527941489443
+  },
+  {
+   "leg": 3,
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 17.469,
+   "miss_m": 0.12369670346209298
+  },
+  {
+   "leg": 4,
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 6.443,
+   "miss_m": 0.26993413040924974
+  },
+  {
+   "leg": 5,
+   "ack": "ack",
+   "status": "executing",
+   "seconds": 5.841,
+   "miss_m": 1.2376682854150889
+  }
+ ],
+ "telemetry_frames": 362,
+ "errors": []
+}

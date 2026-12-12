@@ -1,0 +1,167 @@
+{
+ "schema": "coco_hosting.azure_subscription",
+ "version": 1,
+ "read_utc": "2026-12-12",
+ "read_only": true,
+ "offer": "Azure for Students",
+ "state": "Enabled",
+ "existing_vms": [
+  {
+   "name": "leadscan",
+   "size": "Standard_B4as_v2",
+   "location": "southeastasia"
+  }
+ ],
+ "quota": {
+  "centralindia": {
+   "lowPriorityCores": {
+    "used": 0,
+    "limit": 3
+   },
+   "cores": {
+    "used": 0,
+    "limit": 6
+   },
+   "standardBasv2Family": {
+    "used": 0,
+    "limit": 10
+   },
+   "standardDADSv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardDASv4Family": {
+    "used": 0,
+    "limit": 4
+   },
+   "standardDASv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardDSv3Family": {
+    "used": 0,
+    "limit": 4
+   },
+   "standardDSv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "StandardFasv6Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardFSv2Family": {
+    "used": 0,
+    "limit": 4
+   }
+  },
+  "southindia": {
+   "lowPriorityCores": {
+    "used": 0,
+    "limit": 3
+   },
+   "cores": {
+    "used": 0,
+    "limit": 6
+   },
+   "standardBasv2Family": {
+    "used": 0,
+    "limit": 10
+   },
+   "standardDADSv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardDASv4Family": {
+    "used": 0,
+    "limit": 4
+   },
+   "standardDASv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardDSv3Family": {
+    "used": 0,
+    "limit": 4
+   },
+   "standardDSv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "StandardFasv6Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardFSv2Family": {
+    "used": 0,
+    "limit": 4
+   }
+  },
+  "southeastasia": {
+   "standardBasv2Family": {
+    "used": 4,
+    "limit": 10
+   },
+   "lowPriorityCores": {
+    "used": 0,
+    "limit": 3
+   },
+   "cores": {
+    "used": 4,
+    "limit": 6
+   },
+   "standardDADSv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardDASv4Family": {
+    "used": 0,
+    "limit": 4
+   },
+   "standardDASv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardDSv3Family": {
+    "used": 0,
+    "limit": 4
+   },
+   "standardDSv5Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "StandardFasv6Family": {
+    "used": 0,
+    "limit": 0
+   },
+   "standardFSv2Family": {
+    "used": 0,
+    "limit": 4
+   }
+  }
+ },
+ "usage_billing_currency": "INR",
+ "usage_exchange_rate_usd_to_inr": 92.90875,
+ "usage_daily_inr": {
+  "2026-12-01": 432.59,
+  "2026-12-02": 432.59,
+  "2026-12-03": 432.6,
+  "2026-12-04": 432.59,
+  "2026-12-05": 432.59,
+  "2026-12-06": 432.59,
+  "2026-12-07": 432.59,
+  "2026-12-08": 432.59,
+  "2026-12-09": 432.59,
+  "2026-12-10": 432.59,
+  "2026-12-11": 397.47,
+  "2026-12-12": 0.93
+ },
+ "usage_by_meter_inr": {
+  "B4as v2": 4600.66,
+  "Standard IPv4 Static Public IP": 123.57,
+  "All Other Operations": 0.08,
+  "Intra Continent Data Transfer Out": 0.0
+ },
+ "credit_balance": "not readable: Microsoft.Billing .../credits/balanceSummary returned AuthorizationFailed for this account",
+ "note": "usageDetails for the current billing period; the 2026-12-12 day was partial when read."
+}

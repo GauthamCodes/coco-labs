@@ -1,0 +1,32 @@
+{
+ "public_base": "wss://load.test",
+ "origins": [
+  "https://gauthamcodes.github.io"
+ ],
+ "pow_bits": 12,
+ "limits": {
+  "cap": 2,
+  "session_s": 600,
+  "startup_s": 5,
+  "queue_max": 30,
+  "poll_timeout_s": 30,
+  "idle_s": 600
+ },
+ "runtime": {
+  "image": "alpine:3.20",
+  "network": "coco-sessions-load",
+  "cpusets": [
+   "0",
+   "1"
+  ],
+  "memory_mb": 64,
+  "pids": 64,
+  "tmpfs_mb": 16,
+  "name_prefix": "coco-load-",
+  "command": [
+   "sh",
+   "-c",
+   "mkdir -p /tmp/coco; sleep 4; echo '{\"level\": \"depot\", \"id\": \"load\", \"bridge_port\": 8765, \"gateway_port\": 8766}' > /tmp/coco/ready.json; echo 123456 > /tmp/coco/control_code; exec sleep 3600"
+  ]
+ }
+}
