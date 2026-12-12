@@ -53,6 +53,12 @@
 .g1-top-right { position: absolute; right: calc(12px * var(--g1-s)); top: calc(12px * var(--g1-s)); display: flex; gap: calc(8px * var(--g1-s)); }
 .g1-icon { width: calc(44px * var(--g1-s)); height: calc(44px * var(--g1-s)); border-radius: calc(12px * var(--g1-s)); display: grid; place-items: center; padding: 0; position: relative; }
 .g1-icon.g1-drive-help { position: absolute; left: calc(132px * var(--g1-s)); top: calc(12px * var(--g1-s)); }
+/* V6.2: Free Drive's top-right cluster gained a Challenges button; on a narrow landscape screen the centred objective
+   pill would run under it (chase_hud_check, 710x269 and 803x361), so it starts just after the help button instead and
+   wraps rather than overlap (help: 132 + 44, gap 8; the cluster: four 44 icons, the view switch, gaps, about 346) */
+@media (orientation: landscape) and (max-width: 960px) {
+  .g1-pill { left: calc(184px * var(--g1-s)); transform: none; max-width: calc(100vw - 538px * var(--g1-s)); white-space: normal; border-radius: calc(14px * var(--g1-s)); }
+}
 .g1-icon.is-on { box-shadow: 0 0 0 2px var(--g1-sensor) inset; color: var(--g1-sensor); }
 /* G2.9: key hints on a dark pill (they faded on light floors and SIM's old light map) */
 .g1-icon kbd, .g2-view kbd { position: absolute; bottom: -15px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; text-align: center;
