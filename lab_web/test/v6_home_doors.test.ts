@@ -19,8 +19,9 @@ describe('V6.6 home: one door for each kind of visitor, nothing removed', () => 
     expect(doors.match(/<b>MODEL · kinematic<\/b>/g)).toHaveLength(3);
   });
 
-  it('real ROS 2 with nothing to install is said to be coming until hosted sessions run', () => {
-    expect(HOSTED_SESSIONS).toBeNull();   // V6.5 changes this, and with it the sentence below
+  it('real ROS 2 points to the status page once hosted sessions exist, and says coming otherwise', () => {
+    expect(HOSTED_SESSIONS).not.toBeNull();   // V6.5: the host exists; it is not always on, so the door says 'see status'
+    expect(doors).toMatch(/HOSTED_SESSIONS \? 'Real ROS 2 in Gazebo: see status\.'/);
     expect(doors).toMatch(/HOSTED_SESSIONS \? .* : 'Real ROS 2 in Gazebo, nothing to install: coming \(hosted sessions\)\.'/);
   });
 
