@@ -67,6 +67,9 @@ const LICENCE_CREDITS = [
   /^https?:\/\/openfontlicense\.org\/?$/,
   /^https:\/\/github\.com\/(Outfitio\/Outfit-Fonts|sharanda\/manrope|m4rc1e\/Chakra-Petch\.git|rsms\/inter|lucide-icons\/lucide|colebemis\/feather)(\/.*)?$/,
   /^https:\/\/feathericons\.com\/?$/,
+  // V6.3: urdf-loader's credit line and the Apache-2.0 text it is licensed under (text in a licence file, never fetched)
+  /^https:\/\/github\.com\/gkjohnson\/urdf-loaders$/,
+  /^http:\/\/www\.apache\.org\/licenses\/(LICENSE-2\.0)?$/,
 ];
 const failures = [];
 const walk = (d) => readdirSync(d).sort().flatMap((n) => {

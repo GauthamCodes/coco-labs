@@ -141,7 +141,7 @@
       "name": "CodeMirror 6",
       "kind": "code editor",
       "role": "Algorithm Studio editor (R2)",
-      "version": "@codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8",
+      "version": "@codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8",
       "licence": "MIT",
       "source": "https://codemirror.net",
       "packages": [
@@ -162,6 +162,12 @@
           "version": "6.2.1",
           "licence": "MIT",
           "npm_integrity": "sha512-IRjC8RUBhn9mGR9ywecNhB51yePWCGgvHfY1lWN/Mrp3cKuHr0isDKia+9HnvhiWNnMpbGhWrkhuWOc09exRyw=="
+        },
+        {
+          "package": "@codemirror/lang-xml",
+          "version": "6.1.0",
+          "licence": "MIT",
+          "npm_integrity": "sha512-3z0blhicHLfwi2UgkZYRPioSgVTo9PV5GP5ducFH6FaHy0IAJRg+ixj5gTR1gnT/glAIC8xv4w2VL1LoZfs+Jg=="
         },
         {
           "package": "@codemirror/language",
@@ -218,6 +224,12 @@
           "npm_integrity": "sha512-MhQIURHRytsNzP/YXnqpYKW6la6voAH3kyplTOOiCdjyFY6cWWGFVmYVdHIPrElqSDf4iCDktQCockB9FxuhzQ=="
         },
         {
+          "package": "@lezer/xml",
+          "version": "1.0.7",
+          "licence": "MIT",
+          "npm_integrity": "sha512-hsbTCF0KaRBCdr51nZckW0LWyuv5tD9gvW1wHYHfesCsp7OCR7Y48Vs+tAKW8E2fKU+LcCBoI9eziZkLwOH72w=="
+        },
+        {
           "package": "crelt",
           "version": "1.0.7",
           "licence": "MIT",
@@ -237,11 +249,27 @@
         }
       ],
       "checksum_method": "sha256 of sorted shipped JavaScript paths (from lab_web) and bytes, NUL-separated, package by package",
-      "checksum_label": "complete distributed CodeMirror 6 JavaScript (15 packages)",
-      "sha256": "8f33675331d09aff3ceb17e3b1f14bc976a97487d6fd63564f133185e6463dca",
-      "source_files": 37,
+      "checksum_label": "complete distributed CodeMirror 6 JavaScript (17 packages)",
+      "sha256": "5f7fd4d1af5f29ea2903290bd542ba74a62d48ef45140271c5a1594bbc00e762",
+      "source_files": 47,
       "licence_path": "lab_web/public/licenses/codemirror.txt",
-      "licence_sha256": "581985132923024b66d23a0e2414c27b28e4c64fa8d0409f4a4c16260e96a978"
+      "licence_sha256": "de1eaa6d31da726f8a0105b47a2a0203c8ca89a601d2cc88387ae79f7a996f91"
+    },
+    {
+      "name": "urdf-loader",
+      "kind": "library",
+      "role": "URDF Studio: builds the 3D robot from URDF (V6.3)",
+      "npm_package": "urdf-loader",
+      "version": "0.13.1",
+      "licence": "Apache-2.0",
+      "source": "https://github.com/gkjohnson/urdf-loaders",
+      "npm_integrity": "sha512-bHHoh0Yxrgrw91dPAmVnzKleA8HiVMeHy6xYqOVRw3LuZ2hDOwUiQVCbrzPZckO5S30F1Yym8zLCINN0HfcM3w==",
+      "checksum_method": "sha256 of sorted src/*.js paths (from lab_web) and bytes, NUL-separated",
+      "checksum_label": "urdf-loader src JavaScript",
+      "sha256": "725cebc4d2b3b1c9f536a5b2c304a632f5f380d478b46b58b67bc30202bc47ab",
+      "source_files": 5,
+      "licence_path": "lab_web/public/licenses/urdf-loader.txt",
+      "licence_sha256": "05182b705e0d40f8a0ee7033488ea676c0d8c680656fd80a05dbda6f9cc37301"
     },
     {
       "name": "COCO Lab app icon",

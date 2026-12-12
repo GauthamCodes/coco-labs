@@ -62,6 +62,8 @@ export function LicencesPage() {
       <li><a href={REPO_BLOB_URL + 'docs/v2/ASSETS.md'}>Asset sources and notices</a></li>
       <li><a href={BASE + 'licenses/outfit.txt'}>Outfit font</a> and <a href={BASE + 'licenses/manrope.txt'}>Manrope font</a></li>
       <li><a href={BASE + 'licenses/lucide.txt'}>Lucide icons and Feather notices</a></li>
+      <li><a href={BASE + 'licenses/codemirror.txt'}>CodeMirror 6</a> (the code and XML editors)</li>
+      <li><a href={BASE + 'licenses/urdf-loader.txt'}>urdf-loader</a> (the URDF Studio's 3D robot; Apache-2.0, © California Institute of Technology)</li>
       <li><a href={REPO_BLOB_URL + 'docs/v5/data/v53-hero/README.md'}>COCO Lab homepage video and poster</a></li>
       <li><a href={REPO_BLOB_URL + 'docs/v5/data/v54-social/README.md'}>Share card sources and checksums</a></li>
     </ul>

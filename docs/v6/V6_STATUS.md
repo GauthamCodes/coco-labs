@@ -1,6 +1,6 @@
 # COCO Lab V6 · status
 
-[Prompt](V6_PROMPT.md) · started 2026-12-12 from main `3df8f3ad` · worktree `~/coco_labs_ws/worktrees/v6` · branches `v6/no-install` (V6.1, PR #86), `v6/play` (V6.2).
+[Prompt](V6_PROMPT.md) · started 2026-12-12 from main `3df8f3ad` · worktree `~/coco_labs_ws/worktrees/v6` · branches `v6/no-install` (V6.1, PR #86), `v6/play` (V6.2, PR #87), `v6/urdf` (V6.3).
 
 ## Gautham's direction (2026-12-12)
 
@@ -21,7 +21,7 @@ docs/STATUS.md.
 | --- | --- | --- |
 | V6.1 Hosting design, cost, broker, infra code, security tests | **done; stopped for approval** | [HOSTING.md](HOSTING.md), [ADR 0016](../v2/adr/0016-hosted-ros2-sessions.md), `docs/v6/data/hosting/` |
 | V6.2 Simplified Play and challenges | **done (PR pending merge)** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
-| V6.3 URDF Studio (view, edit, import) | not started | |
+| V6.3 URDF Studio (view, edit, import) | **done (PR pending merge)** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
 | V6.4 Algorithms path for Learners | not started | |
 | V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | blocked on approval | |
 | V6.6 Look and feel, persona journeys, v6.0.0 | not started | |
@@ -75,6 +75,38 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
   planner (0.3 m/s). Teleop reaches 0.5 m/s, so LIMIT does cap manual driving (0.5 → 0.4); the activity says so and a
   test checks it.
 
+## V6.3 results (2026-12-12)
+
+- **URDF Studio** (`?view=urdf`, in the top bar): COCO's URDF (`tools/assets/coco_robo2.urdf`, generated from the xacro
+  the v5.0.0 container uses, unchanged since `a6731ac8`) as a 3D robot, a link/joint tree, an inspector and the XML side
+  by side. Click a link (in the tree or in 3D) to highlight it and select its XML; sliders move the joints; toggles for
+  visual, collision, inertia (equivalent boxes) and frames/axes; plain-language explanations. Labelled MODEL · kinematic.
+- **Edit:** CodeMirror XML editor; the 3D rebuilds as you type when there is no error, and keeps the last good robot
+  (with the error and its line) when there is one. Validation names unknown parent/child links, loops, two parents,
+  several roots, missing inertia on a moving link, impossible inertia, bad limits, leftover xacro. Guided edits on COCO:
+  wheel radius (cylinders, meshes, inertia, base height), a sensor mount, a 5 cm longer arm. "Changes" shows the diff.
+- **Plain URDF only:** xacro in the browser was not verified, so xacro is named and refused with the command to expand it.
+- **Import:** a .urdf or a .zip (STL, DAE, OBJ), limits checked before inflating (25 MB zip, 80 MB inflated, 30 MB a file,
+  400 entries, 2 MB URDF); `package://` and relative paths resolve only inside the zip. Nothing is fetched by a robot: a
+  sealed loading manager, textures removed, the CSP. Lights and cameras inside CAD files are dropped (TurtleBot4's
+  bumper DAE carries a light that washed the robot out to white).
+- **Share and download:** a link carrying the URDF in its #fragment (never sent to a server), the URDF, and a
+  "Gazebo-ready copy": only allowlisted plugins (`gz-sim-joint-state-publisher`, `-joint-position-controller`,
+  `-odometry-publisher`, and `-diff-drive` only with the drive template), no sensors, no ros2_control, no textures, no
+  mesh outside the upload; the sanitiser re-checks its own output. Driving is said plainly to need V6.5.
+- **Library:** urdf-loader 0.13.1 (Apache-2.0, © California Institute of Technology), recorded in DESIGN_ASSETS.json
+  with its checksum and licence file; `@codemirror/lang-xml` and `@lezer/xml` added to the CodeMirror entry.
+- **Found on the way:** COCO's committed URDF begins with a comment containing `--`, which XML forbids and browsers
+  refuse. The Studio changes only that comment when loading; the committed file and its recorded sha are unchanged.
+- **Checked** (`urdf_check.mjs`, real Chromium on the RTX 4050; desktop and emulated phone): COCO 16 links / 15 joints,
+  every mesh drawn; the three guided edits valid; a broken edit named at its line with the last good robot kept; the share
+  link reopens identical text; the download equals the editor. Public robots (ROS 2 Jazzy install, Apache-2.0, not
+  committed; README says how to rebuild them): TurtleBot3 Waffle 13 links (its 4 meshes are reported missing: the
+  installed URDF names `models/X.dae`, the files are in `models/turtlebot3_model/meshes/`), TurtleBot4 (expanded by ROS's
+  xacro) 32 links with every DAE mesh, RRBot 6 links. A hostile zip (URL meshes, a texture URL, `../../etc/passwd`, a
+  `/tmp/evil.so` plugin): drawn, warned, and its Gazebo copy keeps only the allowlisted plugin. **0 requests left the
+  site in any run; 0 page errors.** 25 unit tests (reader, validation, sanitiser, zip, edits, diff, share).
+
 ## Not verified (honest list)
 
 - Everything on the VM: RTF there, the host firewall, user-namespace remapping, the real image read-only and non-root,
@@ -82,6 +114,9 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
 - The hosted image build (needs the 5.4 GB base image; built on the VM at first boot).
 - The browser half (Try real ROS 2, queue UI, MODEL fallback banner): V6.5.
 - V6.2 on a real phone (only the emulated viewport ran), and Map on the phone (desktop only).
+- The URDF Studio on a real phone (emulated viewport only); OBJ meshes (only STL via COCO's pipeline and DAE were
+  loaded in a browser; OBJ is parsed by three's OBJLoader but no public OBJ robot was tried).
+- Spawning an uploaded robot in Gazebo, and driving it (V6.5, needs the hosted session).
 - The four activities are marked as able to run on LIVE (`challenges.ts`), but none was run against a LIVE stack.
 
 ## Waiting for Gautham (V6.5 is blocked on these)
@@ -95,4 +130,4 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
 
 ## Next
 
-V6.3 (URDF Studio) continues now: it needs no cloud. V6.5 waits for the answers above.
+V6.4 (the algorithms path for Learners) continues now: it needs no cloud. V6.5 waits for the answers above.
