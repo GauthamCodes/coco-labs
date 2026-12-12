@@ -30,7 +30,8 @@ export function refusedWords(code: string, message?: string): string {
   switch (code) {
     case 'busy': return `Real ROS 2 is busy; ${fallback}. Try again in a few minutes.`;
     case 'closed': return `Real ROS 2 is closed right now; ${fallback}.`;
-    case 'limit': return `You already have a session open (one per visitor); ${fallback} here.`;
+    // one per public address: it may be this visitor's other tab, or someone else on the same network
+    case 'limit': return `A session is already open from your network (one per address, so another tab or someone nearby has it); ${fallback}.`;
     case 'bot_check': return `The check that you're a person did not pass; ${fallback}. Try again.`;
     case 'offline': return `Real ROS 2 is offline; ${fallback}.`;
     case 'ended': return `The session ended${message ? ` (${message})` : ''}; ${fallback}.`;

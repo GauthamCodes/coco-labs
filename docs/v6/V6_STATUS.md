@@ -23,7 +23,7 @@ docs/STATUS.md.
 | V6.2 Simplified Play and challenges | **done (PR pending merge)** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
 | V6.3 URDF Studio (view, edit, import) | **done (PR pending merge)** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
 | V6.4 Algorithms path for Learners | **done (PR pending merge)** | `docs/v6/data/algorithms/`, `lab_web/tools/v6/algorithms_check.mjs` |
-| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | blocked on approval | |
+| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **browser half prepared** (no cloud); deploy blocked on approval | [HOSTING.md §7b](HOSTING.md), `docs/v6/data/hosting/e2e-browser/` |
 | V6.6 Look and feel, persona journeys, v6.0.0 | not started | |
 
 ## What exists (reuse before building)
@@ -131,6 +131,16 @@ clearance fell (0.25 → 0.24 m) (`docs/v6/data/algorithms/desktop.json`, same o
 **Phone layout fixes:** the step strip starts folded on a phone and sits below Compare's toolbar; Compare's controls
 sheet starts closed when opened from the path (it covered the strip); Learn's phone CSS hid the path link
 (`workbench.css` hides header paragraphs) and now keeps it.
+
+## V6.5 preparation (2026-12-12, no cloud resource)
+
+The browser half of hosted sessions is built and tested against the real broker on this machine (HOSTING.md §7b):
+`src/live/hosted.ts` (proof of work exactly as `botcheck.solve`, queue polling, token only in a header, memory only),
+"Try real ROS 2" at the top of Play's Connect sheet with words for busy, closed, one-per-address and offline (the
+browser model keeps running), the time left while LIVE, and `?live=hosted` from the Learners' path buttons. The CSP
+gains exactly the broker's https: and wss: origins once `HOSTED_DEPLOYED` is set (tested). Nothing changes on the
+live site while it is null. **Security defect found and fixed in the V6.1 broker:** a repeat request from a shared
+address returned the open session's token (now refused; see HOSTING.md §7b).
 
 ## Not verified (honest list)
 

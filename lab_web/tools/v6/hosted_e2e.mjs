@@ -12,9 +12,10 @@
  */
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
+import { launchOptions } from '../g1/gpu.mjs';
 
 const [site, out] = process.argv.slice(2);
-const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+const b = await chromium.launch(launchOptions());
 const rep = { site, when: new Date().toISOString(), phases: [], requests: [], second: null, errors: [], pass: false };
 const t0 = Date.now();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
@@ -34,7 +35,7 @@ while (Date.now() < deadline) {
   if (/Could not|failed|closed|answer|LIVE|Disconnected|simulator/i.test(words) && rep.requests.some((r) => r.startsWith('WS /s/'))) break;
   await p.waitForTimeout(250);
 }
-await p.screenshot({ path: out.replace(/\.json$/, '-1.png') });
+await p.screenshot({ path: out.replace(/\.json$/, '-1.png'), timeout: 60000 }).catch((e) => rep.errors.push(`screenshot: ${e.message.split('\n')[0]}`));
 // a second visitor (same address): one session per visitor
 const ctx2 = await b.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
 const q = await ctx2.newPage();
@@ -44,7 +45,7 @@ await q.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 30
 await q.click('[data-testid="g1-play"]');
 await q.waitForFunction(() => /browser model/.test(document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
 rep.second = await q.evaluate(() => document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? null);
-await q.screenshot({ path: out.replace(/\.json$/, '-2.png') });
+await q.screenshot({ path: out.replace(/\.json$/, '-2.png'), timeout: 60000 }).catch(() => {});
 // the first visitor leaves: the session ends at the broker
 const close = p.locator('[data-testid="r5-live-disconnect"]');
 if (await close.count()) await close.click();
@@ -53,7 +54,7 @@ await p.waitForTimeout(1500);
 rep.ended_by_visitor = rep.requests.some((r) => r.startsWith('DELETE /api/sessions/'));
 rep.pass = rep.requests.includes('GET /api/challenge') && rep.requests.includes('POST /api/sessions')
   && rep.requests.some((r) => r.startsWith('WS /s/') && r.endsWith('/bridge')) && rep.requests.some((r) => r.startsWith('WS /s/') && r.endsWith('/ws'))
-  && /one per visitor/.test(rep.second ?? '') && rep.ended_by_visitor && rep.errors.length === 0;
+  && /one per address/.test(rep.second ?? '') && rep.ended_by_visitor && rep.errors.filter((e) => !e.startsWith('screenshot:')).length === 0;
 writeFileSync(out, JSON.stringify(rep, null, 1));
 console.log(JSON.stringify({ pass: rep.pass, phases: rep.phases, requests: [...new Set(rep.requests)], second: rep.second, ended: rep.ended_by_visitor, errors: rep.errors.slice(0, 3) }, null, 1));
 await b.close();

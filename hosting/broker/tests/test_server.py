@@ -121,10 +121,12 @@ class BrokerHTTP(AsyncHTTPTestCase):
                        headers={'Origin': ORIGIN, 'X-Forwarded-For': '203.0.113.9'})
         b = json.loads(r.body)
         assert b['state'] == 'queued' and b['position'] == 1 and b['eta_s'] == 600 + 60 + 60
-        # the same address again gets the same ticket (one per visitor)
+        # the same address again is refused, and gets no token, URL or code of the open ticket
         r = self.fetch('/api/sessions', method='POST', body=json.dumps({'turnstile': 'good'}),
-                       headers={'Origin': ORIGIN, 'X-Forwarded-For': '203.0.113.9'})
-        assert json.loads(r.body)['id'] == b['id']
+                       headers={'Origin': ORIGIN, 'X-Forwarded-For': '203.0.113.9'}, raise_error=False)
+        body = json.loads(r.body)
+        assert r.code == 409 and body['error'] == 'limit'
+        assert not {'id', 'token', 'bridge', 'gateway', 'control_code'} & set(body)
 
     def test_delete_ends_and_stops_the_container(self):
         _, t, _ = self.api('POST', '/api/sessions', {'turnstile': 'good'})

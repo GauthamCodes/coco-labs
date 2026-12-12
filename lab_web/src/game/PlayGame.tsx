@@ -648,6 +648,9 @@ export function PlayGame(p: PlayProps) {
     if (byUser && hosted.current) endHosted();
   };
   useEffect(() => () => { liveSrc.current?.close(); liveSrc.current = null; hostedAbort.current?.abort(); void hosted.current?.end(); }, []);
+  // V6.5: closing or leaving the page ends a hosted session at once (DELETE with keepalive), so the slot is free
+  // again and a reload from the same address is not refused for long (one session per address)
+  useEffect(() => { const bye = () => { void hosted.current?.end(); }; window.addEventListener('pagehide', bye); return () => window.removeEventListener('pagehide', bye); }, []);
 
   /** R5.3: the same goal to the model, from the LIVE robot's pose now (an R1 experiment run in this worker) */
   const c_live = () => leg.current?.path ?? null;
