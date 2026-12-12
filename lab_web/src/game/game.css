@@ -513,3 +513,10 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
   .v6-challenges { max-height: calc(100% - 140px); }
   .v6-activity .why { max-height: 30vh; overflow-y: auto; }
 }
+/* V6.6 (journeys check, emulated Nothing Phone (1) portrait): the card sat on the world title and under the
+   tutorial card. In portrait it spans the width below the title, and the tutorial card moves below it. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .g1-play.portrait-ok .v6-activity { left: calc(8px + env(safe-area-inset-left)); right: calc(8px + env(safe-area-inset-right)); width: auto;
+    top: calc(176px * var(--g1-s) + env(safe-area-inset-top)); max-height: 34vh; }
+  .g1-play.portrait-ok:has(.v6-activity) .g1-tut { padding-top: calc(334px * var(--g1-s)); }
+}

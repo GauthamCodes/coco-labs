@@ -1,0 +1,253 @@
+{
+ "site": "http://127.0.0.1:4731/coco-labs/",
+ "profile": "phone",
+ "device": "emulated Nothing Phone (1) portrait 412 x 915 (emulated viewport; no CPU throttle)",
+ "gpu": "nvidia",
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "when": "2026-12-12T13:00:58.572Z",
+ "machine": {
+  "gpu_asked": "nvidia",
+  "power_profile": "performance",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 70",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-155-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "40.0 % gh (gautham)",
+   "20.0 % brave (gautham)",
+   "10.0 % gnome-shell (gautham)",
+   "10.0 % brave (gautham)",
+   "0.0 % systemd (root)",
+   "0.0 % kthreadd (root)"
+  ],
+  "nvidia_util": "16 %, 167 MiB",
+  "nvidia_procs": [
+   "Xorg sm 35 %",
+   "gnome-shell sm - %",
+   "xdg-desktop-por sm - %"
+  ]
+ },
+ "home": {
+  "viewport_height": 915,
+  "doors": [
+   {
+    "id": "door-play",
+    "text": "I WANT TO DRIVE Play Drive COCO now and try a challenge: park, follow waypoints, map a room. MODEL \u00b7 kinematic in your browser. Real ROS 2 in Gazebo, nothing to install: coming (hosted sessions). Play",
+    "top": 293,
+    "bottom": 465,
+    "on_first_screen": true
+   },
+   {
+    "id": "door-algorithms",
+    "text": "I WANT TO LEARN How algorithms move the robot Change the planner, the controller or one parameter, and watch two robots move differently, side by side. MODEL \u00b7 kinematic, plus recordings of the ROS 2 stack in Gazebo (STACK). Start the path",
+    "top": 473,
+    "bottom": 649,
+    "on_first_screen": true
+   },
+   {
+    "id": "door-urdf",
+    "text": "I WANT TO BUILD URDF Studio See how COCO is built from links and joints, edit its URDF live, or load your own robot. MODEL \u00b7 kinematic preview; your files stay in your browser. Open the Studio",
+    "top": 658,
+    "bottom": 833,
+    "on_first_screen": true
+   }
+  ],
+  "more_ways_in": [
+   "intent-play",
+   "intent-concepts",
+   "intent-learn",
+   "intent-research",
+   "intent-connect",
+   "intent-develop"
+  ]
+ },
+ "journeys": {
+  "player": {
+   "milestones": [
+    {
+     "id": "home",
+     "clicks": 0,
+     "ms": 360,
+     "url": "/coco-labs/",
+     "load1": 8.33
+    },
+    {
+     "id": "play-home",
+     "clicks": 1,
+     "ms": 567,
+     "url": "/coco-labs/?view=play",
+     "load1": 8.33
+    },
+    {
+     "id": "park-loaded",
+     "clicks": 3,
+     "ms": 3606,
+     "url": "/coco-labs/?view=play&game=free&world=depot&activity=park",
+     "load1": 7.74
+    },
+    {
+     "id": "driving-with-park-card",
+     "clicks": 4,
+     "ms": 4858,
+     "url": "/coco-labs/?view=play&game=free&world=depot&activity=park",
+     "load1": 7.74,
+     "tick_advancing": true
+    }
+   ],
+   "clicks": 4,
+   "page_errors": [],
+   "console_errors": [],
+   "foreign_requests": [],
+   "overflow": [],
+   "shots": [
+    "phone-player-01-home.jpg",
+    "phone-player-02-play-home.jpg",
+    "phone-player-03-park-loaded.jpg",
+    "phone-player-04-driving-with-park-card.jpg"
+   ],
+   "pass": true,
+   "failure": null,
+   "doors_on_first_screen": true,
+   "depot_picked": true,
+   "rotate_card": true,
+   "tick": {
+    "first": 0.1,
+    "one_second_later": 1.1,
+    "advancing": true
+   },
+   "activity": {
+    "id": "park",
+    "status": "200 cm from the bay \u00b7 heading 90\u00b0 off"
+   },
+   "challenge_card": "POSE AND TOLERANCE MODEL \u2715 Park precisely 200 cm from the bay \u00b7 heading 90\u00b0 off Why? Restart",
+   "tutorial_shown": true,
+   "done": true,
+   "total": {
+    "clicks": 4,
+    "ms": 4858
+   }
+  },
+  "learner": {
+   "milestones": [
+    {
+     "id": "home",
+     "clicks": 0,
+     "ms": 77,
+     "url": "/coco-labs/",
+     "load1": 7.74
+    },
+    {
+     "id": "algorithms-path",
+     "clicks": 1,
+     "ms": 265,
+     "url": "/coco-labs/?view=algorithms",
+     "load1": 7.74
+    },
+    {
+     "id": "step1-compare-ready",
+     "clicks": 2,
+     "ms": 5694,
+     "url": "/coco-labs/?view=compare&tour=find-a-path&path=planner",
+     "load1": 7.2
+    },
+    {
+     "id": "step2-compare-ready",
+     "clicks": 3,
+     "ms": 16398,
+     "url": "/coco-labs/?view=compare&tour=avoid-things&path=controller",
+     "load1": 6.47
+    }
+   ],
+   "clicks": 3,
+   "page_errors": [],
+   "console_errors": [],
+   "foreign_requests": [],
+   "overflow": [],
+   "shots": [
+    "phone-player-01-home.jpg",
+    "phone-learner-02-algorithms-path.jpg",
+    "phone-learner-03-step1-compare-ready.jpg",
+    "phone-learner-04-step2-compare-ready.jpg"
+   ],
+   "pass": true,
+   "failure": null,
+   "doors_on_first_screen": true,
+   "path_steps": [
+    "Same start and goal, a different planner",
+    "Same path, a different controller",
+    "Same planner, a different parameter",
+    "Same localiser, with and without recovery"
+   ],
+   "step1_button": "Watch them side by side",
+   "step1": {
+    "path": "planner",
+    "title": "Same start and goal, a different planner",
+    "why": null,
+    "labels": [
+     "A \u00b7 A*",
+     "B \u00b7 Dijkstra"
+    ]
+   },
+   "step2": {
+    "path": "controller",
+    "title": "Same path, a different controller",
+    "why": null,
+    "labels": [
+     "A \u00b7 DWA-style sampler",
+     "B \u00b7 Pure pursuit"
+    ]
+   },
+   "done": true,
+   "total": {
+    "clicks": 3,
+    "ms": 16398
+   }
+  },
+  "builder": {
+   "milestones": [
+    {
+     "id": "home",
+     "clicks": 0,
+     "ms": 75,
+     "url": "/coco-labs/",
+     "load1": 6.47
+    },
+    {
+     "id": "coco-loaded",
+     "clicks": 1,
+     "ms": 1065,
+     "url": "/coco-labs/?view=urdf",
+     "load1": 5.95,
+     "links": 16
+    }
+   ],
+   "clicks": 1,
+   "page_errors": [],
+   "console_errors": [],
+   "foreign_requests": [],
+   "overflow": [],
+   "shots": [
+    "phone-player-01-home.jpg",
+    "phone-builder-02-coco-loaded.jpg"
+   ],
+   "pass": true,
+   "failure": null,
+   "doors_on_first_screen": true,
+   "urdf": {
+    "links": 16,
+    "joints": 15,
+    "shown_links": 16,
+    "missing": [],
+    "errors": 0
+   },
+   "done": true,
+   "total": {
+    "clicks": 1,
+    "ms": 1065
+   }
+  }
+ },
+ "pass": true,
+ "evidence_note": "Screenshots are JPEG (quality 72; desktop 900 px wide, phone 540 px wide) converted from the PNGs the check wrote; byte-identical PNGs (the same home page opened by each journey) are stored once and named by every journey that took them."
+}
