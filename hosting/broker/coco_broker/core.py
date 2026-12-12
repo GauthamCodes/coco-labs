@@ -139,13 +139,15 @@ class Broker:
 
     # -- visitor actions --------------------------------------------------------------------------
     def request(self, visitor: str, now: float) -> Ticket:
-        """A visitor asks for a session. Returns their ticket (an existing one: one per visitor)."""
+        """A visitor asks for a session: a new ticket, or Refused('limit') if this visitor already has one.
+
+        Never the existing ticket: a "visitor" is a public address, which many people can share (a school, an
+        office, mobile carrier NAT), and handing back the open ticket would hand its token, URLs and control code
+        to whoever else asks from that address (found by the V6.5 browser e2e, 2026-12-12)."""
         if self.closed_reason:
             raise Refused('closed', self.closed_reason)
-        mine = self.by_visitor(visitor)
-        if mine:
-            mine.last_seen = now
-            return mine
+        if self.by_visitor(visitor):
+            raise Refused('limit', 'one session per visitor, and one is already open from this address')
         if len(self.queue) >= self.limits.queue_max:
             raise Refused('busy', f'{len(self.queue)} visitors are already waiting')
         t = Ticket(self._token(9), self._token(24), visitor, QUEUED, now, now)

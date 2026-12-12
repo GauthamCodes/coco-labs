@@ -58,7 +58,25 @@ export const LIVE_REMOTE: { ws: string } | null = { ws: 'wss://coco-live.taile7c
  * null until Gautham approves the hosting cost and the service is deployed (V6.5): then the status page polls
  * its /api/status, and the CSP gains exactly its https: and wss: origins (done with the deploy, not before).
  */
-export const HOSTED_SESSIONS: { base: string } | null = null;
+const HOSTED_DEPLOYED: { base: string } | null = null;
+/** Local tests only (hosting/measure/e2e_browser_local.py): VITE_COCO_HOSTED_BASE may point a build at a broker on this
+ *  machine; any other host is refused, so the override can never widen what a deployed page connects to. */
+export function localHostedOverride(v: string | undefined): { base: string } | null {
+  if (!v) return null;
+  const u = new URL(v);
+  if (u.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(u.hostname)) throw new Error(`VITE_COCO_HOSTED_BASE must be a local http:// broker, got ${v}`);
+  return { base: u.origin };
+}
+export const HOSTED_SESSIONS: { base: string } | null =
+  HOSTED_DEPLOYED ?? localHostedOverride((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_COCO_HOSTED_BASE);
+/** The broker's exact origins for the CSP (https: for the API, wss: for the proxied sockets); nothing wider. */
+export function hostedConnectSrc(h: { base: string } | null): string[] {
+  if (!h) return [];
+  const u = new URL(h.base);
+  if (u.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(u.hostname)) return [];   // LIVE_CONNECT_SRC_LOCAL covers it
+  if (u.protocol !== 'https:') throw new Error(`HOSTED_SESSIONS must be https://, got ${h.base}`);
+  return [`https://${u.host}`, `wss://${u.host}`];
+}
 
 /** The remote endpoint's two origins, for the CSP; none when unset. */
 export function remoteConnectSrc(remote: { ws: string } | null): string[] {
@@ -74,7 +92,7 @@ export function remoteConnectSrc(remote: { ws: string } | null): string[] {
  * shipped in the page bundle.
  */
 export function liveConnectSrc(): string[] {
-  return [...LIVE_CONNECT_SRC_LOCAL, ...remoteConnectSrc(LIVE_REMOTE)];
+  return [...LIVE_CONNECT_SRC_LOCAL, ...remoteConnectSrc(LIVE_REMOTE), ...hostedConnectSrc(HOSTED_DEPLOYED)];
 }
 
 /** Run the whole stack yourself: the Docker quickstart. */

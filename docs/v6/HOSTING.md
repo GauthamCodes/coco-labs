@@ -171,7 +171,7 @@ out, Azure disables the whole subscription, both projects included.
 | Session length | 10 min from READY (configurable) | `limits.session_s` |
 | Renewal | +5 min, once, only if nobody waits | `renew_s`, `max_renewals` |
 | Concurrent sessions | the number of CPU slots (1 on F4s_v2) | `runtime.cpusets` |
-| One per visitor | HMAC of the address, salt rotates daily, memory only | `server.Visitors` |
+| One per visitor | HMAC of the address, salt rotates daily, memory only. A second request from an address with an open session is **refused** (`limit`), never given that session: an address can be shared (school, office, carrier NAT), and the open ticket carries its token, URLs and control code (fixed 2026-12-12 after the browser e2e below) | `server.Visitors`, `core.Broker.request` |
 | Queue | FIFO, position and estimated wait, max 30, then "busy" | `limits.queue_max` |
 | Queue keep-alive | a visitor who stops polling for 30 s is dropped | `poll_timeout_s` |
 | Start timeout | 300 s, then torn down | `startup_timeout_s` |
@@ -189,6 +189,23 @@ after 4 s, cap 2. Result:
 - one ticket per visitor; 12 sessions reached READY in the window.
 
 The stack's own behaviour at the cap (one real session on F4s_v2) is measured on the VM: **not verified**.
+
+## 7b. The browser half, end to end on this machine (V6.5 preparation, no cloud)
+
+`hosting/measure/e2e_browser_local.py` runs the real broker server (proof of work at 18 bits, queue, tokens, origin
+check, websocket proxy, tick loop) on 127.0.0.1 with a stand-in runtime: a session is READY after 4 s and its
+upstream is a recorder. `lab_web/tools/v6/hosted_e2e.mjs` drives a site built with `VITE_COCO_HOSTED_BASE` (a
+local-only override). Result (`docs/v6/data/hosting/e2e-browser/`): the page solved the proof of work in the browser,
+queued, started and reached READY in 17.3 s; both websockets arrived at the upstream **through the proxy** (the
+bridge with its `foxglove.sdk.v1` subprotocol); a second visitor from the same address was refused in words and kept
+the browser model; leaving ended the session (DELETE; the stand-in stopped it). **Not exercised:** a real coco-ros2
+container behind the proxy (no image on this laptop, and the disk was below the 8 GB floor); the VM itself.
+
+**Defect found by this run and fixed:** a repeat request from the same address used to return the open ticket with
+its token, so anyone sharing that public address who solved the proof of work could drive another visitor's session.
+Now refused (`core.Broker.request`; tests `test_core.test_one_session_per_visitor`,
+`test_server.test_second_visitor_queues_with_position_and_eta`). The page also ends its session when it is closed
+(`pagehide`, DELETE with keepalive), so a reload is not refused for long.
 
 ## 8. Isolation and security tests
 
