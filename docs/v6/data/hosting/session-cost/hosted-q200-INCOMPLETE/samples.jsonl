@@ -1,0 +1,2 @@
+{"phase": "idle", "wall_s": 40.14, "rtf": 0.235, "cpu_cores": 2.0, "mem_current_mb": 1344}
+{"phase": "drive", "wall_s": 80.15, "rtf": 0.21, "cpu_cores": 2.0, "mem_current_mb": 1350}

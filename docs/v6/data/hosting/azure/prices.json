@@ -1,0 +1,548 @@
+{
+ "schema": "coco_hosting.azure_prices",
+ "version": 1,
+ "source": "https://prices.azure.com/api/retail/prices",
+ "fetched_utc": "2026-12-12T07:33:37Z",
+ "rows": [
+  {
+   "region": "centralindia",
+   "size": "Standard_B2as_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.0492,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B2as v2",
+   "effective": "2023-09-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_B2as_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.04428,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B2as v2 Spot",
+   "effective": "2025-09-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_B4as_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.0984,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B4as v2",
+   "effective": "2023-09-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_B4as_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.08856,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B4as v2 Spot",
+   "effective": "2025-09-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D2as_v4",
+   "kind": "payg",
+   "usd_per_hour": 0.0622,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D2as v4",
+   "effective": "2020-11-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D2as_v4",
+   "kind": "spot",
+   "usd_per_hour": 0.011495,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D2as v4 Spot",
+   "effective": "2026-08-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4as_v4",
+   "kind": "payg",
+   "usd_per_hour": 0.123,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D4as v4",
+   "effective": "2022-12-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4as_v4",
+   "kind": "spot",
+   "usd_per_hour": 0.02273,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D4as v4 Spot",
+   "effective": "2026-08-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4as_v5",
+   "kind": "payg",
+   "usd_per_hour": 0.111,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv5 Series",
+   "meter": "D4as v5",
+   "effective": "2021-11-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4as_v5",
+   "kind": "spot",
+   "usd_per_hour": 0.020513,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv5 Series",
+   "meter": "D4as v5 Spot",
+   "effective": "2026-02-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4s_v3",
+   "kind": "payg",
+   "usd_per_hour": 0.21,
+   "currency": "USD",
+   "product": "Virtual Machines DSv3 Series",
+   "meter": "D4s v3",
+   "effective": "2018-03-12T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4s_v3",
+   "kind": "spot",
+   "usd_per_hour": 0.038808,
+   "currency": "USD",
+   "product": "Virtual Machines DSv3 Series",
+   "meter": "D4s v3 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4s_v5",
+   "kind": "payg",
+   "usd_per_hour": 0.202,
+   "currency": "USD",
+   "product": "Virtual Machines Dsv5 Series",
+   "meter": "D4s v5",
+   "effective": "2021-11-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_D4s_v5",
+   "kind": "spot",
+   "usd_per_hour": 0.03733,
+   "currency": "USD",
+   "product": "Virtual Machines Dsv5 Series",
+   "meter": "D4s v5 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_F2s_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.085,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F2s v2",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_F2s_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.015708,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F2s v2 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_F4s_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.17,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F4s v2",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "centralindia",
+   "size": "Standard_F4s_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.031416,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F4s v2 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_B2as_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.0944,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B2as v2",
+   "effective": "2023-09-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_B2as_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.08496,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B2as v2 Spot",
+   "effective": "2025-09-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_B4as_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.189,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B4as v2",
+   "effective": "2023-09-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_B4as_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.1701,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B4as v2 Spot",
+   "effective": "2025-09-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D2as_v4",
+   "kind": "payg",
+   "usd_per_hour": 0.12,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D2as v4",
+   "effective": "2021-11-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D2as_v4",
+   "kind": "spot",
+   "usd_per_hour": 0.022176,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D2as v4 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4as_v4",
+   "kind": "payg",
+   "usd_per_hour": 0.24,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D4as v4",
+   "effective": "2021-11-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4as_v4",
+   "kind": "spot",
+   "usd_per_hour": 0.044352,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D4as v4 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4as_v5",
+   "kind": "payg",
+   "usd_per_hour": 0.216,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv5 Series",
+   "meter": "D4as v5",
+   "effective": "2021-11-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4as_v5",
+   "kind": "spot",
+   "usd_per_hour": 0.039917,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv5 Series",
+   "meter": "D4as v5 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4s_v3",
+   "kind": "payg",
+   "usd_per_hour": 0.25,
+   "currency": "USD",
+   "product": "Virtual Machines DSv3 Series",
+   "meter": "D4s v3",
+   "effective": "2017-06-17T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4s_v3",
+   "kind": "spot",
+   "usd_per_hour": 0.0462,
+   "currency": "USD",
+   "product": "Virtual Machines DSv3 Series",
+   "meter": "D4s v3 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4s_v5",
+   "kind": "payg",
+   "usd_per_hour": 0.24,
+   "currency": "USD",
+   "product": "Virtual Machines Dsv5 Series",
+   "meter": "D4s v5",
+   "effective": "2021-11-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_D4s_v5",
+   "kind": "spot",
+   "usd_per_hour": 0.044496,
+   "currency": "USD",
+   "product": "Virtual Machines Dsv5 Series",
+   "meter": "D4s v5 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_F2s_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.098,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F2s v2",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_F2s_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.01811,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F2s v2 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_F4s_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.196,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F4s v2",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southeastasia",
+   "size": "Standard_F4s_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.036221,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F4s v2 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_B2as_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.106,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B2as v2",
+   "effective": "2023-09-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_B2as_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.0954,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B2as v2 Spot",
+   "effective": "2025-09-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_B4as_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.212,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B4as v2",
+   "effective": "2023-09-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_B4as_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.1908,
+   "currency": "USD",
+   "product": "Virtual Machines Basv2 Series",
+   "meter": "B4as v2 Spot",
+   "effective": "2025-09-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D2as_v4",
+   "kind": "payg",
+   "usd_per_hour": 0.135,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D2as v4",
+   "effective": "2022-06-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D2as_v4",
+   "kind": "spot",
+   "usd_per_hour": 0.024948,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D2as v4 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4as_v4",
+   "kind": "payg",
+   "usd_per_hour": 0.271,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D4as v4",
+   "effective": "2022-06-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4as_v4",
+   "kind": "spot",
+   "usd_per_hour": 0.050081,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv4 Series",
+   "meter": "D4as v4 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4as_v5",
+   "kind": "payg",
+   "usd_per_hour": 0.243,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv5 Series",
+   "meter": "D4as v5",
+   "effective": "2022-07-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4as_v5",
+   "kind": "spot",
+   "usd_per_hour": 0.044906,
+   "currency": "USD",
+   "product": "Virtual Machines Dasv5 Series",
+   "meter": "D4as v5 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4s_v3",
+   "kind": "payg",
+   "usd_per_hour": 0.271,
+   "currency": "USD",
+   "product": "Virtual Machines DSv3 Series",
+   "meter": "D4s v3",
+   "effective": "2017-07-21T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4s_v3",
+   "kind": "spot",
+   "usd_per_hour": 0.050081,
+   "currency": "USD",
+   "product": "Virtual Machines DSv3 Series",
+   "meter": "D4s v3 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4s_v5",
+   "kind": "payg",
+   "usd_per_hour": 0.271,
+   "currency": "USD",
+   "product": "Virtual Machines Dsv5 Series",
+   "meter": "D4s v5",
+   "effective": "2021-11-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_D4s_v5",
+   "kind": "spot",
+   "usd_per_hour": 0.050081,
+   "currency": "USD",
+   "product": "Virtual Machines Dsv5 Series",
+   "meter": "D4s v5 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_F2s_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.0935,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F2s v2",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_F2s_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.017279,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F2s v2 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_F4s_v2",
+   "kind": "payg",
+   "usd_per_hour": 0.187,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F4s v2",
+   "effective": "2025-10-01T00:00:00Z"
+  },
+  {
+   "region": "southindia",
+   "size": "Standard_F4s_v2",
+   "kind": "spot",
+   "usd_per_hour": 0.034558,
+   "currency": "USD",
+   "product": "Virtual Machines FSv2 Series",
+   "meter": "F4s v2 Spot",
+   "effective": "2025-10-01T00:00:00Z"
+  }
+ ]
+}

@@ -53,6 +53,13 @@ export const LIVE_CONNECT_SRC_LOCAL: readonly string[] = [
  */
 export const LIVE_REMOTE: { ws: string } | null = { ws: 'wss://coco-live.taile7cb60.ts.net/ws' };
 
+/**
+ * V6: the hosted ROS 2 session broker (docs/v6/HOSTING.md), e.g. { base: 'https://coco-ros2.centralindia.cloudapp.azure.com' }.
+ * null until Gautham approves the hosting cost and the service is deployed (V6.5): then the status page polls
+ * its /api/status, and the CSP gains exactly its https: and wss: origins (done with the deploy, not before).
+ */
+export const HOSTED_SESSIONS: { base: string } | null = null;
+
 /** The remote endpoint's two origins, for the CSP; none when unset. */
 export function remoteConnectSrc(remote: { ws: string } | null): string[] {
   if (!remote) return [];

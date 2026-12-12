@@ -1,0 +1,15 @@
+{"test": "egress_ip", "out": "BLOCKED"}
+{"test": "egress_dns", "out": "NO_DNS"}
+{"test": "egress_imds", "out": "BLOCKED"}
+{"test": "routes", "out": "172.18.0.0/16 dev eth0 scope link  src 172.18.0.2 \n---"}
+{"test": "inter_session", "out": "BLOCKED"}
+{"test": "host_to_session", "out": "hi"}
+{"test": "host_service", "firewall": false, "gateway": "172.18.0.1", "out": "host"}
+{"test": "identity", "out": "1000\nCapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nNoNewPrivs:\t1"}
+{"test": "filesystem", "out": "RO\nTMP_OK\ntmpfs"}
+{"test": "escape", "out": "NO_MOUNT\nNO_SOCKET\nNO_SYSCTL\nNO_SYSFS\n3"}
+{"test": "environment", "out": "COCO_GATEWAY_ORIGINS HOME HOSTNAME PATH PWD ROS_HOME SHLVL"}
+{"test": "pids", "container_pids": "255", "limit": 256, "host_still_answers": true}
+{"test": "memory", "exit": 137, "seconds": 0.6, "limit_mb": 256}
+{"test": "cpu", "cpu_percent": 100.31, "cpuset": "0", "container": "e5cbc6672041"}
+{"test": "tmpfs", "out": "67108864 bytes (64.0MB) copied, 0.021512 seconds, 2.9GB/s\n64", "size_mb": 64}

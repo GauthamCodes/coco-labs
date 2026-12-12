@@ -1,0 +1,741 @@
+[INFO] [1797061305.349826587] [coco_web_platform]: COCO platform on http://0.0.0.0:8766 (protocol coco.v1); drive -> /cmd_vel_teleop (arbiter input)
+[INFO] [1797061305.359019332] [coco_web_platform]: live session: control code FDHZXFWC (idle 1800 s, cap 86400 s)
+[INFO] [1797061305.385426979] [coco_web_platform]: REMOTE: serving /ws and /healthz only; origins https://gauthamcodes.github.io, http://localhost:*, http://127.0.0.1:*
+[INFO] [1797061305.385975327] [coco_web_platform]: serving /home/gautham/.claude/jobs/e3e836c2/tmp/nat_hosted/opt_coco_ws/install/coco_web/share/coco_web/web
+[INFO] [1797061307.411632442] [coco_web_platform]: asked AMCL for a no-motion update, so the robot is localised before it moves
+[WARN] [1797061480.400475390] [coco_web_platform]: live session: control ended (driver_disconnected); COCO stopped
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404
+Exception in callback <bound method Platform.tick of <coco_web.platform_server.Platform object at 0x762d300ae720>>
+Traceback (most recent call last):
+  File "/home/gautham/.local/lib/python3.12/site-packages/tornado/ioloop.py", line 945, in _run
+    val = self.callback()
+          ^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1467, in tick
+    self.broadcast(self.refresh(), 'telemetry')
+                   ^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1590, in refresh
+    (session_mod.SIMULATOR, self.node.simulator_up()),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/coco_live/opt_coco_ws/build/coco_web/coco_web/platform_server.py", line 1091, in simulator_up
+    if self.count_publishers('/clock') <= 0:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2148, in count_publishers
+    return self._count_publishers_or_subscribers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 2134, in _count_publishers_or_subscribers
+    return func(fq_topic_name)
+           ^^^^^^^^^^^^^^^^^^^
+rclpy._rclpy_pybind11.RCLError: Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404

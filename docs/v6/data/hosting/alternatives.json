@@ -1,0 +1,26 @@
+{
+ "schema": "coco_hosting.alternatives", "version": 1, "fetched_utc": "2026-12-12",
+ "note": "Quoted from the providers' pages on the date above (read by a fetch tool); prices exclude VAT where the page says so. Not re-verified since.",
+ "oracle_always_free": {
+  "source": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
+  "not_read": {"url": "https://www.oracle.com/cloud/free/", "why": "HTTP 403 to the fetch tool"},
+  "ampere_a1": "All tenancies get the first 1,500 OCPU hours and 9,000 GB hours per month for free for VM instances using the VM.Standard.A1.Flex shape, which has an Arm processor. For Always Free tenancies, this is equivalent to 2 OCPUs and 12 GB of memory.",
+  "amd_micro": "up to two Always Free VM instances using the VM.Standard.E2.1.Micro shape ... 1/8th of an OCPU ... Memory: 1 GB",
+  "egress": "10 TB per month of outbound data",
+  "reclaim": "Idle Always Free compute instances may be reclaimed by Oracle (7-day 95th-percentile CPU, network and, for A1, memory all below 20%)",
+  "capacity": "out of host capacity errors can occur; instances must be created in the home region",
+  "credit_card": "not stated on the page read"
+ },
+ "hetzner_cloud": {
+  "sources": ["https://www.hetzner.com/cloud/", "https://www.hetzner.com/cloud/regular-performance/", "https://www.hetzner.com/cloud/general-purpose/"],
+  "currency": "EUR, excl. VAT, IPv4 included",
+  "locations": "Germany (FSN1, NBG1), Finland (HEL1), USA (ASH, HIL), Singapore (SIN)",
+  "plans": [
+   {"plan": "CCX13", "vcpu": "2 dedicated (AMD)", "ram_gb": 8, "eur_per_hour": 0.0593, "eur_per_month_cap": {"HEL1": 36.99, "NBG1": 43.49, "HIL": 43.99, "ASH": 43.99}},
+   {"plan": "CCX23", "vcpu": "4 dedicated (AMD)", "ram_gb": 16, "eur_per_hour": 0.1178, "eur_per_month_cap": {"HEL1": 73.49, "NBG1": 86.49, "HIL": 87.99, "ASH": 87.99, "SIN": 108.99}},
+   {"plan": "CPX31", "vcpu": "4 shared (AMD)", "ram_gb": 8, "eur_per_hour": 0.1009, "eur_per_month_cap": {"HIL": 62.99, "ASH": 62.99}, "availability": "ASH marked unavailable"}
+  ],
+  "traffic": "EU at least 20 TB included; US at least 1 TB; Singapore at least 0.5 TB",
+  "availability": "many rows were marked 'currently unavailable' on the fetch date"
+ }
+}

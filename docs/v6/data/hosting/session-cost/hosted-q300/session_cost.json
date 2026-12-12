@@ -1,0 +1,38 @@
+{
+ "schema": "coco_hosting.session_cost",
+ "version": 1,
+ "quota_cores": 3.0,
+ "ready_s": 76.8,
+ "memory_peak_mb": 1397,
+ "samples": [
+  {
+   "phase": "idle",
+   "wall_s": 40.2,
+   "rtf": 0.48,
+   "cpu_cores": 3.0,
+   "mem_current_mb": 1348
+  },
+  {
+   "phase": "drive",
+   "wall_s": 80.17,
+   "rtf": 0.434,
+   "cpu_cores": 3.0,
+   "mem_current_mb": 1354
+  }
+ ],
+ "latency_ms": [
+  229,
+  186,
+  397,
+  386,
+  440
+ ],
+ "goals": [
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "executing"
+ ]
+}

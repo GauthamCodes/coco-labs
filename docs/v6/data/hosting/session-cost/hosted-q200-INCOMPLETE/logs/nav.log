@@ -1,0 +1,493 @@
+[INFO] [launch]: All log files can be found below /home/gautham/.ros/log/2026-12-12-13-03-38-080209-gautham-Nitro-ANV15-51-390695
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [component_container_isolated-1]: process started with pid [390808]
+[INFO] [cmd_vel_relay-2]: process started with pid [390809]
+[component_container_isolated-1] [INFO] [1797060822.773127646] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libcontroller_server_core.so
+[component_container_isolated-1] [INFO] [1797060822.791427418] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_controller::ControllerServer>
+[component_container_isolated-1] [INFO] [1797060822.791510457] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_controller::ControllerServer>
+[component_container_isolated-1] [INFO] [1797060822.890214768] [controller_server]: 
+[component_container_isolated-1] 	controller_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060822.978604595] [controller_server]: Creating controller server
+[component_container_isolated-1] [INFO] [1797060822.986288736] [local_costmap.local_costmap]: 
+[component_container_isolated-1] 	local_costmap lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060822.987228836] [local_costmap.local_costmap]: Creating Costmap
+[component_container_isolated-1] [INFO] [1797060822.988649491] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libmap_server_core.so
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/controller_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.087327707] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::CostmapFilterInfoServer>
+[component_container_isolated-1] [INFO] [1797060823.087412975] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapSaver>
+[component_container_isolated-1] [INFO] [1797060823.087427882] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[component_container_isolated-1] [INFO] [1797060823.087438105] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[component_container_isolated-1] [INFO] [1797060823.174788546] [map_server]: 
+[component_container_isolated-1] 	map_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060823.174920063] [map_server]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/map_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.177029088] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libamcl_core.so
+[component_container_isolated-1] [INFO] [1797060823.180401795] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_amcl::AmclNode>
+[component_container_isolated-1] [INFO] [1797060823.180437038] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_amcl::AmclNode>
+[component_container_isolated-1] [INFO] [1797060823.190844148] [amcl]: 
+[component_container_isolated-1] 	amcl lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060823.272651046] [amcl]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/amcl' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.373430338] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libsmoother_server_core.so
+[component_container_isolated-1] [INFO] [1797060823.378402085] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_smoother::SmootherServer>
+[component_container_isolated-1] [INFO] [1797060823.378500486] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_smoother::SmootherServer>
+[component_container_isolated-1] [INFO] [1797060823.478009741] [smoother_server]: 
+[component_container_isolated-1] 	smoother_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060823.479844034] [smoother_server]: Creating smoother server
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/smoother_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.480837297] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libnav2_lifecycle_manager_core.so
+[component_container_isolated-1] [INFO] [1797060823.481983698] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1797060823.482012864] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1797060823.486464904] [lifecycle_manager_localization]: Creating
+[component_container_isolated-1] [INFO] [1797060823.494134826] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libplanner_server_core.so
+[component_container_isolated-1] [INFO] [1797060823.495473762] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_planner::PlannerServer>
+[component_container_isolated-1] [INFO] [1797060823.495496351] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_planner::PlannerServer>
+[component_container_isolated-1] [INFO] [1797060823.574308611] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_localization' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.578604099] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[component_container_isolated-1] [INFO] [1797060823.578648066] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060823.578825391] [map_server]: Configuring
+[component_container_isolated-1] [INFO] [1797060823.578891029] [map_io]: Loading yaml file: /home/gautham/.claude/jobs/e3e836c2/tmp/nat_step4/opt_coco/levels/gen/coco_depot_v1/nav2/coco_depot_v1.yaml
+[component_container_isolated-1] [INFO] [1797060823.579314881] [map_io]: resolution: 0.05
+[component_container_isolated-1] [INFO] [1797060823.579333093] [map_io]: origin[0]: -0.5
+[component_container_isolated-1] [INFO] [1797060823.579337029] [map_io]: origin[1]: -0.5
+[component_container_isolated-1] [INFO] [1797060823.579339873] [map_io]: origin[2]: 0
+[component_container_isolated-1] [INFO] [1797060823.579342643] [map_io]: free_thresh: 0.196
+[component_container_isolated-1] [INFO] [1797060823.579345391] [map_io]: occupied_thresh: 0.65
+[component_container_isolated-1] [INFO] [1797060823.579350872] [map_io]: mode: trinary
+[component_container_isolated-1] [INFO] [1797060823.579354793] [map_io]: negate: 0
+[component_container_isolated-1] [INFO] [1797060823.579526448] [map_io]: Loading image_file: /home/gautham/.claude/jobs/e3e836c2/tmp/nat_step4/opt_coco/levels/gen/coco_depot_v1/nav2/coco_depot_v1.pgm
+[component_container_isolated-1] [INFO] [1797060823.581262191] [planner_server]: 
+[component_container_isolated-1] 	planner_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060823.582614742] [planner_server]: Creating
+[component_container_isolated-1] [INFO] [1797060823.587992867] [global_costmap.global_costmap]: 
+[component_container_isolated-1] 	global_costmap lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060823.588403936] [global_costmap.global_costmap]: Creating Costmap
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/planner_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.588840125] [map_io]: Read map /home/gautham/.claude/jobs/e3e836c2/tmp/nat_step4/opt_coco/levels/gen/coco_depot_v1/nav2/coco_depot_v1.pgm: 980 X 660 map @ 0.05 m/cell
+[component_container_isolated-1] [INFO] [1797060823.673233919] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[component_container_isolated-1] [INFO] [1797060823.674411749] [amcl]: Configuring
+[component_container_isolated-1] [INFO] [1797060823.674595793] [amcl]: initTransforms
+[component_container_isolated-1] [INFO] [1797060823.676126262] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libroute_server_core.so
+[component_container_isolated-1] [INFO] [1797060823.679828048] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_route::RouteServer>
+[component_container_isolated-1] [INFO] [1797060823.680000367] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_route::RouteServer>
+[component_container_isolated-1] [INFO] [1797060823.692776478] [amcl]: initPubSub
+[component_container_isolated-1] [INFO] [1797060823.773775551] [amcl]: Subscribed to map topic.
+[component_container_isolated-1] [INFO] [1797060823.778611471] [route_server]: 
+[component_container_isolated-1] 	route_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/route_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.779116632] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060823.779243081] [map_server]: Activating
+[component_container_isolated-1] [INFO] [1797060823.780329665] [map_server]: Creating bond (map_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060823.780755658] [amcl]: Received a 980 X 660 map @ 0.050 m/pix
+[component_container_isolated-1] [INFO] [1797060823.783341163] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libbehavior_server_core.so
+[component_container_isolated-1] [INFO] [1797060823.784370265] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<behavior_server::BehaviorServer>
+[component_container_isolated-1] [INFO] [1797060823.784398918] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<behavior_server::BehaviorServer>
+[component_container_isolated-1] [INFO] [1797060823.790814438] [behavior_server]: 
+[component_container_isolated-1] 	behavior_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/behavior_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.879577043] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libbt_navigator_core.so
+[component_container_isolated-1] [INFO] [1797060823.881945704] [lifecycle_manager_localization]: Server map_server connected with bond.
+[component_container_isolated-1] [INFO] [1797060823.881982376] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[component_container_isolated-1] [INFO] [1797060823.882125236] [amcl]: Activating
+[component_container_isolated-1] [INFO] [1797060823.882129179] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_bt_navigator::BtNavigator>
+[component_container_isolated-1] [INFO] [1797060823.882223640] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_bt_navigator::BtNavigator>
+[component_container_isolated-1] [INFO] [1797060823.882204411] [amcl]: initialPoseReceived
+[component_container_isolated-1] [INFO] [1797060823.882406868] [amcl]: Setting pose (11.740000): 23.000 6.000 0.000
+[component_container_isolated-1] [INFO] [1797060823.883302251] [amcl]: Creating bond (amcl) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060823.891137724] [bt_navigator]: 
+[component_container_isolated-1] 	bt_navigator lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060823.892999098] [bt_navigator]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/bt_navigator' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060823.977022977] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libwaypoint_follower_core.so
+[component_container_isolated-1] [INFO] [1797060823.979520008] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_waypoint_follower::WaypointFollower>
+[component_container_isolated-1] [INFO] [1797060823.979559817] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_waypoint_follower::WaypointFollower>
+[component_container_isolated-1] [INFO] [1797060823.991323309] [waypoint_follower]: 
+[component_container_isolated-1] 	waypoint_follower lifecycle node launched. 
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/waypoint_follower' in container '/nav2_container'
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060823.992050766] [waypoint_follower]: Creating
+[component_container_isolated-1] [INFO] [1797060824.072749054] [lifecycle_manager_localization]: Server amcl connected with bond.
+[component_container_isolated-1] [INFO] [1797060824.072850825] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[component_container_isolated-1] [INFO] [1797060824.072886715] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[component_container_isolated-1] [INFO] [1797060824.079852745] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libvelocity_smoother_core.so
+[component_container_isolated-1] [INFO] [1797060824.080644484] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_velocity_smoother::VelocitySmoother>
+[component_container_isolated-1] [INFO] [1797060824.080661815] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_velocity_smoother::VelocitySmoother>
+[component_container_isolated-1] [INFO] [1797060824.095878416] [velocity_smoother]: 
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/velocity_smoother' in container '/nav2_container'
+[component_container_isolated-1] 	velocity_smoother lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060824.178483541] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libcollision_monitor_core.so
+[component_container_isolated-1] [INFO] [1797060824.185604265] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_collision_monitor::CollisionMonitor>
+[component_container_isolated-1] [INFO] [1797060824.185666900] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_collision_monitor::CollisionMonitor>
+[component_container_isolated-1] [INFO] [1797060824.277545593] [collision_monitor]: 
+[component_container_isolated-1] 	collision_monitor lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/collision_monitor' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060824.283473605] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libopennav_docking_core.so
+[component_container_isolated-1] [INFO] [1797060824.287955114] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<opennav_docking::DockingServer>
+[component_container_isolated-1] [INFO] [1797060824.288039146] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<opennav_docking::DockingServer>
+[component_container_isolated-1] [INFO] [1797060824.381372927] [docking_server]: 
+[component_container_isolated-1] 	docking_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797060824.381423546] [docking_server]: Creating docking_server
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/docking_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060824.384189724] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1797060824.384225344] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_navigation' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797060824.390848882] [lifecycle_manager_navigation]: Creating
+[component_container_isolated-1] [INFO] [1797060824.472297442] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[component_container_isolated-1] [INFO] [1797060824.484128282] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[component_container_isolated-1] [INFO] [1797060824.484164329] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060824.484275225] [controller_server]: Configuring controller interface
+[component_container_isolated-1] [INFO] [1797060824.484293562] [controller_server]: getting progress checker plugins..
+[component_container_isolated-1] [INFO] [1797060824.484509857] [controller_server]: getting goal checker plugins..
+[component_container_isolated-1] [INFO] [1797060824.484612362] [controller_server]: Controller frequency set to 10.0000Hz
+[component_container_isolated-1] [INFO] [1797060824.484646313] [local_costmap.local_costmap]: Configuring
+[component_container_isolated-1] [INFO] [1797060824.486699450] [local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797060824.574131046] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797060824.577158050] [local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797060824.577234872] [local_costmap.local_costmap]: Using plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797060824.579629497] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797060824.587936977] [local_costmap.local_costmap]: Initialized plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797060824.588003473] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797060824.591013318] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797060824.680176410] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[component_container_isolated-1] [INFO] [1797060824.680463961] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[component_container_isolated-1] [INFO] [1797060824.680938044] [controller_server]: Created goal checker : goal_checker of type nav2_controller::SimpleGoalChecker
+[component_container_isolated-1] [INFO] [1797060824.681236331] [controller_server]: Controller Server has goal_checker  goal checkers available.
+[component_container_isolated-1] [INFO] [1797060824.683043994] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[component_container_isolated-1] [INFO] [1797060824.687925807] [amcl]: createLaserObject
+[component_container_isolated-1] [INFO] [1797060824.689063858] [controller_server]: Controller Server has FollowPath  controllers available.
+[component_container_isolated-1] [INFO] [1797060824.692858717] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060824.774432544] [smoother_server]: Configuring smoother server
+[component_container_isolated-1] [INFO] [1797060824.785942704] [smoother_server]: Created smoother : simple_smoother of type nav2_smoother::SimpleSmoother
+[component_container_isolated-1] [INFO] [1797060824.789023130] [smoother_server]: Smoother Server has simple_smoother  smoothers available.
+[component_container_isolated-1] [INFO] [1797060824.878591952] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060824.878688804] [planner_server]: Configuring
+[component_container_isolated-1] [INFO] [1797060824.878720141] [global_costmap.global_costmap]: Configuring
+[component_container_isolated-1] [INFO] [1797060824.883335450] [global_costmap.global_costmap]: Using plugin "static_layer"
+[component_container_isolated-1] [INFO] [1797060824.884565711] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[component_container_isolated-1] [INFO] [1797060824.884958391] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[component_container_isolated-1] [INFO] [1797060824.884980527] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797060824.885383261] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797060824.886742433] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797060824.886777614] [global_costmap.global_costmap]: Using plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797060824.887730205] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797060824.977076178] [global_costmap.global_costmap]: Initialized plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797060824.977141864] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797060824.979000346] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797060825.075668801] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 980 X 660 at 0.050000 m/pix
+[component_container_isolated-1] [INFO] [1797060825.086385863] [planner_server]: Created global planner plugin GridBased of type nav2_smac_planner::SmacPlanner2D
+[component_container_isolated-1] [INFO] [1797060825.086500899] [planner_server]: Configuring GridBased of type SmacPlanner2D
+[component_container_isolated-1] [ERROR] [1797060825.091367147] [planner_server]: Inflation layer either not found or inflation is not set sufficiently for optimized non-circular collision checking capabilities. It is HIGHLY recommended to set the inflation radius to be at MINIMUM half of the robot's largest cross-section. See github.com/ros-planning/navigation2/tree/main/nav2_smac_planner#potential-fields for full instructions. This will substantially impact run-time performance.
+[component_container_isolated-1] [INFO] [1797060825.093100755] [planner_server]: Configured plugin GridBased of type SmacPlanner2D with tolerance 0.25, maximum iterations 1000000, max on approach iterations 1000, and not allowing unknown traversal.
+[component_container_isolated-1] [INFO] [1797060825.173427737] [planner_server]: Created global planner plugin NavFn of type nav2_navfn_planner::NavfnPlanner
+[component_container_isolated-1] [INFO] [1797060825.173534838] [planner_server]: Configuring plugin NavFn of type NavfnPlanner
+[component_container_isolated-1] [INFO] [1797060825.176708080] [planner_server]: Planner Server has GridBased NavFn  planners available.
+[component_container_isolated-1] [INFO] [1797060825.187653181] [lifecycle_manager_navigation]: [34m[1mConfiguring route_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060825.188498530] [route_server]: Configuring
+[component_container_isolated-1] [INFO] [1797060825.292271046] [route_server]: Created GraphFileLoader GeoJsonGraphFileLoader of type nav2_route::GeoJsonGraphFileLoader
+[component_container_isolated-1] [INFO] [1797060825.292324540] [route_server]: Configuring geojson graph file loader
+[component_container_isolated-1] [INFO] [1797060825.292340283] [route_server]: No graph file provided to load yet.
+[component_container_isolated-1] [INFO] [1797060825.373247312] [route_server]: Created edge cost function plugin DistanceScorer of type nav2_route::DistanceScorer
+[component_container_isolated-1] [INFO] [1797060825.373316411] [route_server]: Configuring distance scorer.
+[component_container_isolated-1] [INFO] [1797060825.373999059] [route_server]: Created edge cost function plugin DynamicEdgesScorer of type nav2_route::DynamicEdgesScorer
+[component_container_isolated-1] [INFO] [1797060825.374034018] [route_server]: Configuring adjust edges scorer.
+[component_container_isolated-1] [INFO] [1797060825.381306682] [route_server]: Created route operation AdjustSpeedLimit of type nav2_route::AdjustSpeedLimit
+[component_container_isolated-1] [INFO] [1797060825.381389172] [route_server]: Configuring Adjust speed limit operation.
+[component_container_isolated-1] [INFO] [1797060825.387501464] [route_server]: Created route operation ReroutingService of type nav2_route::ReroutingService
+[component_container_isolated-1] [INFO] [1797060825.387577471] [route_server]: Configuring Rerouting service operation.
+[component_container_isolated-1] [INFO] [1797060825.479763143] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060825.480267199] [behavior_server]: Configuring
+[component_container_isolated-1] [INFO] [1797060825.485752735] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
+[component_container_isolated-1] [INFO] [1797060825.487174003] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
+[component_container_isolated-1] [INFO] [1797060825.489594131] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors::DriveOnHeading
+[component_container_isolated-1] [INFO] [1797060825.491070956] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
+[component_container_isolated-1] [INFO] [1797060825.574420669] [behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors::AssistedTeleop
+[component_container_isolated-1] [INFO] [1797060825.580356413] [behavior_server]: Configuring spin
+[component_container_isolated-1] [INFO] [1797060825.589733349] [behavior_server]: Configuring backup
+[component_container_isolated-1] [INFO] [1797060825.591532878] [behavior_server]: Configuring drive_on_heading
+[component_container_isolated-1] [INFO] [1797060825.685425295] [behavior_server]: Configuring wait
+[component_container_isolated-1] [INFO] [1797060825.687251209] [behavior_server]: Configuring assisted_teleop
+[component_container_isolated-1] [INFO] [1797060825.689117195] [lifecycle_manager_navigation]: [34m[1mConfiguring velocity_smoother[0m[0m
+[component_container_isolated-1] [INFO] [1797060825.773789181] [velocity_smoother]: Configuring velocity smoother
+[component_container_isolated-1] [INFO] [1797060825.782229509] [amcl]: Requesting no-motion update
+[component_container_isolated-1] [INFO] [1797060825.789943788] [lifecycle_manager_navigation]: [34m[1mConfiguring collision_monitor[0m[0m
+[component_container_isolated-1] [INFO] [1797060825.872999228] [collision_monitor]: Configuring
+[component_container_isolated-1] [INFO] [1797060825.884432974] [collision_monitor]: [scan]: Creating Scan
+[component_container_isolated-1] [INFO] [1797060825.886180329] [collision_monitor]: [PolygonStop]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797060825.886217027] [collision_monitor]: [PolygonStop]: Creating Circle
+[component_container_isolated-1] [INFO] [1797060825.888185268] [collision_monitor]: [PolygonSlow]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797060825.889258113] [collision_monitor]: [PolygonLimit]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797060825.978183582] [collision_monitor]: [FootprintApproach]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797060825.978425251] [collision_monitor]: [FootprintApproach]: Polygon points are not defined. Using dynamic subscription instead.
+[component_container_isolated-1] [INFO] [1797060825.980433265] [collision_monitor]: [FootprintApproach]: Making footprint subscriber on /local_costmap/published_footprint topic
+[component_container_isolated-1] [INFO] [1797060825.984631809] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[component_container_isolated-1] [INFO] [1797060825.984773832] [bt_navigator]: Configuring
+[component_container_isolated-1] [INFO] [1797060825.988447771] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[component_container_isolated-1] [WARN] [1797060825.990981363] [bt_navigator]: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
+[component_container_isolated-1] Make sure these match your BT and there are not other sources of error codes youreported to your application
+[cmd_vel_relay-2] [INFO] [1797060826.198269657] [cmd_vel_relay]: Relaying /cmd_vel -> /cmd_vel_gated
+[component_container_isolated-1] [INFO] [1797060826.201901896] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+[component_container_isolated-1] [INFO] [1797060826.374894189] [lifecycle_manager_navigation]: [34m[1mConfiguring waypoint_follower[0m[0m
+[component_container_isolated-1] [INFO] [1797060826.375929374] [waypoint_follower]: Configuring
+[component_container_isolated-1] [INFO] [1797060826.386434650] [waypoint_follower]: Created waypoint_task_executor : wait_at_waypoint of type nav2_waypoint_follower::WaitAtWaypoint
+[component_container_isolated-1] [INFO] [1797060826.387918231] [lifecycle_manager_navigation]: [34m[1mConfiguring docking_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060826.388026826] [docking_server]: Configuring docking_server
+[component_container_isolated-1] [INFO] [1797060826.388085335] [docking_server]: Controller frequency set to 50.0000Hz
+[component_container_isolated-1] [INFO] [1797060826.393987231] [docking_server]: Created charging dock plugin nova_carter_dock of type opennav_docking::SimpleChargingDock
+[component_container_isolated-1] [INFO] [1797060826.479209137] [docking_server]: Loading docks from parameter file.
+[component_container_isolated-1] [INFO] [1797060826.482667860] [docking_server]: Docking Server has 1 dock types and 3 dock instances available.
+[component_container_isolated-1] [INFO] [1797060826.484081278] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060826.484591592] [controller_server]: Activating
+[component_container_isolated-1] [INFO] [1797060826.484682899] [local_costmap.local_costmap]: Activating
+[component_container_isolated-1] [INFO] [1797060826.484703126] [local_costmap.local_costmap]: Checking transform
+[component_container_isolated-1] [INFO] [1797060826.485113913] [local_costmap.local_costmap]: start
+[component_container_isolated-1] [INFO] [1797060826.688903069] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[component_container_isolated-1] [INFO] [1797060826.688989414] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060826.793759834] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[component_container_isolated-1] [INFO] [1797060826.793817342] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060826.794095476] [smoother_server]: Activating
+[component_container_isolated-1] [INFO] [1797060826.794155868] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060826.898015930] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[component_container_isolated-1] [INFO] [1797060826.898097563] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060826.898597693] [planner_server]: Activating
+[component_container_isolated-1] [INFO] [1797060826.898695127] [global_costmap.global_costmap]: Activating
+[component_container_isolated-1] [INFO] [1797060826.898723790] [global_costmap.global_costmap]: Checking transform
+[component_container_isolated-1] [INFO] [1797060826.898789636] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 12.228000 but the earliest data is at time 12.300000, when looking up transform from frame [base_footprint] to frame [map]
+[component_container_isolated-1] [INFO] [1797060827.009765824] [amcl]: Message Filter dropping message: frame 'lidar_link' at time 11.700 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[component_container_isolated-1] [INFO] [1797060827.398968830] [global_costmap.global_costmap]: start
+[component_container_isolated-1] [INFO] [1797060827.800469258] [planner_server]: Activating plugin NavFn of type NavfnPlanner
+[component_container_isolated-1] [INFO] [1797060827.800588826] [planner_server]: Activating plugin GridBased of type SmacPlanner2D
+[component_container_isolated-1] [INFO] [1797060827.802211532] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060827.906449544] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[component_container_isolated-1] [INFO] [1797060827.906495906] [lifecycle_manager_navigation]: [34m[1mActivating route_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060827.906730181] [route_server]: Activating
+[component_container_isolated-1] [INFO] [1797060827.906833092] [route_server]: Creating bond (route_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060828.082410302] [lifecycle_manager_navigation]: Server route_server connected with bond.
+[component_container_isolated-1] [INFO] [1797060828.082483601] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060828.082862701] [behavior_server]: Activating
+[component_container_isolated-1] [INFO] [1797060828.082904273] [behavior_server]: Activating spin
+[component_container_isolated-1] [INFO] [1797060828.082938535] [behavior_server]: Activating backup
+[component_container_isolated-1] [INFO] [1797060828.082960272] [behavior_server]: Activating drive_on_heading
+[component_container_isolated-1] [INFO] [1797060828.082978499] [behavior_server]: Activating wait
+[component_container_isolated-1] [INFO] [1797060828.082997302] [behavior_server]: Activating assisted_teleop
+[component_container_isolated-1] [INFO] [1797060828.083024812] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060828.192380303] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[component_container_isolated-1] [INFO] [1797060828.192442026] [lifecycle_manager_navigation]: [34m[1mActivating velocity_smoother[0m[0m
+[component_container_isolated-1] [INFO] [1797060828.192774764] [velocity_smoother]: Activating
+[component_container_isolated-1] [INFO] [1797060828.192883985] [velocity_smoother]: Creating bond (velocity_smoother) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060828.303382590] [lifecycle_manager_navigation]: Server velocity_smoother connected with bond.
+[component_container_isolated-1] [INFO] [1797060828.303454613] [lifecycle_manager_navigation]: [34m[1mActivating collision_monitor[0m[0m
+[component_container_isolated-1] [INFO] [1797060828.303814028] [collision_monitor]: Activating
+[component_container_isolated-1] [INFO] [1797060828.303945887] [collision_monitor]: Creating bond (collision_monitor) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060828.412174950] [lifecycle_manager_navigation]: Server collision_monitor connected with bond.
+[component_container_isolated-1] [INFO] [1797060828.412278230] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[component_container_isolated-1] [INFO] [1797060828.412786189] [bt_navigator]: Activating
+[component_container_isolated-1] [INFO] [1797060828.693789643] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060828.884314957] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[component_container_isolated-1] [INFO] [1797060828.884382182] [lifecycle_manager_navigation]: [34m[1mActivating waypoint_follower[0m[0m
+[component_container_isolated-1] [INFO] [1797060828.884912104] [waypoint_follower]: Activating
+[component_container_isolated-1] [INFO] [1797060828.885038140] [waypoint_follower]: Creating bond (waypoint_follower) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060828.992145388] [lifecycle_manager_navigation]: Server waypoint_follower connected with bond.
+[component_container_isolated-1] [INFO] [1797060828.992238770] [lifecycle_manager_navigation]: [34m[1mActivating docking_server[0m[0m
+[component_container_isolated-1] [INFO] [1797060828.992701324] [docking_server]: Activating docking_server
+[component_container_isolated-1] [INFO] [1797060829.081046402] [docking_server]: Creating bond (docking_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797060829.192831081] [lifecycle_manager_navigation]: Server docking_server connected with bond.
+[component_container_isolated-1] [INFO] [1797060829.192920146] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[component_container_isolated-1] [INFO] [1797060829.192944716] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[component_container_isolated-1] [INFO] [1797060949.775953251] [bt_navigator]: Begin navigating from current location (23.11, 6.00) to (24.61, 5.96)
+[component_container_isolated-1] [INFO] [1797060949.797292608] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [WARN] [1797060949.797391992] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+[component_container_isolated-1] [WARN] [1797060949.797416089] [controller_server]: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+[component_container_isolated-1] [INFO] [1797060951.072511674] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060952.072067102] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060953.097556435] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060954.173640652] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060955.197540549] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060956.297552926] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060957.397555694] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060958.497538459] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060959.597551925] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060960.597558442] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060961.597519391] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060962.697536492] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060963.797551311] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060964.797543969] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060965.897542417] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060966.997529130] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060967.997530436] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060969.097535282] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060970.197545763] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060970.997854679] [controller_server]: Reached the goal!
+[component_container_isolated-1] [INFO] [1797060971.025573679] [bt_navigator]: Goal succeeded
+[component_container_isolated-1] [INFO] [1797060971.276518382] [bt_navigator]: Begin navigating from current location (24.36, 5.95) to (23.11, 6.00)
+[component_container_isolated-1] [INFO] [1797060971.297811007] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [WARN] [1797060971.880066929] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.204000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060971.880165091] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060971.985796158] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060972.398067028] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060973.598060846] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060974.692419171] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.204000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060974.692509757] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060974.698067746] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060974.796243623] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797060975.688500783] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060975.688595111] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060975.698079287] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060975.794984272] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060976.798171230] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060977.694780243] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060977.694883702] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060977.797637084] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060977.798073268] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060978.273469564] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060978.273665059] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060978.484290918] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060978.898084089] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060979.795064169] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060979.795181265] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060979.885411524] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060979.998079189] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060981.098063097] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060982.098060471] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060983.198060867] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060984.371992557] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060985.398074378] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060985.704391582] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060985.704441442] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060985.794245908] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060986.472809697] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060986.691160174] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060986.691279298] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060986.875505036] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060987.498068800] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060988.598092171] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060989.698057006] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060989.773933933] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.204000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060989.774011594] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060989.874901796] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797060990.296370838] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060990.296506819] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060990.396544206] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060990.798070998] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060991.798061523] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060992.374795415] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060992.374874685] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060992.485016411] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060992.898117796] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060993.998076648] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060994.395124387] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060994.395225042] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060994.495804826] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060994.998064688] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060996.098090327] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060997.198057561] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797060997.795517479] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.216000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797060997.795609248] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797060997.886407582] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797060998.198071500] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797060999.372078564] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061000.398077302] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061001.398206318] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061001.399479203] [bt_navigator]: Received goal preemption request
+[component_container_isolated-1] [INFO] [1797061001.399635331] [bt_navigator]: Begin navigating from current location (23.57, 5.66) to (24.61, 5.96)
+[component_container_isolated-1] [INFO] [1797061002.572756137] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061002.599085192] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061002.599166069] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061002.697422473] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061003.598063424] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061004.698069752] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061005.872180042] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061006.586208332] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061006.586310602] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061006.694428525] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061006.898096028] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061007.898249260] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061008.085427386] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061008.085507037] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061008.185839072] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061008.998082324] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061010.072695279] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061011.098084449] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061012.172527250] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061013.198103801] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061014.298078894] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061014.994086281] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061014.994210824] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061015.095502591] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061015.398535497] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061015.974693625] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061015.974811543] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061016.096306924] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061016.398059768] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061017.498068383] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061017.894804428] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061017.894896399] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061018.074339124] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061018.498068725] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061019.394898706] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061019.395215128] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061019.573120618] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061019.671868975] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061020.598089211] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061021.698068416] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061021.894666740] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.216000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061021.894760271] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061021.985332978] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061022.698064748] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061023.799875111] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061024.798105756] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061025.898093641] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061026.998073173] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061028.172056056] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061029.098062093] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061030.198070849] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061031.198054438] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061031.496081166] [bt_navigator]: Received goal preemption request
+[component_container_isolated-1] [INFO] [1797061031.496369516] [bt_navigator]: Begin navigating from current location (24.22, 6.01) to (23.11, 6.00)
+[component_container_isolated-1] [WARN] [1797061032.073867227] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061032.073958655] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061032.174452987] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061032.372501225] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061033.472258655] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061034.572820303] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061035.498078686] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061036.672058184] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061037.477348813] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.220000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061037.477450240] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061037.594961876] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061037.698158598] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061037.894619160] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.212000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061037.894701584] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061037.997699986] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797061038.798063116] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797061039.798081588] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797061040.484483948] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.216000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797061040.484615962] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797061040.572398417] [collision_monitor]: Robot to continue normal operation

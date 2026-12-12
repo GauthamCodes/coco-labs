@@ -1,0 +1,42 @@
+{
+ "schema": "coco_hosting.session_cost",
+ "version": 1,
+ "quota_cores": null,
+ "cpuset": "0-1",
+ "profile_root": "/home/gautham/.claude/jobs/e3e836c2/tmp/nat_hosted",
+ "ready_s": 60.5,
+ "memory_peak_mb": 1401,
+ "samples": [
+  {
+   "phase": "idle",
+   "wall_s": 40.22,
+   "rtf": 0.751,
+   "cpu_cores": 1.98,
+   "mem_current_mb": 1354
+  },
+  {
+   "phase": "drive",
+   "wall_s": 80.12,
+   "rtf": 0.689,
+   "cpu_cores": 1.98,
+   "mem_current_mb": 1361
+  }
+ ],
+ "latency_ms": [
+  198,
+  190,
+  194,
+  188,
+  192
+ ],
+ "goals": [
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "executing"
+ ]
+}

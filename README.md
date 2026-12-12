@@ -98,6 +98,15 @@ with every number generated from committed data, is in [`docs/paper/`](docs/pape
 
 ## 1. What COCO Lab is becoming
 
+> **Direction · Gautham, 2026-12-12 (V6, [prompt](docs/v6/V6_PROMPT.md), [status](docs/v6/V6_STATUS.md)).** The original goal is now
+> the only goal: anyone can play with **real ROS 2 and a real simulator from the website, with nothing to install**: no Ubuntu,
+> no ROS 2, no Docker. The site must look beautiful and serve two kinds of people. **Players:** "I just want to drive a robot in a
+> real simulator and see what ROS 2 is." **Learners:** "I want to see exactly how algorithms change the way a robot moves, and
+> learn by trying." New: a **URDF Studio** to see how robots are built, edit COCO's URDF and import your own robot. Play becomes
+> one simple entry with a wider range of activities; anything that doesn't serve the two kinds of people moves behind "More" or
+> "Advanced"; nothing is deleted. This supersedes the M9 gate below: hosted sessions are built now, and cloud resources or
+> spending wait for Gautham's explicit "yes". Where this section and V6 disagree, V6 wins.
+
 **COCO Lab is one browser app with three purposes, and one mode for each.**
 
 | Mode | Purpose | Who it's for | First thing a visitor does |

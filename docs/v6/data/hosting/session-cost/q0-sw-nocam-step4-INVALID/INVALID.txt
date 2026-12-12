@@ -1,0 +1,1 @@
+INVALID: the measured world still had max_step_size 0.002. The variant changed levels/gen/coco_depot_v1/gazebo/coco_depot_v1.sdf, but the level loads levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf. Kept as a record; not used.

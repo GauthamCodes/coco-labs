@@ -1,0 +1,16 @@
+# Copyright 2026 Gautham Anil
+# SPDX-License-Identifier: Apache-2.0
+#
+# V6.1: coco-ros2's HOSTED profile, for one-visitor sessions on a server without a GPU.
+# The released image, pinned by digest, plus exactly the two build-time edits hosted_profile.py makes
+# (rgbd camera removed; physics step 4 ms), measured in docs/v6/HOSTING.md. Nothing else changes: the
+# same entrypoint, levels, Nav2, cmd_vel_arbiter (the only wheel publisher), gateway and read-only bridge.
+#
+#   docker build -f hosting/image/Dockerfile.hosted -t coco-ros2-hosted:5.0.0-h1 hosting/image
+FROM ghcr.io/gauthamcodes/coco-ros2:5.0.0@sha256:7510691fcc22cef0ebc28b2d08e049f0ed88376d6f2d5affaa9a7815c3e8189e
+COPY hosted_profile.py /opt/coco/bin/hosted_profile.py
+RUN python3 /opt/coco/bin/hosted_profile.py /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models \
+ && mkdir -p /tmp/home && chmod 1777 /tmp/home
+LABEL org.opencontainers.image.description="COCO's ROS 2 stack, HOSTED profile (camera removed, 4 ms physics step) for COCO Lab's no-install LIVE sessions. A simulation; never hardware." \
+      org.opencontainers.image.source="https://github.com/GauthamCodes/coco-labs" \
+      org.opencontainers.image.licenses="Apache-2.0"

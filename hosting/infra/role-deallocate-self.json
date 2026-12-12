@@ -1,0 +1,11 @@
+{
+  "Name": "COCO session host: deallocate itself",
+  "IsCustom": true,
+  "Description": "Lets the session VM's managed identity deallocate (stop billing for) that VM, and nothing else. Assigned at the VM's own scope by deploy.sh.",
+  "Actions": [
+    "Microsoft.Compute/virtualMachines/read",
+    "Microsoft.Compute/virtualMachines/deallocate/action"
+  ],
+  "NotActions": [],
+  "AssignableScopes": ["/subscriptions/SUBSCRIPTION_ID"]
+}

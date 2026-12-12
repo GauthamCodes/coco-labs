@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/gautham/.claude/jobs/e3e836c2/tmp/nat_nocam/opt_coco/bin/actor_scenario.py", line 33, in <module>
+    from coco_lab.games import box_distance  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'coco_lab'

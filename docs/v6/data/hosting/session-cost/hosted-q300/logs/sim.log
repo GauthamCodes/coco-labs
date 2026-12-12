@@ -1,0 +1,183 @@
+[INFO] [launch]: All log files can be found below /home/gautham/.ros/log/2026-12-12-12-59-25-830758-gautham-Nitro-ANV15-51-387907
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [387967]
+[INFO] [robot_state_publisher-2]: process started with pid [387968]
+[INFO] [create-3]: process started with pid [387969]
+[INFO] [create-4]: process started with pid [387970]
+[INFO] [parameter_bridge-5]: process started with pid [387972]
+[INFO] [spawner-6]: process started with pid [387973]
+[INFO] [spawner-7]: process started with pid [387974]
+[INFO] [spawner-8]: process started with pid [387975]
+[INFO] [spawner-9]: process started with pid [387976]
+[robot_state_publisher-2] [INFO] [1797060566.407428698] [robot_state_publisher]: Robot initialized
+[create-4] [INFO] [1797060566.453304594] [spawn_ramp]: Requesting list of world names.
+[create-3] [INFO] [1797060566.455847677] [spawn_coco]: Requesting list of world names.
+[parameter_bridge-5] [INFO] [1797060567.481698070] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.483045145] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.561801252] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/camera/image (gz.msgs.Image) -> /camera/image_raw (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.563410336] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/camera/depth_image (gz.msgs.Image) -> /camera/depth/image_raw (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.565268371] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/camera/camera_info (gz.msgs.CameraInfo) -> /camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.567161321] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/camera/points (gz.msgs.PointCloudPacked) -> /camera/points (sensor_msgs/msg/PointCloud2)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.568568007] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.569705061] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/coco/odometry (gz.msgs.Odometry) -> /model/coco/odometry (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.571690266] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/pick_target/attach (std_msgs/msg/Empty) -> /magnet/pick_target/attach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.572877428] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/pick_target/detach (std_msgs/msg/Empty) -> /magnet/pick_target/detach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.573571207] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/magnet/pick_target/state (gz.msgs.StringMsg) -> /magnet/pick_target/state (std_msgs/msg/String)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.574472321] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_red/attach (std_msgs/msg/Empty) -> /magnet/target_red/attach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.575211754] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_red/detach (std_msgs/msg/Empty) -> /magnet/target_red/detach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.575883359] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/magnet/target_red/state (gz.msgs.StringMsg) -> /magnet/target_red/state (std_msgs/msg/String)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.576568917] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_green/attach (std_msgs/msg/Empty) -> /magnet/target_green/attach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.577058629] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_green/detach (std_msgs/msg/Empty) -> /magnet/target_green/detach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.577709374] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/magnet/target_green/state (gz.msgs.StringMsg) -> /magnet/target_green/state (std_msgs/msg/String)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.578762656] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_blue/attach (std_msgs/msg/Empty) -> /magnet/target_blue/attach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.579331755] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_blue/detach (std_msgs/msg/Empty) -> /magnet/target_blue/detach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.579954868] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/magnet/target_blue/state (gz.msgs.StringMsg) -> /magnet/target_blue/state (std_msgs/msg/String)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.580623265] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_yellow/attach (std_msgs/msg/Empty) -> /magnet/target_yellow/attach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.581099168] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/magnet/target_yellow/detach (std_msgs/msg/Empty) -> /magnet/target_yellow/detach (gz.msgs.Empty)] (Lazy 0)
+[parameter_bridge-5] [INFO] [1797060567.651108611] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/magnet/target_yellow/state (gz.msgs.StringMsg) -> /magnet/target_yellow/state (std_msgs/msg/String)] (Lazy 0)
+[spawner-6] [INFO] [1797060567.700708722] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[create-3] [INFO] [1797060568.171240031] [spawn_coco]: Entity creation successful.
+[create-4] [INFO] [1797060568.172185628] [spawn_ramp]: Entity creation successful.
+[INFO] [create-3]: process has finished cleanly [pid 387969]
+[INFO] [create-4]: process has finished cleanly [pid 387970]
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="coco"]/link[@name="base_footprint"]/sensor[@name="imu"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="coco"]/link[@name="base_footprint"]/sensor[@name="lidar"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [INFO] [1797060568.774377396] [gz_ros_control]: Loading controller_manager
+[gazebo-1] [INFO] [1797060568.781481480] [controller_manager]: Using ROS clock for triggering controller manager cycles.
+[gazebo-1] [INFO] [1797060568.783525059] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[gazebo-1] [WARN] [1797060568.784800055] [gz_ros_control]: Waiting RM to load and initialize hardware...
+[gazebo-1] [INFO] [1797060568.784957645] [controller_manager]: Received robot description from topic.
+[gazebo-1] [INFO] [1797060568.784996485] [controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[gazebo-1] [INFO] [1797060568.788862253] [gz_ros_control]: The position_proportional_gain has been set to: 0.1
+[gazebo-1] [INFO] [1797060568.788917956] [gz_ros_control]: Loading joint: base_Revolute-1
+[gazebo-1] [INFO] [1797060568.788928446] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.788936612] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.788944154] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.788953126] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.788958195] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.788974597] [gz_ros_control]: Loading joint: base_Revolute-2
+[gazebo-1] [INFO] [1797060568.788979931] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.788985109] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.788990709] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.788996332] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.789001255] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789012762] [gz_ros_control]: Loading joint: base_Revolute-3
+[gazebo-1] [INFO] [1797060568.789017430] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.789021972] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789027331] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789032406] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.789036530] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789047512] [gz_ros_control]: Loading joint: base_Revolute-4
+[gazebo-1] [INFO] [1797060568.789052461] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.789057017] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789061625] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789077058] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.789081805] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789092502] [gz_ros_control]: Loading joint: m_link1_Revolute-6
+[gazebo-1] [INFO] [1797060568.789097632] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.789102262] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789117093] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1797060568.789129080] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789134218] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.789139588] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789151844] [gz_ros_control]: Loading joint: m_link2_Revolute-7
+[gazebo-1] [INFO] [1797060568.789156823] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.789161202] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789166625] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1797060568.789172065] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789177022] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.789182135] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789205977] [gz_ros_control]: Loading joint: m_link3_Revolute-8
+[gazebo-1] [INFO] [1797060568.789211456] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.789216647] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789222222] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1797060568.789227528] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789232396] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.789236659] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789246712] [gz_ros_control]: Loading joint: m_link3_Revolute-9
+[gazebo-1] [INFO] [1797060568.789251557] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.789256186] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789260816] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1797060568.789266028] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1797060568.789270602] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1797060568.789274993] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1797060568.789503048] [gz_ros_control]: Loading sensor: imu
+[gazebo-1] [INFO] [1797060568.789531080] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1797060568.789730520] [controller_manager]: Initialize hardware 'GazeboSimSystem' 
+[gazebo-1] [WARN] [1797060568.789759683] [controller_manager.hardware_component.system.GazeboSimSystem]: Executor is not available during hardware component initialization for 'GazeboSimSystem'. Skipping node creation!
+[gazebo-1] [INFO] [1797060568.789843239] [controller_manager]: Successful initialization of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1797060568.790025875] [controller_manager]: Activating component 'GazeboSimSystem'.
+[gazebo-1] [INFO] [1797060568.790045134] [resource_manager]: 'configure' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1797060568.790050417] [gz_ros_control]: System Successfully configured!
+[gazebo-1] [INFO] [1797060568.790058169] [resource_manager]: Successful 'configure' of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1797060568.790067384] [resource_manager]: 'activate' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1797060568.790080962] [resource_manager]: Successful 'activate' of hardware 'GazeboSimSystem'
+[gazebo-1] [WARN] [1797060568.790132311] [controller_manager]: Component 'GazeboSimSystem' does not have read or write statistics initialized, skipping registration.
+[gazebo-1] [INFO] [1797060568.790142970] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[spawner-6] [INFO] [1797060568.958274069] [spawner_joint_state_broadcaster]: Setting controller param "params_file" to "['/tmp/launch_params_rb1c590k']" for joint_state_broadcaster
+[gazebo-1] [INFO] [1797060568.960280135] [controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[gazebo-1] [INFO] [1797060568.960340240] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1797060568.967689545] [controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file /home/gautham/.claude/jobs/e3e836c2/tmp/nat_both/opt_coco_ws/install/gazebo_models/share/gazebo_models/urdf/coco_controllers.yaml -p use_sim_time:=true --params-file /tmp/launch_params_rb1c590k --param use_sim_time:=true 
+[spawner-6] [INFO] [1797060568.977488496] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[gazebo-1] [INFO] [1797060568.978482842] [controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1797060568.978718014] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gazebo-1] [INFO] [1797060568.989516445] [controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[gazebo-1] [WARN] [1797060570.840533056] [gz_ros_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.004 s).
+[gazebo-1] [INFO] [1797060571.070183609] [gz_ros_control]: IMU imu has a topic name: imu
+[gazebo-1] [INFO] [1797060571.070497843] [controller_manager]: Successfully switched controllers!
+[spawner-6] [INFO] [1797060571.503243575] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[INFO] [spawner-6]: process has finished cleanly [pid 387973]
+[spawner-9] [INFO] [1797060571.873088626] [spawner_gripper_controller]: Setting controller param "params_file" to "['/tmp/launch_params_ygqjiepo']" for gripper_controller
+[gazebo-1] [INFO] [1797060571.876153143] [controller_manager]: Loading controller : 'gripper_controller' of type 'joint_trajectory_controller/JointTrajectoryController'
+[gazebo-1] [INFO] [1797060571.876233806] [controller_manager]: Loading controller 'gripper_controller'
+[gazebo-1] [INFO] [1797060571.884391427] [controller_manager]: Controller 'gripper_controller' node arguments: --ros-args --params-file /home/gautham/.claude/jobs/e3e836c2/tmp/nat_both/opt_coco_ws/install/gazebo_models/share/gazebo_models/urdf/coco_controllers.yaml -p use_sim_time:=true --params-file /tmp/launch_params_ygqjiepo --param use_sim_time:=true 
+[spawner-9] [INFO] [1797060571.960120150] [spawner_gripper_controller]: Loaded gripper_controller
+[gazebo-1] [INFO] [1797060571.961442103] [controller_manager]: Configuring controller: 'gripper_controller'
+[gazebo-1] [INFO] [1797060571.961805771] [gripper_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gazebo-1] [INFO] [1797060571.961892532] [gripper_controller]: Command interfaces are [position] and state interfaces are [position velocity].
+[gazebo-1] [INFO] [1797060571.961962696] [gripper_controller]: Using 'splines' interpolation method.
+[gazebo-1] [INFO] [1797060571.965932308] [gripper_controller]: Action status changes will be monitored at 20.00 Hz.
+[gazebo-1] [INFO] [1797060571.974768736] [gripper_controller]: Setting initial scaling factor to 1.000000
+[gazebo-1] [INFO] [1797060571.974840822] [gripper_controller]: No scaling interface set. This controller will not read speed scaling from the hardware.
+[gazebo-1] [INFO] [1797060571.989825410] [controller_manager]: Activating controllers: [ gripper_controller ]
+[gazebo-1] [INFO] [1797060571.999621659] [controller_manager]: Successfully switched controllers!
+[spawner-9] [INFO] [1797060572.067646353] [spawner_gripper_controller]: Configured and activated gripper_controller
+[INFO] [spawner-9]: process has finished cleanly [pid 387976]
+[spawner-7] [INFO] [1797060572.594918893] [spawner_diff_drive_controller]: Setting controller param "params_file" to "['/tmp/launch_params_xy3lhxty']" for diff_drive_controller
+[gazebo-1] [INFO] [1797060572.597115604] [controller_manager]: Loading controller : 'diff_drive_controller' of type 'diff_drive_controller/DiffDriveController'
+[gazebo-1] [INFO] [1797060572.597178454] [controller_manager]: Loading controller 'diff_drive_controller'
+[gazebo-1] [INFO] [1797060572.659010940] [controller_manager]: Controller 'diff_drive_controller' node arguments: --ros-args --params-file /home/gautham/.claude/jobs/e3e836c2/tmp/nat_both/opt_coco_ws/install/gazebo_models/share/gazebo_models/urdf/coco_controllers.yaml -p use_sim_time:=true --params-file /tmp/launch_params_xy3lhxty --param use_sim_time:=true 
+[spawner-7] [INFO] [1797060572.782220924] [spawner_diff_drive_controller]: Loaded diff_drive_controller
+[gazebo-1] [INFO] [1797060572.783663772] [controller_manager]: Configuring controller: 'diff_drive_controller'
+[gazebo-1] [INFO] [1797060572.867468933] [controller_manager]: Activating controllers: [ diff_drive_controller ]
+[gazebo-1] [INFO] [1797060572.878835772] [controller_manager]: Successfully switched controllers!
+[spawner-7] [INFO] [1797060572.889254253] [spawner_diff_drive_controller]: Configured and activated diff_drive_controller
+[INFO] [spawner-7]: process has finished cleanly [pid 387974]
+[spawner-8] [INFO] [1797060573.299051447] [spawner_arm_controller]: Setting controller param "params_file" to "['/tmp/launch_params_pfsbefvy']" for arm_controller
+[gazebo-1] [INFO] [1797060573.300117489] [controller_manager]: Loading controller : 'arm_controller' of type 'joint_trajectory_controller/JointTrajectoryController'
+[gazebo-1] [INFO] [1797060573.300143764] [controller_manager]: Loading controller 'arm_controller'
+[gazebo-1] [INFO] [1797060573.300288946] [controller_manager]: Controller 'arm_controller' node arguments: --ros-args --params-file /home/gautham/.claude/jobs/e3e836c2/tmp/nat_both/opt_coco_ws/install/gazebo_models/share/gazebo_models/urdf/coco_controllers.yaml -p use_sim_time:=true --params-file /tmp/launch_params_pfsbefvy --param use_sim_time:=true 
+[spawner-8] [INFO] [1797060573.313396748] [spawner_arm_controller]: Loaded arm_controller
+[gazebo-1] [INFO] [1797060573.313974863] [controller_manager]: Configuring controller: 'arm_controller'
+[gazebo-1] [INFO] [1797060573.314126678] [arm_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gazebo-1] [INFO] [1797060573.314156584] [arm_controller]: Command interfaces are [position] and state interfaces are [position velocity].
+[gazebo-1] [INFO] [1797060573.314171311] [arm_controller]: Using 'splines' interpolation method.
+[gazebo-1] [INFO] [1797060573.315434064] [arm_controller]: Action status changes will be monitored at 20.00 Hz.
+[gazebo-1] [INFO] [1797060573.317581332] [arm_controller]: Setting initial scaling factor to 1.000000
+[gazebo-1] [INFO] [1797060573.317605657] [arm_controller]: No scaling interface set. This controller will not read speed scaling from the hardware.
+[gazebo-1] [INFO] [1797060573.325685181] [controller_manager]: Activating controllers: [ arm_controller ]
+[gazebo-1] [INFO] [1797060573.336516608] [controller_manager]: Successfully switched controllers!
+[spawner-8] [INFO] [1797060573.350222097] [spawner_arm_controller]: Configured and activated arm_controller
+[INFO] [spawner-8]: process has finished cleanly [pid 387975]
+[gazebo-1] [INFO] [1797060577.892215128] [controller_manager]: Deactivating controllers: [ diff_drive_controller ]
+[gazebo-1] [INFO] [1797060577.892780146] [controller_manager]: Deactivated controllers: [ diff_drive_controller ]
+[gazebo-1] [INFO] [1797060577.892818401] [controller_manager]: Successfully switched controllers!
+[gazebo-1] [INFO] [1797060579.271785065] [controller_manager]: Unloading controller: 'diff_drive_controller'
+[gazebo-1] [INFO] [1797060579.271841494] [controller_manager]: Cleanup controller 'diff_drive_controller'
+[gazebo-1] [INFO] [1797060580.194435682] [controller_manager]: Loading controller : 'diff_drive_controller' of type 'diff_drive_controller/DiffDriveController'
+[gazebo-1] [INFO] [1797060580.194462066] [controller_manager]: Loading controller 'diff_drive_controller'
+[gazebo-1] [INFO] [1797060580.194533538] [controller_manager]: Controller 'diff_drive_controller' node arguments: --ros-args --params-file /home/gautham/.claude/jobs/e3e836c2/tmp/nat_both/opt_coco_ws/install/gazebo_models/share/gazebo_models/urdf/coco_controllers.yaml -p use_sim_time:=true --params-file /home/gautham/.claude/jobs/e3e836c2/tmp/nat_step4/opt_coco/levels/gen/coco_depot_v1/gazebo/diff_drive_calibration.yaml --param use_sim_time:=true 
+[gazebo-1] [INFO] [1797060580.206745438] [controller_manager]: Configuring controller: 'diff_drive_controller'
+[gazebo-1] [INFO] [1797060580.218054230] [controller_manager]: Activating controllers: [ diff_drive_controller ]
+[gazebo-1] [INFO] [1797060580.229734977] [controller_manager]: Successfully switched controllers!
+[gazebo-1] [WARN] [1797060580.241465281] [diff_drive_controller]: Command message contains NaNs. Not updating reference interfaces.
