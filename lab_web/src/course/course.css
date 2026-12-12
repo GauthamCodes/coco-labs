@@ -57,3 +57,20 @@
 @media (max-width:600px){.course .wb-section,.course .course-crumbs{padding-left:16px;padding-right:16px}.course .course-results{font-size:12px}}
 /* R4.6: the editor keeps its dark palette in both themes (its syntax colours are the dark set; a11y light 45 -> 0) */
 .course .course-editor{--accent:#ffb547;--panel:#121a22;--panel2:#0e151c;--fg:#e8eef5;--muted:#8a97a6;background:#121a22;color-scheme:dark}
+/* QA 2026-12-11: Observe runs its experiment in the lesson (MODEL); the Workbench link is secondary */
+.course .observe-run{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.course .observe-run-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.course .observe-run-head .wb-primary{min-height:var(--touch);min-width:var(--touch)}
+.course .observe-run-what{color:var(--muted);font-size:.95rem}
+.course .observe-run-what .evidence-badge{margin-right:4px}
+.course .observe-run-busy{margin:10px 0 0}
+.course .observe-run-note{margin:10px 0 0;color:var(--muted)}
+.course .observe-run-table{margin-top:12px;max-width:100%;overflow-x:auto}
+.course .observe-run-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.course .observe-run-table th,.course .observe-run-table td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.course .observe-run-table thead th{font-size:.85rem;color:var(--muted);font-weight:600}
+.course .observe-run-table td.num{text-align:right;white-space:nowrap}
+.course .observe-run-table tr.route-first>*{border-top:2px solid var(--line)}
+.course .observe-run-fail{color:var(--label-error,#d55e00)}
+.course .arena-go.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+@media(max-width:520px){.course .observe-run{padding:10px}.course .observe-run-table th,.course .observe-run-table td{padding:6px}}

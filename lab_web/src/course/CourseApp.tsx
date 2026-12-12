@@ -20,8 +20,8 @@ import { ModeNav } from '../ui/ModeNav';
 import { codeFragment } from '../studio/codelink';
 import { experimentLink } from '../workbench/links';
 import { compareHrefFor } from '../workbench/compare_link';
-import { META, type ExperimentSpec } from '../workbench/spec';
-import type { RunRecord } from '../workbench/pool';
+import { KEY_METRICS, label as algoLabel, META, runCount, worldId, type ExperimentSpec, type Family } from '../workbench/spec';
+import { defaultPoolSize, ExperimentPool, type RunRecord } from '../workbench/pool';
 import { evidenceHref, LABEL_MEANING } from '../learn/LearnApp';
 import { Diagram } from './diagrams';
 import { grade as runGrade, warmUp } from './grader';
@@ -349,19 +349,95 @@ function ObserveStep({ o, course, lesson }: { o: Lesson['observe']; course: Cour
     if (e?.starter_code) codeFragment({ code: e.starter_code, file: `${e.id}.py` }).then((f) => setStudio(`${BASE}?view=workbench&tab=studio#${f}`)).catch(() => setStudio(null));
   }, [o.studio, course]);
   const ex = o.experiment ? course.exercises[o.experiment.from] : null;
+  const spec = useMemo(() => o.experiment && ex?.public_scenarios
+    ? specFor(course, o.experiment.family, o.experiment.world, o.experiment.algorithms, ex.public_scenarios, ex.max_ticks) : null,
+  [o.experiment, ex, course]);
   return <div>
     <Paragraphs text={o.text} />
+    {/* QA 2026-12-11: the experiment runs here, in the lesson; it used to be only a link to a new tab */}
+    {spec && <ObserveRun spec={spec} />}
     <div className="course-links">
       {/* V3 (audit A-P2-5): a new tab, so the lesson stays where you were */}
-      {o.experiment && ex?.public_scenarios && <a className="arena-go" data-testid="observe-experiment" target="_blank" rel="noopener"
-        href={experimentLink(specFor(course, o.experiment.family, o.experiment.world, o.experiment.algorithms, ex.public_scenarios, ex.max_ticks), SITE())}>
-        Run it in the Workbench (MODEL, in your browser) →</a>}
+      {spec && <a className="arena-go secondary" data-testid="observe-experiment" target="_blank" rel="noopener"
+        href={experimentLink(spec, SITE())}>
+        Open it in the Workbench (new tab) →</a>}
       {o.arena && <a className="arena-go" data-testid="observe-arena" href={arenaLink(o.arena, lesson.id)}>Open it in the Arena →</a>}
       {studio && <a className="arena-go" data-testid="observe-studio" href={studio}>Open the starter in the Algorithm Studio →</a>}
       {o.link && <a className="arena-go" href={`${BASE}?view=${o.link.view}${o.link.tab ? `&tab=${o.link.tab}` : ''}`}>Open it →</a>}
     </div>
     {o.timeline && course.exercises[o.timeline]?.timeline && <Timeline e={course.exercises[o.timeline]} readOnly />}
   </div>;
+}
+
+const fmt = (v: number | boolean | null | undefined, unit: string) =>
+  typeof v !== 'number' ? '—' : unit === 'count' || unit === 'cells' ? v.toLocaleString('en') : v.toFixed(unit === 'ratio' ? 3 : 2);
+
+/** The lesson's experiment, run in the page by the Workbench's runner (MODEL: the shipped coco_lab in Pyodide). */
+function ObserveRun({ spec }: { spec: ExperimentSpec }) {
+  const pool = useRef<ExperimentPool | null>(null);
+  const [busy, setBusy] = useState('');
+  const [records, setRecords] = useState<RunRecord[] | null>(null);
+  const [total, setTotal] = useState(runCount(spec));
+  const [error, setError] = useState('');
+  const [started, setStarted] = useState<number | null>(null);
+  const [now, setNow] = useState(0);
+  useEffect(() => () => pool.current?.close(), []);
+  useEffect(() => {   // the elapsed time while running: measured here, never estimated
+    if (started === null) return undefined;
+    const t = window.setInterval(() => setNow(performance.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [started]);
+  const family = spec.family as Family;
+  const metrics = META.metrics[family].filter((m) => KEY_METRICS[family].includes(m.id))
+    .sort((a, b) => KEY_METRICS[family].indexOf(a.id) - KEY_METRICS[family].indexOf(b.id));
+  const run = async () => {
+    const text = JSON.stringify(spec), world = worldId(spec);
+    setError(''); setRecords([]); setBusy('Starting the model in your browser…'); setStarted(performance.now()); setNow(performance.now());
+    try {
+      // as the Workbench sizes its pool (phones get fewer workers), but never more workers than runs
+      const phone = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+      const p = (pool.current ??= new ExperimentPool(Math.min(runCount(spec), defaultPoolSize(navigator as Navigator & { deviceMemory?: number }, phone))));
+      const plan = await p.plan(text, world, runCount(spec));
+      setTotal(plan.n_runs);
+      const got: RunRecord[] = [];
+      setBusy(`Running 0 of ${plan.n_runs}…`);
+      const all = await p.run(text, world, [...Array(plan.n_runs).keys()], {
+        onRecord: (r) => { got.push(r); setBusy(`Running ${got.length} of ${plan.n_runs}…`); setRecords([...got]); },
+      }).done;
+      setRecords(all); setBusy(''); setStarted(null);
+    } catch (e) { setBusy(''); setStarted(null); setError(String((e as Error).message)); }
+  };
+  const routes = [...new Set((records ?? []).map((r) => r.scenario_index))].sort((a, b) => a - b);
+  const order = spec.algorithms.map((a) => a.name);
+  return <section className="observe-run" aria-label="Run the experiment here" data-testid="observe-run">
+    <div className="observe-run-head">
+      <button type="button" className="wb-primary" onClick={() => void run()} disabled={!!busy} data-testid="observe-run-button">
+        {records && records.length && !busy ? 'Run it again' : 'Run it here'}
+      </button>
+      <span className="observe-run-what">
+        <span className="evidence-badge model">MODEL</span> {total} runs: {new Intl.ListFormat('en', { type: 'conjunction' }).format(order.map(algoLabel))}
+        {' '}on the same {routes.length || (spec.scenarios.kind === 'inline' ? spec.scenarios.scenarios.length : '')} routes, computed in your browser
+      </span>
+    </div>
+    {family !== 'planning' && !records?.length && !busy && <p className="observe-run-note">Each run drives the robot along its whole route, tick by tick,
+      so this takes longer than a planning run. Each row appears as its run finishes.</p>}
+    {busy && <p role="status" className="observe-run-busy">{busy}{started !== null && now - started >= 1000 ? ` ${Math.round((now - started) / 1000)} s` : ''}</p>}
+    {error && <p className="wb-error" role="alert">{error}</p>}
+    {records && records.length > 0 && <div className="observe-run-table">
+      <table data-testid="observe-run-table">
+        <thead><tr><th scope="col">Route</th><th scope="col">Algorithm</th>
+          {metrics.map((m) => <th key={m.id} scope="col">{m.label}{m.unit !== 'count' && m.unit !== 'cost' ? ` (${m.unit})` : ''}</th>)}</tr></thead>
+        <tbody>{routes.flatMap((route) => order.map((name, i) => {
+          const r = records.find((x) => x.scenario_index === route && x.algorithm === name);
+          return <tr key={`${route}-${name}`} className={i === 0 ? 'route-first' : undefined}>
+            {i === 0 && <th scope="row" rowSpan={order.length}>{route + 1}</th>}
+            <td>{algoLabel(name)}{r && !r.success ? <span className="observe-run-fail"> · {r.status}</span> : null}</td>
+            {metrics.map((m) => <td key={m.id} className="num">{r ? fmt(r.metrics[m.id], m.unit) : '…'}</td>)}
+          </tr>;
+        }))}</tbody>
+      </table>
+    </div>}
+  </section>;
 }
 
 function arenaLink(a: NonNullable<Lesson['observe']['arena']>, lessonId: string): string {

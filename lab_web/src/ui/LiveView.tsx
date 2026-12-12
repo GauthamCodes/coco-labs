@@ -59,7 +59,11 @@ function initialTarget(): { url: string; explicit: boolean } {
   return q && /^wss?:\/\//.test(q) ? { url: q, explicit: true } : { url: DEFAULT_URL, explicit: false };
 }
 
-export function LiveView({ onLabel, onLocal }: { onLabel(text: string): void; onLocal?(local: boolean): void }) {
+export function LiveView({ onLabel, onLocal, onConnected }: {
+  onLabel(text: string): void; onLocal?(local: boolean): void;
+  /** QA 2026-12-11: the page badges say LIVE/REMOTE only while this is true (the status line's "connected") */
+  onConnected?(connected: boolean): void;
+}) {
   const [target] = useState(initialTarget);
   const [url, setUrl] = useState(target.url);
   const [explicit, setExplicit] = useState(target.explicit);
@@ -82,6 +86,7 @@ export function LiveView({ onLabel, onLocal }: { onLabel(text: string): void; on
   const uiMode = useRef<'teleop' | 'auto' | 'stop' | null>(null);
 
   useEffect(() => { onLabel(liveLabel(url)); onLocal?.(isLocal(url)); }, [url, onLabel, onLocal]);
+  useEffect(() => { onConnected?.(conn === 'open'); }, [conn, onConnected]);
   const connectTo = useCallback((ws: string) => { setUrl(ws); setExplicit(true); setAttempt((n) => n + 1); }, []);
 
   // ── connection ───────────────────────────────────────────────────────
@@ -262,7 +267,8 @@ export function LiveView({ onLabel, onLocal }: { onLabel(text: string): void; on
   const m = tele?.mission;
   const ctl = tele?.platform.control;
   return (
-    <section className="live" data-testid="live">
+    // QA 2026-12-11: renamed from the bare class live, which the LIVE evidence badge (class "evidence-badge live") also matched
+    <section className="live-view" data-testid="live">
       <p className="note" data-testid="live-what">See what COCO senses and does while ROS 2 drives it in the Gazebo simulation.</p>
       {isLocal(url) && <ConnectChecklist reach={reach} conn={conn} welcomed={welcome !== null} attempted={explicit} />}
       <LiveStatus onJoin={(ws) => { setDraftUrl(ws); connectTo(ws); }} current={explicit ? url : null}

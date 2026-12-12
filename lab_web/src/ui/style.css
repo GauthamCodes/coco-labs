@@ -180,7 +180,9 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* Phase 2: the Live tab */
 .mode-live { color: #d55e00; }
-.live { margin: 12px 0 72px; }
+/* QA 2026-12-11: amber means a link is open; before that the badge names the target in a neutral colour */
+.mode-live.not-connected { color: var(--muted); }
+.live-view { margin: 12px 0 72px; }
 .live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
 .live-bar form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .live-bar input { min-height: var(--touch); font-size: 0.95rem; width: min(320px, 70vw); }
