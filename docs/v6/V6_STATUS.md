@@ -134,6 +134,13 @@ sheet starts closed when opened from the path (it covered the strip); Learn's ph
 
 ## V6.6 (part 1) results (2026-12-12)
 
+**Portrait phone top row (found reviewing the journey screenshots; a V6.2 regression on top of an older overlap):** the
+top-right buttons ran over the minimap and the help button (412 × 915: Pause at x 66–110 on the minimap's 12–124, the
+flag on help's 132–176; at 360 × 740 all of them). Now the icons keep row 1, GAME/SIM wraps to row 2, help sits under
+the minimap, and the chip, title and challenge card each move down a step. `tools/v6/portrait_hud_check.mjs` (in CI
+next to `chase_hud_check`): 0 overlaps and no overflow at both sizes (`docs/v6/data/portrait-hud/`); the phone
+journeys were re-run on this layout and pass (`docs/v6/data/journeys/phone.json`).
+
 **Home:** the first screen now has one door for each kind of visitor, each saying in one sentence what it does today:
 **Play** (`?view=play`: pick a world, drive, try a challenge; "MODEL · kinematic in your browser. Real ROS 2 in Gazebo,
 nothing to install: coming (hosted sessions)" while `HOSTED_SESSIONS` is null), **How algorithms move the robot**
@@ -142,16 +149,16 @@ earlier cards sit below under "More ways in" with their `intent-*` ids, then the
 (`test/v6_home_doors.test.ts`) pins the doors, the labels and the "coming" sentence.
 
 **Journeys** (`journeys_check.mjs`: from the home page by clicking, or tapping on the phone; fresh context each, no
-tutorial pre-dismissed; RTX 4050 ANGLE, on AC; other sessions' browser checks were running, 1-minute load 6–11, recorded
-per milestone; times are what a visitor waited here, not budgets). Both profiles pass with 0 page errors, 0 console
+tutorial pre-dismissed; RTX 4050 ANGLE, on AC; 1-minute load recorded per milestone: desktop 6–11 (other sessions' browser
+checks running), phone 1.7–2.3 (re-run on the portrait top-row fix below, 13:10 UTC); times are what a visitor waited here, not budgets). Both profiles pass with 0 page errors, 0 console
 errors, 0 requests to another origin, no horizontal overflow, all three doors wholly on the first screen
 (desktop door bottoms 826/900 px; phone 465, 649, 833/915 px):
 
 | Journey | Desktop 1440×900 | Emulated Nothing Phone (1) portrait |
 | --- | --- | --- |
-| Player: home → Play → Depot → Park → PLAY → driving with the Park card | 4 clicks, 5.6 s (Play home 0.5 s, Park loaded 4.2 s) | 4 taps, 4.9 s (Play home 0.6 s, Park loaded 3.6 s; the 4th tap is "Play in portrait" on the rotate card) |
-| Learner: home → path → step 1 Compare ready → Next → step 2 ready | 3 clicks, 15.8 s (step 1 5.1 s) | 3 taps, 16.4 s (step 1 5.7 s) |
-| Builder: home → URDF Studio → COCO loaded (16 links, 15 joints, all drawn) | 1 click, 0.9 s | 1 tap, 1.1 s |
+| Player: home → Play → Depot → Park → PLAY → driving with the Park card | 4 clicks, 5.6 s (Play home 0.5 s, Park loaded 4.2 s) | 4 taps, 4.8 s (Play home 0.6 s, Park loaded 3.5 s; the 4th tap is "Play in portrait" on the rotate card) |
+| Learner: home → path → step 1 Compare ready → Next → step 2 ready | 3 clicks, 15.8 s (step 1 5.1 s) | 3 taps, 14.3 s (step 1 4.7 s) |
+| Builder: home → URDF Studio → COCO loaded (16 links, 15 joints, all drawn) | 1 click, 0.9 s | 1 tap, 1.0 s |
 
 Evidence: `docs/v6/data/journeys/desktop.json`, `phone.json` and JPEG screenshots per milestone.
 

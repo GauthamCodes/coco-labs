@@ -517,11 +517,22 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
    tutorial card. In portrait it spans the width below the title, and the tutorial card moves below it. */
 @media (orientation: portrait) and (max-width: 700px) {
   .g1-play.portrait-ok .v6-activity { left: calc(8px + env(safe-area-inset-left)); right: calc(8px + env(safe-area-inset-right)); width: auto;
-    top: calc(176px * var(--g1-s) + env(safe-area-inset-top)); max-height: 34vh; }
-  .g1-play.portrait-ok:has(.v6-activity) .g1-tut { padding-top: calc(334px * var(--g1-s)); }
+    top: calc(204px * var(--g1-s) + env(safe-area-inset-top)); max-height: 34vh; }
+  .g1-play.portrait-ok:has(.v6-activity) .g1-tut { padding-top: calc(362px * var(--g1-s)); }
 }
 /* V6.5: the hosted session panel at the top of the Connect sheet */
 .v6-hosted { border: 1px solid var(--g1-edge); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; background: rgba(255, 140, 66, .08); }
 .v6-hosted h4, .r5-live > h4 { margin: 0 0 4px; font: 700 12px var(--g1-display); letter-spacing: .08em; }
 .v6-hosted h4 small { font-weight: 500; opacity: .7; margin-left: 6px; letter-spacing: 0; }
 .v6-hosted p { margin: 4px 0 8px; }
+/* V6.6: a portrait phone's top row. With the Challenges button the top-right cluster (4 icons + GAME/SIM, ~334 px)
+   ran over the minimap and the help button (measured: 412 x 915 Pause at 66-110 on the minimap's 12-124, the flag on
+   help's 132-176; at 360 x 740 all of it). Now the icons keep row 1 (200 px, clear of the minimap even at 360 px),
+   GAME/SIM wraps to row 2, help sits under the minimap, and the evidence chip, title and card each move one step down. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .g1-play.portrait-ok .g1-top-right { flex-wrap: wrap; justify-content: flex-end; row-gap: calc(8px * var(--g1-s));
+    max-width: calc(100vw - 148px * var(--g1-s) - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  .g1-play.portrait-ok .g1-icon.g1-drive-help { left: calc(12px * var(--g1-s) + env(safe-area-inset-left)); top: calc(132px * var(--g1-s) + env(safe-area-inset-top)); }
+  .g1-play.portrait-ok .g1-chip { top: calc(116px * var(--g1-s) + env(safe-area-inset-top)); }
+  .g1-play.portrait-ok .g1-pill { top: calc(148px * var(--g1-s) + env(safe-area-inset-top)); }
+}
