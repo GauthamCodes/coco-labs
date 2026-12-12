@@ -4,6 +4,8 @@
 .course .course-h1{font:500 clamp(26px,4vw,40px)/1.15 var(--font-display);margin:8px 0 12px}
 .course .course-privacy{border-left:3px solid var(--label-success,#92d9b9);padding:8px 12px;background:var(--panel);max-width:760px}
 .course .wb-head .course-count{display:block}
+/* V6.4: the Learners' path link stays visible on a phone (workbench.css hides header paragraphs there) */
+.course .wb-head .course-path-link{display:block}
 .course .course-tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .course .course-track{display:grid;gap:6px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);color:var(--fg);text-decoration:none;min-height:48px}
 .course .course-track.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}

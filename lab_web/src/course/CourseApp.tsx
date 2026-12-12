@@ -157,6 +157,8 @@ function Home({ course, track, go }: { course: Course; track: Track | null; go: 
         Your progress stays in this browser (export it as a file any time). Your name is never asked for, except in a
         completion link you choose to make and share.</p>
       <p className="wb-muted course-count">{done} of {lessons.length} lessons passed.</p>
+      <p className="course-path-link" data-testid="course-algorithms-link"><a className="wb-primary" href={`${import.meta.env.BASE_URL}?view=algorithms`}>How algorithms move the robot</a>{' '}
+        <span className="wb-muted">Change one thing (planner, controller, a parameter) and watch two robots move differently, side by side.</span></p>
     </header>
     <section className="wb-section"><h2>Choose a track</h2>
       <div className="course-tracks">{TRACKS.map((t) => (

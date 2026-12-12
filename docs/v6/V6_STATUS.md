@@ -22,7 +22,7 @@ docs/STATUS.md.
 | V6.1 Hosting design, cost, broker, infra code, security tests | **done; stopped for approval** | [HOSTING.md](HOSTING.md), [ADR 0016](../v2/adr/0016-hosted-ros2-sessions.md), `docs/v6/data/hosting/` |
 | V6.2 Simplified Play and challenges | **done (PR pending merge)** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
 | V6.3 URDF Studio (view, edit, import) | **done (PR pending merge)** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
-| V6.4 Algorithms path for Learners | not started | |
+| V6.4 Algorithms path for Learners | **done (PR pending merge)** | `docs/v6/data/algorithms/`, `lab_web/tools/v6/algorithms_check.mjs` |
 | V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | blocked on approval | |
 | V6.6 Look and feel, persona journeys, v6.0.0 | not started | |
 
@@ -107,6 +107,31 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
   `/tmp/evil.so` plugin): drawn, warned, and its Gazebo copy keeps only the allowlisted plugin. **0 requests left the
   site in any run; 0 page errors.** 25 unit tests (reader, validation, sanitiser, zip, edits, diff, share).
 
+## V6.4 results (2026-12-12)
+
+**What:** `?view=algorithms`, "How algorithms move the robot", linked from the top of Learn. It builds no new engine;
+it is a path through what exists. Three core steps (planner A* vs Dijkstra, controller DWA-style sampler vs pure
+pursuit, parameter: the inflation radius) and one more (MCL with and without recovery). Each step opens the existing
+Compare through its existing lesson preset (same map, start, goal and seed; one thing changed), plus a link to the
+recorded-Stack tour and the Concepts playground. Inside Compare, `&path=` shows a step strip with "why do they
+differ?" in plain words and "Next →". "Try it in real ROS 2" is shown, disabled, with the reason (hosted sessions are
+V6.5) and a pointer to Connect ROS 2; it fetches nothing. `lessonPreset` moved unchanged out of `Tours.tsx` so a test
+proves the path names exactly the algorithms Compare runs.
+
+**Checked in a browser** (`algorithms_check.mjs`, RTX 4050 ANGLE, desktop 1440×900 and emulated Nothing Phone (1)
+viewport, both pass, 0 page errors): Learn → path → each step's Compare finishes with the two named algorithms and the
+caption; "Next" reaches the next step; the four "Try" buttons are disabled; no horizontal overflow on the phone.
+
+**Correction found by the check:** my first parameter caption said a bigger inflation radius "pushes paths away from
+walls and can close a narrow gap". The run disagrees: on the find-a-path preset, inflation radius 0.5 → 1.2 m changed
+the cost 80.04 → 83.74 and A* expansions 1,362 → 1,858, but the path got shorter (4.00 → 3.97 m) and the minimum
+clearance fell (0.25 → 0.24 m) (`docs/v6/data/algorithms/desktop.json`, same on the phone run). Only the robot radius
+(lethal band) can close a gap. The caption now says that, and tells the Learner to check the numbers.
+
+**Phone layout fixes:** the step strip starts folded on a phone and sits below Compare's toolbar; Compare's controls
+sheet starts closed when opened from the path (it covered the strip); Learn's phone CSS hid the path link
+(`workbench.css` hides header paragraphs) and now keeps it.
+
 ## Not verified (honest list)
 
 - Everything on the VM: RTF there, the host firewall, user-namespace remapping, the real image read-only and non-root,
@@ -117,6 +142,8 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
 - The URDF Studio on a real phone (emulated viewport only); OBJ meshes (only STL via COCO's pipeline and DAE were
   loaded in a browser; OBJ is parsed by three's OBJLoader but no public OBJ robot was tried).
 - Spawning an uploaded robot in Gazebo, and driving it (V6.5, needs the hosted session).
+- The Learners' path on a real phone (emulated viewport only), and with keyboard and screen reader beyond the
+  Playwright role queries it uses.
 - The four activities are marked as able to run on LIVE (`challenges.ts`), but none was run against a LIVE stack.
 
 ## Waiting for Gautham (V6.5 is blocked on these)
@@ -130,4 +157,5 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
 
 ## Next
 
-V6.4 (the algorithms path for Learners) continues now: it needs no cloud. V6.5 waits for the answers above.
+V6.6's parts that need no hosting (look and feel, persona journeys on the live site) continue after V6.2–V6.4 are
+merged and deployed. V6.5 waits for the answers above.
