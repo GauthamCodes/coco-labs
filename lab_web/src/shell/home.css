@@ -2,7 +2,20 @@
  * SPDX-License-Identifier: Apache-2.0 */
 .product-home { width: min(100%, 1300px); margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
 .product-home > .mode-head { padding-inline: 0; }
-.home-intro { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: clamp(1rem, 5vw, 5rem); margin-block: clamp(1.4rem, 4vw, 3rem); }
+.home-intro { display: grid; grid-template-columns: 1fr 1.2fr; grid-template-areas: "text clip" "doors doors"; align-items: center; gap: clamp(1rem, 3vw, 2.2rem) clamp(1rem, 5vw, 5rem); margin-block: clamp(1.2rem, 3vw, 2.2rem); }
+.home-intro > div { grid-area: text; }
+.home-intro > .home-demo { grid-area: clip; }
+/* V6.6: one door per kind of visitor, on the first screen */
+.home-doors { grid-area: doors; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.home-door { display: grid; grid-template-rows: auto auto 1fr auto auto; gap: .4rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); color: var(--fg); text-decoration: none; line-height: 1.4; }
+.home-door:hover, .home-door:focus-visible { border-color: var(--accent); }
+.home-door-who { display: flex; align-items: center; gap: .4rem; color: var(--accent); font-size: var(--type-label); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.home-door strong { font: 700 clamp(1.15rem, 1.9vw, 1.55rem)/1.15 var(--font-display); }
+.home-door > span:not([class]) { color: var(--muted); }
+.home-door small { color: var(--muted); font-size: var(--type-label); }
+.home-door small b { color: var(--fg); font-weight: 600; }
+.home-door-go { display: inline-flex; align-items: center; gap: .35rem; justify-self: start; min-block-size: var(--touch); padding-inline: .9rem; margin-top: .2rem; border-radius: var(--radius-sm); background: var(--accent); color: var(--bg, #0b1016); font-weight: 700; }
+.home-more-title { font: 600 var(--type-label)/1.2 var(--font-display, inherit); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .6rem; }
 .home-intro h1 { font: 700 clamp(2.5rem, 6vw, 5.8rem)/.97 var(--font-display); letter-spacing: -.055em; max-inline-size: 10ch; margin: 0; text-wrap: balance; }
 .home-intro p { font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.5; max-inline-size: 41ch; color: var(--muted); margin: 1rem 0 0; }
 .home-demo { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--panel); }
@@ -22,8 +35,18 @@
 @media (max-width: 860px) {
   .home-starts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 860px) and (orientation: portrait) {
+  .home-doors { grid-template-columns: 1fr; gap: .55rem; }
+  .home-door { grid-template-columns: 1fr auto; grid-template-rows: auto auto auto auto; column-gap: .6rem; row-gap: .25rem; padding: .7rem .8rem; line-height: 1.35; }
+  .home-door > * { grid-column: 1; }
+  .home-door > span:not([class]) { font-size: .95rem; }
+  .home-door small { font-size: .78rem; }
+  /* on a phone the door's button is its arrow: the whole card is the link and names the place */
+  .home-door-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-content: center; margin: 0; padding: 0; min-inline-size: var(--touch); }
+  .home-door-go > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 @media (max-width: 630px) and (orientation: portrait) {
-  .home-intro { grid-template-columns: 1fr; gap: 1.2rem; margin-block: 1.3rem; }
+  .home-intro { grid-template-columns: 1fr; grid-template-areas: "text" "doors" "clip"; gap: 1rem; margin-block: 1rem; }
   .home-intro h1 { max-inline-size: 16ch; }
   .home-starts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -1,12 +1,13 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, FlaskConical, Gamepad2, Network, Shapes } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Boxes, BookOpen, FlaskConical, Gamepad2, Network, Route, Shapes } from 'lucide-react';
 import { Term } from './GlossaryText';
 import { ModeNav } from '../ui/ModeNav';
 import { warmModel } from '../arena/worker_pool';
 import { reducedMotion } from '../prefs';
 import { intentHref } from './intent';
+import { HOSTED_SESSIONS } from '../../site.config';
 import './home.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -17,6 +18,38 @@ const STARTS = [
   { id: 'research', name: 'Research', hint: 'Ask a question and run an experiment.', href: intentHref('research'), Icon: FlaskConical },
   { id: 'connect', name: 'Connect ROS 2', hint: 'See messages from your robot or simulator.', href: intentHref('develop', '?view=live'), Icon: Network },
 ] as const;
+
+/**
+ * V6.6: one door for each kind of visitor (Gautham, 2026-12-12): Players drive, Learners watch how algorithms change
+ * the motion, and the URDF Studio shows how a robot is built. Each says in one sentence what it does today; real ROS 2
+ * with nothing to install is said to be coming until hosted sessions run (HOSTED_SESSIONS, V6.5).
+ */
+function Doors() {
+  return <nav className="home-doors" aria-label="Choose your way in">
+    <a href={BASE + '?view=play'} data-testid="door-play" className="home-door"
+      onPointerEnter={typeof Worker !== 'undefined' ? () => void warmModel() : undefined}>
+      <span className="home-door-who"><Gamepad2 size={18} aria-hidden="true" />I want to drive</span>
+      <strong>Play</strong>
+      <span>Drive COCO now and try a challenge: park, follow waypoints, map a room.</span>
+      <small><b>MODEL · kinematic</b> in your browser. {HOSTED_SESSIONS ? 'Real ROS 2 in Gazebo: see status.' : 'Real ROS 2 in Gazebo, nothing to install: coming (hosted sessions).'}</small>
+      <span className="home-door-go"><span>Play</span> <ArrowRight size={18} aria-hidden="true" /></span>
+    </a>
+    <a href={BASE + '?view=algorithms'} data-testid="door-algorithms" className="home-door">
+      <span className="home-door-who"><Route size={18} aria-hidden="true" />I want to learn</span>
+      <strong>How algorithms move the robot</strong>
+      <span>Change the planner, the controller or one parameter, and watch two robots move differently, side by side.</span>
+      <small><b>MODEL · kinematic</b>, plus recordings of the ROS 2 stack in Gazebo (STACK).</small>
+      <span className="home-door-go"><span>Start the path</span> <ArrowRight size={18} aria-hidden="true" /></span>
+    </a>
+    <a href={BASE + '?view=urdf'} data-testid="door-urdf" className="home-door">
+      <span className="home-door-who"><Boxes size={18} aria-hidden="true" />I want to build</span>
+      <strong>URDF Studio</strong>
+      <span>See how COCO is built from links and joints, edit its URDF live, or load your own robot.</span>
+      <small><b>MODEL · kinematic</b> preview; your files stay in your browser.</small>
+      <span className="home-door-go"><span>Open the Studio</span> <ArrowRight size={18} aria-hidden="true" /></span>
+    </a>
+  </nav>;
+}
 
 function RobotClip() {
   const clip = useRef<HTMLVideoElement>(null);
@@ -54,8 +87,10 @@ export function TitleScreen() {
         <h1>Find out how robots work.</h1>
         <p>Drive a robot, explore what it can see and test your ideas. See how the results compare with <Term term="ROS 2">ROS 2</Term>.</p>
       </div>
+      <Doors />
       <RobotClip />
     </header>
+    <h2 className="home-more-title">More ways in</h2>
     <nav className="home-starts" aria-label="Where to start">
       {STARTS.map(({ id, name, hint, href, Icon }) => <a key={id} href={href} data-testid={`intent-${id}`}
         onPointerEnter={id === 'play' && typeof Worker !== 'undefined' ? () => void warmModel() : undefined}>
