@@ -1,0 +1,140 @@
+{
+ "schema": "coco_lab.qa_live_play",
+ "version": 1,
+ "date_utc": "2026-12-12",
+ "evidence_class": "LIVE (COCO's ROS 2 stack running now: a Gazebo simulation, never hardware)",
+ "stack": {
+  "how": "docker/coco-ros2/entrypoint.sh run natively (image paths -> a local overlay of coco_config coco_sim custom_teleop gazebo_models coco_web built with scripts/build_overlay.sh; levels from gen_levels.py, byte-identical to the committed records; foxglove_bridge 3.6.3 deb unpacked user-space; DISPLAY of the laptop instead of Xvfb). The Docker image was not pulled: 5.4 GB against 8.6 GB free.",
+  "level": "depot (coco_depot_v1)",
+  "ros_domain_id": 79,
+  "rmw": "rmw_cyclonedds_cpp",
+  "gz_sim": "8.11.0"
+ },
+ "machine": {
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "driver": "580.196.07",
+  "ac": true,
+  "power_profile": "performance",
+  "note": "functional checks, not timing budgets"
+ },
+ "site": "local build of branch qa-play-2026-12-12 served by vite preview",
+ "gateway_probe": {
+  "tool": "docker/coco-ros2/gw_probe.mjs (control code passed in, not read from a container)",
+  "steps": {
+   "code": {
+    "drive_without_code": "spectator",
+    "claim": "ack",
+    "code_length": 8
+   },
+   "welcome": {
+    "protocol": "coco.v1",
+    "has_commands": true,
+    "telemetry": true,
+    "truth": [
+     22.999999999989164,
+     6.00000000000111
+    ]
+   },
+   "drive": {
+    "set_mode_teleop": "ack",
+    "arbiter_mode": "teleop",
+    "moved_m": 0.3249842894478263,
+    "max_reported_linear": 0.1557142857006114,
+    "in_container": null
+   },
+   "stop": {
+    "ack": "ack",
+    "latched": true,
+    "arbiter_mode": "idle",
+    "moved_after_stop_m": 0,
+    "linear_after_stop": -1.1796120353639858e-17
+   },
+   "goal": {
+    "set_mode_auto": "ack",
+    "latched_after_auto": false,
+    "goal": [
+     24.389268903358342,
+     5.993881628710693
+    ],
+    "ack": "ack",
+    "nav_status": "executing",
+    "path_points": 21
+   },
+   "origins": {
+    "foreign": 403,
+    "pages": 101
+   }
+  }
+ },
+ "play_runs": [
+  {
+   "stopTest": null,
+   "latchedAtStart": true,
+   "size": "phone",
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+   "sheetOpenedByLink": true,
+   "liveAfter_s": 0.177,
+   "chip": " LIVE \u00b7 ROS 2 in Gazebo",
+   "gazebo_before": [
+    29.80957272177735,
+    5.813302190214068
+   ],
+   "gazebo_on_release": [
+    30.66160825393955,
+    5.988189410761526
+   ],
+   "driven_m": 0.87,
+   "drift_after_release_m": 0,
+   "errors": []
+  },
+  {
+   "stopTest": {
+    "moved_with_W_after_STOP_m": 0,
+    "toast": "STOP is on in Gazebo: hold STOP to release it, then drive (LIVE)",
+    "auto": {
+     "moved_m_each_s": [
+      0.05,
+      0.3,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34
+     ],
+     "toast": "Arrived at the goal"
+    }
+   },
+   "latchedAtStart": true,
+   "size": "desk",
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+   "sheetOpenedByLink": true,
+   "liveAfter_s": 0.18,
+   "chip": " LIVE \u00b7 ROS 2 in Gazebo",
+   "gazebo_before": [
+    30.66160825393955,
+    5.988189410761526
+   ],
+   "gazebo_on_release": [
+    31.449997674712364,
+    6.15006845079211
+   ],
+   "driven_m": 0.805,
+   "drift_after_release_m": 0,
+   "errors": []
+  }
+ ],
+ "tool": "lab_web/tools/v5/live_play_e2e.mjs"
+}

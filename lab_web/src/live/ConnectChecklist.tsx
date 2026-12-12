@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { DOCKER_COMMAND } from '../game/hud/LiveConnect';
 import type { ProbeReport } from './gate';
 import type { ConnState } from './client';
+const BASE = import.meta.env.BASE_URL;
 
 const dockerCheck = "docker info --format '{{.ServerVersion}}'";
 
@@ -46,6 +47,7 @@ export function ConnectChecklist({ reach, conn, welcomed, attempted }: {
         {healthy ? <p>The COCO health check passed.</p> : <>
           <p>Start COCO with this command and wait for READY. Press Connect below to check it.</p>
           <pre>{DOCKER_COMMAND}</pre>
+          <CopyCommand />
           {attempted && reach && permission !== 'denied' && <p role="status">The health check was unsuccessful. Check the container log and the published port, then retry.</p>}
         </>}
       </li>
@@ -60,7 +62,17 @@ export function ConnectChecklist({ reach, conn, welcomed, attempted }: {
         <p role="status">{conn === 'open' && welcomed ? 'The browser received the COCO gateway’s welcome message.'
           : healthy && (conn === 'closed' || conn === 'silent') ? 'The health check passed but the connection is closed. Confirm the gateway address and press Connect again.'
           : attempted ? 'Checking the connection.' : 'Press Connect to open the link.'}</p>
+        {/* QA 2026-12-12: the same container drives Play's 3D robot (LIVE); this page is the researcher's view of it */}
+        <p><a className="live-play-link" data-testid="live-open-play" href={`${BASE}?view=play&game=free&world=depot&live=1`}>Drive it in 3D in Play →</a></p>
       </li>
     </ol>
   </section>;
+}
+
+/** QA 2026-12-12: one tap copies the docker command (no typing it on a phone or retyping it from a screenshot). */
+function CopyCommand() {
+  const [done, setDone] = useState<'' | 'copied' | 'failed'>('');
+  return <p><button type="button" className="live-copy" data-testid="live-copy-command" onClick={() => {
+    void navigator.clipboard?.writeText(DOCKER_COMMAND).then(() => setDone('copied'), () => setDone('failed'));
+  }}>Copy the command</button> <span role="status">{done === 'copied' ? 'Copied.' : done === 'failed' ? 'Copy was blocked: select the command and copy it.' : ''}</span></p>;
 }

@@ -159,7 +159,7 @@
 .g1-modecard { position: relative; flex: 0 0 auto; width: calc(158px * var(--g1-s)); height: calc(200px * var(--g1-s)); border-radius: calc(16px * var(--g1-s)); overflow: hidden; padding: calc(12px * var(--g1-s));
   display: flex; flex-direction: column; justify-content: flex-end; color: var(--g1-ink); text-decoration: none; scroll-snap-align: start; border: 1px solid var(--g1-edge); background: #151b26; text-align: left; }
 .g1-modecard .art { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.g1-modecard .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, rgba(10,13,18,.96)); }
+.g1-modecard .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,13,18,.5), rgba(10,13,18,.82) 40%, rgba(10,13,18,.96)); }   /* QA 2026-12-12: text sat on the art's lines */
 .g1-modecard > *:not(.art) { position: relative; }
 .g1-modecard h3 { margin: 0; font: 700 calc(18px * var(--g1-s))/1 var(--g1-display); }
 .g1-modecard p { margin: calc(4px * var(--g1-s)) 0 0; font-size: calc(11px * var(--g1-s)); color: #c4ccd9; }
@@ -171,7 +171,7 @@
 .g1-modecard .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 /* the Race Nav2 chip takes its own row: its full label (a real ROS 2 recording) never squeezes into a third */
 .g1-modecard .opts a.race { flex-basis: 100%; }
-.g1-modecard .opts a { flex: 1; text-align: center; padding: 6px 4px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--g1-ink); text-decoration: none; font: 700 10px var(--g1-display); letter-spacing: .08em; }
+.g1-modecard .opts a { flex: 1; text-align: center; padding: 6px 4px; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--g1-ink); text-decoration: none; font: 700 10px var(--g1-display); letter-spacing: .08em; }
 .g1-menu { display: flex; flex-direction: column; gap: calc(8px * var(--g1-s)); width: min(calc(260px * var(--g1-s)), 80vw); }
 .g1-menu button, .g1-menu a { padding: calc(12px * var(--g1-s)) calc(16px * var(--g1-s)); border-radius: calc(12px * var(--g1-s)); font: 700 calc(16px * var(--g1-s))/1 var(--g1-display); letter-spacing: .08em;
   background: var(--g1-s2); border: 1px solid var(--g1-edge); color: var(--g1-ink); text-decoration: none; text-align: center; }
@@ -333,9 +333,9 @@
 /* owner request 2026-10-24: Fetch by colour -- chips carry the colour's NAME and size (colour is never the only cue) */
 .g1-modecard.g2-colour-card { width: calc(206px * var(--g1-s)); }
 .g1-modecard.g2-colour-card h3 { margin-top: 2px; }
-.g2-colour-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+.g2-colour-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }   /* minmax(0): the chips never push past the card */
 .g2-colour-chips a { display: block; text-align: center; padding: 5px 3px; border-radius: 8px; color: var(--g1-ink); text-decoration: none;
-  font: 600 calc(9px * var(--g1-s)) var(--g1-display); letter-spacing: .02em; white-space: nowrap; background: rgba(10,13,18,.72); border: 1px solid rgba(255,255,255,.16); border-left: 6px solid var(--chip, #888); }
+  font: 600 calc(9px * var(--g1-s)) var(--g1-display); letter-spacing: .02em; white-space: normal; line-height: 1.2; overflow-wrap: anywhere; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: .25em; background: rgba(10,13,18,.72); border: 1px solid rgba(255,255,255,.16); border-left: 6px solid var(--chip, #888); }
 .g2-colour-chips a b { font-weight: 800; }
 .g2-colour-chips a .st { font-style: normal; color: var(--g1-hazard); margin-left: 2px; }
 .g2-colour-chips a:hover, .g2-colour-chips a:focus-visible { background: rgba(255,255,255,.14); outline: 2px solid var(--chip); outline-offset: 1px; }
@@ -424,3 +424,13 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
 }
 
 .game-menu-help { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+
+/* QA 2026-12-12: the ROS 2 + Gazebo (LIVE) card; its eyebrow names where it runs */
+.g2-live-card { outline: 1px solid rgba(57,208,200,.55); }
+.g2-planner-pick .row button { min-height: 44px; }
+
+/* QA 2026-12-12: with a mouse the floating stick's zone is the corner around its drawn ring, not the whole left
+   half, so clicking the floor anywhere sets a goal (the left half used to swallow those clicks). WASD drives. */
+@media (pointer: fine) {
+  .g1-joyzone { top: auto; width: calc(300px * var(--g1-s)); height: calc(260px * var(--g1-s)); }
+}

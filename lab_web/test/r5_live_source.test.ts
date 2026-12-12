@@ -128,6 +128,35 @@ describe('LIVE ticks', () => {
     }
   });
 
+  it('QA 2026-12-12: ignores drive while STOP is latched, so a drive key never releases STOP', () => {
+    const sockets: Gateway[] = [];
+    class Gateway {
+      static readonly OPEN = 1;
+      readonly readyState = Gateway.OPEN;
+      onmessage?: (event: { data: string }) => void;
+      constructor() { sockets.push(this); }
+      send = vi.fn();
+      close() {}
+      receive(frame: ServerFrame) { this.onmessage?.({ data: JSON.stringify(frame) }); }
+    }
+    vi.stubGlobal('WebSocket', Gateway);
+    const live = new LiveSource('ws://localhost:8765', '', { onTick() {} });
+    try {
+      live.control.connect();
+      const gateway = sockets[0];
+      gateway.receive(telemetry({ stop: { latched: true, since: 1, violations: 0 } }));
+      expect(live.drive(0.5, 0)).toBe(false);
+      expect(gateway.send).not.toHaveBeenCalled();            // neither set_mode (which would release STOP) nor drive
+      gateway.receive(telemetry({ stop: { latched: false, since: null, violations: 0 } }));
+      expect(live.drive(0.5, 0)).toBe(true);
+      const sent = gateway.send.mock.calls.map((c) => JSON.parse(c[0]).type);
+      expect(sent).toContain('drive');
+    } finally {
+      live.close();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('finds the gateway beside the bridge: same host, next port, /ws', () => {
     expect(gatewayUrl('ws://localhost:8765')).toBe('ws://localhost:8766/ws');
     expect(gatewayUrl('127.0.0.1:9000')).toBe('ws://127.0.0.1:9001/ws');

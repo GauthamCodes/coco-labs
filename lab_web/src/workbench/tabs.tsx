@@ -19,5 +19,8 @@ export const TABS: { id: Tab; label: string; href: string }[] = [
 ];
 
 export function WorkbenchTabs({ current }: { current: Tab }) {
-  return <nav className="wb-tabs" aria-label="Workbench">{TABS.map((t) => <a key={t.id} href={`${BASE}${t.href}`} aria-current={t.id === current ? 'page' : undefined} data-testid={`wb-tab-${t.id}`}>{t.label}</a>)}</nav>;
+  return <nav className="wb-tabs" aria-label="Workbench" ref={(el) => {   // QA 2026-12-12: a phone scrolls the row; show the current tool
+    const cur = el?.querySelector<HTMLElement>('[aria-current=page]');
+    if (el && cur && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, cur.offsetLeft - el.offsetLeft - 24);
+  }}>{TABS.map((t) => <a key={t.id} href={`${BASE}${t.href}`} aria-current={t.id === current ? 'page' : undefined} data-testid={`wb-tab-${t.id}`}>{t.label}</a>)}</nav>;
 }

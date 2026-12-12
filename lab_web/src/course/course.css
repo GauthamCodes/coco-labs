@@ -11,7 +11,7 @@
 .course .course-modules>li{padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel)}
 .course .course-modules h3 a{color:var(--fg)}
 .course .course-lessons,.course .course-lesson-list{padding-left:18px;line-height:2.2}
-.course .course-lessons a,.course .course-lesson-list a{display:inline-block;min-height:32px}
+.course .course-lessons a,.course .course-lesson-list a{display:inline-flex;align-items:center;min-height:44px}
 .course .course-chip{display:inline-block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
 .course .course-chip.explorer{color:var(--label-success,#92d9b9)}.course .course-chip.builder{color:var(--accent)}.course .course-chip.researcher{color:#9fc6ff}
 :root[data-theme=light] .course .course-chip.explorer{color:#0b7a55}:root[data-theme=light] .course .course-chip.researcher{color:#1d5aa6}
@@ -74,3 +74,6 @@
 .course .observe-run-fail{color:var(--label-error,#d55e00)}
 .course .arena-go.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 @media(max-width:520px){.course .observe-run{padding:10px}.course .observe-run-table th,.course .observe-run-table td{padding:6px}}
+
+/* QA 2026-12-12: Learn's sub-nav on one sideways-scrolling row on a phone (it wrapped to two rows) */
+@media (max-width:680px){.course .course-crumbs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.course .course-crumbs a{flex:0 0 auto}}

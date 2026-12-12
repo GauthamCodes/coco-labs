@@ -130,8 +130,9 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { g
     else if (r.stars !== null && r.card) keepStars(r.seed, mode, planner, r.stars, Number(r.card.net_deliveries ?? 0), Number(r.card.time_used ?? 0));
   };
   const restart = () => { setResult(null); setPaused(false); setRestartKey((k) => k + 1); };
-  // R5.2: the pause menu's CONNECT TO ROS 2 opens Play's LIVE sheet (Free drive only)
-  const [liveAsk, setLiveAsk] = useState(0);
+  // R5.2: the pause menu's CONNECT TO ROS 2 opens Play's LIVE sheet (Free drive only).
+  // QA 2026-12-12: &live=1 (the menu's ROS 2 + Gazebo card) opens it as the drive starts.
+  const [liveAsk, setLiveAsk] = useState(() => (game === 'free' && new URLSearchParams(window.location.search).get('live') === '1' ? 1 : 0));
   // R5.4: the pause menu's DOWNLOAD AS ROS 2 PACKAGE (this level + the goal set on the map)
   const [packageAsk, setPackageAsk] = useState(0);
   return <>
@@ -239,6 +240,11 @@ function ModeSelect() {
       <ColourCard planner={planner} art={art('0% 0%')} ghosts={ghosts} />
       <div role="listitem" className="g1-modecard" data-testid="mode-free-drive"><div className="art" style={art('50% 0%')} /><h3><a href={withPlanner(BASE + "?view=play&game=free&world=depot")}>Free Drive</a></h3><p>No clock. Drive, explore, pick things up.</p>
         <div className="opts"><a href={withPlanner(`${BASE}?view=play&game=free&world=depot`)}>DEPOT</a><a href={withPlanner(`${BASE}?view=play&game=free&world=proving`)}>PROVING GROUND</a></div></div>
+      <div role="listitem" className="g1-modecard g2-live-card" data-testid="mode-live-ros2"><div className="art" style={art('50% 0%')} />
+        <span className="g1-eyebrow" style={{ color: 'var(--g1-live, #39d0c8)' }}>LIVE · YOUR COMPUTER</span><h3>ROS 2 + Gazebo</h3>
+        <p>Drive COCO's full ROS 2 stack: Gazebo physics, Nav2 and the arbiter, in Docker on your computer.</p>
+        <div className="opts"><a data-testid="mode-live-depot" href={`${BASE}?view=play&game=free&world=depot&live=1`}>DEPOT</a>
+          <a data-testid="mode-live-proving" href={`${BASE}?view=play&game=free&world=proving&live=1`}>PROVING GROUND</a></div></div>
       {[
         ['rush_hour', 'Rush Hour', 'Carry a canister past moving forklifts.'],
         ['fog_scout', 'Fog Scout', 'Make a map from laser scans and find the marker.'],
@@ -254,7 +260,7 @@ function ModeSelect() {
         data-testid={`planner-${id}`} className={planner === id ? 'is-on' : ''} onClick={() => pick(id)}>{PLANNER_LABEL[id]}</button>)}</div>
       <p>{PLANNER_WHAT[planner]} The shift's reference stays A*, so stars compare against A*; bests are kept per planner.</p>
     </section>
-    <p className="g1-note">Fetch Rush, Fetch by colour and Free Drive run COCO's model in your browser (MODEL · kinematic). Stars and bests stay in this browser.</p>
+    <p className="g1-note">Fetch Rush, Fetch by colour and Free Drive run COCO's model in your browser (MODEL · kinematic). ROS 2 + Gazebo drives the real stack in a container you run (LIVE: a simulation, no physical robot). Stars and bests stay in this browser.</p>
   </main>;
 }
 
