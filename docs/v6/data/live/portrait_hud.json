@@ -1,0 +1,126 @@
+{
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "when": "2026-12-12T16:00:44.933Z",
+ "device": "emulated Nothing Phone (1) portrait viewport (no CPU throttle)",
+ "sizes": {
+  "412x915": {
+   "clash": [],
+   "overflowX": false,
+   "minimap": [
+    12,
+    124,
+    12,
+    124
+   ],
+   "help": [
+    12,
+    56,
+    132,
+    176
+   ],
+   "pill": [
+    107,
+    305,
+    148,
+    179
+   ],
+   "right": [
+    [
+     "g1-pause",
+     200,
+     244,
+     12,
+     56
+    ],
+    [
+     "v6-challenges-button",
+     252,
+     296,
+     12,
+     56
+    ],
+    [
+     "r5-live-button",
+     304,
+     348,
+     12,
+     56
+    ],
+    [
+     "g2-panels-button",
+     356,
+     400,
+     12,
+     56
+    ],
+    [
+     "g2-view",
+     274,
+     400,
+     64,
+     108
+    ]
+   ]
+  },
+  "360x740": {
+   "clash": [],
+   "overflowX": false,
+   "minimap": [
+    12,
+    124,
+    12,
+    124
+   ],
+   "help": [
+    12,
+    56,
+    132,
+    176
+   ],
+   "pill": [
+    90,
+    270,
+    148,
+    194
+   ],
+   "right": [
+    [
+     "g1-pause",
+     148,
+     192,
+     12,
+     56
+    ],
+    [
+     "v6-challenges-button",
+     200,
+     244,
+     12,
+     56
+    ],
+    [
+     "r5-live-button",
+     252,
+     296,
+     12,
+     56
+    ],
+    [
+     "g2-panels-button",
+     304,
+     348,
+     12,
+     56
+    ],
+    [
+     "g2-view",
+     222,
+     348,
+     64,
+     108
+    ]
+   ]
+  }
+ },
+ "pass": true
+}

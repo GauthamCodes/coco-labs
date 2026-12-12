@@ -1,0 +1,252 @@
+{
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "profile": "desktop",
+ "device": "desktop 1440 x 900",
+ "gpu": "nvidia",
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "when": "2026-12-12T15:59:55.001Z",
+ "machine": {
+  "gpu_asked": "nvidia",
+  "power_profile": "performance",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P8, 51",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-155-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "100.0 % 2.1.341 (gautham)",
+   "20.0 % brave (gautham)",
+   "10.0 % top (gautham)",
+   "0.0 % systemd (root)",
+   "0.0 % kthreadd (root)",
+   "0.0 % pool_workqueue_release (root)"
+  ],
+  "nvidia_util": "24 %, 167 MiB",
+  "nvidia_procs": [
+   "Xorg sm 31 %",
+   "gnome-shell sm - %",
+   "xdg-desktop-por sm - %"
+  ]
+ },
+ "home": {
+  "viewport_height": 900,
+  "doors": [
+   {
+    "id": "door-play",
+    "text": "I WANT TO DRIVE Play Drive COCO now and try a challenge: park, follow waypoints, map a room. MODEL · kinematic in your browser. Real ROS 2 in Gazebo, nothing to install: coming (hosted sessions). Play",
+    "top": 560,
+    "bottom": 803,
+    "on_first_screen": true
+   },
+   {
+    "id": "door-algorithms",
+    "text": "I WANT TO LEARN How algorithms move the robot Change the planner, the controller or one parameter, and watch two robots move differently, side by side. MODEL · kinematic, plus recordings of the ROS 2 stack in Gazebo (STACK). Start the path",
+    "top": 560,
+    "bottom": 803,
+    "on_first_screen": true
+   },
+   {
+    "id": "door-urdf",
+    "text": "I WANT TO BUILD URDF Studio See how COCO is built from links and joints, edit its URDF live, or load your own robot. MODEL · kinematic preview; your files stay in your browser. Open the Studio",
+    "top": 560,
+    "bottom": 803,
+    "on_first_screen": true
+   }
+  ],
+  "more_ways_in": [
+   "intent-play",
+   "intent-concepts",
+   "intent-learn",
+   "intent-research",
+   "intent-connect",
+   "intent-develop"
+  ]
+ },
+ "journeys": {
+  "player": {
+   "milestones": [
+    {
+     "id": "home",
+     "clicks": 0,
+     "ms": 1007,
+     "url": "/coco-labs/",
+     "load1": 0.26
+    },
+    {
+     "id": "play-home",
+     "clicks": 1,
+     "ms": 2059,
+     "url": "/coco-labs/?view=play",
+     "load1": 0.26
+    },
+    {
+     "id": "park-loaded",
+     "clicks": 3,
+     "ms": 5581,
+     "url": "/coco-labs/?view=play&game=free&world=depot&activity=park",
+     "load1": 0.32
+    },
+    {
+     "id": "driving-with-park-card",
+     "clicks": 4,
+     "ms": 6957,
+     "url": "/coco-labs/?view=play&game=free&world=depot&activity=park",
+     "load1": 0.32,
+     "tick_advancing": true
+    }
+   ],
+   "clicks": 4,
+   "page_errors": [],
+   "console_errors": [],
+   "foreign_requests": [],
+   "overflow": [],
+   "shots": [
+    "desktop-player-01-home.png",
+    "desktop-player-02-play-home.png",
+    "desktop-player-03-park-loaded.png",
+    "desktop-player-04-driving-with-park-card.png"
+   ],
+   "pass": true,
+   "failure": null,
+   "doors_on_first_screen": true,
+   "depot_picked": true,
+   "rotate_card": false,
+   "tick": {
+    "first": 0.1,
+    "one_second_later": 1.1,
+    "advancing": true
+   },
+   "activity": {
+    "id": "park",
+    "status": "200 cm from the bay · heading 90° off"
+   },
+   "challenge_card": "POSE AND TOLERANCE MODEL ✕ Park precisely 200 cm from the bay · heading 90° off Why? Restart",
+   "tutorial_shown": true,
+   "done": true,
+   "total": {
+    "clicks": 4,
+    "ms": 6957
+   }
+  },
+  "learner": {
+   "milestones": [
+    {
+     "id": "home",
+     "clicks": 0,
+     "ms": 688,
+     "url": "/coco-labs/",
+     "load1": 0.29
+    },
+    {
+     "id": "algorithms-path",
+     "clicks": 1,
+     "ms": 1892,
+     "url": "/coco-labs/?view=algorithms",
+     "load1": 0.29
+    },
+    {
+     "id": "step1-compare-ready",
+     "clicks": 2,
+     "ms": 7775,
+     "url": "/coco-labs/?view=compare&tour=find-a-path&path=planner",
+     "load1": 0.51
+    },
+    {
+     "id": "step2-compare-ready",
+     "clicks": 3,
+     "ms": 17009,
+     "url": "/coco-labs/?view=compare&tour=avoid-things&path=controller",
+     "load1": 0.89
+    }
+   ],
+   "clicks": 3,
+   "page_errors": [],
+   "console_errors": [],
+   "foreign_requests": [],
+   "overflow": [],
+   "shots": [
+    "desktop-learner-01-home.png",
+    "desktop-learner-02-algorithms-path.png",
+    "desktop-learner-03-step1-compare-ready.png",
+    "desktop-learner-04-step2-compare-ready.png"
+   ],
+   "pass": true,
+   "failure": null,
+   "doors_on_first_screen": true,
+   "path_steps": [
+    "Same start and goal, a different planner",
+    "Same path, a different controller",
+    "Same planner, a different parameter",
+    "Same localiser, with and without recovery"
+   ],
+   "step1_button": "Watch them side by side",
+   "step1": {
+    "path": "planner",
+    "title": "Same start and goal, a different planner",
+    "why": "Both search the same costmap from the same start to the same goal. Dijkstra grows its search evenly in every direction until it reaches the goal. A* adds a guess of the distance still to go, so it searches towards the goal first. The path can come out the same while the work done is very different.",
+    "labels": [
+     "A · A*",
+     "B · Dijkstra"
+    ]
+   },
+   "step2": {
+    "path": "controller",
+    "title": "Same path, a different controller",
+    "why": "The global path is the same line; the controller turns it into wheel speeds many times a second. A DWA-style sampler tries many short arcs and scores each one for clearance, progress and heading. Pure pursuit steers towards a point a fixed distance ahead on the path. Near obstacles and in tight turns they choose differently.",
+    "labels": [
+     "A · DWA-style sampler",
+     "B · Pure pursuit"
+    ]
+   },
+   "done": true,
+   "total": {
+    "clicks": 3,
+    "ms": 17009
+   }
+  },
+  "builder": {
+   "milestones": [
+    {
+     "id": "home",
+     "clicks": 0,
+     "ms": 207,
+     "url": "/coco-labs/",
+     "load1": 0.89
+    },
+    {
+     "id": "coco-loaded",
+     "clicks": 1,
+     "ms": 2003,
+     "url": "/coco-labs/?view=urdf",
+     "load1": 0.89,
+     "links": 16
+    }
+   ],
+   "clicks": 1,
+   "page_errors": [],
+   "console_errors": [],
+   "foreign_requests": [],
+   "overflow": [],
+   "shots": [
+    "desktop-builder-01-home.png",
+    "desktop-builder-02-coco-loaded.png"
+   ],
+   "pass": true,
+   "failure": null,
+   "doors_on_first_screen": true,
+   "urdf": {
+    "links": 16,
+    "joints": 15,
+    "shown_links": 16,
+    "missing": [],
+    "errors": 0
+   },
+   "done": true,
+   "total": {
+    "clicks": 1,
+    "ms": 2003
+   }
+  }
+ },
+ "pass": true
+}
