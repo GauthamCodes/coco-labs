@@ -55,6 +55,8 @@ import { FpsWatch, heavier, recommendedSettings, type PlaySettings } from './fps
 import { LiveSource } from '../live/live_source';
 import { failureWords, type LiveGraph } from '../ros/foxglove';
 import { LiveConnect } from './hud/LiveConnect';
+import { HostedSession, type HostedPhase } from '../live/hosted';
+import { HOSTED_SESSIONS } from '../../site.config';
 import { LiveLeg, MODEL_WORLD, modelSide, modelSpec, sideWords, type Side } from '../live/model_vs_live';
 import { saveBytes, zipFiles } from '../workbench/exports';
 
@@ -100,6 +102,11 @@ export function PlayGame(p: PlayProps) {
   const [liveOn, setLiveOn] = useState(false);
   const [liveSheet, setLiveSheet] = useState(false);
   const [liveWords, setLiveWords] = useState('');
+  // V6.5: a hosted session (HOSTED_SESSIONS); null until configured, and then only when the visitor asks
+  const hosted = useRef<HostedSession | null>(null);
+  const hostedAbort = useRef<AbortController | null>(null);
+  const [hostedPhase, setHostedPhase] = useState<HostedPhase | null>(null);
+  const [hostedLeft, setHostedLeft] = useState<number | null>(null);
   const [liveGraph, setLiveGraph] = useState<LiveGraph | null>(null);
   useEffect(() => { if (p.liveAsk) setLiveSheet(true); }, [p.liveAsk]);
   // V6.2: the in-world activity (judged in activities.ts from the ticks; markers only, no input)
@@ -566,7 +573,7 @@ export function PlayGame(p: PlayProps) {
   }, []);
 
   /** R5.2: connect to COCO's ROS 2 stack (coco-ros2): the model pauses and LIVE ticks drive the views */
-  const connectLive = (url: string, code: string) => {
+  const connectLive = (url: string, code: string, gateway?: string) => {
     liveSrc.current?.close();
     s.current?.pause();
     let L: LiveSource;
@@ -601,10 +608,35 @@ export function PlayGame(p: PlayProps) {
           if (confirmed) showStop();
           else { setLatched(false); setHoldStart(null); }
         },
-      });
+      }, gateway);
     } catch (e) { setLiveWords(String(e)); if (started && !p.paused) s.current?.resume(); return; }
     liveSrc.current = L; L.connect(); setLiveWords('Connecting…');
   };
+  /** V6.5: ask the broker for a session; queue and start are shown in the sheet; READY connects like local LIVE */
+  const tryHosted = async () => {
+    if (!HOSTED_SESSIONS || hostedAbort.current) return;
+    const ac = new AbortController(); hostedAbort.current = ac;
+    const h = new HostedSession(HOSTED_SESSIONS.base); hosted.current = h;
+    try {
+      const end = await h.start(setHostedPhase, ac.signal);
+      if (end.kind === 'ready') { setHostedLeft(end.remaining_s); connectLive(end.bridge, end.code, end.gateway); }
+      else { hosted.current = null; setLiveWords(end.kind === 'refused' ? end.words : ''); }
+    } catch { hosted.current = null; void h.end(); setHostedPhase(null); }
+    finally { hostedAbort.current = null; }
+  };
+  const endHosted = () => { hostedAbort.current?.abort(); hostedAbort.current = null; void hosted.current?.end(); hosted.current = null; setHostedPhase(null); setHostedLeft(null); };
+  // the time left while a hosted session runs (the broker's clock, polled; a poll also keeps the session alive)
+  useEffect(() => {
+    if (!liveOn || !hosted.current) return;
+    const t = setInterval(() => { void hosted.current?.poll().then((tk) => {
+      if (!tk) return;
+      if (tk.state === 'ended') { setLiveWords(`The session ended (${tk.end_reason ?? 'time is up'}); you're in the browser model`); disconnectLive(false); endHosted(); }
+      else setHostedLeft(tk.remaining_s ?? null);
+    }); }, 5000);
+    return () => clearInterval(t);
+  }, [liveOn]);
+  // ?live=hosted (the site's "Try it in real ROS 2" buttons): open the sheet and ask once
+  useEffect(() => { if (started && HOSTED_SESSIONS && new URLSearchParams(location.search).get('live') === 'hosted') { setLiveSheet(true); void tryHosted(); } }, [started]);
   const disconnectLive = (byUser = true) => {
     const was = !!liveSrc.current;
     liveSrc.current?.close(); liveSrc.current = null;
@@ -613,8 +645,12 @@ export function PlayGame(p: PlayProps) {
     setLiveOn(false); setLiveGraph(null); leg.current = null; modelPath.current = null; setCmp(null); r.current?.setCompare(null, null);
     if (was && started && !p.paused) s.current?.resume();
     if (byUser) setLiveWords('Disconnected: back to the browser model (MODEL)');
+    if (byUser && hosted.current) endHosted();
   };
-  useEffect(() => () => { liveSrc.current?.close(); liveSrc.current = null; }, []);
+  useEffect(() => () => { liveSrc.current?.close(); liveSrc.current = null; hostedAbort.current?.abort(); void hosted.current?.end(); }, []);
+  // V6.5: closing or leaving the page ends a hosted session at once (DELETE with keepalive), so the slot is free
+  // again and a reload from the same address is not refused for long (one session per address)
+  useEffect(() => { const bye = () => { void hosted.current?.end(); }; window.addEventListener('pagehide', bye); return () => window.removeEventListener('pagehide', bye); }, []);
 
   /** R5.3: the same goal to the model, from the LIVE robot's pose now (an R1 experiment run in this worker) */
   const c_live = () => leg.current?.path ?? null;
@@ -910,7 +946,8 @@ export function PlayGame(p: PlayProps) {
       {challenges && <ChallengeSheet world={p.world} custom={!!p.custom} current={actView?.id ?? null} live={liveOn}
         onStart={(id) => { setChallenges(false); setAskedAct((x) => ({ id, k: (x?.k ?? 0) + 1 })); }} onClose={() => setChallenges(false)} />}
       {liveSheet && <LiveConnect on={liveOn || !!liveSrc.current} words={liveWords} level={p.world === 'depot' ? 'Depot (--level depot)' : 'Proving Ground (--level arena)'}
-        onConnect={connectLive} onDisconnect={() => disconnectLive(true)} onClose={() => setLiveSheet(false)} />}
+        onConnect={connectLive} onDisconnect={() => disconnectLive(true)} onClose={() => setLiveSheet(false)}
+        hosted={HOSTED_SESSIONS ? { phase: hostedPhase, left: hostedLeft, onTry: () => void tryHosted(), onCancel: endHosted } : undefined} />}
       {info && <div className="g1-sheet g1-glass" role="note">
         <h3>WHAT IS REAL HERE</h3>
         {liveOn && <p data-testid="r5-info-live"><b>LIVE · ROS 2 in Gazebo.</b> COCO is driven by its full ROS 2 stack (Jazzy, Nav2, cmd_vel_arbiter), running now in your coco-ros2 container: a simulation, never hardware. The world drawn here is COCO Lab's model of the same level; the robot, scan and plan are the stack's.</p>}

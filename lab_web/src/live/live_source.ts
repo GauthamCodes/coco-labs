@@ -67,7 +67,8 @@ export class LiveSource {
   private held: [number, number] = [0, 0];
   private arrivedFor: string | null = null;
 
-  constructor(readonly url: string, private code: string, private ev: LiveSourceEvents) {
+  /** `gateway`: V6.5's hosted session gives the control gateway's URL itself (the broker's proxy), not the next port */
+  constructor(readonly url: string, private code: string, private ev: LiveSourceEvents, gateway?: string) {
     this.bridge = new FoxgloveClient(normaliseUrl(url), {
       onOpen: () => ev.onPhase?.('connecting', 'connected to the bridge; waiting for COCO\'s pose'),
       onMessage: (topic, type, payload) => {
@@ -77,7 +78,7 @@ export class LiveSource {
       onGraph: (g) => ev.onGraph?.(g),
       onFailure: (f) => { this.stopTimer(); ev.onFailure?.(f); ev.onPhase?.('failed', f.detail); },
     });
-    this.control = new LiveClient(gatewayUrl(url), {
+    this.control = new LiveClient(gateway ?? gatewayUrl(url), {
       onWelcome: (w) => {
         this.welcome = w;
         if (w.protocol !== 'coco.v1') ev.onFailure?.({ kind: 'control', detail: `the gateway speaks ${w.protocol}, not coco.v1` });

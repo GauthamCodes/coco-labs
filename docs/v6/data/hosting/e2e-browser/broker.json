@@ -1,0 +1,831 @@
+{
+ "scope": "real coco_broker server + stand-in runtime; upstream = local recorder (no simulator)",
+ "origin": "http://localhost:4733",
+ "pow_bits": 18,
+ "sessions_started": [
+  "W-EM8bCv5DQz"
+ ],
+ "sessions_stopped": [
+  "W-EM8bCv5DQz"
+ ],
+ "upstream_connections": [
+  {
+   "t": 1797080176.995,
+   "which": "bridge",
+   "subprotocol": "foxglove.sdk.v1",
+   "origin_header": null
+  },
+  {
+   "t": 1797080177.006,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080178.025,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080179.031,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080180.051,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080181.104,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080182.147,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080183.174,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080184.183,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080185.192,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080186.215,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080187.233,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080188.26,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080189.271,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080190.282,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080191.308,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080192.322,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080193.332,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080194.343,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080195.361,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080196.373,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080197.426,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080198.483,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080199.492,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080200.511,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080201.527,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080202.555,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080203.57,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080204.581,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080205.609,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080206.62,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080207.629,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080208.644,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080209.663,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080210.677,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080211.692,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080212.714,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080213.733,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080214.755,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080215.786,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080216.858,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080217.934,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080218.942,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080219.956,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080220.964,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080221.973,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080222.997,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080224.013,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080225.042,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080226.062,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080227.093,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080228.113,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080229.138,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080230.145,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080231.162,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080232.174,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080233.191,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080234.211,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080235.271,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080236.301,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080237.312,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080238.323,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080239.332,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080240.341,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080241.355,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080242.365,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080243.376,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080244.392,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080245.411,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080246.438,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080247.452,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080248.461,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080249.485,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080250.492,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080251.504,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080252.512,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080253.531,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080254.54,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080255.556,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080256.585,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080257.599,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080258.639,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080259.656,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080260.676,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080261.694,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080262.712,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080263.746,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080264.763,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080265.777,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080266.792,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080267.813,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080268.842,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080269.861,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080270.892,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080271.913,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080272.939,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080273.962,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080274.973,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080275.996,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080277.01,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080278.027,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080279.045,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080280.07,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080281.083,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080282.103,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080283.11,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080284.127,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080285.143,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080286.161,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080287.197,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080288.216,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080289.241,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080290.257,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080291.282,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080292.326,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080293.35,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080294.384,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080295.424,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080296.453,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080297.501,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  },
+  {
+   "t": 1797080298.52,
+   "which": "gateway",
+   "subprotocol": null,
+   "origin_header": null
+  }
+ ],
+ "status_samples": [
+  {
+   "cap": 1,
+   "active": 1,
+   "queued": 0,
+   "open": true,
+   "closed_reason": null,
+   "session_s": 600,
+   "next_slot_s": 499,
+   "wait_estimate_s": 559,
+   "service": "coco-ros2 hosted sessions",
+   "version": "1",
+   "evidence_class": "LIVE",
+   "uptime_s": 120,
+   "utc": "2026-12-12T12:57:56Z"
+  },
+  {
+   "cap": 1,
+   "active": 1,
+   "queued": 0,
+   "open": true,
+   "closed_reason": null,
+   "session_s": 600,
+   "next_slot_s": 494,
+   "wait_estimate_s": 554,
+   "service": "coco-ros2 hosted sessions",
+   "version": "1",
+   "evidence_class": "LIVE",
+   "uptime_s": 125,
+   "utc": "2026-12-12T12:58:01Z"
+  },
+  {
+   "cap": 1,
+   "active": 1,
+   "queued": 0,
+   "open": true,
+   "closed_reason": null,
+   "session_s": 600,
+   "next_slot_s": 489,
+   "wait_estimate_s": 549,
+   "service": "coco-ros2 hosted sessions",
+   "version": "1",
+   "evidence_class": "LIVE",
+   "uptime_s": 130,
+   "utc": "2026-12-12T12:58:06Z"
+  },
+  {
+   "cap": 1,
+   "active": 1,
+   "queued": 0,
+   "open": true,
+   "closed_reason": null,
+   "session_s": 600,
+   "next_slot_s": 484,
+   "wait_estimate_s": 544,
+   "service": "coco-ros2 hosted sessions",
+   "version": "1",
+   "evidence_class": "LIVE",
+   "uptime_s": 135,
+   "utc": "2026-12-12T12:58:11Z"
+  },
+  {
+   "cap": 1,
+   "active": 1,
+   "queued": 0,
+   "open": true,
+   "closed_reason": null,
+   "session_s": 600,
+   "next_slot_s": 479,
+   "wait_estimate_s": 539,
+   "service": "coco-ros2 hosted sessions",
+   "version": "1",
+   "evidence_class": "LIVE",
+   "uptime_s": 140,
+   "utc": "2026-12-12T12:58:16Z"
+  },
+  {
+   "cap": 1,
+   "active": 0,
+   "queued": 0,
+   "open": true,
+   "closed_reason": null,
+   "session_s": 600,
+   "next_slot_s": null,
+   "wait_estimate_s": 60,
+   "service": "coco-ros2 hosted sessions",
+   "version": "1",
+   "evidence_class": "LIVE",
+   "uptime_s": 145,
+   "utc": "2026-12-12T12:58:21Z"
+  }
+ ]
+}

@@ -36,8 +36,10 @@ def test_admits_up_to_cap_then_queues():
 def test_one_session_per_visitor():
     b = broker()
     t1, _ = admit(b, 'v1', 0)
-    again = b.request('v1', 5)
-    assert again is t1 and len(b.tickets) == 1
+    # refused, never the open ticket (whose token would let another person at the same address drive it)
+    with pytest.raises(Refused) as e:
+        b.request('v1', 5)
+    assert e.value.code == 'limit' and len(b.tickets) == 1 and b.tickets[t1.id] is t1
 
 
 def test_session_lasts_session_s_from_ready_then_is_torn_down():

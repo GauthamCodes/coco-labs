@@ -23,7 +23,7 @@ docs/STATUS.md.
 | V6.2 Simplified Play and challenges | **done (PR pending merge)** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
 | V6.3 URDF Studio (view, edit, import) | **done (PR pending merge)** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
 | V6.4 Algorithms path for Learners | **done (PR pending merge)** | `docs/v6/data/algorithms/`, `lab_web/tools/v6/algorithms_check.mjs` |
-| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | blocked on approval | |
+| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **browser half prepared** (no cloud); deploy blocked on approval | [HOSTING.md §7b](HOSTING.md), `docs/v6/data/hosting/e2e-browser/` |
 | V6.6 Look and feel, persona journeys, v6.0.0 | **part 1 done (home doors, journeys on a local preview; branch `v6/journeys`)**; live-site journeys, hero and release wait | `docs/v6/data/journeys/`, `lab_web/tools/v6/journeys_check.mjs` |
 
 ## What exists (reuse before building)
@@ -165,6 +165,16 @@ time in the first runs); and "Next" was read before the new page committed. Both
 merged and deployed); hosted sessions ("Try real ROS 2", V6.5); phones narrower than 412 px and landscape phones (a
 quick look at 360 × 740 and 915 × 412 showed the doors starting on the first screen but not wholly on it; not part of
 the check); the Player journey on landscape phones (V6.2's `play_check` covers landscape activities).
+
+## V6.5 preparation (2026-12-12, no cloud resource)
+
+The browser half of hosted sessions is built and tested against the real broker on this machine (HOSTING.md §7b):
+`src/live/hosted.ts` (proof of work exactly as `botcheck.solve`, queue polling, token only in a header, memory only),
+"Try real ROS 2" at the top of Play's Connect sheet with words for busy, closed, one-per-address and offline (the
+browser model keeps running), the time left while LIVE, and `?live=hosted` from the Learners' path buttons. The CSP
+gains exactly the broker's https: and wss: origins once `HOSTED_DEPLOYED` is set (tested). Nothing changes on the
+live site while it is null. **Security defect found and fixed in the V6.1 broker:** a repeat request from a shared
+address returned the open session's token (now refused; see HOSTING.md §7b).
 
 ## Not verified (honest list)
 
