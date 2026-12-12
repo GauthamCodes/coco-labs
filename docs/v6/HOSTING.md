@@ -131,6 +131,15 @@ Gazebo.
 measurement on the VM before the site points at it. If it falls short, the options are all 4 vCPUs for
 the session (then Caddy and the broker share them), or D4as_v4.
 
+## 4b. What the real deployment found (2026-12-13)
+
+`docs/v6/data/hosting/vm/README.md`. The subscription allows only five regions (koreacentral, uaenorth,
+southeastasia, austriaeast, malaysiawest), so Central India above was never possible; F4s_v2 had no capacity in
+any of them. The host is **Standard_D4s_v4 in Malaysia West (0.216 USD/h)**. Security 15/15 on the VM. A real
+session is READY in about 61 s, but the **real-time factor is 0.81 with all 4 vCPUs**, under the 0.9 this section
+required, so the site does not point at it until Gautham decides. The prices in §5 are Central India's; at
+0.216 USD/h the derived cost per session-hour is 0.221 USD.
+
 ## 5. Cost
 
 **Derived**, from the prices above, the static public IP (0.005 USD/h, as in the `leadscan` usage records,

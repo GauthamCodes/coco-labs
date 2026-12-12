@@ -1,0 +1,9 @@
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) Platinum 8272CL CPU @ 2.60GHz
+Thread(s) per core:                      2
+Mem:           15983        2099        8702           6        5534       13884
+7.0.0-1020-azure
+coco-ros2-hosted:5.0.0-h1 a3418ef164cd 2.68GB
+alpine:3.20 bf8527eb54c3 7.8MB
+ghcr.io/gauthamcodes/coco-ros2@sha256:7510691fcc22cef0ebc28b2d08e049f0ed88376d6f2d5affaa9a7815c3e8189e
+{"month": "2026-12", "vm_hours": 0.4135, "capped_at": null}

@@ -1,0 +1,1 @@
+2026-12-12T20:03:53Z az vm get-instance-view: VM deallocated (requested from inside the VM by coco-nightly-deallocate.service, managed identity, role 'COCO session host: deallocate itself')

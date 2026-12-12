@@ -28,7 +28,12 @@ from coco_broker.runtime import RuntimeConfig, run_args
 
 DOCKER = shutil.which('docker')
 IMAGE = os.environ.get('ISOLATION_IMAGE', 'alpine:3.20')
-NET = 'coco-sessions-test'
+# On the VM (ISOLATION_HOST_FIREWALL=1, after infra/firewall.sh) the tests run on the REAL session network that
+# infra/network.sh made (bridge br-coco, the one the firewall guards), and leave it in place. A separate test
+# network would get a random bridge name the firewall does not cover: the first VM run (2026-12-13) failed
+# host_service that way while sessions on br-coco were blocked (docs/v6/data/hosting/vm/).
+FIREWALL = os.environ.get('ISOLATION_HOST_FIREWALL') == '1'     # set on the VM, where infra/firewall.sh ran
+NET = 'coco-sessions' if FIREWALL else 'coco-sessions-test'
 OUT = os.environ.get('ISOLATION_OUT')
 
 
@@ -52,14 +57,20 @@ pytestmark = pytest.mark.skipif(not DOCKER or docker('info').returncode != 0, re
 def network():
     if docker('image', 'inspect', IMAGE).returncode:
         docker('pull', IMAGE, timeout=300, check=True)
-    docker('network', 'rm', NET)
-    # the same network infra/network.sh creates: internal (no route out), no inter-container traffic
-    docker('network', 'create', '--driver', 'bridge', '--internal',
-           '-o', 'com.docker.network.bridge.enable_icc=false', NET, check=True)
+    if FIREWALL:
+        info = docker('network', 'inspect', '-f',
+                      '{{.Internal}} {{index .Options "com.docker.network.bridge.name"}}', NET, check=True).stdout.split()
+        assert info == ['true', 'br-coco'], f'{NET} must be internal on br-coco (infra/network.sh), got {info}'
+    else:
+        docker('network', 'rm', NET)
+        # the same network infra/network.sh creates: internal (no route out), no inter-container traffic
+        docker('network', 'create', '--driver', 'bridge', '--internal',
+               '-o', 'com.docker.network.bridge.enable_icc=false', NET, check=True)
     yield
     for cid in docker('ps', '-aq', '--filter', 'label=coco.session.test').stdout.split():
         docker('rm', '-f', cid)
-    docker('network', 'rm', NET)
+    if not FIREWALL:
+        docker('network', 'rm', NET)
 
 
 CFG = RuntimeConfig(image=IMAGE, network=NET, cpusets=('0',), memory_mb=256, pids=256, tmpfs_mb=64,
@@ -76,7 +87,6 @@ def session_args(sid):
 
 
 TOOLS = 'for t in wget nc nslookup ip awk dd; do command -v $t >/dev/null || { echo "NO_TOOL $t"; exit 0; }; done; '
-FIREWALL = os.environ.get('ISOLATION_HOST_FIREWALL') == '1'     # set on the VM, where infra/firewall.sh ran
 
 
 def in_session(script, timeout=60, sid=None):
