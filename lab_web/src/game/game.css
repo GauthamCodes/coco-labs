@@ -513,3 +513,8 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
   .v6-challenges { max-height: calc(100% - 140px); }
   .v6-activity .why { max-height: 30vh; overflow-y: auto; }
 }
+/* V6.5: the hosted session panel at the top of the Connect sheet */
+.v6-hosted { border: 1px solid var(--g1-edge); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; background: rgba(255, 140, 66, .08); }
+.v6-hosted h4, .r5-live > h4 { margin: 0 0 4px; font: 700 12px var(--g1-display); letter-spacing: .08em; }
+.v6-hosted h4 small { font-weight: 500; opacity: .7; margin-left: 6px; letter-spacing: 0; }
+.v6-hosted p { margin: 4px 0 8px; }

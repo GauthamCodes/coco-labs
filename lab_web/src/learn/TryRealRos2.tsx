@@ -16,8 +16,8 @@ export function TryRealRos2({ step }: { step: string }) {
     </div>;
   }
   return <div className="try-real" data-testid={`try-real-${step}`}>
-    {/* V6.5 wires this to start the same comparison in a hosted session; until then it opens the session page */}
-    <a className="wb-primary" href={`${BASE}?view=status`}>Try it in real ROS 2</a>
+    {/* opens Play in the Depot (the hosted stack's level) and asks the broker for a session */}
+    <a className="wb-primary" href={`${BASE}?view=play&game=free&world=depot&live=hosted`} data-testid={`try-real-go-${step}`}>Try it in real ROS 2</a>
     <span className="wb-muted">Runs in a real Gazebo with Nav2 on a server, for 10 minutes (LIVE, a simulation).</span>
   </div>;
 }
