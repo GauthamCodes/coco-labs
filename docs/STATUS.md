@@ -2,7 +2,7 @@
 
 ## Position
 
-**V5 is active.** [Owner prompt](v5/V5_PROMPT.md) · [Checkpoint and evidence](v5/V5_STATUS.md). Gautham lifted the V4 feature freeze on 2026-12-08 and retained the authority and boundaries below.
+**V6 is active.** [Owner prompt](v6/V6_PROMPT.md) · [Checkpoint and evidence](v6/V6_STATUS.md). Gautham's direction of 2026-12-12: the original goal is now the only goal: anyone can play with real ROS 2 and a real simulator from the website, with nothing to install (no Ubuntu, no ROS 2, no Docker), on a beautiful site for two kinds of people: Players ("I just want to drive a robot in a real simulator and see what ROS 2 is") and Learners ("I want to see exactly how algorithms change the way a robot moves, and learn by trying"), plus a URDF Studio. Everything else is simplified behind More or Advanced; nothing is deleted. New reserved item (2026-12-12): anything that creates cloud resources or spends money or credit needs Gautham's explicit "yes" first; prepare it fully, then stop and ask. V5 (released as v5.0.0) is history: [V5 status](v5/V5_STATUS.md). Gautham lifted the V4 feature freeze on 2026-12-08 and retained the authority and boundaries below.
 
 On 2026-12-07 Gautham made the product the priority. COCO Lab should give curious players, students and researchers a clear way to explore robotics hands-on. Put specialist controls under Advanced.
 
