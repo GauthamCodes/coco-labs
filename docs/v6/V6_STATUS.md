@@ -19,12 +19,12 @@ docs/STATUS.md.
 
 | Step | State | Evidence |
 | --- | --- | --- |
-| V6.1 Hosting design, cost, broker, infra code, security tests | **done; stopped for approval** | [HOSTING.md](HOSTING.md), [ADR 0016](../v2/adr/0016-hosted-ros2-sessions.md), `docs/v6/data/hosting/` |
-| V6.2 Simplified Play and challenges | **done (PR pending merge)** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
-| V6.3 URDF Studio (view, edit, import) | **done (PR pending merge)** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
-| V6.4 Algorithms path for Learners | **done (PR pending merge)** | `docs/v6/data/algorithms/`, `lab_web/tools/v6/algorithms_check.mjs` |
-| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **browser half prepared** (no cloud); deploy blocked on approval | [HOSTING.md §7b](HOSTING.md), `docs/v6/data/hosting/e2e-browser/` |
-| V6.6 Look and feel, persona journeys, v6.0.0 | **part 1 done (home doors, journeys on a local preview; branch `v6/journeys`)**; live-site journeys, hero and release wait | `docs/v6/data/journeys/`, `lab_web/tools/v6/journeys_check.mjs` |
+| V6.1 Hosting design, cost, broker, infra code, security tests | **done; merged #86 and deployed; stopped for approval** (broker fix in #90) | [HOSTING.md](HOSTING.md), [ADR 0016](../v2/adr/0016-hosted-ros2-sessions.md), `docs/v6/data/hosting/` |
+| V6.2 Simplified Play and challenges | **done: merged #87, live** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
+| V6.3 URDF Studio (view, edit, import) | **done: merged #88, live** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
+| V6.4 Algorithms path for Learners | **done: merged #89, live; path check passes on the live site** | `docs/v6/data/algorithms/`, `docs/v6/data/live/algorithms-desktop.json` |
+| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **browser half merged #90** (dormant: `HOSTED_DEPLOYED` null); deploy blocked on approval | [HOSTING.md §7b](HOSTING.md), `docs/v6/data/hosting/e2e-browser/` |
+| V6.6 Look and feel, persona journeys, v6.0.0 | **part 1 merged #91, live; journeys and portrait HUD pass on the live site**; further look and feel, hero and release wait | `docs/v6/data/journeys/`, `docs/v6/data/live/` |
 
 ## What exists (reuse before building)
 
@@ -188,7 +188,8 @@ address returned the open session's token (now refused; see HOSTING.md §7b).
 - Everything on the VM: RTF there, the host firewall, user-namespace remapping, the real image read-only and non-root,
   TLS, internet latency, the deallocation call, nightly shutdown, budget alert (HOSTING.md §11).
 - The hosted image build (needs the 5.4 GB base image; built on the VM at first boot).
-- The browser half (Try real ROS 2, queue UI, MODEL fallback banner): V6.5.
+- The browser half against a real coco-ros2 container behind the broker's proxy (tested only with a stand-in upstream,
+  HOSTING.md §7b).
 - V6.2 on a real phone (only the emulated viewport ran), and Map on the phone (desktop only).
 - The URDF Studio on a real phone (emulated viewport only); OBJ meshes (only STL via COCO's pipeline and DAE were
   loaded in a browser; OBJ is parsed by three's OBJLoader but no public OBJ robot was tried).
@@ -206,8 +207,18 @@ address returned the open session's token (now refused; see HOSTING.md §7b).
 4. Open hours, and whether to add the auto-start identity (one more small cloud resource).
 5. Bot check: built-in proof of work (default) or Cloudflare Turnstile.
 
+## Live (2026-12-12)
+
+Merged with merge commits under the gate: #87 9727def2, #88 fe96aa41, #89 d2423eef (deploy run 48983103572, live smoke
+48988440573 pass); #90 f50fedd5, #91 b5e75ba7 (deploy 48988940645, live smoke 48994512684 pass). One deploy covered
+#87–#89 and one #90–#91, instead of one per PR: each deploy re-runs the full test gate (about 70 min). On the live site
+(`docs/v6/data/live/`): the Learners' path check passes (desktop); the persona journeys pass on desktop (Player 4 clicks
+7.0 s, Learner 3 clicks 17.0 s, Builder 1 click 2.0 s) and emulated phone (4 taps 4.9 s, 3 taps 13.8 s, 1 tap 3.0 s),
+0 errors, 0 foreign requests; the portrait HUD check passes at 412 × 915 and 360 × 740. Times are what this laptop
+waited over the internet, not budgets.
+
 ## Next
 
-V6.6 part 1 (home doors, journeys check on a local preview) is on `v6/journeys` (from `v6/learn`), awaiting merge.
-After V6.2–V6.4 and it are merged and deployed: re-run `journeys_check.mjs` against the live site, then the rest of
-V6.6's look and feel. V6.5 waits for the answers above.
+V6.5 waits for the five answers above. Without them, the rest of V6.6 (look and feel, hero) can continue; v6.0.0 waits
+for V6.5. Free disk on this laptop was 6.7 GB at the end of the session, below the 8 GB floor: a real coco-ros2 image
+(5.4 GB) cannot be pulled for a local end-to-end until space is freed.
