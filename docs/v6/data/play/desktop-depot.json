@@ -1,0 +1,275 @@
+{
+ "site": "http://localhost:4719/coco-labs/",
+ "profile": "desktop-depot",
+ "world": "depot",
+ "device": "desktop 1440 x 900",
+ "gpu": "nvidia",
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "when": "2026-12-12T10:49:33.819Z",
+ "home": {
+  "landscape": {
+   "cards": [
+    "park",
+    "waypoints",
+    "map",
+    "safety",
+    "deliver",
+    "fetch_colour",
+    "rush_hour",
+    "fog_scout",
+    "lost_found",
+    "race"
+   ],
+   "drive": "/coco-labs/?view=play&game=free&world=depot",
+   "horizontal_overflow": false
+  },
+  "more_menu_ids": [
+   "mode-fetch-rush",
+   "mode-fetch-rush-full",
+   "mode-race-nav2",
+   "mode-fetch-colour",
+   "mode-fetch-colour-red",
+   "mode-fetch-colour-green",
+   "mode-fetch-colour-blue",
+   "mode-fetch-colour-yellow",
+   "mode-race-nav2-colour",
+   "mode-free-drive",
+   "mode-live-ros2",
+   "mode-live-depot",
+   "mode-live-proving",
+   "mode-challenges"
+  ]
+ },
+ "activities": {
+  "park": {
+   "opened_from": "challenge card",
+   "ok": true,
+   "url": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=park",
+   "setup": {
+    "bay": {
+     "x": 25,
+     "y": 6,
+     "heading": 1.5707963267948966,
+     "length": 0.7,
+     "width": 0.55
+    }
+   },
+   "start_status": "200 cm from the bay · heading 90° off",
+   "why_shown": true,
+   "drive": {
+    "reached": true,
+    "d": 0.03999999999997428
+   },
+   "end": {
+    "done": true,
+    "status": "Parked",
+    "progress": 1,
+    "result": {
+     "position_error_cm": 0.1,
+     "heading_error_deg": 4,
+     "time_s": 8.4,
+     "driven_m": 2
+    },
+    "zones_seen": null
+   },
+   "result_shown": true
+  },
+  "waypoints": {
+   "opened_from": "challenge card",
+   "ok": false,
+   "url": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=waypoints",
+   "setup": null,
+   "start_status": null,
+   "why_shown": true,
+   "end": {
+    "done": false,
+    "status": "Ring 1 of 5 · 2.0 m",
+    "progress": 0,
+    "result": null,
+    "zones_seen": null
+   },
+   "result_shown": false
+  },
+  "map": {
+   "opened_from": "challenge card",
+   "ok": true,
+   "url": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=map",
+   "setup": null,
+   "start_status": null,
+   "why_shown": true,
+   "goals": [
+    {
+     "goal": [
+      11.75,
+      7.75
+     ],
+     "arrived": false,
+     "progress": 0.47664958529240853
+    },
+    {
+     "goal": [
+      36.25,
+      7.75
+     ],
+     "arrived": false,
+     "progress": 0.48664306971666055
+    },
+    {
+     "goal": [
+      36.25,
+      24.25
+     ],
+     "arrived": false,
+     "progress": 0.6428407910261151
+    },
+    {
+     "goal": [
+      11.75,
+      24.25
+     ],
+     "arrived": false,
+     "progress": 0.8010342742763896
+    },
+    {
+     "goal": [
+      24,
+      16
+     ],
+     "arrived": false,
+     "progress": 0.8052018947998663
+    },
+    {
+     "goal": [
+      24,
+      4.45
+     ],
+     "arrived": false,
+     "progress": 0.8052018947998663
+    },
+    {
+     "goal": [
+      41.15,
+      16
+     ],
+     "arrived": false,
+     "progress": 0.9485885854156763
+    },
+    {
+     "goal": [
+      24,
+      27.55
+     ],
+     "arrived": false,
+     "progress": 0.9741372732022001
+    },
+    {
+     "goal": [
+      6.85,
+      16
+     ],
+     "arrived": false,
+     "progress": 1
+    }
+   ],
+   "end": {
+    "done": true,
+    "status": "Mapped",
+    "progress": 1,
+    "result": {
+     "floor_seen_pct": 60,
+     "time_s": 424.4,
+     "driven_m": 95.02
+    },
+    "zones_seen": null
+   },
+   "result_shown": true
+  },
+  "safety": {
+   "opened_from": "challenge card",
+   "ok": true,
+   "url": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=safety",
+   "setup": null,
+   "start_status": null,
+   "why_shown": true,
+   "first_limit": {
+    "t": 49.7,
+    "pose": [
+     47.25999999999926,
+     6,
+     0
+    ],
+    "v": 0.5
+   },
+   "first_slow": {
+    "t": 50,
+    "pose": [
+     47.40999999999925,
+     6,
+     0
+    ],
+    "v": 0.5
+   },
+   "first_stop": {
+    "t": 50.300000000000004,
+    "pose": [
+     47.55999999999924,
+     6,
+     0
+    ],
+    "v": 0.5
+   },
+   "end": {
+    "done": true,
+    "status": "All three zones seen",
+    "progress": 1,
+    "result": {
+     "zones": 3,
+     "top_speed_mps": 0.5,
+     "contacts": 0,
+     "time_s": 50.2,
+     "driven_m": 24.56
+    },
+    "zones_seen": [
+     "limit",
+     "slow",
+     "stop"
+    ]
+   },
+   "result_shown": true
+  }
+ },
+ "sheet": {
+  "listed": [
+   "v6-start-park",
+   "v6-start-waypoints",
+   "v6-start-map",
+   "v6-start-safety"
+  ],
+  "games": [
+   "v6-open-deliver",
+   "v6-open-fetch_colour",
+   "v6-open-rush_hour",
+   "v6-open-fog_scout",
+   "v6-open-lost_found",
+   "v6-open-race"
+  ],
+  "started_in_place": true,
+  "url_after": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=waypoints"
+ },
+ "shots": [
+  "desktop-depot-01-home-landscape.png",
+  "desktop-depot-02-park-start.png",
+  "desktop-depot-03-park-end.png",
+  "desktop-depot-04-sheet.png",
+  "desktop-depot-05-waypoints-start.png",
+  "desktop-depot-06-waypoints-end.png",
+  "desktop-depot-07-map-start.png",
+  "desktop-depot-08-map-end.png",
+  "desktop-depot-09-safety-start.png",
+  "desktop-depot-10-safety-limit.png",
+  "desktop-depot-11-safety-slow.png",
+  "desktop-depot-12-safety-end.png"
+ ],
+ "errors": [],
+ "pass": false
+}

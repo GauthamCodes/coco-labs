@@ -46,7 +46,7 @@ const state = () => p.evaluate(() => { const g = window.__cocoGame; const t = g?
     objective: document.querySelector('[data-testid="objective"]')?.textContent } : null; });
 
 // the mode card: four chips with text; the AUTO planner chooser adds &planner= to them
-await p.goto(`${site}?view=play`);
+await p.goto(`${site}?view=play&menu=all`);
 await p.getByTestId('mode-fetch-colour').waitFor({ timeout: 120000 });
 await p.waitForTimeout(1500);
 const chips = await p.$$eval('[data-testid^="mode-fetch-colour-"]', (as) => as.map((a) => ({ text: a.textContent, href: a.getAttribute('href') })));
@@ -66,7 +66,7 @@ for (const [k, colour] of COLOURS.entries()) {
   const t0 = Date.now(), log = [];
   const until = async (fn, label, ms = 900000) => { const s0 = Date.now(); for (;;) { const s = await state(); if (s && fn(s)) { log.push([label, s.tick]); return s; } if (Date.now() - s0 > ms) { log.push([`${label} TIMEOUT`, s?.tick]); return s; } await p.waitForTimeout(250); } };
   // open the colour from the mode card's chip (the link the player taps)
-  await p.goto(`${site}?view=play`);
+  await p.goto(`${site}?view=play&menu=all`);
   if (RACE) {
     await p.getByTestId('mode-race-nav2-colour').click();
     await p.getByTestId(`choose-colour-${colour}`).click();

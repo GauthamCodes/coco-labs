@@ -21,7 +21,7 @@ const browser = await chromium.launch(launchOptions());
 const ctx = await browser.newContext(phone ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage(); const errors = [];
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); }); page.on('pageerror', e => errors.push(String(e)));
-await page.goto(site + '?view=play', { waitUntil: 'networkidle' });
+await page.goto(site + '?view=play&menu=all', { waitUntil: 'networkidle' });
 await page.getByTestId('mode-live-depot').click();
 await page.waitForURL(/live=1/);
 await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 180000 });

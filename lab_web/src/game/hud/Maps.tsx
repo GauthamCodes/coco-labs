@@ -20,6 +20,27 @@ export interface MapMarks {
   actors: [number, number][];
   /** G1.11: the round's ghost route for this order (cyan) */
   ghost?: [number, number][];
+  /** V6.2: an activity's targets (orange: the next one; grey: later; green: done) */
+  targets?: { xy: [number, number]; state: 'next' | 'later' | 'done' }[];
+  /** V6.2 Map the room: the floor still unseen by the LiDAR is drawn as fog (`version` changes when it does) */
+  fog?: { mask: Uint8Array; seen: Uint8Array; version: number };
+}
+
+/** The unseen part of `mask` as a dark layer the size of the map (one pixel per cell, row 0 at the top). */
+function fogImage(world: World, fog: NonNullable<MapMarks['fog']>): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = world.width; c.height = world.height;
+  const g = c.getContext('2d')!, img = g.createImageData(world.width, world.height);
+  for (let k = 0; k < fog.mask.length; k++) if (fog.mask[k] && !fog.seen[k]) img.data.set([4, 6, 10, 215], k * 4);
+  g.putImageData(img, 0, 0);
+  return c;
+}
+/** Keep one fog image per version (a few per second at most while mapping). */
+function useFog(world: World, fog: MapMarks['fog']) {
+  const cache = useRef<{ v: number; im: HTMLCanvasElement } | null>(null);
+  if (!fog) { cache.current = null; return null; }
+  if (!cache.current || cache.current.v !== fog.version) cache.current = { v: fog.version, im: fogImage(world, fog) };
+  return cache.current.im;
 }
 
 /** The occupancy as an image, once per world (row 0 is the map's top, +y). */
@@ -66,6 +87,11 @@ function drawMarks(g: CanvasRenderingContext2D, world: World, m: MapMarks, ppc: 
     g.fillStyle = '#34D399'; g.strokeStyle = '#fff'; g.lineWidth = 1.5 / ppc;
     g.beginPath(); g.moveTo(px, py - r); g.lineTo(px + r, py); g.lineTo(px, py + r); g.lineTo(px - r, py); g.closePath(); g.fill(); g.stroke();
   }
+  for (const t of m.targets ?? []) {
+    const [px, py] = P(t.xy[0], t.xy[1]);
+    g.fillStyle = t.state === 'next' ? '#FF7A1A' : t.state === 'done' ? '#34D399' : 'rgba(226,232,240,.7)';
+    g.beginPath(); g.arc(px, py, (t.state === 'next' ? 5 : 3.5) / ppc, 0, Math.PI * 2); g.fill();
+  }
   if (m.goal) { const [px, py] = P(m.goal[0], m.goal[1]); g.strokeStyle = '#F43F8E'; g.lineWidth = 2 / ppc; g.beginPath(); g.arc(px, py, 5 / ppc, 0, Math.PI * 2); g.stroke(); }
   if (m.pose) {
     const [px, py] = P(m.pose[0], m.pose[1]), th = m.pose[2], r = 7 / ppc;
@@ -79,6 +105,7 @@ function drawMarks(g: CanvasRenderingContext2D, world: World, m: MapMarks, ppc: 
 export function Minimap({ world, occupancy, marks, headingUp, onOpen }: { world: World; occupancy: Uint8Array; marks: MapMarks; headingUp: boolean; onOpen: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const img = useRef<HTMLCanvasElement | null>(null);
+  const fogIm = useFog(world, marks.fog);
   useEffect(() => { img.current = occupancyImage(world, occupancy); }, [world, occupancy]);
   useEffect(() => {
     const c = ref.current, im = img.current;
@@ -94,6 +121,7 @@ export function Minimap({ world, occupancy, marks, headingUp, onOpen }: { world:
     g.translate(-px, -py);
     g.imageSmoothingEnabled = false;
     g.drawImage(im, 0, 0);
+    if (fogIm) g.drawImage(fogIm, 0, 0);
     drawMarks(g, world, marks, ppc);
     // G1.11: an order target beyond the minimap's range is an arrow on its rim
     const m = g.getTransform();
@@ -148,6 +176,7 @@ export function TacticalMap({ world, occupancy, marks, onGoal, onClose }: { worl
   const setView = (f: (v: MapView) => MapView) => setRaw((v) => { const [w, h] = size(); return clampView(f(v), world, w, h); });
   const pointers = useRef(new Map<number, { x: number; y: number; x0: number; y0: number }>());
   const pinch = useRef<{ d: number; mpp: number } | null>(null);
+  const fogIm = useFog(world, marks.fog);
   useEffect(() => { img.current = occupancyImage(world, occupancy); }, [world, occupancy]);
   useEffect(() => {
     const c = ref.current, im = img.current;
@@ -162,6 +191,7 @@ export function TacticalMap({ world, occupancy, marks, onGoal, onClose }: { worl
     g.translate(c.width / 2, c.height / 2); g.scale(ppc, ppc); g.translate(-px, -py);
     g.imageSmoothingEnabled = false;
     g.drawImage(im, 0, 0);
+    if (fogIm) g.drawImage(fogIm, 0, 0);
     drawMarks(g, world, marks, ppc / dpr);
   });
   // the wheel (and a touchpad pinch, which arrives as ctrl + wheel) zooms the MAP, never the page:

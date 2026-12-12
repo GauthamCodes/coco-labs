@@ -20,7 +20,7 @@ const p = await ctx.newPage();
 const errors = [];
 p.on('pageerror', (e) => errors.push(String(e)));
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
-await p.goto(`${site}?view=play`);
+await p.goto(`${site}?view=play&menu=all`);
 await p.waitForTimeout(2500);
 const offered = await p.locator('[data-testid="mode-race-nav2"]').count();
 await p.screenshot({ path: `${out}/1-modes.png` });

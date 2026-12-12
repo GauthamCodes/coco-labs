@@ -1,0 +1,133 @@
+{
+ "site": "http://localhost:4719/coco-labs/",
+ "profile": "desktop-proving",
+ "world": "proving",
+ "device": "desktop 1440 x 900",
+ "gpu": "nvidia",
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "when": "2026-12-12T10:59:52.859Z",
+ "home": {
+  "landscape": {
+   "cards": [
+    "park",
+    "waypoints",
+    "map",
+    "safety"
+   ],
+   "drive": "/coco-labs/?view=play&game=free&world=proving",
+   "horizontal_overflow": false
+  },
+  "more_menu_ids": [
+   "mode-fetch-rush",
+   "mode-fetch-rush-full",
+   "mode-race-nav2",
+   "mode-fetch-colour",
+   "mode-fetch-colour-red",
+   "mode-fetch-colour-green",
+   "mode-fetch-colour-blue",
+   "mode-fetch-colour-yellow",
+   "mode-race-nav2-colour",
+   "mode-free-drive",
+   "mode-live-ros2",
+   "mode-live-depot",
+   "mode-live-proving",
+   "mode-challenges"
+  ]
+ },
+ "activities": {
+  "waypoints": {
+   "opened_from": "challenge card",
+   "ok": true,
+   "url": "http://localhost:4719/coco-labs/?view=play&game=free&world=proving&activity=waypoints",
+   "setup": {
+    "points": [
+     [
+      1.9318516525781366,
+      0.5176380902050415
+     ],
+     [
+      0.3882285676537811,
+      1.4488887394336025
+     ],
+     [
+      -1.414213562373095,
+      1.4142135623730951
+     ],
+     [
+      -1.4488887394336025,
+      -0.3882285676537812
+     ],
+     [
+      -0.5176380902050413,
+      -1.9318516525781366
+     ]
+    ]
+   },
+   "start_status": "Ring 1 of 5 · 2.0 m",
+   "why_shown": true,
+   "legs": [
+    {
+     "reached": true,
+     "d": 0.15135054808616819
+    },
+    {
+     "reached": true,
+     "d": 0.15411067231918854
+    },
+    {
+     "reached": true,
+     "d": 0.1783025023667618
+    },
+    {
+     "reached": true,
+     "d": 0.17249966815794382
+    },
+    {
+     "reached": false,
+     "d": 0.2994859248300079
+    }
+   ],
+   "end": {
+    "done": true,
+    "status": "Route complete",
+    "progress": 1,
+    "result": {
+     "rings": 5,
+     "straight_line_m": 7.21,
+     "time_s": 22,
+     "driven_m": 8.53
+    },
+    "zones_seen": null
+   },
+   "result_shown": true
+  }
+ },
+ "sheet": {
+  "listed": [
+   "v6-start-park",
+   "v6-start-waypoints",
+   "v6-start-map",
+   "v6-start-safety"
+  ],
+  "games": [
+   "v6-open-deliver",
+   "v6-open-fetch_colour",
+   "v6-open-rush_hour",
+   "v6-open-fog_scout",
+   "v6-open-lost_found",
+   "v6-open-race"
+  ],
+  "started_in_place": true,
+  "url_after": "http://localhost:4719/coco-labs/?view=play&game=free&world=proving&activity=park"
+ },
+ "shots": [
+  "desktop-proving-01-home-landscape.png",
+  "desktop-proving-02-waypoints-start.png",
+  "desktop-proving-03-waypoints-ring-1.png",
+  "desktop-proving-04-waypoints-ring-2.png",
+  "desktop-proving-05-waypoints-end.png",
+  "desktop-proving-06-sheet.png"
+ ],
+ "errors": [],
+ "pass": true
+}

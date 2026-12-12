@@ -20,7 +20,7 @@ for (const planner of ['greedy', 'astar']) {
   const errors = [];
   p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
   await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
-  await p.goto(`${site}?view=play`);
+  await p.goto(`${site}?view=play&menu=all`);
   await p.click(`[data-testid="planner-${planner}"]`);
   await p.waitForTimeout(800);
   const on = await p.evaluate(() => [...document.querySelectorAll('[data-testid^="planner-"][aria-checked="true"]')].map((e) => e.getAttribute('data-testid')));
