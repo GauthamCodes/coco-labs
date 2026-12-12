@@ -1,0 +1,18 @@
+window 1: sim 25.57 s / real 31.55 s = RTF 0.811
+window 2: sim 25.60 s / real 31.45 s = RTF 0.814
+window 3: sim 25.42 s / real 31.36 s = RTF 0.811
+cpu=349.26% mem=1.288GiB / 2.5GiB
+cpuset=0-3
+2026-12-12T20:02:13Z
+%CPU   RSS COMMAND
+ 156 989732 ruby
+50.1 95808 platform_server
+43.8 154456 component_conta
+21.7 65492 cmd_vel_arbiter
+17.8 64460 python3
+14.5 65932 cmd_vel_relay
+14.3 44552 foxglove_bridge
+ 6.3 48172 parameter_bridg
+ 3.4 35992 python3
+ 3.1 102888 dockerd
+ 2.4 31164 python

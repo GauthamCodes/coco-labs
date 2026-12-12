@@ -16,6 +16,12 @@ write_files:
     content: |
       [Service]
       Environment=COCO_DOMAIN=__DOMAIN__
+  - path: /etc/systemd/system/coco-nightly-deallocate.timer.d/time.conf
+    permissions: '0644'
+    content: |
+      [Timer]
+      OnCalendar=
+      OnCalendar=*-*-* __SHUTDOWN_CAL__ UTC
 runcmd:
   - [bash, -c, 'set -e; git clone --filter=blob:none https://github.com/GauthamCodes/coco-labs /opt/coco-hosting && git -C /opt/coco-hosting checkout --detach __REPO_SHA__']
   - [bash, -c, 'id coco-broker || useradd --system --home /var/lib/coco-broker --shell /usr/sbin/nologin coco-broker']
@@ -24,7 +30,7 @@ runcmd:
   - [systemctl, restart, docker]
   - [bash, -c, 'docker pull __BASE_IMAGE__ && docker build -f /opt/coco-hosting/hosting/image/Dockerfile.hosted -t coco-ros2-hosted:5.0.0-h1 /opt/coco-hosting/hosting/image']
   - [cp, /opt/coco-hosting/hosting/infra/Caddyfile, /etc/caddy/Caddyfile]
-  - [cp, /opt/coco-hosting/hosting/infra/coco-firewall.service, /opt/coco-hosting/hosting/infra/coco-broker.service, /etc/systemd/system/]
+  - [cp, /opt/coco-hosting/hosting/infra/coco-firewall.service, /opt/coco-hosting/hosting/infra/coco-broker.service, /opt/coco-hosting/hosting/infra/coco-nightly-deallocate.service, /opt/coco-hosting/hosting/infra/coco-nightly-deallocate.timer, /etc/systemd/system/]
   - [systemctl, daemon-reload]
-  - [systemctl, enable, --now, coco-firewall.service, coco-broker.service]
+  - [systemctl, enable, --now, coco-firewall.service, coco-broker.service, coco-nightly-deallocate.timer]
   - [systemctl, restart, caddy]

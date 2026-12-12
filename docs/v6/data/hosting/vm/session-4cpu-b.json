@@ -1,0 +1,1 @@
+{"base": "https://coco-ros2.malaysiawest.cloudapp.azure.com", "phases": [{"state": "starting", "s": 0.5}, {"state": "ready", "s": 61.4}], "pow_s": 0.2, "bits": 18, "post_status": 200, "id": "4dMsnpn_KfTO", "ready_s": 61.4, "urls": ["bridge", "control_code", "gateway"]}

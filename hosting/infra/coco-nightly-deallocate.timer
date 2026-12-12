@@ -1,0 +1,10 @@
+[Unit]
+Description=COCO Lab: nightly deallocate of the session host
+
+[Timer]
+# Default 17:30 UTC (23:00 IST); deploy.sh writes a drop-in with --shutdown-utc.
+OnCalendar=*-*-* 17:30:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target

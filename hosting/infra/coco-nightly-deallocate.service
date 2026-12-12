@@ -1,0 +1,17 @@
+[Unit]
+Description=COCO Lab: deallocate this VM at the nightly shutdown time (stops Azure billing; a guest shutdown would not)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Same code path as the budget guard: managed-identity token from IMDS, then ARM's deallocate on this VM only
+# (role-deallocate-self.json). No secret on the VM. Replaces Azure's auto-shutdown schedule in regions that
+# lack Microsoft.DevTestLab/schedules (Malaysia West, for one), and backs it up everywhere else.
+Environment=PYTHONPATH=/opt/coco-hosting/hosting/broker
+ExecStart=/usr/bin/python3 -c "from coco_broker.budget import azure_deallocate_self; azure_deallocate_self()"
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DynamicUser=yes

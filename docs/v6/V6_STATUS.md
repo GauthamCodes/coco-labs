@@ -23,7 +23,7 @@ docs/STATUS.md.
 | V6.2 Simplified Play and challenges | **done: merged #87, live** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
 | V6.3 URDF Studio (view, edit, import) | **done: merged #88, live** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
 | V6.4 Algorithms path for Learners | **done: merged #89, live; path check passes on the live site** | `docs/v6/data/algorithms/`, `docs/v6/data/live/algorithms-desktop.json` |
-| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **browser half merged #90** (dormant: `HOSTED_DEPLOYED` null); deploy blocked on approval | [HOSTING.md §7b](HOSTING.md), `docs/v6/data/hosting/e2e-browser/` |
+| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **host deployed 2026-12-13 (Malaysia West, D4s_v4), security 15/15 on the VM, real session READY in ~61 s; RTF 0.81 < 0.9 target, so the site is NOT pointed at it** (decision for Gautham; VM deallocated) | `docs/v6/data/hosting/vm/README.md` |
 | V6.6 Look and feel, persona journeys, v6.0.0 | **part 1 merged #91, live; journeys and portrait HUD pass on the live site**; further look and feel, hero and release wait | `docs/v6/data/journeys/`, `docs/v6/data/live/` |
 
 ## What exists (reuse before building)
@@ -185,11 +185,11 @@ address returned the open session's token (now refused; see HOSTING.md §7b).
 
 ## Not verified (honest list)
 
-- Everything on the VM: RTF there, the host firewall, user-namespace remapping, the real image read-only and non-root,
-  TLS, internet latency, the deallocation call, nightly shutdown, budget alert (HOSTING.md §11).
-- The hosted image build (needs the 5.4 GB base image; built on the VM at first boot).
-- The browser half against a real coco-ros2 container behind the broker's proxy (tested only with a stand-in upstream,
-  HOSTING.md §7b).
+- On the VM: driving under load (RTF was measured with a visitor connected but not driving), user-namespace remapping,
+  internet latency from India, the budget-cap deallocation itself (the same deallocate call was exercised by the
+  nightly unit), and the Azure budget alert (not created: it needs an e-mail address given to Azure).
+- The browser half against the real host (the site does not point at it; the same API path was driven from Python,
+  and the real bridge answered over wss).
 - V6.2 on a real phone (only the emulated viewport ran), and Map on the phone (desktop only).
 - The URDF Studio on a real phone (emulated viewport only); OBJ meshes (only STL via COCO's pipeline and DAE were
   loaded in a browser; OBJ is parsed by three's OBJLoader but no public OBJ robot was tried).
@@ -198,14 +198,35 @@ address returned the open session's token (now refused; see HOSTING.md §7b).
   Playwright role queries it uses.
 - The four activities are marked as able to run on LIVE (`challenges.ts`), but none was run against a LIVE stack.
 
-## Waiting for Gautham (V6.5 is blocked on these)
+## V6.5 deployment (2026-12-13)
 
-1. **Yes or no** to creating the session host (one F4s_v2 + static IP + P6 disk, group `coco-lab-v6`, Central India)
-   **with a hard monthly cap** (suggested 15 USD).
-2. Check the **student credit balance**; `leadscan` costs ≈ 140 USD/month on the same subscription.
-3. Domain: free `coco-ros2.centralindia.cloudapp.azure.com` or yours.
-4. Open hours, and whether to add the auto-start identity (one more small cloud resource).
-5. Bot check: built-in proof of work (default) or Cloudflare Turnstile.
+Gautham said yes to the host, asked for `leadscan` to be stopped, and for the credit to be checked
+(`docs/v6/data/hosting/vm/README.md` has every number):
+- **Credit:** estimated balance 11.83 USD (current 65.19, December's pending charges −53.36, nearly all `leadscan`,
+  which was running as B4as_v2). **`leadscan` is deallocated**; its IP and disk still bill a little.
+- **Region and size:** the subscription allows only five regions (Central India refused), and F4s_v2 had no
+  capacity in any of them. Host: **Standard_D4s_v4, Malaysia West, 0.216 USD/h, cap 7 USD/month** (under the
+  approved 15, to stay inside the credit). Azure's auto-shutdown doesn't exist there; an on-VM timer deallocates the
+  VM at 17:30 UTC through its deallocate-only identity (exercised: the VM deallocated itself).
+- **Security:** 15/15 isolation tests on the real session network. The first run failed `host_service` because the
+  test used a network the firewall does not guard; the real network blocked it (`probe_host.sh`). The broker stayed
+  closed until the corrected run passed. Stop condition checked, not met by real sessions.
+- **A real session** through the public API: READY in 58.8–65.5 s (4 runs); the real foxglove bridge answered over
+  wss; idle sessions end after 90 s.
+- **RTF 0.811 / 0.814 / 0.811** with all 4 vCPUs, visitor connected, not driving. **Below the 0.9 condition** V6.1 set
+  for pointing the site at the host, and no larger or faster size fits this subscription. So main still has
+  `HOSTED_DEPLOYED` null; branch `v6/host-site` holds the one-line switch, tests updated.
+- **The VM is deallocated.** Metered 0.515 VM-hours by the broker (≈ 0.85 h actual, ≈ 0.18 USD).
+
+## Waiting for Gautham
+
+1. **RTF 0.81:** ship hosted sessions at 0.81 × real time (the simulation is correct, only ~19 % slower than the
+   clock; labelled as measured), or keep them off. If yes: merge `v6/host-site`, and decide open hours (the VM
+   starts only by hand: `az vm start -g coco-lab-v6 -n coco-session-host`).
+2. **Credit:** 11.83 USD left before `leadscan`'s remaining December charges. With both static IPs and disks, about
+   7–8 USD/month bills even with both VMs off: the credit runs out in January unless it is topped up or something is
+   deleted (`hosting/infra/deploy.sh destroy` removes all of V6's).
+3. Budget alert e-mail: may Azure have your address for the 80 %/100 % alert?
 
 ## Live (2026-12-12)
 
@@ -219,6 +240,6 @@ waited over the internet, not budgets.
 
 ## Next
 
-V6.5 waits for the five answers above. Without them, the rest of V6.6 (look and feel, hero) can continue; v6.0.0 waits
-for V6.5. Free disk on this laptop was 6.7 GB at the end of the session, below the 8 GB floor: a real coco-ros2 image
-(5.4 GB) cannot be pulled for a local end-to-end until space is freed.
+V6.5 waits for the answers above. The rest of V6.6 (look and feel, hero) can continue; v6.0.0 waits for V6.5.
+Laptop disk: 9.8 GB free after removing six merged, clean worktrees and two unused Claude Code versions;
+`/var/log` (2.7 GB) needs sudo.

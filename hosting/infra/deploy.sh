@@ -10,9 +10,11 @@
 #   hosting/infra/deploy.sh destroy [options]     # deletes the resource group (everything this created)
 #
 # Options (defaults are the HOSTING.md recommendation):
-#   --rg coco-lab-v6  --location centralindia  --size Standard_F4s_v2  --spot (Spot pricing, evictable)
+#   --rg coco-lab-v6  --location malaysiawest  --size Standard_D4s_v4  --spot (Spot pricing, evictable)
+#   (Azure for Students allows five regions only; F4s_v2 had no capacity in any of them on 2026-12-13:
+#    docs/v6/data/hosting/vm/README.md)
 #   --dns-label coco-ros2     -> wss://coco-ros2.<location>.cloudapp.azure.com (free; or --domain yours)
-#   --cap-usd 15   --cpusets 0-2 (one comma-free set per slot, space-separated: "0-1 2-3")   --shutdown-utc 1730   --ssh-cidr <your ip>/32 --ssh-key ~/.ssh/id_ed25519.pub
+#   --cap-usd 7   --cpusets 0-3 (one comma-free set per slot, space-separated: "0-1 2-3")   --shutdown-utc 1730   --ssh-cidr '<ip>/32 [<ip2>/32]' (a network may alternate egress addresses) --ssh-key ~/.ssh/id_ed25519.pub
 #   --alert-email <address>   (the budget alert; passed to Azure only, never written to the repo)
 #
 # `apply` refuses unless --approved-cap-usd equals --cap-usd: the cap Gautham approved, typed again.
@@ -22,7 +24,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 CMD=${1:-plan}; shift || true
 
-RG=coco-lab-v6 LOC=centralindia SIZE=Standard_F4s_v2 SPOT=0 LABEL=coco-ros2 DOMAIN= CAP_USD=15 CPUSETS=0-2
+RG=coco-lab-v6 LOC=malaysiawest SIZE=Standard_D4s_v4 SPOT=0 LABEL=coco-ros2 DOMAIN= CAP_USD=7 CPUSETS=0-3
 SHUTDOWN=1730 SSH_CIDR= SSH_KEY=$HOME/.ssh/id_ed25519.pub EMAIL= APPROVED= VM=coco-session-host
 BASE_IMAGE=ghcr.io/gauthamcodes/coco-ros2:5.0.0@sha256:7510691fcc22cef0ebc28b2d08e049f0ed88376d6f2d5affaa9a7815c3e8189e
 while [ $# -gt 0 ]; do
@@ -64,7 +66,8 @@ FIXED=3.65
 sed -e "s|__DOMAIN__|$DOMAIN|g" -e "s|__CAP__|$CAP|g" -e "s|__CPUSETS__|$CPUSETS_JSON|g" -e "s|__CAP_USD__|$CAP_USD|g" \
     -e "s|__VM_HOURLY__|$HOURLY|g" -e "s|__FIXED_MONTHLY__|$FIXED|g" "$HERE/broker.example.json" > "$OUT/broker.json"
 python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$OUT/broker.json"
-sed -e "s|__DOMAIN__|$DOMAIN|g" -e "s|__REPO_SHA__|$SHA|g" -e "s|__BASE_IMAGE__|$BASE_IMAGE|g" \
+SHUTDOWN_CAL="${SHUTDOWN:0:2}:${SHUTDOWN:2:2}:00"
+sed -e "s|__DOMAIN__|$DOMAIN|g" -e "s|__REPO_SHA__|$SHA|g" -e "s|__SHUTDOWN_CAL__|$SHUTDOWN_CAL|g" -e "s|__BASE_IMAGE__|$BASE_IMAGE|g" \
     -e "s|__DAEMON_JSON_B64__|$(base64 -w0 "$HERE/daemon.json")|" \
     -e "s|__BROKER_JSON_B64__|$(base64 -w0 "$OUT/broker.json")|" "$HERE/cloud-init.yaml" > "$OUT/cloud-init.yaml"
 SUB=$(az account show --query id -o tsv 2>/dev/null || echo SUBSCRIPTION_ID)
@@ -113,7 +116,7 @@ case "$CMD" in
     run az network nsg rule create -g "$RG" --nsg-name "$NSG" -n https --priority 100 --access Allow \
       --protocol Tcp --destination-port-ranges 80 443 --source-address-prefixes Internet
     run az network nsg rule create -g "$RG" --nsg-name "$NSG" -n ssh-owner --priority 110 --access Allow \
-      --protocol Tcp --destination-port-ranges 22 --source-address-prefixes "${SSH_CIDR:-OWNER_IP/32}"
+      --protocol Tcp --destination-port-ranges 22 --source-address-prefixes ${SSH_CIDR:-OWNER_IP/32}
     run az role definition create --role-definition "$OUT/role.json"
     if [ "$CMD" = apply ]; then
       PID=$(az vm show -g "$RG" -n "$VM" --query identity.principalId -o tsv)
@@ -121,7 +124,10 @@ case "$CMD" in
     else PID='<vm identity>'; VMID='<vm id>'; fi
     run az role assignment create --assignee-object-id "$PID" --assignee-principal-type ServicePrincipal \
       --role "COCO session host: deallocate itself" --scope "$VMID"
-    run az vm auto-shutdown -g "$RG" -n "$VM" --time "$SHUTDOWN"
+    # Azure's schedule doesn't exist in every region (not Malaysia West); the on-VM timer
+    # coco-nightly-deallocate.timer deallocates at the same time either way.
+    run az vm auto-shutdown -g "$RG" -n "$VM" --time "$SHUTDOWN" \
+      || echo "  (no Azure auto-shutdown in $LOC: the on-VM nightly deallocate timer covers it)"
     if [ -n "$EMAIL" ] || [ "$CMD" = plan ]; then
       run az consumption budget create --budget-name coco-lab-v6 --amount "$CAP_USD" --category cost \
         --time-grain monthly --start-date "$(date -u +%Y-%m-01)" --end-date "$(date -u -d '+1 year' +%Y-%m-01)" \
