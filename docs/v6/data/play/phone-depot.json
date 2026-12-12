@@ -1,0 +1,178 @@
+{
+ "site": "http://localhost:4719/coco-labs/",
+ "profile": "phone-depot",
+ "world": "depot",
+ "device": "emulated Nothing Phone (1) (emulated viewport; no CPU throttle)",
+ "gpu": "nvidia",
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "when": "2026-12-12T10:57:58.930Z",
+ "home": {
+  "portrait": {
+   "cards": [
+    "park",
+    "waypoints",
+    "map",
+    "safety",
+    "deliver",
+    "fetch_colour",
+    "rush_hour",
+    "fog_scout",
+    "lost_found",
+    "race"
+   ],
+   "drive": "/coco-labs/?view=play&game=free&world=depot",
+   "horizontal_overflow": false
+  },
+  "landscape": {
+   "cards": [
+    "park",
+    "waypoints",
+    "map",
+    "safety",
+    "deliver",
+    "fetch_colour",
+    "rush_hour",
+    "fog_scout",
+    "lost_found",
+    "race"
+   ],
+   "drive": "/coco-labs/?view=play&game=free&world=depot",
+   "horizontal_overflow": false
+  },
+  "more_menu_ids": [
+   "mode-fetch-rush",
+   "mode-fetch-rush-full",
+   "mode-race-nav2",
+   "mode-fetch-colour",
+   "mode-fetch-colour-red",
+   "mode-fetch-colour-green",
+   "mode-fetch-colour-blue",
+   "mode-fetch-colour-yellow",
+   "mode-race-nav2-colour",
+   "mode-free-drive",
+   "mode-live-ros2",
+   "mode-live-depot",
+   "mode-live-proving",
+   "mode-challenges"
+  ]
+ },
+ "activities": {
+  "park": {
+   "opened_from": "challenge card",
+   "ok": true,
+   "url": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=park",
+   "setup": {
+    "bay": {
+     "x": 25,
+     "y": 6,
+     "heading": 1.5707963267948966,
+     "length": 0.7,
+     "width": 0.55
+    }
+   },
+   "start_status": "200 cm from the bay · heading 90° off",
+   "why_shown": true,
+   "drive": {
+    "reached": true,
+    "d": 0.03999999999997428
+   },
+   "end": {
+    "done": true,
+    "status": "Parked",
+    "progress": 1,
+    "result": {
+     "position_error_cm": 5,
+     "heading_error_deg": 6.3,
+     "time_s": 8.1,
+     "driven_m": 2.05
+    },
+    "zones_seen": null
+   },
+   "result_shown": true
+  },
+  "safety": {
+   "opened_from": "challenge card",
+   "ok": true,
+   "url": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=safety",
+   "setup": {},
+   "start_status": "Scan clear: the monitor lets every command through",
+   "why_shown": true,
+   "first_limit": {
+    "t": 49.800000000000004,
+    "pose": [
+     47.309999999999256,
+     6,
+     0
+    ],
+    "v": 0.5
+   },
+   "first_slow": {
+    "t": 50.1,
+    "pose": [
+     47.45999999999925,
+     6,
+     0
+    ],
+    "v": 0.5
+   },
+   "first_stop": {
+    "t": 50.400000000000006,
+    "pose": [
+     47.60999999999924,
+     6,
+     0
+    ],
+    "v": 0.5
+   },
+   "end": {
+    "done": true,
+    "status": "All three zones seen",
+    "progress": 1,
+    "result": {
+     "zones": 3,
+     "top_speed_mps": 0.5,
+     "contacts": 0,
+     "time_s": 50.2,
+     "driven_m": 24.56
+    },
+    "zones_seen": [
+     "limit",
+     "slow",
+     "stop"
+    ]
+   },
+   "result_shown": true
+  }
+ },
+ "sheet": {
+  "listed": [
+   "v6-start-park",
+   "v6-start-waypoints",
+   "v6-start-map",
+   "v6-start-safety"
+  ],
+  "games": [
+   "v6-open-deliver",
+   "v6-open-fetch_colour",
+   "v6-open-rush_hour",
+   "v6-open-fog_scout",
+   "v6-open-lost_found",
+   "v6-open-race"
+  ],
+  "started_in_place": true,
+  "url_after": "http://localhost:4719/coco-labs/?view=play&game=free&world=depot&activity=waypoints"
+ },
+ "shots": [
+  "phone-depot-01-home-portrait.png",
+  "phone-depot-02-home-landscape.png",
+  "phone-depot-03-park-start.png",
+  "phone-depot-04-park-end.png",
+  "phone-depot-05-sheet.png",
+  "phone-depot-06-safety-start.png",
+  "phone-depot-07-safety-limit.png",
+  "phone-depot-08-safety-slow.png",
+  "phone-depot-09-safety-end.png"
+ ],
+ "errors": [],
+ "pass": true
+}

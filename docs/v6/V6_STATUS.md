@@ -1,6 +1,6 @@
 # COCO Lab V6 · status
 
-[Prompt](V6_PROMPT.md) · started 2026-12-12 from main `3df8f3ad` · worktree `~/coco_labs_ws/worktrees/v6` · branch `v6/no-install`.
+[Prompt](V6_PROMPT.md) · started 2026-12-12 from main `3df8f3ad` · worktree `~/coco_labs_ws/worktrees/v6` · branches `v6/no-install` (V6.1, PR #86), `v6/play` (V6.2).
 
 ## Gautham's direction (2026-12-12)
 
@@ -20,7 +20,7 @@ docs/STATUS.md.
 | Step | State | Evidence |
 | --- | --- | --- |
 | V6.1 Hosting design, cost, broker, infra code, security tests | **done; stopped for approval** | [HOSTING.md](HOSTING.md), [ADR 0016](../v2/adr/0016-hosted-ros2-sessions.md), `docs/v6/data/hosting/` |
-| V6.2 Simplified Play and challenges | not started | |
+| V6.2 Simplified Play and challenges | **done (PR pending merge)** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
 | V6.3 URDF Studio (view, edit, import) | not started | |
 | V6.4 Algorithms path for Learners | not started | |
 | V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | blocked on approval | |
@@ -57,12 +57,32 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
   resource was created.**
 - Site: `?view=status` says honestly that hosted sessions are not running yet (fetches nothing until deployed).
 
+## V6.2 results (2026-12-12)
+
+- **One Play screen** (`?view=play`): pick a world (Depot, Proving Ground, your own levels), DRIVE, and the world's
+  challenge cards. Every older game is still there: on its card or under "More ways to play" (`&menu=all`, the old menu).
+- **Four new in-world activities**, pure TypeScript (`lab_web/src/game/activities.ts`, 15 tests) on the browser model
+  (MODEL · kinematic): **Park** in a bay (≤ 0.15 m and 15°, then hold still 1 s), **Waypoints** (5 rings), **Map the
+  world** (the LiDAR marks floor; 60 % of the reachable floor), **Safety zones** (the collision monitor's three zones,
+  read from COCO's own `nav2_params.yaml` and tested against it). A flag button opens a challenge sheet in the world.
+- **Driven in a real browser** through the page's own keyboard controls (`play_check.mjs`, RTX 4050, desktop):
+  Park 0.1 cm / 4° in 8.1–8.4 s; Waypoints 5 rings, 7.21 m straight line, 22.0–22.6 s; Map 60 % in 142.7 s (Proving
+  Ground) and 424.4 s (Depot); Safety all three zones, 0 contacts. Emulated phone (Nothing Phone 1 viewport): Park
+  5 cm / 6.3° in 8.1 s, Safety 3 zones. 0 page errors. JSON and screenshots: `docs/v6/data/play/`.
+- The first two full runs reported Waypoints as failed in both worlds: a race in the check (it read the activity before
+  the first tick), not in Play. Fixed in the check; both worlds then passed (`waypoints-rerun-*.json`). Both runs kept.
+- **Correction:** an early note said the LIMIT zone's 0.4 m/s cap sits above COCO's top speed. That holds only for the
+  planner (0.3 m/s). Teleop reaches 0.5 m/s, so LIMIT does cap manual driving (0.5 → 0.4); the activity says so and a
+  test checks it.
+
 ## Not verified (honest list)
 
 - Everything on the VM: RTF there, the host firewall, user-namespace remapping, the real image read-only and non-root,
   TLS, internet latency, the deallocation call, nightly shutdown, budget alert (HOSTING.md §11).
 - The hosted image build (needs the 5.4 GB base image; built on the VM at first boot).
 - The browser half (Try real ROS 2, queue UI, MODEL fallback banner): V6.5.
+- V6.2 on a real phone (only the emulated viewport ran), and Map on the phone (desktop only).
+- The four activities are marked as able to run on LIVE (`challenges.ts`), but none was run against a LIVE stack.
 
 ## Waiting for Gautham (V6.5 is blocked on these)
 
@@ -75,4 +95,4 @@ Hosted sessions build on what already runs LIVE today (verified end to end on 20
 
 ## Next
 
-V6.2 (simplified Play and its challenges) continues now: it needs no cloud. V6.5 waits for the answers above.
+V6.3 (URDF Studio) continues now: it needs no cloud. V6.5 waits for the answers above.

@@ -33,6 +33,8 @@ import { saveBag } from '../ros/bag_saver';
 import { PlannerInset, type InsetData } from './hud/PlannerInset';
 import { FETCH_RUSH_RULES } from './rules_view';
 import { ghostFor, ghostForColour, loadGhostIndex, type GhostIndex } from './stack_ghost';
+import { ACTIVITY_IDS, type ActivityId } from './activities';
+import { PlayHome } from './PlayHome';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -90,13 +92,16 @@ export function GameApp() {
   }
   // R5.5: a world-editor level (#level=v1.…): Free drive on it
   if (game === 'free' && /(?:^#|&)level=/.test(window.location.hash)) return <EditorLevelRun />;
-  if (game !== 'fetch_rush' && game !== 'free') return <ModeSelect />;
+  // V6.2: Play is one screen (pick a world, drive, optional challenges); the full menu stays at &menu=all
+  if (game !== 'fetch_rush' && game !== 'free') return q.get('menu') === 'all' ? <ModeSelect /> : <PlayHome />;
   const world: WorldId = game === 'fetch_rush' ? 'depot' : q.get('world') === 'proving' ? 'proving' : 'depot';
   // Fetch Rush plays the shifts on file (rules_view); another seed opens shift 1. G1.12: &mode=full is the Full shift
   const asked = Math.max(1, Math.min(999, Number.parseInt(q.get('seed') ?? '1', 10) || 1));
   const seed = game === 'fetch_rush' && !FETCH_RUSH_SHIFTS.includes(asked) ? FETCH_RUSH_SHIFTS[0] : asked;
   const race = q.get('race') === 'nav2';
-  return <GameRun game={game} world={world} seed={seed} mode={fetchRushMode(q.get('mode'))} race={race} planner={race ? 'astar' : chosenPlanner(q.get('planner'))} />;
+  const askedActivity = q.get('activity');
+  const activity = game === 'free' && ACTIVITY_IDS.includes(askedActivity as ActivityId) ? askedActivity as ActivityId : null;
+  return <GameRun game={game} world={world} seed={seed} mode={fetchRushMode(q.get('mode'))} race={race} planner={race ? 'astar' : chosenPlanner(q.get('planner'))} activity={activity} />;
 }
 
 /** R5.5: decode the #level= link, then Free drive on that level */
@@ -109,7 +114,7 @@ function EditorLevelRun() {
   return <GameRun game="free" world="depot" seed={1} mode="phone" race={false} planner="astar" custom={level} />;
 }
 
-function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { game: GameKind; world: WorldId; seed: number; mode: FetchRushMode; race: boolean; planner: PlayPlanner; colour?: FetchColourId; custom?: EditorLevel }) {
+function GameRun({ game, world, seed, mode, race, planner, colour, custom, activity }: { game: GameKind; world: WorldId; seed: number; mode: FetchRushMode; race: boolean; planner: PlayPlanner; colour?: FetchColourId; custom?: EditorLevel; activity?: ActivityId | null }) {
   const [paused, setPaused] = useState(false);
   const [settings, setSettings] = useState(false);
   const [result, setResult] = useState<GameResult | null>(null);
@@ -138,7 +143,7 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { g
   return <>
     <PlayGame key={`${restartKey}-${tier}`} world={world} game={game} seed={seed} mode={mode} tier={tier} paused={paused || !!result} onPause={() => setPaused((x) => !x)} liveAsk={liveAsk} packageAsk={packageAsk} custom={custom}
       onResult={onResult} onRetry={restart} restartKey={restartKey} showPerf={showPerf} tutorialSeen={tutorialSeen} ghost={ghost}
-      onTutorialDone={completeTutorial} race={race} planner={planner} colour={colour}
+      onTutorialDone={completeTutorial} race={race} planner={planner} colour={colour} activity={activity}
       onRecommended={(to) => { writePref('quality', to.quality); writePref('phone120', to.phone120); setTier(to.quality); restart(); }} />
     {paused && !result && !settings && <section className="g1 g1-screen dim" data-testid="g1-pause-menu" style={{ position: 'fixed', zIndex: 25, background: 'rgba(8,10,14,.62)' }}>
       <div className="g1-eyebrow">PAUSED · {game === 'fetch_colour' ? `FETCH BY COLOUR · ${colourChip(colour ?? 'red')}` : game === 'fetch_rush' ? `FETCH RUSH · SHIFT ${seed}${mode === 'full' ? ' · FULL' : ''}` : game === 'rush_hour' ? 'RUSH HOUR' : `FREE DRIVE · ${world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}`}</div>
@@ -224,7 +229,8 @@ function ModeSelect() {
   return <main className="g1 g1-screen" data-testid="play" data-g1="modes" data-ready="true" style={{ position: 'fixed', overflow: 'auto', touchAction: 'pan-x pan-y' }}>
     <HelpButton area="play" className="g1-icon g1-glass game-menu-help" />
     <a className="g1-icon g1-glass" href={BASE} aria-label="Back to the title" style={{ position: 'absolute', left: 'calc(12px + env(safe-area-inset-left))', top: 'calc(12px + env(safe-area-inset-top))', color: 'inherit' }}><ArrowLeft size={20} /></a>
-    <h1 className="g1-chooser-title">Choose a game</h1>
+    <h1 className="g1-chooser-title">Every way to play</h1>
+    <p className="g1-note" style={{ textAlign: 'center' }}><a data-testid="v6-back-simple" href={`${BASE}?view=play`} onClick={(e) => { e.preventDefault(); navigate(`${BASE}?view=play`); }}>← Back to Play: pick a world and drive</a></p>
     <div className="g1-modes" role="list">
       {[1].map((seed) => {
         const go = (mode: FetchRushMode) => (e: { preventDefault(): void }) => { e.preventDefault(); navigate(withPlanner(`${BASE}?view=play&game=fetch_rush&seed=${seed}${mode === 'full' ? '&mode=full' : ''}`)); };

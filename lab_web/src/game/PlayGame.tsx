@@ -20,7 +20,9 @@ import { registerRunSaver } from '../offline/updates';
 import { pyReason } from '../arena/py_error';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Camera, Hand, Pause, PackageCheck, Route, Navigation2, Info, Network, Plug } from 'lucide-react';
+import { Camera, Hand, Pause, PackageCheck, Route, Navigation2, Info, Network, Plug, Flag } from 'lucide-react';
+import { ACTIVITY_INFO, COLLISION_ZONES, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState } from './activities';
+import { ChallengeSheet, ActivityCard, keepActivityBest } from './ChallengeSheet';
 import type { InputRow, World } from '../arena/protocol';
 import { readPref, isBool } from '../prefs';
 import { GameRenderer, type Led, type View } from './render/GameRenderer';
@@ -81,6 +83,8 @@ export interface PlayProps {
   planner?: PlayPlanner;
   /** owner request 2026-10-24: Fetch by colour's chosen colour */
   colour?: FetchColourId;
+  /** V6.2: an in-world activity to start with (Free drive only; src/game/activities.ts) */
+  activity?: ActivityId | null;
 }
 
 const fmt = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
@@ -98,6 +102,11 @@ export function PlayGame(p: PlayProps) {
   const [liveWords, setLiveWords] = useState('');
   const [liveGraph, setLiveGraph] = useState<LiveGraph | null>(null);
   useEffect(() => { if (p.liveAsk) setLiveSheet(true); }, [p.liveAsk]);
+  // V6.2: the in-world activity (judged in activities.ts from the ticks; markers only, no input)
+  const act = useRef<ActivityState | null>(null);
+  const [actView, setActView] = useState<ActivityState | null>(null);
+  const [askedAct, setAskedAct] = useState<{ id: ActivityId; k: number } | null>(() => (p.game === 'free' && p.activity ? { id: p.activity, k: 0 } : null));
+  const [challenges, setChallenges] = useState(false);
   /** R5.4: this level and the goal set on the map, as a ROS 2 package (coco_lab.level_package in the worker), zipped */
   const downloadPackage = async () => {
     const ss = s.current, spec = specRef.current;
@@ -281,7 +290,9 @@ export function PlayGame(p: PlayProps) {
     raf = requestAnimationFrame(frame);
     const resize = () => renderer.resize();
     window.addEventListener('resize', resize);
-    (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, session, get tick() { return s.current?.lastTick; } };
+    (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, session, get tick() { return s.current?.lastTick; },
+      // V6.2: the running activity (setup and state), for the browser checks
+      get activity() { const a = act.current; return a ? { id: a.id, setup: { bay: a.setup.bay, points: a.setup.points, room: a.setup.room }, done: a.done, progress: a.progress, status: a.status, next: a.next, zone: a.zone, zonesSeen: a.zonesSeen, result: a.result } : null; } };
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
@@ -328,6 +339,23 @@ export function PlayGame(p: PlayProps) {
   const onTickRef = useRef<(t: GameTick, ranges: Float32Array) => void>(() => {});
 
   /** Every tick from the model (or, R5.2, LIVE): draw it, and turn its changes into toasts, flashes and sounds. */
+  useEffect(() => {
+    const w = s.current?.world, o = occ.current, rr = r.current;
+    if (!askedAct || !w || !o || !rr) return;
+    const m = { width: w.width, height: w.height, resolution: w.resolution, origin: w.origin };
+    const setup = setupActivity(askedAct.id, m, o, w.start);
+    if (setup.unavailable) { say(`${ACTIVITY_INFO[askedAct.id].title}: ${setup.unavailable}`); act.current = null; setActView(null); rr.setActivity(null); return; }
+    act.current = startActivity(setup, m);
+    setActView(act.current);
+    rr.setActivity({ bay: setup.bay, points: setup.points, next: 0, zones: askedAct.id === 'safety' ? { stop: COLLISION_ZONES.stop.radius, slow: COLLISION_ZONES.slow.half, limit: COLLISION_ZONES.limit.half } : undefined });
+    // the link names the activity, so it can be shared (history only: no reload, no storage)
+    try { const u = new URL(window.location.href); u.searchParams.set('activity', askedAct.id); window.history.replaceState(window.history.state, '', u); } catch { /* a sandboxed frame */ }
+  }, [askedAct, world]); // eslint-disable-line react-hooks/exhaustive-deps
+  const endActivity = () => {
+    act.current = null; setActView(null); setAskedAct(null); r.current?.setActivity(null);
+    try { const u = new URL(window.location.href); u.searchParams.delete('activity'); window.history.replaceState(window.history.state, '', u); } catch { /* a sandboxed frame */ }
+  };
+
   const onTick = (t: GameTick, ranges: Float32Array) => {
     const rr = r.current;
     if (!rr) return;
@@ -366,6 +394,20 @@ export function PlayGame(p: PlayProps) {
     rr.setScan(ranges, { min: w?.lidar.angle_min ?? -2.09, max: w?.lidar.angle_max ?? 2.09, samples: w?.lidar.samples ?? ranges.length }, (w?.lidar.mount ?? [0, 0, 0]) as [number, number, number], w?.lidar.range_max ?? 12,
       { tf: t.ros?.tf ?? null, tickPose: t.pose, v: t.v, w: t.w, goal: planGoal.current });
     sound.current.motor(t.v, (w?.limits as Record<string, number> | undefined)?.teleop_linear ?? 0.5);
+    // V6.2: step the activity on this tick (the paused clock sends no ticks, so time is simulated time)
+    const a0 = act.current;
+    if (a0 && !a0.done && w) {
+      const m = { width: w.width, height: w.height, resolution: w.resolution, origin: w.origin };
+      const a1 = stepActivity(a0, { t: t.t_world, pose: t.pose, v: t.v, w: t.w, blocked: t.blocked }, ranges, w.lidar, m);
+      act.current = a1;
+      rr.setActivity({ bay: a1.setup.bay, points: a1.setup.points, next: a1.next, done: a1.done, zone: a1.zone,
+        zones: a1.id === 'safety' ? { stop: COLLISION_ZONES.stop.radius, slow: COLLISION_ZONES.slow.half, limit: COLLISION_ZONES.limit.half } : undefined });
+      if (a1.status !== a0.status || a1.done || Math.abs(a1.progress - a0.progress) > 0.02) setActView(a1);
+      if (a1.done && !a0.done) {
+        const best = keepActivityBest(p.custom ? null : p.world, a1);
+        say(`${ACTIVITY_INFO[a1.id].title}: ${a1.status}${best ? ' · new best' : ''}`);
+      }
+    }
     // transitions
     const bf = before?.game?.fetch, f = g?.fetch;
     if (f && bf && f.deliveries > bf.deliveries) { say('Delivered +1'); sound.current.deliver(); haptic('deliver', hapticsOn); }
@@ -803,6 +845,9 @@ export function PlayGame(p: PlayProps) {
     goal,
     actors: (tick?.game?.actors ?? []).map((a) => [a[1], a[2]] as [number, number]),
     ghost: ghostPts ?? undefined,
+    targets: actView?.setup.bay ? [{ xy: [actView.setup.bay.x, actView.setup.bay.y], state: actView.done ? 'done' : 'next' }]
+      : actView?.setup.points?.map((xy, k) => ({ xy, state: k < (actView.next ?? 0) ? 'done' as const : k === (actView.next ?? 0) ? 'next' as const : 'later' as const })),
+    fog: actView?.setup.roomMask && actView.seen ? { mask: actView.setup.roomMask, seen: actView.seen, version: Math.floor((actView.seenCount ?? 0) / 150) } : undefined,
   };
   const desktop = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
   const guidedPlay = useMemo(() => following('play'), []);
@@ -843,6 +888,7 @@ export function PlayGame(p: PlayProps) {
       <HelpButton area="play" className="g1-icon g1-glass g1-drive-help" beforeOpen={() => { if (!p.paused && !liveOn) p.onPause(); }} />
       <div className="g1-top-right">
         <button className="g1-icon g1-glass" data-testid="g1-pause" aria-label="Pause (Esc)" onClick={p.onPause}><Pause size={20} />{desktop && <kbd>ESC</kbd>}</button>
+        {p.game === 'free' && <button className={`g1-icon g1-glass ${challenges || actView ? 'is-on' : ''}`} data-testid="v6-challenges-button" aria-pressed={challenges} aria-label="Challenges in this world" onClick={() => setChallenges((x) => !x)}><Flag size={20} /></button>}
         {p.game === 'free' && <button className={`g1-icon g1-glass ${liveOn ? 'is-on' : ''}`} data-testid="r5-live-button" aria-pressed={liveOn} aria-label={liveOn ? 'ROS 2: LIVE (connected)' : 'Connect to ROS 2 (LIVE)'} onClick={() => setLiveSheet((x) => !x)}><Plug size={20} /></button>}
         <button className={`g1-icon g1-glass ${panels ? 'is-on' : ''}`} data-testid="g2-panels-button" aria-pressed={panels} aria-label="ROS 2 panels (P): displays, graph, topic echo, plot (model)" onClick={() => setPanels((x) => !x)}><Network size={20} />{desktop && <kbd>P</kbd>}</button>
         <ViewSwitch view={view} desktop={!!desktop} onView={(v) => { setView(v); if (v !== view) say(v === 'sim' ? 'SIM: the same moment, as RViz would show it (model)' : 'GAME view'); }} />
@@ -859,6 +905,10 @@ export function PlayGame(p: PlayProps) {
         <p className="r5-note">Both times are simulated seconds: the model's, and Gazebo's. The MODEL is a Workbench experiment run (kinematic, Regulated Pure Pursuit); LIVE is Nav2 with RPP in your container.</p>
         <button className="x" aria-label="Close the comparison" onClick={() => { setCmp(null); modelPath.current = null; r.current?.setCompare(null, null); }}>✕</button>
       </section>}
+      {actView && <ActivityCard a={actView} live={liveOn} onRestart={() => setAskedAct((x) => (x ? { id: x.id, k: x.k + 1 } : x))} onEnd={endActivity}
+        onNext={() => setChallenges(true)} world={p.custom ? null : p.world} />}
+      {challenges && <ChallengeSheet world={p.world} custom={!!p.custom} current={actView?.id ?? null} live={liveOn}
+        onStart={(id) => { setChallenges(false); setAskedAct((x) => ({ id, k: (x?.k ?? 0) + 1 })); }} onClose={() => setChallenges(false)} />}
       {liveSheet && <LiveConnect on={liveOn || !!liveSrc.current} words={liveWords} level={p.world === 'depot' ? 'Depot (--level depot)' : 'Proving Ground (--level arena)'}
         onConnect={connectLive} onDisconnect={() => disconnectLive(true)} onClose={() => setLiveSheet(false)} />}
       {info && <div className="g1-sheet g1-glass" role="note">

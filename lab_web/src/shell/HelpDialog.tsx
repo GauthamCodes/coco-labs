@@ -10,7 +10,7 @@ const BASE = import.meta.env.BASE_URL;
 const GUIDE: Record<HelpArea, { title: string; text: string; first: string }> = {
   home: { title: 'Find a place to start', text: 'COCO Lab lets you drive, learn and test in the browser.',
     first: 'Pick Play to drive, or Explore concepts to change one setting and see what happens.' },
-  play: { title: 'Drive a robot', text: 'Free Drive gives you room to try the controls. Challenges give you a job to finish.',
+  play: { title: 'Drive a robot', text: 'Pick a world and drive. Challenges give you a job to finish, each about one idea: open them from the flag button while you drive.',
     first: 'Drag the joystick, or use the arrow keys or W, A, S and D. Use Stop to hold still. To start again, choose Restart run in the pause menu, or press N on a keyboard.' },
   concepts: { title: 'Change one thing', text: 'Each playground answers one question with a small model.',
     first: 'Open the playground for wheel motion. Slow one wheel and watch the path bend.' },

@@ -23,6 +23,16 @@ import { axesMesh, label, SIM_BACKGROUND, SimView } from './simview';
 import type { Displays } from '../../ros/displays';
 import type { RosInfo, TFMessage } from '../../ros/shapes';
 
+/** Free a removed object's geometries and materials (V6.2 activity markers are rebuilt on change). */
+function disposeTree(o: THREE.Object3D) {
+  o.traverse((x) => {
+    const m = x as THREE.Mesh;
+    m.geometry?.dispose();
+    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+    if (Array.isArray(mat)) mat.forEach((q) => q.dispose()); else mat?.dispose();
+  });
+}
+
 /** coco_lab.arm's joint names and the URDF's (coco_robo2.urdf), as M4's renderer maps them. */
 const ARM_JOINTS: [string, string][] = [['joint1', 'm_link1_Revolute-6'], ['joint2', 'm_link2_Revolute-7'],
   ['finger_left', 'm_link3_Revolute-8'], ['finger_right', 'm_link3_Revolute-9']];
@@ -235,7 +245,78 @@ export class GameRenderer {
     this.modelLine = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.9, depthWrite: false }));
     this.liveLine = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.9, depthWrite: false }));
     this.scene.add(this.cues, this.planLine, this.ghostLine, this.goalPin, this.modelLine, this.liveLine);
+    // V6.2: an activity's targets (map frame) and COCO's collision-monitor zones (robot frame)
+    this.scene.add(this.activityGroup);
+    this.zoneGroup.visible = false;
+    this.robot.add(this.zoneGroup);
     this.applyTier(tier);
+  }
+
+  // -- V6.2: activities ---------------------------------------------------------------------------
+  private readonly activityGroup = new THREE.Group();
+  private readonly zoneGroup = new THREE.Group();
+  private zoneFills: Record<string, THREE.Mesh> = {};
+  private activityKey = '';
+
+  /**
+   * Draw an activity's targets: a parking bay (outline + heading arrow), waypoint rings (done, next,
+   * later), or the collision monitor's zones about COCO (stop circle, slow and limit squares), with the
+   * zone the scan is in filled. Markers only: nothing here feeds the model.
+   */
+  setActivity(a: { bay?: { x: number; y: number; heading: number; length: number; width: number }; points?: [number, number][]; next?: number;
+    zones?: { stop: number; slow: number; limit: number }; zone?: string; done?: boolean } | null) {
+    const key = JSON.stringify(a ? { b: a.bay, p: a.points, n: a.next, z: !!a.zones, d: a.done } : null);
+    if (key !== this.activityKey) {
+      this.activityKey = key;
+      for (const c of [...this.activityGroup.children]) { this.activityGroup.remove(c); disposeTree(c); }
+      if (a?.bay) {
+        const b = a.bay, hl = b.length / 2, hw = b.width / 2;
+        const g = new THREE.Group();
+        const col = a.done ? 0x34d399 : 0xff7a1a;
+        const outline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[hl, hw], [hl, -hw], [-hl, -hw], [-hl, hw]].map(([x, y]) => new THREE.Vector3(x, y, 0.025))),
+          new THREE.LineBasicMaterial({ color: col }));
+        const fill = new THREE.Mesh(new THREE.PlaneGeometry(b.length, b.width).translate(0, 0, 0.02), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, depthWrite: false }));
+        const arrow = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(hl * 0.8, 0), new THREE.Vector2(hl * 0.15, hw * 0.55), new THREE.Vector2(hl * 0.15, -hw * 0.55)])).translate(0, 0, 0.03),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.6),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
+        g.add(outline, fill, arrow, beacon);
+        g.position.set(b.x, b.y, 0); g.rotation.z = b.heading;
+        this.activityGroup.add(g);
+      }
+      if (a?.points) a.points.forEach(([x, y], k) => {
+        const state = k < (a.next ?? 0) ? 'done' : k === (a.next ?? 0) ? 'next' : 'later';
+        const col = state === 'done' ? 0x34d399 : state === 'next' ? 0xff7a1a : 0xe2e8f0;
+        const g = new THREE.Group();
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.3, state === 'next' ? 0.03 : 0.018, 8, 40).translate(0, 0, 0.03),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: state === 'later' ? 0.55 : 0.95, depthWrite: false })));
+        if (state === 'next') g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.0, 32, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })));
+        // the ring's number, as dots on its edge (1..5): readable without text
+        for (let d = 0; d <= k; d++) g.add(new THREE.Mesh(new THREE.CircleGeometry(0.035, 12).translate(-0.12 + d * 0.06, -0.42, 0.03), new THREE.MeshBasicMaterial({ color: col })));
+        g.position.set(x, y, 0);
+        this.activityGroup.add(g);
+      });
+      for (const c of [...this.zoneGroup.children]) { this.zoneGroup.remove(c); disposeTree(c); }
+      this.zoneFills = {};
+      if (a?.zones) {
+        const z = a.zones;
+        const shapes: [string, number, THREE.Vector3[], THREE.BufferGeometry][] = [
+          ['limit', 0xfacc15, [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, y]) => new THREE.Vector3(x * z.limit, y * z.limit, 0.03)), new THREE.PlaneGeometry(2 * z.limit, 2 * z.limit)],
+          ['slow', 0xf59e0b, [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, y]) => new THREE.Vector3(x * z.slow, y * z.slow, 0.035)), new THREE.PlaneGeometry(2 * z.slow, 2 * z.slow)],
+          ['stop', 0xef4444, Array.from({ length: 40 }, (_, k) => new THREE.Vector3(z.stop * Math.cos(k * Math.PI / 20), z.stop * Math.sin(k * Math.PI / 20), 0.04)), new THREE.CircleGeometry(z.stop, 40)],
+        ];
+        for (const [id, col, pts, geo] of shapes) {
+          this.zoneGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col })));
+          const fill = new THREE.Mesh(geo.translate(0, 0, 0.02), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.22, depthWrite: false }));
+          fill.visible = false;
+          this.zoneFills[id] = fill;
+          this.zoneGroup.add(fill);
+        }
+      }
+      this.zoneGroup.visible = !!a?.zones;
+    }
+    for (const [id, m] of Object.entries(this.zoneFills)) m.visible = a?.zone === id;
   }
 
   get contextLost() { return this.lostContext; }
