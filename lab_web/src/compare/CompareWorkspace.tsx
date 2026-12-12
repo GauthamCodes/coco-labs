@@ -14,6 +14,8 @@ import './compare.css';
 import '../game/fonts.css';
 import '../game/skin.css';
 import { Tours, type TourPreset } from './Tours';
+import { PathCaption } from '../learn/PathCaption';
+import '../learn/algorithms.css';
 import { asCompareSide, C_FAMILY, experimentFromCompare, fragmentSpec, lockstep, runsLike, scenarioSpec, WORLD_NAME, WORLD_PARAM, worldIdOf, type Source } from './experiment_mode';
 import { META, type ExperimentSpec } from '../workbench/spec';
 import { experimentLink } from '../workbench/links';
@@ -60,7 +62,8 @@ export function CompareWorkspace() {
   const [cursor, setCursor] = useState(0), [playing, setPlaying] = useState(false);
   const [hover, setHover] = useState<[number, number] | null>(null);
   const controlsToggle = useRef<HTMLButtonElement>(null);
-  const [controls, setControls] = useState(new URLSearchParams(location.search).has('tour'));
+  // V6.4: opened from the Learners' path on a phone, the step caption leads; the controls sheet (which would cover it) starts closed
+  const [controls, setControls] = useState(() => { const q = new URLSearchParams(location.search); return q.has('tour') && !(q.has('path') && window.innerWidth <= 700); });
   const [tours, setTours] = useState(new URLSearchParams(location.search).has('tour'));
   const [preset, setPreset] = useState<TourPreset>(); const appliedPreset = useRef('');
   const worldId = worldIdOf(urlWorld());
@@ -222,6 +225,7 @@ export function CompareWorkspace() {
         <p style={{ margin: 0 }}>The comparison still runs: its results are listed with each pane, and every control works (goals can be typed in the controls).</p>
         <WebGLHelp />
       </div>}><WorldStage kind="compare" data={shown} perspective={perspective} onHover={setHover} onGoal={(x, y) => { if (!busy) { setGoal([x, y]); run(names, params, [x, y]); } }} /></StageBoundary>
+      <PathCaption />
       <div className={`compare-labels panes-${names.length}`}>{names.map((name, i) => <div key={i}><strong>{KEYS[i]} · {LABELS[name] ?? name}</strong><span>MODEL · kinematic</span></div>)}</div>
       <div className="compare-toolbar"><button onClick={() => setPerspective(!perspective)}>{perspective ? 'Top down' : '3D view'}</button><button disabled={family !== 'global'} onClick={() => setDifference(!difference)} aria-pressed={difference}>A/B difference</button><button ref={controlsToggle} className="compare-controls-toggle" onClick={() => setControls(!controls)} aria-expanded={controls}>Controls</button></div>
       <output className={`compare-hover ${hover ? 'has-cell' : 'is-hint'}`}>{hover && data?.costs ? `Cell ${hover.join(', ')} · ${layer} cost ${data.costs[layer][hover[0] * data.world.width + hover[1]]}` : 'Hover a cell for its cost · or focus/edit goal coordinates · click for the shared goal'}</output>

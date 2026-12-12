@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import stories from '../../tours/stories.json';
 import { LearnApp, evidenceHref } from '../learn/LearnApp';
+import { lessonPreset } from './presets';
 export interface TourPreset { id: string; family: 'global' | 'control' | 'localise'; names: string[]; radius?: number; lens?: string }
 export function Tours({ onPreset }: { onPreset: (preset: TourPreset) => void }) {
   const [story, setStory] = useState(() => new URLSearchParams(location.search).get('tour') ?? '');
@@ -14,7 +15,7 @@ export function Tours({ onPreset }: { onPreset: (preset: TourPreset) => void }) 
     <h2>Guided tours</h2>
     {selected ? <article data-testid="story-tour"><button onClick={() => go('')}>All tours</button><h3>{selected.title}</h3>{selected.claims.map((claim, i) => <p key={i}>{claim.text} {claim.evidence.map(ref => <a key={ref} className="cite" href={evidenceHref(ref)}>{ref}</a>)}</p>)}</article> : <>
       <h3>From the recorded Stack</h3><ul>{stories.map(item => <li key={item.id}><button onClick={() => go(item.id)}>{item.title}</button></li>)}</ul>
-      <LearnApp embedded onPreset={(id, lens) => onPreset({ id, lens, family: lens === 'move' ? 'control' : lens === 'localise' ? 'localise' : 'global', names: lens === 'move' ? ['dwa', 'rpp'] : lens === 'localise' ? ['mcl', 'mcl_augmented'] : id === 'world-changes' ? ['astar', 'dstar_lite'] : ['astar', 'dijkstra'] })} />
+      <LearnApp embedded onPreset={(id, lens) => onPreset({ id, lens, ...lessonPreset(id, lens) })} />
     </>}
   </section>;
 }

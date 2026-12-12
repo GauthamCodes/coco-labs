@@ -1,0 +1,82 @@
+{
+ "site": "http://localhost:4719/coco-labs/",
+ "profile": "desktop",
+ "device": "desktop 1440 x 900",
+ "gpu": "nvidia",
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "when": "2026-12-12T12:07:43.828Z",
+ "learn_link": "/coco-labs/?view=algorithms",
+ "path": {
+  "steps": [
+   "planner",
+   "controller",
+   "parameter",
+   "localiser"
+  ],
+  "try_real_disabled": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "overflow": false
+ },
+ "steps": {
+  "planner": {
+   "url": "http://localhost:4719/coco-labs/?view=compare&tour=find-a-path&path=planner",
+   "caption": "Both search the same costmap from the same start to the same goal. Dijkstra grows its search evenly in every direction until it reaches the goal. A* adds a guess of the distance still to go, so it searches towards the goal first. The path can come out the same while the work done is very different.",
+   "labels": [
+    "A · A*",
+    "B · Dijkstra"
+   ],
+   "results": "A · A*\n1362 expansions\n4.00 m planned path\nCost 80.04\n0.25 m minimum clearance\n33.1 ms · This device · Linux x86_64 · search + trace\nfound\nB · DIJKSTRA\n13317 expansions\n4.00 m planned path\nCost 80.04\n0.25 m minimum clearance\n230.8 ms · This device · Linux x86_64 · search + trace\nfound",
+   "next": "/coco-labs/?view=compare&tour=avoid-things&path=controller",
+   "next_reached": "controller"
+  },
+  "controller": {
+   "url": "http://localhost:4719/coco-labs/?view=compare&tour=avoid-things&path=controller",
+   "caption": "The global path is the same line; the controller turns it into wheel speeds many times a second. A DWA-style sampler tries many short arcs and scores each one for clearance, progress and heading. Pure pursuit steers towards a point a fixed distance ahead on the path. Near obstacles and in tight turns they choose differently.",
+   "labels": [
+    "A · DWA-style sampler",
+    "B · Pure pursuit"
+   ],
+   "results": "A · DWA-STYLE SAMPLER\n— expansions\n1.59 m travelled (truth)\nCost —\n0.25 m minimum clearance\n3673.3 ms · This device · Linux x86_64 · model window\nwindow_incomplete\nB · PURE PURSUIT\n— expansions\n1.60 m travelled (truth)\nCost —\n0.20 m minimum clearance\n1283.1 ms · This device · Linux x86_64 · model window\nwindow_incomplete",
+   "next": "/coco-labs/?view=compare&tour=find-a-path&path=parameter",
+   "next_reached": "parameter"
+  },
+  "parameter": {
+   "url": "http://localhost:4719/coco-labs/?view=compare&tour=find-a-path&path=parameter",
+   "caption": "Two numbers shape the costmap. The robot radius marks where the robot cannot fit at all: if that band closes a gap, no planner can use it. The inflation radius only adds cost: it spreads a penalty further out from every wall, so the planner weighs a shorter route against staying in cheaper cells. Open the controls and move \"Inflation radius\": the map, start and goal stay the same. The path, its cost and the work done change, but not always in the direction you expect, so check the numbers under each robot.",
+   "labels": [
+    "A · A*",
+    "B · Dijkstra"
+   ],
+   "results": "A · A*\n1362 expansions\n4.00 m planned path\nCost 80.04\n0.25 m minimum clearance\n32.0 ms · This device · Linux x86_64 · search + trace\nfound\nB · DIJKSTRA\n13317 expansions\n4.00 m planned path\nCost 80.04\n0.25 m minimum clearance\n230.9 ms · This device · Linux x86_64 · search + trace\nfound",
+   "next": "/coco-labs/?view=compare&tour=where-it-is&path=localiser",
+   "inflation_after": "Inflation radius · 1.20 m",
+   "results_after": "A · A*\n1858 expansions\n3.97 m planned path\nCost 83.74\n0.24 m minimum clearance\n44.1 ms · This device · Linux x86_64 · search + trace\nfound\nB · DIJKSTRA\n14108 expansions\n3.97 m planned path\nCost 83.74\n0.24 m minimum clearance\n245.2 ms · This device · Linux x86_64 · search + trace\nfound",
+   "results_changed": true,
+   "next_reached": "localiser"
+  },
+  "localiser": {
+   "url": "http://localhost:4719/coco-labs/?view=compare&tour=where-it-is&path=localiser",
+   "caption": "Both are particle filters (MCL): many guesses of where the robot is, and the ones that match the scan survive. The second one also injects a few fresh random guesses when the scan stops matching, so it can find the robot again after losing it; the first can only refine the guesses it already has.",
+   "labels": [
+    "A · MCL · no injection",
+    "B · MCL · injection"
+   ],
+   "results": "A · MCL · NO INJECTION\n— expansions\n0.40 m travelled (truth)\nCost —\n0.30 m minimum clearance\n18671.7 ms · This device · Linux x86_64 · model window\nnot_localized\nB · MCL · INJECTION\n— expansions\n0.40 m travelled (truth)\nCost —\n0.30 m minimum clearance\n18105.3 ms · This device · Linux x86_64 · model window\nnot_localized",
+   "next": null
+  }
+ },
+ "shots": [
+  "desktop-01-path.png",
+  "desktop-02-compare-planner.png",
+  "desktop-03-compare-controller.png",
+  "desktop-04-compare-parameter.png",
+  "desktop-05-compare-parameter-inflation-1.2.png",
+  "desktop-06-compare-localiser.png"
+ ],
+ "errors": [],
+ "pass": true
+}

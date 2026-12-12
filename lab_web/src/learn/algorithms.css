@@ -1,0 +1,22 @@
+/* V6.4 the Learners' path */
+.algo-path { max-width: 920px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left)); }
+.algo-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.algo-step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-lg, 12px); background: var(--panel); }
+.algo-step h2 { margin: 2px 0 6px; font-size: 1.2rem; }
+.algo-step-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: rgba(255,181,71,.15); color: var(--accent); }
+.algo-q { font-weight: 600; }
+.algo-vs { color: var(--muted); }
+.algo-actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 10px 0 8px; }
+.algo-actions a:not(.wb-primary), .algo-more a, .try-real a { color: var(--accent); }
+.try-real { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: .9rem; }
+.try-real button:disabled { min-height: 36px; padding: 4px 12px; border-radius: var(--radius-sm, 6px); border: 1px dashed var(--line); background: none; color: var(--muted); }
+@media (max-width: 600px) { .algo-step { grid-template-columns: 1fr; } .algo-step-n { width: 32px; height: 32px; } .algo-actions .wb-primary { width: 100%; text-align: center; } }
+/* the step strip inside Compare */
+.compare-path { position: absolute; left: 12px; top: 12px; max-width: min(460px, calc(100% - 24px)); z-index: 4; background: rgba(10,16,22,.88); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .86rem; line-height: 1.45; backdrop-filter: blur(4px); }
+.compare-path-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.compare-path-head a, .compare-path-links a { color: var(--accent); }
+.compare-path-head button { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.compare-path p { margin: 6px 0 0; }
+.compare-path-watch { color: var(--muted); }
+/* on a phone the stage's toolbar sits at the top: the step strip goes below it, and starts folded */
+@media (max-width: 700px) { .compare-path { top: 64px; left: 8px; max-width: calc(100% - 16px); } }
