@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- sanitised for a hosted Gazebo spawn by COCO Lab's URDF Studio -->
+<robot name="evil">
+  <link name="base">
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.2 0.2 0.1"/>
+      </geometry>
+    </visual>
+  </link>
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="ok"/>
+  </gazebo>
+</robot>

@@ -70,7 +70,8 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 | Chakra Petch | game display (G1) | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/chakra-petch |
 | Inter | game UI (G1) | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/inter |
 | Lucide | icon set | 1.57.0 | ISC (retained Feather MIT notice included) | https://lucide.dev |
-| CodeMirror 6 | Algorithm Studio editor (R2) | @codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8 | MIT | https://codemirror.net |
+| CodeMirror 6 | Algorithm Studio editor (R2) | @codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8 | MIT | https://codemirror.net |
+| urdf-loader | URDF Studio: builds the 3D robot from URDF (V6.3) | 0.13.1 | Apache-2.0 | https://github.com/gkjohnson/urdf-loaders |
 | COCO Lab app icon | installable app | 1.0 | Apache-2.0 | lab_web/public/icons/coco.svg (original repository artwork) |
 
 **Outfit**
@@ -108,8 +109,13 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 
 **CodeMirror 6**
 
-- complete distributed CodeMirror 6 JavaScript (15 packages): `8f33675331d09aff3ceb17e3b1f14bc976a97487d6fd63564f133185e6463dca`
-- Licence checksum: `581985132923024b66d23a0e2414c27b28e4c64fa8d0409f4a4c16260e96a978`
+- complete distributed CodeMirror 6 JavaScript (17 packages): `5f7fd4d1af5f29ea2903290bd542ba74a62d48ef45140271c5a1594bbc00e762`
+- Licence checksum: `de1eaa6d31da726f8a0105b47a2a0203c8ca89a601d2cc88387ae79f7a996f91`
+
+**urdf-loader**
+
+- urdf-loader src JavaScript: `725cebc4d2b3b1c9f536a5b2c304a632f5f380d478b46b58b67bc30202bc47ab`
+- Licence checksum: `05182b705e0d40f8a0ee7033488ea676c0d8c680656fd80a05dbda6f9cc37301`
 
 **COCO Lab app icon**
 

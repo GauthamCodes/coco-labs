@@ -62,7 +62,7 @@ async function display() {
     }
     const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', help: 'Help and glossary', privacy: 'Privacy', licences: 'Licences and credits', about: 'About', compare: 'Compare',
       workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
-      casefiles: 'Recordings', play: 'Play', live: 'Live Stack', status: 'Real ROS 2 sessions: status' };
+      casefiles: 'Recordings', play: 'Play', live: 'Live Stack', status: 'Real ROS 2 sessions: status', urdf: 'URDF Studio' };
     const currentPage = publicPageFor(location.pathname);
     const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
       ? currentPage.title
@@ -104,6 +104,7 @@ async function display() {
       }
       case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }
       case 'status': { const { HostedStatusPage } = await import('./shell/HostedStatus'); node = <HostedStatusPage />; break; }
+      case 'urdf': { const { UrdfStudio } = await import('./urdf/UrdfStudio'); node = <UrdfStudio />; break; }
     }
   }
   if (ownGeneration === generation) render(node, footer);

@@ -10,10 +10,23 @@ const repo = join(web, '..');
 const output = join(repo, 'docs/v2/DESIGN_ASSETS.json');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const walk = (path) => readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en')).flatMap((entry) => entry.isDirectory() ? walk(join(path, entry.name)) : [join(path, entry.name)]);
-/** R2.2: CodeMirror 6 as shipped (lab_web/src/studio/editor.ts imports these; the rest come with them). */
-export const CODEMIRROR = ['@codemirror/autocomplete', '@codemirror/commands', '@codemirror/lang-python', '@codemirror/language',
+/** R2.2: CodeMirror 6 as shipped (lab_web/src/studio/editor.ts imports these; the rest come with them).
+ *  V6.3: the URDF Studio's XML editor adds @codemirror/lang-xml and @lezer/xml (lab_web/src/urdf/xmlEditor.ts). */
+export const CODEMIRROR = ['@codemirror/autocomplete', '@codemirror/commands', '@codemirror/lang-python', '@codemirror/lang-xml', '@codemirror/language',
   '@codemirror/lint', '@codemirror/state', '@codemirror/streamparser', '@codemirror/view', '@lezer/common', '@lezer/highlight',
-  '@lezer/lr', '@lezer/python', 'crelt', 'style-mod', 'w3c-keyname'];
+  '@lezer/lr', '@lezer/python', '@lezer/xml', 'crelt', 'style-mod', 'w3c-keyname'];
+/** V6.3: urdf-loader (Apache-2.0, declared in its package.json; the package ships no LICENSE file). */
+export function urdfLoaderLicence() {
+  const pkg = JSON.parse(readFileSync(join(web, 'node_modules/urdf-loader/package.json')));
+  if (pkg.license !== 'Apache-2.0') throw new Error('Expected Apache-2.0 urdf-loader');
+  // the copyright notice exactly as the package's README states it (Apache-2.0 requires keeping it)
+  const readme = readFileSync(join(web, 'node_modules/urdf-loader/README.md'), 'utf8');
+  const notice = readme.slice(readme.indexOf('Copyright ©'), readme.indexOf('written permission.') + 'written permission.'.length);
+  if (!notice.startsWith('Copyright ©')) throw new Error('urdf-loader README notice not found');
+  return `urdf-loader ${pkg.version} (https://github.com/gkjohnson/urdf-loaders)\n` +
+    'Licensed under the Apache License, Version 2.0, as declared in its package.json and README (the npm package ships no LICENSE file).\n\n' +
+    notice + '\n\nThe full licence text follows.\n\n----------------------------------------\n\n' + readFileSync(join(repo, 'LICENSE'), 'utf8');
+}
 /** Each package's version, licence and npm integrity, and one licence file holding every LICENSE. */
 export function codemirror() {
   const lock = JSON.parse(readFileSync(join(web, 'package-lock.json')));
@@ -72,8 +85,20 @@ export function designManifest() {
   assets.push({ name: 'CodeMirror 6', kind: 'code editor', role: 'Algorithm Studio editor (R2)',
     version: cm.packages.map((p) => `${p.package}@${p.version}`).join(', '), licence: 'MIT', source: 'https://codemirror.net',
     packages: cm.packages, checksum_method: 'sha256 of sorted shipped JavaScript paths (from lab_web) and bytes, NUL-separated, package by package',
-    checksum_label: 'complete distributed CodeMirror 6 JavaScript (15 packages)', sha256: cmDigest.digest('hex'), source_files: cmFiles,
+    checksum_label: `complete distributed CodeMirror 6 JavaScript (${CODEMIRROR.length} packages)`, sha256: cmDigest.digest('hex'), source_files: cmFiles,
     licence_path: 'lab_web/public/licenses/codemirror.txt', licence_sha256: sha(cm.licence) });
+  // V6.3: the URDF Studio's 3D builder
+  {
+    const r = join(web, 'node_modules/urdf-loader');
+    const pkg = JSON.parse(readFileSync(join(r, 'package.json')));
+    const files = walk(join(r, 'src')).filter((f) => /\.js$/.test(f));
+    const d = createHash('sha256');
+    for (const path of files) { d.update(relative(web, path) + '\0'); d.update(readFileSync(path)); d.update('\0'); }
+    assets.push({ name: 'urdf-loader', kind: 'library', role: 'URDF Studio: builds the 3D robot from URDF (V6.3)', npm_package: 'urdf-loader', version: pkg.version,
+      licence: pkg.license, source: 'https://github.com/gkjohnson/urdf-loaders', npm_integrity: lock.packages['node_modules/urdf-loader'].integrity,
+      checksum_method: 'sha256 of sorted src/*.js paths (from lab_web) and bytes, NUL-separated', checksum_label: 'urdf-loader src JavaScript', sha256: d.digest('hex'), source_files: files.length,
+      licence_path: 'lab_web/public/licenses/urdf-loader.txt', licence_sha256: sha(urdfLoaderLicence()) });
+  }
   assets.push({name:'COCO Lab app icon',kind:'original icon',role:'installable app',version:'1.0',licence:'Apache-2.0',source:'lab_web/public/icons/coco.svg (original repository artwork)',files:['coco.svg','coco-192.png','coco-512.png'].map(name=>{const b=readFileSync(join(web,'public/icons',name));return {path:'lab_web/public/icons/'+name,bytes:b.length,sha256:sha(b)}}),licence_path:'LICENSE',licence_sha256:sha(readFileSync(join(repo,'LICENSE')))});
   return { schema: 'lab_web.design_assets', version: '1.0', hosting: 'local Vite content-hashed font assets; no font CDN or third-party script', assets };
 }
@@ -95,6 +120,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(output, text);
     for (const asset of manifest.assets) if(asset.package) writeFileSync(join(repo, asset.licence_path), readFileSync(join(web, 'node_modules', asset.package, 'LICENSE')));
     writeFileSync(join(web, 'public/licenses/codemirror.txt'), codemirror().licence);
+    writeFileSync(join(web, 'public/licenses/urdf-loader.txt'), urdfLoaderLicence());
   }
   console.log('Verified licence/source/checksums: ' + manifest.assets.map((asset) => asset.name).join(', '));
 }

@@ -14,7 +14,7 @@ import { openSettings } from '../shell/settings_events';
 import '../shell/shell.css';
 const BASE = import.meta.env.BASE_URL;
 
-export type ModeId = 'learn' | 'play' | 'sandbox' | 'casefiles' | 'compare' | 'research' | 'workbench' | 'about' | 'concepts' | 'connect' | 'home';
+export type ModeId = 'learn' | 'play' | 'sandbox' | 'casefiles' | 'compare' | 'research' | 'workbench' | 'about' | 'concepts' | 'connect' | 'home' | 'urdf';
 // V3 (re-audit R-P0-2): LIVE and REMOTE for the Live Stack page (additive)
 export type Evidence = 'MODEL' | 'STACK' | 'LIVE' | 'REMOTE';
 
@@ -22,6 +22,7 @@ export const MODES: { id: ModeId; label: string; href: string }[] = [
   { id: 'play', label: 'Play', href: '?view=play' },
   { id: 'concepts', label: 'Explore concepts', href: '?view=concepts' },
   { id: 'learn', label: 'Learn', href: '?view=learn' },
+  { id: 'urdf', label: 'URDF Studio', href: '?view=urdf' },
   { id: 'workbench', label: 'Research', href: '?view=workbench' },
   { id: 'connect', label: 'Connect ROS 2', href: '?view=live' },
 ];
@@ -45,7 +46,7 @@ export function EvidenceBadge({ evidence }: { evidence: Evidence }) {
 export function ModeNav({ current, evidence }: { current: ModeId; evidence?: Evidence }) {
   const mode = current === 'sandbox' ? 'play'
     : current === 'casefiles' || current === 'research' || current === 'compare' ? 'workbench' : current;
-  const helpArea: HelpArea = mode === 'workbench' ? 'research' : mode;
+  const helpArea: HelpArea = mode === 'workbench' ? 'research' : mode === 'urdf' ? 'learn' : mode;
   return (
     <header className="mode-head" data-testid="mode-head">
       <a className="brand" href={BASE}>COCO Lab</a>

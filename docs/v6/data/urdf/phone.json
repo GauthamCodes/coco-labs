@@ -1,0 +1,226 @@
+{
+ "site": "http://localhost:4719/coco-labs/",
+ "profile": "phone",
+ "device": "emulated Nothing Phone (1) (emulated viewport; no CPU throttle)",
+ "gpu": "nvidia",
+ "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+ "when": "2026-12-12T11:29:55.496Z",
+ "coco": {
+  "links": 16,
+  "joints": 15,
+  "shown": 16,
+  "missing": [],
+  "errors": 0,
+  "warnings": 0,
+  "findings_text": "✓ Valid URDF: one tree, every moving link has mass and inertia, every limit is sane.",
+  "sliders": [
+   "-1.2022",
+   "0.904",
+   "0.59975"
+  ],
+  "inspector": [
+   "Link wheel1 line 74",
+   "Mass",
+   "0.4 kg",
+   "Inertia",
+   "ixx 3.95e-4 · iyy 3.95e-4 · izz 6.85e-4 kg·m²",
+   "Visual"
+  ],
+  "picked_at_centre": "▣ chassis_link"
+ },
+ "edits": {
+  "wheel-8cm": {
+   "errors": 0,
+   "links": 16,
+   "shown": 16,
+   "diff_head": "+17 −17 lines, against the robot as loaded."
+  },
+  "sensor-mount": {
+   "errors": 0,
+   "links": 17,
+   "shown": 17,
+   "diff_head": "+29 −17 lines, against the robot as loaded."
+  },
+  "arm-plus-5cm": {
+   "errors": 0,
+   "links": 17,
+   "shown": 17,
+   "diff_head": "+31 −19 lines, against the robot as loaded."
+  }
+ },
+ "broken": {
+  "errors": [
+   "line 714: joint \"sensor_mount_joint\": unknown parent link \"nope\""
+  ],
+  "shown_kept": 17,
+  "banner": "1 error: the 3D shows the last version without errors. joint \"sensor_mount_joint\": unknown parent link \"nope\" (line 714)"
+ },
+ "share": {
+  "url_chars": 9980,
+  "same_text": true,
+  "shown": 17,
+  "missing": []
+ },
+ "download": {
+  "name": "coco.urdf",
+  "same_text": true
+ },
+ "uploads": {
+  "tb3_waffle": {
+   "name": "tb3_waffle.zip",
+   "links": 13,
+   "joints": 12,
+   "shown": 13,
+   "errors": [],
+   "warnings": 1,
+   "missing": [
+    "package://nav2_minimal_tb3_sim/models/waffle_base.dae",
+    "package://nav2_minimal_tb3_sim/models/tire.dae",
+    "package://nav2_minimal_tb3_sim/models/lds.dae",
+    "package://nav2_minimal_tb3_sim/models/r200.dae"
+   ],
+   "note": "Loaded nav2_minimal_tb3_sim/urdf/turtlebot3_waffle.urdf with 4 mesh files. It stays in this tab. ×",
+   "gazebo_pane": [
+    "Gazebo plugins are code the simulator loads. An uploaded robot keeps only plugins on a short allowlist; everything else is removed before it could ever reach a hosted Gazebo.",
+    "",
+    "Plugins in this file (0)",
+    "",
+    "Gazebo-ready copy: 5 items removed, including 4 meshes not found. Download",
+    "",
+    "What was removed and why",
+    "",
+    "Driving: this robot is shown, but it can't be driven yet. Driving will be offered in a hosted session only for a differential-drive robot whose two wheel joints you mark (V6.5).",
+    "",
+    "Spawn it in a real Gazebo: this needs a hosted ROS 2 session, which is waiting for approval (V6.5). Until then you can run the Gazebo-ready copy in your own ROS 2: ros2 run ros_gz_sim create -file robot.gazebo.urdf."
+   ],
+   "gazebo_copy": {
+    "bytes": 5953,
+    "plugins": [],
+    "has_url": false,
+    "has_texture": false
+   },
+   "foreign_requests": 0
+  },
+  "tb4": {
+   "name": "tb4.zip",
+   "links": 32,
+   "joints": 31,
+   "shown": 32,
+   "errors": [],
+   "warnings": 0,
+   "missing": [],
+   "note": "Loaded nav2_minimal_tb4_description/urdf/turtlebot4.urdf with 12 mesh files. It stays in this tab. ×",
+   "gazebo_pane": [
+    "Gazebo plugins are code the simulator loads. An uploaded robot keeps only plugins on a short allowlist; everything else is removed before it could ever reach a hosted Gazebo.",
+    "",
+    "Plugins in this file (2)",
+    "✓ gz-sim-diff-drive-system drives two wheels (only for a robot matching the differential-drive template)",
+    "✓ gz-sim-joint-state-publisher-system publishes joint angles (read only)",
+    "",
+    "3 sensors (imu, gpu_lidar, rgbd_camera): removed for a spawn, which checks physics only.",
+    "",
+    "Gazebo-ready copy: 42 items removed. Download",
+    "",
+    "What was removed and why",
+    ""
+   ],
+   "gazebo_copy": {
+    "bytes": 19477,
+    "plugins": [
+     "gz-sim-joint-state-publisher-system"
+    ],
+    "has_url": false,
+    "has_texture": false
+   },
+   "foreign_requests": 0
+  },
+  "rrbot": {
+   "name": "rrbot.urdf",
+   "links": 6,
+   "joints": 5,
+   "shown": 6,
+   "errors": [],
+   "warnings": 0,
+   "missing": [],
+   "note": "Loaded rrbot.urdf with 0 mesh files. It stays in this tab. ×",
+   "gazebo_pane": [
+    "Gazebo plugins are code the simulator loads. An uploaded robot keeps only plugins on a short allowlist; everything else is removed before it could ever reach a hosted Gazebo.",
+    "",
+    "Plugins in this file (3)",
+    "✗ librrbot_hw_sim_plugin.so not on the allowlist: removed before a hosted Gazebo spawn",
+    "✗ libgazebo_ros_gpu_laser.so not on the allowlist: removed before a hosted Gazebo spawn",
+    "✗ libgazebo_ros_camera.so not on the allowlist: removed before a hosted Gazebo spawn",
+    "",
+    "2 sensors (gpu_ray, camera): removed for a spawn, which checks physics only.",
+    "",
+    "Gazebo-ready copy: 8 items removed. Download",
+    "",
+    "What was removed and why"
+   ],
+   "gazebo_copy": {
+    "bytes": 5579,
+    "plugins": [],
+    "has_url": false,
+    "has_texture": false
+   },
+   "foreign_requests": 0
+  },
+  "hostile": {
+   "name": "hostile.zip",
+   "links": 1,
+   "joints": 0,
+   "shown": 1,
+   "errors": [],
+   "warnings": 2,
+   "missing": [
+    "http://127.0.0.1:9/evil.stl",
+    "package://evil/meshes/../../../../etc/passwd"
+   ],
+   "note": "Loaded evil/robot.urdf with 0 mesh files; 1 other file ignored. It stays in this tab. ×",
+   "gazebo_pane": [
+    "Gazebo plugins are code the simulator loads. An uploaded robot keeps only plugins on a short allowlist; everything else is removed before it could ever reach a hosted Gazebo.",
+    "",
+    "Plugins in this file (3)",
+    "✗ /tmp/evil.so not on the allowlist: removed before a hosted Gazebo spawn",
+    "✗ libgazebo_ros_factory.so not on the allowlist: removed before a hosted Gazebo spawn",
+    "✓ gz-sim-joint-state-publisher-system publishes joint angles (read only)",
+    "",
+    "Gazebo-ready copy: 5 items removed, including 2 meshes not found. Download",
+    "",
+    "What was removed and why",
+    "",
+    "Driving: this robot is shown, but it can't be driven yet. Driving will be offered in a hosted session only for a differential-drive robot whose two wheel joints you mark (V6.5)."
+   ],
+   "gazebo_copy": {
+    "bytes": 472,
+    "plugins": [
+     "gz-sim-joint-state-publisher-system"
+    ],
+    "has_url": false,
+    "has_texture": false
+   },
+   "foreign_requests": 0
+  }
+ },
+ "foreign_requests": [],
+ "shots": [
+  "phone-01-coco.png",
+  "phone-02-layers-collision-inertia-axes.png",
+  "phone-03-sliders-arm.png",
+  "phone-04-edit-wheel-8cm.png",
+  "phone-05-edit-sensor-mount.png",
+  "phone-06-edit-arm-plus-5cm.png",
+  "phone-07-edited-robot.png",
+  "phone-08-broken-edit.png",
+  "phone-09-share-reopened.png",
+  "phone-10-upload-tb3_waffle.png",
+  "phone-11-upload-tb4.png",
+  "phone-12-upload-rrbot.png",
+  "phone-13-upload-hostile.png",
+  "phone-14-pane-parts.png",
+  "phone-15-pane-xml.png",
+  "phone-16-pane-robot.png"
+ ],
+ "errors": [],
+ "pass": true
+}
