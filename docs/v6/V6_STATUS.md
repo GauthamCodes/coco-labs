@@ -23,7 +23,7 @@ docs/STATUS.md.
 | V6.2 Simplified Play and challenges | **done: merged #87, live** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
 | V6.3 URDF Studio (view, edit, import) | **done: merged #88, live** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
 | V6.4 Algorithms path for Learners | **done: merged #89, live; path check passes on the live site** | `docs/v6/data/algorithms/`, `docs/v6/data/live/algorithms-desktop.json` |
-| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **host deployed (Malaysia West D4s_v4), security 15/15 on the VM, READY ~61 s, RTF 0.81 accepted by Gautham 2026-12-13; on demand (off unless opened, idle 20 min → off); site points at it** | `docs/v6/data/hosting/vm/README.md` |
+| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **LIVE on the website (#94, 2026-12-13): from the live site a visitor reaches LIVE · ROS 2 in Gazebo in ~69 s and drives (0.874 m in 2 s, stack telemetry); on demand, the host switched itself off 20 min after the last session**; URDF spawn not built | `docs/v6/data/hosting/live-e2e/README.md`, `docs/v6/data/hosting/vm/README.md` |
 | V6.6 Look and feel, persona journeys, v6.0.0 | **part 1 merged #91, live; journeys and portrait HUD pass on the live site**; further look and feel, hero and release wait | `docs/v6/data/journeys/`, `docs/v6/data/live/` |
 
 ## What exists (reuse before building)
@@ -217,6 +217,15 @@ Gautham said yes to the host, asked for `leadscan` to be stopped, and for the cr
   for pointing the site at the host, and no larger or faster size fits this subscription. So main still has
   `HOSTED_DEPLOYED` null; branch `v6/host-site` holds the one-line switch, tests updated.
 - **The VM is deallocated.** Metered 0.515 VM-hours by the broker (≈ 0.85 h actual, ≈ 0.18 USD).
+
+## Real ROS 2 from the website (2026-12-13)
+
+`docs/v6/data/hosting/live-e2e/README.md`: after #94 deployed, the host was opened, updated to main and verified again
+(15/15). From https://gauthamcodes.github.io/coco-labs/ Play reached **LIVE · ROS 2 in Gazebo in 69.3 s**, W for 2 s
+moved COCO **0.874 m** (the stack's telemetry), a second visitor was refused in words, Disconnect ended the session;
+20 minutes later the VM **deallocated itself** (idle close). One earlier run stalled at "waiting for COCO's pose"
+(unexplained, recorded). Fixed on the way: `deploy.sh open/close/update` only printed their commands; a switched-off
+host made the page wait for the TCP timeout (now 8 s).
 
 ## Gautham's decisions (2026-12-13)
 

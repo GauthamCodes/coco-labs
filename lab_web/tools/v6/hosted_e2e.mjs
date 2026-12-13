@@ -27,7 +27,14 @@ const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, service
 const p = await ctx.newPage();
 p.on('pageerror', (e) => rep.errors.push(String(e)));
 p.on('request', (r) => { const u = new URL(r.url()); if (isBroker(u)) rep.requests.push(`${r.method()} ${u.pathname}${u.search ? '?…' : ''}`); });
-p.on('websocket', (ws) => rep.requests.push(`WS ${new URL(ws.url()).pathname}`));
+let stackPose = null;   // the stack's own pose, from the gateway's telemetry (map frame)
+p.on('websocket', (ws) => {
+  rep.requests.push(`WS ${new URL(ws.url()).pathname}`);
+  ws.on('framereceived', (f) => {
+    if (typeof f.payload !== 'string' || !f.payload.includes('"telemetry"')) return;
+    try { const m = JSON.parse(f.payload); if (m.robot?.pose) stackPose = { x: m.robot.pose.x, y: m.robot.pose.y, frame: m.robot.frame }; } catch { /* not JSON */ }
+  });
+});
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await p.goto(`${site}?view=play&game=free&world=depot&live=hosted`);
 await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
@@ -46,14 +53,14 @@ while (Date.now() < deadline) {
 rep.chip = await chip();
 if (brokerHost && /LIVE/.test(rep.chip)) {
   // drive forward for 2 s; the pose is what the stack reports to the page (Play's own tick)
-  const pose = () => p.evaluate(() => { const t = window.__cocoGame?.tick; const r = t?.robot ?? t?.pose ?? t; return r && typeof r.x === 'number' ? { x: r.x, y: r.y } : null; });
+  // the stack's pose from the gateway's telemetry: what ROS 2 says, not the page's drawing
+  const pose = async () => stackPose && { ...stackPose };
   await p.waitForTimeout(3000);
-  await p.locator('body').click({ position: { x: 640, y: 650 } }).catch(() => {});
+  await p.locator('canvas').first().click({ position: { x: 300, y: 300 } }).catch(() => {});   // focus Play
   const p0 = await pose();
   await p.keyboard.down('KeyW'); await p.waitForTimeout(2000); await p.keyboard.up('KeyW'); await p.waitForTimeout(1500);
   const p1 = await pose();
-  rep.drive = { before: p0, after: p1, moved_m: p0 && p1 ? +Math.hypot(p1.x - p0.x, p1.y - p0.y).toFixed(3) : null,
-    tick_keys: await p.evaluate(() => Object.keys(window.__cocoGame?.tick ?? {}).slice(0, 20)) };
+  rep.drive = { held_s: 2, before: p0, after: p1, moved_m: p0 && p1 ? +Math.hypot(p1.x - p0.x, p1.y - p0.y).toFixed(3) : null };
 }
 await p.screenshot({ path: out.replace(/\.json$/, '-1.png'), timeout: 60000 }).catch((e) => rep.errors.push(`screenshot: ${e.message.split('\n')[0]}`));
 // a second visitor (same address): one session per visitor
@@ -67,6 +74,9 @@ await q.waitForFunction(() => /browser model/.test(document.querySelector('[data
 rep.second = await q.evaluate(() => document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? null);
 await q.screenshot({ path: out.replace(/\.json$/, '-2.png'), timeout: 60000 }).catch(() => {});
 // the first visitor leaves: the session ends at the broker
+// LIVE closes its sheet when it connects: open it again to reach Disconnect
+if (await p.locator('[data-testid="r5-live-disconnect"]').count() === 0) await p.locator('[data-testid="r5-live-button"]').click().catch(() => {});
+await p.waitForTimeout(500);
 const close = p.locator('[data-testid="r5-live-disconnect"]');
 if (await close.count()) await close.click();
 else await p.locator('[data-testid="v6-hosted-cancel"]').click().catch(() => {});

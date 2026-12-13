@@ -60,6 +60,22 @@ describe('V6.5 browser half: the hosted session client', () => {
     expect(await new HostedSession('https://h/', deps(down)).start(() => {})).toMatchObject({ kind: 'refused', code: 'offline' });
     expect(refusedWords('busy')).toBe("Real ROS 2 is busy; you're in the browser model. Try again in a few minutes.");
   });
+
+  it('a switched-off host (its address never answers) is reported within the first-answer limit, and Cancel still cancels', async () => {
+    // a deallocated VM's address drops packets: the request hangs until something aborts it
+    const silent = ((_u: string, init?: RequestInit) => new Promise((_res, rej) => {
+      init?.signal?.addEventListener('abort', () => rej(init.signal!.reason), { once: true });
+    })) as unknown as typeof fetch;
+    const t0 = Date.now();
+    const end = await new HostedSession('https://h/', { ...deps(silent), firstAnswerMs: 50 }).start(() => {});
+    expect(end).toMatchObject({ kind: 'refused', code: 'offline' });
+    expect((end as { words: string }).words).toMatch(/switched off .* on demand/);
+    expect(Date.now() - t0).toBeLessThan(2000);
+    const ac = new AbortController();
+    const p = new HostedSession('https://h/', { ...deps(silent), firstAnswerMs: 60_000 }).start(() => {}, ac.signal);
+    ac.abort();
+    await expect(p).rejects.toMatchObject({ name: 'AbortError' });
+  });
 });
 
 import { hostedConnectSrc, localHostedOverride } from '../site.config';

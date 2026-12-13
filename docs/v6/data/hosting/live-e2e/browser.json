@@ -1,0 +1,79 @@
+{
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "when": "2026-12-13T21:43:11.594Z",
+ "phases": [
+  {
+   "s": 6.7,
+   "words": "Checking that you are a person (a few seconds of work in this browser)…"
+  },
+  {
+   "s": 8,
+   "words": "Starting Gazebo and Nav2 for you…"
+  },
+  {
+   "s": 68,
+   "words": "Connecting…"
+  },
+  {
+   "s": 68.5,
+   "words": "connected to the bridge; waiting for COCO's pose"
+  }
+ ],
+ "requests": [
+  "GET /api/challenge",
+  "POST /api/sessions",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "WS /s/LWYr0gp_qQ6V/bridge",
+  "WS /s/LWYr0gp_qQ6V/ws",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "GET /api/sessions/LWYr0gp_qQ6V",
+  "DELETE /api/sessions/LWYr0gp_qQ6V"
+ ],
+ "second": "A session is already open from your network (one per address, so another tab or someone nearby has it); you're in the browser model.",
+ "errors": [],
+ "pass": true,
+ "live_chip_s": 69.3,
+ "chip": " LIVE · ROS 2 in Gazebo",
+ "drive": {
+  "held_s": 2,
+  "before": {
+   "x": 22.999999999999492,
+   "y": 5.99999999999989,
+   "frame": "map"
+  },
+  "after": {
+   "x": 23.874267322791326,
+   "y": 5.990412953011542,
+   "frame": "map"
+  },
+  "moved_m": 0.874
+ },
+ "ended_by_visitor": true
+}
