@@ -97,6 +97,11 @@ if (!csp.includes(`script-src 'self' 'wasm-unsafe-eval' ${pyodide};`)) failures.
 const remoteWs = siteConfig.match(/LIVE_REMOTE[^=]*= \{ ws: '(wss:\/\/[^/']+)[^']*' \}/)?.[1] ?? null;
 if (!remoteWs && !/LIVE_REMOTE[^=]*= null;/.test(siteConfig)) failures.push('LIVE_REMOTE is neither null nor { ws: \'wss://...\' }');
 const remoteHttps = remoteWs ? remoteWs.replace(/^wss:/, 'https:') : null;
+// V6.5: the hosted session broker adds exactly its own host, as https: (the API) and wss: (the proxied
+// sockets). Unset (null): neither.
+const hostedHttps = siteConfig.match(/HOSTED_DEPLOYED[^=]*= \{ base: '(https:\/\/[^/']+)' \};/)?.[1] ?? null;
+if (!hostedHttps && !/HOSTED_DEPLOYED[^=]*= null;/.test(siteConfig)) failures.push('HOSTED_DEPLOYED is neither null nor { base: \'https://host\' }');
+const hostedWss = hostedHttps ? hostedHttps.replace(/^https:/, 'wss:') : null;
 // M0 fix A.2: the Live tab asks a LOCAL stack's /healthz before opening its
 // socket, so LIVE_CONNECT_SRC_LOCAL may name loopback http: origins -- only
 // loopback, and only exactly those listed there.
@@ -107,11 +112,12 @@ for (const o of localHttp) {
   if (!/^http:\/\/(localhost|127\.0\.0\.1):\*$/.test(o)) failures.push(`LIVE_CONNECT_SRC_LOCAL names a non-loopback http origin: ${o}`);
   if (!csp.split(/[\s;]+/).includes(o)) failures.push(`CSP lacks the local probe origin ${o}`);
 }
-if ((csp.match(/https?:\/\//g) ?? []).length !== 2 + (remoteHttps ? 1 : 0) + localHttp.length) failures.push(`CSP names another origin: ${csp}`);
+if ((csp.match(/https?:\/\//g) ?? []).length !== 2 + (remoteHttps ? 1 : 0) + (hostedHttps ? 1 : 0) + localHttp.length) failures.push(`CSP names another origin: ${csp}`);
+if (hostedHttps && !csp.split(/[\s;]+/).includes(hostedHttps)) failures.push(`CSP lacks the hosted broker origin ${hostedHttps}`);
 if (remoteHttps && !csp.includes(` ${remoteHttps}`)) failures.push(`CSP lacks the remote probe origin ${remoteHttps}`);
 
 // 5 (Phase 2): the Live tab may open WebSockets ONLY to LIVE_CONNECT_SRC
-const live = liveListed.filter((o) => /^wss?:/.test(o)).concat(remoteWs ? [remoteWs] : []).sort();
+const live = liveListed.filter((o) => /^wss?:/.test(o)).concat(remoteWs ? [remoteWs] : [], hostedWss ? [hostedWss] : []).sort();
 const wsInCsp = (csp.match(/wss?:\/\/[^\s;]+/g) ?? []).sort();
 if (!live.length || JSON.stringify(wsInCsp) !== JSON.stringify(live)) {
   failures.push(`CSP WebSocket origins ${JSON.stringify(wsInCsp)} != LIVE_CONNECT_SRC ${JSON.stringify(live)}`);
@@ -157,6 +163,8 @@ for (const f of files) {
       // the configured remote session's probe origin, named in the CSP
       (f.endsWith('index.html') && publicMetadata.has(url)) ||
       (remoteHttps !== null && f.endsWith('index.html') && url.replace(/;$/, '') === remoteHttps) ||
+      // V6.5: the hosted broker's origin, in the CSP and as site.config's HOSTED_DEPLOYED base
+      (hostedHttps !== null && (f.endsWith('index.html') || /site\.config-[\w-]+\.js$/.test(f)) && url.replace(/;$/, '') === hostedHttps) ||
       // a local stack's /healthz origin, named in the CSP (checked above)
       (f.endsWith('index.html') && localHttp.includes(url.replace(/;$/, ''))) ||
       // R1.6: the Datasets tab's hyperlinks to each dataset's committed files; followed by a

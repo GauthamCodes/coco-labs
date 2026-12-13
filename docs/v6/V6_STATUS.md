@@ -23,7 +23,7 @@ docs/STATUS.md.
 | V6.2 Simplified Play and challenges | **done: merged #87, live** | `docs/v6/data/play/`, `lab_web/tools/v6/play_check.mjs` |
 | V6.3 URDF Studio (view, edit, import) | **done: merged #88, live** | `docs/v6/data/urdf/`, `lab_web/tools/v6/urdf_check.mjs` |
 | V6.4 Algorithms path for Learners | **done: merged #89, live; path check passes on the live site** | `docs/v6/data/algorithms/`, `docs/v6/data/live/algorithms-desktop.json` |
-| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **host deployed 2026-12-13 (Malaysia West, D4s_v4), security 15/15 on the VM, real session READY in ~61 s; RTF 0.81 < 0.9 target, so the site is NOT pointed at it** (decision for Gautham; VM deallocated) | `docs/v6/data/hosting/vm/README.md` |
+| V6.5 Deploy hosting (after approval), Try real ROS 2, URDF spawn, live measurements | **host deployed (Malaysia West D4s_v4), security 15/15 on the VM, READY ~61 s, RTF 0.81 accepted by Gautham 2026-12-13; on demand (off unless opened, idle 20 min → off); site points at it** | `docs/v6/data/hosting/vm/README.md` |
 | V6.6 Look and feel, persona journeys, v6.0.0 | **part 1 merged #91, live; journeys and portrait HUD pass on the live site**; further look and feel, hero and release wait | `docs/v6/data/journeys/`, `docs/v6/data/live/` |
 
 ## What exists (reuse before building)
@@ -218,15 +218,18 @@ Gautham said yes to the host, asked for `leadscan` to be stopped, and for the cr
   `HOSTED_DEPLOYED` null; branch `v6/host-site` holds the one-line switch, tests updated.
 - **The VM is deallocated.** Metered 0.515 VM-hours by the broker (≈ 0.85 h actual, ≈ 0.18 USD).
 
-## Waiting for Gautham
+## Gautham's decisions (2026-12-13)
 
-1. **RTF 0.81:** ship hosted sessions at 0.81 × real time (the simulation is correct, only ~19 % slower than the
-   clock; labelled as measured), or keep them off. If yes: merge `v6/host-site`, and decide open hours (the VM
-   starts only by hand: `az vm start -g coco-lab-v6 -n coco-session-host`).
-2. **Credit:** 11.83 USD left before `leadscan`'s remaining December charges. With both static IPs and disks, about
-   7–8 USD/month bills even with both VMs off: the credit runs out in January unless it is topped up or something is
-   deleted (`hosting/infra/deploy.sh destroy` removes all of V6's).
-3. Budget alert e-mail: may Azure have your address for the 80 %/100 % alert?
+1. **RTF 0.81 accepted**; "choose the method which consumes least": **on demand**. The VM is deallocated unless opened
+   (`hosting/infra/deploy.sh open --ssh-key ~/.ssh/coco_v6_ed25519.pub`); the broker deallocates it after 20 minutes
+   with no live or queued session (`idle_close_s`), the on-VM timer at 17:30 UTC, the budget guard at 7 USD. While it
+   is off the site says it is switched off (it runs on demand) and Play stays in the browser model. No auto-start
+   identity, no schedule: nothing more to pay for.
+2. **`leadscan` stopped for now:** VM deallocated. Its static IP (≈ 3.65 USD/month) still bills: deleting it was
+   refused by this session's permission check and needs Gautham's explicit go (data stays; the FQDN can be recreated).
+3. **Budget alerts created** (e-mail to Gautham, given to Azure only): `coco-lab-v6` 650 INR/month (7 USD) and
+   `whole-subscription` 1,115 INR/month (12 USD), at 80 % and 100 % of actual cost. Budgets are in the billing
+   currency (INR, 92.909 per USD).
 
 ## Live (2026-12-12)
 
