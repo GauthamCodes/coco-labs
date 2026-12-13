@@ -9,8 +9,8 @@ const base: BrokerStatus = { open: true, closed_reason: null, cap: 1, active: 0,
   wait_estimate_s: 60, next_slot_s: null, version: '1', utc: '2026-12-12T00:00:00Z' };
 
 describe('V6.1 hosted sessions status page', () => {
-  it('is not deployed until Gautham approves the hosting cost, and says so without fetching', () => {
-    expect(HOSTED_SESSIONS).toBeNull();
+  it('points at the approved host only, over https, and the unconfigured words stay honest', () => {
+    expect(HOSTED_SESSIONS).toEqual({ base: 'https://coco-ros2.malaysiawest.cloudapp.azure.com' });
     expect(headline({ kind: 'unconfigured' })).toMatch(/not running yet/);
   });
   it('says plainly whether a real session is free, busy or closed', () => {
