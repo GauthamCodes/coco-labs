@@ -56,7 +56,17 @@ export async function solvePow(challenge: string, bits: number, signal?: AbortSi
   }
 }
 
-export interface HostedDeps { fetch: typeof fetch; sleep(ms: number, signal?: AbortSignal): Promise<void>; solve: typeof solvePow }
+/** How long the first request may wait. A deallocated host's address does not answer at all (no refusal), so
+ *  without a limit the browser would wait for its own TCP timeout before saying the host is switched off. */
+export const FIRST_ANSWER_MS = 8000;
+/** The caller's signal (Cancel) and a timeout together; a timeout aborts with TimeoutError, not AbortError. */
+export function withTimeout(signal: AbortSignal | undefined, ms: number): AbortSignal {
+  const t = AbortSignal.timeout(ms);
+  if (!signal) return t;
+  const any = (AbortSignal as unknown as { any?: (s: AbortSignal[]) => AbortSignal }).any;
+  return any ? any([signal, t]) : t;
+}
+export interface HostedDeps { fetch: typeof fetch; sleep(ms: number, signal?: AbortSignal): Promise<void>; solve: typeof solvePow; firstAnswerMs?: number }
 const defaults: HostedDeps = {
   fetch: (...a) => fetch(...a),
   sleep: (ms, signal) => new Promise((res, rej) => { const t = setTimeout(res, ms); signal?.addEventListener('abort', () => { clearTimeout(t); rej(new DOMException('aborted', 'AbortError')); }, { once: true }); }),
@@ -75,7 +85,7 @@ export class HostedSession {
     const f = this.deps.fetch;
     try {
       onPhase({ kind: 'checking' });
-      const ch = await (await f(this.url('/api/challenge'), { signal, credentials: 'omit' })).json();
+      const ch = await (await f(this.url('/api/challenge'), { signal: withTimeout(signal, this.deps.firstAnswerMs ?? FIRST_ANSWER_MS), credentials: 'omit' })).json();
       if (ch.kind !== 'pow') return done({ kind: 'refused', code: 'unsupported', words: refusedWords('unsupported') });
       const nonce = await this.deps.solve(ch.challenge, ch.bits, signal);
       const r = await f(this.url('/api/sessions'), { method: 'POST', signal, credentials: 'omit', headers: { 'Content-Type': 'application/json' },

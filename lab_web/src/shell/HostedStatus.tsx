@@ -43,7 +43,7 @@ export function HostedStatusPage() {
     let alive = true;
     const poll = async () => {
       try {
-        const r = await fetch(statusUrl, { credentials: 'omit', cache: 'no-store' });
+        const r = await fetch(statusUrl, { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(8000) });   // a switched-off host never answers
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const s = await r.json() as BrokerStatus;
         if (alive) setView({ kind: 'ok', s });

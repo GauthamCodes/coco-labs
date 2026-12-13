@@ -80,7 +80,7 @@ SPOT_ARGS=()
 [ $SPOT = 1 ] && SPOT_ARGS=(--priority Spot --eviction-policy Deallocate --max-price -1)
 TAGS=(project=coco-lab-v6 owner=gautham purpose=hosted-ros2-sessions)
 
-run() { if [ "$CMD" = apply ] || [ "$CMD" = destroy ] || [ "$CMD" = verify ]; then echo "+ $*"; "$@"; else printf '  %q' "$@"; echo; fi; }
+run() { if [ "$CMD" != plan ]; then echo "+ $*"; "$@"; else printf '  %q' "$@"; echo; fi; }
 
 summary() {
   cat <<EOF
@@ -173,7 +173,7 @@ case "$CMD" in
       hosting/infra/coco-nightly-deallocate.service hosting/infra/coco-nightly-deallocate.timer /etc/systemd/system/ && \
       sudo python3 -c \"import json; p='/etc/coco-broker/broker.json'; c=json.load(open(p)); c.setdefault('idle_close_s', 1200); json.dump(c, open(p, 'w'), indent=2)\" && \
       sudo rm -f /var/lib/coco-broker/security-verified.json && sudo systemctl daemon-reload && \
-      sudo systemctl enable --now coco-nightly-deallocate.timer && sudo systemctl restart coco-broker && git rev-parse HEAD"
+      sudo systemctl enable --now coco-nightly-deallocate.timer && sudo systemctl restart coco-broker && git -c safe.directory=/opt/coco-hosting rev-parse HEAD"
     ;;
   destroy)
     run az group delete -n "$RG" --yes
