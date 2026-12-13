@@ -54,11 +54,12 @@ export const LIVE_CONNECT_SRC_LOCAL: readonly string[] = [
 export const LIVE_REMOTE: { ws: string } | null = { ws: 'wss://coco-live.taile7cb60.ts.net/ws' };
 
 /**
- * V6: the hosted ROS 2 session broker (docs/v6/HOSTING.md), e.g. { base: 'https://coco-ros2.centralindia.cloudapp.azure.com' }.
- * null until Gautham approves the hosting cost and the service is deployed (V6.5): then the status page polls
- * its /api/status, and the CSP gains exactly its https: and wss: origins (done with the deploy, not before).
+ * V6.5: the hosted ROS 2 session broker (docs/v6/HOSTING.md). Gautham approved the host on 2026-12-13; it runs in
+ * Malaysia West (Azure for Students allows only five regions, and only there had a 4-vCPU size free). It is not
+ * always on: outside the hours it is started, the status page says offline and Play stays in the browser model.
+ * The CSP gains exactly its https: and wss: origins.
  */
-const HOSTED_DEPLOYED: { base: string } | null = null;
+const HOSTED_DEPLOYED: { base: string } | null = { base: 'https://coco-ros2.malaysiawest.cloudapp.azure.com' };
 /** Local tests only (hosting/measure/e2e_browser_local.py): VITE_COCO_HOSTED_BASE may point a build at a broker on this
  *  machine; any other host is refused, so the override can never widen what a deployed page connects to. */
 export function localHostedOverride(v: string | undefined): { base: string } | null {

@@ -33,7 +33,7 @@ export function refusedWords(code: string, message?: string): string {
     // one per public address: it may be this visitor's other tab, or someone else on the same network
     case 'limit': return `A session is already open from your network (one per address, so another tab or someone nearby has it); ${fallback}.`;
     case 'bot_check': return `The check that you're a person did not pass; ${fallback}. Try again.`;
-    case 'offline': return `Real ROS 2 is offline; ${fallback}.`;
+    case 'offline': return `Real ROS 2 is switched off right now (it runs on demand, to save credit); ${fallback}.`;
     case 'ended': return `The session ended${message ? ` (${message})` : ''}; ${fallback}.`;
     default: return `Real ROS 2 is not available (${code}); ${fallback}.`;
   }

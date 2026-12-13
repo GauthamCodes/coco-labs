@@ -227,3 +227,49 @@ def test_security_gate_keeps_the_service_closed_until_verified(tmp_path):
     flag.unlink()                     # the check result removed: closed again, nothing new starts
     svc._gate()
     assert svc.broker.status(clk())['open'] is False
+
+
+def test_idle_host_switches_itself_off_once_and_never_while_used():
+    """V6.5 on demand: no live or queued session for idle_close_s -> close with a reason and deallocate, once."""
+    import asyncio
+
+    async def main():
+        clk = Clock()
+        calls = []
+        svc = Service({'limits': {'cap': 1}, 'idle_close_s': 1200, 'pow_bits': 10}, runtime=FakeRuntime(1),
+                      clock=clk, deallocate=lambda log: calls.append(clk()))
+        t0 = clk()
+        clk.t = t0 + 1199
+        await svc._tick()
+        assert calls == [] and svc.broker.status(clk())['open'] is True
+        t = svc.broker.request('visitor', clk())         # someone starts a session: busy, the idle clock restarts
+        clk.t = t0 + 1200                               # past the idle limit, but busy: admitted and starting
+        await svc._tick()
+        assert calls == [] and svc.broker.live()
+        svc.perform(svc.broker.end(t.id, t.token, clk()))   # the session ends: idle from here
+        await asyncio.sleep(0)
+        assert not svc.broker.live() and not svc.broker.queue
+        clk.t = t0 + 1200 + 1199
+        await svc._tick()
+        assert calls == []
+        clk.t = t0 + 1200 + 1200
+        await svc._tick()
+        st = svc.broker.status(clk())
+        assert len(calls) == 1 and st['open'] is False and 'switched itself off' in st['closed_reason']
+        clk.t += 3600
+        await svc._tick()
+        assert len(calls) == 1                            # once, not every tick
+    asyncio.run(main())
+
+
+def test_idle_close_is_off_unless_configured():
+    import asyncio
+    clk = Clock()
+    calls = []
+    svc = Service({'limits': {'cap': 1}}, runtime=FakeRuntime(1), clock=clk, deallocate=lambda log: calls.append(1))
+    clk.t += 10 ** 6
+
+    async def main():
+        await svc._tick()
+    asyncio.run(main())
+    assert calls == [] and svc.broker.status(clk())['open'] is True

@@ -28,7 +28,7 @@ export function minutes(s: number | null): string {
 export function headline(v: View): string {
   if (v.kind === 'unconfigured') return 'Hosted real ROS 2 sessions are not running yet. Play uses the browser model, and you can still connect your own ROS 2 under Advanced.';
   if (v.kind === 'loading') return 'Checking the session server…';
-  if (v.kind === 'offline') return 'The session server is offline right now, so Play uses the browser model.';
+  if (v.kind === 'offline') return 'The session server is switched off right now (it runs on demand, to save credit), so Play uses the browser model.';
   const s = v.s;
   if (!s.open) return `Real ROS 2 sessions are closed: ${s.closed_reason ?? 'no reason given'}. Play uses the browser model.`;
   if (s.active < s.cap) return 'A real ROS 2 session is free now.';
