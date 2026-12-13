@@ -7,6 +7,9 @@
 #   hosting/infra/deploy.sh plan    [options]     # default: print every command and the rendered files; creates NOTHING
 #   hosting/infra/deploy.sh apply   [options] --approved-cap-usd N    # creates the resources (needs Gautham's "yes")
 #   hosting/infra/deploy.sh verify  [options]     # the security tests ON the VM, against the real image
+#   hosting/infra/deploy.sh open    [options]     # start the VM (on demand) and wait for /api/status
+#   hosting/infra/deploy.sh close   [options]     # deallocate it (it also does so itself when idle)
+#   hosting/infra/deploy.sh update  [options]     # move the VM to this repo's HEAD on origin/main, then run verify
 #   hosting/infra/deploy.sh destroy [options]     # deletes the resource group (everything this created)
 #
 # Options (defaults are the HOSTING.md recommendation):
@@ -138,14 +141,42 @@ case "$CMD" in
     ;;
   verify)
     IP=$(az vm show -d -g "$RG" -n "$VM" --query publicIps -o tsv)
-    run ssh "coco@$IP" "sudo apt-get install -y -q python3-pytest >/dev/null && cd /opt/coco-hosting && \
+    # an earlier result never stands in for this run: the file is removed first, written only on a pass
+    run ssh -i "${SSH_KEY%.pub}" "coco@$IP" "sudo rm -f /var/lib/coco-broker/security-verified.json; \
+      sudo apt-get install -y -q python3-pytest >/dev/null && cd /opt/coco-hosting && \
       sudo ISOLATION_HOST_FIREWALL=1 ISOLATION_OUT=/tmp/isolation.jsonl \
       PYTHONPATH=hosting/broker python3 -m pytest -q -p no:cacheprovider hosting/tests/test_isolation.py \
       && sudo install -m 0644 -o root /tmp/isolation.jsonl /var/lib/coco-broker/security-verified.json; \
       cat /tmp/isolation.jsonl; test -f /var/lib/coco-broker/security-verified.json"
     ;;
+  open)
+    # V6.5 on demand (the cheapest way to run it): the VM is off unless opened; the broker deallocates it
+    # after idle_close_s without a session, the on-VM timer at --shutdown-utc, the budget guard at the cap.
+    run az vm start -g "$RG" -n "$VM"
+    for _ in $(seq 1 40); do
+      curl -fsS -m 10 "https://$DOMAIN/api/status" 2>/dev/null && { echo; exit 0; }
+      sleep 15
+    done
+    echo "the host started but https://$DOMAIN/api/status did not answer within 10 minutes" >&2; exit 4
+    ;;
+  close)
+    run az vm deallocate -g "$RG" -n "$VM"
+    ;;
+  update)
+    # move the VM's checkout to $SHA (on origin/main), reinstall the units, revoke the security result
+    # (the code under test changed), restart; then run 'verify' to reopen.
+    git -C "$REPO" fetch -q origin main && git -C "$REPO" merge-base --is-ancestor "$SHA" origin/main \
+      || { echo "refusing: $SHA is not on origin/main" >&2; exit 3; }
+    IP=$(az vm show -d -g "$RG" -n "$VM" --query publicIps -o tsv)
+    run ssh -i "${SSH_KEY%.pub}" "coco@$IP" "set -e; cd /opt/coco-hosting && sudo git fetch -q origin main && \
+      sudo git checkout -q --detach $SHA && sudo cp hosting/infra/coco-firewall.service hosting/infra/coco-broker.service \
+      hosting/infra/coco-nightly-deallocate.service hosting/infra/coco-nightly-deallocate.timer /etc/systemd/system/ && \
+      sudo python3 -c \"import json; p='/etc/coco-broker/broker.json'; c=json.load(open(p)); c.setdefault('idle_close_s', 1200); json.dump(c, open(p, 'w'), indent=2)\" && \
+      sudo rm -f /var/lib/coco-broker/security-verified.json && sudo systemctl daemon-reload && \
+      sudo systemctl enable --now coco-nightly-deallocate.timer && sudo systemctl restart coco-broker && git rev-parse HEAD"
+    ;;
   destroy)
     run az group delete -n "$RG" --yes
     ;;
-  *) echo "usage: deploy.sh plan|apply|verify|destroy [options]" >&2; exit 2 ;;
+  *) echo "usage: deploy.sh plan|apply|verify|open|close|update|destroy [options]" >&2; exit 2 ;;
 esac

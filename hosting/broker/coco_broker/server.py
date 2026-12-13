@@ -103,6 +103,11 @@ class Service:
         # security gate: with `verified_file` set, no session starts until that file exists. Only
         # `deploy.sh verify` writes it, after the isolation tests pass ON this host with its firewall.
         self.verified_file = cfg.get('verified_file')
+        # V6.5 on demand: the host is started by hand (deploy.sh open) and turns itself off once nobody has
+        # used it for idle_close_s seconds, so a forgotten start costs at most that long. None: never.
+        self.idle_close_s = cfg.get('idle_close_s')
+        self.last_busy = clock()
+        self.idle_closed = False
         self._gate()
 
     UNVERIFIED = 'awaiting the host security check (deploy.sh verify)'
@@ -153,12 +158,27 @@ class Service:
         finally:
             self._ticking = False
 
+    def _idle(self, now: float) -> None:
+        if self.broker.live() or self.broker.queue:
+            self.last_busy = now
+            return
+        if self.idle_close_s is None or self.idle_closed or now - self.last_busy < self.idle_close_s:
+            return
+        self.idle_closed = True
+        reason = (f'nobody used it for {round(self.idle_close_s / 60)} minutes, so the host switched itself off '
+                  'to save credit')
+        log.warning('idle close: %s', reason)
+        self.perform(self.broker.close(reason, now))
+        if self._deallocate:
+            self._deallocate(log.warning)
+
     async def _tick(self) -> None:
         now = self.clock()
         self._gate()
         if self.budget:
             self.budget.tick(now)
         self.perform(self.broker.tick(now))
+        self._idle(now)
         for t in list(self.broker.live()):
             if t.state == STARTING:
                 ep = await self.runtime.probe(t.id)

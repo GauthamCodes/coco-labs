@@ -32,5 +32,6 @@
     "state_file": "/var/lib/coco-broker/budget.json"
   },
   "deallocate_on_cap": true,
+  "idle_close_s": 1200,
   "verified_file": "/var/lib/coco-broker/security-verified.json"
 }
