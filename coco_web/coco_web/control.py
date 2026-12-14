@@ -106,7 +106,7 @@ ACCESS_MODES = (ACCESS_OPEN, ACCESS_CODE)
 #: mode. ``stop`` is one of them by owner decision 3.
 COMMAND_INTENTS = frozenset({
     'drive', 'stop', 'set_mode', 'select_target', 'mission', 'nav_goal',
-    'set_arm', 'set_gripper',
+    'set_arm', 'set_gripper', 'spawn_urdf',
 })
 
 #: Intents that change only what this client is SENT. Allowed to anyone.

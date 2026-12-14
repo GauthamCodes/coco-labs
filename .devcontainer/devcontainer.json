@@ -1,0 +1,21 @@
+{
+  // V7.2 · "Run real ROS 2 in a free GitHub Codespace": the container IS COCO's ROS 2 stack. It starts by itself
+  // (overrideCommand false keeps the image's entrypoint: Gazebo headless, Nav2, cmd_vel_arbiter, foxglove_bridge
+  // and the coco.v1 gateway), and the terminal that opens runs coco-codespace, which waits for READY, makes the two
+  // ports public and prints a link back to COCO Lab with this Codespace's name and its control code.
+  "name": "COCO · real ROS 2 for COCO Lab",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "overrideCommand": false,
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
+  "forwardPorts": [8766, 8765],
+  "portsAttributes": {
+    "8766": { "label": "COCO control (coco.v1, code-protected)", "onAutoForward": "silent" },
+    "8765": { "label": "COCO topics (read-only bridge)", "onAutoForward": "silent" }
+  },
+  "postAttachCommand": "coco-codespace",
+  "customizations": {
+    "codespaces": { "openFiles": [".devcontainer/README.md"] },
+    "vscode": { "settings": { "terminal.integrated.defaultProfile.linux": "bash" } }
+  }
+}

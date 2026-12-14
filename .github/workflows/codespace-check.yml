@@ -1,0 +1,126 @@
+# V7.2 / V7.4: the "Run real ROS 2 in a free GitHub Codespace" path, checked without a Codespace.
+# Builds .devcontainer exactly as Codespaces does (the devcontainer CLI: Dockerfile, features, settings), runs it
+# limited to the smallest Codespace (2 cores, 8 GB), and measures what a visitor gets: time to READY, Gazebo's
+# real-time factor, and the website's steps through the code-protected gateway (drive, Nav2 goal, STOP, spawn a
+# URDF). Monthly, it also proves the path still starts; a scheduled failure opens an issue.
+# Evidence class: LIVE (COCO's ROS 2 stack in Gazebo, a simulation) on a GitHub runner capped like a Codespace,
+# not a Codespace: GitHub's port forwarding and idle timeout are not exercised here.
+name: codespace-check
+on:
+  pull_request:
+    paths:
+      - '.devcontainer/**'
+      - 'coco_web/coco_web/**'
+      - 'docker/coco-ros2/entrypoint.sh'
+      - 'docker/coco-ros2/gw_probe.mjs'
+      - 'hosting/image/hosted_profile.py'
+      - '.github/workflows/codespace-check.yml'
+  schedule:
+    - cron: '17 5 3 * *'          # monthly, the 3rd at 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: codespace-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codespace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CPUS: '2'
+      MEMORY: '8g'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Room on the runner (preinstalled SDKs this job never uses)
+        run: |
+          mkdir -p out
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / | tee out/runner_df.txt
+          nproc > out/runner_nproc.txt; free -g > out/runner_free.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: lab_web/.nvmrc
+
+      - name: Build the devcontainer as Codespaces would
+        run: |
+          start=$(date +%s)
+          npx --yes @devcontainers/cli@0.92.0 build --workspace-folder . --image-name coco-codespace:ci 2>&1 | tail -n 40
+          echo "BUILD_S=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+
+      - name: Start it like a 2-core Codespace (the image's own entrypoint starts the stack)
+        run: |
+          start=$(date +%s)
+          docker run -d --rm --name coco --cpus "$CPUS" --memory "$MEMORY" -p 8765:8765 -p 8766:8766 coco-codespace:ci
+          nohup docker logs -f coco > out/container.log 2>&1 &
+          for i in $(seq 1 240); do
+            docker exec coco test -s /tmp/coco/control_code 2>/dev/null && break
+            docker ps -q -f name=^coco$ | grep -q . || { echo "the container exited"; break; }
+            sleep 5
+          done
+          echo "READY_S=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+          tail -n 40 out/container.log
+          docker exec coco test -s /tmp/coco/control_code
+
+      - name: The terminal helper (no CODESPACE_NAME here, so it prints the local hint)
+        run: docker exec coco coco-codespace | tee out/coco_codespace.txt | grep -q "control_code\|code "
+
+      - name: Gazebo's real-time factor (three 30 s windows of /stats), CPU and memory
+        run: |
+          snap() { docker exec coco bash -c '. /opt/ros/jazzy/setup.bash; . /opt/coco_ws/install/setup.bash; GZ_IP=127.0.0.1 timeout 10 gz topic -e -t /stats -n 1' \
+            | python3 -c "
+          import re,sys; t=sys.stdin.read()
+          def g(n):
+              b=re.search(n+r' \{([^}]*)\}', t).group(1); s=re.search(r'sec: (\d+)', b); ns=re.search(r'nsec: (\d+)', b)
+              return (int(s.group(1)) if s else 0)+(int(ns.group(1))/1e9 if ns else 0)
+          print(g('sim_time'), g('real_time'))"; }
+          for k in 1 2 3; do
+            read s0 r0 < <(snap); sleep 30; read s1 r1 < <(snap)
+            python3 -c "print('window $k: sim %.2f s / real %.2f s = RTF %.3f' % ($s1-$s0, $r1-$r0, ($s1-$s0)/($r1-$r0)))"
+          done | tee out/rtf.txt
+          docker stats --no-stream --format 'cpu={{.CPUPerc}} mem={{.MemUsage}}' coco | tee -a out/rtf.txt
+
+      - name: The website's steps through the gateway (drive, STOP, Nav2 goal, spawn a URDF)
+        run: |
+          start=$(date +%s)
+          node docker/coco-ros2/gw_probe.mjs ws://127.0.0.1:8766/ws out/gw_probe.json --container coco --spawn
+          echo "PROBE_S=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          probe = json.load(open('out/gw_probe.json')) if os.path.exists('out/gw_probe.json') else {}
+          s = {'machine': {'cpus': os.environ['CPUS'], 'memory': os.environ['MEMORY'], 'runner_nproc': open('out/runner_nproc.txt').read().strip()},
+               'build_s': os.environ.get('BUILD_S'), 'ready_s': os.environ.get('READY_S'),
+               'rtf': open('out/rtf.txt').read().strip().splitlines() if os.path.exists('out/rtf.txt') else None,
+               'acceptance': probe.get('acceptance'), 'spawn': probe.get('steps', {}).get('spawn'),
+               'drive': probe.get('steps', {}).get('drive'), 'pass': probe.get('pass')}
+          json.dump(s, open('out/summary.json', 'w'), indent=1)
+          print(json.dumps(s, indent=1))
+          PY
+          docker logs coco > out/container_full.log 2>&1 || true
+          docker exec coco sh -c 'tar -C /tmp -czf - coco' > out/coco_logs.tgz 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codespace-check
+          path: out/
+
+      - name: A scheduled failure opens an issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Monthly check: the Codespace path did not start ($(date -u +%F))" \
+            --body "The scheduled codespace-check failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. See docs/MAINTAINING.md." \
+            --label maintenance || gh issue create --title "Monthly check: the Codespace path did not start ($(date -u +%F))" \
+            --body "The scheduled codespace-check failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. See docs/MAINTAINING.md."
