@@ -39,8 +39,9 @@ export function RunRealRos2Page() {
         <li><p><b>Open a Codespace.</b> It runs on your GitHub account (a free one is enough).</p>
           <p><a className="wb-primary" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer">Open a Codespace</a></p>
           <Shot file="1-create.jpg" alt="GitHub's page to create a Codespace from COCO Lab's repository" /></li>
-        <li><p><b>Wait for "ready".</b> The terminal at the bottom starts COCO's stack by itself. The first start takes
-          a few minutes.</p>
+        <li><p><b>Wait for "ready".</b> The terminal at the bottom starts COCO's stack by itself. The first start also
+          downloads and builds COCO's container (not yet timed in a real Codespace); once the container runs, the stack
+          was ready in 42 s at the same machine size on GitHub's CI.</p>
           <Shot file="2-ready.jpg" alt="The Codespace terminal saying COCO is ready and printing a link" /></li>
         <li><p><b>Click "Open COCO Lab".</b> The link brings you back to Play, connected. The badge says <b>LIVE · ROS 2 in
           Gazebo</b>. Drive, tap the floor for a Nav2 goal, press STOP, or spawn a robot of your own.</p>
