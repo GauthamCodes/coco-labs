@@ -1,0 +1,4 @@
+window 1: sim 14.43 s / real 30.79 s = RTF 0.469
+window 2: sim 14.60 s / real 30.76 s = RTF 0.475
+window 3: sim 14.37 s / real 30.69 s = RTF 0.468
+cpu=307.13% mem=1.336GiB / 15.57GiB

@@ -1,0 +1,1090 @@
+{
+ "schema": "coco_ros2.gw_probe",
+ "version": 1,
+ "url": "ws://127.0.0.1:8766/ws",
+ "utc": "2026-12-14T15:36:33.080Z",
+ "evidence_class": "LIVE (COCO's ROS 2 stack running now: a Gazebo simulation, never hardware)",
+ "welcome": {
+  "protocol": "coco.v1",
+  "commands": [
+   "claim",
+   "drive",
+   "hello",
+   "mission",
+   "nav_goal",
+   "ping",
+   "release",
+   "select_target",
+   "set_arm",
+   "set_gripper",
+   "set_mode",
+   "set_stream",
+   "spawn_urdf",
+   "stop",
+   "subscribe",
+   "unsubscribe"
+  ],
+  "limits": {
+   "linear": 0.5,
+   "angular": 1.2,
+   "colours": [
+    "red",
+    "green",
+    "blue",
+    "yellow"
+   ],
+   "modes": [
+    "teleop",
+    "auto",
+    "stop"
+   ],
+   "arm": {
+    "shoulder": [
+     -3.84,
+     1
+    ],
+    "elbow": [
+     -1.6,
+     1.6
+    ]
+   },
+   "gripper": [
+    -0.35,
+    1.1
+   ]
+  }
+ },
+ "acks": [
+  {
+   "id": 1,
+   "command": "hello"
+  },
+  {
+   "id": 3,
+   "command": "claim"
+  },
+  {
+   "id": 4,
+   "command": "set_mode"
+  },
+  {
+   "id": 5,
+   "command": "drive"
+  },
+  {
+   "id": 6,
+   "command": "drive"
+  },
+  {
+   "id": 7,
+   "command": "drive"
+  },
+  {
+   "id": 8,
+   "command": "drive"
+  },
+  {
+   "id": 9,
+   "command": "drive"
+  },
+  {
+   "id": 10,
+   "command": "drive"
+  },
+  {
+   "id": 11,
+   "command": "drive"
+  },
+  {
+   "id": 12,
+   "command": "drive"
+  },
+  {
+   "id": 13,
+   "command": "drive"
+  },
+  {
+   "id": 14,
+   "command": "drive"
+  },
+  {
+   "id": 15,
+   "command": "drive"
+  },
+  {
+   "id": 16,
+   "command": "drive"
+  },
+  {
+   "id": 17,
+   "command": "drive"
+  },
+  {
+   "id": 18,
+   "command": "drive"
+  },
+  {
+   "id": 19,
+   "command": "drive"
+  },
+  {
+   "id": 20,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": null,
+   "command": "drive"
+  },
+  {
+   "id": 21,
+   "command": "stop"
+  },
+  {
+   "id": 22,
+   "command": "set_mode"
+  },
+  {
+   "id": 23,
+   "command": "nav_goal"
+  },
+  {
+   "id": 24,
+   "command": "stop"
+  },
+  {
+   "id": 25,
+   "command": "spawn_urdf"
+  }
+ ],
+ "errors_from_server": [
+  {
+   "id": 2,
+   "code": "spectator",
+   "message": "you are watching this session; only the driver who entered the control code can command COCO"
+  },
+  {
+   "id": 26,
+   "code": "refused",
+   "message": "URDF refused: <gazebo> cannot be spawned here: use box, cylinder and sphere only"
+  }
+ ],
+ "telemetry_frames": 78,
+ "steps": {
+  "code": {
+   "drive_without_code": "spectator",
+   "claim": "ack",
+   "code_length": 8
+  },
+  "welcome": {
+   "protocol": "coco.v1",
+   "has_commands": true,
+   "telemetry": true,
+   "truth": [
+    22.999999999982542,
+    6.000000000000857
+   ]
+  },
+  "drive": {
+   "set_mode_teleop": "ack",
+   "arbiter_mode": "teleop",
+   "moved_m": 0.4644842894359371,
+   "max_reported_linear": 0.15249999998662334,
+   "in_container": {
+    "wheel_topic_publishers": [
+     "/cmd_vel_arbiter"
+    ],
+    "teleop_publishers": [
+     "/coco_web_platform"
+    ]
+   }
+  },
+  "stop": {
+   "ack": "ack",
+   "latched": true,
+   "arbiter_mode": "idle",
+   "moved_after_stop_m": 0,
+   "linear_after_stop": 1.179611891948316e-17
+  },
+  "goal": {
+   "set_mode_auto": "ack",
+   "latched_after_auto": false,
+   "goal": [
+    24.497878425526356,
+    5.999653872430852
+   ],
+   "ack": "ack",
+   "nav_status": "executing",
+   "path_points": 21
+  },
+  "spawn": {
+   "ack": "ack",
+   "unsafe_refused": "URDF refused: <gazebo> cannot be spawned here: use box, cylinder and sphere only",
+   "at_map": [
+    25.000822203012678,
+    5.998343298598671
+   ],
+   "result": {
+    "type": "spawn_result",
+    "id": 25,
+    "ok": true,
+    "name": "visitor_cart",
+    "verdict": "upright",
+    "tilt_deg": 0,
+    "z_m": 0.057,
+    "settle_s": 3
+   },
+   "result_after_s": 3.412
+  },
+  "origins": {
+   "foreign": 403,
+   "pages": 101
+  }
+ },
+ "errors": [],
+ "spawn_results": [
+  {
+   "type": "spawn_result",
+   "id": 25,
+   "ok": true,
+   "name": "visitor_cart",
+   "verdict": "upright",
+   "tilt_deg": 0,
+   "z_m": 0.057,
+   "settle_s": 3
+  }
+ ],
+ "timeline": [
+  [
+   16,
+   "tx",
+   "hello#1"
+  ],
+  [
+   18,
+   "rx",
+   "welcome"
+  ],
+  [
+   22,
+   "rx",
+   "map"
+  ],
+  [
+   22,
+   "rx",
+   "ack hello#1"
+  ],
+  [
+   166,
+   "rx",
+   "telemetry"
+  ],
+  [
+   218,
+   "tx",
+   "drive#2"
+  ],
+  [
+   224,
+   "rx",
+   "error spectator#2"
+  ],
+  [
+   317,
+   "tx",
+   "claim#3"
+  ],
+  [
+   318,
+   "rx",
+   "ack claim#3"
+  ],
+  [
+   368,
+   "tx",
+   "set_mode#4"
+  ],
+  [
+   371,
+   "rx",
+   "ack set_mode#4"
+  ],
+  [
+   1219,
+   "tx",
+   "drive#5"
+  ],
+  [
+   1222,
+   "rx",
+   "ack drive#5"
+  ],
+  [
+   1319,
+   "tx",
+   "drive#6"
+  ],
+  [
+   1323,
+   "rx",
+   "ack drive#6"
+  ],
+  [
+   1420,
+   "tx",
+   "drive#7"
+  ],
+  [
+   1421,
+   "rx",
+   "ack drive#7"
+  ],
+  [
+   1521,
+   "tx",
+   "drive#8"
+  ],
+  [
+   1524,
+   "rx",
+   "ack drive#8"
+  ],
+  [
+   1622,
+   "tx",
+   "drive#9"
+  ],
+  [
+   1624,
+   "rx",
+   "ack drive#9"
+  ],
+  [
+   1722,
+   "tx",
+   "drive#10"
+  ],
+  [
+   1726,
+   "rx",
+   "ack drive#10"
+  ],
+  [
+   1823,
+   "tx",
+   "drive#11"
+  ],
+  [
+   1831,
+   "rx",
+   "ack drive#11"
+  ],
+  [
+   1924,
+   "tx",
+   "drive#12"
+  ],
+  [
+   1930,
+   "rx",
+   "ack drive#12"
+  ],
+  [
+   2024,
+   "tx",
+   "drive#13"
+  ],
+  [
+   2025,
+   "rx",
+   "ack drive#13"
+  ],
+  [
+   2124,
+   "tx",
+   "drive#14"
+  ],
+  [
+   2127,
+   "rx",
+   "ack drive#14"
+  ],
+  [
+   2167,
+   "rx",
+   "telemetry"
+  ],
+  [
+   2224,
+   "tx",
+   "drive#15"
+  ],
+  [
+   2226,
+   "rx",
+   "ack drive#15"
+  ],
+  [
+   2325,
+   "tx",
+   "drive#16"
+  ],
+  [
+   2327,
+   "rx",
+   "ack drive#16"
+  ],
+  [
+   2425,
+   "tx",
+   "drive#17"
+  ],
+  [
+   2426,
+   "rx",
+   "ack drive#17"
+  ],
+  [
+   2526,
+   "tx",
+   "drive#18"
+  ],
+  [
+   2529,
+   "rx",
+   "ack drive#18"
+  ],
+  [
+   2626,
+   "tx",
+   "drive#19"
+  ],
+  [
+   2627,
+   "rx",
+   "ack drive#19"
+  ],
+  [
+   2726,
+   "tx",
+   "drive#20"
+  ],
+  [
+   2729,
+   "rx",
+   "ack drive#20"
+  ],
+  [
+   2930,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3032,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3128,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3230,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3330,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3430,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3532,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3644,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3728,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3830,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   3934,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4029,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4129,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4169,
+   "rx",
+   "telemetry"
+  ],
+  [
+   4232,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4335,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4431,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4531,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4634,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4731,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4833,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   4932,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5035,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5137,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5233,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5334,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5433,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5533,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5631,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5732,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5834,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   5933,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6032,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6134,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6166,
+   "rx",
+   "telemetry"
+  ],
+  [
+   6234,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6334,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6436,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6533,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6636,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6734,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6832,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   6935,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7036,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7133,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7233,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7334,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7435,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7536,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7634,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7734,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7835,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   7934,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   8036,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   8137,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   8167,
+   "rx",
+   "telemetry"
+  ],
+  [
+   8235,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   8334,
+   "rx",
+   "ack drive#null"
+  ],
+  [
+   8382,
+   "tx",
+   "stop#21"
+  ],
+  [
+   8384,
+   "rx",
+   "ack stop#21"
+  ],
+  [
+   10167,
+   "rx",
+   "telemetry"
+  ],
+  [
+   10933,
+   "tx",
+   "set_mode#22"
+  ],
+  [
+   10935,
+   "rx",
+   "ack set_mode#22"
+  ],
+  [
+   11984,
+   "tx",
+   "nav_goal#23"
+  ],
+  [
+   11986,
+   "rx",
+   "ack nav_goal#23"
+  ],
+  [
+   12167,
+   "rx",
+   "telemetry"
+  ],
+  [
+   12236,
+   "tx",
+   "stop#24"
+  ],
+  [
+   12241,
+   "rx",
+   "ack stop#24"
+  ],
+  [
+   12287,
+   "tx",
+   "spawn_urdf#25"
+  ],
+  [
+   12290,
+   "rx",
+   "ack spawn_urdf#25"
+  ],
+  [
+   12337,
+   "tx",
+   "spawn_urdf#26"
+  ],
+  [
+   12340,
+   "rx",
+   "error refused#26"
+  ],
+  [
+   14266,
+   "rx",
+   "telemetry"
+  ],
+  [
+   15627,
+   "rx",
+   "spawn_result"
+  ],
+  [
+   15701,
+   "ev",
+   "close 1005 "
+  ]
+ ],
+ "closed": {
+  "at_ms": 1797262608781,
+  "code": 1005,
+  "reason": "",
+  "clean": true
+ },
+ "acceptance": {
+  "drive_without_code_refused": true,
+  "claim_with_code": true,
+  "welcome_coco_v1": true,
+  "drive_moves_coco": true,
+  "wheels_only_arbiter": true,
+  "teleop_input_is_the_gateway": true,
+  "stop_latches_and_holds": true,
+  "goal_reaches_nav2": true,
+  "foreign_origin_refused": true,
+  "pages_origin_accepted": true,
+  "spawn_created": true,
+  "spawn_unsafe_refused": true
+ },
+ "pass": true
+}

@@ -1,0 +1,26 @@
+{
+ "arch": "aarch64",
+ "build_s": "130",
+ "ready_s": "46",
+ "rtf": [
+  "window 1: sim 14.43 s / real 30.79 s = RTF 0.469",
+  "window 2: sim 14.60 s / real 30.76 s = RTF 0.475",
+  "window 3: sim 14.37 s / real 30.69 s = RTF 0.468",
+  "cpu=307.13% mem=1.336GiB / 15.57GiB"
+ ],
+ "acceptance": {
+  "drive_without_code_refused": true,
+  "claim_with_code": true,
+  "welcome_coco_v1": true,
+  "drive_moves_coco": true,
+  "wheels_only_arbiter": true,
+  "teleop_input_is_the_gateway": true,
+  "stop_latches_and_holds": true,
+  "goal_reaches_nav2": true,
+  "foreign_origin_refused": true,
+  "pages_origin_accepted": true,
+  "spawn_created": true,
+  "spawn_unsafe_refused": true
+ },
+ "pass": true
+}
