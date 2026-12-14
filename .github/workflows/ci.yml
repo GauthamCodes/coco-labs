@@ -23,7 +23,7 @@ jobs:
     # (below), so the job limit covers three attempts plus the ~10 min rest.
     timeout-minutes: 100
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # R3 Part A (2026-11-06): runner timeouts kept recurring in this step (a
       # stalled or crawling mirror; apt has no retry of its own). apt now gives up
       # on a stalled connection after 60 s and retries each download 5 times; the

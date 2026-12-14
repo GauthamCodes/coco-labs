@@ -43,7 +43,7 @@ jobs:
       - name: The sandbox image (from the default branch)
         run: docker build -q -t coco-verifier -f tools/r2/verifier.Dockerfile .
       - name: The verifier's artifact (data, which submissions)
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: leaderboard-verification
           path: verification
@@ -109,7 +109,7 @@ jobs:
             "$RUNNER_TEMP/venv/bin/python" -c "import hashlib,sys; print('held-out digest', hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "heldout/$suite.json"
           done
       - name: The aggregates (all that leaves)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: leaderboard-heldout
           path: |
@@ -129,7 +129,7 @@ jobs:
         with:
           persist-credentials: false
       - name: The verifier's artifact (data)
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: leaderboard-verification
           path: verification
@@ -137,7 +137,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: The held-out aggregates (data; ADR 0014)
         if: needs.heldout.result == 'success'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: leaderboard-heldout
           path: heldout_agg
