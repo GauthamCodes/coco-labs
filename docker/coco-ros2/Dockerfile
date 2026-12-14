@@ -23,13 +23,13 @@
 # Build context: the repository root.
 #   docker build -f docker/coco-ros2/Dockerfile --build-arg GIT_SHA=$(git rev-parse HEAD) -t coco-ros2 .
 
-ARG ROS_IMAGE=ros:jazzy-ros-base-noble
+ARG ROS_IMAGE=ros:jazzy-ros-base-noble@sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c
 # R6.A1: the runtime starts from ros-core: ros-base adds build-essential, git, colcon and rosdep (303 MB, CI run
 # 46107746202), which a runtime never uses; every package the stack needs is pulled by the install below.
-ARG ROS_CORE_IMAGE=ros:jazzy-ros-core-noble
+ARG ROS_CORE_IMAGE=ros:jazzy-ros-core-noble@sha256:7b9ccba83ab1c6128fb4c168b6ec4a46f805b509f3169fc1bc3d3b3087be7d77
 # The interpreter and PyYAML the leaderboard verifier already pins (tools/r2/verifier.Dockerfile);
 # the level files' checksums do not depend on it (the build fails if they differ).
-ARG PY_IMAGE=python:3.12.3-slim-bookworm
+ARG PY_IMAGE=python:3.12.3-slim-bookworm@sha256:afc139a0a640942491ec481ad8dda10f2c5b753f5c969393b12480155fe15a63
 
 # ---- 1. the levels: generated here, never committed; checked against the committed checksums ----
 FROM ${PY_IMAGE} AS levels
