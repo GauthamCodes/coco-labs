@@ -5,7 +5,12 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly, day: monday, time: '04:00', timezone: Etc/UTC }
-    groups: { actions: { patterns: ['*'] } }
+    groups: { actions: { patterns: ['*'], update-types: [minor, patch] } }
+    ignore:
+      # majors change inputs and behaviour, and a change to leaderboard-reverify.yml starts its 6-hour run: a person
+      # takes them (docs/MAINTAINING.md)
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     commit-message: { prefix: '[deps]' }
     open-pull-requests-limit: 2
   - package-ecosystem: npm
