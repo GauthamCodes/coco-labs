@@ -56,7 +56,7 @@ export function HostedStatusPage() {
     return () => { alive = false; window.clearInterval(t); };
   }, []);
   return <main className="about-page" data-testid="hosted-status">
-    <ModeNav current="connect" evidence="LIVE" />
+    <ModeNav current="connect" />
     <h1>Real ROS 2 sessions: status</h1>
     <p data-testid="hosted-status-headline" role="status">{headline(view)}</p>
     {view.kind === 'ok' && <dl className="hosted-status">

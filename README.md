@@ -98,6 +98,11 @@ with every number generated from committed data, is in [`docs/paper/`](docs/pape
 
 ## 1. What COCO Lab is becoming
 
+> **Direction · Gautham, 2026-12-14 (V7, [prompt](docs/v7/V7_PROMPT.md), [status](docs/v7/V7_STATUS.md)).** Free and long-lived:
+> real ROS 2 with nothing to install, **at zero cost to Gautham**, maintainable for years. No paid hosting; the V6.5 Azure plan is
+> parked, not deleted. The main path is the visitor's own free GitHub Codespace. Every page says honestly when the browser model,
+> not ROS 2, drives the robot. Where this and V6 disagree, V7 wins.
+
 > **Direction · Gautham, 2026-12-12 (V6, [prompt](docs/v6/V6_PROMPT.md), [status](docs/v6/V6_STATUS.md)).** The original goal is now
 > the only goal: anyone can play with **real ROS 2 and a real simulator from the website, with nothing to install**: no Ubuntu,
 > no ROS 2, no Docker. The site must look beautiful and serve two kinds of people. **Players:** "I just want to drive a robot in a

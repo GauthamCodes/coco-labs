@@ -47,7 +47,7 @@ try {
   await hold(800);
   await p.getByRole('button', { name: 'SKIP' }).click({ timeout: 1500 }).catch(() => {});   // only on a first round
   await key('KeyW', 2500); await key('KeyA', 700); await key('KeyW', 1500);
-  // 3 · SIM: the same moment as RViz would draw it
+  // 3 · SIM: the browser model's moment as RViz would draw it
   shot('SIM view');
   await p.getByTestId('g2-view-sim').click();
   mark('sim');
