@@ -33,7 +33,7 @@ evidence in [`data/arm64/`](data/arm64/):
   - a foreign origin is refused;
   - a primitive URDF spawned and stood upright, and an unsafe one was refused.
 - **Real-time factor 0.468–0.475** (three 30 s windows) on 4 Arm cores. That run used the full image, with the
-  camera on and a 1 ms physics step. The hosted profile (no camera, 4 ms step) is what reached 0.81–0.83 on 2 x86
+  camera on and a 2 ms physics step. The hosted profile (no camera, 4 ms step) is what reached 0.81–0.83 on 2 x86
   cores, but it was **not** measured on arm64. So an A1 server's RTF with the hosted profile is **not verified**.
 
 ## Recommendation
