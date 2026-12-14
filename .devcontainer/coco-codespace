@@ -1,0 +1,38 @@
+#!/bin/bash
+# V7.2: run in the visitor's Codespace when its terminal opens. Waits for COCO's stack (started by the container's
+# own entrypoint), makes ports 8765 and 8766 public so COCO Lab's page can reach them over wss://, and prints a
+# link back to COCO Lab carrying this Codespace's name and the control code (in the #fragment, which browsers
+# never send to a server). Driving still needs the code; watching does not. Safe to run again.
+set -u
+LOGS="${COCO_LOG_DIR:-/tmp/coco}"
+SITE="${COCO_SITE:-https://gauthamcodes.github.io/coco-labs/}"
+DOMAIN="${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+NAME="${CODESPACE_NAME:-}"
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+say "COCO's ROS 2 stack is starting in this Codespace (Gazebo headless, Nav2, the arbiter, the bridge)."
+echo "It is a simulation, never hardware. The first start takes a few minutes."
+t0=$(date +%s)
+until [ -s "$LOGS/control_code" ]; do
+  if [ $(( $(date +%s) - t0 )) -gt 1200 ]; then
+    say "Not ready after 20 minutes. The stack's logs are in $LOGS (stack.log, sim.log, nav.log, gateway.log)."
+    exit 1
+  fi
+  printf '.'; sleep 5
+done
+echo " ready in $(( $(date +%s) - t0 )) s (since this terminal opened)"
+CODE=$(cat "$LOGS/control_code")
+if [ -z "$NAME" ]; then
+  say "This is not a Codespace (no CODESPACE_NAME). Locally, open COCO Lab and connect to ws://localhost:8765 with code $CODE."
+  exit 0
+fi
+if gh codespace ports visibility 8765:public 8766:public -c "$NAME" >/dev/null 2>&1; then
+  echo "Ports 8765 and 8766 are public (anyone with the link can watch; only the code can drive)."
+else
+  say "Could not make the ports public by themselves. In the PORTS tab, right-click 8765 and 8766 > Port Visibility > Public."
+fi
+say "Open COCO Lab, connected to this Codespace (LIVE · ROS 2 in Gazebo):"
+echo "  ${SITE}?view=play&game=free&world=depot&live=codespace&cs=${NAME}&csd=${DOMAIN}#code=${CODE}"
+echo
+echo "Control code: ${CODE}   (driving needs it; STOP always wins; the stack's own STOP latches on connect)"
+echo "This Codespace stops after the idle timeout in your GitHub settings (30 minutes by default) and uses"
+echo "your own free Codespaces hours. Stop it from github.com/codespaces when you are done."

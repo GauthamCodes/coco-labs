@@ -12,6 +12,8 @@
  * own phase and refusal reasons, Fetch Rush's own orders and counts.
  */
 
+import { codespaceUrls, forgetLinkInAddressBar, parseCodespaceLink, type CodespaceLink } from '../live/codespace';
+import { spawnWords as spawnResultWords } from '../live/sample_cart';
 import { ModelLine } from '../shell/ModelLine';
 import { HelpButton } from '../shell/help';
 import { PathStep } from '../shell/PathStep';
@@ -102,6 +104,7 @@ export function PlayGame(p: PlayProps) {
   const liveSrc = useRef<LiveSource | null>(null);
   const [liveOn, setLiveOn] = useState(false);
   const [liveSheet, setLiveSheet] = useState(false);
+  const [spawnWords, setSpawnWords] = useState('');
   const [liveWords, setLiveWords] = useState('');
   // V6.5: a hosted session (HOSTED_SESSIONS); null until configured, and then only when the visitor asks
   const hosted = useRef<HostedSession | null>(null);
@@ -598,12 +601,18 @@ export function PlayGame(p: PlayProps) {
           // R5.6: a public https page reaching localhost needs the visitor's permission; say so (Chrome reports a denial)
           let target = ''; try { target = new URL(url.includes('://') ? url : `ws://${url}`).hostname; } catch { /* the words without it */ }
           const ctx = { pageHost: window.location.hostname, pageSecure: window.location.protocol === 'https:', targetHost: target };
+          // V7.2: a Codespace's forwarded port, not a local container: say what to check there
+          if (target.endsWith('.app.github.dev')) {
+            setLiveWords('Could not reach your Codespace. Check that it is still running (github.com/codespaces), that its terminal said ready, and that ports 8765 and 8766 are Public (PORTS tab). Running coco-codespace in its terminal prints a fresh link.');
+            disconnectLive(false); return;
+          }
           setLiveWords(failureWords(f, ctx)); disconnectLive(false);
           void navigator.permissions?.query({ name: 'local-network-access' as PermissionName })
             .then((st) => { if (f.kind === 'unreachable' && st.state === 'denied') setLiveWords(failureWords(f, { ...ctx, localNetwork: st.state })); })
             .catch(() => undefined);
         },
         onControl: (words) => { setLiveWords(words); say(words); },
+        onSpawn: (res) => { const w = spawnResultWords(res); setSpawnWords(w); say(w); },
         onStop: (confirmed) => {
           if (liveSrc.current !== L) return;
           if (confirmed) showStop();
@@ -613,6 +622,24 @@ export function PlayGame(p: PlayProps) {
     } catch (e) { setLiveWords(String(e)); if (started && !p.paused) s.current?.resume(); return; }
     liveSrc.current = L; L.connect(); setLiveWords('Connecting…');
   };
+  /** V7.2: the visitor's own Codespace: its two forwarded ports over wss://, with the control code */
+  const connectCodespace = (link: CodespaceLink) => {
+    const u = codespaceUrls(link);
+    connectLive(u.bridge, link.code, u.gateway);
+    if (!link.code) setLiveWords('Connecting to your Codespace without a control code: you can watch, not drive.');
+  };
+  const spawnUrdf = (urdf: string, name: string) => {
+    if (!liveSrc.current?.spawn(urdf, name)) { setSpawnWords('COCO\'s pose is not known yet; try again in a moment.'); return; }
+    setSpawnWords(`Spawning ${name} in Gazebo…`);
+  };
+  // ?live=codespace&cs=…#code=… (the link a Codespace's terminal prints): connect once, then forget the code's address
+  useEffect(() => {
+    if (!started) return;
+    const link = parseCodespaceLink(location.search, location.hash);
+    if (!link) return;
+    forgetLinkInAddressBar();
+    setLiveSheet(true); connectCodespace(link);
+  }, [started]);
   /** V6.5: ask the broker for a session; queue and start are shown in the sheet; READY connects like local LIVE */
   const tryHosted = async () => {
     if (!HOSTED_SESSIONS || hostedAbort.current) return;
@@ -949,7 +976,8 @@ export function PlayGame(p: PlayProps) {
         onStart={(id) => { setChallenges(false); setAskedAct((x) => ({ id, k: (x?.k ?? 0) + 1 })); }} onClose={() => setChallenges(false)} />}
       {liveSheet && <LiveConnect on={liveOn || !!liveSrc.current} words={liveWords} level={p.world === 'depot' ? 'Depot (--level depot)' : 'Proving Ground (--level arena)'}
         onConnect={connectLive} onDisconnect={() => disconnectLive(true)} onClose={() => setLiveSheet(false)}
-        hosted={HOSTED_SESSIONS ? { phase: hostedPhase, left: hostedLeft, onTry: () => void tryHosted(), onCancel: endHosted } : undefined} />}
+        hosted={HOSTED_SESSIONS ? { phase: hostedPhase, left: hostedLeft, onTry: () => void tryHosted(), onCancel: endHosted } : undefined}
+        onCodespace={connectCodespace} spawn={{ onSpawn: spawnUrdf, words: spawnWords }} />}
       {info && <div className="g1-sheet g1-glass" role="note">
         <h3>WHAT IS REAL HERE</h3>
         {liveOn && <p data-testid="r5-info-live"><b>LIVE · ROS 2 in Gazebo.</b> COCO is driven by its full ROS 2 stack (Jazzy, Nav2, cmd_vel_arbiter), running now in your coco-ros2 container: a simulation, never hardware. The world drawn here is COCO Lab's model of the same level; the robot, scan and plan are the stack's.</p>}

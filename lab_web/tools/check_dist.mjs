@@ -59,6 +59,12 @@ const NOT_FETCHED = [
   // R2.2: the user-code worker's lockdown probe proves a dynamic import() of a remote module is
   // blocked (the CSP refuses it); .invalid never resolves (RFC 2606)
   /^https:\/\/example\.invalid\/x\.mjs$/,
+  // V7.2: "Run real ROS 2 in a free GitHub Codespace": hyperlinks a visitor follows (create a Codespace from this
+  // repository, manage or stop it, GitHub's billing docs); navigation, never requested by the page
+  /^https:\/\/codespaces\.new\/\$\{/,
+  /^https:\/\/github\.com\/codespaces$/,
+  /^https:\/\/github\.com\/settings\/codespaces$/,
+  /^https:\/\/docs\.github\.com\/en\/[\w/-]+$/,
 ];
 
 // Local licence texts contain credit URLs; they never trigger a network request.
@@ -102,6 +108,10 @@ const remoteHttps = remoteWs ? remoteWs.replace(/^wss:/, 'https:') : null;
 const hostedHttps = siteConfig.match(/HOSTED_DEPLOYED[^=]*= \{ base: '(https:\/\/[^/']+)' \};/)?.[1] ?? null;
 if (!hostedHttps && !/HOSTED_DEPLOYED[^=]*= null;/.test(siteConfig)) failures.push('HOSTED_DEPLOYED is neither null nor { base: \'https://host\' }');
 const hostedWss = hostedHttps ? hostedHttps.replace(/^https:/, 'wss:') : null;
+// V7.2: a visitor's own Codespace's forwarded ports: exactly wss://*.<CODESPACES.domain>, sockets only (no https)
+const csDomain = siteConfig.match(/CODESPACES = \{ repo: '[^']+', domain: '([a-z0-9.-]+)' \}/)?.[1] ?? null;
+if (!csDomain) failures.push("site.config's CODESPACES is not { repo: '...', domain: '...' }");
+const csWss = csDomain ? `wss://*.${csDomain}` : null;
 // M0 fix A.2: the Live tab asks a LOCAL stack's /healthz before opening its
 // socket, so LIVE_CONNECT_SRC_LOCAL may name loopback http: origins -- only
 // loopback, and only exactly those listed there.
@@ -117,7 +127,7 @@ if (hostedHttps && !csp.split(/[\s;]+/).includes(hostedHttps)) failures.push(`CS
 if (remoteHttps && !csp.includes(` ${remoteHttps}`)) failures.push(`CSP lacks the remote probe origin ${remoteHttps}`);
 
 // 5 (Phase 2): the Live tab may open WebSockets ONLY to LIVE_CONNECT_SRC
-const live = liveListed.filter((o) => /^wss?:/.test(o)).concat(remoteWs ? [remoteWs] : [], hostedWss ? [hostedWss] : []).sort();
+const live = liveListed.filter((o) => /^wss?:/.test(o)).concat(remoteWs ? [remoteWs] : [], hostedWss ? [hostedWss] : [], csWss ? [csWss] : []).sort();
 const wsInCsp = (csp.match(/wss?:\/\/[^\s;]+/g) ?? []).sort();
 if (!live.length || JSON.stringify(wsInCsp) !== JSON.stringify(live)) {
   failures.push(`CSP WebSocket origins ${JSON.stringify(wsInCsp)} != LIVE_CONNECT_SRC ${JSON.stringify(live)}`);

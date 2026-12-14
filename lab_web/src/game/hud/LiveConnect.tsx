@@ -8,6 +8,8 @@
  */
 import { useState } from 'react';
 import type { HostedPhase } from '../../live/hosted';
+import { codespaceNewUrl, parseCodespaceInput, type CodespaceLink } from '../../live/codespace';
+import { SAMPLE_CART } from '../../live/sample_cart';
 
 export const DEFAULT_BRIDGE = 'ws://localhost:8765';
 import { isLocalHost } from '../../ros/foxglove';
@@ -18,6 +20,52 @@ export interface LiveConnectProps {
   onConnect(url: string, code: string): void; onDisconnect(): void; onClose(): void;
   /** V6.5: present only when HOSTED_SESSIONS is configured */
   hosted?: { phase: HostedPhase | null; left: number | null; onTry(): void; onCancel(): void };
+  /** V7.2: connect to the visitor's own GitHub Codespace */
+  onCodespace?(link: CodespaceLink): void;
+  /** V7.2: while LIVE, spawn a URDF in Gazebo; words: the last result */
+  spawn?: { onSpawn(urdf: string, name: string): void; words: string };
+}
+
+const BASE = import.meta.env.BASE_URL;
+function CodespacePanel({ onConnect }: { onConnect(link: CodespaceLink): void }) {
+  const [text, setText] = useState('');
+  const [code, setCode] = useState('');
+  const [why, setWhy] = useState('');
+  return <div className="v7-codespace" data-testid="v7-codespace">
+    <h4>RUN REAL ROS 2 · FREE <small>your own GitHub Codespace, nothing to install</small></h4>
+    <p>COCO's full ROS 2 stack (Jazzy, Gazebo, Nav2) starts in a Codespace on your GitHub account, using its free monthly
+      hours. When it is ready, its terminal prints a link that brings you back here, connected and labelled <b>LIVE</b>.</p>
+    <p><a className="main" data-testid="v7-codespace-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer">Open a Codespace</a>
+      {' '}<a href={`${BASE}?view=ros2`} data-testid="v7-codespace-guide">Step-by-step guide</a></p>
+    <form onSubmit={(e) => {
+      e.preventDefault();
+      const link = parseCodespaceInput(text);
+      if (!link) { setWhy('Paste the link your Codespace printed, or its name (like fuzzy-space-train-abc123).'); return; }
+      setWhy(''); onConnect({ ...link, code: link.code || code.trim().toUpperCase() });
+    }}>
+      <label>Codespace link or name <input data-testid="v7-codespace-input" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} autoComplete="off" /></label>
+      <label>Control code <input type="password" data-testid="v7-codespace-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="in the link, or 8 characters" spellCheck={false} autoComplete="off" /></label>
+      <button type="submit" data-testid="v7-codespace-connect">Connect to my Codespace</button>
+      {why && <p role="alert" className="r5-note">{why}</p>}
+    </form>
+  </div>;
+}
+
+function SpawnPanel({ s }: { s: NonNullable<LiveConnectProps['spawn']> }) {
+  const [why, setWhy] = useState('');
+  return <div className="v7-spawn" data-testid="v7-spawn">
+    <h4>SPAWN A ROBOT IN GAZEBO <small>LIVE · real physics</small></h4>
+    <p className="r5-note">It appears 1.5 m ahead of COCO. Boxes, cylinders and spheres only: meshes, plugins and sensors are
+      refused for safety. Make one in URDF Studio, download it, then choose it here.</p>
+    <button data-testid="v7-spawn-cart" onClick={() => s.onSpawn(SAMPLE_CART, 'cart')}>Spawn a sample cart</button>
+    <label className="v7-file">Your URDF file <input type="file" accept=".urdf,.xml" data-testid="v7-spawn-file" onChange={(e) => {
+      const f = e.target.files?.[0]; e.target.value = '';
+      if (!f) return;
+      if (f.size > 64 * 1024) { setWhy('That file is over 64 KB.'); return; }
+      void f.text().then((t) => { setWhy(''); s.onSpawn(t, f.name.replace(/\.(urdf|xml)$/i, '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 32) || 'robot'); });
+    }} /></label>
+    {(why || s.words) && <p role="status" data-testid="v7-spawn-words">{why || s.words}</p>}
+  </div>;
 }
 
 const mins = (s: number | null) => s === null ? '' : s < 90 ? `about ${Math.max(1, Math.round(s))} s` : `about ${Math.round(s / 60)} min`;
@@ -42,8 +90,10 @@ export function LiveConnect(p: LiveConnectProps) {
   const [code, setCode] = useState('');
   return <section className="g1-sheet g1-glass r5-live" role="dialog" aria-label="Connect to ROS 2" data-testid="r5-live-sheet">
     <h3>CONNECT TO ROS 2 <small>{p.on ? 'LIVE' : 'MODEL'}</small></h3>
+    {p.on && p.spawn && <SpawnPanel s={p.spawn} />}
+    {!p.on && p.onCodespace && <CodespacePanel onConnect={p.onCodespace} />}
     {p.hosted && <HostedPanel h={p.hosted} on={p.on} />}
-    {p.hosted && <h4>OR RUN IT ON YOUR COMPUTER</h4>}
+    {(p.hosted || p.onCodespace) && <h4>OR RUN IT ON YOUR COMPUTER (DOCKER)</h4>}
     <p>Run COCO's full ROS 2 stack (Jazzy, Nav2, Gazebo, headless) on your computer, then connect. It is a simulation in
       Gazebo, labelled <b>LIVE</b> while it runs; no physical robot exists.</p>
     <pre className="r5-cmd" data-testid="r5-docker-command">{DOCKER_COMMAND}</pre>

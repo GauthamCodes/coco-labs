@@ -110,7 +110,13 @@ export interface MapFrame {
 export interface ErrorFrame { type: 'error'; id: string | number | null; code: string; message: string }
 export interface AckFrame { type: 'ack'; id: string | number | null; command: string; ok: true }
 
-export type ServerFrame = Welcome | Telemetry | MapFrame | ErrorFrame | AckFrame
+/** V7.2 (additive): how a spawned URDF settled in Gazebo, or why it was not created */
+export interface SpawnResult {
+  type: 'spawn_result'; id: string | number | null; ok: boolean; name: string;
+  verdict?: 'upright' | 'leaning' | 'tipped' | 'unknown'; tilt_deg?: number | null; z_m?: number | null; settle_s?: number; detail?: string;
+}
+
+export type ServerFrame = Welcome | Telemetry | MapFrame | ErrorFrame | AckFrame | SpawnResult
   | { type: 'pong'; t: number } | { type: 'subscription' };
 
 /** Every client frame this tab can send. A closed set of intents. */
@@ -126,10 +132,11 @@ export type Intent =
   | { type: 'subscribe'; streams: string[] }
   | { type: 'set_stream'; stream: 'camera'; fps?: number; quality?: number; scale?: number }
   | { type: 'claim'; code: string }
-  | { type: 'release' };
+  | { type: 'release' }
+  | { type: 'spawn_urdf'; urdf: string; name: string; x: number; y: number };
 
 /** The intent types this tab sends; each must be in welcome.commands. */
 export const INTENT_TYPES: readonly Intent['type'][] = [
   'hello', 'ping', 'drive', 'stop', 'set_mode', 'select_target', 'mission',
-  'nav_goal', 'subscribe', 'set_stream', 'claim', 'release',
+  'nav_goal', 'subscribe', 'set_stream', 'claim', 'release', 'spawn_urdf',
 ];

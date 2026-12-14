@@ -59,7 +59,9 @@ export const LIVE_REMOTE: { ws: string } | null = { ws: 'wss://coco-live.taile7c
  * always on: outside the hours it is started, the status page says offline and Play stays in the browser model.
  * The CSP gains exactly its https: and wss: origins.
  */
-const HOSTED_DEPLOYED: { base: string } | null = { base: 'https://coco-ros2.malaysiawest.cloudapp.azure.com' };
+// V7 (Gautham, 2026-12-14): no paid hosting. V6.5's Azure host is parked, not deleted: put back
+// { base: 'https://coco-ros2.malaysiawest.cloudapp.azure.com' } to offer it again (hosting/HOSTING.md).
+const HOSTED_DEPLOYED: { base: string } | null = null;
 /** Local tests only (hosting/measure/e2e_browser_local.py): VITE_COCO_HOSTED_BASE may point a build at a broker on this
  *  machine; any other host is refused, so the override can never widen what a deployed page connects to. */
 export function localHostedOverride(v: string | undefined): { base: string } | null {
@@ -93,7 +95,7 @@ export function remoteConnectSrc(remote: { ws: string } | null): string[] {
  * shipped in the page bundle.
  */
 export function liveConnectSrc(): string[] {
-  return [...LIVE_CONNECT_SRC_LOCAL, ...remoteConnectSrc(LIVE_REMOTE), ...hostedConnectSrc(HOSTED_DEPLOYED)];
+  return [...LIVE_CONNECT_SRC_LOCAL, ...remoteConnectSrc(LIVE_REMOTE), ...hostedConnectSrc(HOSTED_DEPLOYED), ...codespacesConnectSrc(CODESPACES)];
 }
 
 /** Run the whole stack yourself: the Docker quickstart. */
@@ -115,4 +117,15 @@ export function counterConnectSrc(): string[] {
   const endpoint = new URL(VISIT_COUNTER_ID);
   if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.hash) throw new Error('Counter ID must be a public HTTPS increment URL');
   return [endpoint.origin];
+}
+
+/**
+ * V7.2: "Run real ROS 2 in a free GitHub Codespace". The repository a visitor's Codespace is created from, and the
+ * only domain whose forwarded ports this site opens WebSockets to (wss://*.app.github.dev in the CSP).
+ */
+export const CODESPACES = { repo: 'GauthamCodes/coco-labs', domain: 'app.github.dev' } as const;
+export function codespacesConnectSrc(c: { domain: string } | null): string[] {
+  if (!c) return [];
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(c.domain)) throw new Error(`CODESPACES.domain is not a host name: ${c.domain}`);
+  return [`wss://*.${c.domain}`];
 }

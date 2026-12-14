@@ -19,10 +19,10 @@ describe('V6.6 home: one door for each kind of visitor, nothing removed', () => 
     expect(doors.match(/<b>MODEL · kinematic<\/b>/g)).toHaveLength(3);
   });
 
-  it('real ROS 2 points to the status page once hosted sessions exist, and says coming otherwise', () => {
-    expect(HOSTED_SESSIONS).not.toBeNull();   // V6.5: the host exists; it is not always on, so the door says 'see status'
+  it('real ROS 2 points to the status page if a hosted server is configured, and to the free Codespace otherwise', () => {
+    expect(HOSTED_SESSIONS).toBeNull();   // V7 (2026-12-14): no paid hosting; V6.5's host is parked
     expect(doors).toMatch(/HOSTED_SESSIONS \? 'Real ROS 2 in Gazebo: see status\.'/);
-    expect(doors).toMatch(/HOSTED_SESSIONS \? .* : 'Real ROS 2 in Gazebo, nothing to install: coming \(hosted sessions\)\.'/);
+    expect(doors).toMatch(/HOSTED_SESSIONS \? .* : 'Real ROS 2 in Gazebo, nothing to install: free in your own GitHub Codespace/);
   });
 
   it('the earlier ways in are still on the page, below the doors', () => {

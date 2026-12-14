@@ -99,6 +99,7 @@ from coco_web import binary, imaging, metrics as metrics_mod
 from coco_web import control as control_mod
 from coco_web import mjpeg, protocol, safety
 from coco_web import session as session_mod
+from coco_web import spawn as spawn_mod
 from coco_web import stop_latch as stop_mod
 from coco_web import streams as streams_mod
 from coco_web import telemetry as tele
@@ -246,6 +247,8 @@ class CocoWebNode(Node):
         # map origin is SPAWN_XY (coco_config.robot), as before.
         self.declare_parameter('map_offset_x', float('nan'))
         self.declare_parameter('map_offset_y', float('nan'))
+        # V7.2: the Gazebo world a visitor's URDF is spawned into ('' = spawning is off)
+        self.declare_parameter('gz_world', '')
         # Optional components whose absence makes the session DEGRADED
         # (the health axis). Only the launch file knows whether Nav2 or
         # the executive were started at all, so it says; mission.launch.py
@@ -1258,6 +1261,10 @@ class Platform:
         # The tornado loop, so the rclpy thread's host services can close
         # sockets on the thread that owns them. Set by main().
         self.loop = None
+        # V7.2: names of the visitor robots spawned in this server's life, and
+        # one gz-transport node, made on first use
+        self.spawned = []
+        self._spawner = None
         self.control = self._new_control()
 
     def _new_control(self):
@@ -1290,6 +1297,12 @@ class Platform:
         self.engage_stop()
         if reason in (control_mod.END_EXPIRED, control_mod.END_KILLED):
             self._on_loop(self._close_all, reason)
+
+    def spawner(self, world):
+        """Return the gz-transport spawner, made on first use (the gateway runs without gz)."""
+        if self._spawner is None:
+            self._spawner = spawn_mod.GzSpawner(world)
+        return self._spawner
 
     def _on_loop(self, fn, *args):
         """Run `fn` on the tornado thread (now, if there is no loop)."""
@@ -1986,6 +1999,44 @@ class ControlSocket(_NoBanner, tornado.websocket.WebSocketHandler):
             self._write(protocol.encode(protocol.error(
                 code, message, frame_id)))
 
+    def _spawn_urdf(self, frame, node):
+        """
+        Check a visitor's URDF and spawn it in Gazebo off the tornado thread (V7.2).
+
+        Refused here, synchronously: spawning off, the limit, an unsafe URDF
+        (spawn.check_urdf). Accepted: acked now; ``spawn_result`` follows
+        when Gazebo answers and the model has settled.
+        """
+        world = str(node.get_parameter('gz_world').value or '')
+        if not world:
+            return False, 'spawning is off on this server (no gz_world)'
+        names = self.platform.spawned
+        if len(names) >= spawn_mod.MAX_PER_SESSION:
+            return False, f'at most {spawn_mod.MAX_PER_SESSION} robots per session'
+        try:
+            spawn_mod.check_urdf(frame['urdf'])
+        except spawn_mod.SpawnRefused as exc:
+            return False, f'URDF refused: {exc.reason}'
+        name = spawn_mod.spawn_name(frame['name'], set(names))
+        names.append(name)
+        x, y = spawn_mod.world_xy(frame['x'], frame['y'], node._spawn_xy)
+        frame_id = frame.get('id')
+
+        def work():
+            try:
+                result = spawn_mod.spawn_and_settle(
+                    self.platform.spawner(world), frame['urdf'], name, x, y)
+            except Exception as exc:       # noqa: BLE001 - reported to the client, not raised
+                result = {'ok': False, 'name': name,
+                          'detail': f'{type(exc).__name__}: {exc}'}
+            node.get_logger().info(
+                f'spawn_urdf {name} at world ({x:.2f}, {y:.2f}): {result}')
+            self.platform._on_loop(self._write, protocol.encode(
+                protocol.spawn_result(frame_id, result)))
+
+        threading.Thread(target=work, name=f'spawn-{name}', daemon=True).start()
+        return True, ''
+
     def _dispatch(self, kind, frame, node):
         """Map a validated frame onto the allowlisted ROS action."""
         if kind == 'hello':
@@ -2038,6 +2089,8 @@ class ControlSocket(_NoBanner, tornado.websocket.WebSocketHandler):
         if kind == 'set_gripper':
             return (node.publish_gripper(frame['grip']),
                     'gripper limits unavailable (coco_config not importable)')
+        if kind == 'spawn_urdf':
+            return self._spawn_urdf(frame, node)
         if kind in ('subscribe', 'unsubscribe'):
             if kind == 'subscribe':
                 self.subscription.subscribe(frame['streams'])

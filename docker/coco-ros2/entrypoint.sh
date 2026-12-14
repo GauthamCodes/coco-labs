@@ -200,7 +200,7 @@ run_stack() {
   start gateway ros2 run coco_web platform_server --ros-args -p use_sim_time:=true \
     -p "http_port:=${GW_PORT}" -p remote:=true -p access:=code -p "origins:=${GW_ORIGINS}" \
     -p session_cap_s:=86400.0 -p session_idle_s:=1800.0 \
-    -p "map_offset_x:=${LEVEL_W2M_X}" -p "map_offset_y:=${LEVEL_W2M_Y}"
+    -p "map_offset_x:=${LEVEL_W2M_X}" -p "map_offset_y:=${LEVEL_W2M_Y}" -p "gz_world:=${LEVEL_ID}"
   if [ -n "$LEVEL_MAP" ]; then
     start nav ros2 launch gazebo_models nav.launch.py arbiter:=true use_sim_time:=true \
       map:="$LEVEL_MAP" params_file:="$LEVEL_PARAMS"

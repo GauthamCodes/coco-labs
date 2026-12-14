@@ -25,11 +25,19 @@ import http from 'node:http';
 const [url, out, ...rest] = process.argv.slice(2);
 if (!url || !out) { console.error('usage: gw_probe.mjs WS_URL OUT.json [--container NAME]'); process.exit(2); }
 const container = rest.includes('--container') ? rest[rest.indexOf('--container') + 1] : null;
+// V7.2: also spawn a small primitive-shape robot in Gazebo (spawn_urdf) and record how it settled
+const doSpawn = rest.includes('--spawn');
+const cyl = (n, y) => `<link name="${n}"><inertial><mass value="0.2"/><inertia ixx="0.0002" iyy="0.0002" izz="0.0003" ixy="0" ixz="0" iyz="0"/></inertial>`
+  + `<visual><geometry><cylinder radius="0.06" length="0.03"/></geometry></visual><collision><geometry><cylinder radius="0.06" length="0.03"/></geometry></collision></link>`
+  + `<joint name="${n}_j" type="continuous"><parent link="base"/><child link="${n}"/><origin xyz="0 ${y} 0" rpy="1.5708 0 0"/><axis xyz="0 0 1"/></joint>`;
+const CART = '<robot name="cart"><link name="base"><inertial><mass value="2"/><inertia ixx="0.02" iyy="0.03" izz="0.04" ixy="0" ixz="0" iyz="0"/></inertial>'
+  + '<visual><geometry><box size="0.30 0.20 0.08"/></geometry></visual><collision><geometry><box size="0.30 0.20 0.08"/></geometry></collision></link>'
+  + cyl('wheel_l', 0.13) + cyl('wheel_r', -0.13) + '</robot>';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rec = {
   schema: 'coco_ros2.gw_probe', version: 1, url, utc: new Date().toISOString(),
   evidence_class: "LIVE (COCO's ROS 2 stack running now: a Gazebo simulation, never hardware)",
-  welcome: null, acks: [], errors_from_server: [], telemetry_frames: 0, steps: {}, errors: [],
+  welcome: null, acks: [], errors_from_server: [], telemetry_frames: 0, steps: {}, errors: [], spawn_results: [],
   timeline: [],   // [ms since start, 'tx'|'rx'|'ev', what]: where a session ends, if it does
 };
 const T0 = Date.now();
@@ -80,7 +88,8 @@ try {
     if (typeof ev.data !== 'string') { mark('rx', `binary ${ev.data?.byteLength ?? '?'}`); return; }
     let m; try { m = JSON.parse(ev.data); } catch { return; }
     if (m.type !== 'telemetry' || rec.telemetry_frames % 10 === 0) mark('rx', m.type === 'ack' || m.type === 'error' ? `${m.type} ${m.command ?? m.code}#${m.id}` : m.type);
-    if (m.type === 'welcome') rec.welcome = { protocol: m.protocol, commands: m.commands, limits: m.limits };
+    if (m.type === 'spawn_result') rec.spawn_results.push(m);
+    else if (m.type === 'welcome') rec.welcome = { protocol: m.protocol, commands: m.commands, limits: m.limits };
     else if (m.type === 'telemetry') { last = m; rec.telemetry_frames++; }
     else if (m.type === 'ack' || m.type === 'error') {
       acks.set(m.id, m);
@@ -144,6 +153,17 @@ try {
   rec.steps.goal = { set_mode_auto: auto?.type ?? null, latched_after_auto: last?.platform?.stop?.latched ?? null,
     goal: pose ? [gx, gy] : null, ack: goalAck?.type ?? null, nav_status: status, path_points: pathLen };
   await answered(send({ type: 'stop' }));
+  if (doSpawn) {
+    const p = last?.robot?.pose;
+    const at = p ? [p.x + 1.5 * Math.cos(p.yaw), p.y + 1.5 * Math.sin(p.yaw)] : [0, 0];
+    const t = Date.now();
+    const ack = await answered(send({ type: 'spawn_urdf', urdf: CART, name: 'cart', x: at[0], y: at[1] }));
+    const unsafe = await answered(send({ type: 'spawn_urdf', urdf: '<robot><link name="a"/><gazebo><plugin name="p" filename="libx.so"/></gazebo></robot>', x: 0, y: 0 }));
+    for (let i = 0; i < 300 && !rec.spawn_results.length; i++) await sleep(100);
+    const r = rec.spawn_results[0] ?? null;
+    rec.steps.spawn = { ack: ack?.type ?? null, unsafe_refused: unsafe?.type === 'error' ? unsafe.message : null,
+      at_map: at, result: r, result_after_s: r ? (Date.now() - t) / 1000 : null };
+  }
   ws.close();
   await sleep(300);
 
@@ -164,6 +184,10 @@ try {
     goal_reaches_nav2: rec.steps.goal.ack === 'ack' && rec.steps.goal.nav_status !== null,
     foreign_origin_refused: rec.steps.origins.foreign === 403,
     pages_origin_accepted: rec.steps.origins.pages === 101,
+    ...(doSpawn ? {
+      spawn_created: rec.steps.spawn?.ack === 'ack' && rec.steps.spawn?.result?.ok === true,
+      spawn_unsafe_refused: !!rec.steps.spawn?.unsafe_refused,
+    } : {}),
   };
   rec.pass = Object.values(rec.acceptance).every(Boolean);
   code = rec.pass ? 0 : 1;

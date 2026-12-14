@@ -10,7 +10,7 @@ const base: BrokerStatus = { open: true, closed_reason: null, cap: 1, active: 0,
 
 describe('V6.1 hosted sessions status page', () => {
   it('points at the approved host only, over https, and the unconfigured words stay honest', () => {
-    expect(HOSTED_SESSIONS).toEqual({ base: 'https://coco-ros2.malaysiawest.cloudapp.azure.com' });
+    expect(HOSTED_SESSIONS).toBeNull();   // V7: V6.5's Azure host is parked (site.config.ts says how to offer it again)
     expect(headline({ kind: 'unconfigured' })).toMatch(/not running yet/);
   });
   it('says plainly whether a real session is free, busy or closed', () => {

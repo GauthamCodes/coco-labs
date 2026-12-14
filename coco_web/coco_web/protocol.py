@@ -86,6 +86,9 @@ _CLIENT_SCHEMA = {
     # host's control code, and lets go. See control.py.
     'claim': {'code'},
     'release': set(),
+    # Additive (V7.2): the driver spawns a primitive-shape URDF in Gazebo
+    # (checked by spawn.check_urdf; the result arrives as spawn_result).
+    'spawn_urdf': {'urdf', 'name', 'x', 'y'},
 }
 
 #: Optional on every client frame: an opaque correlation id echoed back in
@@ -429,6 +432,19 @@ def _v_claim(frame, _colours, frame_id):
     return {'code': code}
 
 
+def _v_spawn_urdf(frame, _colours, frame_id):
+    """Validate a spawn: a URDF, an optional name, a map point (spawn.py checks the URDF)."""
+    urdf = frame.get('urdf')
+    if not isinstance(urdf, str) or not urdf.strip():
+        raise ProtocolError('bad_urdf', 'urdf must be a non-empty string', frame_id)
+    name = frame.get('name', 'robot')
+    if not isinstance(name, str):
+        raise ProtocolError('bad_urdf', 'name must be a string', frame_id)
+    out = _v_nav_goal(frame, _colours, frame_id)
+    out.update({'urdf': urdf, 'name': name})
+    return out
+
+
 def _v_release(_frame, _colours, _frame_id):
     """Validate a release frame, which carries nothing at all."""
     return {}
@@ -450,6 +466,7 @@ _VALIDATORS = {
     'set_stream': _v_set_stream,
     'claim': _v_claim,
     'release': _v_release,
+    'spawn_urdf': _v_spawn_urdf,
 }
 
 
@@ -503,6 +520,11 @@ def ack(frame_id, command):
 def error(code, message, frame_id=None):
     """Report a refused frame, with a stable code the UI may branch on."""
     return {'type': 'error', 'id': frame_id, 'code': code, 'message': message}
+
+
+def spawn_result(frame_id, result):
+    """Report how a spawn ended (additive, V7.2): ok, name, verdict, tilt_deg, z_m, or a detail."""
+    return {'type': 'spawn_result', 'id': frame_id, **result}
 
 
 def pong(stamp):
