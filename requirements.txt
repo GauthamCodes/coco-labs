@@ -29,5 +29,5 @@ matplotlib==3.6.3
 # --- web control panel (coco_web), needed by rosbridge_suite ---
 # Only required when rosbridge is installed from source rather than apt;
 # ros-jazzy-rosbridge-suite pulls these itself.
-tornado
-cbor2
+tornado==6.5.7
+cbor2==6.1.3

@@ -45,8 +45,8 @@ jobs:
     # cancelled it as it finished (run 42546497882), so 90.
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - name: Install coco_lab and its pinned test requirements
@@ -94,8 +94,8 @@ jobs:
     # R2.4 adds the algorithm-file parity check (~11 min on the laptop: 3.6 native + 6.9 Pyodide), 45 -> 70.
     timeout-minutes: 70
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - name: Python environment (coco_lab, pytest; no ROS)
@@ -133,7 +133,7 @@ jobs:
           PY
       - name: Site data (every bundle validated and replayed by coco_lab; the wheel)
         run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: lab_web/.nvmrc
           cache: npm
@@ -202,7 +202,7 @@ jobs:
         env:
           PYTHON: ${{ runner.temp }}/venv/bin/python
         run: lab_web/tools/fetch_v1_site.sh lab_web/dist/v1
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: lab_web/dist
 
@@ -219,8 +219,8 @@ jobs:
     # Pages run 47128112210. Retain every browser check.
     timeout-minutes: 80
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - name: Python environment (coco_lab; no ROS)
@@ -230,7 +230,7 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
       - name: Site data
         run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: lab_web/.nvmrc
           cache: npm
@@ -348,13 +348,13 @@ jobs:
     env:
       STACK_IMAGE: ghcr.io/gauthamcodes/coco-ros2@sha256:909c5f83c12b5557a11294686e2290c3a863c121482d23626db50fc35bc981e3
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: lab_web/.nvmrc
           cache: npm
           cache-dependency-path: lab_web/package-lock.json
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: github-pages
           path: ${{ runner.temp }}/site-artifact
@@ -376,7 +376,7 @@ jobs:
           test -s "$RUNNER_TEMP/live-health.json"
           node tools/v4/live_wizard_probe.mjs http://127.0.0.1:4174/coco-labs/ \
             ws://localhost:8766/ws "$(docker info --format '{{.ServerVersion}}')" "$RUNNER_TEMP/live-wizard"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: live-wizard
@@ -404,4 +404,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

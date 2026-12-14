@@ -59,8 +59,7 @@ jobs:
       # compressed layers, and ~2 GB must stay free.
       MAX_IMAGE_BYTES: '4000000000'
     steps:
-      - uses: actions/checkout@v7
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Room on the runner (preinstalled SDKs this job never uses)
         run: |
           mkdir -p out
@@ -130,7 +129,7 @@ jobs:
           docker exec coco coco-ros2 check --json --window 15 | tee out/check.json
           docker exec coco coco-ros2 check --window 5
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: lab_web/.nvmrc
 
@@ -258,7 +257,7 @@ jobs:
           print(f'| bridge probe pass | {probe.get("pass")} ({probe.get("acceptance")}) |')
           PY
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: coco-ros2-image

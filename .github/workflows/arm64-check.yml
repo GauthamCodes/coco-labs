@@ -1,0 +1,106 @@
+# V7.3 (investigate only): does COCO's ROS 2 stack (Gazebo Harmonic, Nav2, the arbiter, the gateway) build and run on
+# arm64, as an Oracle Cloud Always Free Ampere A1 server would need? Built natively on GitHub's free arm64 runner for
+# public repositories (ubuntu-24.04-arm), started, and driven through the gateway like the website does. Nothing is
+# pushed and nothing is created outside GitHub. Evidence: the uploaded artifact; summary in docs/v7/FREE_HOSTING.md.
+name: arm64-check
+on:
+  pull_request:
+    paths:
+      - 'docker/coco-ros2/**'
+      - '.github/workflows/arm64-check.yml'
+  schedule:
+    - cron: '41 5 4 * *'          # monthly, the 4th
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: arm64-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: The runner
+        run: |
+          mkdir -p out
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          { uname -m; nproc; free -g; df -h /; docker version --format '{{.Server.Arch}}'; } | tee out/runner.txt
+
+      - name: Build the coco-ros2 image natively on arm64
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          docker build -f docker/coco-ros2/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" --progress=plain -t coco-ros2:arm64 . 2>&1 | tail -n 200 > out/build_tail.log
+          echo "BUILD_S=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+          docker image inspect coco-ros2:arm64 --format '{{.Architecture}} {{.Size}}' | tee out/image.txt
+          docker run --rm --entrypoint sh coco-ros2:arm64 -c 'uname -m; dpkg-query -W -f "\${Package} \${Version}\n" | grep -E "^(ros-jazzy-navigation2|ros-jazzy-ros-gz-sim|gz-sim8|libgz-sim8|python3-gz-transport13) "' | tee out/packages.txt
+
+      - name: Start it (Depot) and wait for READY
+        run: |
+          start=$(date +%s)
+          docker run -d --rm --name coco -p 8765:8765 -p 8766:8766 coco-ros2:arm64 --level depot
+          nohup docker logs -f coco > out/container.log 2>&1 &
+          for i in $(seq 1 240); do
+            docker exec coco test -s /tmp/coco/control_code 2>/dev/null && break
+            docker ps -q -f name=^coco$ | grep -q . || { echo "the container exited"; break; }
+            sleep 5
+          done
+          echo "READY_S=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+          tail -n 40 out/container.log
+          docker exec coco test -s /tmp/coco/control_code
+
+      - name: Gazebo's real-time factor (three 30 s windows)
+        run: |
+          snap() { docker exec coco bash -c '. /opt/ros/jazzy/setup.bash; . /opt/coco_ws/install/setup.bash; GZ_IP=127.0.0.1 timeout 10 gz topic -e -t /stats -n 1' \
+            | python3 -c "
+          import re,sys; t=sys.stdin.read()
+          def g(n):
+              b=re.search(n+r' \{([^}]*)\}', t).group(1); s=re.search(r'sec: (\d+)', b); ns=re.search(r'nsec: (\d+)', b)
+              return (int(s.group(1)) if s else 0)+(int(ns.group(1))/1e9 if ns else 0)
+          print(g('sim_time'), g('real_time'))"; }
+          for k in 1 2 3; do
+            read s0 r0 < <(snap); sleep 30; read s1 r1 < <(snap)
+            python3 -c "print('window $k: sim %.2f s / real %.2f s = RTF %.3f' % ($s1-$s0, $r1-$r0, ($s1-$s0)/($r1-$r0)))"
+          done | tee out/rtf.txt
+          docker stats --no-stream --format 'cpu={{.CPUPerc}} mem={{.MemUsage}}' coco | tee -a out/rtf.txt
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: lab_web/.nvmrc
+
+      - name: The website's steps through the gateway (drive, STOP, Nav2 goal, spawn a URDF)
+        run: node docker/coco-ros2/gw_probe.mjs ws://127.0.0.1:8766/ws out/gw_probe.json --container coco --spawn
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = json.load(open('out/gw_probe.json')) if os.path.exists('out/gw_probe.json') else {}
+          s = {'arch': open('out/runner.txt').read().split()[0] if os.path.exists('out/runner.txt') else None,
+               'build_s': os.environ.get('BUILD_S'), 'ready_s': os.environ.get('READY_S'),
+               'rtf': open('out/rtf.txt').read().strip().splitlines() if os.path.exists('out/rtf.txt') else None,
+               'acceptance': p.get('acceptance'), 'pass': p.get('pass')}
+          json.dump(s, open('out/summary.json', 'w'), indent=1); print(json.dumps(s, indent=1))
+          PY
+          docker logs coco > out/container_full.log 2>&1 || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: arm64-check
+          path: out/
+
+      - name: A scheduled failure opens an issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Monthly check: the arm64 build did not start ($(date -u +%F))" \
+            --body "The scheduled arm64-check failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. See docs/MAINTAINING.md."

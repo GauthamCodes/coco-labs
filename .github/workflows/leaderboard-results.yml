@@ -35,7 +35,7 @@ jobs:
       actions: read
     steps:
       - name: The default branch (the generator, the judge; no pull-request code)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       # built first: no pull-request file and nothing derived from the secret is in the
@@ -43,7 +43,7 @@ jobs:
       - name: The sandbox image (from the default branch)
         run: docker build -q -t coco-verifier -f tools/r2/verifier.Dockerfile .
       - name: The verifier's artifact (data, which submissions)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: leaderboard-verification
           path: verification
@@ -109,7 +109,7 @@ jobs:
             "$RUNNER_TEMP/venv/bin/python" -c "import hashlib,sys; print('held-out digest', hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "heldout/$suite.json"
           done
       - name: The aggregates (all that leaves)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: leaderboard-heldout
           path: |
@@ -125,11 +125,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: The default branch (the writer's own code; no pull-request code)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - name: The verifier's artifact (data)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: leaderboard-verification
           path: verification
@@ -137,7 +137,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: The held-out aggregates (data; ADR 0014)
         if: needs.heldout.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: leaderboard-heldout
           path: heldout_agg

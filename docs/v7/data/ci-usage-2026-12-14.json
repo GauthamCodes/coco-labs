@@ -1,0 +1,66 @@
+{
+ "repo": "GauthamCodes/coco-labs",
+ "since": "2026-11-14",
+ "days": 30,
+ "utc": "2026-12-14T15:39:24+00:00",
+ "total_run_minutes": 11599.5,
+ "runs": 588,
+ "per_workflow": {
+  "Lab": {
+   "runs": 195,
+   "minutes": 7564.0,
+   "failed": 14
+  },
+  "Leaderboard re-verify": {
+   "runs": 18,
+   "minutes": 1675.1,
+   "failed": 0
+  },
+  "CI": {
+   "runs": 149,
+   "minutes": 1085.1,
+   "failed": 2
+  },
+  "Paper": {
+   "runs": 149,
+   "minutes": 632.6,
+   "failed": 3
+  },
+  "coco-ros2 image": {
+   "runs": 55,
+   "minutes": 600.2,
+   "failed": 11
+  },
+  "Daily live smoke": {
+   "runs": 11,
+   "minutes": 24.2,
+   "failed": 0
+  },
+  "Running Copilot Code Review": {
+   "runs": 1,
+   "minutes": 9.4,
+   "failed": 0
+  },
+  "codespace-check": {
+   "runs": 3,
+   "minutes": 6.5,
+   "failed": 0
+  },
+  "foxglove_bridge allowlist reproduction": {
+   "runs": 2,
+   "minutes": 2.0,
+   "failed": 0
+  },
+  "v1 site reproducible": {
+   "runs": 4,
+   "minutes": 0.4,
+   "failed": 0
+  },
+  "arm64-check": {
+   "runs": 1,
+   "minutes": 0.0,
+   "failed": 0
+  }
+ },
+ "billing": "standard GitHub-hosted runners: free and unlimited for public repositories"
+}

@@ -1,0 +1,33 @@
+# V7.4: grouped monthly update PRs, one per ecosystem. dependabot-automerge.yml merges one only when every check on
+# its exact head commit has passed; anything else waits for a person (docs/MAINTAINING.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly, day: monday, time: '04:00', timezone: Etc/UTC }
+    groups: { actions: { patterns: ['*'] } }
+    commit-message: { prefix: '[deps]' }
+    open-pull-requests-limit: 2
+  - package-ecosystem: npm
+    directory: /lab_web
+    schedule: { interval: monthly, day: monday, time: '04:00', timezone: Etc/UTC }
+    groups:
+      npm-minor-patch: { update-types: [minor, patch] }
+    ignore:
+      # majors change APIs; a person takes them (docs/MAINTAINING.md)
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    commit-message: { prefix: '[deps]' }
+    open-pull-requests-limit: 2
+  - package-ecosystem: docker
+    directories: ['/.devcontainer', '/hosting/image']
+    schedule: { interval: monthly, day: monday, time: '04:00', timezone: Etc/UTC }
+    groups: { images: { patterns: ['*'] } }
+    commit-message: { prefix: '[deps]' }
+    open-pull-requests-limit: 1
+  - package-ecosystem: pip
+    directory: /hosting/broker
+    schedule: { interval: monthly, day: monday, time: '04:00', timezone: Etc/UTC }
+    groups: { broker: { patterns: ['*'] } }
+    commit-message: { prefix: '[deps]' }
+    open-pull-requests-limit: 1

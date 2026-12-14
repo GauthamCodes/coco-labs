@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | V7.0 Record the prompt; free disk | **done** | this file; 487 MB of my own rebuildable scratch and builds freed (11 GB free) |
 | V7.1 Honest labels ("Browser model, not ROS 2") | **done (PR, below)** | [audit](#v71-honest-labels-audit), `lab_web/test/v7_honest_labels.test.tsx`, [screens](data/v71/) |
-| V7.2 Run real ROS 2 in a free GitHub Codespace | not started | |
-| V7.3 Oracle Always Free investigation, arm64 image | not started | |
-| V7.4 Built to last | not started | |
+| V7.2 Run real ROS 2 in a free GitHub Codespace | **built; CI-measured; real-Codespace test awaits Gautham's OK** | [below](#v72-codespace-path), PR #97 |
+| V7.3 Oracle Always Free investigation, arm64 image | **done (investigate only)** | [FREE_HOSTING.md](FREE_HOSTING.md), [data/arm64](data/arm64/), PR #98 |
+| V7.4 Built to last | **done (PR)** | [DEPENDENCIES.md](DEPENDENCIES.md), [MAINTAINING.md](../MAINTAINING.md), [CI usage](data/ci-usage-2026-12-14.json), PR #99 |
 | V7.5 Finish V6.6; release v7.0.0 | not started | |
 
 ## Azure, as left at the start of V7 (no resource created in V7)
@@ -42,3 +42,24 @@ Every visible string in `lab_web/src` that names ROS 2, Gazebo, Nav2, RViz, a to
 Algorithms), and on Fleet and URDF Studio. One constant (`RUN_REAL_ROS2_HREF`) says where the tap leads; V7.2 points it
 at the Codespace guide. Checked in Chromium (swiftshader) on desktop and emulated phone landscape and portrait
 ([screens](data/v71/)); the tap opened the Connect sheet and made no external request.
+
+## V7.2 Codespace path
+
+Built: `.devcontainer/` (FROM `coco-ros2:5.0.0` by digest, hosted profile, starts the stack, makes ports 8765/8766
+public, prints a link carrying the control code in the `#fragment`), the site's **Run real ROS 2** page
+(`?view=ros2`) and Codespace panel in Play's Connect sheet, and URDF spawning (`coco_web/coco_web/spawn.py`:
+box/cylinder/sphere only, 64 KB, 50 links, no meshes, plugins, sensors or file references). GitHub's quota and
+machine facts, quoted with sources: [CODESPACES.md](CODESPACES.md).
+
+**Measured, evidence class LIVE on a GitHub runner capped like the smallest Codespace (2 CPU, 8 GB), not a
+Codespace:** `codespace-check.yml` run [49322348066](https://github.com/GauthamCodes/coco-labs/actions/runs/49322348066)
+(PR #97's head) built the devcontainer with the devcontainers CLI and ran it:
+
+| | |
+| --- | --- |
+| container start to READY (control code written) | 42 s (build 74 s, cached base) |
+| Gazebo RTF, three 30 s windows | 0.832, 0.828, 0.812 (CPU 201 %, memory 1.29 of 8 GiB) |
+| gateway checks | drive moves COCO, STOP latches and holds, Nav2 goal reaches Nav2, primitive URDF spawned **upright** in 3.3 s, a `<gazebo>`/plugin URDF refused: all pass |
+
+**Not verified:** a real Codespace (machine provisioning time, GitHub's public port forwarding carrying WebSockets
+to the Pages site, the guide's screenshots). That needs Gautham's GitHub account and his OK (V7 prompt).

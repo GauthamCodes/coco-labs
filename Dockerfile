@@ -16,7 +16,7 @@
 # working native install (see docs/DOCKER.md for exactly what is verified
 # and what is not). Treat the first build as a bring-up, not a regression.
 
-FROM osrf/ros:jazzy-desktop
+FROM osrf/ros:jazzy-desktop@sha256:2f520187e84304fffb60d19c9a7d8e2e79d563a6e579a090427e5994eb1b8c45
 
 # Container paths only. Nothing here may reference a developer's
 # workspace: the host path this was developed in is literally
