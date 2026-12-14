@@ -12,6 +12,7 @@
  * own phase and refusal reasons, Fetch Rush's own orders and counts.
  */
 
+import { ModelLine } from '../shell/ModelLine';
 import { HelpButton } from '../shell/help';
 import { PathStep } from '../shell/PathStep';
 import { following } from '../shell/intent';
@@ -933,6 +934,7 @@ export function PlayGame(p: PlayProps) {
         ? <p className="g2-sim-caption g1-glass" data-testid="g2-sim-caption">SIM · RViz-style view of COCO's ROS 2 stack, running now <b>LIVE</b> (Gazebo simulation)<span className="g2-sim-frame"> · Fixed Frame: map</span></p>
         : <p className="g2-sim-caption g1-glass" data-testid="g2-sim-caption">SIM · RViz-style view of the browser model <b>MODEL</b><span className="g2-sim-frame"> · Fixed Frame: map</span>{p.game === 'free' && <> · <button className="link" data-testid="r5-sim-connect" onClick={() => setLiveSheet(true)}>Connect to ROS 2</button></>}</p>)}
       <button className="g1-chip g1-glass" data-testid="r5-evidence-chip" onClick={() => setInfo((x) => !x)} aria-expanded={info} aria-label="What is real here"><Info size={11} style={{ verticalAlign: '-2px' }} /> {liveOn ? 'LIVE · ROS 2 in Gazebo' : 'MODEL · kinematic'}</button>
+      {!liveOn && <ModelLine where="play" onRun={p.game === 'free' ? () => setLiveSheet(true) : undefined} />}
       {cmp && <section className="g1-sheet g1-glass r5-compare" data-testid="r5-compare" aria-label="Model vs LIVE: the same goal from the same start">
         <h3>MODEL vs LIVE <small>same goal, same start</small></h3>
         <p data-testid="r5-compare-model"><span className="r5-dot" style={{ background: '#a78bfa' }} aria-hidden /> {sideWords(cmp.model, cmp.modelNote)}</p>
@@ -966,7 +968,7 @@ export function PlayGame(p: PlayProps) {
         info={world?.game.ros ?? null} stats={stats.current} recorder={recorder.current} frame={recorder.current.frames[recorder.current.frames.length - 1] ?? null}
         map={world ? { width: world.width, height: world.height, resolution: world.resolution, origin: world.origin } : null} occupancy={occ.current} goal={planGoal.current}
         echo={echo} onEcho={(topic) => { setEcho(topic); setPanelTab('echo'); }} live={liveOn ? { graph: liveGraph } : null} />}
-      {desktop && view === 'sim' && <GazeboBar clock={clock.current} now={performance.now()} />}
+      {desktop && view === 'sim' && !liveOn && <GazeboBar clock={clock.current} now={performance.now()} />}
       <RosoutConsole lines={log} live={liveOn} />
       <button className={`g1-btn g1-primary ${primary.enabled ? (primary.kind === 'drop' ? 'is-drop' : '') : 'is-grey'}`} data-testid="hud-primary" aria-disabled={!primary.enabled} onClick={doPrimary}
         aria-label={`${primary.label}${primary.why ? `: ${primary.why}` : ''} (G)`}>
@@ -1016,7 +1018,7 @@ const TUT = [
   { title: 'Drag to drive', text: 'Put your left thumb anywhere on the left half and drag.', desk: { title: 'Drive with W A S D', text: 'Or the arrow keys, or drag on the left half.' }, thumb: { left: '18%', bottom: '22%' } },
   { title: 'Tap GRAB when the can glows', text: 'Grasp Assist drives in and picks it up with the arm.', desk: { title: 'Press G (or GRAB) when the can glows', text: 'Grasp Assist drives in and picks it up with the arm.' }, thumb: { right: '6%', bottom: '8%' } },
   { title: 'STOP stops everything', text: 'Hold it to release. STOP always wins.', desk: { title: 'STOP stops everything', text: 'Space or the STOP button; R (or holding STOP) releases it. STOP always wins.' }, thumb: { right: '6%', bottom: '36%' } },
-  { title: 'SIM shows what COCO computes', text: 'The same moment as RViz would draw it: frames, LiDAR, costmaps, the plan.', thumb: { right: '4%', top: '4%' } },
+  { title: 'SIM shows what COCO computes', text: 'The browser model’s moment as RViz would draw it (not ROS 2): frames, LiDAR, costmaps, the plan.', thumb: { right: '4%', top: '4%' } },
 ];
 function Tutorial({ onDone, desktop }: { onDone: () => void; desktop: boolean }) {
   const [k, setK] = useState(0);

@@ -54,7 +54,7 @@ export const LOAD_STAGES = [
 /** One-line tips for the loading screen: each names something the game really shows. */
 export const TIPS = [
   'The magenta line is the plan COCO\'s planner found.',
-  'Tap SIM to see the same moment as RViz would draw it: TF frames, LaserScan, costmaps, the plan.',
+  'Tap SIM to see the browser model’s moment as RViz would draw it: TF frames, LaserScan, costmaps, the plan.',
   'GRAB only lights when Grasp Assist can really pick the object.',
   'STOP always wins: over you, over the planner, over Grasp Assist.',
   'Two fingers and a magnet: the magnet does the holding.',

@@ -47,7 +47,7 @@ export function Panels(p: PanelsProps) {
     </header>
     {p.live
       ? <p className="g2-panel-tag" data-testid="r5-panel-tag-live"><b>LIVE</b> {p.tab === 'graph' ? "ROS 2 graph of COCO's stack in your container (a Gazebo simulation)" : "values from COCO's ROS 2 stack in your container, shown in ROS 2 shapes"}</p>
-      : <p className="g2-panel-tag"><b>MODEL</b> {p.tab === 'graph' ? "ROS 2 graph (model of COCO's stack)" : 'the browser model\'s messages, ROS 2 shapes — not ROS 2'}</p>}
+      : <p className="g2-panel-tag"><b>MODEL</b> {p.tab === 'graph' ? "the shape of COCO's ROS 2 graph, drawn by the model — not ROS 2 running" : 'the browser model\'s messages, ROS 2 shapes — not ROS 2'}</p>}
     {learn && <p className="g2-learn" data-testid="g2-learn-text"><b>{l.title}.</b> {l.text}</p>}
     <div className="g2-panel-body">
       {p.tab === 'displays' && <DisplaysPanel displays={p.displays} onDisplays={p.onDisplays} />}

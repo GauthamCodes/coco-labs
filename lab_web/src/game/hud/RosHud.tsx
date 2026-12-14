@@ -15,12 +15,13 @@ import { clockText, stripText, truthGapText, type SimClock, type Strip } from '.
 
 export function TelemetryStrip({ s, live = false, gap = null }: { s: Strip | null; live?: boolean; gap?: number | null }) {
   return <p className="g2-telemetry" data-testid="g2-telemetry" aria-label={live ? "Telemetry (LIVE): the command, odometry and sim time of COCO's ROS 2 stack in your container" : "Telemetry (model): the command, odometry and sim time"}>
-    {s ? stripText(s) + (live ? truthGapText(gap) : '') : '/cmd_vel · /odom · sim — waiting for the model'}</p>;
+    <b className="g2-src">{live ? 'LIVE' : 'MODEL'}</b> {s ? stripText(s) + (live ? truthGapText(gap) : '') : (live ? 'waiting for the stack' : 'waiting for the model')}</p>;
 }
 
 export function GazeboBar({ clock, now }: { clock: SimClock; now: number }) {
   const rtf = clock.rtf();
   return <p className="g2-gazebo g1-glass" data-testid="g2-gazebo" aria-label="Simulation clock (model)">
+    <span><b>MODEL clock</b> (not Gazebo)</span>
     <span><b>Sim time</b> {clockText(clock.sim)}</span>
     <span><b>Real time</b> {clockText(clock.real(now))}</span>
     <span><b>RTF</b> {rtf === null ? '—' : rtf.toFixed(2)}</span>
@@ -54,9 +55,9 @@ export function RosoutConsole({ lines, live = false }: { lines: LogLine[]; live?
   return <section ref={box} className={`g2-rosout g1-glass ${open ? 'is-open' : ''}`} data-testid="g2-rosout" aria-label={live ? "/rosout-style events read from LIVE ticks (not the stack's /rosout)" : "/rosout (model events)"}
     style={!open && room !== null ? { maxWidth: room } : undefined}>
     <button className="head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-      {open ? <span className="title">{live ? 'events from LIVE ticks (not /rosout)' : '/rosout · model events'} · tap to close</span>
+      {open ? <span className="title">{live ? 'events from LIVE ticks (not /rosout)' : 'model events, in ROS 2 log format (not /rosout)'} · tap to close</span>
         // collapsed: level, node and message only (the stamp and brackets are in the open log), up to two lines
-        : last ? <span className={`line ${LEVEL_CLASS[last.level]}`} title={formatLine(last)}>{last.level} {last.node}: {last.msg}</span> : <span className="title">/rosout · no events yet</span>}
+        : last ? <span className={`line ${LEVEL_CLASS[last.level]}`} title={formatLine(last)}>{live ? '' : 'MODEL · '}{last.level} {last.node}: {last.msg}</span> : <span className="title">{live ? 'LIVE events · none yet' : 'MODEL events · none yet'}</span>}
     </button>
     {open && <ol className="lines" role="log">{lines.slice(-60).map((l, k) => <li key={`${l.tick}-${k}`} className={LEVEL_CLASS[l.level]}>{formatLine(l)}</li>)}</ol>}
   </section>;

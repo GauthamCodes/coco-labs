@@ -8,6 +8,7 @@
  * Everything happens in this tab. Nothing is uploaded: a share link carries the URDF in its #fragment,
  * which browsers never send to a server. Spawning a robot in a real Gazebo needs a hosted session (V6.5).
  */
+import { ModelLine } from '../shell/ModelLine';
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import COCO_URDF from '../../tools/assets/coco_robo2.urdf?raw';
 import { ModeNav } from '../ui/ModeNav';
@@ -191,6 +192,7 @@ export function UrdfStudio() {
     <ModeNav current="urdf" />
     <div className="urdf-bar" role="toolbar" aria-label="URDF Studio">
       <h1>URDF Studio <span className="urdf-tag" data-testid="urdf-model-tag" title="A kinematic preview in your browser: joint angles are set, not simulated; no physics, not Gazebo">MODEL · kinematic</span></h1>
+      <ModelLine where="urdf" />
       <span className="urdf-name" data-testid="urdf-name">{source.kind === 'upload' ? source.name : source.kind === 'link' ? 'from a link' : 'COCO'}{changed ? ' · edited' : ''}</span>
       <button onClick={() => fileInput.current?.click()} data-testid="urdf-upload">Load your robot (.urdf or .zip)</button>
       <input ref={fileInput} type="file" accept=".urdf,.xml,.zip" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); e.target.value = ''; }} data-testid="urdf-file" />

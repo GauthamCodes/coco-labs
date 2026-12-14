@@ -313,7 +313,7 @@ function ColourChoice({ planner, race }: { planner: PlayPlanner; race: boolean }
 function BagButton() {
   const [state, setState] = useState<string | null>(null);
   return <>
-    <button data-testid="g2-save-bag" onClick={async () => { setState('Writing…'); const r = await saveBag(); setState(r.ok ? `Saved ${r.name} (${(r.bytes / 1e6).toFixed(1)} MB) · MODEL` : `Not saved: ${r.why}`); }}>SAVE AS ROSBAG2 (MCAP)</button>
+    <button data-testid="g2-save-bag" onClick={async () => { setState('Writing…'); const r = await saveBag(); setState(r.ok ? `Saved ${r.name} (${(r.bytes / 1e6).toFixed(1)} MB) · MODEL` : `Not saved: ${r.why}`); }}>SAVE MODEL RUN AS ROSBAG2 (MCAP)</button>
     {state && <p className="g1-note" role="status" data-testid="g2-save-bag-status">{state}</p>}
   </>;
 }

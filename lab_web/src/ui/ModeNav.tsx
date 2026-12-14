@@ -8,6 +8,7 @@
  * to Live Stack (simulated) and the frozen v1 labs.
  */
 
+import { ModelLine } from '../shell/ModelLine';
 import { HelpButton, type HelpArea } from '../shell/help';
 import { Settings } from 'lucide-react';
 import { openSettings } from '../shell/settings_events';
@@ -60,6 +61,7 @@ export function ModeNav({ current, evidence }: { current: ModeId; evidence?: Evi
         ))}
       </nav>
       {evidence && <EvidenceBadge evidence={evidence} />}
+      {evidence === 'MODEL' && <ModelLine where="nav" />}
       <div className="mode-actions">
         <HelpButton area={helpArea} />
         <button className="settings-gear" aria-label="Settings" onClick={openSettings}><Settings size={20}/></button>

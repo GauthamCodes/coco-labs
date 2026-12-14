@@ -36,6 +36,11 @@ describe('the browser never claims to run ROS 2', () => {
       ['lab_web/src/game/PlayGame.tsx', /SIM · RViz-style view of the browser model <b>MODEL<\/b>/],
       ['lab_web/src/game/hud/RosHud.tsx', /\/rosout \(model events\)/],
       ['lab_web/src/game/hud/RosHud.tsx', /Telemetry \(model\)/],
+      // V7.1: visible, not only in aria-labels
+      ['lab_web/src/game/hud/RosHud.tsx', /live \? 'LIVE' : 'MODEL'/],
+      ['lab_web/src/game/hud/RosHud.tsx', /<b>MODEL clock<\/b> \(not Gazebo\)/],
+      ['lab_web/src/game/hud/RosHud.tsx', /'MODEL · '/],
+      ['lab_web/src/game/panels/Panels.tsx', /drawn by the model — not ROS 2 running/],
       ['lab_web/src/game/hud/PlannerInset.tsx', /<b>MODEL<\/b>/],
       ['lab_web/src/ros/bag.ts', /\['evidence', 'MODEL'\]/],
       ['lab_web/src/game/GameApp.tsx', /· MODEL/],

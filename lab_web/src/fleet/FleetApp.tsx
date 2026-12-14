@@ -11,6 +11,7 @@
  * Every frame is namespaced as ROS does for many robots: map -> robot_<n>/odom ->
  * robot_<n>/base_link -> robot_<n>/laser. No ROS, no Gazebo, no LIVE: a fleet in the model.
  */
+import { ModelLine } from '../shell/ModelLine';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { defaultPoolSize, ExperimentPool, type PlanInfo } from '../workbench/pool';
 import type { ExperimentSpec } from '../workbench/spec';
@@ -198,6 +199,7 @@ export function FleetApp({ embedded = false }: { embedded?: boolean }) {
       : <header className="fleet-head">
         <h1>Fleet · many COCOs</h1>
         <span className="badge model" title="Everything here is computed by the browser model: kinematic, no physics">MODEL · kinematic</span>
+        <ModelLine where="fleet" />
         {modes}
         <a href={`${BASE}?view=workbench`}>Workbench</a>
       </header>}
