@@ -19,7 +19,7 @@ import type { GameTick } from '../game/session';
 import { FoxgloveClient, normaliseUrl, type FoxgloveFailure, type LiveGraph } from '../ros/foxglove';
 import { apply, buildTick, emptyState, LIVE_TOPICS } from '../ros/live_read';
 import { LiveClient } from './client';
-import type { Welcome } from './protocol';
+import type { SpawnResult, Welcome } from './protocol';
 
 /** The control gateway's URL from the bridge URL a visitor typed: the same host, the next port, /ws. */
 export function gatewayUrl(bridgeUrl: string): string {
@@ -51,6 +51,8 @@ export interface LiveSourceEvents {
   onFailure?(f: FoxgloveFailure | { kind: 'control'; detail: string }): void;
   onControl?(words: string): void;
   onStop?(latched: boolean): void;
+  /** V7.2: how a spawned URDF settled */
+  onSpawn?(r: SpawnResult): void;
 }
 
 /** The two LIVE connections and a 10 Hz tick, as Play's session would give them. */
@@ -92,7 +94,20 @@ export class LiveSource {
         this.ev.onStop?.(latched);
       },
       onError: (code, message) => ev.onControl?.(`${code}: ${message}`),
+      onSpawn: (r) => ev.onSpawn?.(r),
     });
+  }
+
+  /**
+   * V7.2: spawn a primitive-shape URDF in Gazebo, 1.5 m ahead of COCO (map frame, from the stack's own pose).
+   * The gateway checks it (no meshes, plugins or file references) and answers with spawn_result.
+   */
+  spawn(urdf: string, name: string): boolean {
+    const p = this.lastTick?.pose;
+    if (!p) return false;
+    const [x, y, yaw] = [p[0], p[1], p[2]];
+    this.control.send({ type: 'spawn_urdf', urdf, name, x: x + 1.5 * Math.cos(yaw), y: y + 1.5 * Math.sin(yaw) });
+    return true;
   }
 
   connect(): void {

@@ -12,7 +12,7 @@
  */
 
 import { decodeFrame, type DecodedFrame } from './frame';
-import type { Intent, MapFrame, ServerFrame, Telemetry, Welcome } from './protocol';
+import type { Intent, MapFrame, ServerFrame, SpawnResult, Telemetry, Welcome } from './protocol';
 
 export interface LiveEvents {
   onState?(state: ConnState): void;
@@ -21,6 +21,8 @@ export interface LiveEvents {
   onMap?(m: MapFrame): void;
   onSensor?(f: DecodedFrame): void;
   onError?(code: string, message: string, id: string | number | null): void;
+  /** V7.2: a spawn_urdf's outcome */
+  onSpawn?(r: SpawnResult): void;
 }
 
 export type ConnState = 'connecting' | 'open' | 'silent' | 'closed';
@@ -121,6 +123,7 @@ export class LiveClient {
       case 'map': this.ev.onMap?.(f); break;
       case 'pong': this.rttMs = performance.now() - f.t; break;
       case 'error': this.ev.onError?.(f.code, f.message, f.id); break;
+      case 'spawn_result': this.ev.onSpawn?.(f); break;
       default: break;
     }
   }

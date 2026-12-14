@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
-  DOCKER_QUICKSTART_URL, LIVE_CONNECT_SRC_LOCAL, LIVE_REMOTE, liveConnectSrc, remoteConnectSrc,
+  CODESPACES, codespacesConnectSrc, DOCKER_QUICKSTART_URL, LIVE_CONNECT_SRC_LOCAL, LIVE_REMOTE, liveConnectSrc, remoteConnectSrc,
 } from '../site.config';
 import { controlHolder, refusalWords, role } from '../src/live/labels';
 import type { Telemetry } from '../src/live/protocol';
@@ -210,13 +210,16 @@ describe('no active session: the fallback', () => {
 });
 
 describe('the endpoint and the CSP', () => {
-  it('the remote endpoint is the owner\'s Funnel, the hosted broker is V6.5\'s, and the CSP gains exactly their origins', () => {
+  it('the remote endpoint is the owner\'s Funnel, Codespaces\' forwarded ports, and the CSP gains exactly their origins', () => {
     // Was null until the tunnel existed (Part C3). A different host here
     // must be a deliberate change, not a drive-by edit.
     expect(LIVE_REMOTE).toEqual({ ws: 'wss://coco-live.taile7cb60.ts.net/ws' });
     expect(liveConnectSrc()).toEqual([
       ...LIVE_CONNECT_SRC_LOCAL, 'wss://coco-live.taile7cb60.ts.net', 'https://coco-live.taile7cb60.ts.net',
-      'https://coco-ros2.malaysiawest.cloudapp.azure.com', 'wss://coco-ros2.malaysiawest.cloudapp.azure.com']);
+      // V7: no hosted server (V6.5's is parked); V7.2: a visitor's own Codespace, sockets only
+      'wss://*.app.github.dev']);
+    expect(codespacesConnectSrc(CODESPACES)).toEqual(['wss://*.app.github.dev']);
+    expect(() => codespacesConnectSrc({ domain: 'evil.example/x' })).toThrow();
   });
 
   it('a configured endpoint adds exactly its own wss: and https: origins', () => {

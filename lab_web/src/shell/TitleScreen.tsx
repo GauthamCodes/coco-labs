@@ -31,7 +31,7 @@ function Doors() {
       <span className="home-door-who"><Gamepad2 size={18} aria-hidden="true" />I want to drive</span>
       <strong>Play</strong>
       <span>Drive COCO now and try a challenge: park, follow waypoints, map a room.</span>
-      <small><b>MODEL · kinematic</b> in your browser. {HOSTED_SESSIONS ? 'Real ROS 2 in Gazebo: see status.' : 'Real ROS 2 in Gazebo, nothing to install: coming (hosted sessions).'}</small>
+      <small><b>MODEL · kinematic</b> in your browser. {HOSTED_SESSIONS ? 'Real ROS 2 in Gazebo: see status.' : 'Real ROS 2 in Gazebo, nothing to install: free in your own GitHub Codespace (Run real ROS 2, in Play).'}</small>
       <span className="home-door-go"><span>Play</span> <ArrowRight size={18} aria-hidden="true" /></span>
     </a>
     <a href={BASE + '?view=algorithms'} data-testid="door-algorithms" className="home-door">

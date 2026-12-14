@@ -641,3 +641,9 @@ input::placeholder{color:var(--muted);opacity:1}
 .v7-model-line a, .v7-model-line .link { color: #FFB066; font-weight: 700; text-decoration: underline; background: none; border: 0;
   padding: 0; cursor: pointer; font: inherit; }
 .mode-head .v7-model-line { margin: 0; font-size: 11.5px; }
+/* V7.2: the Run real ROS 2 guide */
+.v7-ros2 .v7-steps li { margin: 0 0 18px; }
+.v7-ros2 .v7-steps img { display: block; max-width: min(720px, 100%); border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); margin-top: 6px; }
+.v7-ros2 .v7-facts dt, .v7-ros2 .v7-trouble dt { font-weight: 700; margin-top: 8px; }
+.v7-ros2 .v7-facts dd, .v7-ros2 .v7-trouble dd { margin: 2px 0 0; }
+.v7-codespace, .v7-spawn { border: 1px solid rgba(167,139,250,0.45); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }

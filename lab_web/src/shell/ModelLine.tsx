@@ -7,7 +7,7 @@
 const BASE = import.meta.env.BASE_URL;
 
 /** Where "Run real ROS 2" leads: the page that explains every way to run COCO's real ROS 2 stack. */
-export const RUN_REAL_ROS2_HREF = `${BASE}?view=live`;
+export const RUN_REAL_ROS2_HREF = `${BASE}?view=ros2`;
 
 export function ModelLine({ where, onRun }: { where: string; onRun?: () => void }) {
   return <p className="v7-model-line" data-testid={`v7-model-line-${where}`} role="note">
