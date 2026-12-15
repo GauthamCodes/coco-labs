@@ -127,3 +127,15 @@ Found on the way, and fixed or written into the guide (PR #104):
 Not verified: branded Google Chrome (this laptop's Chrome has WebGL off, so Play shows its no-3D page; Playwright's
 Chromium is the same engine); a visitor's first-ever Codespace on a free account (this was the owner's account); RTF
 while driving; the VS Code server's own CPU share.
+
+## v7.0.0 released (2026-12-15/16)
+
+| | |
+| --- | --- |
+| #104 (Live tab → Run real ROS 2, real guide screenshots, fixes) | merged 47ae6610; first deploy run 49610924786 hit the known `update_isolation` page.reload flake (deploy skipped, site unchanged); rerun 49622662466 deployed; smoke 49633843529 PASS; live screenshots match docs/v7/data/guide/sha256.txt |
+| #105 (CHANGELOG, CITATION 7.0.0) | merged a1514c48; deploy 49634459730; smoke 49645293292 PASS; the live site shows 7.0.0 |
+| GHCR | `coco-ros2:7.0.0` = `latest` = `sha-a1514c48bfb9`, digest sha256:c820c430e8328880b75014aa21d55dbd57d6179fc159fcde5aa440fcdaea1cf3 (run 49634459265, pushed only after every check passed) |
+| Release | tag v7.0.0 on a1514c48, https://github.com/GauthamCodes/coco-labs/releases/tag/v7.0.0, Latest, asset coco_lab_v7_demo.mp4 (2,838,328 B, 56 s: create → ready → LIVE drive, goal, STOP, spawn) |
+| Dependabot | #100 (tornado) merged by the gated automerge as faa03d07; #103 (npm group) open |
+
+Still pinned: `.devcontainer` uses coco-ros2 5.0.0 by digest (the image that was tested in the real Codespace); moving it to 7.0.0 is a separate change with its own Codespace check.
