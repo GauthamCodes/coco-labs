@@ -5,6 +5,33 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
+## v7.0.0 — 2026-12-15
+
+Real ROS 2 from the website, free and with nothing to install: COCO's full stack runs in the visitor's own GitHub
+Codespace. This release also carries V6 (never released on its own). Measurements, failures included:
+[V7 status](docs/v7/V7_STATUS.md), [V6 status](docs/v6/V6_STATUS.md).
+
+- **Run real ROS 2 in your own free Codespace.** "Run real ROS 2" opens a guide; one click creates a Codespace that
+  starts COCO's stack (Jazzy, Gazebo Harmonic, Nav2, the safety arbiter) and prints a link back to Play, connected
+  LIVE. Tested in a real 2-core Codespace from the public site in Chromium and Firefox: drive, a Nav2 goal, STOP, a
+  spawned URDF that stood upright, and an unsafe URDF refused. It took 5 minutes to build and 3 more to be ready; Gazebo
+  ran at 0.52–0.54 of real time. It uses the visitor's free hours (120 core-hours a month on GitHub Free; nothing is
+  charged without a payment method). [Results](docs/v7/data/codespace-real/) · [GitHub's terms](docs/v7/CODESPACES.md)
+- **Spawn your own robot in Gazebo.** Boxes, cylinders and spheres only; meshes, plugins, sensors and file references
+  are refused. The page says whether it stands upright.
+- **Honest labels.** Wherever the browser model drives, the page says "Browser model, not ROS 2" with one tap to the
+  real thing; telemetry, clock and console say MODEL or LIVE. [Audit](docs/v7/V7_STATUS.md#v71-honest-labels-audit)
+- **No paid hosting.** V6.5's on-demand Azure host is destroyed; the Live tab, which worked only while the owner's
+  laptop served it, now opens Run real ROS 2 (the code stays).
+- **Built to last.** Every Action pinned by commit, base images by digest; grouped monthly dependency updates merged
+  only when every check passes; a daily live smoke and monthly Codespace and arm64 checks open an issue when they
+  fail. [Dependencies](docs/v7/DEPENDENCIES.md) · [Maintaining](docs/MAINTAINING.md)
+- **Free hosting investigated.** Oracle Always Free needs a card and reclaims idle servers: not pursued. COCO's stack
+  builds and runs on arm64 (all 12 gateway checks). [FREE_HOSTING.md](docs/v7/FREE_HOSTING.md)
+- **V6: a simpler site for Players and Learners.** One door each on the home page: Play (worlds and challenges),
+  how algorithms move the robot (a step-by-step comparison path) and URDF Studio (view, edit and import a robot in the
+  browser). [V6 status](docs/v6/V6_STATUS.md)
+
 ## v5.0.0 — 2026-12-11
 
 COCO Lab is now a site for anyone curious about robots: play, explore eleven concept playgrounds, learn, research or connect your own ROS 2. Live measurements, failures included, are in [V5 status](docs/v5/V5_STATUS.md).
