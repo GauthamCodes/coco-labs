@@ -12,12 +12,16 @@ import { DOCKER_COMMAND } from '../game/hud/LiveConnect';
 
 const BASE = import.meta.env.BASE_URL;
 const SHOTS = `${BASE}guide/codespace/`;
-/** The three screenshots come from the first real Codespace run (Gautham's approved test); until then, none. */
-export const GUIDE_SHOTS_READY = false;
-const Shot = ({ file, alt }: { file: string; alt: string }) => GUIDE_SHOTS_READY ? <img src={`${SHOTS}${file}`} alt={alt} loading="lazy" /> : null;
+/** The three screenshots are from the first real Codespace run (2026-12-15, Gautham's approved test; the link and code
+ * are blurred). Sources and checksums: docs/v7/data/guide/. */
+export const GUIDE_SHOTS_READY = true;
+const Shot = ({ file, alt, caption }: { file: string; alt: string; caption?: string }) => GUIDE_SHOTS_READY
+  ? <figure className="v7-shot"><img src={`${SHOTS}${file}`} alt={alt} loading="lazy" />{caption && <figcaption className="muted">{caption}</figcaption>}</figure> : null;
 
 /** What can go wrong, and what to do: shown on this page and named the same in Play's messages. */
 export const CODESPACE_TROUBLE: { when: string; what: string }[] = [
+  { when: 'VS Code asks "Do you trust the authors of the files in this folder?"', what: 'This repository is COCO Lab\'s own code; choose Trust Folder & Continue so the terminal can start COCO\'s helper. Without it the stack still runs, but the link is not printed: run coco-codespace in a terminal.' },
+  { when: 'GitHub offers "Resume codespace"', what: 'You already have one from this repository. Resume it, or delete it at github.com/codespaces first; each one uses your hours while it runs.' },
   { when: 'GitHub asks you to sign in', what: 'A Codespace runs on your own GitHub account; a free account is enough. Signing in is between you and GitHub; this site never sees it.' },
   { when: 'The terminal is still printing dots after 15 minutes', what: 'The first start builds COCO\'s container. If it reaches 20 minutes the terminal says so and names the logs in /tmp/coco; reload the Codespace tab, or delete it at github.com/codespaces and open a new one.' },
   { when: '"Could not reach your Codespace"', what: 'The Codespace may have stopped (it stops after your idle timeout, 30 minutes by default, and after 12 hours at most), or its ports may be private again. Open it from github.com/codespaces, wait for ready, and click the new link (or run coco-codespace in its terminal). In the PORTS tab, 8765 and 8766 must say Public.' },
@@ -38,14 +42,16 @@ export function RunRealRos2Page() {
       <ol className="v7-steps">
         <li><p><b>Open a Codespace.</b> It runs on your GitHub account (a free one is enough).</p>
           <p><a className="wb-primary" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer">Open a Codespace</a></p>
-          <Shot file="1-create.jpg" alt="GitHub's page to create a Codespace from COCO Lab's repository" /></li>
-        <li><p><b>Wait for "ready".</b> The terminal at the bottom starts COCO's stack by itself. The first start also
-          downloads and builds COCO's container (not yet timed in a real Codespace); once the container runs, the stack
-          was ready in 42 s at the same machine size on GitHub's CI.</p>
-          <Shot file="2-ready.jpg" alt="The Codespace terminal saying COCO is ready and printing a link" /></li>
+          <Shot file="1-create.jpg" alt="GitHub's page to create a Codespace from COCO Lab's repository, 2-core machine" caption="GitHub's create page. It names your own account as the one whose free hours are used." /></li>
+        <li><p><b>Wait for "ready".</b> COCO's stack starts by itself; if VS Code asks whether you trust this folder,
+          choose <b>Trust</b>. In our first real Codespace (2026-12-15) the container took 5 minutes to build and the
+          stack was ready 3 minutes later: about 8 minutes in all. The terminal then prints a link.</p>
+          <Shot file="2-ready.jpg" alt="The Codespace terminal saying COCO is ready and printing a link (blurred here)" caption="The link and the control code are blurred in this picture; yours are printed in full." /></li>
         <li><p><b>Click "Open COCO Lab".</b> The link brings you back to Play, connected. The badge says <b>LIVE · ROS 2 in
-          Gazebo</b>. Drive, tap the floor for a Nav2 goal, press STOP, or spawn a robot of your own.</p>
-          <Shot file="3-live.jpg" alt="Play connected LIVE to the Codespace" /></li>
+          Gazebo</b>. STOP is latched when you connect: press <b>R</b> (or the HOLD button) to release it. Then drive,
+          tap the floor to place a goal and press <b>AUTO</b> (F) to send it to Nav2, press STOP, or spawn a robot of
+          your own from the Connect sheet.</p>
+          <Shot file="3-live.jpg" alt="Play connected LIVE to the Codespace: Nav2 drives COCO to a goal" caption="Nav2 driving COCO to a goal in the Codespace, with the browser model's run beside it." /></li>
       </ol>
       <dl className="v7-facts">
         <dt>Cost</dt><dd>Nothing. GitHub Free includes 120 core-hours a month, which is 60 hours on the 2-core machine

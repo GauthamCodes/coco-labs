@@ -962,7 +962,7 @@ export function PlayGame(p: PlayProps) {
         : <p className="g2-sim-caption g1-glass" data-testid="g2-sim-caption">SIM · RViz-style view of the browser model <b>MODEL</b><span className="g2-sim-frame"> · Fixed Frame: map</span>{p.game === 'free' && <> · <button className="link" data-testid="r5-sim-connect" onClick={() => setLiveSheet(true)}>Connect to ROS 2</button></>}</p>)}
       <button className="g1-chip g1-glass" data-testid="r5-evidence-chip" onClick={() => setInfo((x) => !x)} aria-expanded={info} aria-label="What is real here"><Info size={11} style={{ verticalAlign: '-2px' }} /> {liveOn ? 'LIVE · ROS 2 in Gazebo' : 'MODEL · kinematic'}</button>
       {!liveOn && <ModelLine where="play" onRun={p.game === 'free' ? () => setLiveSheet(true) : undefined} />}
-      {cmp && <section className="g1-sheet g1-glass r5-compare" data-testid="r5-compare" aria-label="Model vs LIVE: the same goal from the same start">
+      {cmp && !liveSheet && <section className="g1-sheet g1-glass r5-compare" data-testid="r5-compare" aria-label="Model vs LIVE: the same goal from the same start">
         <h3>MODEL vs LIVE <small>same goal, same start</small></h3>
         <p data-testid="r5-compare-model"><span className="r5-dot" style={{ background: '#a78bfa' }} aria-hidden /> {sideWords(cmp.model, cmp.modelNote)}</p>
         <p data-testid="r5-compare-live"><span className="r5-dot" style={{ background: '#f59e0b' }} aria-hidden /> {sideWords(cmp.live, 'LIVE: driving…')}</p>

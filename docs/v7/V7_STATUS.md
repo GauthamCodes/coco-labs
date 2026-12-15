@@ -96,3 +96,34 @@ Codespace:** `codespace-check.yml` run [49322348066](https://github.com/GauthamC
 
 **Not verified:** a real Codespace (machine provisioning time, GitHub's public port forwarding carrying WebSockets
 to the Pages site, the guide's screenshots). That needs Gautham's GitHub account and his OK (V7 prompt).
+
+## V7.2 in a real Codespace (2026-12-15, Gautham's account, approved)
+
+One `basicLinux32gb` (2-core) Codespace from main, created by `gh codespace create`, opened in Chrome (VS Code in
+the browser), then **deleted** (`gh codespace list` empty; the API's total_count 0). Evidence:
+[data/codespace-real/](data/codespace-real/). Evidence class: **LIVE** (COCO's stack in a real Codespace, driven from
+the public site).
+
+| | |
+| --- | --- |
+| first build (create request → container start) | **4 min 58 s** |
+| stack ready (container start → ready.json / control code) | **3 min 14 s / 3 min 17 s** |
+| create → ready | **8 min 12 s** |
+| Gazebo RTF, idle, three 30 s windows | **0.521, 0.536, 0.529** (CI at the same size: 0.81–0.83); CPU 0 % idle, GitHub warned "High codespace CPU (100%)" |
+| wss:// through the forwarded ports | **works**: both sockets `wss://<codespace>-8765/8766.app.github.dev` from gauthamcodes.github.io; `/healthz` 200 with no sign-in |
+| Chromium (Playwright) | **pass**: LIVE, code removed from the address bar, drive 0.267 m, Nav2 goal 0.731 m, STOP latched and held (0 m), sample cart created **upright**, `<gazebo><plugin>` URDF refused |
+| Firefox (Playwright) | **pass**: the same; drive 0.378 m, goal 0.998 m |
+| a third (recorded) Chromium run | pass; the release demo's LIVE part |
+| lifetime / core-hours | 23 min 42 s → **at most 0.79 core-hours** of 120 (the billing API needs a scope not requested; GitHub's billing page has the exact figure) |
+
+Found on the way, and fixed or written into the guide (PR #104):
+- VS Code asks "Do you trust the authors…" before the terminal runs `coco-codespace`; the guide says to choose Trust.
+- The gateway latches STOP when a driver connects; the guide says to press R (HOLD) first.
+- A tap only places the goal; AUTO (F) sends it to Nav2 (the guide said "tap the floor for a Nav2 goal").
+- A refused URDF was said only in the status line; the spawn box stayed at "Spawning…" (now said in the box).
+- The MODEL-vs-LIVE panel showed through the Connect sheet (now hidden while the sheet is open).
+- RTF is lower than the CI estimate: the guide states the measured times, not the CI ones.
+
+Not verified: branded Google Chrome (this laptop's Chrome has WebGL off, so Play shows its no-3D page; Playwright's
+Chromium is the same engine); a visitor's first-ever Codespace on a free account (this was the owner's account); RTF
+while driving; the VS Code server's own CPU share.

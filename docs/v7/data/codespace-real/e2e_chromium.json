@@ -1,0 +1,157 @@
+{
+ "browser": "chromium",
+ "when": "2026-12-15T03:01:21.634Z",
+ "sockets": [
+  {
+   "at_s": 17.3,
+   "scheme": "wss:",
+   "host": "<codespace>-8765.app.github.dev",
+   "path": "/"
+  },
+  {
+   "at_s": 17.3,
+   "scheme": "wss:",
+   "host": "<codespace>-8766.app.github.dev",
+   "path": "/ws"
+  }
+ ],
+ "steps": {
+  "live": {
+   "chip": " LIVE · ROS 2 in Gazebo",
+   "at_s": 22.1,
+   "status": ""
+  },
+  "release": {
+   "button_before": "STOP",
+   "latched_before": true,
+   "latched_after": false,
+   "sent": [
+    {
+     "at_s": 17.8,
+     "type": "hello"
+    },
+    {
+     "at_s": 18.9,
+     "type": "claim"
+    },
+    {
+     "at_s": 40.9,
+     "type": "set_mode"
+    }
+   ]
+  },
+  "drive": {
+   "before": {
+    "x": 23.266746554098308,
+    "y": 6.001017955880952
+   },
+   "after": {
+    "x": 23.484746404555526,
+    "y": 5.999922481747448
+   },
+   "moved_m": 0.218,
+   "drive_frames": 4
+  },
+  "goal": {
+   "sent_nav_goal": true,
+   "replies": [
+    {
+     "at_s": 48,
+     "type": "ack",
+     "ok": true
+    },
+    {
+     "at_s": 50.2,
+     "type": "ack",
+     "ok": true
+    },
+    {
+     "at_s": 50.2,
+     "type": "ack",
+     "ok": true
+    },
+    {
+     "at_s": 50.8,
+     "type": "ack",
+     "ok": true
+    },
+    {
+     "at_s": 53.2,
+     "type": "ack",
+     "ok": true
+    },
+    {
+     "at_s": 55.9,
+     "type": "ack",
+     "ok": true
+    }
+   ],
+   "before": {
+    "x": 23.484746404555526,
+    "y": 5.999922481747448
+   },
+   "after": {
+    "x": 24.215751624032915,
+    "y": 5.985576622413034
+   },
+   "moved_m": 0.731,
+   "status": ""
+  },
+  "stop": {
+   "sent_stop": true,
+   "latched": true,
+   "held_m": 0,
+   "button": "HOLDR"
+  },
+  "spawn_safe": {
+   "words": "visitor_cart is in Gazebo and stands upright, tilted 0° after 3 s of physics (LIVE).",
+   "result": {
+    "at_s": 93.8,
+    "type": "spawn_result",
+    "ok": true,
+    "verdict": "upright",
+    "name": "visitor_cart"
+   }
+  },
+  "spawn_unsafe": {
+   "replies": [
+    {
+     "at_s": 99.9,
+     "type": "ack",
+     "ok": true
+    },
+    {
+     "at_s": 102.2,
+     "type": "ack",
+     "ok": true
+    },
+    {
+     "at_s": 102.7,
+     "type": "error",
+     "code": "refused",
+     "message": "URDF refused: <gazebo> cannot be spawned here: use box, cylinder and sphere only"
+    },
+    {
+     "at_s": 104.9,
+     "type": "ack",
+     "ok": true
+    }
+   ],
+   "status": "refused: URDF refused: <gazebo> cannot be spawned here: use box, cylinder and sphere only",
+   "words": "Spawning sneaky in Gazebo…"
+  }
+ },
+ "errors": [],
+ "pass": true,
+ "link_forgotten": true,
+ "checks": {
+  "live": true,
+  "wss_to_codespace": true,
+  "code_removed_from_address": true,
+  "drive_moved": true,
+  "goal_sent_and_moved": true,
+  "stop_latched_and_held": true,
+  "spawn_safe_created": true,
+  "spawn_unsafe_refused": true
+ }
+}
