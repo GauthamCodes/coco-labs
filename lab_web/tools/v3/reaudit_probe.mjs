@@ -64,7 +64,7 @@ try {
   // R-P0-2: the Live Stack page's badge
   {
     const p = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
-    await p.goto(`${site}?view=live`);
+    await p.goto(`${site}?view=live&setup=docker`);
     const badge = await p.getByTestId('evidence-badge').first().textContent({ timeout: 60000 });
     check('R-P0-2 Live page badge LIVE (local)', /^LIVE/.test(badge ?? ''), badge);
     await p.screenshot({ path: join(out, 'live_page.png') });

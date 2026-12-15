@@ -49,7 +49,7 @@ const FORMS = [
   ['?view=search', mission('where-to-look')],
   ['?view=move', mission('avoid-things')],
   ['?view=plan&perf', mission('find-a-path')],
-  ['?view=live', { kind: 'live' }],
+  ['?view=live&setup=docker', { kind: 'live' }],
   ['?view=exhibit', v1('view-exhibit')], // the README links here; v1 opens the exhibit once its catalog loads
   ['?view=localise&loc=exhibits', v1('view-localise')],
   ['?view=map&scene=map_loop', v1('view-map')],

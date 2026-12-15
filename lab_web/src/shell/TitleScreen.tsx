@@ -16,7 +16,7 @@ const STARTS = [
   { id: 'concepts', name: 'Explore concepts', hint: 'Change one thing and see what happens.', href: BASE + '?view=concepts', Icon: Shapes },
   { id: 'learn', name: 'Learn', hint: 'Make a prediction, then test it.', href: intentHref('learn'), Icon: BookOpen },
   { id: 'research', name: 'Research', hint: 'Ask a question and run an experiment.', href: intentHref('research'), Icon: FlaskConical },
-  { id: 'connect', name: 'Connect ROS 2', hint: 'See messages from your robot or simulator.', href: intentHref('develop', '?view=live'), Icon: Network },
+  { id: 'connect', name: 'Run real ROS 2', hint: 'COCO\u2019s real ROS 2 stack in a free Codespace, or connect your own robot.', href: intentHref('develop', '?view=ros2'), Icon: Network },
 ] as const;
 
 /**

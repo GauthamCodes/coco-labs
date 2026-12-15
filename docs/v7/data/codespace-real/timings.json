@@ -1,0 +1,25 @@
+{
+ "when": "2026-12-15",
+ "machine": "basicLinux32gb (2-core); inside: nproc 2, 7942 MiB memory",
+ "region": "Southeast Asia (GitHub's choice for the account)",
+ "ref": "main @ 22a90442 (V7.3+V7.4 merged; the devcontainer is V7.2's)",
+ "utc": {
+  "create_requested": "02:42:52",
+  "container_pid1_started": "02:47:50",
+  "ready_json_written": "02:51:04",
+  "control_code_written": "02:51:07",
+  "deleted": "03:06:34"
+ },
+ "first_build_s": 298,
+ "stack_ready_after_container_s": 194,
+ "create_to_ready_s": 492,
+ "lifetime_s": 1422,
+ "core_hours_upper_bound": 0.79,
+ "core_hours_note": "2 cores x 1422 s, from the create request to deletion (an upper bound: GitHub bills while it runs). The exact figure is on Gautham's GitHub billing page; the billing API needs the user scope, which was not requested.",
+ "rtf_idle_30s_windows": [0.521, 0.536, 0.529],
+ "cpu_during_rtf": "0.0 % idle (83.3 us, 16.7 sy); GitHub showed 'High codespace CPU (100%) utilization detected'",
+ "memory_used_mib": 3282,
+ "ports": "coco-codespace made 8765 and 8766 public by itself (gh codespace ports visibility); /healthz on 8766 answered 200 through *.app.github.dev with no sign-in",
+ "seen_on_attach": "VS Code's 'Do you trust the authors of the files in this folder?' prompt; chosen: Trust. postAttachCommand then ran coco-codespace ('ready in 0 s since this terminal opened')",
+ "not_measured": "the browser-attached VS Code server's own CPU share; RTF while driving"
+}

@@ -19,7 +19,10 @@ describe('routing (M2.10: v1 lab views retired, every v1 URL keeps working)', ()
   it('opens the three apps by name', () => {
     for (const q of ARENA_LINKS) expect(route(q, 'arena'), q).toEqual({ app: 'arena' });
     expect(route('?view=learn&mission=find-a-path&beat=2', 'v1')).toEqual({ redirect: '?view=compare&beat=2&tour=find-a-path' });
-    expect(route('?view=live', 'arena')).toEqual({ app: 'live' });
+    // V7: the bare Live tab opens Run real ROS 2; specific Live links keep the Live page
+    expect(route('?view=live', 'arena')).toEqual({ redirect: '?view=ros2' });
+    expect(route('?view=live&robot=external', 'arena')).toEqual({ app: 'live' });
+    expect(route('?view=live&setup=docker', 'arena')).toEqual({ app: 'live' });
     expect(route('?view=live&live=ws://127.0.0.1:8080/ws', 'arena')).toEqual({ app: 'live' });
     // a hand-trimmed Arena link (no view=arena) is still the Arena's
     expect(route('?run=abc', 'arena')).toEqual({ app: 'arena' });
