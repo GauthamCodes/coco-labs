@@ -13,6 +13,39 @@
 | V7.4 Built to last | **done (PR)** | [DEPENDENCIES.md](DEPENDENCIES.md), [MAINTAINING.md](../MAINTAINING.md), [CI usage](data/ci-usage-2026-12-14.json), PR #99 |
 | V7.5 Finish V6.6; release v7.0.0 | not started | |
 
+## Gautham's answers, 2026-12-15
+
+- **Codespace test: approved.** One 2-core Codespace on his account, from main; measure build, ready and RTF;
+  check wss:// from the public site in Chrome and Firefox; drive, Nav2 goal, STOP, safe and unsafe URDF; real guide
+  screenshots; delete it and confirm; record core-hours. If forwarding can't carry the connection, report honestly.
+- **Old Live tab address:** remove it from navigation and links and redirect to "Run real ROS 2"; keep the code (PR #104).
+- **Parked Azure host: destroy** only V6's COCO Lab resources, after listing them and confirming none is leadscan's.
+- **Oracle: agreed, not pursued.** [FREE_HOSTING.md](FREE_HOSTING.md) is the record.
+- Then finish V7.5, put the real screenshots in the guide, refresh the demo video, release v7.0.0, run the live smoke.
+
+## Azure: V6's COCO resources destroyed (2026-12-15)
+
+Listed first, then deleted; nothing outside them was touched:
+
+| Name | Type | Resource group |
+| --- | --- | --- |
+| coco-session-host | Microsoft.Compute/virtualMachines | coco-lab-v6 |
+| coco-session-host_disk1_8051de65… | Microsoft.Compute/disks | coco-lab-v6 |
+| coco-session-hostPublicIP | Microsoft.Network/publicIPAddresses | coco-lab-v6 |
+| coco-session-hostVMNic | Microsoft.Network/networkInterfaces | coco-lab-v6 |
+| coco-session-hostNSG | Microsoft.Network/networkSecurityGroups | coco-lab-v6 |
+| coco-session-hostVNET | Microsoft.Network/virtualNetworks | coco-lab-v6 |
+| coco-lab-v6 | resource group (all six carried the tag project=coco-lab-v6) | — |
+| coco-lab-v6 | budget (scoped to that group; left orphaned by the group's deletion, then deleted by its id) | coco-lab-v6 |
+| role assignment b54df2ab… | the VM identity's "deallocate itself" assignment, scoped to the VM | coco-lab-v6 |
+| COCO session host: deallocate itself | custom role definition (subscription) | — |
+
+Afterwards: resource groups left are `leadscan_group` (7 resources, untouched, its `protect-leadscan` lock in place)
+and `NetworkWatcherRG` (Azure's own, untouched; it holds a free `NetworkWatcher_malaysiawest` that Azure created
+alongside V6's network). No resource is tagged or named coco; no custom role; budgets left: `whole-subscription`.
+COCO's last costs (Azure reports a day late): ₹13.35 (Dec 12), ₹29.21 (Dec 13), ₹9.76 (Dec 14); with nothing left,
+nothing further can bill.
+
 ## Azure, as left at the start of V7 (no resource created in V7)
 
 - V6.5's session host (`coco-lab-v6`, Malaysia West) is **parked**: deallocated, not deleted (`docs/v6/data/hosting/`).
