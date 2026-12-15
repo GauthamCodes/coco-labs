@@ -611,7 +611,7 @@ export function PlayGame(p: PlayProps) {
             .then((st) => { if (f.kind === 'unreachable' && st.state === 'denied') setLiveWords(failureWords(f, { ...ctx, localNetwork: st.state })); })
             .catch(() => undefined);
         },
-        onControl: (words) => { setLiveWords(words); say(words); },
+        onControl: (words) => { setLiveWords(words); say(words); if (/URDF refused|spawn/i.test(words)) setSpawnWords(words); },   // V7.5: a refused spawn is said where it was asked
         onSpawn: (res) => { const w = spawnResultWords(res); setSpawnWords(w); say(w); },
         onStop: (confirmed) => {
           if (liveSrc.current !== L) return;

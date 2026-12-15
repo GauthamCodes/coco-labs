@@ -61,4 +61,8 @@ describe('V7.2 Run real ROS 2 in a free GitHub Codespace', () => {
       .toBe('visitor_cart is in Gazebo and stands upright, tilted 1.2° after 3 s of physics (LIVE).');
     expect(spawnWords({ ok: false, name: 'visitor_x', detail: 'URDF refused: meshes cannot be spawned here' })).toMatch(/not created: URDF refused/);
   });
+  it('a spawn the gateway refuses is said in the spawn box, not left at "Spawning…"', () => {
+    const src = readFileSync(new URL('../src/game/PlayGame.tsx', import.meta.url), 'utf8');
+    expect(src).toMatch(/onControl: \(words\) => \{[^}]*if \(\/URDF refused\|spawn\/i\.test\(words\)\) setSpawnWords\(words\)/);
+  });
 });
