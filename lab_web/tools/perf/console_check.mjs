@@ -41,7 +41,7 @@ const STUB = args.stub ?? join(new URL('.', import.meta.url).pathname, 'stub_sta
 const MISSIONS = ['find-a-path', 'world-changes', 'where-it-is', 'build-a-map', 'avoid-things', 'where-to-look'];
 const VIEWS = [['arena', ''], ...['localise', 'map', 'move', 'decide'].map((l) => [`arena:${l}`, `?view=arena&lens=${l}`]),
   ['learn', '?view=learn'], ...MISSIONS.map((m) => [`learn:${m}`, `?view=learn&mission=${m}&beat=0`]),
-  ['live', '?view=live'], ['v1-archive', 'v1/'],
+  ['live', '?view=live&setup=docker'], ['v1-archive', 'v1/'],
   // M3.3: the Case Files (a group page, and one opened in the Arena as a recording)
   ['casefiles', '?view=casefiles'], ['casefiles:lab5-move', '?view=casefiles&case=lab5-move'],
   ['casefile:lab4_b2_colours_s1_red', '?view=arena&casefile=lab4_b2_colours_s1_red'],
@@ -101,7 +101,7 @@ for (const [view, query] of VIEWS) {
 }
 {
   // The same Live view at phone width (layout check only).
-  const { browser, page, rec } = await open(`${SITE}?view=live`, 390);
+  const { browser, page, rec } = await open(`${SITE}?view=live&setup=docker`, 390);
   try {
     await sleep(SETTLE_MS);
     await page.screenshot({ path: join(OUT, 'live_390.png'), fullPage: true });

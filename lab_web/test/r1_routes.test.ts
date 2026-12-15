@@ -26,7 +26,7 @@ describe('R1 routes', () => {
 
   it('adds the Concepts hub and its deep links to the top bar', () => {
     // V6.3 adds the URDF Studio (V6 prompt: one of the site's main parts)
-    expect(MODES.map((m) => m.label)).toEqual(['Play', 'Explore concepts', 'Learn', 'URDF Studio', 'Research', 'Connect ROS 2']);
+    expect(MODES.map((m) => m.label)).toEqual(['Play', 'Explore concepts', 'Learn', 'URDF Studio', 'Research', 'Run real ROS 2']);
     expect(route('?view=concepts&topic=motion', 'arena')).toEqual({ app: 'concepts' });
     expect(route('?view=urdf', 'arena')).toEqual({ app: 'urdf' });
   });

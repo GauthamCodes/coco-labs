@@ -14,7 +14,7 @@ const report = { site, socket, errors: [], pass: false };
 try {
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true });
   page.on('pageerror', e => report.errors.push(e.message));
-  await page.goto(`${site}?view=live`);
+  await page.goto(`${site}?view=live&setup=docker`);
   await page.getByLabel('Docker version from your terminal').fill(dockerVersion);
   const checklist = page.getByTestId('live-checklist');
   await checklist.getByText('Version entered.').waitFor();

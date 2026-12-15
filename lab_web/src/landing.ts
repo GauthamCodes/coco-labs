@@ -62,7 +62,13 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
     else q.set('tour', '');
     return { redirect: '?' + q.toString() };
   }
-  if (view === 'live') return { app: 'live' };
+  if (view === 'live') {
+    // V7 (2026-12-15): the bare Live tab is no longer offered (its remote worked only while the owner's laptop served
+    // it); it opens "Run real ROS 2". Links that ask for something specific keep the Live page: ?live=<socket>,
+    // ?robot=external (your own robot), ?setup=docker (the Docker checklist).
+    if (!q.has('live') && !q.has('robot') && !q.has('setup')) return { redirect: '?view=ros2' };
+    return { app: 'live' };
+  }
   if (view === 'status') return { app: 'status' };
   if (view === 'ros2') return { app: 'ros2' };
   if (view === 'urdf') return { app: 'urdf' };

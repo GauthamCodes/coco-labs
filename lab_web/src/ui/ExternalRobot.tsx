@@ -196,7 +196,7 @@ export function ExternalRobot({ onConnected }: { onConnected?: (connected: boole
   const frames = read.frames();
   return <main className="wb-section">
     <PathStep intent="develop" step="Connect your robot" />
-    <p><a href={`${base}?view=live`}>COCO simulation</a></p>
+    <p><a href={`${base}?view=ros2`}>COCO simulation</a></p>
     <h2>Connect your ROS 2 robot</h2>
     <p>Open a Foxglove Bridge on your ROS 2 network. COCO Lab shows the map, the robot’s position estimate, the laser scan and its planned route.</p>
     {/* V5.5 audit D4: the page named the bridge but gave no command (the same steps as docs/v4/ROS2.md) */}

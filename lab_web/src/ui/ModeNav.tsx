@@ -25,7 +25,7 @@ export const MODES: { id: ModeId; label: string; href: string }[] = [
   { id: 'learn', label: 'Learn', href: '?view=learn' },
   { id: 'urdf', label: 'URDF Studio', href: '?view=urdf' },
   { id: 'workbench', label: 'Research', href: '?view=workbench' },
-  { id: 'connect', label: 'Connect ROS 2', href: '?view=live' },
+  { id: 'connect', label: 'Run real ROS 2', href: '?view=ros2' },
 ];
 
 /** What each class means, said where the badge is (README §3). */

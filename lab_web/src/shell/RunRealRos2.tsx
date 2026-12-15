@@ -67,7 +67,13 @@ export function RunRealRos2Page() {
       <p>The same stack in a container on your computer. Then open Play's <b>Connect to ROS 2</b> sheet and enter the
         control code it prints.</p>
       <pre className="r5-cmd">{DOCKER_COMMAND}</pre>
-      <p><a href={`${BASE}?view=play&game=free&world=depot`}>Open Play</a></p>
+      <p><a href={`${BASE}?view=play&game=free&world=depot`}>Open Play</a> · <a data-testid="v7-guide-docker-check" href={`${BASE}?view=live&setup=docker`}>Docker setup checklist</a></p>
+    </section>
+
+    <section aria-labelledby="own-h">
+      <h2 id="own-h">Your own ROS 2 robot <small>Foxglove Bridge</small></h2>
+      <p>Already run ROS 2? Watch your own robot's topics here, read-only.</p>
+      <p><a data-testid="v7-guide-own-robot" href={`${BASE}?view=live&robot=external`}>Connect my ROS 2 robot</a></p>
     </section>
   </main>;
 }

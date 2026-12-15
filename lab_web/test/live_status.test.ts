@@ -210,12 +210,11 @@ describe('no active session: the fallback', () => {
 });
 
 describe('the endpoint and the CSP', () => {
-  it('the remote endpoint is the owner\'s Funnel, Codespaces\' forwarded ports, and the CSP gains exactly their origins', () => {
-    // Was null until the tunnel existed (Part C3). A different host here
-    // must be a deliberate change, not a drive-by edit.
-    expect(LIVE_REMOTE).toEqual({ ws: 'wss://coco-live.taile7cb60.ts.net/ws' });
+  it('no laptop endpoint (V7, 2026-12-15); Codespaces\' forwarded ports; the CSP gains exactly their origins', () => {
+    // The owner's Funnel worked only while the laptop served it; Gautham asked to stop offering it.
+    expect(LIVE_REMOTE).toBeNull();
     expect(liveConnectSrc()).toEqual([
-      ...LIVE_CONNECT_SRC_LOCAL, 'wss://coco-live.taile7cb60.ts.net', 'https://coco-live.taile7cb60.ts.net',
+      ...LIVE_CONNECT_SRC_LOCAL,
       // V7: no hosted server (V6.5's is parked); V7.2: a visitor's own Codespace, sockets only
       'wss://*.app.github.dev']);
     expect(codespacesConnectSrc(CODESPACES)).toEqual(['wss://*.app.github.dev']);

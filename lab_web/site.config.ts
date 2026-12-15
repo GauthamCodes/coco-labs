@@ -51,7 +51,10 @@ export const LIVE_CONNECT_SRC_LOCAL: readonly string[] = [
  * (docs/live/tunnel/README.md); offline between sessions. Setting it adds
  * exactly this host's wss: and https: origins to the CSP, nothing wider.
  */
-export const LIVE_REMOTE: { ws: string } | null = { ws: 'wss://coco-live.taile7cb60.ts.net/ws' };
+// V7 (Gautham, 2026-12-15): not offered. It worked only while Gautham's laptop served it; the Live tab now
+// redirects to "Run real ROS 2" (?view=ros2). The code stays: { ws: 'wss://coco-live.taile7cb60.ts.net/ws' }
+// restores it.
+export const LIVE_REMOTE: { ws: string } | null = null;
 
 /**
  * V6.5: the hosted ROS 2 session broker (docs/v6/HOSTING.md). Gautham approved the host on 2026-12-13; it runs in
