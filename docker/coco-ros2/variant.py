@@ -23,7 +23,7 @@ import os
 import re
 import sys
 
-KNOWN = {'step8', 'lidar5', 'navpub', 'novoxel', 'bridgelite', 'clock50'}
+KNOWN = {'step8', 'lidar5', 'navpub', 'novoxel', 'bridgelite', 'clock50'}   # novoxel: the Depot's Nav2 file has no voxel layer (V8.2 run 49729958008)
 
 
 def edit(path, fn, what, log):

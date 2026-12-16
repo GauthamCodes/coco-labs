@@ -9,9 +9,9 @@
 # `docker logs` so far. Writes OUT_DIR/profile.json with:
 #   stages   - the entrypoint's own "<stage> after N s" lines (the stack's start, stage by stage)
 #   idle     - Gazebo's real-time factor over 30 s windows of /stats, nobody connected; top's per-process CPU
+#   nav      - the same while drive_load.mjs --round 1 drives a four-leg Nav2 route, first, from the start pose
 #   teleop   - the same while drive_load.mjs --teleop drives through the gateway (10 Hz drive frames) and
 #              ws_probe.mjs holds the bridge's topics, as a visitor's Play does
-#   nav      - the same while drive_load.mjs --round 1 drives a four-leg Nav2 route
 # RTF = (sim_time delta) / (real_time delta) between two /stats samples, as codespace-check has measured
 # since V7.2. Evidence class: LIVE (COCO's ROS 2 stack in Gazebo), on whatever machine runs it.
 set -uo pipefail
@@ -40,6 +40,9 @@ top_snap() {  # the second of two top iterations, 10 s apart: CPU over those 10 
   docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' "$C" > "$OUT/docker_stats_$1.txt"
 }
 
+# 0. the machine (GitHub's runners differ in CPU model; RTF is compared per model)
+{ grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //'; nproc; } > "$OUT/cpu.txt"
+
 # 1. stages
 grep -E '\[coco-ros2\] .* after [0-9]+ s' "$LOG" > "$OUT/stages.txt" || true
 
@@ -48,7 +51,19 @@ grep -E '\[coco-ros2\] .* after [0-9]+ s' "$LOG" > "$OUT/stages.txt" || true
 for k in 1 2 3; do window 30 >> "$OUT/rtf_idle.txt"; done
 top_snap idle
 
-# 3. teleop (and a bridge subscriber, as the site's LIVE view has)
+# 3. one Nav2 round FIRST, from the level's start pose (comparable across runs and variants); RTF windows of 15 s
+node "$HERE/drive_load.mjs" ws://127.0.0.1:8766/ws "$OUT/drive_nav.json" --container "$C" --round 1 > "$OUT/drive_nav.log" 2>&1 &
+NAV=$!
+sleep 3
+: > "$OUT/rtf_nav.txt"
+top_done=0
+while kill -0 "$NAV" 2>/dev/null; do
+  window 15 >> "$OUT/rtf_nav.txt"
+  if [ "$top_done" = 0 ] && kill -0 "$NAV" 2>/dev/null; then top_snap nav; top_done=1; fi
+done
+wait "$NAV"; NAV_RC=$?
+
+# 4. teleop (and a bridge subscriber, as the site's LIVE view has)
 node "$HERE/ws_probe.mjs" ws://127.0.0.1:8765 "$OUT/ws_probe_teleop.json" --seconds 80 --container "$C" > "$OUT/ws_probe_teleop.log" 2>&1 &
 BRIDGE=$!
 node "$HERE/drive_load.mjs" ws://127.0.0.1:8766/ws "$OUT/drive_teleop.json" --container "$C" --teleop 75 > "$OUT/drive_teleop.log" 2>&1 &
@@ -60,18 +75,6 @@ top_snap teleop
 window 15 >> "$OUT/rtf_teleop.txt"
 wait "$DRIVE"; TELEOP_RC=$?
 wait "$BRIDGE" 2>/dev/null
-
-# 4. one Nav2 round; RTF windows of 15 s while it runs
-node "$HERE/drive_load.mjs" ws://127.0.0.1:8766/ws "$OUT/drive_nav.json" --container "$C" --round 1 > "$OUT/drive_nav.log" 2>&1 &
-NAV=$!
-sleep 3
-: > "$OUT/rtf_nav.txt"
-top_done=0
-while kill -0 "$NAV" 2>/dev/null; do
-  window 15 >> "$OUT/rtf_nav.txt"
-  if [ "$top_done" = 0 ] && kill -0 "$NAV" 2>/dev/null; then top_snap nav; top_done=1; fi
-done
-wait "$NAV"; NAV_RC=$?
 
 # 5. topic rates, after the RTF windows (ros2 topic hz costs CPU itself): what each part publishes
 for t in /clock /scan /imu /tf /odom /diff_drive_controller/odom /amcl_pose /local_costmap/costmap /global_costmap/costmap /clock_lite; do
@@ -113,7 +116,9 @@ hz = {}
 for line in open(os.path.join(out, 'topic_hz.txt')):
     t, v = line.split()
     hz[t] = None if v == 'none' else float(v)
-p = {'schema': 'coco_ros2.profile', 'version': 1, 'stages': stages, 'topic_hz': hz,
+cpu = open(os.path.join(out, 'cpu.txt')).read().split('\n')
+p = {'schema': 'coco_ros2.profile', 'version': 1, 'cpu_model': cpu[0], 'host_nproc': cpu[1] if len(cpu) > 1 else None,
+     'stages': stages, 'topic_hz': hz,
      'variant': json.load(open(os.path.join(out, 'variant.json'))),
      'stages_total_s': sum(s['seconds'] for s in stages),
      'idle': {'rtf': nums('rtf_idle.txt'), 'rtf_mean': mean(nums('rtf_idle.txt')), 'cpu': top('idle')},
@@ -122,7 +127,7 @@ p = {'schema': 'coco_ros2.profile', 'version': 1, 'stages': stages, 'topic_hz': 
      'nav': {'rtf': nums('rtf_nav.txt'), 'rtf_mean': mean(nums('rtf_nav.txt')), 'cpu': top('nav'),
              'drive': {k: nav.get(k) for k in ('pass', 'legs_succeeded', 'legs_total', 'legs', 'telemetry_hz', 'errors')}, 'rc': nav_rc}}
 json.dump(p, open(os.path.join(out, 'profile.json'), 'w'), indent=1)
-print(json.dumps({'variant': p['variant'], 'topic_hz': hz, 'stages': stages, 'rtf_idle': p['idle']['rtf'], 'rtf_teleop': p['teleop']['rtf'], 'rtf_nav': p['nav']['rtf'],
+print(json.dumps({'cpu_model': p['cpu_model'], 'variant': p['variant'], 'topic_hz': hz, 'stages': stages, 'rtf_idle': p['idle']['rtf'], 'rtf_teleop': p['teleop']['rtf'], 'rtf_nav': p['nav']['rtf'],
                   'nav_legs': f"{nav.get('legs_succeeded')}/{nav.get('legs_total')}",
                   'cpu_teleop_top5': [(r['cpu_pct'], r['command'][:70]) for r in (p['teleop']['cpu'] or {}).get('top', [])[:5]]}, indent=1))
 PY
