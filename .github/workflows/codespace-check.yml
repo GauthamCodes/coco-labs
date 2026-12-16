@@ -13,11 +13,22 @@ on:
       - 'coco_web/coco_web/**'
       - 'docker/coco-ros2/entrypoint.sh'
       - 'docker/coco-ros2/gw_probe.mjs'
+      - 'docker/coco-ros2/drive_load.mjs'
+      - 'docker/coco-ros2/profile_stack.sh'
       - 'hosting/image/hosted_profile.py'
       - '.github/workflows/codespace-check.yml'
   schedule:
     - cron: '17 5 3 * *'          # monthly, the 3rd at 05:17 UTC
   workflow_dispatch:
+    inputs:
+      variant:
+        description: 'V8: a COCO_VARIANT for the container (empty = the image as shipped)'
+        type: string
+        default: ''
+      gate_runs:
+        description: 'V8: fresh containers in the round gate (each drives one four-leg Nav2 round)'
+        type: number
+        default: 10
 
 permissions:
   contents: read
@@ -34,6 +45,7 @@ jobs:
     env:
       CPUS: '2'
       MEMORY: '8g'
+      COCO_VARIANT: ${{ inputs.variant || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Room on the runner (preinstalled SDKs this job never uses)
@@ -56,7 +68,7 @@ jobs:
       - name: Start it like a 2-core Codespace (the image's own entrypoint starts the stack)
         run: |
           start=$(date +%s)
-          docker run -d --rm --name coco --cpus "$CPUS" --memory "$MEMORY" -p 8765:8765 -p 8766:8766 coco-codespace:ci
+          docker run -d --rm --name coco --cpus "$CPUS" --memory "$MEMORY" -e COCO_VARIANT -p 8765:8765 -p 8766:8766 coco-codespace:ci
           nohup docker logs -f coco > out/container.log 2>&1 &
           for i in $(seq 1 240); do
             docker exec coco test -s /tmp/coco/control_code 2>/dev/null && break
@@ -70,20 +82,10 @@ jobs:
       - name: The terminal helper (no CODESPACE_NAME here, so it prints the local hint)
         run: docker exec coco coco-codespace | tee out/coco_codespace.txt | grep -q "control_code\|code "
 
-      - name: Gazebo's real-time factor (three 30 s windows of /stats), CPU and memory
+      - name: V8 profile - stages, real-time factor idle / teleop / Nav2 round, CPU per process
         run: |
-          snap() { docker exec coco bash -c '. /opt/ros/jazzy/setup.bash; . /opt/coco_ws/install/setup.bash; GZ_IP=127.0.0.1 timeout 10 gz topic -e -t /stats -n 1' \
-            | python3 -c "
-          import re,sys; t=sys.stdin.read()
-          def g(n):
-              b=re.search(n+r' \{([^}]*)\}', t).group(1); s=re.search(r'sec: (\d+)', b); ns=re.search(r'nsec: (\d+)', b)
-              return (int(s.group(1)) if s else 0)+(int(ns.group(1))/1e9 if ns else 0)
-          print(g('sim_time'), g('real_time'))"; }
-          for k in 1 2 3; do
-            read s0 r0 < <(snap); sleep 30; read s1 r1 < <(snap)
-            python3 -c "print('window $k: sim %.2f s / real %.2f s = RTF %.3f' % ($s1-$s0, $r1-$r0, ($s1-$s0)/($r1-$r0)))"
-          done | tee out/rtf.txt
-          docker stats --no-stream --format 'cpu={{.CPUPerc}} mem={{.MemUsage}}' coco | tee -a out/rtf.txt
+          docker/coco-ros2/profile_stack.sh coco out/container.log out/profile
+          python3 -c "import json; p=json.load(open('out/profile/profile.json')); print('\n'.join('window: RTF %s' % r for r in p['idle']['rtf']))" > out/rtf.txt
 
       - name: The website's steps through the gateway (drive, STOP, Nav2 goal, spawn a URDF)
         run: |
@@ -101,7 +103,12 @@ jobs:
                'build_s': os.environ.get('BUILD_S'), 'ready_s': os.environ.get('READY_S'),
                'rtf': open('out/rtf.txt').read().strip().splitlines() if os.path.exists('out/rtf.txt') else None,
                'acceptance': probe.get('acceptance'), 'spawn': probe.get('steps', {}).get('spawn'),
-               'drive': probe.get('steps', {}).get('drive'), 'pass': probe.get('pass')}
+               'drive': probe.get('steps', {}).get('drive'), 'pass': probe.get('pass'),
+               'variant': os.environ.get('COCO_VARIANT') or None}
+          if os.path.exists('out/profile/profile.json'):
+              p = json.load(open('out/profile/profile.json'))
+              s['profile'] = {'stages': p['stages'], 'rtf_idle': p['idle']['rtf'], 'rtf_teleop': p['teleop']['rtf'],
+                              'rtf_nav': p['nav']['rtf'], 'nav_legs': p['nav']['drive'].get('legs_succeeded')}
           json.dump(s, open('out/summary.json', 'w'), indent=1)
           print(json.dumps(s, indent=1))
           PY
@@ -123,3 +130,47 @@ jobs:
             --body "The scheduled codespace-check failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. See docs/MAINTAINING.md." \
             --label maintenance || gh issue create --title "Monthly check: the Codespace path did not start ($(date -u +%F))" \
             --body "The scheduled codespace-check failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. See docs/MAINTAINING.md."
+
+  # V8: the container round gate, a counterpart of tools/g2/gate.sh: N fresh 2-core containers, each driving one
+  # four-leg Nav2 round through the gateway (drive_load.mjs --round 1). A run passes when every leg succeeded.
+  round-gate:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    env:
+      COCO_VARIANT: ${{ inputs.variant || '' }}
+      RUNS: ${{ inputs.gate_runs || 10 }}
+    steps:
+      - name: Only the first RUNS of the matrix
+        id: on
+        run: echo "go=$([ ${{ matrix.run }} -le "$RUNS" ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.on.outputs.go == '1'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.on.outputs.go == '1'
+        with:
+          node-version-file: lab_web/.nvmrc
+      - name: Build, start like a 2-core Codespace, drive one round
+        if: steps.on.outputs.go == '1'
+        run: |
+          mkdir -p out
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          npx --yes @devcontainers/cli@0.92.0 build --workspace-folder . --image-name coco-codespace:ci > out/build.log 2>&1 || { tail -n 40 out/build.log; exit 1; }
+          docker run -d --rm --name coco --cpus 2 --memory 8g -e COCO_VARIANT -p 8765:8765 -p 8766:8766 coco-codespace:ci
+          nohup docker logs -f coco > out/container.log 2>&1 &
+          for i in $(seq 1 240); do
+            docker exec coco test -s /tmp/coco/control_code 2>/dev/null && break
+            docker ps -q -f name=^coco$ | grep -q . || { echo "the container exited"; break; }
+            sleep 5
+          done
+          docker exec coco test -s /tmp/coco/control_code
+          node docker/coco-ros2/drive_load.mjs ws://127.0.0.1:8766/ws out/round.json --container coco --round 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && steps.on.outputs.go == '1'
+        with:
+          name: round-gate-${{ matrix.run }}
+          path: out/

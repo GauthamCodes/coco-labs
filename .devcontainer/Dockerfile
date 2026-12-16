@@ -2,7 +2,7 @@
 # The published image, pinned by digest, plus the hosted profile V6.5 measured (camera removed, 4 ms physics step),
 # plus this repository's control gateway and entrypoint, so a Codespace always runs the gateway in this commit
 # (V7.2 added spawn_urdf). Built by Codespaces from the repository root (devcontainer.json: context "..").
-FROM ghcr.io/gauthamcodes/coco-ros2:5.0.0@sha256:7510691fcc22cef0ebc28b2d08e049f0ed88376d6f2d5affaa9a7815c3e8189e
+FROM ghcr.io/gauthamcodes/coco-ros2:7.0.0@sha256:c820c430e8328880b75014aa21d55dbd57d6179fc159fcde5aa440fcdaea1cf3
 COPY hosting/image/hosted_profile.py /opt/coco/bin/hosted_profile.py
 RUN python3 /opt/coco/bin/hosted_profile.py /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models
 ARG SITE=/opt/coco_ws/install/coco_web/lib/python3.12/site-packages/coco_web
