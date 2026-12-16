@@ -46,9 +46,12 @@ top_snap() {  # the second of two top iterations, 10 s apart: CPU over those 10 
 # 1. stages
 grep -E '\[coco-ros2\] .* after [0-9]+ s' "$LOG" > "$OUT/stages.txt" || true
 
-# 2. idle
+# 2. idle (and rtf_remote.mjs over the bridge at the same time: the method a real Codespace is measured with)
+node "$HERE/rtf_remote.mjs" ws://127.0.0.1:8765 "$OUT/rtf_remote_idle.json" --seconds 90 --window 30 > "$OUT/rtf_remote_idle.log" 2>&1 &
+REMOTE=$!
 : > "$OUT/rtf_idle.txt"
 for k in 1 2 3; do window 30 >> "$OUT/rtf_idle.txt"; done
+wait "$REMOTE"
 top_snap idle
 
 # 3. one Nav2 round FIRST, from the level's start pose (comparable across runs and variants); RTF windows of 15 s
@@ -121,13 +124,14 @@ p = {'schema': 'coco_ros2.profile', 'version': 1, 'cpu_model': cpu[0], 'host_npr
      'stages': stages, 'topic_hz': hz,
      'variant': json.load(open(os.path.join(out, 'variant.json'))),
      'stages_total_s': sum(s['seconds'] for s in stages),
-     'idle': {'rtf': nums('rtf_idle.txt'), 'rtf_mean': mean(nums('rtf_idle.txt')), 'cpu': top('idle')},
+     'idle': {'rtf': nums('rtf_idle.txt'), 'rtf_mean': mean(nums('rtf_idle.txt')), 'cpu': top('idle'),
+              'rtf_remote': js('rtf_remote_idle.json')},
      'teleop': {'rtf': nums('rtf_teleop.txt'), 'rtf_mean': mean(nums('rtf_teleop.txt')), 'cpu': top('teleop'),
                 'drive': {k: teleop.get(k) for k in ('pass', 'teleop', 'telemetry_hz', 'errors')}, 'rc': teleop_rc},
      'nav': {'rtf': nums('rtf_nav.txt'), 'rtf_mean': mean(nums('rtf_nav.txt')), 'cpu': top('nav'),
              'drive': {k: nav.get(k) for k in ('pass', 'legs_succeeded', 'legs_total', 'legs', 'telemetry_hz', 'errors')}, 'rc': nav_rc}}
 json.dump(p, open(os.path.join(out, 'profile.json'), 'w'), indent=1)
-print(json.dumps({'cpu_model': p['cpu_model'], 'variant': p['variant'], 'topic_hz': hz, 'stages': stages, 'rtf_idle': p['idle']['rtf'], 'rtf_teleop': p['teleop']['rtf'], 'rtf_nav': p['nav']['rtf'],
+print(json.dumps({'cpu_model': p['cpu_model'], 'variant': p['variant'], 'topic_hz': hz, 'stages': stages, 'rtf_idle': p['idle']['rtf'], 'rtf_idle_remote': (p['idle']['rtf_remote'] or {}).get('rtf'), 'rtf_teleop': p['teleop']['rtf'], 'rtf_nav': p['nav']['rtf'],
                   'nav_legs': f"{nav.get('legs_succeeded')}/{nav.get('legs_total')}",
                   'cpu_teleop_top5': [(r['cpu_pct'], r['command'][:70]) for r in (p['teleop']['cpu'] or {}).get('top', [])[:5]]}, indent=1))
 PY

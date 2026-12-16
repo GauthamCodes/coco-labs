@@ -16,6 +16,7 @@ on:
       - 'docker/coco-ros2/gw_probe.mjs'
       - 'docker/coco-ros2/drive_load.mjs'
       - 'docker/coco-ros2/profile_stack.sh'
+      - 'docker/coco-ros2/rtf_remote.mjs'
       - 'hosting/image/hosted_profile.py'
       - '.github/workflows/codespace-check.yml'
   schedule:
