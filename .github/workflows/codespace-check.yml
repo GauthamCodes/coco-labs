@@ -36,7 +36,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: codespace-check-${{ github.ref }}-${{ inputs.variant }}
+  group: codespace-check-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'pr' }}
   cancel-in-progress: true
 
 jobs:
