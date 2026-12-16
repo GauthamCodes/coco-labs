@@ -94,3 +94,12 @@ unchanged (Nav2's goal tolerance is 0.25 m; both configs end 0.20–0.27 m from 
 because they run at real time. Not measured: contact-heavy physics (the arm, the gripper, pushing objects) at
 8 ms; the Codespace's Play uses driving and Nav2 only. A real Codespace is slower than these runners (V7: RTF
 0.52–0.54 where a runner gave 0.66), so its number is measured in the Codespace test, not assumed.
+
+**Baked config confirmed** (run 49742242492, the devcontainer as committed, no variant, AMD EPYC 9V74): RTF idle 0.99,
+Nav2 round 0.99 (4/4 legs), teleop 0.99/0.99; round gate **10/10 runs, 40/40 legs**; build 69 s, READY 46 s;
+stages Xvfb 3 s · /scan 6 s · Nav2 active 16 s · AMCL 1 s · gateway 3 s (baseline 3 · 7 · 30 · 2 · 1).
+
+**Parallel start: measured, not changed.** Nav2 has to wait until the robot is placed at the level's start pose and
+its controller reloaded (AMCL would otherwise start from the wrong pose); what could start in parallel (the
+bridge, odom_relay) already starts in under a second. The real gain was Nav2 activating faster once the simulation
+runs at real time (30 s → 16 s).
