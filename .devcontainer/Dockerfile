@@ -1,10 +1,11 @@
 # V7.2: COCO's real ROS 2 stack in a visitor's own GitHub Codespace (Gazebo headless, Nav2, the arbiter, the bridge).
-# The published image, pinned by digest, plus the hosted profile V6.5 measured (camera removed, 4 ms physics step),
+# The published image, pinned by digest, plus the hosted profile (camera removed; V8.2: 8 ms physics step, measured
+# on a 2-core runner: RTF driving 0.79-0.82 -> 0.99, round gate 20/20 runs; docs/v8/V8_STATUS.md),
 # plus this repository's control gateway and entrypoint, so a Codespace always runs the gateway in this commit
 # (V7.2 added spawn_urdf). Built by Codespaces from the repository root (devcontainer.json: context "..").
 FROM ghcr.io/gauthamcodes/coco-ros2:7.0.0@sha256:c820c430e8328880b75014aa21d55dbd57d6179fc159fcde5aa440fcdaea1cf3
 COPY hosting/image/hosted_profile.py /opt/coco/bin/hosted_profile.py
-RUN python3 /opt/coco/bin/hosted_profile.py /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models
+RUN python3 /opt/coco/bin/hosted_profile.py /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models 0.008
 ARG SITE=/opt/coco_ws/install/coco_web/lib/python3.12/site-packages/coco_web
 RUN test -f "${SITE}/platform_server.py"
 COPY coco_web/coco_web/ ${SITE}/
