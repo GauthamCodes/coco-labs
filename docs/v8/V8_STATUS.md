@@ -73,3 +73,24 @@ the runner is a stand-in, not a Codespace.
 Not conclusive: lidar5 and navpub measured BELOW the baseline, so runner-to-runner differences are as large as some
 effects. Next: repeats (base ×3, bridgelite ×2), CPU model recorded, the Nav2 round moved first (from the start pose),
 step8 and step8+bridgelite with the full 10-run gate.
+
+## V8.2 repeats on one CPU model (runs 49732084676…49732178290), and the choice
+
+GitHub's runners vary by CPU model; the 0.67 baseline above ran on a slower one. The profile now records the CPU
+model and runs the Nav2 round first, from the start pose. Same model (Intel Xeon 6975P-C / 6973P-C):
+
+| config | runs | RTF idle | RTF Nav2 round | RTF teleop | round gate | legs: end error median / max · time median / max |
+| --- | --- | --- | --- | --- | --- | --- |
+| baseline (4 ms) | 49732084676, 49732108237 (+ 49732096289 gate only) | 0.84–0.88 | 0.80–0.82 | 0.79–0.80 | 9/9, 36/36 | 0.216 / 0.259 m · 8.9 / 23.0 s |
+| bridgelite | 49732132260 (+ 49732120187 gate only) | 0.88–0.90 | 0.83–0.85 | 0.83 | 6/6, 24/24 | 0.223 / 0.259 m · 8.4 / 20.0 s |
+| **step8 (8 ms)** | 49732143616, 49732155276 | 0.998 | 0.99 | 0.99 | **20/20, 80/80** | 0.214 / 0.257 m · 6.8 / 15.2 s |
+| step8 + bridgelite | 49732167108 | 0.998 | 0.99 | 0.99 | 10/10, 40/40 | |
+| step8 + bridgelite, AMD EPYC 9V45 | 49732178290 | 0.92–0.98 | 0.86–0.90 | 0.85–0.92 | 10/10, 40/40 | 0.204 / 0.266 m (both step8+bridgelite runs) · 6.7 / 19.5 s |
+
+**Chosen: the 8 ms step alone**, baked into the devcontainer through `hosted_profile.py … 0.008`
+(`Dockerfile.hosted` keeps 4 ms). At 0.99 the simulation is no longer short of CPU on these runners; bridgelite
+adds nothing measurable on top, so the bridge file stays unchanged. Behaviour: every leg reached, end error
+unchanged (Nav2's goal tolerance is 0.25 m; both configs end 0.20–0.27 m from the goal centre), legs quicker
+because they run at real time. Not measured: contact-heavy physics (the arm, the gripper, pushing objects) at
+8 ms; the Codespace's Play uses driving and Nav2 only. A real Codespace is slower than these runners (V7: RTF
+0.52–0.54 where a runner gave 0.66), so its number is measured in the Codespace test, not assumed.
