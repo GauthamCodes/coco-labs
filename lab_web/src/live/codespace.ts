@@ -9,7 +9,7 @@
  * it from the address bar and keeps it only in memory. Only the app.github.dev domain is accepted (it is the
  * one the CSP allows), and the name must look like a Codespace's.
  */
-import { CODESPACES } from '../../site.config';
+import { CODESPACES, FIRST_VISIT_ISSUE_URL } from '../../site.config';
 
 export interface CodespaceTarget { name: string; domain: string }
 export interface CodespaceLink extends CodespaceTarget { code: string }
@@ -72,4 +72,4 @@ export function isCodespaceTarget(l: { name: string; domain: string; code: strin
 export const CODESPACE_WAIT_SEARCH = '?view=play&game=free&world=depot&live=codespace-wait';
 
 /** V8.4: "How did it go?": GitHub's new-issue page with the first-visit form (.github/ISSUE_TEMPLATE/first-visit.yml) */
-export const firstVisitIssueUrl = () => 'https://github.com/GauthamCodes/coco-labs/issues/new?template=first-visit.yml';
+export const firstVisitIssueUrl = () => FIRST_VISIT_ISSUE_URL;

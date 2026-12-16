@@ -105,6 +105,8 @@ export function liveConnectSrc(): string[] {
 export const DOCKER_QUICKSTART_URL = 'https://github.com/GauthamCodes/coco-labs/blob/main/docs/DOCKER.md';
 /** Learn's evidence links (M2.8): a claim's committed file, on main. */
 export const REPO_BLOB_URL = 'https://github.com/GauthamCodes/coco-labs/blob/main/';
+/** V8.4: the guide's "How did it go?" link: GitHub's new-issue page with .github/ISSUE_TEMPLATE/first-visit.yml */
+export const FIRST_VISIT_ISSUE_URL = 'https://github.com/GauthamCodes/coco-labs/issues/new?template=first-visit.yml';
 
 /** Looked up 2026-09-30 (GitHub releases + npm); Python 3.14.2 inside. */
 export const PYODIDE_VERSION = '314.0.7';
