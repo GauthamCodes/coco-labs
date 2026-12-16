@@ -122,8 +122,8 @@ describe('V8.3 the waiting card', () => {
     expect(html).toContain('5:00');            // creating took 0:00 → 5:00
     expect(html).toContain('0:15…');           // Gazebo for 15 s so far
     expect(html).toContain('MODEL · kinematic');
-    expect(html).toContain('3:14');            // the measured stack time, 194 s
-    expect(MEASURED).toEqual({ creating_s: 298, stack_s: 194, when: '2026-12-15' });
+    expect(html).toContain('2:47');            // the measured stack time, 167 s (2026-12-16)
+    expect(MEASURED).toEqual({ creating_s: 348, stack_s: 167, when: '2026-12-16' });
   });
 });
 

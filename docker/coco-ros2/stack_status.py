@@ -76,7 +76,9 @@ def main():
         sys.exit('stack_status: an origins allowlist is required (as the remote gateway requires)')
     kw = {'stage_file': stage_file, 'allowed': allowed}
     app = tornado.web.Application([(r'/ws', Starting, kw), (r'/healthz', Health, kw)])
-    app.listen(port, address=os.environ.get('COCO_STATUS_BIND', '0.0.0.0'))
+    # SO_REUSEPORT: the gateway binds the same port before this page stops, so the port never closes (a
+    # Codespace drops its port forward when the port closes, even briefly: V8 real Codespace test)
+    app.listen(port, address=os.environ.get('COCO_STATUS_BIND', '0.0.0.0'), reuse_port=True)
     print(f'stack_status on :{port}, origins {",".join(allowed)}', flush=True)
     tornado.ioloop.IOLoop.current().start()
 

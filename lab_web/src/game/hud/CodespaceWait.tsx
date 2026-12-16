@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { clock, STAGE_WORDS, WAIT_STAGES, type WaitState } from '../../live/codespace_wait';
 
 /** Measured once, 2026-12-15, a real 2-core Codespace (docs/v7/data/codespace-real/timings.json). */
-export const MEASURED = { creating_s: 298, stack_s: 194, when: '2026-12-15' };
+export const MEASURED = { creating_s: 348, stack_s: 167, when: '2026-12-16' };   // docs/v8/data/codespace-real/timings.json
 
 export function CodespaceWait({ wait, startedAt, onCancel, now = () => performance.now() }:
   { wait: WaitState; startedAt: number; onCancel(): void; now?: () => number }) {

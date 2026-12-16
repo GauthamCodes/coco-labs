@@ -7,6 +7,8 @@
  *
  *   node docker/coco-ros2/drive_load.mjs ws://127.0.0.1:8766/ws OUT.json --container coco --teleop 75
  *   node docker/coco-ros2/drive_load.mjs ws://127.0.0.1:8766/ws OUT.json --container coco --round 2
+ *   COCO_CODE=… node docker/coco-ros2/drive_load.mjs wss://NAME-8766.app.github.dev/ws OUT.json --code-env COCO_CODE --teleop 75
+ *     (V8: a real Codespace, from outside; the code is read from that environment variable and never written)
  *
  * --teleop S: set_mode teleop, then drive frames at 10 Hz for S seconds (0.25 m/s, turning gently left and
  *   right), as a visitor holding W and steering. The gateway latches STOP when a driver connects; set_mode
@@ -23,6 +25,7 @@ import { writeFileSync } from 'node:fs';
 const [url, out, ...rest] = process.argv.slice(2);
 const arg = (k, d = null) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
 const container = arg('--container', 'coco');
+const codeEnv = arg('--code-env', null);
 const teleopS = Number(arg('--teleop', 0));
 const rounds = Number(arg('--round', 0));
 if (!url || !out || (!teleopS && !rounds)) {
@@ -35,7 +38,9 @@ const rec = { schema: 'coco_ros2.drive_load', version: 1, url, mode: teleopS ? '
 
 let last = null; let code = 1;
 try {
-  const controlCode = execFileSync('docker', ['exec', container, 'cat', '/tmp/coco/control_code'], { encoding: 'utf-8' }).trim();
+  const controlCode = codeEnv ? (process.env[codeEnv] ?? '').trim()
+    : execFileSync('docker', ['exec', container, 'cat', '/tmp/coco/control_code'], { encoding: 'utf-8' }).trim();
+  if (!controlCode) throw new Error('no control code');
   const ws = new WebSocket(url);
   const acks = new Map(); let nextId = 1;
   const send = (f) => { const id = nextId++; ws.send(JSON.stringify({ ...f, id })); return id; };

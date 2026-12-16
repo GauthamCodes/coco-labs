@@ -273,6 +273,11 @@ class CocoWebNode(Node):
         # Read once, here; a new session (host_new_session) always gets a
         # fresh code. Empty = this node makes the code, as before.
         self.declare_parameter('code_file', '')
+        # V8: bind with SO_REUSEPORT, so the container's status page and this
+        # gateway can both hold the port while one hands over to the other: a
+        # Codespace's port forward is dropped if the port closes even briefly
+        # (measured in a real Codespace, docs/v8/V8_STATUS.md). Off by default.
+        self.declare_parameter('reuse_port', False)
 
         self.http_port = int(self.get_parameter('http_port').value)
         self.control_config = control_config(
@@ -285,6 +290,7 @@ class CocoWebNode(Node):
             first_code=read_code_file(self.get_parameter('code_file').value))
         self.video_port = int(self.get_parameter('video_port').value)
         self.bind = str(self.get_parameter('bind').value)
+        self.reuse_port = bool(self.get_parameter('reuse_port').value)
 
         # ── the safety boundary ────────────────────────────────────────
         # Every topic this node is about to publish, including the one that
@@ -2428,7 +2434,7 @@ def main(args=None):
     node.serve_host_controls(platform)
     web_root = str(node.get_parameter('web_root').value) or _default_web_root()
     app = make_app(platform, web_root)
-    app.listen(node.http_port, address=node.bind)
+    app.listen(node.http_port, address=node.bind, reuse_port=node.reuse_port)
     if platform.remote:
         node.get_logger().info(
             f'REMOTE: serving /ws and /healthz only; origins '

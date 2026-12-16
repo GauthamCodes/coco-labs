@@ -1,0 +1,376 @@
+{
+ "schema": "coco_lab.v8_real_wait",
+ "base": "https://gauthamcodes.github.io/coco-labs/",
+ "browser": "chromium",
+ "started_utc": "2026-12-16T11:27:57.033Z",
+ "stages": [
+  {
+   "at_utc": "2026-12-16T11:28:15.631Z",
+   "stage": "creating"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:00.346Z",
+   "stage": "container"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:58.047Z",
+   "stage": "connected"
+  },
+  {
+   "at_utc": "2026-12-16T11:49:10.207Z",
+   "stage": null
+  }
+ ],
+ "link_opened_utc": "2026-12-16T11:35:45.871Z",
+ "handed_over": true,
+ "live_utc": "2026-12-16T11:49:10.207Z",
+ "chip_texts": [
+  {
+   "at_utc": "2026-12-16T11:28:18.331Z",
+   "text": "MODEL · kinematic"
+  },
+  {
+   "at_utc": "2026-12-16T11:49:10.207Z",
+   "text": "LIVE · ROS 2 in Gazebo"
+  }
+ ],
+ "sockets": [
+  {
+   "at_utc": "2026-12-16T11:35:57.210Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:03.691Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:10.197Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:17.743Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:24.330Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:33.083Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:41.936Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:36:50.314Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:37:00.702Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:37:11.170Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:37:21.544Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:37:33.448Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:37:42.631Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:37:51.017Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:38:01.805Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:38:13.784Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:38:25.658Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:38:37.520Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:38:47.435Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:38:56.433Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:39:08.124Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:39:19.976Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:39:28.794Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:39:36.286Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:39:47.431Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:39:57.819Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:40:08.299Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:40:18.673Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:40:29.656Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:40:37.944Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:40:46.229Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:40:55.231Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:41:05.637Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:41:17.546Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:41:29.439Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:41:38.650Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:41:46.001Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:41:56.524Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:42:06.920Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:42:17.294Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:42:29.201Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:42:41.024Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:42:49.218Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:42:58.053Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:43:09.819Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:43:21.658Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:43:32.079Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:43:42.449Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:43:50.799Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:43:59.747Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:44:10.117Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:44:20.496Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:44:32.392Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:44:44.255Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:44:53.734Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:45:02.839Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:45:14.577Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:45:26.473Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:45:35.350Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:45:45.720Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:45:54.352Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:46:03.323Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:46:15.237Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:46:25.791Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:46:36.302Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:46:48.276Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:46:58.945Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:47:09.485Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:47:19.987Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:47:30.583Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:47:39.605Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:47:48.293Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:47:58.855Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:07.981Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:18.556Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:30.489Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:42.437Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:53.785Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:59.124Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-16T11:48:59.124Z",
+   "url": "wss://<codespace>-8765.app.github.dev/"
+  }
+ ],
+ "checks": {
+  "stages_never_go_back": true,
+  "model_until_live": true,
+  "handed_over": true,
+  "link_tab_forgets_code": true,
+  "live": true,
+  "wss_only": true
+ },
+ "errors": [],
+ "play_pressed_utc": "2026-12-16T11:28:14.722Z",
+ "link_tab_forgets_code": true,
+ "stage_sequence": [
+  "creating",
+  "container",
+  "connected"
+ ],
+ "pass": true
+}

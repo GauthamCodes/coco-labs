@@ -16,6 +16,8 @@ on:
       - 'docker/coco-ros2/gw_probe.mjs'
       - 'docker/coco-ros2/drive_load.mjs'
       - 'docker/coco-ros2/profile_stack.sh'
+      - 'docker/coco-ros2/rtf_remote.mjs'
+      - 'docker/coco-ros2/port_gap.py'
       - 'hosting/image/hosted_profile.py'
       - '.github/workflows/codespace-check.yml'
   schedule:
@@ -71,6 +73,9 @@ jobs:
           start=$(date +%s)
           docker run -d --rm --name coco --cpus "$CPUS" --memory "$MEMORY" -e COCO_VARIANT -p 8765:8765 -p 8766:8766 coco-codespace:ci
           nohup docker logs -f coco > out/container.log 2>&1 &
+          # V8: the control port must never close once open (status page -> gateway hand-over)
+          sleep 1; nohup docker exec -i coco python3 - < docker/coco-ros2/port_gap.py > out/port_gap.json 2> out/port_gap.err &
+          echo "PORT_GAP_PID=$!" >> "$GITHUB_ENV"
           for i in $(seq 1 240); do
             docker exec coco test -s /tmp/coco/control_code 2>/dev/null && break
             docker ps -q -f name=^coco$ | grep -q . || { echo "the container exited"; break; }
@@ -79,6 +84,12 @@ jobs:
           echo "READY_S=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
           tail -n 40 out/container.log
           docker exec coco test -s /tmp/coco/control_code
+
+      - name: V8 the control port never closed while the stack started
+        run: |
+          for i in $(seq 1 30); do kill -0 "$PORT_GAP_PID" 2>/dev/null || break; sleep 1; done
+          cat out/port_gap.json out/port_gap.err
+          python3 -c "import json,sys; sys.exit(0 if json.load(open('out/port_gap.json'))['pass'] else 1)"
 
       - name: The terminal helper (no CODESPACE_NAME here, so it prints the local hint)
         run: docker exec coco coco-codespace | tee out/coco_codespace.txt | grep -q "control_code\|code "
