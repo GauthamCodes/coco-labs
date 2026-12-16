@@ -56,10 +56,27 @@ usage() { sed -n '9,15p' "$0" | sed 's/^# \{0,1\}//'; }
 PGIDS=()
 NAMES=()
 CLEANED=
+STATUS_PID=
+STAGES=
+T_START=$SECONDS
+# V8: the stage the stack has reached, for the website (stack_status.py serves it on the gateway's port until
+# the gateway itself starts). Holds no secret.
+stage() {
+  STAGES="${STAGES:+$STAGES, }{\"stage\": \"$1\", \"at_s\": $((SECONDS - T_START))}"
+  printf '{"stage": "%s", "stages": [%s]}\n' "$1" "$STAGES" > "$LOGS/stage.json.tmp" && mv "$LOGS/stage.json.tmp" "$LOGS/stage.json"
+}
+stop_status() {
+  [ -n "$STATUS_PID" ] || return 0
+  kill -TERM -- "-$STATUS_PID" 2>/dev/null
+  local i; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$STATUS_PID" 2>/dev/null || break; sleep 0.3; done
+  kill -KILL -- "-$STATUS_PID" 2>/dev/null
+  STATUS_PID=
+}
 cleanup() {
   [ -n "$CLEANED" ] && return
   CLEANED=1
   say "shutting down"
+  stop_status
   local g
   for g in "${PGIDS[@]}"; do kill -INT -- "-$g" 2>/dev/null; done
   sleep 5
@@ -117,7 +134,7 @@ nav_active() {
 
 run_stack() {
   mkdir -p "$LOGS"
-  rm -f "$LOGS/ready.json"
+  rm -f "$LOGS/ready.json" "$LOGS/stage.json" "$LOGS/first_code" "$LOGS/control_code"
   [ -f "$INDEX" ] || die "no level index at $INDEX -- the image did not build its levels"
   local env_out
   env_out=$(python3 "$COCO/bin/level_env.py" "$INDEX" "$LEVEL") || {
@@ -132,12 +149,43 @@ run_stack() {
   say "  bridge ws://0.0.0.0:${PORT} (foxglove_bridge, read-only); RMW ${RMW_IMPLEMENTATION}"
   say "  control ws://0.0.0.0:${GW_PORT}/ws (coco.v1, coco_web platform_server, remote mode)"
 
+  # 0. V8: the first session's control code now (the gateway's own CSPRNG, coco_web.control.new_code; the
+  # gateway reads it once with code_file:= and makes a fresh code for any later session), so a Codespace can
+  # print its link while the stack starts. Until the gateway is up, stack_status.py holds the gateway's port
+  # and tells the website the stage (no control, nothing read from a client; the gateway's origin allowlist).
+  ( umask 077; python3 -c "import sys; sys.path.insert(0, '/opt/coco_ws/install/coco_web/lib/python3.12/site-packages'); \
+from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tmp" ) \
+    && mv "$LOGS/first_code.tmp" "$LOGS/first_code" || die "could not make a control code"
+  stage container
+  if [ -f "$COCO/bin/stack_status.py" ]; then
+    setsid python3 "$COCO/bin/stack_status.py" "$GW_PORT" "$LOGS/stage.json" "$GW_ORIGINS" > "$LOGS/status.log" 2>&1 &
+    STATUS_PID=$!
+  fi
+
   # 1. software OpenGL for Gazebo's sensors (gpu_lidar, rgbd_camera): no GPU is assumed
   start xvfb Xvfb :99 -screen 0 1280x1024x24 +extension GLX +render -noreset -nolisten tcp
   export DISPLAY=:99
   wait_for "Xvfb up" 30 test -e /tmp/.X11-unix/X99 || fail "Xvfb did not start" xvfb.log
 
+  # V8.2: a candidate change under measurement (codespace-check's variant input); empty = the image as shipped
+  CLOCK_REMAP=()
+  if [ -n "${COCO_VARIANT:-}" ]; then
+    python3 "$COCO/bin/variant.py" "$COCO_VARIANT" "$LEVEL_WORLD" "$LEVEL_PARAMS" \
+      /opt/coco_ws/install/gazebo_models/share/gazebo_models "$LOGS/variant.json" > "$LOGS/variant.log" 2>&1 \
+      || { cat "$LOGS/variant.log" >&2; die "variant ${COCO_VARIANT} did not apply"; }
+    say "V8 variant ${COCO_VARIANT}: $(cat "$LOGS/variant.log")"
+    case ",${COCO_VARIANT}," in *,clock50,*)
+      if ! ros2 pkg prefix topic_tools >/dev/null 2>&1; then
+        say "  clock50: installing topic_tools (measurement only)"
+        { apt-get update -qq && apt-get install -y -qq --no-install-recommends ros-jazzy-topic-tools; } > "$LOGS/apt.log" 2>&1 \
+          || die "clock50: could not install topic_tools"
+      fi
+      CLOCK_REMAP=(-r /clock:=/clock_lite) ;;
+    esac
+  fi
+
   # 2. the simulator, headless (server only; never --fast)
+  stage gazebo
   if [ -n "$LEVEL_WORLD" ]; then
     start sim ros2 launch gazebo_models full_world_robo.launch.py gui:=false world:="$LEVEL_WORLD"
   else
@@ -147,9 +195,13 @@ run_stack() {
     || fail "no /scan from the simulator" sim.log
 
   # 3. the bridge (early, so a browser sees the stack come up), and /odom
+  stage robot
   start bridge ros2 run foxglove_bridge foxglove_bridge --ros-args \
     --params-file "$COCO/config/foxglove_bridge.yaml" -p "port:=${PORT}"
-  start odom_relay python3 "$COCO/bin/odom_relay.py" --ros-args -p use_sim_time:=true
+  start odom_relay python3 "$COCO/bin/odom_relay.py" --ros-args -p use_sim_time:=true "${CLOCK_REMAP[@]}"
+  if [ ${#CLOCK_REMAP[@]} -gt 0 ]; then       # V8.2 clock50: one C++ throttle reads the 1/step /clock
+    start clock_lite ros2 run topic_tools throttle messages /clock 50.0 /clock_lite
+  fi
 
   # 4. COCO to the level's start (Gazebo's world frame), as m6f8_run.sh
   if [ "$LEVEL_TELEPORT" = true ]; then
@@ -187,7 +239,22 @@ run_stack() {
 
   # 6. the arbiter (the only wheel publisher), then Nav2 through it
   start arbiter ros2 launch custom_teleop arbiter.launch.py initial_mode:=nav use_sim_time:=true
-  # 6b. the control gateway: COCO's own coco.v1 server. It publishes only its allowlist (the arbiter's
+  stage nav2
+  if [ -n "$LEVEL_MAP" ]; then
+    start nav ros2 launch gazebo_models nav.launch.py arbiter:=true use_sim_time:=true \
+      map:="$LEVEL_MAP" params_file:="$LEVEL_PARAMS"
+  else
+    start nav ros2 launch gazebo_models nav.launch.py arbiter:=true use_sim_time:=true
+  fi
+  wait_for "every Nav2 lifecycle node active" "$NAV_TIMEOUT" nav_active \
+    || fail "Nav2 did not reach active" nav.log
+  wait_for "AMCL publishing a pose" "$AMCL_TIMEOUT" amcl_up || fail "no AMCL pose" nav.log
+
+  # 6b. V8: the gateway starts once Nav2 and AMCL are up (until then stack_status.py told the website the
+  # stage), so the page switches to LIVE only when a Nav2 goal can work.
+  stage gateway
+  stop_status
+  # The control gateway: COCO's own coco.v1 server. It publishes only its allowlist (the arbiter's
   # teleop input and mode, /goal_pose, the arm and gripper trajectories): never the wheels.
   # Remote mode needs code access (platform_server refuses an open remote session): `docker -p`
   # publishes the port on every interface, so without a code anyone on the same network could drive.
@@ -200,16 +267,8 @@ run_stack() {
   start gateway ros2 run coco_web platform_server --ros-args -p use_sim_time:=true \
     -p "http_port:=${GW_PORT}" -p remote:=true -p access:=code -p "origins:=${GW_ORIGINS}" \
     -p session_cap_s:=86400.0 -p session_idle_s:=1800.0 \
-    -p "map_offset_x:=${LEVEL_W2M_X}" -p "map_offset_y:=${LEVEL_W2M_Y}" -p "gz_world:=${LEVEL_ID}"
-  if [ -n "$LEVEL_MAP" ]; then
-    start nav ros2 launch gazebo_models nav.launch.py arbiter:=true use_sim_time:=true \
-      map:="$LEVEL_MAP" params_file:="$LEVEL_PARAMS"
-  else
-    start nav ros2 launch gazebo_models nav.launch.py arbiter:=true use_sim_time:=true
-  fi
-  wait_for "every Nav2 lifecycle node active" "$NAV_TIMEOUT" nav_active \
-    || fail "Nav2 did not reach active" nav.log
-  wait_for "AMCL publishing a pose" "$AMCL_TIMEOUT" amcl_up || fail "no AMCL pose" nav.log
+    -p "map_offset_x:=${LEVEL_W2M_X}" -p "map_offset_y:=${LEVEL_W2M_Y}" -p "gz_world:=${LEVEL_ID}" \
+    -p "code_file:=${LOGS}/first_code" "${CLOCK_REMAP[@]}"
 
   # R6.A4: the level's actors move by G2.9's scenario rule (they stop for COCO), as in the R3 gate and the
   # browser: the unchanged driver, tools/g2/actor_scenario.py, with coco_lab beside it. NOT tracked by the hold
@@ -231,6 +290,8 @@ run_stack() {
   code_msg=$(timeout 15 ros2 service call /coco_web_platform/session_code std_srvs/srv/Trigger 2>/dev/null \
              | grep -oE "control code [0-9A-Z]{8}" | head -1)
   [ -n "$code_msg" ] || fail "the control gateway gave no control code" gateway.log
+  [ "${code_msg#control code }" = "$(cat "$LOGS/first_code")" ] \
+    || fail "the gateway's code is not the one the link carries" gateway.log
   echo "${code_msg#control code }" > "$LOGS/control_code"
   chmod 0600 "$LOGS/control_code"
   say "CONTROL CODE: ${code_msg#control code } -- type it on the website to drive; the driver's STOP always works (Ctrl+C here stops everything)"

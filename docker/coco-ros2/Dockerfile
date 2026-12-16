@@ -125,7 +125,7 @@ RUN echo /opt/coco/lib > /usr/lib/python3/dist-packages/coco_lab_path.pth \
  && python3 -c "import coco_lab.api; print('coco_lab importable')" && colcon --help > /dev/null
 COPY tools/g2/actor_scenario.py /opt/coco/bin/actor_scenario.py
 COPY docker/coco-ros2/entrypoint.sh /opt/coco/bin/coco-ros2
-COPY docker/coco-ros2/level_env.py docker/coco-ros2/check.py docker/coco-ros2/odom_relay.py /opt/coco/bin/
+COPY docker/coco-ros2/level_env.py docker/coco-ros2/check.py docker/coco-ros2/odom_relay.py docker/coco-ros2/stack_status.py docker/coco-ros2/variant.py /opt/coco/bin/
 COPY docker/coco-ros2/foxglove_bridge.yaml /opt/coco/config/foxglove_bridge.yaml
 ARG GIT_SHA=unknown
 RUN chmod 0755 /opt/coco/bin/* \

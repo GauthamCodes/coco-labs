@@ -62,3 +62,11 @@ export function forgetLinkInAddressBar(): void {
     window.history.replaceState(null, '', u.toString());
   } catch { /* the address stays as it was */ }
 }
+
+/** V8.3: a Codespace handed over from another tab must pass the same checks as one read from the address bar. */
+export function isCodespaceTarget(l: { name: string; domain: string; code: string }): boolean {
+  return NAME.test(l.name) && l.domain === CODESPACES.domain && (l.code === '' || CODE.test(l.code));
+}
+
+/** V8.3: Play, waiting for a Codespace this visitor just asked GitHub for (the model plays meanwhile). */
+export const CODESPACE_WAIT_SEARCH = '?view=play&game=free&world=depot&live=codespace-wait';

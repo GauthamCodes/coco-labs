@@ -1,0 +1,139 @@
+{
+ "schema": "coco_lab.v8_wait_check",
+ "base": "http://localhost:4318/coco-labs/",
+ "browser": "chromium",
+ "probes": [
+  {
+   "at_ms": 33214,
+   "phase": "down"
+  },
+  {
+   "at_ms": 37659,
+   "phase": "down"
+  },
+  {
+   "at_ms": 42117,
+   "phase": "down"
+  },
+  {
+   "at_ms": 47243,
+   "phase": "gazebo"
+  },
+  {
+   "at_ms": 53394,
+   "phase": "gazebo"
+  },
+  {
+   "at_ms": 59923,
+   "phase": "nav2"
+  },
+  {
+   "at_ms": 66364,
+   "phase": "nav2"
+  },
+  {
+   "at_ms": 72820,
+   "phase": "ready"
+  },
+  {
+   "at_ms": 77092,
+   "phase": "ready"
+  }
+ ],
+ "probe_frames": [
+  {
+   "phase": "gazebo",
+   "type": "hello",
+   "has_code": false
+  },
+  {
+   "phase": "gazebo",
+   "type": "hello",
+   "has_code": false
+  },
+  {
+   "phase": "nav2",
+   "type": "hello",
+   "has_code": false
+  },
+  {
+   "phase": "nav2",
+   "type": "hello",
+   "has_code": false
+  },
+  {
+   "phase": "ready",
+   "type": "hello",
+   "has_code": false
+  },
+  {
+   "phase": "ready",
+   "type": "hello",
+   "has_code": false
+  },
+  {
+   "phase": "ready",
+   "type": "ping",
+   "has_code": false
+  },
+  {
+   "phase": "ready",
+   "type": "claim",
+   "has_code": true
+  },
+  {
+   "phase": "ready",
+   "type": "ping",
+   "has_code": false
+  }
+ ],
+ "bridge_opened_ms": 77091,
+ "claim_ms": 79252,
+ "welcome_ms": 73893,
+ "stages_a": [
+  {
+   "at_ms": 19772,
+   "stage": "creating"
+  },
+  {
+   "at_ms": 35736,
+   "stage": "container"
+  },
+  {
+   "at_ms": 50102,
+   "stage": "gazebo"
+  },
+  {
+   "at_ms": 63135,
+   "stage": "nav2"
+  },
+  {
+   "at_ms": 76021,
+   "stage": "connected"
+  }
+ ],
+ "checks": {
+  "title_screen_says_waiting": true,
+  "creating_first": true,
+  "model_labelled_while_waiting": true,
+  "model_drives_while_waiting": true,
+  "link_tab_hands_over": true,
+  "link_tab_address_forgets_code": true,
+  "stages_in_order": true,
+  "probe_sends_only_hello": true,
+  "live_only_after_welcome": true,
+  "live_control_socket_after_welcome": true
+ },
+ "errors": [],
+ "model_speed_while_waiting": 0.2,
+ "link_tab_text": "Skip to page content\nGETTING COCO READY · STEP 4 OF 4\n✓ Browser engine\n✓ Python runtime\n✓ Navigation model\n● Robot world\n\n💡 The magenta line is the plan COCO's planner found.\n\n?\n▶ PLAY\n\nLOADING THE WORLD\n\nYour other COCO Lab tab took this Codespace: it switches to LIVE there when ROS 2 is ready. You can close this tab.\n\nSTOP\nSPACE",
+ "claim_has_code": true,
+ "stage_sequence": [
+  "creating",
+  "container",
+  "gazebo",
+  "nav2",
+  "connected"
+ ],
+ "pass": true
+}

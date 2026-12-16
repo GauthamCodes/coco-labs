@@ -12,7 +12,9 @@
  * own phase and refusal reasons, Fetch Rush's own orders and counts.
  */
 
-import { codespaceUrls, forgetLinkInAddressBar, parseCodespaceLink, type CodespaceLink } from '../live/codespace';
+import { codespaceUrls, forgetLinkInAddressBar, isCodespaceTarget, parseCodespaceLink, type CodespaceLink } from '../live/codespace';
+import { initialWait, listenForLink, offerLink, STAGE_WORDS, waitForCodespace, type WaitState } from '../live/codespace_wait';
+import { CodespaceWait } from './hud/CodespaceWait';
 import { spawnWords as spawnResultWords } from '../live/sample_cart';
 import { ModelLine } from '../shell/ModelLine';
 import { HelpButton } from '../shell/help';
@@ -104,6 +106,12 @@ export function PlayGame(p: PlayProps) {
   const liveSrc = useRef<LiveSource | null>(null);
   const [liveOn, setLiveOn] = useState(false);
   const [liveSheet, setLiveSheet] = useState(false);
+  // V8.3: waiting for a Codespace (the model keeps playing); the waiter polls its gateway, the listener hears another tab's link
+  const [csWait, setCsWait] = useState<{ w: WaitState; t0: number } | null>(null);
+  const csWaiter = useRef<{ stop(): void } | null>(null);
+  const csListen = useRef<(() => void) | null>(null);
+  const [csReady, setCsReady] = useState<CodespaceLink | null>(null);
+  const [csHandedOff, setCsHandedOff] = useState(false);
   const [spawnWords, setSpawnWords] = useState('');
   const [liveWords, setLiveWords] = useState('');
   // V6.5: a hosted session (HOSTED_SESSIONS); null until configured, and then only when the visitor asks
@@ -632,14 +640,45 @@ export function PlayGame(p: PlayProps) {
     if (!liveSrc.current?.spawn(urdf, name)) { setSpawnWords('COCO\'s pose is not known yet; try again in a moment.'); return; }
     setSpawnWords(`Spawning ${name} in Gazebo…`);
   };
-  // ?live=codespace&cs=…#code=… (the link a Codespace's terminal prints): connect once, then forget the code's address
+  /** V8.3: poll the Codespace's gateway; the model plays until it says welcome, then LIVE as before */
+  const waitCodespace = (link: CodespaceLink, t0 = performance.now()) => {
+    csWaiter.current?.stop();
+    csWaiter.current = waitForCodespace(link, {
+      onState: (w) => setCsWait({ w, t0 }),
+      onReady: () => { csWaiter.current = null; setCsReady(link); },
+    }, { startedMs: t0 });
+  };
+  /** V8.3: the visitor asked GitHub for a Codespace: only the time is known until its terminal's link arrives from the other tab */
+  const startCodespaceWait = () => {
+    const t0 = performance.now();
+    csListen.current?.();
+    setLiveSheet(false); setCsWait({ w: initialWait(), t0 });
+    csListen.current = listenForLink((l) => { csListen.current?.(); csListen.current = null; waitCodespace(l, t0); }, isCodespaceTarget);
+  };
+  const stopWaiting = () => {
+    csWaiter.current?.stop(); csWaiter.current = null; csListen.current?.(); csListen.current = null; setCsWait(null);
+    setLiveWords('Stopped waiting. A Codespace keeps running, on your free hours, until its idle timeout: stop it at github.com/codespaces.');
+  };
+  // ?live=codespace&cs=…#code=… (the link a Codespace's terminal prints): forget the code's address; hand it to a waiting tab
+  // if there is one (V8.3), else wait here (the stack may still be starting) and connect when its gateway answers.
+  // ?live=codespace-wait (the guide's "Open a Codespace"): play the model and wait for the link from the other tab.
+  // Both start when the page opens (not at PLAY), so the hand-over and the stages do not wait for the visitor.
   useEffect(() => {
-    if (!started) return;
     const link = parseCodespaceLink(location.search, location.hash);
-    if (!link) return;
-    forgetLinkInAddressBar();
-    setLiveSheet(true); connectCodespace(link);
-  }, [started]);
+    if (link) {
+      forgetLinkInAddressBar();
+      void offerLink(link).then((taken) => {
+        if (taken) { setCsHandedOff(true); setLiveWords('Your other COCO Lab tab took this Codespace: it switches to LIVE there when ROS 2 is ready. You can close this tab.'); return; }
+        waitCodespace(link);
+      });
+      return;
+    }
+    if (new URLSearchParams(location.search).get('live') === 'codespace-wait') startCodespaceWait();
+  }, []);
+  // LIVE begins only once Play has started (the gateway may answer while the title screen still shows)
+  useEffect(() => { if (started && csReady) { const l = csReady; setCsReady(null); connectCodespace(l); } }, [started, csReady]);
+  useEffect(() => { if (liveOn) setCsWait(null); }, [liveOn]);
+  useEffect(() => () => { csWaiter.current?.stop(); csListen.current?.(); }, []);
   /** V6.5: ask the broker for a session; queue and start are shown in the sheet; READY connects like local LIVE */
   const tryHosted = async () => {
     if (!HOSTED_SESSIONS || hostedAbort.current) return;
@@ -932,6 +971,8 @@ export function PlayGame(p: PlayProps) {
       <HelpButton area="play" className="g1-icon g1-glass game-menu-help" />
       <button className="g1-big" data-testid="g1-play" onClick={begin} disabled={!modelReady || !sceneReady}>▶ PLAY</button>
       {(!sceneReady || !modelReady) && <p className="g1-eyebrow">{sceneReady ? 'Drag to look around' : 'Loading the world'}</p>}
+      {csHandedOff && <p className="g1-tip g1-glass" data-testid="v8-handed" role="status">Your other COCO Lab tab took this Codespace: it switches to LIVE there when ROS 2 is ready. You can close this tab.</p>}
+      {csWait && !csHandedOff && <p className="g1-tip g1-glass" data-testid="v8-wait-title" role="status">Your Codespace is starting: {STAGE_WORDS[csWait.w.stage]}. Press PLAY to drive the browser model (MODEL) meanwhile; Play switches to LIVE by itself.</p>}
       {error && <p role="alert" className="g1-note" style={{ color: 'var(--g1-danger)' }}>{error}</p>}
       {!readyToPlay && (slowStart || error) && <div className="g1-menu g1-glass">
         {!error && <p role="status">The robot is still loading. You can wait here or try again.</p>}
@@ -962,6 +1003,7 @@ export function PlayGame(p: PlayProps) {
         : <p className="g2-sim-caption g1-glass" data-testid="g2-sim-caption">SIM · RViz-style view of the browser model <b>MODEL</b><span className="g2-sim-frame"> · Fixed Frame: map</span>{p.game === 'free' && <> · <button className="link" data-testid="r5-sim-connect" onClick={() => setLiveSheet(true)}>Connect to ROS 2</button></>}</p>)}
       <button className="g1-chip g1-glass" data-testid="r5-evidence-chip" onClick={() => setInfo((x) => !x)} aria-expanded={info} aria-label="What is real here"><Info size={11} style={{ verticalAlign: '-2px' }} /> {liveOn ? 'LIVE · ROS 2 in Gazebo' : 'MODEL · kinematic'}</button>
       {!liveOn && <ModelLine where="play" onRun={p.game === 'free' ? () => setLiveSheet(true) : undefined} />}
+      {csWait && !liveOn && !liveSheet && <CodespaceWait wait={csWait.w} startedAt={csWait.t0} onCancel={stopWaiting} />}
       {cmp && !liveSheet && <section className="g1-sheet g1-glass r5-compare" data-testid="r5-compare" aria-label="Model vs LIVE: the same goal from the same start">
         <h3>MODEL vs LIVE <small>same goal, same start</small></h3>
         <p data-testid="r5-compare-model"><span className="r5-dot" style={{ background: '#a78bfa' }} aria-hidden /> {sideWords(cmp.model, cmp.modelNote)}</p>
@@ -977,7 +1019,8 @@ export function PlayGame(p: PlayProps) {
       {liveSheet && <LiveConnect on={liveOn || !!liveSrc.current} words={liveWords} level={p.world === 'depot' ? 'Depot (--level depot)' : 'Proving Ground (--level arena)'}
         onConnect={connectLive} onDisconnect={() => disconnectLive(true)} onClose={() => setLiveSheet(false)}
         hosted={HOSTED_SESSIONS ? { phase: hostedPhase, left: hostedLeft, onTry: () => void tryHosted(), onCancel: endHosted } : undefined}
-        onCodespace={connectCodespace} spawn={{ onSpawn: spawnUrdf, words: spawnWords }} />}
+        onCodespace={(l) => { setLiveSheet(false); waitCodespace(l); }} onCodespaceOpened={startCodespaceWait}
+        spawn={{ onSpawn: spawnUrdf, words: spawnWords }} />}
       {info && <div className="g1-sheet g1-glass" role="note">
         <h3>WHAT IS REAL HERE</h3>
         {liveOn && <p data-testid="r5-info-live"><b>LIVE · ROS 2 in Gazebo.</b> COCO is driven by its full ROS 2 stack (Jazzy, Nav2, cmd_vel_arbiter), running now in your coco-ros2 container: a simulation, never hardware. The world drawn here is COCO Lab's model of the same level; the robot, scan and plan are the stack's.</p>}

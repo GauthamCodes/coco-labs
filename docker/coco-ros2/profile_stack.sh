@@ -73,6 +73,14 @@ while kill -0 "$NAV" 2>/dev/null; do
 done
 wait "$NAV"; NAV_RC=$?
 
+# 5. topic rates, after the RTF windows (ros2 topic hz costs CPU itself): what each part publishes
+for t in /clock /scan /imu /tf /odom /diff_drive_controller/odom /amcl_pose /local_costmap/costmap /global_costmap/costmap /clock_lite; do
+  hz=$(docker exec "$C" bash -c ". /opt/ros/jazzy/setup.bash >/dev/null 2>&1; . /opt/coco_ws/install/setup.bash >/dev/null 2>&1; timeout 9 ros2 topic hz --window 400 $t 2>/dev/null" \
+       | grep -oE 'average rate: [0-9.]+' | tail -1 | grep -oE '[0-9.]+$')
+  echo "$t ${hz:-none}"
+done > "$OUT/topic_hz.txt"
+docker exec "$C" cat /tmp/coco/variant.json > "$OUT/variant.json" 2>/dev/null || echo '{"variants": []}' > "$OUT/variant.json"
+
 python3 - "$OUT" "$TELEOP_RC" "$NAV_RC" <<'PY'
 import json, os, re, sys
 out, teleop_rc, nav_rc = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
@@ -101,7 +109,12 @@ for line in open(os.path.join(out, 'stages.txt')):
     if m: stages.append({'stage': m.group(1).strip(), 'seconds': int(m.group(2))})
 mean = lambda v: round(sum(v) / len(v), 3) if v else None
 teleop, nav = js('drive_teleop.json') or {}, js('drive_nav.json') or {}
-p = {'schema': 'coco_ros2.profile', 'version': 1, 'stages': stages,
+hz = {}
+for line in open(os.path.join(out, 'topic_hz.txt')):
+    t, v = line.split()
+    hz[t] = None if v == 'none' else float(v)
+p = {'schema': 'coco_ros2.profile', 'version': 1, 'stages': stages, 'topic_hz': hz,
+     'variant': json.load(open(os.path.join(out, 'variant.json'))),
      'stages_total_s': sum(s['seconds'] for s in stages),
      'idle': {'rtf': nums('rtf_idle.txt'), 'rtf_mean': mean(nums('rtf_idle.txt')), 'cpu': top('idle')},
      'teleop': {'rtf': nums('rtf_teleop.txt'), 'rtf_mean': mean(nums('rtf_teleop.txt')), 'cpu': top('teleop'),
@@ -109,7 +122,7 @@ p = {'schema': 'coco_ros2.profile', 'version': 1, 'stages': stages,
      'nav': {'rtf': nums('rtf_nav.txt'), 'rtf_mean': mean(nums('rtf_nav.txt')), 'cpu': top('nav'),
              'drive': {k: nav.get(k) for k in ('pass', 'legs_succeeded', 'legs_total', 'legs', 'telemetry_hz', 'errors')}, 'rc': nav_rc}}
 json.dump(p, open(os.path.join(out, 'profile.json'), 'w'), indent=1)
-print(json.dumps({'stages': stages, 'rtf_idle': p['idle']['rtf'], 'rtf_teleop': p['teleop']['rtf'], 'rtf_nav': p['nav']['rtf'],
+print(json.dumps({'variant': p['variant'], 'topic_hz': hz, 'stages': stages, 'rtf_idle': p['idle']['rtf'], 'rtf_teleop': p['teleop']['rtf'], 'rtf_nav': p['nav']['rtf'],
                   'nav_legs': f"{nav.get('legs_succeeded')}/{nav.get('legs_total')}",
                   'cpu_teleop_top5': [(r['cpu_pct'], r['command'][:70]) for r in (p['teleop']['cpu'] or {}).get('top', [])[:5]]}, indent=1))
 PY

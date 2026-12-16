@@ -12,6 +12,7 @@ on:
       - '.devcontainer/**'
       - 'coco_web/coco_web/**'
       - 'docker/coco-ros2/entrypoint.sh'
+      - 'docker/coco-ros2/stack_status.py'
       - 'docker/coco-ros2/gw_probe.mjs'
       - 'docker/coco-ros2/drive_load.mjs'
       - 'docker/coco-ros2/profile_stack.sh'
@@ -35,7 +36,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: codespace-check-${{ github.ref }}
+  group: codespace-check-${{ github.ref }}-${{ inputs.variant }}
   cancel-in-progress: true
 
 jobs:

@@ -9,6 +9,7 @@ ARG SITE=/opt/coco_ws/install/coco_web/lib/python3.12/site-packages/coco_web
 RUN test -f "${SITE}/platform_server.py"
 COPY coco_web/coco_web/ ${SITE}/
 COPY docker/coco-ros2/entrypoint.sh /opt/coco/bin/coco-ros2
+COPY docker/coco-ros2/stack_status.py docker/coco-ros2/variant.py /opt/coco/bin/
 COPY .devcontainer/coco-codespace /usr/local/bin/coco-codespace
 RUN chmod 0755 /opt/coco/bin/coco-ros2 /usr/local/bin/coco-codespace \
  && python3 -c "import sys; sys.path.insert(0, '/opt/coco_ws/install/coco_web/lib/python3.12/site-packages'); \

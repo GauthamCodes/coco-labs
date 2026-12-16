@@ -6,7 +6,7 @@
  * terms are quoted, with sources, in docs/v7/CODESPACES.md; the numbers here are those.
  */
 import { ModeNav } from '../ui/ModeNav';
-import { codespaceNewUrl } from '../live/codespace';
+import { CODESPACE_WAIT_SEARCH, codespaceNewUrl } from '../live/codespace';
 import { REPO_BLOB_URL } from '../../site.config';
 import { DOCKER_COMMAND } from '../game/hud/LiveConnect';
 
@@ -41,7 +41,10 @@ export function RunRealRos2Page() {
       <h2 id="cs-h">In a free GitHub Codespace <small>nothing to install, nothing to pay</small></h2>
       <ol className="v7-steps">
         <li><p><b>Open a Codespace.</b> It runs on your GitHub account (a free one is enough).</p>
-          <p><a className="wb-primary" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer">Open a Codespace</a></p>
+          <p><a className="wb-primary" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer"
+            onClick={() => { setTimeout(() => window.location.assign(`${import.meta.env.BASE_URL}${CODESPACE_WAIT_SEARCH}`), 0); }}>Open a Codespace</a></p>
+          <p>GitHub opens in a new tab. This tab becomes the waiting screen: drive the browser model (MODEL) in the same
+            world while the Codespace starts, and it switches to LIVE by itself.</p>
           <Shot file="1-create.jpg" alt="GitHub's page to create a Codespace from COCO Lab's repository, 2-core machine" caption="GitHub's create page. It names your own account as the one whose free hours are used." /></li>
         <li><p><b>Wait for "ready".</b> COCO's stack starts by itself; if VS Code asks whether you trust this folder,
           choose <b>Trust</b>. In our first real Codespace (2026-12-15) the container took 5 minutes to build and the
