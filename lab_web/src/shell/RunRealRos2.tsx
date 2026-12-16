@@ -24,6 +24,7 @@ export const CODESPACE_TROUBLE: { when: string; what: string }[] = [
   { when: 'GitHub offers "Resume codespace"', what: 'You already have one from this repository. Resume it, or delete it at github.com/codespaces first; each one uses your hours while it runs.' },
   { when: 'GitHub asks you to sign in', what: 'A Codespace runs on your own GitHub account; a free account is enough. Signing in is between you and GitHub; this site never sees it.' },
   { when: 'The terminal is still printing dots after 15 minutes', what: 'The first start builds COCO\'s container. If it reaches 20 minutes the terminal says so and names the logs in /tmp/coco; reload the Codespace tab, or delete it at github.com/codespaces and open a new one.' },
+  { when: 'Ready, but this tab never turns LIVE', what: 'GitHub may have lost the control port\'s forward (we saw it once; the terminal now checks and says so). In the PORTS tab: right-click 8766 > Stop Forwarding Port, then Add Port > 8766, then right-click it > Port Visibility > Public.' },
   { when: '"Could not reach your Codespace"', what: 'The Codespace may have stopped (it stops after your idle timeout, 30 minutes by default, and after 12 hours at most), or its ports may be private again. Open it from github.com/codespaces, wait for ready, and click the new link (or run coco-codespace in its terminal). In the PORTS tab, 8765 and 8766 must say Public.' },
   { when: 'You can watch but not drive', what: 'The link carries the control code after #code=. Without it you only watch. Copy the code from the terminal into the Connect sheet.' },
   { when: 'GitHub says your Codespaces usage is used up', what: 'Without a payment method GitHub blocks new usage when the free monthly hours run out; nothing is charged. They come back next month, or use Docker on your own computer below.' },
@@ -46,10 +47,10 @@ export function RunRealRos2Page() {
           <p>GitHub opens in a new tab. This tab becomes the waiting screen: drive the browser model (MODEL) in the same
             world while the Codespace starts, and it switches to LIVE by itself.</p>
           <Shot file="1-create.jpg" alt="GitHub's page to create a Codespace from COCO Lab's repository, 2-core machine" caption="GitHub's create page. It names your own account as the one whose free hours are used." /></li>
-        <li><p><b>Click the link in the terminal.</b> GitHub first builds the container (5 minutes in our first real
-          Codespace, 2026-12-15); if VS Code asks whether you trust this folder, choose <b>Trust</b>. As soon as the
+        <li><p><b>Click the link in the terminal.</b> GitHub first builds the container (about 6 minutes in our real
+          Codespace, 2026-12-16); if VS Code asks whether you trust this folder, choose <b>Trust</b>. As soon as the
           container starts, its terminal prints a link back to COCO Lab, while COCO's stack is still starting (it
-          took 3 more minutes in that test).</p>
+          took under 3 more minutes in that test).</p>
           <Shot file="2-ready.jpg" alt="The Codespace terminal saying COCO is ready and printing a link (blurred here)" caption="The link and the control code are blurred in this picture; yours are printed in full." /></li>
         <li><p><b>Drive the model while it starts, then LIVE by itself.</b> Your COCO Lab tab shows each stage as it
           happens (the container, Gazebo, Nav2) and you drive the browser model (MODEL) meanwhile. When ROS 2 is

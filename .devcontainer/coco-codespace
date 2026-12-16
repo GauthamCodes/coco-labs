@@ -29,10 +29,22 @@ if [ -z "$NAME" ]; then
   say "This is not a Codespace (no CODESPACE_NAME). Locally, open COCO Lab and connect to ws://localhost:8765 with code $CODE."
   exit 0
 fi
-if gh codespace ports visibility 8765:public 8766:public -c "$NAME" >/dev/null 2>&1; then
+# V8: retried, because in a real Codespace the terminal that opens with VS Code ran this before the ports were
+# forwarded, and the first try failed (2026-12-16)
+make_public() {
+  local i
+  for i in $(seq 1 "${1:-1}"); do
+    gh codespace ports visibility 8765:public 8766:public -c "$NAME" >/dev/null 2>&1 && return 0
+    sleep 5
+  done
+  return 1
+}
+FIX="In the PORTS tab: right-click 8766 > Stop Forwarding Port, then Add Port > 8766, then right-click it >
+Port Visibility > Public (and the same for 8765 if it is missing)."
+if make_public 18; then
   echo "Ports 8765 and 8766 are public (anyone with the link can watch; only the code can drive)."
 else
-  say "Could not make the ports public by themselves. In the PORTS tab, right-click 8765 and 8766 > Port Visibility > Public."
+  say "Could not make the ports public by themselves. $FIX"
 fi
 say "Open COCO Lab, connected to this Codespace (LIVE · ROS 2 in Gazebo):"
 echo "  ${SITE}?view=play&game=free&world=depot&live=codespace&cs=${NAME}&csd=${DOMAIN}#code=${CODE}"
@@ -48,4 +60,17 @@ until [ -s "$LOGS/control_code" ]; do
   [ $(( $(date +%s) - t0 )) -gt 1200 ] && { say "Not ready after 20 minutes: see $LOGS (sim.log, nav.log, gateway.log)."; exit 1; }
   sleep 3
 done
-say "READY: COCO's ROS 2 stack is up ($(( $(date +%s) - t0 )) s since this terminal opened). The page switches to LIVE by itself."
+# V8: check what the page will reach, from outside: the public URL of the control port. A real Codespace lost
+# this forward once when the port changed hands (2026-12-16); the stack now never closes it, and this says so
+# if it happens anyway.
+public_ok() {
+  local c
+  c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://${NAME}-8766.${DOMAIN}/healthz" 2>/dev/null)
+  [ "$c" = 200 ] || [ "$c" = 503 ]
+}
+if public_ok || { make_public 6 && public_ok; }; then
+  say "READY: COCO's ROS 2 stack is up ($(( $(date +%s) - t0 )) s since this terminal opened). The page switches to LIVE by itself."
+else
+  say "The stack is up, but its control port is not reachable from outside yet. $FIX"
+  echo "Then the page switches to LIVE by itself."
+fi

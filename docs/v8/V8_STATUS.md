@@ -103,3 +103,44 @@ stages Xvfb 3 s · /scan 6 s · Nav2 active 16 s · AMCL 1 s · gateway 3 s (bas
 its controller reloaded (AMCL would otherwise start from the wrong pose); what could start in parallel (the
 bridge, odom_relay) already starts in under a second. The real gain was Nav2 activating faster once the simulation
 runs at real time (30 s → 16 s).
+
+## The real Codespace test (2026-12-16, Gautham's account, approved once; deleted afterwards)
+
+One `basicLinux32gb` (2-core) Codespace from main @ 18308a51 (V8 merged), created by `gh codespace create`, opened in
+Chrome (VS Code in the browser) and **deleted** at 11:54:49 UTC (`gh codespace list` empty; the API's total_count 0).
+Lifetime 26 min 28 s, **at most 0.88 core-hours** of the 120 free. Evidence: [data/codespace-real/](data/codespace-real/)
+(timings.json, real_wait_chromium.json, rtf_remote.json, drive_*.json, four screenshots). Evidence class: LIVE.
+The machine: AMD EPYC 7763, 2 cores, 7.9 GB (the CI runners that gave 0.99 were newer EPYC 9V45/9V74 and Xeon 6975P).
+
+| | V7 (2026-12-15, 5.0.0 image) | **V8 (2026-12-16)** |
+| --- | --- | --- |
+| create request → container started (GitHub's build) | 4 min 58 s | **5 min 48 s** |
+| container → link printed | (after READY) | **4 s** |
+| container → stack READY | 3 min 14 s | **2 min 47 s** (gazebo +6 s · robot +42 s · nav2 +98 s · gateway +165 s) |
+| create → READY | 8 min 12 s | **8 min 46 s** |
+| RTF idle | 0.52–0.54 | 0.49–0.56 before driving, 0.54–0.61 after |
+| RTF teleop (75 s through the public gateway, 5.0 Hz telemetry) | not measured | **0.49–0.51** |
+| RTF Nav2 round (4/4 legs reached, end error 0.17–0.27 m) | not measured | **0.50–0.53** |
+| waiting screen | none | creating → container → (connected) → **LIVE**; MODEL until LIVE; link handed over; code gone from the address bar; wss only |
+
+RTF was measured with `rtf_remote.mjs` (/clock over the public bridge), which agreed with Gazebo's own /stats to
+0.002 in CI (run 49784112970). CPU (top, 10 s, after driving): load 11.6, idle 2.2 %; gz sim 90 %, Nav2 29 %, the
+gateway 25 %, the arbiter 10 %, odom_relay 9 %, cmd_vel_relay 6 %: the same shares as the runners, on cores that do
+about half the work.
+
+**Not met: RTF ≥ 0.8 while driving in a real Codespace.** The 8 ms step took the runners from 0.79–0.82 to 0.99
+but did not move a real Codespace (V7 at 4 ms: 0.52–0.54 idle; V8 at 8 ms: 0.49–0.56 idle, 0.49–0.53 driving). On
+these cores the simulation is not the only cost: every process is starved, so physics alone cannot reach 0.8.
+Not tried in a real Codespace (each try uses Gautham's hours; one test was approved): fewer Python nodes in the
+loop (the gateway, the arbiter, both relays are 50 % of a core together), a 4-core machine (the visitor's choice
+and cost), a lighter Nav2.
+
+**Found and fixed: the control port's forward was lost.** The V8.3 status page held 8766 until the gateway started
+and closed it a moment before the gateway bound it; GitHub's port forwarding dropped the forward (VS Code still
+listed it as Public, with no address; its URL answered 404), so the page stayed at "container" and never went LIVE.
+Restored by hand (Stop Forwarding, Add Port 8766, Public): LIVE 75 s later. Fixed in V8.5: the status page and the
+gateway both bind with SO_REUSEPORT and the status page stops only once the gateway is listening (the port never
+closes; `port_gap.py` in CI fails on a single refused connection, and fails against the old order), and
+`coco-codespace` retries making the ports public for 90 s (the automatic terminal's first try failed) and, after
+READY, checks the public URL from outside and says exactly what to click if it is not reachable. Not verified in a
+real Codespace (a second test needs Gautham's yes).

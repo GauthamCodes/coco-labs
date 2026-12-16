@@ -1,0 +1,72 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://bug-free-space-robot-x547qxwj54vrh6wqw-8766.app.github.dev/ws",
+ "mode": "round",
+ "started_utc": "2026-12-16T11:51:07.208Z",
+ "telemetry_frames": 314,
+ "legs": [
+  {
+   "round": 1,
+   "leg": 1,
+   "goal": [
+    28.616726639962305,
+    11.887762280485962
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 6.854,
+   "end_error_m": 0.2497662175077781
+  },
+  {
+   "round": 1,
+   "leg": 2,
+   "goal": [
+    28.726089996560923,
+    12.881764119635912
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 14,
+   "end_error_m": 0.17836619884352634
+  },
+  {
+   "round": 1,
+   "leg": 3,
+   "goal": [
+    27.423924432982364,
+    12.018998308404303
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 23.009,
+   "end_error_m": 0.17085951851809703
+  },
+  {
+   "round": 1,
+   "leg": 4,
+   "goal": [
+    28.726089996560923,
+    12.881764119635912
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 12.843,
+   "end_error_m": 0.26506422577340083
+  }
+ ],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 27.423924432982364,
+  "y": 12.018998308404303,
+  "z": 0,
+  "yaw": -0.10958254224117496
+ },
+ "set_mode": "ack",
+ "legs_total": 4,
+ "legs_succeeded": 4,
+ "pass": true,
+ "seconds": 62.362,
+ "telemetry_hz": 5.04
+}

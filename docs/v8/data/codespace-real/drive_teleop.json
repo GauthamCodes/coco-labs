@@ -1,0 +1,25 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://bug-free-space-robot-x547qxwj54vrh6wqw-8766.app.github.dev/ws",
+ "mode": "teleop",
+ "started_utc": "2026-12-16T11:49:50.961Z",
+ "telemetry_frames": 380,
+ "legs": [],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 22.999999999999496,
+  "y": 5.99999999999989,
+  "z": 0,
+  "yaw": 4.847013157360729e-15
+ },
+ "set_mode": "ack",
+ "teleop": {
+  "seconds": 75,
+  "path_m": 9.286
+ },
+ "pass": true,
+ "seconds": 75.629,
+ "telemetry_hz": 5.02
+}

@@ -114,6 +114,18 @@ fail() {
 }
 
 scan_up() { timeout 8 ros2 topic echo /scan --once --field header.stamp.sec > /dev/null 2>&1; }
+listeners() {   # LISTEN sockets on a TCP port (both the status page and the gateway while they hand over)
+  python3 -c "import sys
+p = '%04X' % int(sys.argv[1]); n = 0
+for f in ('/proc/net/tcp', '/proc/net/tcp6'):
+    try:
+        for line in open(f).read().splitlines()[1:]:
+            c = line.split()
+            n += c[1].endswith(':' + p) and c[3] == '0A'
+    except OSError: pass
+print(n)" "$1"
+}
+two_on_gw_port() { [ "$(listeners "$GW_PORT")" -ge 2 ]; }
 gateway_up() {
   python3 -c "import sys, urllib.request
 try: urllib.request.urlopen('http://127.0.0.1:${GW_PORT}/healthz', timeout=2)
@@ -253,7 +265,6 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
   # 6b. V8: the gateway starts once Nav2 and AMCL are up (until then stack_status.py told the website the
   # stage), so the page switches to LIVE only when a Nav2 goal can work.
   stage gateway
-  stop_status
   # The control gateway: COCO's own coco.v1 server. It publishes only its allowlist (the arbiter's
   # teleop input and mode, /goal_pose, the arm and gripper trajectories): never the wheels.
   # Remote mode needs code access (platform_server refuses an open remote session): `docker -p`
@@ -268,7 +279,14 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
     -p "http_port:=${GW_PORT}" -p remote:=true -p access:=code -p "origins:=${GW_ORIGINS}" \
     -p session_cap_s:=86400.0 -p session_idle_s:=1800.0 \
     -p "map_offset_x:=${LEVEL_W2M_X}" -p "map_offset_y:=${LEVEL_W2M_Y}" -p "gz_world:=${LEVEL_ID}" \
-    -p "code_file:=${LOGS}/first_code" "${CLOCK_REMAP[@]}"
+    -p "code_file:=${LOGS}/first_code" -p reuse_port:=true "${CLOCK_REMAP[@]}"
+  # V8: the port must never close (a real Codespace dropped its forward when it did): the gateway binds beside
+  # the status page (SO_REUSEPORT), and only then does the status page stop
+  if [ -n "$STATUS_PID" ]; then
+    wait_for "the gateway listening beside the status page" 90 two_on_gw_port \
+      || fail "the control gateway did not bind port ${GW_PORT}" gateway.log
+  fi
+  stop_status
 
   # R6.A4: the level's actors move by G2.9's scenario rule (they stop for COCO), as in the R3 gate and the
   # browser: the unchanged driver, tools/g2/actor_scenario.py, with coco_lab beside it. NOT tracked by the hold
