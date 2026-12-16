@@ -63,6 +63,8 @@ const NOT_FETCHED = [
   // repository, manage or stop it, GitHub's billing docs); navigation, never requested by the page
   /^https:\/\/codespaces\.new\/\$\{/,
   /^https:\/\/github\.com\/codespaces$/,
+  // V8.4: the guide's "How did it go?" link (a link the visitor opens, never fetched)
+  /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/issues\/new\?template=first-visit\.yml$/,
   /^https:\/\/github\.com\/settings\/codespaces$/,
   /^https:\/\/docs\.github\.com\/en\/[\w/-]+$/,
 ];

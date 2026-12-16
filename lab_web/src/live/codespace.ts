@@ -72,4 +72,4 @@ export function isCodespaceTarget(l: { name: string; domain: string; code: strin
 export const CODESPACE_WAIT_SEARCH = '?view=play&game=free&world=depot&live=codespace-wait';
 
 /** V8.4: "How did it go?": GitHub's new-issue page with the first-visit form (.github/ISSUE_TEMPLATE/first-visit.yml) */
-export const firstVisitIssueUrl = () => `https://github.com/${CODESPACES.repo}/issues/new?template=first-visit.yml`;
+export const firstVisitIssueUrl = () => 'https://github.com/GauthamCodes/coco-labs/issues/new?template=first-visit.yml';
