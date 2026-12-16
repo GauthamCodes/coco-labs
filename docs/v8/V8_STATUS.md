@@ -14,11 +14,11 @@
 
 | Step | State | Evidence |
 | --- | --- | --- |
-| V8.0 measurement harness: stages, RTF idle / driving / Nav2, CPU per process, container round gate | in progress | `docker/coco-ros2/profile_stack.sh`, `drive_load.mjs`, codespace-check |
-| V8.1 start time (prebuilds, smaller image, parallel start) | prebuild cost check done (below); waiting for Gautham's yes | |
-| V8.2 simulation speed ≥ 0.8 driving on 2 cores | not started | |
-| V8.3 waiting screen: real progress, MODEL meanwhile, auto switch to LIVE | not started | |
-| V8.4 first-visitor script + "How did it go?" issue link | not started | |
+| V8.0 measurement harness: stages, RTF idle / driving / Nav2, CPU per process, container round gate | **done** (PR #107): baseline below | `docker/coco-ros2/profile_stack.sh`, `drive_load.mjs`, codespace-check |
+| V8.1 start time (prebuilds, smaller image, parallel start) | prebuild cost check done (below); **enabling waits for Gautham's yes**; image and GitHub's share to be split in the Codespace test | |
+| V8.2 simulation speed ≥ 0.8 driving on 2 cores | variants screened (below); repeats and full gates running | `docker/coco-ros2/variant.py` |
+| V8.3 waiting screen: real progress, MODEL meanwhile, auto switch to LIVE | **built** (PR #107): stand-in check passes in Chromium and Firefox; not yet seen in a real Codespace | `data/wait/` |
+| V8.4 first-visitor script + "How did it go?" issue link | **done** (PR #107) | [FIRST_VISITOR_TEST.md](FIRST_VISITOR_TEST.md), `.github/ISSUE_TEMPLATE/first-visit.yml` |
 | v7.1.0 | after 1–3 | |
 
 ## Prebuild cost check (GitHub's docs, read 2026-12-16)
@@ -41,3 +41,35 @@ Estimate for one prebuild (not measured: only GitHub's own prebuild shows its si
 server, **about 4–5 GB**. Minimal configuration (1 region, 1 version, on configuration change): **about 4–5 GB-month
 of the 15 included**, held all month, plus one prebuild run per devcontainer change. Every extra region adds the
 same again; template history 2 doubles it while a new version is built.
+
+## V8.0 baseline: coco-ros2 7.0.0 as shipped, a GitHub runner capped like a 2-core Codespace
+
+Run 49726471890 (codespace-check, `--cpus 2 --memory 8g`). Evidence class LIVE on a runner, not a Codespace.
+
+| | |
+| --- | --- |
+| devcontainer build (pull included) / container to READY | 60 s / 57 s |
+| stack stages | Xvfb 3 s · /scan 7 s · Nav2 active 30 s · AMCL 2 s · gateway 1 s |
+| RTF idle | 0.66, 0.66, 0.68 |
+| RTF teleop (gateway at 10 Hz + a bridge subscriber; 12.9 m driven) | 0.67, 0.73 |
+| RTF Nav2 round | 0.79, 0.72, 0.85 |
+| CPU (top, per process, 100 % = one core) | gz sim 86 · Nav2 container 35 · gateway (Python) 27 · arbiter 12 · odom_relay 10 · cmd_vel_relay 8 · foxglove_bridge 8 · ros_gz_bridge 6 · actors 3: ≈ 196 % of 200 % |
+| round gate | **10/10 runs, 40/40 legs** |
+
+The real Codespace (2026-12-15, 5.0.0) took 3 min 14 s to READY where this runner takes 57 s, and ran at RTF 0.52–0.54:
+the runner is a stand-in, not a Codespace.
+
+## V8.2 first screen, one run each (runs 49729931447…49729975369)
+
+| variant | RTF idle | teleop | Nav2 | screening gate |
+| --- | --- | --- | --- | --- |
+| step8 (physics 8 ms) | 0.998 | 0.99 | 0.99 | 3/3, 12/12 legs; but the profile's Nav2 round (after 75 s of teleop, from wherever teleop ended) 1/4 |
+| bridgelite (camera topics off ros_gz_bridge) | 0.85 | 0.78 | 0.79–0.82 | 3/3, 12/12 |
+| navpub (costmaps published 1 Hz) | 0.69 | 0.63 | 0.63 | 3/3, 12/12 |
+| clock50 (Python nodes on a 50 Hz /clock) | 0.67 | 0.62 | 0.61–0.64 | 3/3, 12/12 |
+| lidar5 (LiDAR 5 Hz) | 0.62 | 0.60 | 0.51–0.56 | 3/3, 12/12 |
+| novoxel | not applicable: the Depot's Nav2 file has no voxel layer (the variant stopped the container, as designed) | | | |
+
+Not conclusive: lidar5 and navpub measured BELOW the baseline, so runner-to-runner differences are as large as some
+effects. Next: repeats (base ×3, bridgelite ×2), CPU model recorded, the Nav2 round moved first (from the start pose),
+step8 and step8+bridgelite with the full 10-run gate.
