@@ -134,7 +134,7 @@ export function offerLink(link: { name: string; domain: string; code: string }, 
   return new Promise((resolve) => {
     const ch = make(HANDOFF_CHANNEL);
     if (!ch) { resolve(false); return; }
-    const nonce = Math.random().toString(36).slice(2);
+    const nonce = Array.from(crypto.getRandomValues(new Uint32Array(2)), (v) => v.toString(36)).join('');
     const t = setTimeout(() => { ch.close(); resolve(false); }, ms);
     ch.onmessage = (e: MessageEvent<HandoffMsg>) => {
       if (e.data?.type === 'taken' && e.data.nonce === nonce) { clearTimeout(t); ch.close(); resolve(true); }
