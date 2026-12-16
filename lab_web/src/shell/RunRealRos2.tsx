@@ -6,7 +6,7 @@
  * terms are quoted, with sources, in docs/v7/CODESPACES.md; the numbers here are those.
  */
 import { ModeNav } from '../ui/ModeNav';
-import { CODESPACE_WAIT_SEARCH, codespaceNewUrl } from '../live/codespace';
+import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../live/codespace';
 import { REPO_BLOB_URL } from '../../site.config';
 import { DOCKER_COMMAND } from '../game/hud/LiveConnect';
 
@@ -46,12 +46,14 @@ export function RunRealRos2Page() {
           <p>GitHub opens in a new tab. This tab becomes the waiting screen: drive the browser model (MODEL) in the same
             world while the Codespace starts, and it switches to LIVE by itself.</p>
           <Shot file="1-create.jpg" alt="GitHub's page to create a Codespace from COCO Lab's repository, 2-core machine" caption="GitHub's create page. It names your own account as the one whose free hours are used." /></li>
-        <li><p><b>Wait for "ready".</b> COCO's stack starts by itself; if VS Code asks whether you trust this folder,
-          choose <b>Trust</b>. In our first real Codespace (2026-12-15) the container took 5 minutes to build and the
-          stack was ready 3 minutes later: about 8 minutes in all. The terminal then prints a link.</p>
+        <li><p><b>Click the link in the terminal.</b> GitHub first builds the container (5 minutes in our first real
+          Codespace, 2026-12-15); if VS Code asks whether you trust this folder, choose <b>Trust</b>. As soon as the
+          container starts, its terminal prints a link back to COCO Lab, while COCO's stack is still starting (it
+          took 3 more minutes in that test).</p>
           <Shot file="2-ready.jpg" alt="The Codespace terminal saying COCO is ready and printing a link (blurred here)" caption="The link and the control code are blurred in this picture; yours are printed in full." /></li>
-        <li><p><b>Click "Open COCO Lab".</b> The link brings you back to Play, connected. The badge says <b>LIVE · ROS 2 in
-          Gazebo</b>. STOP is latched when you connect: press <b>R</b> (or the HOLD button) to release it. Then drive,
+        <li><p><b>Drive the model while it starts, then LIVE by itself.</b> Your COCO Lab tab shows each stage as it
+          happens (the container, Gazebo, Nav2) and you drive the browser model (MODEL) meanwhile. When ROS 2 is
+          ready, Play switches over and the badge says <b>LIVE · ROS 2 in Gazebo</b>. STOP is latched when you connect: press <b>R</b> (or the HOLD button) to release it. Then drive,
           tap the floor to place a goal and press <b>AUTO</b> (F) to send it to Nav2, press STOP, or spawn a robot of
           your own from the Connect sheet.</p>
           <Shot file="3-live.jpg" alt="Play connected LIVE to the Codespace: Nav2 drives COCO to a goal" caption="Nav2 driving COCO to a goal in the Codespace, with the browser model's run beside it." /></li>
@@ -69,6 +71,9 @@ export function RunRealRos2Page() {
       <dl className="v7-trouble" data-testid="v7-guide-trouble">
         {CODESPACE_TROUBLE.map((t) => <div key={t.when}><dt>{t.when}</dt><dd>{t.what}</dd></div>)}
       </dl>
+      <h3>How did it go?</h3>
+      <p>Tell us in a short form on GitHub (no personal details; please do not paste your code or link):{' '}
+        <a href={firstVisitIssueUrl()} target="_blank" rel="noopener noreferrer" data-testid="v8-how-did-it-go">How did it go?</a></p>
     </section>
 
     <section aria-labelledby="dk-h">

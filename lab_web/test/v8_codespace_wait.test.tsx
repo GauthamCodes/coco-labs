@@ -126,3 +126,19 @@ describe('V8.3 the waiting card', () => {
     expect(MEASURED).toEqual({ creating_s: 298, stack_s: 194, when: '2026-12-15' });
   });
 });
+
+describe('V8.4 How did it go?', () => {
+  it('links the guide to GitHub\'s new-issue page with the first-visit form, and the form exists', async () => {
+    const { firstVisitIssueUrl } = await import('../src/live/codespace');
+    const { readFileSync } = await import('node:fs');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const { RunRealRos2Page } = await import('../src/shell/RunRealRos2');
+    expect(firstVisitIssueUrl()).toBe('https://github.com/GauthamCodes/coco-labs/issues/new?template=first-visit.yml');
+    const form = readFileSync(new URL('../../.github/ISSUE_TEMPLATE/first-visit.yml', import.meta.url), 'utf8');
+    expect(form).toContain('do **not** paste your control code');
+    const html = renderToStaticMarkup(createElement(RunRealRos2Page));
+    expect(html).toContain('data-testid="v8-how-did-it-go"');
+    expect(html).toContain('issues/new?template=first-visit.yml');
+  });
+});
