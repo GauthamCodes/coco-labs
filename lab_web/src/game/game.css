@@ -539,3 +539,19 @@ body:has([data-testid="g1-results"]) .g1-stop-layer, body:has([data-testid="g1-r
 /* V7.1: the honest line under the evidence chip while the browser model drives */
 .g1-play .v7-model-line { position: absolute; right: calc(12px * var(--g1-s)); top: calc(92px * var(--g1-s)); margin: 0; font-size: calc(11px * var(--g1-s)); padding: calc(3px * var(--g1-s)) calc(9px * var(--g1-s)); }
 .g1-play.portrait-ok .v7-model-line { top: calc(188px * var(--g1-s) + env(safe-area-inset-top)); }
+/* V8.3: waiting for a Codespace; the model plays behind it */
+.v8-wait { top: calc(124px * var(--g1-s)); bottom: auto; right: calc(12px * var(--g1-s)); left: auto; max-width: min(360px, 92vw); }
+.v8-wait .x { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: var(--g1-ink); cursor: pointer; }
+.v8-wait h3 small { font-weight: 400; opacity: 0.8; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.v8-stages { list-style: none; margin: 6px 0; padding: 0; }
+.v8-stage { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; font-size: 0.92rem; }
+.v8-stage small { opacity: 0.75; font-variant-numeric: tabular-nums; }
+.v8-mark { width: 1em; text-align: center; flex: none; }
+.v8-done { opacity: 0.85; }
+.v8-done .v8-mark { color: #34d399; }
+.v8-now { font-weight: 600; }
+.v8-now .v8-mark { color: #f59e0b; }
+.v8-next { opacity: 0.5; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .v8-wait { top: auto; bottom: calc(150px * var(--g1-s)); right: 8px; left: 8px; max-width: none; }
+}

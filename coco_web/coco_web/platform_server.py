@@ -267,6 +267,12 @@ class CocoWebNode(Node):
         self.declare_parameter('max_clients', 25, loose)
         self.declare_parameter('remote', False, loose)
         self.declare_parameter('origins', '')
+        # V8: the first session's control code, made by the container's
+        # entrypoint (coco_web.control.new_code) before this node starts, so
+        # the Codespace can print its link while the stack is still starting.
+        # Read once, here; a new session (host_new_session) always gets a
+        # fresh code. Empty = this node makes the code, as before.
+        self.declare_parameter('code_file', '')
 
         self.http_port = int(self.get_parameter('http_port').value)
         self.control_config = control_config(
@@ -275,7 +281,8 @@ class CocoWebNode(Node):
             cap_s=self.get_parameter('session_cap_s').value,
             max_clients=self.get_parameter('max_clients').value,
             remote=self.get_parameter('remote').value,
-            origins=self.get_parameter('origins').value)
+            origins=self.get_parameter('origins').value,
+            first_code=read_code_file(self.get_parameter('code_file').value))
         self.video_port = int(self.get_parameter('video_port').value)
         self.bind = str(self.get_parameter('bind').value)
 
@@ -1249,6 +1256,7 @@ class Platform:
         if not isinstance(config, dict):
             config = control_config()
         self.control_config = config
+        self._first_code = config.get('first_code')
         self.remote = config['remote']
         # A remote platform sends telemetry every Nth tick (streams.py,
         # REMOTE_TELEMETRY_HZ). The tick itself stays at TELEMETRY_HZ so
@@ -1272,7 +1280,9 @@ class Platform:
         config = self.control_config
         session = control_mod.ControlSession(
             access=config['access'], policy=config['policy'],
-            clock=time.monotonic, on_stop=self._on_control_end)
+            clock=time.monotonic, on_stop=self._on_control_end,
+            code=self._first_code)
+        self._first_code = None         # V8: used once; later sessions new
         if session.code_mode:
             # The host reads it here or from ~/session_code. It is never
             # put in a URL or on the wire.
@@ -2296,8 +2306,20 @@ def _as_bool(value):
     return bool(value)
 
 
+def read_code_file(path):
+    """V8: the code in ``path``; None for no path; refuse an empty file."""
+    path = str(path or '').strip()
+    if not path:
+        return None
+    with open(path) as f:
+        code = f.read().strip()
+    if not code:
+        raise ValueError(f'code_file {path} is empty')
+    return code
+
+
 def control_config(access=control_mod.ACCESS_OPEN, idle_s=60.0, cap_s=1200.0,
-                   max_clients=25, remote=False, origins=''):
+                   max_clients=25, remote=False, origins='', first_code=None):
     """
     Validate the remote-session parameters into one dict, or refuse.
 
@@ -2323,10 +2345,16 @@ def control_config(access=control_mod.ACCESS_OPEN, idle_s=60.0, cap_s=1200.0,
         raise ValueError('remote:=true requires an origins allowlist '
                          '(the Pages site and localhost): an empty or "*" '
                          'list admits every origin')
+    if first_code is not None:
+        if access != control_mod.ACCESS_CODE:
+            raise ValueError('code_file is only for access:=code')
+        first_code = control_mod.normalise_code(first_code)
+        if not first_code:
+            raise ValueError('code_file holds no usable code')
     policy = control_mod.Policy(idle_s=float(idle_s), cap_s=float(cap_s),
                                 max_clients=int(max_clients))
     return {'access': access, 'policy': policy, 'remote': remote,
-            'origins': allowed}
+            'origins': allowed, 'first_code': first_code}
 
 
 class RemoteNotFound(_NoBanner, tornado.web.RequestHandler):

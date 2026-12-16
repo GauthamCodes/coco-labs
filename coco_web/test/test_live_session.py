@@ -620,3 +620,32 @@ def test_control_config_reads_launch_strings():
     assert config['policy'].idle_s == 45.0
     assert config['policy'].max_clients == 10
     assert PAGES in config['origins']
+
+
+def test_v8_first_code_is_used_once_then_fresh_codes(tmp_path):
+    """V8: the entrypoint's code opens the first session; a new session never reuses it."""
+    f = tmp_path / 'code'
+    f.write_text(' ab-cd 2345\n')
+    node = FakeNode()
+    node.control_config = ps.control_config(
+        access='code', remote=True, origins=ORIGINS,
+        first_code=ps.read_code_file(str(f)))
+    platform = ps.Platform(node)
+    assert platform.control.code == 'ABCD2345'
+    ok, _ = platform.host_new_session()
+    assert ok and platform.control.code not in (None, 'ABCD2345')
+
+
+def test_v8_code_file_refused_when_unsafe_or_empty(tmp_path):
+    """A code file is only for code access, and an empty one stops the server at startup."""
+    assert ps.read_code_file('') is None
+    empty = tmp_path / 'empty'
+    empty.write_text('\n')
+    with pytest.raises(ValueError):
+        ps.read_code_file(str(empty))
+    with pytest.raises(OSError):
+        ps.read_code_file(str(tmp_path / 'missing'))
+    with pytest.raises(ValueError):
+        ps.control_config(access='open', first_code='ABCD2345')
+    with pytest.raises(ValueError):
+        ps.control_config(access='code', first_code='  - ')

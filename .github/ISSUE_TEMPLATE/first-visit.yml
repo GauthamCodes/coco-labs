@@ -1,0 +1,58 @@
+# V8.4: "How did it go?" after trying real ROS 2 in a free Codespace (docs/v8/FIRST_VISITOR_TEST.md).
+# Asks nothing personal. Never paste the control code or the Codespace link: they let anyone drive your Codespace.
+name: How did it go? (Run real ROS 2)
+description: Tell us how trying COCO's real ROS 2 stack in your own free Codespace went.
+title: "First visit: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying it. Please do **not** paste your control code or your Codespace's link.
+        Rough times are fine; "I don't know" is a useful answer too.
+  - type: dropdown
+    id: reached
+    attributes:
+      label: How far did you get?
+      options:
+        - I did not manage to open a Codespace
+        - The Codespace opened, but COCO Lab never said LIVE
+        - LIVE, but driving or a goal did not work
+        - LIVE, and I drove COCO and sent a goal
+    validations:
+      required: true
+  - type: input
+    id: minutes
+    attributes:
+      label: About how many minutes from clicking "Open a Codespace" to LIVE?
+      placeholder: "e.g. 6"
+  - type: dropdown
+    id: waiting
+    attributes:
+      label: While it started, did the waiting screen help?
+      options:
+        - Yes, I knew what was happening and played meanwhile
+        - Partly
+        - No, I was confused or thought it was stuck
+        - I did not see a waiting screen
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Chrome, Firefox, Edge, Safari, Other]
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Laptop or desktop, Phone, Tablet]
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where were you stuck or surprised, if anywhere?
+  - type: textarea
+    id: anything
+    attributes:
+      label: Anything else?
+  - type: markdown
+    attributes:
+      value: |
+        Remember to stop or delete the Codespace at https://github.com/codespaces when you are done (it uses your free hours).

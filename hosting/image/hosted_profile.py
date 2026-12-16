@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """V6.1: the HOSTED profile of the coco-ros2 image, applied at build time (Dockerfile.hosted).
 
-    python3 hosted_profile.py COCO_ROOT OVERLAY_SHARE      # e.g. /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models
+    python3 hosted_profile.py COCO_ROOT OVERLAY_SHARE [STEP_S]   # e.g. /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models
+
+STEP_S (V8.2) is the physics step in seconds, default 0.004 (V6). The Codespace passes 0.008: on a 2-core runner
+it lifted RTF while driving from 0.79-0.82 to 0.99 with the round gate 20/20 runs, 80/80 legs and the same end
+error (docs/v8/V8_STATUS.md).
 
 On a server without a GPU, Gazebo renders sensors in software (Mesa llvmpipe). Measured on one
 session (docs/v6/HOSTING.md §Measurement): the RGB-D camera's rendering holds every simulation step
@@ -24,6 +28,7 @@ import re
 import sys
 
 STEP_FROM, STEP_TO = '<max_step_size>0.002</max_step_size>', '<max_step_size>0.004</max_step_size>'
+STEPS = {'0.004', '0.008'}
 CAMERA = re.compile(r'\n\s*<sensor name="camera" type="rgbd_camera">.*?</sensor>', re.S)
 MARK = 'V6 hosted profile'
 NOTE = (f'{MARK}: rgbd camera removed; physics step 4 ms (was 2 ms). Not the files the recorded STACK runs '
@@ -58,7 +63,12 @@ def edit_robot(s):
     return t
 
 
-def main(coco_root, overlay_share):
+def main(coco_root, overlay_share, step='0.004'):
+    global STEP_TO, NOTE
+    if step not in STEPS:
+        raise SystemExit(f'step must be one of {sorted(STEPS)}')
+    STEP_TO = f'<max_step_size>{step}</max_step_size>'
+    NOTE = NOTE.replace('physics step 4 ms', f'physics step {round(float(step) * 1000)} ms')
     worlds = sorted(set(glob.glob(os.path.join(coco_root, 'levels', 'world', '*', '**', '*.sdf'), recursive=True)
                         + glob.glob(os.path.join(overlay_share, 'worlds', '*.world'))))
     edited = []
@@ -77,10 +87,10 @@ def main(coco_root, overlay_share):
     d['profile'] = 'hosted'
     with open(idx, 'w') as f:
         json.dump(d, f, indent=1, sort_keys=True)
-    print(json.dumps({'profile': 'hosted', 'worlds_step_4ms': len(edited), 'camera_removed': True}))
+    print(json.dumps({'profile': 'hosted', 'step_s': step, 'worlds_edited': len(edited), 'camera_removed': True}))
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

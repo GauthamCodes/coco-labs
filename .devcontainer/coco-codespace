@@ -1,8 +1,10 @@
 #!/bin/bash
-# V7.2: run in the visitor's Codespace when its terminal opens. Waits for COCO's stack (started by the container's
-# own entrypoint), makes ports 8765 and 8766 public so COCO Lab's page can reach them over wss://, and prints a
-# link back to COCO Lab carrying this Codespace's name and the control code (in the #fragment, which browsers
-# never send to a server). Driving still needs the code; watching does not. Safe to run again.
+# V7.2: run in the visitor's Codespace when its terminal opens. Makes ports 8765 and 8766 public so COCO Lab's page
+# can reach them over wss://, and prints a link back to COCO Lab carrying this Codespace's name and the control code
+# (in the #fragment, which browsers never send to a server). Driving still needs the code; watching does not.
+# V8: the link is printed as soon as the entrypoint has made the code (first_code), while the stack still starts:
+# the page shows the stages and plays the browser model meanwhile, and switches to LIVE when the gateway answers.
+# Safe to run again.
 set -u
 LOGS="${COCO_LOG_DIR:-/tmp/coco}"
 SITE="${COCO_SITE:-https://gauthamcodes.github.io/coco-labs/}"
@@ -12,15 +14,17 @@ say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 say "COCO's ROS 2 stack is starting in this Codespace (Gazebo headless, Nav2, the arbiter, the bridge)."
 echo "It is a simulation, never hardware. The first start takes a few minutes."
 t0=$(date +%s)
-until [ -s "$LOGS/control_code" ]; do
+CODE_FILE="$LOGS/first_code"
+until [ -s "$LOGS/first_code" ] || [ -s "$LOGS/control_code" ]; do
   if [ $(( $(date +%s) - t0 )) -gt 1200 ]; then
     say "Not ready after 20 minutes. The stack's logs are in $LOGS (stack.log, sim.log, nav.log, gateway.log)."
     exit 1
   fi
   printf '.'; sleep 5
 done
-echo " ready in $(( $(date +%s) - t0 )) s (since this terminal opened)"
-CODE=$(cat "$LOGS/control_code")
+[ -s "$LOGS/first_code" ] || CODE_FILE="$LOGS/control_code"     # an image before V8
+CODE=$(cat "$CODE_FILE")
+echo " link ready in $(( $(date +%s) - t0 )) s (since this terminal opened)"
 if [ -z "$NAME" ]; then
   say "This is not a Codespace (no CODESPACE_NAME). Locally, open COCO Lab and connect to ws://localhost:8765 with code $CODE."
   exit 0
@@ -36,3 +40,12 @@ echo
 echo "Control code: ${CODE}   (driving needs it; STOP always wins; the stack's own STOP latches on connect)"
 echo "This Codespace stops after the idle timeout in your GitHub settings (30 minutes by default) and uses"
 echo "your own free Codespaces hours. Stop it from github.com/codespaces when you are done."
+# V8: follow the stack here too (the page shows the same stages)
+last=
+until [ -s "$LOGS/control_code" ]; do
+  st=$(python3 -c "import json; print(json.load(open('$LOGS/stage.json'))['stage'])" 2>/dev/null)
+  [ -n "$st" ] && [ "$st" != "$last" ] && { echo "  stack: $st"; last=$st; }
+  [ $(( $(date +%s) - t0 )) -gt 1200 ] && { say "Not ready after 20 minutes: see $LOGS (sim.log, nav.log, gateway.log)."; exit 1; }
+  sleep 3
+done
+say "READY: COCO's ROS 2 stack is up ($(( $(date +%s) - t0 )) s since this terminal opened). The page switches to LIVE by itself."

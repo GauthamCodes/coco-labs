@@ -22,12 +22,14 @@ export interface LiveConnectProps {
   hosted?: { phase: HostedPhase | null; left: number | null; onTry(): void; onCancel(): void };
   /** V7.2: connect to the visitor's own GitHub Codespace */
   onCodespace?(link: CodespaceLink): void;
+  /** V8.3: the visitor opened GitHub's create page from here: wait for the link (the model plays meanwhile) */
+  onCodespaceOpened?(): void;
   /** V7.2: while LIVE, spawn a URDF in Gazebo; words: the last result */
   spawn?: { onSpawn(urdf: string, name: string): void; words: string };
 }
 
 const BASE = import.meta.env.BASE_URL;
-function CodespacePanel({ onConnect }: { onConnect(link: CodespaceLink): void }) {
+function CodespacePanel({ onConnect, onOpened }: { onConnect(link: CodespaceLink): void; onOpened?(): void }) {
   const [text, setText] = useState('');
   const [code, setCode] = useState('');
   const [why, setWhy] = useState('');
@@ -35,7 +37,7 @@ function CodespacePanel({ onConnect }: { onConnect(link: CodespaceLink): void })
     <h4>RUN REAL ROS 2 · FREE <small>your own GitHub Codespace, nothing to install</small></h4>
     <p>COCO's full ROS 2 stack (Jazzy, Gazebo, Nav2) starts in a Codespace on your GitHub account, using its free monthly
       hours. When it is ready, its terminal prints a link that brings you back here, connected and labelled <b>LIVE</b>.</p>
-    <p><a className="main" data-testid="v7-codespace-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer">Open a Codespace</a>
+    <p><a className="main" data-testid="v7-codespace-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer" onClick={() => onOpened?.()}>Open a Codespace</a>
       {' '}<a href={`${BASE}?view=ros2`} data-testid="v7-codespace-guide">Step-by-step guide</a></p>
     <form onSubmit={(e) => {
       e.preventDefault();
@@ -91,7 +93,7 @@ export function LiveConnect(p: LiveConnectProps) {
   return <section className="g1-sheet g1-glass r5-live" role="dialog" aria-label="Connect to ROS 2" data-testid="r5-live-sheet">
     <h3>CONNECT TO ROS 2 <small>{p.on ? 'LIVE' : 'MODEL'}</small></h3>
     {p.on && p.spawn && <SpawnPanel s={p.spawn} />}
-    {!p.on && p.onCodespace && <CodespacePanel onConnect={p.onCodespace} />}
+    {!p.on && p.onCodespace && <CodespacePanel onConnect={p.onCodespace} onOpened={p.onCodespaceOpened} />}
     {p.hosted && <HostedPanel h={p.hosted} on={p.on} />}
     {(p.hosted || p.onCodespace) && <h4>OR RUN IT ON YOUR COMPUTER (DOCKER)</h4>}
     <p>Run COCO's full ROS 2 stack (Jazzy, Nav2, Gazebo, headless) on your computer, then connect. It is a simulation in

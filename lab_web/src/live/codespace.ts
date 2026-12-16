@@ -9,7 +9,7 @@
  * it from the address bar and keeps it only in memory. Only the app.github.dev domain is accepted (it is the
  * one the CSP allows), and the name must look like a Codespace's.
  */
-import { CODESPACES } from '../../site.config';
+import { CODESPACES, FIRST_VISIT_ISSUE_URL } from '../../site.config';
 
 export interface CodespaceTarget { name: string; domain: string }
 export interface CodespaceLink extends CodespaceTarget { code: string }
@@ -62,3 +62,14 @@ export function forgetLinkInAddressBar(): void {
     window.history.replaceState(null, '', u.toString());
   } catch { /* the address stays as it was */ }
 }
+
+/** V8.3: a Codespace handed over from another tab must pass the same checks as one read from the address bar. */
+export function isCodespaceTarget(l: { name: string; domain: string; code: string }): boolean {
+  return NAME.test(l.name) && l.domain === CODESPACES.domain && (l.code === '' || CODE.test(l.code));
+}
+
+/** V8.3: Play, waiting for a Codespace this visitor just asked GitHub for (the model plays meanwhile). */
+export const CODESPACE_WAIT_SEARCH = '?view=play&game=free&world=depot&live=codespace-wait';
+
+/** V8.4: "How did it go?": GitHub's new-issue page with the first-visit form (.github/ISSUE_TEMPLATE/first-visit.yml) */
+export const firstVisitIssueUrl = () => FIRST_VISIT_ISSUE_URL;
