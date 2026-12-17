@@ -7,7 +7,7 @@
 # same entrypoint, levels, Nav2, cmd_vel_arbiter (the only wheel publisher), gateway and read-only bridge.
 #
 #   docker build -f hosting/image/Dockerfile.hosted -t coco-ros2-hosted:5.0.0-h1 hosting/image
-FROM ghcr.io/gauthamcodes/coco-ros2:5.0.0@sha256:7510691fcc22cef0ebc28b2d08e049f0ed88376d6f2d5affaa9a7815c3e8189e
+FROM ghcr.io/gauthamcodes/coco-ros2:7.0.0@sha256:c820c430e8328880b75014aa21d55dbd57d6179fc159fcde5aa440fcdaea1cf3
 COPY hosted_profile.py /opt/coco/bin/hosted_profile.py
 RUN python3 /opt/coco/bin/hosted_profile.py /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models \
  && mkdir -p /tmp/home && chmod 1777 /tmp/home
