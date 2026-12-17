@@ -15,3 +15,11 @@ COPY .devcontainer/coco-codespace /usr/local/bin/coco-codespace
 RUN chmod 0755 /opt/coco/bin/coco-ros2 /usr/local/bin/coco-codespace \
  && python3 -c "import sys; sys.path.insert(0, '/opt/coco_ws/install/coco_web/lib/python3.12/site-packages'); \
 import coco_web.spawn, coco_web.protocol; print('coco_web with spawn_urdf')"
+# V8 close, item 5 -- MEASUREMENT ONLY (branch v8/speed-real, never merged): pristine copies + the variant wrapper.
+RUN mkdir -p /opt/coco-pristine \
+ && cp -a /opt/coco/levels /opt/coco-pristine/levels \
+ && cp -a /opt/coco_ws/install/gazebo_models/share/gazebo_models /opt/coco-pristine/gazebo_models \
+ && cp -a /opt/ros/jazzy/share/nav2_bringup/launch/navigation_launch.py /opt/coco-pristine/navigation_launch.py \
+ && mv /opt/coco/bin/coco-ros2 /opt/coco/bin/coco-ros2.real
+COPY .devcontainer/speed-wrap.sh /opt/coco/bin/coco-ros2
+RUN chmod 0755 /opt/coco/bin/coco-ros2

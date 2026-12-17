@@ -7,13 +7,14 @@
   "build": { "dockerfile": "Dockerfile", "context": ".." },
   "overrideCommand": false,
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
-  "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
+  "features": { "ghcr.io/devcontainers/features/github-cli:1": {}, "ghcr.io/devcontainers/features/sshd:1": {} },
   "forwardPorts": [8766, 8765],
   "portsAttributes": {
     "8766": { "label": "COCO control (coco.v1, code-protected)", "onAutoForward": "silent" },
     "8765": { "label": "COCO topics (read-only bridge)", "onAutoForward": "silent" }
   },
   "postAttachCommand": "coco-codespace",
+  // V8 close item 5, measurement branch only: sshd lets gh codespace ssh set /workspaces/coco_variant
   "customizations": {
     "codespaces": { "openFiles": [".devcontainer/README.md"] },
     "vscode": { "settings": { "terminal.integrated.defaultProfile.linux": "bash" } }
