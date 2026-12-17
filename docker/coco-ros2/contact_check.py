@@ -133,6 +133,13 @@ class GzWorld:
         ok, rep = self.node.request(f'/world/{self.world}/create', req, self.EntityFactory, self.Boolean, 8000)
         return bool(ok and rep.data)
 
+    def remove(self, name):
+        from gz.msgs10.entity_pb2 import Entity
+        req = Entity()
+        req.name, req.type = name, Entity.MODEL
+        ok, rep = self.node.request(f'/world/{self.world}/remove', req, Entity, self.Boolean, 5000)
+        return bool(ok and rep.data)
+
     def magnet(self, what):
         pub = self.node.advertise(f'/magnet/pick_target/{what}', self.Empty)
         time.sleep(0.3)
@@ -246,6 +253,8 @@ def main():
         time.sleep(3)
         palm = probe.palm_world()
         (px, py, pz), _ = palm
+        rec['pick_target_removed'] = gz.remove('pick_target')   # the released object must not sit in the way
+        time.sleep(1.0)
         gz.watch = 'squeeze_target'
         rec['squeeze_spawned'] = gz.create(px, py, pz - 0.045, 'squeeze_target')
 
