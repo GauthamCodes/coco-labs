@@ -144,3 +144,12 @@ closes; `port_gap.py` in CI fails on a single refused connection, and fails agai
 `coco-codespace` retries making the ports public for 90 s (the automatic terminal's first try failed) and, after
 READY, checks the public URL from outside and says exactly what to click if it is not reachable. Not verified in a
 real Codespace (a second test needs Gautham's yes).
+
+## V8 close: Gautham's decisions (2026-12-17)
+
+[Verbatim](V8_CLOSE_PROMPT.md). In short: release v7.1.0 now, stating the speed result honestly; prebuild approved
+(1 region Southeast Asia, 1 kept version, rebuild only on devcontainer changes; stop if GitHub shows a charge rather
+than a block); one combined Codespace test (port fix in Chrome and Firefox, click → driving with the prebuild);
+test grasp and gripper close at 8 ms before manipulation is offered in LIVE; one speed attempt of at most 3
+Codespace core-hours, plus an honest sim-speed label in the UI; #103 regenerated and merged if green, else closed
+and pinned. Then stop.
