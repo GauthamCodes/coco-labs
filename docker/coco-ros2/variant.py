@@ -8,6 +8,7 @@ measured alone (codespace-check: the profile while driving, and the container ro
 VARIANTS is a comma-separated list (empty = nothing changes). Each knob is an exact edit that must apply, or
 this exits non-zero and the container stops (a variant that silently did nothing would be measured as if it had):
 
+  step4      physics step 8 ms -> 4 ms (the Codespace devcontainer ships 8 ms since V8.2; for comparisons)
   step8      physics step 4 ms -> 8 ms (the world's <max_step_size>; real_time_factor stays 1.0)
   lidar5     the LiDAR's update rate 10 Hz -> 5 Hz (samples and range unchanged)
   navpub     Nav2 costmaps PUBLISHED less often (global 5 -> 1 Hz, local 2 -> 1 Hz); their UPDATE rates, which
@@ -23,7 +24,7 @@ import os
 import re
 import sys
 
-KNOWN = {'step8', 'lidar5', 'navpub', 'novoxel', 'bridgelite', 'clock50'}   # novoxel: the Depot's Nav2 file has no voxel layer (V8.2 run 49729958008)
+KNOWN = {'step4', 'step8', 'lidar5', 'navpub', 'novoxel', 'bridgelite', 'clock50'}   # novoxel: the Depot's Nav2 file has no voxel layer (V8.2 run 49729958008)
 
 
 def edit(path, fn, what, log):
@@ -56,6 +57,9 @@ def main():
     if bad:
         sys.exit(f'variant: unknown {sorted(bad)}; known {sorted(KNOWN)}')
     log = []
+    if 'step4' in variants:
+        edit(world, once(r'<max_step_size>0\.008</max_step_size>', '<max_step_size>0.004</max_step_size>'),
+             'physics step 8 ms -> 4 ms', log)
     if 'step8' in variants:
         edit(world, once(r'<max_step_size>0\.004</max_step_size>', '<max_step_size>0.008</max_step_size>'),
              'physics step 4 ms -> 8 ms', log)
