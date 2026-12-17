@@ -5,6 +5,26 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
+## v7.1.0 — 2026-12-17
+
+Faster to start, honest about speed. Measurements, failures included: [V8 status](docs/v8/V8_STATUS.md).
+
+- **The link comes first.** The Codespace's terminal prints the link back to COCO Lab 4 s after the container
+  starts, not when the stack is ready. Play shows each real stage (Codespace, container, Gazebo, Nav2, connected)
+  while you drive the browser model, labelled MODEL, in the same world, and switches to LIVE by itself. In a real
+  2-core Codespace the stack was ready 2 min 47 s after the container started (v7.0.0: 3 min 14 s); GitHub's own
+  build still took 5 min 48 s. [Real test](docs/v8/data/codespace-real/)
+- **Simulation speed: target missed in a real Codespace.** A lighter physics step (8 ms) lifts Gazebo to 0.99 of
+  real time while driving on GitHub's CI runners capped at 2 cores (from 0.79–0.82), with the round gate 10/10.
+  In a real 2-core Codespace it ran at **0.49–0.53 while driving**: the 0.8 target is not met there, because the
+  Codespace's older cores starve every process, not only the simulator.
+- **A port that was lost is fixed.** The real test found GitHub's port forwarding dropping the control port when
+  it changed hands at start-up, so the page never went LIVE. The port now never closes (checked in CI on every
+  change), and the terminal checks the public address and says exactly what to click if it is unreachable.
+- **"How did it go?"** A five-minute first-visitor script and a GitHub form that asks nothing personal.
+  [Script](docs/v8/FIRST_VISITOR_TEST.md)
+- **The Codespace runs the 7.0.0 image**, pinned by digest.
+
 ## v7.0.0 — 2026-12-15
 
 Real ROS 2 from the website, free and with nothing to install: COCO's full stack runs in the visitor's own GitHub
