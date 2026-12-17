@@ -38,7 +38,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/coco/contact_check.json'
 ARM = ['m_link1_Revolute-6', 'm_link2_Revolute-7']
 GRIP = ['m_link3_Revolute-8', 'm_link3_Revolute-9']
 WORLD = json.load(open('/tmp/coco/ready.json'))['id']
-CYL = ('<?xml version="1.0"?><sdf version="1.9"><model name="pick_target"><link name="link">'
+CYL = ('<?xml version="1.0"?><sdf version="1.9"><model name="NAME"><link name="link">'
        '<inertial><mass>0.02</mass><inertia><ixx>4e-6</ixx><iyy>4e-6</iyy><izz>2e-6</izz>'
        '<ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>'
        '<collision name="c"><geometry><cylinder><radius>0.014</radius><length>0.05</length></cylinder></geometry></collision>'
@@ -113,11 +113,12 @@ class GzWorld:
         self.world = world
         self.lock = threading.Lock()
         self.obj = None
+        self.watch = 'pick_target'
         self.node.subscribe(Pose_V, f'/world/{world}/pose/info', self.on_poses)
 
     def on_poses(self, msg):
         for p in msg.pose:
-            if p.name == 'pick_target':
+            if p.name == self.watch:
                 with self.lock:
                     self.obj = (p.position.x, p.position.y, p.position.z)
 
@@ -125,9 +126,9 @@ class GzWorld:
         with self.lock:
             return self.obj
 
-    def create(self, x, y, z):
+    def create(self, x, y, z, name='pick_target'):
         req = self.EntityFactory()
-        req.sdf, req.name, req.allow_renaming = CYL, 'pick_target', False
+        req.sdf, req.name, req.allow_renaming = CYL.replace('NAME', name), name, False
         req.pose.position.x, req.pose.position.y, req.pose.position.z = x, y, z
         ok, rep = self.node.request(f'/world/{self.world}/create', req, self.EntityFactory, self.Boolean, 8000)
         return bool(ok and rep.data)
@@ -166,8 +167,9 @@ def main():
     threading.Thread(target=rclpy.spin, args=(probe,), daemon=True).start()
     gz = GzWorld(WORLD)
     rec = {'schema': 'coco_ros2.contact_check', 'version': 1, 'world': WORLD, 'variant': os.environ.get('COCO_VARIANT') or None,
-           'step': subprocess.run(['bash', '-c', "grep -ho '<max_step_size>[0-9.]*' /opt/coco/levels/world/*/*/*.sdf "
-                                  "2>/dev/null | sort | uniq -c"], capture_output=True, text=True).stdout.strip(),
+           'step': subprocess.run(['bash', '-c', "for p in $(pgrep -f '[g]z sim'); do tr '\\0' '\\n' < /proc/$p/cmdline | "
+                                  "grep '\\.sdf$'; done | sort -u | while read -r w; do echo \"$w $(grep -o '<max_step_size>[0-9.]*' $w)\"; done"],
+                                  capture_output=True, text=True).stdout.strip(),
            'checks': {}, 'errors': []}
     try:
         time.sleep(3)
@@ -237,6 +239,45 @@ def main():
         rec['released'] = {'z_mean_m': round(statistics.fmean(zs), 4) if zs else None,
                            'z_range_m': round(max(zs) - min(zs), 5) if zs else None, 'samples': len(zs)}
         rec['checks']['release_settles'] = bool(zs) and rec['released']['z_range_m'] < 0.002 and -0.01 < rec['released']['z_mean_m'] < 0.2
+        # 5. squeeze, no magnet: a free cylinder between the open fingers, then close them. This is the contact the
+        # physics step can break (fingers driven by position into a body): held, pushed aside, or thrown?
+        probe.send(probe.arm, ARM, [-1.2, 0.6], 1)
+        probe.send(probe.grip, GRIP, [1.0, -1.0], 1)
+        time.sleep(3)
+        palm = probe.palm_world()
+        (px, py, pz), _ = palm
+        gz.watch = 'squeeze_target'
+        rec['squeeze_spawned'] = gz.create(px, py, pz - 0.045, 'squeeze_target')
+
+        def track(seconds):
+            pts = []
+            t0 = time.time()
+            while time.time() - t0 < seconds:
+                o = gz.object()
+                if o:
+                    pts.append((time.time() - t0, *o))
+                time.sleep(0.05)
+            return pts
+        before = track(0.6)
+        probe.send(probe.grip, GRIP, [-0.3, 0.3], 1)
+        during = track(4.0)
+        rec['gripper_on_object'] = [round(probe.js.get(n, float('nan')), 4) for n in GRIP]
+        pts = before + during
+        if len(pts) >= 2:
+            x0 = before[0] if before else pts[0]
+            moved = [math.dist(p[1:], x0[1:]) for p in pts]
+            speeds = [math.dist(b[1:], a[1:]) / max(b[0] - a[0], 1e-3) for a, b in zip(during, during[1:])]
+            tail = during[-10:]
+            rec['squeeze'] = {'samples': len(pts), 'start': [round(v, 4) for v in x0[1:]],
+                              'end': [round(v, 4) for v in pts[-1][1:]],
+                              'max_displacement_m': round(max(moved), 4), 'max_speed_mps': round(max(speeds), 3) if speeds else None,
+                              'end_jitter_m': round(max(math.dist(p[1:], tail[-1][1:]) for p in tail), 5) if tail else None}
+            # thrown = launched (fast or far); unstable = still jittering at the end
+            rec['checks']['squeeze_not_thrown'] = rec['squeeze']['max_displacement_m'] < 0.25 and (rec['squeeze']['max_speed_mps'] or 0) < 2.0
+            rec['checks']['squeeze_settles'] = rec['squeeze']['end_jitter_m'] is not None and rec['squeeze']['end_jitter_m'] < 0.003
+        else:
+            rec['checks']['squeeze_not_thrown'] = False
+            rec['errors'].append('squeeze: no poses for squeeze_target')
         probe.send(probe.arm, ARM, [0.0, 0.0], 2)
     except Exception as e:  # noqa: BLE001
         rec['errors'].append(repr(e))
