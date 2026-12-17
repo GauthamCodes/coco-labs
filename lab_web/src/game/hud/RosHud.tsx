@@ -11,11 +11,13 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { formatLine, type LogLine } from '../../ros/rosout';
-import { clockText, stripText, truthGapText, type SimClock, type Strip } from '../../ros/telemetry';
+import { clockText, simSpeedText, stripText, truthGapText, type SimClock, type Strip } from '../../ros/telemetry';
 
-export function TelemetryStrip({ s, live = false, gap = null }: { s: Strip | null; live?: boolean; gap?: number | null }) {
+export function TelemetryStrip({ s, live = false, gap = null, rtf = null }: { s: Strip | null; live?: boolean; gap?: number | null; rtf?: number | null }) {
+  const speed = live ? simSpeedText(rtf) : '';
   return <p className="g2-telemetry" data-testid="g2-telemetry" aria-label={live ? "Telemetry (LIVE): the command, odometry and sim time of COCO's ROS 2 stack in your container" : "Telemetry (model): the command, odometry and sim time"}>
-    <b className="g2-src">{live ? 'LIVE' : 'MODEL'}</b> {s ? stripText(s) + (live ? truthGapText(gap) : '') : (live ? 'waiting for the stack' : 'waiting for the model')}</p>;
+    <b className="g2-src">{live ? 'LIVE' : 'MODEL'}</b> {s ? stripText(s) + (live ? truthGapText(gap) : '') : (live ? 'waiting for the stack' : 'waiting for the model')}
+    {speed && <> · <span data-testid="v8-sim-speed" title="Gazebo's sim time against your clock, over the last 2 s. Below 1× the whole simulation, robot and all, runs in slow motion.">{speed}</span></>}</p>;
 }
 
 export function GazeboBar({ clock, now }: { clock: SimClock; now: number }) {

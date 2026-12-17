@@ -63,6 +63,16 @@ export function truthGap(truthFrame: string | undefined, truth: readonly number[
 
 export const RTF_WINDOW_S = 2;
 
+/**
+ * V8 close: the LIVE simulation's own speed, said plainly (a real Codespace runs Gazebo at about half real time,
+ * docs/v8/V8_STATUS.md), so a visitor reads slow motion as the simulator's speed, not a broken robot. One decimal,
+ * from the same sim-time / real-time window as the model's RTF; nothing until the window holds a measurement.
+ */
+export function simSpeedText(rtf: number | null | undefined): string {
+  if (rtf === null || rtf === undefined || !Number.isFinite(rtf) || rtf <= 0) return '';
+  return `Simulation running at ${rtf.toFixed(1)}× real time`;
+}
+
 /** The Gazebo-style clock: fed every presented tick, paused with the game. */
 export class SimClock {
   private realMs = 0;
