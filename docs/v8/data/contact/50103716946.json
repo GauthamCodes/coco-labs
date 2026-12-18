@@ -1,0 +1,117 @@
+{
+ "schema": "coco_ros2.contact_check",
+ "version": 1,
+ "world": "coco_depot_v1",
+ "variant": "step4",
+ "step": "gz sim -r -s -v2 /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf-<max_step_size>0.004",
+ "checks": {
+  "arm_tracks": true,
+  "arm_steady": true,
+  "gripper_tracks": true,
+  "gripper_steady": true,
+  "grasp_spawned": true,
+  "grasp_held_rigid": true,
+  "release_settles": true,
+  "squeeze_not_thrown": true,
+  "squeeze_settles": true
+ },
+ "errors": [],
+ "joints_seen": [
+  "base_Revolute-1",
+  "base_Revolute-2",
+  "base_Revolute-3",
+  "base_Revolute-4",
+  "m_link1_Revolute-6",
+  "m_link2_Revolute-7",
+  "m_link3_Revolute-8",
+  "m_link3_Revolute-9"
+ ],
+ "arm_hold": [
+  {
+   "target": -1.2,
+   "mean": -1.2,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 159
+  },
+  {
+   "target": 0.6,
+   "mean": 0.6,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 159
+  }
+ ],
+ "gripper_open": [
+  {
+   "target": 1.0,
+   "mean": 1.0,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 100
+  },
+  {
+   "target": -1.0,
+   "mean": -1.0,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 100
+  }
+ ],
+ "gripper_closed": [
+  {
+   "target": -0.3,
+   "mean": -0.3,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 100
+  },
+  {
+   "target": 0.3,
+   "mean": 0.3,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 100
+  }
+ ],
+ "palm_world": [
+  22.9783,
+  6.0075,
+  0.2887
+ ],
+ "spawned": true,
+ "held": {
+  "samples": 240,
+  "dist_mean_m": 0.045,
+  "dist_std_m": 0.00024,
+  "dist_range_m": 0.00227
+ },
+ "released": {
+  "z_mean_m": 0.1985,
+  "z_range_m": 0.0008,
+  "samples": 60
+ },
+ "pick_target_removed": true,
+ "squeeze_spawned": true,
+ "gripper_on_object": [
+  -0.3,
+  0.3
+ ],
+ "squeeze": {
+  "samples": 92,
+  "start": [
+   23.0043,
+   5.9823,
+   0.1864
+  ],
+  "end": [
+   22.9809,
+   6.0073,
+   0.1988
+  ],
+  "max_displacement_m": 0.0674,
+  "max_speed_mps": 0.003,
+  "end_jitter_m": 0.00029
+ },
+ "pass": true
+}

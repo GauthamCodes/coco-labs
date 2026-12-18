@@ -1,0 +1,116 @@
+{
+ "schema": "coco_ros2.contact_check",
+ "version": 1,
+ "world": "coco_depot_v1",
+ "variant": null,
+ "step": "gz sim -r -s -v2 /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf-<max_step_size>0.008",
+ "checks": {
+  "arm_tracks": true,
+  "arm_steady": true,
+  "gripper_tracks": true,
+  "gripper_steady": true,
+  "grasp_spawned": true,
+  "grasp_held_rigid": true,
+  "release_settles": true,
+  "squeeze_not_thrown": true,
+  "squeeze_settles": false
+ },
+ "errors": [],
+ "joints_seen": [
+  "base_Revolute-1",
+  "base_Revolute-2",
+  "base_Revolute-3",
+  "base_Revolute-4",
+  "m_link1_Revolute-6",
+  "m_link2_Revolute-7",
+  "m_link3_Revolute-8",
+  "m_link3_Revolute-9"
+ ],
+ "arm_hold": [
+  {
+   "target": -1.2,
+   "mean": -1.2,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 158
+  },
+  {
+   "target": 0.6,
+   "mean": 0.6,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 158
+  }
+ ],
+ "gripper_open": [
+  {
+   "target": 1.0,
+   "mean": 1.0,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 98
+  },
+  {
+   "target": -1.0,
+   "mean": -1.0,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 98
+  }
+ ],
+ "gripper_closed": [
+  {
+   "target": -0.3,
+   "mean": -0.3,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 98
+  },
+  {
+   "target": 0.3,
+   "mean": 0.3,
+   "error": 0.0,
+   "std": 0.0,
+   "samples": 98
+  }
+ ],
+ "palm_world": [
+  22.9783,
+  6.0075,
+  0.2887
+ ],
+ "spawned": true,
+ "held": {
+  "samples": 235,
+  "dist_mean_m": 0.045,
+  "dist_std_m": 0.00024,
+  "dist_range_m": 0.00201
+ },
+ "released": {
+  "z_mean_m": 0.1983,
+  "z_range_m": 0.00022,
+  "samples": 60
+ },
+ "squeeze_spawned": true,
+ "gripper_on_object": [
+  -0.3,
+  0.3
+ ],
+ "squeeze": {
+  "samples": 91,
+  "start": [
+   22.9753,
+   5.9996,
+   0.201
+  ],
+  "end": [
+   22.9977,
+   6.0153,
+   0.2401
+  ],
+  "max_displacement_m": 0.0477,
+  "max_speed_mps": 0.177,
+  "end_jitter_m": 0.01937
+ },
+ "pass": false
+}

@@ -153,3 +153,50 @@ than a block); one combined Codespace test (port fix in Chrome and Firefox, clic
 test grasp and gripper close at 8 ms before manipulation is offered in LIVE; one speed attempt of at most 3
 Codespace core-hours, plus an honest sim-speed label in the UI; #103 regenerated and merged if green, else closed
 and pinned. Then stop.
+
+## V8 close 1 and 6: v7.1.0, Dependabot (2026-12-17)
+
+| | Result |
+| --- | --- |
+| #109 release (CHANGELOG, CITATION) | merged df9f781c; exact-head CI 6/6, local `lab_web/tools` 334 passed |
+| #110 pin (pyodide, @bufbuild/protobuf, @bufbuild/protoc-gen-es in dependabot's npm ignore list) | merged cefb7872; the browser job first hit the known `update_isolation` page.reload flake (as #104), passed on rerun of the same head |
+| #103 Dependabot group | closed: regeneration was clean (only the `protoc-gen-es v2.17.0` header in 22 files), but its pyodide 314.0.8 broke every Pyodide test and the build |
+| Deploy | first dispatch cancelled by the workflow's concurrency rule (the #110 merge started a push run); run 50103447274 deployed cefb7872, deploy-pages step success |
+| Live smoke | run 50115431279 PASS |
+| Tag, release | `v7.1.0` on cefb7872 (the deployed commit); [release](https://github.com/GauthamCodes/coco-labs/releases/tag/v7.1.0), Latest; notes add "not yet verified": the port fix in a real Codespace and start time with a prebuild |
+| GHCR 7.1.0 | run 50116205431 built and passed every test but refused to push by design ("release tag only from main": I dispatched on the tag); run 50118934616 on main: `packages_round` failed once with "bt_navigator not active in 300 s" (the run before on the same commit passed 2/2; not seen before, recorded here); rerun pending |
+
+## V8 close 4: contact physics at the 8 ms step (2026-12-17, CI, LIVE)
+
+`docker/coco-ros2/contact_check.py` runs inside the devcontainer image (codespace-check, `contact=true`), on the
+same trajectory topics the gateway's `set_arm` / `set_gripper` use: arm to a pose and hold 8 s; gripper open, then
+closed, 5 s each; a `pick_target` cylinder spawned under the palm, welded by `/magnet/pick_target/attach`, lifted
+and swung; released (`detach`); then, with no magnet, a free cylinder between the open fingers and the fingers
+closed on it. 4 runs per step; 8 ms is the image as shipped, 4 ms is the `step4` variant. Each record states the
+running world's `<max_step_size>` (the first pair predates that field: its step is in the container log).
+[Records](data/contact/).
+
+| | 8 ms (shipped) | 4 ms |
+| --- | --- | --- |
+| arm and gripper reach and hold | exact (error 0.000, std 0.000) | exact |
+| magnet grasp, distance object-palm range during lift and swing | 2.0, 2.9, 2.4, 3.0 mm | 2.8, 1.9, 2.5, 2.3 mm |
+| after release, height range over 3 s | 0.2, 0.45, 0.45, 0.45 mm | 3.2, 2.6, 2.7, 0.8 mm |
+| fingers closing on a free object (3 clean repeats) | pushed 3.4–3.7 cm, then still (≤ 0.3 mm) | pushed 2.3–6.7 cm, then still (≤ 0.3 mm) |
+| object thrown | never | never |
+
+**Decision: 8 ms for every session, manipulation included.** Nothing is unstable at 8 ms; the object settles
+after release more steadily at 8 ms than at 4 ms.
+
+What this does and does not show:
+- The arm and gripper joints are commanded by position through `gz_ros2_control`, so their tracking is exact at
+  either step: the step can only show in contact.
+- The magnet is a weld joint (DetachableJoint): it holds rigidly at either step. The fingers alone do not hold a
+  free object at either step: it is pushed, and comes to rest on something about 0.2 m up. That matches the
+  design ("the magnet holds the object", AGENTS.md).
+- In 2 runs `grasp_spawned` is false while the grasp was measured: the create service's reply timed out though
+  the object was created (it sat exactly the spawn offset, 0.045 m, below the palm). A harness timing artifact,
+  not physics.
+- The first squeeze pair (runs 50083411732, 50083435880) had the released `pick_target` lying where the squeeze
+  object spawns; the three later repeats remove it first. Only those three are in the squeeze row.
+- 4 runs per step on CI runners, not a rate. The website's LIVE UI does not offer the arm or the gripper today
+  (the coco.v1 protocol does).
