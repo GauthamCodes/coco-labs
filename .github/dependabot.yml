@@ -22,6 +22,14 @@ updates:
       # majors change APIs; a person takes them (docs/MAINTAINING.md)
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # V8 (#103 closed, 2026-12-17): pinned, a person moves them.
+      # pyodide's npm package must match PYODIDE_VERSION (site.config.ts, the CSP and the per-tick determinism hashes);
+      # 314.0.8 against the 314.0.7 runtime failed every Pyodide test.
+      - dependency-name: 'pyodide'
+      # the protobuf generator writes its version into every generated file, so a bump always needs
+      # `python3 coco_schemas/scripts/generate.py --lang ts` and can never pass the staleness check unattended
+      - dependency-name: '@bufbuild/protobuf'
+      - dependency-name: '@bufbuild/protoc-gen-es'
     commit-message: { prefix: '[deps]' }
     open-pull-requests-limit: 2
   - package-ecosystem: docker
