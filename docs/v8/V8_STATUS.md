@@ -249,3 +249,19 @@ Lessons for the next real test: run the Nav2 round first from the start pose; se
 it before the first measurement; never poll a Codespace with `gh codespace ssh` after a cap (it restarts it); a
 Codespace stop/start took 20 min while creating Codespace 2 took 5½ min (00:44:02 → 00:49:36), so a fresh
 Codespace per variant is cheaper than a restart.
+
+## V8 close: shipped, and what is left (2026-12-18)
+
+| | Result |
+| --- | --- |
+| #113 (contact check, `rates` in the Codespace image, sim-speed label) | merged 2771b97d; exact-head CI 19/19 incl. its own 10-run round gate; local vitest 805/805, build, check_dist [], lab_web/tools 334 |
+| Deploy | run 50321734498: attempt 1 hit the known `update_isolation` page.reload flake; attempt 2 failed `live_play_controls` (driver touch-hold); the same tree passed it in PR CI and 5/5 locally, and the strip sits far from the HOLD button, so recorded as a flake; attempt 3: deploy-pages success |
+| Live smoke | run 50348441872 PASS |
+
+Not verified (owed):
+- **Prebuild (item 2): not created.** GitHub's form says "Prebuilds consume storage space that will incur a
+  billable charge." Gautham's rule: stop and ask if GitHub shows a charge rather than a block. Asked; unanswered.
+- **Combined Codespace test (item 3): not run.** The port fix from the public site in Chrome and Firefox, and click
+  → driving with the prebuild, wait on the prebuild and on new core-hours (the speed attempt used up to ~3.07).
+- The `rates` gain was measured once per configuration in one real Codespace; no valid real-Codespace Nav2 round.
+- The LIVE sim-speed label is tested in unit tests and appears only with a live stack; not yet seen on a real one.
