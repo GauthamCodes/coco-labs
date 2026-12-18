@@ -198,6 +198,9 @@ try {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
         await p.waitForTimeout(1500);
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        // V8 close: the hold releases on the lift, so set_mode leaves the page as the lift is handled; wait (10 s at
+        // most) for it to reach the fixture rather than read the fixture in the same instant
+        if (candidate) { const until = Date.now() + 10000; while (!sim.releaseRequested && Date.now() < until) await p.waitForTimeout(50); }
         r.afterTouchHold = { page: await snapshot(), gateway: { ...sim } };
         r.holdTrace = await p.evaluate((from) => window.__holdTrace.filter(([t]) => t >= from - 50).map(([t, ...rest]) => [Math.round(t - from), ...rest]), holdFrom);
         assert.equal(r.afterTouchHold.gateway.latched, true, 'the gateway stays latched until it confirms');

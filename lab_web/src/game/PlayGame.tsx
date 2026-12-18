@@ -64,7 +64,7 @@ import { HostedSession, type HostedPhase } from '../live/hosted';
 import { HOSTED_SESSIONS } from '../../site.config';
 import { LiveLeg, MODEL_WORLD, modelSide, modelSpec, sideWords, type Side } from '../live/model_vs_live';
 import { saveBytes, zipFiles } from '../workbench/exports';
-import { heldLongEnough, HOLD_RECHECK_MS, holdTimerDecision, STOP_HOLD_MS } from './hold';
+import { heldLongEnough, STOP_HOLD_MS } from './hold';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -933,28 +933,23 @@ export function PlayGame(p: PlayProps) {
     holdDownTs.current = e.timeStamp;
     setHoldStart(performance.now());
   };
-  // the finger came up: release if it was down long enough by the input's own times, even if the timer has not run
+  // the finger came up: release if it was down long enough, by the input's own times (the only place a hold releases)
   const stopUp = (e: React.PointerEvent) => {
     if (heldLongEnough(holdDownTs.current, e.timeStamp)) { release(); return; }
     holdDownTs.current = null;
     setHoldStart(null);
   };
   const stopCancel = () => { holdDownTs.current = null; setHoldStart(null); };
+  // V8 close: the hold releases on the lift only (stopUp, by the input's own timestamps). A timer here may show
+  // that the hold is long enough, never release: a page cannot know of a lift it has not yet been given, and in CI
+  // a timer released a 200 ms tap whose lift was still queued (game/hold.ts)
+  const [holdReady, setHoldReady] = useState(false);
   useEffect(() => {
+    setHoldReady(false);
     if (holdStart === null) return;
-    // V8 close: release only from a timer that ran on time; a late one found the page stalled with the finger's
-    // lift possibly queued behind it, so it looks again shortly (a lift decides by its timestamps; game/hold.ts)
-    let t: ReturnType<typeof setTimeout> | undefined;
-    const arm = (ms: number) => {
-      const dueAt = performance.now() + ms;
-      t = setTimeout(() => {
-        const d = holdTimerDecision(dueAt, performance.now(), holdDownTs.current !== null);
-        if (d === 'release') release(); else if (d === 'recheck') arm(HOLD_RECHECK_MS);
-      }, ms);
-    };
-    arm(STOP_HOLD_MS);
+    const t = setTimeout(() => setHoldReady(true), STOP_HOLD_MS);
     return () => clearTimeout(t);
-  }, [holdStart, release]);
+  }, [holdStart]);
 
   const fr = tick?.game?.fetch;
   const v = tick?.v ?? 0;
@@ -1084,7 +1079,7 @@ export function PlayGame(p: PlayProps) {
     {createPortal(<div className={`g1 g1-stop-layer ${portraitOk ? 'portrait-ok' : ''}`}><button className={`g1-stop ${latched ? 'is-latched' : ''}`} data-testid={latched ? 'hud-release' : 'hud-stop'} onPointerDown={stopDown}
       onPointerUp={stopUp} onPointerCancel={stopCancel} onPointerLeave={stopCancel} onClick={(e) => { if (e.detail === 0) { if (latched) release(); else stop(); } }}
       aria-label={latched ? 'STOPPED: hold to release (R)' : 'STOP (Space)'}>
-      <span>{latched ? 'HOLD' : 'STOP'}{desktop && <kbd>{latched ? 'R' : 'SPACE'}</kbd>}</span>
+      <span>{latched ? (holdReady && holdStart !== null ? 'LET GO' : 'HOLD') : 'STOP'}{desktop && <kbd>{latched ? 'R' : 'SPACE'}</kbd>}</span>
       {holdStart !== null && <i className="hold" style={{ width: '100%', transition: `width ${STOP_HOLD_MS}ms linear` }} />}
     </button></div>, document.body)}
     {glLost && <section className="g1-screen dim" data-testid="g1-gl-lost" role="alert" style={{ position: 'fixed', zIndex: 30 }}>

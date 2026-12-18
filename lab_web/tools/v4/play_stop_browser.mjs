@@ -43,8 +43,10 @@ try {
   const box = await release.boundingBox();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
-  await stop.waitFor({ timeout: 3000 });
+  // V8 close: a hold releases when the finger lets go (game/hold.ts), so hold 1 s, let go, then STOP is back
+  await page.waitForTimeout(1000);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await stop.waitFor({ timeout: 5000 });
   await log.getByText('STOP released', { exact: false }).waitFor();
   report.checks.push('Holding STOP releases the model and records the release.');
 

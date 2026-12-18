@@ -350,24 +350,30 @@ of 20 times in CI." Evidence: [docs/v8/data/flaky/](data/flaky/).
   released STOP**. The page stalled during the tap, and the lift reached it after the 600 ms timer was due. The
   timer, unchanged from main, ran first and released a STOP the user had only tapped. The check now models this:
   the lift is dispatched at 800 ms with its timestamp at 200 ms.
-- Results, local, `--block-ms 2500` (released = STOP let go):
+- **The timer cannot be made safe.** Intermediate 3 kept a timer that released a finger still down, only when the
+  timer ran on time, and looked again 150 ms later when it ran late. It passed all six cases 5/5 locally. CI run
+  50373286745 (at 437158f9) again passed the two original checks 20/20 each. The new check failed 4/20, always on
+  the late-lift tap: in CI the lift can wait in the browser's input path after the page is free again, and a page
+  cannot know of input it has not been given.
+- Results, local, `--block-ms 2500` (released = STOP let go; [evidence](data/flaky/)):
 
-  | Build | Blocked 1.5 s hold, block starts before the touch | Blocked 200 ms tap, lift arrives at 800 ms | Other cases |
-  | --- | --- | --- | --- |
-  | Old (main) | **not released**, 2 of 2 | (not run; timer as in intermediate 1) | as expected |
-  | Intermediate 1: lift judged by timestamps | released | **released in 1 of 2** | as expected |
-  | Intermediate 2: timer yields one frame (rejected) | released | **released in 4 of 5** | blocked tap released in 2 of 5 |
-  | **Fixed** | released, 5 of 5 | not released, 5 of 5 | 5 of 5 |
+  | Build | Blocked 1.5 s hold, block before the touch | Blocked 200 ms tap, lift arrives at 800 ms |
+  | --- | --- | --- |
+  | Old (main) | **not released**, 2 of 2 | (not run; its timer is intermediate 1's) |
+  | 1: lift judged by timestamps | released | **released in 1 of 2** |
+  | 2: timer yields one frame | released | **released in 4 of 5** (blocked tap 2 of 5) |
+  | 3: timer only when on time | released, 5 of 5 | not released, 5 of 5 (**4 of 20 in CI**) |
+  | **Fixed: release on the lift only** | released, 5 of 5 | not released, 5 of 5 |
 
-  The other cases: an unblocked 1.5 s hold releases; a 1.5 s hold blocked from 50 ms releases; a 200 ms tap,
-  unblocked or blocked, does not release.
-- **Fix (`game/hold.ts`):**
-  1. On the lift, the hold is judged from the two pointer events' own timestamps (`Event.timeStamp`).
-  2. The timer releases a finger that stays down only when the timer ran on time. One that ran over 100 ms late
-     found the page stalled, with a lift possibly queued, so it looks again 150 ms later; by then a queued lift
-     has decided.
-  3. Yielding one animation frame was not enough: Chrome ran the frame before the queued lift.
-- The check is a step in Lab CI and in the repeat workflow.
+  Every build, locally: an unblocked 1.5 s hold releases, and an unblocked 200 ms tap does not (in CI, build 1
+  released it 4 of 20 times, as above).
+- **Fix (`game/hold.ts`): STOP's hold releases when the finger lets go,** judged from the two pointer events' own
+  timestamps (`Event.timeStamp`, at least 600 ms apart). A timer now only changes the label from HOLD to LET GO
+  when the hold is long enough. **This is a behaviour change for Gautham to review:** before, STOP released at
+  600 ms while the finger was still down. Keyboard R is unchanged.
+- `play_stop_browser.mjs` expected the release while the finger was still down. It now holds 1 s, lets go, and
+  expects STOP back. `live_play_controls.mjs` waits up to 10 s for the lift's `set_mode` to reach its fixture.
+- The new check is a step in Lab CI and in the repeat workflow.
 
 **Proof:** `.github/workflows/flaky-repeat.yml`: 4 fresh runners × 5 runs of each check. It runs on any PR that
 changes these checks or the hold code. Results are recorded on PR #115.

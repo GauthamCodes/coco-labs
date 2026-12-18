@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
-import { HOLD_LATE_MS, heldLongEnough, holdTimerDecision, STOP_HOLD_MS } from '../src/game/hold';
+import { heldLongEnough, STOP_HOLD_MS } from '../src/game/hold';
 
 describe('STOP hold-to-release by input timestamps (V8 close)', () => {
   it('a hold of at least STOP_HOLD_MS releases, even if the page only sees the release late', () => {
@@ -21,17 +21,3 @@ describe('STOP hold-to-release by input timestamps (V8 close)', () => {
   });
 });
 
-describe('the hold timer releases only when it ran on time (V8 close)', () => {
-  it('on time, with the finger down: release', () => {
-    expect(holdTimerDecision(600, 600, true)).toBe('release');
-    expect(holdTimerDecision(600, 600 + HOLD_LATE_MS, true)).toBe('release');
-  });
-  it('late (the page was stalled; a lift may be queued): look again, never release', () => {
-    expect(holdTimerDecision(600, 600 + HOLD_LATE_MS + 1, true)).toBe('recheck');
-    expect(holdTimerDecision(600, 3000, true)).toBe('recheck');
-  });
-  it('the finger is already up: nothing', () => {
-    expect(holdTimerDecision(600, 600, false)).toBe('none');
-    expect(holdTimerDecision(600, 3000, false)).toBe('none');
-  });
-});
