@@ -64,7 +64,7 @@ import { HostedSession, type HostedPhase } from '../live/hosted';
 import { HOSTED_SESSIONS } from '../../site.config';
 import { LiveLeg, MODEL_WORLD, modelSide, modelSpec, sideWords, type Side } from '../live/model_vs_live';
 import { saveBytes, zipFiles } from '../workbench/exports';
-import { heldLongEnough, STOP_HOLD_MS } from './hold';
+import { heldLongEnough, HOLD_RECHECK_MS, holdTimerDecision, STOP_HOLD_MS } from './hold';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -627,7 +627,7 @@ export function PlayGame(p: PlayProps) {
         onStop: (confirmed) => {
           if (liveSrc.current !== L) return;
           if (confirmed) showStop();
-          else { setLatched(false); setHoldStart(null); }
+          else { setLatched(false); holdDownTs.current = null; setHoldStart(null); }
         },
       }, gateway);
     } catch (e) { setLiveWords(String(e)); if (started && !p.paused) s.current?.resume(); return; }
@@ -710,7 +710,7 @@ export function PlayGame(p: PlayProps) {
   const disconnectLive = (byUser = true) => {
     const was = !!liveSrc.current;
     liveSrc.current?.close(); liveSrc.current = null;
-    setLatched(s.current?.latched ?? false); setHoldStart(null);
+    setLatched(s.current?.latched ?? false); holdDownTs.current = null; setHoldStart(null);
     setLog([...rosout.current.lines]);
     setLiveOn(false); setLiveGraph(null); leg.current = null; modelPath.current = null; setCmp(null); r.current?.setCompare(null, null);
     if (was && started && !p.paused) s.current?.resume();
@@ -942,7 +942,17 @@ export function PlayGame(p: PlayProps) {
   const stopCancel = () => { holdDownTs.current = null; setHoldStart(null); };
   useEffect(() => {
     if (holdStart === null) return;
-    const t = setTimeout(() => release(), STOP_HOLD_MS);
+    // V8 close: release only from a timer that ran on time; a late one found the page stalled with the finger's
+    // lift possibly queued behind it, so it looks again shortly (a lift decides by its timestamps; game/hold.ts)
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const arm = (ms: number) => {
+      const dueAt = performance.now() + ms;
+      t = setTimeout(() => {
+        const d = holdTimerDecision(dueAt, performance.now(), holdDownTs.current !== null);
+        if (d === 'release') release(); else if (d === 'recheck') arm(HOLD_RECHECK_MS);
+      }, ms);
+    };
+    arm(STOP_HOLD_MS);
     return () => clearTimeout(t);
   }, [holdStart, release]);
 

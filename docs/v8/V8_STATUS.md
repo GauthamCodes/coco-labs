@@ -344,15 +344,30 @@ of 20 times in CI." Evidence: [docs/v8/data/flaky/](data/flaky/).
   waits in native code on the GPU process, which renders WebGL in software here (SwiftShader).
 - **Cause:** the hold was decided by a timer. When the finger's down and up both reach the page behind one stall,
   the timer starts only on the down, and the up cancels it at once. A 1.5 s hold is refused.
-- **Deterministic check:** `tools/v8/stop_hold_blocked.mjs` blocks the main thread before the touch.
+- **Deterministic check:** `tools/v8/stop_hold_blocked.mjs` blocks the main thread around a real touch.
+- **A second bug, the mirror of the first, caught by the first proof run (50365515608, at 11a60b26).** That run
+  passed the two original checks 20/20, but the new check failed 4/20, each time on the same case: **a 200 ms tap
+  released STOP**. The page stalled during the tap, and the lift reached it after the 600 ms timer was due. The
+  timer, unchanged from main, ran first and released a STOP the user had only tapped. The check now models this:
+  the lift is dispatched at 800 ms with its timestamp at 200 ms.
+- Results, local, `--block-ms 2500` (released = STOP let go):
 
-  | Build | Blocked 1.5 s hold | Unblocked hold | 200 ms tap |
+  | Build | Blocked 1.5 s hold, block starts before the touch | Blocked 200 ms tap, lift arrives at 800 ms | Other cases |
   | --- | --- | --- | --- |
-  | Old | **not released**, 2 of 2 | released | not released |
-  | Fixed | released, 3 of 3 | released | still not released |
-- **Fix (`game/hold.ts`):** on release, the hold is judged from the two pointer events' own timestamps
-  (`Event.timeStamp`). The timer still releases a finger that stays down.
-- The check is now also a step in Lab CI and in the repeat workflow.
+  | Old (main) | **not released**, 2 of 2 | (not run; timer as in intermediate 1) | as expected |
+  | Intermediate 1: lift judged by timestamps | released | **released in 1 of 2** | as expected |
+  | Intermediate 2: timer yields one frame (rejected) | released | **released in 4 of 5** | blocked tap released in 2 of 5 |
+  | **Fixed** | released, 5 of 5 | not released, 5 of 5 | 5 of 5 |
+
+  The other cases: an unblocked 1.5 s hold releases; a 1.5 s hold blocked from 50 ms releases; a 200 ms tap,
+  unblocked or blocked, does not release.
+- **Fix (`game/hold.ts`):**
+  1. On the lift, the hold is judged from the two pointer events' own timestamps (`Event.timeStamp`).
+  2. The timer releases a finger that stays down only when the timer ran on time. One that ran over 100 ms late
+     found the page stalled, with a lift possibly queued, so it looks again 150 ms later; by then a queued lift
+     has decided.
+  3. Yielding one animation frame was not enough: Chrome ran the frame before the queued lift.
+- The check is a step in Lab CI and in the repeat workflow.
 
 **Proof:** `.github/workflows/flaky-repeat.yml`: 4 fresh runners × 5 runs of each check. It runs on any PR that
 changes these checks or the hold code. Results are recorded on PR #115.

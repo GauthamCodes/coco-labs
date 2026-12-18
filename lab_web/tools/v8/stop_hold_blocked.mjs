@@ -9,7 +9,8 @@
  * wall time while the page's main thread is blocked for --block-ms: starting 50 ms after the finger goes down
  * ('during': the 600 ms timer and the release wait behind it), and already running when it goes down ('before':
  * the page sees the down and the up together, as behind CI's software-WebGL stalls). The hold lasted 1.5 s, so STOP must release. Then the same hold without a block (control), and a 200 ms
- * tap on the latched button, which must NOT release. Evidence class: MODEL (browser model; no ROS 2).
+ * tap on the latched button, unblocked and with the block starting during it, which must NOT release (the old
+ * timer released a 200 ms tap when the page stalled during it: its timer ran before the queued lift). Evidence class: MODEL (browser model; no ROS 2).
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -39,7 +40,9 @@ try {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await p.getByTestId('hud-release').waitFor({ timeout: 10000 });
   };
-  const hold = async (name, holdMs, block) => {
+  // arriveMs: when the lift is dispatched, if later than holdMs; its timestamp still says holdMs (the finger came up
+  // then, and the lift reached the page late, as a starved input path delivers it)
+  const hold = async (name, holdMs, block, arriveMs = holdMs) => {
     await latch();
     await p.waitForTimeout(500);
     const c = await centre('hud-release');
@@ -47,14 +50,15 @@ try {
     // goes down, so the page sees the finger's down and up only after it (both waited behind one CI stall)
     if (block) await p.evaluate(([ms, delay]) => { setTimeout(() => { const end = performance.now() + ms; while (performance.now() < end) { /* blocked */ } }, delay); }, [blockMs, block === 'before' ? 0 : 50]);
     if (block === 'before') await p.waitForTimeout(100);
-    const touched = cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [c] });
+    const t0 = Date.now() / 1000;
+    const touched = cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [c], timestamp: t0 });
     if (block !== 'before') await touched;
-    await p.waitForTimeout(holdMs);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.waitForTimeout(arriveMs);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + holdMs / 1000 });
     await touched;
     await p.waitForTimeout((block ? blockMs : 0) + 1500);
     const released = await p.getByTestId('hud-stop').isVisible();
-    r.cases[name] = { holdMs, blocked: block, released };
+    r.cases[name] = { holdMs, arriveMs, blocked: block, released };
     if (!released) { // leave it released for the next case (R releases a latched STOP on desktop and phone alike)
       await p.keyboard.press('KeyR'); await p.getByTestId('hud-stop').waitFor({ timeout: 10000 });
     }
@@ -63,11 +67,15 @@ try {
   await hold('hold_1500_blocked_during', 1500, 'during');
   await hold('hold_1500_blocked_before', 1500, 'before');
   await hold('tap_200_unblocked', 200, false);
+  await hold('tap_200_blocked_during', 200, 'during');
+  await hold('tap_200_blocked_lift_arrives_800', 200, 'during', 800);
   r.checks = {
     control_hold_releases: r.cases.hold_1500_unblocked.released === true,
     blocked_during_hold_releases: r.cases.hold_1500_blocked_during.released === true,
     blocked_before_hold_releases: r.cases.hold_1500_blocked_before.released === true,
     short_tap_does_not_release: r.cases.tap_200_unblocked.released === false,
+    blocked_short_tap_does_not_release: r.cases.tap_200_blocked_during.released === false,
+    late_lift_short_tap_does_not_release: r.cases.tap_200_blocked_lift_arrives_800.released === false,
     no_page_errors: r.errors.length === 0,
   };
   r.pass = Object.values(r.checks).every(Boolean);
