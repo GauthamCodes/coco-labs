@@ -1,0 +1,63 @@
+{
+ "schema": "coco_lab.v8_real_wait",
+ "base": "https://gauthamcodes.github.io/coco-labs/",
+ "browser": "firefox",
+ "started_utc": "2026-12-18T18:19:18.540Z",
+ "stages": [
+  {
+   "at_utc": "2026-12-18T18:19:25.111Z",
+   "stage": "creating"
+  },
+  {
+   "at_utc": "2026-12-18T18:19:27.002Z",
+   "stage": "connected"
+  },
+  {
+   "at_utc": "2026-12-18T18:19:28.065Z",
+   "stage": null
+  }
+ ],
+ "link_opened_utc": "2026-12-18T18:19:25.589Z",
+ "handed_over": true,
+ "live_utc": "2026-12-18T18:19:28.065Z",
+ "chip_texts": [
+  {
+   "at_utc": "2026-12-18T18:19:25.429Z",
+   "text": "MODEL · kinematic"
+  },
+  {
+   "at_utc": "2026-12-18T18:19:28.065Z",
+   "text": "LIVE · ROS 2 in Gazebo"
+  }
+ ],
+ "sockets": [
+  {
+   "at_utc": "2026-12-18T18:19:26.590Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:19:26.839Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:19:27.410Z",
+   "url": "wss://<codespace>-8765.app.github.dev/"
+  }
+ ],
+ "checks": {
+  "stages_never_go_back": true,
+  "model_until_live": true,
+  "handed_over": true,
+  "link_tab_forgets_code": true,
+  "live": true,
+  "wss_only": true
+ },
+ "errors": [],
+ "play_pressed_utc": "2026-12-18T18:19:25.106Z",
+ "link_tab_forgets_code": true,
+ "stage_sequence": [
+  "creating",
+  "connected"
+ ],
+ "pass": true
+}

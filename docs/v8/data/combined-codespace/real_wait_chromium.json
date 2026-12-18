@@ -1,0 +1,88 @@
+{
+ "schema": "coco_lab.v8_real_wait",
+ "base": "https://gauthamcodes.github.io/coco-labs/",
+ "browser": "chromium",
+ "started_utc": "2026-12-18T18:14:39.366Z",
+ "stages": [
+  {
+   "at_utc": "2026-12-18T18:15:01.197Z",
+   "stage": "creating"
+  },
+  {
+   "at_utc": "2026-12-18T18:17:53.032Z",
+   "stage": "nav2"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:40.465Z",
+   "stage": "connected"
+  }
+ ],
+ "link_opened_utc": "2026-12-18T18:17:39.362Z",
+ "handed_over": true,
+ "live_utc": "2026-12-18T18:18:52.941Z",
+ "chip_texts": [
+  {
+   "at_utc": "2026-12-18T18:15:04.525Z",
+   "text": "MODEL · kinematic"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:52.941Z",
+   "text": "LIVE · ROS 2 in Gazebo"
+  }
+ ],
+ "sockets": [
+  {
+   "at_utc": "2026-12-18T18:17:50.586Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:17:56.460Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:02.513Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:09.404Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:17.880Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:26.636Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:35.427Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:41.700Z",
+   "url": "wss://<codespace>-8766.app.github.dev/ws"
+  },
+  {
+   "at_utc": "2026-12-18T18:18:41.701Z",
+   "url": "wss://<codespace>-8765.app.github.dev/"
+  }
+ ],
+ "checks": {
+  "stages_never_go_back": true,
+  "model_until_live": true,
+  "handed_over": true,
+  "link_tab_forgets_code": true,
+  "live": true,
+  "wss_only": true
+ },
+ "errors": [],
+ "play_pressed_utc": "2026-12-18T18:15:00.128Z",
+ "link_tab_forgets_code": true,
+ "stage_sequence": [
+  "creating",
+  "nav2",
+  "connected"
+ ],
+ "pass": true
+}
