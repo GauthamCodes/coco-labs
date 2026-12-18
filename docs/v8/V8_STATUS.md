@@ -376,4 +376,13 @@ of 20 times in CI." Evidence: [docs/v8/data/flaky/](data/flaky/).
 - The new check is a step in Lab CI and in the repeat workflow.
 
 **Proof:** `.github/workflows/flaky-repeat.yml`: 4 fresh runners × 5 runs of each check. It runs on any PR that
-changes these checks or the hold code. Results are recorded on PR #115.
+changes these checks or the hold code.
+
+| Run (head) | update_isolation | live_play_controls (driver touch-hold) | stop_hold_blocked |
+| --- | --- | --- | --- |
+| 50357976384 (35077353: isolation fix, hold only instrumented) | 20/20 | 20/20 | (not yet) |
+| 50365515608 (11a60b26: hold, intermediate 1) | 20/20 | 20/20 | 16/20 |
+| 50373286745 (437158f9: hold, intermediate 3) | 20/20 | 20/20 | 16/20 |
+| **50381059198 (bb2f68ce: final)** | **20/20** | **20/20** | **20/20** |
+
+The commit after bb2f68ce changes only this record and its data files.
