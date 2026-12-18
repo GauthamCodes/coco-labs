@@ -11,6 +11,14 @@ RUN test -f "${SITE}/platform_server.py"
 COPY coco_web/coco_web/ ${SITE}/
 COPY docker/coco-ros2/entrypoint.sh /opt/coco/bin/coco-ros2
 COPY docker/coco-ros2/stack_status.py docker/coco-ros2/variant.py /opt/coco/bin/
+# V8 close (item 5): the one speed change that helped in a real Codespace, baked at build time (so a Codespace
+# stop/start never re-applies it): LiDAR 10 -> 5 Hz; costmap updates local 5 -> 2 Hz, global 5 -> 1 Hz; costmap
+# publishing -> 1 Hz. Real Codespace, same machine, one run each: driving 0.47-0.53 -> 0.67-0.70 of real time;
+# CI round gate 10/10 (docs/v8/V8_STATUS.md, "V8 close 5").
+RUN python3 /opt/coco/bin/variant.py rates \
+      /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf \
+      /opt/coco/levels/gen/coco_depot_v1/nav2/nav2_params.yaml \
+      /opt/coco_ws/install/gazebo_models/share/gazebo_models /opt/coco/v8_rates.json
 COPY .devcontainer/coco-codespace /usr/local/bin/coco-codespace
 RUN chmod 0755 /opt/coco/bin/coco-ros2 /usr/local/bin/coco-codespace \
  && python3 -c "import sys; sys.path.insert(0, '/opt/coco_ws/install/coco_web/lib/python3.12/site-packages'); \

@@ -18,6 +18,7 @@ on:
       - 'docker/coco-ros2/profile_stack.sh'
       - 'docker/coco-ros2/rtf_remote.mjs'
       - 'docker/coco-ros2/port_gap.py'
+      - 'docker/coco-ros2/contact_check.py'
       - 'hosting/image/hosted_profile.py'
       - '.github/workflows/codespace-check.yml'
   schedule:
@@ -32,6 +33,10 @@ on:
         description: 'V8: fresh containers in the round gate (each drives one four-leg Nav2 round)'
         type: number
         default: 10
+      contact:
+        description: 'V8 close: run contact_check.py (arm, gripper, a magnet grasp) instead of the profile'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -94,7 +99,15 @@ jobs:
       - name: The terminal helper (no CODESPACE_NAME here, so it prints the local hint)
         run: docker exec coco coco-codespace | tee out/coco_codespace.txt | grep -q "control_code\|code "
 
+      - name: V8 close - the arm, the gripper and a magnet grasp at this physics step
+        if: inputs.contact
+        run: |
+          docker exec -i coco bash -c '. /opt/ros/jazzy/setup.bash; . /opt/coco_ws/install/setup.bash; python3 - /tmp/coco/contact_check.json' \
+            < docker/coco-ros2/contact_check.py | tee out/contact_check.txt
+          docker exec coco cat /tmp/coco/contact_check.json > out/contact_check.json
+
       - name: V8 profile - stages, real-time factor idle / teleop / Nav2 round, CPU per process
+        if: ${{ !inputs.contact }}
         run: |
           docker/coco-ros2/profile_stack.sh coco out/container.log out/profile
           python3 -c "import json; p=json.load(open('out/profile/profile.json')); print('\n'.join('window: RTF %s' % r for r in p['idle']['rtf']))" > out/rtf.txt

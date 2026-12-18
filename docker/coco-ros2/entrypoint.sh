@@ -186,14 +186,15 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
       /opt/coco_ws/install/gazebo_models/share/gazebo_models "$LOGS/variant.json" > "$LOGS/variant.log" 2>&1 \
       || { cat "$LOGS/variant.log" >&2; die "variant ${COCO_VARIANT} did not apply"; }
     say "V8 variant ${COCO_VARIANT}: $(cat "$LOGS/variant.log")"
-    case ",${COCO_VARIANT}," in *,clock50,*)
+    case ",${COCO_VARIANT}," in *,clock50,*|*,pylite,*)
       if ! ros2 pkg prefix topic_tools >/dev/null 2>&1; then
-        say "  clock50: installing topic_tools (measurement only)"
+        say "  ${COCO_VARIANT}: installing topic_tools (measurement only)"
         { apt-get update -qq && apt-get install -y -qq --no-install-recommends ros-jazzy-topic-tools; } > "$LOGS/apt.log" 2>&1 \
-          || die "clock50: could not install topic_tools"
-      fi
-      CLOCK_REMAP=(-r /clock:=/clock_lite) ;;
+          || die "${COCO_VARIANT}: could not install topic_tools"
+      fi ;;
     esac
+    case ",${COCO_VARIANT}," in *,clock50,*) CLOCK_REMAP=(-r /clock:=/clock_lite) ;; esac
+    case ",${COCO_VARIANT}," in *,pylite,*) ODOM_RELAY=cpp ;; esac
   fi
 
   # 2. the simulator, headless (server only; never --fast)
@@ -210,7 +211,12 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
   stage robot
   start bridge ros2 run foxglove_bridge foxglove_bridge --ros-args \
     --params-file "$COCO/config/foxglove_bridge.yaml" -p "port:=${PORT}"
-  start odom_relay python3 "$COCO/bin/odom_relay.py" --ros-args -p use_sim_time:=true "${CLOCK_REMAP[@]}"
+  if [ "${ODOM_RELAY:-}" = cpp ]; then      # V8 close pylite: the same /odom, from a C++ relay
+    start odom_relay ros2 run topic_tools relay /diff_drive_controller/odom /odom --ros-args -r __node:=odom_relay \
+      -p use_sim_time:=true
+  else
+    start odom_relay python3 "$COCO/bin/odom_relay.py" --ros-args -p use_sim_time:=true "${CLOCK_REMAP[@]}"
+  fi
   if [ ${#CLOCK_REMAP[@]} -gt 0 ]; then       # V8.2 clock50: one C++ throttle reads the 1/step /clock
     start clock_lite ros2 run topic_tools throttle messages /clock 50.0 /clock_lite
   fi

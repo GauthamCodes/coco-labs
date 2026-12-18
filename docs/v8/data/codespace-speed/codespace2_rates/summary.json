@@ -1,0 +1,40 @@
+{
+ "variant": [
+  "rates"
+ ],
+ "rtf_idle": [
+  0.769,
+  0.792,
+  0.78
+ ],
+ "rtf_teleop": [
+  0.671,
+  0.7,
+  0.686
+ ],
+ "rtf_nav": [
+  0.705,
+  0.691,
+  0.716,
+  0.722
+ ],
+ "nav_pass": false,
+ "nav_legs": [
+  [
+   "executing",
+   90.73
+  ],
+  [
+   "executing",
+   90.678
+  ],
+  [
+   "executing",
+   90.705
+  ],
+  [
+   "aborted",
+   7.848
+  ]
+ ]
+}

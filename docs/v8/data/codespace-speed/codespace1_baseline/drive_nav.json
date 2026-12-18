@@ -1,0 +1,72 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://potential-journey-5g9jp5qwg5pj245g5-8766.app.github.dev/ws",
+ "mode": "round",
+ "started_utc": "2026-12-17T17:51:28.229Z",
+ "telemetry_frames": 961,
+ "legs": [
+  {
+   "round": 1,
+   "leg": 1,
+   "goal": [
+    24.294607370980128,
+    15.312190960014242
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 28.288,
+   "end_error_m": 0.2530837288231955
+  },
+  {
+   "round": 1,
+   "leg": 2,
+   "goal": [
+    23.315729752190133,
+    15.5166380373522
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 27.188,
+   "end_error_m": 0.26777663307939104
+  },
+  {
+   "round": 1,
+   "leg": 3,
+   "goal": [
+    24.04927087817458,
+    14.13753781746625
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 89.487,
+   "end_error_m": 0.17171959297573772
+  },
+  {
+   "round": 1,
+   "leg": 4,
+   "goal": [
+    23.315729752190133,
+    15.5166380373522
+   ],
+   "ack": "ack",
+   "status": "executing",
+   "seconds": 24469.073,
+   "end_error_m": 0.2596243751669563
+  }
+ ],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 24.04927087817458,
+  "y": 14.13753781746625,
+  "z": 0,
+  "yaw": 1.3648975066046674
+ },
+ "set_mode": "ack",
+ "legs_total": 4,
+ "legs_succeeded": 3,
+ "pass": false,
+ "seconds": 24622.683,
+ "telemetry_hz": 0.04
+}

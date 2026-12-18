@@ -153,3 +153,99 @@ than a block); one combined Codespace test (port fix in Chrome and Firefox, clic
 test grasp and gripper close at 8 ms before manipulation is offered in LIVE; one speed attempt of at most 3
 Codespace core-hours, plus an honest sim-speed label in the UI; #103 regenerated and merged if green, else closed
 and pinned. Then stop.
+
+## V8 close 1 and 6: v7.1.0, Dependabot (2026-12-17)
+
+| | Result |
+| --- | --- |
+| #109 release (CHANGELOG, CITATION) | merged df9f781c; exact-head CI 6/6, local `lab_web/tools` 334 passed |
+| #110 pin (pyodide, @bufbuild/protobuf, @bufbuild/protoc-gen-es in dependabot's npm ignore list) | merged cefb7872; the browser job first hit the known `update_isolation` page.reload flake (as #104), passed on rerun of the same head |
+| #103 Dependabot group | closed: regeneration was clean (only the `protoc-gen-es v2.17.0` header in 22 files), but its pyodide 314.0.8 broke every Pyodide test and the build |
+| Deploy | first dispatch cancelled by the workflow's concurrency rule (the #110 merge started a push run); run 50103447274 deployed cefb7872, deploy-pages step success |
+| Live smoke | run 50115431279 PASS |
+| Tag, release | `v7.1.0` on cefb7872 (the deployed commit); [release](https://github.com/GauthamCodes/coco-labs/releases/tag/v7.1.0), Latest; notes add "not yet verified": the port fix in a real Codespace and start time with a prebuild |
+| GHCR 7.1.0 | run 50116205431 built and passed every test but refused to push by design ("release tag only from main": I dispatched on the tag); run 50118934616 on main: `packages_round` failed once with "bt_navigator not active in 300 s" (the run before on the same commit passed 2/2; not seen before, recorded here); rerun pending |
+
+## V8 close 4: contact physics at the 8 ms step (2026-12-17, CI, LIVE)
+
+`docker/coco-ros2/contact_check.py` runs inside the devcontainer image (codespace-check, `contact=true`), on the
+same trajectory topics the gateway's `set_arm` / `set_gripper` use: arm to a pose and hold 8 s; gripper open, then
+closed, 5 s each; a `pick_target` cylinder spawned under the palm, welded by `/magnet/pick_target/attach`, lifted
+and swung; released (`detach`); then, with no magnet, a free cylinder between the open fingers and the fingers
+closed on it. 4 runs per step; 8 ms is the image as shipped, 4 ms is the `step4` variant. Each record states the
+running world's `<max_step_size>` (the first pair predates that field: its step is in the container log).
+[Records](data/contact/).
+
+| | 8 ms (shipped) | 4 ms |
+| --- | --- | --- |
+| arm and gripper reach and hold | exact (error 0.000, std 0.000) | exact |
+| magnet grasp, distance object-palm range during lift and swing | 2.0, 2.9, 2.4, 3.0 mm | 2.8, 1.9, 2.5, 2.3 mm |
+| after release, height range over 3 s | 0.2, 0.45, 0.45, 0.45 mm | 3.2, 2.6, 2.7, 0.8 mm |
+| fingers closing on a free object (3 clean repeats) | pushed 3.4–3.7 cm, then still (≤ 0.3 mm) | pushed 2.3–6.7 cm, then still (≤ 0.3 mm) |
+| object thrown | never | never |
+
+**Decision: 8 ms for every session, manipulation included.** Nothing is unstable at 8 ms; the object settles
+after release more steadily at 8 ms than at 4 ms.
+
+What this does and does not show:
+- The arm and gripper joints are commanded by position through `gz_ros2_control`, so their tracking is exact at
+  either step: the step can only show in contact.
+- The magnet is a weld joint (DetachableJoint): it holds rigidly at either step. The fingers alone do not hold a
+  free object at either step: it is pushed, and comes to rest on something about 0.2 m up. That matches the
+  design ("the magnet holds the object", AGENTS.md).
+- In 2 runs `grasp_spawned` is false while the grasp was measured: the create service's reply timed out though
+  the object was created (it sat exactly the spawn offset, 0.045 m, below the palm). A harness timing artifact,
+  not physics.
+- The first squeeze pair (runs 50083411732, 50083435880) had the released `pick_target` lying where the squeeze
+  object spawns; the three later repeats remove it first. Only those three are in the squeeze row.
+- 4 runs per step on CI runners, not a rate. The website's LIVE UI does not offer the arm or the gripper today
+  (the coco.v1 protocol does).
+
+## V8 close 5: the speed attempt (2026-12-17/18; budget 3 Codespace core-hours, reached)
+
+**CI first (free).** Four cumulative changes, each behind a `variant.py` knob, each through the 10-run round gate
+on a runner capped like a Codespace (2 CPUs, 8 GB): `rates` (LiDAR 10 → 5 Hz; costmap updates local 5 → 2 Hz,
+global 5 → 1 Hz; costmap publishing → 1 Hz), `+navlite` (smoother, route server, waypoint follower and docking not
+started), `+bridgelite2` (16 unused bridge topics off: camera and the four fetch targets' magnets), `+pylite` (the
+`/odom` and `cmd_vel` Python relays as C++ `topic_tools relay`). Every one: gate 10/10, 40/40 legs (runs
+50082453723, 50082473324, 50082496313, 50082518252). Runners already hold 0.99 of real time, so CI cannot show a gain.
+
+**Real Codespaces (Gautham's account; 2 cores, AMD EPYC 7763; measured from outside over the public ports;**
+[records](data/codespace-speed/), [scripts](data/codespace-speed/scripts/)**).** One Codespace from the
+measurement-only branch `v8/speed-real` (never merged: sshd + a wrapper that restores pristine files and takes the
+variant from `/workspaces/coco_variant`), stopped and started between variants.
+
+| Real-time factor (15 s windows) | idle | driving (teleop) | during the Nav2 round |
+| --- | --- | --- | --- |
+| Codespace 1, baseline (2026-12-17 17:49 UTC) | 0.65, 0.65, 0.65, 0.65 | 0.58, 0.55, 0.55, 0.57 | 0.57, 0.55, 0.57, 0.57 |
+| Codespace 2, baseline (00:50 UTC) | not measured (port not yet public) | 0.47, 0.53, 0.51 | 0.49, 0.52, 0.52, 0.50 |
+| Codespace 2, `rates` (01:23 UTC) | 0.77, 0.79, 0.78 | 0.67, 0.70, 0.69 | 0.71, 0.69, 0.72, 0.72 |
+
+- **`rates` helped:** driving 0.47–0.53 → 0.67–0.70 in the same Codespace (one run each). Gazebo's CPU while
+  driving 72 → 68 %. **Shipped**: baked into the Codespace image at build time (`.devcontainer/Dockerfile`), so a
+  stop/start never re-applies it. CI round gate on exactly that build (run 50201934925, commit 38eafce2):
+  10/10, 40/40 legs; its build log shows the two changes applied. The 0.8 target is still not met.
+- **`navlite`, `bridgelite2`, `pylite`: not measured in a real Codespace** (the budget ran out). They pass the CI
+  gate and stay as off-by-default knobs; nothing in them is shipped.
+- **No valid real-Codespace Nav2 round, for either configuration.** My script drove by hand BEFORE the round, and
+  the round's goals are relative to where COCO then stands: in Codespace 2 they fell where Nav2 could not reach in
+  90 s (baseline 0/4 legs, `rates` 0/4, legs "executing" at the 90 s limit). Codespace 1's round (3/4 legs, the
+  4th cut by the laptop's suspend) started where the drive had left COCO too. The CI gate runs the round first,
+  from the start pose, and that is the gate this change passes. A harness defect, recorded, not a stack result.
+- Machine-to-machine spread is large: the same baseline drove at 0.55–0.58 in Codespace 1 and 0.47–0.53 in
+  Codespace 2 (2026-12-16's test: 0.49–0.51). Compare within one Codespace only.
+
+**Core-hours (upper bounds from timestamps; GitHub's billing page has the exact figure, and reading it needs a
+`user`-scope token I did not take):**
+- Codespace 1 (`potential-journey-…`): created 17:40:50 UTC. The laptop suspended at 17:54:41 mid-measurement, the
+  30-min idle timeout stopped the Codespace, and the 1 h retention deleted it. ≤ about 0.75 h × 2 cores ≈ **1.5**.
+- Codespace 2 (`reimagined-spoon-…`, 10-min idle timeout, a guard deleting it 44 min after creation): created
+  00:44:02; a Codespace stop/start took 20 min (assumed about 2); the guard's delete at 01:28 was undone because
+  my measuring script's `gh codespace ssh` restarted the shutting-down Codespace; I stopped my scripts and deleted
+  it at 01:31:10 (`gh api user/codespaces` → 0). 47 min × 2 cores ≈ **1.57**.
+- **Total: up to about 3.07 core-hours, about 0.07 over the 3 approved.** Then stopped, as the budget says.
+
+Lessons for the next real test: run the Nav2 round first from the start pose; set port visibility and wait for
+it before the first measurement; never poll a Codespace with `gh codespace ssh` after a cap (it restarts it); a
+Codespace stop/start took 20 min while creating Codespace 2 took 5½ min (00:44:02 → 00:49:36), so a fresh
+Codespace per variant is cheaper than a restart.

@@ -1,0 +1,42 @@
+{
+ "schema": "coco_ros2.rtf_remote",
+ "version": 1,
+ "url_host": "potential-journey-5g9jp5qwg5pj245g5-8765.app.github.dev",
+ "window_s": 15,
+ "started_utc": "2026-12-17T17:49:05.356Z",
+ "clock_msgs": 5033,
+ "windows": [
+  {
+   "end_utc": "2026-12-17T17:49:25.980Z",
+   "wall_s": 15.003,
+   "sim_s": 9.68,
+   "rtf": 0.645
+  },
+  {
+   "end_utc": "2026-12-17T17:49:40.981Z",
+   "wall_s": 15.004,
+   "sim_s": 9.816,
+   "rtf": 0.654
+  },
+  {
+   "end_utc": "2026-12-17T17:49:55.981Z",
+   "wall_s": 14.998,
+   "sim_s": 9.8,
+   "rtf": 0.653
+  },
+  {
+   "end_utc": "2026-12-17T17:50:10.982Z",
+   "wall_s": 14.976,
+   "sim_s": 9.736,
+   "rtf": 0.65
+  }
+ ],
+ "rtf": [
+  0.645,
+  0.654,
+  0.653,
+  0.65
+ ],
+ "errors": [],
+ "protocol": "foxglove.sdk.v1"
+}

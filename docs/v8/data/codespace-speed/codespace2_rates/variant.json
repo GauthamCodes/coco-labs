@@ -1,0 +1,15 @@
+{
+ "variants": [
+  "rates"
+ ],
+ "changes": [
+  {
+   "what": "LiDAR 10 Hz -> 5 Hz",
+   "file": "/opt/coco_ws/install/gazebo_models/share/gazebo_models/urdf/coco_robo2.xacro"
+  },
+  {
+   "what": "costmaps: update local 2 Hz, global 1 Hz; publish 1 Hz",
+   "file": "/opt/coco/levels/gen/coco_depot_v1/nav2/nav2_params.yaml"
+  }
+ ]
+}

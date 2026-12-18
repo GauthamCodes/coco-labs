@@ -1,0 +1,10 @@
+00:44:02 created reimagined-spoon-jjgvw95xj7xrfq97j
+00:49:36 available
+{"variant": [], "rtf_idle": [], "rtf_teleop": [0.471, 0.532, 0.513], "rtf_nav": [0.492, 0.524, 0.524, 0.499], "nav_pass": false, "nav_legs": [["executing", 90.565], ["executing", 90.564], ["executing", 90.542], ["aborted", 28.3]]}
+00:59:09 measured none
+00:59:18 stopped for rates
+01:19:18 started with rates
+{"variant": ["rates"], "rtf_idle": [0.769, 0.792, 0.78], "rtf_teleop": [0.671, 0.7, 0.686], "rtf_nav": [0.705, 0.691, 0.716, 0.722], "nav_pass": false, "nav_legs": [["executing", 90.73], ["executing", 90.678], ["executing", 90.705], ["aborted", 7.848]]}
+01:28:45 measured rates
+01:28:54 stopped for rates,navlite
+01:30:01 started with rates,navlite
