@@ -5,6 +5,16 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
+## Unreleased
+
+- **Faster in a real Codespace, still below the target.** The Codespace now runs the LiDAR at 5 Hz and updates
+  the costmaps less often (local 2 Hz, global 1 Hz). In one real Codespace, driving went from 0.47–0.53 to
+  0.67–0.70 of real time (one run each); the round gate passes 10/10. The 0.8 target is still not met.
+  [Measurements](docs/v8/V8_STATUS.md)
+- **LIVE says how fast the simulation runs**: "Simulation running at 0.5× real time", from Gazebo's own clock.
+- **Grasping checked at the 8 ms physics step**: the magnet grasp holds and releases cleanly at 8 ms, as at 4 ms,
+  so every session keeps 8 ms. [Contact check](docs/v8/data/contact/)
+
 ## v7.1.0 — 2026-12-17
 
 Faster to start, honest about speed. Measurements, failures included: [V8 status](docs/v8/V8_STATUS.md).

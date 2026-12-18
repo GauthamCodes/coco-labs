@@ -223,7 +223,8 @@ variant from `/workspaces/coco_variant`), stopped and started between variants.
 
 - **`rates` helped:** driving 0.47–0.53 → 0.67–0.70 in the same Codespace (one run each). Gazebo's CPU while
   driving 72 → 68 %. **Shipped**: baked into the Codespace image at build time (`.devcontainer/Dockerfile`), so a
-  stop/start never re-applies it; CI round gate on exactly that build: see below. The 0.8 target is still not met.
+  stop/start never re-applies it. CI round gate on exactly that build (run 50201934925, commit 38eafce2):
+  10/10, 40/40 legs; its build log shows the two changes applied. The 0.8 target is still not met.
 - **`navlite`, `bridgelite2`, `pylite`: not measured in a real Codespace** (the budget ran out). They pass the CI
   gate and stay as off-by-default knobs; nothing in them is shipped.
 - **No valid real-Codespace Nav2 round, for either configuration.** My script drove by hand BEFORE the round, and
