@@ -246,4 +246,5 @@ variant from `/workspaces/coco_variant`), stopped and started between variants.
 
 Lessons for the next real test: run the Nav2 round first from the start pose; set port visibility and wait for
 it before the first measurement; never poll a Codespace with `gh codespace ssh` after a cap (it restarts it); a
-Codespace restart costs about 20 min, so one Codespace per variant is not cheaper than a restart.
+Codespace stop/start took 20 min while creating Codespace 2 took 5½ min (00:44:02 → 00:49:36), so a fresh
+Codespace per variant is cheaper than a restart.
