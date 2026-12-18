@@ -1,0 +1,72 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://reimagined-spoon-jjgvw95xj7xrfq97j-8766.app.github.dev/ws",
+ "mode": "round",
+ "started_utc": "2026-12-18T00:53:56.451Z",
+ "telemetry_frames": 1531,
+ "legs": [
+  {
+   "round": 1,
+   "leg": 1,
+   "goal": [
+    26.936095648579908,
+    11.487411343496177
+   ],
+   "ack": "ack",
+   "status": "executing",
+   "seconds": 90.565,
+   "end_error_m": 1.2000000000000013
+  },
+  {
+   "round": 1,
+   "leg": 2,
+   "goal": [
+    26.19233388321783,
+    12.155856132828463
+   ],
+   "ack": "ack",
+   "status": "executing",
+   "seconds": 90.564,
+   "end_error_m": 1.5620499351813308
+  },
+  {
+   "round": 1,
+   "leg": 3,
+   "goal": [
+    26.133961901381163,
+    10.594897225061683
+   ],
+   "ack": "ack",
+   "status": "executing",
+   "seconds": 90.542,
+   "end_error_m": 0
+  },
+  {
+   "round": 1,
+   "leg": 4,
+   "goal": [
+    26.19233388321783,
+    12.155856132828463
+   ],
+   "ack": "ack",
+   "status": "aborted",
+   "seconds": 28.3,
+   "end_error_m": 1.5620499351813308
+  }
+ ],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 26.133961901381163,
+  "y": 10.594897225061683,
+  "z": 0,
+  "yaw": 0.8386805158217568
+ },
+ "set_mode": "ack",
+ "legs_total": 4,
+ "legs_succeeded": 0,
+ "pass": false,
+ "seconds": 305.679,
+ "telemetry_hz": 5.01
+}

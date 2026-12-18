@@ -1,0 +1,25 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://reimagined-spoon-jjgvw95xj7xrfq97j-8766.app.github.dev/ws",
+ "mode": "teleop",
+ "started_utc": "2026-12-18T01:23:01.636Z",
+ "telemetry_frames": 283,
+ "legs": [],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 22.999999999999492,
+  "y": 5.99999999999989,
+  "z": 0,
+  "yaw": 3.40524330433366e-16
+ },
+ "set_mode": "ack",
+ "teleop": {
+  "seconds": 55,
+  "path_m": 9.487
+ },
+ "pass": true,
+ "seconds": 55.803,
+ "telemetry_hz": 5.07
+}

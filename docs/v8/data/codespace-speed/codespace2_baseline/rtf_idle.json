@@ -1,0 +1,13 @@
+{
+ "schema": "coco_ros2.rtf_remote",
+ "version": 1,
+ "url_host": "reimagined-spoon-jjgvw95xj7xrfq97j-8765.app.github.dev",
+ "window_s": 15,
+ "started_utc": "2026-12-18T00:52:43.660Z",
+ "clock_msgs": 0,
+ "windows": [],
+ "rtf": [],
+ "errors": [
+  "could not open"
+ ]
+}

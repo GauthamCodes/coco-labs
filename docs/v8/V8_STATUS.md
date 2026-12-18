@@ -200,3 +200,50 @@ What this does and does not show:
   object spawns; the three later repeats remove it first. Only those three are in the squeeze row.
 - 4 runs per step on CI runners, not a rate. The website's LIVE UI does not offer the arm or the gripper today
   (the coco.v1 protocol does).
+
+## V8 close 5: the speed attempt (2026-12-17/18; budget 3 Codespace core-hours, reached)
+
+**CI first (free).** Four cumulative changes, each behind a `variant.py` knob, each through the 10-run round gate
+on a runner capped like a Codespace (2 CPUs, 8 GB): `rates` (LiDAR 10 → 5 Hz; costmap updates local 5 → 2 Hz,
+global 5 → 1 Hz; costmap publishing → 1 Hz), `+navlite` (smoother, route server, waypoint follower and docking not
+started), `+bridgelite2` (16 unused bridge topics off: camera and the four fetch targets' magnets), `+pylite` (the
+`/odom` and `cmd_vel` Python relays as C++ `topic_tools relay`). Every one: gate 10/10, 40/40 legs (runs
+50082453723, 50082473324, 50082496313, 50082518252). Runners already hold 0.99 of real time, so CI cannot show a gain.
+
+**Real Codespaces (Gautham's account; 2 cores, AMD EPYC 7763; measured from outside over the public ports;**
+[records](data/codespace-speed/), [scripts](data/codespace-speed/scripts/)**).** One Codespace from the
+measurement-only branch `v8/speed-real` (never merged: sshd + a wrapper that restores pristine files and takes the
+variant from `/workspaces/coco_variant`), stopped and started between variants.
+
+| Real-time factor (15 s windows) | idle | driving (teleop) | during the Nav2 round |
+| --- | --- | --- | --- |
+| Codespace 1, baseline (2026-12-17 17:49 UTC) | 0.65, 0.65, 0.65, 0.65 | 0.58, 0.55, 0.55, 0.57 | 0.57, 0.55, 0.57, 0.57 |
+| Codespace 2, baseline (00:50 UTC) | not measured (port not yet public) | 0.47, 0.53, 0.51 | 0.49, 0.52, 0.52, 0.50 |
+| Codespace 2, `rates` (01:23 UTC) | 0.77, 0.79, 0.78 | 0.67, 0.70, 0.69 | 0.71, 0.69, 0.72, 0.72 |
+
+- **`rates` helped:** driving 0.47–0.53 → 0.67–0.70 in the same Codespace (one run each). Gazebo's CPU while
+  driving 72 → 68 %. **Shipped**: baked into the Codespace image at build time (`.devcontainer/Dockerfile`), so a
+  stop/start never re-applies it; CI round gate on exactly that build: see below. The 0.8 target is still not met.
+- **`navlite`, `bridgelite2`, `pylite`: not measured in a real Codespace** (the budget ran out). They pass the CI
+  gate and stay as off-by-default knobs; nothing in them is shipped.
+- **No valid real-Codespace Nav2 round, for either configuration.** My script drove by hand BEFORE the round, and
+  the round's goals are relative to where COCO then stands: in Codespace 2 they fell where Nav2 could not reach in
+  90 s (baseline 0/4 legs, `rates` 0/4, legs "executing" at the 90 s limit). Codespace 1's round (3/4 legs, the
+  4th cut by the laptop's suspend) started where the drive had left COCO too. The CI gate runs the round first,
+  from the start pose, and that is the gate this change passes. A harness defect, recorded, not a stack result.
+- Machine-to-machine spread is large: the same baseline drove at 0.55–0.58 in Codespace 1 and 0.47–0.53 in
+  Codespace 2 (2026-12-16's test: 0.49–0.51). Compare within one Codespace only.
+
+**Core-hours (upper bounds from timestamps; GitHub's billing page has the exact figure, and reading it needs a
+`user`-scope token I did not take):**
+- Codespace 1 (`potential-journey-…`): created 17:40:50 UTC. The laptop suspended at 17:54:41 mid-measurement, the
+  30-min idle timeout stopped the Codespace, and the 1 h retention deleted it. ≤ about 0.75 h × 2 cores ≈ **1.5**.
+- Codespace 2 (`reimagined-spoon-…`, 10-min idle timeout, a guard deleting it 44 min after creation): created
+  00:44:02; a Codespace stop/start took 20 min (assumed about 2); the guard's delete at 01:28 was undone because
+  my measuring script's `gh codespace ssh` restarted the shutting-down Codespace; I stopped my scripts and deleted
+  it at 01:31:10 (`gh api user/codespaces` → 0). 47 min × 2 cores ≈ **1.57**.
+- **Total: up to about 3.07 core-hours, about 0.07 over the 3 approved.** Then stopped, as the budget says.
+
+Lessons for the next real test: run the Nav2 round first from the start pose; set port visibility and wait for
+it before the first measurement; never poll a Codespace with `gh codespace ssh` after a cap (it restarts it); a
+Codespace restart costs about 20 min, so one Codespace per variant is not cheaper than a restart.

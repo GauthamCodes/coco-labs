@@ -1,0 +1,42 @@
+{
+ "schema": "coco_ros2.rtf_remote",
+ "version": 1,
+ "url_host": "reimagined-spoon-jjgvw95xj7xrfq97j-8765.app.github.dev",
+ "window_s": 15,
+ "started_utc": "2026-12-18T01:23:58.842Z",
+ "clock_msgs": 5489,
+ "windows": [
+  {
+   "end_utc": "2026-12-18T01:24:19.711Z",
+   "wall_s": 15.012,
+   "sim_s": 10.584,
+   "rtf": 0.705
+  },
+  {
+   "end_utc": "2026-12-18T01:24:34.712Z",
+   "wall_s": 14.996,
+   "sim_s": 10.368,
+   "rtf": 0.691
+  },
+  {
+   "end_utc": "2026-12-18T01:24:49.712Z",
+   "wall_s": 15.003,
+   "sim_s": 10.736,
+   "rtf": 0.716
+  },
+  {
+   "end_utc": "2026-12-18T01:25:04.713Z",
+   "wall_s": 14.996,
+   "sim_s": 10.832,
+   "rtf": 0.722
+  }
+ ],
+ "rtf": [
+  0.705,
+  0.691,
+  0.716,
+  0.722
+ ],
+ "errors": [],
+ "protocol": "foxglove.sdk.v1"
+}
