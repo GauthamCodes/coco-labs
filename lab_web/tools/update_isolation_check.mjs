@@ -98,12 +98,21 @@ try {
   const cachesOf = () => p.evaluate(() => caches.keys());
   writeFileSync(join(root, PROBE), '"B"');
   const b = buildServiceWorker(root, template); report.versionB = b.version;
+  // V8 close: wait for B to take over without messaging A's worker. The earlier wait (G2.9) was an async
+  // predicate, and waitForFunction does not await one: the returned Promise is truthy, so it passed at once and
+  // the snapshots below messaged A's worker while B was installing. In both CI stalls read (jobs 154401667029 and
+  // 155226228846, run 50321734498), B installed, Chromium began stopping A to activate B, and one of those messages restarted A
+  // (worker 0: stopping, stopped, starting within 12 ms). B then stayed "installed" for 17 s, the notice never
+  // showed, and the reload killed A mid-navigation, which never answered. controllerchange is the page's own signal
+  // that B claimed it; nothing is sent to A while it is being replaced.
+  await p.evaluate(() => { window.__controllerChanged = new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', () => r(true), { once: true })); });
   await p.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
-  // G2.9: a poll whose message reaches the old worker as it stops (redundant) gets no reply; awaited
-  // without a limit, that one poll hung forever and the wait timed out however long it was (CI's Lab
-  // runs since 2fafce1, and reproduced on one core: B installed and activated in 6 s). A poll with no
-  // reply in 1 s now counts as "not yet", and the next one asks the new controller.
-  await p.waitForFunction(async (version) => { const w = navigator.serviceWorker.controller; if (!w) return false; return await new Promise((r) => { const c = new MessageChannel(); const t = setTimeout(() => r(false), 1000); c.port1.onmessage = (e) => { clearTimeout(t); r(e.data === version); }; w.postMessage('static-version', [c.port2]); }); }, b.version, { timeout: 120000 });
+  report.controllerChanged = await p.evaluate(() => Promise.race([window.__controllerChanged, new Promise((r) => setTimeout(() => r(false), 120000))]));
+  if (!report.controllerChanged) throw new Error('B did not take over the open page in 120 s');
+  report.takeoverMs = Date.now() - T0;
+  const askVersion = () => p.evaluate(() => new Promise((r) => { const w = navigator.serviceWorker.controller; if (!w) { r(null); return; } const c = new MessageChannel(); const t = setTimeout(() => r(null), 5000); c.port1.onmessage = (e) => { clearTimeout(t); r(e.data); }; w.postMessage('static-version', [c.port2]); }));
+  report.controllerAfterTakeover = await askVersion();
+  if (report.controllerAfterTakeover !== b.version) throw new Error(`after controllerchange the controller is ${report.controllerAfterTakeover}, not B`);
   report.observations = [];
   for (let i = 0; i < 20; i++) { report.observations.push(await snapshot()); await p.waitForTimeout(100); }
   report.openDocumentMixed = report.observations.some((x) => x.documentBuild !== x.controller && (x.asset === 'B' || x.pinnedAsset === 'B'));

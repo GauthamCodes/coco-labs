@@ -1,0 +1,96 @@
+# V8 close: repeat the two browser checks that failed intermittently in Lab CI, on fresh runners,
+# to prove a fix rather than retry it. Each of 4 shards builds the site once and runs each check
+# `per_shard` times (default 5, so 20 per check); the summary job fails unless every run passed.
+# It also runs on a pull request that changes either check, so a change to them is re-proved.
+# It changes nothing and deploys nothing.
+name: Flaky check repeat
+on:
+  pull_request:
+    paths:
+      - .github/workflows/flaky-repeat.yml
+      - lab_web/tools/update_isolation_check.mjs
+      - lab_web/tools/v4/live_play_controls.mjs
+      - lab_web/src/offline/sw.template.js
+  workflow_dispatch:
+    inputs:
+      per_shard:
+        description: Runs of each check per shard (4 shards)
+        default: '5'
+permissions:
+  contents: read
+jobs:
+  repeat:
+    name: Repeat (shard ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Python environment (coco_lab; no ROS)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          cp -r coco_lab "$RUNNER_TEMP/coco_lab_src"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
+      - name: Site data
+        run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: lab_web/.nvmrc
+          cache: npm
+          cache-dependency-path: lab_web/package-lock.json
+      - name: Install, build, Chromium
+        working-directory: lab_web
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Serve the built site as Pages does (gzip, /coco-labs/)
+        working-directory: lab_web
+        run: |
+          nohup node tools/perf/serve_dist.mjs --port 4174 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null
+      - name: Run both checks ${{ inputs.per_shard || '5' }} times
+        working-directory: lab_web
+        env:
+          N: ${{ inputs.per_shard || '5' }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          out="$RUNNER_TEMP/repeat"; mkdir -p "$out"
+          for i in $(seq 1 "$N"); do
+            if node tools/update_isolation_check.mjs dist "$out/ui-$i" > "$out/ui-$i.log" 2>&1; then r=pass; else r=fail; fi
+            echo "{\"shard\":$SHARD,\"i\":$i,\"check\":\"update_isolation\",\"result\":\"$r\"}" | tee -a "$out/results.jsonl"
+            [ "$r" = pass ] || tail -c 4000 "$out/ui-$i.log"
+            if node tools/v4/live_play_controls.mjs http://127.0.0.1:4174/coco-labs/ "$out/lpc-$i" > "$out/lpc-$i.log" 2>&1; then r=pass; else r=fail; fi
+            echo "{\"shard\":$SHARD,\"i\":$i,\"check\":\"live_play_controls\",\"result\":\"$r\"}" | tee -a "$out/results.jsonl"
+            grep -h holdTrace "$out/lpc-$i.log" | sed "s/^/shard $SHARD run $i: /" | tee -a "$out/holdTrace.txt"
+            [ "$r" = pass ] || cat "$out/lpc-$i.log"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: repeat-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/repeat
+  summary:
+    name: Every run passed
+    needs: repeat
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: repeat
+      - name: Count
+        run: |
+          cat repeat/*/results.jsonl > all.jsonl
+          for c in update_isolation live_play_controls; do
+            n=$(grep -c "\"check\":\"$c\"" all.jsonl || true); p=$(grep "\"check\":\"$c\"" all.jsonl | grep -c '"result":"pass"' || true)
+            echo "$c: $p of $n passed" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          ! grep -q '"result":"fail"' all.jsonl
