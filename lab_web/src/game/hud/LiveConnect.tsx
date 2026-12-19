@@ -36,7 +36,7 @@ function CodespacePanel({ onConnect, onOpened }: { onConnect(link: CodespaceLink
   return <div className="v7-codespace" data-testid="v7-codespace">
     <h4>RUN REAL ROS 2 · FREE <small>your own GitHub Codespace, nothing to install</small></h4>
     <p>COCO's full ROS 2 stack (Jazzy, Gazebo, Nav2) starts in a Codespace on your GitHub account, using its free monthly
-      hours. When it is ready, its terminal prints a link that brings you back here, connected and labelled <b>LIVE</b>.</p>
+      hours. When it starts, it opens COCO Lab for you, connected and labelled <b>LIVE</b> once ROS 2 is ready.</p>
     <p><a className="main" data-testid="v7-codespace-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer" onClick={() => onOpened?.()}>Open a Codespace</a>
       {' '}<a href={`${BASE}?view=ros2`} data-testid="v7-codespace-guide">Step-by-step guide</a></p>
     <form onSubmit={(e) => {

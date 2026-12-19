@@ -47,10 +47,11 @@ export function RunRealRos2Page() {
           <p>GitHub opens in a new tab. This tab becomes the waiting screen: drive the browser model (MODEL) in the same
             world while the Codespace starts, and it switches to LIVE by itself.</p>
           <Shot file="1-create.jpg" alt="GitHub's page to create a Codespace from COCO Lab's repository, 2-core machine" caption="GitHub's create page. It names your own account as the one whose free hours are used." /></li>
-        <li><p><b>Click the link in the terminal.</b> GitHub first builds the container (about 6 minutes in our real
+        <li><p><b>COCO Lab opens by itself.</b> GitHub first builds the container (about 6 minutes in our real
           Codespace, 2026-12-16); if VS Code asks whether you trust this folder, choose <b>Trust</b>. As soon as the
-          container starts, its terminal prints a link back to COCO Lab, while COCO's stack is still starting (it
-          took under 3 more minutes in that test).</p>
+          container starts, VS Code opens COCO Lab in a new tab, connected to your Codespace (if it asks whether to
+          open the website, choose <b>Open</b>). The terminal also prints the link, in case no tab opens. COCO's
+          stack is still starting then (it took under 3 more minutes in that test).</p>
           <Shot file="2-ready.jpg" alt="The Codespace terminal saying COCO is ready and printing a link (blurred here)" caption="The link and the control code are blurred in this picture; yours are printed in full." /></li>
         <li><p><b>Drive the model while it starts, then LIVE by itself.</b> Your COCO Lab tab shows each stage as it
           happens (the container, Gazebo, Nav2) and you drive the browser model (MODEL) meanwhile. When ROS 2 is
