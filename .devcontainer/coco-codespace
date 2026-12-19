@@ -4,6 +4,8 @@
 # (in the #fragment, which browsers never send to a server). Driving still needs the code; watching does not.
 # V8: the link is printed as soon as the entrypoint has made the code (first_code), while the stack still starts:
 # the page shows the stages and plays the browser model meanwhile, and switches to LIVE when the gateway answers.
+# V8 close: it also opens that link in the visitor's own browser (VS Code's browser helper, $BROWSER; VS Code may
+# ask once, "Open"), so nobody copies it from the terminal. COCO_NO_OPEN=1 only prints it.
 # Safe to run again.
 set -u
 LOGS="${COCO_LOG_DIR:-/tmp/coco}"
@@ -46,8 +48,25 @@ if make_public 18; then
 else
   say "Could not make the ports public by themselves. $FIX"
 fi
-say "Open COCO Lab, connected to this Codespace (LIVE · ROS 2 in Gazebo):"
-echo "  ${SITE}?view=play&game=free&world=depot&live=codespace&cs=${NAME}&csd=${DOMAIN}#code=${CODE}"
+LINK="${SITE}?view=play&game=free&world=depot&live=codespace&cs=${NAME}&csd=${DOMAIN}#code=${CODE}"
+# V8 close: VS Code sets BROWSER to a helper that opens a URL in the browser VS Code runs in (or on the visitor's
+# machine for the desktop app); a terminal VS Code did not start may lack it, so look for the helper too
+browser_helper() {
+  if [ -n "${BROWSER:-}" ] && command -v "${BROWSER%% *}" >/dev/null 2>&1; then echo "$BROWSER"; return 0; fi
+  ls -t /vscode/bin/*/*/bin/helpers/browser.sh "$HOME"/.vscode-remote/bin/*/bin/helpers/browser.sh 2>/dev/null | head -1
+}
+opened=
+if [ -z "${COCO_NO_OPEN:-}" ]; then
+  helper=$(browser_helper)
+  if [ -n "$helper" ] && $helper "$LINK" >/dev/null 2>&1; then opened=1; fi
+fi
+if [ -n "$opened" ]; then
+  say "Opening COCO Lab in your browser, connected to this Codespace (if VS Code asks, choose Open)."
+  echo "If no tab opened, use this link (LIVE · ROS 2 in Gazebo):"
+else
+  say "Open COCO Lab, connected to this Codespace (LIVE · ROS 2 in Gazebo):"
+fi
+echo "  ${LINK}"
 echo
 echo "Control code: ${CODE}   (driving needs it; STOP always wins; the stack's own STOP latches on connect)"
 echo "This Codespace stops after the idle timeout in your GitHub settings (30 minutes by default) and uses"
