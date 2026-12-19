@@ -64,9 +64,9 @@ import { HostedSession, type HostedPhase } from '../live/hosted';
 import { HOSTED_SESSIONS } from '../../site.config';
 import { LiveLeg, MODEL_WORLD, modelSide, modelSpec, sideWords, type Side } from '../live/model_vs_live';
 import { saveBytes, zipFiles } from '../workbench/exports';
+import { heldLongEnough, STOP_HOLD_MS } from './hold';
 
 const BASE = import.meta.env.BASE_URL;
-const STOP_HOLD_MS = 600;
 
 export interface PlayProps {
   world: WorldId; game: GameKind; seed: number; tier: Tier;
@@ -192,6 +192,8 @@ export function PlayGame(p: PlayProps) {
   const [info, setInfo] = useState(false);
   const [tip, setTip] = useState(0);
   const [holdStart, setHoldStart] = useState<number | null>(null);
+  /** the latched STOP's hold: Event.timeStamp of the finger going down, or null (see game/hold.ts) */
+  const holdDownTs = useRef<number | null>(null);
   /** a tick the model is still computing after 0.8 s (never expected in normal play since G1.11; shown if it happens) */
   const [busy, setBusy] = useState(false);
   const [tutorial, setTutorial] = useState(false);
@@ -578,6 +580,7 @@ export function PlayGame(p: PlayProps) {
     showStop();
   }, [showStop]);
   const release = useCallback(() => {
+    holdDownTs.current = null;
     setHoldStart(null);
     if (liveSrc.current) { liveSrc.current.manual(); return; }
     s.current?.release();
@@ -624,7 +627,7 @@ export function PlayGame(p: PlayProps) {
         onStop: (confirmed) => {
           if (liveSrc.current !== L) return;
           if (confirmed) showStop();
-          else { setLatched(false); setHoldStart(null); }
+          else { setLatched(false); holdDownTs.current = null; setHoldStart(null); }
         },
       }, gateway);
     } catch (e) { setLiveWords(String(e)); if (started && !p.paused) s.current?.resume(); return; }
@@ -707,7 +710,7 @@ export function PlayGame(p: PlayProps) {
   const disconnectLive = (byUser = true) => {
     const was = !!liveSrc.current;
     liveSrc.current?.close(); liveSrc.current = null;
-    setLatched(s.current?.latched ?? false); setHoldStart(null);
+    setLatched(s.current?.latched ?? false); holdDownTs.current = null; setHoldStart(null);
     setLog([...rosout.current.lines]);
     setLiveOn(false); setLiveGraph(null); leg.current = null; modelPath.current = null; setCmp(null); r.current?.setCompare(null, null);
     if (was && started && !p.paused) s.current?.resume();
@@ -927,13 +930,26 @@ export function PlayGame(p: PlayProps) {
     e.stopPropagation();
     if (!s.current) return;
     if (!(liveSrc.current?.latched ?? s.current.latched)) { stop(); return; }
+    holdDownTs.current = e.timeStamp;
     setHoldStart(performance.now());
   };
+  // the finger came up: release if it was down long enough, by the input's own times (the only place a hold releases)
+  const stopUp = (e: React.PointerEvent) => {
+    if (heldLongEnough(holdDownTs.current, e.timeStamp)) { release(); return; }
+    holdDownTs.current = null;
+    setHoldStart(null);
+  };
+  const stopCancel = () => { holdDownTs.current = null; setHoldStart(null); };
+  // V8 close: the hold releases on the lift only (stopUp, by the input's own timestamps). A timer here may show
+  // that the hold is long enough, never release: a page cannot know of a lift it has not yet been given, and in CI
+  // a timer released a 200 ms tap whose lift was still queued (game/hold.ts)
+  const [holdReady, setHoldReady] = useState(false);
   useEffect(() => {
+    setHoldReady(false);
     if (holdStart === null) return;
-    const t = setTimeout(() => release(), STOP_HOLD_MS);
+    const t = setTimeout(() => setHoldReady(true), STOP_HOLD_MS);
     return () => clearTimeout(t);
-  }, [holdStart, release]);
+  }, [holdStart]);
 
   const fr = tick?.game?.fetch;
   const v = tick?.v ?? 0;
@@ -1061,9 +1077,9 @@ export function PlayGame(p: PlayProps) {
     </div>}
     {/* STOP: always visible, never covered: its own top layer above every overlay (the rotate card carries its own) */}
     {createPortal(<div className={`g1 g1-stop-layer ${portraitOk ? 'portrait-ok' : ''}`}><button className={`g1-stop ${latched ? 'is-latched' : ''}`} data-testid={latched ? 'hud-release' : 'hud-stop'} onPointerDown={stopDown}
-      onPointerUp={() => setHoldStart(null)} onPointerCancel={() => setHoldStart(null)} onPointerLeave={() => setHoldStart(null)} onClick={(e) => { if (e.detail === 0) { if (latched) release(); else stop(); } }}
+      onPointerUp={stopUp} onPointerCancel={stopCancel} onPointerLeave={stopCancel} onClick={(e) => { if (e.detail === 0) { if (latched) release(); else stop(); } }}
       aria-label={latched ? 'STOPPED: hold to release (R)' : 'STOP (Space)'}>
-      <span>{latched ? 'HOLD' : 'STOP'}{desktop && <kbd>{latched ? 'R' : 'SPACE'}</kbd>}</span>
+      <span>{latched ? (holdReady && holdStart !== null ? 'LET GO' : 'HOLD') : 'STOP'}{desktop && <kbd>{latched ? 'R' : 'SPACE'}</kbd>}</span>
       {holdStart !== null && <i className="hold" style={{ width: '100%', transition: `width ${STOP_HOLD_MS}ms linear` }} />}
     </button></div>, document.body)}
     {glLost && <section className="g1-screen dim" data-testid="g1-gl-lost" role="alert" style={{ position: 'fixed', zIndex: 30 }}>

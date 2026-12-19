@@ -14,6 +14,10 @@ visitor runs). No physical robot exists.
 - **LIVE says how fast the simulation runs**: "Simulation running at 0.5× real time", from Gazebo's own clock.
 - **Grasping checked at the 8 ms physics step**: the magnet grasp holds and releases cleanly at 8 ms, as at 4 ms,
   so every session keeps 8 ms. [Contact check](docs/v8/data/contact/)
+- **STOP releases when you let go after holding it.** Hold until the button says LET GO, then lift your finger.
+  The hold is judged from the finger's own touch times. Before, on a busy page, a 1.5 s hold could be refused,
+  and a 200 ms tap could release STOP.
+- **Codespaces prebuild**: a new Codespace for COCO Lab was ready in 25 s in a real test.
 
 ## v7.1.0 — 2026-12-17
 

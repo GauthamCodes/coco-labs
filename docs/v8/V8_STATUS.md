@@ -265,3 +265,124 @@ Not verified (owed):
   → driving with the prebuild, wait on the prebuild and on new core-hours (the speed attempt used up to ~3.07).
 - The `rates` gain was measured once per configuration in one real Codespace; no valid real-Codespace Nav2 round.
 - The LIVE sim-speed label is tested in unit tests and appears only with a live stack; not yet seen on a real one.
+
+## V8 close 2 and 3: prebuild and the combined Codespace test (2026-12-18)
+
+Gautham, 2026-12-18: "Yes" (the billing page shows no payment method and a Codespaces spending limit of $0). He
+asked for: the prebuild (Southeast Asia only, 1 kept version, rebuilt only when the devcontainer changes), then
+one combined Codespace test (the port fix in Chrome and Firefox, click → driving with the prebuild), deleted
+afterwards. Evidence: [docs/v8/data/combined-codespace/](data/combined-codespace/) (`timeline.json`, both
+`real_wait` records, `drive_teleop.json`, screenshots). The control code is in none of them; I checked by
+grepping the files and looking at the screenshots.
+
+**Prebuild.** Configured in the repository's Codespaces settings: branch main, `.devcontainer/devcontainer.json`,
+trigger "Configuration change", region "Southeast Asia" only, template history 1. The settings page shows "main ·
+Available in 1 region".
+- First build: run 50354907144, 17:56:34 → 18:13:04 UTC (16.5 min), success.
+- **One region turned out to be two locations.** The job's `TARGET_VSCS_LOCATIONS` was `CentralIndia SouthEastAsia`.
+  The template was built in CentralIndia and then copied to SouthEastAsia ("Copying prebuild template to
+  'SouthEastAsia' location"). The Codespace I asked for in `SouthEastAsia` was placed in CentralIndia.
+- **Size and storage: not yet known.** Neither the run log nor the settings page states a size. The billing page
+  (read in Gautham's browser before and about 6 h after the test) still showed the month's Codespaces usage as
+  2.05 h of 2-core compute and 0.02 GB-months of storage, billed $0.00. Its data reached only 2026-12-18 00:00.
+  The prebuild's storage will appear there as "Codespaces storage".
+
+**Combined test (Codespace from main at 2771b97d; site = the public Pages deploy of 2771b97d).**
+
+| Stage (UTC, 2026-12-18) | Time | From PLAY |
+| --- | --- | --- |
+| Chromium: PLAY pressed on the public site's waiting screen (before the Codespace existed) | 18:15:00.1 | 0 s |
+| `gh codespace create` requested (operator) | 18:15:29 | 29 s |
+| Available (prebuild=true) | 18:15:54 | 54 s (**25 s after the request**) |
+| VS Code web opened; Trust; terminal: "link ready in 6 s"; ports public | 18:16:06 | 66 s |
+| Link read from the terminal by the operator and opened in tab B; handed to tab A | 18:17:39.4 | 159 s |
+| Page stage: nav2 → connected | 18:17:53.0 → 18:18:40.5 | 173 → 220 s |
+| **Chromium LIVE** | 18:18:52.9 | **233 s** (179 s after Available) |
+| **Firefox LIVE** (same Codespace, fresh browser) | 18:19:28.1 | 3.0 s after its PLAY |
+| **Driving**: `drive_load --teleop 30` over the public wss gateway; claim and set_mode acked | 18:19:37.5 → 18:20:09.6 | **6.19 m in 30 s**, telemetry 5.1 Hz |
+| Codespace deleted; `gh api user/codespaces` → 0 | 18:20:19 | |
+
+- **Port fix: verified from the public site in both browsers.** `real_wait` passed every check in Chromium and
+  Firefox: stages never go back, MODEL until LIVE, link handed over, link tab forgets the code, LIVE, wss only.
+- **What the times include.** The 29 s before the create request and the 93 s from VS Code to the link are
+  operator time: this test reads the terminal through a browser. The stack starts with the Codespace, so the page
+  saw it already at nav2. Driving started 44.6 s after LIVE because Firefox ran first; the first-motion latency
+  was not recorded.
+- **The LIVE sim-speed label was seen on a real stack**: "Simulation running at 0.6× real time" (Firefox LIVE
+  screenshot). This was owed above.
+- **Core-hours:** Codespace lifetime 18:15:34 → 18:20:19, 285 s × 2 cores = **0.16 core-hours** (upper bound).
+  The prebuild's 16.5-min build ran as a GitHub Actions job on this public repository; how GitHub bills it will
+  show on the billing page.
+
+## V8 close: the two flaky browser checks (2026-12-18)
+
+Gautham: "fix the two flaky browser checks … find the cause rather than adding retries, and prove each passes 20
+of 20 times in CI." Evidence: [docs/v8/data/flaky/](data/flaky/).
+
+**1. Service-worker reload timeout (`update_isolation_check.mjs`).**
+- **Cause: the test, not the site.** The wait for build B to take over the open page was an async predicate.
+  Playwright's `waitForFunction` does not await one: the returned Promise is truthy, so the wait passed at once.
+  An always-false async predicate resolved in 71 ms.
+- The 20 snapshots that followed messaged A's worker while B was installing. In both CI stalls I read (jobs
+  154401667029 and 155226228846), Chromium had begun stopping A to activate B. One message restarted A (worker 0:
+  stopping, stopped, starting within 12 ms), and B stayed "installed" for 17 s. The notice never showed, and the
+  reload's navigation was answered by A as it was killed; it never completed.
+- **Reproduced:** `tools/v8/sw_takeover_repro.mjs`, local, 13 runs each:
+
+  | Mode | B stuck past 12 s | A restarted while stopping |
+  | --- | --- | --- |
+  | Page messages A every 25 ms during the update | 4 of 13 | yes, in every stuck run |
+  | Page sends nothing | 0 of 13 | never |
+- **Fix:** wait on the page's own `controllerchange` and send nothing to A meanwhile. The same wrong-async pattern
+  remains in two perf probes (`tools/perf/m5_review_update.mjs`, `m59_cache_check.mjs`) that CI does not run.
+
+**2. Driver touch-hold (`v4/live_play_controls.mjs`): a real bug in the site.**
+- I named each assertion and made the page record the hold's timeline. In 20 CI runs (run 50357976384), the
+  page's main thread was blocked by one long task of 1.5–3.8 s during the hold in 13 runs. In 8 runs the 600 ms
+  timer released only 10–20 ms before the finger's lift was handled.
+- Pinned to one core locally it reproduces (a 5.4 s long task). The JS profile is 94 % idle, so the main thread
+  waits in native code on the GPU process, which renders WebGL in software here (SwiftShader).
+- **Cause:** the hold was decided by a timer. When the finger's down and up both reach the page behind one stall,
+  the timer starts only on the down, and the up cancels it at once. A 1.5 s hold is refused.
+- **Deterministic check:** `tools/v8/stop_hold_blocked.mjs` blocks the main thread around a real touch.
+- **A second bug, the mirror of the first, caught by the first proof run (50365515608, at 11a60b26).** That run
+  passed the two original checks 20/20, but the new check failed 4/20, each time on the same case: **a 200 ms tap
+  released STOP**. The page stalled during the tap, and the lift reached it after the 600 ms timer was due. The
+  timer, unchanged from main, ran first and released a STOP the user had only tapped. The check now models this:
+  the lift is dispatched at 800 ms with its timestamp at 200 ms.
+- **The timer cannot be made safe.** Intermediate 3 kept a timer that released a finger still down, only when the
+  timer ran on time, and looked again 150 ms later when it ran late. It passed all six cases 5/5 locally. CI run
+  50373286745 (at 437158f9) again passed the two original checks 20/20 each. The new check failed 4/20, always on
+  the late-lift tap: in CI the lift can wait in the browser's input path after the page is free again, and a page
+  cannot know of input it has not been given.
+- Results, local, `--block-ms 2500` (released = STOP let go; [evidence](data/flaky/)):
+
+  | Build | Blocked 1.5 s hold, block before the touch | Blocked 200 ms tap, lift arrives at 800 ms |
+  | --- | --- | --- |
+  | Old (main) | **not released**, 2 of 2 | (not run; its timer is intermediate 1's) |
+  | 1: lift judged by timestamps | released | **released in 1 of 2** |
+  | 2: timer yields one frame | released | **released in 4 of 5** (blocked tap 2 of 5) |
+  | 3: timer only when on time | released, 5 of 5 | not released, 5 of 5 (**4 of 20 in CI**) |
+  | **Fixed: release on the lift only** | released, 5 of 5 | not released, 5 of 5 |
+
+  Every build, locally: an unblocked 1.5 s hold releases, and an unblocked 200 ms tap does not (in CI, build 1
+  released it 4 of 20 times, as above).
+- **Fix (`game/hold.ts`): STOP's hold releases when the finger lets go,** judged from the two pointer events' own
+  timestamps (`Event.timeStamp`, at least 600 ms apart). A timer now only changes the label from HOLD to LET GO
+  when the hold is long enough. **This is a behaviour change for Gautham to review:** before, STOP released at
+  600 ms while the finger was still down. Keyboard R is unchanged.
+- `play_stop_browser.mjs` expected the release while the finger was still down. It now holds 1 s, lets go, and
+  expects STOP back. `live_play_controls.mjs` waits up to 10 s for the lift's `set_mode` to reach its fixture.
+- The new check is a step in Lab CI and in the repeat workflow.
+
+**Proof:** `.github/workflows/flaky-repeat.yml`: 4 fresh runners × 5 runs of each check. It runs on any PR that
+changes these checks or the hold code.
+
+| Run (head) | update_isolation | live_play_controls (driver touch-hold) | stop_hold_blocked |
+| --- | --- | --- | --- |
+| 50357976384 (35077353: isolation fix, hold only instrumented) | 20/20 | 20/20 | (not yet) |
+| 50365515608 (11a60b26: hold, intermediate 1) | 20/20 | 20/20 | 16/20 |
+| 50373286745 (437158f9: hold, intermediate 3) | 20/20 | 20/20 | 16/20 |
+| **50381059198 (bb2f68ce: final)** | **20/20** | **20/20** | **20/20** |
+
+The commit after bb2f68ce changes only this record and its data files.

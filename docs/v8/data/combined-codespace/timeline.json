@@ -1,0 +1,45 @@
+{
+ "schema": "coco_lab.v8_combined_codespace",
+ "date": "2026-12-18",
+ "branch": "main",
+ "machine": "basicLinux32gb (2 cores)",
+ "requested_location": "SouthEastAsia",
+ "actual_location": "CentralIndia",
+ "prebuild": true,
+ "prebuild_run": {
+  "id": 50354907144,
+  "started_utc": "2026-12-18T17:56:34Z",
+  "finished_utc": "2026-12-18T18:13:04Z",
+  "conclusion": "success",
+  "target_locations": [
+   "CentralIndia",
+   "SouthEastAsia"
+  ],
+  "note": "built in CentralIndia, then copied to SouthEastAsia (log: 'Copying prebuild template to SouthEastAsia location')"
+ },
+ "timeline_utc": {
+  "play_pressed_chromium": "2026-12-18T18:15:00.128Z",
+  "create_requested": "2026-12-18T18:15:29Z",
+  "queued": "2026-12-18T18:15:43Z",
+  "available": "2026-12-18T18:15:54Z",
+  "vscode_opened": "2026-12-18T18:16:06Z",
+  "link_read_by_operator": "2026-12-18T18:17:39Z",
+  "link_tab_opened": "2026-12-18T18:17:39.362Z",
+  "stage_nav2": "2026-12-18T18:17:53.032Z",
+  "stage_connected": "2026-12-18T18:18:40.465Z",
+  "live_chromium": "2026-12-18T18:18:52.941Z",
+  "live_firefox": "2026-12-18T18:19:28.065Z",
+  "drive_start": "2026-12-18T18:19:37.520Z",
+  "drive_end": "2026-12-18T18:20:09.576Z",
+  "delete_requested": "2026-12-18T18:20:19Z"
+ },
+ "terminal_link_ready_s_since_terminal_opened": 6,
+ "codespace_lifetime_s": 285,
+ "core_hours_upper_bound": 0.158,
+ "notes": [
+  "The stack starts with the Codespace, so when the link reached the page it was already at nav2; the page's creating->container->gazebo stages before the link cannot be observed by the page.",
+  "The 29 s from PLAY to the create request and the 93 s from opening VS Code to reading the link are operator time (this test reads the terminal through a browser), not Codespace time.",
+  "Driving: drive_load teleop through the public wss gateway, claim and set_mode acked, 6.188 m in 30 s; it started 44.6 s after LIVE because the Firefox check ran first. First-motion latency was not recorded.",
+  "Billing (github.com/settings/billing/usage, Codespaces, December, read before the test): compute 2-core 2.05 h, storage 0.02 GB-months, billed 0.00 USD."
+ ]
+}

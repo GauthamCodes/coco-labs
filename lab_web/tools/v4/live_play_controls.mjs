@@ -71,7 +71,7 @@ try {
     socket.on('message', data => {
       const message = JSON.parse(String(data));
       const { type, mode } = message;
-      history.push({ type, ...(mode ? { mode } : {}) });
+      history.push({ type, ...(mode ? { mode } : {}), t: Date.now() });
       if (type === 'hello') reply(socket, { type: 'welcome', protocol: 'coco.v1', config: {} });
       else if (type === 'ping') reply(socket, { type: 'pong', t: message.t });
       else if (type === 'claim' && sim.authorize) {
@@ -128,6 +128,19 @@ try {
     const context = await browser.newContext(nothingPhone1(false));
     await context.grantPermissions(['local-network-access'], { origin: new URL(site).origin });
     const p = await context.newPage();
+    // V8 close: the driver's touch-hold failed 3 times in CI (false !== true, which assertion unknown) and never locally.
+    // The page records its own timeline of the hold, so a failure can be read rather than guessed.
+    await p.addInitScript(() => {
+      const trace = [];
+      window.__holdTrace = trace;
+      const at = () => Math.round(performance.now());
+      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture', 'contextmenu', 'touchstart', 'touchend', 'touchcancel']) {
+        addEventListener(type, (e) => { const id = e.target?.closest?.('[data-testid]')?.getAttribute('data-testid'); if (/^hud-/.test(id ?? '')) trace.push([at(), type, id]); }, { capture: true });
+      }
+      const send = WebSocket.prototype.send;
+      WebSocket.prototype.send = function (data) { if (typeof data === 'string' && /"type":"(stop|set_mode)"/.test(data)) trace.push([at(), 'send', JSON.parse(data).type]); return send.call(this, data); };
+      try { new PerformanceObserver((list) => { for (const t of list.getEntries()) trace.push([Math.round(t.startTime), 'longtask', Math.round(t.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch { /* none */ }
+    });
     p.setDefaultTimeout(15000);
     const r = { site, role, fixture: 'Synthetic loopback Foxglove and gateway replies. No ROS 2, Gazebo, container or hardware.', browser: browser.version(), errors: [] };
     const test = id => p.getByTestId(id);
@@ -181,21 +194,26 @@ try {
         const box = await test('hud-release').boundingBox();
         const cdp = await context.newCDPSession(p);
         const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
+        const holdFrom = await p.evaluate(() => performance.now());
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
         await p.waitForTimeout(1500);
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        // V8 close: the hold releases on the lift, so set_mode leaves the page as the lift is handled; wait (10 s at
+        // most) for it to reach the fixture rather than read the fixture in the same instant
+        if (candidate) { const until = Date.now() + 10000; while (!sim.releaseRequested && Date.now() < until) await p.waitForTimeout(50); }
         r.afterTouchHold = { page: await snapshot(), gateway: { ...sim } };
-        assert.equal(r.afterTouchHold.gateway.latched, true);
+        r.holdTrace = await p.evaluate((from) => window.__holdTrace.filter(([t]) => t >= from - 50).map(([t, ...rest]) => [Math.round(t - from), ...rest]), holdFrom);
+        assert.equal(r.afterTouchHold.gateway.latched, true, 'the gateway stays latched until it confirms');
         if (candidate) {
-          assert.equal(r.afterTouchHold.page.mode, 'STOPPED');
-          assert.equal(sim.releaseRequested, true);
-          assert.equal(history.filter(e => e.type === 'stop').length, 1);
-          assert.ok(history.some(e => e.type === 'set_mode' && e.mode === 'teleop'));
+          assert.equal(r.afterTouchHold.page.mode, 'STOPPED', 'the page stays STOPPED until the gateway confirms');
+          assert.equal(sim.releaseRequested, true, 'a 1.5 s touch-hold asked the gateway to release');
+          assert.equal(history.filter(e => e.type === 'stop').length, 1, 'one STOP only');
+          assert.ok(history.some(e => e.type === 'set_mode' && e.mode === 'teleop'), 'set_mode teleop was sent');
           await p.screenshot({ path: out + 'driver-waiting-for-gateway-release.jpg', quality: 78 });
           sim.latched = false;
           await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.textContent === 'MANUAL');
           r.afterGatewayConfirms = { page: await snapshot(), gateway: { ...sim } };
-          assert.equal(await test('hud-stop').isVisible(), true);
+          assert.equal(await test('hud-stop').isVisible(), true, 'STOP is back once the gateway confirms');
           await p.screenshot({ path: out + 'driver-gateway-released.jpg', quality: 78 });
         } else {
           assert.ok(history.filter(e => e.type === 'stop').length >= 2);
@@ -216,7 +234,7 @@ try {
     } finally {
       r.gatewayIntents = history.filter(frame => frame.type !== 'ping');
       writeFileSync(out + role + '.json', JSON.stringify(r, null, 2) + '\n');
-      console.log(role, candidate ? r.fixed : r.reproduced, r.error ?? '');
+      console.log(role, candidate ? r.fixed : r.reproduced, r.error ?? '', r.holdTrace ? 'holdTrace ' + JSON.stringify(r.holdTrace) : '');
       await context.close();
     }
   }
