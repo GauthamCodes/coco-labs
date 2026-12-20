@@ -1,0 +1,66 @@
+{
+ "what": "V8 close: auto-open of COCO Lab from a real Codespace (branch v8/auto-open, created from main's prebuild), Chrome, 2026-12-20",
+ "evidence_class": "REMOTE (real ROS 2 in Gazebo in a GitHub Codespace)",
+ "codespace": {
+  "machine": "basicLinux32gb (2-core)",
+  "location": "CentralIndia (requested SouthEastAsia; prebuild region pair)",
+  "prebuild": true
+ },
+ "tab_a_play_pressed_utc": "2026-12-20T18:04:16.557Z",
+ "tab_a_events": [
+  [
+   "2026-12-20T18:04:16.807Z",
+   "stage",
+   "creating"
+  ],
+  [
+   "2026-12-20T18:04:16.807Z",
+   "chip",
+   "MODEL \u00b7 kinematic"
+  ],
+  [
+   "2026-12-20T18:10:22.810Z",
+   "stage",
+   "container"
+  ],
+  [
+   "2026-12-20T18:10:23.807Z",
+   "stage",
+   "connected"
+  ],
+  [
+   "2026-12-20T18:10:26.066Z",
+   "stage",
+   null
+  ],
+  [
+   "2026-12-20T18:10:26.066Z",
+   "chip",
+   "LIVE \u00b7 ROS 2 in Gazebo"
+  ]
+ ],
+ "create_request_utc": "2026-12-20T18:04:29Z",
+ "states": [
+  "2026-12-20T18:04:40Z Queued",
+  "2026-12-20T18:04:45Z Provisioning",
+  "2026-12-20T18:07:16Z Available"
+ ],
+ "vscode_opened_utc": "2026-12-20T18:07:36Z",
+ "trust_clicked_utc": "2026-12-20T18:08:31Z",
+ "postattach_result": "stack READY 8 s after the terminal opened; the postAttach run printed the old 'Open COCO Lab' line because /usr/local/bin/coco-codespace in main's prebuilt image is main's copy (cmp: IMAGE COPY IS OLD), not the branch's",
+ "branch_script_run_utc": "~2026-12-20T18:10:1x (bash .devcontainer/coco-codespace in the VS Code terminal)",
+ "vscode_prompt": "Do you want Code to open the external website? [Configure Trusted Domains | Copy | Cancel | Open]",
+ "open_clicked_utc": "2026-12-20T18:10:22Z",
+ "new_tab_url_after_load": "https://gauthamcodes.github.io/coco-labs/?view=play&game=free&world=depot (code removed); focus moved to tab A",
+ "open_click_to_live_s": 3.3,
+ "play_to_live_s_this_run": 369.5,
+ "play_to_live_note": "369.5 s includes about 2 min of diagnosis between the trust click (18:08) and the Open click (18:10:22): not a visitor's time. Creation took 2 min 47 s (Queued 18:04:40, Available 18:07:16). A clean PLAY -> LIVE with the auto-open at postAttach needs main's prebuild to carry the new script; not measured.",
+ "diagnostics": {
+  "interactive_terminal": "BROWSER set, VSCODE_IPC_HOOK_CLI set",
+  "ipc_sockets": "3 x /tmp/vscode-ipc-*.sock present",
+  "postattach_env": "not readable (process had exited)"
+ },
+ "deleted_utc": "2026-12-20T18:11:59Z",
+ "codespaces_total_after": 0,
+ "control_code_recorded": false
+}

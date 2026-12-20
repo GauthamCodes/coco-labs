@@ -38,7 +38,7 @@ export function CodespaceWait({ wait, startedAt, onCancel, now = () => performan
         })}
       </ol>
       {wait.stage === 'creating'
-        ? <p className="r5-note">When VS Code opens, its terminal prints a link: click it, and this tab carries on from there.
+        ? <p className="r5-note">When VS Code opens, it opens COCO Lab in a new tab by itself (if VS Code asks, choose Open), and this tab carries on from there.
           In our test GitHub took {clock(MEASURED.creating_s * 1000)} to build the container ({MEASURED.when}).</p>
         : <p className="r5-note">COCO's real stack is starting in your Codespace. In our test it took {clock(MEASURED.stack_s * 1000)} on 2 cores ({MEASURED.when}).</p>}
       <p className="r5-note"><b>Meanwhile you are driving the browser model (MODEL · kinematic)</b>, in the same world. Play switches to LIVE by itself when ROS 2 is ready.</p>
