@@ -437,3 +437,10 @@ The combined test of 2026-12-18 took 233 s with a copied link.
 **Watch item (Gautham, 2026-12-21).** The Codespace round gate on #116's first head aborted one Nav2 leg once (gate 5,
 leg 3, the return to start, 0.238 m after 21 s, 3/4 legs succeeded), and passed on rerun. If it happens again in any
 run, investigate it rather than rerun. `nav.log` is not uploaded by that gate, so the first step is to upload it.
+
+**Deploy of #116 (2026-12-20).**
+- Main's push run failed in one job because `apt-get update` got a 403 from packages.microsoft.com, a source GitHub's
+  runner image adds, before any COCO step ran. Its venv job passed after 84 min, against 44–52 min usually.
+- Deploy run 50678631915 at 449c55a6: every job green, Deploy site success. Live build `05b1ff02…`; the new waiting-card
+  text is in `GameApp-BmEBUwbQ.js`. Live smoke 50684411275 success.
+- #117's CI: 17/17 green, including all 10 Codespace round gates; no Nav2 abort.
