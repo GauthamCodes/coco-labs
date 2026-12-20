@@ -13,7 +13,9 @@
     "8766": { "label": "COCO control (coco.v1, code-protected)", "onAutoForward": "silent" },
     "8765": { "label": "COCO topics (read-only bridge)", "onAutoForward": "silent" }
   },
-  "postAttachCommand": "coco-codespace",
+  // V8 close: the checked-out copy, so a change to coco-codespace reaches visitors without a prebuild rebuild (GitHub
+  // rebuilds the prebuild only when this file or the Dockerfile changes, not when a file the Dockerfile copies does)
+  "postAttachCommand": "bash .devcontainer/coco-codespace",
   "customizations": {
     "codespaces": { "openFiles": [".devcontainer/README.md"] },
     "vscode": { "settings": { "terminal.integrated.defaultProfile.linux": "bash" } }
