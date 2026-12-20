@@ -410,3 +410,30 @@ One real Codespace, 2026-12-20, in `data/auto-open/timeline.json`:
   newest `/tmp/vscode-ipc-*.sock` when the environment lacks `VSCODE_IPC_HOOK_CLI` (3 sockets were present), and logs
   exit status only to `$LOGS/auto_open.log`, never the code.
 - Codespace deleted 18:11:59, total 0.
+
+## V8 close: PLAY → LIVE with the auto-open, on main (2026-12-20)
+
+#116 merged as 449c55a6. **No prebuild ran for it.** GitHub's "configuration change" trigger watches only
+`devcontainer.json` and the Dockerfile, not `coco-codespace`, which the Dockerfile copies. I triggered the prebuild by
+hand (run 50671089147, 19:41:35 → 19:57:20 UTC, success); #117 removes the dependence. One real Codespace on main, in
+`data/auto-open-main/timeline.json`. Only the trust and Open clicks were by hand. Seconds after PLAY:
+
+| stage | s |
+|---|---|
+| create request | 13.7 |
+| Available (prebuild) | 41.7 |
+| VS Code opened | 72.7 |
+| trust clicked | 125.7 |
+| VS Code's open prompt appeared by itself (postAttach, link ready in 0 s); Open clicked | 177.7 |
+| new tab handed the code over (stage nav2) | 195.9 |
+| connected | 209.8 |
+| **LIVE · ROS 2 in Gazebo** | **211.8** |
+| Codespace deleted (total 0) | 248.7 |
+
+The operator's own reaction time is included: I polled for each dialog every 5–10 s. Open → LIVE took 34.1 s, while the
+stack was still starting. Estimated 0.127 core-hours (2 cores × queued → deleted); GitHub's billing is the authority.
+The combined test of 2026-12-18 took 233 s with a copied link.
+
+**Watch item (Gautham, 2026-12-21).** The Codespace round gate on #116's first head aborted one Nav2 leg once (gate 5,
+leg 3, the return to start, 0.238 m after 21 s, 3/4 legs succeeded), and passed on rerun. If it happens again in any
+run, investigate it rather than rerun. `nav.log` is not uploaded by that gate, so the first step is to upload it.
