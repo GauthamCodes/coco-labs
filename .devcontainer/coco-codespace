@@ -49,18 +49,20 @@ else
   say "Could not make the ports public by themselves. $FIX"
 fi
 LINK="${SITE}?view=play&game=free&world=depot&live=codespace&cs=${NAME}&csd=${DOMAIN}#code=${CODE}"
-# V8 close: VS Code sets BROWSER to a helper that opens a URL in the browser VS Code runs in (or on the visitor's
-# machine for the desktop app); a terminal VS Code did not start may lack it, so look for the helper too
+# V8 close: VS Code sets BROWSER to a helper that opens a URL in the browser VS Code runs in (VS Code shows a one-click
+# "Open" prompt). The helper talks to the window over VSCODE_IPC_HOOK_CLI; a terminal VS Code did not start (or the
+# postAttach environment) may lack either, so look for the helper and the newest window socket too. Measured
+# 2026-12-20 in a real Codespace: the prompt appeared, Open opened the page, and the waiting Play tab was LIVE 3.3 s later.
 browser_helper() {
   if [ -n "${BROWSER:-}" ] && command -v "${BROWSER%% *}" >/dev/null 2>&1; then echo "$BROWSER"; return 0; fi
   ls -t /vscode/bin/*/*/bin/helpers/browser.sh "$HOME"/.vscode-remote/bin/*/bin/helpers/browser.sh 2>/dev/null | head -1
 }
-opened=
-if [ -z "${COCO_NO_OPEN:-}" ]; then
-  helper=$(browser_helper)
-  if [ -n "$helper" ] && $helper "$LINK" >/dev/null 2>&1; then opened=1; fi
-fi
-if [ -n "$opened" ]; then
+helper=
+if [ -z "${COCO_NO_OPEN:-}" ]; then helper=$(browser_helper); fi
+if [ -n "$helper" ]; then
+  ipc="${VSCODE_IPC_HOOK_CLI:-$(ls -t /tmp/vscode-ipc-*.sock 2>/dev/null | head -1)}"
+  # in the background: the helper waits for the visitor's answer to VS Code's prompt; the stages below keep printing
+  ( VSCODE_IPC_HOOK_CLI="$ipc" $helper "$LINK" >/dev/null 2>&1; echo "auto_open exit=$? ipc=${ipc:+yes} $(date -u +%FT%TZ)" >> "$LOGS/auto_open.log" ) &
   say "Opening COCO Lab in your browser, connected to this Codespace (if VS Code asks, choose Open)."
   echo "If no tab opened, use this link (LIVE · ROS 2 in Gazebo):"
 else

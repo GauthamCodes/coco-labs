@@ -386,3 +386,27 @@ changes these checks or the hold code.
 | **50381059198 (bb2f68ce: final)** | **20/20** | **20/20** | **20/20** |
 
 The commit after bb2f68ce changes only this record and its data files.
+
+## V8 close: STOP on the live site, and the Codespace opens COCO Lab by itself (2026-12-19/20)
+
+**#115 deployed.** Main 5b600552: push CI green, deploy run 50653483109 (Deploy site success), live smoke 50659332707
+success, live build `2a47da9d…`. `tools/v8/stop_live_check.mjs` against the live site (Chromium, phone landscape, real
+CDP touches, MODEL Play), in `data/stop-live/stop_live_check.json`. STOP latched 150, 94.6 and 143.6 ms after the finger's
+pointerdown. A 300 ms hold and lift did not release. During a 1500 ms hold it stayed latched and said LET GO at 900 ms,
+then released on the lift.
+
+**Auto-open (#116, branch `v8/auto-open`).** `coco-codespace` opens the link (name plus code in the #fragment) through
+VS Code's browser helper. VS Code shows a one-click prompt, "Do you want Code to open the external website?" with Open.
+One real Codespace, 2026-12-20, in `data/auto-open/timeline.json`:
+- The PLAY tab waited from 18:04:16.6. The Codespace was Available at 18:07:16 (2 min 47 s).
+- **The postAttach run did not open anything.** The Codespace came from main's prebuild, whose image carries main's
+  `/usr/local/bin/coco-codespace`, not the branch's. A devcontainer change can't be tested from a branch on a
+  main-only prebuild.
+- The branch's script, run in the VS Code terminal, raised the prompt. Open was clicked at 18:10:22, the new tab handed
+  the code over and dropped it from its address, and **the waiting tab was LIVE at 18:10:26.1: 3.3 s after Open.**
+- PLAY → LIVE in this run was 369.5 s, but that includes about 2 min of diagnosis. **A clean PLAY → LIVE with the
+  auto-open at postAttach is not measured**: it needs main's prebuild to carry the new script.
+- Hardened after the test: the helper runs in the background (it waits for the visitor's answer), falls back to the
+  newest `/tmp/vscode-ipc-*.sock` when the environment lacks `VSCODE_IPC_HOOK_CLI` (3 sockets were present), and logs
+  exit status only to `$LOGS/auto_open.log`, never the code.
+- Codespace deleted 18:11:59, total 0.

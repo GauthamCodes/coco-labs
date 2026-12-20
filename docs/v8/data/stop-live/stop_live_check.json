@@ -1,0 +1,27 @@
+{
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "browser": "156.0.8078.4",
+ "started_utc": "2026-12-20T17:52:24.103Z",
+ "engage_ms": [
+  150,
+  94.6,
+  143.6
+ ],
+ "errors": [],
+ "build": "2a47da9d0a4a276c1491eaaaeadceecf230a2379501bcbf9319ec277d68a1495",
+ "short_hold_300ms_released": false,
+ "during_hold_900ms": {
+  "latched": true,
+  "label": "LET GO"
+ },
+ "after_lift_1500ms_released": true,
+ "checks": {
+  "engages_at_once": true,
+  "short_hold_does_not_release": true,
+  "stays_latched_while_held": true,
+  "says_let_go_after_600ms": true,
+  "releases_on_lift": true,
+  "no_page_errors": true
+ },
+ "pass": true
+}
