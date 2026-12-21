@@ -469,3 +469,21 @@ no abort covered only its second commit. In `data/round-gate-leg3/` (every unexp
 - #117 can't cause it: the round gate runs the image with `docker run`, never the postAttach script that #117 changes.
 - Next step taken: the round gate now keeps `nav.log` and `arbiter.log` (by name; `/tmp/coco` also holds the code),
   so the next occurrence names the check. No Nav2 parameter is changed on a hypothesis.
+
+**Cause found (51c4124b's round gates, the first to keep Nav2's log; all 10 passed).** In every gate, Nav2's collision
+monitor stopped the robot again and again: "Robot to stop due to invalid source", 123 times in gate 8. Its `/scan`
+source has `source_timeout: 0.2` s. The `rates` speed change baked into the Codespace image on 2026-12-18 (38eafce2)
+runs the LiDAR at 5 Hz, one scan every 0.2 s, so any delivery latency makes the newest scan older than the timeout.
+Ages of 0.224–0.304 s were logged.
+
+In gates 8 and 9 those stops, during leg 3's slow final approach and turn, made the controller report
+"Failed to make progress" (0.1 m in 10 s). The behaviour tree cleared the costmap, retried and succeeded both times
+(logs in `data/round-gate-leg3/nav_logs_51c4124b/`). When the retry fails too, the goal is aborted.
+
+Timing fits: leg-3 aborts were **0 in 184 rounds before 38eafce2, 3 in 70 after** (plus the 2026-12-18 one, also
+after). If the rounds were alike, the chance of all of them falling after is about 2 %.
+
+**Not changed: Gautham's decision.** Raising the scan `source_timeout` (0.2 → 0.5 s) keeps the speed-up but lets the
+monitor act on data up to 0.5 s old (15 cm at 0.3 m/s). Restoring the LiDAR to 10 Hz keeps the 0.2 s guard but gives
+up part of the measured speed-up (driving 0.47–0.53 → 0.67–0.70 of real time came from LiDAR plus costmap rates
+together). Visitors' LIVE driving sees the same stops.

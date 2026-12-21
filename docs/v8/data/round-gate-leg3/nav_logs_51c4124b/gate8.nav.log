@@ -1,0 +1,754 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-21-14-17-28-309178-64ad61b64636-480
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [component_container_isolated-1]: process started with pid [518]
+[INFO] [cmd_vel_relay-2]: process started with pid [519]
+[component_container_isolated-1] [INFO] [1797862649.059147981] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libmap_server_core.so
+[component_container_isolated-1] [INFO] [1797862649.080332176] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::CostmapFilterInfoServer>
+[component_container_isolated-1] [INFO] [1797862649.080371304] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapSaver>
+[component_container_isolated-1] [INFO] [1797862649.080376171] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[component_container_isolated-1] [INFO] [1797862649.080380097] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[component_container_isolated-1] [INFO] [1797862649.095165882] [map_server]: 
+[component_container_isolated-1] 	map_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.095217830] [map_server]: Creating
+[component_container_isolated-1] [INFO] [1797862649.095652757] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libamcl_core.so
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/map_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.102671408] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_amcl::AmclNode>
+[component_container_isolated-1] [INFO] [1797862649.102699861] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_amcl::AmclNode>
+[component_container_isolated-1] [INFO] [1797862649.118312658] [amcl]: 
+[component_container_isolated-1] 	amcl lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.118831982] [amcl]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/amcl' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.170875134] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libnav2_lifecycle_manager_core.so
+[component_container_isolated-1] [INFO] [1797862649.171802196] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1797862649.171818079] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1797862649.180399136] [lifecycle_manager_localization]: Creating
+[component_container_isolated-1] [INFO] [1797862649.185541744] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_localization' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.187800456] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.187834898] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.187959203] [map_server]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.188017720] [map_io]: Loading yaml file: /opt/coco/levels/gen/coco_depot_v1/nav2/coco_depot_v1.yaml
+[component_container_isolated-1] [INFO] [1797862649.188248173] [map_io]: resolution: 0.05
+[component_container_isolated-1] [INFO] [1797862649.188262494] [map_io]: origin[0]: -0.5
+[component_container_isolated-1] [INFO] [1797862649.188266110] [map_io]: origin[1]: -0.5
+[component_container_isolated-1] [INFO] [1797862649.188270576] [map_io]: origin[2]: 0
+[component_container_isolated-1] [INFO] [1797862649.188274112] [map_io]: free_thresh: 0.196
+[component_container_isolated-1] [INFO] [1797862649.188277667] [map_io]: occupied_thresh: 0.65
+[component_container_isolated-1] [INFO] [1797862649.188283355] [map_io]: mode: trinary
+[component_container_isolated-1] [INFO] [1797862649.188287281] [map_io]: negate: 0
+[component_container_isolated-1] [INFO] [1797862649.188487780] [map_io]: Loading image_file: /opt/coco/levels/gen/coco_depot_v1/nav2/coco_depot_v1.pgm
+[component_container_isolated-1] [INFO] [1797862649.199103868] [map_io]: Read map /opt/coco/levels/gen/coco_depot_v1/nav2/coco_depot_v1.pgm: 980 X 660 map @ 0.05 m/cell
+[component_container_isolated-1] [INFO] [1797862649.203884006] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.203984035] [amcl]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.204068460] [amcl]: initTransforms
+[component_container_isolated-1] [INFO] [1797862649.209402953] [amcl]: initPubSub
+[component_container_isolated-1] [INFO] [1797862649.210863607] [amcl]: Subscribed to map topic.
+[component_container_isolated-1] [INFO] [1797862649.212972868] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.213061962] [map_server]: Activating
+[component_container_isolated-1] [INFO] [1797862649.213568616] [map_server]: Creating bond (map_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862649.214637388] [amcl]: Received a 980 X 660 map @ 0.050 m/pix
+[component_container_isolated-1] [INFO] [1797862649.267468502] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libcontroller_server_core.so
+[component_container_isolated-1] [INFO] [1797862649.270560346] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_controller::ControllerServer>
+[component_container_isolated-1] [INFO] [1797862649.270584021] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_controller::ControllerServer>
+[component_container_isolated-1] [INFO] [1797862649.280093282] [controller_server]: 
+[component_container_isolated-1] 	controller_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.285276209] [controller_server]: Creating controller server
+[component_container_isolated-1] [INFO] [1797862649.296537488] [local_costmap.local_costmap]: 
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/controller_server' in container '/nav2_container'
+[component_container_isolated-1] 	local_costmap lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.297211702] [local_costmap.local_costmap]: Creating Costmap
+[component_container_isolated-1] [INFO] [1797862649.301368251] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libsmoother_server_core.so
+[component_container_isolated-1] [INFO] [1797862649.303448989] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_smoother::SmootherServer>
+[component_container_isolated-1] [INFO] [1797862649.303465844] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_smoother::SmootherServer>
+[component_container_isolated-1] [INFO] [1797862649.311279488] [smoother_server]: 
+[component_container_isolated-1] 	smoother_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.313175991] [smoother_server]: Creating smoother server
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/smoother_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.315084595] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libplanner_server_core.so
+[component_container_isolated-1] [INFO] [1797862649.315875032] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_planner::PlannerServer>
+[component_container_isolated-1] [INFO] [1797862649.315905076] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_planner::PlannerServer>
+[component_container_isolated-1] [INFO] [1797862649.317985122] [lifecycle_manager_localization]: Server map_server connected with bond.
+[component_container_isolated-1] [INFO] [1797862649.318006244] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.318166133] [amcl]: Activating
+[component_container_isolated-1] [INFO] [1797862649.318189668] [amcl]: initialPoseReceived
+[component_container_isolated-1] [INFO] [1797862649.318315706] [amcl]: Setting pose (9.968000): 23.000 6.000 0.000
+[component_container_isolated-1] [INFO] [1797862649.318656143] [amcl]: Creating bond (amcl) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862649.370303967] [planner_server]: 
+[component_container_isolated-1] 	planner_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.371960033] [planner_server]: Creating
+[component_container_isolated-1] [INFO] [1797862649.380678974] [global_costmap.global_costmap]: 
+[component_container_isolated-1] 	global_costmap lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.381512315] [global_costmap.global_costmap]: Creating Costmap
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/planner_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.385786429] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libroute_server_core.so
+[component_container_isolated-1] [INFO] [1797862649.387269217] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_route::RouteServer>
+[component_container_isolated-1] [INFO] [1797862649.387286883] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_route::RouteServer>
+[component_container_isolated-1] [INFO] [1797862649.397429327] [route_server]: 
+[component_container_isolated-1] 	route_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/route_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.399332240] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libbehavior_server_core.so
+[component_container_isolated-1] [INFO] [1797862649.400523875] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<behavior_server::BehaviorServer>
+[component_container_isolated-1] [INFO] [1797862649.400587839] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<behavior_server::BehaviorServer>
+[cmd_vel_relay-2] [INFO] [1797862649.404909354] [cmd_vel_relay]: Relaying /cmd_vel -> /cmd_vel_gated
+[component_container_isolated-1] [INFO] [1797862649.411234372] [behavior_server]: 
+[component_container_isolated-1] 	behavior_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/behavior_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.415417481] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libbt_navigator_core.so
+[component_container_isolated-1] [INFO] [1797862649.419105572] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_bt_navigator::BtNavigator>
+[component_container_isolated-1] [INFO] [1797862649.419129328] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_bt_navigator::BtNavigator>
+[component_container_isolated-1] [INFO] [1797862649.467115169] [lifecycle_manager_localization]: Server amcl connected with bond.
+[component_container_isolated-1] [INFO] [1797862649.467256720] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.467268297] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.474276923] [bt_navigator]: 
+[component_container_isolated-1] 	bt_navigator lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.476390671] [bt_navigator]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/bt_navigator' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.479113965] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libwaypoint_follower_core.so
+[component_container_isolated-1] [INFO] [1797862649.480430546] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_waypoint_follower::WaypointFollower>
+[component_container_isolated-1] [INFO] [1797862649.480450285] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_waypoint_follower::WaypointFollower>
+[component_container_isolated-1] [INFO] [1797862649.487833098] [amcl]: createLaserObject
+[component_container_isolated-1] [INFO] [1797862649.491510013] [waypoint_follower]: 
+[component_container_isolated-1] 	waypoint_follower lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.492127252] [waypoint_follower]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/waypoint_follower' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.496726951] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libvelocity_smoother_core.so
+[component_container_isolated-1] [INFO] [1797862649.497672940] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_velocity_smoother::VelocitySmoother>
+[component_container_isolated-1] [INFO] [1797862649.497689154] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_velocity_smoother::VelocitySmoother>
+[component_container_isolated-1] [INFO] [1797862649.506097735] [velocity_smoother]: 
+[component_container_isolated-1] 	velocity_smoother lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/velocity_smoother' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.507766585] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libcollision_monitor_core.so
+[component_container_isolated-1] [INFO] [1797862649.510991647] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_collision_monitor::CollisionMonitor>
+[component_container_isolated-1] [INFO] [1797862649.511010015] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_collision_monitor::CollisionMonitor>
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/collision_monitor' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.521216012] [collision_monitor]: 
+[component_container_isolated-1] 	collision_monitor lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.567421001] [nav2_container]: Load Library: /opt/ros/jazzy/lib/libopennav_docking_core.so
+[component_container_isolated-1] [INFO] [1797862649.569619655] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<opennav_docking::DockingServer>
+[component_container_isolated-1] [INFO] [1797862649.569637262] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<opennav_docking::DockingServer>
+[component_container_isolated-1] [INFO] [1797862649.578809038] [docking_server]: 
+[component_container_isolated-1] 	docking_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1797862649.578840485] [docking_server]: Creating docking_server
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/docking_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.582721624] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1797862649.582735735] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1797862649.591449140] [lifecycle_manager_navigation]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_navigation' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1797862649.593551760] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.602142676] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.602170638] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.602317376] [controller_server]: Configuring controller interface
+[component_container_isolated-1] [INFO] [1797862649.602336505] [controller_server]: getting progress checker plugins..
+[component_container_isolated-1] [INFO] [1797862649.602507099] [controller_server]: getting goal checker plugins..
+[component_container_isolated-1] [INFO] [1797862649.602664473] [controller_server]: Controller frequency set to 10.0000Hz
+[component_container_isolated-1] [INFO] [1797862649.602699465] [local_costmap.local_costmap]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.605830658] [local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797862649.611301604] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797862649.665922461] [local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797862649.665940398] [local_costmap.local_costmap]: Using plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797862649.670077273] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797862649.678068472] [local_costmap.local_costmap]: Initialized plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797862649.678085367] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797862649.679928211] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797862649.691844905] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[component_container_isolated-1] [INFO] [1797862649.692689828] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[component_container_isolated-1] [INFO] [1797862649.694138165] [controller_server]: Created goal checker : goal_checker of type nav2_controller::SimpleGoalChecker
+[component_container_isolated-1] [INFO] [1797862649.695304936] [controller_server]: Controller Server has goal_checker  goal checkers available.
+[component_container_isolated-1] [INFO] [1797862649.696071578] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[component_container_isolated-1] [INFO] [1797862649.702113805] [controller_server]: Controller Server has FollowPath  controllers available.
+[component_container_isolated-1] [INFO] [1797862649.705559956] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.705797569] [smoother_server]: Configuring smoother server
+[component_container_isolated-1] [INFO] [1797862649.710058335] [smoother_server]: Created smoother : simple_smoother of type nav2_smoother::SimpleSmoother
+[component_container_isolated-1] [INFO] [1797862649.711611456] [smoother_server]: Smoother Server has simple_smoother  smoothers available.
+[component_container_isolated-1] [INFO] [1797862649.715328251] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.715400408] [planner_server]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.715418716] [global_costmap.global_costmap]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.720131053] [global_costmap.global_costmap]: Using plugin "static_layer"
+[component_container_isolated-1] [INFO] [1797862649.720740300] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[component_container_isolated-1] [INFO] [1797862649.721011383] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[component_container_isolated-1] [INFO] [1797862649.721332191] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797862649.721759087] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797862649.766885731] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1797862649.766911910] [global_costmap.global_costmap]: Using plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797862649.768253217] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1797862649.774136633] [global_costmap.global_costmap]: Initialized plugin "voxel_layer"
+[component_container_isolated-1] [INFO] [1797862649.774152737] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797862649.775288669] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1797862649.786682955] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 980 X 660 at 0.050000 m/pix
+[component_container_isolated-1] [INFO] [1797862649.791817314] [planner_server]: Created global planner plugin GridBased of type nav2_smac_planner::SmacPlanner2D
+[component_container_isolated-1] [INFO] [1797862649.791880919] [planner_server]: Configuring GridBased of type SmacPlanner2D
+[component_container_isolated-1] [INFO] [1797862649.794833145] [planner_server]: Configured plugin GridBased of type SmacPlanner2D with tolerance 0.25, maximum iterations 1000000, max on approach iterations 1000, and not allowing unknown traversal.
+[component_container_isolated-1] [INFO] [1797862649.795578885] [planner_server]: Created global planner plugin NavFn of type nav2_navfn_planner::NavfnPlanner
+[component_container_isolated-1] [INFO] [1797862649.795600938] [planner_server]: Configuring plugin NavFn of type NavfnPlanner
+[component_container_isolated-1] [INFO] [1797862649.796347299] [planner_server]: Planner Server has GridBased NavFn  planners available.
+[component_container_isolated-1] [INFO] [1797862649.802871795] [lifecycle_manager_navigation]: [34m[1mConfiguring route_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.802995129] [route_server]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.814329705] [route_server]: Created GraphFileLoader GeoJsonGraphFileLoader of type nav2_route::GeoJsonGraphFileLoader
+[component_container_isolated-1] [INFO] [1797862649.814350606] [route_server]: Configuring geojson graph file loader
+[component_container_isolated-1] [INFO] [1797862649.814358758] [route_server]: No graph file provided to load yet.
+[component_container_isolated-1] [INFO] [1797862649.819050454] [route_server]: Created edge cost function plugin DistanceScorer of type nav2_route::DistanceScorer
+[component_container_isolated-1] [INFO] [1797862649.819068481] [route_server]: Configuring distance scorer.
+[component_container_isolated-1] [INFO] [1797862649.819562727] [route_server]: Created edge cost function plugin DynamicEdgesScorer of type nav2_route::DynamicEdgesScorer
+[component_container_isolated-1] [INFO] [1797862649.819573513] [route_server]: Configuring adjust edges scorer.
+[component_container_isolated-1] [INFO] [1797862649.868041082] [route_server]: Created route operation AdjustSpeedLimit of type nav2_route::AdjustSpeedLimit
+[component_container_isolated-1] [INFO] [1797862649.868059319] [route_server]: Configuring Adjust speed limit operation.
+[component_container_isolated-1] [INFO] [1797862649.868788636] [route_server]: Created route operation ReroutingService of type nav2_route::ReroutingService
+[component_container_isolated-1] [INFO] [1797862649.868803989] [route_server]: Configuring Rerouting service operation.
+[component_container_isolated-1] [INFO] [1797862649.870622997] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.870750788] [behavior_server]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.873610605] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
+[component_container_isolated-1] [INFO] [1797862649.874640989] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
+[component_container_isolated-1] [INFO] [1797862649.875752544] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors::DriveOnHeading
+[component_container_isolated-1] [INFO] [1797862649.876531966] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
+[component_container_isolated-1] [INFO] [1797862649.877219450] [behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors::AssistedTeleop
+[component_container_isolated-1] [INFO] [1797862649.879276492] [behavior_server]: Configuring spin
+[component_container_isolated-1] [INFO] [1797862649.882884644] [behavior_server]: Configuring backup
+[component_container_isolated-1] [INFO] [1797862649.885187343] [behavior_server]: Configuring drive_on_heading
+[component_container_isolated-1] [INFO] [1797862649.888742517] [behavior_server]: Configuring wait
+[component_container_isolated-1] [INFO] [1797862649.893184471] [behavior_server]: Configuring assisted_teleop
+[component_container_isolated-1] [INFO] [1797862649.896304938] [lifecycle_manager_navigation]: [34m[1mConfiguring velocity_smoother[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.896443754] [velocity_smoother]: Configuring velocity smoother
+[component_container_isolated-1] [INFO] [1797862649.906082676] [lifecycle_manager_navigation]: [34m[1mConfiguring collision_monitor[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.906186010] [collision_monitor]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.914276297] [collision_monitor]: [scan]: Creating Scan
+[component_container_isolated-1] [INFO] [1797862649.915678025] [collision_monitor]: [PolygonStop]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797862649.915847117] [collision_monitor]: [PolygonStop]: Creating Circle
+[component_container_isolated-1] [INFO] [1797862649.918869978] [collision_monitor]: [PolygonSlow]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797862649.923835270] [collision_monitor]: [PolygonLimit]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797862649.925606958] [collision_monitor]: [FootprintApproach]: Creating Polygon
+[component_container_isolated-1] [INFO] [1797862649.925727197] [collision_monitor]: [FootprintApproach]: Polygon points are not defined. Using dynamic subscription instead.
+[component_container_isolated-1] [INFO] [1797862649.967062736] [collision_monitor]: [FootprintApproach]: Making footprint subscriber on /local_costmap/published_footprint topic
+[component_container_isolated-1] [INFO] [1797862649.969106680] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[component_container_isolated-1] [INFO] [1797862649.969333387] [bt_navigator]: Configuring
+[component_container_isolated-1] [INFO] [1797862649.971831277] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[component_container_isolated-1] [WARN] [1797862649.974586970] [bt_navigator]: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
+[component_container_isolated-1] Make sure these match your BT and there are not other sources of error codes youreported to your application
+[component_container_isolated-1] [INFO] [1797862650.017491545] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+[component_container_isolated-1] [INFO] [1797862650.036162368] [lifecycle_manager_navigation]: [34m[1mConfiguring waypoint_follower[0m[0m
+[component_container_isolated-1] [INFO] [1797862650.036291800] [waypoint_follower]: Configuring
+[component_container_isolated-1] [INFO] [1797862650.075776943] [waypoint_follower]: Created waypoint_task_executor : wait_at_waypoint of type nav2_waypoint_follower::WaitAtWaypoint
+[component_container_isolated-1] [INFO] [1797862650.077293232] [lifecycle_manager_navigation]: [34m[1mConfiguring docking_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862650.077415703] [docking_server]: Configuring docking_server
+[component_container_isolated-1] [INFO] [1797862650.077450735] [docking_server]: Controller frequency set to 50.0000Hz
+[component_container_isolated-1] [INFO] [1797862650.092813081] [docking_server]: Created charging dock plugin nova_carter_dock of type opennav_docking::SimpleChargingDock
+[component_container_isolated-1] [INFO] [1797862650.100639224] [docking_server]: Loading docks from parameter file.
+[component_container_isolated-1] [INFO] [1797862650.104506643] [docking_server]: Docking Server has 1 dock types and 3 dock instances available.
+[component_container_isolated-1] [INFO] [1797862650.106097933] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862650.106291110] [controller_server]: Activating
+[component_container_isolated-1] [INFO] [1797862650.106317540] [local_costmap.local_costmap]: Activating
+[component_container_isolated-1] [INFO] [1797862650.106328165] [local_costmap.local_costmap]: Checking transform
+[component_container_isolated-1] [INFO] [1797862650.106441394] [local_costmap.local_costmap]: start
+[component_container_isolated-1] [INFO] [1797862650.657018824] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[component_container_isolated-1] [INFO] [1797862650.657062539] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862650.760172832] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[component_container_isolated-1] [INFO] [1797862650.760223517] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862650.760459319] [smoother_server]: Activating
+[component_container_isolated-1] [INFO] [1797862650.760499629] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862650.862770571] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[component_container_isolated-1] [INFO] [1797862650.862798683] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862650.862966272] [planner_server]: Activating
+[component_container_isolated-1] [INFO] [1797862650.862999672] [global_costmap.global_costmap]: Activating
+[component_container_isolated-1] [INFO] [1797862650.863007343] [global_costmap.global_costmap]: Checking transform
+[component_container_isolated-1] [INFO] [1797862650.863094764] [global_costmap.global_costmap]: start
+[component_container_isolated-1] [INFO] [1797862651.914309980] [planner_server]: Activating plugin NavFn of type NavfnPlanner
+[component_container_isolated-1] [INFO] [1797862651.914359453] [planner_server]: Activating plugin GridBased of type SmacPlanner2D
+[component_container_isolated-1] [INFO] [1797862651.914887500] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.018084039] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.018119843] [lifecycle_manager_navigation]: [34m[1mActivating route_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.018302805] [route_server]: Activating
+[component_container_isolated-1] [INFO] [1797862652.018357978] [route_server]: Creating bond (route_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.120679087] [lifecycle_manager_navigation]: Server route_server connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.120778695] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.121083709] [behavior_server]: Activating
+[component_container_isolated-1] [INFO] [1797862652.121103418] [behavior_server]: Activating spin
+[component_container_isolated-1] [INFO] [1797862652.121127564] [behavior_server]: Activating backup
+[component_container_isolated-1] [INFO] [1797862652.121136758] [behavior_server]: Activating drive_on_heading
+[component_container_isolated-1] [INFO] [1797862652.121145992] [behavior_server]: Activating wait
+[component_container_isolated-1] [INFO] [1797862652.121154695] [behavior_server]: Activating assisted_teleop
+[component_container_isolated-1] [INFO] [1797862652.121167744] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.223576645] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.223604416] [lifecycle_manager_navigation]: [34m[1mActivating velocity_smoother[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.224333952] [velocity_smoother]: Activating
+[component_container_isolated-1] [INFO] [1797862652.224396285] [velocity_smoother]: Creating bond (velocity_smoother) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.326807118] [lifecycle_manager_navigation]: Server velocity_smoother connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.326852486] [lifecycle_manager_navigation]: [34m[1mActivating collision_monitor[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.327097170] [collision_monitor]: Activating
+[component_container_isolated-1] [INFO] [1797862652.327164340] [collision_monitor]: Creating bond (collision_monitor) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.430060616] [lifecycle_manager_navigation]: Server collision_monitor connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.430094567] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.430229808] [bt_navigator]: Activating
+[component_container_isolated-1] [INFO] [1797862652.464799918] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.567378200] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.567417980] [lifecycle_manager_navigation]: [34m[1mActivating waypoint_follower[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.567686449] [waypoint_follower]: Activating
+[component_container_isolated-1] [INFO] [1797862652.568117962] [waypoint_follower]: Creating bond (waypoint_follower) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.670820884] [lifecycle_manager_navigation]: Server waypoint_follower connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.670848085] [lifecycle_manager_navigation]: [34m[1mActivating docking_server[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.670995971] [docking_server]: Activating docking_server
+[component_container_isolated-1] [INFO] [1797862652.677192981] [docking_server]: Creating bond (docking_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1797862652.779068711] [lifecycle_manager_navigation]: Server docking_server connected with bond.
+[component_container_isolated-1] [INFO] [1797862652.779102852] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[component_container_isolated-1] [INFO] [1797862652.779110113] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[component_container_isolated-1] [INFO] [1797862666.914706012] [amcl]: Requesting no-motion update
+[component_container_isolated-1] [INFO] [1797862677.253481214] [bt_navigator]: Begin navigating from current location (23.00, 6.00) to (24.20, 6.00)
+[component_container_isolated-1] [INFO] [1797862677.264011560] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [WARN] [1797862677.264052381] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+[component_container_isolated-1] [WARN] [1797862677.264062305] [controller_server]: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+[component_container_isolated-1] [INFO] [1797862678.364149054] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797862679.364149003] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797862680.364148220] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797862681.064180843] [controller_server]: Reached the goal!
+[component_container_isolated-1] [INFO] [1797862681.093728690] [bt_navigator]: Goal succeeded
+[component_container_isolated-1] [WARN] [1797862681.924493337] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862681.924573456] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862681.984916179] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862682.316202351] [bt_navigator]: Begin navigating from current location (23.96, 6.00) to (24.20, 7.00)
+[component_container_isolated-1] [INFO] [1797862682.336676036] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [WARN] [1797862682.924468748] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862682.924506124] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862682.985037573] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862683.124470037] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862683.124535436] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862683.185086159] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862683.324478253] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862683.324521708] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862683.384924462] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862683.436789760] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862683.524474121] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862683.524516854] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862683.584831215] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862683.724472227] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862683.724510184] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862683.784843818] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862683.924472040] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862683.924525019] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862683.985071181] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862684.124452700] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862684.124504878] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862684.184801480] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862684.324470000] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862684.324508076] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862684.384845119] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862684.436794721] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862684.524474740] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862684.524515200] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862684.584836490] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862684.724470928] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862684.724514283] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862684.784842669] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862684.924481513] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862684.924661366] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862684.984840179] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862685.324529943] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862685.324573438] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862685.384951192] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862685.436790675] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862685.524481685] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862685.524525811] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862685.584824447] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862685.724476932] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862685.724513126] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862685.784841506] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862685.924465690] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862685.924548483] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862685.984839422] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862686.124470601] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862686.124516249] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862686.185180360] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862686.524480302] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862686.524528554] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862686.536793501] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797862686.584845658] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862687.124619693] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862687.124665451] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862687.185145492] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862687.536792619] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862687.924476835] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862687.924515993] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862687.985821902] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862688.124479523] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862688.125063363] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862688.184854413] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862688.324469342] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862688.324506598] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862688.384869925] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862688.524481685] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862688.524526461] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862688.536790916] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797862688.584827451] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862688.724477346] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862688.724521342] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862688.784854264] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862688.924467832] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862688.924509805] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862688.984853658] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862689.124518481] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862689.124563719] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862689.184862956] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862689.324471045] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862689.324514279] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862689.384911682] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862689.524468575] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862689.524510117] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862689.536794266] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1797862689.536885893] [controller_server]: Reached the goal!
+[component_container_isolated-1] [INFO] [1797862689.576418998] [bt_navigator]: Goal succeeded
+[component_container_isolated-1] [INFO] [1797862689.584902337] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862689.724477311] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862689.724525463] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862689.784959802] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862689.924499649] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862689.924549603] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862689.985071106] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862690.124477329] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862690.124930104] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862690.184880872] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862690.677935150] [bt_navigator]: Begin navigating from current location (24.18, 6.76) to (23.00, 6.00)
+[component_container_isolated-1] [INFO] [1797862690.698414965] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [WARN] [1797862691.524884569] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862691.524937278] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862691.584915757] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862691.724474091] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862691.724521662] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862691.785418555] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862691.798556153] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862691.924793044] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862691.924829809] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862691.984932013] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862692.124445202] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862692.124488386] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862692.184874943] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862692.324467891] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862692.324504626] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862692.384902434] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862692.524472544] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862692.524519413] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862692.584946080] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862692.724467973] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862692.724509004] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862692.784837133] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862692.798559249] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862692.924478314] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862692.924521528] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862692.984949906] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862693.524471410] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862693.524510188] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862693.584932097] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862693.724466659] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862693.724508321] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862693.784937445] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862693.798523770] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862693.924471937] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862693.924509022] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862693.985039538] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862694.124477476] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862694.124524556] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862694.185208019] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862694.324478503] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862694.324520886] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862694.385182016] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862694.524465499] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862694.524507822] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862694.585000186] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862694.724489590] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862694.724532464] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862694.784954914] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862694.898550515] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862694.924465821] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862694.924501534] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862694.985449787] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862695.124477204] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862695.124521289] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862695.184989047] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862695.324475005] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862695.324517999] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862695.385067138] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862695.524473704] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862695.524519222] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862695.585206141] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862695.724481992] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862695.724578125] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862695.784989965] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862695.898546807] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862695.924474892] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862695.924514761] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862695.985078582] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862696.124479419] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862696.124525418] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862696.184978880] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862696.324481469] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862696.324524873] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862696.377056567] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862696.524471308] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862696.524520191] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862696.584920118] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862696.724492857] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862696.724534128] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862696.785189284] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862696.898532019] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862696.924474395] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862696.924515186] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862696.984996674] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862697.124470569] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862697.124510418] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862697.184933604] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862697.324487044] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862697.324564720] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862697.385095992] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862697.524484686] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862697.524525276] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862697.584977621] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862697.724479450] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862697.724527401] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862697.785102302] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862697.924467547] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862697.924507637] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862697.984975159] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862697.998556150] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862698.124484332] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862698.124530561] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862698.185036877] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862698.324466422] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862698.324507563] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862698.385169916] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862698.524475877] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862698.524517599] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862698.584972291] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862698.724456187] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862698.724496237] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862698.785010029] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862698.924484525] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862698.924527800] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862698.985632757] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862698.998581697] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862699.124496669] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862699.124542718] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862699.184985328] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862699.324482024] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862699.324529955] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862699.385693598] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862699.524476420] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862699.524524411] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862699.585006370] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862699.724473126] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862699.724514318] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862699.785086736] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862699.924475010] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862699.924521199] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862699.985208362] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862699.998562572] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862700.124535366] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862700.124577178] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862700.184996850] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862700.324921023] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862700.324964998] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862700.385059375] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862700.524484786] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862700.524540579] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862700.585013569] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862700.724466756] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862700.724557150] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862700.785040436] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862700.924474169] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862700.924514860] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862700.985060468] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862700.998567242] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862701.124538492] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862701.124580895] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862701.185014522] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862701.324481574] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862701.324526621] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862701.384959592] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862701.524491391] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862701.524540845] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862701.584943184] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862702.098549718] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862702.124482594] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862702.124531307] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862702.184914854] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862702.324478637] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862702.324524655] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862702.384924906] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862702.524941423] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862702.524983756] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862702.584933016] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862702.724475385] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862702.724563006] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862702.784920265] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862702.924478548] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862702.924518668] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862702.984911869] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862703.098545593] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862703.124479652] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862703.124522475] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862703.184915887] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862703.324478256] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862703.324526348] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862703.384934357] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862703.524480077] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862703.524521288] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862703.585432412] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862703.724476318] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862703.724525501] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862703.785228800] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862703.925123240] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862703.925168707] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862703.984886993] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862704.098545530] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862704.124466729] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862704.124503564] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862704.184943259] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862704.324472074] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862704.324512824] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862704.385336844] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862704.524481940] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862704.524521680] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862704.585069357] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862704.724473220] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862704.724509494] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862704.785348039] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862704.924475836] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862704.924517748] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862704.984914475] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862705.098551203] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862705.124478482] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862705.124524991] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862705.185281485] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862705.324466797] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862705.324509520] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862705.384916523] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862705.924473143] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862705.924517148] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862705.985021366] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862706.125052478] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862706.125140059] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862706.184942731] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862706.198559353] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862706.324481660] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862706.324633727] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862706.385012201] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862706.524848088] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.224000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862706.524898093] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [WARN] [1797862706.576218909] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.272000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862706.626353823] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.320000 seconds. Ignoring the source.
+[component_container_isolated-1] [INFO] [1797862706.705620216] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862706.776133119] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862706.776205837] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [WARN] [1797862706.824690031] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.280000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862706.874497913] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.304000 seconds. Ignoring the source.
+[component_container_isolated-1] [INFO] [1797862706.935550347] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862706.974545820] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862706.974585910] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [WARN] [1797862707.025228576] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.256000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862707.074583382] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.280000 seconds. Ignoring the source.
+[component_container_isolated-1] [INFO] [1797862707.137101250] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862707.198726183] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862707.224475381] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862707.224516071] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862707.274915239] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862707.424476625] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862707.424566439] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862707.485289226] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862708.198556801] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862709.024490561] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862709.024535818] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862709.085251730] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862709.224514761] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862709.224560770] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862709.274975007] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862709.298550531] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [ERROR] [1797862709.398644701] [controller_server]: Failed to make progress
+[component_container_isolated-1] [WARN] [1797862709.398728215] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[component_container_isolated-1] [INFO] [1797862709.416976134] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[component_container_isolated-1] [INFO] [1797862709.417536394] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [WARN] [1797862709.607730047] [controller_server]: Control loop missed its desired rate of 10.0000 Hz. Current loop rate is 5.2083 Hz.
+[component_container_isolated-1] [INFO] [1797862710.307847859] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862711.224478983] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862711.224515708] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862711.274814708] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862711.307845771] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862711.424482307] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862711.424528196] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862711.485175831] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862712.007871917] [controller_server]: Reached the goal!
+[component_container_isolated-1] [INFO] [1797862712.036902617] [bt_navigator]: Goal succeeded
+[component_container_isolated-1] [INFO] [1797862713.266058052] [bt_navigator]: Begin navigating from current location (23.25, 5.95) to (24.20, 7.00)
+[component_container_isolated-1] [INFO] [1797862713.286597200] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [INFO] [1797862714.386724074] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862715.024476371] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862715.024520927] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862715.085038488] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862715.224486885] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862715.224530871] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862715.274764394] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862715.386722847] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862715.424473805] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862715.424518241] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862715.485066779] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862716.024482068] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862716.024530210] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862716.074865133] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862716.224476355] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862716.224523946] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862716.285094526] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862716.386721733] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862716.424472266] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862716.424517874] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862716.474755977] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862716.624476599] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862716.624525692] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862716.685002822] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862717.024488029] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862717.024530413] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862717.085937604] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862717.424491398] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862717.424536696] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862717.485039814] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862717.486729563] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862717.824486865] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862717.824530430] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862717.885259337] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862718.486728172] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862719.024476237] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862719.024522736] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862719.084916667] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [WARN] [1797862719.424470987] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862719.424514001] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862719.484982037] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862719.486724854] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [WARN] [1797862719.624909306] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862719.624954874] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862719.674790463] [collision_monitor]: Robot to continue normal operation
+[component_container_isolated-1] [INFO] [1797862720.186753126] [controller_server]: Reached the goal!
+[component_container_isolated-1] [INFO] [1797862720.216278640] [bt_navigator]: Goal succeeded
+[component_container_isolated-1] [WARN] [1797862720.224479876] [collision_monitor]: [scan]: Latest source and current collision monitor node timestamps differ on 0.232000 seconds. Ignoring the source.
+[component_container_isolated-1] [WARN] [1797862720.224518163] [collision_monitor]: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+[component_container_isolated-1] [INFO] [1797862720.285449059] [collision_monitor]: Robot to continue normal operation

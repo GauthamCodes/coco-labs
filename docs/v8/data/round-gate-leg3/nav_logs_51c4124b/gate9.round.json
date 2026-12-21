@@ -1,0 +1,72 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "ws://127.0.0.1:8766/ws",
+ "mode": "round",
+ "started_utc": "2026-12-21T14:18:28.718Z",
+ "telemetry_frames": 259,
+ "legs": [
+  {
+   "round": 1,
+   "leg": 1,
+   "goal": [
+    24.19999999999949,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 4.467,
+   "end_error_m": 0.23652962499043356
+  },
+  {
+   "round": 1,
+   "leg": 2,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 7.562,
+   "end_error_m": 0.19050677658718113
+  },
+  {
+   "round": 1,
+   "leg": 3,
+   "goal": [
+    22.999999999999492,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 26.412,
+   "end_error_m": 0.22363340324362121
+  },
+  {
+   "round": 1,
+   "leg": 4,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 7.559,
+   "end_error_m": 0.23149961211418052
+  }
+ ],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 22.999999999999492,
+  "y": 5.99999999999989,
+  "z": 0,
+  "yaw": 1.0633163706430102e-16
+ },
+ "set_mode": "ack",
+ "legs_total": 4,
+ "legs_succeeded": 4,
+ "pass": true,
+ "seconds": 51.604,
+ "telemetry_hz": 5.02
+}
