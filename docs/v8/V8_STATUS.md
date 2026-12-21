@@ -487,3 +487,9 @@ after). If the rounds were alike, the chance of all of them falling after is abo
 monitor act on data up to 0.5 s old (15 cm at 0.3 m/s). Restoring the LiDAR to 10 Hz keeps the 0.2 s guard but gives
 up part of the measured speed-up (driving 0.47–0.53 → 0.67–0.70 of real time came from LiDAR plus costmap rates
 together). Visitors' LIVE driving sees the same stops.
+
+**#117's `codespace` check on 51c4124b was cancelled, not failed.** Its profile step hung in `ros2 topic hz /amcl_pose`
+(AMCL publishes nothing while the robot stands, and the CLI ignored `timeout 9`'s SIGTERM) until the job's 60-minute
+limit (run 50819703570; every earlier run of this job took about 10 min). `profile_stack.sh` now uses `timeout -k 3 9`.
+The same `timeout` without `-k` remains in `entrypoint.sh`'s startup probes and in `tools/m6`/`tools/g2`; they're not
+changed here because none has hung.
