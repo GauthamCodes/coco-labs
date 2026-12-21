@@ -79,9 +79,11 @@ window 15 >> "$OUT/rtf_teleop.txt"
 wait "$DRIVE"; TELEOP_RC=$?
 wait "$BRIDGE" 2>/dev/null
 
-# 5. topic rates, after the RTF windows (ros2 topic hz costs CPU itself): what each part publishes
+# 5. topic rates, after the RTF windows (ros2 topic hz costs CPU itself): what each part publishes. -k 3: on
+# 2026-12-21 `ros2 topic hz /amcl_pose` (nothing published while the robot stands) ignored timeout's SIGTERM and the
+# job sat until its 60 min limit (run 50819703570); SIGKILL 3 s later ends it
 for t in /clock /scan /imu /tf /odom /diff_drive_controller/odom /amcl_pose /local_costmap/costmap /global_costmap/costmap /clock_lite; do
-  hz=$(docker exec "$C" bash -c ". /opt/ros/jazzy/setup.bash >/dev/null 2>&1; . /opt/coco_ws/install/setup.bash >/dev/null 2>&1; timeout 9 ros2 topic hz --window 400 $t 2>/dev/null" \
+  hz=$(docker exec "$C" bash -c ". /opt/ros/jazzy/setup.bash >/dev/null 2>&1; . /opt/coco_ws/install/setup.bash >/dev/null 2>&1; timeout -k 3 9 ros2 topic hz --window 400 $t 2>/dev/null" \
        | grep -oE 'average rate: [0-9.]+' | tail -1 | grep -oE '[0-9.]+$')
   echo "$t ${hz:-none}"
 done > "$OUT/topic_hz.txt"

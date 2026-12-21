@@ -6,8 +6,14 @@
 # the page shows the stages and plays the browser model meanwhile, and switches to LIVE when the gateway answers.
 # V8 close: it also opens that link in the visitor's own browser (VS Code's browser helper, $BROWSER; VS Code may
 # ask once, "Open"), so nobody copies it from the terminal. COCO_NO_OPEN=1 only prints it.
+# V8 close: GitHub's prebuild rebuilds only when devcontainer.json or the Dockerfile changes, not when this file
+# (copied into the image) does, so the image's copy can be older than the repository's. Run the checked-out copy.
 # Safe to run again.
 set -u
+WS_COPY="${CODESPACE_VSCODE_FOLDER:-/workspaces/coco-labs}/.devcontainer/coco-codespace"
+if [ -z "${COCO_CS_SELF:-}" ] && [ -r "$WS_COPY" ] && ! cmp -s "$0" "$WS_COPY" 2>/dev/null; then
+  COCO_CS_SELF=1 exec bash "$WS_COPY" "$@"
+fi
 LOGS="${COCO_LOG_DIR:-/tmp/coco}"
 SITE="${COCO_SITE:-https://gauthamcodes.github.io/coco-labs/}"
 DOMAIN="${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"

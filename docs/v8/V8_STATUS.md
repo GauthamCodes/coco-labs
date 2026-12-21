@@ -410,3 +410,86 @@ One real Codespace, 2026-12-20, in `data/auto-open/timeline.json`:
   newest `/tmp/vscode-ipc-*.sock` when the environment lacks `VSCODE_IPC_HOOK_CLI` (3 sockets were present), and logs
   exit status only to `$LOGS/auto_open.log`, never the code.
 - Codespace deleted 18:11:59, total 0.
+
+## V8 close: PLAY → LIVE with the auto-open, on main (2026-12-20)
+
+#116 merged as 449c55a6. **No prebuild ran for it.** GitHub's "configuration change" trigger watches only
+`devcontainer.json` and the Dockerfile, not `coco-codespace`, which the Dockerfile copies. I triggered the prebuild by
+hand (run 50671089147, 19:41:35 → 19:57:20 UTC, success); #117 removes the dependence. One real Codespace on main, in
+`data/auto-open-main/timeline.json`. Only the trust and Open clicks were by hand. Seconds after PLAY:
+
+| stage | s |
+|---|---|
+| create request | 13.7 |
+| Available (prebuild) | 41.7 |
+| VS Code opened | 72.7 |
+| trust clicked | 125.7 |
+| VS Code's open prompt appeared by itself (postAttach, link ready in 0 s); Open clicked | 177.7 |
+| new tab handed the code over (stage nav2) | 195.9 |
+| connected | 209.8 |
+| **LIVE · ROS 2 in Gazebo** | **211.8** |
+| Codespace deleted (total 0) | 248.7 |
+
+The operator's own reaction time is included: I polled for each dialog every 5–10 s. Open → LIVE took 34.1 s, while the
+stack was still starting. Estimated 0.127 core-hours (2 cores × queued → deleted); GitHub's billing is the authority.
+The combined test of 2026-12-18 took 233 s with a copied link.
+
+**Watch item (Gautham, 2026-12-21).** The Codespace round gate on #116's first head aborted one Nav2 leg once (gate 5,
+leg 3, the return to start, 0.238 m after 21 s, 3/4 legs succeeded), and passed on rerun. If it happens again in any
+run, investigate it rather than rerun. `nav.log` is not uploaded by that gate, so the first step is to upload it.
+
+**Deploy of #116 (2026-12-20).**
+- Main's push run failed in one job because `apt-get update` got a 403 from packages.microsoft.com, a source GitHub's
+  runner image adds, before any COCO step ran. Its venv job passed after 84 min, against 44–52 min usually.
+- Deploy run 50678631915 at 449c55a6: every job green, Deploy site success. Live build `05b1ff02…`; the new waiting-card
+  text is in `GameApp-BmEBUwbQ.js`. Live smoke 50684411275 success.
+- #117's CI: 17/17 green, including all 10 Codespace round gates; no Nav2 abort.
+
+## The leg-3 Nav2 abort, investigated instead of rerun (2026-12-21)
+
+It recurred on #117: two round gates on its first commit (dab424bf) and one on dbaf75c8. My earlier note that #117 had
+no abort covered only its second commit. In `data/round-gate-leg3/` (every unexpired round-gate artifact, 254 rounds):
+
+| leg | path | turning in place (goal yaw 0) | succeeded | median s |
+|---|---|---|---|---|
+| 1 | (23.0,6.0) → (24.2,6.0) | none | 254/254 | 4.5 |
+| 2 | → (24.2,7.0) | ~90° at each end | 254/254 | 7.7 |
+| 3 | → (23.0,6.0), the start | **~140° at each end** | **251/254** | **13.2** |
+| 4 | → (24.2,7.0) | ~40° (under RPP's 45° rotate threshold) | 254/254 | 8.0 |
+
+- Every non-success is leg 3, aborted after 20–26 s, with the robot **inside the 0.25 m xy tolerance** (0.198–0.240 m),
+  as was the 2026-12-18 one (whose attempt-1 artifact a rerun replaced).
+- The gateway sends every `nav_goal` with yaw 0 (`platform_server.py`, identity orientation). Leg 3 is the leg with
+  the most in-place turning, and it takes 5 s longer than leg 4 over the same 1.56 m.
+- So the xy goal was reached and latched (stateful goal checker), and the abort came during the final turn to yaw 0.
+- **Not known: which check fired.** Candidates: the progress checker (0.1 m in 10 s; turning doesn't count), RPP's
+  collision check while rotating, or the behaviour tree exhausting its recoveries. The gate kept neither Nav2's log
+  nor the abort's error code.
+- Rate: about 1.2 % of rounds (3/254 here), so about one CI run in nine hits it with 10 gates.
+- #117 can't cause it: the round gate runs the image with `docker run`, never the postAttach script that #117 changes.
+- Next step taken: the round gate now keeps `nav.log` and `arbiter.log` (by name; `/tmp/coco` also holds the code),
+  so the next occurrence names the check. No Nav2 parameter is changed on a hypothesis.
+
+**Cause found (51c4124b's round gates, the first to keep Nav2's log; all 10 passed).** In every gate, Nav2's collision
+monitor stopped the robot again and again: "Robot to stop due to invalid source", 123 times in gate 8. Its `/scan`
+source has `source_timeout: 0.2` s. The `rates` speed change baked into the Codespace image on 2026-12-18 (38eafce2)
+runs the LiDAR at 5 Hz, one scan every 0.2 s, so any delivery latency makes the newest scan older than the timeout.
+Ages of 0.224–0.304 s were logged.
+
+In gates 8 and 9 those stops, during leg 3's slow final approach and turn, made the controller report
+"Failed to make progress" (0.1 m in 10 s). The behaviour tree cleared the costmap, retried and succeeded both times
+(logs in `data/round-gate-leg3/nav_logs_51c4124b/`). When the retry fails too, the goal is aborted.
+
+Timing fits: leg-3 aborts were **0 in 184 rounds before 38eafce2, 3 in 70 after** (plus the 2026-12-18 one, also
+after). If the rounds were alike, the chance of all of them falling after is about 2 %.
+
+**Not changed: Gautham's decision.** Raising the scan `source_timeout` (0.2 → 0.5 s) keeps the speed-up but lets the
+monitor act on data up to 0.5 s old (15 cm at 0.3 m/s). Restoring the LiDAR to 10 Hz keeps the 0.2 s guard but gives
+up part of the measured speed-up (driving 0.47–0.53 → 0.67–0.70 of real time came from LiDAR plus costmap rates
+together). Visitors' LIVE driving sees the same stops.
+
+**#117's `codespace` check on 51c4124b was cancelled, not failed.** Its profile step hung in `ros2 topic hz /amcl_pose`
+(AMCL publishes nothing while the robot stands, and the CLI ignored `timeout 9`'s SIGTERM) until the job's 60-minute
+limit (run 50819703570; every earlier run of this job took about 10 min). `profile_stack.sh` now uses `timeout -k 3 9`.
+The same `timeout` without `-k` remains in `entrypoint.sh`'s startup probes and in `tools/m6`/`tools/g2`; they're not
+changed here because none has hung.
