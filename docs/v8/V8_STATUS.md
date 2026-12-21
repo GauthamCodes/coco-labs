@@ -493,3 +493,29 @@ together). Visitors' LIVE driving sees the same stops.
 limit (run 50819703570; every earlier run of this job took about 10 min). `profile_stack.sh` now uses `timeout -k 3 9`.
 The same `timeout` without `-k` remains in `entrypoint.sh`'s startup probes and in `tools/m6`/`tools/g2`; they're not
 changed here because none has hung.
+
+## How a visitor gets from PLAY to LIVE today (2026-12-21, main cc98192b)
+
+1. **On COCO Lab**, the visitor opens **Run real ROS 2 · FREE** and presses **Open a Codespace**. GitHub's create page
+   names their own account, whose free hours pay. Their COCO Lab tab waits, shows each stage, and lets them drive the
+   browser model (MODEL · kinematic) meanwhile.
+2. **GitHub builds the Codespace from the prebuild.** Last measured: Available 28 s after the create request.
+3. **VS Code opens in the browser. Click 1: Trust** the folder.
+4. **`coco-codespace` runs by itself** (postAttach, the repository's own copy since #117, so prebuilds never serve a
+   stale one). It makes ports 8765/8766 public and has the link at once (0 s); VS Code asks "Do you want Code to open
+   the external website?". **Click 2: Open.**
+5. **The new tab hands the Codespace name and control code to the waiting tab** and drops the code from its own
+   address. The waiting tab follows the stack's stages and switches to **LIVE · ROS 2 in Gazebo** by itself.
+
+**Measured on main (2026-12-20, one run, Chrome, 2-core): PLAY → LIVE 211.8 s**, with only those two clicks
+(the operator's reaction time included). The 2026-12-18 run with a copied link took 233 s.
+
+**If something goes wrong:** the terminal still prints the link. Running `coco-codespace` prints, and offers to open,
+a fresh one; `COCO_NO_OPEN=1` only prints. The Codespace stops after the visitor's idle timeout; they delete it at
+github.com/codespaces.
+
+**Prebuild:** rebuilt automatically after #117 changed `devcontainer.json` (run 50845604833, 16:25:02 → 16:41:42 UTC,
+success). It rebuilds only when `devcontainer.json` or the Dockerfile changes.
+
+**Known and open (Gautham's decision):** the collision monitor's 0.2 s scan timeout against the 5 Hz LiDAR makes
+Nav2 stop briefly and often. In CI about 1 % of Nav2 rounds abort the leg back to the start (see above).
