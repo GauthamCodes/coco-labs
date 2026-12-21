@@ -16,6 +16,10 @@ this exits non-zero and the container stops (a variant that silently did nothing
   novoxel    drop the voxel layer from both costmaps (it reads the same 2D /scan as the obstacle layer)
   bridgelite drop the camera topics from ros_gz_bridge (the Codespace image has no camera sensor)
   rates      (V8 close, 1) LiDAR 10 -> 5 Hz; costmap UPDATE local 5 -> 2 Hz, global 5 -> 1 Hz; PUBLISH both -> 1 Hz
+  costrates  (V8 close, 2026-12-22) rates without the LiDAR change: the costmap rates only. At 5 Hz every scan is
+             0.2 s apart, the collision monitor's scan source_timeout, so scans arrived 0.224-0.304 s old and the
+             monitor stopped the robot ~120 times a run (Nav2's leg-3 aborts); the 0.2 s guard is kept, the LiDAR
+             goes back to 10 Hz. lidar5 on top reproduces the old rates exactly (for before/after measurements)
   navlite    (V8 close, 2) Nav2 servers COCO Lab never uses not started: smoother, route, waypoint follower, docking
              (nav2_bringup's navigation_launch.py: the lifecycle list and their composable nodes)
   bridgelite2 (V8 close, 3) ros_gz_bridge without the camera topics (no camera sensor) and the four fetch targets'
@@ -32,7 +36,7 @@ import os
 import re
 import sys
 
-KNOWN = {'rates', 'navlite', 'bridgelite2', 'pylite', 'step4', 'step8', 'lidar5', 'navpub', 'novoxel', 'bridgelite', 'clock50'}   # novoxel: the Depot's Nav2 file has no voxel layer (V8.2 run 49729958008)
+KNOWN = {'rates', 'costrates', 'navlite', 'bridgelite2', 'pylite', 'step4', 'step8', 'lidar5', 'navpub', 'novoxel', 'bridgelite', 'clock50'}   # novoxel: the Depot's Nav2 file has no voxel layer (V8.2 run 49729958008)
 
 
 def edit(path, fn, what, log):
@@ -123,11 +127,13 @@ def main():
                     sys.exit(f'variant: novoxel expected 2 costmaps with a voxel layer, found {n}')
             return t
         edit(params, nav, ' + '.join(v for v in ('navpub', 'novoxel') if v in variants), log)
+    if 'rates' in variants and 'costrates' in variants:
+        sys.exit('variant: rates already contains costrates')
     if 'rates' in variants:
         xacro = os.path.join(share, 'urdf', 'coco_robo2.xacro')
         edit(xacro, once(r'(<sensor name="lidar" type="gpu_lidar">.*?<update_rate>)10(</update_rate>)', r'\g<1>5\2', re.S),
              'LiDAR 10 Hz -> 5 Hz', log)
-
+    if 'rates' in variants or 'costrates' in variants:
         def rates(t):
             t = costmap_set('local_costmap', 'update_frequency', '2.0')(t)
             t = costmap_set('global_costmap', 'update_frequency', '1.0')(t)

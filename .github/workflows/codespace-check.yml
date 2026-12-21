@@ -33,6 +33,10 @@ on:
         description: 'V8: fresh containers in the round gate (each drives one four-leg Nav2 round)'
         type: number
         default: 10
+      gate_rounds:
+        description: 'V8: four-leg Nav2 rounds each round-gate container drives (rounds x gate_runs in all)'
+        type: number
+        default: 1
       contact:
         description: 'V8 close: run contact_check.py (arm, gripper, a magnet grasp) instead of the profile'
         type: boolean
@@ -169,6 +173,7 @@ jobs:
     env:
       COCO_VARIANT: ${{ inputs.variant || '' }}
       RUNS: ${{ inputs.gate_runs || 10 }}
+      GATE_ROUNDS: ${{ inputs.gate_rounds || 1 }}
     steps:
       - name: Only the first RUNS of the matrix
         id: on
@@ -193,7 +198,7 @@ jobs:
             sleep 5
           done
           docker exec coco test -s /tmp/coco/control_code
-          node docker/coco-ros2/drive_load.mjs ws://127.0.0.1:8766/ws out/round.json --container coco --round 1
+          node docker/coco-ros2/drive_load.mjs ws://127.0.0.1:8766/ws out/round.json --container coco --round "${GATE_ROUNDS}"
       # V8 close (2026-12-21): leg 3 (back to the start, ~140 deg of turning in place at each end, since nav_goal
       # carries yaw 0) aborted in 4 rounds of ~255, always inside the 0.25 m xy tolerance. Nav2's own log says which
       # check fired (progress checker, RPP collision while rotating, or the BT giving up). Named files only:
@@ -202,6 +207,7 @@ jobs:
         if: always() && steps.on.outputs.go == '1'
         run: |
           for f in nav.log arbiter.log; do docker cp "coco:/tmp/coco/$f" "out/$f" 2>/dev/null || echo "no $f"; done
+          echo "collision monitor stops (invalid source): $(grep -c 'Robot to stop due to invalid source' out/nav.log 2>/dev/null || echo 0)" | tee out/cm_stops.txt
           ls -la out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && steps.on.outputs.go == '1'
