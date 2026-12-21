@@ -1,0 +1,59 @@
+{
+ "source": "round.json of every unexpired round-gate artifact of the last 40 codespace-check runs (collected 2026-12-21); attempt-1 artifacts replaced by reruns are not included (the 2026-12-18 gate-5 abort on #116 is one)",
+ "rounds": 254,
+ "legs": {
+  "1": {
+   "n": 254,
+   "succeeded": 254,
+   "median_s": 4.5,
+   "max_s": 7.364,
+   "not_succeeded": []
+  },
+  "2": {
+   "n": 254,
+   "succeeded": 254,
+   "median_s": 7.7,
+   "max_s": 21.737,
+   "not_succeeded": []
+  },
+  "3": {
+   "n": 254,
+   "succeeded": 251,
+   "median_s": 13.2,
+   "max_s": 58.049,
+   "not_succeeded": [
+    {
+     "run": 50671258578,
+     "gate": 8,
+     "sha": "dab424bf",
+     "status": "aborted",
+     "seconds": 20.193,
+     "end_error_m": 0.2399
+    },
+    {
+     "run": 50671258578,
+     "gate": 9,
+     "sha": "dab424bf",
+     "status": "aborted",
+     "seconds": 25.605,
+     "end_error_m": 0.2343
+    },
+    {
+     "run": 50685637194,
+     "gate": 10,
+     "sha": "dbaf75c8",
+     "status": "aborted",
+     "seconds": 24.712,
+     "end_error_m": 0.1977
+    }
+   ]
+  },
+  "4": {
+   "n": 254,
+   "succeeded": 254,
+   "median_s": 8.0,
+   "max_s": 15.482,
+   "not_succeeded": []
+  }
+ }
+}

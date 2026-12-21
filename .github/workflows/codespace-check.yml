@@ -194,6 +194,15 @@ jobs:
           done
           docker exec coco test -s /tmp/coco/control_code
           node docker/coco-ros2/drive_load.mjs ws://127.0.0.1:8766/ws out/round.json --container coco --round 1
+      # V8 close (2026-12-21): leg 3 (back to the start, ~140 deg of turning in place at each end, since nav_goal
+      # carries yaw 0) aborted in 4 rounds of ~255, always inside the 0.25 m xy tolerance. Nav2's own log says which
+      # check fired (progress checker, RPP collision while rotating, or the BT giving up). Named files only:
+      # /tmp/coco also holds the control code.
+      - name: Keep Nav2's and the arbiter's logs
+        if: always() && steps.on.outputs.go == '1'
+        run: |
+          for f in nav.log arbiter.log; do docker cp "coco:/tmp/coco/$f" "out/$f" 2>/dev/null || echo "no $f"; done
+          ls -la out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && steps.on.outputs.go == '1'
         with:

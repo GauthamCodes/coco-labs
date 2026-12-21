@@ -444,3 +444,28 @@ run, investigate it rather than rerun. `nav.log` is not uploaded by that gate, s
 - Deploy run 50678631915 at 449c55a6: every job green, Deploy site success. Live build `05b1ff02…`; the new waiting-card
   text is in `GameApp-BmEBUwbQ.js`. Live smoke 50684411275 success.
 - #117's CI: 17/17 green, including all 10 Codespace round gates; no Nav2 abort.
+
+## The leg-3 Nav2 abort, investigated instead of rerun (2026-12-21)
+
+It recurred on #117: two round gates on its first commit (dab424bf) and one on dbaf75c8. My earlier note that #117 had
+no abort covered only its second commit. In `data/round-gate-leg3/` (every unexpired round-gate artifact, 254 rounds):
+
+| leg | path | turning in place (goal yaw 0) | succeeded | median s |
+|---|---|---|---|---|
+| 1 | (23.0,6.0) → (24.2,6.0) | none | 254/254 | 4.5 |
+| 2 | → (24.2,7.0) | ~90° at each end | 254/254 | 7.7 |
+| 3 | → (23.0,6.0), the start | **~140° at each end** | **251/254** | **13.2** |
+| 4 | → (24.2,7.0) | ~40° (under RPP's 45° rotate threshold) | 254/254 | 8.0 |
+
+- Every non-success is leg 3, aborted after 20–26 s, with the robot **inside the 0.25 m xy tolerance** (0.198–0.240 m),
+  as was the 2026-12-18 one (whose attempt-1 artifact a rerun replaced).
+- The gateway sends every `nav_goal` with yaw 0 (`platform_server.py`, identity orientation). Leg 3 is the leg with
+  the most in-place turning, and it takes 5 s longer than leg 4 over the same 1.56 m.
+- So the xy goal was reached and latched (stateful goal checker), and the abort came during the final turn to yaw 0.
+- **Not known: which check fired.** Candidates: the progress checker (0.1 m in 10 s; turning doesn't count), RPP's
+  collision check while rotating, or the behaviour tree exhausting its recoveries. The gate kept neither Nav2's log
+  nor the abort's error code.
+- Rate: about 1.2 % of rounds (3/254 here), so about one CI run in nine hits it with 10 gates.
+- #117 can't cause it: the round gate runs the image with `docker run`, never the postAttach script that #117 changes.
+- Next step taken: the round gate now keeps `nav.log` and `arbiter.log` (by name; `/tmp/coco` also holds the code),
+  so the next occurrence names the check. No Nav2 parameter is changed on a hypothesis.
