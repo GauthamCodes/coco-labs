@@ -1,0 +1,9 @@
+{
+  "source": "public/generated/r3/gap.json (docs/v2/r3/R3_RESULTS.md); checked by test/home.test.ts",
+  "rows": [
+    { "id": "planning", "name": "Plan a route", "same": 77, "of": 80 },
+    { "id": "ctrl-corners-30", "name": "Drive round corners", "same": 16, "of": 20 },
+    { "id": "ctrl-corridor-30", "name": "Drive through narrow corridors", "same": 11, "of": 20 },
+    { "id": "ctrl-dynamic-30", "name": "Drive among moving forklifts and people", "same": 4, "of": 15 }
+  ]
+}
