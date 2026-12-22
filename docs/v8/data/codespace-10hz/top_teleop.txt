@@ -1,0 +1,30 @@
+top - 07:56:42 up 23 min,  0 user,  load average: 10.30, 9.61, 5.77
+Tasks:  23 total,   3 running,  20 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 84.0 us, 12.2 sy,  0.0 ni,  2.7 id,  0.0 wa,  0.0 hi,  1.1 si,  0.0 st 
+MiB Mem :   7942.2 total,    130.3 free,   2516.1 used,   5675.5 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   5426.2 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+    291 root      20   0 2724656 984964 174076 R  75.1  12.1   5:01.46 gz sim -r -s -v2 /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf
+    902 root      20   0 1741648 161540  67200 S  26.6   2.0   1:43.06 /opt/ros/jazzy/lib/rclcpp_components/component_container_isolated --ros-args --log-level info --ros-args -r __node:=nav2_container --params-file /tmp/launch_params_p6w0xrm1 --params-file /tmp/launch_params_uj0m3agh -r /tf:=tf -r /tf_static:=tf_static
+   1392 root      20   0 1077460  97376  39492 S  19.3   1.2   1:03.96 /usr/bin/python3 /opt/coco_ws/install/coco_web/lib/coco_web/platform_server --ros-args -p use_sim_time:=true -p http_port:=8766 -p remote:=true -p access:=code -p origins:=https://gauthamcodes.github.io,http://localhost:*,http://127.0.0.1:* -p session_cap_s:=86400.0 -p session_idle_s:=1800.0 -p map_offset_x:=0.0 -p map_offset_y:=0.0 -p gz_world:=coco_depot_v1 -p code_file:=/tmp/coco/first_code -p reuse_port:=true
+    868 root      20   0  842700  62732  26164 S   8.7   0.8   0:32.56 /usr/bin/python3 /opt/coco_ws/install/custom_teleop/lib/custom_teleop/cmd_vel_arbiter --ros-args -r __node:=cmd_vel_arbiter --params-file /tmp/launch_params_vs0ywk9f
+    537 root      20   0  842600  62944  26656 S   6.7   0.8   0:29.02 python3 /opt/coco/bin/odom_relay.py --ros-args -p use_sim_time:=true
+    903 root      20   0  842424  63020  26536 S   5.0   0.8   0:20.61 /usr/bin/python3 /opt/coco_ws/install/custom_teleop/lib/custom_teleop/cmd_vel_relay --ros-args -r __node:=cmd_vel_relay --params-file /tmp/launch_params_218ybwtl
+    294 root      20   0 1067840  47208  34044 S   3.2   0.6   0:14.38 /opt/ros/jazzy/lib/ros_gz_bridge/parameter_bridge --ros-args -r __node:=ros_gz_bridge --params-file /tmp/launch_params_x46govlr
+   1428 root      20   0  356360  35380  19896 S   2.3   0.4   0:07.48 python3 /opt/coco/bin/actor_scenario.py coco_depot_v1 /opt/coco/levels/gen/coco_depot_v1/gazebo/actors.json /tmp/coco/actors.jsonl --summary /tmp/coco/actor_scenario.json
+    574 root      20   0 1136128  43636  27148 S   2.2   0.5   0:09.17 /opt/ros/jazzy/lib/foxglove_bridge/foxglove_bridge --ros-args --params-file /opt/coco/config/foxglove_bridge.yaml -p port:=8765
+    290 root      20   0  726120  25700  16160 S   1.0   0.3   0:04.75 /opt/ros/jazzy/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_rg694une
+    266 root      20   0  845108  65984  25760 R   0.2   0.8   0:01.99 /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_cyclonedds_cpp
+    858 root      20   0 1231900  75748  26004 S   0.2   0.9   0:03.55 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch gazebo_models nav.launch.py arbiter:=true use_sim_time:=true map:=/opt/coco/levels/gen/coco_depot_v1/nav2/coco_depot_v1.yaml params_file:=/opt/coco/levels/gen/coco_depot_v1/nav2/nav2_params.yaml
+      1 root      20   0    2696   1440   1344 S   0.0   0.0   0:00.04 /usr/bin/tini -- /opt/coco/bin/coco-ros2 --level depot
+     19 root       5 -15   12028   4052   2916 S   0.0   0.0   0:00.00 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+     20 root      20   0    5912   4788   3376 S   0.0   0.1   0:00.05 bash /opt/coco/bin/coco-ros2 --level depot
+    139 root      20   0  203252  64292  47600 S   0.0   0.8   0:00.10 Xvfb :99 -screen 0 1280x1024x24 +extension GLX +render -noreset -nolisten tcp
+    237 root      20   0  206204  46832  16864 S   0.0   0.6   0:01.34 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch gazebo_models full_world_robo.launch.py gui:=false world:=/opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf
+    289 root      20   0    2808   1772   1668 S   0.0   0.0   0:00.00 /bin/sh -c ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim -r -s -v2 /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf --force-version 8
+    536 root      20   0  191564  30196  14216 S   0.0   0.4   0:00.31 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 run foxglove_bridge foxglove_bridge --ros-args --params-file /opt/coco/config/foxglove_bridge.yaml -p port:=8765
+    856 root      20   0  199020  40552  17244 S   0.0   0.5   0:00.59 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch custom_teleop arbiter.launch.py initial_mode:=nav use_sim_time:=true
+   1381 root      20   0  191572  30136  14152 S   0.0   0.4   0:00.30 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 run coco_web platform_server --ros-args -p use_sim_time:=true -p http_port:=8766 -p remote:=true -p access:=code -p origins:=https://gauthamcodes.github.io,http://localhost:*,http://127.0.0.1:* -p session_cap_s:=86400.0 -p session_idle_s:=1800.0 -p map_offset_x:=0.0 -p map_offset_y:=0.0 -p gz_world:=coco_depot_v1 -p code_file:=/tmp/coco/first_code -p reuse_port:=true
+   2709 root       5 -15   13140   9220   7468 S   0.0   0.1   0:00.02 sshd: root@notty
+   2720 root       5 -15    9344   5464   3328 R   0.0   0.1   0:00.01 top -b -n 2 -d 10 -w 512 -c

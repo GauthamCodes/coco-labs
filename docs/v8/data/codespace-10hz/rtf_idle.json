@@ -1,0 +1,28 @@
+{
+ "schema": "coco_ros2.rtf_remote",
+ "version": 1,
+ "url_host": "turbo-orbit-5g9jp5qwgrr6c4rgx-8765.app.github.dev",
+ "window_s": 15,
+ "started_utc": "2026-12-22T07:53:46.914Z",
+ "clock_msgs": 2424,
+ "windows": [
+  {
+   "end_utc": "2026-12-22T07:54:12.774Z",
+   "wall_s": 15.029,
+   "sim_s": 9.016,
+   "rtf": 0.6
+  },
+  {
+   "end_utc": "2026-12-22T07:54:27.774Z",
+   "wall_s": 14.972,
+   "sim_s": 9.264,
+   "rtf": 0.619
+  }
+ ],
+ "rtf": [
+  0.6,
+  0.619
+ ],
+ "errors": [],
+ "protocol": "foxglove.sdk.v1"
+}

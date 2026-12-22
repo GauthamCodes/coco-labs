@@ -1,0 +1,25 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://turbo-orbit-5g9jp5qwgrr6c4rgx-8766.app.github.dev/ws",
+ "mode": "teleop",
+ "started_utc": "2026-12-22T07:55:48.737Z",
+ "telemetry_frames": 282,
+ "legs": [],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 24.12997201288223,
+  "y": 6.833581162777088,
+  "z": 0,
+  "yaw": 0.14741607185844563
+ },
+ "set_mode": "ack",
+ "teleop": {
+  "seconds": 55,
+  "path_m": 7.288
+ },
+ "pass": true,
+ "seconds": 55.711,
+ "telemetry_hz": 5.06
+}
