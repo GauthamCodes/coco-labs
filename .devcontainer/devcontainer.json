@@ -7,7 +7,8 @@
   "build": { "dockerfile": "Dockerfile", "context": ".." },
   "overrideCommand": false,
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
-  "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
+  "features": { "ghcr.io/devcontainers/features/github-cli:1": {}, "ghcr.io/devcontainers/features/sshd:1": {} },
+  // MEASUREMENT BRANCH ONLY, never merged (V8, 2026-12-22): sshd lets measure_10hz.sh read the stack from outside
   "forwardPorts": [8766, 8765],
   "portsAttributes": {
     "8766": { "label": "COCO control (coco.v1, code-protected)", "onAutoForward": "silent" },
