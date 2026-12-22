@@ -1,0 +1,264 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "ws://127.0.0.1:8766/ws",
+ "mode": "round",
+ "started_utc": "2026-12-21T19:52:38.313Z",
+ "telemetry_frames": 1115,
+ "legs": [
+  {
+   "round": 1,
+   "leg": 1,
+   "goal": [
+    24.19999999999949,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 5.061,
+   "end_error_m": 0.2405040498266599
+  },
+  {
+   "round": 1,
+   "leg": 2,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.166,
+   "end_error_m": 0.23209034211940643
+  },
+  {
+   "round": 1,
+   "leg": 3,
+   "goal": [
+    22.999999999999492,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 13.178,
+   "end_error_m": 0.2114503237964457
+  },
+  {
+   "round": 1,
+   "leg": 4,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.667,
+   "end_error_m": 0.20220766876916488
+  },
+  {
+   "round": 2,
+   "leg": 1,
+   "goal": [
+    24.19999999999949,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.57,
+   "end_error_m": 0.22306253166070544
+  },
+  {
+   "round": 2,
+   "leg": 2,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.563,
+   "end_error_m": 0.23756875479836415
+  },
+  {
+   "round": 2,
+   "leg": 3,
+   "goal": [
+    22.999999999999492,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 14.272,
+   "end_error_m": 0.2540311086539097
+  },
+  {
+   "round": 2,
+   "leg": 4,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 9.166,
+   "end_error_m": 0.14949706051699385
+  },
+  {
+   "round": 3,
+   "leg": 1,
+   "goal": [
+    24.19999999999949,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.966,
+   "end_error_m": 0.22767574432393195
+  },
+  {
+   "round": 3,
+   "leg": 2,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.26,
+   "end_error_m": 0.2204128546232777
+  },
+  {
+   "round": 3,
+   "leg": 3,
+   "goal": [
+    22.999999999999492,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "aborted",
+   "seconds": 19.992,
+   "end_error_m": 0.2428120790152545
+  },
+  {
+   "round": 3,
+   "leg": 4,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.961,
+   "end_error_m": 0.19598732220323203
+  },
+  {
+   "round": 4,
+   "leg": 1,
+   "goal": [
+    24.19999999999949,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 7.866,
+   "end_error_m": 0.23456567396447056
+  },
+  {
+   "round": 4,
+   "leg": 2,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.565,
+   "end_error_m": 0.2359499277009004
+  },
+  {
+   "round": 4,
+   "leg": 3,
+   "goal": [
+    22.999999999999492,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 14.178,
+   "end_error_m": 0.25952462218936834
+  },
+  {
+   "round": 4,
+   "leg": 4,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.563,
+   "end_error_m": 0.1936009887965759
+  },
+  {
+   "round": 5,
+   "leg": 1,
+   "goal": [
+    24.19999999999949,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.463,
+   "end_error_m": 0.1757741857005895
+  },
+  {
+   "round": 5,
+   "leg": 2,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.767,
+   "end_error_m": 0.21383981406094776
+  },
+  {
+   "round": 5,
+   "leg": 3,
+   "goal": [
+    22.999999999999492,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 14.175,
+   "end_error_m": 0.23527538133576462
+  },
+  {
+   "round": 5,
+   "leg": 4,
+   "goal": [
+    24.19999999999949,
+    6.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 8.863,
+   "end_error_m": 0.17472514765257205
+  }
+ ],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 22.999999999999492,
+  "y": 5.99999999999989,
+  "z": 0,
+  "yaw": 1.5520452227005884e-16
+ },
+ "set_mode": "ack",
+ "legs_total": 20,
+ "legs_succeeded": 19,
+ "pass": false,
+ "seconds": 222.866,
+ "telemetry_hz": 5
+}

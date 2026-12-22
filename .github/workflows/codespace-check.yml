@@ -207,7 +207,7 @@ jobs:
         if: always() && steps.on.outputs.go == '1'
         run: |
           for f in nav.log arbiter.log; do docker cp "coco:/tmp/coco/$f" "out/$f" 2>/dev/null || echo "no $f"; done
-          echo "collision monitor stops (invalid source): $(grep -c 'Robot to stop due to invalid source' out/nav.log 2>/dev/null || echo 0)" | tee out/cm_stops.txt
+          n=$(grep -c 'Robot to stop due to invalid source' out/nav.log 2>/dev/null); echo "collision monitor stops (invalid source): ${n:-0}" | tee out/cm_stops.txt
           ls -la out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && steps.on.outputs.go == '1'
