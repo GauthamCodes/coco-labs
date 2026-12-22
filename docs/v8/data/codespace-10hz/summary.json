@@ -1,0 +1,30 @@
+{
+ "rtf_idle": [
+  0.6,
+  0.619
+ ],
+ "rtf_nav": [
+  0.555,
+  0.533,
+  0.531,
+  0.511,
+  0.579
+ ],
+ "rtf_teleop": [
+  0.536,
+  0.511,
+  0.547
+ ],
+ "nav_legs": "4/4",
+ "nav_leg_status": [
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded"
+ ],
+ "teleop_path_m": 7.288,
+ "collision_monitor_stops": "84",
+ "progress_failures": "",
+ "image_config": "/opt/coco/v8_costrates.json\n<update_rate>10\n      1 source_timeout: 0.2\n      1 source_timeout: 5.0",
+ "cpu": "2\nmodel name\t: AMD EPYC 7763 64-Core Processor"
+}

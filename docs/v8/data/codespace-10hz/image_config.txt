@@ -1,0 +1,4 @@
+/opt/coco/v8_costrates.json
+<update_rate>10
+      1 source_timeout: 0.2
+      1 source_timeout: 5.0

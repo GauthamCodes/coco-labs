@@ -543,3 +543,33 @@ The collision monitor's 0.2 s scan `source_timeout` is unchanged. Measured on th
   guard removed it at 20:42:49 UTC before any RTF was taken. Upper bound 1.35 core-hours (2 cores × 40 min; the
   10-min idle timeout probably stopped it sooner). Codespaces total 0.
 - `entrypoint.sh`: all 11 `timeout N ros2|gz` calls now have `-k 3`.
+
+## The 10 Hz cost in a real Codespace (2026-12-22, approved once, self-deleting)
+
+#119 merged as 70f2c78a. One 2-core Codespace (AMD EPYC 7763) from `v8/measure-10hz` (main @ 70f2c78a plus only
+the sshd feature, so a script can read it from outside; never merged), run end to end by
+[`measure_10hz.sh`](data/codespace-10hz/scripts/measure_10hz.sh). The script creates the Codespace, starts a
+wall-clock guard that deletes it 28 min after creation, waits for READY, runs the Nav2 round from the start pose and
+55 s of teleop, then deletes the Codespace itself. Timeline: create 07:44:31 UTC, READY 07:52:04, deleted 07:57:52,
+account total 0. **At most 0.45 core-hours.** Image confirmed in it: `v8_costrates.json`, LiDAR `<update_rate>10`,
+scan `source_timeout: 0.2`. [Records](data/codespace-10hz/).
+
+| Real-time factor (15 s windows) | idle | driving (teleop) | during the Nav2 round |
+| --- | --- | --- | --- |
+| 5 Hz (`rates`), Codespace 2, 2026-12-18 | 0.77, 0.79, 0.78 | 0.67, 0.70, 0.69 | 0.71, 0.69, 0.72, 0.72 |
+| **10 Hz (`costrates`, shipped), 2026-12-22** | 0.60, 0.62 | **0.54, 0.51, 0.55** | **0.56, 0.53, 0.53, 0.51, 0.58** |
+
+- **Cost: about 23 % while driving** (teleop mean 0.687 → 0.531, Nav2 0.710 → 0.542; idle 0.78 → 0.61). That is
+  more than the ~15 % Gautham set. **Rough comparison:** two different Codespaces four days apart, and the same
+  configuration has measured up to about 0.1 apart on different machines. The 10 Hz figures sit inside the old
+  no-`rates` baseline (0.47–0.58), which fits the LiDAR having been most of what `rates` gained.
+- Gazebo's CPU while driving was 75 % against 68 % at 5 Hz (one `top` snapshot each); both machines were CPU-bound
+  (0.6–2.7 % idle).
+- Nav2 round 4/4 legs (leg 3 succeeded in 21.7 s). **Collision-monitor "invalid source" stops: 84** in this
+  Codespace's run, against 2.7 per container in CI. At RTF ≈ 0.53 a real Codespace still sometimes misses the 0.2 s
+  limit. CI's 1,093 → 2.7 holds for runners near real time, not for a slow Codespace. The 5 Hz Codespace's stop count
+  was not recorded. "Failed to make progress" was not read: the script's second log read came back empty.
+- **Not changed (Gautham's decision).** Proposal: **LiDAR 8 Hz with a 0.25 s `source_timeout`** (scans 0.125 s apart,
+  twice that within the limit, against 0.1 s and 0.2 s now). Measure it the same way: the CI A/B for aborts and stops,
+  then one `measure_10hz.sh`-style Codespace run for speed and stops. Alternatives: keep 10 Hz and accept about 0.53;
+  or go back to 5 Hz with a 0.4–0.5 s limit (that loosens the guard, which Gautham ruled out).
