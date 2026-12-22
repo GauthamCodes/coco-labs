@@ -24,7 +24,10 @@ export const PAGES = {
   drive: { q: '?view=play', wait: 1500 },
   loading: { q: '?view=play&game=free&world=depot&seed=1', wait: 2500, game: true },
   game: { q: '?view=play&game=free&world=depot&seed=1', game: true, wait: 500, steps: async (p) => {
-    await p.waitForSelector(PLAY, { timeout: 120000 }); await p.click(PLAY); await p.waitForTimeout(1200);
+    await p.waitForSelector(PLAY, { timeout: 120000 });
+    // until V9.1 the upright phone's "Rotate your phone" sheet covers PLAY: its own button is the way in
+    const upright = p.locator('[data-testid="g1-rotate-portrait"]');
+    await (await upright.isVisible() ? upright : p.locator(PLAY)).click(); await p.waitForTimeout(1200);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1800); await p.keyboard.up('KeyW'); await p.waitForTimeout(900); } },
   learn: { q: '?view=learn' },
   lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500 },

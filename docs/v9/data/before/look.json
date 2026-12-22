@@ -4615,8 +4615,80 @@
     "errors": []
    },
    "portrait": {
-    "failed": "TimeoutError: page.click: Timeout 30000ms exceeded.",
-    "errors": []
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Chakra Petch": 10,
+     "Inter Variable": 7,
+     "system-ui": 2,
+     "ui-monospace": 5
+    },
+    "sizes": {
+     "8": 1,
+     "10": 8,
+     "11": 3,
+     "13": 8,
+     "15": 3,
+     "16": 1,
+     "22": 1
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(232, 237, 245)": 10,
+     "rgb(147, 160, 181)": 5,
+     "rgb(14, 17, 22)": 1,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(52, 211, 153)": 1,
+     "rgb(203, 213, 225)": 2,
+     "rgb(226, 232, 240)": 3
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgba(14, 17, 22, 0.22)": 1,
+     "rgba(14, 17, 22, 0.72)": 1,
+     "rgba(255, 255, 255, 0.38)": 1,
+     "rgb(11, 15, 21)": 1,
+     "rgba(17, 22, 32, 0.86)": 1,
+     "rgba(17, 22, 32, 0.64)": 10,
+     "rgb(232, 237, 245)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgba(52, 211, 153, 0.18)": 1,
+     "rgba(8, 11, 16, 0.86)": 1,
+     "rgb(42, 51, 68)": 1,
+     "rgb(217, 38, 38)": 1
+    },
+    "radii": {
+     "6px": 2,
+     "50%": 6,
+     "999px": 5,
+     "12px": 6,
+     "9px": 2,
+     "90px": 1,
+     "8px": 1
+    },
+    "bordered_boxes": 2,
+    "model_said": 3,
+    "browser_model_said": 1,
+    "controls": 16,
+    "words": 59,
+    "page_height": 915,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "hidden: cmd_vel_arbiter"
+    ],
+    "errors": [],
+    "taken_utc": "2026-12-22T18:46:59.142Z",
+    "note": "taken after the tool learned to use the sheet's own button; the first run timed out on PLAY"
    }
   },
   "question": {

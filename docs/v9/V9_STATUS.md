@@ -46,7 +46,7 @@ Pictures at 1440 × 900, 915 × 412 and 412 × 915 (the phone is emulated) with 
 | Challenge row cut off mid-card | found by the cut-off check | open |
 | "All tools" is 19 plain links | `full-tools-desktop.jpg` | open |
 | Four loading messages at once | `loading-held-landscape-18s.jpg` (3D files held back 40 s to reproduce it) | open |
-| Nearly 20 things over the phone game | `game-landscape.jpg` | open |
+| Nearly 20 things over the phone game | `game-landscape.jpg`, `game-portrait.jpg` | open |
 | MODEL repeated | 3 times in the phone game, 7 on Play, 9 on Recordings | open |
 | Codespace picture says GauthamCodes pays | `full-ros2-desktop.jpg` | open |
 
@@ -54,6 +54,7 @@ Found while measuring, not in the prompt:
 
 - Run real ROS 2 is 440 px wider than a phone's screen: the `docker run` line does not wrap.
 - In portrait, "Back to games" lies over the loading text, and a "Rotate your phone" sheet covers PLAY.
+- In the upright phone game, the ROS log box lies over the driving stick and its text is cut off.
 - In phone landscape, URDF Studio's sliders overlap the numbers and Apply buttons next to them.
 
 Across all pages: 7 font families, 53 text sizes, 28 text colours, 38 fill colours, 15 corner radii.
