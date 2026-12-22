@@ -59,7 +59,7 @@ export function Panels(p: PanelsProps) {
   </aside>;
 }
 
-function DisplaysPanel({ displays, onDisplays }: { displays: Displays; onDisplays: (d: Displays) => void }) {
+export function DisplaysPanel({ displays, onDisplays }: { displays: Displays; onDisplays: (d: Displays) => void }) {
   const [open, setOpen] = useState<DisplayId | null>(null);
   const set = (id: DisplayId, patch: Partial<Displays[DisplayId]>) => onDisplays({ ...displays, [id]: { ...displays[id], ...patch } });
   return <ul className="g2-displays" data-testid="g2-displays">
@@ -105,7 +105,7 @@ export function LiveGraphPanel({ graph }: { graph: LiveGraph | null }) {
   </div>;
 }
 
-function GraphPanel({ graph, stats, onEcho }: { graph: RosGraph; stats: TopicStats; onEcho: (t: string) => void }) {
+export function GraphPanel({ graph, stats, onEcho }: { graph: RosGraph; stats: TopicStats; onEcho: (t: string) => void }) {
   const now = performance.now();
   const pos = (n: string, k: number): [number, number] => NODE_POS[n] ?? [60 + 120 * (k % 5), 300 + 40 * Math.floor(k / 5)];
   const nodes = graph.nodes.map((n, k) => ({ n, at: pos(n, k) }));
@@ -149,7 +149,7 @@ function GraphPanel({ graph, stats, onEcho }: { graph: RosGraph; stats: TopicSta
   </div>;
 }
 
-function EchoPanel(p: PanelsProps) {
+export function EchoPanel(p: PanelsProps) {
   const f = p.frame, info = p.info;
   const grid = useMemo(() => (p.map && p.occupancy ? occupancyGrid(p.map, p.occupancy, 0) : null), [p.map, p.occupancy]);
   const lastPlan = useRef<{ pts: [number, number][]; t: number } | null>(null);
@@ -183,7 +183,29 @@ function EchoPanel(p: PanelsProps) {
 /** The last PLOT_S seconds of sim time. */
 const PLOT_S = 30;
 
-function PlotPanel({ recorder, frame, goal, info }: { recorder: Recorder; frame: Frame | null; goal: [number, number] | null; info: RosInfo | null }) {
+/** V9: one row per value: its name and latest number above its line, the scale at the left edge. */
+function drawPlain(g: CanvasRenderingContext2D, rows: { name: string; unit: string; points: [number, number | null][] }[], now: number, W: number, H: number, text: number, ink: string) {
+  const each = (H - text - 4) / rows.length;
+  rows.forEach((r, k) => {
+    const top = k * each + text + 6, h = each - text - 18, vals = r.points.map((p) => p[1]).filter((v): v is number => v !== null);
+    const lo = Math.min(0, ...vals), hi = Math.max(0.05, ...vals);
+    g.fillStyle = ink; g.textAlign = 'left'; g.fillText(r.name, 0, top - 6);
+    g.textAlign = 'right'; g.fillText(vals.length ? `${vals[vals.length - 1].toFixed(2)} ${r.unit}` : 'none', W, top - 6);
+    g.strokeStyle = ink; g.globalAlpha = 0.25; g.lineWidth = 1; g.beginPath(); g.moveTo(0, top + h + 0.5); g.lineTo(W, top + h + 0.5); g.stroke(); g.globalAlpha = 1;
+    g.lineWidth = 1.5; g.beginPath();
+    let on = false;
+    for (const [t, v] of r.points) {
+      if (v === null) { on = false; continue; }
+      const x = ((t - (now - PLOT_S)) / PLOT_S) * W, y = top + (1 - (v - lo) / (hi - lo)) * h;
+      if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; }
+    }
+    g.stroke();
+  });
+  g.fillStyle = ink; g.textAlign = 'right'; g.fillText(`the last ${PLOT_S} s`, W, H - 3);
+}
+
+/** `plain`: V9's look -- every line in the canvas's own text colour and font (each has its own row and name) */
+export function PlotPanel({ recorder, frame, goal, info, plain = false }: { recorder: Recorder; frame: Frame | null; goal: [number, number] | null; info: RosInfo | null; plain?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -203,7 +225,9 @@ function PlotPanel({ recorder, frame, goal, info }: { recorder: Recorder; frame:
       { name: 'nearest return (/scan)', unit: 'm', colour: '#f472b6', value: minRange },
     ];
     const rowH = H / series.length;
-    g.font = '10px ui-monospace, monospace';
+    const css = plain ? getComputedStyle(c) : null, line = css ? parseFloat(css.fontSize) : 10;   // the text's height
+    g.font = css ? css.font : '10px ui-monospace, monospace';
+    if (css) { drawPlain(g, series.map((s) => ({ name: s.name, unit: s.unit, points: fs.map((x) => [x.t, s.value(x)] as [number, number | null]) })), frame.t, W, H, line, css.color); return; }
     series.forEach((s, k) => {
       const y0 = k * rowH, vals = fs.map((x) => s.value(x)).filter((v): v is number => v !== null);
       let lo = Math.min(0, ...vals), hi = Math.max(0.05, ...vals);
@@ -224,6 +248,6 @@ function PlotPanel({ recorder, frame, goal, info }: { recorder: Recorder; frame:
     });
     g.fillStyle = '#64748b';
     g.fillText(`sim time ${(frame.t - PLOT_S).toFixed(0)} … ${frame.t.toFixed(1)} s`, 40, H - 2);
-  }, [frame, recorder, goal, info]);
+  }, [frame, recorder, goal, info, plain]);
   return <canvas ref={ref} className="g2-plot" data-testid="g2-plot" aria-label="Plot: v, ω, distance to goal and nearest LiDAR return over sim time (model)" />;
 }

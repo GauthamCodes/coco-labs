@@ -3,7 +3,35 @@
 [Prompt](V9_PROMPT.md) (word for word) · [approved plan](V9_PLAN.md) · started 2026-12-23 from main d23498d6.
 Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
 
-**Next step:** V9.1, three screens on a preview that is not the public site, then stop for Gautham.
+**Next step:** finish V9.1's Drive screen (see "Where V9.1 stopped" below), then the look check, then stop for Gautham.
+
+## Where V9.1 stopped (2026-12-23, usage limit)
+
+Branch `v9/three-screens`, pushed, no PR yet. The last commit is unfinished work: the type-check fails in
+`src/game/world/day.ts` and `flat.ts` only. Nothing below has been through vitest, a build or the look check.
+
+- **Merge first:** #121 (V9 start) and #122 (8 Hz record), each when its last checks are green, with a self-review.
+  Then fast-forward the canonical checkout and remove the `v9-lidar` worktree.
+- **Home:** drawn and wired. Missing: the two short clips (`public/home/depot`, `gazebo`; .mp4 and .webp) and a new
+  portrait picture from `tools/v9/render_stills.mjs`.
+- **Drive:** every part is written in `src/drive/` and type-checks; none has been opened in a browser and **nothing is
+  wired in**. `PlayGame.tsx` and `GameApp.tsx` still draw the old screen. To do:
+  - `PlayGame`: when `p.game === 'free'`, return the new screen (`Loading`, `MiniPlan` + `Speed`, `Corner`, notes,
+    `FloatJoystick cls="dr"`, `ActionButton`, `StopButton`, the sheets, `Data`, `FullPlan`); drop the old free-drive
+    branches. `GameApp`: `Worlds` instead of `PlayHome`; no old pause or settings screen for free drive.
+  - Begin by itself when ready and `startAsked()`; Start again and a quality change call `askToStart()`.
+  - Safety: a mouse press on a HUD button must not take focus (else Space presses that button instead of STOP); let go of
+    the stick and keys when a sheet opens; only STOP stays usable beside a sheet; help is a page in the sheet, because the
+    shared help dialog is modal and would block STOP.
+  - LIVE: pause the model again when the connection comes up (a sheet closed meanwhile resumes it); give LIVE its own
+    `Recorder`, so a saved model run never holds LIVE frames.
+  - Then delete `LiveConnect`, `CodespaceWait`, `ChallengeSheet`, `PlayHome`; take `DOCKER_COMMAND` from
+    `src/live/container.ts`; update the tests and tools that look for the old names.
+- **The world by day** (`day.ts`, `flat.ts`): half written. Missing: chooser pictures (`public/drive/depot`, `proving`
+  .webp), the clips, `docs/v9/MEDIA.json`, `test/v9_day_look.test.ts`.
+- **Lesson:** only the earlier stub and the search race (`src/design/SearchRace.tsx`); the page is not written.
+- **Fonts, licences, Home tests:** mostly written, not run. `test/v6_home_doors.test.ts` is replaced by
+  `test/v9_home.test.ts`; check that nothing it asserted about truth or old links was lost.
 
 ## Decided with the plan (Gautham, 2026-12-23)
 
@@ -19,9 +47,9 @@ Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
 
 | Step | State | Evidence |
 | --- | --- | --- |
-| 0. Close V8 | #120 merged (d23498d6). 8 Hz trial running on `v9/lidar-8hz` | `docs/v8/V8_STATUS.md` |
+| 0. Close V8 | #120 merged (d23498d6). 8 Hz: 0/50 leg-3 aborts in CI, but the one Codespace run measured nothing (no connection from outside), so 10 Hz stays. Record: #122, open | `docs/v8/V8_STATUS.md` on `v9/lidar-8hz` |
 | V9.0 start, before pictures | done | [`data/before/`](data/before/), `lab_web/tools/v9/look.mjs` |
-| V9.1 three screens | next | |
+| V9.1 three screens | in progress, see above | |
 | V9.2 shared system | waits for V9.1's approval | |
 | V9.3 other pages | | |
 | V9.4 small things | | |

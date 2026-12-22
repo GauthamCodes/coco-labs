@@ -32,7 +32,8 @@ export function stickVector(dx: number, dy: number, travel: number = JOY.travel,
   return { knob, forward: c((-knob[1] / travel) * k) + 0, turn: c((-knob[0] / travel) * k) + 0 };
 }
 
-export function FloatJoystick({ onChange, enabled, hint }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string }) {
+/** `cls`: whose styles draw it (g1: the older games' game.css; dr: V9's drive.css) */
+export function FloatJoystick({ onChange, enabled, hint, cls = 'g1' }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string; cls?: 'g1' | 'dr' }) {
   const zone = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<{ id: number; bx: number; by: number; kx: number; ky: number } | null>(null);
   const s = useRef(state);
@@ -70,11 +71,11 @@ export function FloatJoystick({ onChange, enabled, hint }: { onChange: (forward:
     if (!st || e.pointerId !== st.id) return;
     release();
   };
-  return <div ref={zone} className="g1-joyzone" data-testid="joystick-zone" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+  return <div ref={zone} className={`${cls}-joyzone`} data-testid="joystick-zone" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
     onLostPointerCapture={up}
     role="application" aria-label="Drive: drag the stick (on a touch screen, anywhere on the left half; with a keyboard, WASD or the arrows)">
     {state
-      ? <div className="g1-joy is-active" style={{ left: state.bx, top: state.by }}><i style={{ transform: `translate(${state.kx - state.bx}px, ${state.ky - state.by}px)` }} /></div>
-      : <div className="g1-joy is-ghost">{hint && <span className="g1-joy-hint">{hint}</span>}<i /></div>}
+      ? <div className={`${cls}-joy is-active`} style={{ left: state.bx, top: state.by }}><i style={{ transform: `translate(${state.kx - state.bx}px, ${state.ky - state.by}px)` }} /></div>
+      : <div className={`${cls}-joy is-ghost`}>{hint && <span className={`${cls}-joy-hint`}>{hint}</span>}<i /></div>}
   </div>;
 }

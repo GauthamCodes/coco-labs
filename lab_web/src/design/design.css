@@ -71,6 +71,10 @@
 .cl-btn--line:active { background: rgb(20 25 29 / .08); }
 .cl-live .cl-btn--line, :root[data-design='v9'] .cl-live a.cl-btn--line { color: var(--live-ink); border-color: var(--live-edge); }
 .cl-live .cl-btn--line:hover { border-color: var(--live-ink); box-shadow: inset 0 0 0 1px var(--live-ink); }
+/* a field: its name above it, 44 px high, one line around it */
+.cl-field { display: grid; gap: 6px; font-weight: 500; }
+.cl-field :is(input, select) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--panel); color: var(--ink); font: 400 var(--t16)/1.2 var(--sans); }
+.cl-field input[type='file'] { padding: 9px 12px; }
 /* a link that starts something: plain words, underlined, with room for a thumb */
 .cl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t18); font-weight: 500; }
 
