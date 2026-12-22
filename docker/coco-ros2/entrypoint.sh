@@ -113,7 +113,9 @@ fail() {
   exit 4
 }
 
-scan_up() { timeout 8 ros2 topic echo /scan --once --field header.stamp.sec > /dev/null 2>&1; }
+# V8 close (2026-12-22): every timeout here has -k 3: a ros2/gz CLI waiting on a silent topic can ignore SIGTERM
+# (seen 2026-12-21 in CI, `ros2 topic hz /amcl_pose`), which would leave a visitor's start stuck; SIGKILL 3 s later.
+scan_up() { timeout -k 3 8 ros2 topic echo /scan --once --field header.stamp.sec > /dev/null 2>&1; }
 listeners() {   # LISTEN sockets on a TCP port (both the status page and the gateway while they hand over)
   python3 -c "import sys
 p = '%04X' % int(sys.argv[1]); n = 0
@@ -132,14 +134,14 @@ try: urllib.request.urlopen('http://127.0.0.1:${GW_PORT}/healthz', timeout=2)
 except urllib.error.HTTPError: sys.exit(0)
 except Exception: sys.exit(1)" 2>/dev/null
 }
-amcl_up() { timeout 8 ros2 topic echo /amcl_pose --once --field header.stamp.sec > /dev/null 2>&1; }
+amcl_up() { timeout -k 3 8 ros2 topic echo /amcl_pose --once --field header.stamp.sec > /dev/null 2>&1; }
 NAV_NODES=(/bt_navigator /controller_server /planner_server /amcl /map_server
            /local_costmap/local_costmap /global_costmap/global_costmap
            /velocity_smoother /collision_monitor /behavior_server)
 nav_active() {
   local n s
   for n in "${NAV_NODES[@]}"; do
-    s=$(timeout 8 ros2 lifecycle get "$n" 2>/dev/null)
+    s=$(timeout -k 3 8 ros2 lifecycle get "$n" 2>/dev/null)
     case "$s" in active*) ;; *) return 1 ;; esac
   done
 }
@@ -224,7 +226,7 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
   # 4. COCO to the level's start (Gazebo's world frame), as m6f8_run.sh
   if [ "$LEVEL_TELEPORT" = true ]; then
     say "teleport COCO to (${START_X}, ${START_Y}, ${START_THETA})"
-    timeout 20 gz service -s "/world/${LEVEL_ID}/set_pose" --reqtype gz.msgs.Pose \
+    timeout -k 3 20 gz service -s "/world/${LEVEL_ID}/set_pose" --reqtype gz.msgs.Pose \
       --reptype gz.msgs.Boolean --timeout 5000 \
       --req "name: 'coco', position: {x: ${START_X}, y: ${START_Y}, z: 0.05}, orientation: {x: 0, y: 0, z: ${START_QZ}, w: ${START_QW}}" \
       > "$LOGS/teleport.log" 2>&1
@@ -232,7 +234,7 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
     sleep 3
     # Gazebo's truth after the teleport, kept beside the logs (m6f8_run.sh's truth_after_teleport);
     # `coco-ros2 check` compares AMCL's pose with the truth
-    timeout 8 ros2 topic echo /model/coco/odometry --once --field pose.pose.position \
+    timeout -k 3 8 ros2 topic echo /model/coco/odometry --once --field pose.pose.position \
       > "$LOGS/truth_after_teleport.log" 2>&1
   fi
 
@@ -240,13 +242,13 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
   if [ -n "$LEVEL_CALIBRATION" ]; then
     say "odometry calibration: diff_drive_controller re-spawned with wheel_separation_multiplier ${LEVEL_MULTIPLIER}"
     {
-      timeout 30 ros2 control set_controller_state diff_drive_controller inactive
-      timeout 30 ros2 control unload_controller diff_drive_controller
-      timeout 90 ros2 run controller_manager spawner diff_drive_controller -c /controller_manager -p "$LEVEL_CALIBRATION"
-      timeout 15 ros2 control list_controllers
+      timeout -k 3 30 ros2 control set_controller_state diff_drive_controller inactive
+      timeout -k 3 30 ros2 control unload_controller diff_drive_controller
+      timeout -k 3 90 ros2 run controller_manager spawner diff_drive_controller -c /controller_manager -p "$LEVEL_CALIBRATION"
+      timeout -k 3 15 ros2 control list_controllers
     } > "$LOGS/calibration.log" 2>&1
     local got
-    got=$(timeout 15 ros2 param get /diff_drive_controller wheel_separation_multiplier 2>&1 \
+    got=$(timeout -k 3 15 ros2 param get /diff_drive_controller wheel_separation_multiplier 2>&1 \
           | tee -a "$LOGS/calibration.log" | grep -oE '[0-9.]+$')
     python3 -c "import sys; sys.exit(0 if abs(float(sys.argv[1]) - float(sys.argv[2])) < 1e-9 else 1)" \
       "${got:-nan}" "$LEVEL_MULTIPLIER" 2>/dev/null \
@@ -311,7 +313,7 @@ from coco_web.control import new_code; print(new_code())" > "$LOGS/first_code.tm
     "$LOGS/ready.json.tmp" "$GW_PORT" > "$LOGS/ready.json" && rm -f "$LOGS/ready.json.tmp"
   local code_msg
   wait_for "the control gateway" 60 gateway_up || fail "the control gateway did not start" gateway.log
-  code_msg=$(timeout 15 ros2 service call /coco_web_platform/session_code std_srvs/srv/Trigger 2>/dev/null \
+  code_msg=$(timeout -k 3 15 ros2 service call /coco_web_platform/session_code std_srvs/srv/Trigger 2>/dev/null \
              | grep -oE "control code [0-9A-Z]{8}" | head -1)
   [ -n "$code_msg" ] || fail "the control gateway gave no control code" gateway.log
   [ "${code_msg#control code }" = "$(cat "$LOGS/first_code")" ] \

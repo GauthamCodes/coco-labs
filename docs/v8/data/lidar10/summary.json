@@ -1,0 +1,168 @@
+{
+ "what": "V8 close 2026-12-22: LiDAR 10 Hz (costrates) vs 5 Hz (costrates + lidar5), same image (branch v8/lidar-10hz 6bb17d41), codespace-check dispatches, 10 fresh containers x 5 Nav2 rounds each, runner capped like a Codespace (2 CPUs, 8 GB)",
+ "evidence_class": "STACK (CI container)",
+ "runs": {
+  "after_10hz": 50884536594,
+  "before_5hz": 50884555190
+ },
+ "before_5hz": {
+  "rounds": 50,
+  "legs": {
+   "1": {
+    "n": 50,
+    "aborted": 0
+   },
+   "2": {
+    "n": 50,
+    "aborted": 0
+   },
+   "3": {
+    "n": 50,
+    "aborted": 1
+   },
+   "4": {
+    "n": 50,
+    "aborted": 0
+   }
+  },
+  "not_succeeded": [
+   {
+    "gate": 3,
+    "round": 3,
+    "leg": 3,
+    "goal": [
+     22.999999999999492,
+     5.99999999999989
+    ],
+    "ack": "ack",
+    "status": "aborted",
+    "seconds": 19.992,
+    "end_error_m": 0.2428120790152545
+   }
+  ],
+  "collision_monitor_stops_per_container": [
+   1172,
+   1285,
+   1084,
+   894,
+   841,
+   1283,
+   1048,
+   991,
+   1301,
+   1034
+  ],
+  "stops_mean": 1093.3,
+  "leg3_s": {
+   "median": 15.6,
+   "max": 37.629
+  },
+  "rtf": {
+   "idle": [
+    1.0,
+    0.996,
+    0.996
+   ],
+   "nav": [
+    0.992,
+    0.996
+   ],
+   "teleop": [
+    0.994,
+    0.994
+   ]
+  },
+  "cpu_snapshot_one_each": {
+   "idle": {
+    "total_pct": 160.9,
+    "gazebo_pct": 92.3
+   },
+   "nav": {
+    "total_pct": 168.3,
+    "gazebo_pct": 95.2
+   },
+   "teleop": {
+    "total_pct": 153.1,
+    "gazebo_pct": 89.7
+   }
+  },
+  "docker_stats": {
+   "idle": "171.22%",
+   "nav": "157.84%",
+   "teleop": "164.24%"
+  }
+ },
+ "after_10hz": {
+  "rounds": 50,
+  "legs": {
+   "1": {
+    "n": 50,
+    "aborted": 0
+   },
+   "2": {
+    "n": 50,
+    "aborted": 0
+   },
+   "3": {
+    "n": 50,
+    "aborted": 0
+   },
+   "4": {
+    "n": 50,
+    "aborted": 0
+   }
+  },
+  "not_succeeded": [],
+  "collision_monitor_stops_per_container": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   0,
+   11,
+   5,
+   3
+  ],
+  "stops_mean": 2.7,
+  "leg3_s": {
+   "median": 13.7,
+   "max": 19.596
+  },
+  "rtf": {
+   "idle": [
+    0.998,
+    0.998,
+    0.998
+   ],
+   "nav": [
+    0.995,
+    0.995
+   ],
+   "teleop": [
+    0.996,
+    0.992
+   ]
+  },
+  "cpu_snapshot_one_each": {
+   "idle": {
+    "total_pct": 152.2,
+    "gazebo_pct": 98.9
+   },
+   "nav": {
+    "total_pct": 166.4,
+    "gazebo_pct": 106.0
+   },
+   "teleop": {
+    "total_pct": 169.3,
+    "gazebo_pct": 109.6
+   }
+  },
+  "docker_stats": {
+   "idle": "160.39%",
+   "nav": "165.86%",
+   "teleop": "164.45%"
+  }
+ }
+}

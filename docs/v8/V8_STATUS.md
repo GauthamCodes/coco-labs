@@ -519,3 +519,27 @@ success). It rebuilds only when `devcontainer.json` or the Dockerfile changes.
 
 **Known and open (Gautham's decision):** the collision monitor's 0.2 s scan timeout against the 5 Hz LiDAR makes
 Nav2 stop briefly and often. In CI about 1 % of Nav2 rounds abort the leg back to the start (see above).
+
+## The leg-3 fix: LiDAR back to 10 Hz, the 0.2 s guard kept (2026-12-22, PR #119)
+
+The Codespace image now bakes `costrates`: `rates`' costmap update and publish rates, without its LiDAR 10 → 5 Hz.
+The collision monitor's 0.2 s scan `source_timeout` is unchanged. Measured on the same image
+(`data/lidar10/summary.json`): codespace-check dispatches, 10 fresh containers × 5 Nav2 rounds each, 2 CPUs / 8 GB.
+
+| | before: 5 Hz (`variant=lidar5`, run 50884555190) | after: 10 Hz (run 50884536594) |
+|---|---|---|
+| leg-3 aborts / rounds | **1 / 50** (inside tolerance, 0.243 m, 20.0 s) | **0 / 50** (all 200 legs succeeded) |
+| collision-monitor stops per container | **1,093** mean (841–1,301) | **2.7** mean (0–11) |
+| leg-3 time | median 15.6 s, max 37.6 s | median 13.7 s, max 19.6 s |
+| RTF idle / Nav2 / teleop | 0.996–1.0 / 0.992–0.996 / 0.994 | 0.998 / 0.995 / 0.992–0.996 |
+| CPU while driving, one snapshot each (container; Gazebo) | 158–171 %; 94–100 % | 160–166 %; 102–113 % |
+
+- **Reliability: fixed in CI.** Stops fell about 400-fold.
+- **Speed cost: not measurable in CI.** The runner holds the simulator at about 1.0 of real time either way. Gazebo's
+  share of the CPU rose about 10–19 points in single snapshots, and a real 2-core Codespace is CPU-bound, so the
+  cost there is **not known**.
+- **The one approved Codespace test produced no measurement.** The Codespace was built from the branch (Available
+  in 5 min 26 s, no prebuild), and Trust was clicked. My session then paused for about 7 h, and the 40-minute delete
+  guard removed it at 20:42:49 UTC before any RTF was taken. Upper bound 1.35 core-hours (2 cores × 40 min; the
+  10-min idle timeout probably stopped it sooner). Codespaces total 0.
+- `entrypoint.sh`: all 11 `timeout N ros2|gz` calls now have `-k 3`.
