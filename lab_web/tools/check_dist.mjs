@@ -73,7 +73,7 @@ const NOT_FETCHED = [
 const LICENCE_CREDITS = [
   /^https?:\/\/scripts\.sil\.org\/OFL$/,
   /^https?:\/\/openfontlicense\.org\/?$/,
-  /^https:\/\/github\.com\/(Outfitio\/Outfit-Fonts|sharanda\/manrope|m4rc1e\/Chakra-Petch\.git|rsms\/inter|lucide-icons\/lucide|colebemis\/feather)(\/.*)?$/,
+  /^https:\/\/github\.com\/(Outfitio\/Outfit-Fonts|sharanda\/manrope|m4rc1e\/Chakra-Petch\.git|rsms\/inter|jpt\/barlow|lucide-icons\/lucide|colebemis\/feather)(\/.*)?$/,
   /^https:\/\/feathericons\.com\/?$/,
   // V6.3: urdf-loader's credit line and the Apache-2.0 text it is licensed under (text in a licence file, never fetched)
   /^https:\/\/github\.com\/gkjohnson\/urdf-loaders$/,
@@ -215,16 +215,27 @@ for (const shell of ['PlayScene', 'CompareScene', 'ResearchScene']) {
 
 // M5.11: the title app (including its worker) must fit 350 kB gzip.
 // Interpreter glue warms separately; report that additional payload explicitly.
-const titleScripts = new Set();
-function titleDependencies(file) {
-  if (titleScripts.has(file)) return;
-  titleScripts.add(file);
+// V9: so does COCO in 3D on Home (design/coco_stage.ts and the engine): a still picture is painted first.
+/** Add a chunk and everything it imports before it can run. */
+function withImports(file, scripts) {
+  if (scripts.has(file)) return;
+  scripts.add(file);
   const source = readFileSync(file, 'utf8');
   const imports = /\b(?:import|export)\s*(?:\{[^}]*\}|\*\s*(?:as\s+\w+)?|[\w$]+(?:\s*,\s*\{[^}]*\})?)?\s*(?:from\s*)?["'](\.[^"']+\.js)["']/g;
-  for (const match of source.matchAll(imports)) titleDependencies(resolve(dirname(file), match[1]));
+  for (const match of source.matchAll(imports)) withImports(resolve(dirname(file), match[1]), scripts);
 }
-for (const file of appAssets.filter(file => /\/(?:index|TitleScreen|arena\.worker)-[\w-]+\.js$/.test(file))) titleDependencies(file);
-const titleGzipBytes = [...titleScripts].reduce((sum, file) => sum + gzipSync(readFileSync(file)).length, 0);
+/** Every chunk is named here: one that is renamed or folded into another must fail, not leave the sum smaller. */
+function chunk(name, scripts) {
+  const found = appAssets.filter((file) => new RegExp(`/${name}-[\\w-]+\\.js$`).test(file));
+  if (!found.length) failures.push(`the build has no ${name} chunk: the title app cannot be measured`);
+  for (const file of found) withImports(file, scripts);
+}
+const gzipBytes = (scripts) => [...scripts].reduce((sum, file) => sum + gzipSync(readFileSync(file)).length, 0);
+const titleScripts = new Set();
+for (const name of ['index', 'Home', 'arena\\.worker']) chunk(name, titleScripts);
+const titleGzipBytes = gzipBytes(titleScripts);
+const with3d = new Set(titleScripts);
+chunk('coco_stage', with3d);
 const interpreterJavaScriptGzipBytes = ['pyodide.mjs', 'pyodide.asm.mjs'].reduce((sum, name) => sum + gzipSync(readFileSync(join(dist, 'generated/pyodide', name))).length, 0);
 if (!titleScripts.size || titleGzipBytes > 350000) failures.push(`title app JavaScript ${titleGzipBytes} gzip bytes exceeds 350000`);
 
@@ -252,7 +263,7 @@ const expect = opt('--expect-hash');
 if (expect && expect !== tree) failures.push(`dist tree ${tree} != expected ${expect}`);
 
 console.log(JSON.stringify({
-  base, pyodide, title_app_gzip_bytes: titleGzipBytes, background_interpreter_js_gzip_bytes: interpreterJavaScriptGzipBytes, title_app_scripts: [...titleScripts].map(file => relative(dist, file)).sort(), files: files.length, bytes: files.reduce((s, f) => s + statSync(f).size, 0),
+  base, pyodide, title_app_gzip_bytes: titleGzipBytes, background_interpreter_js_gzip_bytes: interpreterJavaScriptGzipBytes, background_coco_3d_js_gzip_bytes: gzipBytes(with3d) - titleGzipBytes, title_app_scripts: [...titleScripts].map(file => relative(dist, file)).sort(), files: files.length, bytes: files.reduce((s, f) => s + statSync(f).size, 0),
   urls: Object.fromEntries(found), tree_sha256: tree, failures,
 }, null, 1));
 process.exit(failures.length ? 1 : 0);

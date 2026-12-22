@@ -27,6 +27,19 @@ export function urdfLoaderLicence() {
     'Licensed under the Apache License, Version 2.0, as declared in its package.json and README (the npm package ships no LICENSE file).\n\n' +
     notice + '\n\nThe full licence text follows.\n\n----------------------------------------\n\n' + readFileSync(join(repo, 'LICENSE'), 'utf8');
 }
+/** The faces the site ships, where a package holds more of them. V9's six are the @font-face rules in src/design/design.css. */
+const SHIPPED = {
+  'chakra-petch': /^chakra-petch-latin-(500|700)-normal\.woff2$/, inter: /^inter-latin(-ext)?-wght-normal\.woff2$/,
+  barlow: /^barlow-latin-(400|500|600)-normal\.woff2$/, 'barlow-condensed': /^barlow-condensed-latin-600-normal\.woff2$/,
+  'ibm-plex-mono': /^ibm-plex-mono-latin-(400|500)-normal\.woff2$/,
+};
+/** A font's own LICENSE must say SIL OFL 1.1 (package.json only claims it). Its first line repeats one notice per file: keep each notice once. */
+function oflCopyright(name, licence) {
+  if (!/licensed under the SIL Open Font License, Version 1\.1\./.test(licence) || !/^SIL OPEN FONT LICENSE Version 1\.1 /m.test(licence)) throw new Error('LICENSE is not SIL OFL 1.1: ' + name);
+  const notices = [...new Set(licence.split('\n')[0].split(/ \S+\.ttf: /))];
+  if (!notices.every((notice) => /^Copyright \d{4} \S/.test(notice))) throw new Error('LICENSE has no copyright line: ' + name);
+  return notices.join('\n');
+}
 /** Each package's version, licence and npm integrity, and one licence file holding every LICENSE. */
 export function codemirror() {
   const lock = JSON.parse(readFileSync(join(web, 'package-lock.json')));
@@ -45,19 +58,20 @@ export function designManifest() {
   const lock = JSON.parse(readFileSync(join(web, 'package-lock.json')));
   const assets = [];
   // G1.1: Chakra Petch (game display face) and Inter (small text), both OFL, self-hosted
+  // V9.1: Barlow, Barlow Condensed and IBM Plex Mono, the only three V9.2 keeps
   for (const [name, family, role] of [['@fontsource-variable/outfit', 'outfit', 'display'], ['@fontsource-variable/manrope', 'manrope', 'UI'],
-    ['@fontsource/chakra-petch', 'chakra-petch', 'game display (G1)'], ['@fontsource-variable/inter', 'inter', 'game UI (G1)']]) {
+    ['@fontsource/chakra-petch', 'chakra-petch', 'game display (G1)'], ['@fontsource-variable/inter', 'inter', 'game UI (G1)'],
+    ['@fontsource/barlow', 'barlow', 'text (V9)'], ['@fontsource/barlow-condensed', 'barlow-condensed', 'wordmark, signs and large numerals (V9)'],
+    ['@fontsource/ibm-plex-mono', 'ibm-plex-mono', 'code, topics and measured values (V9)']]) {
     const root = join(web, 'node_modules', name);
     const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
     const meta = JSON.parse(readFileSync(join(root, 'metadata.json')));
     if (pkg.license !== 'OFL-1.1' || meta.license.type !== 'OFL-1.1') throw new Error('Expected OFL font: ' + name);
-    // only the faces the site ships: every variable axis file, and Chakra Petch's latin 500/700 normal
-    const fontFiles = readdirSync(join(root, 'files')).filter((file) => file.endsWith('.woff2') && (family !== 'chakra-petch' || /^chakra-petch-latin-(500|700)-normal\.woff2$/.test(file))
-      && (family !== 'inter' || /^inter-latin(-ext)?-wght-normal\.woff2$/.test(file))).sort();
+    const fontFiles = readdirSync(join(root, 'files')).filter((file) => file.endsWith('.woff2') && (SHIPPED[family]?.test(file) ?? true)).sort();
     const files = fontFiles.map((file) => { const path = join(root, 'files', file); const bytes = readFileSync(path); return { path: relative(repo, path), bytes: bytes.length, sha256: sha(bytes) }; });
     const licence = readFileSync(join(root, 'LICENSE'));
     assets.push({ name: meta.family, kind: 'font', role, package: name, version: pkg.version,
-      licence: pkg.license, attribution: meta.license.attribution, source: 'https://fontsource.org/fonts/' + family,
+      licence: pkg.license, attribution: meta.license.attribution, copyright: oflCopyright(name, licence.toString('utf8')), source: 'https://fontsource.org/fonts/' + family,
       npm_integrity: lock.packages['node_modules/' + name].integrity, files,
       licence_path: 'lab_web/public/licenses/' + family + '.txt', licence_sha256: sha(licence) });
   }
@@ -104,7 +118,7 @@ export function designManifest() {
 }
 export function designAssetDoc() {
   const manifest = JSON.parse(readFileSync(output));
-  return ['## Fonts and icons · Night Shift', '', 'Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are pinned in lab_web/package-lock.json; licences are self-hosted under public/licenses/.', '',
+  return ['## Fonts and icons', '', 'Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are pinned in lab_web/package-lock.json; licences are self-hosted under public/licenses/.', '',
     '| Asset | Role | Version | Licence | Source |', '| --- | --- | --- | --- | --- |',
     ...manifest.assets.map((asset) => `| ${asset.name} | ${asset.role ?? asset.kind} | ${asset.version} | ${asset.licence} | ${asset.source} |`), '',
     ...manifest.assets.flatMap((asset) => [`**${asset.name}**`, '', ...(asset.files ?? [{ path: asset.checksum_label ?? 'complete distributed Lucide ESM tree', sha256: asset.sha256 }]).map((file) => `- ${file.path}: \`${file.sha256}\``), `- Licence checksum: \`${asset.licence_sha256}\``, ''])].join('\n');

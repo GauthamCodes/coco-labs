@@ -59,7 +59,7 @@ First scene now: desktop 567.8 kB (arena + high robot), phone 171.5 kB (arena + 
 | high | 20,000 | 20,000 | chassis_link:0 608→608, wheel1:0 87790→3582, wheel2:0 87790→3582, wheel3:0 87790→3582, wheel4:0 87790→3582, m_link1:0 1898→1898, m_link2:0 1806→1806, m_link3:0 548→548, grip1:0 304→304, grip2:0 304→304, lidar_link:0 96→96, lidar_link:1 96→96, camera_link:0 12→12 |
 | low | 4,500 | 4,412 | chassis_link:0 608→460, wheel1:0 87790→440, wheel2:0 87790→440, wheel3:0 87790→440, wheel4:0 87790→440, m_link1:0 1898→460, m_link2:0 1806→460, m_link3:0 548→460, grip1:0 304→304, grip2:0 304→304, lidar_link:0 96→96, lidar_link:1 96→96, camera_link:0 12→12 |
 
-## Fonts and icons · Night Shift
+## Fonts and icons
 
 Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are pinned in lab_web/package-lock.json; licences are self-hosted under public/licenses/.
 
@@ -69,6 +69,9 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 | Manrope | UI | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/manrope |
 | Chakra Petch | game display (G1) | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/chakra-petch |
 | Inter | game UI (G1) | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/inter |
+| Barlow | text (V9) | 5.3.1 | OFL-1.1 | https://fontsource.org/fonts/barlow |
+| Barlow Condensed | wordmark, signs and large numerals (V9) | 5.3.1 | OFL-1.1 | https://fontsource.org/fonts/barlow-condensed |
+| IBM Plex Mono | code, topics and measured values (V9) | 5.3.2 | OFL-1.1 | https://fontsource.org/fonts/ibm-plex-mono |
 | Lucide | icon set | 1.57.0 | ISC (retained Feather MIT notice included) | https://lucide.dev |
 | CodeMirror 6 | Algorithm Studio editor (R2) | @codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8 | MIT | https://codemirror.net |
 | urdf-loader | URDF Studio: builds the 3D robot from URDF (V6.3) | 0.13.1 | Apache-2.0 | https://github.com/gkjohnson/urdf-loaders |
@@ -101,6 +104,24 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 - lab_web/node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2: `34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956`
 - lab_web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2: `3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62`
 - Licence checksum: `3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345`
+
+**Barlow**
+
+- lab_web/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2: `b0a8ad37ac45f5fb22ced461576db72e44e295107aad7a9c8a7a4bad728fd03b`
+- lab_web/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2: `cd759df8ef9efc98fee14307b4eb5ba27f08b1f8f2f3ad2872432e25c89907a8`
+- lab_web/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2: `4b52ddd4836b592df0e4832b8286956883cdc651b015126bdd18f184b7f90cc3`
+- Licence checksum: `4877e0c1b66f0b16cc3ebc4801c4def24c06252f618b9229428b20c7387aa0c0`
+
+**Barlow Condensed**
+
+- lab_web/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2: `215a93c696f442034a46fbb382958f753fda60e30490683aeea6b235fcbb2b66`
+- Licence checksum: `046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31`
+
+**IBM Plex Mono**
+
+- lab_web/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2: `7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f`
+- lab_web/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2: `6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea`
+- Licence checksum: `23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f`
 
 **Lucide**
 

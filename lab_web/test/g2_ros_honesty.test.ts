@@ -44,7 +44,9 @@ describe('the browser never claims to run ROS 2', () => {
       ['lab_web/src/game/hud/PlannerInset.tsx', /<b>MODEL<\/b>/],
       ['lab_web/src/ros/bag.ts', /\['evidence', 'MODEL'\]/],
       ['lab_web/src/game/GameApp.tsx', /· MODEL/],
-      ['lab_web/src/shell/TitleScreen.tsx', /<b>MODEL<\/b> · COCO driving in the Depot/],
+      // V9: one label for a screen, in the header; Home's recording of the model says so in words
+      ['lab_web/src/design/EvidenceLabel.tsx', /name: 'MODEL · kinematic'/],
+      ['lab_web/src/home/Home.tsx', />The browser model, driving in the Depot<\/Clip>/],
     ];
     for (const [p, re] of must) expect(re.test(ALL.find((f) => f.p === p)!.text), `${p} ${re}`).toBe(true);
   });
@@ -60,7 +62,8 @@ describe('the browser never claims to run ROS 2', () => {
     for (const brand of ['ros-logo', 'ros_logo', 'gazebo', 'rviz', 'nav2', 'moveit', 'nvidia', 'isaac']) expect(names, brand).not.toContain(brand);
     const pub = join(REPO, 'lab_web', 'public');
     const shipped = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? shipped(join(d, f)) : [f.toLowerCase()]));
-    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|ico)$/.test(f));
+    // V9: home/gazebo.webp is no logo: it is the first picture of Home's recording from the Gazebo simulator
+    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|ico)$/.test(f) && f !== 'gazebo.webp');
     expect(imgs.filter((f) => /ros|gazebo|rviz|nav2|moveit|nvidia|isaac/.test(f))).toEqual([]);
   });
 });

@@ -1,0 +1,138 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * V9: Home as a visitor reads it (drawn to HTML, with the header above it): every number and claim comes from committed
+ * evidence, each place is linked once, and MODEL is said once.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { HOSTED_SESSIONS } from '../site.config';
+import { EVIDENCE } from '../src/design/EvidenceLabel';
+import { v9Screen } from '../src/design/scope';
+import { SiteHeader } from '../src/design/SiteHeader';
+import agreement from '../src/home/agreement.json';
+import { Home } from '../src/home/Home';
+import { route } from '../src/landing';
+import { AlgorithmsPath } from '../src/learn/AlgorithmsPath';
+import { cocoForBrowser } from '../src/urdf/edit';
+import { checkUrdf } from '../src/urdf/model';
+import { TABS } from '../src/workbench/tabs';
+import { LAB_WEB } from './helpers';
+
+const BASE = import.meta.env.BASE_URL;
+const read = (path: string) => readFileSync(join(LAB_WEB, path), 'utf-8');
+const home = renderToStaticMarkup(h(Home)), header = renderToStaticMarkup(h(SiteHeader, { here: null, evidence: 'MODEL' }));
+/** What is read on the page, without the tags. */
+const words = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&#x27;/g, '’').replace(/\s+/g, ' ');
+/** The addresses a piece of the page links to, without the site's own folder. */
+const links = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&').replace(BASE, ''));
+const said = words(home);
+
+describe('V9 Home: the comparison with ROS 2 is the committed one', () => {
+  interface Pair { n: number; label: string; confusion: Record<'both' | 'neither' | 'model_only' | 'stack_only', number> }
+  const gap: Record<'planning' | 'control', Record<string, Record<string, Pair>>> = JSON.parse(read('public/generated/r3/gap.json'));
+  // planning: the same A* file in the browser and as a ROS 2 node, over the four suites (R3_RESULTS.md: 77/80)
+  const pairs: Record<string, Pair[]> = { planning: Object.values(gap.planning).map((suite) => suite.user_compute_path_to_pose) };
+  for (const id of ['ctrl-corners-30', 'ctrl-corridor-30', 'ctrl-dynamic-30']) pairs[id] = [gap.control[id].dwb];
+
+  it('each row counts the jobs that ended the same way: both succeeded or neither did', () => {
+    const sum = (list: Pair[], of: (p: Pair) => number) => list.reduce((n, p) => n + of(p), 0);
+    expect(agreement.rows.map(({ id, same, of }) => ({ id, same, of }))).toEqual(Object.entries(pairs).map(([id, list]) =>
+      ({ id, same: sum(list, (p) => p.confusion.both + p.confusion.neither), of: sum(list, (p) => p.n) })));
+    expect(new Set(pairs.planning.map((p) => p.label))).toEqual(new Set(['the same A* file, browser vs ROS 2 node']));
+    for (const id of Object.keys(pairs).slice(1)) expect(pairs[id][0].label).toBe('model dwa vs Nav2 DWB');
+    expect(said).toContain('compare the model’s DWA with Nav2’s DWB');
+  });
+
+  it('one square for each job, filled when they agree, and the sentence above says what the squares show', () => {
+    const rows = [...home.matchAll(/<tr>.*?<\/tr>/g)].map(([row]) => row);
+    expect(rows.map((row) => [row.match(/<i[ />]/g)!.length, row.match(/data-same/g)!.length])).toEqual(agreement.rows.map((r) => [r.of, r.same]));
+    expect(rows.map(words).map((row) => row.trim())).toEqual(agreement.rows.map((r) => `${r.name} ${r.same} of ${r.of}`));
+    const share = (id: string) => { const r = agreement.rows.find((row) => row.id === id)!; return r.same / r.of; };
+    expect(said).toContain('When COCO plans a route, nearly always. When it drives among moving forklifts, mostly not.');
+    expect(share('planning')).toBeGreaterThan(0.9);
+    expect(share('ctrl-dynamic-30')).toBeLessThan(0.5);
+  });
+});
+
+describe('V9 Home: what it says about COCO is in COCO’s own files', () => {
+  const coco = checkUrdf(cocoForBrowser(read('tools/assets/coco_robo2.urdf'))).robot!;
+
+  it('the file lists 16 links and the 15 joints between them, and every name on the picture is one of those links', () => {
+    expect([coco.links.length, coco.joints.length]).toEqual([16, 15]);
+    expect(said).toContain('It lists 16 links and the 15 joints between them');
+    const names = [...home.match(/<div class="home-names".*?<\/div>/)![0].matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(5);
+    expect(names.filter((name) => !coco.links.some((link) => link.name === name))).toEqual([]);
+  });
+
+  it('two searches: it says their paths cost the same, and calls them one path only if they are', () => {
+    const { astar, dijkstra } = JSON.parse(read('public/generated/v9/search_race.json'));
+    expect(said).toContain('both cost exactly the same');
+    expect(astar.path_cost).toBe(dijkstra.path_cost);
+    if (JSON.stringify(astar.path) !== JSON.stringify(dijkstra.path)) expect(said).not.toMatch(/\bsame (path|route|way)\b/i);
+  });
+
+  it('real ROS 2 runs in the visitor’s own Codespace, and Home says so while no hosted server is configured', () => {
+    expect(HOSTED_SESSIONS).toBeNull();   // V7 (2026-12-14): no paid hosting; V6.5's host is parked
+    expect(said).toContain('It runs on GitHub’s computers, on your account’s free hours, so there is nothing to install.');
+  });
+
+  it('every picture and recording it shows is in public/', () => {
+    const files = [...home.matchAll(/ src="([^"]+)"/g)].map((m) => m[1].replace(BASE, ''));
+    const clips = files.filter((f) => f.endsWith('.mp4'));
+    expect(clips).toHaveLength(2);
+    // a clip shows its first picture (.webp) until it plays
+    expect([...files, ...clips.map((f) => f.replace('.mp4', '.webp'))].filter((f) => !existsSync(join(LAB_WEB, 'public', f)))).toEqual([]);
+  });
+});
+
+describe('V9 Home: one way to each place, and one label', () => {
+  it('each place is linked once and opens what its words say', () => {
+    const places = links(home);
+    expect(new Set(places).size).toBe(places.length);
+    expect(Object.fromEntries(places.map((q) => [q, route(q, 'arena')]))).toEqual({
+      '?view=play': { app: 'play' }, '?view=ros2': { app: 'ros2' }, '?view=learn&lesson=astar-vs-dijkstra': { app: 'learnhome' },
+      '?view=urdf': { app: 'urdf' }, '?view=workbench': { app: 'workbench' },
+    });
+    expect(v9Screen('learnhome', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('lesson');
+    // the main action: one filled button on the page, to drive
+    expect(home.match(/class="cl-btn"/g)).toHaveLength(1);
+    expect(home).toMatch(/<a class="cl-btn" href="[^"]*\?view=play"[^>]*>Drive COCO<\/a>/);
+  });
+
+  it('the header carries the four places and Run real ROS 2, and the same list is behind Menu on a phone', () => {
+    const [nav, menu] = [...header.matchAll(/<nav .*?<\/nav>/g)].map(([part]) => links(part));
+    expect(nav).toEqual(['?view=play', '?view=learn', '?view=urdf', '?view=workbench']);
+    expect(menu).toEqual([...nav, '?view=ros2']);
+    // all of them once more outside the menu, where a wide screen shows them, and the name goes Home
+    expect(links(header).sort()).toEqual(['', ...menu, ...menu].sort());
+  });
+
+  it('what the old Home listed as well is one page further on: the concepts, the algorithms path, testing your own algorithm', () => {
+    expect(read('src/course/CourseApp.tsx')).toContain('?view=algorithms`}>How algorithms move the robot</a>');   // Learn
+    expect(links(renderToStaticMarkup(h(AlgorithmsPath)))).toContain('?view=concepts');
+    expect(TABS.map((tab) => tab.href)).toContain('?view=workbench&tab=studio');   // Research
+  });
+
+  it('MODEL is said once, by the header’s label; the page itself never writes an evidence word', () => {
+    expect(header.match(/data-testid="evidence-badge"/g)).toHaveLength(1);
+    expect(home).not.toContain('evidence-badge');
+    expect(said).not.toMatch(/\b(MODEL|STACK|LIVE|REMOTE)\b/);
+    // the two recordings say in words what they are
+    expect(said).toContain('The browser model, driving in the Depot');
+    expect(said).toContain('Recorded from ROS 2 and Gazebo');
+    // main.tsx draws that header above Home (and above every V9 page but the game, which carries its own label)
+    expect(read('src/main.tsx')).toContain(`{v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence="MODEL" />}`);
+  });
+
+  it('the label says what each word means, and that no physical COCO exists', () => {
+    expect(EVIDENCE.MODEL.name).toBe('MODEL · kinematic');
+    expect(EVIDENCE.MODEL.says).toMatch(/runs in your browser, not ROS 2 and not Gazebo\..*friction, contact forces and tipping/);
+    expect(EVIDENCE.STACK.says).toMatch(/recorded from COCO’s full ROS 2 software running in the Gazebo simulator/);
+    for (const { says } of Object.values(EVIDENCE)) expect(says).toMatch(/No physical COCO exists\.$/);
+  });
+});
