@@ -149,7 +149,8 @@ export class GameRenderer {
   private overheadMeshes: THREE.Object3D[] = [];
   private fogDensity = 0.02;
 
-  constructor(readonly canvas: HTMLCanvasElement, tier: Tier) {
+  /** V9: `look` is the light the world is drawn in: 'day' on the new Drive screen, 'night' for the older games (unchanged) */
+  constructor(readonly canvas: HTMLCanvasElement, tier: Tier, readonly look: 'night' | 'day' = 'night') {
     this.tier = tier;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high', powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

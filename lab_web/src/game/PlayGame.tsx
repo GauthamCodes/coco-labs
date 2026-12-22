@@ -220,7 +220,7 @@ export function PlayGame(p: PlayProps) {
   // the world (renders at once) and the model (loads behind it)
   useEffect(() => {
     const c = canvas.current!;
-    const renderer = new GameRenderer(c, p.tier);
+    const renderer = new GameRenderer(c, p.tier, p.game === 'free' ? 'day' : 'night');
     r.current = renderer;
     renderer.cam.reducedMotion = readPref('motion', false, isBool) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     renderer.cam.setMode('orbit');
