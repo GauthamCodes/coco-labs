@@ -1,0 +1,4862 @@
+{
+ "schema": "coco.v9.look",
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "taken_utc": "2026-12-22T18:39:35.737Z",
+ "phone": "emulated Nothing Phone (1)",
+ "pages": {
+  "drive": {
+   "desktop": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": {
+     "x": 540.9,
+     "y": 80,
+     "w": 358.2,
+     "h": 65.5
+    },
+    "h1": [
+     {
+      "text": "Pick a world and drive",
+      "size": 36,
+      "x": 540.9,
+      "y": 105.9,
+      "w": 358.2,
+      "h": 39.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Inter Variable": 16,
+     "Chakra Petch": 33
+    },
+    "sizes": {
+     "9": 10,
+     "12": 4,
+     "13": 1,
+     "16": 1,
+     "30": 2,
+     "36": 1,
+     "16.3": 1,
+     "12.5": 5,
+     "22.5": 9,
+     "13.8": 10,
+     "11.3": 6
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(232, 237, 245)": 24,
+     "rgb(147, 160, 181)": 5,
+     "rgb(196, 204, 217)": 9,
+     "rgb(26, 14, 4)": 2,
+     "rgb(255, 122, 26)": 6,
+     "rgb(57, 208, 200)": 1,
+     "rgb(199, 207, 220)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgba(17, 22, 32, 0.64)": 3,
+     "rgb(21, 27, 38)": 13,
+     "rgba(255, 255, 255, 0.12)": 10,
+     "rgba(57, 208, 200, 0.22)": 4,
+     "rgba(167, 139, 250, 0.25)": 1
+    },
+    "radii": {
+     "6px": 1,
+     "15px": 2,
+     "20px": 14,
+     "999px": 15,
+     "14px": 1
+    },
+    "bordered_boxes": 14,
+    "model_said": 7,
+    "browser_model_said": 0,
+    "controls": 20,
+    "words": 243,
+    "page_height": 900,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: CHOOSING A TARGET",
+     "scrolls: Fetch a coloured rod",
+     "scrolls: Pick a colour; COCO fetches that rod.",
+     "scrolls: MODEL"
+    ],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": {
+     "x": 278.4,
+     "y": 64,
+     "w": 358.2,
+     "h": 61.1
+    },
+    "h1": [
+     {
+      "text": "Pick a world and drive",
+      "size": 36,
+      "x": 278.4,
+      "y": 85.5,
+      "w": 358.2,
+      "h": 39.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Inter Variable": 4,
+     "Chakra Petch": 22
+    },
+    "sizes": {
+     "9": 6,
+     "10": 4,
+     "11": 3,
+     "13": 1,
+     "16": 1,
+     "18": 9,
+     "24": 2,
+     "36": 1
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(232, 237, 245)": 11,
+     "rgb(147, 160, 181)": 4,
+     "rgb(196, 204, 217)": 3,
+     "rgb(26, 14, 4)": 2,
+     "rgb(255, 122, 26)": 6
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgba(17, 22, 32, 0.64)": 3,
+     "rgb(21, 27, 38)": 13,
+     "rgba(255, 255, 255, 0.12)": 10,
+     "rgba(57, 208, 200, 0.22)": 4,
+     "rgba(167, 139, 250, 0.25)": 1
+    },
+    "radii": {
+     "6px": 1,
+     "12px": 2,
+     "16px": 14,
+     "999px": 15,
+     "14px": 1
+    },
+    "bordered_boxes": 14,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 20,
+    "words": 88,
+    "page_height": 412,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: CHOOSING A TARGET",
+     "scrolls: Fetch a coloured rod"
+    ],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": {
+     "x": 97.5,
+     "y": 64,
+     "w": 216.9,
+     "h": 45.7
+    },
+    "h1": [
+     {
+      "text": "Pick a world and drive",
+      "size": 22,
+      "x": 97.5,
+      "y": 85.5,
+      "w": 216.9,
+      "h": 24.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Inter Variable": 10,
+     "Chakra Petch": 30
+    },
+    "sizes": {
+     "9": 14,
+     "10": 4,
+     "11": 9,
+     "13": 1,
+     "16": 1,
+     "18": 9,
+     "22": 1,
+     "24": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(232, 237, 245)": 19,
+     "rgb(147, 160, 181)": 4,
+     "rgb(196, 204, 217)": 9,
+     "rgb(26, 14, 4)": 2,
+     "rgb(255, 122, 26)": 6
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgba(17, 22, 32, 0.64)": 3,
+     "rgb(21, 27, 38)": 13,
+     "rgba(255, 255, 255, 0.12)": 10,
+     "rgba(57, 208, 200, 0.22)": 4,
+     "rgba(167, 139, 250, 0.25)": 1
+    },
+    "radii": {
+     "6px": 1,
+     "12px": 2,
+     "16px": 14,
+     "999px": 15,
+     "14px": 1
+    },
+    "bordered_boxes": 14,
+    "model_said": 4,
+    "browser_model_said": 0,
+    "controls": 20,
+    "words": 146,
+    "page_height": 915,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "home": {
+   "landscape": {
+    "title": "COCO Lab",
+    "wordmark": {
+     "x": 20,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 20,
+     "y": 0,
+     "w": 875,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "Find out how robots work.",
+      "size": 36.6,
+      "x": 20,
+      "y": 110.6,
+      "w": 240,
+      "h": 71
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 52,
+     "Outfit Variable": 5
+    },
+    "sizes": {
+     "14": 19,
+     "16": 26,
+     "17.6": 1,
+     "36.6": 1,
+     "18.4": 3,
+     "16.5": 5,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 26,
+     "rgb(172, 182, 190)": 18,
+     "rgb(238, 214, 174)": 10,
+     "rgb(16, 21, 26)": 3
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(27, 37, 46)": 10,
+     "rgb(238, 214, 174)": 3,
+     "rgb(21, 28, 36)": 1
+    },
+    "radii": {
+     "6px": 14,
+     "12px": 1,
+     "20px": 9
+    },
+    "bordered_boxes": 9,
+    "model_said": 4,
+    "browser_model_said": 0,
+    "controls": 29,
+    "words": 253,
+    "page_height": 986,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "desktop": {
+    "title": "COCO Lab",
+    "wordmark": {
+     "x": 90,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 90,
+     "y": 0,
+     "w": 1260,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "Find out how robots work.",
+      "size": 86.4,
+      "x": 90,
+      "y": 189.9,
+      "w": 540,
+      "h": 167.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 52,
+     "Outfit Variable": 5
+    },
+    "sizes": {
+     "14": 19,
+     "16": 23,
+     "20": 3,
+     "17.6": 1,
+     "86.4": 1,
+     "24.8": 3,
+     "20.8": 5,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 26,
+     "rgb(172, 182, 190)": 18,
+     "rgb(238, 214, 174)": 10,
+     "rgb(16, 21, 26)": 3
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(27, 37, 46)": 10,
+     "rgb(238, 214, 174)": 3,
+     "rgb(21, 28, 36)": 1
+    },
+    "radii": {
+     "6px": 14,
+     "12px": 1,
+     "20px": 9
+    },
+    "bordered_boxes": 9,
+    "model_said": 4,
+    "browser_model_said": 0,
+    "controls": 29,
+    "words": 253,
+    "page_height": 1216,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "COCO Lab",
+    "wordmark": {
+     "x": 20,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 20,
+     "y": 0,
+     "w": 372,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Find out how robots work.",
+      "size": 40,
+      "x": 20,
+      "y": 135,
+      "w": 372,
+      "h": 77.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 48,
+     "Outfit Variable": 5
+    },
+    "sizes": {
+     "14": 12,
+     "16": 19,
+     "40": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "18.4": 3,
+     "15.2": 3,
+     "12.5": 7,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 25,
+     "rgb(172, 182, 190)": 18,
+     "rgb(238, 214, 174)": 10
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(27, 37, 46)": 10,
+     "rgb(238, 214, 174)": 3,
+     "rgb(21, 28, 36)": 1
+    },
+    "radii": {
+     "6px": 14,
+     "12px": 1,
+     "20px": 9
+    },
+    "bordered_boxes": 9,
+    "model_said": 4,
+    "browser_model_said": 0,
+    "controls": 29,
+    "words": 242,
+    "page_height": 1957,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Research"
+    ],
+    "errors": []
+   }
+  },
+  "learn": {
+   "desktop": {
+    "title": "Learn \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "Learn how robots navigate.",
+      "size": 52,
+      "x": 44,
+      "y": 205.4,
+      "w": 1352,
+      "h": 57.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 208,
+     "system-ui": 4,
+     "Outfit Variable": 16,
+     "monospace": 2
+    },
+    "sizes": {
+     "11": 20,
+     "14": 188,
+     "16": 1,
+     "20": 10,
+     "21": 5,
+     "52": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 163,
+     "rgb(238, 214, 174)": 36,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 14,
+     "rgb(16, 21, 26)": 1,
+     "rgb(146, 217, 185)": 10,
+     "rgb(159, 198, 255)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 15,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 21,
+     "12px": 14
+    },
+    "bordered_boxes": 13,
+    "model_said": 5,
+    "browser_model_said": 1,
+    "controls": 59,
+    "words": 1116,
+    "page_height": 2878,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [
+     "control \"How algorithms move the robot\" over \"Change one thing (planner, controlle\""
+    ],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Learn \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 915,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Learn how robots navigate.",
+      "size": 45.75,
+      "x": 24,
+      "y": 261.4,
+      "w": 867,
+      "h": 50.3
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 208,
+     "system-ui": 4,
+     "Outfit Variable": 16,
+     "monospace": 2
+    },
+    "sizes": {
+     "11": 20,
+     "14": 188,
+     "16": 1,
+     "20": 10,
+     "21": 5,
+     "17.6": 1,
+     "11.5": 2,
+     "45.8": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 163,
+     "rgb(238, 214, 174)": 36,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 14,
+     "rgb(16, 21, 26)": 1,
+     "rgb(146, 217, 185)": 10,
+     "rgb(159, 198, 255)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 15,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 21,
+     "12px": 14
+    },
+    "bordered_boxes": 13,
+    "model_said": 5,
+    "browser_model_said": 1,
+    "controls": 59,
+    "words": 1116,
+    "page_height": 3508,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [
+     "control \"How algorithms move the robot\" over \"Change one thing (planner, controlle\""
+    ],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Learn \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 6,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 412,
+     "h": 171
+    },
+    "h1": [
+     {
+      "text": "Learn how robots navigate.",
+      "size": 30,
+      "x": 16,
+      "y": 253,
+      "w": 380,
+      "h": 33
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 203,
+     "system-ui": 4,
+     "Outfit Variable": 16,
+     "monospace": 2
+    },
+    "sizes": {
+     "11": 20,
+     "14": 178,
+     "16": 1,
+     "20": 10,
+     "21": 5,
+     "30": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 162,
+     "rgb(238, 214, 174)": 36,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 10,
+     "rgb(16, 21, 26)": 1,
+     "rgb(146, 217, 185)": 10,
+     "rgb(159, 198, 255)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 14,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 21,
+     "12px": 14
+    },
+    "bordered_boxes": 13,
+    "model_said": 5,
+    "browser_model_said": 1,
+    "controls": 59,
+    "words": 1026,
+    "page_height": 5706,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [
+     "control \"How algorithms move the robot\" over \"Change one thing (planner, controlle\""
+    ],
+    "touching": [],
+    "cut": [
+     "scrolls: Explore concepts"
+    ],
+    "errors": []
+   }
+  },
+  "lesson": {
+   "desktop": {
+    "title": "Learn \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "A* against Dijkstra",
+      "size": 40,
+      "x": 44,
+      "y": 179,
+      "w": 1352,
+      "h": 46
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 53,
+     "system-ui": 4,
+     "Outfit Variable": 2
+    },
+    "sizes": {
+     "11": 1,
+     "14": 50,
+     "16": 1,
+     "21": 1,
+     "40": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 43,
+     "rgb(238, 214, 174)": 9,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(146, 217, 185)": 1,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 10,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 2,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 35,
+    "words": 143,
+    "page_height": 999,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Learn \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 915,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "A* against Dijkstra",
+      "size": 36.6,
+      "x": 24,
+      "y": 235,
+      "w": 867,
+      "h": 42.1
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 53,
+     "system-ui": 4,
+     "Outfit Variable": 2
+    },
+    "sizes": {
+     "11": 1,
+     "14": 50,
+     "16": 1,
+     "21": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "36.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 43,
+     "rgb(238, 214, 174)": 9,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(146, 217, 185)": 1,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 10,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 2,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 35,
+    "words": 143,
+    "page_height": 883,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Learn \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 6,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 412,
+     "h": 171
+    },
+    "h1": [
+     {
+      "text": "A* against Dijkstra",
+      "size": 26,
+      "x": 16,
+      "y": 287,
+      "w": 380,
+      "h": 29.9
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 52,
+     "system-ui": 4,
+     "Outfit Variable": 2
+    },
+    "sizes": {
+     "11": 1,
+     "14": 44,
+     "16": 1,
+     "21": 1,
+     "26": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 42,
+     "rgb(238, 214, 174)": 9,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(146, 217, 185)": 1,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 10,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 2,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 35,
+    "words": 142,
+    "page_height": 1074,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Explore concepts"
+    ],
+    "errors": []
+   }
+  },
+  "concepts": {
+   "desktop": {
+    "title": "Explore robotics concepts \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 24,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 12,
+     "y": 0,
+     "w": 1416,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "Explore robotics concepts",
+      "size": 28,
+      "x": 12,
+      "y": 83,
+      "w": 585,
+      "h": 32.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 40,
+     "system-ui": 4,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 27,
+     "16": 1,
+     "28": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "18.4": 11,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 12,
+     "rgb(238, 214, 174)": 27,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 12
+    },
+    "bordered_boxes": 11,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 28,
+    "words": 187,
+    "page_height": 999,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Explore robotics concepts \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 24,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 12,
+     "y": 0,
+     "w": 891,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Explore robotics concepts",
+      "size": 28,
+      "x": 12,
+      "y": 139,
+      "w": 585,
+      "h": 32.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 40,
+     "system-ui": 4,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 27,
+     "16": 1,
+     "28": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "18.4": 11,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 12,
+     "rgb(238, 214, 174)": 27,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 12
+    },
+    "bordered_boxes": 11,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 28,
+    "words": 187,
+    "page_height": 849,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Explore robotics concepts \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 24,
+     "y": 6,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 12,
+     "y": 0,
+     "w": 388,
+     "h": 203.9
+    },
+    "h1": [
+     {
+      "text": "Explore robotics concepts",
+      "size": 28,
+      "x": 12,
+      "y": 223.9,
+      "w": 388,
+      "h": 32.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 39,
+     "system-ui": 4,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 21,
+     "16": 1,
+     "28": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "11.5": 2,
+     "18.4": 11,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 11,
+     "rgb(238, 214, 174)": 27,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 12
+    },
+    "bordered_boxes": 11,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 28,
+    "words": 183,
+    "page_height": 1776,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Play",
+     "scrolls: Research"
+    ],
+    "errors": []
+   }
+  },
+  "algorithms": {
+   "desktop": {
+    "title": "How algorithms move the robot \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 288,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 276,
+     "y": 0,
+     "w": 888,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Change one thing. Watch the robot move different",
+      "size": 32,
+      "x": 276,
+      "y": 178.4,
+      "w": 888,
+      "h": 40
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 72,
+     "system-ui": 4,
+     "Outfit Variable": 7
+    },
+    "sizes": {
+     "14": 8,
+     "16": 55,
+     "24": 2,
+     "32": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "19.2": 4,
+     "14.4": 8,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 35,
+     "rgb(238, 214, 174)": 29,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 15
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 5,
+     "rgba(255, 181, 71, 0.15)": 4
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1,
+     "20px": 4,
+     "50%": 4
+    },
+    "bordered_boxes": 4,
+    "model_said": 2,
+    "browser_model_said": 1,
+    "controls": 37,
+    "words": 683,
+    "page_height": 1979,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone",
+     "Try it in real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone",
+     "Try it in real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "How algorithms move the robot \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 28,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 16,
+     "y": 0,
+     "w": 883,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Change one thing. Watch the robot move different",
+      "size": 32,
+      "x": 16,
+      "y": 178.4,
+      "w": 883,
+      "h": 40
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 72,
+     "system-ui": 4,
+     "Outfit Variable": 7
+    },
+    "sizes": {
+     "14": 8,
+     "16": 55,
+     "24": 2,
+     "32": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "19.2": 4,
+     "14.4": 8,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 35,
+     "rgb(238, 214, 174)": 29,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 15
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 5,
+     "rgba(255, 181, 71, 0.15)": 4
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1,
+     "20px": 4,
+     "50%": 4
+    },
+    "bordered_boxes": 4,
+    "model_said": 2,
+    "browser_model_said": 1,
+    "controls": 37,
+    "words": 683,
+    "page_height": 1979,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone",
+     "Try it in real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone",
+     "Try it in real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "How algorithms move the robot \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 28,
+     "y": 6,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 16,
+     "y": 0,
+     "w": 380,
+     "h": 203.9
+    },
+    "h1": [
+     {
+      "text": "Change one thing. Watch the robot move different",
+      "size": 32,
+      "x": 16,
+      "y": 263.4,
+      "w": 380,
+      "h": 80
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 71,
+     "system-ui": 4,
+     "Outfit Variable": 7
+    },
+    "sizes": {
+     "14": 8,
+     "16": 49,
+     "24": 2,
+     "32": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "11.5": 2,
+     "19.2": 4,
+     "14.4": 8,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 34,
+     "rgb(238, 214, 174)": 29,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 15
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 5,
+     "rgba(255, 181, 71, 0.15)": 4
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1,
+     "20px": 4,
+     "50%": 4
+    },
+    "bordered_boxes": 4,
+    "model_said": 2,
+    "browser_model_said": 1,
+    "controls": 37,
+    "words": 682,
+    "page_height": 3448,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone",
+     "Try it in real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone",
+     "Try it in real ROS 2",
+     "Watch them side by side",
+     "The real stack's story",
+     "Try the idea alone"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Explore concepts",
+     "scrolls: Run real ROS 2"
+    ],
+    "errors": []
+   }
+  },
+  "concept": {
+   "desktop": {
+    "title": "Explore robotics concepts \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 24,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 12,
+     "y": 0,
+     "w": 1416,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "How does a robot find a way around a wall?",
+      "size": 28,
+      "x": 12,
+      "y": 114.2,
+      "w": 585,
+      "h": 32.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 44,
+     "system-ui": 4,
+     "Outfit Variable": 3
+    },
+    "sizes": {
+     "14": 38,
+     "16": 1,
+     "28": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "14.4": 3,
+     "19.2": 2,
+     "12.8": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 31,
+     "rgb(238, 214, 174)": 12,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(16, 32, 51)": 2,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 7,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1,
+     "rgb(16, 30, 48)": 1,
+     "rgb(25, 43, 63)": 147,
+     "rgb(82, 97, 118)": 11,
+     "rgb(108, 226, 170)": 2
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1,
+     "8px": 1
+    },
+    "bordered_boxes": 1,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 190,
+    "words": 189,
+    "page_height": 1102,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [
+     "\"Row 1, column 1, open\" and \"Row 1, column 2, open\" are 0 px apart",
+     "\"Row 1, column 1, open\" and \"Row 2, column 1, open\" are 0 px apart",
+     "\"Row 1, column 2, open\" and \"Row 1, column 3, open\" are 0 px apart",
+     "\"Row 1, column 2, open\" and \"S\" are 0 px apart",
+     "\"Row 1, column 3, open\" and \"Row 1, column 4, open\" are 0 px apart",
+     "\"Row 1, column 3, open\" and \"Row 2, column 3, open\" are 0 px apart",
+     "\"Row 1, column 4, open\" and \"Row 1, column 5, open\" are 0 px apart",
+     "\"Row 1, column 4, open\" and \"Row 2, column 4, open\" are 0 px apart",
+     "\"Row 1, column 5, open\" and \"Row 1, column 6, open\" are 0 px apart",
+     "\"Row 1, column 5, open\" and \"Row 2, column 5, open\" are 0 px apart",
+     "\"Row 1, column 6, open\" and \"Row 1, column 7, wall\" are 0 px apart",
+     "\"Row 1, column 6, open\" and \"Row 2, column 6, open\" are 0 px apart",
+     "\"Row 1, column 7, wall\" and \"Row 1, column 8, open\" are 0 px apart",
+     "\"Row 1, column 7, wall\" and \"Row 2, column 7, wall\" are 0 px apart",
+     "\"Row 1, column 8, open\" and \"Row 1, column 9, open\" are 0 px apart",
+     "\"Row 1, column 8, open\" and \"Row 2, column 8, open\" are 0 px apart",
+     "\"Row 1, column 9, open\" and \"Row 1, column 10, open\" are 0 px apart",
+     "\"Row 1, column 9, open\" and \"Row 2, column 9, open\" are 0 px apart",
+     "\"Row 1, column 10, open\" and \"Row 1, column 11, open\" are 0 px apart",
+     "\"Row 1, column 10, open\" and \"Row 2, column 10, open\" are 0 px apart"
+    ],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Explore robotics concepts \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 24,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 12,
+     "y": 0,
+     "w": 891,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "How does a robot find a way around a wall?",
+      "size": 28,
+      "x": 12,
+      "y": 170.2,
+      "w": 585,
+      "h": 32.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 44,
+     "system-ui": 4,
+     "Outfit Variable": 3
+    },
+    "sizes": {
+     "14": 38,
+     "16": 1,
+     "28": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "14.4": 3,
+     "19.2": 2,
+     "12.8": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 31,
+     "rgb(238, 214, 174)": 12,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(16, 32, 51)": 2,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 7,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1,
+     "rgb(16, 30, 48)": 1,
+     "rgb(25, 43, 63)": 147,
+     "rgb(82, 97, 118)": 11,
+     "rgb(108, 226, 170)": 2
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1,
+     "8px": 1
+    },
+    "bordered_boxes": 1,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 190,
+    "words": 189,
+    "page_height": 1020,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "Row 1, column 1, open",
+     "Row 1, column 2, open",
+     "Row 1, column 3, open",
+     "Row 1, column 4, open",
+     "Row 1, column 5, open",
+     "Row 1, column 6, open",
+     "Row 1, column 7, wall",
+     "Row 1, column 8, open",
+     "Row 1, column 9, open",
+     "Row 1, column 10, open",
+     "Row 1, column 11, open"
+    ],
+    "overlap": [],
+    "touching": [
+     "\"Row 1, column 1, open\" and \"Row 1, column 2, open\" are 0 px apart",
+     "\"Row 1, column 1, open\" and \"Row 2, column 1, open\" are 0 px apart",
+     "\"Row 1, column 2, open\" and \"Row 1, column 3, open\" are 0 px apart",
+     "\"Row 1, column 2, open\" and \"S\" are 0 px apart",
+     "\"Row 1, column 3, open\" and \"Row 1, column 4, open\" are 0 px apart",
+     "\"Row 1, column 3, open\" and \"Row 2, column 3, open\" are 0 px apart",
+     "\"Row 1, column 4, open\" and \"Row 1, column 5, open\" are 0 px apart",
+     "\"Row 1, column 4, open\" and \"Row 2, column 4, open\" are 0 px apart",
+     "\"Row 1, column 5, open\" and \"Row 1, column 6, open\" are 0 px apart",
+     "\"Row 1, column 5, open\" and \"Row 2, column 5, open\" are 0 px apart",
+     "\"Row 1, column 6, open\" and \"Row 1, column 7, wall\" are 0 px apart",
+     "\"Row 1, column 6, open\" and \"Row 2, column 6, open\" are 0 px apart",
+     "\"Row 1, column 7, wall\" and \"Row 1, column 8, open\" are 0 px apart",
+     "\"Row 1, column 7, wall\" and \"Row 2, column 7, wall\" are 0 px apart",
+     "\"Row 1, column 8, open\" and \"Row 1, column 9, open\" are 0 px apart",
+     "\"Row 1, column 8, open\" and \"Row 2, column 8, open\" are 0 px apart",
+     "\"Row 1, column 9, open\" and \"Row 1, column 10, open\" are 0 px apart",
+     "\"Row 1, column 9, open\" and \"Row 2, column 9, open\" are 0 px apart",
+     "\"Row 1, column 10, open\" and \"Row 1, column 11, open\" are 0 px apart",
+     "\"Row 1, column 10, open\" and \"Row 2, column 10, open\" are 0 px apart"
+    ],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Explore robotics concepts \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 24,
+     "y": 6,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 12,
+     "y": 0,
+     "w": 388,
+     "h": 203.9
+    },
+    "h1": [
+     {
+      "text": "How does a robot find a way around a wall?",
+      "size": 28,
+      "x": 12,
+      "y": 255.1,
+      "w": 388,
+      "h": 64.4
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 43,
+     "system-ui": 4,
+     "Outfit Variable": 3
+    },
+    "sizes": {
+     "14": 32,
+     "16": 1,
+     "28": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "11.5": 2,
+     "14.4": 3,
+     "19.2": 2,
+     "12.8": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 30,
+     "rgb(238, 214, 174)": 12,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(16, 32, 51)": 2,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 7,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 1,
+     "rgb(16, 30, 48)": 1,
+     "rgb(25, 43, 63)": 147,
+     "rgb(82, 97, 118)": 11,
+     "rgb(108, 226, 170)": 2
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1,
+     "8px": 1
+    },
+    "bordered_boxes": 1,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 190,
+    "words": 185,
+    "page_height": 1582,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [
+     "\"Row 1, column 1, open\" and \"Row 1, column 2, open\" are 0 px apart",
+     "\"Row 1, column 1, open\" and \"Row 2, column 1, open\" are 0 px apart",
+     "\"Row 1, column 2, open\" and \"Row 1, column 3, open\" are 0 px apart",
+     "\"Row 1, column 2, open\" and \"S\" are 0 px apart",
+     "\"Row 1, column 3, open\" and \"Row 1, column 4, open\" are 0 px apart",
+     "\"Row 1, column 3, open\" and \"Row 2, column 3, open\" are 0 px apart",
+     "\"Row 1, column 4, open\" and \"Row 1, column 5, open\" are 0 px apart",
+     "\"Row 1, column 4, open\" and \"Row 2, column 4, open\" are 0 px apart",
+     "\"Row 1, column 5, open\" and \"Row 1, column 6, open\" are 0 px apart",
+     "\"Row 1, column 5, open\" and \"Row 2, column 5, open\" are 0 px apart",
+     "\"Row 1, column 6, open\" and \"Row 1, column 7, wall\" are 0 px apart",
+     "\"Row 1, column 6, open\" and \"Row 2, column 6, open\" are 0 px apart",
+     "\"Row 1, column 7, wall\" and \"Row 1, column 8, open\" are 0 px apart",
+     "\"Row 1, column 7, wall\" and \"Row 2, column 7, wall\" are 0 px apart",
+     "\"Row 1, column 8, open\" and \"Row 1, column 9, open\" are 0 px apart",
+     "\"Row 1, column 8, open\" and \"Row 2, column 8, open\" are 0 px apart",
+     "\"Row 1, column 9, open\" and \"Row 1, column 10, open\" are 0 px apart",
+     "\"Row 1, column 9, open\" and \"Row 2, column 9, open\" are 0 px apart",
+     "\"Row 1, column 10, open\" and \"Row 1, column 11, open\" are 0 px apart",
+     "\"Row 1, column 10, open\" and \"Row 2, column 10, open\" are 0 px apart"
+    ],
+    "cut": [
+     "scrolls: Play",
+     "scrolls: Research"
+    ],
+    "errors": []
+   }
+  },
+  "research": {
+   "desktop": {
+    "title": "Experiments \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "What do you want to test?",
+      "size": 52,
+      "x": 44,
+      "y": 161.4,
+      "w": 1352,
+      "h": 57.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 81,
+     "system-ui": 4,
+     "Outfit Variable": 2
+    },
+    "sizes": {
+     "14": 79,
+     "16": 1,
+     "21": 1,
+     "52": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 71,
+     "rgb(238, 214, 174)": 5,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 6,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 39,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 5,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 35,
+     "4px": 1,
+     "999px": 1,
+     "12px": 5,
+     "50%": 3
+    },
+    "bordered_boxes": 4,
+    "model_said": 2,
+    "browser_model_said": 1,
+    "controls": 66,
+    "words": 229,
+    "page_height": 1955,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Experiments \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 915,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "What do you want to test?",
+      "size": 45.75,
+      "x": 24,
+      "y": 217.4,
+      "w": 867,
+      "h": 50.3
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 84,
+     "system-ui": 4,
+     "Outfit Variable": 2
+    },
+    "sizes": {
+     "14": 82,
+     "16": 1,
+     "21": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "45.8": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 74,
+     "rgb(238, 214, 174)": 5,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 6,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 39,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 5,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 35,
+     "4px": 1,
+     "999px": 1,
+     "12px": 5,
+     "50%": 3
+    },
+    "bordered_boxes": 4,
+    "model_said": 2,
+    "browser_model_said": 1,
+    "controls": 66,
+    "words": 241,
+    "page_height": 2178,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Experiments \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 6,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 412,
+     "h": 171
+    },
+    "h1": [
+     {
+      "text": "What do you want to test?",
+      "size": 30,
+      "x": 16,
+      "y": 209,
+      "w": 380,
+      "h": 33
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 77,
+     "system-ui": 4,
+     "Outfit Variable": 2
+    },
+    "sizes": {
+     "14": 70,
+     "16": 1,
+     "21": 1,
+     "30": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 69,
+     "rgb(238, 214, 174)": 5,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 4,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 39,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 5,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 35,
+     "4px": 1,
+     "999px": 1,
+     "12px": 5,
+     "50%": 3
+    },
+    "bordered_boxes": 4,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 66,
+    "words": 206,
+    "page_height": 3014,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Explore concepts",
+     "scrolls: World editor",
+     "scrolls: Model vs ROS 2"
+    ],
+    "errors": []
+   }
+  },
+  "build": {
+   "portrait": {
+    "title": "URDF Studio \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 412,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "URDF Studio MODEL \u00b7 kinematic",
+      "size": 18.4,
+      "x": 14,
+      "y": 135,
+      "w": 376,
+      "h": 23
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 54,
+     "Outfit Variable": 3,
+     "system-ui": 2
+    },
+    "sizes": {
+     "12": 2,
+     "14": 6,
+     "16": 5,
+     "17.6": 1,
+     "14.1": 5,
+     "18.4": 1,
+     "11.2": 1,
+     "14.4": 1,
+     "13.3": 9,
+     "13.8": 8,
+     "13.4": 19,
+     "15.2": 1
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 45,
+     "rgb(238, 214, 174)": 6,
+     "rgb(124, 199, 255)": 1,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 5
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 2,
+     "rgb(27, 37, 46)": 8,
+     "rgba(124, 199, 255, 0.15)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(59, 59, 59)": 9
+    },
+    "radii": {
+     "6px": 17,
+     "12px": 1,
+     "4px": 1,
+     "999px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 42,
+    "words": 105,
+    "page_height": 1379,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "INPUT",
+     "Fit",
+     "base_Revolute-1 (radians)",
+     "base_Revolute-2 (radians)",
+     "base_Revolute-3 (radians)",
+     "base_Revolute-4 (radians)",
+     "m_link1_Revolute-6 (radians)",
+     "m_link2_Revolute-7 (radians)"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Explore concepts",
+     "hidden: m_link1_Revolute-6",
+     "hidden: m_link2_Revolute-7",
+     "hidden: m_link3_Revolute-8",
+     "hidden: m_link3_Revolute-9"
+    ],
+    "errors": []
+   },
+   "desktop": {
+    "title": "URDF Studio \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "URDF Studio MODEL \u00b7 kinematic",
+      "size": 18.4,
+      "x": 14,
+      "y": 86.3,
+      "w": 224.6,
+      "h": 23
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 131,
+     "Outfit Variable": 5,
+     "system-ui": 2,
+     "ui-monospace": 129
+    },
+    "sizes": {
+     "12": 2,
+     "14": 6,
+     "16": 11,
+     "17.6": 1,
+     "18.4": 1,
+     "11.2": 1,
+     "14.4": 1,
+     "13.3": 9,
+     "15.2": 2,
+     "12.7": 1,
+     "13.8": 70,
+     "11.5": 13,
+     "13.4": 20,
+     "12.5": 129
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 89,
+     "rgb(238, 214, 174)": 16,
+     "rgb(124, 199, 255)": 43,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 106,
+     "rgb(154, 215, 160)": 11
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgb(27, 37, 46)": 10,
+     "rgba(124, 199, 255, 0.15)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(59, 59, 59)": 9,
+     "rgba(255, 255, 255, 0.06)": 2,
+     "rgba(255, 255, 255, 0.04)": 1
+    },
+    "radii": {
+     "6px": 17,
+     "12px": 1,
+     "4px": 32,
+     "999px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 73,
+    "words": 493,
+    "page_height": 999,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "\u25a3 base_footprint",
+     "\u25a3 base_link",
+     "\u25a3 chassis_link",
+     "\u25a3 wheel1",
+     "\u25a3 wheel2",
+     "\u25a3 wheel3",
+     "\u25a3 wheel4",
+     "\u25a3 m_link1",
+     "\u25a3 m_link2",
+     "\u25a3 m_link3",
+     "\u25a3 grip1"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "hidden: revolute",
+     "scrolls: <!-- generated by lab_web/tools/assets/convert_r",
+     "scrolls: \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550",
+     "scrolls: Coco robot \u2014 Jazzy + Gazebo Harmonic model (Laye",
+     "scrolls: The CAD export used a Y-up frame; previously the",
+     "scrolls: tipped over with roll=+90 deg to compensate, whi",
+     "scrolls: (odom/TF semantics) and everything downstream (S",
+     "scrolls: This model re-roots the robot on a proper z-up b",
+     "scrolls: link contents (meshes, inertials, joint origins)",
+     "scrolls: and mounted under a single fixed re-rooting join",
+     "scrolls: (xyz 0.12 -0.08 0, rpy +90deg roll), which the S",
+     "scrolls: Wheel layout in base_link frame (x forward, y le",
+     "scrolls: wheel1 = front-right   wheel2 = rear-right   (jo",
+     "scrolls: wheel3 = front-left    wheel4 = rear-left    (jo",
+     "scrolls: Wheels 1/2 use axis 0 0 -1 (instead of flipping ",
+     "scrolls: positive joint velocity drives the robot forward",
+     "scrolls: mixed CAD joint orientations are normalised here",
+     "scrolls: <!-- \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 BASE \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550"
+    ],
+    "errors": []
+   },
+   "landscape": {
+    "title": "URDF Studio \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 915,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "URDF Studio MODEL \u00b7 kinematic",
+      "size": 18.4,
+      "x": 14,
+      "y": 86.3,
+      "w": 224.6,
+      "h": 23
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 59,
+     "Outfit Variable": 5,
+     "system-ui": 2,
+     "ui-monospace": 20
+    },
+    "sizes": {
+     "12": 2,
+     "14": 6,
+     "16": 11,
+     "17.6": 1,
+     "18.4": 1,
+     "11.2": 1,
+     "14.4": 1,
+     "13.3": 9,
+     "15.2": 2,
+     "12.7": 1,
+     "13.8": 26,
+     "11.5": 4,
+     "12.5": 20,
+     "13.4": 1
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 39,
+     "rgb(238, 214, 174)": 7,
+     "rgb(124, 199, 255)": 4,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 32,
+     "rgb(154, 215, 160)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(16, 21, 26)": 1,
+     "rgb(27, 37, 46)": 10,
+     "rgba(124, 199, 255, 0.15)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(59, 59, 59)": 9,
+     "rgba(255, 255, 255, 0.06)": 2,
+     "rgba(255, 255, 255, 0.04)": 1
+    },
+    "radii": {
+     "6px": 17,
+     "12px": 1,
+     "4px": 32,
+     "999px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 73,
+    "words": 188,
+    "page_height": 610,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "\u25a3 base_footprint",
+     "\u25a3 base_link",
+     "\u25a3 chassis_link",
+     "\u25a3 wheel1",
+     "\u25a3 wheel2",
+     "\u25a3 wheel3",
+     "\u25a3 wheel4",
+     "\u25a3 m_link1",
+     "\u25a3 m_link2",
+     "\u25a3 m_link3",
+     "\u25a3 grip1"
+    ],
+    "overlap": [
+     "control \"base_Revolute-2 (radians)\" over \"5.85\"",
+     "control \"base_Revolute-2 (radians)\" over \"cm\"",
+     "control \"base_Revolute-2 (radians)\" over \"Apply\"",
+     "control \"base_Revolute-4 (radians)\" over \"Add a sensor mount\"",
+     "control \"base_Revolute-4 (radians)\" over \"Longer arm (+5 cm)\""
+    ],
+    "touching": [
+     "\"base_Revolute-1 (radians)\" and \"Apply\" are 0 px apart",
+     "\"base_Revolute-2 (radians)\" and \"INPUT\" are 0 px apart",
+     "\"base_Revolute-2 (radians)\" and \"Apply\" are 0 px apart",
+     "\"base_Revolute-3 (radians)\" and \"INPUT\" are 0 px apart",
+     "\"base_Revolute-3 (radians)\" and \"Apply\" are 0 px apart",
+     "\"base_Revolute-3 (radians)\" and \"Add a sensor mount\" are 2 px apart",
+     "\"base_Revolute-3 (radians)\" and \"Longer arm (+5 cm)\" are 2 px apart",
+     "\"base_Revolute-4 (radians)\" and \"Add a sensor mount\" are 0 px apart",
+     "\"base_Revolute-4 (radians)\" and \"Longer arm (+5 cm)\" are 0 px apart",
+     "\"m_link1_Revolute-6 (radians)\" and \"Add a sensor mount\" are 0 px apart",
+     "\"m_link1_Revolute-6 (radians)\" and \"Longer arm (+5 cm)\" are 0 px apart"
+    ],
+    "cut": [
+     "hidden: continuous",
+     "scrolls: <!-- generated by lab_web/tools/assets/convert_r",
+     "scrolls: \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550",
+     "scrolls: Coco robot \u2014 Jazzy + Gazebo Harmonic model (Laye",
+     "scrolls: The CAD export used a Y-up frame; previously the",
+     "scrolls: tipped over with roll=+90 deg to compensate, whi"
+    ],
+    "errors": []
+   }
+  },
+  "recordings": {
+   "desktop": {
+    "title": "Recordings \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "EVERY RUN HAS A STORY.",
+      "size": 56,
+      "x": 44,
+      "y": 238.4,
+      "w": 1352,
+      "h": 75.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 1461,
+     "system-ui": 166,
+     "Chakra Petch": 341
+    },
+    "sizes": {
+     "11": 165,
+     "14": 1631,
+     "16": 1,
+     "19": 165,
+     "21": 2,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1020,
+     "rgb(238, 214, 174)": 278,
+     "rgb(166, 201, 228)": 158,
+     "rgb(172, 182, 190)": 504,
+     "rgb(196, 175, 255)": 8
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 11,
+     "rgb(14, 17, 22)": 1,
+     "rgb(27, 37, 46)": 2
+    },
+    "radii": {
+     "6px": 9,
+     "4px": 166,
+     "12px": 9,
+     "16px": 166
+    },
+    "bordered_boxes": 166,
+    "model_said": 9,
+    "browser_model_said": 0,
+    "controls": 470,
+    "words": 5093,
+    "page_height": 20594,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Recordings \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 915,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "EVERY RUN HAS A STORY.",
+      "size": 36,
+      "x": 16,
+      "y": 258.4,
+      "w": 883,
+      "h": 53.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 1456,
+     "system-ui": 166,
+     "Chakra Petch": 340
+    },
+    "sizes": {
+     "11": 165,
+     "14": 1626,
+     "16": 1,
+     "19": 165,
+     "21": 1,
+     "36": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1015,
+     "rgb(238, 214, 174)": 278,
+     "rgb(166, 201, 228)": 158,
+     "rgb(172, 182, 190)": 503,
+     "rgb(196, 175, 255)": 8
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 7,
+     "rgb(14, 17, 22)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 9,
+     "4px": 166,
+     "12px": 5,
+     "16px": 165
+    },
+    "bordered_boxes": 165,
+    "model_said": 9,
+    "browser_model_said": 0,
+    "controls": 466,
+    "words": 5060,
+    "page_height": 22227,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Recordings \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 412,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "EVERY RUN HAS A STORY.",
+      "size": 36,
+      "x": 16,
+      "y": 262.4,
+      "w": 380,
+      "h": 93.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 1450,
+     "system-ui": 166,
+     "Chakra Petch": 340
+    },
+    "sizes": {
+     "11": 165,
+     "14": 1615,
+     "16": 1,
+     "19": 165,
+     "21": 1,
+     "36": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1009,
+     "rgb(238, 214, 174)": 278,
+     "rgb(166, 201, 228)": 158,
+     "rgb(172, 182, 190)": 503,
+     "rgb(196, 175, 255)": 8
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 7,
+     "rgb(14, 17, 22)": 1,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 9,
+     "4px": 166,
+     "12px": 5,
+     "16px": 165
+    },
+    "bordered_boxes": 165,
+    "model_said": 9,
+    "browser_model_said": 0,
+    "controls": 466,
+    "words": 5052,
+    "page_height": 56509,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Explore concepts",
+     "scrolls: Model vs ROS 2"
+    ],
+    "errors": []
+   }
+  },
+  "ros2": {
+   "desktop": {
+    "title": "Run real ROS 2 \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 331,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 319,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Run real ROS 2",
+      "size": 56,
+      "x": 319,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 80,
+     "Outfit Variable": 9,
+     "monospace": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 72,
+     "24": 3,
+     "56": 1,
+     "17.6": 1,
+     "13.6": 3,
+     "18.7": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 58,
+     "rgb(238, 214, 174)": 10,
+     "rgb(172, 182, 190)": 21,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1,
+     "10px": 4
+    },
+    "bordered_boxes": 3,
+    "model_said": 3,
+    "browser_model_said": 4,
+    "controls": 22,
+    "words": 905,
+    "page_height": 4281,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Run real ROS 2 \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 68.5,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 56.5,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Run real ROS 2",
+      "size": 56,
+      "x": 56.5,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 80,
+     "Outfit Variable": 9,
+     "monospace": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 72,
+     "24": 3,
+     "56": 1,
+     "17.6": 1,
+     "13.6": 3,
+     "18.7": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 58,
+     "rgb(238, 214, 174)": 10,
+     "rgb(172, 182, 190)": 21,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1,
+     "10px": 4
+    },
+    "bordered_boxes": 3,
+    "model_said": 3,
+    "browser_model_said": 4,
+    "controls": 22,
+    "words": 905,
+    "page_height": 4281,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Run real ROS 2 \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 36,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 24,
+     "y": 32,
+     "w": 364,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Run real ROS 2",
+      "size": 56,
+      "x": 24,
+      "y": 188.5,
+      "w": 364,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 78,
+     "Outfit Variable": 9,
+     "monospace": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 66,
+     "24": 3,
+     "56": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "13.6": 3,
+     "18.7": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 56,
+     "rgb(238, 214, 174)": 10,
+     "rgb(172, 182, 190)": 21,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1,
+     "10px": 4
+    },
+    "bordered_boxes": 3,
+    "model_said": 3,
+    "browser_model_said": 4,
+    "controls": 22,
+    "words": 902,
+    "page_height": 5061,
+    "wider_than_screen": 440,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Learn",
+     "off screen: docker run --rm -p 8765:8765 -p 8766:8766 ghcr.i"
+    ],
+    "errors": []
+   }
+  },
+  "compare": {
+   "landscape": {
+    "title": "Compare \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 89,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 915,
+     "h": 119
+    },
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 9,
+     "Inter Variable": 36,
+     "system-ui": 4,
+     "Chakra Petch": 18
+    },
+    "sizes": {
+     "13": 6,
+     "14": 43,
+     "15": 6,
+     "16": 7,
+     "17.6": 1,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 44,
+     "rgb(238, 214, 174)": 5,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(232, 237, 245)": 6,
+     "rgb(34, 211, 238)": 6,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 6,
+     "rgb(14, 17, 22)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 2,
+     "rgb(59, 59, 59)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 3
+    },
+    "bordered_boxes": 2,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 20,
+    "words": 109,
+    "page_height": 511,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "desktop": {
+    "title": "Compare \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 89,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "ONE WORLD. DIFFERENT DECISIONS.",
+      "size": 28,
+      "x": 1165,
+      "y": 113.8,
+      "w": 251,
+      "h": 123
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 9,
+     "Inter Variable": 57,
+     "system-ui": 4,
+     "Chakra Petch": 21
+    },
+    "sizes": {
+     "13": 6,
+     "14": 65,
+     "15": 6,
+     "16": 7,
+     "28": 2,
+     "17.6": 1,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 66,
+     "rgb(238, 214, 174)": 5,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(232, 237, 245)": 6,
+     "rgb(172, 182, 190)": 4,
+     "rgb(34, 211, 238)": 6
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 19,
+     "rgb(14, 17, 22)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 3,
+     "rgb(59, 59, 59)": 4
+    },
+    "radii": {
+     "6px": 13,
+     "4px": 1,
+     "999px": 1,
+     "12px": 16
+    },
+    "bordered_boxes": 2,
+    "model_said": 3,
+    "browser_model_said": 1,
+    "controls": 37,
+    "words": 169,
+    "page_height": 999,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Compare \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 6,
+     "w": 89,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 412,
+     "h": 171
+    },
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 9,
+     "Inter Variable": 36,
+     "system-ui": 4,
+     "Chakra Petch": 19
+    },
+    "sizes": {
+     "13": 6,
+     "14": 46,
+     "15": 6,
+     "16": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 45,
+     "rgb(238, 214, 174)": 5,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(232, 237, 245)": 6,
+     "rgb(34, 211, 238)": 6,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 7,
+     "rgb(14, 17, 22)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 3,
+     "rgb(59, 59, 59)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "4px": 1,
+     "999px": 1,
+     "12px": 4
+    },
+    "bordered_boxes": 0,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 21,
+    "words": 110,
+    "page_height": 1070,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "tools": {
+   "desktop": {
+    "title": "All tools \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 331,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 319,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "All tools",
+      "size": 56,
+      "x": 319,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 36,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 27,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 12,
+     "rgb(238, 214, 174)": 23,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 35,
+    "words": 68,
+    "page_height": 984,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "All tools \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 68.5,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 56.5,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "All tools",
+      "size": 56,
+      "x": 56.5,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 36,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 27,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 12,
+     "rgb(238, 214, 174)": 23,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 35,
+    "words": 68,
+    "page_height": 984,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "All tools \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 36,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 24,
+     "y": 32,
+     "w": 364,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "All tools",
+      "size": 56,
+      "x": 24,
+      "y": 188.5,
+      "w": 364,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 34,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 21,
+     "56": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 10,
+     "rgb(238, 214, 174)": 23,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 35,
+    "words": 63,
+    "page_height": 1040,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "about": {
+   "desktop": {
+    "title": "About \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 331,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 319,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "See what the robot computes.",
+      "size": 56,
+      "x": 319,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 92,
+     "system-ui": 4,
+     "Outfit Variable": 6,
+     "monospace": 1
+    },
+    "sizes": {
+     "14": 8,
+     "16": 82,
+     "24": 5,
+     "56": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "13.6": 1,
+     "13.3": 3
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 58,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 10,
+     "rgb(238, 214, 174)": 30,
+     "rgb(255, 255, 255)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 2,
+     "rgb(107, 107, 107)": 1
+    },
+    "radii": {
+     "6px": 11,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1
+    },
+    "bordered_boxes": 1,
+    "model_said": 2,
+    "browser_model_said": 2,
+    "controls": 44,
+    "words": 517,
+    "page_height": 2511,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "About \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 68.5,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 56.5,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "See what the robot computes.",
+      "size": 56,
+      "x": 56.5,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 92,
+     "system-ui": 4,
+     "Outfit Variable": 6,
+     "monospace": 1
+    },
+    "sizes": {
+     "14": 8,
+     "16": 82,
+     "24": 5,
+     "56": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "13.6": 1,
+     "13.3": 3
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 58,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 10,
+     "rgb(238, 214, 174)": 30,
+     "rgb(255, 255, 255)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 2,
+     "rgb(107, 107, 107)": 1
+    },
+    "radii": {
+     "6px": 11,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1
+    },
+    "bordered_boxes": 1,
+    "model_said": 2,
+    "browser_model_said": 2,
+    "controls": 44,
+    "words": 517,
+    "page_height": 2511,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "About \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 36,
+     "y": 38,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 24,
+     "y": 32,
+     "w": 364,
+     "h": 203.9
+    },
+    "h1": [
+     {
+      "text": "See what the robot computes.",
+      "size": 56,
+      "x": 24,
+      "y": 273.5,
+      "w": 364,
+      "h": 184.8
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 90,
+     "system-ui": 4,
+     "Outfit Variable": 6,
+     "monospace": 1
+    },
+    "sizes": {
+     "14": 8,
+     "16": 76,
+     "24": 5,
+     "56": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "11.5": 2,
+     "13.6": 1,
+     "13.3": 3
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 56,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 10,
+     "rgb(238, 214, 174)": 30,
+     "rgb(255, 255, 255)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 2,
+     "rgb(107, 107, 107)": 1
+    },
+    "radii": {
+     "6px": 11,
+     "4px": 1,
+     "999px": 1,
+     "12px": 1
+    },
+    "bordered_boxes": 1,
+    "model_said": 2,
+    "browser_model_said": 2,
+    "controls": 44,
+    "words": 512,
+    "page_height": 3730,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "help": {
+   "desktop": {
+    "title": "Help and glossary \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 331,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 319,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Help and glossary",
+      "size": 56,
+      "x": 319,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 142,
+     "Outfit Variable": 3
+    },
+    "sizes": {
+     "14": 6,
+     "16": 133,
+     "24": 2,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 80,
+     "rgb(172, 182, 190)": 61,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 11,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 4,
+    "browser_model_said": 1,
+    "controls": 23,
+    "words": 1186,
+    "page_height": 5620,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Help and glossary \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 68.5,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 56.5,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Help and glossary",
+      "size": 56,
+      "x": 56.5,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 142,
+     "Outfit Variable": 3
+    },
+    "sizes": {
+     "14": 6,
+     "16": 133,
+     "24": 2,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 80,
+     "rgb(172, 182, 190)": 61,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 11,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 4,
+    "browser_model_said": 1,
+    "controls": 23,
+    "words": 1186,
+    "page_height": 5620,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Help and glossary \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 36,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 24,
+     "y": 32,
+     "w": 364,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Help and glossary",
+      "size": 56,
+      "x": 24,
+      "y": 188.5,
+      "w": 364,
+      "h": 123.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 140,
+     "Outfit Variable": 3
+    },
+    "sizes": {
+     "14": 6,
+     "16": 127,
+     "24": 2,
+     "56": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 78,
+     "rgb(172, 182, 190)": 61,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 11,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 4,
+    "browser_model_said": 1,
+    "controls": 23,
+    "words": 1181,
+    "page_height": 7804,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "privacy": {
+   "desktop": {
+    "title": "Privacy \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 331,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 319,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Privacy and data on this device",
+      "size": 56,
+      "x": 319,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 21,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 11,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 3
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 15,
+     "rgb(255, 255, 255)": 1,
+     "rgb(172, 182, 190)": 2,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1,
+     "rgb(107, 107, 107)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 17,
+    "words": 154,
+    "page_height": 900,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Privacy \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 68.5,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 56.5,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Privacy and data on this device",
+      "size": 56,
+      "x": 56.5,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 21,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 11,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 3
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 15,
+     "rgb(255, 255, 255)": 1,
+     "rgb(172, 182, 190)": 2,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1,
+     "rgb(107, 107, 107)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 17,
+    "words": 154,
+    "page_height": 733,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Privacy \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 36,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 24,
+     "y": 32,
+     "w": 364,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Privacy and data on this device",
+      "size": 56,
+      "x": 24,
+      "y": 188.5,
+      "w": 364,
+      "h": 184.8
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 19,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 5,
+     "56": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "13.3": 3
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 13,
+     "rgb(255, 255, 255)": 1,
+     "rgb(172, 182, 190)": 2,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1,
+     "rgb(107, 107, 107)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 17,
+    "words": 149,
+    "page_height": 1157,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "licences": {
+   "desktop": {
+    "title": "Licences and credits \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 331,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 319,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Licences and credits",
+      "size": 56,
+      "x": 319,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 30,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 21,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 16,
+     "rgb(238, 214, 174)": 13,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 25,
+    "words": 99,
+    "page_height": 900,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Licences and credits \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 68.5,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 56.5,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Licences and credits",
+      "size": 56,
+      "x": 56.5,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 30,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 21,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 16,
+     "rgb(238, 214, 174)": 13,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 25,
+    "words": 99,
+    "page_height": 755,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Licences and credits \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 36,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 24,
+     "y": 32,
+     "w": 364,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Licences and credits",
+      "size": 56,
+      "x": 24,
+      "y": 188.5,
+      "w": 364,
+      "h": 123.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 28,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 15,
+     "56": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 14,
+     "rgb(238, 214, 174)": 13,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 25,
+    "words": 94,
+    "page_height": 954,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "status": {
+   "landscape": {
+    "title": "Real ROS 2 sessions: status \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 68.5,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 56.5,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Real ROS 2 sessions: status",
+      "size": 56,
+      "x": 56.5,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 21,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 12,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 14,
+     "rgb(238, 214, 174)": 6,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 1,
+    "controls": 17,
+    "words": 107,
+    "page_height": 619,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Real ROS 2 sessions: status \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 36,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 24,
+     "y": 32,
+     "w": 364,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Real ROS 2 sessions: status",
+      "size": 56,
+      "x": 24,
+      "y": 188.5,
+      "w": 364,
+      "h": 123.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 19,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 6,
+     "56": 1,
+     "17.6": 1,
+     "14.1": 4,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 12,
+     "rgb(238, 214, 174)": 6,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 1,
+    "controls": 17,
+    "words": 104,
+    "page_height": 915,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Learn"
+    ],
+    "errors": []
+   },
+   "desktop": {
+    "title": "Real ROS 2 sessions: status \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 331,
+     "y": 40,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 319,
+     "y": 32,
+     "w": 802,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "Real ROS 2 sessions: status",
+      "size": 56,
+      "x": 319,
+      "y": 188.5,
+      "w": 802,
+      "h": 61.6
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 21,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 6,
+     "16": 12,
+     "56": 1,
+     "17.6": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 14,
+     "rgb(238, 214, 174)": 6,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 4,
+     "rgb(27, 37, 46)": 1
+    },
+    "radii": {
+     "6px": 10,
+     "12px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 1,
+    "controls": 17,
+    "words": 107,
+    "page_height": 900,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "inspect": {
+   "desktop": {
+    "title": "Inspect the robot \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 20,
+     "Outfit Variable": 4,
+     "system-ui": 2
+    },
+    "sizes": {
+     "14": 18,
+     "16": 2,
+     "26": 4,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 15,
+     "rgb(172, 182, 190)": 6,
+     "rgb(255, 211, 217)": 1,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(16, 21, 26)": 1,
+     "color(srgb 0.105882 0.145098 0.180392 / 0.94)": 2,
+     "rgb(27, 37, 46)": 7,
+     "rgb(69, 27, 36)": 1
+    },
+    "radii": {
+     "6px": 3,
+     "12px": 10,
+     "999px": 2,
+     "4px": 1
+    },
+    "bordered_boxes": 3,
+    "model_said": 1,
+    "browser_model_said": 0,
+    "controls": 14,
+    "words": 40,
+    "page_height": 999,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Inspect the robot \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 18,
+     "Outfit Variable": 4,
+     "system-ui": 2
+    },
+    "sizes": {
+     "14": 17,
+     "16": 1,
+     "18": 4,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 14,
+     "rgb(172, 182, 190)": 5,
+     "rgb(255, 211, 217)": 1,
+     "rgb(238, 214, 174)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 5,
+     "rgb(16, 21, 26)": 1,
+     "color(srgb 0.105882 0.145098 0.180392 / 0.94)": 1,
+     "rgb(27, 37, 46)": 7,
+     "color(srgb 0.105882 0.145098 0.180392 / 0.8)": 1,
+     "rgb(172, 182, 190)": 1,
+     "rgb(69, 27, 36)": 1
+    },
+    "radii": {
+     "6px": 3,
+     "12px": 10,
+     "999px": 2,
+     "50%": 2,
+     "4px": 1
+    },
+    "bordered_boxes": 2,
+    "model_said": 1,
+    "browser_model_said": 0,
+    "controls": 14,
+    "words": 37,
+    "page_height": 511,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Inspect the robot \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 12,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 7,
+     "16": 2,
+     "26": 1,
+     "13.3": 3
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 4,
+     "rgb(172, 182, 190)": 3,
+     "rgb(255, 255, 255)": 1,
+     "rgb(238, 214, 174)": 5
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 3,
+     "rgb(16, 21, 26)": 1,
+     "color(srgb 0.0627451 0.0823529 0.101961 / 0.96)": 1,
+     "rgb(27, 37, 46)": 1,
+     "rgb(107, 107, 107)": 1
+    },
+    "radii": {
+     "6px": 3,
+     "20px": 1
+    },
+    "bordered_boxes": 1,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 9,
+    "words": 31,
+    "page_height": 1070,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "loading": {
+   "desktop": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Chakra Petch": 10,
+     "Inter Variable": 6
+    },
+    "sizes": {
+     "16": 1,
+     "12.5": 10,
+     "16.3": 5,
+     "11.3": 1
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(147, 160, 181)": 9,
+     "rgb(255, 122, 26)": 2,
+     "rgb(232, 237, 245)": 4,
+     "rgba(255, 255, 255, 0.8)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgb(32, 40, 56)": 1,
+     "rgba(17, 22, 32, 0.64)": 2,
+     "rgb(42, 51, 68)": 1,
+     "rgb(217, 38, 38)": 1
+    },
+    "radii": {
+     "6px": 1,
+     "999px": 2,
+     "15px": 1,
+     "20px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 4,
+    "words": 42,
+    "page_height": 900,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Chakra Petch": 10,
+     "Inter Variable": 5
+    },
+    "sizes": {
+     "10": 10,
+     "13": 5,
+     "16": 1
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(147, 160, 181)": 9,
+     "rgb(255, 122, 26)": 2,
+     "rgb(232, 237, 245)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgb(32, 40, 56)": 1,
+     "rgba(17, 22, 32, 0.64)": 2,
+     "rgb(42, 51, 68)": 1,
+     "rgb(217, 38, 38)": 1
+    },
+    "radii": {
+     "6px": 1,
+     "999px": 2,
+     "12px": 1,
+     "16px": 1
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 4,
+    "words": 42,
+    "page_height": 412,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Chakra Petch": 11,
+     "Inter Variable": 9,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "10": 10,
+     "11": 2,
+     "13": 5,
+     "15": 3,
+     "16": 1,
+     "19.5": 1
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(147, 160, 181)": 11,
+     "rgb(255, 122, 26)": 2,
+     "rgb(232, 237, 245)": 7,
+     "rgb(26, 14, 4)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 2,
+     "rgb(32, 40, 56)": 1,
+     "rgba(17, 22, 32, 0.64)": 2,
+     "rgb(42, 51, 68)": 3,
+     "rgb(217, 38, 38)": 1
+    },
+    "radii": {
+     "6px": 1,
+     "999px": 2,
+     "12px": 1,
+     "16px": 4
+    },
+    "bordered_boxes": 0,
+    "model_said": 0,
+    "browser_model_said": 0,
+    "controls": 7,
+    "words": 80,
+    "page_height": 915,
+    "wider_than_screen": 0,
+    "small_targets": [],
+    "overlap": [
+     "\"Back to games\" over \"GETTING COCO READY \u00b7 STEP 1 OF 4\"",
+     "control \"Back to games\" over \"GETTING COCO READY \u00b7 STEP 1 OF 4\""
+    ],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   }
+  },
+  "game": {
+   "desktop": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Chakra Petch": 10,
+     "Inter Variable": 14,
+     "system-ui": 2,
+     "ui-monospace": 7
+    },
+    "sizes": {
+     "10": 2,
+     "16": 1,
+     "12.5": 7,
+     "18.8": 3,
+     "16.3": 8,
+     "11.3": 7,
+     "13.8": 3,
+     "27.5": 1,
+     "13.1": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(232, 237, 245)": 13,
+     "rgb(147, 160, 181)": 8,
+     "rgb(14, 17, 22)": 1,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(52, 211, 153)": 1,
+     "rgb(203, 213, 225)": 2,
+     "rgb(226, 232, 240)": 5,
+     "rgba(255, 255, 255, 0.8)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgba(14, 17, 22, 0.22)": 1,
+     "rgba(14, 17, 22, 0.72)": 4,
+     "rgba(255, 255, 255, 0.38)": 1,
+     "rgb(11, 15, 21)": 1,
+     "rgba(17, 22, 32, 0.86)": 1,
+     "rgba(17, 22, 32, 0.64)": 10,
+     "rgb(232, 237, 245)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgba(52, 211, 153, 0.18)": 1,
+     "rgba(8, 11, 16, 0.86)": 1,
+     "rgb(42, 51, 68)": 1,
+     "rgb(217, 38, 38)": 1
+    },
+    "radii": {
+     "6px": 2,
+     "50%": 6,
+     "999px": 5,
+     "15px": 6,
+     "4px": 3,
+     "11.25px": 2,
+     "112.5px": 1,
+     "10px": 1
+    },
+    "bordered_boxes": 3,
+    "model_said": 3,
+    "browser_model_said": 1,
+    "controls": 16,
+    "words": 70,
+    "page_height": 900,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Play \u00b7 COCO Lab",
+    "wordmark": null,
+    "header": null,
+    "h1": [],
+    "fonts": {
+     "Manrope Variable": 1,
+     "Chakra Petch": 10,
+     "Inter Variable": 7,
+     "system-ui": 2,
+     "ui-monospace": 6
+    },
+    "sizes": {
+     "8": 1,
+     "10": 7,
+     "11": 3,
+     "13": 8,
+     "15": 3,
+     "16": 1,
+     "22": 1,
+     "10.5": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 1,
+     "rgb(232, 237, 245)": 10,
+     "rgb(147, 160, 181)": 5,
+     "rgb(14, 17, 22)": 1,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(52, 211, 153)": 1,
+     "rgb(203, 213, 225)": 2,
+     "rgb(226, 232, 240)": 4
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 1,
+     "rgb(14, 17, 22)": 1,
+     "rgba(14, 17, 22, 0.22)": 1,
+     "rgba(14, 17, 22, 0.72)": 1,
+     "rgba(255, 255, 255, 0.38)": 1,
+     "rgb(11, 15, 21)": 1,
+     "rgba(17, 22, 32, 0.86)": 1,
+     "rgba(17, 22, 32, 0.64)": 10,
+     "rgb(232, 237, 245)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgba(52, 211, 153, 0.18)": 1,
+     "rgba(8, 11, 16, 0.86)": 1,
+     "rgb(42, 51, 68)": 1,
+     "rgb(217, 38, 38)": 1
+    },
+    "radii": {
+     "6px": 2,
+     "50%": 6,
+     "999px": 4,
+     "14px": 1,
+     "12px": 6,
+     "9px": 2,
+     "90px": 1,
+     "8px": 1
+    },
+    "bordered_boxes": 2,
+    "model_said": 3,
+    "browser_model_said": 1,
+    "controls": 16,
+    "words": 60,
+    "page_height": 412,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2",
+     "MODEL \u00b7 INFO cmd_vel_arbiter: passing teleop (/c"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "hidden: :"
+    ],
+    "errors": []
+   },
+   "portrait": {
+    "failed": "TimeoutError: page.click: Timeout 30000ms exceeded.",
+    "errors": []
+   }
+  },
+  "question": {
+   "desktop": {
+    "title": "Experiments \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 63
+    },
+    "h1": [
+     {
+      "text": "What do you want to test?",
+      "size": 52,
+      "x": 44,
+      "y": 161.4,
+      "w": 1352,
+      "h": 57.2
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 37,
+     "system-ui": 4,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 35,
+     "16": 1,
+     "52": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 23,
+     "rgb(238, 214, 174)": 7,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 4,
+     "rgb(168, 216, 255)": 1,
+     "rgb(244, 246, 249)": 2,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 9,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 2,
+     "rgb(23, 32, 44)": 1,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 1,
+     "12px": 2
+    },
+    "bordered_boxes": 1,
+    "model_said": 2,
+    "browser_model_said": 1,
+    "controls": 27,
+    "words": 131,
+    "page_height": 999,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [
+     "\"Quick \u00b7 20 runs\" and \"Run this experiment\" are 0 px apart",
+     "\"Thorough \u00b7 100 runs\" and \"Run this experiment\" are 0 px apart"
+    ],
+    "cut": [],
+    "errors": []
+   },
+   "landscape": {
+    "title": "Experiments \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 8,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 915,
+     "h": 119
+    },
+    "h1": [
+     {
+      "text": "What do you want to test?",
+      "size": 45.75,
+      "x": 24,
+      "y": 217.4,
+      "w": 867,
+      "h": 50.3
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 40,
+     "system-ui": 4,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 38,
+     "16": 1,
+     "17.6": 1,
+     "11.5": 2,
+     "45.8": 1,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 26,
+     "rgb(238, 214, 174)": 7,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(172, 182, 190)": 4,
+     "rgb(168, 216, 255)": 1,
+     "rgb(244, 246, 249)": 2,
+     "rgb(16, 21, 26)": 1
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 9,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 2,
+     "rgb(23, 32, 44)": 1,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 1,
+     "12px": 2
+    },
+    "bordered_boxes": 1,
+    "model_said": 2,
+    "browser_model_said": 1,
+    "controls": 27,
+    "words": 143,
+    "page_height": 1052,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [],
+    "errors": []
+   },
+   "portrait": {
+    "title": "Experiments \u00b7 COCO Lab",
+    "wordmark": {
+     "x": 12,
+     "y": 6,
+     "w": 86,
+     "h": 44
+    },
+    "header": {
+     "x": 0,
+     "y": 0,
+     "w": 412,
+     "h": 171
+    },
+    "h1": [
+     {
+      "text": "What do you want to test?",
+      "size": 30,
+      "x": 16,
+      "y": 209,
+      "w": 380,
+      "h": 33
+     }
+    ],
+    "fonts": {
+     "Manrope Variable": 37,
+     "system-ui": 4,
+     "Outfit Variable": 1
+    },
+    "sizes": {
+     "14": 30,
+     "16": 1,
+     "30": 1,
+     "17.6": 1,
+     "14.1": 5,
+     "11.5": 2,
+     "13.3": 2
+    },
+    "ink": {
+     "rgb(237, 240, 242)": 25,
+     "rgb(238, 214, 174)": 7,
+     "rgb(196, 175, 255)": 2,
+     "rgb(230, 233, 242)": 1,
+     "rgb(255, 176, 102)": 1,
+     "rgb(168, 216, 255)": 1,
+     "rgb(244, 246, 249)": 2,
+     "rgb(16, 21, 26)": 1,
+     "rgb(172, 182, 190)": 2
+    },
+    "fills": {
+     "rgb(38, 52, 63)": 9,
+     "rgb(16, 21, 26)": 1,
+     "rgba(167, 139, 250, 0.14)": 1,
+     "rgb(27, 37, 46)": 2,
+     "rgb(23, 32, 44)": 1,
+     "rgb(238, 214, 174)": 1
+    },
+    "radii": {
+     "6px": 16,
+     "4px": 1,
+     "999px": 1,
+     "12px": 2
+    },
+    "bordered_boxes": 1,
+    "model_said": 1,
+    "browser_model_said": 1,
+    "controls": 27,
+    "words": 113,
+    "page_height": 1099,
+    "wider_than_screen": 0,
+    "small_targets": [
+     "Run real ROS 2"
+    ],
+    "overlap": [],
+    "touching": [],
+    "cut": [
+     "scrolls: Explore concepts"
+    ],
+    "errors": []
+   }
+  }
+ }
+}
