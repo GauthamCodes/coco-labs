@@ -4,7 +4,8 @@
 #
 #   setsid nohup measure_8hz.sh BRANCH OUT_DIR > OUT_DIR/run.log 2>&1 &
 #
-# BRANCH = v9/lidar-8hz + only the sshd devcontainer feature (gh codespace ssh needs it). Never merged.
+# BRANCH = main with `costrates,lidar8` in .devcontainer/Dockerfile, plus only the sshd devcontainer feature (gh
+# codespace ssh needs it). Never merged.
 #
 # The rule, written before the run (Gautham, 2026-12-22). 8 Hz is adopted when all of these hold, with no second run:
 #   CI     0 leg-3 aborts in 50 rounds
@@ -17,6 +18,7 @@
 #   - Nav2's log is read once, with retries (the 10 Hz script's second read came back empty).
 #   - it stops at once, and deletes the Codespace, if the image is not running 8 Hz and 0.25 s.
 # The control code is read into an environment variable only, never written.
+# Exit: 1 not created, 2 never Available, 3 stack never READY, 4 not an 8 Hz image, 5 not reachable from outside.
 set -uo pipefail
 BRANCH="$1"; OUT="$2"; mkdir -p "$OUT"
 W="$(cd "$(dirname "$0")/../../../../.." && pwd)/docker/coco-ros2"
@@ -59,9 +61,22 @@ for i in 1 2 3; do
 done
 grep -q '<update_rate>8$' "$OUT/image_config.txt" && grep -q 'source_timeout: 0.25$' "$OUT/image_config.txt" \
   || { log "the image is not 8 Hz / 0.25 s: $(tr '\n' ' ' < "$OUT/image_config.txt")"; exit 4; }
-gh codespace ports visibility 8765:public 8766:public -c "$N" > /dev/null 2>&1; sleep 8
-COCO_CODE="$(sshc 'cat /tmp/coco/control_code' | tr -d '[:space:]')"; export COCO_CODE
 B="wss://${N}-8765.app.github.dev"; G="wss://${N}-8766.app.github.dev/ws"
+# The run of 2026-12-22 measured nothing: every connection from outside was refused at once ("could not open"), and the
+# output of this command had been thrown away. So now its words are kept, and a real /clock message has to arrive
+# through the forwarded port before anything is timed.
+ok=""
+for i in $(seq 1 12); do
+  v=$(gh codespace ports visibility 8765:public 8766:public -c "$N" 2>&1); log "ports public, try $i: ${v:-ok}"
+  sleep 8
+  timeout -k 3 30 node "$W/rtf_remote.mjs" "$B" "$OUT/probe.json" --seconds 5 --window 5 > /dev/null 2>&1
+  grep -qE '"clock_msgs": [1-9]' "$OUT/probe.json" && { ok=1; break; }
+  gh codespace ports -c "$N" --json sourcePort,visibility > "$OUT/ports.json" 2>&1
+  [ "$(left)" -gt 300 ] || break
+done
+[ -n "$ok" ] || { log "the ports never opened from outside"; exit 5; }
+log "connected from outside"
+COCO_CODE="$(sshc 'cat /tmp/coco/control_code' | tr -d '[:space:]')"; export COCO_CODE
 log "idle"
 timeout -k 3 90 node "$W/rtf_remote.mjs" "$B" "$OUT/rtf_idle.json" --seconds 30 --window 5 > /dev/null 2>&1
 log "Nav2 round from the start pose"

@@ -534,7 +534,9 @@ The collision monitor's 0.2 s scan `source_timeout` is unchanged. Measured on th
 | RTF idle / Nav2 / teleop | 0.996–1.0 / 0.992–0.996 / 0.994 | 0.998 / 0.995 / 0.992–0.996 |
 | CPU while driving, one snapshot each (container; Gazebo) | 158–171 %; 94–100 % | 160–166 %; 102–113 % |
 
-- **Reliability: fixed in CI.** Stops fell about 400-fold.
+- **Reliability: better in CI, not fixed.** Stops fell about 400-fold. *(Corrected 2026-12-23: this line said
+  "fixed in CI". A second 50 rounds at 10 Hz had 2 leg-3 aborts, without any collision-monitor stop, so the stops
+  were one cause and not the only one. See "The 8 Hz trial" below.)*
 - **Speed cost: not measurable in CI.** The runner holds the simulator at about 1.0 of real time either way. Gazebo's
   share of the CPU rose about 10–19 points in single snapshots, and a real 2-core Codespace is CPU-bound, so the
   cost there is **not known**.
@@ -559,8 +561,9 @@ scan `source_timeout: 0.2`. [Records](data/codespace-10hz/).
 | 5 Hz (`rates`), Codespace 2, 2026-12-18 | 0.77, 0.79, 0.78 | 0.67, 0.70, 0.69 | 0.71, 0.69, 0.72, 0.72 |
 | **10 Hz (`costrates`, shipped), 2026-12-22** | 0.60, 0.62 | **0.54, 0.51, 0.55** | **0.56, 0.53, 0.53, 0.51, 0.58** |
 
-- **Cost: about 23 % while driving** (teleop mean 0.687 → 0.531, Nav2 0.710 → 0.542; idle 0.78 → 0.61). That is
-  more than the ~15 % Gautham set. **Rough comparison:** two different Codespaces four days apart, and the same
+- **Cost: about 24 % while driving** (teleop 0.686 → 0.523, Nav2 0.708 → 0.540; idle 0.78 → 0.61). *(Corrected
+  2026-12-23, from the review of PR #120: the first figures, 23 %, averaged in windows from after the robot had
+  parked. These use only the windows that lie fully inside each drive.)* That is more than the ~15 % Gautham set. **Rough comparison:** two different Codespaces four days apart, and the same
   configuration has measured up to about 0.1 apart on different machines. The 10 Hz figures sit inside the old
   no-`rates` baseline (0.47–0.58), which fits the LiDAR having been most of what `rates` gained.
 - Gazebo's CPU while driving was 75 % against 68 % at 5 Hz (one `top` snapshot each); both machines were CPU-bound
@@ -573,3 +576,35 @@ scan `source_timeout: 0.2`. [Records](data/codespace-10hz/).
   twice that within the limit, against 0.1 s and 0.2 s now). Measure it the same way: the CI A/B for aborts and stops,
   then one `measure_10hz.sh`-style Codespace run for speed and stops. Alternatives: keep 10 Hz and accept about 0.53;
   or go back to 5 Hz with a 0.4–0.5 s limit (that loosens the guard, which Gautham ruled out).
+
+## The 8 Hz trial: 10 Hz stays (2026-12-23)
+
+Gautham approved a trial of LiDAR 8 Hz with a 0.25 s scan `source_timeout`, to be adopted if leg-3 aborts were 0 in
+50, driving speed was at least 0.60, and the Codespace had fewer than 84 collision-monitor stops. **The speed was
+never measured, so 10 Hz with 0.2 s stays**, by his rule. The shipped image is unchanged.
+
+**CI, both arms from the same commit** (4a35ca48; 10 fresh containers × 5 Nav2 rounds each; the settings read back in
+every container). [Summary, script and the logs of both aborts](data/lidar8/).
+
+| | 8 Hz / 0.25 s (run 51138179373) | 10 Hz / 0.2 s, shipped (run 51138199047) |
+|---|---|---|
+| leg-3 aborts / rounds | **0 / 50** (all 200 legs succeeded) | **2 / 50** (0.193 m and 0.217 m from the goal, 18.4 s each) |
+| collision-monitor stops per container | 0 in all ten | 0 in nine, 3 in one |
+| leg-3 time | median 13.1 s, max 21.2 s | median 11.8 s, max 19.8 s |
+| RTF, one container on its own runner | 0.996–0.997 | 0.849–0.861 (a slower runner) |
+
+- **The leg-3 abort is not only the collision monitor.** Neither aborted container had a stop. In both, Nav2 logged
+  "Failed to make progress" during the last turn on the spot, inside the 0.25 m position tolerance, cleared the
+  local costmap, tried again, then logged "Costmap timed out waiting for update" and gave up. Why is UNRESOLVED.
+- 10 Hz has now aborted 2 times in 100 rounds (0/50 on 2026-12-22, 2/50 here). **0/50 does not show that 8 Hz is
+  more reliable:** a setting that aborts 2 % of the time still gives 0/50 about once in three tries.
+
+**The one approved Codespace run measured nothing** ([records](data/codespace-8hz/)). It was created at 18:49:39 UTC
+on 2026-12-22, ready at 18:56:58, deleted by the script at 18:58:17, none left; at most 0.29 core-hours. The image was
+right (`<update_rate>8`, `source_timeout: 0.25`), but every connection from outside was refused at once ("could not
+open"), so there is no speed and no stop count while driving. The likely cause is that the two ports were not public
+yet; the script had thrown that command's output away, so this is not confirmed. `measure_8hz.sh` now keeps it and
+needs a real `/clock` message from outside before it times anything (checked for syntax only, not run).
+
+To try once more: `variant.py costrates,lidar8` in `.devcontainer/Dockerfile` on a branch, then the script. It needs a
+new yes, because the approval was for one run. No other speed tuning is planned.
