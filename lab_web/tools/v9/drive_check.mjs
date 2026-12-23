@@ -122,6 +122,18 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
   await p.keyboard.up('KeyW');
   pass('When the window loses the focus, a held key is let go and COCO stops.');
 
+  // Sensors: always there; V and the button do the same; the dots lie where the model's laser hits, and the choice is kept
+  const senses = () => p.evaluate(() => { const s = window.__cocoGame.renderer.day.senses; return { on: s.group.visible, dots: s.dots.geometry.drawRange.count, outline: s.map.geometry.index.count }; });
+  assert.equal((await senses()).on, false);
+  await p.keyboard.press('KeyV');
+  await p.waitForFunction(() => window.__cocoGame.renderer.day.senses.group.visible);
+  assert.equal(await id('dr-sensors').getAttribute('aria-pressed'), 'true');
+  const seen = await senses();
+  assert.ok(seen.dots > 20 && seen.outline > 100, JSON.stringify(seen));
+  await id('dr-sensors').click();
+  await p.waitForFunction(() => !window.__cocoGame.renderer.day.senses.group.visible);
+  pass('Sensors shows what the laser hits and the map, with V and with its button.');
+
   for (const [name, way] of PAGES) {
     await p.keyboard.press('Escape');
     await id('g1-pause-menu').waitFor();
@@ -268,8 +280,9 @@ const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, 
   await p.evaluate(() => { const g = window.__cocoGame, [x, y] = g.tick.pose; g.session.goal(x, y + 4); });
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.05, null, { timeout: 60000 });
   await none('a goal and the way there');
-  await p.keyboard.press('KeyV'); await none('what COCO senses');
-  await p.keyboard.press('KeyV'); await none('and back');
+  await p.keyboard.press('KeyV'); await none('Sensors');
+  await p.keyboard.press('KeyX'); await none('the view as in RViz');
+  await p.keyboard.press('KeyX'); await none('and back');
   const challenges = p.locator('[data-testid^="v6-start-"]');
   for (let k = 0, n = 1; k < n; k++) {
     await p.keyboard.press('Escape');
@@ -281,7 +294,7 @@ const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, 
     await id('v6-activity-status').waitFor();
     await none(name);
   }
-  pass('Every shader is made before the drive starts: none for a goal, for what COCO senses or for any challenge.');
+  pass('Every shader is made before the drive starts: none for a goal, for Sensors, for the view as in RViz or for any challenge.');
 });
 
 const parts = { desktop, phone, shaders }, chosen = Object.keys(parts).filter((k) => !only || k === only);

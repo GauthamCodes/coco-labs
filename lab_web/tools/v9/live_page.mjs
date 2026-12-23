@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** V9: how the tools that connect Drive to ROS 2 read the page and find their way in it. Shared, so a change of the page is one change here. */
 
-/** The page's one label: MODEL, or LIVE once COCO's ROS 2 software is what moves. Empty before the drive has begun. */
-export const label = (page) => page.evaluate(() => document.querySelector('[data-testid="evidence-badge"]')?.textContent?.trim() ?? '');
+/** What the page's one label stands for: MODEL ("Browser model"), or LIVE ("Live ROS 2") once COCO's ROS 2 software is what moves. Empty before the drive has begun. */
+export const label = (page) => page.evaluate(() => document.querySelector('[data-testid="evidence-badge"]')?.dataset.evidence ?? '');
 export const waitForLabel = (page, word, timeout) =>
-  page.waitForFunction((w) => document.querySelector('[data-testid="evidence-badge"]')?.textContent?.includes(w), word, { timeout }).then(() => true, () => false);
+  page.waitForFunction((w) => document.querySelector('[data-testid="evidence-badge"]')?.dataset.evidence === w, word, { timeout }).then(() => true, () => false);
 
 /** What the page last said to the visitor: the passing message under the picture. */
 export const message = (page) => page.evaluate(() => document.querySelector('[data-testid="play-message"]')?.textContent?.trim() ?? '');

@@ -1,8 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: what stays on the world while driving. Five things: the map (with the speed), pause (with the MODEL or LIVE
- * label), the stick, one action button, and STOP. Everything else is behind Pause or comes only when it is needed.
+ * V9: what stays on the world while driving: the map with the speed and Sensors under it, pause with the label, the
+ * stick, one action button, and STOP. Everything else is behind Pause or comes only when it is needed.
  * A button is called what is written on it, for voice control and screen readers too.
  */
 import type { ReactNode } from 'react';
@@ -13,6 +13,11 @@ import type { Action } from './action';
 export function Speed({ v, live }: { v: number; live: string }) {
   return <p className="dr-speed" data-testid="speed"><span className="v">{Math.abs(v).toFixed(2)}</span> m/s{v < -0.002 && ' back'}
     {live && <span className="dr-sim" data-testid="v8-sim-speed">{live}</span>}</p>;
+}
+
+/** What COCO's laser hits, its map and its way, over the world: on or off. */
+export function Sensors({ on, keys, onPress }: { on: boolean; keys: boolean; onPress(): void }) {
+  return <button type="button" className="dr-sensors" data-testid="dr-sensors" aria-pressed={on} onClick={onPress}><i aria-hidden="true" />Sensors{keys && <>{' '}<kbd>V</kbd></>}</button>;
 }
 
 export function Corner({ evidence, keys, onPause, children }: { evidence: Evidence; keys: boolean; onPause(): void; children?: ReactNode }) {

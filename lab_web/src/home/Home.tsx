@@ -65,7 +65,8 @@ export function Home() {
       <Coco />
       <div className="home-say">
         <h1 id="home-title">COCO is a simulated warehouse robot you can drive in your browser.</h1>
-        <p>
+        <p>You can also learn how a robot finds its way, and test your own ideas on it.</p>
+        <p className="home-go">
           <a className="cl-btn" href={`${BASE}?view=play`} data-testid="home-drive" onPointerEnter={warm} onFocus={warm}>Drive COCO</a>
           <a className="cl-link" href={`${BASE}?view=ros2`} data-testid="home-ros2">Run real ROS 2</a>
         </p>

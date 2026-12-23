@@ -65,17 +65,22 @@ export class CocoStage {
   /** turned by a person at least once */
   turned = false;
   onFrame: () => void = () => {};
+  /** the browser took the graphics chip away (false), as phones do between two apps, or gave it back and COCO is drawn again (true) */
+  onLive: (live: boolean) => void = () => {};
+  private shade: THREE.Mesh | null = null;
 
   constructor(readonly canvas: HTMLCanvasElement, options: StageOptions = {}) {
     this.o = { yaw: -0.62, pitch: VIEW.pitch, dist: VIEW.dist, lookY: VIEW.lookY, need: VIEW.need, pose: POSES.home, shadow: 0.34, shift: [0, 0], dims: null, ...options };
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    canvas.addEventListener('webglcontextlost', this.lost);
+    canvas.addEventListener('webglcontextrestored', this.back);   // (after three.js's own listener)
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setClearColor(0x000000, 0);
     // Khronos' neutral tone map keeps a product's own colours (ACES turned the orange amber)
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 0.92;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.05, 10);
     const key = new THREE.DirectionalLight(0xffffff, 1.75);
     key.position.set(-0.5, 1.5, 1.15);
@@ -108,10 +113,7 @@ export class CocoStage {
     const room = new RoomEnvironment();
     await this.compile(room, new THREE.WebGLRenderTarget(1, 1));
     if (this.dead) return;
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
-    this.scene.environmentIntensity = 0.72;
-    pmrem.dispose(); room.dispose();
+    this.studio(room);
     const g = (await file).scene;
     await rest();
     if (this.dead) return;
@@ -137,7 +139,7 @@ export class CocoStage {
     g.updateMatrixWorld(true);
     this.box.setFromObject(g, true);
     this.table.add(g);
-    this.table.add(contactShadow(this.renderer, g, this.o.shadow));
+    this.table.add(this.shade = contactShadow(this.renderer, g, this.o.shadow));
     // the dark floor under the chassis, which only seen() draws: a name cannot be read there
     const dark = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.29).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(SHADE / 255, 0, 0), toneMapped: false }));
     dark.layers.set(1);
@@ -147,6 +149,26 @@ export class CocoStage {
     this.ready = true;
     this.draw();
   }
+
+  /** The studio's light: a room, seen from its middle. It is made on the graphics chip. */
+  private studio(room = new RoomEnvironment()) {
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
+    this.scene.environmentIntensity = 0.72;
+    pmrem.dispose(); room.dispose();
+  }
+  private lost = () => { if (this.ready) this.onLive(false); };
+  /** three.js sends shapes and pictures again by itself; the light and the soft shadow were made on the chip, so they are made again. */
+  private back = () => {
+    const was = this.scene.environment, body = this.shade && this.table.children.find((o) => o.type !== 'Mesh' && o.type !== 'LineSegments');
+    if (this.dead || !this.ready || !body) return;
+    this.studio();
+    this.table.remove(this.shade!);
+    this.table.add(this.shade = contactShadow(this.renderer, body, this.o.shadow));
+    this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.envMap && m.envMap === was) m.envMap = this.scene.environment; });
+    this.draw();
+    this.onLive(true);
+  };
 
   /** The graphics driver compiles what `scene` is drawn with, beside the page; drawn at once, the page would wait for it. `into`: the kind of picture it is drawn into. */
   private async compile(scene: THREE.Scene, into: THREE.WebGLRenderTarget | null = null) {
@@ -323,6 +345,8 @@ export class CocoStage {
   dispose() {
     this.dead = true;
     cancelAnimationFrame(this.raf);
+    this.canvas.removeEventListener('webglcontextlost', this.lost);
+    this.canvas.removeEventListener('webglcontextrestored', this.back);
     for (const d of this.dims) d.text.remove();
     const free = () => {
       this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const k of [m.material].flat()) k?.dispose?.(); });

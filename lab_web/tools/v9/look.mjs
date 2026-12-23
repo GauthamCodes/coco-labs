@@ -54,6 +54,7 @@ export const PAGES = {
     await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1200);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1800); await p.keyboard.up('KeyW'); }, then: {
     going: sendTo(6, 3),
+    sensors: async (p) => { await p.getByTestId('dr-sensors').click(); await p.waitForTimeout(400); },
     stopped: press('hud-stop'),
     pause: press('g1-pause'),
     connect: press('r5-menu-live'),

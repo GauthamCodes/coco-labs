@@ -169,7 +169,7 @@ export class GameRenderer {
   private overheadMeshes: THREE.Object3D[] = [];
   private fogDensity = 0.02;
   private readonly fill: THREE.DirectionalLight;
-  private readonly environment: THREE.Texture;
+  private environment: THREE.Texture;
   /** V9: the 'day' look's light, path and marks (null at night), and each mesh's material in either light */
   private readonly day: DayView | null;
   private readonly coats: { mesh: THREE.Mesh; night: THREE.Material; day: THREE.Material }[] = [];
@@ -184,16 +184,14 @@ export class GameRenderer {
     this.renderer.info.autoReset = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lostContext = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lostContext = false; });
+    canvas.addEventListener('webglcontextrestored', () => { this.lostContext = false; this.restore(); });
     this.scene.background = new THREE.Color(0x0e1116);
     // G2.7: a baked environment for reflections (Isaac Sim-inspired lighting): three.js's procedural
     // RoomEnvironment, prefiltered once at load (no image asset), kept dim for the Night Shift look.
     // Physically based materials reflect it: COCO on every tier, the world on high (build3d.ts).
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.environment = this.room();
     this.scene.environment = this.environment;
     this.scene.environmentIntensity = 0.25;
-    pmrem.dispose();
     this.hemi = new THREE.HemisphereLight(0xb4c2de, 0x2c333d, 1.4);
     this.hemi.position.set(0, 0, 1);
     this.key = new THREE.DirectionalLight(0xffe2bd, 1.9);
@@ -351,6 +349,19 @@ export class GameRenderer {
 
   get contextLost() { return this.lostContext; }
 
+  /** The light of a room, for reflections: a picture that is made on the graphics chip. */
+  private room(): THREE.Texture {
+    const pmrem = new THREE.PMREMGenerator(this.renderer), light = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    return light;
+  }
+  /** V9: the browser took the chip away and gave it back, as phones do between two apps. three.js sends shapes and pictures again; what was made on the chip is made again here. */
+  private restore() {
+    const was = this.environment, now = this.environment = this.room();
+    if (this.scene.environment === was) this.scene.environment = now;
+    for (const c of this.coats) for (const m of [c.night, c.day] as THREE.MeshStandardMaterial[]) if (m.envMap === was) m.envMap = now;
+  }
+
   applyTier(tier: Tier) {
     this.tier = tier;
     const r = this.renderer;
@@ -444,7 +455,14 @@ export class GameRenderer {
   setRos(info: RosInfo, map: { width: number; height: number; resolution: number; origin: [number, number] }, occ: Uint8Array) {
     if (!this.sim) { this.pendingRos = { info, map, occ }; return; }
     this.sim.setInfo(info, map, occ);
+    if (this.day) this.day.senses.setMap(map, occ, this.day.ground);
   }
+
+  /** V9: what COCO senses and knows, over the world in the day's GAME view (senses.ts). */
+  setSensors(on: boolean) { if (this.day) this.day.senses.group.visible = on; }
+  /** COCO's scanner as it is drawn, in COCO's frame: the middle of its head, where the scan leaves it */
+  private scanner: THREE.Object3D | null = null;
+  private readonly scanAt = new THREE.Vector3();
 
   setDisplays(d: Displays) {
     this.sim?.apply(d);
@@ -585,7 +603,7 @@ export class GameRenderer {
       const ax = j.axis.clone().transformDirection(new THREE.Matrix4().extractRotation(j.q.matrixWorld)).applyMatrix4(new THREE.Matrix4().extractRotation(inv));
       this.wheels.push({ name, side: p.z < 0 ? 0 : 1, sign: ax.z < 0 ? 1 : -1 });
     }
-    if (this.day) { trueColours(g.scene); this.light(); }   // (the meshes hold their day materials here)
+    if (this.day) { trueColours(g.scene); this.light(); this.body.traverse((o) => { if ([o.name, (o.userData as { name?: string }).name].includes('link:lidar_link')) this.scanner = o; }); }   // (the meshes hold their day materials here)
     this.attachArm();
     this.countStats();
   }
@@ -825,9 +843,9 @@ export class GameRenderer {
       if (this.sim && ros) this.sim.update({ pose: ros.tickPose, z: this.z, v: ros.v, w: ros.w, ranges, tf: ros.tf, plan: this.planPts.slice(1), goal: ros.goal });
       return;
     }
-    if (this.day) return;   // what COCO senses is SIM's to show
     const [x, y, th] = ros?.tickPose ?? this.pose;
     const ox = x + mount[0] * Math.cos(th) - mount[1] * Math.sin(th), oy = y + mount[0] * Math.sin(th) + mount[1] * Math.cos(th);
+    if (this.day) { this.day.senses.scan(ranges, angles, [ox, oy, this.scanAt.z], th, rangeMax); return; }
     const z = this.z + 0.02;
     const n = ranges.length, step = (angles.max - angles.min) / Math.max(1, angles.samples - 1);
     const rays: number[] = [], hits: number[] = [];
@@ -939,7 +957,10 @@ export class GameRenderer {
     this.renderer.info.reset();
     // G2.9: SIM draws without the high tier's post passes (RViz has none; the output pass's tone
     // mapping washed SIM's flat colours out): ACES stays on lit materials, as on every tier
-    if (this.day && this.view === 'game') this.day.frame(this.pose, z, this.cam.camera, this.canvas.clientHeight);
+    if (this.day && this.view === 'game') {
+      if (this.scanner) { this.robot.updateMatrixWorld(); this.day.senses.follow(this.scanner.getWorldPosition(this.scanAt)); }
+      this.day.frame(this.pose, z, this.cam.camera, this.canvas.clientHeight);
+    }
     if (this.composer && this.view !== 'sim') this.composer.render(dt);
     else this.renderer.render(this.scene, this.cam.camera);
     this.stats.draws = this.renderer.info.render.calls;

@@ -34,11 +34,17 @@
 /* seen on a pale floor and on a dark rack alike */
 :root[data-design='v9'] .dr-hud :focus-visible, :root[data-design='v9'] .dr-stop:focus-visible { outline: 3px solid var(--live-ink); outline-offset: 2px; box-shadow: 0 0 0 8px var(--live); }
 
-/* top left: the whole world, and the speed */
+/* top left, COCO's instruments: the whole world, the speed, and what it senses */
 .dr-gauge { position: absolute; top: var(--gap); left: var(--gap); width: var(--map); background: var(--plate); }
 .dr-map { display: block; width: 100%; padding: 0; border: 0; background: none; }
 .dr-map canvas { display: block; width: 100%; }
 .dr-speed { padding: 5px 8px 6px; font: 400 var(--t14)/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.dr-sensors { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-top: 1px solid var(--live-rule); background: none; font: 500 var(--t16)/1 var(--sans); }
+.dr-sensors:hover { background: var(--live); }
+.dr-sensors kbd { margin-left: auto; }
+/* a ring, and when they are on, a dot like those in the world (senses.ts, KNOWN) */
+.dr-sensors i { box-sizing: border-box; width: 14px; height: 14px; border: 2px solid var(--live-ink); border-radius: 50%; }
+.dr-sensors[aria-pressed='true'] i { background: #1467D8; }
 .dr-sim { display: block; color: var(--live-quiet); font-family: var(--sans); }
 .dr-perf { display: block; color: var(--live-quiet); }
 
@@ -328,8 +334,8 @@
   .dw-more .cl-link { display: flex; }
   .dr, .dr-stop-layer { --stop: 84px; }
   .dr { --map: clamp(112px, 34vw, 148px); }
-  .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 32px); right: var(--gap); left: var(--gap); }
-  .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 66px); }
+  .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 77px); right: var(--gap); left: var(--gap); }
+  .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 111px); }
   .dr-sheet { inset: 0 0 calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
   .dr-sheet header { min-height: 64px; }
   /* all of Pause on the screen of a phone */

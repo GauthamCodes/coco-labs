@@ -23,7 +23,7 @@ Red is for STOP.
 
 - **Barlow** for everything you read: 400 for text, 500 for links and labels, 600 for headings and buttons.
 - **Barlow Condensed 600** for the wordmark, signs and large numerals only.
-- **IBM Plex Mono** for code, topic and link names, measured values on a drawing, and the MODEL label. Not for looks.
+- **IBM Plex Mono** for code, topic and link names, and measured values on a drawing. Not for looks.
 - Sizes: 14, 16, 18, 22, 28, 40, 64. One page title, 40 (28 on a phone). Section headings 28. Reading text 18.
 
 ## Layout
@@ -37,8 +37,8 @@ Red is for STOP.
 
 ## Pieces
 
-`SiteHeader` (drawn by `main.tsx`, outside the page) · `SiteFooter` · `EvidenceLabel` (the only place that writes MODEL,
-STACK or LIVE, once per screen, explained behind a tap) · `.cl-btn` (the main action) · `.cl-btn--line` (outlined) ·
+`SiteHeader` (drawn by `main.tsx`, outside the page) · `SiteFooter` · `EvidenceLabel` (the only place that says
+"Browser model", "Recorded ROS 2" or "Live ROS 2", once per screen, explained behind a tap; in Research MODEL, STACK, LIVE) · `.cl-btn` (the main action) · `.cl-btn--line` (outlined) ·
 `.cl-link` (a plain underlined link with room for a thumb) · `SearchRace` (two recorded searches) · `CocoStage` (COCO
 in 3D on the pale page, in its true colours).
 

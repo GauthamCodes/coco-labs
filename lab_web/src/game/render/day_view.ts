@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { INK, WHITE, YELLOW } from '../world/day';
 import { Flat, flatMaterial, lettering, ORDER, SIGN, type Ground, type XY } from '../world/flat';
+import { Senses } from './senses';
 import type { Tier } from '../world/build3d';
 
 /** COCO's orange (design.css --orange): its path, and nothing else in the picture but COCO itself. */
@@ -101,6 +102,8 @@ export class DayView {
   ground: Ground = { on: () => [0, 0], x: [], y: [] };
   /** all that lies on it, which a view from above flattens with the world */
   readonly laid = new THREE.Group();
+  /** what COCO's laser hits and its map, when Sensors is on */
+  readonly senses = new Senses();
   private readonly lamp = new THREE.DirectionalLight(0xfffdf8, 1.35);
   private readonly span = { value: new THREE.Vector2() };
   private readonly ink = flatMaterial();
@@ -123,7 +126,7 @@ export class DayView {
     const sky = new THREE.HemisphereLight(0xffffff, 0xd8d6d0, 1.95);
     sky.position.set(0, 0, 1);
     this.group.add(sky, this.lamp, this.lamp.target, this.laid);
-    this.laid.add(this.path, this.lines, this.marks, this.target, this.goal);
+    this.laid.add(this.senses.group, this.path, this.lines, this.marks, this.target, this.goal);
     // the light COCO keeps off the floor: its body, and closer in, its four tyres
     const under = new Flat(0.0035);
     under.shade(0, 0, 0.13, 0.1, { alpha: 0.5, soft: 0.16 });
@@ -309,6 +312,7 @@ export class DayView {
   dispose() {
     for (const g of [this.lines, this.marks, this.zones, this.target, this.goal]) this.empty(g);
     this.onCoco.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+    this.senses.dispose();
     for (const m of this.feet.values()) m.geometry.dispose();
     this.path.geometry.dispose(); this.pin.open.map?.dispose();
     for (const m of [this.ink, this.pathInk, this.pin.open, this.pin.hidden]) m.dispose();

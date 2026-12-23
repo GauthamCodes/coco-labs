@@ -58,7 +58,7 @@ describe('V6.2, V9: choosing a world and a challenge, nothing removed', () => {
   it('MODEL is said once on this page, by the header', () => {
     expect(v9Screen('play', new URLSearchParams('view=play'))).toBe('worlds');
     expect(readFileSync('src/main.tsx', 'utf-8')).toMatch(/<SiteHeader here=\{PLACE\[v9\]\} evidence="MODEL" \/>/);
-    expect(EVIDENCE.MODEL.name).toBe('MODEL · kinematic');
+    expect(EVIDENCE.MODEL.name).toBe('Browser model');
     expect(EVIDENCE.MODEL.says).toMatch(/not ROS 2 and not Gazebo/);
     expect(renderToStaticMarkup(createElement(Worlds))).not.toMatch(/MODEL|STACK|LIVE/);
   });

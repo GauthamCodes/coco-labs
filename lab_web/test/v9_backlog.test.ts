@@ -5,9 +5,9 @@ import { Backlog } from '../src/game/render/backlog';
 
 /** A graphics chip that takes `ms` for a picture, one after the other. */
 function chip(ms: number) {
-  let free = 0, now = 0, deleted = 0;
+  let free = 0, now = 0, deleted = 0, gone = false;
   const gl = {
-    SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3,
+    SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, isContextLost: () => gone,
     fenceSync: () => ({ done: (free = Math.max(free, now) + ms) }),
     getSyncParameter: (f: { done: number }) => (f.done <= now ? 3 : 4),
     deleteSync: () => { deleted++; },
@@ -19,7 +19,7 @@ function chip(ms: number) {
     for (const end = now + seconds * 1000; now < end; now += 1000 / 60) if (!b.full(now)) { b.drew(now); drawn++; late = Math.max(late, free - now); }
     return { drawn, late };
   };
-  return { play, gone: () => deleted, b };
+  return { play, b, lose: (yes: boolean) => { gone = yes; } };
 }
 
 describe('V9: the pictures waiting for the graphics chip', () => {
@@ -36,8 +36,11 @@ describe('V9: the pictures waiting for the graphics chip', () => {
   it('a chip that never answers does not stop the game', () => {
     expect(chip(Infinity).play(20).drawn).toBeGreaterThan(4);
   });
-  it('a lost chip gives no fence, and nothing waits', () => {
-    const b = new Backlog({ SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, fenceSync: () => null, getSyncParameter: () => null, deleteSync: () => {} } as unknown as WebGL2RenderingContext);
-    for (let k = 0; k < 10; k++) { expect(b.full(k)).toBe(false); b.drew(k); }
+  it('while the chip is taken away nothing is drawn; once it is back, no picture waits for one from before', () => {
+    const c = chip(Infinity);
+    c.play(0.1);
+    expect(c.b.full(100)).toBe(true);
+    c.lose(true); expect(c.b.full(120)).toBe(true);
+    c.lose(false); expect(c.b.full(140)).toBe(false);
   });
 });

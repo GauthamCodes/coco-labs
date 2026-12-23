@@ -31,10 +31,9 @@ import { ChallengeNote, ChallengeSheet } from '../drive/Challenges';
 import { CompareNote, type Comparison } from '../drive/Compare';
 import { ConnectSheet } from '../drive/Connect';
 import { Data, type DataTab } from '../drive/Data';
-import { ActionButton, Corner, Note, Speed } from '../drive/Hud';
+import { ActionButton, Corner, Note, Sensors, Speed } from '../drive/Hud';
 import { Loading } from '../drive/Loading';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
-import { Stopped } from '../drive/Sheet';
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
 import { clearStart, startAsked } from '../drive/start';
 import { StopButton } from '../drive/StopButton';
@@ -396,6 +395,14 @@ export function PlayGame(p: PlayProps) {
   const changeDisplays = useCallback((d: Displays) => { setDisplays(d); writePref('displays', d); }, []);
   useEffect(() => { r.current?.setCandidates(view === 'sim' ? cands : []); }, [view, cands]);
   const toggleView = useCallback(() => setView((v) => (v === 'game' ? 'sim' : 'game')), []);
+  // V9: Sensors, over the world. In the RViz-style view, which shows the same its own way, it leads back here with them on
+  const [sensors, setSensors] = useState(() => readPref('sensors', false, isBool));
+  useEffect(() => { r.current?.setSensors(sensors); writePref('sensors', sensors); }, [sensors, sceneReady]);
+  const toggleSensors = () => {
+    const on = view === 'sim' || !sensors;
+    setView('game'); setSensors(on);
+    if (on) say(`Dots: what COCO’s laser hits. Outlines on the floor: its map. ${auto ? 'Orange: the way it plans.' : 'Give it a goal, and the way it plans is there too.'}`);
+  };
   // R5.2: LIVE's socket callbacks outlive a render; they call the current onTick through this ref
   const onTickRef = useRef<(t: GameTick, ranges: Float32Array) => void>(() => {});
 
@@ -912,7 +919,7 @@ export function PlayGame(p: PlayProps) {
         return;
       }
       if (drive && started && p.paused && page === 'pause' && !e.repeat) {   // the keys Pause lists work while it is open
-        const row = { KeyF: rows.auto, KeyN: liveOn ? undefined : rows.again, KeyV: rows.senses, KeyP: rows.data }[e.code];
+        const row = { KeyF: rows.auto, KeyN: liveOn ? undefined : rows.again, KeyX: rows.senses, KeyP: rows.data }[e.code];
         if (row) { e.preventDefault(); row(); }
         return;
       }
@@ -923,6 +930,7 @@ export function PlayGame(p: PlayProps) {
       else if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
       else if (e.code === 'KeyF') void toggleAuto();
       else if (e.code === 'KeyC') { if (view === 'game') cycleCam(); }
+      else if (drive && e.code === 'KeyV') toggleSensors();
       else if (e.code === 'KeyV' || e.code === 'KeyX') toggleView();
       else if (e.code === 'KeyR' && latched) { release(); if (drive) say('You can drive again.'); }
       else if (e.code === 'KeyP') setPanels((x) => !x);
@@ -1128,6 +1136,7 @@ export function PlayGame(p: PlayProps) {
         <div className="dr-gauge">
           {world && occ.current && <MiniPlan world={world} occupancy={occ.current} marks={marks} keys={keys} onOpen={() => setMapOpen(true)} />}
           <Speed v={v} live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
+          <Sensors on={sensors && view === 'game'} keys={keys} onPress={toggleSensors} />
           {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
         </div>
         <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} onPause={() => openPage('pause')}>
@@ -1142,7 +1151,7 @@ export function PlayGame(p: PlayProps) {
           {csWait && !liveOn && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
           {cmp && <CompareNote c={cmp} onClose={() => { setCmp(null); modelPath.current = null; r.current?.setCompare(null, null); }} />}
           {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
-          {view === 'sim' && <Note testId="g2-sim-caption"><p>What COCO senses</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
+          {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
           <div className="dr-says" role="status" data-testid="play-message">
             {busy ? <p data-testid="g1-busy">COCO is working out the way. The clock waits for it.</p> : !p.paused && (toast ? <p key={toast.key}>{toast.text}</p> : latched && <p>{stoppedWords}</p>)}
           </div>
@@ -1156,7 +1165,6 @@ export function PlayGame(p: PlayProps) {
       </div>}
       {mapOpen && world && occ.current && <FullPlan world={world} occupancy={occ.current} marks={marks} touch={!keys} forPackage={mapOpen === 'package'} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
       {sheet && <div className="dr-scrim" onPointerDown={keys ? closePage : undefined} />}
-      <Stopped.Provider value={latched}>
       {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} auto={auto} hasGoal={!!goal} cam={cam} senses={view === 'sim'} waiting={!!csWait}
         onPage={setPage} onClose={closePage} onAuto={rows.auto} onAgain={rows.again} onSenses={rows.senses} onData={rows.data}
         onCamera={(m) => { if (view === 'sim') setView('game'); r.current?.cam.setMode(m); setCam(m); }} onPackage={() => { closePage(); void downloadPackage(); }} />}
@@ -1169,7 +1177,6 @@ export function PlayGame(p: PlayProps) {
       {sheet && page === 'waiting' && csWait && <WaitingSheet wait={csWait.w} startedAt={csWait.t0} onStop={stopWaiting} onBack={() => setPage('pause')} onClose={closePage} />}
       {sheet && page === 'settings' && <SettingsSheet tier={p.tier} onTier={p.onTier} onSound={(on) => { sound.current.setEnabled(on); sound.current.unlock(); }} onBack={() => setPage('pause')} onClose={closePage} />}
       {sheet && page === 'help' && <HelpSheet keys={keys} onBack={() => setPage('pause')} onClose={closePage} />}
-      </Stopped.Provider>
       {glLost && <section className="dr-lost" data-testid="g1-gl-lost" role="alert">
         <h2>The picture stopped</h2>
         <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>

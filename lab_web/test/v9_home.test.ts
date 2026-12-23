@@ -10,7 +10,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { HOSTED_SESSIONS } from '../site.config';
-import { EVIDENCE } from '../src/design/EvidenceLabel';
+import { EVIDENCE, EvidenceLabel } from '../src/design/EvidenceLabel';
 import { v9Screen } from '../src/design/scope';
 import { SiteHeader } from '../src/design/SiteHeader';
 import agreement from '../src/home/agreement.json';
@@ -137,7 +137,9 @@ describe('V9 Home: one way to each place, and one label', () => {
   });
 
   it('the label says what each word means, and that no physical COCO exists', () => {
-    expect(EVIDENCE.MODEL.name).toBe('MODEL · kinematic');
+    expect(Object.fromEntries(Object.entries(EVIDENCE).map(([k, v]) => [k, v.name]))).toEqual({ MODEL: 'Browser model', STACK: 'Recorded ROS 2', LIVE: 'Live ROS 2', REMOTE: 'Live ROS 2' });
+    const says = (research: boolean) => words(renderToStaticMarkup(h(EvidenceLabel, { evidence: 'MODEL', research })));
+    expect([says(false).includes('Browser model'), says(true).includes('Browser model'), /\bMODEL\b/.test(says(true))]).toEqual([true, false, true]);
     expect(EVIDENCE.MODEL.says).toMatch(/runs in your browser, not ROS 2 and not Gazebo\..*friction, contact forces and tipping/);
     expect(EVIDENCE.STACK.says).toMatch(/recorded from COCO’s full ROS 2 software running in the Gazebo simulator/);
     for (const { says } of Object.values(EVIDENCE)) expect(says).toMatch(/No physical COCO exists\.$/);

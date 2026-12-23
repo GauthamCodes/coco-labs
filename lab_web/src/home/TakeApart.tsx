@@ -53,6 +53,7 @@ export function TakeApart() {
         s.onFrame = () => { setNamed(false); window.clearTimeout(still); still = window.setTimeout(name, 140); };
         size = new ResizeObserver(() => s.resize());
         size.observe(canvas.current!);
+        s.onLive = setReady;
         s.draw();
         setReady(true);
       } catch { stage.current?.dispose(); stage.current = null; }

@@ -43,7 +43,7 @@ export function PauseSheet(p: PauseProps) {
       <Row name={p.auto ? 'Drive it myself again' : p.hasGoal ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.hasGoal ? 'It plans the way there' : 'You choose a place, it finds the way'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
       {!p.live && <Row name="Start again" says="Back to where COCO started" k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
       <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}</div></li>
-      <Row name={p.senses ? 'Back to the normal view' : 'See what COCO senses'} says={p.senses ? undefined : 'Its laser, its map and its path'} k={k('V')} data-testid={p.senses ? 'g2-view-game' : 'g2-view-sim'} onClick={p.onSenses} />
+      <Row name={p.senses ? 'Back to the normal view' : 'The view of a robot engineer'} says={p.senses ? undefined : 'As in RViz, the viewer made for ROS 2'} k={k('X')} data-testid={p.senses ? 'g2-view-game' : 'g2-view-sim'} onClick={p.onSenses} />
     </ul><h3>ROS 2</h3><ul className="dr-list">
       <Row name={p.live ? 'The connection to ROS 2' : p.waiting ? 'Your Codespace is starting' : 'Drive real ROS 2'} says={p.live ? 'Disconnect, or add a robot' : p.waiting ? 'See how far it is' : 'COCO’s real software, in the Gazebo simulator'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting && !p.live ? 'waiting' : 'connect')} />
       <Row name="ROS 2 data" says="What COCO’s programs tell each other" k={k('P')} data-testid="g2-panels-button" onClick={p.onData} />
@@ -78,11 +78,13 @@ export function SettingsSheet({ tier, onTier, onSound, onBack, onClose }: { tier
 
 export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): void; onClose(): void }) {
   const line = 'The way COCO has found. It looks for it square by square, so the line has corners even where the floor is empty.';
+  const senses = 'Dots are what COCO’s laser hits, the outlines on the floor are its map. A forklift has dots but no outline: it is not on the map.';
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
     ['Stop', 'Space. Press R, or hold the red button, to drive again.'],
     ['Go somewhere', 'Click the floor, or press M for the map. Then press G and COCO finds the way.'],
     ['The orange line', line],
+    ['Sensors', `${senses} V turns it on and off.`],
     ['Pick something up', 'Drive up to a can. When COCO can reach it, G grabs it.'],
     ['Look around', 'Drag to turn the camera, scroll to come closer.'],
   ] : [
@@ -90,6 +92,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['Stop', 'Press STOP. Hold it for a moment to drive again.'],
     ['Go somewhere', 'Press Set goal, tap a place on the map, then press Go. COCO finds the way.'],
     ['The orange line', line],
+    ['Sensors', senses],
     ['Pick something up', 'Drive up to a can. When COCO can reach it, the button says Grab.'],
     ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer.'],
   ];

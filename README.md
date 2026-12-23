@@ -24,8 +24,8 @@ or connect a ROS 2 stack. COCO Lab checks its browser model against recorded ROS
 - **Connect to ROS 2**: one Docker image runs COCO's ROS 2 stack (Nav2 in Gazebo), and the site drives it LIVE.
   Use [Connect my ROS 2 robot](docs/v4/ROS2.md) to view your own robot through Foxglove Bridge.
 
-Every result is labelled **MODEL** (the browser model, kinematic), **STACK** (the full ROS 2 stack in Gazebo, a
-simulation) or **LIVE** (a connected stack running now). COCO Lab’s reference robot runs in simulation.
+Every result is labelled **MODEL** ("Browser model", kinematic), **STACK** ("Recorded ROS 2": the full ROS 2 stack in
+Gazebo, a simulation) or **LIVE** ("Live ROS 2": a connected stack running now). COCO Lab’s reference robot runs in simulation.
 The external connection shows the topics a visitor’s robot publishes. Failures stay visible.
 
 ## Quick starts
@@ -284,7 +284,7 @@ Each item is labelled with its evidence class (defined in section 3).
 
 The labels shown to learners map onto these: MEASURED, TESTED (a property or unit test proves it), ASSUMPTION, SIMPLIFIED MODEL, SIMULATION RESULT, REAL ROBOT RESULT, INFERENCE, UNRESOLVED.
 
-Whenever the Arena model drives the robot, a small "MODEL · kinematic" badge is visible in the HUD corner. Grasp Assist shows "MODEL · MoveIt-style".
+Every screen says once what it shows: "Browser model", "Recorded ROS 2" or "Live ROS 2" to visitors, MODEL, STACK or LIVE in Research (Gautham, 2026-12-24).
 
 ### Integrity rules
 

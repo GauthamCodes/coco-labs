@@ -64,7 +64,7 @@ try {
       await home();
       for (const way of ['drive', 'ros2', 'learn', 'build', 'research']) assert.equal(await test('home-' + way).count(), 1, way);
       assert.equal(await test('evidence-badge').count(), 1);
-      assert.equal(await test('evidence-badge').innerText(), 'MODEL · kinematic');
+      assert.equal(await test('evidence-badge').innerText(), 'Browser model');
       // not innerWidth: on a phone it grows with a page that is too wide
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'wider than the screen');
       done.push('one way to each place, one label');

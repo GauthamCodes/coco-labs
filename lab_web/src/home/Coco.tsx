@@ -38,6 +38,7 @@ export function Coco() {
         size = new ResizeObserver(place);
         size.observe(host.current!);
         upright.addEventListener('change', place);
+        s.onLive = setLive;
         setLive(true);
       } catch { stage.current?.dispose(); stage.current = null; }   // the still stays
     };

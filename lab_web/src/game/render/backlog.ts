@@ -10,7 +10,7 @@ const MOST = 2;
 /** A picture not reported finished by then no longer counts (ms): no driver may stop the game by never answering. */
 const LOST = 5000;
 
-type Fences = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'SYNC_STATUS' | 'SIGNALED'>;
+type Fences = Pick<WebGL2RenderingContext, 'isContextLost' | 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'SYNC_STATUS' | 'SIGNALED'>;
 
 export class Backlog {
   private readonly unfinished: { fence: WebGLSync; at: number }[] = [];
@@ -22,9 +22,10 @@ export class Backlog {
     if (fence) this.unfinished.push({ fence, at: now });
   }
 
-  /** Whether the next picture should be left out. */
+  /** Whether the next picture should be left out: also while the browser has taken the chip away, which ends every wait. */
   full(now: number): boolean {
     const { gl, unfinished } = this;
+    if (gl.isContextLost()) { unfinished.length = 0; return true; }
     while (unfinished.length && (now - unfinished[0].at > LOST || gl.getSyncParameter(unfinished[0].fence, gl.SYNC_STATUS) === gl.SIGNALED)) gl.deleteSync(unfinished.shift()!.fence);
     return unfinished.length >= MOST;
   }

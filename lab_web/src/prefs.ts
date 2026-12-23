@@ -19,11 +19,13 @@ import { STAGING_BASE } from '../site.config';
 export const PREF_PREFIXES = ['coco.play.best.v1.', 'coco.prefs.v1.'] as const;
 
 /** The named preferences (one key each). */
-export type PrefName = 'keys' | 'camera' | 'quality' | 'sound' | 'motion' | 'bars' | 'tank' | 'theme' | 'walls' | 'phone120' | 'haptics' | 'tutorial' | 'ghost' | 'view' | 'displays' | 'planner' | 'studio' | 'course' | 'welcome' | 'tours' | 'concept-feedback';
+export type PrefName = 'keys' | 'camera' | 'quality' | 'sound' | 'motion' | 'bars' | 'tank' | 'theme' | 'walls' | 'phone120' | 'haptics' | 'tutorial' | 'ghost' | 'view' | 'sensors' | 'displays' | 'planner' | 'studio' | 'course' | 'welcome' | 'tours' | 'concept-feedback';
 const KEY: Record<PrefName, string> = {
   phone120: 'coco.prefs.v1.phone120', haptics: 'coco.prefs.v1.haptics', tutorial: 'coco.prefs.v1.tutorial', ghost: 'coco.prefs.v1.ghost',
   // G2.2: GAME or SIM, and SIM's displays (RViz's names) and their options
   view: 'coco.prefs.v1.view', displays: 'coco.prefs.v1.displays',
+  // V9: what COCO senses, over the world in Drive
+  sensors: 'coco.prefs.v1.sensors',
   // owner request 2026-10-24: the planner Play's AUTO uses (src/game/planners.ts)
   planner: 'coco.prefs.v1.planner',
   // R2.3: the Algorithm Studio's local draft (code, template, scenario)
