@@ -1,19 +1,17 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: the two short clips on Home (src/home/Home.tsx), each with its first frame as the still picture.
+ * V9: the first clip on Home (src/home/Home.tsx), with its first frame as the still picture. (film_gazebo.sh films the second.)
  *
  *   npx vite --port 5199 --host 127.0.0.1          (once, in lab_web/; ffmpeg needs libx264 and libwebp)
- *   node tools/v9/record_clips.mjs [depot|gazebo] [http://127.0.0.1:5199/coco-labs/]   -> public/home/<name>.mp4, <name>.webp
+ *   node tools/v9/record_clips.mjs [http://127.0.0.1:5199/coco-labs/]   -> public/home/depot.mp4, depot.webp
  *
- * depot, MODEL: the browser's model drives COCO to two goals, through the session the Drive screen uses, stepped by hand;
+ * MODEL: the browser's model drives COCO to two goals, through the session the Drive screen uses, stepped by hand;
  * its poses, wheel speeds, plan and actors are kept. The Drive screen's renderer ('day' look, high tier) then draws that
  * run frame by frame. Only the camera is placed here. The end melts into the moment before the beginning, so the loop
  * has no jump: COCO has the same place in both pictures, and only what is around it changes. It takes about a minute.
- * gazebo, STACK: docs/images/pick_demo.gif, every frame as it was recorded and at its own speed. The loop starts where
- * the gripper has closed on the cylinder, so the still picture shows what the caption says.
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -25,10 +23,9 @@ const RUN = { gap: [24.2, 18.9], wait: 6.9, aisle: [31.2, 17.3], start: 4.6 };
 const FILM = { size: [1280, 720], fps: 60, seconds: 12.4, melt: 0.8 };
 /** Behind COCO (m) and to its right (degrees), `up` high; it looks at a point this far ahead of COCO and this high. */
 const CAMERA = { back: 0.95, side: 32, up: 0.42, ahead: 0.4, aim: 0.2, fov: 40 };
-const GRASP = 26;   // the recording's frame
 
 const here = dirname(fileURLToPath(import.meta.url)), out = (name) => join(here, '../../public/home', name);
-const args = process.argv.slice(2), only = args.find((a) => !a.startsWith('http')), site = args.find((a) => a.startsWith('http')) ?? 'http://127.0.0.1:5199/coco-labs/';
+const site = process.argv[2] ?? 'http://127.0.0.1:5199/coco-labs/';
 /**
  * H.264 that phones decode in hardware, with its colours named: a player that has to guess them shifts them. A key frame every
  * 120 frames: a browser lets a film that is out of sight sleep, and must then decode from the last one before the picture moves again.
@@ -140,16 +137,5 @@ async function depot() {
   } finally { await browser.close(); }
 }
 
-function gazebo() {
-  const gif = join(here, '../../../docs/images/pick_demo.gif'), crop = 'crop=640:446:0:0';   // H.264 needs an even height: the lowest of 447 rows goes
-  const turn = `[0]split[a][b];[a]trim=start_frame=${GRASP},setpts=PTS-STARTPTS[grasp];[b]trim=end_frame=${GRASP},setpts=PTS-STARTPTS[reach];[grasp][reach]concat,${crop},${TO_YUV}`;
-  for (const how of [['-filter_complex', turn, '-fps_mode', 'vfr', ...h264(16), out('gazebo.mp4')], ['-vf', `select=eq(n\\,${GRASP}),${crop}`, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '90', out('gazebo.webp')]]) {
-    if (spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', gif, ...how], { stdio: 'inherit' }).status) throw new Error('ffmpeg failed');
-  }
-}
-
-const clips = { depot, gazebo };
-for (const name of only ? [only] : Object.keys(clips)) {
-  await clips[name]();
-  for (const file of [`${name}.mp4`, `${name}.webp`]) console.log(file, statSync(out(file)).size);
-}
+await depot();
+for (const file of ['depot.mp4', 'depot.webp']) console.log(file, statSync(out(file)).size);

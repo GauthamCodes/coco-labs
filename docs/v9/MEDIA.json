@@ -39,21 +39,21 @@
   },
   {
    "path": "lab_web/public/home/gazebo.mp4",
-   "shows": "COCO's own ROS 2 software picks up a red cylinder in the Gazebo simulator and puts it back. Every frame of docs/images/pick_demo.gif, a recording of 2026-07-07 that runs at about three times real speed (commit e665e5c6). Nothing is recoloured or retouched: the lowest of its 447 rows of pixels is cut off, and the loop starts where the gripper has closed.",
-   "made_with": "lab_web/tools/v9/record_clips.mjs",
-   "sources": ["docs/images/pick_demo.gif"],
+   "shows": "COCO's own ROS 2 software picks up a red can in the Gazebo simulator: the arm comes down, the two fingers close, the magnet holds the can, and the arm lifts it and holds it up. An uncut part of one run, recorded on 2026-12-23 in Gazebo Sim 8.11.0: 17.1 seconds on the simulator's clock, shown at twice that speed. Nothing is recoloured or retouched. A camera was added to the world, the simulator ran at half pace, and the script, which puts the can back at once, was paused at the top, so that the can stays up for the last second.",
+   "made_with": "lab_web/tools/v9/film_gazebo.sh",
+   "sources": ["coco_moveit_config/scripts/pick_place.py", "coco_moveit_config/scripts/arm_control.py", "coco_moveit_config/launch/move_group.launch.py", "gazebo_models/launch/full_world_robo.launch.py", "gazebo_models/worlds/coco_navigation.world", "gazebo_models/urdf/coco_robo2.xacro", "lab_web/tools/v9/film_gazebo.py"],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "fce1ef1520780659f0c87350243044c4d3be3a646b47bf1298b40e710f6d06b1"
+   "sha256": "75752340fdc54bef2a967a38337f6837db5f168c6d15131983d0aceee8b1f849"
   },
   {
    "path": "lab_web/public/home/gazebo.webp",
-   "shows": "The first frame of gazebo.mp4, shown until the clip plays: the gripper has closed on the cylinder.",
-   "made_with": "lab_web/tools/v9/record_clips.mjs",
-   "sources": ["docs/images/pick_demo.gif"],
+   "shows": "The first frame of gazebo.mp4, shown until the clip plays: the arm on its way down to the can.",
+   "made_with": "lab_web/tools/v9/film_gazebo.sh",
+   "sources": ["coco_moveit_config/scripts/pick_place.py", "coco_moveit_config/scripts/arm_control.py", "coco_moveit_config/launch/move_group.launch.py", "gazebo_models/launch/full_world_robo.launch.py", "gazebo_models/worlds/coco_navigation.world", "gazebo_models/urdf/coco_robo2.xacro", "lab_web/tools/v9/film_gazebo.py"],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "f9528c8993ec31de3990fcd10fc1d82159078bf433de4b1fc3d135be1c6ea638"
+   "sha256": "0355e8faa66b8e936777e11bb4774f1155f006d5b185f04d1dec065ff87024d0"
   },
   {
    "path": "lab_web/public/drive/depot.webp",
