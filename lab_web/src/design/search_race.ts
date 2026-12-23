@@ -41,6 +41,8 @@ export function loadRace(): Promise<Race> {
 
 /** What each square means (a live surface: src/design/design.css). */
 export const RACE_COLOURS = { free: [28, 35, 41], near: [44, 54, 61], blocked: [116, 129, 138], checked: [63, 111, 209], now: [242, 194, 48], path: '#E6731A', ink: '#EEF2F4' } as const;
+/** Where the two words end, in this recording's squares [row, column]: on open floor that A* never checks, at every size the maps are drawn. */
+export const WORDS = { start: [189, 106], goal: [48, 181] } as const;
 /** the squares checked in the last little while are yellow: the search is here now */
 const NOW = 260;
 
@@ -70,7 +72,7 @@ export class SearchPainter {
   /** Show the search after `turn` squares. */
   show(turn: number) {
     const { seq, checked, path } = this.search, done = turn >= checked, t = Math.min(checked, Math.max(0, Math.round(turn)));
-    const { checked: blue, now } = RACE_COLOURS;
+    const { checked: blue, now, free } = RACE_COLOURS;
     for (let i = this.at; i > t; i--) this.paint(seq[i], null);
     for (let i = Math.max(1, Math.min(this.at, t) - NOW); i <= t; i++) this.paint(seq[i], !done && i > t - NOW ? now : blue);
     this.at = t;
@@ -88,12 +90,10 @@ export class SearchPainter {
       g.strokeStyle = RACE_COLOURS.path; g.lineWidth = 4 * ratio; g.lineJoin = g.lineCap = 'round';
       g.beginPath(); path.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...xy(p))); g.stroke();
     }
-    g.fillStyle = g.strokeStyle = RACE_COLOURS.ink; g.lineWidth = 2 * ratio;
-    const [sx, sy] = xy(this.race.start), [gx, gy] = xy(this.race.goal), r = 6 * ratio;
-    g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill();
-    g.beginPath(); g.arc(gx, gy, r, 0, 7); g.stroke();
-    g.font = `500 ${14 * ratio}px Barlow, Arial, sans-serif`; g.textBaseline = 'middle';
-    const word = (text: string, x: number, y: number) => { g.lineWidth = 4 * ratio; g.strokeStyle = 'rgb(18 23 27 / .85)'; g.strokeText(text, x, y); g.fillText(text, x, y); };
-    word('start', sx + 11 * ratio, sy - 9 * ratio); word('goal', gx + 11 * ratio, gy + 12 * ratio);
+    // a dot for the start and a ring for the goal, each with its word
+    g.strokeStyle = RACE_COLOURS.ink; g.lineWidth = 2 * ratio;
+    for (const [at, inside] of [[this.race.start, RACE_COLOURS.ink], [this.race.goal, `rgb(${free})`]] as const) { g.beginPath(); g.arc(...xy(at), 6 * ratio, 0, 7); g.fillStyle = inside; g.fill(); g.stroke(); }
+    g.fillStyle = RACE_COLOURS.ink; g.font = `500 ${14 * ratio}px Barlow, Arial, sans-serif`; g.textAlign = 'right';
+    g.fillText('start', WORDS.start[1] * s, xy(WORDS.start)[1] + 5 * ratio); g.fillText('goal', WORDS.goal[1] * s, WORDS.goal[0] * s - 4 * ratio);
   }
 }

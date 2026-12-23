@@ -4,7 +4,7 @@
 .race-pair > div { min-width: 0; }
 .race h3 { font-size: var(--t22); }
 .race-pair p { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; color: var(--live-quiet); }
-.race-pair b { min-width: 2.9ch; color: var(--live-ink); font: 600 var(--t64)/1 var(--sign); font-variant-numeric: tabular-nums; }
+.race-pair b { color: var(--live-ink); font: 600 var(--t64)/1 var(--sign); font-variant-numeric: tabular-nums; }
 .race canvas { display: block; width: 100%; aspect-ratio: 500 / 380; background: #1C2329; }
 .race-bar { display: flex; align-items: center; gap: 24px; margin-top: 20px; }
 .race-bar .cl-btn { flex: none; width: 124px; }
@@ -32,4 +32,6 @@
   .race canvas { aspect-ratio: 300 / 380; }
   .race-bar { gap: 16px; }
   .race-bar .cl-btn { width: 112px; }
+  /* two and two, under the two maps */
+  .race-key { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
 }

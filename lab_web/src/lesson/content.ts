@@ -47,6 +47,13 @@ export const ROUTES = [
   { name: 'South side to workshop', id: 'p2', start: [32.15, 6.85, -2.390181], goal: [5.05, 13.05], seed: 6458006874972266 },
   { name: 'Shelves to east wall', id: 'p3', start: [23.55, 23.45, -0.87119], goal: [47.05, 22.95], seed: 824286494497076 },
 ];
+/** What COCO's model gives for Dijkstra and A* on those routes. It gives the same every time, so nobody waits for it: the test runs them again. */
+export const KNOWN = {
+  dijkstra: [{ metres: 36.064, squares: 44451 }, { metres: 38.83, squares: 106463 }, { metres: 24.121, squares: 82317 }],
+  astar: [{ metres: 36.064, squares: 12599 }, { metres: 38.83, squares: 43535 }, { metres: 24.121, squares: 438 }],
+};
+/** The target: how much longer than the A* path each path may be, and how many of the squares A* checks. */
+export const TARGET = { longer: 1.1, squares: 0.5 };
 export const WEIGHT = { min: 1, max: 5, step: 0.1, first: 1 };
 /** The course's hints, in plain words. The first costs one of the three stars, the last another. */
 export const HINTS = [
@@ -61,7 +68,7 @@ const CONFORMANCE = 'docs/data/lab1c/conformance/conformance.json';
 /** The evidence: the course's claim ids and labels, one plain sentence each, and the files that show it. */
 export const PROOFS = {
   'astar-equals-dijkstra': { label: 'Tested', says: 'On every random map our tests try, the two paths cost the same.', at: { tests: PROPERTIES } },
-  bounds: { label: 'Tested', says: 'On every random map our tests try, the path costs at most w times the cheapest one.', at: { tests: PROPERTIES, 'heuristic tests': 'coco_lab/test/test_heuristics.py' } },
+  bounds: { label: 'Tested', says: 'On every random map our tests try, the path costs at most w times the cheapest one.', at: { tests: PROPERTIES, 'more tests': 'coco_lab/test/test_heuristics.py' } },
   'real-stack-50': { label: 'Measured', says: 'A* matched Dijkstra’s cost for all 50 pairs of start and goal.', at: { results: PHASE_1C, data: CONFORMANCE } },
   'smac-agrees': { label: 'Measured', says: 'SmacPlanner2D’s cost equalled ours for all 36 pairs that can be compared. In the other 14 it stopped a square or two short.', at: { results: PHASE_1C, data: CONFORMANCE } },
   'navfn-default': { label: 'Inference', says: 'That NavFn runs Dijkstra comes from reading Nav2’s source code, not from a measurement.', at: { source: 'docs/v2/r4/SOURCES.md > navfn' } },

@@ -8,7 +8,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { lessonProgress, updateLesson } from '../course/progress';
 import { SearchRace } from '../design/SearchRace';
 import { evidenceHref } from '../learn/LearnApp';
-import { Bolder } from './Bolder';
+import { Bolder, withW } from './Bolder';
 import { ANSWER, LESSON, OPTIONS, PARTS, partAsked, PROOFS, RACE, type Claim, type Part } from './content';
 import { GuessFigure, QuestionMap } from './Floor';
 import './lesson.css';
@@ -20,8 +20,8 @@ const N = (n: number) => n.toLocaleString('en-US');
 function Proof({ claim }: { claim: Claim }) {
   const { label, says, at } = PROOFS[claim];
   // a source note has no heading of its own to link to
-  return <p className="lesson-proof" data-testid={`claim-${claim}`}><b>{label}.</b> <span>{says}</span>{Object.entries(at).map(([name, file]) => <Fragment key={name}>
-    {' '}<a href={evidenceHref(file.replace(/^(docs\/v2\/r4\/SOURCES\.md) > .*/, '$1'))} target="_blank" rel="noreferrer">{name}</a></Fragment>)}</p>;
+  return <p className="lesson-proof" data-testid={`claim-${claim}`}><b>{label}.</b> <span>{withW(says)}</span> <span>{Object.entries(at).map(([name, file]) => <Fragment key={name}>
+    <a href={evidenceHref(file.replace(/^(docs\/v2\/r4\/SOURCES\.md) > .*/, '$1'))} target="_blank" rel="noreferrer">{name}</a>{' '}</Fragment>)}</span></p>;
 }
 
 function Question({ picked, onPick }: { picked: number | null; onPick: (i: number) => void }) {
@@ -57,9 +57,22 @@ function useHere(open: boolean): Part {
   return here;
 }
 
+/**
+ * The chapter and this page's contents, in the margin. The dark band goes across the whole page, so the margin stops
+ * above it and begins again below it. The second one (`again`) is the same list for the eye and the mouse only.
+ */
+function Margin({ here, onGo, again }: { here: Part; onGo: (part: Part) => (e: React.MouseEvent) => void; again?: boolean }) {
+  const tabIndex = again ? -1 : undefined;
+  return <div className="lesson-margin" aria-hidden={again}>
+    <p className="lesson-chapter"><span><span>Chapter </span>1<span>:</span></span> <a href={`${BASE}?view=learn&module=find-a-path`} tabIndex={tabIndex}>How does a robot find a path?</a></p>
+    <nav aria-label="On this page"><ol>{PARTS.map((p) => <li key={p.id}><a href={`#${p.id}`} tabIndex={tabIndex} aria-current={here === p.id ? 'location' : undefined} onClick={onGo(p.id)}>{p.title}</a></li>)}</ol></nav>
+  </div>;
+}
+
 export function AstarLesson({ at = partAsked(window.location.search, window.location.hash) }: { at?: Part | null }) {
   const [picked, setPicked] = useState<number | null>(() => lessonProgress(LESSON).predicted ?? null);
-  const [open, setOpen] = useState(picked !== null || (at !== null && at !== 'question'));
+  // the rest is there for whoever has answered, has done the exercise, or asked for a part of it
+  const [open, setOpen] = useState(() => picked !== null || lessonProgress(LESSON).passed || (at !== null && at !== 'question'));
   const here = useHere(open);
   // a link to a part, or "skip": when the rest is on the page, go there and read on from its heading. The question
   // needs no going to: it is what the page starts with, under the title
@@ -82,11 +95,7 @@ export function AstarLesson({ at = partAsked(window.location.search, window.loca
   };
 
   return <main className="lesson" data-testid="course"><article data-testid="lesson">
-    <div className="lesson-margin">
-      <p className="lesson-chapter"><span><span>Chapter </span>1<span>:</span></span> <a href={`${BASE}?view=learn&module=find-a-path`}>How does a robot find a path?</a></p>
-      <nav aria-label="On this page"><ol>{PARTS.map((p) => <li key={p.id}><a href={`#${p.id}`} aria-current={here === p.id ? 'location' : undefined} onClick={openAt(p.id)}>{p.title}</a></li>)}</ol></nav>
-    </div>
-
+    <div className="lesson-spread"><Margin here={here} onGo={openAt} /><div>
     <header className="lesson-top">
       <h1>A* against Dijkstra</h1>
       <p>To plan a route, COCO splits the floor into small squares and checks them one after another until it reaches the goal. Dijkstra’s algorithm always picks the one that is cheapest to reach from the start. A* (say “A&nbsp;star”) also guesses how far each square still is from the goal, and picks the most promising one.</p>
@@ -100,6 +109,7 @@ export function AstarLesson({ at = partAsked(window.location.search, window.loca
       <div role="status">{picked !== null && <p className="lesson-why" data-testid="verdict"><b>{picked === ANSWER ? 'Yes.' : 'Not quite.'}</b> <span data-testid={picked === ANSWER ? undefined : 'misconception'}>{OPTIONS[picked].why}</span></p>}</div>
       {!open && <p className="lesson-skip"><a className="cl-link" href="#watch" onClick={openAt('watch')}>Skip the question</a></p>}
     </section>
+    </div></div>
 
     {open && <>
       <section id="watch" className="lesson-watch cl-live" aria-labelledby="lesson-watch" data-testid="lesson-step" data-step="observe">
@@ -114,6 +124,7 @@ export function AstarLesson({ at = partAsked(window.location.search, window.loca
         </div>
       </section>
 
+      <div className="lesson-spread"><Margin here={here} onGo={openAt} again /><div>
       <section id="why" className="lesson-part" aria-labelledby="lesson-why" data-testid="lesson-step" data-step="explain">
         <h2 id="lesson-why" tabIndex={-1}>Why A* checks less</h2>
         <p>Dijkstra’s algorithm gives every square one number, <i>g</i>: what it cost to get there from the start. It checks the smallest <i>g</i> next, so the search spreads like a ripple, away from the goal as much as towards it.</p>
@@ -143,6 +154,7 @@ export function AstarLesson({ at = partAsked(window.location.search, window.loca
         <p>The straight line is a safe guess, but not the best one. COCO’s path goes from square to square, straight or diagonally, so the real way is nearly always a little longer. In the next lesson you write a guess that knows this.</p>
         <p><a className="cl-btn" data-testid="next" href={`${BASE}?view=learn&lesson=write-the-heuristic&step=predict`}>Write the heuristic</a></p>
       </section>
+      </div></div>
     </>}
   </article></main>;
 }

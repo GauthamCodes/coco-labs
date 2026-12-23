@@ -7,15 +7,16 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadPyodide } from 'pyodide';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { boundedGunzip } from '../src/bundle/gzip';
 import { STEPS, type Course, type Grade, type Step } from '../src/course/types';
-import { decodeRace, type Race } from '../src/design/search_race';
+import { decodeRace, WORDS, type Race } from '../src/design/search_race';
 import { AstarLesson } from '../src/lesson/AstarLesson';
-import { EMPTY, longer, nextJob, request, verdict, withAnswer, type Bench } from '../src/lesson/bench';
-import { ANSWER, EXERCISE, HINTS, LESSON, OPTIONS, PARTS, partAsked, PROOFS, RACE, ROUTES, SQUARE, WEIGHT, type Part } from '../src/lesson/content';
+import { longer, request, verdict, withAnswer, type Bench } from '../src/lesson/bench';
+import { ANSWER, EXERCISE, HINTS, KNOWN, LESSON, OPTIONS, PARTS, partAsked, PROOFS, RACE, ROUTES, SQUARE, TARGET, WEIGHT, type Part } from '../src/lesson/content';
 import meta from '../src/workbench/meta.json';
 import { LAB_WEB, REPO } from './helpers';
 
@@ -47,6 +48,11 @@ describe('V9 lesson: old links and what is open', () => {
     expect(partAsked('?step=try', '#why')).toBe('why');
     expect([partAsked('', ''), partAsked('?step=nonsense', '#nonsense')]).toEqual([null, null]);
   });
+
+  it('the margin stands on both sides of the dark band, and the second one is for the eye and the mouse only', () => {
+    const margins = [...whole.matchAll(/<div class="lesson-margin"( aria-hidden="true")?>(.*?)<\/nav>/g)].map(([, hidden, html]) => [Boolean(hidden), html.match(/<a /g)!.length, html.match(/ tabindex="-1"/g)?.length ?? 0]);
+    expect(margins).toEqual([[false, PARTS.length + 1, 0], [true, PARTS.length + 1, PARTS.length + 1]]);
+  });
 });
 
 describe('V9 lesson: it is the course’s lesson', () => {
@@ -66,7 +72,8 @@ describe('V9 lesson: it is the course’s lesson', () => {
     const { min, max, step, default: first } = e.params!.heuristic_weight;
     expect(WEIGHT).toEqual({ min, max, step, first });
     expect(HINTS.length).toBe(e.hints!.length);
-    expect(e.checks!.map((c) => [c.kind, c.metric, c.vs, c.value])).toEqual([['success_all', undefined, undefined, undefined], ['ratio_max', 'path_length_m', 'astar', 1.1], ['sum_ratio_max', 'expansions', 'astar', 0.5]]);
+    expect(e.checks!.map((c) => [c.kind, c.metric, c.vs, c.value])).toEqual([['success_all', undefined, undefined, undefined], ['ratio_max', 'path_length_m', 'astar', TARGET.longer], ['sum_ratio_max', 'expansions', 'astar', TARGET.squares]]);
+    expect(TARGET).toEqual({ longer: 1.1, squares: 0.5 });
     expect(said).toMatch(/at most half as many squares as A\*, with no path more than 10 % longer\b.*\bthree routes\b.*\bfour more that you don’t see\b/);
     expect([ROUTES.length, e.scenarios.hidden]).toEqual([3, 4]);
   });
@@ -110,6 +117,16 @@ describe('V9 lesson: the numbers are the recording’s', () => {
   it('two paths that cost the same are not the same path, and the page never says they are', () => {
     expect(race.astar.path).not.toEqual(race.dijkstra.path);
     for (const text of [said, ...OPTIONS.map((o) => o.why)]) expect(text).not.toMatch(/\bsame (path|route|way)\b/i);
+  });
+
+  it('the words "start" and "goal" stand on open floor that A* never checks, at every size the maps are drawn', () => {
+    // 14 px words, at most 32 px wide, ending at their square; from the narrowest phone to a wide screen, in pixels per square
+    for (const scale of [0.5, 0.6, 0.7, 0.8, 1, 1.3]) for (const [[row, end], up, down] of [[WORDS.start, 6, 6], [WORDS.goal, 15, 0]] as const) {
+      for (let r = Math.floor(row - up / scale); r < row + down / scale; r++) for (let c = Math.floor(end - 32 / scale); c < end; c++) {
+        const i = r * race.width + c;
+        if (race.occupancy[i] || race.astar.order[i]) throw new Error(`at ${scale}: row ${r}, column ${c} is not free`);
+      }
+    }
   });
 
   it('the square in the drawing is on A*’s path: g and the real way are what it costs, h is the straight line through a wall', () => {
@@ -162,37 +179,81 @@ describe('V9 lesson: the exercise asks for what it needs and tells what came bac
     const results = [...one('public', seen, seenAll), ...one('hidden', unseen, unseenAll)].map((r) => ({ ...r, label: '', message: '' }));
     return { schema: 'coco.lesson.grade.v1', exercise: EXERCISE, type: 'tune', answer_sha256: '', digest: 'd', passed: results.every((r) => r.passed), checks_passed: 0, checks: results.length, results } as Grade;
   };
-  const told = (g: Grade) => verdict(g).join(' ').replaceAll('\u00a0', ' ');
+  const told = (g: Grade) => verdict(g).replaceAll('\u00a0', ' ');
 
-  it('a press goes before the comparisons, and each run is asked for once', () => {
-    const jobs = (b: Bench) => { const done: string[] = []; for (let j = nextJob(b); j; j = nextJob(b)) { done.push(j); b = j === 'grade' ? { ...b, grade: graded([1], 1, [1], 1) } : withAnswer(b, j, run(1, 1)); } return done; };
-    const three = (j: string) => [j, j, j];
-    expect(jobs(EMPTY)).toEqual([...three('astar'), ...three('dijkstra')]);
-    expect(jobs({ ...EMPTY, w: 2 })).toEqual([...three('yours'), ...three('astar'), 'grade', ...three('dijkstra')]);
+  it('one press asks for the course’s three routes one by one with this w, then for the course’s own grade', () => {
+    let bench: Bench = { w: 2.4, yours: [], grade: null };
+    for (const i of ROUTES.keys()) {
+      const { op, indices, spec } = request(bench) as { op: string; indices: number[]; spec: { world: string; algorithms: unknown[]; scenarios: { scenarios: unknown[] } } };
+      expect([op, indices, spec.world, spec.algorithms, spec.scenarios.scenarios]).toEqual(['runs', [i], 'coco_depot_v1', [{ name: 'weighted_astar', params: { heuristic_weight: 2.4 } }], course.exercises[EXERCISE].public_scenarios]);
+      bench = withAnswer(bench, run(i, 10 * i));
+    }
+    expect(bench.yours).toEqual([{ metres: 0, squares: 0 }, { metres: 1, squares: 10 }, { metres: 2, squares: 20 }]);
+    expect(request(bench)).toEqual({ op: 'grade', exercise: EXERCISE, answer: { params: { heuristic_weight: 2.4 } } });
   });
 
-  it('it asks the model for the course’s scenarios with this w, and for the course’s own grade', () => {
-    const second = withAnswer({ ...EMPTY, w: 2.4 }, 'yours', run(1, 1));
-    const { indices, spec } = request('yours', second) as { indices: number[]; spec: { world: string; algorithms: unknown[]; scenarios: { scenarios: unknown[] } } };
-    expect([indices, spec.world, spec.algorithms, spec.scenarios.scenarios]).toEqual([[1], 'coco_depot_v1', [{ name: 'weighted_astar', params: { heuristic_weight: 2.4 } }], course.exercises[EXERCISE].public_scenarios]);
-    expect(request('grade', second)).toEqual({ op: 'grade', exercise: EXERCISE, answer: { params: { heuristic_weight: 2.4 } } });
+  it('a run without a path, or an answer that is not a run or a grade, is an error and never a number', () => {
+    const bench: Bench = { w: 2, yours: [], grade: null }, last = { ...bench, yours: ROUTES.map(() => ({ metres: 1, squares: 1 })) };
+    for (const bad of ['[]', '[{"success":false,"metrics":{"path_length_m":3,"expansions":4}}]', '[{"success":true,"metrics":{}}]']) expect(() => withAnswer(bench, bad)).toThrow();
+    expect(() => withAnswer(last, '{"passed":true}')).toThrow();
   });
 
-  it('a run without a path, or an answer that is not a run, is an error and never a number', () => {
-    for (const bad of ['[]', '[{"success":false,"metrics":{"path_length_m":3,"expansions":4}}]', '[{"success":true,"metrics":{}}]']) expect(() => withAnswer(EMPTY, 'astar', bad)).toThrow();
-    expect(() => withAnswer({ ...EMPTY, w: 2 }, 'grade', '{"passed":true}')).toThrow();
-  });
-
-  it('the result says which part of the target was missed (the model’s numbers for w = 1, 2, 3 and 5)', () => {
-    expect(told(graded([1, 1, 1], 1, [1, 1, 1, 1], 1))).toBe('This is plain A*: the same paths, and just as many squares. Raise w and run it again.');
-    expect(told(graded([1.063367, 1.015345, 0.993131], 0.24954, [1.012553, 1.019428, 1.018702, 1.000559], 0.532108)))
-      .toBe('It checks 25 % as many squares as A* on the three routes here, but 53 % on the four you don’t see. The target is at most half. The lengths are fine: the worst path is 6 % longer.');
-    expect(told(graded([1.082023, 1.022263, 0.989697], 0.151064, [1.026649, 1.023701, 1.016364, 1.008423], 0.369172)))
-      .toBe('It checks 15 % as many squares as A* on the three routes here, and 37 % on the four you don’t see. The worst path is 8 % longer.');
-    expect(told(graded([1.116643, 1.047908, 0.989697], 0.13968, [1.031633, 1.008145, 1.016364, 1.044484], 0.286079)))
-      .toBe('It checks 14 % as many squares as A* on the three routes here, and 29 % on the four you don’t see. But from office to south side its path is 12 % longer, and the target is at most 10 %.');
+  it('the result says what to change, or what the table does not show (the model’s numbers for w = 1, 1.4, 2, 3 and 5)', () => {
+    expect(told(graded([1, 1, 1], 1, [1, 1, 1, 1], 1))).toBe('With w = 1 this is plain A*. Raise w and run it again.');
+    expect(told(graded([1.0407, 1.022, 0.9966], 0.6891, [0.9981, 1.0165, 1.0257, 0.9954], 0.6748))).toBe('It still checks 69 % as many squares as A*. The target is half.');
+    expect(told(graded([1.0634, 1.0153, 0.9931], 0.2495, [1.0126, 1.0194, 1.0187, 1.0006], 0.5321))).toBe('On the four routes you don’t see, it still checks 53 % as many squares.');
+    expect(told(graded([1.082, 1.0223, 0.9897], 0.1511, [1.0266, 1.0237, 1.0164, 1.0084], 0.3692))).toBe('The four routes you don’t see are fine too, with 37 % as many squares.');
+    expect(told(graded([1.1166, 1.0479, 0.9897], 0.1397, [1.0316, 1.0081, 1.0164, 1.0445], 0.2861))).toBe('From office to south side, the path is now 12 % longer. The limit is 10 %.');
+    // what no w does today
+    expect(told(graded([1, 1, 1], 0.4, [1, 1.2, 1, 1], 0.4))).toBe('On a route you don’t see, the path is now 20 % longer. The limit is 10 %.');
+    const lost = graded([1, 1, 1], 0.4, [1, 1, 1, 1], 0.4);
+    expect(told({ ...lost, passed: false, results: [{ ...lost.results[0], check: 'success_all', passed: false }, ...lost.results] })).toBe('On one route it found no path at all.');
     expect([longer(23.9, 24.1), longer(24.1, 24.1)].map((s) => s.replaceAll('\u00a0', ' '))).toEqual(['1 % shorter', 'same length']);
   });
+
+  it('before a run the table is full: what Dijkstra and A* needed, and the most that a w may need', () => {
+    const rows = [...whole.matchAll(/<tr>(.*?)<\/tr>/g)].map(([, row]) => [...row.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map(([, cell]) => words(cell).trim()));
+    expect(rows).toEqual([['', 'Dijkstra', 'A*', 'Yours target'],
+      ['Path length'], ['Office to south side', '36.1 m', '36.1 m', '39.6 m at most'], ['South side to workshop', '38.8 m', '38.8 m', '42.7 m at most'], ['Shelves to east wall', '24.1 m', '24.1 m', '26.5 m at most'],
+      ['Squares checked'], ['Office to south side', '44,451', '12,599', ''], ['South side to workshop', '106,463', '43,535', ''], ['Shelves to east wall', '82,317', '438', ''], ['All three', '233,231', '56,572', '28,286 at most']]);
+  });
+});
+
+describe('V9 lesson: COCO’s model gives the numbers on the page', () => {
+  let ask: (request: Record<string, unknown>) => string;
+  beforeAll(async () => {   // as the page's worker starts it (src/studio/sandbox.worker.ts), in Node
+    const file = (name: string) => new Uint8Array(readFileSync(generated(`arena/${name}`)));
+    const { packs } = JSON.parse(readFileSync(generated('arena/manifest.json'), 'utf-8')) as { packs: Record<string, { file: string; requires: string[] }> };
+    const needed = new Set<string>(), need = (pack: string) => { packs[pack].requires.forEach(need); needed.add(packs[pack].file); };
+    need('experiments'); need('course');
+    const py = await loadPyodide({ indexURL: join(LAB_WEB, 'node_modules/pyodide') + '/', stdLibURL: generated('pyodide/python_stdlib.zip') });
+    for (const name of ['coco_lab.zip', ...needed]) py.unpackArchive(file(name), 'zip', { extractDir: '/home/pyodide' });
+    py.FS.writeFile('/home/pyodide/sandbox_glue.py', readFileSync(join(LAB_WEB, 'src/studio/sandbox_glue.py'), 'utf-8'));
+    py.runPython("import sys\nsys.path.insert(0, '/home/pyodide')");
+    const glue = py.pyimport('sandbox_glue');
+    glue.register_worlds(JSON.stringify({ coco_depot_v1: readFileSync(generated('arena/coco_depot_v1.json'), 'utf-8') }));
+    glue.set_post(() => {});
+    ask = (request) => glue.run(JSON.stringify({ id: 1, ...request })) as string;
+  }, 180_000);
+
+  it.each(['dijkstra', 'astar'] as const)('%s on the three routes, as the table has it before anyone presses the button', (name) => {
+    let bench: Bench = { w: 1, yours: [], grade: null };
+    while (bench.yours.length < ROUTES.length) {
+      const { spec, ...rest } = request(bench) as { spec: Record<string, unknown> };
+      bench = withAnswer(bench, ask({ ...rest, spec: { ...spec, algorithms: [{ name }] } }));
+    }
+    expect(bench.yours.map(({ metres, squares }) => ({ metres: Number(metres.toFixed(3)), squares }))).toEqual(KNOWN[name]);
+  }, 60_000);
+
+  it('the whole exercise, once, with w = 3', () => {
+    let bench: Bench = { w: 3, yours: [], grade: null };
+    while (!bench.grade) bench = withAnswer(bench, ask(request(bench)));
+    expect(bench.yours.map((r) => r.squares)).toEqual([3810, 4498, 238]);
+    expect([bench.grade.passed, verdict(bench.grade).replaceAll('\u00a0', ' ')]).toEqual([true, 'The four routes you don’t see are fine too, with 37 % as many squares.']);
+    // and it is the grade the course recorded for w = 3 outside the browser
+    const { cases } = JSON.parse(readFileSync(join(REPO, 'docs/v2/r4/data/r47/course_check.json'), 'utf-8')) as { cases: Record<string, { native: string }> };
+    expect(bench.grade.digest).toBe(cases[`${EXERCISE}:w3`].native);
+  }, 60_000);
 });
 
 it('V9 lesson: no "A*’s" on the page (Barlow draws the star and the apostrophe over each other)', () => {

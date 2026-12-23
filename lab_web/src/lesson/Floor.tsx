@@ -12,7 +12,7 @@ import { RACE, SQUARE } from './content';
 interface Crop { top: number; left: number; rows: number; cols: number }
 const WALL = 254;   // Nav2's cost for an obstacle, and 255 for a square it has not seen
 
-function Floor({ race, crop, children, labels = [] }: { race: Race | null; crop: Crop; children: ReactNode; labels?: { at: readonly [number, number]; side: string; text: ReactNode }[] }) {
+function Floor({ race, crop, children, labels = [] }: { race: Race | undefined; crop: Crop; children: ReactNode; labels?: { at: readonly [number, number]; side: string; text: ReactNode }[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const { top, left, rows, cols } = crop;
   useEffect(() => {
@@ -39,9 +39,10 @@ function Floor({ race, crop, children, labels = [] }: { race: Race | null; crop:
 const line = (squares: readonly (readonly [number, number])[]) => 'M' + squares.map(([r, c]) => `${c + 0.5} ${r + 0.5}`).join('L');
 const Dot = ({ at, kind }: { at: readonly [number, number]; kind: string }) => <path className={kind} d={`${line([at])}h0`} />;
 
-export function useRace(): Race | null {
-  const [race, setRace] = useState<Race | null>(null);
-  useEffect(() => { loadRace().then(setRace, () => {}); }, []);   // the race itself says so when it does not load
+/** The recording: undefined while it loads, null when it did not (the race says so, and a drawing without its map is left out). */
+function useRace(): Race | null | undefined {
+  const [race, setRace] = useState<Race | null>();
+  useEffect(() => { loadRace().then(setRace, () => setRace(null)); }, []);
   return race;
 }
 
@@ -50,7 +51,7 @@ const { start: START, goal: GOAL } = RACE;
 /** Where the question is asked: the whole map, the start and the goal. */
 export function QuestionMap() {
   const race = useRace();
-  return <figure className="lesson-side lesson-map">
+  return race !== null && <figure className="lesson-side lesson-map">
     <Floor race={race} crop={{ top: 7, left: 8, rows: 365, cols: 485 }}>
       <Dot at={START} kind="dot" /><Dot at={GOAL} kind="ring" /><Dot at={GOAL} kind="hole" />
     </Floor>
@@ -61,6 +62,7 @@ export function QuestionMap() {
 /** Cost so far and guess, for one square on A*'s path in the recording. */
 export function GuessFigure() {
   const race = useRace();
+  if (race === null) return null;
   const { at, g, h, rest } = SQUARE, path = race?.astar.path ?? [], k = path.findIndex(([r, c]) => r === at[0] && c === at[1]);
   return <figure className="lesson-side lesson-guess" data-testid="diagram-search">
     <div role="img" aria-label={`Part of the map. A* has come from the start to one square on its path, at a cost of ${g}. A straight dashed line from there to the goal, the guess, is ${h} long and cuts through a wall. The way round the wall costs ${rest}.`}>
