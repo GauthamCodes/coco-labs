@@ -1,0 +1,13 @@
+{
+ "schema": "coco_ros2.rtf_remote",
+ "version": 1,
+ "url_host": "reimagined-cod-wr4pjx7wr5gp35pwq-8765.app.github.dev",
+ "window_s": 5,
+ "started_utc": "2026-12-22T18:57:39.594Z",
+ "clock_msgs": 0,
+ "windows": [],
+ "rtf": [],
+ "errors": [
+  "could not open"
+ ]
+}

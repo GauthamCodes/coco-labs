@@ -1,0 +1,17 @@
+{
+ "rtf_idle": [],
+ "nav": null,
+ "teleop": null,
+ "nav_legs": "None/None",
+ "nav_leg_status": [],
+ "nav_leg_s": [],
+ "teleop_path_m": null,
+ "nav_log": {
+  "invalid_source_stops": "0",
+  "progress_failures": "0",
+  "nav_log_lines": "321",
+  "read_at": "2026-12-22T18:58:16Z"
+ },
+ "image_config": "/opt/coco/v8_costrates.json\n<update_rate>8\n      1 source_timeout: 0.25\n      1 source_timeout: 5.0",
+ "cpu": "2\nmodel name\t: AMD EPYC 7763 64-Core Processor"
+}
