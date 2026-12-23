@@ -207,6 +207,8 @@ jobs:
         if: always() && steps.on.outputs.go == '1'
         run: |
           for f in nav.log arbiter.log; do docker cp "coco:/tmp/coco/$f" "out/$f" 2>/dev/null || echo "no $f"; done
+          # V9: what this container really ran, so an arm of a comparison can be told from its files
+          docker exec coco sh -c 'grep -A6 gpu_lidar /opt/coco_ws/install/gazebo_models/share/gazebo_models/urdf/coco_robo2.xacro | grep -o "<update_rate>[0-9.]*"; grep -o "source_timeout: [0-9.]*" /opt/coco/levels/gen/coco_depot_v1/nav2/nav2_params.yaml; cat /tmp/coco/variant.json 2>/dev/null' | tee out/image_config.txt || true
           n=$(grep -c 'Robot to stop due to invalid source' out/nav.log 2>/dev/null || true); echo "collision monitor stops (invalid source): ${n:-0}" | tee out/cm_stops.txt
           ls -la out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

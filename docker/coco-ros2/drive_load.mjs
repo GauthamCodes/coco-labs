@@ -17,6 +17,8 @@
  *   AMCL pose at the start: 1.2 m ahead, then 1.0 m to the left of that, then the start, then the left point
  *   again (the first three are truth_route.mjs's legs, which CI has driven at the Depot start since R6.A3).
  *   A leg passes when Nav2 reports succeeded within 90 s. The run passes when every leg passed.
+ * drive_started_utc / drive_ended_utc bound the driving itself, so a caller can take only the speed measured
+ * during it (started_utc and seconds also hold the connecting and claiming).
  * Node >= 22 (a global WebSocket); no packages. Evidence class: LIVE (COCO's ROS 2 stack in Gazebo).
  */
 import { execFileSync } from 'node:child_process';
@@ -64,6 +66,7 @@ try {
     await sleep(500);
     const p0 = last?.robot?.truth ?? last?.robot?.pose;
     let path = 0; let prev = p0;
+    rec.drive_started_utc = new Date().toISOString();       // the driving itself: connecting and claiming come before it
     const tEnd = Date.now() + teleopS * 1000;
     for (let k = 0; Date.now() < tEnd; k++) {
       const angular = 0.5 * Math.sin(k / 40);               // ~25 s left-right cycle at 10 Hz
@@ -75,6 +78,7 @@ try {
       }
       await sleep(100);
     }
+    rec.drive_ended_utc = new Date().toISOString();
     await answered(send({ type: 'stop' }));
     rec.teleop = { seconds: teleopS, path_m: Number(path.toFixed(3)) };
     rec.pass = rec.claim === 'ack' && rec.set_mode === 'ack' && path > 1.0;
@@ -87,6 +91,7 @@ try {
     const ahead = [p0.x + 1.2 * c, p0.y + 1.2 * s];
     const left = [p0.x + 1.2 * c - 1.0 * s, p0.y + 1.2 * s + 1.0 * c];
     const route = [ahead, left, [p0.x, p0.y], left];
+    rec.drive_started_utc = new Date().toISOString();
     for (let r = 1; r <= rounds; r++) {
       for (const [k, [gx, gy]] of route.entries()) {
         const sent = Date.now();
@@ -100,6 +105,7 @@ try {
         const p = last?.robot?.pose;
         rec.legs.push({ round: r, leg: k + 1, goal: [gx, gy], ack: ack?.type ?? null, status,
           seconds: (Date.now() - sent) / 1000, end_error_m: p ? Math.hypot(p.x - gx, p.y - gy) : null });
+        rec.drive_ended_utc = new Date().toISOString();     // the last leg's end, not the pause after it
         await sleep(1000);
       }
     }
