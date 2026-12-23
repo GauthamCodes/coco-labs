@@ -25,7 +25,7 @@ const shots = await page.evaluate(async (base) => {
     const c = document.createElement('canvas');
     c.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px`;
     document.body.append(c);
-    const s = new CocoStage(c, { need: 0.1, ...options });
+    const s = new CocoStage(c, { ...options, need: 0.1 });
     await s.load(base + 'assets3d/robot_high.glb');
     if (explode) s.jumpExplode(explode); else s.draw();
     const url = c.toDataURL('image/webp', 0.86);
@@ -36,7 +36,7 @@ const shots = await page.evaluate(async (base) => {
   const { yaw, pitch, dist, lookY } = HERO;
   return {
     coco: await shot(1500, 1000, { yaw, pitch, dist, lookY, pose: POSES.lift, dims }),
-    apart: await shot(1300, 1000, { ...APART, pose: POSES.home }, 1),
+    apart: await shot(1440, 1000, { ...APART, pose: POSES.home }, 1),
   };
 }, new URL(site).pathname);
 for (const [name, url] of Object.entries(shots)) {

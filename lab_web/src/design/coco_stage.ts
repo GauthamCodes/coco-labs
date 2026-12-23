@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { newGltfLoader } from '../game/render/gltf_loader';
+import type { Seen } from '../home/names';
 import { trueColours } from './coco_colours';
 
 /** The camera every picture of COCO on the page uses, so a still and the live view line up. */
@@ -45,8 +46,8 @@ export class CocoStage {
   private readonly o: Required<Omit<StageOptions, 'dims'>> & { dims: HTMLElement | null };
   private joints = new Map<string, { q: THREE.Object3D; axis: THREE.Vector3 }>();
   private parts: Part[] = [];
-  /** the first drawn mesh of each link */
-  private meshes = new Map<string, THREE.Mesh>();
+  /** every drawn mesh, and the link it belongs to */
+  private meshes = new Map<THREE.Mesh, string>();
   private dims: { line: THREE.LineSegments; text: HTMLElement; at: THREE.Vector3; kind: 'length' | 'width' | 'height'; side: number }[] = [];
   private raf = 0;
   private spin = 0;
@@ -147,7 +148,7 @@ export class CocoStage {
       if (link && away[link]) this.parts.push({ node: n, home: n.position.clone(), away: new THREE.Vector3(...away[link]) });
       const of = /^visual:(.+?)(?:#?\d+)?$/.exec(name)?.[1];
       const mesh = n as THREE.Mesh, owner = (n.userData as { link?: string }).link ?? of;
-      if (mesh.isMesh && owner && !this.meshes.has(owner)) { mesh.geometry.computeBoundingSphere(); this.meshes.set(owner, mesh); }
+      if (mesh.isMesh) this.meshes.set(mesh, owner ?? '');
     });
   }
   /** 0 = assembled, 1 = apart */
@@ -155,12 +156,33 @@ export class CocoStage {
   /** the same without the movement (reduced motion, stills) */
   jumpExplode(t: number) { this.exploded = this.wantExplode = Math.min(1, Math.max(0, t)); this.draw(); }
   get apart() { return this.exploded; }
-  /** Where a link's own shape is on the canvas (the middle of it), in CSS pixels. */
-  partAt(link: string): [number, number] | null {
-    const mesh = this.meshes.get(link);
-    if (!mesh) return null;
-    const p = mesh.geometry.boundingSphere!.center.clone().applyMatrix4(mesh.matrixWorld).project(this.camera);
-    return [(p.x + 1) / 2 * this.canvas.clientWidth, (1 - p.y) / 2 * this.canvas.clientHeight];
+  /**
+   * Which link is seen in each square (about `cell` CSS pixels) of the picture: 0 none, 1.. the links asked for, 255
+   * any other. Drawn once in flat colours into a small image, so it is exactly what a person sees.
+   */
+  seen(links: readonly string[], cell = 4): Seen {
+    const w = Math.max(1, this.canvas.clientWidth), h = Math.max(1, this.canvas.clientHeight), cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+    const target = new THREE.WebGLRenderTarget(cols, rows), rgba = new Uint8Array(cols * rows * 4), id = new Uint8Array(cols * rows);
+    const flat = new Map<number, THREE.MeshBasicMaterial>(), was = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+    for (const [mesh, link] of this.meshes) {
+      const n = links.indexOf(link) + 1 || 255;
+      if (!flat.has(n)) flat.set(n, new THREE.MeshBasicMaterial({ color: new THREE.Color(n / 255, 0, 0), toneMapped: false, side: THREE.DoubleSide }));
+      was.set(mesh, mesh.material);
+      mesh.material = flat.get(n)!;
+      mesh.layers.enable(1);
+    }
+    this.camera.layers.set(1);
+    this.renderer.setRenderTarget(target);
+    this.renderer.clear();
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.readRenderTargetPixels(target, 0, 0, cols, rows, rgba);
+    this.renderer.setRenderTarget(null);
+    this.camera.layers.set(0);
+    for (const [mesh, m] of was) mesh.material = m;
+    flat.forEach((m) => m.dispose());
+    target.dispose();
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) id[r * cols + c] = rgba[((rows - 1 - r) * cols + c) * 4];   // drawn bottom row first
+    return { cols, rows, w, h, id };
   }
   private applyExplode() {
     const q = new THREE.Quaternion(), v = new THREE.Vector3();

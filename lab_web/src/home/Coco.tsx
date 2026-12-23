@@ -7,10 +7,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CocoStage } from '../design/coco_stage';
 import { savesData } from './useSeen';
+import { useTurn } from './useTurn';
 
 const BASE = import.meta.env.BASE_URL;
 /** The view, shared with the still (tools/v9/render_stills.mjs draws it with these numbers). */
-export const HERO = { yaw: 0.62, pitch: 0.3, dist: 1.34, lookY: 0.112, wide: { shift: [0.17, 0] as const, need: 1.76 }, narrow: { shift: [0.015, 0] as const, need: 1.26 } };
+export const HERO = { yaw: 0.62, pitch: 0.3, dist: 1.34, lookY: 0.112, wide: { shift: [0.17, 0] as const, need: 1.76 }, narrow: { shift: [0.045, -0.05] as const, need: 1.26 } };
 const WIDE = '(min-width: 700px)';
 
 export function Coco() {
@@ -49,36 +50,9 @@ export function Coco() {
     };
   }, []);
 
-  // sideways turns COCO; up and down still scrolls the page (touch-action: pan-y)
-  const drag = useRef<{ id: number; x: number; t: number; v: number } | null>(null);
-  const RAD = 0.0085;
-  return <div className="home-coco" ref={host} data-live={live || undefined} data-turned={turned || undefined}
-    role="slider" tabIndex={live ? 0 : -1} aria-label="COCO, a four-wheeled robot with an orange arm, a gripper and a laser scanner on a mast. Left and right arrow keys turn it."
-    aria-valuemin={-180} aria-valuemax={180} aria-valuenow={0} data-testid="home-coco"
-    onKeyDown={(e) => {
-      const s = stage.current, by = e.key === 'ArrowLeft' ? -0.26 : e.key === 'ArrowRight' ? 0.26 : 0;
-      if (!s || !by) return;
-      e.preventDefault(); s.turn(by); setTurned(true);
-      const deg = Math.round(((s.yaw * 180 / Math.PI + 180) % 360 + 360) % 360 - 180);
-      e.currentTarget.setAttribute('aria-valuenow', String(deg)); e.currentTarget.setAttribute('aria-valuetext', `turned ${deg} degrees`);
-    }}
-    onPointerDown={(e) => {
-      if (!stage.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      drag.current = { id: e.pointerId, x: e.clientX, t: e.timeStamp, v: 0 };
-      stage.current.hold();
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }}
-    onPointerMove={(e) => {
-      const d = drag.current;
-      if (!d || d.id !== e.pointerId || !stage.current) return;
-      const dx = e.clientX - d.x, dt = Math.max(1, e.timeStamp - d.t);
-      if (!dx) return;
-      stage.current.turn(dx * RAD);
-      d.v = 0.6 * d.v + 0.4 * (dx * RAD * 1000) / dt; d.x = e.clientX; d.t = e.timeStamp;
-      if (!turned) setTurned(true);
-    }}
-    onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d && e.timeStamp - d.t < 80) stage.current?.fling(d.v); }}
-    onPointerCancel={() => { drag.current = null; }}>
+  const turn = useTurn(stage, () => { if (!turned) setTurned(true); });
+  return <div className="home-coco" ref={host} data-live={live || undefined} data-turned={turned || undefined} data-testid="home-coco" {...turn} tabIndex={live ? 0 : -1}
+    aria-label="COCO, a four-wheeled robot with an orange arm, a gripper and a laser scanner on a mast. Left and right arrow keys turn it.">
     <img src={`${BASE}home/coco.webp`} width="1500" height="1000" alt="" draggable={false} fetchPriority="high" />
     <canvas ref={canvas} aria-hidden="true" />
     <div className="home-dims" ref={dims} aria-hidden="true" />
