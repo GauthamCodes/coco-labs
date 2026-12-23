@@ -82,7 +82,7 @@ export function Home() {
     <section className="home-learn cl-live" aria-labelledby="home-learn-title">
       <div className="home-learn-say">
         <h2 id="home-learn-title">Two searches, equally good paths</h2>
-        <p>COCO needs a way from start to goal that stays clear of the walls. A* and Dijkstra both find one, and both cost exactly the same. One of them checks far more of the floor first.</p>
+        <p>COCO needs a way from start to goal that stays clear of the walls. A* and Dijkstra both find one, and both cost exactly the same. Here they are, recorded in the Gazebo simulator. One of them checks far more of the floor first.</p>
       </div>
       <SearchRace />
       <a className="cl-link" href={`${BASE}?view=learn&lesson=${V9_LESSON}`} data-testid="home-learn">Learn why A* checks less</a>
@@ -91,7 +91,7 @@ export function Home() {
     <section className="home-build" aria-labelledby="home-build-title">
       <div className="home-build-say">
         <h2 id="home-build-title">COCO is one text file</h2>
-        <p>It lists 16 links and the 15 joints between them, in a format called URDF. Change a number and the robot changes. You can open your own robot there too.</p>
+        <p>It lists 16 links and the 15 joints between them, in a format called URDF. Change a number and the 3D model changes. You can open your own robot there too.</p>
         <a className="cl-link" href={`${BASE}?view=urdf`} data-testid="home-build">Open COCO’s file</a>
       </div>
       <TakeApart />

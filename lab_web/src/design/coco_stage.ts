@@ -22,6 +22,8 @@ export const VIEW = { fov: 22, pitch: 0.3, dist: 1.36, lookY: 0.105, need: 1.15 
 /** pick_place.py's verified poses (coco_lab/arm.py POSES): shoulder, elbow. */
 export const POSES = { home: [0, 0], lift: [-0.3, 0.2], up: [-1.2, -0.5] } as const;
 const SHOULDER = 'm_link1_Revolute-6', ELBOW = 'm_link2_Revolute-7';
+/** the dark floor under COCO, among the links that seen() tells apart */
+const SHADE = 254;
 
 export interface StageOptions {
   yaw?: number; pitch?: number; dist?: number; lookY?: number;
@@ -124,6 +126,10 @@ export class CocoStage {
     this.box.setFromObject(g, true);
     this.table.add(g);
     this.table.add(contactShadow(this.renderer, g, this.o.shadow));
+    // the dark floor under the chassis, which only seen() draws: a name cannot be read there
+    const dark = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.29).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(SHADE / 255, 0, 0), toneMapped: false }));
+    dark.layers.set(1);
+    this.table.add(dark);
     if (this.o.dims) this.addDims(this.o.dims);
     this.draw();
   }
@@ -159,7 +165,7 @@ export class CocoStage {
   get apart() { return this.exploded; }
   /**
    * Which link is seen in each square (about `cell` CSS pixels) of the picture: 0 none, 1.. the links asked for, 255
-   * any other. Drawn once in flat colours into a small image, so it is exactly what a person sees.
+   * any other, 254 the dark floor under COCO. Drawn once in flat colours into a small image, so it is exactly what a person sees.
    */
   seen(links: readonly string[], cell = 4): Seen {
     const w = Math.max(1, this.canvas.clientWidth), h = Math.max(1, this.canvas.clientHeight), cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);

@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { answerLesson } from './answer_lesson.mjs';
 
 const press = (id) => (p) => p.getByTestId(id).click();
 const GAME = '?view=play&game=free&world=depot&seed=1';
@@ -38,8 +39,9 @@ export const PAGES = {
     map: async (p) => { await p.getByRole('button', { name: 'Close the ROS 2 data' }).click(); await p.getByTestId('minimap').click(); } } },
   learn: { q: '?view=learn' },
   lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500, then: {   // the rest of the page opens with the answer
-    answered: (p) => p.getByRole('radio', { name: /^Neither/ }).click(),
-    tried: async (p) => { await p.getByTestId('check').click(); await p.getByTestId('check-result').waitFor({ timeout: 90000 }); } } },
+    answered: (p) => p.getByRole('radio', { name: /^Dijkstra/ }).click(),
+    watched: async (p) => { await answerLesson(p, /^Neither/); await p.locator('#watch').evaluate((e) => e.scrollIntoView()); },
+    tried: async (p) => { await p.getByTestId('slider-heuristic_weight').fill('3'); await p.getByTestId('check').click(); await p.getByTestId('check-result').waitFor({ timeout: 90000 }); } } },
   concepts: { q: '?view=concepts' },
   concept: { q: '?view=concepts&topic=planning', wait: 3000 },
   algorithms: { q: '?view=algorithms' },
@@ -181,7 +183,8 @@ export function measure() {
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
     main_actions: shown.filter((c) => filled && getComputedStyle(c.el).backgroundColor === filled).map((c) => label(c.el)),
-    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]); }).length,
+    // views of COCO that do not say in words, beside them, whether they are the model or a recording: they need the label
+    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test((e.closest('figure, section') ?? e.parentElement).textContent); }).length,
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,
@@ -213,7 +216,7 @@ function findings(m, home) {
   const found = [...m.overlap.map((x) => `overlap: ${x}`), ...m.cut.map((x) => `cut: ${x}`), ...m.touching.map((x) => `touching: ${x}`), ...m.errors.map((x) => `page error: ${x}`)];
   if (m.wider_than_screen > 0) found.push(`the page is ${m.wider_than_screen} px wider than the screen`);
   if (m.design !== 'v9') return found;
-  if (!m.labels.length && m.views) found.push('a view of COCO, and no evidence label that can be seen with it');
+  if (!m.labels.length && m.views) found.push('a view of COCO, and neither the evidence label nor a word beside it says what it is');
   if (m.labels.length > 1) found.push(`${m.labels.length} evidence labels: ${m.labels.join(', ')}`);
   if (m.evidence_words.length) found.push(`an evidence word outside the label: ${m.evidence_words.join(' · ')}`);
   const kinds = Map.groupBy(m.strange_text, (x) => x.split(' px: ')[0]);

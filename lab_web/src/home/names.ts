@@ -6,7 +6,7 @@
  * moving, so it holds at every angle and size. A part hidden behind the others gets no name.
  */
 
-/** Which part is seen in each square of a coarse grid over the picture: 0 none, 1.. the asked parts, 255 another part. */
+/** Which part is seen in each square of a coarse grid over the picture: 0 none, 1.. the asked parts, 255 another part, 254 its dark shadow. */
 export interface Seen { cols: number; rows: number; /** the picture, CSS pixels */ w: number; h: number; id: Uint8Array }
 export interface Placed { /** the name's top left corner */ x: number; y: number; /** its line, from the part to the name */ from: [number, number]; to: [number, number] }
 
