@@ -26,8 +26,8 @@ export function middleOf(s: Seen, id: number): [number, number] | null {
   return [(best % s.cols + 0.5) * s.w / s.cols, (Math.floor(best / s.cols) + 0.5) * s.h / s.rows];
 }
 
-/** sizes: each name's width and height, CSS pixels; name i belongs to part i + 1. */
-export function placeNames(s: Seen, sizes: readonly (readonly [number, number])[]): (Placed | null)[] {
+/** sizes: each name's width and height, CSS pixels; name i belongs to part i + 1. margin: how far the picture goes past the page's text at either side; names keep out of there if they can. */
+export function placeNames(s: Seen, sizes: readonly (readonly [number, number])[], margin = 0): (Placed | null)[] {
   const { cols, rows, w, h } = s, cw = w / cols, ch = h / rows;
   const sum = new Uint32Array((cols + 1) * (rows + 1));
   for (let r = 0; r < rows; r++) for (let c = 0, run = 0; c < cols; c++) { run += s.id[r * cols + c] ? 1 : 0; sum[(r + 1) * (cols + 1) + c + 1] = sum[r * (cols + 1) + c + 1] + run; }
@@ -49,7 +49,7 @@ export function placeNames(s: Seen, sizes: readonly (readonly [number, number])[
         const left = beside ? (dx > 0 ? x + 5 : x - 5 - nw) : x - nw / 2, top = beside ? y - nh / 2 : dy > 0 ? y + 1 : y - 1 - nh;
         const box: Box = [left, top, left + nw, top + nh];
         if (left < EDGE || top < EDGE || box[2] > w - EDGE || box[3] > h - EDGE || !clear(box)) continue;
-        out.push({ p: { x: left, y: top, from: at, to: [x, y] }, box, cost: r + over * STEP });
+        out.push({ p: { x: left, y: top, from: at, to: [x, y] }, box, cost: r + over * STEP + (left < margin || box[2] > w - margin ? 80 : 0) });
         break;   // further out in this direction is only worse
       }
     }

@@ -32,8 +32,8 @@ export function stickVector(dx: number, dy: number, travel: number = JOY.travel,
   return { knob, forward: c((-knob[1] / travel) * k) + 0, turn: c((-knob[0] / travel) * k) + 0 };
 }
 
-/** `cls`: whose styles draw it (g1: the older games' game.css; dr: V9's drive.css) */
-export function FloatJoystick({ onChange, enabled, hint, cls = 'g1' }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string; cls?: 'g1' | 'dr' }) {
+/** `cls`: whose styles draw it (g1: the older games' game.css; dr: V9's drive.css). `keys`: the keys that do the same, on the ring */
+export function FloatJoystick({ onChange, enabled, hint, keys = false, cls = 'g1' }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string; keys?: boolean; cls?: 'g1' | 'dr' }) {
   const zone = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<{ id: number; bx: number; by: number; kx: number; ky: number } | null>(null);
   const s = useRef(state);
@@ -76,6 +76,6 @@ export function FloatJoystick({ onChange, enabled, hint, cls = 'g1' }: { onChang
     role="application" aria-label="Drive: drag the stick (on a touch screen, anywhere on the left half; with a keyboard, WASD or the arrows)">
     {state
       ? <div className={`${cls}-joy is-active`} style={{ left: state.bx, top: state.by }}><i style={{ transform: `translate(${state.kx - state.bx}px, ${state.ky - state.by}px)` }} /></div>
-      : <div className={`${cls}-joy is-ghost`}>{hint && <span className={`${cls}-joy-hint`}>{hint}</span>}<i /></div>}
+      : <div className={`${cls}-joy is-ghost`}>{hint && <span className={`${cls}-joy-hint`}>{hint}</span>}{keys && ['W', 'A', 'S', 'D'].map((k) => <kbd key={k} aria-hidden="true">{k}</kbd>)}<i /></div>}
   </div>;
 }

@@ -23,9 +23,9 @@
 .race-key [data-k='checked'] { background: #325291; }
 .race-key [data-k='now'] { background: #F2C230; }
 .race-key [data-k='path'] { height: 4px; background: var(--orange); }
-.race-key [data-k='near'] { background: #343F48; }
-.race-key [data-k='blocked'] { background: #4C5962; }
-.race-key [data-k='wall'] { height: 4px; background: #A9B4BB; }
+.race-key [data-k='near'] { background: #313C45; }
+.race-key [data-k='blocked'] { background: #606F79; }
+.race-key [data-k='wall'] { height: 4px; background: #C6CFD4; }
 
 /* the one slider: a line, the part done, and a square handle big enough for a thumb */
 .cl-live input[type='range'] { -webkit-appearance: none; appearance: none; height: 44px; margin: 0; background: transparent; cursor: pointer; }

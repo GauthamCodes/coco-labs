@@ -135,7 +135,7 @@ export function AstarLesson({ at = partAsked(window.location.search, window.loca
         <div className="lesson-watch-row">
           <div role="status" className="lesson-told">{told ? <>
             <p className="lesson-same">Two different paths, the same cost.</p>
-            {picked !== null && <p data-testid="verdict"><b>{picked === ANSWER ? 'Yes.' : 'No.'}</b> <span data-testid={picked === ANSWER ? undefined : 'misconception'}>{OPTIONS[picked].why}</span></p>}
+            {picked !== null && <p data-testid="verdict"><b>{OPTIONS[picked].chose}</b> <span data-testid={picked === ANSWER ? undefined : 'misconception'}>{OPTIONS[picked].why}</span></p>}
           </> : <p>The orange path appears when a search reaches the goal.</p>}</div>
           <div>
             <p>Here A* took {RACE.seconds[0]} seconds and Dijkstra {RACE.seconds[1]}. COCO’s computer normally plans again every second while it drives, so a quick search matters.</p>
@@ -158,7 +158,8 @@ export function AstarLesson({ at = partAsked(window.location.search, window.loca
       <section id="bolder" className="lesson-part" aria-labelledby="lesson-bolder" data-testid="lesson-step" data-step="try">
         <h2 id="lesson-bolder" tabIndex={-1}>Make the guess bolder</h2>
         <p>What if A* trusted its guess more? Multiply the guess by a number <i>w</i>, and check the square with the smallest <i>g + w × h</i> next. With <i>w</i>&nbsp;=&nbsp;1 that is plain A*. A larger <i>w</i> heads for the goal harder and checks fewer squares, but its path can cost more. How much more? In <Shown by="bounds">our tests</Shown> on random maps, never over <i>w</i> times the cheapest. This is called weighted A*.</p>
-        <p>Here are three trips across the Depot, COCO’s warehouse. Raise <i>w</i> until at most half as many squares are checked, with no path more than 10% longer. Then test it on four more trips that you can’t see, to make sure it was not luck.</p>
+        <p>Here are three trips across the Depot, COCO’s warehouse.</p>
+        <p><b>Your task: find a <i>w</i> that checks at most half the squares plain A* checks, with no path more than 10% longer.</b> Then test it on four more trips that you can’t see, to make sure it was not luck.</p>
         <Bolder />
       </section>
 

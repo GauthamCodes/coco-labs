@@ -89,8 +89,8 @@ export function NextFigure() {
 
 /** The Depot inside its outer walls. */
 const DEPOT: Crop = { top: 2, left: 2, rows: 324 }, DEPOT_COLUMNS = 482;
-/** Where each trip's number stands beside its start, in pixels to the right and down. */
-const NUMBER: [number, number][] = [[17, 0], [17, 0], [6, -17]];
+/** Where each trip's number stands beside its start, and beside its goal, in pixels to the right and down. */
+const NUMBER: [number, number][] = [[17, 0], [17, 0], [6, -17]], AT_GOAL: [number, number][] = [[15, 0], [15, 4], [-3, -17]];
 /** The exercise's three trips at one w: every square that was checked, and the paths. */
 export function DepotMap({ runs, step }: { runs: Runs | undefined; step: number }) {
   const shown = useRef<Uint8Array | null>(null), at = runs?.steps[step];
@@ -105,7 +105,7 @@ export function DepotMap({ runs, step }: { runs: Runs | undefined; step: number 
     },
     mark: (pen: Pen) => {
       for (const { path } of at.trips) pen.line(path, [[5, BLUE], [2.5, RACE_COLOURS.path]]);
-      at.trips.forEach(({ path }, i) => { const s = path[0]; pen.ring(path[path.length - 1]); pen.coco(s, 15); pen.word(String(i + 1), s, 'center', { by: NUMBER[i] }); });
+      at.trips.forEach(({ path }, i) => { const s = path[0]; pen.ring(path[path.length - 1]); pen.coco(s, 15); pen.word(String(i + 1), s, 'center', { by: NUMBER[i] }); pen.word(String(i + 1), path[path.length - 1], 'center', { by: AT_GOAL[i] }); });
     } }, [at]);
   return <Plan floor={runs?.floor} crop={DEPOT} columns={DEPOT_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
     says="The Depot from above, with three trips. The larger w is, the fewer squares are checked, and the paths begin to go a longer way round." />;

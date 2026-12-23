@@ -53,7 +53,7 @@ async function runOffline(browser) {
     await page.getByRole('slider', { name: 'Right wheel speed' }).press('Home');
     await page.getByText(/the robot turns right/).waitFor();
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra');
-    assert.match(await answerLesson(page, /Neither/i), /Yes/);
+    assert.match(await answerLesson(page, /Neither/i), /You were right/);
     await page.goto(site + '?view=play&game=free&world=depot&tier=low');
     await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
     await page.getByTestId('objective').waitFor();

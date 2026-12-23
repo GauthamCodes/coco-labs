@@ -120,7 +120,7 @@ describe('V9 design: the typefaces', () => {
 
 describe('V9 design: no page has a font, size, colour or corner of its own', () => {
   /** Data, not decoration: the floor, the squares checked, being checked, near a wall and too tight. v9_search_race.test.ts holds them to what the replay draws. */
-  const DATA: Record<string, string[]> = { 'src/design/search_race.css': ['#1c2329', '#325291', '#f2c230', '#343f48', '#4c5962'] };
+  const DATA: Record<string, string[]> = { 'src/design/search_race.css': ['#1c2329', '#325291', '#f2c230', '#313c45', '#606f79', '#c6cfd4'] };
 
   it.each(files('.css'))('%s', (file) => { expect(strangers(read(file), DATA[file])).toEqual([]); });
 

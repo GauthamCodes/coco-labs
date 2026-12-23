@@ -694,6 +694,7 @@ export class GameRenderer {
       }
       // a carried object is drawn under the gripper (the model carries it in x, y; presentation height)
       m.position.set(x, y, status === 'carried' ? z + 0.04 : z);
+      this.day?.stand(id, it.shape === 'cylinder' ? [it.diameter! / 2, it.diameter! / 2] : [it.size![0] / 2, it.size![1] / 2], status === 'carried' ? null : m.position);
     }
   }
 

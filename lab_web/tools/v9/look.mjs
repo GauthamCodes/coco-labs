@@ -3,7 +3,7 @@
 /**
  * V9: the look check's pictures and measurements (docs/v9/V9_PROMPT.md, section 6).
  *
- *   node tools/v9/look.mjs SITE OUT_DIR [--pages home,learn] [--sizes desktop,landscape,portrait] [--full] [--jobs 4]
+ *   node tools/v9/look.mjs SITE OUT_DIR [--pages home,learn] [--sizes desktop,landscape,portrait] [--full] [--axe] [--jobs 4]
  *
  * One picture of each page at 1440 x 900, 915 x 412 and 412 x 915 (the emulated Nothing Phone (1)), and one of each
  * state worth seeing (`then`: a menu open, Pause, the map). Then it walks down the page a screen at a time, as a
@@ -11,9 +11,11 @@
  * what is next to them, a second evidence label or main action, and anything wider than the screen. It says so if the
  * header is not where Home has it. look.json also has each h1's size and left edge, and the fonts, sizes, colours and
  * corners in use. The measurements find candidates; a person still looks at every picture.
- * --full takes the whole page instead of the first screen. G1_GPU=nvidia|intel draws on the laptop's GPU (g1/gpu.mjs).
+ * --full takes the whole page instead of the first screen. --axe also runs axe on each state: WCAG 2.0 to 2.2, A and AA, best
+ * practice, and that a control's name has the words on it. G1_GPU=nvidia|intel draws on the laptop's GPU (g1/gpu.mjs).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
@@ -204,7 +206,7 @@ export function measure() {
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
     main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
     // views of COCO that do not say in words, beside them, whether they are the model or a recording: they need the label
-    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test((e.closest('figure, section') ?? e.parentElement).textContent); }).length,
+    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test((e.closest('figure, section') ?? e.parentElement).innerText); }).length,
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,
@@ -231,9 +233,16 @@ async function walkDown(p) {
   return top;
 }
 
+/** Runs in the page: axe's faults, and what it could not decide by itself (mostly contrast over a picture). */
+async function access() {
+  const r = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], rules: { 'label-content-name-mismatch': { enabled: true } } });
+  const list = (rows) => rows.map((x) => `${x.id} (${x.impact}) at ${x.nodes.length}: ${x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+  return { rules_passed: r.passes.length, faults: list(r.violations), undecided: list(r.incomplete) };
+}
+
 /** What a person should look at first, in words. */
 function findings(m, home) {
-  const found = [...m.overlap.map((x) => `overlap: ${x}`), ...m.cut.map((x) => `cut: ${x}`), ...m.touching.map((x) => `touching: ${x}`), ...m.errors.map((x) => `page error: ${x}`)];
+  const found = [...(m.access?.faults ?? []).map((x) => `access: ${x}`), ...m.overlap.map((x) => `overlap: ${x}`), ...m.cut.map((x) => `cut: ${x}`), ...m.touching.map((x) => `touching: ${x}`), ...m.errors.map((x) => `page error: ${x}`)];
   if (m.wider_than_screen > 0) found.push(`the page is ${m.wider_than_screen} px wider than the screen`);
   if (m.design !== 'v9') return found;
   if (!m.labels.length && m.views) found.push('a view of COCO, and neither the evidence label nor a word beside it says what it is');
@@ -254,6 +263,7 @@ async function main() {
   const opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
   const pages = opt('--pages', Object.keys(PAGES).join(',')).split(','), sizes = opt('--sizes', 'desktop,landscape,portrait').split(',');
   mkdirSync(out, { recursive: true });
+  const axe = rest.includes('--axe') && readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf-8');
   const browser = await chromium.launch(launchOptions());
   const report = { schema: 'coco.v9.look', site, taken_utc: new Date().toISOString(), phone: 'emulated Nothing Phone (1)', pages: {} };
   const work = pages.flatMap((name) => sizes.map((size) => ({ name, size }))).sort((a, b) => !!PAGES[a.name].game - !!PAGES[b.name].game);
@@ -272,6 +282,7 @@ async function main() {
         await p.mouse.move(1, 1); await p.waitForTimeout(150);   // a button under the pointer has another colour
         const m = await walkDown(p);
         await p.screenshot({ path: join(out, `${as}-${size}.jpg`), type: 'jpeg', quality: 78, fullPage: rest.includes('--full') && !page.game, timeout: 60000 });
+        if (axe) { await p.evaluate(axe); m.access = await p.evaluate(access); }
         (report.pages[as] ??= {})[size] = { ...m, errors: errors.splice(0) };
       };
       await take(name);

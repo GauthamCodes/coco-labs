@@ -22,7 +22,7 @@ try {
   });
   try {
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra&intent=learn');
-    assert.match(await answerLesson(page, /Neither/i), /Yes/);
+    assert.match(await answerLesson(page, /Neither/i), /You were right/);
     for (const step of ['observe', 'explain', 'try', 'ros2']) await page.locator(`[data-testid=lesson-step][data-step=${step}]`).waitFor();
     await page.getByTestId('next').click();
     await page.getByRole('heading', { name: 'Write A*\'s heuristic' }).waitFor();

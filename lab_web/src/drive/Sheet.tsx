@@ -4,7 +4,10 @@
  * V9: every page behind Pause. It is pale because the model is standing still while it is open. It never reaches the
  * edge STOP is on, and it is not modal: STOP stays in reach of a finger, a key and a screen reader.
  */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
+
+/** COCO is stopped: closing the page does not make it drive. */
+export const Stopped = createContext(false);
 
 export function Sheet({ title, onClose, onBack, main = false, testId, children }: {
   title: string; onClose(): void; onBack?(): void;
@@ -12,7 +15,7 @@ export function Sheet({ title, onClose, onBack, main = false, testId, children }
   main?: boolean; testId?: string; children: ReactNode;
 }) {
   const box = useRef<HTMLElement>(null);
-  const id = useId();
+  const id = useId(), stopped = useContext(Stopped);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     box.current?.focus({ preventScroll: true });
@@ -22,7 +25,7 @@ export function Sheet({ title, onClose, onBack, main = false, testId, children }
     <header>
       <h2 id={id}>{title}</h2>
       {onBack && <button type="button" className="cl-btn cl-btn--line" onClick={onBack}>Back</button>}
-      <button type="button" className={main ? 'cl-btn' : 'cl-btn cl-btn--line'} data-testid="dr-resume" onClick={onClose}>Keep driving</button>
+      <button type="button" className={main ? 'cl-btn' : 'cl-btn cl-btn--line'} data-testid="dr-resume" onClick={onClose}>{stopped ? 'Close' : 'Keep driving'}</button>
     </header>
     <div className="dr-sheet-body">{children}</div>
   </section>;

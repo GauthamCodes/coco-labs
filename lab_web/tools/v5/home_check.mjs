@@ -154,7 +154,7 @@ try {
         done.push('Home opens ' + way);
       }
       await test('home-learn').click();
-      assert.match(await answerLesson(page, /Neither/i), /Yes/);
+      assert.match(await answerLesson(page, /Neither/i), /You were right/);
       done.push('Home opens the lesson, and its first answer');
       assert.deepEqual(errors, []);
       report.results.push({ device, pass: true, done, recordings });

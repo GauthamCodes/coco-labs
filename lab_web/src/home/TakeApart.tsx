@@ -40,7 +40,8 @@ export function TakeApart() {
         const name = () => {
           if (gone || s.apart < 0.35) return;
           const spans = [...names.current!.children] as HTMLElement[];
-          placeNames(s.seen(NAMES), spans.map((n) => [n.offsetWidth, n.offsetHeight] as const)).forEach((p, i) => {
+          const margin = -parseFloat(getComputedStyle(mid.current!).marginLeft) || 0;   // on a phone the picture fills the screen's width
+          placeNames(s.seen(NAMES), spans.map((n) => [n.offsetWidth, n.offsetHeight] as const), margin).forEach((p, i) => {
             const line = lines.current!.children[i] as SVGLineElement;
             spans[i].style.visibility = line.style.visibility = p ? 'visible' : 'hidden';
             if (!p) return;

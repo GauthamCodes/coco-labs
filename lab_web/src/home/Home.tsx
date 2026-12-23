@@ -18,8 +18,8 @@ import './home.css';
 const BASE = import.meta.env.BASE_URL;
 const warm = () => { if (typeof Worker !== 'undefined') void warmModel(); };
 
-/** A silent recording that plays while it is on screen, with its own pause (WCAG 2.2.2). */
-function Clip({ name, width, height, says, children }: { name: string; width: number; height: number; says: string; children: React.ReactNode }) {
+/** A silent recording that plays while it is on screen, with its own pause (WCAG 2.2.2), and what it is, right under it. */
+function Clip({ name, width, height, says, title, children }: { name: string; width: number; height: number; says: string; title: string; children: React.ReactNode }) {
   const [box, near] = useSeen<HTMLElement>('300px 0px');
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -39,7 +39,7 @@ function Clip({ name, width, height, says, children }: { name: string; width: nu
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
       <source src={`${BASE}home/${name}.mp4`} type="video/mp4" />
     </video>
-    <figcaption><span>{children}</span>
+    <figcaption><h3>{title}</h3><p>{children}</p>
       <button type="button" aria-label={`${playing ? 'Pause' : 'Play'}: ${says}`} onClick={() => {
         const v = video.current!;
         paused.current = playing;
@@ -74,24 +74,23 @@ export function Home() {
 
     <section className="home-drive" aria-labelledby="home-drive-title">
       <h2 id="home-drive-title">Drive a model of COCO, or run its real software</h2>
-      <p>The quick way is a model that runs in this page. The other way is COCO’s own ROS 2 software in the Gazebo simulator. It runs on GitHub’s computers, on the free hours in your GitHub account, so there is nothing to install.</p>
-      <Clip name="depot" width={1280} height={720} says="COCO driving between the shelves of the Depot, seen from behind">The model driving through the Depot</Clip>
-      <Clip name="gazebo" width={1024} height={800} says="COCO picking up a red can in the Gazebo simulator">The real software picking up a can, recorded in Gazebo and shown twice as fast</Clip>
+      <Clip name="depot" width={1280} height={720} title="The model" says="COCO driving between the shelves of the Depot, seen from behind">It runs in this page. It is simpler than the real thing: its wheels never slip, and it can’t tip over.</Clip>
+      <Clip name="gazebo" width={1024} height={800} title="COCO’s real software" says="COCO picking up a red can in the Gazebo simulator">It is built with ROS 2, as many robots are, and drives COCO in Gazebo, a robot simulator. There is no physical COCO. You start it on one of GitHub’s computers, on your account’s free hours, with nothing to install. Shown twice as fast.</Clip>
     </section>
 
     <section className="home-learn cl-live" aria-labelledby="home-learn-title">
       <div className="home-learn-say">
-        <h2 id="home-learn-title">Two searches, equally good paths</h2>
-        <p>COCO needs a way from start to goal that stays clear of the walls. A* and Dijkstra both find one, and both cost exactly the same. Here they are, recorded in the Gazebo simulator. One of them checks far more of the floor first.</p>
+        <h2 id="home-learn-title">Two ways to look for a path</h2>
+        <p>COCO needs a way from start to goal that stays clear of the walls. A* and Dijkstra are two ways to look for one, both recorded here in the Gazebo simulator. Blue is the part of the floor each has checked.</p>
       </div>
       <SearchRace />
-      <a className="cl-link" href={`${BASE}?view=learn&lesson=${V9_LESSON}`} data-testid="home-learn">Learn why A* checks less</a>
+      <a className="cl-link" href={`${BASE}?view=learn&lesson=${V9_LESSON}`} data-testid="home-learn">Which one finds the better path?</a>
     </section>
 
     <section className="home-build" aria-labelledby="home-build-title">
       <div className="home-build-say">
         <h2 id="home-build-title">COCO is one text file</h2>
-        <p>It lists 16 links and the 15 joints between them, in a format called URDF. Change a number and the 3D model changes. You can open your own robot there too.</p>
+        <p>It lists COCO’s 16 parts, called links, and the 15 joints between them, in a format called URDF. The names in the picture are the names in the file. Change a number and the 3D model changes. You can open your own robot there too.</p>
         <a className="cl-link" href={`${BASE}?view=urdf`} data-testid="home-build">Open COCO’s file</a>
       </div>
       <TakeApart />
@@ -99,9 +98,9 @@ export function Home() {
 
     <section className="home-research" aria-labelledby="home-research-title">
       <h2 id="home-research-title">Does the browser model get the same answer as ROS 2?</h2>
-      <p>When COCO plans a route, nearly always. When it drives among moving forklifts, mostly not. That is why every page tells you which one you are looking at.</p>
+      <p>Nearly always when COCO plans a route, but mostly not when it drives among moving forklifts. That is why every page says which of the two you are looking at.</p>
       <Agreement />
-      <p className="home-research-note">Each square is one job, done once in the model and compared with ROS 2 in Gazebo. Filled means both managed it, or both failed. The driving rows compare the model’s DWA with Nav2’s DWB.</p>
+      <p className="home-research-note">Each square is one job, done once in the model and once by the real software in Gazebo. It is filled when the result was the same: both managed it, or both failed. In the driving rows the model steers with a method called DWA, and the real software with DWB. Both try out many short arcs and pick the best one.</p>
       <a className="cl-link" href={`${BASE}?view=workbench&intent=research`} data-testid="home-research">See the other questions</a>
     </section>
   </main>;

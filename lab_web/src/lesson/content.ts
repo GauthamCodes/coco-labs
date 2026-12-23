@@ -23,13 +23,13 @@ export function partAsked(search: string, hash: string): Part | null {
   return (PARTS.find((p) => hash === `#${p.id}`) ?? PARTS.find((p) => (p.steps as readonly string[]).includes(step ?? '')))?.id ?? null;
 }
 
-/** The question's options, in the course's order (p1-astar-cost), and what to say to whoever chose each, once both searches have been watched. */
+/** The question's options, in the course's order (p1-astar-cost), and what to say to whoever chose each, once both searches have been watched: far below the question, so it says what they chose. */
 export const ANSWER = 2;
 export const OPTIONS = [
-  { says: 'A*: it heads for the goal', why: 'A* checks fewer squares, but its path is no cheaper.' },
-  { says: 'Dijkstra: it looks everywhere', why: 'Dijkstra checks more squares, but there is no cheaper path for it to find.' },
-  { says: 'Neither: they cost the same', why: 'What differs is how much of the floor each search has to check first.' },
-  { says: 'It depends on the map', why: 'It is the same on every map. The map could only matter if the guess were sometimes too high, and COCO’s never is.' },
+  { says: 'A*: it heads for the goal', chose: 'You chose A*.', why: 'It checks fewer squares, but its path is no cheaper.' },
+  { says: 'Dijkstra: it looks everywhere', chose: 'You chose Dijkstra.', why: 'It checks more squares, but there is no cheaper path for it to find.' },
+  { says: 'Neither: they cost the same', chose: 'You were right: neither.', why: 'What differs is how much of the floor each search has to check first.' },
+  { says: 'It depends on the map', chose: 'You said it depends on the map.', why: 'It is the same on every map. The map could only matter if the guess were sometimes too high, and COCO’s never is.' },
 ];
 
 /**

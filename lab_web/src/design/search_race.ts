@@ -52,7 +52,7 @@ export function loadRace(): Promise<Race> {
 
 type RGB = readonly [number, number, number];
 /** What each square means, on a live surface and on the page (the values are design.css's, or lie between two of them). */
-export const RACE_COLOURS = { free: [28, 35, 41], near: [52, 63, 72], blocked: [76, 89, 98], wall: [169, 180, 187], checked: [63, 111, 209], now: [242, 194, 48], path: '#E6731A', ink: '#EEF2F4', quiet: '#A9B4BB' } as const;
+export const RACE_COLOURS = { free: [28, 35, 41], near: [49, 60, 69], blocked: [96, 111, 121], wall: [198, 207, 212], checked: [63, 111, 209], now: [242, 194, 48], path: '#E6731A', ink: '#EEF2F4', quiet: '#A9B4BB' } as const;
 export const PAPER = { free: [233, 237, 239], near: [217, 223, 227], blocked: [195, 203, 208], wall: [74, 85, 93], path: RACE_COLOURS.path, ink: '#14191D', quiet: '#4A555D' } as const;
 type Colours = typeof RACE_COLOURS | typeof PAPER;
 
@@ -165,6 +165,6 @@ export class SearchPainter extends FloorPainter {
     const away = (squares: number, least: number) => Math.min(0, squares * pen.step - least), { start, goal } = this.race;
     pen.word('start', WORDS.start, 'right', { by: [away(start[1] - WORDS.start[1], 14), 0] });
     pen.word('goal', WORDS.goal, 'right', { by: [0, away(goal[0] - WORDS.goal[0], 18)] });
-    for (const at of WORDS.ramps) pen.word('ramp', at, 'center', { colour: RACE_COLOURS.quiet });
+    for (const at of WORDS.ramps) pen.word('ramp', at, 'center', { colour: RACE_COLOURS.ink });
   }
 }

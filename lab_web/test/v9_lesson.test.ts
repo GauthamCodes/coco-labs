@@ -90,7 +90,7 @@ describe('V9 lesson: it is the course’s lesson', () => {
     expect(WEIGHT).toEqual({ min, max, step, first });
     expect(e.checks!.map((c) => [c.kind, c.metric, c.vs, c.value])).toEqual([['success_all', undefined, undefined, undefined], ['ratio_max', 'path_length_m', 'astar', LIMIT.longer], ['sum_ratio_max', 'expansions', 'astar', LIMIT.squares]]);
     expect(LIMIT).toEqual({ longer: 1.1, squares: 0.5 });
-    expect(said).toMatch(/\bthree trips\b.*\bat most half as many squares are checked, with no path more than 10% longer\b.*\bfour more trips that you can’t see\b/);
+    expect(said).toMatch(/\bthree trips\b.*\bat most half the squares plain A\* checks, with no path more than 10% longer\b.*\bfour more trips that you can’t see\b/);
     expect([TRIPS.length, e.scenarios.hidden]).toEqual([3, 4]);
   });
 

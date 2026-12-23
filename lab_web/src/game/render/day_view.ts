@@ -104,6 +104,8 @@ export class DayView {
   private readonly lamp = new THREE.DirectionalLight(0xfffdf8, 1.35);
   private readonly span = { value: new THREE.Vector2() };
   private readonly ink = flatMaterial();
+  private readonly dim = flatMaterial({ lit: true });
+  private readonly feet = new Map<string, THREE.Mesh>();
   private readonly pathInk = flatMaterial({ early: true, span: this.span });
   /** (drawn from the start, so that its shader is ready before the first path) */
   private readonly path = this.flat(new Flat(0), ORDER.path, this.pathInk);
@@ -126,7 +128,7 @@ export class DayView {
     const under = new Flat(0.0035);
     under.shade(0, 0, 0.13, 0.1, { alpha: 0.5, soft: 0.16 });
     for (const [x, y] of [[0.1, 0.13], [0.1, -0.13], [-0.1, 0.13], [-0.1, -0.13]]) under.shade(x, y, 0.03, 0.016, { alpha: 0.62, soft: 0.05 });
-    const shadow = under.mesh(flatMaterial({ lit: true }));
+    const shadow = under.mesh(this.dim);
     shadow.renderOrder = ORDER.shadow;
     this.onCoco.add(shadow, this.zones);
   }
@@ -140,6 +142,21 @@ export class DayView {
     s.camera.updateProjectionMatrix();
     s.mapSize.set(1024, 1024);
     s.radius = 6; s.bias = -0.0006; s.normalBias = 0.004; s.intensity = 0.6;
+  }
+
+  /** A thing to pick up: the light it keeps off what it stands on (`at` null: COCO has it). Without that, a thin rod far away looks like a line of paint. */
+  stand(id: string, half: readonly [number, number], at: THREE.Vector3 | null) {
+    let m = this.feet.get(id);
+    if (!m) {
+      const f = new Flat(0.0035);
+      f.shade(0, 0, half[0] * 0.7, half[1] * 0.7, { alpha: 0.6, soft: 0.07 });
+      m = f.mesh(this.dim);
+      m.renderOrder = ORDER.shadow;
+      this.feet.set(id, m);
+      this.laid.add(m);
+    }
+    m.visible = !!at;
+    if (at) m.position.copy(at);
   }
 
   private flat(f: Flat, order: number, m: THREE.Material = this.ink) {
@@ -292,6 +309,7 @@ export class DayView {
   dispose() {
     for (const g of [this.lines, this.marks, this.zones, this.target, this.goal]) this.empty(g);
     this.onCoco.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+    for (const m of this.feet.values()) m.geometry.dispose();
     this.path.geometry.dispose(); this.pin.open.map?.dispose();
     for (const m of [this.ink, this.pathInk, this.pin.open, this.pin.hidden]) m.dispose();
   }
