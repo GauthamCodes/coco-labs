@@ -11,8 +11,9 @@ import { useTurn } from './useTurn';
 
 const BASE = import.meta.env.BASE_URL;
 /** The view, shared with the still (tools/v9/render_stills.mjs draws it with these numbers). */
-export const HERO = { yaw: 0.62, pitch: 0.3, dist: 1.34, lookY: 0.112, wide: { shift: [0.17, 0] as const, need: 1.76 }, narrow: { shift: [0.045, -0.05] as const, need: 1.26 } };
-const WIDE = '(min-width: 700px)';
+export const HERO = { yaw: 0.62, pitch: 0.3, dist: 1.34, lookY: 0.112, wide: { shift: [0.17, 0] as const, need: 1.76 }, tight: { shift: [0.17, 0] as const, need: 1.9 }, narrow: { shift: [0.045, -0.05] as const, need: 1.26 } };
+/** COCO above the words instead of beside them, and a little smaller where the words need the room; home.css has the same two conditions. */
+const UPRIGHT = '(max-width: 559px), (max-width: 699px) and (min-height: 481px), (max-width: 960px) and (max-aspect-ratio: 7/5)', TIGHT = '(max-width: 1239px)';
 
 export function Coco() {
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), dims = useRef<HTMLDivElement>(null);
@@ -23,20 +24,20 @@ export function Coco() {
   useEffect(() => {
     if (savesData()) return;
     let gone = false, size: ResizeObserver | null = null;
-    const wide = matchMedia(WIDE);
-    const place = () => stage.current?.frame(wide.matches ? HERO.wide : HERO.narrow);
+    const upright = matchMedia(UPRIGHT), tight = matchMedia(TIGHT), view = () => (upright.matches ? HERO.narrow : tight.matches ? HERO.tight : HERO.wide);
+    const place = () => stage.current?.frame(view());
     const start = async () => {
       try {
         const { CocoStage, POSES } = await import('../design/coco_stage');
         if (gone || !canvas.current) return;
         const { yaw, pitch, dist, lookY } = HERO;
-        const s = new CocoStage(canvas.current, { yaw, pitch, dist, lookY, pose: POSES.lift, dims: dims.current, ...(wide.matches ? HERO.wide : HERO.narrow) });
+        const s = new CocoStage(canvas.current, { yaw, pitch, dist, lookY, pose: POSES.lift, dims: dims.current, ...view() });
         stage.current = s;
         await s.load(`${BASE}assets3d/coco.glb`);
         if (gone) return;
         size = new ResizeObserver(place);
         size.observe(host.current!);
-        wide.addEventListener('change', place);
+        upright.addEventListener('change', place);
         setLive(true);
       } catch { stage.current?.dispose(); stage.current = null; }   // the still stays
     };
@@ -44,7 +45,7 @@ export function Coco() {
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     const id = idle(() => void start(), { timeout: 1500 });
     return () => {
-      gone = true; size?.disconnect(); wide.removeEventListener('change', place);
+      gone = true; size?.disconnect(); upright.removeEventListener('change', place);
       (window.cancelIdleCallback ?? window.clearTimeout)(id as number);
       stage.current?.dispose(); stage.current = null;
     };

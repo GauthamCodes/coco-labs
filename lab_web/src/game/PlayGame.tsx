@@ -149,15 +149,15 @@ export function PlayGame(p: PlayProps) {
   const again = () => setAskedAct((x) => (x ? { id: x.id, k: x.k + 1 } : x));
   const [askedAct, setAskedAct] = useState<{ id: ActivityId; k: number } | null>(() => (p.game === 'free' && p.activity ? { id: p.activity, k: 0 } : null));
   /** R5.4: this level and the goal set on the map, as a ROS 2 package (coco_lab.level_package in the worker), zipped */
-  const downloadPackage = async () => {
+  const downloadPackage = async (to = goal) => {
     const ss = s.current, spec = specRef.current;
     if (!ss || !spec) return;
-    if (!goal) { setMapOpen(true); say('Choose a goal first. It goes into the package.'); return; }
+    if (!to) { setMapOpen('package'); return; }   // the map asks for one, and setGoalAt comes back here with it
     say('Making the ROS 2 package');
     try {
       // as text: JSON.parse + stringify would turn 0.0 into 0, and ROS 2 refuses an integer for a double parameter
       const templatesJson = await (await fetch(`${BASE}generated/levels/templates.json`, { credentials: 'omit' })).text();
-      const res = await ss.client.game<Record<string, string> | { error: string }>('level_package', { spec, goals: [goal], scenario: 'play_goal', templates_json: templatesJson });
+      const res = await ss.client.game<Record<string, string> | { error: string }>('level_package', { spec, goals: [to], scenario: 'play_goal', templates_json: templatesJson });
       if ('error' in res && typeof res.error === 'string') { say(`The package could not be made: ${res.error.slice(0, 120)}`); return; }
       const files = Object.fromEntries(Object.entries(res as Record<string, string>).map(([k, v]) => [k, Uint8Array.from(atob(v), (c) => c.charCodeAt(0))]));
       const name = Object.keys(files)[0]?.split('/')[0] ?? 'coco_level';
@@ -207,7 +207,8 @@ export function PlayGame(p: PlayProps) {
   const clock = useRef(new SimClock());
   const [log, setLog] = useState<LogLine[]>([]);
   const [cam, setCam] = useState<CamMode>('chase');
-  const [mapOpen, setMapOpen] = useState(false);
+  /** the full map; 'package': it is open to choose the goal that Download this world needs */
+  const [mapOpen, setMapOpen] = useState<boolean | 'package'>(false);
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   const [flash, setFlash] = useState<{ side: string; key: number } | null>(null);
   const [cands, setCands] = useState<Candidate[]>([]);
@@ -845,6 +846,7 @@ export function PlayGame(p: PlayProps) {
     setGoal([x, y]);
     r.current?.setGoal([x, y]);
     setMapOpen(false);
+    if (mapOpen === 'package') { void downloadPackage([x, y]); return; }
     say(latched ? `Goal set. ${stoppedWords}` : 'Goal set. Press Go.');
   };
 
@@ -1108,7 +1110,7 @@ export function PlayGame(p: PlayProps) {
       {!started && <Loading name={worldName} message={says} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined}
         done={((modelReady ? LOAD_STAGES.length : loadIndex) + (sceneReady ? 1 : 0)) / (LOAD_STAGES.length + 1)}
         ready={readyToPlay && !startAsked()} stuck={slowStart || !!error} failed={!!error} onDrive={begin} onAgain={p.onRetry} />}
-      {started && <div className="dr-hud" inert={sheet || mapOpen} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
+      {started && <div className="dr-hud" inert={sheet || !!mapOpen} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
         <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
         <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
         <FloatJoystick cls="dr" enabled={!latched && !p.paused} hint={driven ? undefined : keys ? 'W A S D, or drag here' : 'Drag to drive'} onChange={steer} />
@@ -1130,18 +1132,18 @@ export function PlayGame(p: PlayProps) {
           {cmp && <CompareNote c={cmp} onClose={() => { setCmp(null); modelPath.current = null; r.current?.setCompare(null, null); }} />}
           {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
           {view === 'sim' && <Note testId="g2-sim-caption"><p>What COCO senses</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
+          <div className="dr-says" role="status" data-testid="play-message">
+            {busy ? <p data-testid="g1-busy">COCO is working out the way. The clock waits for it.</p> : toast && !p.paused && <p key={toast.key}>{toast.text}</p>}
+          </div>
         </div>
         <ActionButton a={action} keys={keys} onPress={doPrimary} />
-        <div className="dr-says" role="status" data-testid="play-message">
-          {busy ? <p data-testid="g1-busy">COCO is working out the way. The clock waits for it.</p> : toast && !p.paused && <p key={toast.key}>{toast.text}</p>}
-        </div>
         {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}
           info={world?.game.ros ?? null} stats={(liveOn ? liveStats : stats).current} recorder={(liveOn ? liveRecorder : recorder).current} frame={(liveOn ? liveRecorder : recorder).current.frames.at(-1) ?? null}
           map={world ? { width: world.width, height: world.height, resolution: world.resolution, origin: world.origin } : null} occupancy={occ.current} goal={planGoal.current}
           echo={echo} onEcho={(topic) => { setEcho(topic); setPanelTab('echo'); }} live={liveOn ? { graph: liveGraph } : null}
           lines={log} strip={tick ? strip(tick) : null} gap={liveOn ? truthGap(liveSrc.current?.welcome?.config?.truth_frame, tick?.truth, tick?.pose) : null} />}
       </div>}
-      {mapOpen && world && occ.current && <FullPlan world={world} occupancy={occ.current} marks={marks} touch={!keys} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
+      {mapOpen && world && occ.current && <FullPlan world={world} occupancy={occ.current} marks={marks} touch={!keys} forPackage={mapOpen === 'package'} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
       {sheet && <div className="dr-scrim" onPointerDown={keys ? closePage : undefined} />}
       {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} auto={auto} hasGoal={!!goal} cam={cam} senses={view === 'sim'} waiting={!!csWait}
         onPage={setPage} onClose={closePage} onAuto={rows.auto} onAgain={rows.again} onSenses={rows.senses} onData={rows.data}

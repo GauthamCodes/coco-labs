@@ -106,9 +106,10 @@
 .dr-key[data-line='model'] { background: #A78BFA; }
 .dr-key[data-line='live'] { background: var(--orange); }
 
-/* what just happened, for a few seconds */
-.dr-says { position: absolute; z-index: 10; bottom: var(--side); left: 50%; width: max-content; max-width: calc(100% - 2 * (var(--stop) + var(--side) + 84px)); transform: translateX(-50%); pointer-events: none; }
-.dr-says p { padding: 10px 16px; background: var(--plate); text-align: center; text-wrap: balance; }
+/* what just happened, for a few seconds: under the line above, so that it never covers COCO */
+.dr-says { max-width: 560px; pointer-events: none; }
+:root[data-design='v9'] .dr-says p { text-wrap: balance; }
+.dr-says p { padding: 11px 16px; background: var(--plate); text-align: center; }
 
 /* -- the pages behind Pause: pale, because the model stands still ----------------------------------------------------- */
 .dr-scrim { position: absolute; z-index: 24; inset: 0; }
@@ -117,7 +118,7 @@
 .dr-sheet-body { container-type: inline-size; }
 .dr-sheet header { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: 12px; min-height: 80px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); background: var(--page); }
 .dr-sheet header h2 { flex: 1; }
-.dr-sheet header .cl-btn { min-height: 48px; padding: 0 20px; font-size: var(--t16); }
+.dr-sheet header .cl-btn { flex: none; min-height: 48px; padding: 0 20px; font-size: var(--t16); white-space: nowrap; }
 .dr-sheet header .cl-btn--line { min-height: 44px; padding: 0 16px; }
 .dr-sheet-body > p { margin: 14px 0; max-width: 60ch; }
 .dr-sheet-body > .cl-field:first-child { margin-top: 20px; }
@@ -183,7 +184,6 @@
 /* -- ROS 2 data: a running thing, so dark, beside the world --------------------------------------------------------------- */
 .dr { --dock: min(560px, 44vw); }
 .dr-hud[data-dock] .dr-notes { left: calc(var(--dock) + var(--gap)); }
-.dr-hud[data-dock] .dr-says { left: calc(50% + var(--dock) / 2); max-width: calc(100% - var(--dock) - 2 * (var(--stop) + var(--side) + 24px)); }
 .dr-data { position: absolute; z-index: 9; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; width: var(--dock); background: var(--live); -webkit-user-select: text; user-select: text; touch-action: pan-x pan-y; }
 .dr-data header { display: flex; align-items: stretch; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--live-rule); }
 .dr-data [role='tablist'] { display: flex; flex: 1; gap: 20px; overflow-x: auto; scrollbar-width: none; }
@@ -274,20 +274,27 @@
   .dr-plan canvas { --t: calc(10px + env(safe-area-inset-top)); --b: calc(10px + env(safe-area-inset-bottom)); --l: calc(176px + env(safe-area-inset-left)); --r: calc(160px + env(safe-area-inset-right)); }
   @container (min-width: 440px) { .dr-menu { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: 1fr 1fr; column-gap: 32px; } }
   .dr-data { width: auto; right: calc(var(--gap) * 2 + 216px); }
-  .dr-hud[data-dock] .dr-notes { display: none; }
-  .dr-hud[data-dock] .dr-says { right: calc(var(--gap) * 2 + 216px); bottom: 0; }
+  .dr-hud[data-dock] .dr-notes { right: calc(var(--gap) * 2 + 216px); bottom: 0; }
   .dr-load img { max-height: 92svh; }
   .dr-load > div > p { margin: 8px 0 14px; }
   .dr-load nav { margin-top: 14px; }
 }
 /* a small phone on its side: the pictures and the buttons fit on the screen, without the line of text between them */
 @media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
+  .dr-plan header { flex-direction: row; align-items: center; top: calc(12px + env(safe-area-inset-top)); left: calc(20px + env(safe-area-inset-left)); gap: 16px; width: auto; }
+  .dr-plan canvas { --t: calc(66px + env(safe-area-inset-top)); --l: calc(16px + env(safe-area-inset-left)); --r: calc(var(--stop) + 2 * var(--side) + env(safe-area-inset-right)); }
   .dw-worlds img { height: calc(100svh - var(--head) - 162px); min-height: 110px; }
   .dw-worlds p { display: none; }
   :root[data-design='v9'] .dw-worlds h2 { margin-bottom: 8px; }
 }
 @media (max-width: 640px) and (orientation: landscape) { .dw-worlds .cl-btn { padding: 0 12px; font-size: var(--t16); } }
 @media (max-height: 340px) and (orientation: landscape) { .dr-joy-hint { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translateY(-50%); } }
+/* -- a tablet held upright: STOP is below the plan, not beside it -------------------------------------------------------------- */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .dr-plan canvas { --r: 24px; --b: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); }
+  .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
+  .dr-load > div { width: min(560px, 100%); }
+}
 @media (max-height: 320px) { .dr { --g1-s: .8; } .dr-stop span { font-size: var(--t22); } }
 @media (max-width: 640px) and (orientation: landscape) { .dr-note:not([data-wide]) b { display: none; } }
 /* -- a phone held upright --------------------------------------------------------------------------------------------------------- */
@@ -307,7 +314,6 @@
   .dr { --map: clamp(112px, 34vw, 148px); }
   .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 32px); right: var(--gap); left: var(--gap); }
   .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 66px); }
-  .dr-says { bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 20px); max-width: calc(100% - 2 * var(--gap)); }
   .dr-sheet { inset: 0 0 calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
   .dr-sheet header { min-height: 64px; }
   .dr-scrim { background: var(--live); }
@@ -316,17 +322,27 @@
   .dr-corner .cl-says { position: fixed; top: calc(var(--gap) * 2 + 44px + env(safe-area-inset-top)); right: var(--gap); left: var(--gap); width: auto; }
   .dr-plan canvas { --t: calc(var(--gap) * 2 + 108px + env(safe-area-inset-top)); --r: 12px; --b: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); --l: 12px; }
   .dr-plan header { top: calc(var(--gap) * 2 + 48px + env(safe-area-inset-top)); right: 20px; left: 20px; justify-content: space-between; }
-  .dr-hud[data-dock] :is(.dr-notes, .dr-gauge) { display: none; }
-  .dr-hud[data-dock] .dr-says { right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); }
+  .dr-hud[data-dock] .dr-gauge { display: none; }
+  .dr-hud[data-dock] .dr-notes { right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); }
   .dr-data { top: calc(var(--gap) * 2 + 44px); right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); width: auto; }
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
-  .dr-load img { width: 112%; max-width: none; margin-left: -6%; }
+  .dr-load img { width: 140%; max-width: none; margin: -8% 0 -4% -20%; }
 }
 /* on a phone the ROS 2 data fills the screen beside the controls, so a message is its bottom line */
 @media (max-width: 760px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
-  .dr-hud[data-dock] .dr-says { left: 0; width: auto; max-width: none; transform: none; background: var(--live); }
+  .dr-hud[data-dock] .dr-notes { z-index: 10; top: auto; left: 0; display: block; }
+  .dr-hud[data-dock] .dr-note { display: none; }
+  .dr-hud[data-dock] .dr-says { max-width: none; background: var(--live); }
   .dr-hud[data-dock] .dr-says p { padding: 11px 20px; border-top: 1px solid var(--live-rule); background: none; text-align: left; }
   .dr-data-body { padding-bottom: 64px; }
 }
-@media (max-width: 345px) and (orientation: portrait) { .dr { --map: 96px; } }
+@media (max-width: 400px) and (orientation: portrait), (max-width: 640px) and (orientation: landscape) {
+  .dr-sheet header { gap: 8px; }
+  .dr-sheet header .cl-btn--line { padding: 0 12px; }
+  :root[data-design='v9'] .dr-sheet header h2 { font-size: var(--t22); }
+}
+@media (max-width: 345px) and (orientation: portrait) {
+  .dr { --map: 96px; }
+  :root[data-design='v9'] .dr-sheet header h2 { font-size: var(--t18); }
+}
 @media (prefers-reduced-motion: reduce) { .dr-line i { transition: none; } }

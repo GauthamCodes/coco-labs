@@ -8,7 +8,7 @@
    "sources": ["lab_web/public/assets3d/coco.glb", "lab_web/src/design/coco_stage.ts", "lab_web/src/home/Coco.tsx"],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "05590d5be1c9a30c1a0ad676efa58c46e6e36d10bc035b45afe33eeabbf6c482"
+   "sha256": "3e3285cbbeddb3bada07b600cd6a6df47b33279684ea8aa07c34be2b3cc4a238"
   },
   {
    "path": "lab_web/public/home/apart.webp",

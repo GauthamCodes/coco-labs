@@ -32,10 +32,9 @@ const shots = await page.evaluate(async (base) => {
     s.dispose(); c.remove();
     return url;
   };
-  const dims = document.createElement('div');
   const { yaw, pitch, dist, lookY } = HERO;
   return {
-    coco: await shot(1500, 1000, { yaw, pitch, dist, lookY, pose: POSES.lift, dims }),
+    coco: await shot(1500, 1000, { yaw, pitch, dist, lookY, pose: POSES.lift }),   // no dimension lines: they come with their numbers, in the live view
     apart: await shot(1440, 1000, { ...APART, pose: POSES.home }, 1),
   };
 }, new URL(site).pathname);

@@ -21,12 +21,17 @@ import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { answerLesson } from './answer_lesson.mjs';
 
 const press = (id) => (p) => p.getByTestId(id).click();
+const go = (p, css) => p.locator(css).evaluate((e) => e.scrollIntoView({ block: 'start' }));
 const GAME = '?view=play&game=free&world=depot&seed=1';
 /** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
 export const PAGES = {
   home: { q: '', ready: '[data-testid=title][data-ready=true]', wait: 2500, then: {
     label: press('evidence-badge'),
-    menu: async (p) => { if (!await p.getByTestId('menu').isVisible()) return false; await p.getByTestId('menu').click(); } } },
+    menu: async (p) => { if (!await p.getByTestId('menu').isVisible()) return false; await p.getByTestId('menu').click(); },
+    clips: async (p) => { const menu = p.getByTestId('menu'); if (await menu.getAttribute('aria-expanded').catch(() => null) === 'true') await menu.click(); await go(p, '.home-drive'); },
+    race: async (p) => { await go(p, '.home-learn'); await p.getByTestId('search-race').getByRole('button', { name: 'Play again' }).waitFor({ timeout: 30000 }); },
+    apart: async (p) => { await go(p, '.home-build'); await p.locator('[data-testid=home-apart][data-named]').waitFor({ timeout: 20000 }); },
+    same: (p) => go(p, '.home-research') } },
   drive: { q: '?view=play', wait: 1500 },
   loading: { q: GAME, wait: 600, game: true },
   game: { q: GAME, game: true, wait: 900, steps: async (p) => {
@@ -182,7 +187,7 @@ export function measure() {
     h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
-    main_actions: shown.filter((c) => filled && getComputedStyle(c.el).backgroundColor === filled).map((c) => label(c.el)),
+    main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
     // views of COCO that do not say in words, beside them, whether they are the model or a recording: they need the label
     views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test((e.closest('figure, section') ?? e.parentElement).textContent); }).length,
     strange_text: [...new Set(strange)].slice(0, 20),
@@ -196,10 +201,10 @@ export function measure() {
   return found;
 }
 
-/** Measure the page a screen at a time, from the top to its end: what is only drawn when it comes near is there too. */
+/** Measure the page a screen at a time, from the top to its end: what is only drawn when it comes near is there too. Then back to where it was. */
 async function walkDown(p) {
   const top = await p.evaluate(measure);
-  const { page_height, screen } = await p.evaluate(() => ({ page_height: document.documentElement.scrollHeight, screen: innerHeight }));
+  const { page_height, screen, from } = await p.evaluate(() => ({ page_height: document.documentElement.scrollHeight, screen: innerHeight, from: scrollY }));
   for (let y = screen * 0.8; y < page_height - screen * 0.2; y += screen * 0.8) {
     await p.evaluate((to) => window.scrollTo(0, to), y); await p.waitForTimeout(350);
     const m = await p.evaluate(measure);
@@ -207,7 +212,7 @@ async function walkDown(p) {
     if (m.main_actions.length > top.main_actions.length) top.main_actions = m.main_actions;
     top.wider_than_screen = Math.max(top.wider_than_screen, m.wider_than_screen);
   }
-  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(350);
+  await p.evaluate((y) => window.scrollTo(0, y), from); await p.waitForTimeout(350);
   return top;
 }
 
@@ -255,9 +260,9 @@ async function main() {
         (report.pages[as] ??= {})[size] = { ...m, errors: errors.splice(0) };
       };
       await take(name);
-      for (const [state, go] of Object.entries(page.then ?? {})) {
+      for (const [state, step] of Object.entries(page.then ?? {})) {
         at = `${name}-${state}`;
-        if (await go(p) === false) continue;   // not at this size
+        if (await step(p) === false) continue;   // not at this size
         await p.waitForTimeout(700); await take(at);
       }
     } catch (e) { (report.pages[at] ??= {})[size] = { failed: String(e).split('\n')[0], errors }; }
