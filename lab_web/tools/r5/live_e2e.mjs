@@ -6,9 +6,9 @@
  *   node tools/r5/live_e2e.mjs SITE OUT_DIR BROWSER CODE [--video]
  *   e.g. node tools/r5/live_e2e.mjs http://127.0.0.1:4184/coco-labs/ out chromium AB23CD45 --video
  *
- * The page: Free drive on the Depot -> PLAY -> Connect to ROS 2 (ws://localhost:8765, the control
- * code) -> the evidence chip says LIVE -> drive (W, 2 s) -> a goal (a click ahead, G) -> STOP (Space)
- * -> release (R) -> Disconnect -> the chip says MODEL. What happened is read from the STACK, not the
+ * The page: Drive in the Depot -> Pause -> Drive real ROS 2 -> its part for one's own computer (ws://localhost:8765,
+ * the control code) -> the label says LIVE -> drive (W, 2 s) -> a goal (a click ahead, G) -> STOP (Space)
+ * -> release (R) -> Disconnect -> the label says MODEL. What happened is read from the STACK, not the
  * page: a spectator connection to the coco.v1 gateway (no code: it can watch, never command) records
  * Gazebo's truth, the arbiter, the STOP latch and Nav2's goal status. Evidence class: LIVE (a Gazebo
  * simulation running now, never hardware). Exit 0 only if every step passes.
@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, firefox } from 'playwright';
+import { connectOwn, floorAhead, label, message, openConnection, waitForLabel } from '../v9/live_page.mjs';
 
 const [site, out, browserName, code, ...rest] = process.argv.slice(2);
 if (!site || !out || !browserName || !code) { console.error('usage: live_e2e.mjs SITE OUT BROWSER CODE [--video]'); process.exit(2); }
@@ -56,29 +57,25 @@ const page = await context.newPage();
 page.on('pageerror', (e) => rec.page_errors.push(String(e.message ?? e)));
 page.on('console', (m) => { if (m.type() === 'error') rec.console_errors.push(m.text().slice(0, 300)); });
 let code_ = 1;
+const words = () => page.getByTestId('r5-live-status').textContent({ timeout: 5000 }).catch(() => null);   // what the page that connects says
 try {
   await page.goto(`${site}?view=play&game=free`, { waitUntil: 'domcontentloaded' });
   await page.getByTestId('g1-play').waitFor({ state: 'visible', timeout: 120_000 });
   await page.waitForFunction(() => !document.querySelector('[data-testid="g1-play"]')?.hasAttribute('disabled'), null, { timeout: 180_000 });
   rec.renderer = await page.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); const x = c?.getExtension('WEBGL_debug_renderer_info'); return x ? c.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'n/a'; });
   await page.getByTestId('g1-play').click();
-  await page.getByTestId('r5-live-button').click();
   // the wrong port first: nothing listens on 9 -- the words must say so, and Play stays MODEL
-  await page.getByTestId('r5-live-url').fill('ws://localhost:9');
-  await page.getByTestId('r5-live-code').fill(code);
-  await page.getByTestId('r5-live-connect').click();
+  await connectOwn(page, code, 'ws://localhost:9');
   const wrongOk = await page.waitForFunction(() => /Could not connect/.test(document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? ''), null, { timeout: 20_000 }).then(() => true, () => false);
-  rec.steps.wrong_port = { words: await page.getByTestId('r5-live-status').textContent().catch(() => null), chip: await page.getByTestId('r5-evidence-chip').textContent(), ok: wrongOk };
-  await page.getByTestId('r5-live-url').fill(BRIDGE);
-  await page.getByTestId('r5-live-code').fill(code);
-  await page.getByTestId('r5-live-connect').click();
-  const liveOk = await page.waitForFunction(() => /LIVE/.test(document.querySelector('[data-testid="r5-evidence-chip"]')?.textContent ?? ''), null, { timeout: 45_000 }).then(() => true, () => false);
-  rec.steps.connect = { chip_live: liveOk, status: await page.getByTestId('r5-live-status').textContent().catch(() => null) };
+  rec.steps.wrong_port = { words: await words(), chip: await label(page), ok: wrongOk };
+  await connectOwn(page, code, BRIDGE);
+  const liveOk = await waitForLabel(page, 'LIVE', 45_000);   // the page that connects closes by itself
+  rec.steps.connect = { chip_live: liveOk, status: liveOk ? await message(page) : await words() };
   await page.screenshot({ path: join(out, `${browserName}_1_live.png`) });
-  await page.getByRole('button', { name: 'Close' }).first().click().catch(() => {});
 
+  // the gateway may still hold STOP for the driver before this one: release it, as the page says (R)
+  if (await page.getByTestId('hud-release').isVisible()) { await page.keyboard.press('KeyR'); await until(() => last?.platform?.stop?.latched === false, 5000); }
   // drive: W for 2 s (the page claims with the code, so it is the driver)
-  await page.locator('body').click({ position: { x: 640, y: 650 } }).catch(() => {});
   const p0 = truth();
   await page.keyboard.down('KeyW'); await sleep(2000);
   const activeWhile = last?.platform?.arbiter?.mode ?? null;   // the gateway reports `active` as null; `mode` is the arbiter's
@@ -88,8 +85,8 @@ try {
 
   // a goal: a click ahead of COCO in the chase view, then GO (G)
   const goalBefore = last?.nav?.goal?.sent_at ?? null;   // the gateway keeps the last goal: this one must be new
-  // metres ahead, not inside Nav2's 0.25 m goal tolerance (a click at y=300 landed 0.2 m ahead: an instant 'succeeded')
-  await page.mouse.click(640, 190); await sleep(400);
+  // metres ahead, not inside Nav2's 0.25 m goal tolerance (a click 0.2 m ahead was an instant 'succeeded')
+  await page.mouse.click(640, await floorAhead(page, truth(), 2.5)); await sleep(400);
   await page.keyboard.press('KeyG');
   const goalOk = await until(() => (last?.nav?.goal?.sent_at ?? null) !== goalBefore && ['executing', 'accepted', 'succeeded'].includes(last?.nav?.goal?.status), 20_000);
   await sleep(1500);
@@ -100,10 +97,10 @@ try {
     const l = document.querySelector('[data-testid="r5-compare-live"]')?.textContent ?? '';
     // V3 (audit A-P0-2): Nav2's own verdict and a real distance; 'stopped' at 0.00 m was the bug this let through
     const driven = Number((l.match(/drove ([\d.]+) m/) || [])[1] ?? 0);
-    return /driven/.test(m) && /succeeded|aborted/.test(l) && driven > 0.1 && !/running/.test(m);
+    return /drove/.test(m) && /got there|gave up/.test(l) && driven > 0.1;   // V9's words for succeeded and aborted (src/drive/Compare.tsx)
   }, null, { timeout: 60_000 }).then(() => true, () => false);
   rec.steps.compare = { ok: cmpOk, model: await page.getByTestId('r5-compare-model').textContent().catch(() => null),
-    live: await page.getByTestId('r5-compare-live').textContent().catch(() => null), gap: await page.getByTestId('r5-compare-gap').textContent().catch(() => null) };
+    live: await page.getByTestId('r5-compare-live').textContent().catch(() => null) };
   await page.screenshot({ path: join(out, `${browserName}_3_goal.png`) });
 
   // the ROS 2 graph panel: the real nodes, from the bridge's connection graph
@@ -126,29 +123,28 @@ try {
   await page.keyboard.press('KeyR');
   rec.steps.release = { released: await until(() => last?.platform?.stop?.latched === false, 5000) };
 
-  // SIM view shows LIVE too
+  // what COCO senses (SIM view): the label still says LIVE
   await page.keyboard.press('KeyV'); await sleep(1500);
-  rec.steps.sim = { caption: await page.getByTestId('g2-sim-caption').textContent().catch(() => null) };
+  rec.steps.sim = { caption: await page.getByTestId('g2-sim-caption').textContent().catch(() => null), label: await label(page) };
   await page.screenshot({ path: join(out, `${browserName}_5_sim.png`) });
 
   // disconnect: back to MODEL -- by the visitor, or (--lose) because the container went away
   if (lose) execFileSync('docker', ['stop', '-t', '5', lose], { timeout: 60_000 });
-  else { await page.getByTestId('r5-live-button').click(); await page.getByTestId('r5-live-disconnect').click(); }
-  const modelOk = await page.waitForFunction(() => /MODEL/.test(document.querySelector('[data-testid="r5-evidence-chip"]')?.textContent ?? ''), null, { timeout: 30_000 }).then(() => true, () => false);
-  if (lose) await page.getByTestId('r5-live-button').click().catch(() => {});
-  rec.steps.disconnect = { how: lose ? 'container stopped' : 'Disconnect button', chip_model: modelOk, status: await page.getByTestId('r5-live-status').textContent().catch(() => null) };
+  else { await openConnection(page); await page.getByTestId('r5-live-disconnect').click(); }
+  const modelOk = await waitForLabel(page, 'MODEL', 30_000);
+  rec.steps.disconnect = { how: lose ? 'container stopped' : 'Disconnect button', chip_model: modelOk, status: await words() };
   await page.screenshot({ path: join(out, `${browserName}_6_model.png`) });
 
   rec.acceptance = {
     wrong_port_said_in_words: rec.steps.wrong_port.ok && /MODEL/.test(rec.steps.wrong_port.chip ?? ''),
     connects_and_says_live: rec.steps.connect.chip_live,
-    graph_shows_real_nodes: /cmd_vel_arbiter/.test(rec.steps.graph.wheels_row ?? '') && /LIVE/.test(rec.steps.graph.tag ?? ''),
+    graph_shows_real_nodes: /cmd_vel_arbiter/.test(rec.steps.graph.wheels_row ?? '') && /running in Gazebo now/.test(rec.steps.graph.tag ?? ''),
     drive_moves_coco: (rec.steps.drive.moved_m ?? 0) > 0.1 && rec.steps.drive.arbiter_mode_while_driving === 'teleop',
     goal_reaches_nav2: rec.steps.goal.ok,
     model_vs_live_both_sides: rec.steps.compare.ok,
     stop_latches_and_holds: rec.steps.stop.latched && (rec.steps.stop.moved_after_stop_m ?? 1) < 0.02,
     release_unlatches: rec.steps.release.released,
-    sim_says_live: /LIVE/.test(rec.steps.sim.caption ?? ''),
+    sim_says_live: !!rec.steps.sim.caption && /LIVE/.test(rec.steps.sim.label),
     disconnect_back_to_model: rec.steps.disconnect.chip_model && (!lose || /Lost the connection/.test(rec.steps.disconnect.status ?? '')),
     no_page_errors: rec.page_errors.length === 0,
   };

@@ -8,8 +8,10 @@
  * The real game page (Drive in the Depot, chase camera), phone landscape (the
  * Nothing Phone (1) profile, emulated) and desktop (1280 x 720). COCO is moved to 20
  * scripted map poses by the model's own kidnap input; after the camera's springs settle,
- * COCO's projected bounding box (GameRenderer.robotScreenRect: its model only) must not
- * overlap the rectangle of any HUD element (the list below), and must lie on the canvas.
+ * COCO's outline on the screen must not overlap the rectangle of any HUD element, and must
+ * lie on the canvas. V9: the outline is taken from every vertex of its model. The corners of
+ * the box round it (GameRenderer.robotScreenRect, still used to see the camera settle) are
+ * where COCO is not: from V9's camera, 0.9 m behind, they fall up to 60 px below its wheels.
  *
  *   node tools/g1/chase_hud_check.mjs SITE OUT.json [--shots DIR]
  *
@@ -77,11 +79,22 @@ for (const [name, ctxOpts] of [['phone-landscape', nothingPhone1(true)], ['deskt
     }
     const settleMs = Date.now() - t0;
     const r = await page.evaluate(() => {
-      const g = window.__cocoGame;
-      const box = g.renderer.robotScreenRect();
+      const g = window.__cocoGame, { cam: { camera }, body } = g.renderer;
       const canvas = document.querySelector('[data-testid="arena-canvas"]').getBoundingClientRect();
+      const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+      body?.updateWorldMatrix(true, true); camera.updateMatrixWorld();
+      const toScreen = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse), v = camera.position.clone();
+      body?.traverse((o) => {
+        if (!o.isMesh) return;
+        const m = toScreen.clone().multiply(o.matrixWorld), at = o.geometry.getAttribute('position');
+        for (let i = 0; i < at.count; i++) {
+          v.fromBufferAttribute(at, i).applyMatrix4(m);
+          const x = (v.x + 1) / 2 * canvas.width, y = (1 - v.y) / 2 * canvas.height;
+          box.left = Math.min(box.left, x); box.right = Math.max(box.right, x); box.top = Math.min(box.top, y); box.bottom = Math.max(box.bottom, y);
+        }
+      });
       const t = g.tick; const p = t?.truth ?? t?.pose;
-      return { box: box && { left: box.left + canvas.left, top: box.top + canvas.top, right: box.right + canvas.left, bottom: box.bottom + canvas.top }, canvas: { left: canvas.left, top: canvas.top, right: canvas.right, bottom: canvas.bottom }, pose: p, cam: g.renderer.cam.mode };
+      return { box: box.left < box.right && { left: box.left + canvas.left, top: box.top + canvas.top, right: box.right + canvas.left, bottom: box.bottom + canvas.top }, canvas: { left: canvas.left, top: canvas.top, right: canvas.right, bottom: canvas.bottom }, pose: p, cam: g.renderer.cam.mode };
     });
     const { parts: hud, clashes, cut } = await hudGeometry(page);
     const overlaps = r.box ? hud.filter((h) => Math.min(r.box.right, h.right) - Math.max(r.box.left, h.left) > 0 && Math.min(r.box.bottom, h.bottom) - Math.max(r.box.top, h.top) > 0)
