@@ -1,5 +1,5 @@
 {
- "about": "Every picture and clip in lab_web/public/home and lab_web/public/drive. A file made again needs its new sha256 here: lab_web/test/v9_day_look.test.ts compares them. MODEL: COCO's kinematic model in the browser, or its 3D model file. STACK: a recording of COCO's ROS 2 software in the Gazebo simulator. No physical COCO exists.",
+ "about": "Every picture and clip in lab_web/public/home, lab_web/public/drive and lab_web/public/learn. A file made again needs its new sha256 here: lab_web/test/v9_day_look.test.ts compares them. MODEL: COCO's kinematic model in the browser, or its 3D model file. STACK: a recording of COCO's ROS 2 software in the Gazebo simulator. No physical COCO exists.",
  "files": [
   {
    "path": "lab_web/public/home/coco.webp",
@@ -72,6 +72,51 @@
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "00051c2f2536f456ea92b5e244a4bfef01b5df716a0e91b1a4e626e8b4ddac66"
+  },
+  {
+   "path": "lab_web/public/learn/start.webp",
+   "shows": "COCO at the start of the recorded trip, on the 5 cm squares of that recording's costmap. Each number is what it costs to get to its square. The blue ones are the 229 squares that the recorded Dijkstra search had checked when it had done every square that costs at most 9. COCO and the floor are drawn by the site's own 3D view; only the camera was placed by hand.",
+   "made_with": "lab_web/tools/v9/render_lesson.mjs",
+   "sources": ["docs/data/lab1c/runs.json", "worlds/coco_arena_v1.json", "lab_web/src/design/search_race.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "34929dc9c78710a4e9355d3be0e4e34397d3e89fbd178e36ed1e27111c5888c4"
+  },
+  {
+   "path": "lab_web/public/learn/race_astar.webp",
+   "shows": "How the recorded A* search ends: the 7,100 squares it checked and its path, on the map COCO's ROS 2 software had made in the Gazebo simulator. Home and the lesson show it when the recording does not load.",
+   "made_with": "lab_web/tools/v9/render_lesson.mjs",
+   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "c9ed4725f164a4b896b4381b709779db08b275e273e1a7faf630cf8e3f0b40fa"
+  },
+  {
+   "path": "lab_web/public/learn/race_astar_phone.webp",
+   "shows": "The same picture as race_astar.webp, drawn at the size it has on a phone: the west side of the floor, where both searches stay.",
+   "made_with": "lab_web/tools/v9/render_lesson.mjs",
+   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "bfbb5150d6420b337130c9143d30f154b27bdd4b66bb1facb65bb111966b4adf"
+  },
+  {
+   "path": "lab_web/public/learn/race_dijkstra.webp",
+   "shows": "How the recorded Dijkstra search ends: the 33,374 squares it checked and its path, on the same map. Home and the lesson show it when the recording does not load.",
+   "made_with": "lab_web/tools/v9/render_lesson.mjs",
+   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "cb640e05ca234daf8961de3a2661509a78874b373d6f2a88f5b48d3ff85ddc4f"
+  },
+  {
+   "path": "lab_web/public/learn/race_dijkstra_phone.webp",
+   "shows": "The same picture as race_dijkstra.webp, drawn at the size it has on a phone: the west side of the floor, where both searches stay.",
+   "made_with": "lab_web/tools/v9/render_lesson.mjs",
+   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "4283be187c2df4cb9e0712b4b4bb59f42ca92e2ccdb6e7b35dcd19e9ac5d4e92"
   }
  ]
 }

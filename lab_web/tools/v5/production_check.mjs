@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import axe from 'axe-core';
 import { chromium, firefox, webkit } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { answerLesson } from '../v9/answer_lesson.mjs';
 
 const [site, output, only] = process.argv.slice(2);
 const pages = JSON.parse(readFileSync(new URL('../../public_pages.json', import.meta.url), 'utf8'));
@@ -52,8 +53,7 @@ async function runOffline(browser) {
     await page.getByRole('slider', { name: 'Right wheel speed' }).press('Home');
     await page.getByText(/the robot turns right/).waitFor();
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra');
-    await page.getByRole('radio', { name: /Neither/i }).click();
-    assert.match(await page.getByTestId('verdict').innerText(), /Yes/);
+    assert.match(await answerLesson(page, /Neither/i), /Yes/);
     await page.goto(site + '?view=play&game=free&world=depot&tier=low');
     await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
     await page.getByTestId('objective').waitFor();

@@ -1,53 +1,83 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: the exercise's work, as data: what to ask the model for a w, what its answers mean, and what a finished check
- * says in words. The model (coco_lab, in the sandbox worker) runs and grades; nothing here decides a result.
+ * V9: the exercise's work, as data. For every w of the slider, what COCO's model found on the three trips the reader
+ * sees was worked out beforehand (make_runs.py), so the picture and the table follow the slider at once. The test on
+ * four more trips runs the model in this page, and the course's own grader decides. Nothing here decides a result.
  */
+import { boundedGunzip } from '../bundle/gzip';
 import { parseGrade } from '../course/grader';
 import type { Grade } from '../course/types';
-import { EXERCISE, ROUTES } from './content';
+import type { Floor } from '../design/search_race';
+import { EXERCISE, LIMIT, WEIGHT } from './content';
+import runsUrl from './runs.json?url';
 
-export interface Run { metres: number; squares: number }
-/** One press of the button: the w being tried, its runs so far on the routes the reader sees, and the course's grade. */
-export interface Bench { w: number; yours: Run[]; grade: Grade | null }
+/** One trip at one w: how long its path is, how many squares were checked, and the squares of its path, [row, column]. */
+export interface Trip { metres: number; squares: number; path: [number, number][] }
+export interface Runs {
+  /** the Depot */
+  floor: Floor;
+  /** by step of the slider: the three trips, and the squares checked on them, one bit each */
+  steps: { trips: Trip[]; checked: Uint8Array }[];
+  /** the race's trip with a better guess than the straight line, on the race's floor */
+  better: { squares: number; cost: number; checked: Uint8Array };
+}
+/** The file as make_runs.py writes it. A run is [metres, squares, the path's first square, its steps, one digit each]. */
+export interface Packed {
+  depot: { width: number; height: number; kinds: string; checked: string; runs: [number, number, number, string][][] };
+  octile: { squares: number; cost: number; checked: string };
+}
+/** The way each digit goes, [rows, columns]: clockwise from north. */
+const STEPS = [[-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1]];
 
-/** What to ask the model next (src/studio/sandbox_glue.py): the routes one by one, then the grade. The scenarios are the course's own. */
-export function request({ w, yours }: Bench): Record<string, unknown> {
-  const params = { heuristic_weight: w };
-  if (yours.length === ROUTES.length) return { op: 'grade', exercise: EXERCISE, answer: { params } };
-  return { op: 'runs', indices: [yours.length], spec: { schema: 'coco.experiment.v1', title: 'A* against Dijkstra', world: 'coco_depot_v1', family: 'planning', seed: 1,
-    algorithms: [{ name: 'weighted_astar', params }], scenarios: { kind: 'inline', scenarios: ROUTES.map(({ id, start, goal, seed }) => ({ id, start, goal, seed })) } } };
+export async function unpack({ depot, octile }: Packed): Promise<Runs> {
+  const { width, height, runs } = depot, n = (width * height + 7) >> 3;
+  const bytes = (text: string, most: number) => boundedGunzip(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), most);
+  const [kinds, bits, better] = await Promise.all([bytes(depot.kinds, width * height), bytes(depot.checked, n * runs.length), bytes(octile.checked, 1e6)]);
+  for (let i = n; i < bits.length; i++) bits[i] ^= bits[i - n];   // the file has what changed from one w to the next
+  const trip = ([metres, squares, first, steps]: [number, number, number, string]): Trip => {
+    let r = Math.floor(first / width), c = first % width;
+    return { metres, squares, path: [[r, c], ...[...steps].map((d): [number, number] => [r += STEPS[+d][0], c += STEPS[+d][1]])] };
+  };
+  return { floor: { width, height, kinds }, steps: runs.map((trips, k) => ({ trips: trips.map(trip), checked: bits.subarray(n * k, n * (k + 1)) })), better: { ...octile, checked: better } };
 }
 
-/** The bench with the model's answer in its place. A run without a path, or an answer that is not one, is an error. */
-export function withAnswer(b: Bench, text: string): Bench {
-  if (b.yours.length === ROUTES.length) return { ...b, grade: parseGrade(text, EXERCISE) };
-  const run = (JSON.parse(text) as { success?: boolean; metrics?: Record<string, unknown> }[])[0];
-  const metres = run?.metrics?.path_length_m, squares = run?.metrics?.expansions;
-  if (!run?.success || typeof metres !== 'number' || typeof squares !== 'number') throw new Error('the model found no path');
-  return { ...b, yours: [...b.yours, { metres, squares }] };
+let runs: Promise<Runs> | null = null;
+export function loadRuns(): Promise<Runs> {
+  runs ??= fetch(runsUrl).then(async (r) => {
+    if (!r.ok) throw new Error('The three trips did not load.');
+    return unpack(await r.json() as Packed);
+  }).catch((e) => { runs = null; throw e; });
+  return runs;
 }
 
-export const total = (runs: Run[]) => runs.reduce((n, r) => n + r.squares, 0);
-export const percent = (ratio: number) => `${Math.round(100 * ratio)}\u00a0%`;
-/** A path beside the one A* found: "6 % longer", "1 % shorter", or the same. */
-export function longer(metres: number, astar: number): string {
-  const p = Math.round(100 * (metres / astar - 1));
-  return p ? `${Math.abs(p)}\u00a0% ${p > 0 ? 'longer' : 'shorter'}` : 'same length';
+/** Which step of the slider a w is. */
+export const stepOf = (w: number) => Math.round((w - WEIGHT.min) / WEIGHT.step);
+export const total = (trips: Trip[]) => trips.reduce((n, t) => n + t.squares, 0);
+/** What each path and all squares together may be, given what plain A* needs. */
+export const limits = (plain: Trip[]) => ({ metres: plain.map((t) => LIMIT.longer * t.metres), squares: LIMIT.squares * total(plain) });
+const percent = (ratio: number) => `${Math.round(100 * ratio)}%`;
+
+/** What to do next, from the numbers in the table. */
+export function advice(w: number, now: Trip[], plain: Trip[]): string {
+  const { metres, squares } = limits(plain), long = now.findIndex((t, i) => t.metres > metres[i]);
+  if (long >= 0) return `Trip ${long + 1} is now ${percent(now[long].metres / plain[long].metres - 1)} longer. Lower w.`;
+  if (total(now) > squares) return w === WEIGHT.min ? 'This is plain A*. Drag w to the right.' : `Still ${percent(total(now) / total(plain))} of the squares. Raise w.`;
+  return 'All three trips are within the limits. Does this w also work on trips you can’t see?';
 }
 
-/** What the check found, in at most two lines on a phone: what to change, or what the table does not show. */
+/** One press of the button: the course's own check of a w (coco_lab.course.grade), on these three trips and four more. */
+export const request = (w: number) => ({ op: 'grade', exercise: EXERCISE, answer: { params: { heuristic_weight: w } } });
+/** The model's answer, or an error: a stopped run or anything that is not a grade never becomes a result. */
+export const graded = (text: string): Grade => parseGrade(text, EXERCISE);
+
+/** What the check found: that it passed, or what to change. */
 export function verdict(g: Grade): string {
-  const of = (check: string, which: string) => g.results.filter((r) => r.check === check && r.which === which).sort((a, b) => Number(b.measured) - Number(a.measured));
-  const [here, unseen] = ['public', 'hidden'].map((which) => ({ squares: of('sum_ratio_max', which)[0], path: of('ratio_max', which)[0] }));
-  const ratio = (r: Grade['results'][number]) => Number(r.measured);
-  if (g.results.some((r) => r.check === 'success_all' && !r.passed)) return 'On one route it found no path at all.';
-  if ([here, unseen].every(({ squares, path }) => ratio(squares) === 1 && ratio(path) === 1)) return 'With w\u00a0=\u00a01 this is plain A*. Raise w and run it again.';
-  const from = ROUTES.find((r) => r.id === here.path.scenario)?.name.replace(/^\w/, (c) => c.toLowerCase());
-  if (!here.path.passed) return `From ${from}, the path is now ${longer(ratio(here.path), 1)}. The limit is 10\u00a0%.`;
-  if (!unseen.path.passed) return `On a route you don’t see, the path is now ${longer(ratio(unseen.path), 1)}. The limit is 10\u00a0%.`;
-  if (!here.squares.passed) return `It still checks ${percent(ratio(here.squares))} as many squares as A*. The target is half.`;
-  if (!unseen.squares.passed) return `On the four routes you don’t see, it still checks ${percent(ratio(unseen.squares))} as many squares.`;
-  return `The four routes you don’t see are fine too, with ${percent(ratio(unseen.squares))} as many squares.`;
+  const most = (check: string, which: string) => Math.max(...g.results.filter((r) => r.check === check && r.which === which).map((r) => Number(r.measured)));
+  const failed = (check: string, which?: string) => g.results.some((r) => r.check === check && !r.passed && (!which || r.which === which));
+  if (failed('success_all')) return 'On one trip it found no path at all.';
+  if (failed('ratio_max')) return `One path is ${percent(Math.max(most('ratio_max', 'public'), most('ratio_max', 'hidden')) - 1)} longer. The limit is 10%. Lower w.`;
+  if (failed('sum_ratio_max', 'public')) return `It still checks ${percent(most('sum_ratio_max', 'public'))} of the squares A* checks. The limit is half. Raise w.`;
+  if (failed('sum_ratio_max', 'hidden')) return `On the four trips you can’t see, it still checks ${percent(most('sum_ratio_max', 'hidden'))} of the squares A* checks. Raise w.`;
+  return `On the four trips you can’t see, it checks only ${percent(most('sum_ratio_max', 'hidden'))} of the squares A* checks. What is the smallest w that passes?`;
 }

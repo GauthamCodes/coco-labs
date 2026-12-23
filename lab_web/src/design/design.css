@@ -133,3 +133,7 @@
   .cl-foot { gap: 0 24px; margin-top: 64px; }
   .cl-foot > :first-child { flex-basis: 100%; }
 }
+@media (max-width: 350px) {
+  .cl-head { gap: 12px; }
+  .cl-head-end { gap: 10px; }
+}

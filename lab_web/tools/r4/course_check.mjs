@@ -12,6 +12,7 @@
  */
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { answerLesson } from '../v9/answer_lesson.mjs';
 
 const [site, nativeFile, out, ...rest] = process.argv.slice(2);
 const only = rest.includes('--only') ? rest.slice(rest.indexOf('--only') + 1) : null;
@@ -36,7 +37,7 @@ try {
     const terms = await page.$$eval('[data-testid="glossary"] dt', (d) => d.length);
     step('glossary renders every term', terms >= 50, { terms });
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra&step=predict', { waitUntil: 'domcontentloaded' });
-    await page.click('[data-testid="option-0"]', { timeout: 60000 });
+    await answerLesson(page, /^A\*/);
     const note = await page.textContent('[data-testid="misconception"]');
     step('predict: a wrong pick explains the misconception', (note ?? '').length > 40, { note: note?.slice(0, 80) });
   }

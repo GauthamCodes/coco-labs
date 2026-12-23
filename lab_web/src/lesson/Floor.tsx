@@ -1,82 +1,112 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: the recorded map as a drawing on the page. The floor is the paper, dark is a wall, grey is where COCO does not
- * fit. Two drawings use it: where the question's start and goal are, and one square of A*'s path with its two numbers.
+ * V9: the lesson's floor plans: two squares of the recorded trip with their numbers, the squares a better guess saves,
+ * and the exercise's three trips across the Depot. All of them are drawn the way the race is (search_race.ts).
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { loadRace, type Race } from '../design/search_race';
-import { RACE, SQUARE } from './content';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BLUE, FloorPainter, loadRace, PAPER, RACE_COLOURS, type Crop, type Floor, type Pen, type Race } from '../design/search_race';
+import { loadRuns, type Runs } from './bench';
+import { BETTER, RACE, SQUARES } from './content';
 
-/** The part of the map a drawing shows, in squares; row 0 is the north edge. */
-interface Crop { top: number; left: number; rows: number; cols: number }
-const WALL = 254;   // Nav2's cost for an obstacle, and 255 for a square it has not seen
-
-function Floor({ race, crop, children, labels = [] }: { race: Race | undefined; crop: Crop; children: ReactNode; labels?: { at: readonly [number, number]; side: string; text: ReactNode }[] }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const { top, left, rows, cols } = crop;
+/** A floor plan that is drawn again when its size or its contents change. `paint` colours squares, `mark` draws over them. */
+function Plan({ floor, crop, columns, page, paint, mark, says }: { floor: Floor | undefined; crop: Crop; columns: number; page?: boolean; paint?: (p: FloorPainter) => void; mark: (pen: Pen) => void; says: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null), painter = useRef<FloorPainter | null>(null);
   useEffect(() => {
     const c = canvas.current;
-    if (!race || !c) return;
-    c.width = cols; c.height = rows;
-    const g = c.getContext('2d')!, ink = getComputedStyle(c);
-    for (const [kind, colour] of [['grey', '--rule'], ['wall', '--quiet']] as const) {
-      g.fillStyle = ink.getPropertyValue(colour);
-      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-        const cell = (top + y) * race.width + left + x;
-        if (kind === 'wall' ? race.cost[cell] >= WALL : race.occupancy[cell]) g.fillRect(x, y, 1, 1);
+    if (!floor || !c) return;
+    if (painter.current?.floor !== floor) painter.current = new FloorPainter(c, floor, page ? PAPER : RACE_COLOURS);
+    const p = painter.current;
+    paint?.(p);
+    const draw = () => { const pen = p.draw(crop); if (pen) mark(pen); };
+    draw();
+    void document.fonts.load('500 14px Barlow').then(draw);
+    const size = new ResizeObserver(draw);
+    size.observe(c);
+    return () => size.disconnect();
+  }, [floor, crop, page, paint, mark]);
+  return <canvas ref={canvas} role="img" aria-label={says} style={{ aspectRatio: `${columns} / ${crop.rows}` }} />;
+}
+
+/** Something the page loads: undefined while it is on its way, null when it did not come. The second value asks for it again. */
+function useLoaded<T>(load: () => Promise<T>): [T | null | undefined, () => void] {
+  const [got, setGot] = useState<T | null>();
+  const here = useRef(true);
+  const ask = useCallback(() => { load().then((v) => { if (here.current) setGot(v); }, () => { if (here.current) setGot(null); }); }, [load]);
+  useEffect(() => { here.current = true; ask(); return () => { here.current = false; }; }, [ask]);
+  return [got, ask];
+}
+
+const { start: START, goal: GOAL } = RACE, [ON, OFF] = SQUARES;
+const ends = (pen: Pen) => { pen.coco(START); pen.ring(GOAL); pen.word('goal', GOAL, 'left', { by: [11, 0] }); pen.word('start', START, 'right', { by: [-15, 0] }); };
+
+const WHY: Crop = { top: 48, left: 92, rows: 196 }, WHY_COLUMNS = 112;
+/** Why A* leaves a square alone: what two squares have cost so far, plus the straight line from each to the goal. */
+export function WhyFigure() {
+  const [race, again] = useLoaded(loadRace);
+  const draw = useMemo(() => race && {
+    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { if (turn) p.paint(i, RACE_COLOURS.checked); }); },
+    mark: (pen: Pen) => {
+      pen.line(race.astar.path, [[3, RACE_COLOURS.path]]);
+      for (const { at } of SQUARES) {
+        pen.line([at, GOAL], [[2, PAPER.ink]], [6, 5]);
+        pen.line([[at[0], WHY.left - 1], at], [[1, PAPER.ink]]);   // from its numbers in the margin
+        pen.square(at);
       }
-    }
-  }, [race, top, left, rows, cols]);
-  return <div className="floor" style={{ aspectRatio: `${cols} / ${rows}` }}>
-    <canvas ref={canvas} />
-    <svg viewBox={`${left} ${top} ${cols} ${rows}`} aria-hidden="true">{children}</svg>
-    {labels.map(({ at: [r, c], side, text }) => <span key={side + r + c} data-side={side} style={{ left: `${(100 * (c + 0.5 - left)) / cols}%`, top: `${(100 * (r + 0.5 - top)) / rows}%` }}>{text}</span>)}
-  </div>;
-}
-
-/** A line through the middles of squares, as an SVG path. */
-const line = (squares: readonly (readonly [number, number])[]) => 'M' + squares.map(([r, c]) => `${c + 0.5} ${r + 0.5}`).join('L');
-const Dot = ({ at, kind }: { at: readonly [number, number]; kind: string }) => <path className={kind} d={`${line([at])}h0`} />;
-
-/** The recording: undefined while it loads, null when it did not (the race says so, and a drawing without its map is left out). */
-function useRace(): Race | null | undefined {
-  const [race, setRace] = useState<Race | null>();
-  useEffect(() => { loadRace().then(setRace, () => setRace(null)); }, []);
-  return race;
-}
-
-const { start: START, goal: GOAL } = RACE;
-
-/** Where the question is asked: the whole map, the start and the goal. */
-export function QuestionMap() {
-  const race = useRace();
-  return race !== null && <figure className="lesson-side lesson-map">
-    <Floor race={race} crop={{ top: 7, left: 8, rows: 365, cols: 485 }}>
-      <Dot at={START} kind="dot" /><Dot at={GOAL} kind="ring" /><Dot at={GOAL} kind="hole" />
-    </Floor>
-    <figcaption>The floor from above. COCO goes from the dot to the ring. Dark is a wall, and the grey around it is where COCO does not fit.</figcaption>
-  </figure>;
-}
-
-/** Cost so far and guess, for one square on A*'s path in the recording. */
-export function GuessFigure() {
-  const race = useRace();
-  if (race === null) return null;
-  const { at, g, h, rest } = SQUARE, path = race?.astar.path ?? [], k = path.findIndex(([r, c]) => r === at[0] && c === at[1]);
-  return <figure className="lesson-side lesson-guess" data-testid="diagram-search">
-    <div role="img" aria-label={`Part of the map. A* has come from the start to one square on its path, at a cost of ${g}. A straight dashed line from there to the goal, the guess, is ${h} long and cuts through a wall. The way round the wall costs ${rest}.`}>
-      <Floor race={race} crop={{ top: 53, left: 90, rows: 144, cols: 123 }} labels={[
-        { at: START, side: 'right', text: 'start' }, { at: GOAL, side: 'right', text: 'goal' },
-        { at: [166, 131], side: 'left', text: <>cost so far<b>g = {g}</b></> },
-        { at: [104, 155], side: 'right', text: <>guess<b>h = {h}</b></> },
-        { at: [104, 138], side: 'left', text: <>real way<b>{rest}</b></> },
-      ]}>
-        {k > 0 && <><path className="rest" d={line(path.slice(k))} /><path className="far" d={line(path.slice(0, k + 1))} /></>}
-        <path className="guess" d={line([at, GOAL])} />
-        <Dot at={START} kind="dot" /><Dot at={GOAL} kind="ring" /><Dot at={GOAL} kind="hole" /><Dot at={at} kind="square" />
-      </Floor>
+      ends(pen);
+    } }, [race]);
+  // the text goes through this drawing, so where it is missing the page says so
+  if (race === null) return <div className="lesson-side" role="alert"><p>The drawing that belongs here did not load.</p><button type="button" className="cl-btn cl-btn--line" onClick={again}>Load it again</button></div>;
+  const y = (row: number) => `${(100 * (row + 0.5 - WHY.top)) / WHY.rows}%`;
+  return <figure className="lesson-side lesson-why" data-testid="diagram-search">
+    <div>
+      {SQUARES.map(({ at, g, h }, i) => <dl key={g} data-under={i ? undefined : ''} style={{ '--y': y(at[0]) } as React.CSSProperties}>
+        <dt><i>g</i></dt><dd>{g}</dd><dt><i>h</i></dt><dd>{h}</dd><dt><i>g + h</i></dt><dd>{(g + h).toFixed(1)}</dd></dl>)}
+      <Plan page floor={race} crop={WHY} columns={WHY_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
+        says={`Part of the same map. One square is on the path, with ${ON.g} behind it and a straight line of ${ON.h} to the goal. The other is on the far side of the start: ${OFF.g} to get there, and a straight line of ${OFF.h} to the goal. A* checked the first and never came near the second.`} />
     </div>
-    <figcaption>One square on the path A* found, in the same recording. A* gives it <span className="sum">{g} + {h} = {(g + h).toFixed(1)}</span>. The straight line cuts through a wall, so the real way costs more than the guess.</figcaption>
+    <figcaption>The recorded A* run again, with the squares it checked in blue. <i>g</i> is what it cost to get to a square, <i>h</i> is the dashed line from there to the goal.</figcaption>
   </figure>;
+}
+
+const NEXT: Crop = { top: 48, left: 66, rows: 152 }, NEXT_COLUMNS = 186;
+/** Blue, half gone: checked with the straight line only. */
+const PALE = [168, 187, 226] as const;
+/** What the next lesson's guess saves, on the race's trip. */
+export function NextFigure() {
+  const [race] = useLoaded(loadRace), [runs] = useLoaded(loadRuns);
+  const draw = useMemo(() => race && runs && {
+    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { const still = runs.better.checked[i >> 3] & (128 >> (i & 7)); if (turn || still) p.paint(i, still ? RACE_COLOURS.checked : PALE); }); },
+    mark: ends,
+  }, [race, runs]);
+  if (race === null || runs === null) return null;   // the text says it all without it
+  return <figure className="lesson-side">
+    <Plan page floor={draw ? (race as Race) : undefined} crop={NEXT} columns={NEXT_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
+      says={`The same trip. With a better guess A* checks ${BETTER.toLocaleString('en-US')} squares; the squares it no longer needs lie along the edge of the blue area.`} />
+    <figcaption>With a better guess, COCO’s model leaves out the pale squares.</figcaption>
+  </figure>;
+}
+
+/** The Depot inside its outer walls. */
+const DEPOT: Crop = { top: 2, left: 2, rows: 324 }, DEPOT_COLUMNS = 482;
+/** Where each trip's number stands beside its start, in pixels to the right and down. */
+const NUMBER: [number, number][] = [[17, 0], [17, 0], [6, -17]];
+/** The exercise's three trips at one w: every square that was checked, and the paths. */
+export function DepotMap({ runs, step }: { runs: Runs | undefined; step: number }) {
+  const shown = useRef<Uint8Array | null>(null), at = runs?.steps[step];
+  const draw = useMemo(() => at && {
+    paint: (p: FloorPainter) => {   // only what changed since the last w
+      const before = shown.current;
+      at.checked.forEach((now, i) => {
+        const was = before?.[i] ?? 0;
+        if (now !== was) for (let k = 0; k < 8; k++) if ((now ^ was) & (128 >> k)) p.paint(8 * i + k, now & (128 >> k) ? RACE_COLOURS.checked : null);
+      });
+      shown.current = at.checked;
+    },
+    mark: (pen: Pen) => {
+      for (const { path } of at.trips) pen.line(path, [[5, BLUE], [2.5, RACE_COLOURS.path]]);
+      at.trips.forEach(({ path }, i) => { const s = path[0]; pen.ring(path[path.length - 1]); pen.coco(s, 15); pen.word(String(i + 1), s, 'center', { by: NUMBER[i] }); });
+    } }, [at]);
+  return <Plan floor={runs?.floor} crop={DEPOT} columns={DEPOT_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
+    says="The Depot from above, with three trips. The larger w is, the fewer squares are checked, and the paths begin to go a longer way round." />;
 }

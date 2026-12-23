@@ -12,6 +12,7 @@ import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { answerLesson } from '../v9/answer_lesson.mjs';
 
 const [site, output] = process.argv.slice(2);
 const browser = await chromium.launch(launchOptions());
@@ -153,8 +154,7 @@ try {
         done.push('Home opens ' + way);
       }
       await test('home-learn').click();
-      await page.getByRole('radio', { name: /Neither/i }).click();
-      assert.match(await test('verdict').innerText(), /Yes/);
+      assert.match(await answerLesson(page, /Neither/i), /Yes/);
       done.push('Home opens the lesson, and its first answer');
       assert.deepEqual(errors, []);
       report.results.push({ device, pass: true, done, recordings });

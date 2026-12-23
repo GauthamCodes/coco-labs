@@ -5,6 +5,7 @@
 // the next one the question can be answered (V5). The rest waits, says so, and keeps the answer.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { answerLesson } from '../v9/answer_lesson.mjs';
 
 const [site] = process.argv.slice(2);
 const browser = await chromium.launch();
@@ -21,8 +22,7 @@ try {
   });
   try {
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra&intent=learn');
-    await page.getByRole('radio', { name: /Neither/i }).click();
-    assert.match(await page.getByTestId('verdict').innerText(), /Yes/);
+    assert.match(await answerLesson(page, /Neither/i), /Yes/);
     for (const step of ['observe', 'explain', 'try', 'ros2']) await page.locator(`[data-testid=lesson-step][data-step=${step}]`).waitFor();
     await page.getByTestId('next').click();
     await page.getByRole('heading', { name: 'Write A*\'s heuristic' }).waitFor();
