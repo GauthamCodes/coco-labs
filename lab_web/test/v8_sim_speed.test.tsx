@@ -35,6 +35,15 @@ describe('V8 close: simulation speed in LIVE', () => {
     c.tick(0.05, 1, 2300);                                            // the run starts again at zero
     expect(c.rtf()).toBeNull();
   });
+  it('V9: Gazebo goes on while Pause is open, and the speed is still right when it closes', () => {
+    const c = new SimClock(), speeds: string[] = [];
+    let ms = 0;
+    const ticks = (until: number) => { for (; ms <= until; ms += 100) { c.tick(431.7 + ms / 2000, 1, ms, 'live'); speeds.push(simSpeedText(c.rtf())); } };
+    c.resume(0); ticks(3000);
+    c.pause(3000); ticks(33000);
+    c.resume(33000); ticks(36000);
+    expect(new Set(speeds)).toEqual(new Set(['', 'Simulation running at 0.5× real time']));
+  });
   it('appears in the LIVE strip only, never on the model', () => {
     expect(renderToStaticMarkup(<TelemetryStrip s={null} live rtf={0.51} />)).toContain('Simulation running at 0.5× real time');
     expect(renderToStaticMarkup(<TelemetryStrip s={null} live rtf={null} />)).not.toContain('Simulation running');

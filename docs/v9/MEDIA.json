@@ -3,7 +3,7 @@
  "files": [
   {
    "path": "lab_web/public/home/coco.webp",
-   "shows": "COCO's 3D model from the rear right, its arm lifted, with lines for its height, width and length, on a transparent background. Home paints it before its live 3D view or instead of it, and Drive shows it while it loads.",
+   "shows": "COCO's 3D model from the rear right, its arm lifted, on a transparent background. Home paints it before its live 3D view or instead of it, and Drive shows it while it loads.",
    "made_with": "lab_web/tools/v9/render_stills.mjs",
    "sources": ["lab_web/public/assets3d/coco.glb", "lab_web/src/design/coco_stage.ts", "lab_web/src/home/Coco.tsx"],
    "evidence": "MODEL",

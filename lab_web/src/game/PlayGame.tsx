@@ -957,6 +957,13 @@ export function PlayGame(p: PlayProps) {
     held.current.clear(); lastKeys.current = '';
     steer(0, 0);
   }, [p.paused, mapOpen, panels]); // eslint-disable-line react-hooks/exhaustive-deps
+  // V9: a window that loses the focus is never sent the key's release, and COCO drove on. Let go of the keys, as the stick does (FloatJoystick)
+  useEffect(() => {
+    const away = () => { if (!held.current.size) return; held.current.clear(); lastKeys.current = ''; perf.driveRelease(); driveCmd(0, 0); };
+    window.addEventListener('blur', away);
+    document.addEventListener('visibilitychange', away);
+    return () => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // the hint over the stick goes for good once it has been used
   const moved = tick?.source === 'teleop';
   useEffect(() => { if (drive && moved && !driven) { setDriven(true); p.onTutorialDone(); } }, [moved]); // eslint-disable-line react-hooks/exhaustive-deps

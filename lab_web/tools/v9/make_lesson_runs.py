@@ -3,7 +3,7 @@
 """
 V9: the searches that the lesson "A* against Dijkstra" draws beside its exercise and at its end.
 
-COCO's model (coco_lab) runs them here, once, into runs.json beside this file, so the picture answers while the reader
+COCO's model (coco_lab) runs them here, once, into lab_web/src/lesson/runs.json, so the picture answers while the reader
 moves the slider. The model gives the same every time: test/v9_lesson.test.ts runs some of them again and compares.
 
 - depot: weighted A* on the exercise's three routes, for every w the slider can have. For each w: the squares it checked
@@ -11,7 +11,7 @@ moves the slider. The model gives the same every time: test/v9_lesson.test.ts ru
 - octile: A* on the recorded floor of the race with a better guess than the straight line, the one the next lesson asks for.
 
 From the repository's root:
-  PYTHONPATH=coco_lab:coco_config:coco_schemas:coco_schemas/coco_schemas/gen python3 lab_web/src/lesson/make_runs.py
+  PYTHONPATH=coco_lab:coco_config:coco_schemas:coco_schemas/coco_schemas/gen python3 lab_web/tools/v9/make_lesson_runs.py
 """
 
 import base64
@@ -23,8 +23,8 @@ from coco_lab import exp_families, experiments
 from coco_lab.grid import Grid
 from coco_lab.search import collect, search_events
 
-HERE = Path(__file__).resolve().parent
-GENERATED = HERE.parents[1] / 'public' / 'generated'
+LAB_WEB = Path(__file__).resolve().parents[2]
+GENERATED = LAB_WEB / 'public' / 'generated'
 EXERCISE = 'm1-tune-weight'
 EXPAND, PATH = 1, 3  # coco_lab.trace's kinds
 LETHAL = 254
@@ -100,5 +100,5 @@ def octile():
 if __name__ == '__main__':
     out = {'schema': 'coco_lab.lesson_runs', 'version': 1, 'evidence': 'MODEL: coco_lab, on the Depot and on the costmap recorded for the race',
            'depot': depot(), 'octile': octile()}
-    (HERE / 'runs.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    (LAB_WEB / 'src' / 'lesson' / 'runs.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print({k: len(json.dumps(v)) for k, v in out.items()}, out['octile']['squares'], out['octile']['cost'])

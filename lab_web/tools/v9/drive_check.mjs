@@ -98,6 +98,13 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
   assert.ok(Math.hypot(later.pose[0] - back.pose[0], later.pose[1] - back.pose[1]) < 0.005, 'COCO drove on after the page closed');
   pass('Esc pauses the model. The key that was held does not drive on under the page or after it.');
 
+  await p.keyboard.down('KeyW');
+  await until('W drives before the window goes', (s) => s.v > 0.05);
+  await p.evaluate(() => window.dispatchEvent(new Event('blur')));   // another window in front: the key's release never arrives
+  await until('COCO stands still when another window is in front', (s) => Math.abs(s.v) < 0.005);
+  await p.keyboard.up('KeyW');
+  pass('When the window loses the focus, a held key is let go and COCO stops.');
+
   for (const [name, way] of PAGES) {
     await p.keyboard.press('Escape');
     await id('g1-pause-menu').waitFor();

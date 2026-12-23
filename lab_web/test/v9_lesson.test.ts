@@ -277,10 +277,10 @@ describe('V9 lesson: COCO’s model gives what the page shows', () => {
     for (const name of ['coco_lab.zip', ...needed]) py.unpackArchive(file(`arena/${name}`), 'zip', { extractDir: '/home/pyodide' });
     py.FS.writeFile('/home/pyodide/sandbox_glue.py', readFileSync(join(LAB_WEB, 'src/studio/sandbox_glue.py'), 'utf-8'));
     // the script that made runs.json, where it finds what it reads
-    for (const dir of ['/lab_web/src/lesson', '/lab_web/public/generated/v9']) py.FS.mkdirTree(dir);
-    py.FS.writeFile('/lab_web/src/lesson/make_runs.py', readFileSync(join(LAB_WEB, 'src/lesson/make_runs.py'), 'utf-8'));
+    for (const dir of ['/lab_web/tools/v9', '/lab_web/public/generated/v9']) py.FS.mkdirTree(dir);
+    py.FS.writeFile('/lab_web/tools/v9/make_lesson_runs.py', readFileSync(join(LAB_WEB, 'tools/v9/make_lesson_runs.py'), 'utf-8'));
     for (const name of ['v9/search_race.json', 'v9/search_race.bin.gz']) py.FS.writeFile(`/lab_web/public/generated/${name}`, file(name));
-    py.runPython("import sys\nsys.path[:0] = ['/home/pyodide', '/lab_web/src/lesson']");
+    py.runPython("import sys\nsys.path[:0] = ['/home/pyodide', '/lab_web/tools/v9']");
     const glue = py.pyimport('sandbox_glue');
     glue.register_worlds(JSON.stringify({ coco_depot_v1: readFileSync(generated('arena/coco_depot_v1.json'), 'utf-8') }));
     glue.set_post(() => {});
@@ -294,7 +294,7 @@ describe('V9 lesson: COCO’s model gives what the page shows', () => {
   }, 90_000);
 
   it('the race’s trip with the better guess, square for square', () => {
-    const made = JSON.parse(py.runPython('import json, make_runs\njson.dumps(make_runs.octile())') as string);
+    const made = JSON.parse(py.runPython('import json, make_lesson_runs\njson.dumps(make_lesson_runs.octile())') as string);
     expect([made.squares, made.cost]).toEqual([packed.octile.squares, packed.octile.cost]);
     return boundedGunzip(Uint8Array.from(atob(made.checked), (c) => c.charCodeAt(0)), 1e6).then((bits) => expect(Buffer.compare(Buffer.from(bits), Buffer.from(runs.better.checked))).toBe(0));
   }, 60_000);

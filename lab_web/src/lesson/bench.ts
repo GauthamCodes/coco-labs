@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: the exercise's work, as data. For every w of the slider, what COCO's model found on the three trips the reader
- * sees was worked out beforehand (make_runs.py), so the picture and the table follow the slider at once. The test on
+ * sees was worked out beforehand (tools/v9/make_lesson_runs.py), so the picture and the table follow the slider at once. The test on
  * four more trips runs the model in this page, and the course's own grader decides. Nothing here decides a result.
  */
 import { boundedGunzip } from '../bundle/gzip';
@@ -22,7 +22,7 @@ export interface Runs {
   /** the race's trip with a better guess than the straight line, on the race's floor */
   better: { squares: number; cost: number; checked: Uint8Array };
 }
-/** The file as make_runs.py writes it. A run is [metres, squares, the path's first square, its steps, one digit each]. */
+/** The file as make_lesson_runs.py writes it. A run is [metres, squares, the path's first square, its steps, one digit each]. */
 export interface Packed {
   depot: { width: number; height: number; kinds: string; checked: string; runs: [number, number, number, string][][] };
   octile: { squares: number; cost: number; checked: string };

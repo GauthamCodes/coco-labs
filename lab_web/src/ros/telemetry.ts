@@ -98,6 +98,7 @@ export class SimClock {
     this.whose = whose;
     this.sim = simTime;
     this.iterations = iterations;
+    if (this.runningSince === null) return;   // Pause is open and Gazebo goes on: this clock stands still, so it cannot time it (it read "60x" afterwards)
     const real = this.real(now);
     this.samples.push({ real, sim: simTime });
     while (this.samples.length > 2 && real - this.samples[0].real > RTF_WINDOW_S) this.samples.shift();
