@@ -75,6 +75,9 @@ describe('V9 Home: what it says about COCO is in COCO’s own files', () => {
     expect(said).toMatch(/\bboth cost exactly the same\b/);
     expect(astar.path_cost).toBe(dijkstra.path_cost);
     if (JSON.stringify(astar.path) !== JSON.stringify(dijkstra.path)) expect(said).not.toMatch(/\bsame (path|route|way)\b/i);
+    // the recording is of coco_navigation.world, a floor with walls and bays: nothing on it is a shelf
+    expect(read('../gazebo_models/worlds/coco_navigation.world')).not.toMatch(/name="[^"]*(shelf|rack)/i);
+    expect(words(home.match(/<section class="home-learn .*?<\/section>/)![0])).not.toMatch(/\b(shelf|shelves|racks?)\b/i);
   });
 
   it('real ROS 2 runs in the visitor’s own Codespace, and Home says so while no hosted server is configured', () => {

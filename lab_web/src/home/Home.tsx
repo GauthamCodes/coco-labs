@@ -82,7 +82,7 @@ export function Home() {
     <section className="home-learn cl-live" aria-labelledby="home-learn-title">
       <div className="home-learn-say">
         <h2 id="home-learn-title">Two searches, equally good paths</h2>
-        <p>COCO needs a way from start to goal that keeps clear of the shelves. A* and Dijkstra both find one, and both cost exactly the same. One of them checks far more of the floor first.</p>
+        <p>COCO needs a way from start to goal that stays clear of the walls. A* and Dijkstra both find one, and both cost exactly the same. One of them checks far more of the floor first.</p>
       </div>
       <SearchRace />
       <a className="cl-link" href={`${BASE}?view=learn&lesson=${V9_LESSON}`} data-testid="home-learn">Learn why A* checks less</a>

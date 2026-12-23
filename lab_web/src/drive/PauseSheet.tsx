@@ -40,7 +40,7 @@ export function PauseSheet(p: PauseProps) {
     {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
     <ul className="dr-list dr-menu">
       <Row name="Challenges" says="Park, follow a route, map the floor" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
-      <Row name={p.auto ? 'Drive it myself again' : p.hasGoal ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.hasGoal ? 'It plans a way round the shelves' : 'You choose a place, it finds the way'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
+      <Row name={p.auto ? 'Drive it myself again' : p.hasGoal ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.hasGoal ? 'It plans the way there' : 'You choose a place, it finds the way'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
       {!p.live && <Row name="Start again" says="Back to where COCO started" k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
       <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}</div></li>
       <Row name={p.senses ? 'Back to the normal view' : 'See what COCO senses'} says={p.senses ? undefined : 'Its laser, map and path, as RViz draws them'} k={k('V')} data-testid={p.senses ? 'g2-view-game' : 'g2-view-sim'} onClick={p.onSenses} />
