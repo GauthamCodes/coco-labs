@@ -35,7 +35,7 @@ export function TakeApart() {
         if (gone || !canvas.current) return;
         const s = new CocoStage(canvas.current, { ...APART, pose: POSES.home });
         stage.current = s;
-        await s.load(`${BASE}assets3d/robot_high.glb`);
+        await s.load(`${BASE}assets3d/coco.glb`);
         if (gone) return;
         const name = () => {
           if (gone || s.apart < 0.35) return;

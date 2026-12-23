@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: COCO on the pale page, lit like a product photograph, from the robot's own model
- * (assets3d/robot_high.glb, converted from COCO's URDF). Home turns it by hand and pulls it apart.
+ * (assets3d/coco.glb, converted from COCO's URDF). Home turns it by hand and pulls it apart.
  *
  * The canvas is transparent: the page's own grey is the backdrop, so the two always match. Nothing here is the
  * kinematic model: it draws a shape. Frames are drawn only when something changed.
@@ -106,11 +106,12 @@ export class CocoStage {
       const m = n as THREE.Mesh;
       if (m.isMesh) {
         m.castShadow = m.receiveShadow = true;
-        const mat = m.material as THREE.MeshStandardMaterial;
-        // one finish per part: rubber tyres, a painted chassis, satin arm
-        if (/^visual.*wheel/.test(m.name)) { mat.roughness = 0.82; }
-        else if (mat.name === 'coco_black') mat.roughness = 0.5;
-        else mat.roughness = 0.52;
+        // one finish per part: matt rubber tyres, everything else satin (parts share a material in the file, so each gets its own)
+        const mat = m.material = (m.material as THREE.MeshStandardMaterial).clone();
+        const tyre = /^visual.*wheel/.test(m.name);
+        mat.roughness = tyre ? 0.72 : 0.5;
+        // black shows its shape only by what it reflects: more of the studio's light panels for the tyres, the LiDAR and the fingers
+        if (mat.name === 'coco_black') { mat.envMap = this.scene.environment; mat.envMapIntensity = tyre ? 1.5 : 2.2; }
       }
       const u = n.userData as { joint?: string; axis?: number[] };
       if (u.joint && u.axis) this.joints.set(u.joint, { q: n, axis: new THREE.Vector3(...u.axis).normalize() });

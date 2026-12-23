@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: the still pictures of COCO that Home paints before (or instead of) 3D. Drawn by the same code from the same
- * model file (src/design/coco_stage.ts, public/assets3d/robot_high.glb), so a still and the live view line up.
+ * model file (src/design/coco_stage.ts, public/assets3d/coco.glb), so a still and the live view line up.
  *
  *   npx vite --port 5199 --host 127.0.0.1          (once, in lab_web/)
  *   node tools/v9/render_stills.mjs [http://127.0.0.1:5199/coco-labs/]   -> public/home/coco.webp, apart.webp
@@ -26,7 +26,7 @@ const shots = await page.evaluate(async (base) => {
     c.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px`;
     document.body.append(c);
     const s = new CocoStage(c, { ...options, need: 0.1 });
-    await s.load(base + 'assets3d/robot_high.glb');
+    await s.load(base + 'assets3d/coco.glb');
     if (explode) s.jumpExplode(explode); else s.draw();
     const url = c.toDataURL('image/webp', 0.86);
     s.dispose(); c.remove();

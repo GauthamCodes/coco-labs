@@ -546,8 +546,8 @@ export class GameRenderer {
   }
 
   async loadRobot(url: string) {
-    // V9: the 'day' camera is near enough to see how coarse the light model's tyres are: every tier draws the full one
-    if (this.day) url = url.replace('robot_low', 'robot_high');
+    // V9: the 'day' camera is near enough to see how coarse the older files' tyres are: every tier draws COCO as its CAD drew it
+    if (this.day) url = url.replace(/robot_\w+/, 'coco');
     const g = await (await newGltfLoader()).loadAsync(url);
     const up = new THREE.Group();
     this.body = up;

@@ -32,7 +32,7 @@ export function Coco() {
         const { yaw, pitch, dist, lookY } = HERO;
         const s = new CocoStage(canvas.current, { yaw, pitch, dist, lookY, pose: POSES.lift, dims: dims.current, ...(wide.matches ? HERO.wide : HERO.narrow) });
         stage.current = s;
-        await s.load(`${BASE}assets3d/robot_high.glb`);
+        await s.load(`${BASE}assets3d/coco.glb`);
         if (gone) return;
         size = new ResizeObserver(place);
         size.observe(host.current!);

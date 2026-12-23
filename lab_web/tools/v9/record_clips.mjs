@@ -67,7 +67,7 @@ async function stage({ base, run: { path, goal, ticks }, film: { size: [w, h], f
   document.body.append(canvas);
   const spec = await (await fetch(`${base}generated/arena/coco_depot_v1.json`)).json(), r = new GameRenderer(canvas, 'high', 'day');
   await r.loadWorld(describe(spec), null, spec.robot.radius);
-  await r.loadRobot(`${base}assets3d/robot_high.glb`);
+  await r.loadRobot(`${base}assets3d/coco.glb`);
   r.setPlan(path); r.setGoal(goal);
 
   // the model steps ten times a second: a smooth curve runs through every one of its poses

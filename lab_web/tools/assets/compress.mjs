@@ -7,7 +7,7 @@
  *   node tools/assets/compress.mjs SRC_DIR OUT_DIR      (from lab_web)
  *
  * SRC_DIR holds robot_src.glb and arena_src.glb (convert_robot.py, convert_world.py).
- * Writes OUT_DIR/robot_high.glb, robot_low.glb and arena.glb:
+ * Writes OUT_DIR/robot_high.glb, robot_low.glb, coco.glb (V9: COCO seen large and near; see robotNear) and arena.glb:
  *
  * - LEVELS OF DETAIL (README §5.4: about 20k triangles near the camera, well under 5k
  *   for phones and distant views). A level's triangle budget is shared by water-filling:
@@ -29,6 +29,7 @@ import { join } from 'node:path';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 export const LEVELS = { high: 20000, low: 4500 };
+export const NEAR_PART = 16000;
 const CREASE_COS = Math.cos((40 * Math.PI) / 180);
 
 export function parseGlb(buf) {
@@ -180,6 +181,63 @@ export function robotLevel(src, budget) {
   return { glb: writeCompressed(src.json, prims), triangles: triangles(prims), report };
 }
 
+/**
+ * The faces' directions round each point of `whole`, read at the corners of `indices` (which may be fewer): the faces
+ * within `degrees` of the corner's own face, each weighted by its angle at the point. A simplified tyre then shades like
+ * the full one, and a flat face stays flat however its triangles were cut.
+ */
+function smoothNormals(whole, indices, degrees) {
+  const P = whole.positions; const cos = Math.cos((degrees * Math.PI) / 180);
+  const to = (a, b) => [P[3 * b] - P[3 * a], P[3 * b + 1] - P[3 * a + 1], P[3 * b + 2] - P[3 * a + 2]];
+  const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const unit = (u) => { const l = Math.hypot(...u); return l ? u.map((x) => x / l) : null; };
+  const round = Array.from({ length: P.length / 3 }, () => []);
+  for (let t = 0; t < whole.indices.length; t += 3) {
+    const v = whole.indices.subarray(t, t + 3); const n = unit(cross(to(v[0], v[1]), to(v[0], v[2])));
+    for (let k = 0; n && k < 3; k += 1) {
+      const a = unit(to(v[k], v[(k + 1) % 3])); const b = unit(to(v[k], v[(k + 2) % 3]));
+      if (a && b) round[v[k]].push([n, Math.acos(Math.max(-1, Math.min(1, dot(a, b))))]);
+    }
+  }
+  const pos = []; const nor = []; const idx = new Uint32Array(indices.length); const seen = new Map();
+  for (let t = 0; t < indices.length; t += 3) {
+    const face = unit(cross(to(indices[t], indices[t + 1]), to(indices[t], indices[t + 2]))) ?? [0, 0, 1];
+    for (let k = 0; k < 3; k += 1) {
+      const v = indices[t + k]; const sum = [0, 0, 0];
+      for (const [n, w] of round[v]) if (dot(n, face) > cos) { sum[0] += n[0] * w; sum[1] += n[1] * w; sum[2] += n[2] * w; }
+      const n = unit(sum) ?? face; const key = `${v},${n.map((x) => Math.round(x * 100)).join()}`;
+      let at = seen.get(key);
+      if (at === undefined) { at = pos.length / 3; seen.set(key, at); pos.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]); nor.push(...n); }
+      idx[t + k] = at;
+    }
+  }
+  return { indices: idx, positions: new Float32Array(pos), normals: new Float32Array(nor) };
+}
+
+/**
+ * V9: COCO as its CAD drew it, for the screens that show it large and near. Parts that are the same file (the four wheels)
+ * are stored once, so a better wheel costs less than four poor ones (what each is part of is then its node's to say); a part
+ * of more than `most` triangles is simplified to that.
+ */
+export function robotNear(src, most = NEAR_PART) {
+  const json = structuredClone(src.json); const prims = []; const report = []; const kept = []; const at = [];
+  const raw = src.json.meshes.map((m) => ({ positions: accessorData(src, m.primitives[0].attributes.POSITION), indices: accessorData(src, m.primitives[0].indices) }));
+  const same = (a, b) => a.positions.length === b.positions.length && a.positions.every((x, i) => x === b.positions[i]) && a.indices.every((x, i) => x === b.indices[i]);
+  json.meshes.forEach((m, i) => {
+    const twin = raw.findIndex((r, k) => k < i && same(r, raw[i]));
+    if (twin >= 0) { at[i] = at[twin]; return; }
+    const whole = raw[i]; const n = whole.indices.length / 3;
+    const idx = n > most ? MeshoptSimplifier.simplify(whole.indices, whole.positions, 3, most * 3, 1.0, [])[0] : whole.indices;
+    at[i] = kept.length; kept.push(m);
+    prims.push(smoothNormals(whole, idx, n > most ? 50 : 40));
+    report.push({ mesh: m.name, source_tris: n, share: Math.min(n, most), tris: idx.length / 3 });
+  });
+  json.nodes.forEach((n) => { if (n.mesh !== undefined) { n.extras = json.meshes[n.mesh].extras; n.mesh = at[n.mesh]; } });
+  json.meshes = kept.map(({ extras, ...m }) => m);
+  return { glb: writeCompressed(json, prims), triangles: triangles(prims), drawn: json.nodes.reduce((n, x) => n + (x.mesh === undefined ? 0 : report[x.mesh].tris), 0), report };
+}
+
 /** The arena: no simplification (964 triangles of boxes and wedges), normals as converted. */
 export function arenaAsset(src) {
   const prims = src.json.meshes.map((m) => ({ positions: accessorData(src, m.primitives[0].attributes.POSITION),
@@ -198,6 +256,9 @@ export async function compressAll(srcDir, outDir) {
     writeFileSync(join(outDir, `robot_${level}.glb`), r.glb);
     summary.levels[level] = { file: `robot_${level}.glb`, bytes: r.glb.byteLength, triangles: r.triangles, budget, meshes: r.report };
   }
+  const near = robotNear(robot);
+  writeFileSync(join(outDir, 'coco.glb'), near.glb);
+  summary.levels.near = { file: 'coco.glb', bytes: near.glb.byteLength, triangles: near.triangles, drawn_triangles: near.drawn, budget: NEAR_PART, meshes: near.report };
   const a = arenaAsset(arena);
   writeFileSync(join(outDir, 'arena.glb'), a.glb);
   summary.arena = { file: 'arena.glb', bytes: a.glb.byteLength, triangles: a.triangles };
@@ -207,6 +268,6 @@ export async function compressAll(srcDir, outDir) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const s = await compressAll(process.argv[2], process.argv[3]);
   writeFileSync(join(process.argv[3], 'robot.json'), JSON.stringify(s.levels, null, 1) + '\n');
-  for (const [k, v] of Object.entries(s.levels)) console.log(`robot_${k}.glb: ${v.bytes} B, ${v.triangles} triangles (budget ${v.budget})`);
+  for (const v of Object.values(s.levels)) console.log(`${v.file}: ${v.bytes} B, ${v.triangles} triangles (budget ${v.budget})`);
   console.log(`arena.glb: ${s.arena.bytes} B, ${s.arena.triangles} triangles`);
 }

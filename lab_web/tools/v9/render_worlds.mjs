@@ -41,7 +41,7 @@ try {
       document.body.append(canvas);
       const spec = await (await fetch(`${base}generated/arena/${shot.spec}`)).json(), r = new GameRenderer(canvas, 'high', 'day'), deg = Math.PI / 180;
       await r.loadWorld(describe(spec), null, spec.robot.radius);
-      await r.loadRobot(`${base}assets3d/robot_high.glb`);
+      await r.loadRobot(`${base}assets3d/coco.glb`);
       const [x, y, z] = shot.from, { left, away, turned } = shot.coco, side = (shot.look + left) * deg, yaw = shot.look * deg, up = shot.up * deg;
       r.pose = [x + away * Math.cos(side), y + away * Math.sin(side), side + Math.PI + turned * deg];
       r.setActors(Object.entries(shot.actors).map(([id, [ax, ay, a]]) => [id, ax, ay, a * deg]));

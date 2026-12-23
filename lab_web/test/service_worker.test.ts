@@ -30,7 +30,7 @@ async function visited(root:string){
 }
 it('Home and Drive keep their pictures without a connection, and a recording is sent in the parts a browser asks for',async()=>{
  const shown=['home','drive'].filter(folder=>existsSync(new URL('public/'+folder,web))).flatMap(folder=>readdirSync(new URL('public/'+folder,web)).map(file=>`${folder}/${file}`));
- const pictures=[...shown.filter(path=>path.endsWith('.webp')),'generated/v9/search_race.json','generated/v9/search_race.bin.gz','assets3d/robot_high.glb'];
+ const pictures=[...shown.filter(path=>path.endsWith('.webp')),'generated/v9/search_race.json','generated/v9/search_race.bin.gz','assets3d/coco.glb'];
  const root=mkdtempSync(join(tmpdir(),'coco-offline-test-'));writeFileSync(join(root,'index.html'),'<html><head></head></html>');
  for(const path of [...pictures,'home/depot.mp4','home/gazebo.mp4']){mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),'bytes of '+path)}
  buildServiceWorker(root,TEMPLATE);const page=await visited(root);

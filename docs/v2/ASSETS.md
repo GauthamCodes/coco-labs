@@ -12,6 +12,7 @@ First scene now: desktop 567.8 kB (arena + high robot), phone 171.5 kB (arena + 
 | `arena.glb` | world | 27,640 | `36d5fe220794…` | 964 | always | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
 | `robot_high.glb` | robot | 540,152 | `71269a169d7e…` | 20,000 | desktop | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
 | `robot_low.glb` | robot | 143,892 | `ae764ad679cb…` | 4,412 | phone (coarse pointer) | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
+| `coco.glb` | robot | 400,648 | `5e6c8e29b78e…` | 21,246 | V9: Home and Drive | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
 
 ## Sources
 
@@ -52,12 +53,28 @@ First scene now: desktop 567.8 kB (arena + high robot), phone 171.5 kB (arena + 
 - `gazebo_models/meshes/wheel3.stl` — `2a0794d5ca01…`
 - `gazebo_models/meshes/wheel4.stl` — `2a0794d5ca01…`
 
+**`coco.glb`**
+
+- `gazebo_models/urdf/coco_robo2.xacro` — `914b418827d5…`
+- `lab_web/tools/assets/coco_robo2.urdf` — `1f3f38e8760c…`
+- `gazebo_models/meshes/base.stl` — `7129b1b85a4e…`
+- `gazebo_models/meshes/grip1.stl` — `ad2af4c6fad1…`
+- `gazebo_models/meshes/grip2.stl` — `ad2af4c6fad1…`
+- `gazebo_models/meshes/m_link1.stl` — `4bbdfb5b0c61…`
+- `gazebo_models/meshes/m_link2.stl` — `aac4ba7a810f…`
+- `gazebo_models/meshes/m_link3.stl` — `a5e596bb3709…`
+- `gazebo_models/meshes/wheel1.stl` — `2a0794d5ca01…`
+- `gazebo_models/meshes/wheel2.stl` — `2a0794d5ca01…`
+- `gazebo_models/meshes/wheel3.stl` — `2a0794d5ca01…`
+- `gazebo_models/meshes/wheel4.stl` — `2a0794d5ca01…`
+
 ## Levels of detail (the robot)
 
 | Level | Budget | Triangles | Per mesh: source → served |
 |---|---|---|---|
 | high | 20,000 | 20,000 | chassis_link:0 608→608, wheel1:0 87790→3582, wheel2:0 87790→3582, wheel3:0 87790→3582, wheel4:0 87790→3582, m_link1:0 1898→1898, m_link2:0 1806→1806, m_link3:0 548→548, grip1:0 304→304, grip2:0 304→304, lidar_link:0 96→96, lidar_link:1 96→96, camera_link:0 12→12 |
 | low | 4,500 | 4,412 | chassis_link:0 608→460, wheel1:0 87790→440, wheel2:0 87790→440, wheel3:0 87790→440, wheel4:0 87790→440, m_link1:0 1898→460, m_link2:0 1806→460, m_link3:0 548→460, grip1:0 304→304, grip2:0 304→304, lidar_link:0 96→96, lidar_link:1 96→96, camera_link:0 12→12 |
+| near | 16,000 | 21,246 | chassis_link:0 608→608, wheel1:0 87790→15878, m_link1:0 1898→1898, m_link2:0 1806→1806, m_link3:0 548→548, grip1:0 304→304, lidar_link:0 96→96, lidar_link:1 96→96, camera_link:0 12→12 |
 
 ## Fonts and icons
 
