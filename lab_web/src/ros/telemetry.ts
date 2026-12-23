@@ -78,6 +78,7 @@ export class SimClock {
   private realMs = 0;
   private runningSince: number | null = null;
   private samples: { real: number; sim: number }[] = [];
+  private whose: 'model' | 'live' = 'model';
   sim = 0;
   iterations = 0;
 
@@ -88,8 +89,13 @@ export class SimClock {
   /** Real time this run has played (s). */
   real(now: number): number { return (this.realMs + (this.runningSince !== null ? now - this.runningSince : 0)) / 1000; }
 
-  /** A tick was presented: the model's sim time and its tick count. */
-  tick(simTime: number, iterations: number, now: number) {
+  /**
+   * A tick was presented: its sim time, its tick count and whose clock that is. V9: a speed is measured on one clock only.
+   * Connecting to Gazebo jumps from the model's clock to Gazebo's (it read "218x real time" for a moment), and a restart begins again at zero.
+   */
+  tick(simTime: number, iterations: number, now: number, whose: 'model' | 'live' = 'model') {
+    if (whose !== this.whose || simTime < this.sim) this.samples = [];
+    this.whose = whose;
     this.sim = simTime;
     this.iterations = iterations;
     const real = this.real(now);

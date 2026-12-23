@@ -113,8 +113,8 @@ function EditorLevelRun() {
   const [level, setLevel] = useState<EditorLevel | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { levelFromHash(window.location.hash).then((l) => (l ? setLevel(l) : setError('no level in this link')), (e) => setError(String(e))); }, []);
-  if (error) return <main className="dr"><section className="dr-lost" role="alert" data-testid="r5-level-error"><h1>This world did not open</h1><p>Something is wrong with the link: {error}</p>
-    <nav><a className="cl-btn" href={`${BASE}?view=workbench&tab=editor`}>Open the world editor</a> <a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav></section></main>;
+  if (error) return <main className="dr"><section className="dr-lost" role="alert" data-testid="r5-level-error"><h1>This world did not open</h1><p>The link is incomplete, or it was changed. Copy all of it and try again. <small>{error.replace(/^\w*Error: /, '')}</small></p>
+    <nav><a className="cl-btn" href={`${BASE}?view=workbench&tab=editor`}>Open the world editor</a><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav></section></main>;
   if (!level) return <main className="dr"><section className="dr-lost"><p role="status">Opening your world</p></section></main>;
   return <GameRun game="free" world="depot" seed={1} mode="phone" race={false} planner="astar" custom={level} />;
 }

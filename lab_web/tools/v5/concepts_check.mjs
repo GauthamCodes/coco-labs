@@ -32,9 +32,11 @@ try {
         const start = performance.now();
         await page.goto(site, { waitUntil: 'domcontentloaded' });
         record.build = await page.locator('meta[name=coco-build]').getAttribute('content');
-        await page.getByTestId('intent-concepts').or(
-          page.getByRole('link', { name: 'Explore robotics concepts', exact: true })
-        ).first().click();
+        // V9: Home leads to Learn, and the playgrounds are one page further on. A phone has the header's links behind Menu
+        await page.getByTestId('site-header').waitFor();
+        if (await page.getByTestId('menu').isVisible()) await page.getByTestId('menu').click();
+        await page.getByRole('navigation').getByRole('link', { name: 'Learn', exact: true }).and(page.locator(':visible')).click();
+        await page.getByRole('link', { name: 'Explore concepts', exact: true }).click();
         await page.getByRole('link', { name: ({
           motion: /How do two wheels/, sensing: /What can a robot see/, planning: /How does a robot find/,
           localisation: /How does a robot know/,
@@ -62,7 +64,8 @@ try {
         if (measure) record.firstComparisonSeconds = +(0.001 * (performance.now() - start)).toFixed(3);
         record.firstComparison = await caption.innerText();
         assert.notEqual(record.firstComparison, before);
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+        // not innerWidth: on a phone it grows with a page that is too wide
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'wider than the screen');
         if (topic === 'planning') {
           await page.locator('summary', { hasText: 'Advanced' }).click();
           await page.getByLabel('Map tool').selectOption('goal');

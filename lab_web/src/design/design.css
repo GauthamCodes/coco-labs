@@ -103,6 +103,9 @@
 .cl-says a { display: inline-block; margin-top: 10px; }
 
 /* -- the footer -------------------------------------------------------------------------------------------------- */
+/* "New version ready": the reader decides when */
+:root[data-design='v9'] .update-notice { top: auto; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; width: fit-content; margin-inline: auto; transform: none; gap: 16px; padding: 8px 8px 8px 18px; border: 1px solid var(--quiet); border-radius: 0; background: var(--page); box-shadow: none; color: var(--ink); font: 500 var(--t16)/1.35 var(--sans); }
+:root[data-design='v9'] .update-notice button { min-height: 44px; padding: 0 16px; border: 1px solid var(--quiet); border-radius: var(--corner); background: none; color: inherit; font: inherit; }
 .cl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; margin-top: 96px; padding: 20px var(--edge) max(28px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); color: var(--quiet); }
 .cl-foot > a, .cl-foot > button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 400 var(--t16)/1 var(--sans); text-decoration: none; cursor: pointer; }
 .cl-foot > a:hover, .cl-foot > button:hover { color: var(--ink); text-decoration: underline; }

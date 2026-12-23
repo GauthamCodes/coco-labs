@@ -19,6 +19,7 @@ import { ModelLine } from '../shell/ModelLine';
 import { HelpButton } from '../shell/help';
 import type { PlayPlanner } from './planners';
 import { registerRunSaver } from '../offline/updates';
+import { UpdateNotice } from '../shell/UpdateNotice';
 import { pyReason } from '../arena/py_error';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -440,10 +441,13 @@ export function PlayGame(p: PlayProps) {
     const g = t.game;
     if (g?.objects && w?.game.objects) rr.setObjects(new Map(w.game.objects.map((o) => [o.id, o])), g.objects);
     if (g?.actors) rr.setActors(g.actors);
-    const last = t.plans.length ? t.plans[t.plans.length - 1] : null;
+    const navStatus = (x: GameTick | null) => x?.plans.at(-1)?.summary?.nav_status ?? null;
+    // V9: the gateway keeps reporting the last goal and its route; the route is drawn only while that goal is under way
+    const over = (x: GameTick | null) => ['succeeded', 'aborted', 'canceled'].includes(String(navStatus(x)));
+    if (isLive && over(t) && !over(before)) { rr.setPlan([]); setRoute([]); }
+    const last = t.plans.length && !(isLive && over(t)) ? t.plans[t.plans.length - 1] : null;
     if (last) { rr.setPlan([[t.pose[0], t.pose[1]], ...last.waypoints]); planGoal.current = last.goal; setRoute(last.waypoints); }
     // V9: say when there is no way to the goal: the model's planner found none, or Nav2 gave up on it
-    const navStatus = (x: GameTick | null) => x?.plans.at(-1)?.summary?.nav_status ?? null;
     if (last && last.status !== 'found') { say('COCO can’t find a way there.'); setAuto(false); rr.setPlan([]); setRoute([]); }
     else if (navStatus(t) === 'aborted' && navStatus(before) !== 'aborted' && isLive) { say('Nav2 gave up on that goal.'); setAuto(false); }
     // G2 rules 5: AUTO re-planned around an actor this tick (the model's own new route)
@@ -504,7 +508,7 @@ export function PlayGame(p: PlayProps) {
     const console = isLive ? liveRosout.current : rosout.current;
     if (console.feed({ tick: t.tick, t_world: t.t_world, source: t.source ?? 'idle', stopLatched, blocked: t.blocked, arrived: t.arrived, plans: t.plans, pose: t.pose, avoid: av ?? null },
       ranges, scan ?? null, { resolution: w?.resolution ?? 0.1 }).length) setLog([...console.lines]);
-    clock.current.tick(t.t_world, t.tick, performance.now());
+    clock.current.tick(t.t_world, t.tick, performance.now(), isLive ? 'live' : 'model');
     // G2.4 / G2.5: the frame (what the model produced this tick) and the topics it published
     const tele = (t.inputs ?? []).filter((x) => x.kind === 'teleop').pop() as { linear?: number; angular?: number } | undefined;
     const frame = { tick: t.tick, t: t.t_world, pose: t.pose, v: t.v, w: t.w, source: t.source ?? 'idle', tf: t.ros?.tf ?? null, ranges: ranges.slice(),
@@ -1103,7 +1107,7 @@ export function PlayGame(p: PlayProps) {
       {!started && <Loading name={worldName} message={says} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined}
         done={((modelReady ? LOAD_STAGES.length : loadIndex) + (sceneReady ? 1 : 0)) / (LOAD_STAGES.length + 1)}
         ready={readyToPlay && !startAsked()} stuck={slowStart || !!error} failed={!!error} onDrive={begin} onAgain={p.onRetry} />}
-      {started && <div className="dr-hud" inert={sheet || mapOpen} data-dock={panels || undefined} data-map={mapOpen || undefined}>
+      {started && <div className="dr-hud" inert={sheet || mapOpen} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
         <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
         <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
         <FloatJoystick cls="dr" enabled={!latched && !p.paused} hint={driven ? undefined : keys ? 'W A S D, or drag here' : 'Drag to drive'} onChange={steer} />
@@ -1116,10 +1120,11 @@ export function PlayGame(p: PlayProps) {
           {!liveOn && <button type="button" data-testid="r5-live-button" onClick={() => openPage(csWait ? 'waiting' : 'connect')}>Drive real ROS 2</button>}
         </Corner>
         <div className="dr-notes">
-          {error && <Note testId="dr-error" wide><p role="alert">The model stopped working: {error}</p><nav><button type="button" onClick={p.onRetry}>Start again</button></nav></Note>}
+          {error && <Note testId="dr-error" wide><p role="alert">The model stopped, so COCO cannot move. <small>{error}</small></p><nav><button type="button" onClick={p.onRetry}>Start again</button></nav></Note>}
           {recommend && <Note testId="g2-recommend" wide>
             <p role="status">This phone draws {recommend.fps.toFixed(0)} pictures a second with your settings. Simpler pictures run smoother.</p>
             <nav><button type="button" onClick={() => { const to = recommend.to; setRecommend(null); p.onRecommended?.(to); }}>Use them and start again</button><button type="button" onClick={() => setRecommend(null)}>Keep mine</button></nav></Note>}
+          <UpdateNotice drive />
           {csWait && !liveOn && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
           {cmp && <CompareNote c={cmp} onClose={() => { setCmp(null); modelPath.current = null; r.current?.setCompare(null, null); }} />}
           {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
@@ -1152,7 +1157,7 @@ export function PlayGame(p: PlayProps) {
       {glLost && <section className="dr-lost" data-testid="g1-gl-lost" role="alert">
         <h2>The picture stopped</h2>
         <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>
-        <nav><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load it again</button> <a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav>
+        <nav><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load it again</button><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav>
       </section>}
       {started && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
     </main>;

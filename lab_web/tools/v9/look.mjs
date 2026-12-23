@@ -5,10 +5,12 @@
  *
  *   node tools/v9/look.mjs SITE OUT_DIR [--pages home,learn] [--sizes desktop,landscape,portrait] [--full] [--jobs 4]
  *
- * One picture of each page at 1440 x 900, 915 x 412 and 412 x 915 (the emulated Nothing Phone (1)), and, from the page
- * itself: where the wordmark and header sit, each h1's size and left edge, the fonts, text sizes, colours and corner
- * radii in use, text that overlaps, text that is cut off, boxed controls that touch what is next to them, and anything
- * wider than the screen. The measurements find candidates; a person still looks at every picture.
+ * One picture of each page at 1440 x 900, 915 x 412 and 412 x 915 (the emulated Nothing Phone (1)), and one of each
+ * state worth seeing (`then`: a menu open, Pause, the map). Then it walks down the page a screen at a time, as a
+ * visitor does, and lists what it finds there: text that overlaps, text that is cut off, boxed controls that touch
+ * what is next to them, a second evidence label or main action, and anything wider than the screen. It says so if the
+ * header is not where Home has it. look.json also has each h1's size and left edge, and the fonts, sizes, colours and
+ * corners in use. The measurements find candidates; a person still looks at every picture.
  * --full takes the whole page instead of the first screen. G1_GPU=nvidia|intel draws on the laptop's GPU (g1/gpu.mjs).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -17,20 +19,27 @@ import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 
-const PLAY = '[data-testid="g1-play"]:not([disabled])';
-/** name -> query; `ready` is waited for, `steps` runs before the picture. */
+const press = (id) => (p) => p.getByTestId(id).click();
+const GAME = '?view=play&game=free&world=depot&seed=1';
+/** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
 export const PAGES = {
-  home: { q: '', wait: 2500 },
+  home: { q: '', ready: '[data-testid=title][data-ready=true]', wait: 2500, then: {
+    label: press('evidence-badge'),
+    menu: async (p) => { if (!await p.getByTestId('menu').isVisible()) return false; await p.getByTestId('menu').click(); } } },
   drive: { q: '?view=play', wait: 1500 },
-  loading: { q: '?view=play&game=free&world=depot&seed=1', wait: 2500, game: true },
-  game: { q: '?view=play&game=free&world=depot&seed=1', game: true, wait: 500, steps: async (p) => {
-    await p.waitForSelector(PLAY, { timeout: 120000 });
-    // until V9.1 the upright phone's "Rotate your phone" sheet covers PLAY: its own button is the way in
-    const upright = p.locator('[data-testid="g1-rotate-portrait"]');
-    await (await upright.isVisible() ? upright : p.locator(PLAY)).click(); await p.waitForTimeout(1200);
-    await p.keyboard.down('KeyW'); await p.waitForTimeout(1800); await p.keyboard.up('KeyW'); await p.waitForTimeout(900); } },
+  loading: { q: GAME, wait: 600, game: true },
+  game: { q: GAME, game: true, wait: 900, steps: async (p) => {
+    await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1200);
+    await p.keyboard.down('KeyW'); await p.waitForTimeout(1800); await p.keyboard.up('KeyW'); }, then: {
+    stopped: press('hud-stop'),
+    pause: press('g1-pause'),
+    connect: press('r5-menu-live'),
+    data: async (p) => { await p.getByRole('button', { name: 'Back', exact: true }).click(); await p.getByTestId('g2-panels-button').click(); },
+    map: async (p) => { await p.getByRole('button', { name: 'Close the ROS 2 data' }).click(); await p.getByTestId('minimap').click(); } } },
   learn: { q: '?view=learn' },
-  lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500 },
+  lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500, then: {   // the rest of the page opens with the answer
+    answered: (p) => p.getByRole('radio', { name: /^Neither/ }).click(),
+    tried: async (p) => { await p.getByTestId('check').click(); await p.getByTestId('check-result').waitFor({ timeout: 90000 }); } } },
   concepts: { q: '?view=concepts' },
   concept: { q: '?view=concepts&topic=planning', wait: 3000 },
   algorithms: { q: '?view=algorithms' },
@@ -54,80 +63,167 @@ export const SIZES = {
   portrait: nothingPhone1(false),
 };
 
-/** Runs in the page. Every list is short: enough to find the place, not a dump. */
+/** Runs in the page, for the part of it that is on the screen. Every list is short: enough to find the place, not a dump. */
 export function measure() {
-  const see = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-  const W = document.documentElement.clientWidth;
-  const label = (el) => (el.innerText || el.getAttribute('aria-label') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 48);
+  const W = document.documentElement.clientWidth, H = innerHeight;
+  const gone = new Set([...document.querySelectorAll('body *')].filter((e) => !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))), see = (el) => !gone.has(el);
+  const label = (el) => (el.innerText || (el.ownerSVGElement && el.textContent) || el.getAttribute('aria-label') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 48);
+  const rect = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: +b.left.toFixed(1), y: +b.top.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; };
   const count = (m, k) => { m[k] = (m[k] ?? 0) + 1; };
-  const fonts = {}, sizes = {}, ink = {}, radii = {}, fills = {}, texts = [], cut = [];
+  // while measuring, a point finds everything that is drawn there: also what lets a finger through, or waits behind a dialog
+  const all = new CSSStyleSheet(); all.replaceSync('* { pointer-events: auto !important }');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, all];
+  const inert = [...document.querySelectorAll('[inert]')]; for (const el of inert) el.inert = false;
+  const solid = (el) => { const s = getComputedStyle(el), c = s.backgroundColor.match(/[\d.]+/g) ?? [0, 0, 0, 0]; return s.backgroundImage !== 'none' || Number(c[3] ?? 1) > 0.9; };
+  /** Can `el` be seen at this point (if `without` were not there)? Not when something solid lies over it, such as a dialog. */
+  const seenAt = (x, y, el, without) => {
+    for (const e of document.elementsFromPoint(x, y)) {
+      if (gone.has(e) || without?.contains(e)) continue;
+      if (el.contains(e)) return true;
+      if (solid(e)) return false;
+    }
+    return false;
+  };
+  /** Is any of it in view? */
+  const inView = (el, boxes) => boxes.some((b) => [0.1, 0.5, 0.9].some((x) => [0.1, 0.5, 0.9].some((y) => seenAt(b.l + x * (b.r - b.l), b.t + y * (b.b - b.t), el))));
+  const bothSeen = (x, y, a, b) => (a.contains(b) || b.contains(a) ? seenAt(x, y, a) && seenAt(x, y, b) : seenAt(x, y, a, b) && seenAt(x, y, b, a));
+  /** the middle of what two boxes share, if that is on the screen */
+  const shared = (a, b) => { const l = Math.max(a.l, b.l), r = Math.min(a.r, b.r), t = Math.max(a.t, b.t), d = Math.min(a.b, b.b), x = (l + r) / 2, y = (t + d) / 2;
+    return r - l > 2 && d - t > 2 && x >= 0 && x < W && y >= 0 && y < H ? [x, y] : null; };
+
+  /** the ancestors that hide what sticks out of them */
+  const clippers = (el) => { const list = []; for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowX !== 'visible') list.push(a); if (s.position === 'fixed') break; } return list; };
+
+  const fonts = {}, sizes = {}, ink = {}, radii = {}, fills = {}, texts = [], cut = [], strange = [];
+  // the design's typefaces and its smallest text (src/design/design.css)
+  const design = getComputedStyle(document.documentElement), families = ['--sans', '--sign', '--mono'].map((n) => design.getPropertyValue(n).split(',')[0].replaceAll(/["']/g, '').trim()), smallest = parseFloat(design.getPropertyValue('--t14')) || 14;
+  const scrolls = document.documentElement.scrollHeight > H + 1;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const el = n.parentElement;
-    if (!n.data.trim() || !el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE', 'OPTION'].includes(el.tagName) || !see(el)) continue;
+    const el = n.parentElement, says = n.data.trim().replace(/\s+/g, ' ').slice(0, 48);
+    if (!says || !el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE', 'OPTION'].includes(el.tagName) || !see(el)) continue;
     const r = document.createRange(); r.selectNodeContents(n);
-    const boxes = [...r.getClientRects()].filter((b) => b.width > 1 && b.height > 1);
-    if (!boxes.length) continue;
-    // what the ancestors leave visible of it
-    let clip = { l: -1e6, t: -1e6, r: 1e6, b: 1e6 }, hiddenBy = null;
-    for (let a = el; a && a !== document.body; a = a.parentElement) {
+    let seen = [...r.getClientRects()].filter((b) => b.width > 1 && b.height > 1).map((b) => ({ l: b.left, t: b.top, r: b.right, b: b.bottom })), hiddenBy = null;
+    // what each ancestor leaves of it, from the inside out: what a list has scrolled away is not cut again by its frame
+    for (let a = el; a && a !== document.body && seen.length; a = a.parentElement) {
       const s = getComputedStyle(a);
-      if (s.overflowX === 'visible' && s.overflowY === 'visible') { if (s.position === 'fixed') break; continue; }
-      const b = a.getBoundingClientRect();
-      const c = { l: Math.max(clip.l, b.left), t: Math.max(clip.t, b.top), r: Math.min(clip.r, b.right), b: Math.min(clip.b, b.bottom) };
-      if (boxes.some((x) => x.right > b.right + 2 || x.left < b.left - 2)) hiddenBy ??= (s.overflowX === 'hidden' || s.overflowX === 'clip' ? 'hidden' : 'scrolls');
-      clip = c; if (s.position === 'fixed') break;
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        const c = a.getBoundingClientRect(), hides = /hidden|clip/;
+        if (seen.some((x) => x.r > c.right + 2 || x.l < c.left - 2)) hiddenBy ??= hides.test(s.overflowX) ? 'hidden' : 'scrolls sideways';
+        // a line cut through its height
+        if (hides.test(s.overflowY) && seen.some((x) => { const k = (x.b - x.t) * 0.25; return (x.b > c.bottom + k && x.t < c.bottom - k) || (x.t < c.top - k && x.b > c.top + k); })) hiddenBy ??= 'half hidden';
+        seen = seen.map((x) => ({ l: Math.max(x.l, c.left), t: Math.max(x.t, c.top), r: Math.min(x.r, c.right), b: Math.min(x.b, c.bottom) })).filter((x) => x.r - x.l > 2 && x.b - x.t > 2);
+      }
+      if (s.position === 'fixed') break;
     }
-    const seen = boxes.map((b) => ({ l: Math.max(b.left, clip.l), t: Math.max(b.top, clip.t), r: Math.min(b.right, clip.r), b: Math.min(b.bottom, clip.b) }))
-      .filter((b) => b.r - b.l > 2 && b.b - b.t > 2);
     if (!seen.length) continue;
-    const s = getComputedStyle(el);
-    count(fonts, s.fontFamily.split(',')[0].replaceAll('"', '').trim()); count(sizes, String(+parseFloat(s.fontSize).toFixed(1))); count(ink, s.color);
-    if (hiddenBy) cut.push(`${hiddenBy}: ${n.data.trim().slice(0, 48)}`);
-    else if (seen.some((b) => b.r > W + 1 || b.l < -1)) cut.push(`off screen: ${n.data.trim().slice(0, 48)}`);
-    texts.push({ n, el, seen });
+    const s = getComputedStyle(el), family = s.fontFamily.split(',')[0].replaceAll('"', '').trim();
+    const drawn = el.ownerSVGElement ? el.getScreenCTM() : null, size = +(parseFloat(s.fontSize) * (drawn ? Math.hypot(drawn.a, drawn.b) : 1)).toFixed(1);   // a drawing that is scaled takes its words with it
+    count(fonts, family); count(sizes, String(size)); count(ink, s.color);
+    const here = seen.filter((b) => b.b > 0 && b.t < H);   // on this screen
+    if (!here.length) continue;
+    const shows = inView(el, here);   // not when a dialog lies over it
+    if (!shows) { /* nothing to say about it */ } else if (hiddenBy) cut.push(`${hiddenBy}: ${says}`);
+    else if (here.some((b) => b.r > W + 1 || b.l < -1)) cut.push(`off the side: ${says}`);
+    else if (!scrolls && here.some((b) => b.b > H + 2 || b.t < -2)) cut.push(`off the ${here.some((b) => b.b > H + 2) ? 'bottom' : 'top'}: ${says}`);
+    if (shows && (size < smallest - 0.05 || !families.includes(family))) strange.push(`${family} at ${size} px: ${says}`);
+    texts.push({ n, el, says, here, shows });
   }
-  const top = (x, y, ...els) => { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true;
-    const e = document.elementFromPoint(x, y); return !!e && els.some((q) => q.contains(e) || e.contains(q)); };
-  const overlap = [];
-  const inner = (b) => { const h = b.b - b.t; return { l: b.l + 1, r: b.r - 1, t: b.t + h * 0.22, b: b.b - h * 0.22 }; };
-  const flat = texts.flatMap((t) => t.seen.map((b) => ({ ...t, b: inner(b) }))).sort((a, b) => a.b.t - b.b.t);
+
+  const overlap = [], touching = [];
+  // a line's letters fill the middle of its box
+  const flat = texts.flatMap((t) => t.here.map((b) => { const h = (b.b - b.t) * 0.22; return { ...t, b: { l: b.l + 1, r: b.r - 1, t: b.t + h, b: b.b - h } }; })).sort((a, b) => a.b.t - b.b.t);
   for (let i = 0; i < flat.length; i++) for (let j = i + 1; j < flat.length && flat[j].b.t < flat[i].b.b; j++) {
-    const a = flat[i], c = flat[j]; if (a.n === c.n) continue;
-    const w = Math.min(a.b.r, c.b.r) - Math.max(a.b.l, c.b.l), h = Math.min(a.b.b, c.b.b) - Math.max(a.b.t, c.b.t);
-    if (w > 2 && h > 2 && top(Math.max(a.b.l, c.b.l) + w / 2, Math.max(a.b.t, c.b.t) + h / 2, a.el, c.el)) overlap.push(`"${a.n.data.trim().slice(0, 36)}" over "${c.n.data.trim().slice(0, 36)}"`);
+    const a = flat[i], c = flat[j], at = a.n === c.n ? null : shared(a.b, c.b);
+    if (at && bothSeen(...at, a.el, c.el)) overlap.push(`"${a.says.slice(0, 36)}" and "${c.says.slice(0, 36)}"`);
+  }
+  // in a drawing, a shape that is drawn later hides the words under it
+  for (const t of flat) {
+    const svg = t.el.closest('svg'), at = (x, y) => document.elementsFromPoint(t.b.l + x * (t.b.r - t.b.l), t.b.t + y * (t.b.b - t.b.t)).find((e) => e !== svg && svg.contains(e));
+    const over = svg && [0.1, 0.5, 0.9].flatMap((x) => [0.1, 0.5, 0.9].map((y) => at(x, y))).find((e) => e && t.el !== e && t.el.compareDocumentPosition(e) & 4 && !e.contains(t.el) && getComputedStyle(e).fill !== 'none');
+    if (over) overlap.push(`"${t.says.slice(0, 36)}" is under "${label(over.closest('g') ?? over)}"`);
   }
   const boxed = (el) => { const s = getComputedStyle(el); return parseFloat(s.borderTopWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(el.parentElement).backgroundColor); };
+  const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
   const controls = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button]')].filter((e) => see(e) && e.getBoundingClientRect().width > 1);
-  const touching = [];
-  for (const c of controls.filter(boxed)) {
-    const b = c.getBoundingClientRect();
-    for (const t of flat) { if (c.contains(t.el)) continue;
-      const w = Math.min(b.right, t.b.r) - Math.max(b.left, t.b.l), h = Math.min(b.bottom, t.b.b) - Math.max(b.top, t.b.t);
-      if (w > 2 && h > 2 && top(Math.max(b.left, t.b.l) + w / 2, Math.max(b.top, t.b.t) + h / 2, c, t.el)) overlap.push(`control "${label(c)}" over "${t.n.data.trim().slice(0, 36)}"`); }
-    for (const d of controls) { if (d === c || c.contains(d) || d.contains(c) || !boxed(d) || c.compareDocumentPosition(d) & 2) continue;
-      const e = d.getBoundingClientRect(), w = Math.min(b.right, e.right) - Math.max(b.left, e.left), h = Math.min(b.bottom, e.bottom) - Math.max(b.top, e.top);
-      if ((w > 4 && h > -4) || (h > 4 && w > -4)) touching.push(`"${label(c)}" and "${label(d)}" are ${Math.round(Math.max(-w, -h, 0) * 10) / 10} px apart`); }
+  const shown = controls.map((el) => ({ el, b: box(el), at: shared(box(el), box(el)) })).filter((c) => c.at && seenAt(...c.at, c.el));
+  // the squares of a board are meant to touch
+  const board = (c, d) => c.el.parentElement === d.el.parentElement && c.el.parentElement.children.length > 12 && Math.abs(c.b.r - c.b.l - d.b.r + d.b.l) < 1 && Math.abs(c.b.b - c.b.t - d.b.b + d.b.t) < 1;
+  for (const c of shown.filter((x) => boxed(x.el))) {
+    for (const t of flat) { const at = c.el.contains(t.el) ? null : shared(c.b, t.b);
+      if (at && bothSeen(...at, c.el, t.el)) overlap.push(`the control "${label(c.el)}" and "${t.says.slice(0, 36)}"`); }
+    for (const d of shown) { if (d === c || c.el.contains(d.el) || d.el.contains(c.el) || !boxed(d.el) || c.el.compareDocumentPosition(d.el) & 2 || board(c, d)) continue;
+      const w = Math.min(c.b.r, d.b.r) - Math.max(c.b.l, d.b.l), h = Math.min(c.b.b, d.b.b) - Math.max(c.b.t, d.b.t);
+      if ((w > 4 && h > -4) || (h > 4 && w > -4)) touching.push(`"${label(c.el)}" and "${label(d.el)}" are ${Math.round(Math.max(-w, -h, 0) * 10) / 10} px apart`); }
   }
-  let boxes = 0;
+
+  let boxes = 0; const off = [];
+  const edged = (s) => ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(s[`border${side}Width`]) > 0 && !/, 0\)$/.test(s[`border${side}Color`]));
   for (const el of document.body.querySelectorAll('*')) { if (!see(el)) continue; const s = getComputedStyle(el), b = el.getBoundingClientRect(); if (b.width < 4 || b.height < 4) continue;
+    // a frame, a picture or a filled box that leaves the screen at one side; the outermost one says where to look
+    if ((b.left < -1) !== (b.right > W + 1) && b.right > 1 && b.left < W - 1 && b.bottom > 0 && b.top < H && (edged(s) || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || ['IMG', 'VIDEO', 'CANVAS', 'svg'].includes(el.tagName))
+      && !off.some((o) => o.contains(el)) && !clippers(el).some((c) => { const k = c.getBoundingClientRect(); return k.left >= -1 && k.right <= W + 1; })) { off.push(el); cut.push(`a box off the side by ${Math.round(Math.max(-b.left, b.right - W))} px: ${label(el)}`); }
     if (s.borderTopLeftRadius !== '0px') count(radii, s.borderTopLeftRadius);
     if (s.backgroundColor !== 'rgba(0, 0, 0, 0)') count(fills, s.backgroundColor);
     if (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderBottomWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 && b.width > 90 && b.height > 60) boxes++; }
-  const rect = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: +b.left.toFixed(1), y: +b.top.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; };
-  const words = texts.map((t) => t.n.data).join(' ');
-  return {
-    title: document.title,
+
+  const orange = design.getPropertyValue('--orange').trim(), probe = Object.assign(document.createElement('i'), { style: `color:${orange}` });
+  document.body.append(probe); const filled = orange && getComputedStyle(probe).color; probe.remove();
+  const labels = shown.map((c) => c.el).filter((e) => e.dataset.testid === 'evidence-badge'), head = [...document.querySelectorAll('[data-testid=site-header],[data-testid=mode-head],header')].find(see);
+  const words = texts.map((t) => t.says).join(' ');
+  const found = {
+    title: document.title, design: document.documentElement.dataset.design ?? 'old',
     wordmark: rect([...document.querySelectorAll('header a, header .brand, [data-testid=wordmark]')].find((e) => see(e) && /^coco lab$/i.test(e.textContent.trim()))),
-    header: rect([...document.querySelectorAll('[data-testid=site-header],[data-testid=mode-head],header')].find(see)),
-    h1: [...document.querySelectorAll('h1')].filter(see).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
+    header: rect(head),
+    // what is in the header and where, but not the label, whose words change with the page
+    header_items: head?.dataset.testid === 'site-header' ? [...head.querySelectorAll('a, button')].filter((e) => see(e) && !labels.includes(e) && !e.closest('.cl-says, #cl-menu')).map((e) => ({ text: label(e), ...rect(e) })) : null,
+    h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
-    model_said: (words.match(/\bMODEL\b/g) ?? []).length, browser_model_said: (words.match(/browser model/gi) ?? []).length,
+    labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
+    main_actions: shown.filter((c) => filled && getComputedStyle(c.el).backgroundColor === filled).map((c) => label(c.el)),
+    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]); }).length,
+    strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,
     small_targets: controls.filter((c) => { const b = c.getBoundingClientRect(); return (b.width < 24 || b.height < 24) && getComputedStyle(c).display !== 'inline'; }).map(label).slice(0, 12),
     overlap: [...new Set(overlap)].slice(0, 20), touching: [...new Set(touching)].slice(0, 20), cut: [...new Set(cut)].slice(0, 20),
   };
+  document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== all);
+  for (const el of inert) el.inert = true;
+  return found;
+}
+
+/** Measure the page a screen at a time, from the top to its end: what is only drawn when it comes near is there too. */
+async function walkDown(p) {
+  const top = await p.evaluate(measure);
+  const { page_height, screen } = await p.evaluate(() => ({ page_height: document.documentElement.scrollHeight, screen: innerHeight }));
+  for (let y = screen * 0.8; y < page_height - screen * 0.2; y += screen * 0.8) {
+    await p.evaluate((to) => window.scrollTo(0, to), y); await p.waitForTimeout(350);
+    const m = await p.evaluate(measure);
+    for (const list of ['overlap', 'touching', 'cut', 'evidence_words', 'strange_text']) top[list] = [...new Set([...top[list], ...m[list]])];
+    if (m.main_actions.length > top.main_actions.length) top.main_actions = m.main_actions;
+    top.wider_than_screen = Math.max(top.wider_than_screen, m.wider_than_screen);
+  }
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(350);
+  return top;
+}
+
+/** What a person should look at first, in words. */
+function findings(m, home) {
+  const found = [...m.overlap.map((x) => `overlap: ${x}`), ...m.cut.map((x) => `cut: ${x}`), ...m.touching.map((x) => `touching: ${x}`), ...m.errors.map((x) => `page error: ${x}`)];
+  if (m.wider_than_screen > 0) found.push(`the page is ${m.wider_than_screen} px wider than the screen`);
+  if (m.design !== 'v9') return found;
+  if (!m.labels.length && m.views) found.push('a view of COCO, and no evidence label that can be seen with it');
+  if (m.labels.length > 1) found.push(`${m.labels.length} evidence labels: ${m.labels.join(', ')}`);
+  if (m.evidence_words.length) found.push(`an evidence word outside the label: ${m.evidence_words.join(' · ')}`);
+  const kinds = Map.groupBy(m.strange_text, (x) => x.split(' px: ')[0]);
+  for (const [kind, list] of kinds) found.push(`another typeface, or under 14 px: ${kind} px, ${list.length} times, such as "${list[0].split(' px: ')[1]}"`);
+  if (m.main_actions.length > 1) found.push(`${m.main_actions.length} main actions at once: ${m.main_actions.join(', ')}`);
+  if (home?.header_items && m.header_items) {
+    const was = [home.header, ...home.header_items].map((x) => JSON.stringify(x)), moved = [m.header, ...m.header_items].filter((x) => !was.includes(JSON.stringify(x)));
+    if (moved.length || m.header_items.length !== home.header_items.length) found.push(`the header is not as Home has it: ${JSON.stringify(moved)}`);
+  }
+  return found;
 }
 
 async function main() {
@@ -139,7 +235,7 @@ async function main() {
   const report = { schema: 'coco.v9.look', site, taken_utc: new Date().toISOString(), phone: 'emulated Nothing Phone (1)', pages: {} };
   const work = pages.flatMap((name) => sizes.map((size) => ({ name, size }))).sort((a, b) => !!PAGES[a.name].game - !!PAGES[b.name].game);
   const one = async ({ name, size }) => {
-    const page = PAGES[name], errors = [];
+    const page = PAGES[name], errors = []; let at = name;
     const context = await browser.newContext(SIZES[size]);
     await context.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
     const p = await context.newPage();
@@ -149,10 +245,19 @@ async function main() {
       await p.waitForSelector(page.ready ?? 'main, h1, canvas', { timeout: 60000 });
       await page.steps?.(p, size);
       await p.waitForTimeout(page.wait ?? 1200);
-      const m = await p.evaluate(measure);
-      await p.screenshot({ path: join(out, `${name}-${size}.jpg`), type: 'jpeg', quality: 78, fullPage: rest.includes('--full') && !page.game, timeout: 60000 });
-      (report.pages[name] ??= {})[size] = { ...m, errors };
-    } catch (e) { (report.pages[name] ??= {})[size] = { failed: String(e).split('\n')[0], errors }; }
+      const take = async (as) => {
+        await p.mouse.move(1, 1); await p.waitForTimeout(150);   // a button under the pointer has another colour
+        const m = await walkDown(p);
+        await p.screenshot({ path: join(out, `${as}-${size}.jpg`), type: 'jpeg', quality: 78, fullPage: rest.includes('--full') && !page.game, timeout: 60000 });
+        (report.pages[as] ??= {})[size] = { ...m, errors: errors.splice(0) };
+      };
+      await take(name);
+      for (const [state, go] of Object.entries(page.then ?? {})) {
+        at = `${name}-${state}`;
+        if (await go(p) === false) continue;   // not at this size
+        await p.waitForTimeout(700); await take(at);
+      }
+    } catch (e) { (report.pages[at] ??= {})[size] = { failed: String(e).split('\n')[0], errors }; }
     await context.close();
   };
   const light = work.filter((w) => !PAGES[w.name].game), heavy = work.filter((w) => PAGES[w.name].game);
@@ -160,10 +265,12 @@ async function main() {
   await Promise.all(Array.from({ length: Number(opt('--jobs', '4')) }, () => lane(light)));
   await Promise.all(Array.from({ length: Number(opt('--game-jobs', '2')) }, () => lane(heavy)));
   await browser.close();
-  writeFileSync(join(out, 'look.json'), JSON.stringify(report, null, 1) + '\n');
   for (const [name, bySize] of Object.entries(report.pages)) for (const [size, m] of Object.entries(bySize)) {
     if (m.failed) { console.log(`${name} ${size}: FAILED ${m.failed}`); continue; }
-    console.log(`${name.padEnd(11)}${size.padEnd(10)} mark x ${m.wordmark?.x ?? '-'}  header ${m.header ? `${m.header.h} px` : '-'}  h1 ${m.h1.map((h) => `${h.size}@${h.x}`).join(' ') || '-'}  MODEL ${m.model_said}  overlap ${m.overlap.length} touch ${m.touching.length} cut ${m.cut.length} wide ${m.wider_than_screen}${m.errors.length ? '  ERRORS ' + m.errors.length : ''}`);
+    m.findings = findings(m, PAGES[name] && report.pages.home?.[size]);   // not its states: an open menu's button says Close
+    console.log(`${name.padEnd(13)}${size.padEnd(10)} mark x ${m.wordmark?.x ?? '-'}  header ${m.header ? `${m.header.h} px` : '-'}  h1 ${m.h1.map((h) => `${h.size}@${h.x}`).join(' ') || '-'}  label ${m.labels.length}  main ${m.main_actions.length}  findings ${m.findings.length}`);
+    for (const f of m.findings) console.log(`    ${f}`);
   }
+  writeFileSync(join(out, 'look.json'), JSON.stringify(report, null, 1) + '\n');
 }
 if (process.argv[1]?.endsWith('look.mjs')) await main();

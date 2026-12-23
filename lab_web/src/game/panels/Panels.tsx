@@ -13,7 +13,7 @@
  * Every panel is MODEL (the browser model's messages); each has a "?" (learn.ts).
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { DISPLAYS, type DisplayId, type Displays } from '../../ros/displays';
 import type { Frame, Recorder, TopicStats } from '../../ros/recorder';
 import { laserScan, occupancyGrid, odometry, path, twistStamped, type RosGraph, type RosInfo } from '../../ros/shapes';
@@ -86,6 +86,9 @@ const NODE_POS: Record<string, [number, number]> = {
 };
 const boxW = (n: string) => Math.max(96, n.length * 8.2 + 16);
 
+/** long ROS names break after "_" or "/", never inside a word */
+const Name = ({ children }: { children: string }) => <>{children.split(/(?<=[_/])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</>;
+
 /** R5.2: the real ROS 2 graph, as foxglove_bridge's connection graph reports it (node names per topic) */
 export function LiveGraphPanel({ graph }: { graph: LiveGraph | null }) {
   if (!graph) return <p className="g2-learn" data-testid="r5-live-graph">Waiting for the bridge's connection graph…</p>;
@@ -97,9 +100,9 @@ export function LiveGraphPanel({ graph }: { graph: LiveGraph | null }) {
     <table className="g2-rates">
       <thead><tr><th>topic</th><th>published by</th><th>subscribed by</th></tr></thead>
       <tbody>{topics.map((t) => <tr key={t} data-testid={`r5-live-topic-${t}`}>
-        <td><code>{t}</code></td>
-        <td>{(graph.publishers.get(t) ?? []).join(', ') || '—'}</td>
-        <td>{(graph.subscribers.get(t) ?? []).join(', ') || '—'}</td>
+        <td><code><Name>{t}</Name></code></td>
+        <td><Name>{(graph.publishers.get(t) ?? []).join(', ') || '—'}</Name></td>
+        <td><Name>{(graph.subscribers.get(t) ?? []).join(', ') || '—'}</Name></td>
       </tr>)}</tbody>
     </table>
   </div>;

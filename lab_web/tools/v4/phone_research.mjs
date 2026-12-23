@@ -15,7 +15,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(site);
-  await page.getByTestId('intent-research').click();
+  await page.getByTestId('home-research').click();
   const quick = page.getByRole('button', { name: 'Quick · 20 runs' });
   assert.equal(await quick.getAttribute('aria-pressed'), 'true');
   await page.getByRole('button', { name: 'Recorded benchmark · 200 runs' }).click();

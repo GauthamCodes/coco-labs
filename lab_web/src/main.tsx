@@ -36,7 +36,7 @@ const render = (node: ReactNode, footer = true, v9: V9Screen | null = null) => {
     <AccessibleEntry />
     {v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence="MODEL" />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}>{node}{footer && (v9 ? <SiteFooter /> : <AppFooter />)}</StageBoundary></Fragment>
-    <GlobalSettings /><GlobalHelp /><UpdateNotice />
+    <GlobalSettings /><GlobalHelp />{v9 !== 'drive' && <UpdateNotice />}
   </StrictMode>);
 };
 let generation = 0;

@@ -1,6 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 // node tools/v5/learn_preview_check.mjs SITE
+// Learn on a slow connection: while course.json is on its way, the first lesson is there from top to bottom (V9), and in
+// the next one the question can be answered (V5). The rest waits, says so, and keeps the answer.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -20,6 +22,11 @@ try {
   try {
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra&intent=learn');
     await page.getByRole('radio', { name: /Neither/i }).click();
+    assert.match(await page.getByTestId('verdict').innerText(), /Yes/);
+    for (const step of ['observe', 'explain', 'try', 'ros2']) await page.locator(`[data-testid=lesson-step][data-step=${step}]`).waitFor();
+    await page.getByTestId('next').click();
+    await page.getByRole('heading', { name: 'Write A*\'s heuristic' }).waitFor();
+    await page.getByRole('radio', { name: 'Dijkstra\'s algorithm' }).click();
     const verdict = await page.getByTestId('verdict').innerText();
     assert.match(verdict, /Yes/);
     await page.getByTestId('next').click();
@@ -31,7 +38,7 @@ try {
     await page.getByRole('link', { name: 'Glossary' }).click();
     await page.getByTestId('glossary').waitFor();
     assert.deepEqual(errors, []);
-    console.log('The prediction works before the course download. The full lesson and glossary work after it.');
+    console.log('The first lesson and the next one\'s question work before the course download. The rest and the glossary work after it.');
   } finally {
     allowCourse();
   }

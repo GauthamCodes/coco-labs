@@ -41,7 +41,8 @@ const RULES: [property: RegExp, may: RegExp][] = [
   [/^font-family$/, /^(inherit|var\(--(sans|sign|mono)\))$/],
   [/^font-size$/, /^(inherit|var\(--(t\d\d|title)\))$/],
   [/^font-weight$/, RegExp(`^(inherit|${weights('--sans')})$`)],
-  [/^border.*-radius$/, /^(0|var\(--corner\))$/],
+  [/^border-.+-radius$/, /^(0|var\(--corner\))$/],
+  [/^border-radius$/, /^(0|50%|var\(--corner\))$/],   // 50%: a circle is a shape, such as an answer's ring
   // no glow: a shadow may only draw a hard line. No gradients: the one allowed is a slider's done part, two flat colours
   [/-shadow$/, /^(none|(inset )?-?\d+(px)? -?\d+(px)?( 0( \d+px)?)? (transparent|var\([^)]+\)))$/],
   [/^background(-image)?$/, /^(?!.*gradient\()|^linear-gradient\(to right, var\([^)]+\) var\(--done, 0%\), var\([^)]+\) var\(--done, 0%\)\)$/],
@@ -132,7 +133,7 @@ describe('V9 design: no page has a font, size, colour or corner of its own', () 
       'color: #fff', 'color: white', 'border: 1px solid grey', 'background: rgb(0 0 0 / .5)', 'fill: hsl(20 80% 50%)', 'color: var(--panel2)', 'color: var(--compute-path)', 'border-radius: 12px', 'border-top-left-radius: 50%',
       'box-shadow: 0 0 12px var(--orange)', 'box-shadow: 0 2px 8px 0 var(--ink)', 'background: linear-gradient(to right, var(--orange), var(--page))'];
     const fine = ['font: 600 var(--t18)/1.1 var(--sans)', 'font: inherit', 'font-size: var(--t14) !important', 'color: var(--quiet)', 'color: #14191d', 'background: rgb(20 25 29 / .08)', 'border: 1px solid var(--rule)', 'border: 0',
-      'border-radius: var(--corner)', 'box-shadow: inset 0 -3px var(--ink)', 'box-shadow: inset 0 0 0 1px var(--ink)', 'padding: 0 26px', 'transition: opacity .3s'];
+      'border-radius: var(--corner)', 'border-radius: 50%', 'box-shadow: inset 0 -3px var(--ink)', 'box-shadow: inset 0 0 0 1px var(--ink)', 'padding: 0 26px', 'transition: opacity .3s'];
     expect(strangers(`@media (max-width: 760px) { .a:hover { ${strange.join('; ')}; } }`)).toEqual(strange);
     expect(strangers(`.a { ${fine.join('; ')} }`)).toEqual([]);
   });
