@@ -6,7 +6,7 @@
 .dw-worlds { margin-top: 28px; }
 :root[data-design='v9'] .dw-worlds > a { grid-column: 1 / span 7; text-decoration: none; }
 :root[data-design='v9'] .dw-worlds > a + a { grid-column: 8 / -1; }
-.dw-worlds img { display: block; width: 100%; height: clamp(240px, 46svh, 520px); object-fit: cover; object-position: 50% 75%; background: var(--live); }   /* COCO stands low in both pictures */
+.dw-worlds img { display: block; width: 100%; height: min(clamp(240px, 46svh, 520px), 35vw); object-fit: cover; object-position: 50% 64%; background: var(--live); }   /* down to 2.3 : 1 this keeps COCO's wheels and the heads of the driver and the walker */
 :root[data-design='v9'] .dw-worlds h2 { margin-top: 18px; font-size: var(--t22); line-height: 1.25; }
 .dw-worlds p { margin: 4px 0 18px; font-size: var(--t18); line-height: 1.4; }
 .dw-worlds a:hover img { outline: 3px solid var(--ink); }
@@ -248,6 +248,11 @@
 .dr-lost nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: 4px; }
 
 /* -- a mouse and a keyboard: the floor takes clicks almost everywhere ------------------------------------------------------------ */
+/* two equal columns: the longer button keeps its words on one line, and both pictures are whole */
+@media (max-width: 860px) {
+  :root[data-design='v9'] .dw-worlds > a:nth-child(n) { grid-column: span 6; }
+  .dw-worlds img { height: 27vw; }
+}
 @media (hover: hover) and (pointer: fine) {
   .dr-joyzone { top: auto; width: 180px; height: 200px; }
 }
@@ -255,7 +260,8 @@
 @media (max-height: 480px) and (orientation: landscape) {
   .dw { padding-top: 16px; }
   .dw-worlds { margin-top: 10px; }
-  .dw-worlds img { height: calc(100svh - var(--head) - 192px); min-height: 140px; }
+  :root[data-design='v9'] .dw-worlds > a:nth-child(n) { grid-column: span 6; }
+  .dw-worlds img { height: calc(100svh - var(--head) - 184px); min-height: 140px; }
   :root[data-design='v9'] .dw-worlds h2 { margin-top: 8px; }
   .dw-worlds p { margin: 0 0 8px; font-size: var(--t16); }
   .dw-worlds .cl-btn { min-height: 44px; }
@@ -274,6 +280,13 @@
   .dr-load > div > p { margin: 8px 0 14px; }
   .dr-load nav { margin-top: 14px; }
 }
+/* a small phone on its side: the pictures and the buttons fit on the screen, without the line of text between them */
+@media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
+  .dw-worlds img { height: calc(100svh - var(--head) - 162px); min-height: 110px; }
+  .dw-worlds p { display: none; }
+  :root[data-design='v9'] .dw-worlds h2 { margin-bottom: 8px; }
+}
+@media (max-width: 640px) and (orientation: landscape) { .dw-worlds .cl-btn { padding: 0 12px; font-size: var(--t16); } }
 @media (max-height: 340px) and (orientation: landscape) { .dr-joy-hint { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translateY(-50%); } }
 @media (max-height: 320px) { .dr { --g1-s: .8; } .dr-stop span { font-size: var(--t22); } }
 @media (max-width: 640px) and (orientation: landscape) { .dr-note:not([data-wide]) b { display: none; } }

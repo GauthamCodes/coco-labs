@@ -15,7 +15,7 @@ import { chromium } from 'playwright';
 
 /**
  * Metres in the map's frame, angles in degrees. COCO: how far left of the view's middle and how far away it stands, and how far it is turned from facing the camera.
- * The page crops them, on a phone held sideways to 2.5 : 1, and keeps more of the bottom than of the top: what matters lies between 0.29 and 0.89 of the height.
+ * The page crops them, on a phone held sideways to 2.3 : 1, and keeps more of the bottom than of the top: what matters lies between 0.2 and 0.88 of the height.
  */
 const SHOTS = {
   depot: { spec: 'coco_depot_v1.json', from: [25.6, 5.4, 0.262], look: 115.3, up: 1.45, fov: 43, coco: { left: -16, away: 1.2, turned: -46 },

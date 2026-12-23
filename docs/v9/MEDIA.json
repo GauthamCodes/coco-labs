@@ -26,7 +26,7 @@
    "sources": ["worlds/coco_depot_v1.json", "coco_lab/coco_lab/arena.py", "lab_web/src/game/session.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "14f90a6f2d9e4ed1a2d5cf4cac348b35a10939844027066f432f905f5f0f6b3e"
+   "sha256": "9758d0bb68370fcf9c8f3627f7a0606e7e89466aaf3e7cca0b479e8e0e8adb8a"
   },
   {
    "path": "lab_web/public/home/depot.webp",
@@ -35,7 +35,7 @@
    "sources": ["worlds/coco_depot_v1.json", "coco_lab/coco_lab/arena.py", "lab_web/src/game/session.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "1191b91c571b08c83fb790bd2174467bfab9135d93262c6ac63bc382765af704"
+   "sha256": "77c8aa656c104f3ccd0e7a3745042103f44d11728c96af89db3c88640138db89"
   },
   {
    "path": "lab_web/public/home/gazebo.mp4",
@@ -62,7 +62,7 @@
    "sources": ["worlds/coco_depot_v1.json", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "fa97947853717b1aa9b1b45595ccecbd96dab3e5126350a8fdb7c05d323f42eb"
+   "sha256": "b80e9177d436e6a8a3cf8aa7dc17644bb0dd820e3eb4d41440d991056dad5b14"
   },
   {
    "path": "lab_web/public/drive/proving.webp",
@@ -71,7 +71,7 @@
    "sources": ["worlds/coco_arena_v1.json", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "00051c2f2536f456ea92b5e244a4bfef01b5df716a0e91b1a4e626e8b4ddac66"
+   "sha256": "7e5f6e49380b13e58889225ea4620d633cc25e52efe585d8d917c007b4d7dd33"
   },
   {
    "path": "lab_web/public/learn/start.webp",
