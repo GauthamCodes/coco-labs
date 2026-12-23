@@ -105,12 +105,12 @@ def t(f):
 utc = lambda s: D.datetime.fromisoformat(s.replace('Z', '+00:00'))
 def speed(rtf, drive):
     """simulated / real seconds over the windows fully inside the drive"""
-    if not rtf or not drive or not drive.get('seconds'): return None
-    a = utc(drive['started_utc']); b = a + D.timedelta(seconds=drive['seconds'])
+    if not rtf or not drive or not drive.get('drive_ended_utc'): return None
+    a, b = utc(drive['drive_started_utc']), utc(drive['drive_ended_utc'])
     w = [x for x in rtf['windows'] if x['rtf'] is not None and utc(x['end_utc']) <= b
          and utc(x['end_utc']) - D.timedelta(seconds=rtf['window_s']) >= a]
     return {'speed': round(sum(x['sim_s'] for x in w) / sum(x['wall_s'] for x in w), 3) if w else None,
-            'windows_used': [x['rtf'] for x in w], 'windows_all': rtf['rtf'], 'drive_s': drive['seconds']}
+            'windows_used': [x['rtf'] for x in w], 'windows_all': rtf['rtf'], 'drive_s': round((b - a).total_seconds(), 1)}
 idle, nav, tel = j('rtf_idle.json'), j('drive_nav.json') or {}, j('drive_teleop.json') or {}
 counts = dict(l.split(' ', 1) for l in (t('nav_log_counts.txt') or '').splitlines() if ' ' in l)
 s = {'rtf_idle': idle and idle['rtf'], 'nav': speed(j('rtf_nav.json'), nav), 'teleop': speed(j('rtf_teleop.json'), tel),
