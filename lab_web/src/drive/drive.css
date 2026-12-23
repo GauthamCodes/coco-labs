@@ -1,17 +1,22 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: choosing a world, and driving (values: src/design/design.css) */
 
-/* -- choosing a world: two pictures, two links, one sentence -------------------------------------------------------- */
+/* -- choosing a world: two pictures, each with its button, and three quiet links ------------------------------------ */
 .dw { padding: 40px var(--edge) 0; }
-.dw-worlds { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; margin-top: 28px; }
-:root[data-design='v9'] .dw-worlds a { display: block; text-decoration: none; }
-.dw-worlds img { display: block; width: 100%; height: clamp(260px, 50svh, 560px); object-fit: cover; object-position: 50% 75%; background: var(--live); }   /* COCO stands low in both pictures */
-.dw-worlds b { display: block; margin-top: 16px; font: 600 var(--t40)/1 var(--sign); }
-.dw-worlds span { display: block; margin-top: 8px; color: var(--quiet); font-size: var(--t18); line-height: 1.4; }
+.dw-worlds, .dw-more { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; }
+.dw-worlds { margin-top: 28px; }
+:root[data-design='v9'] .dw-worlds > a { grid-column: 1 / span 7; text-decoration: none; }
+:root[data-design='v9'] .dw-worlds > a + a { grid-column: 8 / -1; }
+.dw-worlds img { display: block; width: 100%; height: clamp(240px, 46svh, 520px); object-fit: cover; object-position: 50% 75%; background: var(--live); }   /* COCO stands low in both pictures */
+:root[data-design='v9'] .dw-worlds h2 { margin-top: 18px; font-size: var(--t22); line-height: 1.25; }
+.dw-worlds p { margin: 4px 0 18px; font-size: var(--t18); line-height: 1.4; }
 .dw-worlds a:hover img { outline: 3px solid var(--ink); }
-.dw-worlds a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.dw-more { display: flex; flex-wrap: wrap; gap: 0 32px; margin: 28px 0 0; }
-.dw-more a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t18); font-weight: 500; }
-.dw-real { max-width: 64ch; margin: 8px 0 0; color: var(--quiet); }
+.dw-worlds a:hover .cl-btn { background: var(--orange-lift); }
+.dw-worlds a:hover .cl-btn--line { background: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.dw-worlds .cl-btn--line { min-height: 52px; padding: 0 26px; font-size: var(--t18); }
+.dw-more { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.dw-more p { grid-column: 1 / span 7; margin: 0; }
+.dw-more p + p { grid-column: 8 / -1; padding-top: 9px; color: var(--quiet); }
+.dw-more .cl-link { margin-right: 32px; }
 
 /* -- driving ---------------------------------------------------------------------------------------------------------
  * The world is the screen. STOP's place and size never change, and nothing is ever drawn over it. */
@@ -40,7 +45,7 @@
 /* top right: what you are looking at, and pause */
 .dr-corner { position: absolute; top: var(--gap); right: var(--gap); display: flex; align-items: center; background: var(--plate); }
 .dr-corner .cl-label > button { min-height: 44px; padding: 0 12px 0 14px; }
-.dr-corner .cl-label > button span { border-color: var(--live-edge); }
+.dr-corner .cl-label > button span { text-decoration-color: var(--live-edge); }
 .dr-corner .cl-says button { min-height: 44px; margin: 6px 0 -8px; padding: 0; border: 0; background: none; font: 500 var(--t16)/1 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .dr-pause { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 48px; height: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--live-rule); background: none; }
 .dr-pause i { width: 14px; height: 18px; border: solid currentColor; border-width: 0 5px; }
@@ -249,11 +254,12 @@
 /* -- a phone on its side -------------------------------------------------------------------------------------------------------- */
 @media (max-height: 480px) and (orientation: landscape) {
   .dw { padding-top: 16px; }
-  .dw-worlds { gap: 24px; margin-top: 12px; }
-  .dw-worlds img { height: calc(100svh - var(--head) - 168px); min-height: 150px; }
-  .dw-worlds b { margin-top: 10px; font-size: var(--t28); }
-  .dw-worlds span { margin-top: 4px; font-size: var(--t16); }
-  .dw-more { margin-top: 12px; }
+  .dw-worlds { margin-top: 10px; }
+  .dw-worlds img { height: calc(100svh - var(--head) - 192px); min-height: 140px; }
+  :root[data-design='v9'] .dw-worlds h2 { margin-top: 8px; }
+  .dw-worlds p { margin: 0 0 8px; font-size: var(--t16); }
+  .dw-worlds .cl-btn { min-height: 44px; }
+  .dw-more { margin-top: 24px; }
   .dr-sheet { width: calc(100% - 212px - env(safe-area-inset-right)); padding-inline: max(24px, env(safe-area-inset-left)) 24px; }
   .dr-sheet header { min-height: 60px; }
   :root[data-design='v9'] .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: 53px; padding-block: 5px; }
@@ -274,11 +280,16 @@
 /* -- a phone held upright --------------------------------------------------------------------------------------------------------- */
 @media (max-width: 760px) and (orientation: portrait) {
   .dw { padding-top: 24px; }
-  .dw-worlds { grid-template-columns: 1fr; gap: 24px; margin-top: 16px; }
-  .dw-worlds img { height: 50vw; }
-  .dw-worlds b { margin-top: 10px; font-size: var(--t28); }
-  .dw-worlds span { margin-top: 4px; font-size: var(--t16); }
-  .dw-more { margin-top: 18px; }
+  .dw-worlds, .dw-more { display: block; }
+  .dw-worlds { margin-top: 16px; }
+  .dw-worlds > a { display: block; }
+  .dw-worlds > a + a { margin-top: 32px; }
+  .dw-worlds img { height: 60vw; }
+  :root[data-design='v9'] .dw-worlds h2 { margin-top: 12px; }
+  .dw-worlds p { margin: 2px 0 14px; font-size: var(--t16); }
+  .dw-worlds .cl-btn { display: flex; }
+  .dw-more { margin-top: 32px; }
+  .dw-more .cl-link { display: flex; }
   .dr, .dr-stop-layer { --stop: 84px; }
   .dr { --map: clamp(112px, 34vw, 148px); }
   .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 32px); right: var(--gap); left: var(--gap); }

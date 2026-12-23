@@ -84,3 +84,20 @@ byte-identical files; the whole pipeline runs in under a second.
   are tested by regenerating the committed files byte for byte.
 - `meshoptimizer` is pinned in `lab_web/package.json`; a version change
   changes the bytes, and the regeneration test says so.
+
+## V9 (2026-12-23): COCO close up
+
+Home and Drive now show COCO large. There `robot_high.glb` looked wrong: each
+wheel was cut from 87,790 triangles to 3,582, which crumpled the tyres.
+
+- `coco.glb` is a third level, `near`, from the same source. The four wheels
+  are one shape, so one wheel of 15,878 triangles is stored and drawn four
+  times (and one finger twice): 21,246 triangles stored, 69,184 drawn,
+  **400,648 B** served, less
+  than `robot_high.glb`.
+- A shared part can have only one set of names, so the part names moved from
+  the meshes to the nodes.
+- Surface directions are read from the full model, so a simplified wheel is
+  still lit like the original.
+- `robot_high.glb` and `robot_low.glb` did not change by a byte. V9.2 moves
+  the remaining pages over and decides whether they are still needed.

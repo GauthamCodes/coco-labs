@@ -73,10 +73,10 @@ export function Home() {
     </section>
 
     <section className="home-drive" aria-labelledby="home-drive-title">
-      <h2 id="home-drive-title">Drive a model of COCO, or drive its real software</h2>
-      <p>The quick way is a model that runs in this page. The other way is COCO’s own ROS 2 software in the Gazebo simulator. It runs on GitHub’s computers, on your account’s free hours, so there is nothing to install.</p>
-      <Clip name="depot" width={1280} height={720} says="COCO driving between the shelves of the Depot, seen from behind">The browser model, driving in the Depot</Clip>
-      <Clip name="gazebo" width={640} height={446} says="COCO picking up a red cylinder in the Gazebo simulator">Recorded from ROS 2 and Gazebo, shown about three times as fast</Clip>
+      <h2 id="home-drive-title">Drive a model of COCO, or run its real software</h2>
+      <p>The quick way is a model that runs in this page. The other way is COCO’s own ROS 2 software in the Gazebo simulator. It runs on GitHub’s computers, on the free hours in your GitHub account, so there is nothing to install.</p>
+      <Clip name="depot" width={1280} height={720} says="COCO driving between the shelves of the Depot, seen from behind">The model driving through the Depot</Clip>
+      <Clip name="gazebo" width={640} height={446} says="COCO picking up a red cylinder in the Gazebo simulator">The real software picking up a can, recorded in Gazebo and shown about three times as fast</Clip>
     </section>
 
     <section className="home-learn cl-live" aria-labelledby="home-learn-title">

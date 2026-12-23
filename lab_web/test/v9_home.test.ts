@@ -79,7 +79,7 @@ describe('V9 Home: what it says about COCO is in COCO’s own files', () => {
 
   it('real ROS 2 runs in the visitor’s own Codespace, and Home says so while no hosted server is configured', () => {
     expect(HOSTED_SESSIONS).toBeNull();   // V7 (2026-12-14): no paid hosting; V6.5's host is parked
-    expect(said).toMatch(/runs on GitHub’s computers, on your account’s free hours\b.*\bnothing to install\b/);
+    expect(said).toMatch(/runs on GitHub’s computers, on the free hours in your GitHub account\b.*\bnothing to install\b/);
   });
 
   it('every picture and recording it shows is in public/', () => {
@@ -125,7 +125,7 @@ describe('V9 Home: one way to each place, and one label', () => {
     expect(home).not.toContain('evidence-badge');
     expect(said).not.toMatch(/\b(MODEL|STACK|LIVE|REMOTE)\b/);
     // the two recordings say in words what they are
-    expect(said).toMatch(/The browser model, driving in the Depot\b.*\bRecorded from ROS 2 and Gazebo\b/);
+    expect(said).toMatch(/The model driving through the Depot\b.*\breal software picking up a can, recorded in Gazebo\b/);
     // main.tsx draws that header above Home (and above every V9 page but the game, which carries its own label)
     expect(read('src/main.tsx')).toContain(`{v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence="MODEL" />}`);
   });
