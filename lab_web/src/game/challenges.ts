@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * V6.2: every Play challenge in one list, each tied to the concept it teaches. Play's home shows the
- * chosen world's challenges; inside Free Drive the challenge sheet shows the same list. An "activity"
- * starts in place (activities.ts); a "game" is one of the existing rounds, opened by its own link
- * (nothing was removed: the full menu stays at ?view=play&list=all).
+ * V6.2: every challenge in one list, each tied to the concept it teaches. Drive shows it behind Pause
+ * (src/drive/Challenges.tsx). An "activity" starts in place (activities.ts); a "game" is one of the older
+ * rounds, opened by its own link (their full menu stays at ?view=play&menu=all).
  */
 import type { ActivityId } from './activities';
 

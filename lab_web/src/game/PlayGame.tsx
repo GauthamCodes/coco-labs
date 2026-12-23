@@ -724,6 +724,7 @@ export function PlayGame(p: PlayProps) {
   // ?live=codespace-wait (the guide's "Open a Codespace"): play the model and wait for the link from the other tab.
   // Both start when the page opens (not at PLAY), so the hand-over and the stages do not wait for the visitor.
   useEffect(() => {
+    if (!drive) return;   // only Drive goes LIVE: the older games' screens always say MODEL
     const link = parseCodespaceLink(location.search, location.hash);
     if (link) {
       forgetLinkInAddressBar();

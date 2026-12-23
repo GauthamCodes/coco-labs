@@ -108,22 +108,32 @@ describe('V8.3 the link\'s tab hands the Codespace to the waiting tab (one same-
   });
 });
 
-describe('V8.3 the waiting card', () => {
+describe('V8.3, V9: the page that shows the wait', () => {
   it('ticks only stages actually seen, clocks the current one, and says the model is driving meanwhile', async () => {
     const { renderToStaticMarkup } = await import('react-dom/server');
     const { createElement } = await import('react');
-    const { CodespaceWait, MEASURED } = await import('../src/game/hud/CodespaceWait');
+    const { WaitingSteps } = await import('../src/drive/Waiting');
     const w: WaitState = { stage: 'gazebo', seenAt: { creating: 0, container: 300_000, gazebo: 320_000 }, detail: 'gazebo' };
-    const html = renderToStaticMarkup(createElement(CodespaceWait, { wait: w, startedAt: 0, onCancel: () => undefined, now: () => 335_000 }));
-    expect(html).toContain('data-testid="v8-stage-creating" data-state="done"');
-    expect(html).toContain('data-testid="v8-stage-container" data-state="done"');
-    expect(html).toContain('data-testid="v8-stage-gazebo" data-state="now"');
-    expect(html).toContain('data-testid="v8-stage-nav2" data-state="next"');
-    expect(html).toContain('5:00');            // creating took 0:00 → 5:00
-    expect(html).toContain('0:15…');           // Gazebo for 15 s so far
-    expect(html).toContain('MODEL · kinematic');
-    expect(html).toContain('2:47');            // the measured stack time, 167 s (2026-12-16)
-    expect(MEASURED).toEqual({ creating_s: 348, stack_s: 167, when: '2026-12-16' });
+    const html = renderToStaticMarkup(createElement(WaitingSteps, { wait: w, startedAt: 0, now: () => 335_000 }));
+    for (const [stage, state] of [['creating', 'done'], ['container', 'done'], ['gazebo', 'now'], ['nav2', 'next'], ['connected', 'next']]) expect(html).toContain(`data-testid="v8-stage-${stage}" data-state="${state}"`);
+    expect(html.match(/, done</g)).toHaveLength(2);   // a screen reader hears it too
+    expect([...html.matchAll(/<time>([^<]*)<\/time>/g)].map((m) => m[1])).toEqual(['5:00', '0:20', '0:15']);   // creating, container, Gazebo so far
+    expect(html).toContain('Until it is ready you are driving the model.');
+  });
+
+  it('the times it gives are our own recorded runs', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const { CODESPACE_TOOK } = await import('../src/live/codespace_times');
+    const { WaitingSteps } = await import('../src/drive/Waiting');
+    const data = (f: string) => JSON.parse(readFileSync(new URL(`../../docs/v8/data/${f}`, import.meta.url), 'utf8'));
+    expect(CODESPACE_TOOK.built_s).toBe(data('codespace-real/timings.json').create_to_ready_s);
+    expect(CODESPACE_TOOK.ready_copy_s[0]).toBe(Math.round(data('auto-open-main/timeline.json').play_to_live_s));
+    const run = data('combined-codespace/timeline.json').timeline_utc;   // from pressing Play to LIVE
+    expect(CODESPACE_TOOK.ready_copy_s[1]).toBe(Math.round((Date.parse(run.live_chromium) - Date.parse(run.play_pressed_chromium)) / 1000));
+    const html = renderToStaticMarkup(createElement(WaitingSteps, { wait: initialWait(), startedAt: 0, now: () => 0 }));
+    expect(html).toContain('this took 4 minutes when GitHub had a ready copy nearby, and 9 when it had to build one');
   });
 });
 
