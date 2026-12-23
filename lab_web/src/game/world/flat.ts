@@ -154,8 +154,11 @@ export function flatMaterial(o: { lit?: boolean; letters?: Letters | null; from?
   vec2 pixel = max(fwidth(vEdge.xy), vec2(max(vSoft, 1e-5)));
   vec2 cover = clamp((vEdge.xy + vEdge.zw) / pixel + 0.5, 0.0, 1.0) - clamp((vEdge.xy - vEdge.zw) / pixel + 0.5, 0.0, 1.0);
   if (vSoft > 0.0) cover = cover * cover * (3.0 - 2.0 * cover);
-  if (vSoft < 0.0) {
-    float off = vSoft < -1.5 ? abs(length(vEdge.xy) - vEdge.z) : length(vec2(max(abs(vEdge.x) - vEdge.z, 0.0), vEdge.y));
+  if (vSoft < -1.5) {
+    float off = length(vEdge.xy) - vEdge.z, px = max(fwidth(off), 1e-5);
+    cover = vec2(clamp((off + vEdge.w) / px + 0.5, 0.0, 1.0) - clamp((off - vEdge.w) / px + 0.5, 0.0, 1.0), 1.0);
+  } else if (vSoft < 0.0) {
+    float off = length(vec2(max(abs(vEdge.x) - vEdge.z, 0.0), vEdge.y));
     cover = vec2(clamp((vEdge.w - off) / max(fwidth(off), 1e-5) + 0.5, 0.0, 1.0), 1.0);
   }
   diffuseColor.a *= cover.x * cover.y;${o.from ? '\n  if (vAlong < uFrom) discard;' : ''}`);

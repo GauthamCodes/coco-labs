@@ -1,0 +1,77 @@
+{
+ "about": "Every picture and clip in lab_web/public/home and lab_web/public/drive. A file made again needs its new sha256 here: lab_web/test/v9_day_look.test.ts compares them. MODEL: COCO's kinematic model in the browser, or its 3D model file. STACK: a recording of COCO's ROS 2 software in the Gazebo simulator. No physical COCO exists.",
+ "files": [
+  {
+   "path": "lab_web/public/home/coco.webp",
+   "shows": "COCO's 3D model from the rear right, its arm lifted, with lines for its height, width and length, on a transparent background. Home paints it before its live 3D view or instead of it, and Drive shows it while it loads.",
+   "made_with": "lab_web/tools/v9/render_stills.mjs",
+   "sources": ["lab_web/public/assets3d/robot_high.glb", "lab_web/src/design/coco_stage.ts", "lab_web/src/home/Coco.tsx"],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "f27a51437f1eee6a42e79bf4883bd4ba964f971244acbe4d578b2407eddb15ea"
+  },
+  {
+   "path": "lab_web/public/home/apart.webp",
+   "shows": "COCO's 3D model pulled apart, every part a little way from its place, on a transparent background. Home paints it before the view a visitor can turn.",
+   "made_with": "lab_web/tools/v9/render_stills.mjs",
+   "sources": ["lab_web/public/assets3d/robot_high.glb", "lab_web/src/design/coco_stage.ts", "lab_web/src/home/TakeApart.tsx"],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4e15da7dbfc76f73cd9cfff88ca2be8058fde676ddefe3bf33765694da1bd83f"
+  },
+  {
+   "path": "lab_web/public/home/depot.mp4",
+   "shows": "COCO drives up to an aisle of the Depot and into it, along the path its planner found, while a forklift crosses the far end. The browser's model made every pose, wheel speed and path; the film is in real time and only the camera was placed by hand. Its last 0.8 seconds melt into the moment before its first frame.",
+   "made_with": "lab_web/tools/v9/record_clips.mjs",
+   "sources": ["worlds/coco_depot_v1.json", "coco_lab/coco_lab/arena.py", "lab_web/src/game/session.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/robot_high.glb"],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "14f90a6f2d9e4ed1a2d5cf4cac348b35a10939844027066f432f905f5f0f6b3e"
+  },
+  {
+   "path": "lab_web/public/home/depot.webp",
+   "shows": "The first frame of depot.mp4, shown until the clip plays.",
+   "made_with": "lab_web/tools/v9/record_clips.mjs",
+   "sources": ["worlds/coco_depot_v1.json", "coco_lab/coco_lab/arena.py", "lab_web/src/game/session.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/robot_high.glb"],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1191b91c571b08c83fb790bd2174467bfab9135d93262c6ac63bc382765af704"
+  },
+  {
+   "path": "lab_web/public/home/gazebo.mp4",
+   "shows": "COCO's own ROS 2 software picks up a red cylinder in the Gazebo simulator and puts it back. Every frame of docs/images/pick_demo.gif, a recording of 2026-07-07 that runs at about three times real speed (commit e665e5c6). Nothing is recoloured or retouched: the lowest of its 447 rows of pixels is cut off, and the loop starts where the gripper has closed.",
+   "made_with": "lab_web/tools/v9/record_clips.mjs",
+   "sources": ["docs/images/pick_demo.gif"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "fce1ef1520780659f0c87350243044c4d3be3a646b47bf1298b40e710f6d06b1"
+  },
+  {
+   "path": "lab_web/public/home/gazebo.webp",
+   "shows": "The first frame of gazebo.mp4, shown until the clip plays: the gripper has closed on the cylinder.",
+   "made_with": "lab_web/tools/v9/record_clips.mjs",
+   "sources": ["docs/images/pick_demo.gif"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "f9528c8993ec31de3990fcd10fc1d82159078bf433de4b1fc3d135be1c6ea638"
+  },
+  {
+   "path": "lab_web/public/drive/depot.webp",
+   "shows": "COCO in the Depot, in front of racks of cartons, with a forklift and a person behind it.",
+   "made_with": "lab_web/tools/v9/render_worlds.mjs",
+   "sources": ["worlds/coco_depot_v1.json", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/robot_high.glb"],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "fa97947853717b1aa9b1b45595ccecbd96dab3e5126350a8fdb7c05d323f42eb"
+  },
+  {
+   "path": "lab_web/public/drive/proving.webp",
+   "shows": "COCO on the Proving Ground, in front of the ramp that has blue blocks on both sides.",
+   "made_with": "lab_web/tools/v9/render_worlds.mjs",
+   "sources": ["worlds/coco_arena_v1.json", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/robot_high.glb"],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "00051c2f2536f456ea92b5e244a4bfef01b5df716a0e91b1a4e626e8b4ddac66"
+  }
+ ]
+}

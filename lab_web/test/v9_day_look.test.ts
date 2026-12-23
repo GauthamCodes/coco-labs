@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { describe as group, expect, it } from 'vitest';
 
 import { DAY_CHASE, GameCamera } from '../src/game/render/camera';
+import { along, route } from '../src/game/render/day_view';
 import { colliderMeshes } from '../src/game/world/build3d';
 import { bayColour, DAY, RAMPS, rampParts, WHITE, YELLOW } from '../src/game/world/day';
 import { describe, type Part, type Spec } from '../src/game/world/describe';
@@ -139,6 +140,17 @@ group("V9 'day' chase camera: COCO on the screen", () => {
   });
 });
 
+group("V9 COCO's path", () => {
+  it('is hidden as far as COCO has driven it: round a corner after a long stretch too, never less, and not on to where it crosses itself', () => {
+    const r = route([[0, 0], [4, 0], [4, 4], [2, 4], [2, -2]]);
+    expect(along(r, [1, 0.1])).toBeCloseTo(1, 9);
+    expect(along(r, [0.5, 0])).toBeCloseTo(1, 9);
+    expect(along(r, [2, 0])).toBeCloseTo(2, 9);   // the path comes through this point again, 12 m on
+    expect(along(r, [3.9, 0.1])).toBeCloseTo(3.9, 9);
+    expect(along(r, [4.05, 1])).toBeCloseTo(5, 9);
+  });
+});
+
 group("V9 'day' world", () => {
   it("draws World Spec v1's own ramps", () => {
     const spec = JSON.parse(readFileSync(join(REPO, 'worlds', 'coco_arena_v1.json'), 'utf-8'));
@@ -162,7 +174,7 @@ group("V9 'day' world", () => {
 
 group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
   const list = join(REPO, 'docs/v9/MEDIA.json');
-  it.skipIf(!existsSync(list))('names every shipped file, with its hash, its class and how it was made', () => {
+  it('names every shipped file, with its hash, its class and how it was made', () => {
     const media = JSON.parse(readFileSync(list, 'utf-8')) as { files: { path: string; shows: string; made_with: string; sources: string[]; evidence: string; licence: string; sha256: string }[] };
     const shipped = ['home', 'drive'].flatMap((d) => readdirSync(join(REPO, 'lab_web/public', d)).map((f) => `lab_web/public/${d}/${f}`)).sort();
     expect(media.files.map((f) => f.path).sort()).toEqual(shipped);
@@ -174,7 +186,7 @@ group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
       for (const s of [f.made_with, ...f.sources]) expect(existsSync(join(REPO, s)), `${f.path}: ${s}`).toBe(true);
     }
   });
-  it.skipIf(!existsSync(list))('stays small enough for a phone', () => {
+  it('stays small enough for a phone', () => {
     const size = (f: string) => statSync(join(REPO, 'lab_web/public', f)).size;
     expect(size('home/depot.mp4')).toBeLessThanOrEqual(2.5e6);
     expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(1e6);

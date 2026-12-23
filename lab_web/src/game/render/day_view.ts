@@ -23,6 +23,25 @@ export interface Activity {
   zones?: { stop: number; slow: number; limit: number }; zone?: string;
 }
 
+/** A path, how far along it each of its points is (m), and how far COCO has come: on which stretch, and in metres. */
+export interface Route { pts: XY[]; at: number[]; k: number; done: number }
+export function route(pts: XY[]): Route {
+  let s = 0;
+  return { pts, at: pts.map(([x, y], k) => (s += k ? Math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]) : 0)), k: 0, done: 0 };
+}
+/** How far along its path COCO is: the nearest point within the next 1.5 m of where it was last, never back. */
+export function along(r: Route, [x, y]: readonly number[]): number {
+  const from = r.done;
+  let best = Infinity;
+  for (let k = r.k; k + 1 < r.pts.length && r.at[k] < from + 1.5; k++) {
+    const [ax, ay] = r.pts[k], [bx, by] = r.pts[k + 1], l = r.at[k + 1] - r.at[k];
+    const t = l ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l ** 2)) : 0;
+    const d = Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
+    if (d < best - 1e-6) { best = d; r.k = k; r.done = Math.max(from, r.at[k] + t * l); }
+  }
+  return r.done;
+}
+
 /** What lies on the floor, bottom to top: the order the transparent pieces are drawn in. */
 const ORDER = { lines: 2, path: 3, marks: 4, shadow: 5, pin: 6 };
 
@@ -42,7 +61,7 @@ export class DayView {
   private readonly goal: THREE.Group;
   private readonly pin: THREE.SpriteMaterial;
   private readonly pins: THREE.Sprite[] = [];
-  private route: { pts: XY[]; at: number[]; k: number } | null = null;
+  private route: Route | null = null;
 
   constructor() {
     const sky = new THREE.HemisphereLight(0xffffff, 0xd8d6d0, 1.95);
@@ -112,23 +131,9 @@ export class DayView {
     this.route = null;
     if (pts.length < 2) return;
     const f = new Flat(0.004);
-    let s = 0;
-    const at = pts.map(([x, y], k) => (s += k ? Math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]) : 0));
     f.ribbon(pts, PATH, ORANGE, { along: true });
     this.path.add(this.flat(f, ORDER.path, this.pathInk));
-    this.route = { pts, at, k: 0 };
-  }
-  /** How far along its path COCO is (m): the nearest point from where it was last, never back. */
-  private along([x, y]: readonly number[]): number {
-    const r = this.route!;
-    let best = Infinity, s = r.at[r.k];
-    for (let k = r.k; k + 1 < r.pts.length && r.at[k] < r.at[r.k] + 1.5; k++) {
-      const [ax, ay] = r.pts[k], [bx, by] = r.pts[k + 1], l2 = (bx - ax) ** 2 + (by - ay) ** 2;
-      const t = l2 ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2)) : 0;
-      const d = Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
-      if (d < best - 1e-6) { best = d; s = r.at[k] + t * (r.at[k + 1] - r.at[k]); if (k > r.k) r.k = k; }
-    }
-    return s;
+    this.route = route(pts);
   }
   setGoal(xy: XY | null) { this.goal.visible = !!xy; if (xy) this.goal.position.set(xy[0], xy[1], 0); }
   /** Model against LIVE: the two paths driven, in the colours of the screen's own key. */
@@ -210,7 +215,7 @@ export class DayView {
   /** Every frame: the lamp stays over COCO, the path starts ahead of it, and a far pin stays large enough to see. */
   frame([x, y]: readonly number[], camera: THREE.PerspectiveCamera) {
     this.lamp.position.set(x - 2, y - 3.4, 9); this.lamp.target.position.set(x, y, 0);
-    if (this.route) this.from.value = this.along([x, y]) + AHEAD;
+    if (this.route) this.from.value = along(this.route, [x, y]) + AHEAD;
     const world = new THREE.Vector3(), k = Math.tan((camera.fov * Math.PI) / 360);
     for (const s of this.pins) {
       const far = s.getWorldPosition(world).distanceTo(camera.position), h = Math.max(s.userData.tall, 0.12 * far * k);

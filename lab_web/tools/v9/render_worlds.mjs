@@ -13,11 +13,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-/** Metres in the map's frame, angles in degrees. COCO: how far left of the view's middle and how far away it stands, and how far it is turned from facing the camera. */
+/**
+ * Metres in the map's frame, angles in degrees. COCO: how far left of the view's middle and how far away it stands, and how far it is turned from facing the camera.
+ * The page crops them, on a phone held sideways to 2.5 : 1, and keeps more of the bottom than of the top: what matters lies between 0.29 and 0.89 of the height.
+ */
 const SHOTS = {
-  depot: { spec: 'coco_depot_v1.json', from: [25.3, 5.4, 0.345], look: 115, up: -3, fov: 41, coco: { left: -13, away: 1.24, turned: -46 },
+  depot: { spec: 'coco_depot_v1.json', from: [25.6, 5.4, 0.262], look: 115.3, up: 1.45, fov: 43, coco: { left: -16, away: 1.2, turned: -46 },
     actors: { forklift_east_west: [19.2, 11, 180], forklift_north_south: [33.75, 21, 90], walker_aisle_gap: [24.2, 14.3, 90], walker_dock: [40, 14.75, 90] } },
-  proving: { spec: 'coco_arena_v1.json', from: [13.3, -1.3, 0.42], look: 186, up: -4.2, fov: 45, coco: { left: 14, away: 1.2, turned: 44 }, actors: {} },
+  proving: { spec: 'coco_arena_v1.json', from: [10.48, 1.8, 0.36], look: 176, up: -5, fov: 50, coco: { left: 13.5, away: 1.06, turned: 138 }, actors: {} },
 };
 const SIZE = [1600, 1000];
 

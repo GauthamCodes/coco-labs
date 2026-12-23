@@ -20,7 +20,7 @@ export const DAY_FOG = { depot: 0.03, lab: 0.026 };
 /** Paint; INK (design.css --ink) is the dark edge of a white marker. */
 export const WHITE = 0xe8eae9, YELLOW = 0xe3b41c, INK = 0x14191d;
 
-type Skin = 'panel' | 'labpanel' | 'fence' | 'mesh' | 'rollup' | 'ramp' | 'deck' | 'wrap' | 'carton' | 'crate' | 'pallet' | 'upright' | 'exit';
+type Skin = 'panel' | 'labpanel' | 'board' | 'fence' | 'mesh' | 'rollup' | 'ramp' | 'deck' | 'wrap' | 'carton' | 'crate' | 'pallet' | 'upright' | 'exit';
 interface DayMat {
   color: number;
   skin?: Skin;
@@ -58,7 +58,7 @@ export const DAY: Record<Mat, DayMat> = {
   mezz: { color: 0xffffff, skin: 'deck' },
   hazard: { color: YELLOW, over: 2 },
   labpanel: { color: 0xffffff, skin: 'labpanel' },
-  labblock: { color: 0xc6cdd0, over: 1 },
+  labblock: { color: 0xc6cdd0, skin: 'board', over: 1 },
   landmark: { color: 0xffffff, over: 2 },
   labtrim: { color: 0x59646b, over: 1 },
   body: { color: 0xe6bd24 },
@@ -116,6 +116,9 @@ function skin(kind: Skin): THREE.Texture {
     case 'labpanel':
       fill('#cfd4d6'); grain(g, S, 9, 0.03);
       fill('rgba(20,25,29,.35)', 0, 0, 2, S); fill('rgba(20,25,29,.2)', 0, 0, S, 2);
+      break;
+    case 'board': // partition walls, of boards 1 m wide; they meet at the half metres, so a joint never halves a free column
+      fill('#ffffff'); fill('rgba(20,25,29,.5)', S / 2 - 1, 0, 2, S);
       break;
     case 'fence': // welded mesh on a backing sheet (solid in the model, so it is backed)
       fill('#7d878c');
@@ -229,7 +232,7 @@ ${o.lit ? '  diffuseColor.rgb *= an.z > 0.5 ? 1.0 : mix(0.72, 1.0, smoothstep(0.
 
 const skins = new Map<Skin, THREE.Texture>();
 /** How often a skin repeats, per metre. */
-const SCALE: Partial<Record<Skin, number>> = { panel: 1, labpanel: 0.5, fence: 1, mesh: 1, rollup: 0.5, deck: 0.5, wrap: 1 };
+const SCALE: Partial<Record<Skin, number>> = { panel: 1, labpanel: 0.5, board: 1, fence: 1, mesh: 1, rollup: 0.5, deck: 0.5, wrap: 1 };
 
 /** Lambert on every tier: matte is what these surfaces are, and it is the cheapest a phone can draw. No tone map: that is for shine. */
 export function dayMaterial(mat: Mat): THREE.Material {
