@@ -3,7 +3,7 @@
 /**
  * V9: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
  *
- *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone]
+ *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone]     (G1_GPU: g1/gpu.mjs)
  *
  * STOP is on top and works with every page open, with a finger, a mouse and the keyboard; Space is STOP wherever the
  * focus is; nothing COCO was told to do goes on under an open page; a world's picture starts the drive by itself; the
@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { hudGeometry } from './hud.mjs';
 
@@ -23,7 +24,7 @@ const PAGES = [   // every page behind Pause, and how to get to it from there
 ];
 
 async function run(name, options, test) {
-  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+  const browser = await chromium.launch(launchOptions());
   const r = { name, browser: browser.version(), passed: [], errors: [] };
   try {
     const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
@@ -57,6 +58,13 @@ async function run(name, options, test) {
 }
 
 const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } }, async ({ p, id, until, stopOnTop, pass }) => {
+  // `noFrames(true)`: no frame is drawn until `noFrames(false)`
+  await p.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window), late = [];
+    let none = false;
+    window.requestAnimationFrame = (f) => raf((t) => { if (none) late.push(f); else f(t); });
+    window.noFrames = (on) => { none = on; if (!on) for (const f of late.splice(0)) raf(f); };
+  });
   await p.goto(`${site}?view=play&game=free&world=proving`, { waitUntil: 'domcontentloaded' });
   await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
   await id('g1-play').click();
@@ -69,12 +77,20 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
   await until('Space stops, with W still down', (s) => s.latched && s.mode === 'stopped' && Math.abs(s.v) < 0.005);
   const at = await until('stopped', (s) => s.latched);
   await until('it stays stopped with W down', (s) => { assert.ok(s.latched && Math.abs(s.v) < 0.005, 'STOP was undone'); return s.tick >= at.tick + 10; });
-  await p.keyboard.up('KeyW');
   await p.keyboard.press('Space');
   await p.waitForTimeout(300);
   assert.ok((await until('Space never releases', () => true)).latched);
+  pass('W drives. Space stops it with W still down, stays stopped, and never releases.');
+
+  await p.evaluate(() => window.noFrames(true));
+  await p.keyboard.up('KeyW');
   await free();
-  pass('W drives. Space stops it with W still down, stays stopped, and never releases. R releases.');
+  await p.keyboard.down('KeyW');
+  await p.evaluate(() => window.noFrames(false));
+  await until('W drives as soon as R has released STOP', (s) => s.v > 0.05);
+  await p.keyboard.up('KeyW');
+  await until('COCO stands still when W is let go', (s) => Math.abs(s.v) < 0.005);
+  pass('R releases, and W pressed again drives, even when no picture was drawn in between.');
 
   await id('g1-pause').focus();
   await p.keyboard.press('Space');

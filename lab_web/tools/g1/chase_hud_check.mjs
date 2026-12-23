@@ -13,7 +13,7 @@
  * the box round it (GameRenderer.robotScreenRect, still used to see the camera settle) are
  * where COCO is not: from V9's camera, 0.9 m behind, they fall up to 60 px below its wheels.
  *
- *   node tools/g1/chase_hud_check.mjs SITE OUT.json [--shots DIR]
+ *   node tools/g1/chase_hud_check.mjs SITE OUT.json [--shots DIR] [--only phone-landscape,desktop]
  *
  * G1.13: a third profile, the REAL Nothing Phone (1)'s landscape viewport in a Chrome tab as
  * measured over USB (710 x 269 CSS px, DPR 2.9875; docs/v2/g1/data/g113/README.md section 5), and
@@ -27,11 +27,13 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { launchOptions } from './gpu.mjs';
 import { hudGeometry } from '../v9/hud.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const shots = rest.includes('--shots') ? rest[rest.indexOf('--shots') + 1] : null;
 if (shots) mkdirSync(shots, { recursive: true });
+const only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : null;
 
 /**
  * Twenty map poses (x, y, heading): open floor, aisles, beside walls and racks, corners (G1.4's
@@ -45,12 +47,13 @@ const POSES = [
   [24, 8, Math.PI / 2], [40, 7, Math.PI], [35, 18, Math.PI / 4], [22, 7, -Math.PI / 2], [44, 20, -Math.PI * 0.75],
 ];
 
-const browser = await chromium.launch({ ...(process.env.G1_CHROMIUM ? { executablePath: process.env.G1_CHROMIUM } : {}), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(launchOptions());   // G1_GPU (gpu.mjs); software by default, as in CI
 const report = { scope: 'G1.12: COCO\'s projected box vs every HUD rectangle, chase camera, 20 poses; G2.2: SIM view\'s HUD (no overlaps, STOP visible, the run goes on)', site, profiles: {}, passed: true };
 const REAL_TAB = { viewport: { width: 710, height: 269 }, deviceScaleFactor: 2.9875, isMobile: true, hasTouch: true, userAgent: nothingPhone1(true).userAgent };
 // G2.8: the real phone in full screen (Play's own size there: 803 x 361 CSS px, docs/v2/g2/data/g28)
 const REAL_FULL = { ...REAL_TAB, viewport: { width: 803, height: 361 } };
 for (const [name, ctxOpts] of [['phone-landscape', nothingPhone1(true)], ['desktop', { viewport: { width: 1280, height: 720 } }], ['real-phone-tab-710x269', REAL_TAB], ['real-phone-full-803x361', REAL_FULL]]) {
+  if (only && !only.includes(name)) continue;
   const ctx = await browser.newContext(ctxOpts);
   const page = await ctx.newPage();
   const errors = [];
@@ -65,13 +68,16 @@ for (const [name, ctxOpts] of [['phone-landscape', nothingPhone1(true)], ['deskt
     await page.evaluate(([x, y, th]) => window.__cocoGame.session.send([{ kind: 'kidnap', x, y, theta: th, has_theta: true }]), [x, y, th]);
     await page.waitForFunction(([x, y]) => { const t = window.__cocoGame.tick; const p = t?.truth ?? t?.pose; return p && Math.hypot(p[0] - x, p[1] - y) < 0.05; }, [x, y], { timeout: 30000 }).catch(() => {});
     // the springs settle after the teleport (chase k = 6/s, yaw 4.5/s): wait until COCO's box stops
-    // moving (< 1.5 px over two samples 300 ms apart), up to 20 s -- a slow software renderer
-    // takes longer frames, and the spring is stepped per frame
+    // moving (< 1.5 px over two samples 300 ms apart), up to 40 s -- a slow software renderer
+    // takes longer frames, and the spring is stepped per frame. V9: a sample counts only when the renderer has
+    // drawn 0.15 s of its own time since the last one (Play leaves pictures out while two are unfinished)
     const t0 = Date.now();
-    let prev = null, still = 0;
-    while (Date.now() - t0 < 20000) {
+    let prev = null, still = 0, drawn = -1;
+    while (Date.now() - t0 < 40000) {
       await page.waitForTimeout(300);
-      const b = await page.evaluate(() => window.__cocoGame.renderer.robotScreenRect());
+      const [b, clock] = await page.evaluate(() => { const g = window.__cocoGame.renderer; return [g.robotScreenRect(), g.clock]; });
+      if (clock - drawn < 0.15) continue;
+      drawn = clock;
       const moved = !b || !prev ? Infinity : Math.max(Math.abs(b.left - prev.left), Math.abs(b.top - prev.top), Math.abs(b.right - prev.right), Math.abs(b.bottom - prev.bottom));
       still = moved < 1.5 ? still + 1 : 0;
       prev = b;

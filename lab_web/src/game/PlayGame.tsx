@@ -41,6 +41,7 @@ import { WaitingNote, WaitingSheet } from '../drive/Waiting';
 import '../drive/drive.css';
 import type { InputRow, World } from '../arena/protocol';
 import { readPref, isBool } from '../prefs';
+import { Backlog } from './render/backlog';
 import { GameRenderer, type Led, type View } from './render/GameRenderer';
 import { ViewSwitch } from './hud/ViewSwitch';
 import { GazeboBar, RosoutConsole, TelemetryStrip } from './hud/RosHud';
@@ -323,10 +324,13 @@ export function PlayGame(p: PlayProps) {
     // G1.13: on a phone, draw at most phoneFrameCap() frames a second (M5's 60, or 120 when chosen
     // in settings), as M5's Play does. Measured on the real Nothing Phone (1): uncapped, full-screen
     // Play drew at the display's 120 Hz. Drawing only: the model's clock never depends on it.
-    const gate = new FrameGate(), phone = isPhone();
+    const gate = new FrameGate(), phone = isPhone(), backlog = new Backlog(renderer.renderer.getContext() as WebGL2RenderingContext);
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (phone && !gate.due(now, phoneFrameCap())) return;
+      live.current.pollGamepad();
+      live.current.applyHeld();
+      if (backlog.full(now)) return;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const sh = shown.current, rr = r.current!;
@@ -334,10 +338,8 @@ export function PlayGame(p: PlayProps) {
       const lerpA = (a: number, b: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f;
       rr.pose = [sh.from[0] + (sh.to[0] - sh.from[0]) * f, sh.from[1] + (sh.to[1] - sh.from[1]) * f, lerpA(sh.from[2], sh.to[2])];
       rr.z = sh.z0 + (sh.z1 - sh.z0) * f;
-      live.current.pollGamepad();
-      live.current.applyHeld();
       // V9: Drive's loading page covers the world, so it is drawn only a few times, once it is there, to reach the GPU
-      if (!document.hidden && (!live.current.covered || (canvas.current?.dataset.sceneReady === 'true' && warm++ < 4))) { rr.frame(dt); perf.drawnPose(rr.pose); }
+      if (!document.hidden && (!live.current.covered || (canvas.current?.dataset.sceneReady === 'true' && warm++ < 4))) { rr.frame(dt); backlog.drew(now); perf.drawnPose(rr.pose); }
       if (live.current.watching && !document.hidden) { if (watch.current.frame(now)) live.current.onSlow(watch.current.last); }
       else watch.current.reset();
       const fp = fps.current;
@@ -914,7 +916,7 @@ export function PlayGame(p: PlayProps) {
         return;
       }
       if (!started || p.paused) return;
-      if (keyMap[e.code]) { e.preventDefault(); if (!e.repeat && !held.current.size) perf.driveInput(e.timeStamp); held.current.add(keyMap[e.code]); sound.current.unlock(); return; }
+      if (keyMap[e.code]) { e.preventDefault(); if (!e.repeat && !held.current.size) perf.driveInput(e.timeStamp); held.current.add(keyMap[e.code]); live.current.applyHeld(); sound.current.unlock(); return; }
       if (e.repeat) return;
       if (e.code === 'KeyN' && !liveOn) p.onRetry();
       else if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
@@ -925,7 +927,7 @@ export function PlayGame(p: PlayProps) {
       else if (e.code === 'KeyP') setPanels((x) => !x);
       else if (e.code === 'KeyM') setMapOpen((m) => !m);
     };
-    const up = (e: KeyboardEvent) => { if (e.code === 'Space' && spaceTaken.current) { spaceTaken.current = false; e.preventDefault(); } if (keyMap[e.code]) { held.current.delete(keyMap[e.code]); if (!held.current.size) perf.driveRelease(); } };
+    const up = (e: KeyboardEvent) => { if (e.code === 'Space' && spaceTaken.current) { spaceTaken.current = false; e.preventDefault(); } if (keyMap[e.code]) { held.current.delete(keyMap[e.code]); if (!held.current.size) perf.driveRelease(); live.current.applyHeld(); } };
     const pointer = () => { byPointer.current = true; };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -968,6 +970,7 @@ export function PlayGame(p: PlayProps) {
   const moved = tick?.source === 'teleop';
   useEffect(() => { if (drive && moved && !driven) { setDriven(true); p.onTutorialDone(); } }, [moved]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastKeys = useRef('');
+  /** the keys that are down, as a drive command: at every key (V9: one let go and pressed again within a slow frame was lost), and every frame */
   const applyHeld = () => {
     const h = held.current, ss = s.current;
     if (!ss || !started) return;

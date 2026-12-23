@@ -24,7 +24,8 @@ try {
   const ticks = () => page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0);
   const first = await ticks();
   await page.getByText('Drag to drive', { exact: true }).waitFor();
-  await page.waitForFunction(at => window.__cocoGame.tick.tick >= at + 20, first, { timeout: 15000 });
+  // (drawn in software a picture holds the page for 0.2 s, and the model steps in between: these limits are for a model that stands still)
+  await page.waitForFunction(at => window.__cocoGame.tick.tick >= at + 20, first, { timeout: 60000 });
   assert.equal(await page.getByTestId('mode-chip').getAttribute('data-mode'), 'idle');
   report.checks.push('The model keeps ticking, and COCO stands still, while the first hint shows.');
 
@@ -40,7 +41,7 @@ try {
   await page.waitForFunction(at => {
     const tick = window.__cocoGame?.tick;
     return tick?.tick >= at + 10 && tick.source === 'idle';
-  }, stoppedAt, { timeout: 10000 });
+  }, stoppedAt, { timeout: 60000 });
   assert.equal(await log.getByText('STOP released', { exact: false }).count(), 0);
   assert.equal(await page.getByTestId('mode-chip').getAttribute('data-mode'), 'stopped');
   report.checks.push('An idle command leaves the model STOP latched in the controls and log.');

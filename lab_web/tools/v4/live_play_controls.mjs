@@ -162,8 +162,8 @@ try {
       await test('r5-live-url').fill('ws://' + host + ':' + bridgePort);
       if (role === 'driver') await test('r5-live-code').fill('AUIFAKE0');
       await test('r5-live-connect').click();
-      await p.waitForFunction(() => document.querySelector('[data-testid=evidence-badge]')?.textContent.includes('LIVE'));
-      r.connected = await test('play-message').innerText();
+      // the label and the message in one look: the message goes by itself after a few seconds
+      r.connected = await (await p.waitForFunction(() => document.querySelector('[data-testid=evidence-badge]')?.textContent.includes('LIVE') && document.querySelector('[data-testid=play-message]')?.textContent)).jsonValue();
       assert.match(r.connected, role === 'driver' ? /You are driving COCO in Gazebo now/ : /You are watching/, 'the page says who drives');
       await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.dataset.mode === 'manual');
       r.before = { page: await snapshot(), gateway: { ...sim } };
