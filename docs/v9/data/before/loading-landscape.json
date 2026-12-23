@@ -1,0 +1,73 @@
+{
+ "schema": "coco.v9.slow_loading",
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "size": "landscape",
+ "phone": "emulated, 4x CPU, emulated 4G",
+ "seen": [
+  {
+   "at_s": 3,
+   "taken_s": 3.1,
+   "lines": [
+    "Skip to page content",
+    "GETTING COCO READY · STEP 1 OF 4",
+    "● Browser engine",
+    "○ Python runtime",
+    "○ Navigation model",
+    "○ Robot world",
+    "💡 The magenta line is the plan COCO's planner found.",
+    "?",
+    "▶ PLAY",
+    "LOADING THE WORLD",
+    "STOP"
+   ]
+  },
+  {
+   "at_s": 10,
+   "taken_s": 10.1,
+   "lines": [
+    "Skip to page content",
+    "COCO IS AWAKE",
+    "✓ Browser engine",
+    "✓ Python runtime",
+    "✓ Navigation model",
+    "✓ Robot world",
+    "💡 GRAB only lights when Grasp Assist can really pick the object.",
+    "?",
+    "▶ PLAY",
+    "STOP"
+   ]
+  },
+  {
+   "at_s": 17,
+   "taken_s": 17.1,
+   "lines": [
+    "Skip to page content",
+    "COCO IS AWAKE",
+    "✓ Browser engine",
+    "✓ Python runtime",
+    "✓ Navigation model",
+    "✓ Robot world",
+    "💡 STOP always wins: over you, over the planner, over Grasp Assist.",
+    "?",
+    "▶ PLAY",
+    "STOP"
+   ]
+  },
+  {
+   "at_s": 24,
+   "taken_s": 24.1,
+   "lines": [
+    "Skip to page content",
+    "COCO IS AWAKE",
+    "✓ Browser engine",
+    "✓ Python runtime",
+    "✓ Navigation model",
+    "✓ Robot world",
+    "💡 Forklifts and walkers stop for COCO (a safety stop). Their lanes are painted yellow.",
+    "?",
+    "▶ PLAY",
+    "STOP"
+   ]
+  }
+ ]
+}
