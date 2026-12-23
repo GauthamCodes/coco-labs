@@ -42,7 +42,9 @@ export class FrameGate {
 export async function leavePhonePlay(){
  if(!isPhone())return;
  const q=new URLSearchParams(window.location.search),view=q.get('view');
- const anotherPlay=view==='play'||view==='arena'&&(q.has('play')||!['run','replay','casefile','lens','mission','compare'].some(key=>q.has(key)));
+ // V9: ?view=play by itself is the page where you choose a world, not a game
+ const choosing=view==='play'&&![...q.keys()].some(key=>!['view','intent','theme'].includes(key));
+ const anotherPlay=view==='play'&&!choosing||view==='arena'&&(q.has('play')||!['run','replay','casefile','lens','mission','compare'].some(key=>q.has(key)));
  if(anotherPlay)return;
  if(typeof document!=='undefined'&&document.fullscreenElement)try{await document.exitFullscreen();}catch{/* already out */}
  const orientation=screen.orientation as ScreenOrientation & {lock?:(mode:string)=>Promise<void>};

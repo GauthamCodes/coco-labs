@@ -1,0 +1,235 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * V9: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
+ *
+ *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone]
+ *
+ * STOP is on top and works with every page open, with a finger, a mouse and the keyboard; Space is STOP wherever the
+ * focus is; nothing COCO was told to do goes on under an open page; a world's picture starts the drive by itself; the
+ * map sets a goal and COCO drives to it; the controls are whole, on the screen and apart from each other.
+ */
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { hudGeometry } from './hud.mjs';
+
+const [site, out, ...rest] = process.argv.slice(2);
+assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone]');
+const only = rest[rest.indexOf('--only') + 1] ?? '';
+const PAGES = [   // every page behind Pause, and how to get to it from there
+  ['Pause', []], ['Challenges', ['v6-challenges-button']], ['Real ROS 2', ['r5-menu-live']], ['Settings', ['dr-settings']], ['How to drive', ['dr-help']],
+];
+
+async function run(name, options, test) {
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+  const r = { name, browser: browser.version(), passed: [], errors: [] };
+  try {
+    const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+    const p = await context.newPage();
+    p.setDefaultTimeout(20000);
+    p.on('pageerror', (e) => r.errors.push(String(e)));
+    p.on('console', (m) => { if (m.type() === 'error') r.errors.push(m.text().slice(0, 300)); });
+    const id = (x) => p.getByTestId(x);
+    const state = () => p.evaluate(() => {
+      const t = window.__cocoGame?.tick;
+      return { mode: document.querySelector('[data-testid=mode-chip]')?.dataset.mode, latched: !!document.querySelector('[data-testid=hud-release]'), v: t?.v ?? 0, source: t?.source, tick: t?.tick ?? 0, pose: t?.pose };
+    });
+    const until = async (what, ok, ms = 15000) => {
+      const end = Date.now() + ms;
+      for (;;) { const s = await state(); if (ok(s)) return s; if (Date.now() > end) throw new Error(`${what}: ${JSON.stringify(s)}`); await p.waitForTimeout(60); }
+    };
+    /** STOP is the thing at its own centre: nothing lies over it */
+    const stopOnTop = (where) => p.evaluate(() => {
+      const b = document.querySelector('.dr-stop')?.getBoundingClientRect();
+      if (!b) return 'STOP is not there';
+      const at = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      return at?.closest('.dr-stop') ? '' : `STOP is under ${at?.tagName} ${at?.className}`;
+    }).then((bad) => assert.equal(bad, '', where));
+    const pass = (words) => { r.passed.push(words); };
+    await test({ p, id, state, until, stopOnTop, pass, context });
+    assert.deepEqual(r.errors, [], 'errors on the page');
+    r.pass = true;
+  } catch (e) { r.pass = false; r.error = String(e?.stack ?? e).slice(0, 1500); }
+  await browser.close();
+  return r;
+}
+
+const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } }, async ({ p, id, until, stopOnTop, pass }) => {
+  await p.goto(`${site}?view=play&game=free&world=proving`, { waitUntil: 'domcontentloaded' });
+  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
+  await id('g1-play').click();
+  await id('hud-stop').waitFor();
+  const free = async () => { await p.keyboard.press('KeyR'); await id('hud-stop').waitFor(); };
+
+  await p.keyboard.down('KeyW');
+  await until('W drives', (s) => s.mode === 'manual' && s.v > 0.05);
+  await p.keyboard.press('Space');
+  await until('Space stops, with W still down', (s) => s.latched && s.mode === 'stopped' && Math.abs(s.v) < 0.005);
+  const at = await until('stopped', (s) => s.latched);
+  await until('it stays stopped with W down', (s) => { assert.ok(s.latched && Math.abs(s.v) < 0.005, 'STOP was undone'); return s.tick >= at.tick + 10; });
+  await p.keyboard.up('KeyW');
+  await p.keyboard.press('Space');
+  await p.waitForTimeout(300);
+  assert.ok((await until('Space never releases', () => true)).latched);
+  await free();
+  pass('W drives. Space stops it with W still down, stays stopped, and never releases. R releases.');
+
+  await id('g1-pause').focus();
+  await p.keyboard.press('Space');
+  await until('Space on a focused button', (s) => s.latched);
+  assert.equal(await id('g1-pause-menu').count(), 0, 'Space pressed the button instead');
+  await free();
+  pass('With the focus on a button, Space is still STOP.');
+
+  await p.keyboard.down('KeyW');
+  await until('W drives again', (s) => s.v > 0.05);
+  await p.keyboard.press('Escape');
+  await id('g1-pause-menu').waitFor();
+  const paused = await until('paused', () => true);
+  await p.waitForTimeout(500);
+  assert.ok((await until('x', () => true)).tick <= paused.tick + 1, 'the model went on behind the page');
+  await p.keyboard.up('KeyW');
+  await p.keyboard.press('Escape');
+  await id('g1-pause-menu').waitFor({ state: 'detached' });
+  const back = await until('the model goes on', (s) => s.tick > paused.tick + 5 && Math.abs(s.v) < 0.005);
+  const later = await until('ten ticks later', (s) => s.tick >= back.tick + 10);
+  assert.ok(Math.hypot(later.pose[0] - back.pose[0], later.pose[1] - back.pose[1]) < 0.005, 'COCO drove on after the page closed');
+  pass('Esc pauses the model. The key that was held does not drive on under the page or after it.');
+
+  for (const [name, way] of PAGES) {
+    await p.keyboard.press('Escape');
+    await id('g1-pause-menu').waitFor();
+    for (const x of way) await id(x).click();
+    await p.getByRole('dialog', { name: way.length ? name : 'Paused' }).waitFor();
+    await stopOnTop(name);
+    await id('hud-stop').click();
+    await id('hud-release').waitFor();
+    await p.keyboard.press('Escape');
+    await p.getByRole('dialog').waitFor({ state: 'detached' });
+    assert.ok((await until(name, () => true)).latched, `${name}: STOP was lost when the page closed`);
+    await free();
+  }
+  pass(`STOP is on top and works with each page open: ${PAGES.map(([n]) => n).join(', ')}.`);
+
+  await p.keyboard.press('Escape');
+  await id('dr-settings').click();
+  const sound = p.getByRole('checkbox', { name: 'Sound' });
+  await sound.click(); assert.equal(await sound.isChecked(), true);
+  await p.keyboard.press('Space'); assert.equal(await sound.isChecked(), false, 'Space on a clicked box, with the model paused');
+  assert.equal(await id('hud-stop').count(), 1);
+  await p.keyboard.press('Escape');
+  pass('With the model paused behind a page, Space works the page as usual.');
+
+  await p.keyboard.press('KeyF');
+  await id('tactical-map').waitFor();
+  await stopOnTop('the map');
+  await p.keyboard.press('Space');
+  await until('Space over the map', (s) => s.latched);
+  await p.keyboard.press('Escape');
+  await id('tactical-map').waitFor({ state: 'detached' });
+  await free();
+  await p.keyboard.press('KeyP');
+  await id('g2-panels').waitFor();
+  await stopOnTop('the ROS 2 data');
+  await id('g2-tab-plot').click();
+  await p.keyboard.press('Space');
+  await until('Space over the data', (s) => s.latched);
+  await p.keyboard.press('Escape');
+  await id('g2-panels').waitFor({ state: 'detached' });
+  await free();
+  pass('F without a goal opens the map. Space is STOP over the map and beside the ROS 2 data.');
+
+  await p.keyboard.press('KeyN');
+  await until('N starts again by itself', (s) => s.tick > 0 && s.tick < 400 && !!s.mode, 60000);
+  await id('hud-stop').waitFor({ timeout: 60000 });
+  pass('N starts again, and the drive begins by itself.');
+});
+
+const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, id, state, until, stopOnTop, pass, context }) => {
+  await p.goto(`${site}?view=play`, { waitUntil: 'domcontentloaded' });
+  await id('v6-world-depot').tap();
+  await id('hud-stop').waitFor({ timeout: 180000 });
+  pass('A tap on the Depot’s picture starts the drive by itself.');
+  const cdp = await context.newCDPSession(p);
+  const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const centre = async (at) => { const b = await at.boundingBox(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; };
+  const free = async () => {
+    const c = await centre(id('hud-release'));
+    await touch('touchStart', [{ ...c, id: 9 }]); await p.waitForTimeout(900); await touch('touchEnd', []);
+    await id('hud-stop').waitFor();
+  };
+
+  // whole, on the screen, and apart
+  const g = await hudGeometry(p);
+  assert.deepEqual(g.clashes, [], 'overlaps'); assert.deepEqual(g.cut, [], 'cut off');
+  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'stick'], 'what is on the world');
+  for (const x of g.parts) if (x.name === 'STOP' || x.name === 'action') assert.ok(x.right - x.left >= 64 && x.bottom - x.top >= 64, `${x.name} is small`);
+  pass('The map, the label with Pause, the stick, the action button and STOP are whole and apart.');
+
+  // a thumb on the stick, then STOP with another finger
+  const s0 = await centre(p.locator('.dr-joy'));
+  await touch('touchStart', [{ ...s0, id: 1 }]);
+  await touch('touchMove', [{ x: s0.x, y: s0.y - 50, id: 1 }]);
+  await until('the stick drives', (s) => s.mode === 'manual' && s.v > 0.05);
+  const c = await centre(id('hud-stop'));
+  await touch('touchStart', [{ x: s0.x, y: s0.y - 50, id: 1 }, { ...c, id: 2 }]);
+  await until('STOP with a second finger', (s) => s.latched && Math.abs(s.v) < 0.005);
+  await touch('touchEnd', [{ x: s0.x, y: s0.y - 50, id: 1 }]);
+  await touch('touchEnd', []);
+  assert.ok((await state()).latched);
+  await free();
+  pass('With one thumb on the stick, another finger on STOP stops COCO at once. A hold releases it.');
+
+  for (const [name, way] of PAGES) {
+    await id('g1-pause').tap();
+    for (const x of way) await id(x).tap();
+    await p.getByRole('dialog', { name: way.length ? name : 'Paused' }).waitFor();
+    await stopOnTop(name);
+    await id('hud-stop').tap();
+    await id('hud-release').waitFor();
+    await id('dr-resume').tap();
+    await p.getByRole('dialog').waitFor({ state: 'detached' });
+    assert.ok((await state()).latched, `${name}: STOP was lost when the page closed`);
+    await free();
+  }
+  pass(`STOP is on top and works with each page open: ${PAGES.map(([n]) => n).join(', ')}.`);
+
+  // the one action button: Set goal, a tap on the map, Go
+  assert.match(await id('hud-primary').innerText(), /Set goal/);
+  await id('hud-primary').tap();
+  const map = id('tactical-map');
+  await map.waitFor();
+  await stopOnTop('the map');
+  await id('hud-stop').tap(); await id('hud-release').waitFor(); await free();
+  const from = (await state()).pose;
+  const spot = await p.evaluate(([x, y]) => {   // 4 m north of COCO, in the plan's own pixels
+    const cv = document.querySelector('[data-testid=tactical-map] canvas').getBoundingClientRect(), w = window.__cocoGame.session.client.world;
+    const mpp = Math.max(w.width * w.resolution / cv.width, w.height * w.resolution / cv.height);
+    const cx = w.origin[0] + w.width * w.resolution / 2, cy = w.origin[1] + w.height * w.resolution / 2;
+    return { x: cv.x + cv.width / 2 + (x - cx) / mpp, y: cv.y + cv.height / 2 - (y + 4 - cy) / mpp };
+  }, from);
+  await p.touchscreen.tap(spot.x, spot.y);
+  await map.waitFor({ state: 'detached' });
+  await p.waitForFunction(() => /^Go/.test(document.querySelector('[data-testid=hud-primary]')?.innerText ?? ''));
+  await id('hud-primary').tap();
+  const going = await until('Go: COCO drives itself', (s) => s.mode === 'auto' && s.v > 0.05, 30000);
+  await until('it gets closer to the goal', (s) => s.pose[1] > going.pose[1] + 0.5, 30000);
+  await id('g1-pause').tap();
+  await id('g1-pause-menu').waitFor();
+  await id('dr-resume').tap();
+  await until('it goes on after Pause', (s) => s.mode === 'auto' && s.v > 0.05);
+  await id('hud-stop').tap();
+  await until('STOP wins over a goal', (s) => s.latched && Math.abs(s.v) < 0.005);
+  pass('Set goal opens the map, a tap sets the goal, Go drives there, Pause only holds it, and STOP wins.');
+});
+
+const parts = { desktop, phone }, chosen = Object.keys(parts).filter((k) => !only || k === only);
+const results = [];
+if (process.env.CI) for (const k of chosen) results.push(await parts[k]());   // a runner has two cores and draws in software
+else results.push(...await Promise.all(chosen.map((k) => parts[k]())));
+const report = { site, evidence: 'MODEL', results, pass: results.every((r) => r.pass) };
+writeFileSync(out, JSON.stringify(report, null, 1) + '\n');
+for (const r of results) { console.log(`${r.name}: ${r.pass ? 'pass' : 'FAIL'}`); for (const x of r.passed) console.log(`  ok  ${x}`); if (r.error) console.log(`  ${r.error}`); if (r.errors.length) console.log(`  page errors: ${r.errors.join(' | ')}`); }
+process.exitCode = report.pass ? 0 : 1;

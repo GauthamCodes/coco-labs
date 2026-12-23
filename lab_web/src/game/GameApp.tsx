@@ -34,7 +34,8 @@ import { PlannerInset, type InsetData } from './hud/PlannerInset';
 import { FETCH_RUSH_RULES } from './rules_view';
 import { ghostFor, ghostForColour, loadGhostIndex, type GhostIndex } from './stack_ghost';
 import { ACTIVITY_IDS, type ActivityId } from './activities';
-import { PlayHome } from './PlayHome';
+import { askToStart } from '../drive/start';
+import { Worlds } from '../drive/Worlds';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -92,29 +93,35 @@ export function GameApp() {
   }
   // R5.5: a world-editor level (#level=v1.…): Free drive on it
   if (game === 'free' && /(?:^#|&)level=/.test(window.location.hash)) return <EditorLevelRun />;
-  // V6.2: Play is one screen (pick a world, drive, optional challenges); the full menu stays at &menu=all
-  if (game !== 'fetch_rush' && game !== 'free') return q.get('menu') === 'all' ? <ModeSelect /> : <PlayHome />;
+  // V9: choosing a world is two pictures (src/drive/Worlds.tsx); the older games' menu stays at &menu=all
+  if (game !== 'fetch_rush' && game !== 'free') return q.get('menu') === 'all' ? <ModeSelect /> : <Worlds />;
   const world: WorldId = game === 'fetch_rush' ? 'depot' : q.get('world') === 'proving' ? 'proving' : 'depot';
   // Fetch Rush plays the shifts on file (rules_view); another seed opens shift 1. G1.12: &mode=full is the Full shift
   const asked = Math.max(1, Math.min(999, Number.parseInt(q.get('seed') ?? '1', 10) || 1));
   const seed = game === 'fetch_rush' && !FETCH_RUSH_SHIFTS.includes(asked) ? FETCH_RUSH_SHIFTS[0] : asked;
   const race = q.get('race') === 'nav2';
-  const askedActivity = q.get('activity');
-  const activity = game === 'free' && ACTIVITY_IDS.includes(askedActivity as ActivityId) ? askedActivity as ActivityId : null;
-  return <GameRun game={game} world={world} seed={seed} mode={fetchRushMode(q.get('mode'))} race={race} planner={race ? 'astar' : chosenPlanner(q.get('planner'))} activity={activity} />;
+  return <GameRun game={game} world={world} seed={seed} mode={fetchRushMode(q.get('mode'))} race={race} planner={race ? 'astar' : chosenPlanner(q.get('planner'))} />;
 }
+/** V6.2: the challenge in the address, for Drive. The address follows the challenge (PlayGame), so a new start reads it again. */
+const askedActivity = (): ActivityId | null => {
+  const id = new URLSearchParams(window.location.search).get('activity') as ActivityId;
+  return ACTIVITY_IDS.includes(id) ? id : null;
+};
 
 /** R5.5: decode the #level= link, then Free drive on that level */
 function EditorLevelRun() {
   const [level, setLevel] = useState<EditorLevel | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { levelFromHash(window.location.hash).then((l) => (l ? setLevel(l) : setError('no level in this link')), (e) => setError(String(e))); }, []);
-  if (error) return <section className="g1 g1-screen" role="alert" data-testid="r5-level-error"><p>This level link could not be opened: {error}</p><a href={`${BASE}?view=workbench&tab=editor`}>Open the world editor</a></section>;
-  if (!level) return <section className="g1 g1-screen"><p>Opening the level…</p></section>;
+  if (error) return <main className="dr"><section className="dr-lost" role="alert" data-testid="r5-level-error"><h1>This world did not open</h1><p>Something is wrong with the link: {error}</p>
+    <nav><a className="cl-btn" href={`${BASE}?view=workbench&tab=editor`}>Open the world editor</a> <a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav></section></main>;
+  if (!level) return <main className="dr"><section className="dr-lost"><p role="status">Opening your world</p></section></main>;
   return <GameRun game="free" world="depot" seed={1} mode="phone" race={false} planner="astar" custom={level} />;
 }
 
-function GameRun({ game, world, seed, mode, race, planner, colour, custom, activity }: { game: GameKind; world: WorldId; seed: number; mode: FetchRushMode; race: boolean; planner: PlayPlanner; colour?: FetchColourId; custom?: EditorLevel; activity?: ActivityId | null }) {
+function GameRun({ game, world, seed, mode, race, planner, colour, custom }: { game: GameKind; world: WorldId; seed: number; mode: FetchRushMode; race: boolean; planner: PlayPlanner; colour?: FetchColourId; custom?: EditorLevel }) {
+  const drive = game === 'free';   // V9: Drive draws its own pages behind Pause (src/drive/)
+  const [activity, setActivity] = useState(() => (drive ? askedActivity() : null));
   const [paused, setPaused] = useState(false);
   const [settings, setSettings] = useState(false);
   const [result, setResult] = useState<GameResult | null>(null);
@@ -134,25 +141,23 @@ function GameRun({ game, world, seed, mode, race, planner, colour, custom, activ
     if (r.stars !== null && r.card && game === 'fetch_colour' && colour) keepColourStars(colour, planner, r.stars, Number(r.card.net_deliveries ?? 0), Number(r.card.time_used ?? 0));
     else if (r.stars !== null && r.card) keepStars(r.seed, mode, planner, r.stars, Number(r.card.net_deliveries ?? 0), Number(r.card.time_used ?? 0));
   };
-  const restart = () => { setResult(null); setPaused(false); setRestartKey((k) => k + 1); };
-  // R5.2: the pause menu's CONNECT TO ROS 2 opens Play's LIVE sheet (Free drive only).
-  // QA 2026-12-12: &live=1 (the menu's ROS 2 + Gazebo card) opens it as the drive starts.
-  const [liveAsk, setLiveAsk] = useState(() => (game === 'free' && new URLSearchParams(window.location.search).get('live') === '1' ? 1 : 0));
-  // R5.4: the pause menu's DOWNLOAD AS ROS 2 PACKAGE (this level + the goal set on the map)
-  const [packageAsk, setPackageAsk] = useState(0);
+  // QA 2026-12-12: &live=1 (the games menu's ROS 2 + Gazebo card) opens the page that connects as the drive starts
+  const [connectFirst, setConnectFirst] = useState(() => drive && new URLSearchParams(window.location.search).get('live') === '1');
+  /** a new drive begins by itself: asking for it was the tap */
+  const fresh = () => { if (!drive) return; askToStart(); setConnectFirst(false); setActivity(askedActivity()); };
+  const restart = () => { fresh(); setResult(null); setPaused(false); setRestartKey((k) => k + 1); };
   return <>
-    <PlayGame key={`${restartKey}-${tier}`} world={world} game={game} seed={seed} mode={mode} tier={tier} paused={paused || !!result} onPause={() => setPaused((x) => !x)} liveAsk={liveAsk} packageAsk={packageAsk} custom={custom}
+    <PlayGame key={`${restartKey}-${tier}`} world={world} game={game} seed={seed} mode={mode} tier={tier} paused={paused || !!result} onPause={() => setPaused((x) => !x)} onPaused={setPaused} connectFirst={connectFirst} custom={custom}
+      onTier={(t) => { writePref('quality', t); fresh(); setPaused(false); setTier(t); }}
       onResult={onResult} onRetry={restart} restartKey={restartKey} showPerf={showPerf} tutorialSeen={tutorialSeen} ghost={ghost}
       onTutorialDone={completeTutorial} race={race} planner={planner} colour={colour} activity={activity}
       onRecommended={(to) => { writePref('quality', to.quality); writePref('phone120', to.phone120); setTier(to.quality); restart(); }} />
-    {paused && !result && !settings && <section className="g1 g1-screen dim" data-testid="g1-pause-menu" style={{ position: 'fixed', zIndex: 25, background: 'rgba(8,10,14,.62)' }}>
-      <div className="g1-eyebrow">PAUSED · {game === 'fetch_colour' ? `FETCH BY COLOUR · ${colourChip(colour ?? 'red')}` : game === 'fetch_rush' ? `FETCH RUSH · SHIFT ${seed}${mode === 'full' ? ' · FULL' : ''}` : game === 'rush_hour' ? 'RUSH HOUR' : `FREE DRIVE · ${world === 'depot' ? 'DEPOT' : 'PROVING GROUND'}`}</div>
+    {paused && !drive && !result && !settings && <section className="g1 g1-screen dim" data-testid="g1-pause-menu" style={{ position: 'fixed', zIndex: 25, background: 'rgba(8,10,14,.62)' }}>
+      <div className="g1-eyebrow">PAUSED · {game === 'fetch_colour' ? `FETCH BY COLOUR · ${colourChip(colour ?? 'red')}` : game === 'fetch_rush' ? `FETCH RUSH · SHIFT ${seed}${mode === 'full' ? ' · FULL' : ''}` : 'RUSH HOUR'}</div>
       <nav className="g1-menu">
         <button className="main" autoFocus onClick={() => setPaused(false)}>RESUME</button>
         <button onClick={restart}>Restart run</button>
         <button onClick={() => setSettings(true)}>SETTINGS</button>
-        {game === 'free' && <button data-testid="r5-menu-live" onClick={() => { setPaused(false); setLiveAsk((k) => k + 1); }}>CONNECT TO ROS 2</button>}
-        {game === 'free' && <button data-testid="r5-menu-package" onClick={() => { setPaused(false); setPackageAsk((k) => k + 1); }}>DOWNLOAD AS ROS 2 PACKAGE</button>}
         <BagButton />
         <a href={`${BASE}?view=play`}>EXIT</a>
       </nav>

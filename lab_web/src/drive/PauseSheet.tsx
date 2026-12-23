@@ -28,14 +28,16 @@ function SaveRun() {
 const CAMERAS: [CamMode, string][] = [['chase', 'Behind'], ['tactical', 'Above'], ['orbit', 'Free']];
 
 export interface PauseProps {
-  live: boolean; keys: boolean; auto: boolean; hasGoal: boolean; cam: CamMode; senses: boolean; waiting: boolean;
+  live: boolean;
+  /** LIVE without the control code: someone else, or nobody, drives */
+  watching: boolean; keys: boolean; auto: boolean; hasGoal: boolean; cam: CamMode; senses: boolean; waiting: boolean;
   onPage(p: Page): void; onClose(): void; onAuto(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void; onData(): void; onPackage(): void;
 }
 
 export function PauseSheet(p: PauseProps) {
   const k = (key: string) => (p.keys ? key : undefined);
   return <Sheet title="Paused" main testId="g1-pause-menu" onClose={p.onClose}>
-    {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. Press STOP to stop it.</p>}
+    {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
     <ul className="dr-list dr-menu">
       <Row name="Challenges" says="Park, follow a route, map the floor" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
       <Row name={p.auto ? 'Drive it myself again' : p.hasGoal ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.hasGoal ? 'It plans a way round the shelves' : 'You choose a place, it finds the way'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
@@ -50,8 +52,8 @@ export function PauseSheet(p: PauseProps) {
     <p className="dr-foot">
       <button type="button" data-testid="dr-settings" onClick={() => p.onPage('settings')}>Settings</button>
       <button type="button" data-testid="dr-help" onClick={() => p.onPage('help')}>How to drive</button>
-      <a href={`${BASE}?view=play`} data-testid="dr-leave">Choose another world</a>
-      <a href={BASE}>COCO Lab</a>
+      <a href={`${BASE}?view=play`} data-testid="dr-leave">Other worlds</a>
+      <a href={BASE}>Home</a>
     </p>
   </Sheet>;
 }

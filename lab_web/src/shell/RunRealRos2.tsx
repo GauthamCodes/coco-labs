@@ -8,7 +8,7 @@
 import { ModeNav } from '../ui/ModeNav';
 import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../live/codespace';
 import { REPO_BLOB_URL } from '../../site.config';
-import { DOCKER_COMMAND } from '../game/hud/LiveConnect';
+import { DOCKER_COMMAND } from '../live/container';
 
 const BASE = import.meta.env.BASE_URL;
 const SHOTS = `${BASE}guide/codespace/`;

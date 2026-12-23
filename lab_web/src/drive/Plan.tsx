@@ -54,8 +54,12 @@ function drawMarks(g: CanvasRenderingContext2D, world: World, m: PlanMarks, px: 
     const [x0, y0] = at(z.center[0] - z.size[0] / 2, z.center[1] + z.size[1] / 2), w = z.size[0] / world.resolution, h = z.size[1] / world.resolution;
     g.strokeStyle = INK; g.lineWidth = 1.5 * px; g.strokeRect(x0, y0, w, h);
     if (names) {
-      g.font = `500 ${14 * px}px Barlow, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = INK;
-      g.fillText(z.label ?? z.id, x0 + w / 2, y0 - 3 * px);
+      g.font = `500 ${14 * px}px Barlow, Arial, sans-serif`; g.textAlign = 'center'; g.fillStyle = INK;
+      // three docks side by side: "Dock 2" above each when there is room, else its number inside
+      const name = z.label ?? z.id, near = Math.min(...(m.bays ?? []).filter((o) => o !== z && Math.abs(o.center[1] - z.center[1]) < 2).map((o) => Math.abs(o.center[0] - z.center[0]) / world.resolution));
+      const whole = g.measureText(name).width + 10 * px < near;
+      g.textBaseline = whole ? 'bottom' : 'middle';
+      g.fillText(whole ? name : name.split(' ').at(-1)!, x0 + w / 2, whole ? y0 - 3 * px : y0 + h / 2 + px);
     }
   }
   if (m.plan.length > 1) {
@@ -113,8 +117,9 @@ export function FullPlan({ world, occupancy, marks, touch, onGoal, onClose }: { 
     const c = ref.current;
     if (!c || !view) return;
     const [W, H] = size(), dpr = Math.min(3, window.devicePixelRatio || 1);
-    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-    const g = c.getContext('2d')!, k = (world.resolution / view.mpp) * dpr, [cx, cy] = cell(world, view.cx, view.cy);
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    const g = c.getContext('2d')!; g.setTransform(1, 0, 0, 1, 0, 0);
+    const k = (world.resolution / view.mpp) * dpr, [cx, cy] = cell(world, view.cx, view.cy);
     g.fillStyle = LIVE; g.fillRect(0, 0, c.width, c.height);
     g.setTransform(k, 0, 0, k, c.width / 2 - cx * k, c.height / 2 - cy * k);
     g.imageSmoothingEnabled = k < 1; g.imageSmoothingQuality = 'high';

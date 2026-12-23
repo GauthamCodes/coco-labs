@@ -6,7 +6,7 @@
  * Source: the committed bundles lab1c_astar and lab1c_dijkstra (public/generated/bundles, from tools/build_catalog.py):
  * coco_lab searching COCO's real Nav2 costmap, both from the same start to the same goal. The bundles hold every event
  * with its numbers (about 1 MB each); this keeps, for every square, the turn on which each search checked it.
- * Nothing is computed here: test/search_race.test.ts checks every square and path against the bundles.
+ * Nothing is computed here: test/v9_search_race.test.ts checks every square and path against the bundles.
  *
  *   node tools/v9/build_search_race.mjs      -> public/generated/v9/search_race.{json,bin.gz}
  */

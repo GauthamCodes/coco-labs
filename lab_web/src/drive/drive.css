@@ -2,7 +2,7 @@
 
 /* -- choosing a world: two pictures, two links, one sentence -------------------------------------------------------- */
 .dw { padding: 40px var(--edge) 0; }
-.dw-worlds { display: grid; grid-template-columns: 7fr 5fr; gap: 32px; margin-top: 28px; }
+.dw-worlds { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; margin-top: 28px; }
 :root[data-design='v9'] .dw-worlds a { display: block; text-decoration: none; }
 .dw-worlds img { display: block; width: 100%; height: clamp(260px, 50svh, 560px); object-fit: cover; background: var(--live); }
 .dw-worlds b { display: block; margin-top: 16px; font: 600 var(--t40)/1 var(--sign); }
@@ -45,6 +45,9 @@
 .dr-pause { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 48px; height: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--live-rule); background: none; }
 .dr-pause i { width: 14px; height: 18px; border: solid currentColor; border-width: 0 5px; }
 .dr-pause:hover, .dr-corner .cl-label > button:hover, .dr-map:hover { background: var(--live); }
+/* a page is open: what is left of the HUD beside it cannot be used, and looks it (STOP can) */
+.dr-hud[inert] :is(.dr-act, .dr-pause, .dr-joy) { opacity: .45; }
+.dr-hud[inert] .dr-notes { visibility: hidden; }
 
 /* bottom left: the stick */
 .dr-joyzone { position: absolute; bottom: 0; left: 0; top: 25%; width: 50%; touch-action: none; }
@@ -97,19 +100,20 @@
 .dr-key[data-line='live'] { background: var(--orange); }
 
 /* what just happened, for a few seconds */
-.dr-says { position: absolute; bottom: var(--side); left: 50%; width: max-content; max-width: calc(100% - 2 * (var(--stop) + var(--side) + 84px)); transform: translateX(-50%); pointer-events: none; }
+.dr-says { position: absolute; z-index: 10; bottom: var(--side); left: 50%; width: max-content; max-width: calc(100% - 2 * (var(--stop) + var(--side) + 84px)); transform: translateX(-50%); pointer-events: none; }
 .dr-says p { padding: 10px 16px; background: var(--plate); text-align: center; text-wrap: balance; }
 
 /* -- the pages behind Pause: pale, because the model stands still ----------------------------------------------------- */
 .dr-scrim { position: absolute; z-index: 24; inset: 0; }
 .dr-sheet { position: absolute; z-index: 25; inset: 0 auto 0 0; box-sizing: border-box; width: min(520px, calc(100% - var(--stop) - 2 * var(--side) - env(safe-area-inset-right))); padding: 0 32px max(24px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)); overflow: hidden auto; overscroll-behavior: contain; background: var(--page); color: var(--ink); font-weight: 400; touch-action: pan-y; -webkit-user-select: text; user-select: text; }
 :root[data-design='v9'] .dr-sheet:focus-visible { outline: none; }
+.dr-sheet-body { container-type: inline-size; }
 .dr-sheet header { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: 12px; min-height: 80px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); background: var(--page); }
 .dr-sheet header h2 { flex: 1; }
 .dr-sheet header .cl-btn { min-height: 48px; padding: 0 20px; font-size: var(--t16); }
 .dr-sheet header .cl-btn--line { min-height: 44px; padding: 0 16px; }
 .dr-sheet-body > p { margin: 14px 0; max-width: 60ch; }
-.dr-sheet-body h3 { margin: 28px 0 4px; }
+:root[data-design='v9'] .dr-sheet-body h3 { margin: 32px 0 4px; }
 .dr-sheet-body > .cl-btn--line { margin: 6px 0 12px; }
 .dr-state { padding: 2px 0 2px 14px; border-left: 4px solid var(--ink); font-weight: 500; }
 .dr-start { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
@@ -125,9 +129,9 @@
 .dr-list [aria-current] b::after { content: ' (doing it now)'; font-weight: 400; }
 .dr-camera { display: flex; align-items: center; gap: 20px; min-height: 58px; }
 .dr-camera b { flex: 1; }
-.dr-camera button { min-height: 44px; padding: 0; border: 0; background: none; font: 400 var(--t16)/1 var(--sans); }
-.dr-camera button[aria-pressed='true'] { font-weight: 600; box-shadow: inset 0 -3px var(--ink); }
-.dr-camera button:hover { box-shadow: inset 0 -3px var(--rule); }
+.dr-camera button { min-height: 44px; padding: 0; border: solid transparent; border-width: 3px 0; background: none; font: 400 var(--t16)/1 var(--sans); }
+.dr-camera button:hover { border-bottom-color: var(--rule); }
+.dr-camera button[aria-pressed='true'] { border-bottom-color: var(--ink); font-weight: 600; }
 .dr-foot { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .dr-foot :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: 400 var(--t16)/1 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
@@ -157,18 +161,26 @@
 
 /* -- the full map: COCO keeps going under it, STOP stays on it ---------------------------------------------------------- */
 .dr-plan { position: absolute; z-index: 20; inset: 0; background: var(--live); }
-.dr-plan canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
-.dr-plan header { position: absolute; z-index: 1; top: max(var(--gap), env(safe-area-inset-top)); left: max(var(--gap), env(safe-area-inset-left)); display: flex; align-items: center; gap: 20px; padding: 0 0 0 14px; background: var(--live); }
+/* it shows the model too, so the label stays where it always is */
+.dr-hud[data-map] .dr-corner { z-index: 21; visibility: visible; }
+.dr-hud[data-map] .dr-pause { display: none; }
+/* the plan keeps clear of its title and of STOP */
+.dr-plan canvas { --t: calc(76px + env(safe-area-inset-top)); --r: calc(var(--stop) + 2 * var(--side) + env(safe-area-inset-right)); --b: calc(20px + env(safe-area-inset-bottom)); --l: calc(24px + env(safe-area-inset-left));
+  position: absolute; top: var(--t); left: var(--l); width: calc(100% - var(--l) - var(--r)); height: calc(100% - var(--t) - var(--b)); touch-action: none; cursor: crosshair; }
+.dr-plan header { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(24px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 20px; }
 :root[data-design='v9'] .dr-plan h2 { font-size: var(--t18); }
 .dr-plan .cl-btn--line, .dr-data-close { color: var(--live-ink); border-color: var(--live-edge); }
 .dr-plan .cl-btn--line:hover { border-color: var(--live-ink); box-shadow: inset 0 0 0 1px var(--live-ink); }
 
 /* -- ROS 2 data: a running thing, so dark, beside the world --------------------------------------------------------------- */
-.dr-data { position: absolute; z-index: 9; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; width: min(560px, 44vw); background: var(--live); -webkit-user-select: text; user-select: text; touch-action: pan-x pan-y; }
+.dr { --dock: min(560px, 44vw); }
+.dr-hud[data-dock] .dr-notes { left: calc(var(--dock) + var(--gap)); }
+.dr-hud[data-dock] .dr-says { left: calc(50% + var(--dock) / 2); max-width: calc(100% - var(--dock) - 2 * (var(--stop) + var(--side) + 24px)); }
+.dr-data { position: absolute; z-index: 9; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; width: var(--dock); background: var(--live); -webkit-user-select: text; user-select: text; touch-action: pan-x pan-y; }
 .dr-data header { display: flex; align-items: stretch; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--live-rule); }
 .dr-data [role='tablist'] { display: flex; flex: 1; gap: 20px; overflow-x: auto; scrollbar-width: none; }
-.dr-data header button { min-height: 52px; padding: 0; border: 0; background: none; font: 500 var(--t16)/1 var(--sans); white-space: nowrap; }
-.dr-data [role='tab'][aria-selected='true'] { box-shadow: inset 0 -3px var(--live-ink); }
+.dr-data header button { min-height: 52px; padding: 0; border: solid transparent; border-width: 3px 0; background: none; font: 500 var(--t16)/1 var(--sans); white-space: nowrap; }
+.dr-data [role='tab'][aria-selected='true'] { border-bottom-color: var(--live-ink); }
 .dr-data [role='tab']:not([aria-selected='true']) { color: var(--live-quiet); }
 .dr-data-close { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .dr-data-body { flex: 1; min-height: 0; padding: 14px 20px 20px; overflow: auto; overscroll-behavior: contain; font-weight: 400; }
@@ -235,15 +247,23 @@
   .dw-worlds b { margin-top: 10px; font-size: var(--t28); }
   .dw-worlds span { margin-top: 4px; font-size: var(--t16); }
   .dw-more { margin-top: 12px; }
-  .dr-sheet { width: calc(100% - var(--stop) - 2 * var(--side) - env(safe-area-inset-right)); padding-inline: max(24px, env(safe-area-inset-left)) 24px; }
-  .dr-sheet header { min-height: 64px; }
-  .dr-menu { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .dr-sheet { width: calc(100% - 212px - env(safe-area-inset-right)); padding-inline: max(24px, env(safe-area-inset-left)) 24px; }
+  .dr-sheet header { min-height: 60px; }
+  :root[data-design='v9'] .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: 53px; padding-block: 5px; }
+  .dr-corner .cl-says { right: calc(var(--stop) + var(--side)); }
+  .dr-plan header { flex-direction: column; align-items: flex-start; gap: 12px; width: 136px; }
+  .dr-plan canvas { --t: calc(10px + env(safe-area-inset-top)); --b: calc(10px + env(safe-area-inset-bottom)); --l: calc(176px + env(safe-area-inset-left)); --r: calc(160px + env(safe-area-inset-right)); }
+  @container (min-width: 440px) { .dr-menu { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: 1fr 1fr; column-gap: 32px; } }
   .dr-data { width: auto; right: calc(var(--gap) * 2 + 216px); }
+  .dr-hud[data-dock] .dr-notes { display: none; }
+  .dr-hud[data-dock] .dr-says { left: 50%; max-width: calc(100% - 2 * (var(--stop) + var(--side) + 84px)); }
   .dr-load img { max-height: 92svh; }
   .dr-load > div > p { margin: 8px 0 14px; }
   .dr-load nav { margin-top: 14px; }
 }
+@media (max-height: 340px) and (orientation: landscape) { .dr-joy-hint { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translateY(-50%); } }
 @media (max-height: 320px) { .dr { --g1-s: .8; } .dr-stop span { font-size: var(--t22); } }
+@media (max-width: 640px) and (orientation: landscape) { .dr-note:not([data-wide]) b { display: none; } }
 /* -- a phone held upright --------------------------------------------------------------------------------------------------------- */
 @media (max-width: 760px) and (orientation: portrait) {
   .dw { padding-top: 24px; }
@@ -258,9 +278,19 @@
   .dr-says { bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 20px); max-width: calc(100% - 2 * var(--gap)); }
   .dr-sheet { inset: 0 0 calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
   .dr-sheet header { min-height: 64px; }
+  .dr-scrim { background: var(--live); }
+  .dr-hud[inert] { visibility: hidden; }
   .dr-help div { grid-template-columns: 1fr; }
+  .dr-corner .cl-says { position: fixed; top: calc(var(--gap) * 2 + 44px + env(safe-area-inset-top)); right: var(--gap); left: var(--gap); width: auto; }
+  .dr-plan canvas { --t: calc(var(--gap) * 2 + 108px + env(safe-area-inset-top)); --r: 12px; --b: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); --l: 12px; }
+  .dr-plan header { top: calc(var(--gap) * 2 + 48px + env(safe-area-inset-top)); right: 20px; left: 20px; justify-content: space-between; }
+  .dr-hud[data-dock] :is(.dr-notes, .dr-gauge) { display: none; }
+  .dr-hud[data-dock] .dr-says { left: 50%; max-width: calc(100% - 2 * var(--gap)); }
+  .dr-data .g2-graph { overflow-x: auto; }
+  .dr-data .g2-graph svg { width: 640px; }
   .dr-data { top: calc(var(--gap) * 2 + 44px); right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); width: auto; }
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
   .dr-load img { width: 112%; max-width: none; margin-left: -6%; }
 }
+@media (max-width: 345px) and (orientation: portrait) { .dr { --map: 96px; } }
 @media (prefers-reduced-motion: reduce) { .dr-line i { transition: none; } }

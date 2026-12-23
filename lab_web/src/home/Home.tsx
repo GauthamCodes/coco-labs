@@ -50,7 +50,7 @@ function Clip({ name, width, height, says, children }: { name: string; width: nu
 
 function Agreement() {
   return <table className="home-same">
-    <caption className="cl-sr">Jobs that ended the same way in the browser model and in ROS 2 with Gazebo</caption>
+    <caption className="cl-sr">Jobs with the same result in the browser model and in ROS 2 with Gazebo</caption>
     <tbody>{agreement.rows.map((r) => <tr key={r.id}>
       <th scope="row">{r.name}</th>
       <td className="home-same-squares" aria-hidden="true"><div>{Array.from({ length: r.of }, (_, i) => <i key={i} data-same={i < r.same || undefined} />)}</div></td>
@@ -81,7 +81,7 @@ export function Home() {
 
     <section className="home-learn cl-live" aria-labelledby="home-learn-title">
       <div className="home-learn-say">
-        <h2 id="home-learn-title">Two searches found the same path</h2>
+        <h2 id="home-learn-title">Two searches, equally good paths</h2>
         <p>COCO needs a way from start to goal that keeps clear of the shelves. A* and Dijkstra both find one, and both cost exactly the same. One of them checks far more of the floor first.</p>
       </div>
       <SearchRace />
@@ -91,7 +91,7 @@ export function Home() {
     <section className="home-build" aria-labelledby="home-build-title">
       <div className="home-build-say">
         <h2 id="home-build-title">COCO is one text file</h2>
-        <p>It lists 16 links and the 15 joints between them, in a format called URDF. Change a number and the robot changes. You can open your own robot the same way.</p>
+        <p>It lists 16 links and the 15 joints between them, in a format called URDF. Change a number and the robot changes. You can open your own robot there too.</p>
         <a className="cl-link" href={`${BASE}?view=urdf`} data-testid="home-build">Open COCO’s file</a>
       </div>
       <TakeApart />
@@ -101,8 +101,8 @@ export function Home() {
       <h2 id="home-research-title">Does the browser model get the same answer as ROS 2?</h2>
       <p>When COCO plans a route, nearly always. When it drives among moving forklifts, mostly not. That is why every page tells you which one you are looking at.</p>
       <Agreement />
-      <p className="home-research-note">Each square is one job, done once in the model and compared with ROS 2 in Gazebo. Filled means both arrived or both failed. The driving rows compare the model’s DWA with Nav2’s DWB.</p>
-      <a className="cl-link" href={`${BASE}?view=workbench`} data-testid="home-research">See the other questions</a>
+      <p className="home-research-note">Each square is one job, done once in the model and compared with ROS 2 in Gazebo. Filled means both managed it, or both failed. The driving rows compare the model’s DWA with Nav2’s DWB.</p>
+      <a className="cl-link" href={`${BASE}?view=workbench&intent=research`} data-testid="home-research">See the other questions</a>
     </section>
   </main>;
 }

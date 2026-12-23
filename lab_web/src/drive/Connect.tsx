@@ -18,6 +18,8 @@ export interface Hosted { phase: HostedPhase | null; left: number | null; onTry(
 export interface ConnectProps {
   /** connected now */
   on: boolean;
+  /** connected without the control code */
+  watching: boolean;
   /** what is happening with the connection, or why it failed */
   words: string;
   world: 'depot' | 'proving';
@@ -97,10 +99,10 @@ function HostedPart({ h, on }: { h: Hosted; on: boolean }) {
 }
 
 export function ConnectSheet(p: ConnectProps) {
-  return <Sheet title={p.on ? 'Connected to ROS 2' : 'Drive real ROS 2'} testId="r5-live-sheet" onBack={p.onBack} onClose={p.onClose}>
+  return <Sheet title={p.on ? 'Connected' : 'Real ROS 2'} testId="r5-live-sheet" onBack={p.onBack} onClose={p.onClose}>
     {p.words && <p role="status" className="dr-state" data-testid="r5-live-status">{p.words}</p>}
     {p.on ? <>
-      <p>COCO’s own ROS 2 software is driving in the Gazebo simulator. Your stick, goals and STOP go to it.</p>
+      <p>COCO’s own ROS 2 software is running in the Gazebo simulator. {p.watching ? 'You are watching. To drive or to use STOP, connect again with the control code.' : 'Your stick, your goals and STOP go to it.'}</p>
       <button type="button" className="cl-btn cl-btn--line" data-testid="r5-live-disconnect" onClick={p.onDisconnect}>Disconnect and go back to the model</button>
       {p.hosted && <HostedPart h={p.hosted} on />}
       <Spawn words={p.spawnWords} onSpawn={p.onSpawn} />

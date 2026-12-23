@@ -1,6 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-// Probe Play against a loopback fixture. V4.6 regression reproduction: --expect-original.
+// STOP and release in Drive while it is LIVE, against a loopback fixture: a driver, and someone who only watches.
+// (V4.6's defect, a watcher told STOPPED while COCO drove on, was reproduced by this file's --expect-original on the
+// page of that time; see its history.)
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
@@ -11,8 +13,7 @@ import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 
 const { WebSocketServer } = createRequire(import.meta.resolve('pyodide'))('ws');
 const [site, output] = process.argv.slice(2);
-assert.ok(site && output, 'Usage: live_play_controls.mjs SITE OUT [--expect-original]');
-const candidate = !process.argv.includes('--expect-original');
+assert.ok(site && output, 'Usage: live_play_controls.mjs SITE OUT');
 const out = resolve(output) + sep;
 const host = '127.0.0.1';
 const bridgePort = 19665;
@@ -87,8 +88,7 @@ try {
           reply(socket, { type: 'error', code: 'driver_required', message: 'Only the driver can STOP.', id: message.id });
         }
       } else if (type === 'set_mode' && gateways.get(socket)) {
-        if (candidate) sim.releaseRequested = true;
-        else sim.latched = false;
+        sim.releaseRequested = true;
         reply(socket, { type: 'ack', id: message.id });
       }
     });
@@ -145,52 +145,46 @@ try {
     const r = { site, role, fixture: 'Synthetic loopback Foxglove and gateway replies. No ROS 2, Gazebo, container or hardware.', browser: browser.version(), errors: [] };
     const test = id => p.getByTestId(id);
     const snapshot = () => p.evaluate(() => ({
-      mode: document.querySelector('[data-testid=mode-chip]')?.textContent,
+      mode: document.querySelector('[data-testid=mode-chip]')?.dataset.mode,
       speed: document.querySelector('[data-testid=speed] .v')?.textContent,
-      telemetry: document.querySelector('[data-testid=g2-telemetry]')?.textContent,
       release: document.querySelector('[data-testid=hud-release]')?.getAttribute('aria-label'),
     }));
     p.on('pageerror', error => r.errors.push(String(error)));
     try {
       await p.goto(site, { waitUntil: 'domcontentloaded' });
       r.build = await p.locator('meta[name=coco-build]').getAttribute('content');
-      await test('intent-play').click();
-      await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 120000 });
-      await test('g1-rotate-portrait').click();
-      await test('r5-live-button').click();
+      await test('home-drive').tap();
+      await test('v6-world-depot').tap();
+      await test('hud-stop').waitFor({ timeout: 120000 });
+      await test('g1-pause').tap();
+      await test('r5-menu-live').tap();
+      await test('r5-live-docker').tap();
       await test('r5-live-url').fill('ws://' + host + ':' + bridgePort);
       if (role === 'driver') await test('r5-live-code').fill('AUIFAKE0');
       await test('r5-live-connect').click();
-      await p.waitForFunction(() => document.querySelector('[data-testid=r5-evidence-chip]')?.textContent.includes('LIVE'));
-      await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.textContent === 'MANUAL');
+      await p.waitForFunction(() => document.querySelector('[data-testid=evidence-badge]')?.textContent.includes('LIVE'));
+      r.connected = await test('play-message').innerText();
+      assert.match(r.connected, role === 'driver' ? /You are driving COCO in Gazebo now/ : /You are watching/, 'the page says who drives');
+      await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.dataset.mode === 'manual');
       r.before = { page: await snapshot(), gateway: { ...sim } };
       const stopBox = await test('hud-stop').boundingBox();
       await p.touchscreen.tap(stopBox.x + stopBox.width / 2, stopBox.y + stopBox.height / 2);
-      if (candidate && role === 'spectator') {
-        const toast = p.locator('.g1-toast').filter({ hasText: /Only the driver can STOP/i });
-        await toast.waitFor({ timeout: 5000 });
-        r.refusalToast = await toast.innerText();
+      if (role === 'spectator') {
+        const refusal = test('play-message').filter({ hasText: /Only the driver can STOP/i });
+        await refusal.waitFor({ timeout: 5000 });
+        r.refusal = await refusal.innerText();
         await p.screenshot({ path: out + 'spectator-refusal-visible.jpg', quality: 78 });
       }
       await p.waitForTimeout(1000);
       r.afterStop = { page: await snapshot(), gateway: { ...sim } };
-      if (role === 'spectator' && candidate) {
-        assert.equal(r.afterStop.page.mode, 'MANUAL');
+      if (role === 'spectator') {
+        assert.equal(r.afterStop.page.mode, 'manual');
         assert.equal(r.afterStop.page.release, undefined);
         assert.equal(r.afterStop.gateway.latched, false);
         assert.ok(r.afterStop.gateway.x > r.before.gateway.x + 0.25);
-      } else if (role === 'spectator') {
-        assert.equal(r.afterStop.page.mode, 'STOPPED');
-        assert.equal(r.afterStop.gateway.latched, false);
-        assert.match(r.afterStop.page.speed, /0\.35/);
-        assert.ok(r.afterStop.gateway.x > r.before.gateway.x + 0.25);
-        await p.screenshot({ path: out + 'spectator-false-stopped.jpg', quality: 78 });
-        await test('r5-live-button').click();
-        r.errorShownAfterReopen = await test('r5-live-status').innerText();
-        assert.match(r.errorShownAfterReopen, /Only the driver can STOP/);
       } else {
         assert.equal(r.afterStop.gateway.latched, true);
-        assert.equal(r.afterStop.page.mode, 'STOPPED');
+        assert.equal(r.afterStop.page.mode, 'stopped');
         const box = await test('hud-release').boundingBox();
         const cdp = await context.newCDPSession(p);
         const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
@@ -200,41 +194,32 @@ try {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         // V8 close: the hold releases on the lift, so set_mode leaves the page as the lift is handled; wait (10 s at
         // most) for it to reach the fixture rather than read the fixture in the same instant
-        if (candidate) { const until = Date.now() + 10000; while (!sim.releaseRequested && Date.now() < until) await p.waitForTimeout(50); }
+        const until = Date.now() + 10000;
+        while (!sim.releaseRequested && Date.now() < until) await p.waitForTimeout(50);
         r.afterTouchHold = { page: await snapshot(), gateway: { ...sim } };
         r.holdTrace = await p.evaluate((from) => window.__holdTrace.filter(([t]) => t >= from - 50).map(([t, ...rest]) => [Math.round(t - from), ...rest]), holdFrom);
         assert.equal(r.afterTouchHold.gateway.latched, true, 'the gateway stays latched until it confirms');
-        if (candidate) {
-          assert.equal(r.afterTouchHold.page.mode, 'STOPPED', 'the page stays STOPPED until the gateway confirms');
-          assert.equal(sim.releaseRequested, true, 'a 1.5 s touch-hold asked the gateway to release');
-          assert.equal(history.filter(e => e.type === 'stop').length, 1, 'one STOP only');
-          assert.ok(history.some(e => e.type === 'set_mode' && e.mode === 'teleop'), 'set_mode teleop was sent');
-          await p.screenshot({ path: out + 'driver-waiting-for-gateway-release.jpg', quality: 78 });
-          sim.latched = false;
-          await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.textContent === 'MANUAL');
-          r.afterGatewayConfirms = { page: await snapshot(), gateway: { ...sim } };
-          assert.equal(await test('hud-stop').isVisible(), true, 'STOP is back once the gateway confirms');
-          await p.screenshot({ path: out + 'driver-gateway-released.jpg', quality: 78 });
-        } else {
-          assert.ok(history.filter(e => e.type === 'stop').length >= 2);
-          assert.ok(!history.some(e => e.type === 'set_mode'));
-          await p.screenshot({ path: out + 'driver-hold-remains-stopped.jpg', quality: 78 });
-          await p.keyboard.press('KeyR');
-          await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.textContent === 'MANUAL');
-          r.afterKeyboardRelease = { page: await snapshot(), gateway: { ...sim } };
-          assert.equal(r.afterKeyboardRelease.gateway.latched, false);
-        }
+        assert.equal(r.afterTouchHold.page.mode, 'stopped', 'the page stays stopped until the gateway confirms');
+        assert.equal(sim.releaseRequested, true, 'a 1.5 s touch-hold asked the gateway to release');
+        assert.equal(history.filter(e => e.type === 'stop').length, 1, 'one STOP only');
+        assert.ok(history.some(e => e.type === 'set_mode' && e.mode === 'teleop'), 'set_mode teleop was sent');
+        await p.screenshot({ path: out + 'driver-waiting-for-gateway-release.jpg', quality: 78 });
+        sim.latched = false;
+        await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.dataset.mode === 'manual');
+        r.afterGatewayConfirms = { page: await snapshot(), gateway: { ...sim } };
+        assert.equal(await test('hud-stop').isVisible(), true, 'STOP is back once the gateway confirms');
+        await p.screenshot({ path: out + 'driver-gateway-released.jpg', quality: 78 });
       }
-      r[candidate ? 'fixed' : 'reproduced'] = true;
+      r.pass = true;
     } catch (error) {
-      r[candidate ? 'fixed' : 'reproduced'] = false;
+      r.pass = false;
       r.error = String(error).slice(0, 1600);
       r.body = await p.locator('body').innerText({ timeout: 1000 }).then(s => s.slice(0, 2500)).catch(() => '');
       process.exitCode = 1;
     } finally {
       r.gatewayIntents = history.filter(frame => frame.type !== 'ping');
       writeFileSync(out + role + '.json', JSON.stringify(r, null, 2) + '\n');
-      console.log(role, candidate ? r.fixed : r.reproduced, r.error ?? '', r.holdTrace ? 'holdTrace ' + JSON.stringify(r.holdTrace) : '');
+      console.log(role, r.pass, r.error ?? '', r.holdTrace ? 'holdTrace ' + JSON.stringify(r.holdTrace) : '');
       await context.close();
     }
   }

@@ -37,7 +37,7 @@ export function WaitingSteps({ wait, startedAt, now = () => performance.now() }:
 }
 
 export function WaitingSheet(p: { wait: WaitState; startedAt: number; onStop(): void; onBack(): void; onClose(): void }) {
-  return <Sheet title="Your Codespace is starting" testId="v8-wait" onBack={p.onBack} onClose={p.onClose}>
+  return <Sheet title="Your Codespace" testId="v8-wait" onBack={p.onBack} onClose={p.onClose}>
     <WaitingSteps wait={p.wait} startedAt={p.startedAt} />
     <button type="button" className="cl-btn cl-btn--line" data-testid="v8-wait-cancel" onClick={p.onStop}>Stop waiting for it</button>
   </Sheet>;

@@ -3,6 +3,7 @@
 /**
  * V9: two recorded searches over COCO's costmap (tools/v9/build_search_race.mjs), and the canvas that replays them.
  * It draws what was recorded: which square was checked on which turn. It never searches.
+ * The two paths cost exactly the same (160.0416) but they are not the same path: 50 of their 154 squares are shared.
  */
 import { boundedGunzip } from '../bundle/gzip';
 
@@ -55,10 +56,10 @@ export class SearchPainter {
     this.pixels = this.flat2d.createImageData(race.width, race.height);
     for (let i = 0; i < race.occupancy.length; i++) this.paint(i, null);
   }
-  /** row 0 is the south wall, so the picture is flipped */
+  /** row 0 is the map's north edge (coco_lab.grid), as a picture's first row is its top */
   private paint(cell: number, colour: readonly [number, number, number] | null) {
-    const { width: w, height: h, occupancy, cost } = this.race;
-    const c = cell % w, r = (cell - c) / w, k = 4 * ((h - 1 - r) * w + c), d = this.pixels.data;
+    const { occupancy, cost } = this.race;
+    const k = 4 * cell, d = this.pixels.data;
     const { free, near, blocked } = RACE_COLOURS;
     const f = Math.min(1, cost[cell] / 160);
     const base = occupancy[cell] ? blocked : [free[0] + (near[0] - free[0]) * f, free[1] + (near[1] - free[1]) * f, free[2] + (near[2] - free[2]) * f];
@@ -82,7 +83,7 @@ export class SearchPainter {
     const g = c.getContext('2d')!, s = h / this.race.height;
     g.imageSmoothingEnabled = s < 2;
     g.drawImage(this.flat, 0, 0, this.race.width * s, h);
-    const xy = ([r, q]: readonly [number, number]): [number, number] => [(q + 0.5) * s, (this.race.height - r - 0.5) * s];
+    const xy = ([r, q]: readonly [number, number]): [number, number] => [(q + 0.5) * s, (r + 0.5) * s];
     if (done) {
       g.strokeStyle = RACE_COLOURS.path; g.lineWidth = 4 * ratio; g.lineJoin = g.lineCap = 'round';
       g.beginPath(); path.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...xy(p))); g.stroke();

@@ -13,8 +13,8 @@ export const EVIDENCE: Record<Evidence, { name: string; says: string }> = {
     says: 'COCO here is a model that runs in your browser, not ROS 2 and not Gazebo. It works out where the wheels take the robot. It leaves out friction, contact forces and tipping. No physical COCO exists.',
   },
   STACK: { name: 'STACK', says: 'This was recorded from COCO’s full ROS 2 software running in the Gazebo simulator. No physical COCO exists.' },
-  LIVE: { name: 'LIVE', says: 'COCO’s ROS 2 software is running in the Gazebo simulator right now, and what you do here moves it. No physical COCO exists.' },
-  REMOTE: { name: 'REMOTE', says: 'COCO’s ROS 2 software is running in the Gazebo simulator on a server, and you are controlling it over the internet. No physical COCO exists.' },
+  LIVE: { name: 'LIVE', says: 'COCO’s own ROS 2 software is running in the Gazebo simulator right now, and this page shows what it does. No physical COCO exists.' },
+  REMOTE: { name: 'REMOTE', says: 'COCO’s own ROS 2 software is running in the Gazebo simulator on a server, and this page shows it over the internet. No physical COCO exists.' },
 };
 
 export function EvidenceLabel({ evidence, children }: { evidence: Evidence; children?: ReactNode }) {

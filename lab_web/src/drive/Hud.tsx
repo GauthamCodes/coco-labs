@@ -14,9 +14,9 @@ export function Speed({ v, live }: { v: number; live: string }) {
     {live && <span className="dr-sim" data-testid="v8-sim-speed">{live}</span>}</p>;
 }
 
-export function Corner({ evidence, keys, onPause }: { evidence: Evidence; keys: boolean; onPause(): void }) {
+export function Corner({ evidence, keys, onPause, children }: { evidence: Evidence; keys: boolean; onPause(): void; children?: ReactNode }) {
   return <div className="dr-corner">
-    <EvidenceLabel evidence={evidence} />
+    <EvidenceLabel evidence={evidence}>{children}</EvidenceLabel>
     <button type="button" className="dr-pause" data-testid="g1-pause" aria-label={`Pause${keys ? ' (Esc)' : ''}`} onClick={onPause}><i aria-hidden="true" />{keys && <kbd>Esc</kbd>}</button>
   </div>;
 }

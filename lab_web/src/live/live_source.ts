@@ -151,6 +151,15 @@ export class LiveSource {
     return true;
   }
   stop() { this.held = [0, 0]; this.control.send({ type: 'stop' }); }
+  /**
+   * V9: may this page drive and STOP? The gateway names its one driver by connection; everyone else watches. Before it
+   * has said so (and with a gateway too old to say), a control code means this page asked to drive.
+   */
+  get driving(): boolean {
+    const c = this.state.telemetry?.platform?.control;
+    if (!c) return !!this.code;
+    return c.access === 'open' || (!!c.driver_id && c.driver_id === this.welcome?.you);
+  }
   /** Picking a mode is what releases a latched STOP (coco_web stop_latch). */
   manual() { this.control.send({ type: 'set_mode', mode: 'teleop' }); }
   goal(x: number, y: number) { this.control.send({ type: 'set_mode', mode: 'auto' }); this.control.send({ type: 'nav_goal', x, y }); }
