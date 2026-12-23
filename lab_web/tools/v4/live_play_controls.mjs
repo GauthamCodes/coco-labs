@@ -209,6 +209,22 @@ try {
         r.afterGatewayConfirms = { page: await snapshot(), gateway: { ...sim } };
         assert.equal(await test('hud-stop').isVisible(), true, 'STOP is back once the gateway confirms');
         await p.screenshot({ path: out + 'driver-gateway-released.jpg', quality: 78 });
+        // V9: Gazebo has no pause, so COCO keeps moving behind Pause: the page says so, and STOP still works beside it
+        await test('g1-pause').tap();
+        const pause = test('g1-pause-menu');
+        await pause.waitFor();
+        const from = sim.x;
+        await p.waitForTimeout(600);
+        assert.ok(sim.x > from, 'the fixture drives on while Pause is open');
+        r.pauseSays = (await pause.innerText()).slice(0, 200);
+        assert.match(r.pauseSays, /COCO keeps going in Gazebo/, 'Pause says COCO has not stopped');
+        const beside = await test('hud-stop').boundingBox();
+        await p.touchscreen.tap(beside.x + beside.width / 2, beside.y + beside.height / 2);
+        const by = Date.now() + 5000;
+        while (!sim.latched && Date.now() < by) await p.waitForTimeout(50);
+        assert.equal(sim.latched, true, 'STOP beside an open Pause stopped COCO');
+        assert.equal(history.filter(e => e.type === 'stop').length, 2, 'one STOP each time');
+        await p.screenshot({ path: out + 'driver-stop-beside-pause.jpg', quality: 78 });
       }
       r.pass = true;
     } catch (error) {
