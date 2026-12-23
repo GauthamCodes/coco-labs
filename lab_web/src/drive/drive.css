@@ -73,7 +73,7 @@
 .dr-stop { position: absolute; right: var(--side); bottom: calc(var(--side) + var(--stop) + var(--between)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--stop); height: var(--stop); padding: 0; border: 0; background: none; color: #fff; cursor: pointer; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .dr-stop::before, .dr-stop::after, .dr-stop i { content: ''; position: absolute; inset: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); background: #fff; }
 .dr-stop::after { inset: 3px; background: var(--danger); }
-.dr-stop > :is(span, kbd) { position: relative; z-index: 2; }
+.dr-stop > :is(span:not(.cl-sr), kbd) { position: relative; z-index: 2; }
 .dr-stop span { font: 600 var(--t28)/1 var(--sign); letter-spacing: .02em; }
 .dr-stop i { z-index: 1; inset: 3px; background: var(--danger); transform: scaleY(0); transform-origin: bottom; }
 /* stopped: white, and it fills red while it is held */
@@ -206,7 +206,7 @@
 .dr-data .g2-displays .opts { display: grid; gap: 10px; margin: 0 0 14px 44px; color: var(--live-quiet); }
 .dr-data .g2-graph svg { display: block; width: 100%; max-width: 400px; height: auto; }
 .dr-data .g2-graph rect { rx: 0; stroke: var(--live-edge); cursor: pointer; }
-.dr-data .g2-graph text { fill: var(--live-ink); font: 400 15px var(--mono); text-anchor: middle; pointer-events: none; }
+.dr-data .g2-graph :is(.node, .topic) text { fill: var(--live-ink); font: 400 15px var(--mono); text-anchor: middle; pointer-events: none; }
 .dr-data .g2-graph .node rect { fill: var(--live-rule); stroke: var(--live-rule); }
 .dr-data .g2-graph .node.sel rect { stroke: var(--live-ink); stroke-width: 2; }
 .dr-data .g2-graph .topic rect { fill: var(--live); }
@@ -219,7 +219,7 @@
 .dr-data .g2-stack .stack { padding: 0; background: none; color: inherit; font: inherit; }
 .dr-data .g2-rates { width: 100%; margin-top: 12px; border-collapse: collapse; font: 400 var(--t14)/1.4 var(--mono); }
 .dr-data .g2-rates :is(th, td) { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--live-rule); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.dr-data .g2-rates th { color: var(--live-quiet); font: 500 var(--t14)/1.4 var(--sans); }
+.dr-data .g2-rates th { color: var(--live-quiet); font: 500 var(--t14)/1.4 var(--sans); white-space: nowrap; }
 .dr-data .g2-rates td:not(:first-child) { white-space: nowrap; }
 .dr-data [data-testid='r5-live-graph'] .g2-rates td { white-space: normal; overflow-wrap: break-word; }
 .dr-data .g2-rates small { display: block; color: var(--live-quiet); font-size: inherit; }

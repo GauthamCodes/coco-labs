@@ -25,7 +25,7 @@ for (const [w, h] of [[412, 915], [360, 740]]) {
   await p.waitForTimeout(2000);
   const g = await hudGeometry(p);
   const missing = Object.keys(DRIVE_HUD).filter((k) => !g.parts.some((x) => x.name === k));
-  const overflowX = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  const overflowX = await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   rep.sizes[`${w}x${h}`] = { clash: g.clashes, cut: g.cut, missing, overflowX, parts: Object.fromEntries(g.parts.map((x) => [x.name, [x.left, x.right, x.top, x.bottom].map(Math.round)])) };
   await p.screenshot({ path: out.replace(/\.json$/, `-${w}x${h}.png`) });
   await ctx.close();

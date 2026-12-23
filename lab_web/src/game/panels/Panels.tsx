@@ -131,8 +131,8 @@ export function GraphPanel({ graph, stats, onEcho }: { graph: RosGraph; stats: T
       <tbody>{graph.topics.map((t) => {
         const r = stats.rate(t.name, now), last = stats.last(t.name, now);
         return <tr key={t.name} onClick={() => onEcho(t.name)}>
-          <td><button className="link">{t.name}</button> <small>{t.type.replace('/msg/', '/')}</small>{STACK_TOPICS[t.name] && <small>Stack: {STACK_TOPICS[t.name]}</small>}</td>
-          <td>{t.when === 'latched' ? 'latched' : r === null ? '—' : `${r.toFixed(1)} Hz`}</td>
+          <td><button className="link">{t.name}</button> <small>{t.type.replace('/msg/', '/')}</small>{STACK_TOPICS[t.name] && <small>In Gazebo: {STACK_TOPICS[t.name]}</small>}</td>
+          <td>{t.when === 'latched' ? 'once' : r === null ? '—' : `${r.toFixed(1)} Hz`}</td>
           <td>{last ? `${last.sim.toFixed(1)} s` : '—'}</td>
         </tr>;
       })}</tbody>

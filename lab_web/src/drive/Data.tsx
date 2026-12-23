@@ -34,7 +34,7 @@ export function Data(p: DataProps) {
       {tab === 'plot' && <PlotPanel recorder={p.recorder} frame={p.frame} goal={p.goal} info={p.info} plain />}
       {tab === 'log' && <>
         <p className="dr-mono" data-testid="g2-telemetry">{p.strip ? stripText(p.strip) + (live ? truthGapText(p.gap) : '') : 'No data yet'}</p>
-        <ol className="dr-log" role="log" data-testid="g2-rosout">{p.lines.length ? p.lines.slice(-60).reverse().map((l, k) => <li key={`${l.tick}-${k}`} data-level={l.level}>{formatLine(l)}</li>) : <li>Nothing has happened yet. Drive a little.</li>}</ol>
+        <div role="log" data-testid="g2-rosout"><ol className="dr-log">{p.lines.length ? p.lines.slice(-60).reverse().map((l, k) => <li key={`${l.tick}-${k}`} data-level={l.level}>{formatLine(l)}</li>) : <li>Nothing has happened yet. Drive a little.</li>}</ol></div>
       </>}
       <details key={tab}><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : LEARN[tab].text}</p></details>
     </div>

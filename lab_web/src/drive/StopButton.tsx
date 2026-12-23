@@ -19,12 +19,13 @@ export function StopButton(p: StopProps) {
   return createPortal(<div className="dr-stop-layer">
     <button type="button" className="dr-stop" data-latched={p.latched || undefined} data-holding={p.holding || undefined} data-testid={p.latched ? 'hud-release' : 'hud-stop'}
       style={{ '--hold': `${STOP_HOLD_MS}ms` } as CSSProperties}
-      aria-label={p.latched ? 'Stopped. Hold to drive again (R)' : 'STOP (Space)'}
       onPointerDown={p.onDown} onPointerUp={p.onUp} onPointerCancel={p.onCancel} onPointerLeave={p.onCancel} onContextMenu={(e) => e.preventDefault()}
       onClick={(e) => { if (e.detail === 0) p.onPress(); }}>
       <i aria-hidden="true" />
+      {p.latched && <span className="cl-sr">Stopped. </span>}
       <span>{p.latched ? (p.holding && p.heldLongEnough ? 'Let go' : 'Hold') : 'STOP'}</span>
-      {p.keys && <kbd>{p.latched ? 'R' : 'Space'}</kbd>}
+      {p.keys && <>{' '}<kbd>{p.latched ? 'R' : 'Space'}</kbd></>}
+      {p.latched && <span className="cl-sr"> to drive again</span>}
     </button>
   </div>, document.body);
 }
