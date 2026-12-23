@@ -164,7 +164,7 @@ export function AstarLesson({ at = partAsked(window.location.search, window.loca
 
       <section id="ros2" className="lesson-part" aria-labelledby="lesson-ros2" data-testid="lesson-step" data-step="ros2">
         <h2 id="lesson-ros2" tabIndex={-1}>Both are in real robot software</h2>
-        <p>Many robots run on ROS 2, free software that connects a robot’s sensors, motors and programs. One part of it, Nav2, plans the route and drives it. Going by <Shown by="navfn-default">its source code</Shown>, one of its planners runs Dijkstra unless you switch A* on. Another, the one COCO uses, runs A*.</p>
+        <p>Many robots are built with ROS 2, free software that connects a robot’s sensors, motors and programs. One part of it, Nav2, plans the route and drives it. Going by <Shown by="navfn-default">its source code</Shown>, one of its planners runs Dijkstra unless you switch A* on. Another, the one COCO uses, runs A*.</p>
         <p>We gave our searches and COCO’s planner the same 50 trips, on a map recorded in Gazebo. <Shown by="real-stack-50">On all 50</Shown>, our A* and our Dijkstra cost the same. COCO’s planner ended on the goal square in 36 of them, and <Shown by="smac-agrees">every one of those</Shown> cost exactly what ours did. In the other 14 it stopped a square or two early.</p>
       </section>
 
