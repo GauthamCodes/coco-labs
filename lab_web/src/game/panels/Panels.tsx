@@ -19,6 +19,7 @@ import type { Frame, Recorder, TopicStats } from '../../ros/recorder';
 import { laserScan, occupancyGrid, odometry, path, twistStamped, type RosGraph, type RosInfo } from '../../ros/shapes';
 import { STACK_NODES, STACK_TOPICS } from '../../ros/stack';
 import { toYaml } from '../../ros/yaml';
+import { arrow, boxSize, PLACE, SHEET, strokes, wire } from './graph_plan';
 import { LEARN, type PanelId } from './learn';
 import type { LiveGraph } from '../../ros/foxglove';
 
@@ -79,13 +80,6 @@ export function DisplaysPanel({ displays, onDisplays }: { displays: Displays; on
   </ul>;
 }
 
-/** Where each of the model graph's nodes is drawn (left to right, as rqt_graph lays a pipeline out). */
-const NODE_POS: Record<string, [number, number]> = {
-  lidar: [90, 40], map_server: [90, 115], robot_state_publisher: [90, 190], teleop: [90, 265],
-  slam_or_amcl: [290, 70], global_planner: [360, 160], local_controller: [500, 70], cmd_vel_arbiter: [500, 265], diff_drive: [620, 165],
-};
-const boxW = (n: string) => Math.max(96, n.length * 8.2 + 16);
-
 /** long ROS names break after "_" or "/", never inside a word */
 const Name = ({ children }: { children: string }) => <>{children.split(/(?<=[_/])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</>;
 
@@ -108,38 +102,32 @@ export function LiveGraphPanel({ graph }: { graph: LiveGraph | null }) {
   </div>;
 }
 
+/** Enter and Space press a part of the drawing, as they press a button */
+const press = (go: () => void) => ({ role: 'button', tabIndex: 0, onClick: go, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } });
+
+function Box({ name, className, ...b }: { name: string; className: string } & React.SVGProps<SVGGElement>) {
+  const [x, y] = PLACE[name], [w, h] = boxSize(name);
+  return <g className={className} {...b}><rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={4} /><text x={x} y={y + 5}>{name}</text></g>;
+}
+
 export function GraphPanel({ graph, stats, onEcho }: { graph: RosGraph; stats: TopicStats; onEcho: (t: string) => void }) {
   const now = performance.now();
-  const pos = (n: string, k: number): [number, number] => NODE_POS[n] ?? [60 + 120 * (k % 5), 300 + 40 * Math.floor(k / 5)];
-  const nodes = graph.nodes.map((n, k) => ({ n, at: pos(n, k) }));
-  const where = Object.fromEntries(nodes.map((x) => [x.n, x.at]));
   const [sel, setSel] = useState<string | null>(null);
+  const topics = graph.topics.filter((t) => PLACE[t.name]).map((t) => { const last = stats.last(t.name, now); return { ...t, hot: !!last && last.agoMs < 350 }; });
   return <div className="g2-graph" data-testid="g2-graph">
-    <svg viewBox="0 0 700 310" role="img" aria-label="The model's ROS 2 graph: nodes (boxes) and topics (pills)">
-      {graph.topics.map((t, k) => {
-        const a = where[t.publisher];
-        const subs = t.subscribers.map((s) => where[s]).filter(Boolean);
-        if (!a || !subs.length) return null;
-        const c: [number, number] = [(a[0] + subs.reduce((x, s) => x + s[0], 0) / subs.length) / 2, (a[1] + subs.reduce((x, s) => x + s[1], 0) / subs.length) / 2 + ((k % 3) - 1) * 11];
-        const last = stats.last(t.name, now);
-        const hot = !!last && last.agoMs < 350;
-        return <g key={t.name} className={`edge ${hot ? 'hot' : ''}`}>
-          <line x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} />
-          {subs.map((s, j) => <line key={j} x1={c[0]} y1={c[1]} x2={s[0]} y2={s[1]} />)}
-          <g className="topic" role="button" tabIndex={0} data-testid={`g2-topic-${t.name}`} onClick={() => onEcho(t.name)} onKeyDown={(e) => { if (e.key === 'Enter') onEcho(t.name); }}>
-            <rect x={c[0] - (t.name.length * 3.8 + 10)} y={c[1] - 10} width={t.name.length * 7.6 + 20} height={20} rx={10} />
-            <text x={c[0]} y={c[1] + 4}>{t.name}</text>
-          </g>
-        </g>;
-      })}
-      {nodes.map(({ n, at }) => <g key={n} className={`node ${sel === n ? 'sel' : ''}`} onClick={() => setSel(sel === n ? null : n)} role="button" tabIndex={0}>
-        <rect x={at[0] - boxW(n) / 2} y={at[1] - 14} width={boxW(n)} height={28} rx={4} />
-        <text x={at[0]} y={at[1] + 4}>{n}</text>
+    <svg viewBox={`0 0 ${SHEET.w} ${SHEET.h}`} role="group" aria-label="The model's ROS 2 graph: its programs (nodes) and the topics between them">
+      {/* lines first, the ones carrying messages on top, so no line crosses a name */}
+      {[...topics].sort((a, b) => Number(a.hot) - Number(b.hot)).map((t) => <g key={t.name} className={`edge ${t.hot ? 'hot' : ''}`} aria-hidden="true">
+        <path className="line" d={strokes(wire(t.publisher, t.name))} />
+        {t.subscribers.map((s) => <Fragment key={s}><path className="line" d={strokes(wire(t.name, s))} /><path className="head" d={arrow(wire(t.name, s))} /></Fragment>)}
       </g>)}
+      {topics.map((t) => <Box key={t.name} name={t.name} className={`topic ${t.hot ? 'hot' : ''}`} data-testid={`g2-topic-${t.name}`} {...press(() => onEcho(t.name))} />)}
+      {graph.nodes.filter((n) => PLACE[n]).map((n) => <Box key={n} name={n} className={`node ${sel === n ? 'sel' : ''}`} aria-pressed={sel === n} {...press(() => setSel(sel === n ? null : n))} />)}
     </svg>
-    {sel && <p className="g2-stack" data-testid="g2-stack"><b>{sel}</b> (model role) — in COCO's stack: <span className="stack">STACK reference</span> {STACK_NODES[sel]?.stack ?? 'no counterpart recorded'} <small>({STACK_NODES[sel]?.source})</small></p>}
+    <p className="g2-stack" data-testid="g2-stack">{sel ? <><b>{sel}</b> In COCO's own ROS 2 software this is {STACK_NODES[sel]?.stack ?? 'not there'}. <small>{STACK_NODES[sel]?.source}</small></>
+      : 'Press a program to see what it is in COCO\'s own ROS 2 software, or a topic to read its messages.'}</p>
     <table className="g2-rates" data-testid="g2-rates">
-      <thead><tr><th>topic (model) · type</th><th>rate</th><th>last msg</th></tr></thead>
+      <thead><tr><th>Topic and its type</th><th>Rate</th><th>Last at</th></tr></thead>
       <tbody>{graph.topics.map((t) => {
         const r = stats.rate(t.name, now), last = stats.last(t.name, now);
         return <tr key={t.name} onClick={() => onEcho(t.name)}>

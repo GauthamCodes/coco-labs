@@ -204,15 +204,17 @@
 .dr-data .g2-displays input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var(--live-ink); }
 .dr-data .g2-displays .src { color: var(--live-quiet); font: 400 var(--t14)/1.2 var(--mono); }
 .dr-data .g2-displays .opts { display: grid; gap: 10px; margin: 0 0 14px 44px; color: var(--live-quiet); }
-.dr-data .g2-graph svg { display: block; width: 100%; height: auto; }
-.dr-data .g2-graph .node rect { fill: var(--live-rule); stroke: var(--live-edge); rx: 0; }
+.dr-data .g2-graph svg { display: block; width: 100%; max-width: 400px; height: auto; }
+.dr-data .g2-graph rect { rx: 0; stroke: var(--live-edge); cursor: pointer; }
+.dr-data .g2-graph text { fill: var(--live-ink); font: 400 15px var(--mono); text-anchor: middle; pointer-events: none; }
+.dr-data .g2-graph .node rect { fill: var(--live-rule); stroke: var(--live-rule); }
 .dr-data .g2-graph .node.sel rect { stroke: var(--live-ink); stroke-width: 2; }
-.dr-data .g2-graph .node text { fill: var(--live-ink); font: 400 13px var(--mono); text-anchor: middle; }
-.dr-data .g2-graph .edge line { stroke: var(--live-rule); stroke-width: 1.4; }
-.dr-data .g2-graph .edge.hot line { stroke: var(--live-ink); }
-.dr-data .g2-graph .topic rect { fill: var(--live); stroke: var(--live-edge); rx: 0; cursor: pointer; }
-.dr-data .g2-graph .edge.hot .topic rect { stroke: var(--live-ink); }
-.dr-data .g2-graph .topic text { fill: var(--live-ink); font: 400 12px var(--mono); text-anchor: middle; pointer-events: none; }
+.dr-data .g2-graph .topic rect { fill: var(--live); }
+.dr-data .g2-graph .topic.hot rect { stroke: var(--live-ink); }
+.dr-data .g2-graph .line { fill: none; stroke: var(--live-edge); stroke-width: 1.4; }
+.dr-data .g2-graph .head { fill: var(--live-edge); }
+.dr-data .g2-graph .hot .line { stroke: var(--live-ink); }
+.dr-data .g2-graph .hot .head { fill: var(--live-ink); }
 .dr-data .g2-learn, .dr-data .g2-stack { margin: 12px 0; padding: 0; border-radius: 0; background: none; color: var(--live-quiet); }
 .dr-data .g2-stack .stack { padding: 0; background: none; color: inherit; font: inherit; }
 .dr-data .g2-rates { width: 100%; margin-top: 12px; border-collapse: collapse; font: 400 var(--t14)/1.4 var(--mono); }
@@ -292,8 +294,6 @@
   .dr-plan header { top: calc(var(--gap) * 2 + 48px + env(safe-area-inset-top)); right: 20px; left: 20px; justify-content: space-between; }
   .dr-hud[data-dock] :is(.dr-notes, .dr-gauge) { display: none; }
   .dr-hud[data-dock] .dr-says { right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); }
-  .dr-data .g2-graph { overflow-x: auto; }
-  .dr-data .g2-graph svg { width: 640px; }
   .dr-data { top: calc(var(--gap) * 2 + 44px); right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); width: auto; }
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
   .dr-load img { width: 112%; max-width: none; margin-left: -6%; }

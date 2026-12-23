@@ -291,14 +291,16 @@
 .g2-displays .src { color: var(--g1-mute); font: .9em ui-monospace, monospace; }
 .g2-displays .opts { margin: 0 0 6px 24px; display: grid; gap: 4px; color: var(--g1-mute); }
 .g2-displays .opts p { margin: 0; }
-.g2-graph svg { width: 100%; height: auto; display: block; }
+.g2-graph svg { width: 100%; max-width: 400px; height: auto; display: block; }
 .g2-graph .node rect { fill: #1e293b; stroke: #64748b; }
 .g2-graph .node.sel rect { stroke: #fcd34d; }
 .g2-graph .node text { fill: #e2e8f0; font: 600 13px ui-monospace, monospace; text-anchor: middle; }
-.g2-graph .edge line { stroke: #475569; stroke-width: 1.4; }
-.g2-graph .edge.hot line { stroke: #22d3ee; stroke-width: 2.2; }
+.g2-graph .line { fill: none; stroke: #475569; stroke-width: 1.4; }
+.g2-graph .hot .line { stroke: #22d3ee; stroke-width: 2.2; }
+.g2-graph .head { fill: #475569; }
+.g2-graph .hot .head { fill: #22d3ee; }
 .g2-graph .topic rect { fill: #0f172a; stroke: #334155; cursor: pointer; }
-.g2-graph .edge.hot .topic rect { stroke: #22d3ee; }
+.g2-graph .topic.hot rect { stroke: #22d3ee; }
 .g2-graph .topic text { fill: #cbd5e1; font: 500 12px ui-monospace, monospace; text-anchor: middle; pointer-events: none; }
 .g2-rates { width: 100%; border-collapse: collapse; margin-top: 6px; font: 500 calc(10px * var(--g1-s)) ui-monospace, monospace; }
 .g2-rates th, .g2-rates td { text-align: left; padding: 2px 4px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
