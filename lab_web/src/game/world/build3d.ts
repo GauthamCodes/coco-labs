@@ -14,8 +14,8 @@
 import * as THREE from 'three';
 import type { ActorLook, Mat, Part, Shape, WorldLook } from './describe';
 import { concreteRoughness, floorTexture, surface } from './textures';
-import { bayColour, DAY, dayFloor, dayMaterial, rampParts } from './day';
-import { Flat, flatMaterial } from './flat';
+import { bayColour, dayFloor, dayMaterial, rampParts } from './day';
+import { dayFigure } from './figures';
 
 export type Tier = 'low' | 'medium' | 'high';
 
@@ -250,22 +250,21 @@ export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture 
   };
 }
 
-/** One actor as one merged mesh (vertex colours) plus its emissive beacon (by `day`, its soft shadow): 2 draws. */
+/** One actor as one merged mesh (vertex colours) plus its emissive beacon: 2 draws. By `day` it is a figure of its own (figures.ts). */
 export function buildActor(a: ActorLook, day = false): THREE.Group {
+  if (day) return dayFigure(a);
   const g = new THREE.Group();
   g.name = `actor:${a.id}`;
   const geoms: THREE.BufferGeometry[] = [];
   const glow: THREE.BufferGeometry[] = [];
-  a.parts.forEach((part, k) => {
-    // by day, where two parts share a plane the later one lies a millimetre outside it: they do not flicker
-    const e = day ? k * 0.001 : 0, p = { ...part, min: part.min.map((v) => v - e) as Part['min'], max: part.max.map((v) => v + e) as Part['max'] };
+  for (const p of a.parts) {
     const geom = GEOMETRY.box().applyMatrix4(partMatrix(p));
-    const c = new THREE.Color(day ? DAY[p.mat].color : MATS[p.mat].color);
+    const c = new THREE.Color(MATS[p.mat].color);
     const colors = new Float32Array(geom.attributes.position.count * 3);
     for (let k = 0; k < colors.length; k += 3) { colors[k] = c.r; colors[k + 1] = c.g; colors[k + 2] = c.b; }
     geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    (!day && MATS[p.mat].emissive !== undefined && p.mat === 'beacon' ? glow : geoms).push(geom);
-  });
+    (MATS[p.mat].emissive !== undefined && p.mat === 'beacon' ? glow : geoms).push(geom);
+  }
   const merge = (list: THREE.BufferGeometry[]) => {
     const out = new THREE.BufferGeometry();
     const attrs = ['position', 'normal', 'color'];
@@ -279,14 +278,9 @@ export function buildActor(a: ActorLook, day = false): THREE.Group {
     }
     return out;
   };
-  const body = new THREE.Mesh(merge(geoms), day ? new THREE.MeshLambertMaterial({ vertexColors: true, toneMapped: false }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 }));
+  const body = new THREE.Mesh(merge(geoms), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 }));
   body.castShadow = true;
   g.add(body);
-  if (day) {
-    const under = new Flat(0.002);
-    under.shade(0, 0, a.length / 2, a.width / 2);
-    g.add(under.mesh(flatMaterial({ lit: true })));
-  }
   if (glow.length) {
     const beacon = new THREE.Mesh(merge(glow), new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xffa000, emissiveIntensity: 2.5 }));
     beacon.name = 'beacon';

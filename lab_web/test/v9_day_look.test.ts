@@ -12,10 +12,11 @@ import * as THREE from 'three';
 import { describe as group, expect, it } from 'vitest';
 
 import { DAY_CHASE, GameCamera } from '../src/game/render/camera';
-import { along, route } from '../src/game/render/day_view';
+import { along, begins, OFF, route, smooth } from '../src/game/render/day_view';
 import { colliderMeshes } from '../src/game/world/build3d';
-import { bayColour, DAY, RAMPS, rampParts, WHITE, YELLOW } from '../src/game/world/day';
+import { bayColour, DAY, ground, RAMPS, rampParts, WHITE, YELLOW } from '../src/game/world/day';
 import { describe, type Part, type Spec } from '../src/game/world/describe';
+import { Flat, type XY } from '../src/game/world/flat';
 import { REPO } from './helpers';
 
 type Pose = [number, number, number];
@@ -148,6 +149,45 @@ group("V9 COCO's path", () => {
     expect(along(r, [2, 0])).toBeCloseTo(2, 9);   // the path comes through this point again, 12 m on
     expect(along(r, [3.9, 0.1])).toBeCloseTo(3.9, 9);
     expect(along(r, [4.05, 1])).toBeCloseTo(5, 9);
+  });
+  // a planner's way over a grid of 5 cm squares: along x, slantwise, along y, back slantwise, and a wobble of one square
+  const cells: XY[] = [];
+  for (let [i, j, k] = [0, 0, 0]; k < 90; k++) { cells.push([i * 0.05, j * 0.05]); if (k < 60) i++; if (k >= 20 && k < 70) j++; if (k >= 70) i--; if (k === 40) j--; }
+  const near = (p: XY, pts: readonly XY[]) => Math.min(...pts.slice(1).map((b, k) => {
+    const a = pts[k], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  }));
+  it("is drawn as a smooth line that is nowhere more than 5 cm off the planner's own, from its first point to its last", () => {
+    const line = smooth(cells);
+    expect([line[0], line[line.length - 1]]).toEqual([cells[0], cells[cells.length - 1]]);
+    const even = (pts: readonly XY[]) => pts.slice(1).flatMap((b, k) => Array.from({ length: 8 }, (_, i): XY => [pts[k][0] + ((b[0] - pts[k][0]) * i) / 8, pts[k][1] + ((b[1] - pts[k][1]) * i) / 8]));
+    expect(OFF).toBeLessThanOrEqual(0.05);
+    expect(Math.max(...even(line).map((p) => near(p, cells)))).toBeLessThanOrEqual(OFF + 1e-9);
+    expect(Math.max(...even(cells).map((p) => near(p, line)))).toBeLessThanOrEqual(OFF + 0.01);
+    // and it turns only a little at each of its points
+    const way = line.slice(1).map((b, k) => Math.atan2(b[1] - line[k][1], b[0] - line[k][0]));
+    expect(Math.max(...way.slice(1).map((w, k) => Math.abs(Math.atan2(Math.sin(w - way[k]), Math.cos(w - way[k])))))).toBeLessThan(0.3);
+  });
+  it('begins beside COCO, and straight ahead only where the arm no longer hides it', () => {
+    const ahead = route([[0, 0], [5, 0]]), left = route([[0, 0], [0, 5]]), towards = route([[0, 0], [-5, 0]]);
+    expect(begins(ahead, [0, 0], 0, 0.7, 0.4)).toBeGreaterThan(0.45);
+    expect(begins(ahead, [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.7);
+    for (const r of [left, towards]) { expect(begins(r, [0, 0], 0, 0.7, 0.4)).toBeGreaterThan(0.25); expect(begins(r, [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.3); }
+    // never further than 0.9 m on, and it ends for a path that is all hidden
+    expect(begins(route([[0, 0], [0.1, 0]]), [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.95);
+  });
+  it('lies on the ramps it leads over', () => {
+    const g = ground(WORLDS.proving.look), { foot, run, top, rise, middles } = RAMPS;
+    expect(g.on(0, 0)).toEqual([0, 0]);
+    expect(g.on(foot + run / 2, middles[1])[0]).toBeCloseTo(rise / 2, 9);
+    expect(g.on(foot + run + top / 2, middles[1])).toEqual([rise, 0]);
+    const f = new Flat(0.005, g);
+    f.band([[foot - 1, middles[1]], [foot + 2 * run + top + 1, middles[1]]], 0.06, 0xffffff);
+    const at = f.mesh(new THREE.MeshBasicMaterial()).geometry.attributes.position, off: number[] = [];
+    for (let k = 0; k < at.count; k++) off.push(at.getZ(k) - Math.max(g.on(at.getX(k) - 1e-4, at.getY(k))[0], g.on(at.getX(k) + 1e-4, at.getY(k))[0]));
+    expect(Math.min(...off)).toBeGreaterThan(0.004);
+    expect(Math.max(...off)).toBeLessThan(0.006);
+    expect(Math.max(...Array.from({ length: at.count }, (_, k) => at.getZ(k)))).toBeCloseTo(rise + 0.005, 6);
   });
 });
 

@@ -8,14 +8,16 @@
  */
 import * as THREE from 'three';
 import { INK, WHITE, YELLOW } from '../world/day';
-import { Flat, flatMaterial, lettering, SIGN, type XY } from '../world/flat';
+import { Flat, flatMaterial, lettering, ORDER, SIGN, type Ground, type XY } from '../world/flat';
 import type { Tier } from '../world/build3d';
 
 /** COCO's orange (design.css --orange): its path, and nothing else in the picture but COCO itself. */
 export const ORANGE = 0xe6731a;
 const DONE = 0x2f8a57, STOP = 0xc8201f, MODEL = 0xa78bfa;
-/** How wide COCO's path is drawn (m), and how far ahead of COCO's middle it begins: clear of the orange arm. */
-const PATH = 0.06, AHEAD = 0.42;
+/** How wide COCO's path is drawn, and how large the disc it ends at (m). */
+const PATH = 0.06, GOAL = 0.17;
+/** The dark edge round a mark (m). */
+const RIM = 0.018;
 
 export interface Activity {
   bay?: { x: number; y: number; heading: number; length: number; width: number };
@@ -42,32 +44,84 @@ export function along(r: Route, [x, y]: readonly number[]): number {
   return r.done;
 }
 
-/** What lies on the floor, bottom to top: the order the transparent pieces are drawn in. */
-const ORDER = { lines: 2, path: 3, marks: 4, shadow: 5, pin: 6 };
+/**
+ * How far along its path the drawn line begins (m): where the camera, `back` behind COCO's middle and `over` above its top, sees the
+ * floor past COCO: beside its wheels at once, straight ahead only beyond the arm that stands before it. `look`: which way it looks.
+ */
+export function begins(r: Route, [x, y]: readonly number[], look: number, back: number, over: number): number {
+  const c = Math.cos(look), s = Math.sin(look), past = 0.17 + Math.min(0.5, Math.max(0.12, (0.2 * (back + 0.17)) / over));
+  for (let d = r.done, k = r.k; ; d += 0.005) {
+    while (k + 2 < r.pts.length && r.at[k + 1] < d) k++;
+    const t = (d - r.at[k]) / (r.at[k + 1] - r.at[k] || 1), dx = r.pts[k][0] + (r.pts[k + 1][0] - r.pts[k][0]) * t - x, dy = r.pts[k][1] + (r.pts[k + 1][1] - r.pts[k][1]) * t - y;
+    const ahead = dx * c + dy * s, across = Math.abs(dy * c - dx * s);
+    if (d > r.done + 0.9 || (Math.hypot(dx, dy) > 0.26 && (across > 0.21 || ahead > past || ahead < 0))) return d;
+  }
+}
+
+/**
+ * The planner's points as a line a person would draw: its steps of a cell or two left out and every bend rounded. No part of it is
+ * more than OFF (m) off the planner's own line, much less than COCO keeps from everything on its way, so it is as free as that is.
+ */
+export const OFF = 0.05;
+const STEP = 0.03;
+export function smooth(pts: readonly XY[]): XY[] {
+  const off = ([x, y]: XY, [ax, ay]: XY, [bx, by]: XY) => {
+    const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / l)) : 0;
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+  };
+  // the points that matter, and how far the straight way to the next one is from those left out
+  const keep: { p: XY; off: number }[] = [];
+  const straight = (i: number, j: number) => {
+    let far = 0, at = i;
+    for (let k = i + 1; k < j; k++) { const d = off(pts[k], pts[i], pts[j]); if (d > far) { far = d; at = k; } }
+    if (far > STEP) { straight(i, at); straight(at, j); } else keep.push({ p: pts[i], off: far });
+  };
+  straight(0, pts.length - 1);
+  keep.push({ p: pts[pts.length - 1], off: 0 });
+  const out: XY[] = [keep[0].p], add = (p: XY) => { const q = out[out.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3) out.push(p); };
+  for (let k = 1; k + 1 < keep.length; k++) {
+    const [[ax, ay], [x, y], [bx, by]] = [keep[k - 1].p, keep[k].p, keep[k + 1].p], la = Math.hypot(x - ax, y - ay), lb = Math.hypot(bx - x, by - y);
+    const ux = (x - ax) / la, uy = (y - ay) / la, vx = (bx - x) / lb, vy = (by - y) / lb, turn = Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
+    // a curve from `r` before the bend to `r` after it, whose middle is r sin(turn / 2) / 2 off it
+    const r = Math.min(la / 2, lb / 2, (2 * (OFF - Math.max(keep[k - 1].off, keep[k].off))) / Math.sin(turn / 2)), n = Math.ceil(turn / 0.12);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, a = r * (1 - t) ** 2, b = r * t ** 2;
+      add([x - a * ux + b * vx, y - a * uy + b * vy]);
+    }
+  }
+  add(keep[keep.length - 1].p);
+  return out;
+}
 
 export class DayView {
   /** in the map's frame, and in COCO's */
   readonly group = new THREE.Group();
   readonly onCoco = new THREE.Group();
+  /** what the marks lie on (GameRenderer.loadWorld) */
+  ground: Ground = { on: () => [0, 0], x: [], y: [] };
+  /** all that lies on it, which a view from above flattens with the world */
+  readonly laid = new THREE.Group();
   private readonly lamp = new THREE.DirectionalLight(0xfffdf8, 1.35);
-  private readonly from = { value: 0 };
+  private readonly span = { value: new THREE.Vector2() };
   private readonly ink = flatMaterial();
-  private readonly pathInk = flatMaterial({ from: this.from });
-  private readonly path = new THREE.Group();
+  private readonly pathInk = flatMaterial({ early: true, span: this.span });
+  /** (drawn from the start, so that its shader is ready before the first path) */
+  private readonly path = this.flat(new Flat(0), ORDER.path, this.pathInk);
   private readonly lines = new THREE.Group();
   private readonly marks = new THREE.Group();
   private readonly zones = new THREE.Group();
   private readonly target = new THREE.Group();
-  private readonly goal: THREE.Group;
-  private readonly pin: THREE.SpriteMaterial;
-  private readonly pins: THREE.Sprite[] = [];
+  private readonly goal = new THREE.Group();
+  private readonly pin = pinMaterials();
+  private readonly pins: Pin[] = [];
   private route: Route | null = null;
+  private goalAt: XY | null = null;
 
   constructor() {
     const sky = new THREE.HemisphereLight(0xffffff, 0xd8d6d0, 1.95);
     sky.position.set(0, 0, 1);
-    this.lamp.position.set(-2, -3.4, 9);
-    this.group.add(sky, this.lamp, this.lamp.target, this.path, this.lines, this.marks, this.target);
+    this.group.add(sky, this.lamp, this.lamp.target, this.laid);
+    this.laid.add(this.path, this.lines, this.marks, this.target, this.goal);
     // the light COCO keeps off the floor: its body, and closer in, its four tyres
     const under = new Flat(0.0035);
     under.shade(0, 0, 0.13, 0.1, { alpha: 0.5, soft: 0.16 });
@@ -75,10 +129,6 @@ export class DayView {
     const shadow = under.mesh(flatMaterial({ lit: true }));
     shadow.renderOrder = ORDER.shadow;
     this.onCoco.add(shadow, this.zones);
-    this.pin = pinMaterial();
-    this.goal = this.spot(0.2);
-    this.goal.visible = false;
-    this.group.add(this.goal);
   }
 
   /** The high tier: one lamp casts COCO's real shadow, from a small map that moves with it. */
@@ -101,46 +151,49 @@ export class DayView {
   private empty(g: THREE.Group) {
     for (const c of [...g.children]) {
       g.remove(c);
-      if (!(c instanceof THREE.Sprite)) { (c as THREE.Mesh).geometry?.dispose(); continue; }
-      this.pins.splice(this.pins.indexOf(c), 1);
-      if (c.material !== this.pin) { c.material.map?.dispose(); c.material.dispose(); }
+      const k = this.pins.findIndex((p) => p.at === c);
+      if (k < 0) { (c as THREE.Mesh).geometry?.dispose(); continue; }
+      const [{ own }] = this.pins.splice(k, 1);
+      own?.open.map?.dispose(); own?.open.dispose(); own?.hidden.dispose();
     }
   }
-  /** A place to go to: a white ring with a dark edge on the floor, and a pin over it that shows from low down and far away. */
-  private spot(radius: number) {
-    const g = new THREE.Group(), f = new Flat(0.006);
-    f.ring(0, 0, radius, 0.085, INK); f.ring(0, 0, radius, 0.055, WHITE);
-    g.add(this.flat(f, ORDER.marks), this.pinAt(0, 0, 0));
-    return g;
-  }
-  /** `tall`: its height near by (m); far away it keeps its size on the screen. `near`: how close COCO may come before it goes (`frame`). */
-  private pinAt(x: number, y: number, z: number, o: { tall?: number; near?: number; says?: string } = {}) {
-    const s = new THREE.Sprite(o.says ? pinMaterial(o.says) : this.pin);
-    s.userData = { tall: o.tall ?? 0.3, near: o.near ?? 0.45 };
-    s.center.set(0.5, 0.02);
-    s.position.set(x, y, z);
-    s.renderOrder = ORDER.pin;
-    this.pins.push(s);
-    return s;
+  /**
+   * A pin standing on the floor, seen from low down and far away; where something hides it, it is seen through that, quieter.
+   * `tall`: its height near by (m); far away it keeps its size on the screen. `near`: how close COCO may come before it goes (`frame`).
+   */
+  private pinAt(x: number, y: number, o: { z?: number; tall?: number; near?: number; says?: string } = {}) {
+    const own = o.says ? pinMaterials(o.says) : null, { open, hidden } = own ?? this.pin, at = new THREE.Group();
+    at.add(new THREE.Sprite(open), new THREE.Sprite(hidden));
+    at.children[0].renderOrder = ORDER.pin; at.children[1].renderOrder = ORDER.hidden;
+    for (const s of at.children as THREE.Sprite[]) s.center.set(0.5, 0.02);
+    at.position.set(x, y, o.z ?? this.ground.on(x, y)[0]);
+    this.pins.push({ at, own, tall: o.tall ?? 0.24, near: o.near ?? 0.45 });
+    return at;
   }
 
   // -- COCO's path --------------------------------------------------------------------------------------------------
-  /** The planner's own points; the part COCO has already driven is not drawn (`frame`). */
+  /** The planner's own points, drawn as one line on whatever they lead over (`smooth`); what COCO has driven is not drawn (`frame`). */
   setPlan(pts: XY[]) {
-    this.empty(this.path);
-    this.route = null;
-    if (pts.length < 2) return;
-    const f = new Flat(0.004);
-    f.ribbon(pts, PATH, ORANGE, { along: true });
-    this.path.add(this.flat(f, ORDER.path, this.pathInk));
-    this.route = route(pts);
+    this.route = pts.length > 1 ? route(smooth(pts)) : null;
+    const f = new Flat(0.005, this.ground);
+    if (this.route) f.band(this.route.pts, PATH, ORANGE);
+    this.path.geometry.dispose();
+    this.path.geometry = f.mesh(this.pathInk).geometry;
   }
-  setGoal(xy: XY | null) { this.goal.visible = !!xy; if (xy) this.goal.position.set(xy[0], xy[1], 0); }
+  /** The place COCO is going to: a white disc with a dark edge on the floor there, and a pin. */
+  setGoal(xy: XY | null) {
+    this.empty(this.goal);
+    this.goalAt = xy;
+    if (!xy) return;
+    const f = new Flat(0.007, this.ground);
+    f.ring(...xy, 0, 2 * GOAL, INK, { rim: RIM }); f.ring(...xy, 0, 2 * GOAL, WHITE, { rim: 0 });
+    this.goal.add(this.flat(f, ORDER.marks), this.pinAt(...xy));
+  }
   /** Model against LIVE: the two paths driven, in the colours of the screen's own key. */
   setCompare(model: XY[] | null, live: XY[] | null) {
     this.empty(this.lines);
-    const f = new Flat(0.005);
-    for (const [pts, hex] of [[model, MODEL], [live, ORANGE]] as const) if (pts && pts.length > 1) { f.ribbon(pts, PATH + 0.03, INK); f.ribbon(pts, PATH, hex); }
+    const f = new Flat(0.004, this.ground);
+    for (const [pts, hex] of [[model, MODEL], [live, ORANGE]] as const) if (pts && pts.length > 1) { f.ribbon(pts, PATH, INK, { rim: RIM }); f.ribbon(pts, PATH, hex, { rim: 0 }); }
     if (model || live) this.lines.add(this.flat(f, ORDER.lines));
   }
 
@@ -159,21 +212,19 @@ export class DayView {
   }
   /** A parking bay, and which way to face in it. */
   private bay(b: NonNullable<Activity['bay']>, done: boolean) {
-    const f = new Flat(0.005), hl = b.length / 2, hw = b.width / 2, hex = done ? DONE : WHITE, way: XY[] = [[hl * 0.1, hw * 0.55], [hl * 0.62, 0], [hl * 0.1, -hw * 0.55]];
-    f.frame([-hl - 0.015, -hw - 0.015], [hl + 0.015, hw + 0.015], 0.08, INK); f.frame([-hl, -hw], [hl, hw], 0.05, hex);
-    f.ribbon(way, 0.09, INK); f.ribbon(way, 0.06, hex);
-    const mesh = this.flat(f, ORDER.marks);
-    mesh.position.set(b.x, b.y, 0); mesh.rotation.z = b.heading;
-    this.marks.add(mesh);
-    if (!done) this.marks.add(this.pinAt(b.x, b.y, 0, { near: 1.5 }));   // then the arrow is what matters
+    const f = new Flat(0.006, this.ground), hl = b.length / 2, hw = b.width / 2, c = Math.cos(b.heading), s = Math.sin(b.heading), at = (u: number, v: number): XY => [b.x + u * c - v * s, b.y + u * s + v * c];
+    const edge = [at(hl, hw), at(-hl, hw), at(-hl, -hw), at(hl, -hw), at(hl, hw)], way = [at(hl * 0.1, hw * 0.55), at(hl * 0.62, 0), at(hl * 0.1, -hw * 0.55)];
+    for (const [hex, rim] of [[INK, RIM], [done ? DONE : WHITE, 0]]) { f.ribbon(edge, 0.05, hex, { rim }); f.ribbon(way, 0.06, hex, { rim }); }
+    this.marks.add(this.flat(f, ORDER.marks));
+    if (!done) this.marks.add(this.pinAt(b.x, b.y, { near: 1.5 }));   // then the arrow is what matters
   }
   /** Numbered rings: green once visited, bold with a pin when it is the next one, thin while it is still to come. */
   private points(pts: [number, number][], next: number, from: readonly number[]) {
-    const letters = lettering(pts.map((_, k) => String(k + 1))), f = new Flat(0.005), m = flatMaterial({ letters });
+    const letters = lettering(pts.map((_, k) => String(k + 1))), f = new Flat(0.006, this.ground), m = flatMaterial({ letters });
     pts.forEach(([x, y], k) => {
       const [px, py] = k ? pts[k - 1] : from, rot = Math.atan2(y - py, x - px) - Math.PI / 2, hex = k < next ? DONE : WHITE, w = k === next ? 0.075 : 0.035;
-      f.ring(x, y, 0.3, w + 0.03, INK); f.ring(x, y, 0.3, w, hex);
-      if (k === next) this.marks.add(this.pinAt(x, y, 0, { says: String(k + 1) }));
+      f.ring(x, y, 0.3, w, INK, { rim: RIM }); f.ring(x, y, 0.3, w, hex, { rim: 0 });
+      if (k === next) this.marks.add(this.pinAt(x, y, { says: String(k + 1) }));
       else f.word(letters, String(k + 1), [x, y], 0.46, k < next ? DONE : INK, { rot, narrow: 0.75 });
     });
     const mesh = this.flat(f, ORDER.marks, m);
@@ -184,7 +235,7 @@ export class DayView {
     const all: [string, number, number, boolean][] = [['limit', WHITE, z.limit, false], ['slow', YELLOW, z.slow, false], ['stop', STOP, z.stop, true]], f = new Flat(0.005);
     for (const [name, hex, r, round] of all) {
       const fill = new Flat(0.0045);
-      if (round) { fill.ring(0, 0, 0, 2 * r, hex, 0.4); f.ring(0, 0, r, 0.035, INK); f.ring(0, 0, r, 0.02, hex); }
+      if (round) { fill.ring(0, 0, 0, 2 * r, hex, { alpha: 0.4 }); f.ring(0, 0, r, 0.02, INK, { rim: 0.008 }); f.ring(0, 0, r, 0.02, hex, { rim: 0 }); }
       else { fill.rect(0, 0, r, r, hex, { alpha: 0.4 }); f.frame([-r - 0.008, -r - 0.008], [r + 0.008, r + 0.008], 0.035, INK); f.frame([-r, -r], [r, r], 0.02, hex); }
       const mesh = this.flat(fill, ORDER.lines);
       mesh.name = name;
@@ -195,7 +246,7 @@ export class DayView {
 
   // -- what COCO can pick up ------------------------------------------------------------------------------------------
   private grab = -1;
-  /** The object the button would take: a ring about its foot that fills as COCO gets it, and the pin over it. */
+  /** The object the button would take: a ring about its foot that fills as COCO gets it, and a pin over it. */
   setTarget(at: THREE.Vector3 | null, top: number, progress: number | null) {
     this.target.visible = !!at;
     if (!at) return;
@@ -204,34 +255,45 @@ export class DayView {
       this.grab = p;
       this.empty(this.target);
       const f = new Flat(0.004);
-      f.ring(0, 0, 0.13, 0.05, INK);
-      if (p > 0) f.arc(0.13, 0.026, WHITE, p); else f.ring(0, 0, 0.13, 0.026, WHITE);
-      this.target.add(this.flat(f, ORDER.marks), this.pinAt(0, 0, 0, { tall: 0.13 }));
+      f.ring(0, 0, 0.13, 0.026, INK, { rim: 0.012 });
+      if (p > 0) f.arc(0.13, 0.026, WHITE, p, { rim: 0 }); else f.ring(0, 0, 0.13, 0.026, WHITE, { rim: 0 });
+      this.target.add(this.flat(f, ORDER.marks), this.pinAt(0, 0, { tall: 0.13 }));
     }
     this.target.position.copy(at);
     this.target.children[1].position.z = top + 0.04;
   }
 
-  /** Every frame: the lamp stays over COCO, the path starts ahead of it, and a far pin stays large enough to see. */
-  frame([x, y]: readonly number[], camera: THREE.PerspectiveCamera) {
-    this.lamp.position.set(x - 2, y - 3.4, 9); this.lamp.target.position.set(x, y, 0);
-    if (this.route) this.from.value = along(this.route, [x, y]) + AHEAD;
-    const world = new THREE.Vector3(), k = Math.tan((camera.fov * Math.PI) / 360);
-    for (const s of this.pins) {
-      const far = s.getWorldPosition(world).distanceTo(camera.position), h = Math.max(s.userData.tall, 0.12 * far * k);
-      s.scale.set(h * 0.64, h, 1);
-      s.visible = Math.hypot(world.x - x, world.y - y) > s.userData.near;   // never through COCO itself
+  /**
+   * Every frame: the lamp stays over COCO, the path begins where COCO no longer hides it, and a far pin stays large enough to see
+   * (`tall`: the picture's height in CSS pixels).
+   */
+  frame([x, y]: readonly number[], z: number, camera: THREE.PerspectiveCamera, tall: number) {
+    this.lamp.position.set(x - 2, y - 3.4, z + 9); this.lamp.target.position.set(x, y, z);
+    if (this.route) {
+      const { pts, at } = this.route, end = pts[pts.length - 1], all = at[at.length - 1], g = this.goalAt, dx = x - camera.position.x, dy = y - camera.position.y;
+      along(this.route, [x, y]);
+      this.span.value.set(begins(this.route, [x, y], Math.atan2(dy, dx), Math.hypot(dx, dy), Math.max(0.1, camera.position.z - z - 0.2)), all - (g && Math.hypot(end[0] - g[0], end[1] - g[1]) < GOAL ? GOAL : 0));
+    }
+    this.path.visible = !!this.route && this.span.value.x < this.span.value.y;
+    const world = new THREE.Vector3(), k = Math.tan((camera.fov * Math.PI) / 360), least = Math.max(0.05, 38 / tall) * 2 * k;
+    for (const p of this.pins) {
+      const far = p.at.getWorldPosition(world).distanceTo(camera.position), h = Math.max(p.tall, least * far);
+      for (const s of p.at.children) s.scale.set(h * 0.64, h, 1);
+      p.at.visible = Math.hypot(world.x - x, world.y - y) > p.near;   // never through COCO itself
     }
   }
   dispose() {
-    for (const g of [this.path, this.lines, this.marks, this.zones, this.target, this.goal]) this.empty(g);
+    for (const g of [this.lines, this.marks, this.zones, this.target, this.goal]) this.empty(g);
     this.onCoco.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
-    this.ink.dispose(); this.pathInk.dispose(); this.pin.map?.dispose(); this.pin.dispose();
+    this.path.geometry.dispose(); this.pin.open.map?.dispose();
+    for (const m of [this.ink, this.pathInk, this.pin.open, this.pin.hidden]) m.dispose();
   }
 }
 
-/** The pin: white, with a dark edge, its point on the floor; in its head a dark dot or a number. */
-function pinMaterial(says?: string): THREE.SpriteMaterial {
+interface Pin { at: THREE.Group; own: PinMaterials | null; tall: number; near: number }
+interface PinMaterials { open: THREE.SpriteMaterial; hidden: THREE.SpriteMaterial }
+/** The pin: white, with a dark edge, its point on the floor; in its head a dark dot or a number. In the open, and behind something. */
+function pinMaterials(says?: string): PinMaterials {
   const c = document.createElement('canvas'), w = 128, h = 200, r = 52, cx = w / 2, cy = r + 10;
   c.width = w; c.height = h;
   const g = c.getContext('2d')!, side = Math.acos(r / (h - 14 - cy)), css = (hex: number) => `#${new THREE.Color(hex).getHexString()}`;
@@ -242,5 +304,9 @@ function pinMaterial(says?: string): THREE.SpriteMaterial {
   else { g.beginPath(); g.arc(cx, cy, 19, 0, Math.PI * 2); g.fill(); }
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
+  return {
+    open: new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }),
+    // drawn only where something is before it. Not `transparent`, so that it comes among the solid things, before COCO; it is blended all the same
+    hidden: new THREE.SpriteMaterial({ map, transparent: false, blending: THREE.CustomBlending, opacity: 0.45, depthFunc: THREE.GreaterDepth, depthWrite: false, toneMapped: false }),
+  };
 }

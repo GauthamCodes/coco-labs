@@ -20,8 +20,8 @@ import type { WorldLook } from '../world/describe';
 import { buildActor, buildWorld, type BuiltWorld, type Tier } from '../world/build3d';
 import { GameCamera, type CamMode } from './camera';
 import { trueColours } from '../../design/coco_colours';
-import { DAY_FOG, SLATE } from '../world/day';
-import { SIGN } from '../world/flat';
+import { DAY_FOG, ground, SLATE } from '../world/day';
+import { ORDER, SIGN } from '../world/flat';
 import { DayView } from './day_view';
 import { axesMesh, label, SIM_BACKGROUND, SimView } from './simview';
 import type { Displays } from '../../ros/displays';
@@ -99,14 +99,14 @@ function withRim(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
 }
 
 /**
- * V9: COCO in its own colours and matte, as Home shows it: rubber tyres, painted chassis, satin arm. Its reflections come
+ * V9: COCO in its own colours, with the finish it has on Home (design/coco_stage.ts): matt rubber tyres, everything else satin,
+ * and more of the room's light panels in what is black, which shows its shape only by what it reflects. Its reflections come
  * from its own `envMap`: in the day the scene has none, so a phone does not pay for one on every wall.
  */
-function dayCoat(part: string, mat: THREE.MeshStandardMaterial, env: THREE.Texture): THREE.MeshStandardMaterial {
-  const c = mat.clone();
-  const tyre = /^wheel/.test(part);
-  c.metalness = 0; c.envMap = env; c.envMapIntensity = tyre ? 0.3 : 0.5;
-  c.roughness = tyre ? 0.95 : 0.52;
+function dayCoat(mesh: string, mat: THREE.MeshStandardMaterial, env: THREE.Texture): THREE.MeshStandardMaterial {
+  const c = mat.clone(), tyre = /^visual.*wheel/.test(mesh);
+  c.metalness = 0; c.roughness = tyre ? 0.72 : 0.5;
+  c.envMap = env; c.envMapIntensity = mat.name !== 'coco_black' ? 0.72 : tyre ? 1.5 : 2.2;
   return c;
 }
 
@@ -399,6 +399,7 @@ export class GameRenderer {
     if (this.world) this.scene.remove(this.world.group);
     this.world = buildWorld(look, this.tier, light, !!this.day);
     this.scene.add(this.world.group);
+    if (this.day) this.day.ground = ground(look);
     this.cam.colliders = this.world.colliders;
     this.fogDensity = this.day ? DAY_FOG[look.theme] : look.theme === 'lab' ? 0.008 : 0.014;
     this.scene.fog = new THREE.FogExp2(this.day ? SLATE : look.theme === 'lab' ? 0x1a2230 : 0x0b1018, this.fogDensity);
@@ -412,14 +413,10 @@ export class GameRenderer {
       this.actors.set(a.id, g);
       this.scene.add(g);
       if (!this.day) continue;
-      const d = buildActor(a, true);
+      const d = buildActor(a, true), box = new THREE.Box3(new THREE.Vector3(-a.length / 2, -a.width / 2, 0), new THREE.Vector3(a.length / 2, a.width / 2, a.height));
       this.dayActors.set(a.id, d);
       this.scene.add(d);
-      // a forklift or a person behind COCO raises the camera as a wall does: its whole box, never drawn
-      const box = new THREE.Mesh(new THREE.BoxGeometry(a.length, a.width, a.height).translate(0, 0, a.height / 2));
-      box.visible = false;
-      d.add(box);
-      this.cam.colliders.push(box);
+      d.traverse((o) => { if (!o.castShadow) return; const body = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; body.material.alphaHash = true; this.bodies.push({ of: d, body, box }); });
     }
     // G2.2: SIM view, built now so its materials compile behind the loading screen
     this.sim?.dispose();
@@ -574,7 +571,7 @@ export class GameRenderer {
             : /^(lidar|camera)/.test(part) ? [0, 0.35] : shell ? [0, 0.42] : [0.45, 0.45];
           c.metalness = metal; c.roughness = rough;
           m.material = c;
-          if (this.day) this.coats.push({ mesh: m, night: c, day: m.material = dayCoat(part, mat, this.environment) });
+          if (this.day) { this.coats.push({ mesh: m, night: c, day: m.material = dayCoat(m.name, mat, this.environment) }); m.renderOrder = ORDER.coco; }
         }
       }
       const ex = o.userData as { joint?: string; axis?: number[] };
@@ -744,6 +741,16 @@ export class GameRenderer {
       d.userData = { from: jump ? [x, y, yaw] : [px, py, d.rotation.z], to: [x, y, yaw], at: this.clock };
     }
   }
+  /** V9: what is drawn of each forklift and person besides its shadow, and the box it fills in its own frame */
+  private readonly bodies: { of: THREE.Object3D; body: THREE.Mesh<THREE.BufferGeometry, THREE.Material>; box: THREE.Box3 }[] = [];
+  /** V9: one that comes to the camera, or between it and COCO, thins out to nothing, so it never fills the picture. Its shadow stays on the floor. */
+  private thin() {
+    for (const { of, body, box } of this.bodies) {
+      const off = box.distanceToPoint(this.cam.camera.position.clone().sub(of.position).applyAxisAngle(of.up.set(0, 0, 1), -of.rotation.z));
+      body.material.opacity = THREE.MathUtils.smoothstep(off, 0.25, 0.6);
+      body.visible = off > 0.25;
+    }
+  }
   /** V9: a forklift or a person moves from the last tick's place to this one's over one tick (0.1 s), as COCO is drawn. */
   private glide(d: THREE.Object3D) {
     const { from, to, at } = d.userData as { from?: number[]; to: number[]; at: number };
@@ -865,20 +872,32 @@ export class GameRenderer {
     await Promise.all(jobs);
   }
 
+  /**
+   * How high COCO stands and how it leans (z, pitch, roll): the model's own numbers. V9: World Spec v1 has ramps but gives them no
+   * height, so there the model sends none and COCO would be drawn inside a ramp it has driven on to: it takes them from the
+   * ramp in the picture, at its wheels, as the model does where it has them (coco_lab/terrain.py: 0.18 m by 0.274 m).
+   */
+  private standing(): [number, number, number] {
+    const [x, y, th] = this.pose, c = Math.cos(th), s = Math.sin(th), on = (ahead: number, left: number) => this.day!.ground.on(x + ahead * c - left * s, y + ahead * s + left * c)[0];
+    if (!this.day || this.view === 'sim' || this.z || this.tilt[0] || this.tilt[1]) return [this.z, ...this.tilt];
+    return [on(0, 0), Math.atan2(on(-0.09, 0) - on(0.09, 0), 0.18), Math.atan2(on(0, 0.137) - on(0, -0.137), 0.274)];
+  }
+
   /** Draw one frame; `dt` in seconds. */
   frame(dt: number) {
     this.clock += dt;
     const [x, y, th] = this.pose;
     if (!this.day) for (const m of this.world?.dropZones.values() ?? []) if (m.visible) (m.material as THREE.MeshBasicMaterial).opacity = this.dropStrong ? 0.32 + 0.18 * Math.sin(this.clock * 4) : 0.14;
     if (this.view === 'sim') this.sim?.follow(this.pose, this.z);
-    this.robot.position.set(x, y, this.z);
+    const [z, pitch, roll] = this.standing();
+    this.robot.position.set(x, y, z);
     for (const d of this.dayActors.values()) this.glide(d);
     if (this.stackGhost?.visible) {
       const f = Math.min(1, (this.clock - this.ghostAt) / 0.1), a = this.ghostFrom, b = this.ghostTo;
       this.stackGhost.position.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 0);
       this.stackGhost.rotation.set(0, 0, a[2] + Math.atan2(Math.sin(b[2] - a[2]), Math.cos(b[2] - a[2])) * f);
     }
-    this.robot.rotation.set(this.tilt[1], this.tilt[0], th, 'ZYX');
+    this.robot.rotation.set(roll, pitch, th, 'ZYX');
     // wheels turn at the model's own wheel speed
     for (const w of this.wheels) {
       this.wheelAngle[w.side] += this.wheelSpeed[w.side] * dt;
@@ -886,11 +905,13 @@ export class GameRenderer {
       if (j) j.q.quaternion.setFromAxisAngle(j.axis, w.sign * this.wheelAngle[w.side]);
     }
     if (this.tier === 'high') { this.key.position.set(x - 5, y - 8, 14); this.key.target.position.set(x, y, 0); }
-    this.cam.update(dt, this.pose, this.z, this.speed);
+    this.cam.update(dt, this.pose, z, this.speed);
+    this.thin();
     // G2.9: tactical is a cut-away (Gautham's review: tall fences hid the maze): the world drawn at
     // TACTICAL_CUT of its height, and no headlight beam (from above it read as haze). Presentation only.
     const cut = this.cam.mode === 'tactical' && this.view === 'game';
     if (this.world) this.world.group.scale.z = cut ? TACTICAL_CUT : 1;
+    if (this.day) this.day.laid.scale.z = cut ? TACTICAL_CUT : 1;
     this.cone.visible = this.view !== 'sim' && !cut && !this.day;
     // G2.9 (Gautham's review: the plan ran through the gauge): with the camera behind COCO, the routes
     // are drawn only from COCO's depth on, so the part between the camera and COCO never crosses the HUD
@@ -910,7 +931,7 @@ export class GameRenderer {
     this.renderer.info.reset();
     // G2.9: SIM draws without the high tier's post passes (RViz has none; the output pass's tone
     // mapping washed SIM's flat colours out): ACES stays on lit materials, as on every tier
-    if (this.day && this.view === 'game') this.day.frame(this.pose, this.cam.camera);
+    if (this.day && this.view === 'game') this.day.frame(this.pose, z, this.cam.camera, this.canvas.clientHeight);
     if (this.composer && this.view !== 'sim') this.composer.render(dt);
     else this.renderer.render(this.scene, this.cam.camera);
     this.stats.draws = this.renderer.info.render.calls;

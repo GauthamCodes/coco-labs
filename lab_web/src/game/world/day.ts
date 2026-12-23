@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three';
 import type { Mat, Part, WorldLook } from './describe';
-import { Flat, flatMaterial, lettering, type Letters, type XY } from './flat';
+import { Flat, flatMaterial, lettering, ORDER, type Ground, type Letters, type XY } from './flat';
 import { canvas, texture, tilingNoise } from './textures';
 
 /** What the light falls away to: the site's dark (design.css --live). */
@@ -54,7 +54,7 @@ export const DAY: Record<Mat, DayMat> = {
   benchtop: { color: 0xb39c7c },
   railing: { color: YELLOW, over: 2 },
   mesh: { color: 0xffffff, skin: 'mesh', over: 1 },
-  ramp: { color: 0xffffff, skin: 'ramp', face: true },
+  ramp: { color: 0xffffff, skin: 'ramp' },
   mezz: { color: 0xffffff, skin: 'deck' },
   hazard: { color: YELLOW, over: 2 },
   labpanel: { color: 0xffffff, skin: 'labpanel' },
@@ -92,6 +92,25 @@ export function rampParts(look: WorldLook): Part[] {
     part(`ramp${k}_down`, 'ramp', foot + run + top, foot + 2 * run + top, y, Math.PI)]);
 }
 
+/** What is above the floor and can be driven on: the ramps, and the decks they lead to. */
+const raised = (look: WorldLook) => [...look.parts, ...rampParts(look)].filter((p) => p.mat === 'ramp' || p.mat === 'mezz');
+/** The surface of a world: the heights its World Spec gives, which lift COCO's wheels in the model too (coco_lab/terrain.py): the highest where two meet. */
+export function ground(look: WorldLook): Ground {
+  const up = raised(look).map(({ mat, min, max, yaw }) => ({ min, max, climb: mat === 'mezz' ? 0 : (max[2] / (max[0] - min[0])) * (yaw ? -1 : 1) }));
+  return {
+    x: up.flatMap((p) => [p.min[0], p.max[0]]), y: up.flatMap((p) => [p.min[1], p.max[1]]),
+    on(x, y) {
+      let best: readonly [number, number] = [0, 0];
+      for (const { min, max, climb } of up) {
+        if (x < min[0] || x > max[0] || y < min[1] || y > max[1]) continue;
+        const z = climb > 0 ? (x - min[0]) * climb : climb < 0 ? (x - max[0]) * climb : max[2];
+        if (z > best[0]) best = [z, climb];
+      }
+      return best;
+    },
+  };
+}
+
 // -- skins --------------------------------------------------------------------------------------------------------
 type G = CanvasRenderingContext2D;
 
@@ -104,7 +123,7 @@ function grain(g: G, size: number, seed: number, k: number) {
 }
 
 function skin(kind: Skin): THREE.Texture {
-  const S = kind === 'ramp' || kind === 'carton' ? 512 : 256;
+  const S = kind === 'carton' ? 512 : 256;
   const [c, g] = canvas(S, S);
   const fill = (css: string, x = 0, y = 0, w = S, h = S) => { g.fillStyle = css; g.fillRect(x, y, w, h); };
   switch (kind) {
@@ -135,10 +154,8 @@ function skin(kind: Skin): THREE.Texture {
       fill('#a7afb3');
       for (let y = 0; y < S; y += S / 16) { fill('rgba(18,23,27,.32)', 0, y, S, 2); fill('rgba(255,255,255,.18)', 0, y + 3, S, 3); }
       break;
-    case 'ramp': // steel plate, three chevrons up the middle of it
-      fill('#8f979b'); grain(g, S, 3, 0.05);
-      g.strokeStyle = '#e3b41c'; g.lineWidth = S * 0.05; g.lineJoin = 'miter';
-      for (const x of [0.2, 0.47, 0.74]) { g.beginPath(); g.moveTo(x * S, S * 0.3); g.lineTo((x + 0.09) * S, S * 0.5); g.lineTo(x * S, S * 0.7); g.stroke(); }
+    case 'ramp': // concrete, as the floor it rises from; its marks are painted on it (paintRamps)
+      fill('#a9b0b2'); grain(g, S, 3, 0.05);
       break;
     case 'deck':
       fill('#878f94'); grain(g, S, 4, 0.05);
@@ -264,20 +281,19 @@ function concrete(): THREE.Texture {
 /** Joints, marks of wheels, paint and shadows: all that lies on the concrete, in the order it got there. */
 function paintFloor(f: Flat, look: WorldLook, letters: Letters | null) {
   const b = look.floor, lab = look.theme === 'lab';
-  const joint = (from: XY, to: XY) => { f.line(from, to, 0.05, SLATE, { alpha: 0.12, soft: 0.05 }); f.line(from, to, 0.008, SLATE, { alpha: 0.55 }); };
-  for (let x = Math.ceil(b.minX / 4) * 4; x < b.maxX; x += 4) joint([x, b.minY], [x, b.maxY]);
-  for (let y = Math.ceil(b.minY / 4) * 4; y < b.maxY; y += 4) joint([b.minX, y], [b.maxX, y]);
+  // a joint every 4 m, or every metre: a laboratory's floor is cast in small slabs
+  const step = look.paint.flatMap((p) => (p.kind === 'grid' ? [p.step] : []))[0] ?? 4;
+  const joint = (from: XY, to: XY) => { if (!lab) f.line(from, to, 0.05, SLATE, { alpha: 0.12, soft: 0.05 }); f.line(from, to, 0.008, SLATE, { alpha: lab ? 0.3 : 0.45 }); };
+  for (let x = Math.ceil(b.minX / step) * step; x < b.maxX; x += step) joint([x, b.minY], [x, b.maxY]);
+  for (let y = Math.ceil(b.minY / step) * step; y < b.maxY; y += step) joint([b.minX, y], [b.maxX, y]);
   // where the forklifts' tyres run: between the two yellow lines of each lane (describe.ts writes them in pairs)
   const lane = look.paint.flatMap((p) => (p.kind === 'line' && !p.dash ? [p] : [])), between = (a: XY, b: XY, t: number): XY => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   for (let k = 0; k + 1 < lane.length; k += 2) for (const t of [0.24, 0.76]) f.line(between(lane[k].from, lane[k + 1].from, t), between(lane[k].to, lane[k + 1].to, t), 0.16, SLATE, { alpha: 0.07, soft: 0.14 });
+  const crossings = look.paint.flatMap((p) => (p.kind === 'hazard' ? [p] : []));
   for (const p of look.paint) {
     switch (p.kind) {
-      case 'grid':
-        for (let x = Math.ceil(b.minX / p.step) * p.step; x < b.maxX; x += p.step) if (x % 4) f.line([x, b.minY], [x, b.maxY], 0.008, SLATE, { alpha: 0.3 });
-        for (let y = Math.ceil(b.minY / p.step) * p.step; y < b.maxY; y += p.step) if (y % 4) f.line([b.minX, y], [b.maxX, y], 0.008, SLATE, { alpha: 0.3 });
-        break;
-      case 'line': // a forklift's lane is yellow, a person's is white and dashed
-        f.line(p.from, p.to, p.width, p.dash ? WHITE : YELLOW, { dash: p.dash });
+      case 'line': // a forklift's lane is yellow, a person's is white and dashed; where they cross both stop, clear of the bars
+        for (const [a, b] of beside(p.from, p.to, crossings)) f.line(a, b, p.width, p.dash ? WHITE : YELLOW, { dash: p.dash });
         break;
       case 'rect':
         f.frame(p.min, p.max, p.width, WHITE);
@@ -297,17 +313,36 @@ function paintFloor(f: Flat, look: WorldLook, letters: Letters | null) {
         f.word(letters!, p.text, p.at, p.size, p.rot ? YELLOW : WHITE, { rot: turned ? Math.PI : -(p.rot ?? 0), left: area, alpha: area ? 0.8 : 1 });
         break;
       }
-      case 'cal': // where the floor was measured
-        f.line([p.at[0] - p.size / 2, p.at[1]], [p.at[0] + p.size / 2, p.at[1]], 0.02, SLATE, { alpha: 0.75 });
-        f.line([p.at[0], p.at[1] - p.size / 2], [p.at[0], p.at[1] + p.size / 2], 0.02, SLATE, { alpha: 0.75 });
-        break;
     }
   }
-  const stand = [...look.footprints.map((p) => ({ min: p.min, max: p.max, top: p.top })), ...rampParts(look).map((p) => ({ min: p.min, max: p.max, top: p.max[2] }))];
-  for (const p of stand) f.shade((p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, (p.max[0] - p.min[0]) / 2, (p.max[1] - p.min[1]) / 2, { soft: lab ? 0.4 : p.top > 1.5 ? 0.6 : 0.4 });
+  for (const p of look.footprints) if (p.kind === 'box') f.shade((p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, (p.max[0] - p.min[0]) / 2, (p.max[1] - p.min[1]) / 2, { soft: lab ? 0.4 : p.top > 1.5 ? 0.6 : 0.4 });
+  // a ramp keeps no light off the floor where it begins, and more the higher it is
+  for (const p of raised(look)) f.shade((p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, (p.max[0] - p.min[0]) / 2, (p.max[1] - p.min[1]) / 2, { soft: 0.4, fade: p.mat === 'ramp', rot: p.yaw });
 }
 
-/** The floor in two draws: the concrete, and everything that lies on it. And the bays a load can go to, each hidden until it is the target. */
+/** What is left of a line (along x or y) outside these rectangles, and a clear step off them. */
+function beside(a: XY, b: XY, rects: readonly { min: XY; max: XY }[]): [XY, XY][] {
+  const k = a[0] === b[0] ? 1 : 0, off = 0.3, at = (v: number): XY => (k ? [a[0], v] : [v, a[1]]);
+  let left = [[a[k], b[k]]];
+  for (const { min, max } of rects) if (a[1 - k] > min[1 - k] - 0.1 && a[1 - k] < max[1 - k] + 0.1) left = left.flatMap(([p, q]) => [[p, Math.min(q, min[k] - off)], [Math.max(p, max[k] + off), q]].filter(([u, v]) => v > u));
+  return left.map(([p, q]) => [at(p), at(q)]);
+}
+
+/** The paint on the ramps: yellow sides, white chevrons pointing up, and the ribs that give a tyre its grip. */
+function paintRamps(f: Flat, look: WorldLook) {
+  for (const { mat, min, max, yaw } of raised(look)) {
+    const y = (min[1] + max[1]) / 2, half = (max[1] - min[1]) / 2, side = 0.08;
+    for (const s of [-1, 1]) f.line([min[0], y + s * (half - side / 2)], [max[0], y + s * (half - side / 2)], side, YELLOW);
+    if (mat !== 'ramp') continue;
+    const run = max[0] - min[0], at = (u: number) => (yaw ? max[0] - u : min[0] + u);
+    for (let u = 0.1; u < run - 0.05; u += 0.1) f.line([at(u), min[1] + side], [at(u), max[1] - side], 0.01, SLATE, { alpha: 0.18 });
+    // the two arms go a little past the point where they meet, so that it is sharp
+    const wide = half * 0.36, deep = wide * 0.45, w = 0.07, past = 1 + (w / 2) * (deep / wide) / Math.hypot(wide, deep);
+    for (const u of [0.4, 0.95, 1.5]) for (const s of [-wide, wide]) f.line([at(u), y + s], [at(u + deep * past), y + s * (1 - past)], w, WHITE);
+  }
+}
+
+/** The floor in two draws: the concrete, and everything that lies on it; one more for a world's ramps. And the bays a load can go to, each hidden until it is the target. */
 export function dayFloor(look: WorldLook, shadows: boolean): { meshes: THREE.Mesh[]; dropZones: Map<string, THREE.Mesh>; dispose(): void } {
   const b = look.floor, map = concrete();
   const m = new THREE.MeshLambertMaterial({ map, color: look.theme === 'lab' ? 0xc3c8c8 : 0xb4b7b5, toneMapped: false });
@@ -323,21 +358,23 @@ export function dayFloor(look: WorldLook, shadows: boolean): { meshes: THREE.Mes
   floor.position.set((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, 0);
   floor.name = 'floor';
   const words = look.paint.flatMap((p) => (p.kind === 'label' ? [p.text] : [])), letters = words.length ? lettering(words) : null;
-  const flat = new Flat(0.0015), pm = flatMaterial({ lit: true, letters });
+  const flat = new Flat(0.0015), pm = flatMaterial({ lit: true, early: true, letters });
   paintFloor(flat, look, letters);
   const paint = flat.mesh(pm);
   paint.name = 'paint';
-  const dm = flatMaterial(), dropZones = new Map(look.zones.filter((z) => z.role === 'drop').map((z) => {
+  const up = ground(look), onRamps = new Flat(0.0015, up);
+  paintRamps(onRamps, look);
+  const dm = flatMaterial({ early: true }), dropZones = new Map(look.zones.filter((z) => z.role === 'drop').map((z) => {
     const f = new Flat(0.003);
     f.rect((z.min[0] + z.max[0]) / 2, (z.min[1] + z.max[1]) / 2, (z.max[0] - z.min[0]) / 2, (z.max[1] - z.min[1]) / 2, WHITE, { alpha: 0.4 });
     f.frame([z.min[0] - 0.05, z.min[1] - 0.05], [z.max[0] + 0.05, z.max[1] + 0.05], 0.2, INK);
     f.frame(z.min, z.max, 0.1, WHITE);
     const bay = f.mesh(dm);
-    bay.visible = false;
+    bay.visible = false; bay.renderOrder = ORDER.bay;
     bay.name = `drop:${z.id}`;
     return [z.id, bay] as const;
   }));
-  const meshes = [floor, paint];
-  for (const x of meshes) x.receiveShadow = shadows;
+  const meshes = [floor, paint, ...(up.x.length ? [onRamps.mesh(pm)] : [])];
+  for (const x of meshes) { x.receiveShadow = shadows; if (x !== floor) x.renderOrder = ORDER.paint; }
   return { meshes, dropZones, dispose() { for (const d of [...meshes, ...dropZones.values()].map((x) => x.geometry)) d.dispose(); for (const d of [m, map, pm, dm, letters?.map]) d?.dispose(); } };
 }
