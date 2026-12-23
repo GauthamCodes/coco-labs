@@ -4,7 +4,7 @@
 .dw { padding: 40px var(--edge) 0; }
 .dw-worlds { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; margin-top: 28px; }
 :root[data-design='v9'] .dw-worlds a { display: block; text-decoration: none; }
-.dw-worlds img { display: block; width: 100%; height: clamp(260px, 50svh, 560px); object-fit: cover; background: var(--live); }
+.dw-worlds img { display: block; width: 100%; height: clamp(260px, 50svh, 560px); object-fit: cover; object-position: 50% 75%; background: var(--live); }   /* COCO stands low in both pictures */
 .dw-worlds b { display: block; margin-top: 16px; font: 600 var(--t40)/1 var(--sign); }
 .dw-worlds span { display: block; margin-top: 8px; color: var(--quiet); font-size: var(--t18); line-height: 1.4; }
 .dw-worlds a:hover img { outline: 3px solid var(--ink); }
