@@ -3,21 +3,22 @@
 /**
  * V9: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
  *
- *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone]     (G1_GPU: g1/gpu.mjs)
+ *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]     (G1_GPU: g1/gpu.mjs)
  *
  * STOP is on top and works with every page open, with a finger, a mouse and the keyboard; Space is STOP wherever the
  * focus is; nothing COCO was told to do goes on under an open page; a world's picture starts the drive by itself; the
- * map sets a goal and COCO drives to it; the controls are whole, on the screen and apart from each other.
+ * map sets a goal and COCO drives to it; the controls are whole, on the screen and apart from each other; nothing new on
+ * the screen has to wait for its shader.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { launchOptions } from '../g1/gpu.mjs';
+import { GPU, launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { hudGeometry } from './hud.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
-assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone]');
+assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]');
 const only = rest[rest.indexOf('--only') + 1] ?? '';
 const PAGES = [   // every page behind Pause, and how to get to it from there
   ['Pause', []], ['Challenges', ['v6-challenges-button']], ['Real ROS 2', ['r5-menu-live']], ['Settings', ['dr-settings']], ['How to drive', ['dr-help']],
@@ -248,9 +249,44 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
   pass('Set goal opens the map, a tap sets the goal, Go drives there, Pause only holds it, and STOP wins.');
 });
 
-const parts = { desktop, phone }, chosen = Object.keys(parts).filter((k) => !only || k === only);
+// A picture with something new on it waits for the shader that draws it (0.3 s on one of the laptop's chips), so all of them are made
+// behind the loading page. A small window: what is counted does not depend on its size
+const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, async ({ p, id, pass }) => {
+  await p.goto(`${site}?view=play&game=free&world=depot&tier=high`, { waitUntil: 'domcontentloaded' });
+  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
+  const made = () => p.evaluate(() => window.__cocoGame.renderer.renderer.info.programs.map((x) => x.cacheKey));
+  const before = new Set(await made());
+  const none = async (what) => {
+    const drawn = await p.evaluate(() => window.__cocoGame.renderer.clock);
+    await p.waitForFunction((t) => window.__cocoGame.renderer.clock > t + 0.3, drawn, { timeout: 60000 });
+    const late = (await made()).filter((k) => !before.has(k));
+    assert.deepEqual(late, [], `${what}: made while driving`);
+  };
+  await id('g1-play').click();
+  await id('hud-stop').waitFor();
+  await none('the first pictures');
+  await p.evaluate(() => { const g = window.__cocoGame, [x, y] = g.tick.pose; g.session.goal(x, y + 4); });
+  await p.waitForFunction(() => window.__cocoGame.tick.v > 0.05, null, { timeout: 60000 });
+  await none('a goal and the way there');
+  await p.keyboard.press('KeyV'); await none('what COCO senses');
+  await p.keyboard.press('KeyV'); await none('and back');
+  const challenges = p.locator('[data-testid^="v6-start-"]');
+  for (let k = 0, n = 1; k < n; k++) {
+    await p.keyboard.press('Escape');
+    await id('v6-challenges-button').click();
+    await challenges.first().waitFor();
+    n = await challenges.count();
+    const name = (await challenges.nth(k).innerText()).split('\n')[0];
+    await challenges.nth(k).click();
+    await id('v6-activity-status').waitFor();
+    await none(name);
+  }
+  pass('Every shader is made before the drive starts: none for a goal, for what COCO senses or for any challenge.');
+});
+
+const parts = { desktop, phone, shaders }, chosen = Object.keys(parts).filter((k) => !only || k === only);
 const results = [];
-if (process.env.CI) for (const k of chosen) results.push(await parts[k]());   // a runner has two cores and draws in software
+if (GPU === 'software') for (const k of chosen) results.push(await parts[k]());   // drawn by the processor, pages side by side starve each other
 else results.push(...await Promise.all(chosen.map((k) => parts[k]())));
 const report = { site, evidence: 'MODEL', results, pass: results.every((r) => r.pass) };
 writeFileSync(out, JSON.stringify(report, null, 1) + '\n');

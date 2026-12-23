@@ -154,9 +154,10 @@ export function FullPlan({ world, occupancy, marks, touch, forPackage, onGoal, o
     fingers.current.delete(e.pointerId);
     const pinched = pinch.current !== null;
     if (fingers.current.size === 0) pinch.current = null;
-    if (!f || !view || pinched || e.type === 'pointercancel' || Math.hypot(e.clientX - f.x0, e.clientY - f.y0) >= 8) return;
+    if (!f || pinched || e.type === 'pointercancel' || Math.hypot(e.clientX - f.x0, e.clientY - f.y0) >= 8) return;
     const r = ref.current!.getBoundingClientRect();
-    const x = view.cx + (e.clientX - r.left - r.width / 2) * view.mpp, y = view.cy - (e.clientY - r.top - r.height / 2) * view.mpp;
+    const { cx, cy, mpp } = view ?? clampView(whole(), world, r.width, r.height);   // (pressed before it is drawn for the first time)
+    const x = cx + (e.clientX - r.left - r.width / 2) * mpp, y = cy - (e.clientY - r.top - r.height / 2) * mpp;
     if (onLevel(world, x, y)) onGoal(x, y);
   };
   return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label="Map: choose where COCO goes">

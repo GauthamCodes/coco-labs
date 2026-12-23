@@ -51,8 +51,8 @@
 .dr-pause i { width: 14px; height: 18px; border: solid currentColor; border-width: 0 5px; }
 .dr-pause:hover, .dr-corner .cl-label > button:hover, .dr-map:hover { background: var(--live); }
 /* a page is open: what is left of the HUD beside it cannot be used, and looks it (STOP can) */
-.dr-hud[inert] :is(.dr-act, .dr-pause, .dr-joy) { opacity: .45; }
-.dr-hud[inert] .dr-notes { visibility: hidden; }
+.dr-hud[data-covered] :is(.dr-act, .dr-pause, .dr-joy) { opacity: .45; }
+.dr-hud[data-covered] .dr-notes { visibility: hidden; }
 
 /* bottom left: the stick */
 .dr-joyzone { position: absolute; bottom: 0; left: 0; top: 25%; width: 50%; touch-action: none; }
@@ -211,7 +211,7 @@
 .dr-data .g2-displays .opts { display: grid; gap: 10px; margin: 0 0 14px 44px; color: var(--live-quiet); }
 .dr-data .g2-graph svg { display: block; width: 100%; max-width: 400px; height: auto; }
 .dr-data .g2-graph rect { rx: 0; stroke: var(--live-edge); cursor: pointer; }
-.dr-data .g2-graph :is(.node, .topic) text { fill: var(--live-ink); font: 400 15px var(--mono); text-anchor: middle; pointer-events: none; }
+.dr-data .g2-graph :is(.node, .topic) text { fill: var(--live-ink); font: 400 15.2px var(--mono); text-anchor: middle; pointer-events: none; }
 .dr-data .g2-graph .node rect { fill: var(--live-rule); stroke: var(--live-rule); }
 .dr-data .g2-graph .node.sel rect { stroke: var(--live-ink); stroke-width: 2; }
 .dr-data .g2-graph .topic rect { fill: var(--live); }
@@ -316,8 +316,10 @@
   .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 66px); }
   .dr-sheet { inset: 0 0 calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
   .dr-sheet header { min-height: 64px; }
-  .dr-scrim { background: var(--live); }
-  .dr-hud[inert] { visibility: hidden; }
+  /* under an open page the world stays in sight, with its label and STOP */
+  .dr-hud[data-covered] { visibility: hidden; }
+  .dr-hud[data-covered]:not([data-map]) .dr-corner { visibility: visible; inset: auto auto var(--side) 20px; }
+  .dr-hud[data-covered]:not([data-map]) .dr-pause { display: none; }
   .dr-help div { grid-template-columns: 1fr; }
   .dr-corner .cl-says { position: fixed; top: calc(var(--gap) * 2 + 44px + env(safe-area-inset-top)); right: var(--gap); left: var(--gap); width: auto; }
   .dr-plan canvas { --t: calc(var(--gap) * 2 + 108px + env(safe-area-inset-top)); --r: 12px; --b: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); --l: 12px; }

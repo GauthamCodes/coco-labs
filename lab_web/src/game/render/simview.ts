@@ -23,10 +23,16 @@ import { CostLayers, mapPlane } from './rviz_costmap';
 export const SIM_BACKGROUND = 0x303030;
 const AXIS = [0xff2020, 0x20ff20, 0x2060ff];
 
+/**
+ * V9: a shape with nothing in it yet. Its list of points is there, and empty: three.js makes another shader for a shape without
+ * that list, so the picture in which a path was first drawn had to wait for one.
+ */
+export const nothing = () => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+
 /** A flat ribbon along a polyline, just above the floor (a line a phone can see at any zoom). */
 export function ribbon(mesh: THREE.Mesh, pts: [number, number][], width: number, z: number) {
   mesh.geometry.dispose();
-  if (pts.length < 2) { mesh.geometry = new THREE.BufferGeometry(); return; }
+  if (pts.length < 2) { mesh.geometry = nothing(); return; }
   const pos: number[] = [];
   for (let k = 0; k + 1 < pts.length; k++) {
     const [a, b] = [pts[k], pts[k + 1]];
@@ -169,8 +175,8 @@ export class SimView {
     this.scan.frustumCulled = false;
     this.scan.renderOrder = 6;
     // Path displays, footprint, goal arrow
-    this.plan = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x19ff00, toneMapped: false, transparent: true, depthWrite: false }));
-    this.local = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xff4040, toneMapped: false, transparent: true, depthWrite: false }));
+    this.plan = new THREE.Mesh(nothing(), new THREE.MeshBasicMaterial({ color: 0x19ff00, toneMapped: false, transparent: true, depthWrite: false }));
+    this.local = new THREE.Mesh(nothing(), new THREE.MeshBasicMaterial({ color: 0xff4040, toneMapped: false, transparent: true, depthWrite: false }));
     for (const m of [this.plan, this.local]) { m.renderOrder = 7; m.frustumCulled = false; }
     const circle: number[] = [];
     for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2; circle.push(radius * Math.cos(a), radius * Math.sin(a), 0.015); }

@@ -23,7 +23,7 @@ import { trueColours } from '../../design/coco_colours';
 import { DAY_FOG, ground, SLATE } from '../world/day';
 import { ORDER, SIGN } from '../world/flat';
 import { DayView } from './day_view';
-import { axesMesh, label, SIM_BACKGROUND, SimView } from './simview';
+import { axesMesh, label, nothing, SIM_BACKGROUND, SimView } from './simview';
 import type { Displays } from '../../ros/displays';
 import type { RosInfo, TFMessage } from '../../ros/shapes';
 
@@ -240,9 +240,9 @@ export class GameRenderer {
     for (const m of [this.marker, this.ring, this.ringFill, this.beam]) { m.visible = false; this.scene.add(m); }
     // G2.2: the robotics cues GAME view always shows, faintly: LiDAR rays and hit points (the
     // model's /scan), COCO's footprint (its radius), its base_link axes; the plan as a thin line
-    this.rays = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.05, depthWrite: false }));
+    this.rays = new THREE.LineSegments(nothing(), new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.05, depthWrite: false }));
     this.rays.frustumCulled = false;
-    this.hits = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xa5f8ff, size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.hits = new THREE.Points(nothing(), new THREE.PointsMaterial({ color: 0xa5f8ff, size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.hits.frustumCulled = false;
     this.footprintRing = new THREE.Mesh(new THREE.RingGeometry(0.21, 0.225, 48), new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0.35, depthWrite: false }));
     this.footprintRing.position.z = 0.006;
@@ -254,9 +254,9 @@ export class GameRenderer {
     (tfAxes.material as THREE.MeshBasicMaterial).opacity = 0.55;
     this.robot.add(tfAxes);
     this.cues.add(this.rays, this.hits);
-    this.planLine = new THREE.Mesh(new THREE.BufferGeometry(), fadeNear(new THREE.MeshBasicMaterial({ color: 0xf43f8e, transparent: true, opacity: 0.85, depthWrite: false }), this.routeNear));
+    this.planLine = new THREE.Mesh(nothing(), fadeNear(new THREE.MeshBasicMaterial({ color: 0xf43f8e, transparent: true, opacity: 0.85, depthWrite: false }), this.routeNear));
     // G1.11: the ghost route as a thin glowing line with small chevrons along it
-    this.ghostLine = new THREE.Mesh(new THREE.BufferGeometry(), fadeNear(new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38, depthWrite: false }), this.routeNear));
+    this.ghostLine = new THREE.Mesh(nothing(), fadeNear(new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38, depthWrite: false }), this.routeNear));
     const chev = new THREE.BufferGeometry();
     chev.setAttribute('position', new THREE.Float32BufferAttribute([0.04, 0, 0, -0.035, 0.045, 0, -0.02, 0, 0, 0.04, 0, 0, -0.02, 0, 0, -0.035, -0.045, 0], 3));
     this.ghostChevrons = new THREE.InstancedMesh(chev, fadeNear(new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }), this.routeNear), 400);
@@ -269,8 +269,8 @@ export class GameRenderer {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8).translate(0, 0, 0.34), new THREE.MeshBasicMaterial({ color: 0xf43f8e }));
     this.goalPin.add(pin, head);
     this.goalPin.visible = false;
-    this.modelLine = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.9, depthWrite: false }));
-    this.liveLine = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.9, depthWrite: false }));
+    this.modelLine = new THREE.Mesh(nothing(), new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.9, depthWrite: false }));
+    this.liveLine = new THREE.Mesh(nothing(), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.9, depthWrite: false }));
     this.scene.add(this.cues, this.planLine, this.ghostLine, this.goalPin, this.modelLine, this.liveLine);
     // V6.2: an activity's targets (map frame) and COCO's collision-monitor zones (robot frame)
     this.scene.add(this.activityGroup);
@@ -650,24 +650,26 @@ export class GameRenderer {
    */
   setCandidates(rows: { object_id: string; reason: string }[]) {
     if (!this.candRings.parent) this.scene.add(this.candRings);
-    for (const c of [...this.candRings.children]) { this.candRings.remove(c); (c as THREE.Mesh).geometry?.dispose(); }
+    for (const c of [...this.candRings.children]) { this.candRings.remove(c); c.traverse((o) => { const m = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; m.geometry?.dispose(); m.material?.dispose(); }); }
     if (this.view !== 'sim') return;
     for (const r of rows) {
       const m = this.objects.get(r.object_id);
       if (!m) continue;
-      const ok = !r.reason;
-      const g = new THREE.Group();
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.135, 32), new THREE.MeshBasicMaterial({ color: ok ? 0x34d399 : 0xef4444, transparent: true, opacity: 0.9, depthWrite: false }));
-      g.add(ring);
-      const mark = new THREE.Group();
-      const bar = (w: number, h: number, x: number, y: number, rot: number) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: ok ? 0x34d399 : 0xef4444, depthWrite: false, side: THREE.DoubleSide })); b.position.set(x, y, 0); b.rotation.z = rot; mark.add(b); };
-      if (ok) { bar(0.05, 0.014, -0.012, -0.004, -Math.PI / 4); bar(0.09, 0.014, 0.018, 0.008, Math.PI / 4); }
-      else { bar(0.09, 0.014, 0, 0, Math.PI / 4); bar(0.09, 0.014, 0, 0, -Math.PI / 4); }
-      mark.position.set(0.19, 0, 0.003);
-      g.add(mark);
+      const g = this.verdict(!r.reason);
       g.position.set(m.position.x, m.position.y, m.position.z + 0.006);
       this.candRings.add(g);
     }
+  }
+  private verdict(ok: boolean) {
+    const g = new THREE.Group(), color = ok ? 0x34d399 : 0xef4444;
+    g.add(new THREE.Mesh(new THREE.RingGeometry(0.11, 0.135, 32), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false })));
+    const mark = new THREE.Group();
+    const bar = (w: number, h: number, x: number, y: number, rot: number) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, depthWrite: false, side: THREE.DoubleSide })); b.position.set(x, y, 0); b.rotation.z = rot; mark.add(b); };
+    if (ok) { bar(0.05, 0.014, -0.012, -0.004, -Math.PI / 4); bar(0.09, 0.014, 0.018, 0.008, Math.PI / 4); }
+    else { bar(0.09, 0.014, 0, 0, Math.PI / 4); bar(0.09, 0.014, 0, 0, -Math.PI / 4); }
+    mark.position.set(0.19, 0, 0.003);
+    g.add(mark);
+    return g;
   }
 
   /** The catalog objects (placed or carried) where Grasp Assist says they are. */
@@ -763,7 +765,7 @@ export class GameRenderer {
   /** A flat ribbon along a polyline, just above the floor. */
   private ribbon(mesh: THREE.Mesh, pts: [number, number][], width: number, z: number) {
     mesh.geometry.dispose();
-    if (pts.length < 2) { mesh.geometry = new THREE.BufferGeometry(); return; }
+    if (pts.length < 2) { mesh.geometry = nothing(); return; }
     const pos: number[] = [];
     for (let k = 0; k + 1 < pts.length; k++) {
       const [a, b] = [pts[k], pts[k + 1]];
@@ -859,15 +861,20 @@ export class GameRenderer {
     }
   }
 
+  /** V9: one of each mark that is made only when it is needed: kept, so that its shader stays */
+  private later: { sim: THREE.Object3D; game: THREE.Object3D } | null = null;
   /**
    * V9: the same for 'day', which has two sets of light: SIM's own materials in SIM's light, the rest in the day's.
-   * (Hidden objects' materials are compiled too; hidden lights are not counted, as they are not when a frame is drawn.)
+   * (Hidden objects' materials are compiled too; hidden lights are not counted, as they are not when a frame is drawn. But the lights
+   * inside what is compiled are counted a second time, so anything with a light in it is handed over part by part.)
    */
   private async precompileDay(sim: SimView) {
     const view = this.view, r = this.renderer, cam = this.cam.camera;
-    const inLight = (v: View, what: (THREE.Object3D | undefined)[]) => { this.view = v; this.light(); return what.map((o) => o && r.compileAsync(o, cam, this.scene)); };
-    const jobs = inLight('sim', [sim.group, this.robot, ...this.actors.values(), ...this.objects.values()]);
-    jobs.push(...inLight('game', [this.world?.group, this.robot, this.day!.group, ...this.dayActors.values(), ...this.objects.values()]));
+    const parts = (o: THREE.Object3D): THREE.Object3D[] => { let lit = false; o.traverse((c) => { lit ||= c !== o && (c as THREE.Light).isLight; }); return lit ? o.children.flatMap(parts) : [o]; };
+    const inLight = (v: View, what: (THREE.Object3D | undefined)[]) => { this.view = v; this.light(); return what.flatMap((o) => (o ? parts(o) : [])).map((o) => r.compileAsync(o, cam, this.scene)); };
+    this.later ??= { sim: this.verdict(true), game: this.day!.samples() };
+    const jobs = inLight('sim', [sim.group, this.robot, ...this.actors.values(), ...this.objects.values(), this.later.sim]);
+    jobs.push(...inLight('game', [this.world?.group, this.robot, this.day!.group, ...this.dayActors.values(), ...this.objects.values(), this.later.game]));
     this.view = view; this.light();
     await Promise.all(jobs);
   }

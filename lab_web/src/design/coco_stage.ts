@@ -51,6 +51,9 @@ export class CocoStage {
   /** every drawn mesh, and the link it belongs to */
   private meshes = new Map<THREE.Mesh, string>();
   private dims: { line: THREE.LineSegments; text: HTMLElement; at: THREE.Vector3; kind: 'length' | 'width' | 'height'; side: number }[] = [];
+  private compiling: Promise<unknown> | null = null;
+  /** nothing is drawn before COCO is there */
+  private ready = false;
   private raf = 0;
   private spin = 0;
   private last = 0;
@@ -74,10 +77,6 @@ export class CocoStage {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.05, 10);
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.72;
-    pmrem.dispose();
     const key = new THREE.DirectionalLight(0xffffff, 1.75);
     key.position.set(-0.5, 1.5, 1.15);
     key.castShadow = true;
@@ -100,8 +99,21 @@ export class CocoStage {
     this.resize();
   }
 
+  /** In steps, so that the page answers in between: in one go they held an (emulated) phone for 0.45 s. */
   async load(url: string): Promise<void> {
-    const g = (await (await newGltfLoader()).loadAsync(url)).scene;
+    const file = newGltfLoader().then((l) => l.loadAsync(url));
+    file.catch(() => {});   // (thrown below)
+    await rest();
+    if (this.dead) return;
+    const room = new RoomEnvironment();
+    await this.compile(room, new THREE.WebGLRenderTarget(1, 1));
+    if (this.dead) return;
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
+    this.scene.environmentIntensity = 0.72;
+    pmrem.dispose(); room.dispose();
+    const g = (await file).scene;
+    await rest();
     if (this.dead) return;
     trueColours(g);
     g.traverse((n) => {
@@ -131,7 +143,19 @@ export class CocoStage {
     dark.layers.set(1);
     this.table.add(dark);
     if (this.o.dims) this.addDims(this.o.dims);
+    await this.compile(this.scene);
+    this.ready = true;
     this.draw();
+  }
+
+  /** The graphics driver compiles what `scene` is drawn with, beside the page; drawn at once, the page would wait for it. `into`: the kind of picture it is drawn into. */
+  private async compile(scene: THREE.Scene, into: THREE.WebGLRenderTarget | null = null) {
+    this.renderer.setRenderTarget(into);
+    this.compiling = this.renderer.compileAsync(scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    into?.dispose();
+    await this.compiling;
+    this.compiling = null;
   }
 
   setPose([shoulder, elbow]: readonly [number, number]) {
@@ -283,7 +307,7 @@ export class CocoStage {
     if (more) this.kick(); else this.last = 0;
   };
   draw() {
-    if (this.dead) return;
+    if (this.dead || !this.ready) return;
     if (this.parts.length) this.applyExplode();
     this.scene.updateMatrixWorld(true);
     this.camera.updateMatrixWorld(true);
@@ -300,11 +324,17 @@ export class CocoStage {
     this.dead = true;
     cancelAnimationFrame(this.raf);
     for (const d of this.dims) d.text.remove();
-    this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const k of [m.material].flat()) k?.dispose?.(); });
-    this.scene.environment?.dispose();
-    this.renderer.dispose();
+    const free = () => {
+      this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const k of [m.material].flat()) k?.dispose?.(); });
+      this.scene.environment?.dispose();
+      this.renderer.dispose();
+    };
+    if (this.compiling) void this.compiling.then(free); else free();   // (three.js goes on asking the materials whether their shaders are ready)
   }
 }
+
+/** Lets the page answer whatever came in meanwhile. */
+const rest = () => new Promise<void>((go) => setTimeout(go));
 
 /**
  * A soft contact shadow: COCO's shape seen from below, blurred, on a plane just above the floor. It is drawn once and

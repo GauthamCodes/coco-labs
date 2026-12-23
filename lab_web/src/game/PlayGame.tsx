@@ -1120,7 +1120,7 @@ export function PlayGame(p: PlayProps) {
       {!started && <Loading name={worldName} message={says} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined}
         done={((modelReady ? LOAD_STAGES.length : loadIndex) + (sceneReady ? 1 : 0)) / (LOAD_STAGES.length + 1)}
         ready={readyToPlay && !startAsked()} stuck={slowStart || !!error} failed={!!error} onDrive={begin} onAgain={p.onRetry} />}
-      {started && <div className="dr-hud" inert={sheet || !!mapOpen} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
+      {started && <div className="dr-hud" inert={sheet || !!mapOpen} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
         <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
         <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
         <FloatJoystick cls="dr" enabled={!latched && !p.paused} hint={driven ? undefined : keys ? 'W A S D, or drag here' : 'Drag to drive'} onChange={steer} />

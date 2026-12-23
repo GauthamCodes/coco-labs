@@ -23,6 +23,20 @@ import { answerLesson } from './answer_lesson.mjs';
 const press = (id) => (p) => p.getByTestId(id).click();
 const go = (p, css) => p.locator(css).evaluate((e) => e.scrollIntoView({ block: 'start' }));
 const GAME = '?view=play&game=free&world=depot&seed=1';
+/** Sends COCO to a place `ahead` and `left` of where it stands (m), as a visitor does: Set goal, a press on the map, Go. */
+const sendTo = (ahead, left) => async (p) => {
+  await p.getByTestId('hud-primary').click();
+  await p.getByTestId('tactical-map').waitFor();
+  const [x, y] = await p.evaluate(([ahead, left]) => {
+    const { session: { client: { world: w } }, tick: { pose: [x, y, th] } } = window.__cocoGame, c = document.querySelector('[data-testid=tactical-map] canvas').getBoundingClientRect();
+    const mpp = Math.max(w.width * w.resolution / c.width, w.height * w.resolution / c.height), gx = x + ahead * Math.cos(th) - left * Math.sin(th), gy = y + ahead * Math.sin(th) + left * Math.cos(th);
+    return [c.x + c.width / 2 + (gx - w.origin[0] - w.width * w.resolution / 2) / mpp, c.y + c.height / 2 - (gy - w.origin[1] - w.height * w.resolution / 2) / mpp];
+  }, [ahead, left]);
+  await p.mouse.click(x, y);
+  await p.getByTestId('tactical-map').waitFor({ state: 'detached' });
+  await p.getByTestId('hud-primary').click();
+  await p.waitForFunction(() => window.__cocoGame.tick.v > 0.1, null, { timeout: 30000 }); await p.waitForTimeout(1500);
+};
 /** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
 export const PAGES = {
   home: { q: '', ready: '[data-testid=title][data-ready=true]', wait: 2500, then: {
@@ -37,6 +51,7 @@ export const PAGES = {
   game: { q: GAME, game: true, wait: 900, steps: async (p) => {
     await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1200);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1800); await p.keyboard.up('KeyW'); }, then: {
+    going: sendTo(6, 3),
     stopped: press('hud-stop'),
     pause: press('g1-pause'),
     connect: press('r5-menu-live'),

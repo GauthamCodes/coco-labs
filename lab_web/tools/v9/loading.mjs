@@ -7,7 +7,8 @@
  *   G1_GPU=nvidia node tools/v9/loading.mjs OLD_SITE NEW_SITE OUT.json [--rounds 9]
  *
  * Both come over the same emulated link (170 ms, 9 Mbit/s down, 1.5 up): on a desktop screen, and on the emulated Nothing
- * Phone (1) with a processor four times slower. Medians, with the least and the most. On mains power only.
+ * Phone (1) with a processor four times slower. Medians, with the least and the most, of nine rounds (about five minutes).
+ * On mains power only.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -23,11 +24,11 @@ const SCREENS = { desktop: { viewport: { width: 1440, height: 900 } }, 'phone, u
 
 /** In the page from its start: paints, shifts, long tasks, and when a visitor first sees a way to drive. */
 const watch = () => {
-  const w = window.loadingSeen = { lcp: null, shift: 0, blocked: 0, button: null, turns: null };
+  const w = window.loadingSeen = { lcp: null, shift: 0, blocked: 0, longest: 0, button: null, turns: null };
   const on = (type, f) => new PerformanceObserver((l) => l.getEntries().forEach(f)).observe({ type, buffered: true });
   on('largest-contentful-paint', (e) => { w.lcp = e.startTime; });
   on('layout-shift', (e) => { if (!e.hadRecentInput) w.shift += e.value; });
-  on('longtask', (e) => { w.blocked += Math.max(0, e.duration - 50); });
+  on('longtask', (e) => { w.blocked += Math.max(0, e.duration - 50); w.longest = Math.max(w.longest, e.duration); });
   const look = () => {
     if (w.button === null && [...document.querySelectorAll('main a[href*="view=play"], main button')].some((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().top < innerHeight)) w.button = performance.now();
     if (w.turns === null && document.querySelector('.home-coco[data-live]')) w.turns = performance.now();
@@ -64,8 +65,8 @@ for (let round = 0; round < ROUNDS; round++) for (const screen of Object.keys(SC
 const middle = (xs) => { const s = xs.filter((x) => x !== null).sort((a, b) => a - b); return s.length ? { median: +s[s.length >> 1].toFixed(3), least: +s[0].toFixed(3), most: +s.at(-1).toFixed(3), n: s.length } : null; };
 const summary = Object.fromEntries(Object.keys(SCREENS).map((screen) => [screen, Object.fromEntries(['old', 'new'].map((which) => {
   const mine = runs.filter((r) => r.screen === screen && r.which === which);
-  return [which, Object.fromEntries(['fcp', 'lcp', 'button', 'load', 'turns', 'blocked', 'shift', 'kb_by_load', 'kb_by_6s'].map((k) => [k, middle(mine.map((r) => r[k]))]))];
+  return [which, Object.fromEntries(['fcp', 'lcp', 'button', 'load', 'turns', 'blocked', 'longest', 'shift', 'kb_by_load', 'kb_by_6s'].map((k) => [k, middle(mine.map((r) => r[k]))]))];
 }))]));
-writeFileSync(out, JSON.stringify({ what: 'Home, opened with an empty cache. Times in ms from the start of the navigation; turns: COCO can be turned by hand; blocked: the parts of long tasks over 50 ms, added up; shift: layout shift; kb: received over the link.',
+writeFileSync(out, JSON.stringify({ what: 'Home, opened with an empty cache. Times in ms from the start of the navigation; turns: COCO can be turned by hand; blocked: the parts of long tasks over 50 ms, added up; longest: the longest of them (a new browser starts its graphics process in it); shift: layout shift; kb: received over the link.',
   link: '170 ms, 9 Mbit/s down, 1.5 Mbit/s up (emulated)', phone: 'emulated Nothing Phone (1), processor slowed 4 times', machine: machine(), builds: { old: runs.find((r) => r.which === 'old').build, new: runs.find((r) => r.which === 'new').build }, rounds: ROUNDS, summary, runs }, null, 1) + '\n');
 for (const [screen, s] of Object.entries(summary)) for (const which of ['old', 'new']) console.log(screen.padEnd(26), which, Object.entries(s[which]).map(([k, v]) => `${k} ${v ? (v.median < 10 ? v.median : Math.round(v.median)) : '-'}`).join('  '));

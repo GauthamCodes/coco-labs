@@ -171,6 +171,13 @@ export class DayView {
     return at;
   }
 
+  /** One of each mark that is made only when it is needed, so that its shader can be made before play (GameRenderer.precompileDay keeps them). */
+  samples(): THREE.Group {
+    const g = new THREE.Group();
+    g.add(this.flat(new Flat(0), ORDER.marks), this.flat(new Flat(0), ORDER.marks, flatMaterial({ letters: lettering(['1']) })), new THREE.Sprite(this.pin.open), new THREE.Sprite(this.pin.hidden));
+    return g;
+  }
+
   // -- COCO's path --------------------------------------------------------------------------------------------------
   /** The planner's own points, drawn as one line on whatever they lead over (`smooth`); what COCO has driven is not drawn (`frame`). */
   setPlan(pts: XY[]) {
