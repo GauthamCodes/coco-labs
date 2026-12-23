@@ -16,7 +16,9 @@
 import { PathStep } from '../shell/PathStep';
 import { following } from '../shell/intent';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { V9_LESSON } from '../design/scope';
 import { ModeNav } from '../ui/ModeNav';
+import { navigate } from '../ui/navigation';
 import { codeFragment } from '../studio/codelink';
 import { experimentLink } from '../workbench/links';
 import { compareHrefFor } from '../workbench/compare_link';
@@ -69,7 +71,7 @@ export function CourseApp() {
   const [, bump] = useState(0);
   const refresh = useCallback(() => bump((n) => n + 1), []);
   useEffect(() => {
-    const back = () => setWhere(readWhere());
+    const back = () => { if (readWhere().lesson !== V9_LESSON) setWhere(readWhere()); };   // that lesson has its own page (main.tsx)
     window.addEventListener('popstate', back);
     return () => window.removeEventListener('popstate', back);
   }, []);
@@ -94,6 +96,7 @@ export function CourseApp() {
     return () => request.abort();
   }, [attempt]);
   const go = (p: Record<string, string | null | undefined>) => {
+    if (p.lesson === V9_LESSON) { navigate(href(p)); return; }
     window.history.pushState(null, '', href(p));
     setWhere(readWhere());
     window.scrollTo(0, 0);

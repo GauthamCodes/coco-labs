@@ -83,7 +83,7 @@ async function display() {
     const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
       ? currentPage.title
       : undefined;
-    const area = staticTitle ?? titles[destination.app];
+    const area = v9 === 'lesson' ? 'A* against Dijkstra' : staticTitle ?? titles[destination.app];
     document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
