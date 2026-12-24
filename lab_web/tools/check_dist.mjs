@@ -154,6 +154,7 @@ const starterMetadata = new Set([
   'http://download.ros.org/schema/package_format3.xsd',
   'http://www.w3.org/2001/XMLSchema',
   'https://github.com/GauthamCodes/coco-labs',
+  'https://gauthamcodes.github.io/',   // V9: the author's own page, a link in the footer (Gautham, 2026-12-24)
 ]);
 const papers = new Set();
 try {
