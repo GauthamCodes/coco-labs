@@ -65,6 +65,10 @@ describe('V9 Run real ROS 2', () => {
     const terms = read('docs/v7/CODESPACES.md');
     for (const quote of ['120 hrs compute', 'usage is blocked once you use up your quota', 'By default this period is 30 minutes', 'maximum lifetime of 12 hours', 'anyone who knows the URL and port number can view']) expect(terms).toContain(quote);
     expect(fact('Cost')).toContain('120 core hours a month, which is 60 hours on the 2-core machine');
+    // the page promises no more than the terms do, at the top and in the row
+    expect(html.match(/<h1>[\s\S]*?<a class="cl-btn/)![0]).toContain('free within GitHub’s monthly hours');
+    expect(fact('Cost')).toMatch(/^Free within GitHub’s monthly hours\. /);
+    expect(text).not.toMatch(/nothing to pay|not money/i);
     expect(fact('How long it stays')).toMatch(/30 minutes, and after 12 hours at most/);
     expect(fact('Who can see it')).toMatch(/^Anyone who has its address can watch\. Only someone with its 8-character code can drive/);
   });
@@ -86,7 +90,7 @@ describe('V9 Run real ROS 2', () => {
     expect(shipped).toEqual(['aisle.webp', 'aisle_small.webp', 'create.webp', 'drive.webp', 'terminal.webp']);
     for (const f of shipped) expect(html).toContain(f);
     for (const f of ['1-create.jpg', '2-ready.jpg', '3-live.jpg']) expect(existsSync(join(REPO, 'docs/v7/data/guide', f)), f).toBe(true);   // the originals stay in the records
-    expect(text).toContain('GitHub says there that your account pays. It uses your free hours, not money.');
+    expect(text).toContain('GitHub says there that your account pays. It uses up your free monthly hours first.');
   });
 
   it('the image is as large as measured', () => {

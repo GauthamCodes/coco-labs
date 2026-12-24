@@ -24,8 +24,8 @@ function benchmark(id: string, question: string, measure: string, metric: string
 export const QUESTIONS: readonly Question[] = [
   { id: 'depot-search', question: 'Does A* check fewer squares than Dijkstra?',
     measure: 'Map cells checked before the search ends', metric: 'expansions',
-    // Keep the same spec and digest as the V3 Workbench experiment.
-    spec: { ...defaultSpec('planning'), scenarios: { kind: 'suite', id: 'depot-nav-100' } } },
+    // Keep the same spec and digest as the V3 Workbench experiment, title included.
+    spec: { ...defaultSpec('planning'), title: 'Is A* always faster than Dijkstra?', scenarios: { kind: 'suite', id: 'depot-nav-100' } } },
   benchmark('narrow-search', 'Does A* check fewer squares in narrow aisles?',
     'Map cells checked before the search ends', 'expansions', 'planning', 'depot-narrow-30',
     [{ name: 'astar' }, { name: 'dijkstra' }], { title: 'Does A* check fewer places in narrow aisles?' }),
@@ -49,4 +49,6 @@ export const QUESTIONS: readonly Question[] = [
     [{ name: 'independent' }, { name: 'cbs' }]),
 ];
 
+/** The question as a reader's own experiment: called what it asks now. Only the stored runs keep their old title. */
+export const ownSpec = (q: Question): ExperimentSpec => ({ ...q.spec, title: q.question });
 export const questionFor = (id: string | null) => QUESTIONS.find(q => q.id === id) ?? QUESTIONS[0];

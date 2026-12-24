@@ -53,7 +53,7 @@ export function RunRealRos2Page() {
       <div className="r2-say">
         <h1>Run real ROS&nbsp;2</h1>
         <p>ROS&nbsp;2 is the software that many real robots are built with. Here it drives COCO in Gazebo, a robot simulator, instead of the model in your browser. There is no physical COCO.</p>
-        <p>It runs on a computer that GitHub lends you. There is nothing to install and nothing to pay.</p>
+        <p>It runs on a computer that GitHub lends you, free within GitHub’s monthly hours. There is nothing to install.</p>
         <p className="r2-touch">Better from a computer: we have not started it from a phone yet. On a phone you can <a href={`${BASE}?view=play`}>drive the model</a>.</p>
         <p className="r2-go"><a className="cl-btn" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer"
           onClick={() => { setTimeout(() => window.location.assign(`${BASE}${CODESPACE_WAIT_SEARCH}`), 0); }}>Start it on GitHub</a></p>
@@ -69,7 +69,7 @@ export function RunRealRos2Page() {
     <ol className="r2-steps">
       <Step title="Start it on GitHub" picture={<img className="r2-screen" src={`${SHOTS}create.webp`} width="651" height="298" loading="lazy" alt="GitHub’s form: branch, configuration, region, machine type, and the green button Create codespace." />}>
         <p>Press the button above. GitHub opens in a new tab. Sign in, leave everything as it is and press <b>Create codespace</b>, GitHub’s name for the computer it lends you.</p>
-        <p>GitHub says there that your account pays. It uses your free hours, not money.</p>
+        <p>GitHub says there that your account pays. It uses up your free monthly hours first.</p>
       </Step>
       <Step title="Answer two questions" picture={<div><dl className="r2-asks">
         <div><dt>Do you trust the authors of the files in this folder?</dt><dd>Press <b>Trust Folder &amp; Continue</b>. That lets COCO’s programs run there.</dd></div>
@@ -92,7 +92,7 @@ export function RunRealRos2Page() {
       <div>
         <dl className="tl-facts">
           <div><dt>What runs there</dt><dd>ROS&nbsp;2 Jazzy, Nav2 and Gazebo Harmonic, with COCO’s own nodes. You can drive, send COCO somewhere, read its topics, put a robot of yours into Gazebo, and use the terminal.</dd></div>
-          <div><dt>Cost</dt><dd>Nothing. A free GitHub account has 120 core hours a month, which is 60 hours on the 2-core machine this uses. Without a payment method GitHub stops when they are used up, and charges nothing.</dd></div>
+          <div><dt>Cost</dt><dd>Free within GitHub’s monthly hours. A free account has 120 core hours a month, which is 60 hours on the 2-core machine this uses. Without a payment method GitHub stops when they are used up, and charges nothing.</dd></div>
           <div><dt>Time to start</dt><dd>3.5 and 3.9 minutes in our two tests with a copy that GitHub keeps ready in India and Southeast Asia. 8.8 minutes in the test where GitHub had to build it first.</dd></div>
           <div><dt>Speed</dt><dd>About half of real time while COCO drives, because the free machine is small. Now and then COCO stops for a moment, when its laser data comes in late.</dd></div>
           <div><dt>How long it stays</dt><dd>It stops when you leave it alone for 30 minutes, and after 12 hours at most. When you are done, delete it at github.com/codespaces.</dd></div>

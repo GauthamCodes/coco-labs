@@ -43,7 +43,7 @@ export function verificationText(v: Verification): string {
 
 type Column = { key: keyof Score; label: string; says?: string; digits: number };
 const COLUMNS: Record<string, Column[]> = {
-  planning: [{ key: 'path_ratio', label: 'Path length', says: 'less is better', digits: 3 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
+  planning: [{ key: 'path_ratio', label: 'Path length', says: 'against the shortest from square to square', digits: 3 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
   // R3.2: contacts beside success -- a driver that pushes through others can still arrive
   control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'contacts', label: 'Touched something', says: 'times in all, less is better', digits: 0 }],
   localisation: [{ key: 'final_err_xy_m', label: 'Off at the end', says: 'm, less is better', digits: 2 }, { key: 'mean_err_xy_m', label: 'Off on the way', says: 'm, less is better', digits: 2 }],
@@ -56,9 +56,11 @@ export const RULE: Record<string, string> = {
 };
 const MAKER = 'Gautham Anil';
 const GOOD: Record<string, string> = { planning: 'found a path', control: 'arrived', localisation: 'arrived and knew where it was' };
+/** A path against the shortest one from square to square, in words: 0.978 is "2.2% shorter". */
+export const against = (ratio: number) => { const p = 100 * Math.abs(ratio - 1); return p < .05 ? 'the same' : `${p.toFixed(1)}% ${ratio < 1 ? 'shorter' : 'longer'}`; };
 const value = (s: Score, c: Column) => {
   const v = typeof s[c.key] === 'number' ? s[c.key] as number : (s[c.key] as Q | undefined)?.median ?? null;
-  return v === null ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: c.digits, maximumFractionDigits: c.digits });
+  return v === null ? '–' : c.key === 'path_ratio' ? against(v) : v.toLocaleString('en-US', { minimumFractionDigits: c.digits, maximumFractionDigits: c.digits });
 };
 const range = (s: Score) => (s.wilson95 ? `${(s.wilson95[0] * 100).toFixed(0)} to ${(s.wilson95[1] * 100).toFixed(0)}%` : '');
 
@@ -90,7 +92,7 @@ function Boards({ idx }: { idx: Index }) {
           <th scope="col" className="tl-side">On new routes<small>it had not seen</small></th><th scope="col"><span className="cl-sr">More</span></th></tr></thead>
         <tbody>{entries.map((e) => <Row key={e.entry.name} e={e} place={e.entry.reference ? null : ++place} cols={cols} good={GOOD[fam]} />)}</tbody>
       </table>
-      <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'planning' && ' A path length of 1 is the shortest that keeps to the squares; a method that cuts across them can be shorter.'} COCO’s browser model did all of these runs.</p>
+      <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'planning' && ' On each route the path is measured against the shortest one that goes from square to square. A method that cuts across the squares can be shorter still.'} COCO’s browser model did all of these runs.</p>
       <details className="rs-fold" data-testid="lb-submit" ref={add}><summary>Add your own method</summary><div className="tl-in"><ol className="tl-steps">
         <li>Write a planner, a controller or a localiser. <a href={`${BASE}?view=workbench&tab=studio`}>The editor</a> has a starter for each.</li>
         <li>Choose the set of routes it is for, from the list on this page.</li>

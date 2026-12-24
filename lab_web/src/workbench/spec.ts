@@ -94,19 +94,25 @@ export const COMMON_PARAMS: Record<Family, string[]> = {
   multirobot: [],
 };
 
-/** A small, fast starting experiment for each family (the form opens on one). */
+/** What a comparison of methods measures first, in words: a set of routes takes its title from it. */
+export const MEASURED: Record<Family, string> = {
+  planning: 'squares each method checks', control: 'time each method takes', localisation: 'how far off each method is',
+  fulltask: 'time each method takes', multirobot: 'time until the last one arrives',
+};
+
+/** A small, fast starting experiment for each family (the form opens on one). Its title says what is measured. */
 export function defaultSpec(family: Family = 'planning'): ExperimentSpec {
   const base = { schema: 'coco.experiment.v1' as const, seed: 1 };
-  if (family === 'planning') return { ...base, title: 'Is A* always faster than Dijkstra?', world: 'coco_depot_v1', family,
+  if (family === 'planning') return { ...base, title: 'How many squares do A* and Dijkstra check?', world: 'coco_depot_v1', family,
     algorithms: [{ name: 'astar' }, { name: 'dijkstra' }], scenarios: { kind: 'sampled', n: 20, seed: 1, min_separation_m: 5 } };
-  if (family === 'control') return { ...base, title: 'Local controllers on the Proving Ground', world: 'coco_arena_v1', family,
+  if (family === 'control') return { ...base, title: 'How long do DWA and Regulated Pure Pursuit take to arrive?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'dwa' }, { name: 'rpp' }], scenarios: { kind: 'sampled', n: 10, seed: 1, min_separation_m: 3 }, limits: { max_ticks: 1500 } };
-  if (family === 'localisation') return { ...base, title: 'MCL against the EKF', world: 'coco_arena_v1', family,
+  if (family === 'localisation') return { ...base, title: 'How far off are a particle filter and a Kalman filter?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'mcl', params: { 'mcl.particles': 60, 'mcl.beams': 12 } }, { name: 'ekf', params: { 'ekf.beams': 12 } }],
     scenarios: { kind: 'sampled', n: 6, seed: 1, min_separation_m: 3 }, limits: { max_ticks: 1200 } };
-  if (family === 'multirobot') return { ...base, title: 'Does coordination pay? Three fleet planners', world: 'coco_depot_v1', family,
+  if (family === 'multirobot') return { ...base, title: 'How long until the last robot arrives, planned alone or together?', world: 'coco_depot_v1', family,
     algorithms: [{ name: 'independent' }, { name: 'prioritised' }, { name: 'cbs' }], scenarios: { kind: 'sampled', n: 3, seed: 1 }, limits: { max_ticks: 6000 } };
-  return { ...base, title: 'Fetch by colour with two planners', family, algorithms: [{ name: 'astar' }, { name: 'greedy' }],
+  return { ...base, title: 'How long does fetching a coloured rod take, with two planners?', family, algorithms: [{ name: 'astar' }, { name: 'greedy' }],
     scenarios: { kind: 'rounds', game: 'fetch_colour', colours: ['red', 'green', 'blue', 'yellow'] } };
 }
 

@@ -29,7 +29,7 @@
 .rs-q, .rs-a { text-wrap: balance; }
 .rs-list a:hover .rs-q { text-decoration-color: currentColor; }
 .rs-a, .rs-says { color: var(--quiet); }
-.rs-own > div > p { max-width: 560px; margin: 0 0 18px; font-size: var(--t18); }
+.rs-own { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .rs-a small { display: block; font-size: var(--t16); }
 /* who did better, one cell for each run */
 .rs-tally { display: block; width: 100%; max-width: 220px; height: 14px; margin-top: 8px; }
