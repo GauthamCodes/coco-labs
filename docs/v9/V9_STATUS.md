@@ -18,7 +18,7 @@ export PATH=/home/gautham/coco_v2_ws/node/node-v24.21.0-linux-x64/bin:$PATH
 npm run build && node tools/perf/serve_dist.mjs --port 4174     # then open http://localhost:4174/coco-labs/
 ```
 
-Pictures at the three sizes: [`data/v93/`](data/v93/) (these three pages, before and after), [`data/v91/`](data/v91/) (Home, Drive, the lesson).
+Pictures at the three sizes: [`data/learn/`](data/learn/) (every chapter), [`data/v93/`](data/v93/) (Research, Build, Run real ROS 2, before and after), [`data/v91/`](data/v91/) (Home, Drive, the lesson).
 
 | Page | What it is now |
 | --- | --- |
@@ -106,6 +106,7 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 | An experiment of 400 runs | 49.4 s, the same digest as in November (54.3 s) | [`data/speed/`](data/speed/) |
 | Testing one's own algorithm on 50 routes | in turn: old 36 and 40 s, new 39 and 39 s; one run 5.7 to 5.9 s in both | same |
 | Look check with axe (WCAG 2.2 A, AA) | 102 states of these three pages at the three sizes: nothing overlaps, touches or is cut off, 0 faults. Text over the 3D view has 4.7:1 or more | [`data/v93/look.json`](data/v93/look.json) |
+| Learn, every part of every chapter, with axe | 244 states at the three sizes. Nothing overlaps or is cut off; what it found (a caption's role, a name that differed from the words on it, one text under 14 px, a box without keyboard) is fixed | [`data/learn/look.json`](data/learn/look.json) |
 | Drive on the real ROS 2 stack | STOP is on 0.1 to 0.2 s after it is pressed; COCO rolls on 5 to 9 cm, then stands still. Nav2 reached all four goals | [`data/live/`](data/live/) |
 
 ## Older faults found and fixed on the way
