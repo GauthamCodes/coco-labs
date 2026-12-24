@@ -49,14 +49,10 @@ async function display(hops = 0) {
   if (!publicPageFor(window.location.pathname)) { document.title = 'There is no page here · COCO Lab'; render(<NotFound />, true, 'site'); return; }
   const requestedTheme = params.get('theme');
   if (isTheme(requestedTheme)) applyTheme(requestedTheme);
-  const reference = params.get('reference');
   let node: ReactNode;
   let footer = true;
   let v9: V9Screen | null = null;
-  if (['title', 'play', 'compare'].includes(reference ?? '') && !['run', 'replay', 'casefile', 'play', 'c', 'l', 's', 'z'].some(key => params.has(key))) {
-    footer = false;
-    const { ReferenceScreens } = await import('./ui/reference/ReferenceScreens'); node = <ReferenceScreens />;
-  } else {
+  {
     let ids: Set<string> | null = null;
     if (needsRunIds(search)) {
       try { const response = await fetch(`${BASE}generated/v2/index.json`, { credentials: 'omit' });
@@ -83,13 +79,13 @@ async function display(hops = 0) {
     }
     v9 = v9Screen(destination.app, params);
     const titles = { title: '', directory: 'Everything on this site', help: 'Help', privacy: 'Privacy', licences: 'Licences', about: 'About', compare: 'Compare',
-      workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
-      casefiles: 'Recordings', play: 'Play', live: 'Live Stack', ros2: 'Run real ROS 2', urdf: 'URDF Studio' };
+      workbench: 'Research', arena: 'Look inside COCO', learn: 'Learn',
+      casefiles: 'Recordings', play: 'Drive', live: params.get('robot') === 'external' ? 'Your own robot' : 'Inside COCO’s ROS 2', ros2: 'Run real ROS 2', urdf: 'URDF Studio' };
     const currentPage = publicPageFor(location.pathname);
     const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
       ? currentPage.title
       : undefined;
-    const area = (destination.app === 'learnhome' ? learnTitle(params) : null) ?? staticTitle ?? titles[destination.app];
+    const area = (destination.app === 'learn' ? learnTitle(params) : null) ?? staticTitle ?? titles[destination.app];
     document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
@@ -101,10 +97,9 @@ async function display(hops = 0) {
       case 'compare': { const { CompareWorkspace } = await import('./compare/CompareWorkspace'); node = <CompareWorkspace />; break; }
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
-      case 'learnhome': node = await learnPage(params); break;
+      case 'learn': node = await learnPage(params); break;
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
-      case 'learn': { const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
-      case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }
+      case 'casefiles': { const { Recordings } = await import('./research/Recordings'); node = <Recordings />; break; }
       case 'play': {
         if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; v9 = 'site'; break; }
         footer = v9 === 'worlds';
@@ -114,7 +109,7 @@ async function display(hops = 0) {
         node = <GameApp />;
         break;
       }
-      case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }
+      case 'live': node = params.get('robot') === 'external' ? await import('./live/OwnRobot').then(({ OwnRobot }) => <OwnRobot />) : await import('./live/InsideRos2').then(({ InsideRos2 }) => <InsideRos2 />); break;
       case 'ros2': { const { RunRealRos2Page } = await import('./shell/RunRealRos2'); node = <RunRealRos2Page />; break; }
       case 'urdf': { const { UrdfStudio } = await import('./urdf/UrdfStudio'); node = <UrdfStudio />; break; }
     }

@@ -341,16 +341,23 @@ function compare(req: Extract<ToWorker, { type: 'compare' }>) {
   post({ type: 'compare_done', result });
 }
 
-async function compareLoop(req: Extract<ToWorker, { type: 'compare_loop' }>) {
+/** The latest comparison asked for: a drive before it is not finished any more. */
+let wantedLoop = 0;
+async function compareLoop({ id = 0, ...req }: Extract<ToWorker, { type: 'compare_loop' }>) {
   if (!glue) throw new Error('Compare before boot');
   await loadPack('compare');
+  if (id !== wantedLoop) return;
   glue.loop_compare_begin(JSON.stringify(req));
   let frames: import('./protocol').LoopFrame[][] = [];
   for (let tick = 0; tick < req.steps; tick++) {
-    frames.push(JSON.parse(glue.loop_compare_advance()));
-    if (frames.length === 5 || tick + 1 === req.steps) {
-      post({ type: 'compare_loop_batch', frames, done: tick + 1 === req.steps }); frames = [];
+    const row = JSON.parse(glue.loop_compare_advance()) as import('./protocol').LoopFrame[];
+    frames.push(row);
+    // a controller that has arrived or given up only stands there; the filters go on until the time is up
+    const done = tick + 1 === req.steps || (req.family === 'control' && row.every((r) => r.status !== 'window_incomplete'));
+    if (frames.length === 5 || done) {
+      post({ type: 'compare_loop_batch', id, frames, done }); frames = [];
       await new Promise(resolve => setTimeout(resolve, 0));
+      if (done || id !== wantedLoop) return;
     }
   }
 }
@@ -382,6 +389,7 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
   const req = ev.data;
   // not queued behind a step: the step in flight picks these up between slices
   if (req.type === 'amend') { amends.push(...req.inputs); return; }
+  if (req.type === 'compare_loop' || req.type === 'compare' || req.type === 'experiment') wantedLoop = req.type === 'compare_loop' ? req.id ?? 0 : -1;
   // a pack loads beside the steps (its fetch overlaps them); the model never waits for it
   if (req.type === 'load_pack') {
     void queue.then(() => loadPack(req.pack))

@@ -74,16 +74,13 @@ describe('privacy', () => {
     }
   });
 
-  it('the ONE cross-origin request is the Live probe, to LIVE_REMOTE\'s /healthz only', () => {
-    // Phase 2 Part C: "is a session live?" asks the configured endpoint.
-    // It is in exactly one place, fed only from site.config's LIVE_REMOTE,
-    // and sends no credentials (status.ts). Nothing else leaves the origin.
+  it('the ONE cross-origin request asks whether the server that the visitor named answers, and only then', () => {
+    // InsideRos2.tsx, once a link asked for a socket or Connect was pressed (test/live_gate.test.ts); without credentials.
     const callers = src.filter(({ text }) => /fetch\(u, init\)/.test(text)).map(({ p }) => p);
-    expect(callers.map((p) => relative(join(LAB_WEB, 'src'), p))).toEqual([join('ui', 'LiveView.tsx')]);
-    const tsx = readFileSync(join(LAB_WEB, 'src/ui/LiveView.tsx'), 'utf-8');
-    expect(tsx).toMatch(/probe\(LIVE_REMOTE\?\.ws, \(u, init\) => fetch\(u, init\)\)/);
+    expect(callers.map((p) => relative(join(LAB_WEB, 'src'), p))).toEqual([join('live', 'InsideRos2.tsx')]);
     const status = readFileSync(join(LAB_WEB, 'src/live/status.ts'), 'utf-8');
-    expect(status).toContain("credentials: 'omit'");
+    expect(status.match(/fetchFn\(url, \{/g)).toHaveLength(2);
+    expect(status.match(/credentials: 'omit'/g)).toHaveLength(2);
     expect(status).toMatch(/\/healthz`/);
   });
 

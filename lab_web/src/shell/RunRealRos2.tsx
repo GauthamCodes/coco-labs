@@ -40,7 +40,7 @@ function Docker() {
         (navigator.clipboard?.writeText(DOCKER_COMMAND) ?? Promise.reject(new Error())).then(() => setSaid('Copied.'), () => setSaid('Your browser did not allow it. Select the command and copy it.'));
       }}>Copy the command</button>
       <a className="cl-link" href={`${BASE}?view=play&game=free&world=depot&live=1`}>Open the Drive page</a>
-      <a className="cl-link" data-testid="v7-guide-docker-check" href={`${BASE}?view=live&setup=docker`}>Check it step by step</a>
+      <a className="cl-link" data-testid="v7-guide-docker-check" href={`${BASE}?view=live&setup=docker`}>Watch it from inside: its map, its plan, its camera</a>
       <span role="status">{said}</span>
     </p>
   </>;
@@ -117,7 +117,7 @@ export function RunRealRos2Page() {
     <section className="rs-group" aria-labelledby="r2-robot">
       <h2 id="r2-robot">With your own robot</h2>
       <div>
-        <p className="r2-p">Does your robot already use ROS&nbsp;2? Then this site can show you what it sends, through Foxglove Bridge. It only watches. It cannot move your robot.</p>
+        <p className="r2-p">Does your robot already use ROS&nbsp;2? Then this site can show you what it sends, through Foxglove Bridge. It only listens, until you allow it to drive.</p>
         <p><a className="cl-link" data-testid="v7-guide-own-robot" href={`${BASE}?view=live&robot=external`}>Connect my robot</a></p>
       </div>
     </section>

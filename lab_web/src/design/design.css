@@ -81,6 +81,15 @@
 .cl-field { display: grid; gap: 6px; font-weight: 500; }
 .cl-field :is(input, select) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--panel); color: var(--ink); font: 400 var(--t16)/1.2 var(--sans); }
 .cl-field input[type='file'] { padding: 9px 12px; }
+/* the one slider: a line, the part done, and a square handle big enough for a thumb. Whoever uses it says how far it is (--done) */
+:root[data-design='v9'] { --on: var(--ink); --off: var(--faint); }
+:root[data-design='v9'] .cl-live { --on: var(--live-ink); --off: var(--live-edge); }
+:root[data-design='v9'] input[type='range'] { -webkit-appearance: none; appearance: none; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--on) var(--done, 0%), var(--off) var(--done, 0%)); }
+input[type='range']::-moz-range-track { height: 4px; background: var(--off); }
+input[type='range']::-moz-range-progress { height: 4px; background: var(--on); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 28px; margin-top: -12px; border: 0; border-radius: var(--corner); background: var(--on); }
+input[type='range']::-moz-range-thumb { width: 16px; height: 28px; border: 0; border-radius: var(--corner); background: var(--on); }
 .cl-field textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--panel); color: var(--ink); font: 400 var(--t16)/1.5 var(--sans); resize: vertical; }
 .cl-check { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--rule); font-size: var(--t18); cursor: pointer; }
 .cl-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }

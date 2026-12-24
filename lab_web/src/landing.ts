@@ -23,12 +23,12 @@
  *   `LANDING=v1` (site.config.ts).
  */
 
-import { moved } from './lesson/chapters';
+import { moved, toldIn } from './lesson/chapters';
 
 /** What the bare URL opens (the build-time switch). */
 export type Landing = 'arena' | 'v1';
 /** The code-split apps this build serves. */
-export type AppId = 'arena' | 'learn' | 'live' | 'ros2' | 'urdf' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome' | 'directory' | 'help' | 'privacy' | 'licences';
+export type AppId = 'arena' | 'learn' | 'live' | 'ros2' | 'urdf' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'directory' | 'help' | 'privacy' | 'licences';
 /** Open an app here, or go to a URL relative to the site root. */
 export type Route = { app: AppId } | { redirect: string };
 
@@ -84,14 +84,7 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   const chapter = moved(q), challenge = chapter ? null : movedToDrive(q);
   if (chapter || challenge) return { redirect: (chapter ?? challenge)! };
   if (view === 'arena') return { app: 'arena' };
-  if (view === 'learn') {
-    // R1.7: the bare Learn door opens the Learn page; a mission (or tour) link keeps its tour
-    if (!q.has('mission') && !q.has('tour')) return { app: 'learnhome' };
-    q.set('view', 'compare');
-    if (q.has('mission')) { q.set('tour', q.get('mission')!); q.delete('mission'); }
-    else q.set('tour', '');
-    return { redirect: '?' + q.toString() };
-  }
+  if (view === 'learn') return { app: 'learn' };
   if (view === 'live') {
     // V7 (2026-12-15): the bare Live tab is no longer offered (its remote worked only while the owner's laptop served
     // it); it opens "Run real ROS 2". Links that ask for something specific keep the Live page: ?live=<socket>,
@@ -103,6 +96,8 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   if (view === 'ros2') return { app: 'ros2' };
   if (view === 'urdf') return { app: 'urdf' };
   if (view === 'casefiles') { q.set('view', 'research'); return { redirect: '?' + q.toString() }; }
+  // V9: one page for a recorded drive, with what its test showed below it
+  if ((view === 'research' || view === 'casefiles') && q.has('case') && q.has('file')) return { redirect: `?view=research&casefile=${encodeURIComponent(q.get('file')!)}` };
   if (view === 'research') return { app: q.has('run') || q.has('replay') || q.has('casefile') ? 'arena' : 'casefiles' };
   if (view === 'compare') return { app: 'compare' };
   if (view === 'workbench') return { app: 'workbench' };
@@ -125,7 +120,7 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
     // V3 (re-audit R-P1-1): a bare view that neither this site nor v1 ever had opens the home page, not the
     // archive (v1-final read only these view names; ADR 0003's old links all keep their home)
     if (!V1_VIEWS.has(view) && extra.length === 0) return { app: 'title' };
-    return mission && extra.length === 0 ? { redirect: `?view=learn&mission=${mission}` } : toV1(search);
+    return mission && extra.length === 0 ? { redirect: toldIn(mission) } : toV1(search);
   }
   // Arena-only parameters (its links always add view=arena; a hand-trimmed one still works)
   if (q.has('run') || q.has('replay')) return { app: 'arena' };

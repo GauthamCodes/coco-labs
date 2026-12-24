@@ -5,6 +5,17 @@
 .rs { --s1: #257DE0; --s2: #4A555D; --s3: #008A17; --s4: #EE7FAC; --s5: #6A4CE2; --s6: #F2A600; --s7: #EC4647; --s8: #00B894; }
 
 
+/* -- a row of tabs, and under it the dark band with what runs ------------------------------------------------------- */
+.tl-tabs { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 28px; }
+.tl-tabs button { min-height: 44px; padding: 0; border: solid transparent; border-width: 3px 0; background: none; color: var(--quiet); font: 500 var(--t18)/1.2 var(--sans); cursor: pointer; }
+.tl-tabs [aria-selected='true'] { border-bottom-color: var(--ink); color: var(--ink); }
+.tl-tabs button:not(:disabled):hover { color: var(--ink); }
+.tl-tabs button:disabled { cursor: default; }
+.tl-band { margin: 24px calc(-1 * var(--edge)) 0; padding: 28px var(--edge) 32px; background: var(--live); color: var(--live-ink); }
+.tl-tabs + .tl-band { margin-top: 12px; }
+.tl-band > .tl-wrong { margin-bottom: 20px; }
+@media (max-width: 760px) { .tl-tabs { gap: 0 20px; } }
+
 /* -- a form: its parts named in the margin, and beside it what will happen and the button for it ------------------- */
 .tl-build { display: grid; gap: 40px 32px; margin-top: 40px; }
 .tl-form { min-width: 0; }

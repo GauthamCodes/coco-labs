@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_LANDING } from '../site.config';
 import { MISSION_FOR_VIEW, needsRunIds, route } from '../src/landing';
+import { CHAPTERS, toldIn } from '../src/lesson/chapters';
 
 // Lab 1's bundles, which the site serves converted (generated/v2/index.json, M1.9)
 const RUNS = new Set(['astar_open', 'bfs_no_path', 'lab1c_astar', 'arena_0_10m']);
@@ -18,7 +19,7 @@ describe('routing (M2.10: v1 lab views retired, every v1 URL keeps working)', ()
 
   it('opens the three apps by name', () => {
     for (const q of ARENA_LINKS) expect(route(q, 'arena'), q).toEqual({ app: 'arena' });
-    expect(route('?view=learn&mission=find-a-path&beat=2', 'v1')).toEqual({ redirect: '?view=compare&beat=2&tour=find-a-path' });
+    expect(route('?view=learn&mission=find-a-path&beat=2', 'v1')).toEqual({ redirect: '?view=learn&lesson=astar-vs-dijkstra' });
     // V7: the bare Live tab opens Run real ROS 2; specific Live links keep the Live page
     expect(route('?view=live', 'arena')).toEqual({ redirect: '?view=ros2' });
     expect(route('?view=live&robot=external', 'arena')).toEqual({ app: 'live' });
@@ -38,12 +39,24 @@ describe('routing (M2.10: v1 lab views retired, every v1 URL keeps working)', ()
     expect(route('?view=arena&casefile=lab4_b2_colours_s1_red', 'arena')).toEqual({ app: 'arena' });
   });
 
-  it('sends each bare v1 lab link to the mission that carries its claims', () => {
+  it('sends each bare v1 lab link to the chapter that tells it now', () => {
     expect(MISSION_FOR_VIEW).toEqual({ plan: 'find-a-path', localise: 'where-it-is', map: 'build-a-map', search: 'where-to-look', move: 'avoid-things' });
-    for (const [view, mission] of Object.entries(MISSION_FOR_VIEW)) {
-      expect(route(`?view=${view}`, 'arena')).toEqual({ redirect: `?view=learn&mission=${mission}` });
-      expect(route(`?view=${view}&perf`, 'arena')).toEqual({ redirect: `?view=learn&mission=${mission}` });
+    const chapters = { plan: 'astar-vs-dijkstra', localise: 'drift-and-kidnap', map: 'chicken-and-egg', search: 'which-bay-first', move: 'what-controllers-optimise' };
+    for (const [view, chapter] of Object.entries(chapters)) {
+      expect(route(`?view=${view}`, 'arena')).toEqual({ redirect: `?view=learn&lesson=${chapter}` });
+      expect(route(`?view=${view}&perf`, 'arena')).toEqual({ redirect: `?view=learn&lesson=${chapter}` });
     }
+  });
+
+  it('V9: every mission and every guided tour leads to a part of a chapter that exists', () => {
+    const told = ['find-a-path', 'world-changes', 'where-it-is', 'build-a-map', 'avoid-things', 'where-to-look', 'why-did-it-fail', 'story-44mm', 'story-astar', 'story-dstar', 'story-hairpin', 'story-run15'];
+    for (const id of told) {
+      const [search, part] = toldIn(id).split('#'), chapter = CHAPTERS.find((c) => c.id === new URLSearchParams(search).get('lesson'));
+      expect(chapter, id).toBeDefined();
+      if (part) expect(chapter!.parts.map((p) => p.id), id).toContain(part);
+      for (const q of [`?view=learn&mission=${id}`, `?view=compare&tour=${id}`, `?view=learn&tour=${id}`]) expect(route(q, 'arena'), q).toEqual({ redirect: toldIn(id) });
+    }
+    for (const id of ['', 'nonsense', 'constructor']) expect(route(`?view=compare&tour=${id}`, 'arena')).toEqual({ redirect: '?view=learn' });
   });
 
   it('forwards a deep link into a v1 lab to the archive, query intact', () => {
@@ -91,10 +104,9 @@ describe('routing (M2.10: v1 lab views retired, every v1 URL keeps working)', ()
 });
 
 describe('three-mode routing', () => {
-  it('opens title, workspace, tours, recordings and About', () => {
+  it('opens Home, Compare, the recordings and About', () => {
     expect(route('', 'arena')).toEqual({ app: 'title' });
     expect(route('?view=compare', 'arena')).toEqual({ app: 'compare' });
-    expect(route('?view=compare&tour=find-a-path', 'arena')).toEqual({ app: 'compare' });
     expect(route('?view=research', 'arena')).toEqual({ app: 'casefiles' });
     expect(route('?view=research&replay=lab1c_astar', 'arena')).toEqual({ app: 'arena' });
     expect(route('?view=about', 'arena')).toEqual({ app: 'about' });

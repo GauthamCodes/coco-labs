@@ -6,7 +6,7 @@
  * A button is called what is written on it, for voice control and screen readers too.
  */
 import type { ReactNode } from 'react';
-import type { Evidence } from '../ui/ModeNav';
+import type { Evidence } from '../design/evidence';
 import { EvidenceLabel } from '../design/EvidenceLabel';
 import type { Action } from './action';
 

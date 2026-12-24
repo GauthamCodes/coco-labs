@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { LensLayers } from '../src/arena/render/lensLayers';
-import { PALETTES } from '../src/arena/render/palette';
+import { PLAN, STAGE } from '../src/arena/render/palette';
 
 const mat = (s: THREE.Scene) => {
   const out: THREE.Material[] = [];
@@ -22,10 +22,9 @@ const pixels = (s: THREE.Scene) => {
 describe('LensLayers.mapTexture', () => {
   it('stays transparent at full opacity, so unknown cells are see-through', () => {
     const s = new THREE.Scene();
-    const L = new LensLayers(s, PALETTES.light);
+    const L = new LensLayers(s, PLAN);
     L.mapTexture('m', 2, 1, 0.1, [0, 0], [0, 2], true);
     expect(mat(s).every((m) => m.transparent)).toBe(true);
-    L.setDim('m', 1);
     L.setVisible('m', true);
     expect(mat(s).every((m) => m.transparent)).toBe(true);
     const px = pixels(s);
@@ -35,19 +34,19 @@ describe('LensLayers.mapTexture', () => {
 
   it('veils unknown cells with the palette colour when asked', () => {
     const s = new THREE.Scene();
-    const L = new LensLayers(s, PALETTES.light);
+    const L = new LensLayers(s, STAGE);
     L.mapTexture('m', 2, 1, 0.1, [0, 0], [0, -2], true, 0.7);
     const px = pixels(s);
-    const unk = new THREE.Color(PALETTES.light.unknown);
+    const unk = new THREE.Color(STAGE.unknown);
     expect([px[0], px[1], px[2], px[3]]).toEqual([Math.round(unk.r * 255), Math.round(unk.g * 255), Math.round(unk.b * 255), Math.round(0.7 * 255)]);
   });
 
   it('an opaque line layer is not made transparent', () => {
     const s = new THREE.Scene();
-    const L = new LensLayers(s, PALETTES.light);
+    const L = new LensLayers(s, PLAN);
     L.segments('l', [0, 0, 1, 1], 'path', 1);
     expect(mat(s).every((m) => !m.transparent)).toBe(true);
-    L.setDim('l', 0.25);
+    L.segments('l', [0, 0, 1, 1], 'path', 0.25);
     expect(mat(s).every((m) => m.transparent)).toBe(true);
   });
 });

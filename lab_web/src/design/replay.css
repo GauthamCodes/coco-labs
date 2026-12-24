@@ -24,13 +24,10 @@
 .race-key [data-k='blocked'] { background: var(--taken); }
 .race-key [data-k='wall'] { height: 4px; background: var(--wall); }
 
-/* the one slider: a line, the part done, and a square handle big enough for a thumb */
-.cl-live input[type='range'] { -webkit-appearance: none; appearance: none; height: 44px; margin: 0; background: transparent; cursor: pointer; }
-.cl-live input[type='range']::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--live-ink) var(--done, 0%), var(--live-edge) var(--done, 0%)); }
-.cl-live input[type='range']::-moz-range-track { height: 4px; background: var(--live-edge); }
-.cl-live input[type='range']::-moz-range-progress { height: 4px; background: var(--live-ink); }
-.cl-live input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 28px; margin-top: -12px; border: 0; border-radius: var(--corner); background: var(--live-ink); }
-.cl-live input[type='range']::-moz-range-thumb { width: 16px; height: 28px; border: 0; border-radius: var(--corner); background: var(--live-ink); }
+/* the sample of a mark, beside its name */
+.cl-swatch { flex: none; margin-top: 1px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
+.cl-swatch path { fill: none; }
+
 @media (max-width: 760px) {
   /* the two names may need a different number of lines: numbers and pictures still stand level */
   .race-pair { grid-template-rows: auto auto 1fr; gap: 0 12px; }

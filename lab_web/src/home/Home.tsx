@@ -101,7 +101,7 @@ export function Home() {
       <p>Nearly always when COCO plans a route, but mostly not when it drives among moving forklifts. That is why every page says which of the two you are looking at.</p>
       <Agreement />
       <p className="home-research-note">Each square is one job, done once in the model and once by the real software in Gazebo. It is filled when the result was the same: both managed it, or both failed. In the driving rows the model steers with a method called DWA, and the real software with DWB. Both try out many short arcs and pick the best one.</p>
-      <a className="cl-link" href={`${BASE}?view=workbench&intent=research`} data-testid="home-research">See the other questions</a>
+      <a className="cl-link" href={`${BASE}?view=workbench`} data-testid="home-research">See the other questions</a>
     </section>
   </main>;
 }

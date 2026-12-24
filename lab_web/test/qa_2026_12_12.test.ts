@@ -33,6 +33,6 @@ describe('QA 2026-12-12 LIVE entry points', () => {
   it('&live=1 opens the page that connects as the drive starts, and a round, which is the model’s own, leads there too', () => {
     expect(readFileSync('src/game/GameApp.tsx', 'utf-8')).toMatch(/get\('live'\) === '1'/);
     expect(readFileSync('src/game/PlayGame.tsx', 'utf-8')).toMatch(/if \(round\) open\('game=free&world=depot&live=1'\)/);
-    expect(readFileSync('src/live/ConnectChecklist.tsx', 'utf-8')).toMatch(/live-open-play/);
+    expect(readFileSync('src/live/InsideRos2.tsx', 'utf-8')).toMatch(/live-open-play/);
   });
 });

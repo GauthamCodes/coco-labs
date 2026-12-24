@@ -16,9 +16,9 @@ export const faint = (colour: string, alpha: number) => `rgb(${[1, 3, 5].map((i)
 export function css([r, g, b]: RGB, alpha = 1): string { return alpha === 1 ? `rgb(${r}, ${g}, ${b})` : `rgb(${r} ${g} ${b} / ${alpha})`; }
 
 /** COCO from above, in metres from its middle (x, y, length, width): its body and its wheels. */
-const COCO = [[-0.12, -0.105, 0.24, 0.21], ...[-1, 1].flatMap((x) => [-1, 1].map((y) => [0.09 * x - 0.0585, 0.1525 * y - 0.0225, 0.117, 0.045]))] as const;
+export const COCO = [[-0.12, -0.105, 0.24, 0.21], ...[-1, 1].flatMap((x) => [-1, 1].map((y) => [0.09 * x - 0.0585, 0.1525 * y - 0.0225, 0.117, 0.045]))] as const;
 /** Its arm, which points ahead. */
-const ARM = [[0.12, -0.02, 0.09, 0.04], [0.2, -0.05, 0.03, 0.1]] as const;
+export const ARM = [[0.12, -0.02, 0.09, 0.04], [0.2, -0.05, 0.03, 0.1]] as const;
 
 export type Stroke = readonly [width: number, colour: string];
 

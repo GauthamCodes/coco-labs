@@ -10,6 +10,21 @@ Licences, Status, 404 · V9.2 · V9.4. **One more stop before anything is public
 the three sizes, a fresh reviewer's list, and what is not verified. Merging `v9/site` into main and tagging v8.0.0 both need his yes.
 Nothing is public: main is still `1dfefd89`.
 
+## Where the work stands (2026-12-25, 00:30 IST)
+
+- In `v9/site`: Learn (#128) and the older games (#129). Open: #130, the small pages. Nothing is public; `main` is untouched.
+- Branch `v9/tools` (no PR yet, contains #130): Recordings, Compare, Look inside COCO, Inside COCO's ROS 2 and Your own
+  robot are rebuilt, and the review findings of #128 and #129 are fixed. 1,105 unit tests pass.
+- **Still to do on `v9/tools`:** run the catalogue build and the site build, then the browser checks. These still expect the
+  old pages: `replay_check`, `v1_links_check` (missions, library, cases), `live_wizard_probe`, `console_check`,
+  `external_preview`, `webgl_fallback_check`, `look.mjs`. Re-record the viewer's picture baselines, look at every new page at
+  the three sizes with axe, and try both live pages against the real container (only the pretend server so far).
+- `hosting/broker/tests/test_server.py::test_challenge_then_session` fails by chance once in 1,024 runs: choose a nonce that
+  is certainly wrong.
+- Then V9.2 (old styles, fonts and tokens out, a CI check that fails on an old page), V9.4 (small things, `docs/guide`), and
+  the last stop: everything on localhost, pictures, a fresh reviewer, what is not verified. Merging into `main` and tagging
+  v8.0.0 need Gautham's yes.
+
 ## See it
 
 ```bash

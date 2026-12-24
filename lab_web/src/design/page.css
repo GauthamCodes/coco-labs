@@ -33,6 +33,13 @@
 .tl-facts dt { font-weight: 500; }
 .tl-facts dd { margin: 0; text-wrap: pretty; }
 
+/* a table; a wide one scrolls in its own frame */
+.rs-scroll { overflow-x: auto; }
+.rs-table { width: 100%; max-width: 760px; margin: 4px 0 14px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rs-table :is(th, td) { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; font-weight: 400; }
+.rs-table thead :is(th, td) { border-bottom-color: var(--quiet); font-weight: 600; }
+.rs-table tbody td { white-space: nowrap; }
+
 .rs-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .tl-plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px; text-underline-offset: 4px; cursor: pointer; }
 .tl-plain:hover { text-decoration-thickness: 2px; }

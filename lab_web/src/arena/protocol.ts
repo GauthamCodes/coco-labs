@@ -53,7 +53,7 @@ export interface PlayRequest { type: 'play'; id: number; request: string }
 /** G1: a game query (preview, auto_goal, record, stars); read-only, queued behind any step. */
 export interface GameRequest { type: 'game'; id: number; op: string; arg: string | null }
 export type WarmRequest = Omit<BootRequest, 'type'> & { type: 'warm' };
-export interface LoopCompareRequest { type: 'compare_loop'; family: 'control' | 'localise'; names: string[]; goal: [number, number]; inflation: CompareInflation; steps: number; hash_version?: 2 | 3 }
+export interface LoopCompareRequest { type: 'compare_loop'; family: 'control' | 'localise'; names: string[]; goal: [number, number]; inflation: CompareInflation; steps: number; hash_version?: 2 | 3; /** echoed in its batches; a newer one ends it */ id?: number }
 export interface LoopFrame { pose: [number, number, number]; truth: [number, number, number]; particles: number[][] | null; chosen: number[][] | null; hash: string; tick: number; summary: Record<string, number | boolean | null>; status: string }
 /**
  * R1: an experiment request (coco_lab.experiments through arena_glue.experiment), queued
@@ -139,7 +139,7 @@ export interface FamilyMessage {
 }
 
 export type FromWorker =
-  | { type: 'compare_loop_batch'; frames: LoopFrame[][]; done: boolean }
+  | { type: 'compare_loop_batch'; id: number; frames: LoopFrame[][]; done: boolean }
   | FamilyMessage
   | { type: 'pack_ready'; pack: string; ms: number }
   | { type: 'mark'; name: string; at: number }

@@ -29,23 +29,23 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          Each run planned once with a coco_lab algorithm on a snapshot of Nav2's own costmap and
-          sent that one path to Nav2's FollowPath; nothing else planned and nothing replanned.
+          Each search planned once, on a copy of the map of costs that Nav2 was using. Nav2 then
+          followed that one way, and nothing planned again.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"']
       - label: SIMULATION RESULT
         text: >-
-          A* and Dijkstra reached the goal; greedy best-first stalled 1.27 m along its 11.25 m plan
-          and controller_server aborted with FAILED_TO_MAKE_PROGRESS.
+          On the ways that A* and Dijkstra found, COCO arrived. On the greedy one it got stuck after
+          1.27 of 11.25 metres, and Nav2 gave up because it made no progress.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"', docs/data/lab1c/runs.json]
       - label: SIMULATION RESULT
         text: >-
-          In every run the wheel topic's only publisher was cmd_vel_arbiter, at start, end and in
-          every one-second sample between.
+          Only one program ever sent speeds to the wheels, COCO’s own arbiter (cmd_vel_arbiter). We
+          looked at the start, at the end, and once in every second between.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"']
     unresolved:
       - text: >-
-          One run of each planner is not a rate: whether greedy fails here every time, or A* and
-          Dijkstra always succeed, is not measured.
+          Each search drove once. Whether COCO always gets stuck on the greedy way here, or always
+          arrives on the other two, we have not measured.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"']
     results: ['docs/RESULTS.md "COCO Lab Phase 1C"']
 
@@ -61,29 +61,31 @@ groups:
     explain:
       - label: MEASURED
         text: >-
-          On one snapshot of Nav2's global costmap, SmacPlanner2D's raw A* path had exactly
-          coco_lab's optimal cell cost on 36 of the 36 pairs where it reached the goal cell.
+          On one copy of Nav2’s map of costs, its own A* (SmacPlanner2D) and ours found ways that
+          cost exactly the same, in 36 of the 36 pairs of places where Nav2’s reached the goal’s
+          square.
         evidence: ['docs/RESULTS.md "Conformance: coco_lab vs SmacPlanner2D vs NavFn"',
                    docs/data/lab1c/conformance/conformance_summary.json]
       - label: MEASURED
         text: >-
-          On the other 14 of 50 pairs Smac's raw path stopped one or two cells short of the goal; to
-          where it stopped, each was the optimum.
+          In the other 14 of 50 pairs, Nav2’s way stopped one or two squares before the goal. As far
+          as it went, each was the cheapest there is.
         evidence: ['docs/RESULTS.md "Conformance: coco_lab vs SmacPlanner2D vs NavFn"']
       - label: TESTED
         text: >-
-          With an admissible heuristic A* returns exactly Dijkstra's cost: it can only open fewer
-          cells, never find a cheaper path.
+          If its guess is never too high, A* finds a way that costs exactly as much as Dijkstra’s.
+          It can only look at fewer squares; it cannot find a cheaper way.
         evidence: [coco_lab/test/test_properties.py::test_astar_cost_equals_dijkstra_with_admissible_heuristic]
       - label: SIMULATION RESULT
         text: >-
-          The three runs below drove A*, Dijkstra and greedy plans on the full stack: A* and Dijkstra
-          arrived, greedy stalled.
+          The three drives below followed ways found by A*, by Dijkstra and by greedy search, in
+          Gazebo. The first two arrived, the greedy one got stuck.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"']
     unresolved:
       - text: >-
-          Why 14 Smac paths stopped short is consistent with its on-approach exit, a hypothesis
-          made after the sweep; the binary was not instrumented.
+          Why those 14 ways stopped early is not certain. Nav2’s planner may stop once it is near
+          enough. That fits, but we thought of it after seeing the numbers, and we did not look
+          inside the program.
         evidence: ['docs/RESULTS.md "Conformance: coco_lab vs SmacPlanner2D vs NavFn"']
     results: ['docs/RESULTS.md "Conformance: coco_lab vs SmacPlanner2D vs NavFn"']
 
@@ -101,27 +103,27 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          AMCL localised at the spawn, then the robot was teleported to one of five targets with
-          odometry not told, and rotated in place for 180 s of simulation time.
+          COCO first worked out where it was. Then it was put down in one of five other places,
+          without its wheels noticing, and turned on the spot for 180 seconds.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
       - label: SIMULATION RESULT
         text: >-
-          As shipped (no injection) AMCL recovered 0 of 10 kidnaps; with Nav2's suggested injection
-          on, 2 of 10, at 6.5 s and 36.0 s.
+          As COCO is set up, it never found out where it was: 0 of 10. With the random guesses that
+          Nav2 suggests switched on, it did 2 times of 10, after 6.5 and 36.0 seconds.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"', docs/data/lab2/kidnap_ab.json]
       - label: SIMULATION RESULT
         text: >-
-          Three sessions are void and kept, not counted: two where the probe did not read AMCL's
-          latched pose, one where the target was read as an option.
+          Three more tries are kept but not counted. In two, our recorder missed where COCO believed
+          it was. In one, the place was misread as an option of the command.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
     unresolved:
       - text: >-
-          2 of 10 against 0 of 10 has a one-sided Fisher exact p of 0.237: the difference between
-          the arms is not resolved.
+          2 of 10 against 0 of 10 may well be chance (one-sided Fisher exact test, p = 0.237). So we
+          cannot say that the random guesses help.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
       - text: >-
-          Recovery from a confident wrong AMCL pose is not reliable on this stack; how to make it so
-          is open.
+          Once COCO is sure of a wrong place, it does not reliably find the right one. How to change
+          that is open.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
     results: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
 
@@ -143,18 +145,18 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          robot_localization's EKF was fed the recorded wheel pose (differentiated) and gyro of the
-          same drive; on the fidelity_1 tour it ended 0.078 m from the truth where wheel odometry
-          ended 17.237 m off.
+          The ROS 2 package robot_localization got the counted wheels and the gyroscope of one
+          recorded drive. It ended 0.078 metres from where COCO really was. The wheels alone ended
+          17.237 metres away.
         evidence: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"', docs/data/lab2/ekf_drift.json]
       - label: ASSUMPTION
         text: >-
-          Gazebo's gyro is noiseless, so these are an upper bound for a real gyro.
+          The gyroscope in Gazebo has no noise, so a real one cannot be expected to do this well.
         evidence: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"']
     unresolved:
       - text: >-
-          Whether the EKF would have saved run 15, which dead-reckoned through a corridor the old map
-          left blank, is unverified: this arena has no such stretch.
+          Whether this would have saved run 15 is not tested. There COCO counted only its wheels
+          through a corridor that its map had left blank, and this hall has no such stretch.
         evidence: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"']
     results: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"']
 
@@ -176,23 +178,24 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          Each tour was cut from a Lab 2 recording and replayed offline into slam_toolbox and
-          Cartographer with identical scans and wheel odometry, loop closure on and off.
+          Each tour is part of a recorded drive. slam_toolbox and Cartographer got the same laser
+          scans and the same counted wheels, once with loop closure (they may recognise a place they
+          have seen) and once without.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"', docs/data/lab3/results.json]
       - label: SIMULATION RESULT
         text: >-
-          With global SLAM on, Cartographer drew sheared, rotated maps on both tours (F1 0.17 to
-          0.19); with it off, it mapped them well (F1 0.88 to 0.92).
+          With loop closure, Cartographer drew bent and turned maps on both tours, worth 17 to 19
+          points of 100. Without it, it drew them well: 88 to 92 points.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"']
       - label: SIMULATION RESULT
         text: >-
-          slam_toolbox's loop closing was harmless on s1_tour and wrecked 1_tour (F1 0.40 against
-          0.90 off), identically in all three rounds.
+          Loop closure did not harm the first tour with slam_toolbox. It ruined the second: 40
+          points, against 90 without, and the same in all three rounds.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"']
     unresolved:
       - text: >-
-          Why loop closure damaged the backends' maps is not attributed: their pose graphs were not
-          recorded.
+          Why loop closure spoiled these maps we do not know. Which places the programs took for the
+          same was not recorded.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"']
     results: ['docs/RESULTS.md "COCO Lab Phase 4"']
 
@@ -211,32 +214,33 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          The robot was told only the colour; it searched the four bays in the order that minimised
-          the expected cost, marking each miss before the find.
+          COCO was told only the colour. It looked in the four bays in the order with the lowest
+          expected cost, and crossed off each bay where it saw nothing.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: SIMULATION RESULT
         text: >-
-          14 of 16 runs completed; B2 aborted with RETURN_FAILED and C1 with SEARCH_EXHAUSTED, the
-          deliberate give-up-after-one-bay order.
+          14 of the 16 drives succeeded. In B2 COCO took the thing but could not come home. In C1 it
+          had been told to give up after one bay.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: SIMULATION RESULT
         text: >-
-          Every one of the 39 looks agreed with the truth: 24 misses and 15 finds.
+          All of its 39 looks were right: 24 times the thing was not there, and 15 times it was.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: TESTED
         text: >-
-          All 16 recorded searches are rebuilt from their looks alone by coco_lab and reproduce byte
-          for byte.
+          Our own library worked through all 16 searches again, from nothing but what COCO saw, and
+          decided the same each time, byte for byte.
         evidence: [coco_schemas/test/test_search_replay_v2.py::test_the_16_searches_replay_byte_for_byte]
       - label: SIMULATION RESULT
         text: >-
-          B3's first attempt is void and kept: the harness could not join its DDS domain because
-          earlier recorders had outlived their runs; B3 was rerun.
+          The first try of B3 is kept but not counted. Recorders of earlier drives were still
+          running and blocked it, so B3 was driven again.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
     unresolved:
       - text: >-
-          B2 failed on the return because AMCL believed it was 4.8 m from the truth, about one bay
-          pitch across; aliasing between identical bays is suggested and not attributed.
+          In B2 COCO believed that it was 4.8 metres from where it stood, about the distance from
+          one bay to the next. The bays look alike, so it may have taken one for another. We have
+          not shown that.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
     results: ['docs/RESULTS.md "The searching mission in Gazebo"']
 
@@ -254,30 +258,32 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          One frozen global path per route, the same start, costmaps, collision monitor and arbiter
-          for every controller; a fresh simulator per run; 54 valid, 0 void.
+          Every controller got the same way, the same start, the same maps of costs and the same
+          safety programs, in a freshly started simulator. All 54 drives count.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 6"', 'docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
-          Into the room past the hairpin, DWB reached the goal 0 of 5 times (no progress, stalled
-          before the hairpin); MPPI and RPP 5 of 5.
+          Round the end of the wall and into the room, DWB arrived 0 times of 5: it got stuck before
+          the turn. MPPI and regulated pure pursuit arrived 5 times of 5.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
-          With a person walking down the path, DWB and MPPI 'reached' the goal only because the
-          actor has no collision body and walked through the robot; RPP failed 5 of 5; nobody swerved.
+          With a person walking towards it, DWB and MPPI arrived only because people have no body in
+          this simulator: the person walked through COCO. Regulated pure pursuit failed 5 times of
+          5. Nobody steered around the person.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
-          Told it was 3.4 m from where it was, every controller aborted in its first control cycle
-          with INVALID_PATH, 9 of 9: run 15's mechanism, not its symptom.
+          Told that it was 3.4 metres from where it stood, COCO did not set off: with every
+          controller Nav2 gave up at once with INVALID_PATH, 9 times of 9. Run 15 failed for this
+          reason, although its log reads differently.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     unresolved:
       - text: >-
-          Why DWB stalls before the hairpin is not attributed beyond the logs.
+          The logs show that DWB makes no progress before the turn. Why, they do not say.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - text: >-
-          Why no controller swerved from the oncoming person is open.
+          Why no controller went around the person is open.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     results: ['docs/RESULTS.md "The controller matrix"']
 
@@ -293,25 +299,25 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          M6 run 15 picked its target and held it, then could not be driven home: AMCL believed
-          (7.252, -2.962) while the robot was at (8.747, 0.149), 3.4 m off, after dead-reckoning
-          through a corridor the map left blank.
+          In run 15 of an earlier test COCO took the thing and held it, then could not be driven
+          home. It believed that it was at (7.252, -2.962) and stood at (8.747, 0.149), 3.4 metres
+          away. It had counted only its wheels through a corridor that its map had left blank.
         evidence: ['docs/RESULTS.md "The one failure: run 15, and it is a localisation failure"']
       - label: SIMULATION RESULT
         text: >-
-          Run 15 itself was never recorded as a bag; these Case Files are its reproduction, the nine
-          Lab 5 runs told the same 3.4 m wrong pose.
+          Run 15 itself was not recorded. These nine drives do the same to COCO again: each is told
+          a place 3.4 metres from the right one.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
-          In all nine, the controller aborted in its first cycle with INVALID_PATH: the path was
-          fine; the robot's idea of where it stood was not.
+          In all nine, Nav2 gave up at once with INVALID_PATH. The way was fine. COCO’s idea of
+          where it stood was not.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     unresolved:
       - text: >-
-          Exactly what happened in run 15 is unresolved: its log says DWB found 'no valid
-          trajectories out of 819', while the reproductions scored 0 candidates, and run 15 cannot be
-          re-run.
+          Exactly what happened in run 15 stays open. Its log says that DWB found “no valid
+          trajectories out of 819”; in these nine drives it tried none at all. Run 15 cannot be
+          driven again.
         evidence: ['docs/RESULTS.md "The controller matrix"',
                    'docs/RESULTS.md "The one failure: run 15, and it is a localisation failure"']
     results: ['docs/RESULTS.md "The one failure: run 15, and it is a localisation failure"',
