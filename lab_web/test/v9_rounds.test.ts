@@ -33,6 +33,15 @@ describe('V9 no old game address is lost', () => {
     for (const old of ['?view=play&menu=all', '?view=play&list=challenges']) expect(at(old), old).toEqual({ redirect: '?view=play' });
     expect(at('?view=arena&casefile=lab5_mislocalised_mppi_1&lens=localise&level=explain&play=case-file-detective&pl=told-wrong')).toEqual({ redirect: '?view=learn&lesson=read-a-recording&c=case-file-detective&l=told-wrong#cases' });
   });
+  it('and what they lead to is a page, not another address', () => {
+    const answer = '&s=abc', old = ['?view=play&game=fog_scout', '?view=play&game=lost_found', '?view=play&menu=all', '?view=play&list=1', ...Object.entries(LEVELS).flatMap(([c, { levels }]) => levels.flatMap(({ id }) => [`?view=play&c=${c}&l=${id}`, `?view=arena&play=${c}&pl=${id}`, `?c=${c}&l=${id}`]))];
+    expect(old.length).toBeGreaterThan(40);
+    for (const o of old.flatMap((x) => [x, x + answer])) {
+      const first = at(o);
+      expect(first, o).toHaveProperty('redirect');
+      expect(at((first as { redirect: string }).redirect.split('#')[0]), o).toHaveProperty('app');
+    }
+  });
   it('an answer that somebody sent along goes with it', () => {
     expect(at('?view=play&c=race-the-ghost&l=into-the-room&z=abc')).toEqual({ redirect: '?view=play&game=free&world=proving&activity=race&level=into-the-room&c=race-the-ghost&l=into-the-room&z=abc' });
     expect(at('?view=play&c=map-the-arena&l=forty-metres&s=abc')).toEqual({ redirect: '?view=play&game=free&world=proving&activity=map&c=map-the-arena&l=forty-metres&s=abc' });

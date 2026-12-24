@@ -61,7 +61,7 @@ export function movedToDrive(q: URLSearchParams): string | null {
     if (q.has('menu') || q.has('list')) return '?view=play';
   }
   const arena = q.get('view') === 'arena', c = q.get(arena ? 'play' : 'c'), l = q.get(arena ? 'pl' : 'l');
-  if (!arena && q.get('view') !== 'play') return null;
+  if (!arena && (q.get('view') !== 'play' || q.has('game'))) return null;   // with `game` it is there already, and `c` belongs to the answer that was sent along
   if (c === 'race-the-ghost') return to('race', [['level', l], ...sent(c, l)]);
   if (c === 'map-the-arena') return to('map', sent(c, l));
   return null;
