@@ -23,10 +23,12 @@
  *   `LANDING=v1` (site.config.ts).
  */
 
+import { moved } from './lesson/chapters';
+
 /** What the bare URL opens (the build-time switch). */
 export type Landing = 'arena' | 'v1';
 /** The code-split apps this build serves. */
-export type AppId = 'arena' | 'learn' | 'live' | 'status' | 'ros2' | 'urdf' | 'algorithms' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome' | 'directory' | 'concepts' | 'help' | 'privacy' | 'licences';
+export type AppId = 'arena' | 'learn' | 'live' | 'status' | 'ros2' | 'urdf' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome' | 'directory' | 'help' | 'privacy' | 'licences';
 /** Open an app here, or go to a URL relative to the site root. */
 export type Route = { app: AppId } | { redirect: string };
 
@@ -54,6 +56,9 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   const q = new URLSearchParams(search);
   const view = q.get('view');
   if (view === 'arena') return { app: 'arena' };
+  // V9: the playgrounds, the algorithms path and the course's modules are chapters of Learn now
+  const chapter = moved(q);
+  if (chapter) return { redirect: chapter };
   if (view === 'learn') {
     // R1.7: the bare Learn door opens the Learn page; a mission (or tour) link keeps its tour
     if (!q.has('mission') && !q.has('tour')) return { app: 'learnhome' };
@@ -72,7 +77,6 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   if (view === 'status') return { app: 'status' };
   if (view === 'ros2') return { app: 'ros2' };
   if (view === 'urdf') return { app: 'urdf' };
-  if (view === 'algorithms') return { app: 'algorithms' };
   if (view === 'casefiles') { q.set('view', 'research'); return { redirect: '?' + q.toString() }; }
   if (view === 'research') return { app: q.has('run') || q.has('replay') || q.has('casefile') ? 'arena' : 'casefiles' };
   if (view === 'compare') return { app: 'compare' };
@@ -80,7 +84,6 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   if (view === 'fleet') return { app: 'workbench' };   // V3: the Fleet is a Workbench tab
   if (view === 'privacy' || view === 'licences') return { app: view };
   if (view === 'help') return { app: 'help' };
-  if (view === 'concepts') return { app: 'concepts' };
   if (view === 'directory') return { app: 'directory' };
   if (view === 'about') return { app: 'about' };
   if (view === 'play') return { app: 'play' }; // M3.5

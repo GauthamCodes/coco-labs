@@ -8,8 +8,7 @@
 import type { AppId } from '../landing';
 import type { Evidence } from '../ui/ModeNav';
 
-export type V9Screen = 'home' | 'worlds' | 'drive' | 'lesson' | 'research' | 'build' | 'ros2';
-export const V9_LESSON = 'astar-vs-dijkstra';
+export type V9Screen = 'home' | 'worlds' | 'drive' | 'learn' | 'research' | 'build' | 'ros2';
 
 export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
   if (app === 'title') return 'home';
@@ -18,7 +17,7 @@ export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
     const game = q.get('game');
     return game === null ? 'worlds' : game === 'free' ? 'drive' : null;
   }
-  if (app === 'learnhome' && q.get('lesson') === V9_LESSON) return 'lesson';
+  if (app === 'learnhome') return 'learn';
   if (app === 'workbench') return 'research';
   if (app === 'urdf') return 'build';
   if (app === 'ros2') return 'ros2';

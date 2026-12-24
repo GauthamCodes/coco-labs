@@ -4,6 +4,7 @@ import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { entryRoute, publicPageFor } from './publicPages';
 import { needsRunIds, route } from './landing';
+import { learnPage, learnTitle } from './lesson/pages';
 import { warmModel } from './arena/worker_pool';
 import { startLessonPreview } from './course/early';
 import { AccessibleEntry } from './shell/AccessibleEntry';
@@ -29,7 +30,7 @@ const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page
 // V9.1: the header is drawn here, outside the page, so it cannot move between pages (src/design/)
-const PLACE = { home: null, worlds: 'drive', drive: 'drive', lesson: 'learn', research: 'research', build: 'build', ros2: 'ros2' } as const;
+const PLACE = { home: null, worlds: 'drive', drive: 'drive', learn: 'learn', research: 'research', build: 'build', ros2: 'ros2' } as const;
 const render = (node: ReactNode, footer = true, v9: V9Screen | null = null) => {
   setDesign(v9 !== null);
   root.render(<StrictMode>
@@ -76,33 +77,26 @@ async function display() {
       return;
     }
     v9 = v9Screen(destination.app, params);
-    const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', help: 'Help and glossary', privacy: 'Privacy', licences: 'Licences and credits', about: 'About', compare: 'Compare',
+    const titles = { title: '', directory: 'All tools', help: 'Help and glossary', privacy: 'Privacy', licences: 'Licences and credits', about: 'About', compare: 'Compare',
       workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
-      casefiles: 'Recordings', play: 'Play', live: 'Live Stack', status: 'Real ROS 2 sessions: status', ros2: 'Run real ROS 2', urdf: 'URDF Studio', algorithms: 'How algorithms move the robot' };
+      casefiles: 'Recordings', play: 'Play', live: 'Live Stack', status: 'Real ROS 2 sessions: status', ros2: 'Run real ROS 2', urdf: 'URDF Studio' };
     const currentPage = publicPageFor(location.pathname);
     const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
       ? currentPage.title
       : undefined;
-    const area = v9 === 'lesson' ? 'A* against Dijkstra' : staticTitle ?? titles[destination.app];
+    const area = (destination.app === 'learnhome' ? learnTitle(params) : null) ?? staticTitle ?? titles[destination.app];
     document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
       case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
       case 'privacy': { const { PrivacyPage } = await import('./shell/TrustPages'); node = <PrivacyPage />; break; }
       case 'licences': { const { LicencesPage } = await import('./shell/TrustPages'); node = <LicencesPage />; break; }
       case 'help': { const { HelpPage } = await import('./shell/HelpPage'); node = <HelpPage />; break; }
-      case 'concepts': { const { ConceptsApp } = await import('./concepts/ConceptsApp'); node = <ConceptsApp />; break; }
       case 'directory': { const { Directory } = await import('./shell/Directory'); node = <Directory />; break; }
       case 'about': { const { AboutPage } = await import('./shell/AboutPage'); node = <AboutPage />; break; }
       case 'compare': { const { CompareWorkspace } = await import('./compare/CompareWorkspace'); node = <CompareWorkspace />; break; }
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
-      case 'learnhome': {
-        if (v9 === 'lesson') { const { AstarLesson } = await import('./lesson/AstarLesson'); node = <AstarLesson />; break; }
-        startLessonPreview(window.location.search);
-        const { CourseApp } = await import('./course/CourseApp');
-        node = <CourseApp />;
-        break;
-      }
+      case 'learnhome': node = await learnPage(params); break;
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
       case 'learn': { startLessonPreview(window.location.search); const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
       case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }
@@ -122,7 +116,6 @@ async function display() {
       case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }
       case 'ros2': { const { RunRealRos2Page } = await import('./shell/RunRealRos2'); node = <RunRealRos2Page />; break; }
       case 'status': { const { HostedStatusPage } = await import('./shell/HostedStatus'); node = <HostedStatusPage />; break; }
-      case 'algorithms': { const { AlgorithmsPath } = await import('./learn/AlgorithmsPath'); node = <AlgorithmsPath />; break; }
       case 'urdf': { const { UrdfStudio } = await import('./urdf/UrdfStudio'); node = <UrdfStudio />; break; }
     }
   }

@@ -3,6 +3,7 @@
 /* the race brings its own text sizes */
 .lesson :where(p:not(.race p)) { max-width: 560px; margin: 0 0 16px; font-size: var(--t18); text-wrap: pretty; }
 .lesson i { font-style: italic; }
+.lesson code { font: 400 .92em/1 var(--mono); }
 .lesson :is(p, figcaption) i { padding-right: .05em; white-space: nowrap; }
 .lesson :where(figure) { margin: 0; }
 .lesson figcaption { margin-top: 12px; color: var(--quiet); font-size: var(--t16); line-height: 1.45; text-wrap: pretty; }
@@ -16,7 +17,8 @@
 
 /* the margin: one line above the title on a phone, a column that stays in view on a wide screen */
 .lesson-margin nav { display: none; }
-:root[data-design='v9'] .lesson-chapter { margin: 0 0 14px; color: var(--quiet); font-size: var(--t16); }
+:root[data-design='v9'] .lesson-chapter { display: flex; gap: 6px 18px; margin: 0 0 14px; color: var(--quiet); font-size: var(--t16); }
+.lesson-chapter a { color: var(--ink); font-weight: 500; }
 
 /* the first screen: what this is about, COCO on its grid, and the question */
 .lesson-first { display: grid; gap: 28px 32px; }
@@ -72,11 +74,11 @@
 .lesson-dial { min-width: 0; }
 :root[data-design='v9'] .lesson-w { display: flex; align-items: baseline; justify-content: space-between; margin: 0; font-weight: 500; }
 .lesson-w output { font: 600 var(--t64)/1 var(--sign); font-variant-numeric: tabular-nums; }
-.lesson-dial input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
-.lesson-dial input::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, var(--ink) var(--done, 0%), var(--quiet) var(--done, 0%)); }
-.lesson-dial input::-moz-range-track { height: 3px; background: var(--quiet); }
-.lesson-dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 28px; margin-top: -13px; border: 0; border-radius: var(--corner); background: var(--ink); }
-.lesson-dial input::-moz-range-thumb { width: 16px; height: 28px; border: 0; border-radius: var(--corner); background: var(--ink); }
+:is(.lesson-dial, .dial) input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+:is(.lesson-dial, .dial) input::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, var(--ink) var(--done, 0%), var(--quiet) var(--done, 0%)); }
+:is(.lesson-dial, .dial) input::-moz-range-track { height: 3px; background: var(--quiet); }
+:is(.lesson-dial, .dial) input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 28px; margin-top: -13px; border: 0; border-radius: var(--corner); background: var(--ink); }
+:is(.lesson-dial, .dial) input::-moz-range-thumb { width: 16px; height: 28px; border: 0; border-radius: var(--corner); background: var(--ink); }
 .lesson .lesson-ends { display: flex; justify-content: space-between; max-width: none; margin: 0 0 14px; color: var(--quiet); font-size: var(--t14); }
 /* fixed columns: nothing moves when a number changes */
 .lesson-dial table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
@@ -99,9 +101,97 @@
 .lesson .lesson-says p { margin: 0; }
 .lesson-says b { display: block; font-size: var(--t22); font-weight: 600; line-height: 1.3; }
 
+/* a floor of squares to work on: as many buttons as it has squares lie over the drawing */
+.grid-touch { position: relative; touch-action: none; cursor: crosshair; }
+.grid-touch > div { position: absolute; inset: 0; display: grid; }
+.grid-touch button { min-width: 0; min-height: 0; padding: 0; border: 0; background: none; }
+:root[data-design='v9'] .grid-touch button:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+.scene-touch { touch-action: none; cursor: grab; }
+.scene-touch:active { cursor: grabbing; }
+/* something to set, in the band and on the page */
+.dial p { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; max-width: none; margin: 0; font-size: var(--t18); font-weight: 500; }
+.dial output { font: 600 var(--t28)/1.1 var(--sign); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dial input { display: block; width: 100%; }
+.lesson .dial .dial-ends { margin-top: -4px; color: var(--quiet); font-size: var(--t14); font-weight: 400; }
+.cl-live .dial .dial-ends { color: var(--live-quiet); }
+.dial + .dial { margin-top: 14px; }
+/* a few ways, one of them chosen */
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks button { min-height: 44px; padding: 0 16px; border: 1px solid var(--quiet); border-radius: var(--corner); background: none; color: inherit; font: 500 var(--t16)/1.2 var(--sans); cursor: pointer; }
+.picks button:hover { border-color: currentColor; }
+.picks button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--page); }
+.cl-live .picks button { border-color: var(--live-edge); }
+.cl-live .picks button[aria-pressed='true'] { border-color: var(--live-ink); background: var(--live-ink); color: var(--live); }
+/* one scene in the band, with what the reader sets and what it says beside it */
+.lesson-live { display: grid; gap: 24px 32px; margin: 24px 0 28px; }
+.lesson-live > * { min-width: 0; }
+.lesson-live .race-bar { margin-top: 14px; }
+.lesson-now { min-height: 3em; }
+.lesson .lesson-now p { margin: 0 0 8px; }
+.lesson-figures { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; font-size: var(--t16); }
+.lesson-figures dt { color: var(--quiet); }
+.cl-live .lesson-figures dt { color: var(--live-quiet); }
+.lesson-figures dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+/* what the colours in a drawing are */
+.lesson-key { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 12px 0 0; padding: 0; color: var(--quiet); font-size: var(--t14); list-style: none; }
+.cl-live .lesson-key { color: var(--live-quiet); }
+.lesson-key li { display: flex; align-items: center; gap: 9px; }
+.lesson-key i { box-sizing: border-box; width: 14px; height: 14px; }
+.lesson-key [data-k='path'] { height: 4px; background: var(--orange); }
+.lesson-key [data-k='known'] { height: 4px; background: #7FA8F5; }
+.lesson-key [data-k='true'] { background: currentColor; }
+.lesson-key [data-k='believed'] { border: 2px solid #7FA8F5; }
+.lesson-key [data-k='dot'] { width: 8px; height: 8px; border-radius: 50%; background: #7FA8F5; }
+.lesson-key [data-k='wall'] { background: #606F79; border: 1.5px solid #C6CFD4; }
+/* a row of distances: thin blue bars, the chosen one dark */
+.laser-row { display: block; width: 100%; border-bottom: 1px solid var(--ink); touch-action: pan-y; }
+.laser-row line { stroke: var(--rule); vector-effect: non-scaling-stroke; }
+.laser-row rect { fill: #7D9FE2; }
+.laser-row [data-on] { fill: var(--ink); }
+.laser-figures { margin-top: 18px; }
+.lesson-dial .dial + .scene { margin-top: 10px; }
+/* one square of a map, as dark as it is likely to be a wall */
+.sure-square { display: grid; place-content: center; justify-items: center; aspect-ratio: 372 / 200; border: 1px solid var(--quiet); }
+.sure-square b { font: 600 var(--t64)/1 var(--sign); font-variant-numeric: tabular-nums; }
+.sure svg { display: block; width: 100%; margin-top: 12px; }
+.sure line { stroke: var(--ink); }
+.sure path { fill: var(--ink); }
+.sure text { fill: var(--quiet); font-size: 14px; }
+.sure-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.sure-keys .cl-btn { min-height: 52px; padding: 0 8px; }
+.lesson-tally { padding-bottom: 14px; border-bottom: 1px solid var(--rule); font-size: var(--t18); }
+.lesson-tally dd { font-weight: 600; }
+/* a good and a bad guess, one under the other */
+.judged > div + div { margin-top: 18px; }
+.lesson .judged p { margin: 6px 0 0; font-size: var(--t16); font-weight: 500; }
+.lesson-tally:is(.fit, .walls) { margin-top: 12px; }
+/* methods to choose between, each with what it needed */
+.lesson-dial .lesson-methods { table-layout: auto; }
+.lesson-dial .lesson-methods :is(th, td) { height: 52px; padding: 0; }
+.lesson-dial .lesson-methods thead th { height: 36px; padding: 0; text-align: right; }
+.lesson-dial .lesson-methods thead th:first-child { text-align: left; }
+.lesson-dial .lesson-methods tbody tr > :is(td, th) { padding: 0; color: var(--ink); }
+.lesson-dial .lesson-methods td + td { width: 82px; }
+.lesson-methods button { display: grid; width: 100%; min-height: 52px; padding: 6px 0 6px 14px; border: 0; background: none; color: inherit; font: 400 var(--t16)/1.25 var(--sans); text-align: left; cursor: pointer; }
+.lesson-methods b { font-weight: 500; }
+.lesson-methods small { color: var(--quiet); font-size: var(--t14); }
+.lesson-methods [data-on] { box-shadow: inset 4px 0 var(--ink); }
+.lesson-methods [data-on] b { font-weight: 600; }
+@media (hover: hover) { .lesson-methods tr:not([data-on]) button:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
+.lesson .lesson-room-foot { margin: 18px 0 0; }
+
+/* the end: what the reader can write, and the next chapter */
+.lesson-write { margin: 0; padding: 0; border-top: 1px solid var(--rule); list-style: none; }
+.lesson-write li { display: grid; gap: 2px; padding: 14px 0 16px; border-bottom: 1px solid var(--rule); }
+.lesson-write a { justify-self: start; font-size: var(--t18); font-weight: 500; }
+.lesson-write span { color: var(--quiet); }
 .lesson .lesson-next p:last-child { margin: 28px 0 0; }
+/* one more question, on the page like the first */
+.lesson-more { max-width: 560px; margin-top: 32px; }
+:root[data-design='v9'] .lesson-more h3 { margin-bottom: 14px; }
+.lesson-more-says { min-height: 80px; margin-top: 14px; }
 /* one orange button at a time: where a tall screen shows both, this one waits until the exercise is done */
-@media (min-height: 1040px) { .lesson:has(.lesson-dial .cl-btn:not(.cl-btn--line)) .lesson-next .cl-btn { background: transparent; border-color: var(--quiet); } }
+@media (min-height: 1040px) { .lesson:has(.lesson-dial .cl-btn:not(.cl-btn--line)) .lesson-next p:last-child .cl-btn { background: transparent; border-color: var(--quiet); } }
 
 /* room for a second column beside the text: the pictures, and what you set */
 @media (min-width: 740px) {
@@ -114,6 +204,8 @@
   .lesson-part > .lesson-bench { grid-column: 1 / -1; grid-template-columns: minmax(0, 560fr) minmax(0, 372fr); max-width: none; }
   .lesson-watch-row { grid-template-columns: 1fr 1fr; }
 }
+@media (min-width: 740px) { .lesson-live { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); } }
+@media (min-width: 1100px) { .lesson-live { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); } }
 /* a small tablet, or a phone on its side: the drawings need half of the page to hold their numbers */
 @media (min-width: 740px) and (max-width: 959px) {
   .lesson :is(.lesson-first, .lesson-part, .lesson-bench) { grid-template-columns: 1fr 1fr; }
@@ -151,11 +243,9 @@
   .lesson-part { margin-top: 88px; }
   .lesson-watch { margin-top: 64px; }
   .lesson-watch + .lesson-spread { margin-top: 72px; }
-  .lesson-watch + .lesson-spread #why { margin-top: 0; }
+  .lesson-watch + .lesson-spread .lesson-part:first-child { margin-top: 0; }
   .lesson-spread > .lesson-margin { display: block; position: sticky; top: 40px; align-self: start; }
-  :root[data-design='v9'] .lesson-chapter { max-width: 210px; margin: 6px 0 0; line-height: 1.4; }
-  .lesson-chapter a { display: block; color: var(--ink); font-weight: 500; text-decoration: none; }
-  .lesson-chapter a:hover { text-decoration: underline; }
+  :root[data-design='v9'] .lesson-chapter { display: grid; justify-items: start; max-width: 210px; margin: 6px 0 0; line-height: 1.4; }
   .lesson-margin nav { display: block; margin-top: 28px; }
   .lesson-margin ol { margin: 0; padding: 0; border-left: 1px solid var(--rule); list-style: none; }
   .lesson-margin nav a { display: flex; align-items: center; min-height: 36px; margin-left: -1px; padding-left: 16px; color: var(--quiet); line-height: 1.3; text-decoration: none; }

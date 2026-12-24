@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../prefs';
 import { END, loadRace, SearchPainter, type Race } from './search_race';
+import './replay.css';
 import './search_race.css';
 
 const N = (n: number) => n.toLocaleString('en-US');

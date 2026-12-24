@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RACE_COLOURS } from '../src/design/search_race';
+import { DARK } from '../src/design/brush';
 import { LicencesPage } from '../src/shell/TrustPages';
 import { contrast, deltaE, simulate } from '../src/ui/colour_checks';
 import { TOKEN_CSS } from '../src/ui/tokens';
@@ -96,7 +96,7 @@ describe('V9 design: what DESIGN.md promises is what design.css does', () => {
   });
 
   it('the colours of a replayed search stay apart for people who are colour-blind', () => {
-    const { free, blocked, checked, now, path } = RACE_COLOURS, shown = [hexOf(free), hexOf(blocked), hexOf(checked), hexOf(now), path];
+    const { free, blocked, checked, now, path } = DARK, shown = [hexOf(free), hexOf(blocked), hexOf(checked), hexOf(now), path];
     for (const kind of ['deuteranopia', 'protanopia'] as const) shown.forEach((a, i) => shown.slice(i + 1).forEach((b) => {
       expect(deltaE(simulate(a, kind), simulate(b, kind)), `${a} and ${b}, ${kind}`).toBeGreaterThanOrEqual(10);   // the old pages' bar (night_shift.test.ts)
     }));

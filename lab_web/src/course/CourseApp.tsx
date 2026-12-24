@@ -16,7 +16,7 @@
 import { PathStep } from '../shell/PathStep';
 import { following } from '../shell/intent';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { V9_LESSON } from '../design/scope';
+const V9_LESSON = 'astar-vs-dijkstra';
 import { ModeNav } from '../ui/ModeNav';
 import { navigate } from '../ui/navigation';
 import { codeFragment } from '../studio/codelink';

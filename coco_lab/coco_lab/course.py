@@ -182,7 +182,7 @@ def scenarios(e: Dict, which: str, answer: Optional[Dict] = None) -> List[Dict]:
         hidden_seed(e, {} if e['type'] == 'tune' else (answer or {}))
     if 'suite' in g:
         if which == 'public':
-            scen = B.generate(g['suite'])[:n]
+            scen = B.generate(g['suite'], n=n)   # only these: each one's features cost a search
         else:
             scen = B.generate(g['suite'], seed=seed % (1 << 31), n=n)
     else:

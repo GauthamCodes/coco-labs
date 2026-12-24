@@ -10,7 +10,8 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { boundedGunzip } from '../src/bundle/gzip';
 import type { DecodedBundle } from '../src/bundle/model';
-import { decodeRace, RACE_COLOURS, SearchPainter, type Race } from '../src/design/search_race';
+import { DARK } from '../src/design/brush';
+import { decodeRace, SearchPainter, type Race } from '../src/design/search_race';
 import { LAB_WEB, loadDir } from './helpers';
 
 const file = (name: string) => new Uint8Array(readFileSync(join(LAB_WEB, 'public/generated/v9', name)));
@@ -89,7 +90,7 @@ describe('V9 the picture of a search', () => {
   it('after turn n exactly the squares checked by then are coloured, and the path is drawn only at the end', () => {
     const [before, half, end] = draw([0, 3000, race.astar.checked]), { order } = race.astar;
     // a map's first row is its north edge (coco_lab/grid.py), so squares are counted from the top left of the picture
-    expect(wrong((i) => before.floor[i] === RACE_COLOURS.blocked.join(), (i) => race.occupancy[i] !== 0)).toBe(0);
+    expect(wrong((i) => before.floor[i] === DARK.blocked.join(), (i) => race.occupancy[i] !== 0)).toBe(0);
     expect(wrong((i) => half.floor[i] !== before.floor[i], (i) => order[i] > 0 && order[i] <= 3000)).toBe(0);
     expect(wrong((i) => end.floor[i] !== before.floor[i], (i) => order[i] > 0)).toBe(0);
     expect([before.path.length, half.path.length, end.path.length]).toEqual([0, 0, race.astar.path.length]);
@@ -102,7 +103,7 @@ describe('V9 the picture of a search', () => {
     expect(half.floor).toContain(key('now'));
     expect(end.floor).toContain(key('blocked'));
     expect(css).toMatch(/\[data-k='path'\] \{[^}]*background: var\(--orange\);/);
-    expect(readFileSync(join(LAB_WEB, 'src/design/design.css'), 'utf-8')).toContain(`--orange: ${RACE_COLOURS.path};`);
+    expect(readFileSync(join(LAB_WEB, 'src/design/design.css'), 'utf-8')).toContain(`--orange: ${DARK.path};`);
   });
 
   it('north is at the top: the plan ROS 2 published for this search ends north of its start, so the drawn path climbs', () => {
