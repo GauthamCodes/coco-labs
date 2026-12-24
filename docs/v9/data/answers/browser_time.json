@@ -1,0 +1,57 @@
+{
+  "made_by": "lab_web/tools/v9/answer_times.mjs",
+  "date": "2026-12-24",
+  "commit": "e19c923e",
+  "conditions": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+    "cores": 12,
+    "device_memory_gb": 16,
+    "browser": "156.0.8078.4",
+    "headless": true,
+    "on_mains": true,
+    "power_profile": "balanced"
+  },
+  "seconds": {
+    "any-angle": {
+      "s": 41.8,
+      "what": "all 60 runs",
+      "says": "All 60 came out exactly the same. The answer is now your own result too."
+    },
+    "depot-search": {
+      "s": 56.2,
+      "what": "all 200 runs",
+      "says": "All 200 came out exactly the same. The answer is now your own result too."
+    },
+    "narrow-search": {
+      "s": 23.1,
+      "what": "all 60 runs",
+      "says": "All 60 came out exactly the same. The answer is now your own result too."
+    },
+    "search-cost": {
+      "s": 31.7,
+      "what": "all 100 runs",
+      "says": "All 100 came out exactly the same. The answer is now your own result too."
+    },
+    "corner-time": {
+      "s": 61.3,
+      "what": "drive 5, once with each method",
+      "says": "Both came out exactly the same. You have checked 1 of the 30 drives. Choose another column to check that one too."
+    },
+    "fleet-deadlocks": {
+      "s": 26,
+      "what": "drive 22, once with each method",
+      "says": "Both came out exactly the same. You have checked 1 of the 30 rounds. Choose another column to check that one too."
+    },
+    "forklift-contacts": {
+      "s": 60.3,
+      "what": "drive 25, once with each method",
+      "says": "Both came out exactly the same. You have checked 1 of the 30 drives. Choose another column to check that one too."
+    },
+    "position-error": {
+      "s": 243.8,
+      "what": "drive 23, once with each method",
+      "says": "Both came out exactly the same. You have checked 1 of the 30 drives. Choose another column to check that one too."
+    }
+  }
+}

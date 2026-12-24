@@ -23,7 +23,7 @@ export function ResearchHome() {
   return <main className="rs" data-testid="workbench">
     <header className="rs-top">
       <h1>Eight questions, answered by trying</h1>
-      <p>For each answer, COCO’s browser model did the job over and over: one dot for every run, blue for the method named first. Open a question to see each run, and to run them yourself.</p>
+      <p>For each answer, COCO’s browser model did the job over and over. The small pictures show every run: one method in blue, the other in grey, a cross where a run failed. Open a question to see which is which, and to run them yourself.</p>
     </header>
     {GROUPS.map((g) => <section key={g.id} className="rs-group" aria-labelledby={`rs-${g.id}`}>
       <h2 id={`rs-${g.id}`}>{g.title}</h2>

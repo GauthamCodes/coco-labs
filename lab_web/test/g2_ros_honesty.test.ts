@@ -47,7 +47,7 @@ describe('the browser never claims to run ROS 2', () => {
       // V9: one label for a screen, in the header; Home's recording of the model says so in words
       // Gautham, 2026-12-24: visitors read it in words, Research in the project's own
       ['lab_web/src/design/EvidenceLabel.tsx', /MODEL: \{\s*name: 'Browser model'/],
-      ['lab_web/src/design/EvidenceLabel.tsx', /research \? evidence : name/],
+      ['lab_web/src/design/EvidenceLabel.tsx', /research \? k : i \? EVIDENCE\[k\]\.name/],
       ['lab_web/src/home/Home.tsx', /<Clip name="depot"[^>]* title="The model"[^>]*>It runs in this page\./],
     ];
     for (const [p, re] of must) expect(re.test(ALL.find((f) => f.p === p)!.text), `${p} ${re}`).toBe(true);

@@ -105,7 +105,7 @@ try {
   // 5. Workbench: a small experiment runs to a digest
   const spec = { schema: 'coco.experiment.v1', family: 'planning', world: 'coco_arena_v1',
     algorithms: [{ name: 'astar' }, { name: 'dijkstra' }], scenarios: { kind: 'sampled', n: 3, seed: 7 } };
-  await p.goto(`${site}?view=workbench`);
+  await p.goto(`${site}?view=workbench&tab=experiments`);
   await p.locator('.wb-text summary').click({ timeout: 120000 });
   await p.locator('.wb-text textarea').fill(JSON.stringify(spec));
   await p.getByRole('button', { name: 'Apply the text' }).click();
@@ -121,11 +121,11 @@ try {
   // (as tools/r2/studio_check.mjs does)
   let st = '';
   for (const t0 = Date.now(); Date.now() - t0 < 600000;) {
-    st = await p.locator('[data-testid=studio-status-0]').innerText().catch(() => '');
-    if (st && !/running/i.test(st)) break;
+    st = await p.locator('[data-testid=studio-status-0]').getAttribute('data-status', { timeout: 5000 }).catch(() => '');
+    if (st && st !== 'running') break;
     await p.waitForTimeout(1000);
   }
-  step('Studio: the A* starter runs', /found/.test(st), { status: st.slice(0, 120) });
+  step('Studio: the A* starter runs', st === 'found', { status: st });
   await shot(p, join(out, 'studio.png'));
   // 7. Leaderboard
   await p.goto(`${site}?view=workbench&tab=leaderboard`);

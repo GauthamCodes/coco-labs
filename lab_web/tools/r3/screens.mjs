@@ -37,13 +37,20 @@ try {
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(out, `desktop-${name}.png`), fullPage: true });
     if (name === 'leaderboard') {
-      const boards = await page.$$eval('[data-testid="leaderboard"] h2', (hs) => hs.map((h) => h.textContent));
-      const contacts = await page.$$eval('th', (ths) => ths.filter((t) => /Contacts/.test(t.textContent)).length);
+      // every set in the list of sets, one after the other
+      const sets = await page.$$eval('[data-testid="leaderboard"] nav a', (as) => as.map((a) => a.getAttribute('href')));
+      const boards = [];
+      for (const href of sets) {
+        await page.evaluate((h) => { location.hash = h; }, href);
+        await page.waitForSelector(`[data-testid="board-${href.slice(1)}"]`, { timeout: 30000 });
+        boards.push(await page.$eval('[data-testid="leaderboard"] table', (t, id) => ({ id, touched: /touch/i.test(t.querySelector('thead').textContent) }), href.slice(1)));
+      }
       const tiers = await page.$$('[data-testid="lb-tiers"]');
       const submit = await page.$('[data-testid="lb-submit"]');
-      step('leaderboard: control and localisation boards shown', boards.some((b) => /control/i.test(b)) && boards.some((b) => /locali/i.test(b)), { boards });
-      step('leaderboard: a Contacts column on every control board', contacts >= 1 && contacts === boards.filter((b) => /control/i.test(b)).length, { contacts });
-      step('leaderboard: tiers and the Submit guide present', tiers.length > 0 && !!submit, { tiers: tiers.length });
+      const driving = boards.filter((b) => /control/.test(b.id));
+      step('leaderboard: boards for driving and for knowing where it is', driving.length > 0 && boards.some((b) => /localisation/.test(b.id)), { boards });
+      step('leaderboard: every driving board says how often it touched something', driving.length > 0 && driving.every((b) => b.touched));
+      step('leaderboard: how hard the routes were, and how to add a method', tiers.length > 0 && !!submit, { tiers: tiers.length });
     }
     if (name === 'model-vs-ros2') {
       const pending = await page.$('[data-testid="gap-pending"]');

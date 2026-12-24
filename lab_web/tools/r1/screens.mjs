@@ -24,9 +24,9 @@ const ALL = {
   compare: { query: opt('--compare', '?view=compare'), ready: '[data-testid="compare-workspace"][data-ready="true"]' },
   recordings: { query: '?view=research', ready: '.recording-card' },
   learn: { query: '?view=learn', ready: '[data-testid="course-modules"], [data-testid="learn-page"], [data-testid="compare-workspace"][data-ready="true"]' },
-  workbench: { query: '?view=workbench', ready: '[data-testid="workbench"] .wb-builder' },
-  benchmarks: { query: '?view=workbench&tab=benchmarks', ready: '[data-testid="workbench"] .wb-section' },
-  datasets: { query: '?view=workbench&tab=datasets', ready: '[data-testid="workbench"] .wb-section' },
+  workbench: { query: '?view=workbench&tab=experiments', ready: '[data-testid="workbench"] .wb-builder' },
+  benchmarks: { query: '?view=workbench&tab=benchmarks', ready: '[data-testid="bench-v1"]' },
+  datasets: { query: '?view=workbench&tab=datasets', ready: '[data-testid="workbench"] h2' },
 };
 const names = opt('--surfaces', 'title,compare,recordings,learn').split(',');
 const SURFACES = Object.fromEntries(names.map((n) => { if (!ALL[n]) throw new Error(`no surface ${n}`); return [n, ALL[n]]; }));

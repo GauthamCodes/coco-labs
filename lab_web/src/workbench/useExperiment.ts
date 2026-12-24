@@ -40,7 +40,7 @@ export function useExperiment() {
     const text = JSON.stringify(spec), world = worldId(spec);
     try {
       setBusy('Starting COCO’s model…');
-      const p = await getPool().plan(text, world, runCount(spec));
+      const p = await getPool().plan(text, world, order?.length ?? runCount(spec));
       setRan(text); setPlan(p); setBusy(''); onPlan?.();
       const got: RunRecord[] = [];
       const h = getPool().run(text, world, order ?? [...Array(p.n_runs).keys()], {

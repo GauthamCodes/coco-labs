@@ -254,6 +254,9 @@ tr:has(+ .tl-opened:not([hidden])) > * { border-bottom-color: transparent; }
 .studio-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .studio-upload:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 .st-lines { flex: 1; min-height: 0; }
+.st-paper:has(.cm-focused) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.st-leave { display: none; margin: 0; padding: 6px 14px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: var(--t14); }
+@media (any-pointer: fine) { .st-paper:has(.cm-focused) > .st-leave { display: block; } }
 .st-code > .tl-wrong { margin-top: 14px; }
 .tl-wrong > p { margin: 0; }
 .tl-wrong .tl-plain { min-height: 32px; font-weight: 600; }

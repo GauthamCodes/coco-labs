@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * R2.9: the Studio's timings on a named device -- one run of the A* starter (its validation
- * report's per-call time) and "Benchmark it": the starter against the built-in A* on all of
+ * report's per-call time) and "Test it on all the routes": the starter against the built-in A* on all of
  * arena-nav-50 (every user run twice for the determinism check), in the page's own sandboxes.
  *
  *   node tools/r2/perf_studio.mjs SITE OUT.json --case laptop|phone [--cdp http://127.0.0.1:9222]
@@ -37,22 +37,22 @@ try {
   // one run (the sandbox boots on the first)
   let t0 = Date.now();
   await page.locator('[data-testid=studio-run]').click();
-  // done when the status cell no longer says running (as studio_check.mjs waits)
-  await page.waitForFunction(() => { const e = document.querySelector('[data-testid=studio-status-0]'); return e && e.textContent && !/running/.test(e.textContent); }, null, { timeout: 600000 });
-  report.one_run = { wall_s: (Date.now() - t0) / 1000, status: await page.locator('[data-testid=studio-status-0]').innerText() };
-  await page.getByRole('tab', { name: 'Validation' }).click();
+  // done when the run has its status (as studio_check.mjs waits)
+  await page.waitForFunction(() => { const e = document.querySelector('[data-testid=studio-status-0]'); return e && e.dataset.status !== 'running'; }, null, { timeout: 600000 });
+  report.one_run = { wall_s: (Date.now() - t0) / 1000, status: await page.locator('[data-testid=studio-status-0]').getAttribute('data-status') };
+  await page.locator('[data-testid=studio-validation] > summary').click();
   report.one_run.validation = await page.locator('[data-testid=studio-validation]').innerText();
-  // Benchmark it: the starter against the built-in A* on the whole suite
-  await page.locator('.studio-exp summary', { hasText: 'Benchmark it' }).click();
-  const astar = page.locator('.studio-rivals label', { hasText: /^\s*A\*\s*$/ }).locator('input');
-  if (await astar.count()) await astar.first().check(); else await page.locator('.studio-rivals input').first().check();
+  // Test it on all the routes: the starter against the built-in A* on the whole suite
+  const against = page.getByRole('group', { name: 'Against' });
+  for (const box of await against.locator('input:checked').all()) await box.uncheck();
+  await against.getByLabel('A*', { exact: true }).check();
   report.benchmark = { button: await page.locator('[data-testid=studio-experiment]').innerText() };
   t0 = Date.now();
   await page.locator('[data-testid=studio-experiment]').click();
-  await page.locator('.studio-exp [data-testid=wb-summary]').waitFor({ timeout: 7200000 });
+  await page.locator('[data-testid=studio] [data-testid=wb-summary]').waitFor({ timeout: 7200000 });
   report.benchmark.wall_s = (Date.now() - t0) / 1000;
-  report.benchmark.heading = await page.locator('.studio-exp .wb-results h2').innerText();
-  report.benchmark.summary = await page.locator('.studio-exp [data-testid=wb-summary]').innerText();
+  report.benchmark.heading = await page.locator('[data-testid=studio] .wb-results h2').innerText();
+  report.benchmark.summary = await page.locator('[data-testid=studio] [data-testid=wb-summary]').innerText();
 } catch (e) { report.error = String(e); }
 report.errors = errors;
 report.conditions_end = conditions();

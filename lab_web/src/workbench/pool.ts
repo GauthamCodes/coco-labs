@@ -72,20 +72,23 @@ export class ExperimentPool {
       worker.addEventListener('message', (ev: MessageEvent<FromWorker>) => {
         const m = ev.data;
         if (m.type === 'mark' && m.name === 'model_warm') resolve();
-        else if (m.type === 'mark' && m.name === 'model_warm_failed') reject(new Error('the interpreter could not start'));
+        else if (m.type === 'mark' && m.name === 'model_warm_failed') reject(new Error('COCO’s model did not load. Check your connection, then start again.'));
         else if (m.type === 'experiment_done') { waiting.get(m.id)?.(m); waiting.delete(m.id); }
       });
     });
-    ready.catch(() => {});
+    const slot: Slot = { worker, busy: false, ready, waiting };
+    // a worker that did not start, or that broke, never answers again: the next request gets a new one
+    ready.catch(() => { worker.terminate(); this.slots = this.slots.filter((s) => s !== slot); });
     worker.addEventListener('error', (e) => {
       const err = new Error(e.message || 'a worker stopped');
       failed(err);
+      this.slots = this.slots.filter((s) => s !== slot);
       for (const [id, done] of waiting) done({ type: 'experiment_done', id, error: err.message });
       waiting.clear();
     });
     worker.postMessage({ type: 'warm', pyodideBase: `${this.base}generated/pyodide/`, assetsBase: `${this.base}generated/`,
       seed: 1, planner: 'astar', batchSize: 2048, hashVersion: 3 });
-    return { worker, busy: false, ready, waiting };
+    return slot;
   }
 
   private ensure(n: number): Slot[] {

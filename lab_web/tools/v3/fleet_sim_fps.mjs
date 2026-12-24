@@ -24,7 +24,6 @@ for (const [name, opts, throttle] of [['phone_landscape', nothingPhone1(true), t
   const r = { renderer: null, samples: [] };
   try {
     await p.goto(`${site}?view=workbench&tab=fleet`);
-    await p.getByRole('button', { name: 'Free Drive' }).click({ timeout: 120000 });
     await p.getByTestId('fleet-free-start').waitFor({ timeout: 180000 });
     await p.waitForFunction(() => !document.querySelector('[data-testid=fleet-free-start]')?.disabled, null, { timeout: 180000 });
     if (throttle) await throttlePhone(ctx, p);
@@ -34,7 +33,7 @@ for (const [name, opts, throttle] of [['phone_landscape', nothingPhone1(true), t
     r.renderer = await p.evaluate(() => { const gl = document.querySelector('[data-testid=fleet-sim3d]')?.getContext('webgl2'); const d = gl?.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : null; });
     r.tier = await p.evaluate(() => window.__fleetSim?.tier ?? null);
     for (let k = 0; k < 15; k++) { await p.waitForTimeout(1000); r.samples.push(await p.evaluate(() => Math.round((window.__fleetSim?.fps ?? 0) * 10) / 10)); }
-    r.robots = await p.evaluate(() => (document.querySelector('[data-testid=fleet-free-status]')?.textContent ?? '').match(/robot_\d/g)?.length ?? 0);
+    r.robots = Number(await p.getByTestId('fleet-free-status').getAttribute('data-robots'));
     const s = [...r.samples].sort((a, c) => a - c);
     r.median_fps = s[Math.floor(s.length / 2)]; r.min_fps = s[0];
     await p.screenshot({ path: join(out, `fleet_sim3d_${name}.png`) });

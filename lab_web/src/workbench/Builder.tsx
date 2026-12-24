@@ -8,6 +8,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { FidelityEditor } from './Fidelity';
 import { NumberIn, numbers, Typed } from './Typed';
+import { setName } from './sets';
 import {
   applies, COMMON_PARAMS, defaultSpec, FAMILY_LABEL, label, META, worldId, worldOf,
   type AlgorithmSpec, type ExperimentSpec, type Family, type ParamDef, type Scenarios,
@@ -115,7 +116,7 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
     </>}
     {sc.kind === 'suite' && <label className="cl-field">Set<select value={key(sc.id, sc.version)} onChange={(e) => {
       const set = sets.find((s) => key(s.id, s.version) === e.target.value); if (set) onChange(pick(set));
-    }}>{sets.map((s) => <option key={key(s.id, s.version)} value={key(s.id, s.version)}>{s.title} ({s.n}){s.version === 0 ? ', older' : ''}</option>)}</select></label>}
+    }}>{sets.map((s) => <option key={key(s.id, s.version)} value={key(s.id, s.version)}>{setName(s.id)} ({s.n}){s.version === 0 ? ', older' : ''}</option>)}</select></label>}
     {sc.kind === 'pairs' && <label className="cl-field">One route on each line: start x, y, goal x, y, in metres on the map
       <Typed rows={5} placeholder="-4.5, 0, 6, 2.5" value={sc.pairs} show={(ps) => ps.map((p) => [...p.start, ...p.goal].join(', ')).join('\n')} read={readPairs} onChange={(pairs) => onChange({ kind: 'pairs', pairs })} /></label>}
   </>;

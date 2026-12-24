@@ -12,7 +12,8 @@ the two digests (every run's outcome, hash chain and counts). MODEL evidence: th
     python lab_web/tools/v9/make_answers.py [--workers N] [--only QUESTION ...] [--check | --page]
 
 --check runs them again elsewhere and fails if a digest is not the committed one. --page runs nothing: it only writes
-src/workbench/answers.json, the numbers the list and the first screen of an answer need, from the committed files.
+src/workbench/answers.json, the numbers the list and the first screen of an answer need, from the committed files (and
+from browser_time.json, where tools/v9/answer_times.mjs wrote how long each took in a browser).
 """
 import argparse
 import json
@@ -30,7 +31,7 @@ PAGE = REPO / 'lab_web' / 'src' / 'workbench' / 'answers.json'
 sys.path.insert(0, str(REPO / 'coco_lab'))
 os.environ.setdefault('COCO_WORLDS', str(REPO / 'worlds'))
 
-from coco_lab import experiments as ex  # noqa: E402
+from coco_lab import exp_stats, experiments as ex  # noqa: E402
 
 
 def questions():
@@ -46,6 +47,7 @@ def short(v):
 def page(all_questions):
     """What the list and an answer's first screen show, without fetching every run."""
     out = {}
+    times = json.loads((OUT / 'browser_time.json').read_text())['seconds'] if (OUT / 'browser_time.json').exists() else {}
     for q in all_questions:
         d = OUT / q['id']
         if not (d / 'summary.json').exists():
@@ -63,14 +65,17 @@ def page(all_questions):
             if a is not None and b is not None and abs(a - b) > 1e-9 * max(1, abs(a), abs(b)):   # as exp_stats: rounding is a tie
                 less, more = less + (a < b), more + (a > b)
         test, won = s['paired'][0]['metrics'][m], s['paired'][0]['success']
-        both = [p for p in pairs if p[3] and p[4]]   # routes that both methods finished
+        both = [[two[k]['metrics'][m] for k in ids] for two in by.values() if all(two[k]['success'] for k in ids)]   # routes that both methods finished
+        fair = exp_stats.wilcoxon([a for a, _ in both], [b for _, b in both])
         spec = json.loads((d / 'spec.json').read_text())
         out[q['id']] = {
             'digest': s['digest'], 'runs': s['n_runs'], 'n': len(pairs), 'names': [a['label'] for a in spec['algorithms']],
             'less': less, 'more': more, 'median': [short(g['metrics'][m]['median']) for g in s['groups']],
             'difference': short(test['hodges_lehmann']), 'p': test['p_holm'], 'ok': [g['successes'] for g in s['groups']],
-            'both': {'n': len(both), 'median': [short(statistics.median(p[k] for p in both)) for k in (1, 2)] if both else None},
-            'alone': {'a': won['a_only'], 'b': won['b_only'], 'p': won['p_holm']}, 'pairs': pairs}
+            'total': [short(sum(two[k]['metrics'][m] or 0 for two in by.values())) for k in ids],
+            'both': {'n': len(both), 'median': [short(statistics.median(p[k] for p in both)) for k in (0, 1)] if both else None, 'p': fair['p']},
+            'alone': {'a': won['a_only'], 'b': won['b_only'], 'p': won['p_holm']},
+            **({'browser_s': times[q['id']]['s']} if q['id'] in times else {}), 'pairs': pairs}
     rows = [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False, separators=(", ", ": "))}' for k, v in out.items()]
     PAGE.write_text('{\n' + ',\n'.join(rows) + '\n}\n')
     print(f'{PAGE.relative_to(REPO)}: {len(out)} answers, {PAGE.stat().st_size} bytes')

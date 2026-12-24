@@ -38,7 +38,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 const report = { site, case: which, device: cdp ? 'real phone over CDP' : which === 'phone' ? 'emulated Nothing Phone (1): viewport, touch, 4x CPU throttle on this laptop' : 'laptop',
   gpu: GPU, machine: machine(), conditions: conditions(), when: new Date().toISOString(), spec };
 try {
-  await page.goto(`${site}?view=workbench`);
+  await page.goto(`${site}?view=workbench&tab=experiments`);
   report.renderer = await renderer(page).catch(() => null);
   report.page = await page.evaluate(() => ({ cores: navigator.hardwareConcurrency, memory_gb: navigator.deviceMemory ?? null, ua: navigator.userAgent }));
   await page.locator('.wb-text summary').click();

@@ -23,10 +23,10 @@ interface Gap { about: string; planning: Of; control: Of; localisation?: Of; not
 
 /** Each pair in plain words: what ran in the browser, what ran in ROS 2, and what a reader has to know about the two. */
 const PAIRS: Record<string, [string, string, string?]> = {
-  compute_path_to_pose: ['A*', 'Nav2’s Smac 2D', 'Nav2 refuses a route that starts or ends too close to a shelf.'],
-  'compute_path_to_pose+snapped': ['A*', 'Nav2’s Smac 2D, allowed to move the ends', 'As in COCO Lab: a start or goal too close to a shelf moves to the nearest free place.'],
-  'compute_path_to_pose@NavFn': ['Dijkstra', 'Nav2’s NavFn', 'Nav2 refuses a route that starts or ends too close to a shelf.'],
-  'compute_path_to_pose@NavFn+snapped': ['Dijkstra', 'Nav2’s NavFn, allowed to move the ends', 'As in COCO Lab: a start or goal too close to a shelf moves to the nearest free place.'],
+  compute_path_to_pose: ['A*', 'Nav2’s Smac 2D', 'Nav2 finds no way when the start or the goal is blocked on its own map.'],
+  'compute_path_to_pose+snapped': ['A*', 'Nav2’s Smac 2D, allowed to move the ends', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
+  'compute_path_to_pose@NavFn': ['Dijkstra', 'Nav2’s NavFn', 'Nav2 finds no way when the start or the goal is blocked on its own map.'],
+  'compute_path_to_pose@NavFn+snapped': ['Dijkstra', 'Nav2’s NavFn, allowed to move the ends', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
   'compute_path_to_pose@SmacHybrid+snapped': ['A*', 'Nav2’s Smac Hybrid-A*', 'COCO Lab has no Hybrid-A* of its own, so this one is only for reference.'],
   user_compute_path_to_pose: ['The A* starter', 'the same file as a ROS 2 node'],
   dwb: ['DWA', 'Nav2’s DWB'], rpp: ['Regulated Pure Pursuit', 'Nav2’s Regulated Pure Pursuit'], mppi: ['MPPI', 'Nav2’s MPPI'],

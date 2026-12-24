@@ -28,7 +28,7 @@ const pval = (p: number | null | undefined) => (p === null || p === undefined ? 
 const words = (status: string) => status.replaceAll('_', ' ');
 
 /** `inside`: under a heading that already says what these runs are (an answer's last fold). */
-export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
+export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref?: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
   const family = spec.family;
   const metrics = META.metrics[family];
   const algos = (plan.spec.algorithms as { id: string; label: string }[]);
@@ -136,7 +136,8 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
             <td>{r.index}</td>{sweepNames.map((n) => <td key={n}>{String(r.sweep[n])}</td>)}<td>{byId.get(r.algorithm)?.label ?? r.algorithm}</td><td>{r.scenario}</td>
             <td>{r.success ? words(r.status) : <b>{words(r.status)}</b>}{r.error ? ` (${r.error})` : ''}</td>
             {shownMetrics.slice(0, 6).map((x) => <td key={x.id}>{typeof r.metrics[x.id] === 'boolean' ? (r.metrics[x.id] ? 'yes' : 'no') : fmt(r.metrics[x.id] as number | null)}</td>)}
-            <td><a href={compareHref(r)}>{r.success || r.fail_tick === null ? 'Replay' : `Replay from ${(r.fail_tick * 0.1).toFixed(1)} s`}</a>{!r.success && diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}</td></tr>)}</tbody></table></div>
+            <td>{compareHref ? <a href={compareHref(r)}>{r.success || r.fail_tick === null ? 'Replay' : `Replay from ${(r.fail_tick * 0.1).toFixed(1)} s`}</a>
+              : onPick && <button type="button" className="tl-plain" onClick={() => onPick(r)}>Watch it</button>}{!r.success && diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}</td></tr>)}</tbody></table></div>
         {rows.length > PAGE && <div className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" disabled={page === 0} onClick={() => setPage((x) => x - 1)}>Previous</button><span>Page {page + 1} of {Math.ceil(rows.length / PAGE)}</span><button type="button" className="cl-btn cl-btn--line" disabled={(page + 1) * PAGE >= rows.length} onClick={() => setPage((x) => x + 1)}>Next</button></div>}
       </div></details>
     </>}

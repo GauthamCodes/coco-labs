@@ -51,7 +51,7 @@ try {
   evidence.steps.templates = [];
   for (const name of ['Corridor', 'Warehouse aisle', 'Maze']) {
     await mobile.getByRole('button', { name, exact: true }).click();
-    await mobile.getByTestId('r5-check').filter({ hasText: /every goal is reachable/ }).waitFor({ timeout: 120000 });
+    await mobile.locator('[data-testid=r5-check][data-ok=true]').waitFor({ timeout: 120000 });
     const title = await mobile.getByTestId('r5-title').inputValue();
     assert.equal(title, name);
     evidence.steps.templates.push({ name, checked: true });

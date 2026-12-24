@@ -243,9 +243,10 @@ export default function StudioTab() {
 
   const runOne = async () => {
     if (!family || !suite) return;
-    setExp(null); setPanes([]); setTurn((t) => t + 1);
+    // the big test's results stay while they are still about this code and these routes
+    setExp((x) => (x?.source === code && x.spec.scenarios.kind === 'suite' && x.spec.scenarios.id === suiteId ? x : null)); setPanes([]); setTurn((t) => t + 1);
     const top = view.current?.getBoundingClientRect().top ?? 0;
-    if (top > window.innerHeight * .6) view.current?.scrollIntoView({ block: 'start' });
+    if (top > window.innerHeight * .6 || top < 0) view.current?.scrollIntoView({ block: 'start' });
     try {
       if (!(await check(family))) return;
       setBusy('Running it…');
@@ -258,6 +259,11 @@ export default function StudioTab() {
     } catch (e) { setGuard([{ line: 0, message: String((e as Error).message) }]); }
     setBusy('');
   };
+
+  /** One route of the big test, on the floor above; for a row of another method, that method beside the reader's. */
+  const [picked, setPicked] = useState(0);
+  const pick = (r: RunRecord) => { setIndex(r.scenario_index); setRival(r.algorithm === 'yours' ? '' : r.name); setPicked((n) => n + 1); };
+  useEffect(() => { if (picked) void runOne(); }, [picked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runExperiment = async () => {
     if (blocked || !family || !suite) return;
@@ -365,7 +371,7 @@ export default function StudioTab() {
         {(family ? META.algorithms[family] : []).map((a) => <option key={a} value={a}>{algoLabel(a)}</option>)}</select></label>
     </form>
     {!blocked && <div className="tl-run st-run">
-      <p className="tl-run-says">{busy || (main ? says(main) : 'Not run yet.')}</p>
+      <p className="tl-run-says">{busy || (main ? says(main) : !guard.length ? 'Not run yet.' : guard[0].line ? `Nothing ran. Look at line ${guard[0].line}.` : 'Nothing ran.')}</p>
       <button className="cl-btn" form="st-form" disabled={!ready} data-testid="studio-run">{busy ? 'Running…' : rival ? 'Run both' : 'Run it'}</button>
     </div>}
     </div>
@@ -379,6 +385,7 @@ export default function StudioTab() {
           <button type="button" className="tl-plain" onClick={download}>Download</button>
         </div>
         <div className="st-lines" ref={host} data-testid="studio-editor" />
+        <p className="st-leave" id="code-leave">Tab moves a line in. To leave the code, press Esc and then Tab.</p>
       </div>
       <p className="st-asked" data-testid="studio-kind" data-kind={kind ?? undefined}>{kind ? <><code>{ASKED[kind][0]}</code> {ASKED[kind][1]}</> : <>Write one function: <code>plan()</code>, <code>control()</code> or <code>localise()</code>.</>} <a href={API_DOC} target="_blank" rel="noreferrer">Everything it can use</a></p>
       <p className="st-more">
@@ -415,7 +422,7 @@ export default function StudioTab() {
         {exp?.progress && <><span role="status">{[`${exp.progress.done} of ${exp.progress.total} done`, exp.progress.failed && `${exp.progress.failed} stopped`, timeLeft(exp.progress.etaMs)].filter(Boolean).join(', ')}</span><button type="button" className="tl-plain" onClick={() => pool.current?.cancel()}>Stop</button></>}
       </div>
       {exp?.progress && <div className="rs-bar" aria-hidden="true"><span style={{ width: `${100 * exp.progress.done / Math.max(1, exp.progress.total)}%` }} /></div>}
-      {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} compareHref={() => '#'}
+      {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} onPick={busy ? undefined : pick}
         diagnose={exp.summary ? (run) => explainInSandbox(exp.spec, exp.source, run) : undefined} />}
     </section>
     {stack && <BrowserVsRos s={stack} />}
