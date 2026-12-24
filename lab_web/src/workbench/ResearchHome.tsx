@@ -30,6 +30,8 @@ export function ResearchHome() {
         <h1>Eight questions, answered by trying</h1>
         <p>COCO is a simulated warehouse robot. For each question its browser model did the same jobs with two methods, 30 to 100 times.</p>
         <p>The bars count those runs: dark where the first method did better, grey where the second did, pale where it made no difference.</p>
+        <p className="rs-own"><a className="cl-link" href={`${BASE}?view=workbench&tab=experiments`} data-testid="rs-own-experiment">Set up your own experiment</a>
+          <a className="cl-link" href={`${BASE}?view=workbench&tab=studio`} data-testid="rs-own-method">Test your own method</a></p>
       </div>
       <TwoPictures id="depot-search" href={questionHref('depot-search')} link="Is that always so?" brief />
     </header>
@@ -42,11 +44,6 @@ export function ResearchHome() {
         </a></li>;
       })}</ul>
     </section>)}
-    <section className="rs-group rs-own" aria-labelledby="rs-own">
-      <h2 id="rs-own">Another question?</h2>
-      <div><p>Choose a floor, the methods and the routes. Your browser runs them all and works out the answer.</p>
-        <a className="cl-btn cl-btn--line" href={`${BASE}?view=workbench&tab=experiments`} data-testid="wb-tab-experiments">Set up an experiment</a></div>
-    </section>
     <ToolIndex />
   </main>;
 }

@@ -11,7 +11,7 @@ import { REPO_BLOB_URL } from '../../site.config';
 import { fmt } from './charts';
 import { experimentLink } from './links';
 import { KIND, SETS, setInfo, SetMap, SetPages, setName, useChoice, useJson, type Choices } from './sets';
-import { defaultSpec, FAMILY_LABEL, KEY_METRICS, label, measure, META, SUCCESS_MEANS, unitOf, type ExperimentSpec, type Family } from './spec';
+import { defaultSpec, FAMILY_LABEL, KEY_METRICS, label, measure, MEASURED, META, SUCCESS_MEANS, unitOf, type ExperimentSpec, type Family } from './spec';
 
 const BASE = import.meta.env.BASE_URL;
 const GEN = `${BASE}generated/r1/`;
@@ -79,7 +79,7 @@ export function BenchmarksTab() {
   const info = setInfo(at)!, suite = useJson<Suite>(`r1/benchmarks/${at}.v1.json`);
   const s = suite && suite !== 'lost' ? suite : null, families = info.families, site = new URL(BASE, window.location.href).href;
   const mine = families.find((f) => f === 'planning' || f === 'control' || f === 'localisation');
-  const spec: ExperimentSpec | null = mine && info.world ? { ...defaultSpec(mine), title: setName(at), world: info.world, scenarios: { kind: 'suite', id: at, version: 1 } } : null;
+  const spec: ExperimentSpec | null = mine && info.world ? { ...defaultSpec(mine), title: `${setName(at)}: ${MEASURED[mine]}`, world: info.world, scenarios: { kind: 'suite', id: at, version: 1 } } : null;
   const boards = families.filter((f) => f !== 'multirobot' && f !== 'fulltask');
   return <SetPages groups={SET_GROUPS} at={at} what="Sets of routes">
     <section data-testid={`suite-${at}`} aria-labelledby="set-name">

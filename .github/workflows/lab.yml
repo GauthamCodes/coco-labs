@@ -27,23 +27,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  coco-lab-venv:
-    name: coco_lab in a plain venv (no ROS)
+  # The suite took 46 to 86 minutes in one job and was close to its limit (run 51570953395, 2026-12-24: 1517 passed in 85:41),
+  # so it runs in three parts. `rest` is every file the other two do not name: a new file is never left out.
+  coco-lab-parts:
+    name: coco_lab in a plain venv, ${{ matrix.part }}
     runs-on: ubuntu-24.04
-    # Slowest GREEN run of this job, measured 2026-10-02 over every
-    # successful run on coco-labs and coco-robot-jazzy-2.0: 1.4 min
-    # (median 1.1-1.2). The limit is generous so a slow mirror is not
-    # killed, and finite so a hang is: two runs on 2026-10-01 sat in
-    # 'Setup ROS 2 Jazzy' for ~2 h until cancelled by hand.
-    # G1 (2026-10-22): the game replays made the green run 16 min (run
-    # 39635640420); G1.12's rounds tests were cut off at 20, so 30.
-    # G2.9 (2026-10-28): Fetch Rush rules 4 and 5 (full-shift reference bots,
-    # ~30-40 s each; ~830 s of the suite's 1526 s on the laptop) made the green
-    # run 26-28 min (runs 40570746811, 40535829211) and cut it off at 30
-    # (run 40706374455), so 60. R3 (2026-11-09): COCO-Bench v1's suite and
-    # experiment tests made it 1317 passed in 59:38 and the 60-minute limit
-    # cancelled it as it finished (run 42546497882), so 90.
-    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rounds, course, rest]
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -62,23 +55,51 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install setuptools==84.0.0 "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
       - name: Test (the three ament linters need ament; the colcon route runs them)
         working-directory: coco_lab
+        env:
+          PART: ${{ matrix.part }}
         run: |
+          rounds=(test/test_fetch_*.py)
+          course=(test/test_course.py test/test_depot.py test/test_exp*.py test/test_bench_v1.py)
+          mapfile -t rest < <(comm -23 <(printf '%s\n' test/test_*.py | sort) \
+            <(printf '%s\n' "${rounds[@]}" "${course[@]}" test/test_copyright.py test/test_flake8.py test/test_pep257.py | sort))
+          case "$PART" in rounds) files=("${rounds[@]}");; course) files=("${course[@]}");; *) files=("${rest[@]}");; esac
           # G1.11 (Gautham, 2026-10-21): tests marked gz need the gz CLI, which this job does
           # not have; they run on the laptop. Deselected, so the no-skip guard below holds.
-          "$RUNNER_TEMP/venv/bin/python" -P -m pytest -q -p no:cacheprovider -m "not gz" \
-            --ignore=test/test_copyright.py --ignore=test/test_flake8.py --ignore=test/test_pep257.py \
-            --junitxml="$RUNNER_TEMP/coco_lab.xml"
+          "$RUNNER_TEMP/venv/bin/python" -P -m pytest -q -p no:cacheprovider -m "not gz" --durations=8 \
+            --junitxml="$RUNNER_TEMP/coco_lab_$PART.xml" "${files[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coco-lab-${{ matrix.part }}
+          path: ${{ runner.temp }}/coco_lab_${{ matrix.part }}.xml
+          if-no-files-found: error
+
+  coco-lab-venv:
+    name: coco_lab in a plain venv (no ROS)
+    needs: [coco-lab-parts]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: coco-lab-*
+          path: parts
+          merge-multiple: true
       - name: Fail if tests vanished or were skipped
         run: |
-          python - "$RUNNER_TEMP/coco_lab.xml" <<'PY'
+          python3 - parts/*.xml <<'PY'
           import sys, xml.etree.ElementTree as ET
-          r = ET.parse(sys.argv[1]).getroot()
-          s = r if r.tag == 'testsuite' else next(r.iter('testsuite'))
-          total, skipped = int(s.get('tests')), int(s.get('skipped', 0))
-          bad = int(s.get('failures', 0)) + int(s.get('errors', 0))
+          total = skipped = bad = 0
+          for path in sys.argv[1:]:
+              r = ET.parse(path).getroot()
+              s = r if r.tag == 'testsuite' else next(r.iter('testsuite'))
+              n = int(s.get('tests'))
+              print(f'{path}: {n}')
+              total += n
+              skipped += int(s.get('skipped', 0))
+              bad += int(s.get('failures', 0)) + int(s.get('errors', 0))
           print(f'coco_lab: {total} collected, {skipped} skipped, {bad} failed/errored')
-          # 333 = the pip-route count measured at 1D-0 (docs/SESSION_LOG.md)
-          sys.exit(1 if total < 333 or skipped or bad else 0)
+          # 1517 = what the one job ran before it was split (run 51570953395)
+          sys.exit(1 if len(sys.argv) != 4 or total < 1517 or skipped or bad else 0)
           PY
 
   lab-web:

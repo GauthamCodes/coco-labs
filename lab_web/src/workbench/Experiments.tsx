@@ -12,10 +12,10 @@ import { Builder } from './Builder';
 import { compareHrefFor } from './compare_link';
 import { downloadExport } from './exports';
 import { experimentLink, readExperimentLink } from './links';
-import { QUESTIONS } from './questions';
+import { ownSpec, QUESTIONS } from './questions';
 import { Results } from './Results';
 import { setName } from './sets';
-import { defaultSpec, heavy, META, planningPreset, runCount, worldId, type ExperimentSpec, type PlanningPreset } from './spec';
+import { defaultSpec, heavy, MEASURED, META, planningPreset, runCount, worldId, type ExperimentSpec, type PlanningPreset } from './spec';
 import { timeLeft } from './pool';
 import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
 
@@ -29,7 +29,7 @@ const some = (n: number, one: string) => `${Number.isFinite(n) ? n : 0} ${one}${
 /** `&set=<id>&for=<family>`: a fixed set of routes to start from (the Benchmarks page's link), ready but not running. */
 function specOnSet(q: URLSearchParams): ExperimentSpec | null {
   const s = META.suitesV1.find((x) => x.id === q.get('set')), family = s?.families.find((f) => f === q.get('for'));
-  return s && family ? { ...defaultSpec(family), title: setName(s.id), world: s.world, scenarios: { kind: 'suite', id: s.id, version: s.version } } : null;
+  return s && family ? { ...defaultSpec(family), title: `${setName(s.id)}: ${MEASURED[family]}`, world: s.world, scenarios: { kind: 'suite', id: s.id, version: s.version } } : null;
 }
 
 export function Experiments() {
@@ -38,7 +38,7 @@ export function Experiments() {
   const onSet = useMemo(() => specOnSet(new URLSearchParams(window.location.search)), []);
   /** What the form was filled from: a preset, a question, the link, or nothing any more once it was changed. */
   const [from, setFrom] = useState(() => (opened.link ? 'link' : asked?.id ?? (onSet ? '' : 'quick')));
-  const [spec, setSpec] = useState<ExperimentSpec>(() => opened.link?.spec ?? asked?.spec ?? onSet ?? planningPreset('quick'));
+  const [spec, setSpec] = useState<ExperimentSpec>(() => opened.link?.spec ?? (asked && ownSpec(asked)) ?? onSet ?? planningPreset('quick'));
   const [check, setCheck] = useState<Check | null>(null);
   const [copied, setCopied] = useState<{ link: string; ok: boolean } | null>(null);
   const x = useExperiment();
@@ -89,7 +89,7 @@ export function Experiments() {
     <Builder spec={spec} onSpec={(next) => change(next)} onRun={() => void run()}
       start={<label className="cl-field">Start from<select value={from} onChange={(e) => {
         const id = e.target.value, q = QUESTIONS.find((z) => z.id === id);
-        change(q ? q.spec : planningPreset(id as PlanningPreset), id);
+        change(q ? ownSpec(q) : planningPreset(id as PlanningPreset), id);
       }}>
         {from === '' && <option value="">Your own</option>}{from === 'link' && <option value="link">The one in the link</option>}
         <option value="quick">A quick one, 20 runs</option><option value="thorough">A thorough one, 100 runs</option>

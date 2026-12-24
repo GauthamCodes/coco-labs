@@ -7,6 +7,7 @@ export interface Tool { id: Tab; label: string; href: string; says: string; star
 
 export const TOOLS: { title: string; tools: Tool[] }[] = [
   { title: 'Try things out', tools: [
+    { id: 'experiments', label: 'Set up an experiment', href: '?view=workbench&tab=experiments', says: 'Choose the methods and the routes. Your browser runs them all and says who did better, and how sure that is.' },
     { id: 'compare', label: 'Compare', href: '?view=compare', says: 'Watch up to four methods work on the same route, side by side.' },
     { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.' },
     { id: 'editor', label: 'Draw a world', href: '?view=workbench&tab=editor', says: 'Put walls and shelves on a floor of your own, then plan or drive on it.', start: 'Pick a part, then draw it on the floor.' },
@@ -20,5 +21,4 @@ export const TOOLS: { title: string; tools: Tool[] }[] = [
     { id: 'datasets', label: 'Datasets', href: '?view=workbench&tab=datasets', says: 'The results and the recordings as files you can download.' },
   ] },
 ];
-const EXPERIMENTS: Tool = { id: 'experiments', label: 'Set up an experiment', href: '?view=workbench&tab=experiments', says: 'Choose the methods and the routes. Your browser runs them all and says who did better, and how sure that is.' };
-export const TABS: Tool[] = [EXPERIMENTS, ...TOOLS.flatMap((g) => g.tools)];
+export const TABS: Tool[] = TOOLS.flatMap((g) => g.tools);
