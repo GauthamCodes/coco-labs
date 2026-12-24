@@ -19,7 +19,7 @@ sys.path[:0] = [str(WEB / 'src/lesson')]
 sys.dont_write_bytecode = True
 import model  # noqa: E402
 
-SPECS = {world: json.loads((WEB / f'public/generated/arena/{world}.json').read_text()) for world in ('coco_depot_v1', 'coco_arena_v1')}
+SPECS = {world: json.loads((WEB.parent / f'worlds/{world}.json').read_text()) for world in ('coco_depot_v1', 'coco_arena_v1')}
 
 
 def DATA(name):
@@ -104,7 +104,7 @@ def test_the_search_by_hand_is_cocos_own_search():
 
 def test_the_mud_is_the_old_puzzles_and_costs_what_it_did():
     source = page('Mud')
-    levels = {lv['id']: lv for lv in json.loads((WEB / 'public/generated/play/levels.json').read_text())['challenges']['beat-the-planner']['levels']}
+    levels = {lv['id']: lv for lv in json.loads((WEB / 'play/levels.json').read_text())['challenges']['beat-the-planner']['levels']}
     assert set(levels) == set(model.MUD)
     for name, rows in model.MUD.items():
         assert list(rows) == levels[name]['grid']
