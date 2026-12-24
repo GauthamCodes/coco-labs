@@ -138,7 +138,7 @@ function floorFor(size: number): { group: THREE.Group; square: number } {
   const lines = new THREE.BufferGeometry();
   lines.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   lines.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
-  const grid = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0xb4c0c7, vertexColors: true, transparent: true, depthWrite: false }));
+  const grid = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0x9dabb4, vertexColors: true, transparent: true, depthWrite: false }));
   grid.renderOrder = -1;
   group.add(floor, grid);
   return { group, square };

@@ -1,6 +1,6 @@
 {
  "what": "tools/v9/look.mjs --axe on the built site: what it measured on each state, and axe (WCAG 2.0 to 2.2, A and AA, best practice). undecided: left to a person, all checked by hand",
- "taken_utc": "2026-12-23T23:27:03.854Z",
+ "taken_utc": "2026-12-23T23:53:14.197Z",
  "phone": "emulated Nothing Phone (1)",
  "states": {
   "drive": {
@@ -13,7 +13,7 @@
      40
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Drive in the Depot"
@@ -28,7 +28,7 @@
      28
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Drive in the Depot"
@@ -43,7 +43,7 @@
      28
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Drive in the Depot"
@@ -51,24 +51,6 @@
    }
   },
   "home": {
-   "desktop": {
-    "findings": [],
-    "axe_rules_passed": 50,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)",
-     "video-caption (critical)"
-    ],
-    "h1": [
-     40
-    ],
-    "labels": [
-     "MODEL \u00b7 kinematic"
-    ],
-    "main_actions": [
-     "Drive COCO"
-    ]
-   },
    "portrait": {
     "findings": [],
     "axe_rules_passed": 50,
@@ -81,7 +63,25 @@
      28
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   },
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
     ],
     "main_actions": [
      "Drive COCO"
@@ -99,7 +99,7 @@
      28
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Drive COCO"
@@ -107,24 +107,6 @@
    }
   },
   "home-label": {
-   "desktop": {
-    "findings": [],
-    "axe_rules_passed": 50,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)",
-     "video-caption (critical)"
-    ],
-    "h1": [
-     40
-    ],
-    "labels": [
-     "MODEL \u00b7 kinematic"
-    ],
-    "main_actions": [
-     "Drive COCO"
-    ]
-   },
    "portrait": {
     "findings": [],
     "axe_rules_passed": 50,
@@ -137,7 +119,25 @@
      28
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   },
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
     ],
     "main_actions": [
      "Drive COCO"
@@ -155,52 +155,11 @@
      28
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Drive COCO"
     ]
-   }
-  },
-  "lesson": {
-   "desktop": {
-    "findings": [],
-    "axe_rules_passed": 41,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     40
-    ],
-    "labels": [
-     "MODEL \u00b7 kinematic"
-    ],
-    "main_actions": []
-   },
-   "landscape": {
-    "findings": [],
-    "axe_rules_passed": 39,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     28
-    ],
-    "labels": [
-     "MODEL \u00b7 kinematic"
-    ],
-    "main_actions": []
-   },
-   "portrait": {
-    "findings": [],
-    "axe_rules_passed": 39,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     28
-    ],
-    "labels": [
-     "MODEL \u00b7 kinematic"
-    ],
-    "main_actions": []
    }
   },
   "home-clips": {
@@ -260,11 +219,52 @@
      28
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Drive COCO"
     ]
+   }
+  },
+  "lesson": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 41,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 39,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 39,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
    }
   },
   "home-race": {
@@ -323,7 +323,7 @@
      40
     ],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Watch both"
@@ -587,7 +587,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -600,7 +600,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -613,7 +613,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    }
@@ -628,7 +628,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -641,7 +641,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -654,7 +654,48 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  },
+  "game-sensors": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
     ],
     "main_actions": []
    }
@@ -669,7 +710,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -682,7 +723,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -695,7 +736,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    }
@@ -710,10 +751,10 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
-     "Close"
+     "Keep driving"
     ]
    },
    "landscape": {
@@ -725,10 +766,10 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
-     "Close"
+     "Keep driving"
     ]
    },
    "portrait": {
@@ -740,10 +781,10 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
-     "Close"
+     "Keep driving"
     ]
    }
   },
@@ -757,7 +798,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Start it on GitHub"
@@ -772,7 +813,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Start it on GitHub"
@@ -787,7 +828,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": [
      "Start it on GitHub"
@@ -804,7 +845,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -817,7 +858,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -830,7 +871,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    }
@@ -845,7 +886,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -858,7 +899,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    },
@@ -871,7 +912,7 @@
     ],
     "h1": [],
     "labels": [
-     "MODEL \u00b7 kinematic"
+     "Browser model"
     ],
     "main_actions": []
    }

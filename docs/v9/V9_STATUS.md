@@ -87,7 +87,7 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 | Driving for a minute | median 60 pictures a second on both graphics chips, lowest second 58 | [`data/frame_rate.json`](data/frame_rate.json) |
 | An experiment of 400 runs | 49.4 s, the same digest as in November (54.3 s) | [`data/speed/`](data/speed/) |
 | Testing one's own algorithm on 50 routes | in turn: old 36 and 40 s, new 39 and 39 s; one run 5.7 to 5.9 s in both | same |
-| Look check with axe (WCAG 2.2 A, AA) | LOOK_COUNT | [`data/v93/look.json`](data/v93/look.json) |
+| Look check with axe (WCAG 2.2 A, AA) | 102 states of these three pages at the three sizes: nothing overlaps, touches or is cut off, 0 faults. Text over the 3D view has 4.7:1 or more | [`data/v93/look.json`](data/v93/look.json) |
 | Drive on the real ROS 2 stack | STOP is on 0.1 to 0.2 s after it is pressed; COCO rolls on 5 to 9 cm, then stands still. Nav2 reached all four goals | [`data/live/`](data/live/) |
 
 ## Older faults found and fixed on the way
