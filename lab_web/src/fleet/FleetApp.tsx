@@ -140,8 +140,8 @@ function Maps({ floor, sides, waiting, says }: { floor: Floor | null; sides: { t
     void document.fonts?.load('600 15px Barlow').then(() => latest.current(turn.current));
     return () => size.disconnect();
   }, []);
-  // each new run starts from the beginning, on both sides
-  useEffect(() => { turn.current = 0; if (last > 0 && !reducedMotion()) setPlaying(true); else setPlaying(false); }, [last, ...replays]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // each new run starts from the beginning, on both sides; with reduced motion it shows how it ended
+  useEffect(() => { const quiet = reducedMotion(); latest.current(quiet ? last : 0); setPlaying(last > 0 && !quiet); }, [last, ...replays]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!playing) return;
     let raf = 0, before = 0;
@@ -155,16 +155,16 @@ function Maps({ floor, sides, waiting, says }: { floor: Floor | null; sides: { t
     return () => cancelAnimationFrame(raf);
   }, [playing, last, dt]);
   return <div className="fl cl-live">
-    <div className="fl-maps">{sides.map((s, i) => <section key={i} className="fleet-pane" aria-label={s.title}>
-      <h2>{s.title}</h2>
-      <p>{s.replay ? outcomeText(s.replay.record.status, s.replay.record.metrics) : ' '}</p>
-      <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={`${s.title}: the Depot from above, with every COCO and its route`} />
-    </section>)}</div>
     <div className="race-bar fleet-scrub">
       <button type="button" className="cl-btn cl-btn--line" disabled={!last} onClick={() => { if (!playing && ended) turn.current = 0; setPlaying(!playing); }}>{playing ? 'Pause' : ended ? 'Play again' : 'Play'}</button>
       <input ref={slider} type="range" min={0} max={Math.max(1, last)} step={1} defaultValue={0} disabled={!last} aria-label="Time in the drive" onChange={(e) => { setPlaying(false); show(Number(e.target.value)); }} />
       <p ref={clock} className="fl-clock">0 s</p>
     </div>
+    <div className="fl-maps">{sides.map((s, i) => <section key={i} className="fleet-pane" aria-label={s.title}>
+      <h2>{s.title}</h2>
+      <p>{s.replay ? outcomeText(s.replay.record.status, s.replay.record.metrics) : ' '}</p>
+      <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={`${s.title}: the Depot from above, with every COCO and its route`} />
+    </section>)}</div>
     <p className="fl-says" role="status">{says}</p>
   </div>;
 }
@@ -212,10 +212,10 @@ function Compare({ pool, floor, rounds, round, pick, start, onBusy }: { pool: As
   };
   return <section aria-label="Compare two ways to plan">
     <form className="fl-form" onSubmit={(e) => { e.preventDefault(); void runBoth(); }}>
-      <label className="cl-field">Round<select value={round} disabled={!rounds.length || !!busy} onChange={(e) => { clear(); pick(Number(e.target.value)); }}>
+      <label className="cl-field">Situation<select value={round} disabled={!rounds.length || !!busy} onChange={(e) => { clear(); pick(Number(e.target.value)); }}>
         {ROUND_KINDS.map(([mode, name]) => <optgroup key={mode} label={name}>{rounds.map((r, i) => (r.features?.mode === mode ? <option key={r.id} value={i}>{r.robots.length} COCOs, round {i + 1}</option> : null))}</optgroup>)}</select>
         <small>{ROUND_KINDS.find(([m]) => m === rounds[round]?.features?.mode)?.[1] ?? ' '}</small></label>
-      {[0, 1].map((k) => <label key={k} className="cl-field">{k ? 'Against' : 'First'}<select value={algos[k]} disabled={!!busy} onChange={(e) => { clear(); setAlgos((a) => (k ? [a[0], e.target.value as FleetAlgorithm] : [e.target.value as FleetAlgorithm, a[1]])); }}>
+      {[0, 1].map((k) => <label key={k} className="cl-field">{k ? 'Another way' : 'One way to plan'}<select value={algos[k]} disabled={!!busy} onChange={(e) => { clear(); setAlgos((a) => (k ? [a[0], e.target.value as FleetAlgorithm] : [e.target.value as FleetAlgorithm, a[1]])); }}>
         {FLEET_ALGORITHMS.map((a) => <option key={a} value={a}>{FLEET_LABEL[a]}</option>)}</select><small>{FLEET_SAYS[algos[k]]}</small></label>)}
       <button className="cl-btn" data-testid="fleet-run" disabled={!floor || !rounds.length || !!busy}>{busy ? 'Running…' : 'Run both'}</button>
     </form>

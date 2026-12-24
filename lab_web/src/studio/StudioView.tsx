@@ -118,8 +118,11 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   }
   if (run && over) line(run.pathCells.map(([r, c]) => [ox + (c + .5) * res, oy + (m.height - 1 - r + .5) * res]), pal.path, 3);
   const e = run ?? ends;
-  if (e?.goal?.length) { g.strokeStyle = pal.ends; g.lineWidth = 2; g.strokeRect(X(e.goal[0]) - 6, Y(e.goal[1]) - 6, 12, 12); }
-  if (e?.start?.length) ring(e.start[0], e.start[1], 6, pal.ends, 2);
+  // a dot is where COCO starts, a ring where it has to go; their names stand beside them, on the side with more room
+  const named = (x: number, y: number, text: string) => { const left = X(x) > W * .7; g.font = '600 14px Barlow, Arial, sans-serif'; g.textAlign = left ? 'right' : 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = pal.free; g.fillStyle = pal.ends; g.lineJoin = 'round';
+    const at = X(x) + (left ? -12 : 12); g.strokeText(text, at, Y(y)); g.fillText(text, at, Y(y)); };
+  if (e?.goal?.length) { ring(e.goal[0], e.goal[1], 6, pal.ends, 2.5); named(e.goal[0], e.goal[1], 'Goal'); }
+  if (e?.start?.length) { g.fillStyle = pal.ends; g.beginPath(); g.arc(X(e.start[0]), Y(e.start[1]), 5, 0, 2 * Math.PI); g.fill(); named(e.start[0], e.start[1], 'Start'); }
   if (!run || planning || !run.frames.length) return;
   const i = frameAt(run.frames, at), f = run.frames[i];
   let way: number[][] | null = null;
@@ -181,8 +184,9 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says }: { map
     if (canvases.current[0]) size.observe(canvases.current[0]);
     return () => size.disconnect();
   }, []);
-  // a new run from its start; two of them once more together, when both are there
-  useEffect(() => { at.current = 0; setPlaying(!!runs[0] && !still()); }, [turn, panes.length > 1 && done]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // a new run from its start, as soon as there is one to show; two of them once more together, when both are there.
+  // (With reduced motion nothing plays by itself: the effect above has shown how it ended.)
+  useEffect(() => { if (!still()) at.current = 0; setPlaying(!!runs[0] && !still()); }, [turn, !!runs[0], panes.length > 1 && done]);   // eslint-disable-line react-hooks/exhaustive-deps
   const end = useRef({ last, done });
   end.current = { last, done };
   useEffect(() => {
@@ -199,16 +203,16 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says }: { map
     return () => cancelAnimationFrame(raf);
   }, [playing, planning, fast]);
   return <div className="fl st-view cl-live" data-look={look}>
-    <div className="fl-maps">{panes.map((p, i) => <section key={i} aria-label={p.title}>
-      <h2>{p.title}</h2>
-      <p data-testid={`studio-says-${i}`}>{p.says}</p>
-      <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={p.run ? `${p.run.label}: the run on the floor` : 'The floor from above, with the start as a circle and the goal as a square'} />
-    </section>)}</div>
     <div className="race-bar">
       <button type="button" className="cl-btn cl-btn--line" disabled={!last} onClick={() => { if (!playing && over) show(0); setPlaying(!playing); }}>{playing ? 'Pause' : over ? 'Play again' : 'Play'}</button>
       <input ref={slider} type="range" min={0} max={Math.max(1, last)} step={1} defaultValue={0} disabled={!last} aria-label={planning ? 'How far the search is' : 'Time in the drive'} onChange={(e) => { setPlaying(false); show(Number(e.target.value)); }} />
       <p ref={clock} className="fl-clock" />
     </div>
+    <div className="fl-maps">{panes.map((p, i) => <section key={i} aria-label={p.title}>
+      <h2>{p.title}</h2>
+      <p data-testid={`studio-says-${i}`}>{p.says}</p>
+      <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={p.run ? `${p.run.label}: the run on the floor` : 'The floor from above, with the start as a dot and the goal as a ring'} />
+    </section>)}</div>
     <div className="st-under">
       <ul className="race-key">{key(panes, pal).map(([shape, colour, words]) => <li key={words}><i data-shape={shape} style={{ color: colour }} />{words}</li>)}</ul>
       <p className="st-toggles">

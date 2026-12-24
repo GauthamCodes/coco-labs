@@ -216,7 +216,7 @@ group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
   const list = join(REPO, 'docs/v9/MEDIA.json');
   it('names every shipped file, with its hash, its class and how it was made', () => {
     const media = JSON.parse(readFileSync(list, 'utf-8')) as { files: { path: string; shows: string; made_with: string; sources: string[]; evidence: string; licence: string; sha256: string }[] };
-    const shipped = ['home', 'drive', 'learn', 'guide/codespace'].flatMap((d) => readdirSync(join(REPO, 'lab_web/public', d)).map((f) => `lab_web/public/${d}/${f}`)).sort();
+    const shipped = ['home', 'drive', 'learn', 'guide/codespace', 'research'].flatMap((d) => readdirSync(join(REPO, 'lab_web/public', d)).map((f) => `lab_web/public/${d}/${f}`)).sort();
     expect(media.files.map((f) => f.path).sort()).toEqual(shipped);
     for (const f of media.files) {
       expect(createHash('sha256').update(readFileSync(join(REPO, f.path))).digest('hex'), f.path).toBe(f.sha256);

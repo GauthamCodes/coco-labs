@@ -65,7 +65,7 @@ export const SUCCESS_MEANS: Record<Family, string> = {
 };
 
 /** A measure's name for a reader, and its unit when it has one ("count" and "ratio" are not units). */
-export const measure = (m: MetricDef) => (m.id === 'expansions' ? 'Places checked (expansions)' : m.label);
+export const measure = (m: MetricDef) => (m.id === 'expansions' ? 'Squares checked (expansions)' : m.label);
 export const unitOf = (m: MetricDef) => (['', '-', 'count', 'ratio', 'cost'].includes(m.unit) ? '' : ` (${m.unit})`);
 
 export const label = (name: string) => META.labels[name] ?? name;

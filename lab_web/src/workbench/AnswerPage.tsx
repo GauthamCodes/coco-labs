@@ -13,12 +13,13 @@ import { REPO_BLOB_URL } from '../../site.config';
 import { chance, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
 import { compareHrefFor } from './compare_link';
 import { downloadExport, saveBytes } from './exports';
-import { drawn, Mark, PairChart, same, type Pair } from './PairChart';
+import { drawn, Mark, PairChart, type Pair } from './PairChart';
 import type { PlanInfo, RunRecord } from './pool';
 import type { questionFor } from './questions';
 import { QUESTIONS } from './questions';
 import { GROUPS, questionHref } from './ResearchHome';
 import type { Summary } from './Results';
+import { PICTURED, TwoPictures } from './TwoPictures';
 import { runCount, SUCCESS_MEANS, worldId } from './spec';
 import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
 import './pages.css';
@@ -127,8 +128,8 @@ function Again({ q, x, stored, order, chosen, checked, onChecked }: {
         {long && !(complete && whole) && <button type="button" className="tl-plain" onClick={() => start(order)} disabled={!stored} data-testid="rs-again-all">Run all {all}</button>}
         {x.records.length > 0 && <button type="button" className={long ? 'tl-plain' : 'cl-btn cl-btn--line'} onClick={() => void downloadExport(x.getPool(), q.spec, x.records, hostInfo(x.getPool().size), false)}>Download your runs</button>}
       </div>}
-    {!started && <p>{long ? <>Your browser does this {one} twice, once {w.one === 'round' ? 'each way' : 'with each method'}. {took(q.id, one)}Both have to come out exactly the same as here. All {all} runs take much longer.</>
-      : <>Your browser repeats all {all} runs. {took(q.id)}Each one has to come out exactly the same.</>}</p>}
+    {!started && <p>{long ? <>Your browser does this {one} twice, once {w.one === 'round' ? 'each way' : 'with each method'}, and checks that both come out exactly as ours did. {took(q.id, one)}All {all} runs take much longer.</>
+      : <>Your browser repeats all {all} runs and checks that each comes out exactly as ours did. {took(q.id)}</>}</p>}
     {x.summary && whole && <p className="rs-note">Digest <code data-testid="wb-digest">{x.summary.digest.slice(0, 16)}…</code>{complete ? ', the same as the stored runs’' : ''}</p>}
   </div>;
 }
@@ -202,10 +203,7 @@ export function AnswerPage({ q }: { q: Question }) {
   }, [q.id]);
   useEffect(() => { document.title = `${q.question} · COCO Lab`; }, [q]);
   const pairs = useMemo(() => drawn(d.pairs, w.difference), [d, w]);
-  const [at, setAt] = useState(() => {   // the middle one of those where the two differ
-    const apart = pairs.flatMap((p, i) => (p[1] !== null && p[2] !== null && !same(p[1], p[2]) ? [i] : []));
-    return apart.length ? apart[Math.floor(apart.length / 2)] : Math.floor(pairs.length / 2);
-  });
+  const [at, setAt] = useState(() => pairs.findIndex((p) => p[0] === PICTURED[q.id].scenario));   // the one in the pictures: the middle one of those where the two differ
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   const order = useMemo(() => pairs.flatMap((p) => [p[0], d.n + p[0]]), [pairs, d.n]);
   const [copied, setCopied] = useState('');
@@ -231,12 +229,13 @@ export function AnswerPage({ q }: { q: Question }) {
           <p className="rs-short">{w.short(d)}</p>
           <p data-testid="research-finding">{keep(w.long(d))}</p>
         </div>
+        <Again q={q} x={x} stored={stored} order={order} chosen={pairs[at][0]} checked={checked} onChecked={seen} />
+        <TwoPictures id={q.id} href={compareHrefFor(q.spec, stored?.records.find((r) => r.scenario_index === PICTURED[q.id].scenario) ?? { index: PICTURED[q.id].scenario, fail_tick: null, success: true } as RunRecord)} link={w.watch} />
         <figure className="rs-figure">
           <PairChart pairs={pairs} axis={w.axis} at={at} onAt={setAt} says={says} difference={w.difference} checked={x.running || checked.size ? checked : undefined} />
           <Reading q={q} names={names} pairs={pairs} at={at} onAt={setAt} stored={stored} />
-          <figcaption>Each column is one {one}, {w.order}. {w.cross && `${w.cross} `}Press a column to see its numbers.</figcaption>
+          <figcaption>Each column is one {one}, {w.order}. {w.cross && `${w.cross} `}The marked one is the {one} in the pictures, until you press another.</figcaption>
         </figure>
-        <Again q={q} x={x} stored={stored} order={order} chosen={pairs[at][0]} checked={checked} onChecked={seen} />
       </div>
       <Sure q={q} d={d} names={names} stored={stored} />
       <section className="rs-part" aria-labelledby="rs-how">

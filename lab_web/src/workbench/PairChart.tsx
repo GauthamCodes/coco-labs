@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: two methods on the same routes. Every column is one route: a blue disc for the first method, a grey ring for the
- * second, and a line between them. A cross is a run that did not reach its goal. The small version of the same picture
- * stands beside each question in the list. It draws stored numbers; it works nothing out but the scales.
+ * second, and a line between them. A cross is a run that did not reach its goal. It draws stored numbers; it works
+ * nothing out but the scales.
  */
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ticks, useWidth } from './charts';
@@ -41,16 +41,6 @@ const extent = (pairs: readonly Pair[], difference?: boolean) => {
 /** `difference`: one bar for each route, what the first method saves, from the most to the least. */
 const byDifference = (pairs: readonly Pair[]) => [...pairs].sort((p, q) => (p[1]! - p[2]!) - (q[1]! - q[2]!));
 export const drawn = (pairs: readonly Pair[], difference?: boolean) => difference ? byDifference(pairs) : inOrder(pairs);
-
-/** The same picture, small and still, beside a question. */
-export function SmallPairs({ pairs, difference }: { pairs: readonly Pair[]; difference?: boolean }) {
-  const W = 220, H = 48, edge = difference ? 0 : 3, [lo, hi] = extent(pairs, difference), all = drawn(pairs, difference), col = (W - 2 * edge) / all.length;
-  const y = (v: number) => 4 + (1 - (v - lo) / (hi - lo || 1)) * (H - 8);
-  return <svg className="pc pc-small" viewBox={`0 0 ${W} ${H}`} width={W} height={H} preserveAspectRatio="xMaxYMid" aria-hidden="true">
-    {difference && <line className="pc-zero" x1={0} x2={W} y1={y(0)} y2={y(0)} />}
-    <Columns pairs={all} x={(i) => edge + (i + .5) * col} y={y} r={difference ? col * .32 : Math.min(2.6, Math.max(1.1, col * .4))} y0={y(0)} difference={difference} />
-  </svg>;
-}
 
 export function PairChart({ pairs, says, axis, at, onAt, difference, checked, height = 340 }: {
   pairs: readonly Pair[]; axis: string; at: number; onAt: (i: number) => void; difference?: boolean; height?: number;

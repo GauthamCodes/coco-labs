@@ -85,7 +85,9 @@ export const PAGES = {
   experiments: { q: '?view=workbench&tab=experiments', ready: '.wb-runbar', then: {
     results: async (p) => { await p.locator('.wb-runbar button[type=submit]').click(); await p.getByTestId('wb-digest').waitFor({ timeout: 240000 }); await go(p, '.wb-results'); } } },
   studio: { q: '?view=workbench&tab=studio', ready: '[data-testid=studio-editor] .cm-content', wait: 2500, then: {
-    ran: async (p) => { await p.getByTestId('studio-run').click(); await p.locator('[data-testid=studio-status-0]:not([data-status=running])').waitFor({ timeout: 240000 }); await p.waitForTimeout(1500); } } },
+    ran: async (p) => { await p.getByTestId('studio-run').click(); await p.locator('[data-testid=studio-status-0]:not([data-status=running])').waitFor({ timeout: 240000 });
+    await p.waitForFunction(() => document.querySelector('.st-view .race-bar button').textContent === 'Play again', null, { timeout: 30000 }); } } },   // it plays by itself, to the end
+
   editor: { q: '?view=workbench&tab=editor', ready: '[data-testid=r5-check][data-ok]', wait: 1500 },
   fleet: { q: '?view=workbench&tab=fleet', ready: '[data-testid=fleet-run]:not([disabled])', wait: 1500, then: {
     ran: async (p) => { await p.getByTestId('fleet-run').click(); await p.waitForFunction(() => { const s = [...document.querySelectorAll('[data-testid=fleet-status]')]; return s.length > 1 && s.every((c) => c.dataset.chain); }, null, { timeout: 240000 }); await p.waitForTimeout(1500); } } },

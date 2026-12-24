@@ -118,8 +118,9 @@ function drawPlan(c: HTMLCanvasElement, l: Level, scale: number, o: { chosen: st
   stroke(INK, 2.5, () => { g.arc(X(s.x), Y(s.y), r, 0, 2 * Math.PI); line(s.x, s.y, s.x + .42 * Math.cos(s.theta), s.y + .42 * Math.sin(s.theta)); });
   g.textAlign = 'center'; g.font = '600 14px Barlow, Arial, sans-serif';
   l.goals.forEach((p, k) => {
-    g.fillStyle = o.lost(p) ? DANGER : BLUE; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 12, 0, 2 * Math.PI); g.fill();
-    g.fillStyle = '#fff'; g.fillText(String(k + 1), X(p[0]), Y(p[1]) + .5);
+    g.fillStyle = PAPER; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 12, 0, 2 * Math.PI); g.fill();   // a ring, as on every map
+    stroke(o.lost(p) ? DANGER : BLUE, 3, () => g.arc(X(p[0]), Y(p[1]), 12, 0, 2 * Math.PI));
+    g.fillStyle = INK; g.fillText(String(k + 1), X(p[0]), Y(p[1]) + .5);
   });
 }
 
@@ -336,7 +337,7 @@ export function WorldEditor() {
     } catch (e) { setStatus(`That did not work: ${String((e as Error).message ?? e)}`); }
   };
 
-  const verdict = wrong || (!now ? 'Checking the floor…' : !now.ok ? wrongInWords(level, now.errors) : !goals.length ? 'COCO fits where it starts. Now add a goal.'
+  const verdict = wrong || (!now ? 'Checking the floor…' : !now.ok ? wrongInWords(level, now.errors) : !goals.length ? 'The start is free, so you can drive in it. Add a goal to compare two searches.'
     : `COCO can get to ${goals.length === 1 ? 'the goal' : goals.length === 2 ? 'both goals' : `all ${goals.length} goals`}.`);
   const waits = !now && !!check?.ok;   // a moment only: the button keeps its place and colour
   const chosen = sel && pieces.some((p) => p.id === sel) ? pieceName(level, sel) : null;

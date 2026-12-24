@@ -45,6 +45,7 @@
 
   color-scheme: light;
   font: 400 var(--t16)/1.5 var(--sans);
+  text-rendering: geometricPrecision;   /* letters stand where the font puts them, also on an ordinary screen: otherwise a word's gap is a pixel more or less */
   -webkit-text-size-adjust: 100%;
 }
 @font-face { font-family: 'Barlow fallback'; src: local('Arial'); size-adjust: 95.5%; ascent-override: 104.7%; descent-override: 20.9%; line-gap-override: 0%; }

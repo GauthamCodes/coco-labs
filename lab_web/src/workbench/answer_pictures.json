@@ -1,0 +1,10 @@
+{
+  "depot-search": {"scenario": 10, "chains": ["74d2c7ef23662a10", "311a34272261ce12"], "ended": ["found", "found"]},
+  "narrow-search": {"scenario": 8, "chains": ["5dd17e44538be66f", "afe03b59f8edf5bc"], "ended": ["found", "found"]},
+  "search-cost": {"scenario": 43, "chains": ["6b796604b7b51efa", "e067e3471e773ae7"], "ended": ["found", "found"]},
+  "any-angle": {"scenario": 9, "chains": ["503da56b15feee14", "8cb2a1af32289b10"], "ended": ["found", "found"]},
+  "forklift-contacts": {"scenario": 17, "chains": ["1a6c79e98f3d78ce", "3d9619537f82e602"], "ended": ["no_valid_control", "no_valid_control"]},
+  "corner-time": {"scenario": 1, "chains": ["f5221be613660cd0", "262d099825970ec4"], "ended": ["succeeded", "succeeded"]},
+  "position-error": {"scenario": 28, "chains": ["b11992326ab1d962", "4062a790f96b2ccc"], "ended": ["localised", "localised"]},
+  "fleet-deadlocks": {"scenario": 2, "chains": ["7a1e0ea54a217f2a", "bbf4ec442c8866b2"], "ended": ["deadlock", "succeeded"]}
+}
