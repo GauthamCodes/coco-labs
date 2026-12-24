@@ -18,7 +18,16 @@
 #   - Nav2's log is read once, with retries (the 10 Hz script's second read came back empty).
 #   - it stops at once, and deletes the Codespace, if the image is not running 8 Hz and 0.25 s.
 # The control code is read into an environment variable only, never written.
-# Exit: 1 not created, 2 never Available, 3 stack never READY, 4 not an 8 Hz image, 5 not reachable from outside.
+#
+# The run of 2026-12-22 measured nothing: every connection from outside was refused at once ("could not open"), and what
+# `gh codespace ports visibility` said had been thrown away. The branch's drive_load.mjs was also too old to say when the
+# driving started, so the speed would have been empty even with a connection. Now (2026-12-24):
+#   - the words of that command are kept, it is tried again, and nothing is timed before a real /clock message has come
+#     through and the gateway has answered;
+#   - if the public ports never open, `gh codespace ports forward` (a tunnel to this computer) is the second way in;
+#   - a step that never connected is done once more; the last lines work out the rule and say what is missing;
+#   - all of it is rehearsed in CI against a container first, both ways in (gh_stand_in.sh, measure-rehearsal.yml).
+# Exit: 1 not created, 2 never Available, 3 stack never READY, 4 not an 8 Hz image, 5 no way in, 6 something not measured.
 set -uo pipefail
 BRANCH="$1"; OUT="$2"; mkdir -p "$OUT"
 W="$(cd "$(dirname "$0")/../../../../.." && pwd)/docker/coco-ros2"
@@ -38,8 +47,10 @@ setsid bash -c "while [ \$(date +%s) -lt $DEADLINE ]; do sleep 15; done; gh code
   && echo \"\$(date -u +%FT%TZ) GUARD deleted $N\" >> '$OUT/timeline.txt'" < /dev/null > /dev/null 2>&1 &
 echo $! > "$OUT/guard.pid"
 left() { echo $((CAP_S - 120 - ($(date +%s) - T0))); }     # stop measuring 2 min before the guard
+TUN=""
 finish() {
   unset COCO_CODE
+  [ -z "$TUN" ] || kill "$TUN" 2>/dev/null
   for i in 1 2 3; do gh codespace delete -c "$N" --force > /dev/null 2>&1 && { log "deleted $N"; break; }; sleep 5; done
   sleep 5; log "codespaces total after: $(gh api user/codespaces --jq .total_count 2>/dev/null)"
   log "core-hours upper bound: $(python3 -c "print(round(2*($(date +%s)-$T0)/3600,3))")"
@@ -61,33 +72,47 @@ for i in 1 2 3; do
 done
 grep -q '<update_rate>8$' "$OUT/image_config.txt" && grep -q 'source_timeout: 0.25$' "$OUT/image_config.txt" \
   || { log "the image is not 8 Hz / 0.25 s: $(tr '\n' ' ' < "$OUT/image_config.txt")"; exit 4; }
-B="wss://${N}-8765.app.github.dev"; G="wss://${N}-8766.app.github.dev/ws"
-# The run of 2026-12-22 measured nothing: every connection from outside was refused at once ("could not open"), and the
-# output of this command had been thrown away. So now its words are kept, and a real /clock message has to arrive
-# through the forwarded port before anything is timed.
-ok=""
-for i in $(seq 1 12); do
-  v=$(gh codespace ports visibility 8765:public 8766:public -c "$N" 2>&1); log "ports public, try $i: ${v:-ok}"
-  sleep 8
-  timeout -k 3 30 node "$W/rtf_remote.mjs" "$B" "$OUT/probe.json" --seconds 5 --window 5 > /dev/null 2>&1
-  grep -qE '"clock_msgs": [1-9]' "$OUT/probe.json" && { ok=1; break; }
+# the two ways in: [bridge, gateway]
+PUB_B="${MEASURE_BRIDGE:-wss://${N}-8765.app.github.dev}"; PUB_G="${MEASURE_GATEWAY:-wss://${N}-8766.app.github.dev/ws}"
+TUN_B="ws://127.0.0.1:18865"; TUN_G="ws://127.0.0.1:18866/ws"
+opens() {   # a real /clock message through the bridge, and the gateway answers: only then is a way in good
+  rm -f "$OUT/probe.json"
+  timeout -k 3 30 node "$W/rtf_remote.mjs" "$1" "$OUT/probe.json" --seconds 5 --window 5 > /dev/null 2>&1
+  grep -qE '"clock_msgs": [1-9]' "$OUT/probe.json" 2>/dev/null || return 1
+  timeout -k 3 12 node -e 'const w = new WebSocket(process.argv[1]); w.onopen = () => process.exit(0); w.onerror = () => process.exit(1); setTimeout(() => process.exit(1), 8000)' "$2"
+}
+B=""; G=""; WAY=""
+for i in 1 2 3 4 5 6; do
+  v=$(timeout -k 3 40 gh codespace ports visibility 8765:public 8766:public -c "$N" 2>&1); log "public ports, try $i: ${v:-ok}"
+  sleep 8; opens "$PUB_B" "$PUB_G" && { WAY=public; B=$PUB_B; G=$PUB_G; break; }
   gh codespace ports -c "$N" --json sourcePort,visibility > "$OUT/ports.json" 2>&1
-  [ "$(left)" -gt 300 ] || break
+  [ "$(left)" -gt 400 ] || break
 done
-[ -n "$ok" ] || { log "the ports never opened from outside"; exit 5; }
-log "connected from outside"
+if [ -z "$WAY" ]; then
+  gh codespace ports forward 8765:18865 8766:18866 -c "$N" > "$OUT/tunnel.log" 2>&1 & TUN=$!
+  for i in 1 2 3; do sleep 8; opens "$TUN_B" "$TUN_G" && { WAY=tunnel; B=$TUN_B; G=$TUN_G; break; }; log "tunnel, try $i: $(tail -1 "$OUT/tunnel.log" | cut -c1-160)"; done
+fi
+[ -n "$WAY" ] || { log "no way in"; exit 5; }
+log "connected from outside ($WAY)"; echo "$WAY" > "$OUT/way.txt"
 COCO_CODE="$(sshc 'cat /tmp/coco/control_code' | tr -d '[:space:]')"; export COCO_CODE
 log "idle"
 timeout -k 3 90 node "$W/rtf_remote.mjs" "$B" "$OUT/rtf_idle.json" --seconds 30 --window 5 > /dev/null 2>&1
+never() { ! grep -qE '"telemetry_frames": [1-9]' "$1" 2>/dev/null; }     # it never connected, so nothing has moved
+nav_round() {
+  timeout -k 3 150 node "$W/rtf_remote.mjs" "$B" "$OUT/rtf_nav.json" --seconds 75 --window 5 > /dev/null 2>&1 & R=$!
+  timeout -k 3 "$(( $(left) < 360 ? $(left) : 360 ))" node "$W/drive_load.mjs" "$G" "$OUT/drive_nav.json" --code-env COCO_CODE --round 1 > "$OUT/drive_nav.log" 2>&1
+  wait $R
+}
+teleop() {
+  timeout -k 3 120 node "$W/rtf_remote.mjs" "$B" "$OUT/rtf_teleop.json" --seconds 45 --window 5 > /dev/null 2>&1 & R=$!
+  ( sleep 15; sshc 'top -b -n 2 -d 10 -w 512 -c' | awk '/^top -/{n++} n==2' > "$OUT/top_teleop.txt" ) & P=$!
+  timeout -k 3 150 node "$W/drive_load.mjs" "$G" "$OUT/drive_teleop.json" --code-env COCO_CODE --teleop 55 > "$OUT/drive_teleop.log" 2>&1
+  wait $R $P
+}
 log "Nav2 round from the start pose"
-timeout -k 3 150 node "$W/rtf_remote.mjs" "$B" "$OUT/rtf_nav.json" --seconds 75 --window 5 > /dev/null 2>&1 & R=$!
-timeout -k 3 "$(( $(left) < 360 ? $(left) : 360 ))" node "$W/drive_load.mjs" "$G" "$OUT/drive_nav.json" --code-env COCO_CODE --round 1 > "$OUT/drive_nav.log" 2>&1
-wait $R
+nav_round; never "$OUT/drive_nav.json" && { log "the round never connected: once more"; sleep 5; nav_round; }
 log "teleop"
-timeout -k 3 120 node "$W/rtf_remote.mjs" "$B" "$OUT/rtf_teleop.json" --seconds 45 --window 5 > /dev/null 2>&1 & R=$!
-( sleep 15; sshc 'top -b -n 2 -d 10 -w 512 -c' | awk '/^top -/{n++} n==2' > "$OUT/top_teleop.txt" ) & P=$!
-timeout -k 3 150 node "$W/drive_load.mjs" "$G" "$OUT/drive_teleop.json" --code-env COCO_CODE --teleop 55 > "$OUT/drive_teleop.log" 2>&1
-wait $R $P
+teleop; never "$OUT/drive_teleop.json" && { log "teleop never connected: once more"; sleep 5; teleop; }
 unset COCO_CODE
 for i in 1 2 3; do
   sshc 'l=/tmp/coco/nav.log; echo "invalid_source_stops $(grep -c "Robot to stop due to invalid source" $l)"; echo "progress_failures $(grep -c "Failed to make progress" $l)"; echo "nav_log_lines $(wc -l < $l)"; date -u +"read_at %FT%TZ"' > "$OUT/nav_log_counts.txt"
@@ -117,6 +142,14 @@ s = {'rtf_idle': idle and idle['rtf'], 'nav': speed(j('rtf_nav.json'), nav), 'te
      'nav_legs': f"{nav.get('legs_succeeded')}/{nav.get('legs_total')}",
      'nav_leg_status': [l.get('status') for l in nav.get('legs', [])], 'nav_leg_s': [l.get('seconds') for l in nav.get('legs', [])],
      'teleop_path_m': (tel.get('teleop') or {}).get('path_m'), 'nav_log': counts,
-     'image_config': t('image_config.txt'), 'cpu': t('cpu.txt')}
+     'way_in': t('way.txt'), 'image_config': t('image_config.txt'), 'cpu': t('cpu.txt')}
+# the rule at the top of this file; None = not measured. The 0 of 50 rounds in CI was measured on 2026-12-22.
+num = lambda v: v if isinstance(v, (int, float)) else None
+got = {'nav_speed': num((s['nav'] or {}).get('speed')), 'teleop_speed': num((s['teleop'] or {}).get('speed')),
+       'stops': int(counts['invalid_source_stops']) if str(counts.get('invalid_source_stops', '')).isdigit() else None}
+missing = [k for k, v in got.items() if v is None]
+s['rule'] = {**got, 'missing': missing, 'adopt_8hz': None if missing else got['nav_speed'] >= 0.6 and got['teleop_speed'] >= 0.6 and got['stops'] < 84}
 json.dump(s, open(os.path.join(o, 'summary.json'), 'w'), indent=1); print(json.dumps(s))
+sys.exit(6 if missing else 0)
 PY
+code=$?; log "rule: $(python3 -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1]))['rule']))" "$OUT/summary.json")"; exit $code
