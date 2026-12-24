@@ -1,0 +1,98 @@
+{
+ "rtf_idle": [
+  1,
+  1,
+  0.998,
+  1,
+  1,
+  1
+ ],
+ "nav": {
+  "speed": 0.996,
+  "windows_used": [
+   0.998,
+   1,
+   0.992,
+   0.985,
+   1,
+   0.996,
+   0.999
+  ],
+  "windows_all": [
+   0.998,
+   1,
+   0.992,
+   0.985,
+   1,
+   0.996,
+   0.999,
+   1,
+   1,
+   0.997,
+   1,
+   0.998,
+   1,
+   0.993,
+   0.995
+  ],
+  "drive_s": 39.5
+ },
+ "teleop": {
+  "speed": 0.962,
+  "windows_used": [
+   0.97,
+   0.933,
+   0.996,
+   0.997,
+   1,
+   0.992,
+   0.987,
+   0.944,
+   0.913,
+   0.884
+  ],
+  "windows_all": [
+   0.97,
+   0.933,
+   0.996,
+   0.997,
+   1,
+   0.992,
+   0.987,
+   0.944,
+   0.913,
+   0.884
+  ],
+  "drive_s": 55.1
+ },
+ "nav_legs": "4/4",
+ "nav_leg_status": [
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded"
+ ],
+ "nav_leg_s": [
+  4.058,
+  6.56,
+  19.183,
+  6.668
+ ],
+ "teleop_path_m": 12.819,
+ "nav_log": {
+  "invalid_source_stops": "0",
+  "progress_failures": "1",
+  "nav_log_lines": "378",
+  "read_at": "2026-12-24T00:11:34Z"
+ },
+ "way_in": "public",
+ "image_config": "/opt/coco/v8_costrates.json\n<update_rate>8\n      1 source_timeout: 0.25\n      1 source_timeout: 5.0",
+ "cpu": "4\nmodel name\t: AMD EPYC 9V74 80-Core Processor",
+ "rule": {
+  "nav_speed": 0.996,
+  "teleop_speed": 0.962,
+  "stops": 0,
+  "missing": [],
+  "adopt_8hz": true
+ }
+}

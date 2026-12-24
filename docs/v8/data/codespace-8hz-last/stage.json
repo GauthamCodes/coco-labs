@@ -1,0 +1,1 @@
+{"stage": "gateway", "stages": [{"stage": "container", "at_s": 2}, {"stage": "gazebo", "at_s": 6}, {"stage": "robot", "at_s": 30}, {"stage": "nav2", "at_s": 59}, {"stage": "gateway", "at_s": 114}]}

@@ -1,0 +1,15 @@
+2026-12-24T00:14:41Z create request (branch v9/measure-8hz)
+2026-12-24T00:14:47Z created scaling-spork-5g9jp5qwg46pf4jq6
+2026-12-24T00:14:48Z state Queued
+2026-12-24T00:20:18Z state Available
+2026-12-24T00:22:18Z stack READY
+2026-12-24T00:22:44Z public ports, try 1: ok
+2026-12-24T00:23:03Z connected from outside (public)
+2026-12-24T00:23:10Z idle
+2026-12-24T00:23:46Z Nav2 round from the start pose
+2026-12-24T00:25:07Z teleop
+2026-12-24T00:26:11Z measured
+2026-12-24T00:26:11Z rule: {"nav_speed": 0.543, "teleop_speed": 0.543, "stops": 68, "missing": [], "adopt_8hz": false}
+2026-12-24T00:26:12Z deleted scaling-spork-5g9jp5qwg46pf4jq6
+2026-12-24T00:26:17Z codespaces total after: 0
+2026-12-24T00:26:17Z core-hours upper bound: 0.387

@@ -1,0 +1,21 @@
+{
+ "schema": "coco_ros2.rtf_remote",
+ "version": 1,
+ "url_host": "scaling-spork-5g9jp5qwg46pf4jq6-8765.app.github.dev",
+ "window_s": 5,
+ "started_utc": "2026-12-24T00:22:52.120Z",
+ "clock_msgs": 393,
+ "windows": [
+  {
+   "end_utc": "2026-12-24T00:23:02.893Z",
+   "wall_s": 4.985,
+   "sim_s": 2.2,
+   "rtf": 0.441
+  }
+ ],
+ "rtf": [
+  0.441
+ ],
+ "errors": [],
+ "protocol": "foxglove.sdk.v1"
+}
