@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: what plays: two of them side by side, and the button and the line under them (a live surface) */
+@layer parts {
 .race { color: var(--live-ink); }
 .race-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
 .race-pair > div { min-width: 0; }
@@ -57,4 +58,5 @@
   .race-pair b { font-size: var(--t40); }   /* with five digits at its full size it would push the map aside */
   .race-pair small { margin-top: 10px; }
   .race-pair .scene { grid-area: 1 / 2 / -1 / 3; width: clamp(200px, 31vw, 330px); }
+}
 }

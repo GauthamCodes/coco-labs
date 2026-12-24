@@ -23,10 +23,6 @@ export function simulate(hex: string, kind: Cvd): string {
     return Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)).toString(16).padStart(2, '0');
   }).join('');
 }
-/** Browser SVG matrix in linear RGB; screenshot harness checks the real scenes. */
-export function svgMatrix(kind: Cvd): string {
-  return [...CVD[kind].flatMap((row) => [...row, 0, 0]), 0, 0, 0, 1, 0].join(' ');
-}
 /** CIELAB (D65) separation of opaque role swatches; never substitutes for labels. */
 export function lab(hex: string): number[] {
   const [r, g, b] = rgb(hex).map(linear);

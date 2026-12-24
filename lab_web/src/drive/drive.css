@@ -1,13 +1,14 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: choosing a world, and driving (values: src/design/design.css) */
+@layer pages {
 
 /* -- choosing a world: two pictures, each with its button, and three quiet links ------------------------------------ */
 .dw { padding: 40px var(--edge) 0; }
 .dw-worlds, .dw-more { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; }
 .dw-worlds { margin-top: 28px; }
-:root[data-design='v9'] .dw-worlds > a { grid-column: 1 / span 7; text-decoration: none; }
-:root[data-design='v9'] .dw-worlds > a + a { grid-column: 8 / -1; }
+.dw-worlds > a { grid-column: 1 / span 7; text-decoration: none; }
+.dw-worlds > a + a { grid-column: 8 / -1; }
 .dw-worlds img { display: block; width: 100%; height: min(clamp(240px, 46svh, 520px), 35vw); object-fit: cover; object-position: 50% 64%; background: var(--live); }   /* down to 2.3 : 1 this keeps COCO's wheels and the heads of the driver and the walker */
-:root[data-design='v9'] .dw-worlds h2 { margin-top: 18px; font-size: var(--t22); line-height: 1.25; }
+.dw-worlds h2 { margin-top: 18px; font-size: var(--t22); line-height: 1.25; }
 .dw-worlds p { margin: 4px 0 18px; font-size: var(--t18); line-height: 1.4; }
 .dw-worlds a:hover img { outline: 3px solid var(--ink); }
 .dw-worlds a:hover .cl-btn { background: var(--orange-lift); }
@@ -25,16 +26,16 @@
   position: fixed; inset: 0; overflow: hidden; background: var(--live); color: var(--live-ink); font: 500 var(--t16)/1.35 var(--sans);
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .dr > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-:root[data-design='v9'] .dr > canvas:focus-visible { outline-offset: -4px; }
+.dr > canvas:focus-visible { outline-offset: -4px; }
 .dr p { margin: 0; }
 .dr button { font-family: inherit; color: inherit; cursor: pointer; }
 .dr kbd, .dr-stop kbd { font: 400 var(--t14)/1 var(--mono); }
 .dr-hud { position: absolute; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; }
 .dr-hud > *, .dr-notes > * { pointer-events: auto; }
 /* seen on a pale floor and on a dark rack alike */
-:root[data-design='v9'] .dr-hud :focus-visible, :root[data-design='v9'] .dr-stop:focus-visible { outline: 3px solid var(--live-ink); outline-offset: 2px; box-shadow: 0 0 0 8px var(--live); }
+.dr-hud :focus-visible, .dr-stop:focus-visible { outline: 3px solid var(--live-ink); outline-offset: 2px; box-shadow: 0 0 0 8px var(--live); }
 /* only what the keyboard has reached: the keys that steer are no reason to ring what a mouse has pressed */
-:root[data-design='v9'][data-pointer] :is(.dr > canvas, .dr-hud *, .dr-stop):focus-visible { outline: none; box-shadow: none; }
+:root[data-pointer] :is(.dr > canvas, .dr-hud *, .dr-stop):focus-visible { outline: none; box-shadow: none; }
 
 /* top left, COCO's instruments: the whole world, the speed, and what it senses */
 .dr-gauge { position: absolute; top: var(--gap); left: var(--gap); width: var(--map); background: var(--plate); }
@@ -46,7 +47,7 @@
 .dr-sensors kbd { margin-left: auto; }
 /* a ring, and when they are on, a dot like those in the world (senses.ts, KNOWN) */
 .dr-sensors i { box-sizing: border-box; width: 14px; height: 14px; border: 2px solid var(--live-ink); border-radius: 50%; }
-.dr-sensors[aria-pressed='true'] i { background: #1467D8; }
+.dr-sensors[aria-pressed='true'] i { background: var(--blue); }
 .dr-sim { display: block; color: var(--live-quiet); font-family: var(--sans); }
 .dr-perf { display: block; color: var(--live-quiet); }
 
@@ -88,8 +89,8 @@
 .dr-act > i { position: absolute; bottom: 0; left: 0; width: 100%; height: 6px; background: var(--live-ink); transform-origin: left; }
 
 .dr-stop-layer { position: fixed; z-index: 60; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; }
-.dr-stop { position: absolute; right: var(--side); bottom: calc(var(--side) + var(--stop) + var(--between)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--stop); height: var(--stop); padding: 0; border: 0; background: none; color: #fff; cursor: pointer; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.dr-stop::before, .dr-stop::after, .dr-stop i { content: ''; position: absolute; inset: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); background: #fff; }
+.dr-stop { position: absolute; right: var(--side); bottom: calc(var(--side) + var(--stop) + var(--between)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--stop); height: var(--stop); padding: 0; border: 0; background: none; color: var(--live-ink); cursor: pointer; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dr-stop::before, .dr-stop::after, .dr-stop i { content: ''; position: absolute; inset: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); background: var(--live-ink); }
 .dr-stop::after { inset: 3px; background: var(--danger); }
 .dr-stop > :is(span:not(.cl-sr), kbd, small) { position: relative; z-index: 2; }
 .dr-stop span { font: 600 var(--t28)/1 var(--sign); letter-spacing: .02em; }
@@ -98,7 +99,7 @@
 /* stopped: white, and it fills red while it is held */
 .dr-stop[data-latched] { color: var(--danger); }
 .dr-stop[data-latched]::before { background: var(--danger); }
-.dr-stop[data-latched]::after { inset: 5px; background: #fff; }
+.dr-stop[data-latched]::after { inset: 5px; background: var(--live-ink); }
 .dr-stop[data-latched] i { inset: 5px; }
 .dr-stop[data-holding] i { transform: scaleY(1); transition: transform var(--hold) linear; }
 .dr-stop[data-holding] span { color: var(--ink); }
@@ -122,13 +123,13 @@
 
 /* what just happened, for a few seconds: under the line above, so that it never covers COCO */
 .dr-says { max-width: 560px; pointer-events: none; }
-:root[data-design='v9'] .dr-says p { text-wrap: balance; }
+.dr-says p { text-wrap: balance; }
 .dr-says p { padding: 11px 16px; background: var(--plate); text-align: center; }
 
 /* -- the pages behind Pause: pale, because the model stands still ----------------------------------------------------- */
 .dr-scrim { position: absolute; z-index: 24; inset: 0; }
 .dr-sheet { position: absolute; z-index: 25; inset: 0 auto 0 0; box-sizing: border-box; width: min(520px, calc(100% - var(--stop) - 2 * var(--side) - env(safe-area-inset-right))); padding: 0 32px max(24px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)); overflow: hidden auto; overscroll-behavior: contain; background: var(--page); color: var(--ink); font-weight: 400; touch-action: pan-y; -webkit-user-select: text; user-select: text; }
-:root[data-design='v9'] .dr-sheet:focus-visible { outline: none; }
+.dr-sheet:focus-visible { outline: none; }
 .dr-sheet-body { container-type: inline-size; }
 .dr-sheet header { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: 12px; min-height: 80px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); background: var(--page); }
 .dr-sheet header h2 { flex: 1; }
@@ -136,16 +137,16 @@
 .dr-sheet header .cl-btn--line { min-height: 44px; padding: 0 16px; }
 .dr-sheet-body > p { margin: 14px 0; max-width: 60ch; }
 .dr-sheet-body > .cl-field { margin-top: 20px; }
-:root[data-design='v9'] .dr-sheet-body h3 { margin: 32px 0 4px; }
+.dr-sheet-body h3 { margin: 32px 0 4px; }
 .dr-sheet-body > .cl-btn--line { margin: 6px 0 12px; }
 .dr-state { padding: 2px 0 2px 14px; border-left: 4px solid var(--ink); font-weight: 500; }
 .dr-start { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
 .dr-sheet .dr-start .cl-link { font-size: var(--t16); }
 
 .dr-list { margin: 0; padding: 0; list-style: none; }
-:root[data-design='v9'] .dr-menu h3 { margin: 26px 0 2px; }
+.dr-menu h3 { margin: 26px 0 2px; }
 .dr-list li { border-bottom: 1px solid var(--rule); }
-:root[data-design='v9'] .dr-list :is(button:not(.dr-camera button), a) { box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 1px 16px; width: 100%; min-height: 58px; padding: 8px 0; border: 0; background: none; font: 400 var(--t16)/1.3 var(--sans); text-align: left; text-decoration: none; }
+.dr-list :is(button:not(.dr-camera button), a) { box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 1px 16px; width: 100%; min-height: 58px; padding: 8px 0; border: 0; background: none; font: 400 var(--t16)/1.3 var(--sans); text-align: left; text-decoration: none; }
 .dr-list b { grid-column: 1; font-size: var(--t18); font-weight: 500; }
 .dr-list span { grid-column: 1; color: var(--quiet); font-size: var(--t14); overflow-wrap: anywhere; }
 .dr-list :is(kbd, small) { grid-column: 2; grid-row: 1 / span 2; color: var(--quiet); font: 400 var(--t14)/1 var(--mono); }
@@ -192,7 +193,7 @@
 .dr-plan canvas { --t: calc(76px + env(safe-area-inset-top)); --r: calc(var(--stop) + 2 * var(--side) + env(safe-area-inset-right)); --b: calc(20px + env(safe-area-inset-bottom)); --l: calc(24px + env(safe-area-inset-left));
   position: absolute; top: var(--t); left: var(--l); width: calc(100% - var(--l) - var(--r)); height: calc(100% - var(--t) - var(--b)); touch-action: none; cursor: crosshair; }
 .dr-plan header { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(24px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 20px; }
-:root[data-design='v9'] .dr-plan h2 { font-size: var(--t18); }
+.dr-plan h2 { font-size: var(--t18); }
 /* what the marks on the map are */
 .dr-legend { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: calc(176px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; padding: 0; color: var(--live-quiet); font-size: var(--t14); line-height: 1.3; list-style: none; }
 .dr-legend li { display: flex; align-items: center; gap: 9px; }
@@ -219,7 +220,7 @@
 .dr-log { margin: 0; padding: 0; list-style: none; font: 400 var(--t14)/1.45 var(--mono); }
 .dr-log li { padding: 6px 0; border-top: 1px solid var(--live-rule); overflow-wrap: anywhere; }
 .dr-log li[data-level='WARN'] { color: #F2C230; }
-.dr-log li[data-level='ERROR'] { color: #FF8F86; }
+.dr-log li[data-level='ERROR'] { color: var(--live-wrong); }
 /* the panels' inner parts (game/panels), in this look */
 .dr-data .g2-displays { margin: 0; padding: 0; list-style: none; font: inherit; }
 .dr-data .g2-displays li { border-top: 1px solid var(--live-rule); }
@@ -231,7 +232,7 @@
 .dr-data .g2-displays .opts { display: grid; gap: 10px; margin: 0 0 14px 44px; color: var(--live-quiet); }
 .dr-data .g2-graph svg { display: block; width: 100%; max-width: 400px; height: auto; }
 .dr-data .g2-graph rect { rx: 0; stroke: var(--live-edge); cursor: pointer; }
-.dr-data .g2-graph :is(.node, .topic) text { fill: var(--live-ink); font: 400 15.2px var(--mono); text-anchor: middle; pointer-events: none; }
+.dr-data .g2-graph :is(.node, .topic) text { fill: var(--live-ink); font: 400 var(--t16)/1 var(--mono); text-anchor: middle; pointer-events: none; }
 .dr-data .g2-graph .node rect { fill: var(--live-rule); stroke: var(--live-rule); }
 .dr-data .g2-graph .node.sel rect { stroke: var(--live-ink); stroke-width: 2; }
 .dr-data .g2-graph .topic rect { fill: var(--live); }
@@ -253,7 +254,7 @@
 .dr-data .g2-echo select { min-height: 44px; padding: 0 10px; border: 1px solid var(--live-edge); border-radius: var(--corner); background: var(--live); color: var(--live-ink); font: 400 var(--t16)/1 var(--mono); }
 .dr-data .g2-echo small { color: var(--live-quiet); font: 400 var(--t14)/1.3 var(--mono); }
 .dr-data .g2-echo pre { margin: 12px 0 0; overflow: auto; color: var(--live-ink); font: 400 var(--t14)/1.45 var(--mono); white-space: pre; }
-.dr-data .g2-plot { display: block; width: 100%; height: 420px; color: var(--live-ink); font: 400 14px 'IBM Plex Mono', monospace; }
+.dr-data .g2-plot { display: block; width: 100%; height: 420px; color: var(--live-ink); font: 400 var(--t14)/1 var(--mono); }
 
 /* -- getting ready: nothing runs yet, so it is a pale page ------------------------------------------------------------------- */
 .dr-load { position: absolute; z-index: 30; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: 7fr 5fr; align-items: center; gap: 32px; padding: 0 var(--edge); overflow: auto; background: var(--page); color: var(--ink); font-weight: 400; }
@@ -270,7 +271,7 @@
 /* -- a mouse and a keyboard: the floor takes clicks almost everywhere ------------------------------------------------------------ */
 /* two equal columns: the longer button keeps its words on one line, and both pictures are whole */
 @media (max-width: 860px) {
-  :root[data-design='v9'] .dw-worlds > a:nth-child(n) { grid-column: span 6; }
+  .dw-worlds > a:nth-child(n) { grid-column: span 6; }
   .dw-worlds img { height: 27vw; }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -280,21 +281,21 @@
 @media (max-height: 480px) and (orientation: landscape) {
   .dw { padding-top: 16px; }
   .dw-worlds { margin-top: 10px; }
-  :root[data-design='v9'] .dw-worlds > a:nth-child(n) { grid-column: span 6; }
+  .dw-worlds > a:nth-child(n) { grid-column: span 6; }
   .dw-worlds img { height: calc(100svh - var(--head) - 184px); min-height: 140px; }
-  :root[data-design='v9'] .dw-worlds h2 { margin-top: 8px; }
+  .dw-worlds h2 { margin-top: 8px; }
   .dw-worlds p { margin: 0 0 8px; font-size: var(--t16); }
   .dw-worlds .cl-btn { min-height: 44px; }
   .dw-more { margin-top: 24px; }
   .dr-sheet { width: calc(100% - 212px - env(safe-area-inset-right)); padding-inline: max(24px, env(safe-area-inset-left)) 24px; }
   .dr-sheet header { min-height: 60px; }
-  :root[data-design='v9'] .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: 53px; padding-block: 5px; }
+  .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: 53px; padding-block: 5px; }
   .dr-corner .cl-says { right: calc(var(--stop) + var(--side)); }
   .dr-plan header { flex-direction: column; align-items: flex-start; gap: 12px; width: 136px; }
   .dr-legend { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); right: auto; left: calc(24px + env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; width: 144px; }
   .dr-plan canvas { --t: calc(10px + env(safe-area-inset-top)); --b: calc(10px + env(safe-area-inset-bottom)); --l: calc(176px + env(safe-area-inset-left)); --r: calc(160px + env(safe-area-inset-right)); }
   /* the two lists side by side: the second one's heading is as high as a row */
-  @container (min-width: 440px) { .dr-menu { display: grid; grid-template: auto 1fr / 1fr 1fr; column-gap: 32px; } .dr-menu > .dr-list:first-child { grid-row: span 2; } :root[data-design='v9'] .dr-menu h3 { display: flex; align-items: end; box-sizing: border-box; height: 53px; margin: 0; padding-bottom: 8px; } }
+  @container (min-width: 440px) { .dr-menu { display: grid; grid-template: auto 1fr / 1fr 1fr; column-gap: 32px; } .dr-menu > .dr-list:first-child { grid-row: span 2; } .dr-menu h3 { display: flex; align-items: end; box-sizing: border-box; height: 53px; margin: 0; padding-bottom: 8px; } }
   .dr-data { width: auto; right: calc(var(--gap) * 2 + 216px); }
   .dr-hud[data-dock] .dr-notes { right: calc(var(--gap) * 2 + 216px); bottom: 0; }
   .dr-load img { max-height: 92svh; }
@@ -308,7 +309,7 @@
   .dr-plan canvas { --t: calc(66px + env(safe-area-inset-top)); --l: calc(16px + env(safe-area-inset-left)); --r: calc(var(--stop) + 2 * var(--side) + env(safe-area-inset-right)); }
   .dw-worlds img { height: calc(100svh - var(--head) - 162px); min-height: 110px; }
   .dw-worlds p { display: none; }
-  :root[data-design='v9'] .dw-worlds h2 { margin-bottom: 8px; }
+  .dw-worlds h2 { margin-bottom: 8px; }
 }
 @media (max-width: 640px) and (orientation: landscape) { .dw-worlds .cl-btn { padding: 0 12px; font-size: var(--t16); } }
 @media (max-height: 299px) and (orientation: landscape) { .dr-joy-hint { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translateY(-50%); } }
@@ -334,7 +335,7 @@
   .dw-worlds > a { display: block; }
   .dw-worlds > a + a { margin-top: 32px; }
   .dw-worlds img { height: 60vw; }
-  :root[data-design='v9'] .dw-worlds h2 { margin-top: 12px; }
+  .dw-worlds h2 { margin-top: 12px; }
   .dw-worlds p { margin: 2px 0 14px; font-size: var(--t16); }
   .dw-worlds .cl-btn { display: flex; }
   .dw-more { margin-top: 32px; }
@@ -346,8 +347,8 @@
   .dr-sheet { inset: 0 0 calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
   .dr-sheet header { min-height: 64px; }
   /* all of Pause on the screen of a phone */
-  :root[data-design='v9'] .dr-menu :is(button:not(.dr-camera button), a), .dr-menu .dr-camera { min-height: 53px; padding-block: 5px; }
-  :root[data-design='v9'] .dr-menu h3 { margin-top: 18px; }
+  .dr-menu :is(button:not(.dr-camera button), a), .dr-menu .dr-camera { min-height: 53px; padding-block: 5px; }
+  .dr-menu h3 { margin-top: 18px; }
   /* under an open page the world stays in sight, with its label and STOP */
   .dr-hud[data-covered] { visibility: hidden; }
   .dr-hud[data-covered]:not([data-map]) .dr-corner { visibility: visible; inset: auto auto var(--side) 20px; }
@@ -374,18 +375,18 @@
 @media (max-width: 400px) and (orientation: portrait), (max-width: 640px) and (orientation: landscape) {
   .dr-sheet header { gap: 8px; }
   .dr-sheet header .cl-btn--line { padding: 0 12px; }
-  :root[data-design='v9'] .dr-sheet header h2 { font-size: var(--t22); }
+  .dr-sheet header h2 { font-size: var(--t22); }
 }
 @media (max-width: 345px) and (orientation: portrait) {
   .dr { --map: 96px; }
-  :root[data-design='v9'] .dr-sheet header h2 { font-size: var(--t18); }
+  .dr-sheet header h2 { font-size: var(--t18); }
 }
 @media (prefers-reduced-motion: reduce) { .dr-line i { transition: none; } }
 
 /* -- a round, and the challenges that come in several kinds ----------------------------------------------------------- */
 .dr-choice { display: grid; gap: 1px; padding: 10px 0 12px; }
 .dr-choice p { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; }
-:root[data-design='v9'] .dr-list .dr-choice p > :is(a, button) { display: block; width: auto; min-height: 36px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--t16)/36px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.dr-list .dr-choice p > :is(a, button) { display: block; width: auto; min-height: 36px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--t16)/2.25 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .dr-note p + p a, .dr-note p a { color: var(--live-ink); }
 .dr-rods { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .dr-rods .cl-btn { width: 100%; justify-content: flex-start; gap: 12px; }
@@ -395,3 +396,4 @@
 .dr-rods [data-rod='green'] { background: #2F9E44; }
 .dr-rods [data-rod='blue'] { background: #2F6FD0; }
 .dr-rods [data-rod='yellow'] { background: #E0B020; }
+}

@@ -31,14 +31,11 @@ describe('the browser never claims to run ROS 2', () => {
 
   it('the ROS-looking surfaces say MODEL', () => {
     const must: [string, RegExp][] = [
-      ['lab_web/src/game/panels/Panels.tsx', /ROS 2 graph \(model of COCO's stack\)/],
-      ['lab_web/src/game/panels/Panels.tsx', /<b>MODEL<\/b>/],
       // V9: everything driven is on Drive's one screen. Its label stands in the corner in every view of it, the RViz-style
       // one too, and the ROS 2 data behind Pause says in words whose messages they are
       ['lab_web/src/game/PlayGame.tsx', /<Corner evidence=\{liveOn \? 'LIVE' : 'MODEL'\}/],
       ['lab_web/src/drive/Data.tsx', /'These are the model’s own messages, in the shapes ROS 2 uses\. ROS 2 is not running\.'/],
       ['lab_web/src/drive/Round.tsx', /The see-through COCO is recorded: its real software, ROS 2 and Nav2, driving in Gazebo\./],
-      ['lab_web/src/game/panels/Panels.tsx', /drawn by the model — not ROS 2 running/],
       ['lab_web/src/ros/bag.ts', /\['evidence', 'MODEL'\]/],
       // V9: one label for a screen, in the header; Home's recording of the model says so in words
       // Gautham, 2026-12-24: visitors read it in words, Research in the project's own

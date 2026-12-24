@@ -1,5 +1,6 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0
  * V9: Run real ROS 2. What it is beside one large picture of it, then three numbered steps with a picture each. */
+@layer pages {
 .r2-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 32px; }
 .r2-say > p, .r2-do p, .r2-p { max-width: 560px; margin: 14px 0 0; font-size: var(--t18); }
 .r2-say .r2-go { margin: 26px 0 0; }
@@ -45,4 +46,5 @@
   .r2-top { grid-template-columns: minmax(0, 300fr) minmax(0, 964fr); }
   .r2-steps > li { grid-template-columns: minmax(0, 300fr) minmax(0, 316fr) minmax(0, 616fr); grid-template-rows: none; padding: 28px 0 56px; }
   .r2-steps > li > :last-child { grid-row: 1; grid-column: 3; }
+}
 }

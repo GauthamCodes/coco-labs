@@ -1,7 +1,9 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: a lesson as a textbook page (values: src/design/design.css) */
+/* the plain text of a chapter; the pieces that lie in it, such as a player, keep their own */
+@layer base { .lesson :where(p:not(.race p)) { max-width: 560px; margin: 0 0 16px; font-size: var(--t18); text-wrap: pretty; } }
+@layer pages {
 .lesson { padding: 24px var(--edge) 0; }
 /* the race brings its own text sizes */
-.lesson :where(p:not(.race p)) { max-width: 560px; margin: 0 0 16px; font-size: var(--t18); text-wrap: pretty; }
 .lesson i { font-style: italic; }
 .lesson code { font: 400 var(--t16)/1 var(--mono); }
 .lesson :is(p, figcaption) i { padding-right: .05em; white-space: nowrap; }
@@ -9,15 +11,15 @@
 .lesson figcaption { margin-top: 12px; color: var(--quiet); font-size: var(--t16); line-height: 1.45; text-wrap: pretty; }
 .lesson canvas { display: block; width: 100%; }
 /* a link to a part puts the reader's place on its heading; a heading is not a control, so it gets no ring */
-:root[data-design='v9'] .lesson h2:focus { outline: none; }
-:root[data-design='v9'] .lesson h2 { max-width: 560px; margin-bottom: 14px; }
+.lesson h2:focus { outline: none; }
+.lesson h2 { max-width: 560px; margin-bottom: 14px; }
 .lesson-part { margin-top: 56px; scroll-margin-top: 32px; }
 /* what shows that a part is true: its last line, with the link in the sentence */
 .lesson .lesson-source { margin-bottom: 0; color: var(--quiet); font-size: var(--t16); }
 
 /* the margin: one line above the title on a phone, a column that stays in view on a wide screen */
 .lesson-margin nav { display: none; }
-:root[data-design='v9'] .lesson-chapter { display: flex; gap: 6px 18px; margin: 0 0 14px; color: var(--quiet); font-size: var(--t16); }
+.lesson-chapter { display: flex; gap: 6px 18px; margin: 0 0 14px; color: var(--quiet); font-size: var(--t16); }
 .lesson-chapter a { color: var(--ink); font-weight: 500; }
 
 /* the first screen: what this is about, COCO on its grid, and the question */
@@ -47,7 +49,7 @@
 .lesson-watch .lesson-source { color: var(--live-quiet); }
 .lesson-watch-row { display: grid; gap: 12px 32px; align-items: start; }
 .lesson-watch-row > p { margin: 0; }
-:root[data-design='v9'] .lesson-watch h2 { margin: 0; }
+.lesson-watch h2 { margin: 0; }
 .lesson-watch .race { margin: 20px 0; }
 /* the answer comes when both have arrived; its place is kept until then */
 .lesson-told { min-height: 98px; }
@@ -72,7 +74,7 @@
 .lesson-bench { display: grid; gap: 28px 32px; max-width: 560px; margin: 32px 0; }
 .lesson-lost { display: grid; place-content: center; justify-items: center; gap: 8px; aspect-ratio: 482 / 324; padding: 0 20px; text-align: center; background: var(--live); color: var(--live-ink); }
 .lesson-dial { min-width: 0; }
-:root[data-design='v9'] .lesson-w { display: flex; align-items: baseline; justify-content: space-between; margin: 0; font-weight: 500; }
+.lesson-w { display: flex; align-items: baseline; justify-content: space-between; margin: 0; font-weight: 500; }
 .lesson-w output { font: 600 var(--t64)/1 var(--sign); font-variant-numeric: tabular-nums; }
 :is(.lesson-dial, .dial) input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
 :is(.lesson-dial, .dial) input::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, var(--ink) var(--done, 0%), var(--quiet) var(--done, 0%)); }
@@ -105,7 +107,7 @@
 .grid-touch { position: relative; touch-action: none; cursor: crosshair; }
 .grid-touch > [role='group'] { position: absolute; inset: 0; display: grid; }
 .grid-touch button { min-width: 0; min-height: 0; padding: 0; border: 0; background: none; }
-:root[data-design='v9'] .grid-touch button:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+.grid-touch button:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
 .grid-touch[data-still] { touch-action: auto; cursor: pointer; }
 .grid-touch[data-still] button { color: var(--live-ink); font: 500 var(--t18)/1 var(--sans); font-variant-numeric: tabular-nums; cursor: pointer; }
 .lesson-sent { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
@@ -290,11 +292,11 @@
 @media (max-width: 480px) { .talk-line b { font-family: var(--sign); letter-spacing: .01em; } .talk-type { font-size: var(--t14); } }
 
 /* a page to write code on: what to do and when it is good enough, the file, what it does, and what the tests say */
-:root[data-design='v9'] .write .lesson-chapter { display: flex; flex-wrap: wrap; max-width: none; margin: 0 0 14px; }
+.write .lesson-chapter { display: flex; flex-wrap: wrap; max-width: none; margin: 0 0 14px; }
 .write-top { display: grid; gap: 24px 64px; }
 .write .lesson-top > p { max-width: 640px; }
 .write-passes { padding-top: 14px; border-top: 1px solid var(--quiet); }
-:root[data-design='v9'] .write-passes h2 { margin: 0 0 10px; font-size: var(--t18); line-height: 1.3; }
+.write-passes h2 { margin: 0 0 10px; font-size: var(--t18); line-height: 1.3; }
 .write-passes ul { margin: 0; padding: 0; list-style: none; }
 .write-passes li { padding: 10px 0; border-top: 1px solid var(--rule); }
 .write-cases { display: grid; grid-template-columns: 1fr auto; max-width: 560px; margin: 0 0 16px; border-top: 1px solid var(--quiet); }
@@ -313,7 +315,7 @@
 .write-cases-view { padding: 24px; background: var(--live); color: var(--live-ink); }
 .write-cases-view .dial { margin-top: 14px; }
 .lesson .write-cases-view > p { min-height: 3em; margin: 14px 0 0; }
-:root[data-design='v9'] :is(.write-result, .write-help) h2 { margin: 0 0 10px; }
+:is(.write-result, .write-help) h2 { margin: 0 0 10px; }
 .write-result ul { margin: 0 0 18px; padding: 0; border-top: 1px solid var(--rule); list-style: none; }
 .write-result li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .write-result li i { position: relative; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--danger); border-radius: 50%; }
@@ -336,7 +338,7 @@
 .lesson .lesson-next p:last-child { margin: 28px 0 0; }
 /* one more question, on the page like the first */
 .lesson-more { max-width: 560px; margin-top: 32px; }
-:root[data-design='v9'] .lesson-more h3 { margin-bottom: 14px; }
+.lesson-more h3 { margin-bottom: 14px; }
 .lesson-more-says { min-height: 80px; margin-top: 14px; }
 /* one orange button at a time: where a tall screen shows both, this one waits until the exercise is done */
 @media (min-height: 1040px) { .lesson:has(.lesson-dial .cl-btn:not(.cl-btn--line)) .lesson-next p:last-child .cl-btn { background: transparent; border-color: var(--quiet); } }
@@ -370,7 +372,7 @@
   .lesson { padding-top: 14px; }
   .lesson-spread:has(.lesson-first) { display: grid; grid-template: auto auto 1fr / 1fr 1fr; column-gap: 32px; }
   .lesson-first { display: contents; }
-  :root[data-design='v9'] .lesson-chapter { margin-bottom: 8px; }
+  .lesson-chapter { margin-bottom: 8px; }
   .lesson-start { grid-area: 3 / 1 / 4 / 2; padding: 28px 0 0; }
   .lesson-start img { aspect-ratio: 372 / 290; }
   .lesson-ask { grid-area: 1 / 2 / -1 / 3; }
@@ -407,12 +409,13 @@
   .lesson-watch + .lesson-spread { margin-top: 72px; }
   .lesson-watch + .lesson-spread .lesson-part:first-child { margin-top: 0; }
   .lesson-spread > .lesson-margin { display: block; position: sticky; top: 40px; align-self: start; }
-  :root[data-design='v9'] .lesson-chapter { display: grid; justify-items: start; max-width: 210px; margin: 6px 0 0; line-height: 1.4; }
+  .lesson-chapter { display: grid; justify-items: start; max-width: 210px; margin: 6px 0 0; line-height: 1.4; }
   .lesson-margin nav { display: block; margin-top: 28px; }
   .lesson-margin ol { margin: 0; padding: 0; border-left: 1px solid var(--rule); list-style: none; }
   .lesson-margin nav a { display: flex; align-items: center; min-height: 36px; margin-left: -1px; padding-left: 16px; color: var(--quiet); line-height: 1.3; text-decoration: none; }
   .lesson-margin nav[data-open] a { color: var(--ink); }
   .lesson-margin nav a:hover { color: var(--ink); text-decoration: underline; }
   .lesson-margin [aria-current] { box-shadow: inset 3px 0 var(--ink); font-weight: 600; }
-  :root[data-design='v9'] .lesson-margin nav a[aria-current] { color: var(--ink); }
+  .lesson-margin nav a[aria-current] { color: var(--ink); }
+}
 }

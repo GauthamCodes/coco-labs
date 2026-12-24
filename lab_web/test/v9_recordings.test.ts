@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { route } from '../src/landing';
 import { linesOf, runsOf, SEARCHES, testOf, TESTS, type CaseGroup } from '../src/research/recordings';
-import { evidenceOf } from '../src/design/scope';
+import { evidenceOf } from '../src/design/screens';
 import { LAB_WEB, REPO } from './helpers';
 
 const json = (...p: string[]) => JSON.parse(readFileSync(join(...p), 'utf-8'));

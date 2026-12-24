@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { v9Screen } from '../src/design/scope';
+import { screenOf } from '../src/design/screens';
 import { driveAction } from '../src/drive/action';
 import { keepRoundBest, readRoundBest, roundKey } from '../src/drive/best';
 import { ChallengeNote, resultWords } from '../src/drive/Challenges';
@@ -49,7 +49,7 @@ describe('V9 no old game address is lost', () => {
   it('every round keeps its address and is on Drive’s screen; the rest of Inspect stays where it is', () => {
     for (const q of ['game=free&world=depot', 'game=fetch_rush&seed=3&mode=full', 'game=fetch_rush&seed=1&race=nav2', 'game=fetch_colour&colour=blue', 'game=fetch_colour', 'game=rush_hour']) {
       expect(at(`?view=play&${q}`), q).toEqual({ app: 'play' });
-      expect(v9Screen('play', new URLSearchParams(`view=play&${q}`)), q).toBe('drive');
+      expect(screenOf('play', new URLSearchParams(`view=play&${q}`)), q).toBe('drive');
     }
     expect(at('?view=arena&replay=x')).toEqual({ app: 'arena' });
   });
@@ -166,6 +166,6 @@ describe('V9 the rounds', () => {
     expect(over('fetch_rush', { ...end, stack: { driving_s: 70, driven_m: 40 } })).toMatch(/href="[^"]*\?view=ros2">You can run it yourself/);
   });
   it('every round the list offers has an address Drive knows', () => {
-    for (const c of challenges('/')) for (const href of [c.href, ...(c.choices ?? []).map((x) => x.href)].filter((x) => x !== undefined)) expect(v9Screen('play', new URLSearchParams(href.slice(2))), href).toBe('drive');
+    for (const c of challenges('/')) for (const href of [c.href, ...(c.choices ?? []).map((x) => x.href)].filter((x) => x !== undefined)) expect(screenOf('play', new URLSearchParams(href.slice(2))), href).toBe('drive');
   });
 });

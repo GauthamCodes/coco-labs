@@ -59,22 +59,11 @@ function apiCompletions(cx: CompletionContext): CompletionResult | null {
   return { from: word.from, options, validFor: /^[\w.]*$/ };
 }
 
-/** The colours of the page it stands on (--code-* in src/design/design.css); without one, the old night colours. */
+/** Code on paper: names blue, text in quotes green, notes quiet, everything else ink (src/design/design.css). */
 const colours = HighlightStyle.define([
-  { tag: t.keyword, color: 'var(--accent, #ffb547)', fontWeight: 'var(--code-key, 400)' }, { tag: [t.string, t.special(t.string)], color: 'var(--code-str, #9ad7a0)' },
-  { tag: t.comment, color: 'var(--muted, #8a97a6)', fontStyle: 'var(--code-note, italic)' }, { tag: [t.number, t.bool, t.null], color: 'var(--code-num, #ff9e7a)' },
-  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--code-fn, #7cc7ff)' }, { tag: t.definition(t.variableName), color: 'var(--code-def, #e8eef5)' },
-  { tag: t.className, color: 'var(--code-cls, #f2c879)' }, { tag: t.operator, color: 'var(--code-op, #c7d1dc)' },
+  { tag: t.keyword, fontWeight: '500' }, { tag: [t.string, t.special(t.string)], color: 'var(--quoted)' }, { tag: t.comment, color: 'var(--quiet)' },
+  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--blue)' },
 ]);
-
-const nightCode = EditorView.theme({
-  '&': { height: '100%', fontSize: '13px', background: 'var(--panel, #121a22)', color: 'var(--fg, #e8eef5)' },
-  '.cm-scroller': { fontFamily: 'var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)', lineHeight: '1.5' },
-  '.cm-gutters': { background: 'var(--panel, #121a22)', zIndex: '2', color: 'var(--muted, #8a97a6)', border: 'none' },
-  '.cm-activeLine': { background: 'rgba(255,255,255,0.04)' }, '.cm-activeLineGutter': { background: 'rgba(255,255,255,0.06)' },
-  '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--accent, #ffb547)' },
-  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { background: 'rgba(124,199,255,0.25)' },
-}, { dark: true });
 
 export interface StudioEditor {
   view: EditorView;
@@ -86,7 +75,6 @@ export interface StudioEditor {
 }
 
 export function createEditor(parent: HTMLElement, doc: string, onChange: (s: string) => void, readOnly = false): StudioEditor {
-  const paper = document.documentElement.dataset.design === 'v9';
   const view = new EditorView({
     parent,
     state: EditorState.create({
@@ -99,8 +87,8 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (s: str
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorState.tabSize.of(4), EditorState.readOnly.of(readOnly),
         EditorView.updateListener.of((u) => { if (u.docChanged) onChange(u.state.doc.toString()); }),
-        EditorView.contentAttributes.of({ 'aria-label': 'Algorithm code (Python)', ...(paper ? { 'aria-describedby': 'code-leave' } : {}), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', tabindex: '0' }),
-        paper ? paperCode : nightCode,
+        EditorView.contentAttributes.of({ 'aria-label': 'Algorithm code (Python)', 'aria-describedby': 'code-leave', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', tabindex: '0' }),
+        paperCode,
       ],
     }),
   });

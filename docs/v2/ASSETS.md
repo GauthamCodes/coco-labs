@@ -5,14 +5,14 @@ Pipeline and its choices: [ADR 0006](adr/0006-asset-pipeline.md). README §3 int
 recorded licence; third-party assets must be CC0 or equivalent. **There are no third-party 3D assets; licensed fonts/icons are listed below.**
 
 **Budgets** (README §5.4, checked in CI): the first scene 5000.0 kB or less, the robot 1500.0 kB or less.
-First scene now: desktop 567.8 kB (arena + high robot), phone 171.5 kB (arena + low robot).
+First scene now: desktop 567.8 kB (arena + high robot), phone 171.6 kB (arena + low robot).
 
 | File | Kind | Bytes | sha256 | Triangles | First scene | Licence |
 |---|---|---|---|---|---|---|
 | `arena.glb` | world | 27,640 | `36d5fe220794…` | 964 | always | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
-| `robot_high.glb` | robot | 540,152 | `71269a169d7e…` | 20,000 | desktop | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
-| `robot_low.glb` | robot | 143,892 | `ae764ad679cb…` | 4,412 | phone (coarse pointer) | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
-| `coco.glb` | robot | 400,648 | `5e6c8e29b78e…` | 21,246 | V9: Home and Drive | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
+| `robot_high.glb` | robot | 540,176 | `3b623b7cfb26…` | 20,000 | desktop | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
+| `robot_low.glb` | robot | 143,916 | `552baba199d8…` | 4,412 | phone (coarse pointer) | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
+| `coco.glb` | robot | 400,672 | `47c4c841e21b…` | 21,246 | V9: Home and Drive | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
 
 ## Sources
 
@@ -82,45 +82,12 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 
 | Asset | Role | Version | Licence | Source |
 | --- | --- | --- | --- | --- |
-| Outfit | display | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/outfit |
-| Manrope | UI | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/manrope |
-| Chakra Petch | game display (G1) | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/chakra-petch |
-| Inter | game UI (G1) | 5.3.0 | OFL-1.1 | https://fontsource.org/fonts/inter |
 | Barlow | text (V9) | 5.3.1 | OFL-1.1 | https://fontsource.org/fonts/barlow |
 | Barlow Condensed | wordmark, signs and large numerals (V9) | 5.3.1 | OFL-1.1 | https://fontsource.org/fonts/barlow-condensed |
 | IBM Plex Mono | code, topics and measured values (V9) | 5.3.2 | OFL-1.1 | https://fontsource.org/fonts/ibm-plex-mono |
-| Lucide | icon set | 1.57.0 | ISC (retained Feather MIT notice included) | https://lucide.dev |
 | CodeMirror 6 | Algorithm Studio editor (R2) | @codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8 | MIT | https://codemirror.net |
 | urdf-loader | URDF Studio: builds the 3D robot from URDF (V6.3) | 0.13.1 | Apache-2.0 | https://github.com/gkjohnson/urdf-loaders |
 | COCO Lab app icon | installable app | 1.0 | Apache-2.0 | lab_web/public/icons/coco.svg (original repository artwork) |
-
-**Outfit**
-
-- lab_web/node_modules/@fontsource-variable/outfit/files/outfit-latin-ext-wght-normal.woff2: `0f53d1c03b3918d744a843b5039001ee31695ca1e255e3914188df81beb461e9`
-- lab_web/node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2: `6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887`
-- Licence checksum: `0e5fcef5d93bfcae273c11c00f0bb453d3b5491860e1ac8b658767b7577c938f`
-
-**Manrope**
-
-- lab_web/node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2: `de37de877dc17e4577341fa68bb5cb526b53d54cb29721e674208546a3c7849d`
-- lab_web/node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2: `c268b459a9329e59fecf39a17618efd44c71735532048d60b12aab76a8c14914`
-- lab_web/node_modules/@fontsource-variable/manrope/files/manrope-greek-wght-normal.woff2: `2fb2e8cbfd52ae46179a8b6024eb162f1f9c6de3d22d6e3a30d8f395de7220be`
-- lab_web/node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2: `3911b66d9f2e005a4b989223405d0e5032619c668597ba467cc76a23c8fffcfb`
-- lab_web/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2: `a30ddcd349703aff7464c34bef3fffdff405ee50c113440d7c8693c02d210972`
-- lab_web/node_modules/@fontsource-variable/manrope/files/manrope-vietnamese-wght-normal.woff2: `6bbb044ab420e07edb0a3042d2eb314b85e83a0182e945a15ab3b9092668dfd5`
-- Licence checksum: `d826ab6583b12c26807d8716a545bdbbb672df04f48608a364ba9efdbe501c30`
-
-**Chakra Petch**
-
-- lab_web/node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-500-normal.woff2: `36ad966cb653de70ba37355c41003b02de8940b2df6cbcd46480a6ad8cadd65d`
-- lab_web/node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2: `ce5095dc1cb200aaa939e38067a0677018d10e9f26ec38cdcf1557ac524fc775`
-- Licence checksum: `8f32c96ea465c5916489845361238b31b365414228bc2e4e45e3ae98ba1d311a`
-
-**Inter**
-
-- lab_web/node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2: `34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956`
-- lab_web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2: `3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62`
-- Licence checksum: `3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345`
 
 **Barlow**
 
@@ -139,11 +106,6 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 - lab_web/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2: `7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f`
 - lab_web/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2: `6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea`
 - Licence checksum: `23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f`
-
-**Lucide**
-
-- complete distributed Lucide ESM tree: `cada8419f7862ec60fd537da6fa600c1ad293e10c3a851644394d5b5cfb706b3`
-- Licence checksum: `b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57`
 
 **CodeMirror 6**
 

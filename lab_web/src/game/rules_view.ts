@@ -39,10 +39,6 @@ export const FETCH_COLOURS: { id: FetchColourId; label: string; mm: number }[] =
 ];
 /** `&colour=` parsed: one of the four, or null (the page then shows the choice) */
 export const fetchColour = (v: string | null): FetchColourId | null => (FETCH_COLOURS.find((c) => c.id === v)?.id ?? null);
-export const colourChip = (c: FetchColourId) => { const k = FETCH_COLOURS.find((x) => x.id === c)!; return `${k.label} · ${k.mm} mm`; };
-/** the HUD objective while the order is open: "FETCH THE RED ROD → DISPATCH" */
-export const colourObjective = (c: FetchColourId, carried: boolean, drop = 'DISPATCH') =>
-  carried ? `CARRY THE ${c.toUpperCase()} ROD → ${drop.toUpperCase()}` : `FETCH THE ${c.toUpperCase()} ROD → ${drop.toUpperCase()}`;
 
 export const LOAD_STAGES = [
   { id: 'worker', label: 'Browser engine', marks: ['worker_boot'] },
@@ -50,20 +46,6 @@ export const LOAD_STAGES = [
   { id: 'coco_lab', label: 'Navigation model', marks: ['coco_lab_ready', 'pack_game_ready'] },
   { id: 'arena', label: 'Robot world', marks: ['arena_ready'] },
 ] as const;
-
-/** One-line tips for the loading screen: each names something the game really shows. */
-export const TIPS = [
-  'The magenta line is the plan COCO\'s planner found.',
-  'Tap SIM to see the browser model’s moment as RViz would draw it: TF frames, LaserScan, costmaps, the plan.',
-  'GRAB only lights when Grasp Assist can really pick the object.',
-  'STOP always wins: over you, over the planner, over Grasp Assist.',
-  'Two fingers and a magnet: the magnet does the holding.',
-  'Forklifts and walkers stop for COCO (a safety stop). Their lanes are painted yellow.',
-  'AUTO waits for a forklift in its path, or plans a new route around one.',
-  'The planner\'s routes cross the forklift lane only at the striped crossings.',
-  'AUTO hands the wheels to the planner. Touch the stick to take them back.',
-  'Everything here runs in your browser: Python, in a Web Worker.',
-];
 
 /** Grasp Assist's refusal codes, in a few words for a button. */
 export const REASON_SHORT: Record<string, string> = {

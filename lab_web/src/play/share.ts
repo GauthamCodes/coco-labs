@@ -62,8 +62,3 @@ export function decodeScore(params: URLSearchParams): SharedScore | null {
   try { return decodeChallenge(params); } catch { return null; }
 }
 
-/** Explanation shown before a worker is booted for a rejected link. */
-export function scoreLinkError(params: URLSearchParams): string | null {
-  if (!hasSharedScore(params)) return null;
-  try { decodeChallenge(params); return null; } catch (e) { return String((e as Error).message); }
-}

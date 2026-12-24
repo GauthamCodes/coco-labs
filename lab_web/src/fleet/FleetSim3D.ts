@@ -12,7 +12,6 @@
  * The robot meshes share one loaded model; every robot is a handful of draw calls, so four stay cheap.
  */
 import * as THREE from 'three';
-import { trueColours } from '../design/coco_colours';
 import { newGltfLoader } from '../game/render/gltf_loader';
 import { pickTier } from '../game/tier';
 import { axesMesh, label, ribbon } from '../game/render/simview';
@@ -93,7 +92,6 @@ export class FleetSim3D {
 
   async loadModel(url = `${BASE}assets3d/robot_low.glb`) {
     const g = await (await newGltfLoader()).loadAsync(url);
-    trueColours(g.scene);
     const up = new THREE.Group(); up.rotation.x = Math.PI / 2; up.add(g.scene);
     this.model = up;
     for (const d of this.drawn.values()) if (!d.body) { d.body = up.clone(); d.root.add(d.body); }

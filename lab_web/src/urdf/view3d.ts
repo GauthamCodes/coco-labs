@@ -21,7 +21,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import URDFLoader, { type URDFRobot } from 'urdf-loader';
-import { cocoFinish, trueColours } from '../design/coco_colours';
+import { cocoFinish } from '../design/coco_finish';
 import type { Robot } from './model';
 import { resolveIn } from './upload';
 import { newGltfLoader } from '../game/render/gltf_loader';
@@ -47,7 +47,7 @@ let cocoGlb: Promise<THREE.Object3D> | null = null;
 /** COCO's bundled model (the same file Home and Drive draw), loaded once. */
 export function loadCocoGlb(): Promise<THREE.Object3D> {
   if (!cocoGlb) {
-    cocoGlb = newGltfLoader().then((l) => l.loadAsync(`${import.meta.env.BASE_URL}assets3d/coco.glb`)).then((g) => { trueColours(g.scene); g.scene.updateMatrixWorld(true); return g.scene; });
+    cocoGlb = newGltfLoader().then((l) => l.loadAsync(`${import.meta.env.BASE_URL}assets3d/coco.glb`)).then((g) => { g.scene.updateMatrixWorld(true); return g.scene; });
     cocoGlb.catch(() => { cocoGlb = null; });   // the next try asks again
   }
   return cocoGlb;

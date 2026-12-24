@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { v9Screen } from '../src/design/scope';
+import { screenOf } from '../src/design/screens';
 import { route } from '../src/landing';
 import { About } from '../src/pages/About';
 import { PAGES } from '../src/pages/AllPages';
@@ -66,7 +66,7 @@ describe('V9 Help, About, Privacy, Licences', () => {
     expect(route('?view=help&term=costmap', 'arena')).toEqual({ redirect: '?view=learn&page=glossary&term=costmap' });
     expect(route('?view=help', 'arena')).toEqual({ app: 'help' });
     expect(route('?view=status', 'arena')).toEqual({ redirect: '?view=ros2' });
-    for (const app of ['about', 'directory', 'help', 'privacy', 'licences'] as const) expect(v9Screen(app, new URLSearchParams())).toBe('site');
+    for (const app of ['about', 'directory', 'help', 'privacy', 'licences'] as const) expect(screenOf(app, new URLSearchParams())).toBe('site');
   });
 });
 

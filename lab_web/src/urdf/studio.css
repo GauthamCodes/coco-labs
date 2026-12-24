@@ -1,5 +1,6 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0
  * V9: a robot and its file. Its parts and the robot stand on one dark floor; the file is on paper beside them. */
+@layer pages {
 /* The built site loads pages.css and tools.css after this file. A rule here that has to win over one of theirs therefore weighs more
  * (.ur in front); tools/v9/same_when_built.mjs finds one that does not. */
 .ur { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
@@ -16,7 +17,6 @@
 /* the robot; at its edge the floor goes over into the dark of the list beside it */
 .ur-view { position: relative; overflow: hidden; background: var(--live); color: var(--live-ink); }
 .ur-canvas { position: absolute; inset: 0; }
-.ur-view::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 56px; background: linear-gradient(to right, var(--live), transparent); pointer-events: none; }
 .ur-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .ur-canvas canvas:active { cursor: grabbing; }
 .ur-canvas canvas:focus-visible { outline-offset: -5px; }
@@ -38,7 +38,7 @@
 
 /* its parts: a name, the file's name for it, and what is inside when it is pressed */
 .ur-parts { box-sizing: border-box; padding: 16px 8px 20px 20px; overflow-y: auto; background: var(--live); color: var(--live-ink); scrollbar-color: var(--live-edge) transparent; }
-:root[data-design='v9'] .ur-parts h2 { margin-bottom: 8px; font-size: var(--t22); }
+.ur-parts h2 { margin-bottom: 8px; font-size: var(--t22); }
 .ur-parts h2 small { margin-left: 8px; color: var(--live-quiet); font-weight: 400; font-size: var(--t16); }
 .ur-list, .ur-list ul { margin: 0; padding: 0; list-style: none; }
 .ur-list { margin-left: -8px; }
@@ -49,7 +49,7 @@
 .ur-part > span { flex: none; }
 .ur-part > span + code { margin-left: auto; }
 .ur-part > span + code, .ur-part[data-bare] > code, .ur-list .ur-joint { color: var(--live-quiet); }
-.ur-part:hover, .ur-joint:hover { background: rgb(255 255 255 / .08); }
+.ur-part:hover, .ur-joint:hover { background: rgb(238 242 244 / .08); }
 .ur-part[aria-expanded='true'], .ur-part[aria-expanded='true'] > code { background: var(--live-ink); color: var(--ink); }
 .ur-joint { min-height: 26px; padding-block: 1px; }
 /* what is inside starts at the list's own left edge, over the lines that lead to the part */
@@ -84,7 +84,7 @@
 .ur-long-note:hover { border-color: var(--quiet); color: var(--ink); }
 .ur-pane { flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; overflow-y: auto; }
 .ur-pane > * { margin: 0 0 16px; }
-:root[data-design='v9'] .ur-pane:focus-visible { outline-offset: -4px; }
+.ur-pane:focus-visible { outline-offset: -4px; }
 .ur-pane pre { padding: 12px; overflow-x: auto; background: var(--page); font: 400 var(--t14)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ur-pane pre code { font: inherit; }
 .ur-pane .rs-fold { margin: 0; }
@@ -94,7 +94,7 @@
 .ur-changes li { display: grid; grid-template-columns: 27px 9px minmax(0, 1fr); gap: 0 9px; padding: 2px 6px 2px 0; color: var(--quiet); overflow-wrap: anywhere; }
 .ur-changes li > span:first-child { text-align: right; }
 .ur-changes li[data-op='new'] { color: var(--ink); }
-.ur-changes li[data-op='new']:not(:has(mark)), .ur-changes mark { background: #C9DDF6; color: inherit; }
+.ur-changes li[data-op='new']:not(:has(mark)), .ur-changes mark { background: var(--marked); color: inherit; }
 .ur-changes li[data-op='old'] + li[data-op='new'] { margin-bottom: 6px; }
 .ur-changes :is(ins, del) { text-decoration: none; }
 .ur-changes .ur-gap { display: block; padding: 6px 0 6px 12px; }
@@ -188,4 +188,5 @@
   .ur-parts h2 small { margin: 0; }
   .ur-paper { height: calc(100svh - 40px); margin: 0; border-radius: 0 0 var(--corner) var(--corner); }
   .ur-read { grid-column: 1 / -1; }
+}
 }

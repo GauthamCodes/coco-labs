@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { newGltfLoader } from '../game/render/gltf_loader';
 import type { Seen } from '../home/names';
-import { cocoFinish, trueColours } from './coco_colours';
+import { cocoFinish } from './coco_finish';
 
 /** The camera every picture of COCO on the page uses, so a still and the live view line up. */
 export const VIEW = { fov: 22, pitch: 0.3, dist: 1.36, lookY: 0.105, need: 1.15 };
@@ -117,7 +117,6 @@ export class CocoStage {
     const g = (await file).scene;
     await rest();
     if (this.dead) return;
-    trueColours(g);
     g.traverse((n) => {
       const m = n as THREE.Mesh;
       if (m.isMesh) {

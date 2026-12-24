@@ -277,7 +277,7 @@ export function measure() {
   const labels = shown.map((c) => c.el).filter((e) => e.dataset.testid === 'evidence-badge'), head = [...document.querySelectorAll('[data-testid=site-header],[data-testid=mode-head],header')].find(see);
   const words = texts.map((t) => t.says).join(' ');
   const found = {
-    title: document.title, design: document.documentElement.dataset.design ?? 'old',
+    title: document.title,
     wordmark: rect([...document.querySelectorAll('header a, header .brand, [data-testid=wordmark]')].find((e) => see(e) && /^coco lab$/i.test(e.textContent.trim()))),
     header: rect(head),
     // what is in the header and where, but not the label, whose words change with the page
@@ -289,7 +289,7 @@ export function measure() {
     // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
     // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough
     // and one that says one thing speaks for its whole page
-    views: /nothing is simulated/.test(document.querySelector('.cl-says')?.textContent) || (document.documentElement.dataset.design === 'v9' && /^(Browser model|Recorded ROS 2)$/.test(document.querySelector('[data-testid=evidence-badge]')?.innerText ?? '')) ? 0 : [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure') ?? e.parentElement, e.closest('section'), e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
+    views: /nothing is simulated/.test(document.querySelector('.cl-says')?.textContent) || (/^(Browser model|Recorded ROS 2)$/.test(document.querySelector('[data-testid=evidence-badge]')?.innerText ?? '')) ? 0 : [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure') ?? e.parentElement, e.closest('section'), e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,
@@ -324,10 +324,9 @@ async function access() {
 }
 
 /** What a person should look at first, in words. */
-function findings(m, home) {
+export function findings(m, home) {
   const found = [...(m.access?.faults ?? []).map((x) => `access: ${x}`), ...m.overlap.map((x) => `overlap: ${x}`), ...m.cut.map((x) => `cut: ${x}`), ...m.touching.map((x) => `touching: ${x}`), ...m.errors.map((x) => `page error: ${x}`)];
   if (m.wider_than_screen > 0) found.push(`the page is ${m.wider_than_screen} px wider than the screen`);
-  if (m.design !== 'v9') return found;
   if (!m.labels.length && m.views) found.push('a view of COCO, and neither the evidence label nor a word beside it says what it is');
   if (m.labels.length > 1) found.push(`${m.labels.length} evidence labels: ${m.labels.join(', ')}`);
   if (m.evidence_words.length) found.push(`an evidence word outside the label: ${m.evidence_words.join(' · ')}`);

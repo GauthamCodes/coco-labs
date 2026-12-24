@@ -17,25 +17,6 @@
 
 import * as THREE from 'three';
 
-/** Nav2's cost -> OccupancyGrid value (nav2_costmap_2d's cost translation table). */
-export function costToGrid(c: number): number {
-  if (c === 0) return 0;
-  if (c === 253) return 99;
-  if (c === 254) return 100;
-  if (c === 255) return -1;
-  return 1 + Math.floor((97 * (c - 1)) / 251);
-}
-
-/** RViz's "costmap" scheme: an OccupancyGrid value -> RGBA 0..255 (alpha 0: not drawn). */
-export function costmapColour(v: number): [number, number, number, number] {
-  if (v === 0) return [0, 0, 0, 0];
-  if (v === 99) return [0, 255, 255, 255];
-  if (v === 100) return [255, 0, 255, 255];
-  if (v === -1) return [0, 0, 0, 0];
-  const k = Math.floor((255 * v) / 100);
-  return [k, 0, 255 - k, 255];
-}
-
 const COSTMAP_GLSL = `
   float grid(float c) {   // Nav2 cost (0..255) -> OccupancyGrid value
     if (c < 0.5) return 0.0;

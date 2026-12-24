@@ -7,11 +7,12 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { World } from '../arena/protocol';
+import { css, DARK, EDGE, LIVE } from '../design/brush';
 import type { GameZone } from '../game/session';
 import { clampView, levelBounds, onLevel, type MapView } from './view';
 
-const FLOOR = [28, 35, 41], WALL = [116, 129, 138], UNKNOWN = [18, 23, 27];
-const INK = '#EEF2F4', EDGE = '#74818A', LIVE = '#12171B', ORANGE = '#E6731A', TRAFFIC = '#F2C230';
+const FLOOR = DARK.free, WALL = [116, 129, 138], UNKNOWN = [18, 23, 27];   // a wall stands back here: the map is small
+const INK = DARK.ink, ORANGE = DARK.path, TRAFFIC = css(DARK.now);
 
 /** What is drawn on the plan, in metres. */
 export interface PlanMarks {

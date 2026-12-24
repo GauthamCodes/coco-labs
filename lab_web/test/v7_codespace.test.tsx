@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { codespaceNewUrl, codespaceUrls, parseCodespaceInput, parseCodespaceLink } from '../src/live/codespace';
 import { SAMPLE_CART, spawnWords } from '../src/live/sample_cart';
 import { CODESPACE_TROUBLE, RunRealRos2Page } from '../src/shell/RunRealRos2';
-import { RUN_REAL_ROS2_HREF } from '../src/shell/ModelLine';
+import { SiteHeader } from '../src/design/SiteHeader';
 import { route } from '../src/landing';
 
 const NAME = 'fuzzy-space-train-x7g9q4w5';
@@ -41,7 +41,7 @@ describe('V7.2 Run real ROS 2 in a free GitHub Codespace', () => {
   });
 
   it('every Run real ROS 2 tap leads to the guide, which has the steps, the facts and the error states', () => {
-    expect(RUN_REAL_ROS2_HREF).toMatch(/\?view=ros2$/);
+    expect(renderToStaticMarkup(<SiteHeader here={null} evidence={null} />)).toMatch(/href="[^"]*\?view=ros2"[^>]*>Run real ROS 2</);
     expect(route('?view=ros2', 'arena', null)).toEqual({ app: 'ros2' });
     const html = renderToStaticMarkup(<RunRealRos2Page />);
     expect(html).toMatch(/<a class="cl-btn"[^>]*href="https:\/\/codespaces\.new\/GauthamCodes\/coco-labs\?quickstart=1"[^>]*>Start it on GitHub<\/a>/);

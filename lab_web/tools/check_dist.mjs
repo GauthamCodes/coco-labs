@@ -76,8 +76,7 @@ const NOT_FETCHED = [
 const LICENCE_CREDITS = [
   /^https?:\/\/scripts\.sil\.org\/OFL$/,
   /^https?:\/\/openfontlicense\.org\/?$/,
-  /^https:\/\/github\.com\/(Outfitio\/Outfit-Fonts|sharanda\/manrope|m4rc1e\/Chakra-Petch\.git|rsms\/inter|jpt\/barlow|lucide-icons\/lucide|colebemis\/feather)(\/.*)?$/,
-  /^https:\/\/feathericons\.com\/?$/,
+  /^https:\/\/github\.com\/jpt\/barlow(\/.*)?$/,
   // V6.3: urdf-loader's credit line and the Apache-2.0 text it is licensed under (text in a licence file, never fetched)
   /^https:\/\/github\.com\/gkjohnson\/urdf-loaders$/,
   /^http:\/\/www\.apache\.org\/licenses\/(LICENSE-2\.0)?$/,

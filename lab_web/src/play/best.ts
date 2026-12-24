@@ -39,16 +39,6 @@ export function readBest(challenge: string, level: string, levelHash: string): B
   }
 }
 
-/** A best to SHOW beside a level's name (whatever version of the level it was set on). */
-export function readShownBest(challenge: string, level: string): Best | null {
-  try {
-    const raw = readRaw(key(challenge, level));
-    return raw ? (JSON.parse(raw) as Best) : null;
-  } catch {
-    return null;
-  }
-}
-
 /** Whether `r` beats `b`: more stars, then the better score. */
 export function beats(r: PlayResult, b: Best | null): boolean {
   if (!r.valid || r.score.value === null) return false;

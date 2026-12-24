@@ -1,7 +1,9 @@
 # COCO Lab: how it looks and how it talks
 
 One design for every page. The values live in `lab_web/src/design/design.css`; nothing outside it sets a font, size,
-colour or corner. Home (`lab_web/src/home/`) is the reference for how the pieces go together, and a chapter of Learn
+colour or corner. `test/v9_design.test.ts` holds every stylesheet and component to that, and in CI
+`tools/v9/one_design.mjs` opens every page at three sizes and reads what the browser really draws: a page that is not in the
+design fails. Home (`lab_web/src/home/`) is the reference for how the pieces go together, and a chapter of Learn
 (`lab_web/src/lesson/Chapter.tsx`) for a page that teaches.
 
 **The subject is a warehouse robot, its drawings and its instruments.** Every choice comes from that.
@@ -101,6 +103,13 @@ links from the URDF. No stock pictures, no decorative icons, no gradients, no gl
 Rows of three or five matching cards · a small capitals label above a heading · an icon beside every title · pills or
 badges as decoration · emoji · glowing or gradient buttons · arrows on links · rounded boxes with a thin border around
 everything · centred paragraphs.
+
+## Where a rule goes
+
+Every stylesheet lies in one of three cascade layers, so the order in which files load does not matter: `base` (the values and the
+plain elements), `parts` (what several pages share: `design/*.css`, `workbench/tools.css`), `pages` (one page or a family of them). A
+page's rule always wins over a shared one. No `!important`, no prefixes to win a fight. A new colour gets a name and a meaning in
+`design.css` first; only the colour of a thing itself, such as the rods COCO fetches, stands beside the thing, and the test lists it.
 
 ## The look check, before every merge
 

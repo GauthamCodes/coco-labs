@@ -39,8 +39,6 @@ export const DISPLAYS: DisplayDef[] = [
   { id: 'goal', rviz: 'Pose (Goal)', source: 'goal', what: "The goal COCO is driving to, as an arrow (its heading: the plan's last leg).", defaults: { on: true, color: '#ff1900' }, options: ['color'] },
 ];
 
-export const DISPLAY_IDS = DISPLAYS.map((d) => d.id);
-
 /** G2.9: the costmaps start off on phones (semi-transparent overlays, toggled in Displays). */
 export const PHONE_OFF: DisplayId[] = ['global_costmap', 'local_costmap'];
 
@@ -69,4 +67,3 @@ export function parseDisplays(raw: unknown, phone = false): Displays {
   return out;
 }
 
-export const isDisplays = (v: unknown): v is Displays => !!v && typeof v === 'object';

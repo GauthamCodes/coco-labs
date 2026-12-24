@@ -19,7 +19,6 @@ import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.
 import type { WorldLook } from '../world/describe';
 import { buildActor, buildWorld, type BuiltWorld, type Tier } from '../world/build3d';
 import { GameCamera, type CamMode } from './camera';
-import { trueColours } from '../../design/coco_colours';
 import { DAY_FOG, ground, SLATE } from '../world/day';
 import { ORDER, SIGN } from '../world/flat';
 import { DayView } from './day_view';
@@ -605,7 +604,7 @@ export class GameRenderer {
       const ax = j.axis.clone().transformDirection(new THREE.Matrix4().extractRotation(j.q.matrixWorld)).applyMatrix4(new THREE.Matrix4().extractRotation(inv));
       this.wheels.push({ name, side: p.z < 0 ? 0 : 1, sign: ax.z < 0 ? 1 : -1 });
     }
-    if (this.day) { trueColours(g.scene); this.light(); this.body.traverse((o) => { if ([o.name, (o.userData as { name?: string }).name].includes('link:lidar_link')) this.scanner = o; }); }   // (the meshes hold their day materials here)
+    if (this.day) { this.light(); this.body.traverse((o) => { if ([o.name, (o.userData as { name?: string }).name].includes('link:lidar_link')) this.scanner = o; }); }   // (the meshes hold their day materials here)
     this.attachArm();
     this.countStats();
   }

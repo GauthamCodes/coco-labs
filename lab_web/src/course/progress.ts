@@ -70,8 +70,6 @@ export function stars(l: LessonProgress): 0 | 1 | 2 | 3 {
   return l.hints > 0 ? 2 : 3;
 }
 
-export function setTrack(track: string): void { save({ ...loadProgress(), track }); }
-
 /** The progress as a downloadable JSON file's text. */
 export function exportProgress(): string { return JSON.stringify(loadProgress(), null, 1) + '\n'; }
 

@@ -50,3 +50,6 @@ darkening the free-cell floor. Its output now includes the sRGB conversion.
 `m54_canvas_colours.mjs` checks actual WebGL pixels in both themes against the
 free-cell token within one channel value; `canvas-colours.json` retains the
 counts. This checks a mostly-free committed scene, not an invented benchmark.
+
+*Note of 2026-12-25: V9 replaced these colours and typefaces. The tools named here, and the pages they looked at, are in the
+repository at tag v7.1.0.*

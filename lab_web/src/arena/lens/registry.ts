@@ -29,7 +29,6 @@ export type GapId = 'lidar' | 'odometry' | 'tracking';
 export const GAP_IDS: readonly GapId[] = ['lidar', 'odometry', 'tracking'];
 
 export const LEVELS: readonly Level[] = ['watch', 'explain', 'inspect'];
-export const LEVEL_TITLES: Record<Level, string> = { watch: 'Watch', explain: 'Explain', inspect: 'Inspect' };
 
 export interface LayerDef {
   id: string;
@@ -136,7 +135,3 @@ export function packForConfig(choice: string): string {
   return ({ localise: 'localise', map: 'map', move: 'move', mission: 'decide', decide: 'decide' } as Record<string, string>)[head] ?? 'core';
 }
 
-/** Every layer id any lens owns, with its lens. */
-export function layerOwner(id: string): Lens | null {
-  return LENSES.find((l) => l.layers.some((x) => x.id === id)) ?? null;
-}

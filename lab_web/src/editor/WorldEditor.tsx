@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArenaClient } from '../arena/client';
+import { ALARM, css, FIELD, OTHER, PAPER } from '../design/brush';
 import { saveBytes, zipFiles } from '../workbench/exports';
 import { onPhone } from '../workbench/useExperiment';
 import { pieceName, wrongInWords, wrongPiece } from './words';
@@ -52,7 +53,7 @@ const HOW: Record<Tool, string> = {
 
 const EDGE = 34, ROOM = 12;   // px: the metres along two edges, and a little room along the others
 const AISLE = 1.2;            // m: the free floor a rack needs on its open side (toSpec)
-const INK = '#14191D', QUIET = '#4A555D', RULE = '#C3CBD0', FAINT = '#DDE3E6', PAPER = '#F4F6F7', BLUE = '#257DE0', DANGER = '#C8201F';   // src/design/design.css
+const { ink: INK, quiet: QUIET, known: BLUE } = PAPER, RULE = css(PAPER.blocked), FAINT = css(PAPER.near);
 
 function pieceRect(p: Piece): [number, number, number, number] | null {        // x0, y0, x1, y1
   if (p.kind === 'wall') { const t = 0.075; return [Math.min(p.from[0], p.to[0]) - t, Math.min(p.from[1], p.to[1]) - t, Math.max(p.from[0], p.to[0]) + t, Math.max(p.from[1], p.to[1]) + t]; }
@@ -68,7 +69,7 @@ function drawPlan(c: HTMLCanvasElement, l: Level, scale: number, o: { chosen: st
   const X = (x: number) => EDGE + x * scale, Y = (y: number) => ROOM + (l.h - y) * scale;
   const line = (x0: number, y0: number, x1: number, y1: number) => { g.moveTo(X(x0), Y(y0)); g.lineTo(X(x1), Y(y1)); };
   const stroke = (colour: string, width: number, path: () => void) => { g.strokeStyle = colour; g.lineWidth = width; g.beginPath(); path(); g.stroke(); };
-  g.fillStyle = PAPER; g.fillRect(X(0), Y(l.h), l.w * scale, l.h * scale);
+  g.fillStyle = FIELD; g.fillRect(X(0), Y(l.h), l.w * scale, l.h * scale);
   stroke(FAINT, 1, () => { for (let x = SNAP; x < l.w; x += 2 * SNAP) line(x, 0, x, l.h); for (let y = SNAP; y < l.h; y += 2 * SNAP) line(0, y, l.w, y); });
   stroke(RULE, 1, () => { for (let x = 1; x < l.w; x++) line(x, 0, x, l.h); for (let y = 1; y < l.h; y++) line(0, y, l.w, y); });
   // the metres, along the bottom and the left
@@ -86,12 +87,12 @@ function drawPlan(c: HTMLCanvasElement, l: Level, scale: number, o: { chosen: st
       g.fillStyle = INK; g.fillRect(x, y, w, h);
       for (const d of doors) {   // the opening
         if (d.wall !== p.id) continue;
-        g.fillStyle = PAPER;
+        g.fillStyle = FIELD;
         if (p.from[1] === p.to[1]) g.fillRect(X(p.from[0] + d.at - d.width / 2), y - 1, d.width * scale, h + 2);
         else g.fillRect(x - 1, Y(p.from[1] + d.at + d.width / 2), w + 2, d.width * scale);
       }
     } else {
-      g.fillStyle = p.kind === 'box' ? '#9BA7AE' : p.kind === 'rack' ? RULE : FAINT; g.fillRect(x, y, w, h);
+      g.fillStyle = p.kind === 'box' ? OTHER : p.kind === 'rack' ? RULE : FAINT; g.fillRect(x, y, w, h);
       const wide = w >= h, along = (n: number, f: (t: number) => void) => { for (let i = 1; i < n; i++) f(i / n); };
       stroke(QUIET, 1, () => {
         if (p.kind === 'rack') { g.moveTo(x, y); g.lineTo(x + w, y + h); g.moveTo(x + w, y); g.lineTo(x, y + h); }
@@ -101,7 +102,7 @@ function drawPlan(c: HTMLCanvasElement, l: Level, scale: number, o: { chosen: st
       stroke(INK, 1.5, () => g.rect(x, y, w, h));
     }
     if (p.id !== o.chosen && p.id !== o.wrong) continue;
-    const colour = p.id === o.wrong ? DANGER : BLUE;
+    const colour = p.id === o.wrong ? ALARM : BLUE;
     if (p.kind === 'rack') {   // the floor it keeps free on its open side
       g.setLineDash([5, 5]);
       for (const side of p.aisles ?? []) stroke(colour, 1.5, () => (side === '+y' ? g.rect(x, y - AISLE * scale, w, AISLE * scale) : side === '-y' ? g.rect(x, y + h, w, AISLE * scale)
@@ -114,12 +115,12 @@ function drawPlan(c: HTMLCanvasElement, l: Level, scale: number, o: { chosen: st
   if (o.first) stroke(BLUE, 3, () => g.arc(X(o.first![0]), Y(o.first![1]), 6, 0, 2 * Math.PI));
   if (o.ghost) { const [a, b] = o.ghost; g.setLineDash([8, 6]); stroke(BLUE, 4, () => line(a[0], a[1], b[0], b[1])); g.setLineDash([]); }
   const s = l.start, r = .22 * scale;   // COCO, as wide as it is
-  g.fillStyle = PAPER; g.beginPath(); g.arc(X(s.x), Y(s.y), r, 0, 2 * Math.PI); g.fill();
+  g.fillStyle = FIELD; g.beginPath(); g.arc(X(s.x), Y(s.y), r, 0, 2 * Math.PI); g.fill();
   stroke(INK, 2.5, () => { g.arc(X(s.x), Y(s.y), r, 0, 2 * Math.PI); line(s.x, s.y, s.x + .42 * Math.cos(s.theta), s.y + .42 * Math.sin(s.theta)); });
   g.textAlign = 'center'; g.font = '600 14px Barlow, Arial, sans-serif';
   l.goals.forEach((p, k) => {
-    g.fillStyle = PAPER; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 12, 0, 2 * Math.PI); g.fill();   // a ring, as on every map
-    stroke(o.lost(p) ? DANGER : BLUE, 3, () => g.arc(X(p[0]), Y(p[1]), 12, 0, 2 * Math.PI));
+    g.fillStyle = FIELD; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 12, 0, 2 * Math.PI); g.fill();   // a ring, as on every map
+    stroke(o.lost(p) ? ALARM : BLUE, 3, () => g.arc(X(p[0]), Y(p[1]), 12, 0, 2 * Math.PI));
     g.fillStyle = INK; g.fillText(String(k + 1), X(p[0]), Y(p[1]) + .5);
   });
 }

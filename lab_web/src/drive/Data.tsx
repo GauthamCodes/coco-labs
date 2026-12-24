@@ -31,7 +31,7 @@ export function Data(p: DataProps) {
       {tab === 'graph' && live && <LiveGraphPanel graph={live.graph} />}
       {tab === 'graph' && !live && p.info && <GraphPanel graph={p.info.graph} stats={p.stats} onEcho={p.onEcho} />}
       {tab === 'echo' && <EchoPanel {...p} tab="echo" onTab={p.onTab} />}
-      {tab === 'plot' && <PlotPanel recorder={p.recorder} frame={p.frame} goal={p.goal} info={p.info} plain />}
+      {tab === 'plot' && <PlotPanel recorder={p.recorder} frame={p.frame} goal={p.goal} info={p.info} />}
       {tab === 'log' && <>
         <p className="dr-mono" data-testid="g2-telemetry">{p.strip ? stripText(p.strip) + (live ? truthGapText(p.gap) : '') : 'No data yet'}</p>
         <div role="log" data-testid="g2-rosout"><ol className="dr-log">{p.lines.length ? p.lines.slice(-60).reverse().map((l, k) => <li key={`${l.tick}-${k}`} data-level={l.level}>{formatLine(l)}</li>) : <li>Nothing has happened yet. Drive a little.</li>}</ol></div>

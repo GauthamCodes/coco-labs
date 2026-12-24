@@ -299,6 +299,11 @@ jobs:
       - name: Screenshot tests (the Arena's fixed scenes, canvas only)
         working-directory: lab_web
         run: node tools/perf/screenshots.mjs check --out "$RUNNER_TEMP/shots"
+      # V9.2: no page of an older design may remain. Every page at three sizes, and every public address: typefaces, sizes,
+      # colours, corners and shadows are design.css's, one header that does not move, one label, one filled main button
+      - name: Every page is in the one design (V9)
+        working-directory: lab_web
+        run: node tools/v9/one_design.mjs http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v9-one-design.json"
       # G1.12: the chase camera never puts COCO under the HUD: COCO's projected box against every
       # HUD element's rectangle, 20 scripted poses, phone landscape (emulated) and desktop
       - name: Chase camera keeps COCO clear of the HUD (20 poses, phone landscape and desktop)
