@@ -7,6 +7,7 @@
  * V9: the form on the left, what will run and its button beside it (at the bottom of a phone's screen), the results below.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BROKEN_LINK } from '../design/Lost';
 import { reducedMotion } from '../prefs';
 import { Builder } from './Builder';
 import { compareHrefFor } from './compare_link';
@@ -33,7 +34,7 @@ function specOnSet(q: URLSearchParams): ExperimentSpec | null {
 }
 
 export function Experiments() {
-  const opened = useMemo(() => { try { return { link: readExperimentLink(window.location.search, window.location.hash), error: '' }; } catch (e) { return { link: null, error: String((e as Error).message) }; } }, []);
+  const opened = useMemo(() => { try { return { link: readExperimentLink(window.location.search, window.location.hash), error: '' }; } catch { return { link: null, error: BROKEN_LINK }; } }, []);
   const asked = QUESTIONS.find((q) => q.id === new URLSearchParams(window.location.search).get('question'));
   const onSet = useMemo(() => specOnSet(new URLSearchParams(window.location.search)), []);
   /** What the form was filled from: a preset, a question, the link, or nothing any more once it was changed. */

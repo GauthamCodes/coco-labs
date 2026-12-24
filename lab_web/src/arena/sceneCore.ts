@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { registerRunSaver } from '../offline/updates';
-import { why } from '../design/Lost';
+import { BROKEN_LINK, why } from '../design/Lost';
 import { urlFieldError } from '../links/bounds.mjs';
 
 /**
@@ -282,7 +282,7 @@ export function useArenaScene() {
     let firstFrame = true;
     let firstRobotFrame = true;
     let firstComputation = true;
-    const replayRun = runParam ? (() => { try { return decodeRun(runParam); } catch (e) { setError(`We cannot read this link. ${why(e)}`); return null; } })() : null;
+    const replayRun = runParam ? (() => { try { return decodeRun(runParam); } catch (e) { setError(BROKEN_LINK); return null; } })() : null;
     setReplay({ run: replayRun, status: replayRun ? 'waiting for the live model' : '' });
 
     const setWorldOnce = (w: World, occ: Uint8Array) => {
@@ -408,7 +408,7 @@ export function useArenaScene() {
           // a converted Lab 5 drive (M2.7) is shown through the Move lens: Nav2's own candidates
           else if (rec.headers?.some((h) => h.channel === 'coco.control.local.header.v1')) setLens('move');
         })
-        .catch((e) => setError(`The recording did not load. ${why(e)}`));
+        .catch((e) => setError(/^no (Case File|recorded run) |MCAP magic/.test((e as Error).message) ? 'There is no recording with this name.' : `The recording did not load. ${why(e)}`));
     }
     // attract: the recording (not in a replay), started as the policy says (M2.0, measured)
     if (!runParam && !recordedId && specFile === SPEC_FILES.v1) {

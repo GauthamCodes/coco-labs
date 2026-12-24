@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 
 const LINE = /check your connection|failed to fetch|networkerror|load failed|importing a module script failed|dynamically imported module|^\d{3}$|\bhttp \d{3}/i;
 
+/** A link that carries something, such as a run, and cannot be read. What the decoder says about it helps nobody. */
+export const BROKEN_LINK = 'We cannot read this link. It is incomplete, or it was changed. Copy all of it and try again.';
 export const lineLost = (error: unknown) => LINE.test(String((error as Error)?.message ?? error));
 /** Every browser has its own words for a lost connection, and none of them is a person's. Anything else says what it says. */
 export function why(error: unknown): string {
