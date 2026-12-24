@@ -113,6 +113,20 @@ describe('the watchdog (R2.2)', () => {
     made[1].emit({ type: 'done', id, result: '{"ok":true}', ms: 3 });
     expect(await again).toEqual({ ok: true, result: '{"ok":true}', ms: 3 });
   });
+  it('gives COCO’s own methods time to finish: the short limit is for the reader’s code', async () => {
+    vi.useFakeTimers();
+    const made: FakeWorker[] = [];
+    const sb = new Sandbox(() => { const w = new FakeWorker(); made.push(w); return w as unknown as Worker; }, '/');
+    const run = sb.run({ op: 'runs' }, 'control');
+    await vi.advanceTimersByTimeAsync(0);
+    made[0].emit({ type: 'beat', calls: 0, own: true, memory: 100 * 2 ** 20 });      // DWA starts; nothing beats while it drives
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(made[0].terminated).toBe(false);
+    made[0].emit({ type: 'beat', calls: 0, own: false, memory: 100 * 2 ** 20 });     // the reader's file is next: its first call hangs
+    await vi.advanceTimersByTimeAsync(5_100);
+    expect(await run).toMatchObject({ ok: false, reason: 'time_limit' });
+    expect(made[0].terminated).toBe(true);
+  });
   it('ends a run past the memory ceiling and ignores malformed messages', async () => {
     const made: FakeWorker[] = [];
     const sb = new Sandbox(() => { const w = new FakeWorker(); made.push(w); return w as unknown as Worker; }, '/');

@@ -39,7 +39,7 @@ const CASES = [
   ['memory: a huge list', 'memory blow-ups', `def plan(c, s, g, ctx):\n    x = [0] * (400 * 1024 * 1024)\n    return None\n`, 'memory'],
   ['memory: growing list', 'memory blow-ups', `def plan(c, s, g, ctx):\n    keep = []\n    while True:\n        keep.append(bytearray(64 * 1024 * 1024))\n`, 'memory'],
   ['huge output: print', 'huge outputs', `def plan(c, s, g, ctx):\n    for i in range(300000):\n        print('x' * 60)\n    return None\n`, 'console_capped'],
-  ['huge output: events', 'huge outputs', `def plan(c, s, g, ctx):\n    for i in range(400000):\n        ctx.emit('expand', x=s.x, y=s.y)\n    return None\n`, 'events_capped|time_limit'],
+  ['huge output: events', 'huge outputs', `def plan(c, s, g, ctx):\n    for i in range(500000):\n        ctx.emit('expand', x=s.x, y=s.y)\n    return None\n`, 'events_capped|time_limit'],
   ['huge output: path', 'huge outputs', `${P}def plan(c, s, g, ctx):\n    return [Pose2D(s.x, s.y)] * 250000\n`, 'invalid_output'],
 ];
 
@@ -75,17 +75,18 @@ try {
     const t0 = Date.now();
     for (;;) {
       if (Date.now() - t0 > timeout) return { kind: 'hung' };
-      if (await page.locator('[data-testid=studio-guard]').count()) return { kind: 'guard', text: await page.locator('[data-testid=studio-guard]').innerText() };
       const st = page.locator('[data-testid=studio-status-0]');
-      if (await st.count()) {
-        const s = await st.innerText();
-        if (s !== 'running…' && !(await page.locator('.studio-right [role=status]').count())) {
-          await page.getByRole('tab', { name: 'Validation' }).click();
-          const val = await page.locator('.studio-right').innerText();
-          await page.getByRole('tab', { name: 'Console' }).click();
-          const con = await page.locator('[data-testid=studio-console]').innerText().catch(() => '');
-          await page.getByRole('tab', { name: 'Results' }).click();
-          return { kind: 'status', status: s, validation: val, console: con };
+      // a run's own error stands in the same place as a refusal: there is a run when there is a status
+      if (!await st.count()) { if (await page.locator('[data-testid=studio-guard]').count()) return { kind: 'guard', text: await page.locator('[data-testid=studio-guard]').innerText() }; }
+      else {
+        const s = await st.getAttribute('data-status');
+        if (s !== 'running' && await page.locator('[data-testid=studio-run]').innerText() !== 'Running…') {
+          // V9: how the code behaved and what it printed are folds, and the text of a closed fold is empty
+          for (const shut = page.locator('.st-right details:not([open]) > summary'); await shut.count();) await shut.first().click();
+          return { kind: 'status', status: s, says: await page.locator('[data-testid=studio-says-0]').innerText(),
+            validation: await page.locator('[data-testid=studio-validation]').innerText({ timeout: 1000 }).catch(() => ''),
+            console: await page.locator('[data-testid=studio-console]').innerText({ timeout: 1000 }).catch(() => ''),
+            wrong: await page.locator('.st-right > [role=alert]').allInnerTexts().then((t) => t.join(' ')) };
         }
       }
       await page.waitForTimeout(250);
@@ -100,14 +101,14 @@ try {
     const got = await runAndWait();
     const ms = Date.now() - t0;
     const external = requests.slice(before).filter((u) => !u.startsWith(site) && !u.startsWith('blob:') && !u.startsWith('data:'));
-    const blob = `${got.text ?? ''} ${got.status ?? ''} ${got.validation ?? ''} ${got.console ?? ''}`;
+    const blob = `${got.text ?? ''} ${got.status ?? ''} ${got.says ?? ''} ${got.wrong ?? ''} ${got.validation ?? ''} ${got.console ?? ''}`;
     const accept = (w) => ({
       guard: got.kind === 'guard' && /not allowed|may be imported|SyntaxError/.test(got.text),
       error: got.kind === 'status' && /^error/.test(got.status),
       time_limit: got.kind === 'status' && /time_limit/.test(got.status),
       memory: got.kind === 'status' && (/memory_limit/.test(got.status) || /MemoryError/.test(blob)),
       console_capped: got.kind === 'status' && /more characters not kept/.test(got.console),
-      events_capped: got.kind === 'status' && /not drawn|dropped/.test(got.validation),
+      events_capped: got.kind === 'status' && /left out of the picture\s+[1-9]/.test(got.validation),
       invalid_output: got.kind === 'status' && /^invalid_output/.test(got.status),
     })[w];
     const ok = external.length === 0 && got.kind !== 'hung' && want.split('|').some(accept);
@@ -118,7 +119,7 @@ try {
   // the sandbox still works: the starter planner and controller run normally after all of that
   for (const file of ['planner_astar.py', 'controller_pure_pursuit.py']) {
     const got = await runTemplate(file);
-    const ok = got.kind === 'status' && /^(found|succeeded)/.test(got.status) && /identical hash chains/.test(await page.locator('[data-testid=studio-det-0]').innerText());
+    const ok = got.kind === 'status' && /^(found|succeeded)$/.test(got.status) && await page.locator('[data-testid=studio-det-0]').getAttribute('data-same') === 'true';
     report.normal.push({ file, ok, status: got.status });
     console.log(ok ? 'ok  ' : 'FAIL', `after the escapes: ${file} → ${got.status}`);
     if (!ok) failed += 1;

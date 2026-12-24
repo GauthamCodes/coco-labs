@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { HOSTED_SESSIONS } from '../site.config';
 import { EVIDENCE, EvidenceLabel } from '../src/design/EvidenceLabel';
-import { v9Screen } from '../src/design/scope';
+import { evidenceOf, v9Screen } from '../src/design/scope';
 import { SiteHeader } from '../src/design/SiteHeader';
 import agreement from '../src/home/agreement.json';
 import { Home } from '../src/home/Home';
@@ -133,7 +133,8 @@ describe('V9 Home: one way to each place, and one label', () => {
     expect(model).toMatch(/\bThe model\b.*\bIt runs in this page\b/);
     expect(real).toMatch(/\bCOCO’s real software\b.*\bbuilt with ROS 2\b.*\bdrives COCO in Gazebo, a robot simulator\. There is no physical COCO\./);
     // main.tsx draws that header above Home (and above every V9 page but the game, which carries its own label)
-    expect(read('src/main.tsx')).toContain(`{v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence="MODEL" />}`);
+    expect(read('src/main.tsx')).toContain("{v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence={evidenceOf(v9, ");
+    for (const screen of ['home', 'worlds', 'lesson'] as const) expect(evidenceOf(screen, new URLSearchParams()), screen).toBe('MODEL');
   });
 
   it('the label says what each word means, and that no physical COCO exists', () => {

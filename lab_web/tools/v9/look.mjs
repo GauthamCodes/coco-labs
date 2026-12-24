@@ -70,7 +70,23 @@ export const PAGES = {
   algorithms: { q: '?view=algorithms' },
   build: { q: '?view=urdf', wait: 5000 },
   research: { q: '?view=workbench' },
-  question: { q: '?view=workbench&intent=research' },
+  answer: { q: '?view=workbench&question=depot-search', ready: '[data-testid=pair-chart]', then: {
+    label: press('evidence-badge') } },
+  fleetanswer: { q: '?view=workbench&question=fleet-deadlocks', ready: '[data-testid=pair-chart]', then: {
+    running: async (p) => { await p.getByTestId('rs-again-start').click(); await p.getByText(/seconds so far/).waitFor({ timeout: 60000 }); },
+    done: (p) => p.getByText(/came out exactly the same/).waitFor({ timeout: 180000 }) } },
+  experiments: { q: '?view=workbench&tab=experiments', ready: '.wb-runbar', then: {
+    results: async (p) => { await p.locator('.wb-runbar button[type=submit]').click(); await p.getByTestId('wb-digest').waitFor({ timeout: 240000 }); await go(p, '.wb-results'); } } },
+  studio: { q: '?view=workbench&tab=studio', ready: '[data-testid=studio-editor] .cm-content', wait: 2500, then: {
+    ran: async (p) => { await p.getByTestId('studio-run').click(); await p.locator('[data-testid=studio-status-0]:not([data-status=running])').waitFor({ timeout: 240000 }); await p.waitForTimeout(1500); } } },
+  editor: { q: '?view=workbench&tab=editor', ready: '[data-testid=r5-check][data-ok]', wait: 1500 },
+  fleet: { q: '?view=workbench&tab=fleet', ready: '[data-testid=fleet-run]:not([disabled])', wait: 1500, then: {
+    ran: async (p) => { await p.getByTestId('fleet-run').click(); await p.waitForFunction(() => { const s = [...document.querySelectorAll('[data-testid=fleet-status]')]; return s.length > 1 && s.every((c) => c.dataset.chain); }, null, { timeout: 240000 }); await p.waitForTimeout(1500); } } },
+  leaderboard: { q: '?view=workbench&tab=leaderboard', ready: '[data-testid=leaderboard] table', then: {
+    more: (p) => p.locator('.tl-act button').first().click() } },
+  sets: { q: '?view=workbench&tab=benchmarks', ready: '[data-testid=bench-v1]', wait: 2000 },
+  gap: { q: '?view=workbench&tab=gap', ready: '[data-testid=gap-contents] a' },
+  datasets: { q: '?view=workbench&tab=datasets', ready: 'main h2' },
   recordings: { q: '?view=research', wait: 2500 },
   compare: { q: '?view=compare', wait: 6000 },
   ros2: { q: '?view=ros2' },
@@ -148,7 +164,8 @@ export function measure() {
     const here = seen.filter((b) => b.b > 0 && b.t < H);   // on this screen
     if (!here.length) continue;
     const shows = inView(el, here);   // not when a dialog lies over it
-    if (!shows) { /* nothing to say about it */ } else if (hiddenBy) cut.push(`${hiddenBy}: ${says}`);
+    const code = hiddenBy === 'scrolls sideways' && el.closest('.cm-scroller, pre');   // a long line of code is meant to
+    if (!shows || code) { /* nothing to say about it */ } else if (hiddenBy) cut.push(`${hiddenBy}: ${says}`);
     else if (here.some((b) => b.r > W + 1 || b.l < -1)) cut.push(`off the side: ${says}`);
     else if (!scrolls && here.some((b) => b.b > H + 2 || b.t < -2)) cut.push(`off the ${here.some((b) => b.b > H + 2) ? 'bottom' : 'top'}: ${says}`);
     if (shows && (size < smallest - 0.05 || !families.includes(family))) strange.push(`${family} at ${size} px: ${says}`);
@@ -206,8 +223,8 @@ export function measure() {
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
     main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
-    // views of COCO that do not say in words, beside them, whether they are the model or a recording: they need the label
-    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test((e.closest('figure, section') ?? e.parentElement).innerText); }).length,
+    // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label
+    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure, section') ?? e.parentElement, e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { addGoal, addSolid, addWall, newLevel, setStart, type Level } from './model';
 
-export const LEVEL_TEMPLATES = ['Corridor', 'Warehouse aisle', 'Maze'] as const;
+export const LEVEL_TEMPLATES = ['Empty room', 'Corridor', 'Warehouse aisle', 'Maze'] as const;
 type Template = typeof LEVEL_TEMPLATES[number];
 
 export function levelTemplate(title: Template): Level {
   let level: Level = { ...newLevel(), title };
+  if (title === 'Empty room') return newLevel();
   if (title === 'Corridor') {
     level = addWall(level, [0.5, 3], [11.5, 3])!;
     level = addWall(level, [0.5, 6], [11.5, 6])!;

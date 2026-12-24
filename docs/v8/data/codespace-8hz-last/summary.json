@@ -1,0 +1,99 @@
+{
+ "rtf_idle": [
+  0.551,
+  0.657,
+  0.672,
+  0.65,
+  0.688,
+  0.66
+ ],
+ "nav": {
+  "speed": 0.543,
+  "windows_used": [
+   0.54,
+   0.569,
+   0.549,
+   0.545,
+   0.526,
+   0.558,
+   0.568,
+   0.539,
+   0.551,
+   0.485
+  ],
+  "windows_all": [
+   0.54,
+   0.569,
+   0.549,
+   0.545,
+   0.526,
+   0.558,
+   0.568,
+   0.539,
+   0.551,
+   0.485,
+   0.535,
+   0.549,
+   0.569,
+   0.563,
+   0.599
+  ],
+  "drive_s": 55.4
+ },
+ "teleop": {
+  "speed": 0.543,
+  "windows_used": [
+   0.559,
+   0.502,
+   0.489,
+   0.501,
+   0.594,
+   0.563,
+   0.571,
+   0.554,
+   0.558
+  ],
+  "windows_all": [
+   0.559,
+   0.502,
+   0.489,
+   0.501,
+   0.594,
+   0.563,
+   0.571,
+   0.554,
+   0.558
+  ],
+  "drive_s": 55.1
+ },
+ "nav_legs": "4/4",
+ "nav_leg_status": [
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded"
+ ],
+ "nav_leg_s": [
+  7.388,
+  12.068,
+  20.195,
+  12.754
+ ],
+ "teleop_path_m": 7.248,
+ "nav_log": {
+  "invalid_source_stops": "68",
+  "progress_failures": "0",
+  "nav_log_lines": "589",
+  "read_at": "2026-12-24T00:26:11Z"
+ },
+ "way_in": "public",
+ "image_config": "/opt/coco/v8_costrates.json\n<update_rate>8\n      1 source_timeout: 0.25\n      1 source_timeout: 5.0",
+ "cpu": "2\nmodel name\t: AMD EPYC 7763 64-Core Processor",
+ "rule": {
+  "nav_speed": 0.543,
+  "teleop_speed": 0.543,
+  "stops": 68,
+  "missing": [],
+  "adopt_8hz": false
+ }
+}

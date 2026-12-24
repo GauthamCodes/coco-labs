@@ -58,9 +58,10 @@ function apiCompletions(cx: CompletionContext): CompletionResult | null {
   return { from: word.from, options, validFor: /^[\w.]*$/ };
 }
 
-const night = HighlightStyle.define([
-  { tag: t.keyword, color: 'var(--accent, #ffb547)' }, { tag: [t.string, t.special(t.string)], color: 'var(--code-str, #9ad7a0)' },
-  { tag: t.comment, color: 'var(--muted, #8a97a6)', fontStyle: 'italic' }, { tag: [t.number, t.bool, t.null], color: 'var(--code-num, #ff9e7a)' },
+/** The colours of the page it stands on (--code-* in src/design/design.css); without one, the old night colours. */
+const colours = HighlightStyle.define([
+  { tag: t.keyword, color: 'var(--accent, #ffb547)', fontWeight: 'var(--code-key, 400)' }, { tag: [t.string, t.special(t.string)], color: 'var(--code-str, #9ad7a0)' },
+  { tag: t.comment, color: 'var(--muted, #8a97a6)', fontStyle: 'var(--code-note, italic)' }, { tag: [t.number, t.bool, t.null], color: 'var(--code-num, #ff9e7a)' },
   { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--code-fn, #7cc7ff)' }, { tag: t.definition(t.variableName), color: 'var(--code-def, #e8eef5)' },
   { tag: t.className, color: 'var(--code-cls, #f2c879)' }, { tag: t.operator, color: 'var(--code-op, #c7d1dc)' },
 ]);
@@ -75,27 +76,31 @@ export interface StudioEditor {
 }
 
 export function createEditor(parent: HTMLElement, doc: string, onChange: (s: string) => void, readOnly = false): StudioEditor {
+  const paper = document.documentElement.dataset.design === 'v9';
   const view = new EditorView({
     parent,
     state: EditorState.create({
       doc,
       extensions: [
         lineNumbers(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(),
-        highlightActiveLine(), python(), syntaxHighlighting(night), lintGutter(),
+        highlightActiveLine(), python(), syntaxHighlighting(colours), lintGutter(),
         pythonLanguage.data.of({ autocomplete: localCompletionSource }), pythonLanguage.data.of({ autocomplete: globalCompletion }),
         autocompletion({ override: [apiCompletions, localCompletionSource, globalCompletion] }),
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorState.tabSize.of(4), EditorState.readOnly.of(readOnly),
         EditorView.updateListener.of((u) => { if (u.docChanged) onChange(u.state.doc.toString()); }),
-        EditorView.contentAttributes.of({ 'aria-label': 'Algorithm code (Python)', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
+        EditorView.contentAttributes.of({ 'aria-label': 'Algorithm code (Python)', ...(paper ? { 'aria-describedby': 'code-leave' } : {}), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', tabindex: '0' }),
         EditorView.theme({
-          '&': { height: '100%', fontSize: '13px', background: 'var(--panel, #121a22)', color: 'var(--fg, #e8eef5)' },
-          '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: '1.5' },
+          '&': { height: '100%', fontSize: paper ? '14px' : '13px', background: 'var(--panel, #121a22)', color: 'var(--fg, #e8eef5)' },
+          '.cm-scroller': { fontFamily: 'var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)', lineHeight: '1.5' },
           '.cm-gutters': { background: 'var(--panel, #121a22)', zIndex: '2', color: 'var(--muted, #8a97a6)', border: 'none' },
-          '.cm-activeLine': { background: 'rgba(255,255,255,0.04)' }, '.cm-activeLineGutter': { background: 'rgba(255,255,255,0.06)' },
+          '.cm-activeLine': { background: paper ? 'rgb(20 25 29 / .05)' : 'rgba(255,255,255,0.04)' }, '.cm-activeLineGutter': { background: paper ? 'rgb(20 25 29 / .05)' : 'rgba(255,255,255,0.06)' },
           '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--accent, #ffb547)' },
-          '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { background: 'rgba(124,199,255,0.25)' },
-        }, { dark: true }),
+          '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { background: paper ? '#C5D9F0' : 'rgba(124,199,255,0.25)' },
+          ...(paper ? { '&.cm-focused': { outline: 'none' }, '.cm-tooltip': { background: 'var(--page)', border: '1px solid var(--quiet)' },
+            '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--mono)' }, '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { padding: '6px 10px' },
+            '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { background: 'var(--ink)', color: 'var(--page)' }, '.cm-completionDetail': { fontFamily: 'var(--sans)', fontStyle: 'normal' } } : {}),
+        }, { dark: !paper }),
       ],
     }),
   });

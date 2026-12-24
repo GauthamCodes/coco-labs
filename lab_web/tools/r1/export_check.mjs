@@ -42,7 +42,7 @@ const noTimingSummary = (s) => { const j = JSON.parse(s); for (const g of j.grou
 const b = await chromium.launch();
 try {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
-  await p.goto(`${site}?view=workbench`);
+  await p.goto(`${site}?view=workbench&tab=experiments`);
   await p.locator('.wb-text summary').click();
   await p.locator('.wb-text textarea').fill(JSON.stringify(SPEC));
   await p.getByRole('button', { name: 'Apply the text' }).click();

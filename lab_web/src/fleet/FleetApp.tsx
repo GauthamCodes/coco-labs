@@ -1,28 +1,33 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * R6.B3: the Fleet view (?view=fleet) -- 2 to 4 COCOs in the Depot, MODEL only.
+ * R6.B3: the Fleet page of Research (?view=workbench&tab=fleet; ?view=fleet still opens it) -- 2 to 4 COCOs in the Depot,
+ * MODEL only.
  *
- * Compare: two fleet planners on one multi-depot-30 scenario, replayed side by side; each pane
- * is that very experiment run (coco_lab.experiments.run_one in the worker), so its numbers are
- * the Workbench table's. A Workbench row's link (#xexp=..&xrun=i) opens that run.
- * Free Drive: you drive robot_1 (teleop); the others follow CBS's plan for them, by its order:
- * they do not know where you will go, and stop when you block them.
- * Every frame is namespaced as ROS does for many robots: map -> robot_<n>/odom ->
- * robot_<n>/base_link -> robot_<n>/laser. No ROS, no Gazebo, no LIVE: a fleet in the model.
+ * Compare: two fleet planners on one round of multi-depot-30, replayed side by side; each side is that very experiment run
+ * (coco_lab.experiments.run_one in the worker), so its numbers are the ones in Research's results. A row there links to this
+ * page (#xexp=..&xrun=i), which then replays that run alone.
+ * Drive: you drive robot_1 (teleop); the others follow CBS's plan for them, by its order: they do not know where you will
+ * go, and stop when you block them.
+ * Every frame is namespaced as ROS does for many robots: map -> robot_<n>/odom -> robot_<n>/base_link -> robot_<n>/laser.
+ * No ROS, no Gazebo, no LIVE: a fleet in the model.
  */
-import { ModelLine } from '../shell/ModelLine';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { defaultPoolSize, ExperimentPool, type PlanInfo } from '../workbench/pool';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Scroll } from '../design/Scroll';
+import { reducedMotion } from '../prefs';
+import { defaultPoolSize, ExperimentPool } from '../workbench/pool';
 import type { ExperimentSpec } from '../workbench/spec';
+import { onPhone } from '../workbench/useExperiment';
 import {
-  decodeOccupancy, FLEET_ALGORITHMS, FLEET_LABEL, FLEET_WORLD, fleetSpec, fmt, mapToCanvas, outcomeText, ROBOT_COLOURS, runIndex,
-  teleopFromKeys, type FleetAlgorithm, type FleetMap, type FleetReplay, type FleetRobot, type FleetState,
+  decodeOccupancy, FLEET_ALGORITHMS, FLEET_LABEL, FLEET_SAYS, FLEET_WORLD, fleetSpec, fmt, mapToCanvas, OUTCOME, outcomeText, ROBOT_COLOURS, ROUND_KINDS, runIndex,
+  teleopFromKeys, type FleetAlgorithm, type FleetMap, type FleetReplay, type FleetRobot, type FleetState, type Round,
 } from './fleet_model';
 import { FleetSim3D } from './FleetSim3D';
-import './fleet.css';
+import '../design/search_race.css';
 
 const BASE = import.meta.env.BASE_URL;
+const SPEC = JSON.stringify(fleetSpec([...FLEET_ALGORITHMS]));
+const wrong = (e: unknown) => String((e as Error).message ?? e);
 
 function linkSpec(): { spec: ExperimentSpec; run: number } | null {
   const q = new URLSearchParams(window.location.search);
@@ -37,306 +42,342 @@ function linkSpec(): { spec: ExperimentSpec; run: number } | null {
   } catch { return null; }
 }
 
-function draw(canvas: HTMLCanvasElement | null, map: FleetMap | null, occ: Uint8Array | null, robots: { x: number; y: number; theta: number; name: string; free?: boolean; waiting?: boolean }[],
-  routes: Record<string, [number, number][]>, frames = true) {
-  if (!canvas || !map || !occ) return;
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-  const g = canvas.getContext('2d');
-  if (!g) return;
+/** The floor, and its picture: one point for each square of the map, drawn once and then only copied. */
+interface Floor { map: FleetMap; occ: Uint8Array; picture: HTMLCanvasElement }
+function floorOf(map: FleetMap): Floor {
+  const occ = decodeOccupancy(map), picture = document.createElement('canvas');
+  picture.width = map.width; picture.height = map.height;
+  const g = picture.getContext('2d')!, image = g.createImageData(map.width, map.height);
+  for (let i = 0; i < occ.length; i++) image.data.set(occ[i] ? [198, 207, 212, 255] : [28, 35, 41, 255], 4 * i);   // the walls and the floor of every live map
+  g.putImageData(image, 0, 0);
+  return { map, occ, picture };
+}
+
+/** The part of the floor a round is about: where everybody starts, drives and arrives, with some room around it, as wide as 3 to 2. */
+type Frame = { x: number; y: number; w: number; h: number };
+function frameOf({ map }: Floor, points: [number, number][]): Frame {
+  const W = map.width * map.resolution, H = map.height * map.resolution, [ox, oy] = map.origin;
+  if (!points.length) return { x: ox, y: oy, w: W, h: H };
+  const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), x0 = Math.min(...xs) - 3, x1 = Math.max(...xs) + 3, y0 = Math.min(...ys) - 3, y1 = Math.max(...ys) + 3;
+  const w = Math.min(W, 1.5 * H, Math.max(15, x1 - x0, 1.5 * (y1 - y0))), h = w / 1.5;
+  return { x: Math.min(ox + W - w, Math.max(ox, (x0 + x1 - w) / 2)), y: Math.min(oy + H - h, Math.max(oy, (y0 + y1 - h) / 2)), w, h };
+}
+
+interface Shown { x: number; y: number; theta: number; route?: [number, number][]; goal?: [number, number]; name?: string }
+
+function paint(canvas: HTMLCanvasElement | null, floor: Floor | null, robots: Shown[], frame: Frame | null) {
+  const g = canvas?.getContext('2d');
+  if (!canvas || !floor || !frame || !g) return;
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight, { map } = floor;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = '#10151c'; g.fillRect(0, 0, w, h);
-  const t = mapToCanvas(map, w, h);
-  const cell = Math.max(1, t.scale * map.resolution);
-  g.fillStyle = '#5c6b7a';
-  for (let row = 0; row < map.height; row++) {
-    const y = map.origin[1] + (map.height - 1 - row) * map.resolution;
-    for (let col = 0; col < map.width; col++) {
-      if (occ[row * map.width + col]) g.fillRect(t.x(map.origin[0] + col * map.resolution), t.y(y + map.resolution), cell + 0.5, cell + 0.5);
+  g.clearRect(0, 0, w, h);
+  const t = mapToCanvas({ ...map, origin: [frame.x, frame.y], width: frame.w / map.resolution, height: frame.h / map.resolution }, w, h), W = map.width * map.resolution, H = map.height * map.resolution;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(floor.picture, t.x(map.origin[0]), t.y(map.origin[1] + H), W * t.scale, H * t.scale);
+  g.lineJoin = 'round'; g.lineWidth = 2;
+  robots.forEach(({ route, goal }, i) => {
+    g.strokeStyle = ROBOT_COLOURS[i % 4];
+    if (route && route.length > 1) {
+      g.globalAlpha = .6; g.beginPath();
+      route.forEach(([x, y], k) => (k ? g.lineTo(t.x(x), t.y(y)) : g.moveTo(t.x(x), t.y(y))));
+      g.stroke(); g.globalAlpha = 1;
     }
-  }
-  robots.forEach((r, i) => {
-    const route = routes[r.name];
-    if (route?.length) {
-      g.strokeStyle = ROBOT_COLOURS[i % 4]; g.globalAlpha = 0.45; g.lineWidth = 2; g.beginPath();
-      route.forEach(([x, y], k) => (k ? g.lineTo(t.x(x), t.y(y)) : g.moveTo(t.x(x), t.y(y)))); g.stroke(); g.globalAlpha = 1;
-    }
+    const to = goal ?? route?.at(-1);
+    if (to) { g.beginPath(); g.arc(t.x(to[0]), t.y(to[1]), Math.max(8.5, .4 * t.scale), 0, 2 * Math.PI); g.stroke(); }
   });
-  const placed: { x: number; y: number; w: number }[] = [];
-  g.font = '11px system-ui, sans-serif';
-  robots.forEach((r, i) => {
-    const x = t.x(r.x), y = t.y(r.y), rad = Math.max(3, 0.22 * t.scale);
-    g.fillStyle = ROBOT_COLOURS[i % 4]; g.beginPath(); g.arc(x, y, rad, 0, 2 * Math.PI); g.fill();
-    if (r.free) { g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.stroke(); }
-    if (frames) {   // the TF display: base_link's x (red) and y (green) axes, and its namespaced name
-      const ax = Math.max(10, 0.6 * t.scale);
-      g.lineWidth = 2;
-      g.strokeStyle = '#ff5252'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ax * Math.cos(r.theta), y - ax * Math.sin(r.theta)); g.stroke();
-      g.strokeStyle = '#69f0ae'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ax * Math.sin(r.theta), y - ax * Math.cos(r.theta)); g.stroke();
-      g.fillStyle = '#e8eef5'; g.font = '11px system-ui, sans-serif';
-      // laid out on screen: each name takes the nearest free line above its robot (no two overlap),
-      // with a leader line back to the robot
-      const text = `${r.name}/base_link${r.waiting ? ' · waiting' : ''}`;
-      const tw = g.measureText(text).width, lx = x + rad + 3;
-      let ly = y - rad - 4;
-      for (let k = 0; k < 12 && placed.some((p) => lx < p.x + p.w && p.x < lx + tw && Math.abs(p.y - ly) < 12); k++) ly -= 12;
-      placed.push({ x: lx, y: ly, w: tw });
-      g.strokeStyle = '#e8eef5'; g.lineWidth = 1; g.globalAlpha = 0.6;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + rad + 2, ly + 2); g.stroke(); g.globalAlpha = 1;
-      g.fillText(text, lx, ly);
-    }
+  const r = Math.max(5.5, .22 * t.scale), taken = robots.map((p) => ({ x: t.x(p.x) - r - 1, y: t.y(p.y) - r - 1, w: 2 * r + 2, h: 2 * r + 2 }));
+  robots.forEach((p, i) => {
+    const x = t.x(p.x), y = t.y(p.y);
+    g.fillStyle = ROBOT_COLOURS[i % 4]; g.strokeStyle = '#12171B'; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill(); g.stroke();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r * Math.cos(p.theta), y - r * Math.sin(p.theta)); g.stroke();   // which way it faces
+  });
+  // its number, in the nearest place beside it that is free, and on the floor rather than on a shelf
+  const shelf = (px: number, py: number) => { const c = Math.floor((px - t.x(map.origin[0])) / t.scale / map.resolution), r0 = Math.floor((py - t.y(map.origin[1] + H)) / t.scale / map.resolution); return c < 0 || r0 < 0 || c >= map.width || r0 >= map.height || floor.occ[r0 * map.width + c] > 0; };
+  g.font = '600 15px Barlow, Arial, sans-serif'; g.textBaseline = 'middle';
+  robots.forEach((p, i) => {
+    const text = p.name ?? String(i + 1), tw = g.measureText(text).width + 4, th = 16, x = t.x(p.x), y = t.y(p.y), free = (b: { x: number; y: number }) => !taken.some((o) => b.x < o.x + o.w && o.x < b.x + tw && b.y < o.y + o.h && o.y < b.y + th);
+    const places = [r + 2, r + 18, r + 34].flatMap((d) => [[d, -th / 2 - r], [-d - tw, -th / 2 - r], [d, r - th / 2], [-d - tw, r - th / 2], [-tw / 2, -d - th], [-tw / 2, d]]).map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
+    const onShelf = (b: { x: number; y: number }) => [0, .5, 1].some((u) => [.1, .5, .9].some((v) => shelf(b.x + u * tw, b.y + v * th)));
+    const at = places.find((b) => free(b) && !onShelf(b)) ?? places.find(free) ?? places[0];
+    taken.push({ ...at, w: tw, h: th });
+    g.lineWidth = 4; g.strokeStyle = 'rgb(28 35 41 / .85)'; g.strokeText(text, at.x + 2, at.y + th / 2);
+    g.fillStyle = '#EEF2F4'; g.fillText(text, at.x + 2, at.y + th / 2);
   });
 }
 
-function useMapCanvas(map: FleetMap | null) {
-  return useMemo(() => (map ? decodeOccupancy(map) : null), [map]);
+/** Between two of the run's frames (0.2 s apart) a robot is drawn on the straight line between them. */
+function at(replay: FleetReplay, turn: number): Shown[] {
+  const last = replay.frames.length - 1, k = Math.min(Math.floor(turn), last), f = k < last ? turn - k : 0, a = replay.frames[k] ?? [], b = replay.frames[Math.min(k + 1, last)] ?? a;
+  return a.map(([x, y, theta], i) => {
+    const [x2, y2, theta2] = b[i], d = Math.atan2(Math.sin(theta2 - theta), Math.cos(theta2 - theta));
+    return { x: x + f * (x2 - x), y: y + f * (y2 - y), theta: theta + f * d, route: replay.routes[`robot_${i + 1}`] };
+  });
 }
 
-function Metrics({ rec }: { rec: FleetReplay['record'] }) {
-  const m = rec.metrics;
-  return <table className="fleet-metrics"><tbody>
-    <tr><th scope="row">Outcome</th><td data-testid="fleet-status">{rec.status}</td></tr>
-    <tr><th scope="row">Makespan (driven)</th><td>{fmt(m.makespan_s)} s</td></tr>
-    <tr><th scope="row">Sum of arrival times</th><td>{fmt(m.sum_of_times_s)} s</td></tr>
-    <tr><th scope="row">Plan: makespan / sum of costs</th><td>{fmt(m.makespan_steps)} / {fmt(m.soc_steps)} steps</td></tr>
-    <tr><th scope="row">Conflicts in the plan</th><td>{fmt(m.plan_conflicts)}</td></tr>
-    <tr><th scope="row">Robot-robot contacts</th><td>{fmt(m.contacts)}</td></tr>
-    <tr><th scope="row">Robots deadlocked</th><td>{fmt(m.deadlocked_robots)}</td></tr>
-    <tr><th scope="row">Run chain</th><td><code>{rec.chain.slice(0, 12)}</code></td></tr>
-  </tbody></table>;
-}
+const RATE = 4;   // four times as fast as the drive itself
 
-function ComparePane({ title, replay, map, occ, frame }: { title: string; replay: FleetReplay | null; map: FleetMap | null; occ: Uint8Array | null; frame: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+/** One or two maps on one timeline. */
+function Maps({ floor, sides, waiting, says }: { floor: Floor | null; sides: { title: string; replay: FleetReplay | null }[]; waiting: Shown[]; says: string }) {
+  const canvases = useRef<(HTMLCanvasElement | null)[]>([]), slider = useRef<HTMLInputElement>(null), clock = useRef<HTMLParagraphElement>(null), turn = useRef(0);
+  const [playing, setPlaying] = useState(false), [ended, setEnded] = useState(false);
+  const replays = sides.map((s) => s.replay), last = Math.max(0, ...replays.map((r) => (r ? r.frames.length - 1 : 0))), dt = replays.find(Boolean)?.frame_dt ?? .2;
+  const frame = useMemo(() => floor && frameOf(floor, [...waiting.flatMap((p): [number, number][] => [[p.x, p.y], ...(p.goal ? [p.goal] : [])]), ...replays.flatMap((r) => (r ? Object.values(r.routes).flat() : []))]), [floor, waiting, ...replays]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const show = useCallback((k: number) => {
+    turn.current = Math.max(0, Math.min(last, k));
+    canvases.current.forEach((c, i) => paint(c, floor, replays[i] ? at(replays[i], turn.current) : waiting, frame));
+    if (slider.current) { slider.current.value = String(Math.round(turn.current)); slider.current.style.setProperty('--done', `${last ? 100 * turn.current / last : 0}%`); }
+    if (clock.current) clock.current.textContent = `${(turn.current * dt).toFixed(0)} s`;
+    setEnded(last > 0 && turn.current >= last);
+  }, [floor, frame, waiting, last, dt, ...replays]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const latest = useRef(show);
+  latest.current = show;
+  useEffect(() => { show(turn.current); }, [show]);
   useEffect(() => {
-    if (!replay) { draw(ref.current, map, occ, [], {}); return; }
-    const k = Math.min(frame, replay.frames.length - 1);
-    const poses = replay.frames[k] ?? [];
-    draw(ref.current, map, occ, poses.map(([x, y, theta], i) => ({ x, y, theta, name: `robot_${i + 1}` })), replay.routes);
-  });
-  return <section className="fleet-pane" aria-label={title}>
-    <h2>{title}</h2>
-    <canvas ref={ref} className="fleet-canvas" role="img" aria-label={`${title}: the fleet, top down`} />
-    {replay ? <><p className="fleet-outcome">{outcomeText(replay.record.status, replay.record.metrics)}</p><Metrics rec={replay.record} /></> : <p className="fleet-muted">Not run yet.</p>}
-  </section>;
-}
-
-export function FleetApp({ embedded = false }: { embedded?: boolean }) {
-  const link = useMemo(linkSpec, []);
-  const pool = useRef<ExperimentPool | null>(null);
-  const getPool = () => (pool.current ??= new ExperimentPool(Math.min(1, defaultPoolSize())));
-  const [tab, setTab] = useState<'compare' | 'free'>('compare');
-  const [map, setMap] = useState<FleetMap | null>(null);
-  const occ = useMapCanvas(map);
-  const [plan, setPlan] = useState<PlanInfo | null>(null);
-  const [error, setError] = useState('');
-  const [scenario, setScenario] = useState(2);
-  const [algos, setAlgos] = useState<[FleetAlgorithm, FleetAlgorithm]>(['independent', 'cbs']);
-  const [replays, setReplays] = useState<(FleetReplay | null)[]>([null, null]);
-  const [busy, setBusy] = useState('');
-  const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const suiteSpec = useMemo(() => JSON.stringify(fleetSpec([...FLEET_ALGORITHMS])), []);
-
-  useEffect(() => {
-    let live = true;
-    const p = getPool();
-    (async () => {
-      try {
-        const m = await p.fleet<FleetMap>('fleet_map', suiteSpec, FLEET_WORLD);
-        const info = await p.plan(suiteSpec, FLEET_WORLD);
-        if (!live) return;
-        setMap(m); setPlan(info);
-        if (link) {   // a Workbench row: replay that very run
-          setBusy('Replaying the linked run…');
-          const s = JSON.stringify(link.spec);
-          const r = await p.fleet<FleetReplay>('fleet_replay', s, link.spec.world ?? FLEET_WORLD, { index: link.run });
-          if (live) { setReplays([r, null]); setFrame(0); setBusy(''); }
-        }
-      } catch (e) { if (live) { setError(String((e as Error).message ?? e)); setBusy(''); } }
-    })();
-    return () => { live = false; };
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-
+    const size = new ResizeObserver(() => latest.current(turn.current));
+    if (canvases.current[0]) size.observe(canvases.current[0]);
+    void document.fonts?.load('600 15px Barlow').then(() => latest.current(turn.current));
+    return () => size.disconnect();
+  }, []);
+  // each new run starts from the beginning, on both sides
+  useEffect(() => { turn.current = 0; if (last > 0 && !reducedMotion()) setPlaying(true); else setPlaying(false); }, [last, ...replays]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!playing) return;
-    const id = window.setInterval(() => setFrame((f) => {
-      const n = Math.max(...replays.map((r) => r?.frames.length ?? 0));
-      if (f + 1 >= n) { setPlaying(false); return f; }
-      return f + 1;
-    }), 50);
-    return () => window.clearInterval(id);
-  }, [playing, replays]);
+    let raf = 0, before = 0;
+    const step = (now: number) => {
+      if (before) latest.current(turn.current + Math.min(100, now - before) / 1000 * RATE / dt);
+      before = now;
+      if (turn.current >= last) { setPlaying(false); return; }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, last, dt]);
+  return <div className="fl cl-live">
+    <div className="fl-maps">{sides.map((s, i) => <section key={i} className="fleet-pane" aria-label={s.title}>
+      <h2>{s.title}</h2>
+      <p>{s.replay ? outcomeText(s.replay.record.status, s.replay.record.metrics) : ' '}</p>
+      <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={`${s.title}: the Depot from above, with every COCO and its route`} />
+    </section>)}</div>
+    <div className="race-bar fleet-scrub">
+      <button type="button" className="cl-btn cl-btn--line" disabled={!last} onClick={() => { if (!playing && ended) turn.current = 0; setPlaying(!playing); }}>{playing ? 'Pause' : ended ? 'Play again' : 'Play'}</button>
+      <input ref={slider} type="range" min={0} max={Math.max(1, last)} step={1} defaultValue={0} disabled={!last} aria-label="Time in the drive" onChange={(e) => { setPlaying(false); show(Number(e.target.value)); }} />
+      <p ref={clock} className="fl-clock">0 s</p>
+    </div>
+    <p className="fl-says" role="status">{says}</p>
+  </div>;
+}
 
+/** What the run measured, one column for each side. */
+const ROWS: [string, (r: FleetReplay['record']) => string][] = [
+  ['The last one arrived after', (r) => (r.metrics.makespan_s === null ? '-' : `${fmt(r.metrics.makespan_s)} s`)],
+  ['Everybody’s driving time together', (r) => (r.metrics.sum_of_times_s === null ? '-' : `${fmt(r.metrics.sum_of_times_s)} s`)],
+  ['Stuck', (r) => fmt(r.metrics.deadlocked_robots)],
+  ['Touched each other', (r) => fmt(r.metrics.contacts)],
+  ['Clashes in the plan', (r) => fmt(r.metrics.plan_conflicts)],
+  ['Steps in the plan, until the last one is there', (r) => fmt(r.metrics.makespan_steps)],
+  ['Steps in the plan, everybody’s together', (r) => fmt(r.metrics.soc_steps)],
+];
+function Numbers({ sides }: { sides: { title: string; replay: FleetReplay | null }[] }) {
+  const done = sides.flatMap((s) => (s.replay ? [{ title: s.title, r: s.replay.record }] : []));
+  if (!done.length) return null;
+  return <Scroll label="What the drive measured" className="fl-numbers"><table className="rs-table">
+    <thead><tr><td />{done.map((d) => <th key={d.title} scope="col">{d.title}</th>)}</tr></thead>
+    <tbody>
+      <tr><th scope="row">What happened</th>{done.map((d) => <td key={d.title} data-testid="fleet-status" data-status={d.r.status} data-chain={d.r.chain}><b>{OUTCOME[d.r.status] ?? d.r.status}</b></td>)}</tr>
+      {ROWS.map(([name, of]) => <tr key={name}><th scope="row">{name}</th>{done.map((d) => <td key={d.title}>{of(d.r)}</td>)}</tr>)}
+      <tr><th scope="row">Check code of the run</th>{done.map((d) => <td key={d.title}><code>{d.r.chain.slice(0, 12)}</code></td>)}</tr>
+    </tbody></table></Scroll>;
+}
+
+type Ask = () => ExperimentPool;
+
+function Compare({ pool, floor, rounds, round, pick, start, onBusy }: { pool: Ask; floor: Floor | null; rounds: Round[]; round: number; pick: (i: number) => void; start: Shown[]; onBusy: (b: boolean) => void }) {
+  const [algos, setAlgos] = useState<[FleetAlgorithm, FleetAlgorithm]>(['independent', 'cbs']), [replays, setReplays] = useState<(FleetReplay | null)[]>([null, null]);
+  const [busy, setBusy] = useState(''), [error, setError] = useState('');
+  const sides = [0, 1].map((k) => ({ title: FLEET_LABEL[algos[k]], replay: replays[k] }));
+  const clear = () => { setReplays([null, null]); setError(''); };
   const runBoth = async () => {
-    if (!plan) return;
-    setError(''); setReplays([null, null]); setFrame(0);
-    const n = plan.scenarios.length;
     const out: (FleetReplay | null)[] = [null, null];
+    clear(); onBusy(true);
     try {
-      for (let k = 0; k < 2; k++) {
-        setBusy(`Running ${'AB'[k]} · ${FLEET_LABEL[algos[k]]} in this browser (MODEL)…`);
-        const idx = runIndex(FLEET_ALGORITHMS.indexOf(algos[k]), scenario, n, 0, FLEET_ALGORITHMS.length);
-        out[k] = await getPool().fleet<FleetReplay>('fleet_replay', suiteSpec, FLEET_WORLD, { index: idx });
+      for (const k of [0, 1]) {
+        setBusy(k ? 'That is the first one. Working out the second…' : 'Working out the first one. Both together take about a minute.');
+        out[k] = await pool().fleet<FleetReplay>('fleet_replay', SPEC, FLEET_WORLD, { index: runIndex(FLEET_ALGORITHMS.indexOf(algos[k]), round, rounds.length, 0, FLEET_ALGORITHMS.length) });
         setReplays([...out]);
       }
-    } catch (e) { setError(String((e as Error).message ?? e)); }
-    setBusy('');
+    } catch (e) { setError(wrong(e)); }
+    setBusy(''); onBusy(false);
   };
-
-  const frames = Math.max(0, ...replays.map((r) => r?.frames.length ?? 0));
-  const dt = replays.find(Boolean)?.frame_dt ?? 0.2;
-  const sc = plan?.scenarios[scenario] as { id: string; robots: unknown[]; features?: { mode?: string }; tier?: string } | undefined;
-
-  const modes = <nav aria-label="Fleet modes" className="fleet-modes">
-    <button aria-pressed={tab === 'compare'} onClick={() => setTab('compare')}>Compare planners</button>
-    <button aria-pressed={tab === 'free'} onClick={() => setTab('free')}>Free Drive</button>
-  </nav>;
-  // V3 (audit A-P1-9): inside the Workbench (its Fleet tab) it takes the Workbench's look and top bar
-  return <section className={embedded ? 'fleet-app fleet-embedded wb-section' : 'fleet-app'} aria-label="Fleet">
-    {embedded ? <header className="fleet-head"><h2>Fleet · many COCOs</h2>{modes}</header>
-      : <header className="fleet-head">
-        <h1>Fleet · many COCOs</h1>
-        <span className="badge model" title="Everything here is computed by the browser model: kinematic, no physics">MODEL · kinematic</span>
-        <ModelLine where="fleet" />
-        {modes}
-        <a href={`${BASE}?view=workbench`}>Workbench</a>
-      </header>}
-    <p className="fleet-muted">Two to four COCOs share the Depot. A fleet planner plans every robot together on a 0.6 m roadmap; each robot then drives its route
-      with the same kinematic model as one COCO, entering a cell only after every robot the plan puts there first has left it. Multi-robot is MODEL only here:
-      LIVE multi-robot over ROS 2 is future work.</p>
-    {error && <p role="alert">{error}</p>}
-    {tab === 'compare' ? <section aria-label="Compare fleet planners">
-      {link ? <p data-testid="fleet-linked">Showing run {link.run} of the Workbench experiment you opened (its record is the table's).</p> : <div className="fleet-controls">
-        <label>Scenario<select value={scenario} onChange={(e) => setScenario(Number(e.target.value))} disabled={!plan || !!busy}>
-          {(plan?.scenarios ?? []).map((s, i) => { const x = s as { id: string; robots: unknown[]; features?: { mode?: string }; tier?: string };
-            return <option key={x.id} value={i}>{x.id} · {x.robots.length} robots · {x.features?.mode} · {x.tier}</option>; })}
-        </select></label>
-        {[0, 1].map((k) => <label key={k}>{'AB'[k]}<select value={algos[k]} disabled={!!busy}
-          onChange={(e) => setAlgos((a) => (k === 0 ? [e.target.value as FleetAlgorithm, a[1]] : [a[0], e.target.value as FleetAlgorithm]))}>
-          {FLEET_ALGORITHMS.map((a) => <option key={a} value={a}>{FLEET_LABEL[a]}</option>)}</select></label>)}
-        <button data-testid="fleet-run" onClick={() => void runBoth()} disabled={!plan || !!busy}>Run both</button>
-      </div>}
-      {sc && !link && <p className="fleet-muted">multi-depot-30 {sc.id}: {sc.robots.length} robots, {sc.features?.mode}{sc.features?.mode === 'aisle' ? ' (they start at alternate ends of one rack aisle)' : ''}, tier {sc.tier}.</p>}
-      <p role="status" className="fleet-muted">{busy}</p>
-      <div className="fleet-panes">
-        <ComparePane title={link ? 'The linked run' : `A · ${FLEET_LABEL[algos[0]]}`} replay={replays[0]} map={map} occ={occ} frame={frame} />
-        {!link && <ComparePane title={`B · ${FLEET_LABEL[algos[1]]}`} replay={replays[1]} map={map} occ={occ} frame={frame} />}
-      </div>
-      {frames > 0 && <div className="fleet-scrub">
-        <button onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Play'}</button>
-        <input type="range" min={0} max={frames - 1} value={Math.min(frame, frames - 1)} aria-label="Replay time" onChange={(e) => setFrame(Number(e.target.value))} />
-        <span>{(frame * dt).toFixed(1)} s</span>
-      </div>}
-      <Frames n={sc?.robots.length ?? 2} />
-    </section> : <FreeDrive pool={getPool} spec={suiteSpec} plan={plan} map={map} occ={occ} />}
+  return <section aria-label="Compare two ways to plan">
+    <form className="fl-form" onSubmit={(e) => { e.preventDefault(); void runBoth(); }}>
+      <label className="cl-field">Round<select value={round} disabled={!rounds.length || !!busy} onChange={(e) => { clear(); pick(Number(e.target.value)); }}>
+        {ROUND_KINDS.map(([mode, name]) => <optgroup key={mode} label={name}>{rounds.map((r, i) => (r.features?.mode === mode ? <option key={r.id} value={i}>{r.robots.length} COCOs, round {i + 1}</option> : null))}</optgroup>)}</select>
+        <small>{ROUND_KINDS.find(([m]) => m === rounds[round]?.features?.mode)?.[1] ?? ' '}</small></label>
+      {[0, 1].map((k) => <label key={k} className="cl-field">{k ? 'Against' : 'First'}<select value={algos[k]} disabled={!!busy} onChange={(e) => { clear(); setAlgos((a) => (k ? [a[0], e.target.value as FleetAlgorithm] : [e.target.value as FleetAlgorithm, a[1]])); }}>
+        {FLEET_ALGORITHMS.map((a) => <option key={a} value={a}>{FLEET_LABEL[a]}</option>)}</select><small>{FLEET_SAYS[algos[k]]}</small></label>)}
+      <button className="cl-btn" data-testid="fleet-run" disabled={!floor || !rounds.length || !!busy}>{busy ? 'Running…' : 'Run both'}</button>
+    </form>
+    {error && <p role="alert" className="tl-wrong">That did not work: {error}</p>}
+    <Maps floor={floor} sides={sides} waiting={start} says={busy || (replays[1] ? `${RATE} times as fast as the drive itself.` : floor ? 'Every COCO is at its start. The ring in its colour is where it wants to go.' : 'Getting the Depot ready…')} />
+    <Numbers sides={sides} />
   </section>;
 }
 
-function Frames({ n, list }: { n: number; list?: string[] }) {
-  const frames = list ?? ['map', ...Array.from({ length: n }, (_, i) => [`robot_${i + 1}/odom`, `robot_${i + 1}/base_link`, `robot_${i + 1}/laser`]).flat()];
-  return <details className="fleet-frames" open><summary>TF frames (namespaced, one tree per robot under one map)</summary>
-    <ul data-testid="fleet-frames">{frames.map((f) => <li key={f}><code>{f}</code></li>)}</ul></details>;
+function Linked({ pool, floor, link, onBusy }: { pool: Ask; floor: Floor | null; link: { spec: ExperimentSpec; run: number }; onBusy: (b: boolean) => void }) {
+  const [replay, setReplay] = useState<FleetReplay | null>(null), [error, setError] = useState('');
+  useEffect(() => {
+    let on = true;
+    onBusy(true);
+    pool().fleet<FleetReplay>('fleet_replay', JSON.stringify(link.spec), link.spec.world ?? FLEET_WORLD, { index: link.run })
+      .then((r) => { if (on) setReplay(r); }, (e) => { if (on) setError(wrong(e)); }).finally(() => { if (on) onBusy(false); });
+    return () => { on = false; };
+  }, [pool, link, onBusy]);
+  const none = useMemo(() => [], []), sides = [{ title: `Run ${link.run}`, replay }];
+  return <section aria-label="One run of an experiment" className="fl-one">
+    <p className="tl-note" data-testid="fleet-linked">This is run {link.run} of the experiment you came from, driven once more. Its numbers are the ones in that table. <a href={`${BASE}?view=workbench&tab=fleet`}>Compare two ways to plan instead</a></p>
+    {error && <p role="alert" className="tl-wrong">That did not work: {error}</p>}
+    <Maps floor={floor} sides={sides} waiting={none} says={replay ? `${RATE} times as fast as the drive itself.` : error ? '' : 'Working it out…'} />
+    <Numbers sides={sides} />
+  </section>;
 }
 
-function FreeDrive({ pool, spec, plan, map, occ }: { pool: () => ExperimentPool; spec: string; plan: PlanInfo | null; map: FleetMap | null; occ: Uint8Array | null }) {
-  const [scenario, setScenario] = useState(2);
-  const [state, setState] = useState<FleetState | null>(null);
-  const [running, setRunning] = useState(false);
-  const [rate, setRate] = useState<number | null>(null);
-  const [error, setError] = useState('');
-  const keys = useRef(new Set<string>());
-  const ref = useRef<HTMLCanvasElement>(null);
-  // V3 (Part B): the fleet in the 3D SIM view (RViz-style: every robot, its frames, plan and footprint)
-  const [view3d, setView3d] = useState(true);
-  const ref3d = useRef<HTMLCanvasElement>(null);
-  const sim = useRef<FleetSim3D | null>(null);
-  const starts = useRef(new Map<string, [number, number, number]>());
+const IS = { arrived: 'has arrived', waiting: 'waits its turn', blocked: 'is blocked', driving: 'is driving' };
+
+function Drive({ pool, floor, round, start, blocked }: { pool: Ask; floor: Floor | null; round: number; start: Shown[]; blocked: boolean }) {
+  const [state, setState] = useState<FleetState | null>(null), [running, setRunning] = useState(false), [getting, setGetting] = useState(false), [rate, setRate] = useState<number | null>(null), [error, setError] = useState(''), [flat, setFlat] = useState(false);
+  const keys = useRef(new Set<string>()), going = useRef(false), ref = useRef<HTMLCanvasElement>(null), ref3d = useRef<HTMLCanvasElement>(null), sim = useRef<FleetSim3D | null>(null), starts = useRef(new Map<string, [number, number, number]>());
+  // before you start, everybody stands where the round begins
+  const robots = useMemo<FleetRobot[]>(() => state?.robots ?? start.map((s, i) => ({ ...s, name: `robot_${i + 1}`, free: i === 0, contact: false })), [state, start]);
+  const latest = useRef(robots);
+  latest.current = robots;
+  // from above, the part of the floor the round is about, and wherever you drive to
+  const frame = useRef<Frame | null>(null);
+  if (floor && !frame.current && start.length) frame.current = frameOf(floor, start.flatMap((p): [number, number][] => [[p.x, p.y], p.goal!]));
+  const redraw = useCallback(() => {
+    const now = latest.current;
+    if (sim.current && now.length) {
+      sim.current.keep(now.length);
+      sim.current.update(now, starts.current);
+      sim.current.follow(now[0].name);
+    }
+    const f = frame.current;
+    if (f && floor && now.some((r) => r.x < f.x + .5 || r.y < f.y + .5 || r.x > f.x + f.w - .5 || r.y > f.y + f.h - .5)) frame.current = frameOf(floor, [[f.x + 3, f.y + 3], [f.x + f.w - 3, f.y + f.h - 3], ...now.map((r): [number, number] => [r.x, r.y])]);
+    paint(ref.current, floor, now.map((r, i) => ({ ...r, name: i ? undefined : 'You' })), frame.current);
+  }, [floor]);
+
+  useEffect(() => { going.current = false; frame.current = null; setState(null); setRate(null); }, [round]);
+  // V3 (Part B): the fleet in 3D, as RViz names it: every robot, its frames, its plan and its footprint
   useEffect(() => {
-    if (!view3d || !map || !occ || !ref3d.current) return;
-    const s = new FleetSim3D(ref3d.current, map.lidar_mount ? [map.lidar_mount[0], map.lidar_mount[1]] : undefined);
-    s.setMap(map, occ);
+    if (flat || !floor || !ref3d.current) return;
+    const { map } = floor, s = new FleetSim3D(ref3d.current, map.lidar_mount ? [map.lidar_mount[0], map.lidar_mount[1]] : undefined);
+    s.setMap(floor.picture, map);
     void s.loadModel();
     sim.current = s;
     (window as unknown as { __fleetSim?: FleetSim3D }).__fleetSim = s;
+    redraw();
     return () => { s.dispose(); sim.current = null; };
-  }, [view3d, map, occ]);
-  const runningRef = useRef(false);
-
+  }, [flat, floor, redraw]);
   useEffect(() => {
-    const down = (e: KeyboardEvent) => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(e.key)) { keys.current.add(e.key); e.preventDefault(); } };
-    const up = (e: KeyboardEvent) => keys.current.delete(e.key);
-    window.addEventListener('keydown', down); window.addEventListener('keyup', up);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); runningRef.current = false; };
-  }, []);
-
+    if (!state) starts.current = new Map(robots.map((r) => [r.name, [r.x, r.y, r.theta]]));
+    redraw();
+  }, [robots, state, redraw]);
+  useEffect(() => { if (sim.current) sim.current.active = running; }, [running, flat, floor]);
   useEffect(() => {
-    if (state && sim.current) {
-      for (const r of state.robots) if (!starts.current.has(r.name)) starts.current.set(r.name, [r.x, r.y, r.theta]);
-      sim.current.update(state.robots, starts.current);
-      sim.current.follow(state.robots[0]);
-    }
-    if (view3d) return;
-    if (!state) { draw(ref.current, map, occ, [], {}); return; }
-    draw(ref.current, map, occ, state.robots, Object.fromEntries(state.robots.filter((r) => r.route).map((r) => [r.name, r.route!])));
-  });
+    if (!flat || !ref.current) return;
+    const size = new ResizeObserver(redraw);
+    size.observe(ref.current);
+    return () => size.disconnect();
+  }, [flat, redraw]);
+  // the arrow keys drive only while you drive: before and after, they scroll the page
+  useEffect(() => {
+    if (!running) return;
+    const held = keys.current;
+    const down = (e: KeyboardEvent) => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(e.key) && !(e.target as Element).closest?.('input, select, textarea')) { held.add(e.key); e.preventDefault(); } };
+    const up = (e: KeyboardEvent) => held.delete(e.key), let_go = () => held.clear();
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', let_go);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', let_go); held.clear(); };
+  }, [running]);
+  useEffect(() => () => { going.current = false; }, []);
 
-  const start = async () => {
-    setError('');
+  const drive = async () => {
+    setError(''); setGetting(true);
     try {
-      const s = await pool().fleet<FleetState>('fleet_free_init', spec, FLEET_WORLD, { scenario });
-      starts.current = new Map(s.robots.map((r) => [r.name, [r.x, r.y, r.theta] as [number, number, number]]));
-      setState(s); setRunning(true); runningRef.current = true;
+      const s = await pool().fleet<FleetState>('fleet_free_init', SPEC, FLEET_WORLD, { scenario: round });
+      starts.current = new Map(s.robots.map((r) => [r.name, [r.x, r.y, r.theta]]));
+      setState(s); setRunning(true); setGetting(false); going.current = true;
       let ticks = 0; const t0 = performance.now();
-      while (runningRef.current) {
-        const cmd = teleopFromKeys(keys.current);
-        const next = await pool().fleet<FleetState>('fleet_free_step', spec, FLEET_WORLD, { ...cmd, n: 1 });
+      while (going.current) {
+        const next = await pool().fleet<FleetState>('fleet_free_step', SPEC, FLEET_WORLD, { ...teleopFromKeys(keys.current), n: 1 });
         ticks += 1;
+        if (!going.current) break;
         setState(next);
         // paced to real time: never ahead of the clock (a slow device falls behind, and says so)
         const ahead = ticks * 100 - (performance.now() - t0);
         if (ahead > 0) await new Promise((resolve) => setTimeout(resolve, ahead));
-        setRate((ticks * 0.1) / ((performance.now() - t0) / 1000));
-        if (next.finished) { runningRef.current = false; }
+        setRate((ticks * .1) / ((performance.now() - t0) / 1000));
+        if (next.finished) going.current = false;
       }
-    } catch (e) { setError(String((e as Error).message ?? e)); }
-    setRunning(false);
+    } catch (e) { setError(wrong(e)); }
+    setRunning(false); setGetting(false);
   };
-  const hold = (key: string) => ({
-    onPointerDown: () => keys.current.add(key), onPointerUp: () => keys.current.delete(key), onPointerLeave: () => keys.current.delete(key),
-  });
-  const me = state?.robots[0];
-  const others = (state?.robots ?? []).slice(1) as FleetRobot[];
-  return <section aria-label="Free Drive">
-    <p className="fleet-muted">You drive <b>robot_1</b> (white ring): arrow keys or WASD, or hold the buttons. The others follow CBS's plan for them, on AUTO.
-      They were planned without you and do not know where you will go: when you block one, it stops. Nothing here is scored.</p>
-    <div className="fleet-controls">
-      <label>Scenario<select value={scenario} onChange={(e) => setScenario(Number(e.target.value))} disabled={running || !plan}>
-        {(plan?.scenarios ?? []).map((s, i) => { const x = s as { id: string; robots: unknown[]; features?: { mode?: string } };
-          return <option key={x.id} value={i}>{x.id} · {x.robots.length} robots · {x.features?.mode}</option>; })}
-      </select></label>
-      {running ? <button onClick={() => { runningRef.current = false; }}>Stop</button>
-        : <button data-testid="fleet-free-start" onClick={() => void start()} disabled={!plan}>Start</button>}
+  const hold = (key: string) => ({ onPointerDown: () => keys.current.add(key), onPointerUp: () => keys.current.delete(key), onPointerLeave: () => keys.current.delete(key), onPointerCancel: () => keys.current.delete(key) });
+  const slow = rate !== null && state && state.t > 2 && rate < .9;
+  return <section className="tl-results fl-drive" aria-labelledby="fl-drive">
+    <h2 id="fl-drive">Drive one of them yourself</h2>
+    <p>You drive COCO 1 in the round chosen above, {onPhone() ? 'with the arrows beside the picture' : 'with the arrow keys or W, A, S and D'}. The others follow their plan and don’t know where you are going. If you stand in their way, they stop.</p>
+    {error && <p role="alert" className="tl-wrong">That did not work: {error}</p>}
+    <div className="fl cl-live">
+      <div className="fl-bar">
+        {running ? <button type="button" className="cl-btn cl-btn--line" onClick={() => { going.current = false; }}>Stop</button>
+          : <button type="button" className="cl-btn cl-btn--line" data-testid="fleet-free-start" disabled={!floor || !start.length || blocked || getting} onClick={() => void drive()}>{getting ? 'Making their plan…' : state ? 'Start again' : 'Start driving'}</button>}
+        <button type="button" className="cl-btn cl-btn--line" aria-pressed={flat} onClick={() => setFlat(!flat)}>From above</button>
+      </div>
+      {flat ? <canvas key="above" ref={ref} className="fl-big" role="img" aria-label="The Depot from above, with every COCO" />
+        : <canvas key="3d" ref={ref3d} className="fl-big" data-active={running || undefined} data-testid="fleet-sim3d" role="img" aria-label="The Depot in 3D, with every COCO and its frames" />}
+      {running && <div className="fl-pad" role="group" aria-label="Drive COCO 1">
+        <button type="button" {...hold('ArrowUp')} aria-label="Forward">↑</button><button type="button" {...hold('ArrowLeft')} aria-label="Turn left">←</button>
+        <button type="button" {...hold('ArrowDown')} aria-label="Back">↓</button><button type="button" {...hold('ArrowRight')} aria-label="Turn right">→</button></div>}
+      <ul className="fl-who">{robots.map((r, i) => <li key={r.name}><i style={{ background: ROBOT_COLOURS[i % 4] }} />{i + 1} {i === 0 ? 'is you' : !state ? 'is at its start' : IS[r.done ? 'arrived' : r.waiting ? 'waiting' : r.contact ? 'blocked' : 'driving']}</li>)}</ul>
+      {state && <p className="fl-says" role="status" data-testid="fleet-free-status" data-x={state.robots[0].x} data-y={state.robots[0].y} data-t={state.t} data-rate={rate ?? undefined} data-robots={state.robots.length}>
+        {state.finished ? 'All the others have arrived. ' : state.deadlock ? 'The others are stuck: each waits for another. ' : ''}{state.contacts > 0 && `Touched ${state.contacts} ${state.contacts === 1 ? 'time' : 'times'}. `}{slow && `Your device runs this at ${Math.round(rate * 100)}% of real speed.`}</p>}
     </div>
-    {error && <p role="alert">{error}</p>}
-    <div className="fleet-controls" role="group" aria-label="View">
-      <button aria-pressed={view3d} data-testid="fleet-view-3d" onClick={() => setView3d(true)}>3D SIM</button>
-      <button aria-pressed={!view3d} data-testid="fleet-view-2d" onClick={() => setView3d(false)}>Top down</button>
-      <span className="fleet-muted">SIM · RViz-style: every robot in its colour, with its footprint, plan and frames (MODEL)</span>
-    </div>
-    {view3d
-      ? <canvas ref={ref3d} className="fleet-canvas fleet-canvas-big" data-testid="fleet-sim3d" role="img" aria-label="Free Drive: the fleet in the 3D SIM view" />
-      : <canvas ref={ref} className="fleet-canvas fleet-canvas-big" role="img" aria-label="Free Drive: the fleet, top down" />}
-    <div className="fleet-pad" aria-label="Drive robot_1">
-      <button {...hold('ArrowUp')} aria-label="Forward">▲</button>
-      <button {...hold('ArrowLeft')} aria-label="Turn left">◀</button>
-      <button {...hold('ArrowDown')} aria-label="Back">▼</button>
-      <button {...hold('ArrowRight')} aria-label="Turn right">▶</button>
-    </div>
-    {state && <p role="status" data-testid="fleet-free-status">t = {state.t.toFixed(1)} s (MODEL time{rate !== null ? `, running at ${rate.toFixed(2)}× real time on this device` : ''}) ·
-      robot_1 at ({me?.x.toFixed(2)}, {me?.y.toFixed(2)}) · {others.map((r) => `${r.name} ${r.done ? 'arrived' : r.waiting ? 'waiting its turn' : r.contact ? 'blocked' : 'driving'}`).join(' · ')}
-      {state.finished ? ' · every planned robot arrived' : ''}{state.deadlock ? ' · the planned robots are deadlocked' : ''} · contacts {state.contacts}</p>}
-    <Frames n={state?.robots.length ?? 2} list={state?.frames} />
   </section>;
 }
+
+export function FleetApp() {
+  const [link] = useState(linkSpec), workers = useRef<ExperimentPool | null>(null);
+  const pool = useCallback(() => (workers.current ??= new ExperimentPool(Math.min(1, defaultPoolSize()))), []);
+  const [floor, setFloor] = useState<Floor | null>(null), [rounds, setRounds] = useState<Round[]>([]), [round, setRound] = useState(2), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const m = await pool().fleet<FleetMap>('fleet_map', SPEC, link?.spec.world ?? FLEET_WORLD), info = link ? null : await pool().plan(SPEC, FLEET_WORLD);
+        if (!live) return;
+        setFloor(floorOf(m)); if (info) setRounds(info.scenarios as unknown as Round[]);
+      } catch (e) { if (live) setError(wrong(e)); }
+    })();
+    return () => { live = false; };
+  }, [link, pool]);
+  const start = useMemo<Shown[]>(() => (rounds[round]?.robots ?? []).map(({ start: [x, y, theta], goal }) => ({ x, y, theta, goal })), [rounds, round]);
+  const n = start.length || 4, frames = ['map', ...Array.from({ length: n }, (_, i) => ['odom', 'base_link', 'laser'].map((f) => `robot_${i + 1}/${f}`)).flat()];
+  return <>
+    {error && <p role="alert" className="tl-wrong">The Depot did not load: {error}</p>}
+    {link ? <Linked pool={pool} floor={floor} link={link} onBusy={setBusy} />
+      : <><Compare pool={pool} floor={floor} rounds={rounds} round={round} pick={setRound} start={start} onBusy={setBusy} />
+        <Drive pool={pool} floor={floor} round={round} start={start} blocked={busy} /></>}
+    <section className="fl-more" aria-label="More about it">
+      <details className="rs-fold"><summary>How it works</summary><div className="tl-in">
+        <p>The floor is divided into squares of 0.6 m. A plan says which COCO is in which square, and in what order.</p>
+        <p>Each COCO then drives its route the way a single COCO does. It enters a square only when everybody the plan puts there first has left it.</p>
+        <p>All of this is the browser model. There is no version with several robots in ROS 2 yet.</p>
+      </div></details>
+      <details className="rs-fold"><summary>What ROS 2 would call their frames</summary><div className="tl-in">
+        <p>With several robots, each one’s frames start with its name, and all of them hang under one map.</p>
+        <ul className="fl-frames" data-testid="fleet-frames">{frames.map((f) => <li key={f}><code>{f}</code></li>)}</ul></div></details>
+    </section>
+  </>;
+}
+

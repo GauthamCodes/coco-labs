@@ -4,7 +4,7 @@
 /**
  * Static checks on a production build (`dist/`), for CI and for 1D-8.
  *
- *   node tools/check_dist.mjs [--base /coco-labs/] [--expect-hash HEX]
+ *   node tools/check_dist.mjs [--base /coco-labs/] [--expect-hash HEX] [--dist DIR]
  *
  * 1. Every src/href in dist/index.html is under the base path (or data:).
  * 2. The CSP names exactly the pinned Pyodide CDN directory.
@@ -23,9 +23,9 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const here = new URL('..', import.meta.url).pathname;
-const dist = join(here, 'dist');
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const dist = resolve(opt('--dist') ?? join(here, 'dist'));
 
 const siteConfig = readFileSync(join(here, 'site.config.ts'), 'utf-8');
 const base = opt('--base') ?? process.env.LAB_BASE ??

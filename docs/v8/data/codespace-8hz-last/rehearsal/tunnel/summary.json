@@ -1,0 +1,95 @@
+{
+ "rtf_idle": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "nav": {
+  "speed": 1.0,
+  "windows_used": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows_all": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "drive_s": 31.1
+ },
+ "teleop": {
+  "speed": 1.0,
+  "windows_used": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows_all": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "drive_s": 55.0
+ },
+ "nav_legs": "4/4",
+ "nav_leg_status": [
+  "succeeded",
+  "succeeded",
+  "succeeded",
+  "succeeded"
+ ],
+ "nav_leg_s": [
+  4.058,
+  6.764,
+  10.975,
+  6.263
+ ],
+ "teleop_path_m": 13.287,
+ "nav_log": {
+  "invalid_source_stops": "0",
+  "progress_failures": "0",
+  "nav_log_lines": "363",
+  "read_at": "2026-12-24T00:13:32Z"
+ },
+ "way_in": "tunnel",
+ "image_config": "/opt/coco/v8_costrates.json\n<update_rate>8\n      1 source_timeout: 0.25\n      1 source_timeout: 5.0",
+ "cpu": "4\nmodel name\t: Intel(R) Xeon(R) 6975P-C",
+ "rule": {
+  "nav_speed": 1.0,
+  "teleop_speed": 1.0,
+  "stops": 0,
+  "missing": [],
+  "adopt_8hz": true
+ }
+}

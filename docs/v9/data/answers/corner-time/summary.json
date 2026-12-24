@@ -1,0 +1,551 @@
+{
+ "alpha": 0.05,
+ "complete": true,
+ "digest": "f25aa9b4b31c361ac697f4c9284e5cfca0552359b26159df0e23171f54852a2b",
+ "experiment": "a922124b80993325",
+ "family": "control",
+ "groups": [
+  {
+   "algorithm": "dwa",
+   "metrics": {
+    "compute_ms": {
+     "iqr": 22219.533206499822,
+     "max": 90759.92447200042,
+     "median": 60291.65267299959,
+     "min": 14546.31316799896,
+     "n": 30,
+     "q1": 50431.87588900037,
+     "q3": 72651.40909550019,
+     "timing": true
+    },
+    "contacts": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "expansions": {
+     "iqr": 5654.25,
+     "max": 25051,
+     "median": 6049.5,
+     "min": 463,
+     "n": 30,
+     "q1": 2840.5,
+     "q3": 8494.75,
+     "timing": false
+    },
+    "final_goal_distance_m": {
+     "iqr": 0.005821991373310215,
+     "max": 9.10811915827191,
+     "median": 0.2450651889951419,
+     "min": 0.23829149212831857,
+     "n": 30,
+     "q1": 0.2428878070832655,
+     "q3": 0.2487097984565757,
+     "timing": false
+    },
+    "heading_change_rad": {
+     "iqr": 2.13425322250008,
+     "max": 9.858133439999985,
+     "median": 6.119317667895085,
+     "min": 2.7529840308736278,
+     "n": 30,
+     "q1": 5.438876777499921,
+     "q3": 7.573130000000001,
+     "timing": false
+    },
+    "mean_clearance_m": {
+     "iqr": 1.7654975968847322,
+     "max": 3.361523996106789,
+     "median": 1.0369137466894522,
+     "min": 0.18000000000000002,
+     "n": 30,
+     "q1": 0.5038118056639377,
+     "q3": 2.2693094025486698,
+     "timing": false
+    },
+    "min_clearance_m": {
+     "iqr": 0.04432736152956096,
+     "max": 0.4203124237432849,
+     "median": 0.11839144678161848,
+     "min": 0.06284271247461906,
+     "n": 30,
+     "q1": 0.096227766016838,
+     "q3": 0.14055512754639896,
+     "timing": false
+    },
+    "path_length_m": {
+     "iqr": 8.176015951571316,
+     "max": 28.595230659544324,
+     "median": 21.813098894936772,
+     "min": 2.661974721555267,
+     "n": 30,
+     "q1": 17.672918077268204,
+     "q3": 25.84893402883952,
+     "timing": false
+    },
+    "plans": {
+     "iqr": 0,
+     "max": 1,
+     "median": 1,
+     "min": 1,
+     "n": 30,
+     "q1": 1,
+     "q3": 1,
+     "timing": false
+    },
+    "ticks": {
+     "iqr": 257.5,
+     "max": 977,
+     "median": 740.5,
+     "min": 232,
+     "n": 30,
+     "q1": 623.25,
+     "q3": 880.75,
+     "timing": false
+    },
+    "time_s": {
+     "iqr": 25.75,
+     "max": 97.7,
+     "median": 74.05000000000001,
+     "min": 23.200000000000003,
+     "n": 30,
+     "q1": 62.325,
+     "q3": 88.075,
+     "timing": false
+    }
+   },
+   "n": 30,
+   "status": {
+    "failed_to_make_progress": 2,
+    "no_valid_control": 1,
+    "succeeded": 27
+   },
+   "success": {
+    "high": 0.9654001112526658,
+    "low": 0.7437891742081593,
+    "rate": 0.9
+   },
+   "successes": 27,
+   "sweep": {},
+   "sweep_index": 0
+  },
+  {
+   "algorithm": "rpp",
+   "metrics": {
+    "compute_ms": {
+     "iqr": 18042.070823751146,
+     "max": 37394.87508000093,
+     "median": 17811.88596050015,
+     "min": 708.3008990011876,
+     "n": 30,
+     "q1": 7353.90866149919,
+     "q3": 25395.979485250336,
+     "timing": true
+    },
+    "contacts": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "expansions": {
+     "iqr": 5654.25,
+     "max": 25051,
+     "median": 6049.5,
+     "min": 463,
+     "n": 30,
+     "q1": 2840.5,
+     "q3": 8494.75,
+     "timing": false
+    },
+    "final_goal_distance_m": {
+     "iqr": 8.071276493169808,
+     "max": 20.168529307736765,
+     "median": 0.24503682810185617,
+     "min": 0.23893365499815544,
+     "n": 30,
+     "q1": 0.24377372076641843,
+     "q3": 8.315050213936226,
+     "timing": false
+    },
+    "heading_change_rad": {
+     "iqr": 2.936525338078323,
+     "max": 7.3787389608347755,
+     "median": 4.856408808594641,
+     "min": 0.5751521966204365,
+     "n": 30,
+     "q1": 2.927287347425101,
+     "q3": 5.863812685503424,
+     "timing": false
+    },
+    "mean_clearance_m": {
+     "iqr": 1.7762957253554095,
+     "max": 3.3621301753648396,
+     "median": 1.0336241249516485,
+     "min": 0.18000000000000002,
+     "n": 30,
+     "q1": 0.4828304322632173,
+     "q3": 2.259126157618627,
+     "timing": false
+    },
+    "min_clearance_m": {
+     "iqr": 0.08377223398316203,
+     "max": 0.4203124237432849,
+     "median": 0.14055512754639896,
+     "min": 0.06284271247461906,
+     "n": 30,
+     "q1": 0.096227766016838,
+     "q3": 0.18000000000000002,
+     "timing": false
+    },
+    "path_length_m": {
+     "iqr": 15.863785014943993,
+     "max": 28.567356693188355,
+     "median": 17.34061488917539,
+     "min": 0,
+     "n": 30,
+     "q1": 8.02656035935684,
+     "q3": 23.890345374300832,
+     "timing": false
+    },
+    "plans": {
+     "iqr": 0,
+     "max": 1,
+     "median": 1,
+     "min": 1,
+     "n": 30,
+     "q1": 1,
+     "q3": 1,
+     "timing": false
+    },
+    "ticks": {
+     "iqr": 536.5,
+     "max": 982,
+     "median": 593,
+     "min": 23,
+     "n": 30,
+     "q1": 288.25,
+     "q3": 824.75,
+     "timing": false
+    },
+    "time_s": {
+     "iqr": 53.650000000000006,
+     "max": 98.2,
+     "median": 59.300000000000004,
+     "min": 2.3000000000000003,
+     "n": 30,
+     "q1": 28.825000000000003,
+     "q3": 82.47500000000001,
+     "timing": false
+    }
+   },
+   "n": 30,
+   "status": {
+    "no_valid_control": 12,
+    "succeeded": 18
+   },
+   "success": {
+    "high": 0.7540937188319815,
+    "low": 0.42320360253322475,
+    "rate": 0.6
+   },
+   "successes": 18,
+   "sweep": {},
+   "sweep_index": 0
+  }
+ ],
+ "metrics": [
+  {
+   "better": "lower",
+   "id": "time_s",
+   "label": "Time to goal or end",
+   "test": true,
+   "timing": false,
+   "unit": "s"
+  },
+  {
+   "better": "lower",
+   "id": "ticks",
+   "label": "Ticks",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "path_length_m",
+   "label": "Distance driven",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "higher",
+   "id": "min_clearance_m",
+   "label": "Minimum clearance",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "higher",
+   "id": "mean_clearance_m",
+   "label": "Mean clearance",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "heading_change_rad",
+   "label": "Total heading change",
+   "test": true,
+   "timing": false,
+   "unit": "rad"
+  },
+  {
+   "better": "lower",
+   "id": "contacts",
+   "label": "Contacts",
+   "test": true,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "expansions",
+   "label": "Global planner expansions",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "plans",
+   "label": "Plans made",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "final_goal_distance_m",
+   "label": "Final distance to goal",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "compute_ms",
+   "label": "Compute time",
+   "test": true,
+   "timing": true,
+   "unit": "ms"
+  }
+ ],
+ "n_planned": 60,
+ "n_runs": 60,
+ "notes": [
+  "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+  "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+  "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+ ],
+ "paired": [
+  {
+   "a": "dwa",
+   "b": "rpp",
+   "metrics": {
+    "compute_ms": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 42915.01388699999,
+     "median_diff": 43415.90151449964,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 1.862645149230957e-09,
+     "p_holm": 1.862645149230957e-09,
+     "rank_biserial": 1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": true,
+     "verdict": "significant difference",
+     "w_minus": 0,
+     "w_plus": 465
+    },
+    "contacts": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": null,
+     "n_excluded": 0,
+     "n_nonzero": 0,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 30,
+     "p": null,
+     "p_holm": null,
+     "rank_biserial": null,
+     "reason": "all paired differences are 0: no difference, test undefined",
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no test",
+     "w_minus": null,
+     "w_plus": null
+    },
+    "final_goal_distance_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": -1.7747606509666256,
+     "median_diff": -0.0021651856535896963,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 0.0635564886033535,
+     "p_holm": 0.0635564886033535,
+     "rank_biserial": -0.38924731182795697,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no significant difference",
+     "w_minus": 323,
+     "w_plus": 142
+    },
+    "heading_change_rad": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 1.5549020409833791,
+     "median_diff": 0.8885320505943097,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 4.7124922275543213e-07,
+     "p_holm": 4.7124922275543213e-07,
+     "rank_biserial": 0.9225806451612903,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 18,
+     "w_plus": 447
+    },
+    "mean_clearance_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0.001343140282499905,
+     "median_diff": 0.003120729113143289,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 29,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 1,
+     "p": 0.8815100230276585,
+     "p_holm": 0.8815100230276585,
+     "rank_biserial": 0.034482758620689655,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no significant difference",
+     "w_minus": 210,
+     "w_plus": 225
+    },
+    "min_clearance_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 14,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 16,
+     "p": 0.1219482421875,
+     "p_holm": 0.1219482421875,
+     "rank_biserial": -0.47619047619047616,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no significant difference",
+     "w_minus": 77.5,
+     "w_plus": 27.5
+    },
+    "path_length_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 2.015720272264094,
+     "median_diff": 0.07962381113914851,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 9.220093488693237e-06,
+     "p_holm": 9.220093488693237e-06,
+     "rank_biserial": 0.8451612903225807,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 36,
+     "w_plus": 429
+    },
+    "time_s": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 10.149999999999997,
+     "median_diff": 1.0499999999999972,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 29,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 1,
+     "p": 0.006795845925807953,
+     "p_holm": 0.006795845925807953,
+     "rank_biserial": 0.5632183908045977,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 95,
+     "w_plus": 340
+    }
+   },
+   "n_shared": 30,
+   "success": {
+    "a_only": 10,
+    "b_only": 1,
+    "n_excluded": 0,
+    "n_pairs": 30,
+    "p": 0.01171875,
+    "p_holm": 0.01171875,
+    "reason": null,
+    "risk_difference": 0.3,
+    "test": "mcnemar_exact",
+    "verdict": "significant difference"
+   },
+   "sweep_index": 0
+  }
+ ],
+ "scenario_info": {
+  "kind": "suite",
+  "suite": "ctrl-corners-30",
+  "suite_version": 1
+ },
+ "schema": "coco.experiment.summary.v1"
+}

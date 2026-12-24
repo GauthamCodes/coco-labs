@@ -1,0 +1,645 @@
+{
+ "alpha": 0.05,
+ "complete": true,
+ "digest": "7ff7902947f24f7f7b9588ea8d637fe1804424bbcad1d356fa02a5989d86e790",
+ "experiment": "3113257e77628260",
+ "family": "multirobot",
+ "groups": [
+  {
+   "algorithm": "independent",
+   "metrics": {
+    "cbs_nodes": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "compute_ms": {
+     "iqr": 5.695864999779587,
+     "max": 23.238596999362926,
+     "median": 8.155859999533277,
+     "min": 1.089637000404764,
+     "n": 30,
+     "q1": 5.191371000819345,
+     "q3": 10.887236000598932,
+     "timing": true
+    },
+    "contacts": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "deadlocked_robots": {
+     "iqr": 0,
+     "max": 4,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "expansions": {
+     "iqr": 56,
+     "max": 177,
+     "median": 105.5,
+     "min": 40,
+     "n": 30,
+     "q1": 65.25,
+     "q3": 121.25,
+     "timing": false
+    },
+    "makespan_s": {
+     "iqr": 55.4,
+     "max": 148.3,
+     "median": 79.80000000000001,
+     "min": 40.1,
+     "n": 23,
+     "q1": 60.6,
+     "q3": 116,
+     "timing": false
+    },
+    "makespan_steps": {
+     "iqr": 25,
+     "max": 74,
+     "median": 32,
+     "min": 20,
+     "n": 30,
+     "q1": 30,
+     "q3": 55,
+     "timing": false
+    },
+    "path_length_m": {
+     "iqr": 33.19768272377573,
+     "max": 101.11880342164098,
+     "median": 52.31368163432286,
+     "min": 13.751601914950374,
+     "n": 30,
+     "q1": 33.049451119435005,
+     "q3": 66.24713384321073,
+     "timing": false
+    },
+    "plan_conflicts": {
+     "iqr": 0,
+     "max": 3,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "robots": {
+     "iqr": 2,
+     "max": 4,
+     "median": 3,
+     "min": 2,
+     "n": 30,
+     "q1": 2,
+     "q3": 4,
+     "timing": false
+    },
+    "soc_steps": {
+     "iqr": 54.25,
+     "max": 173,
+     "median": 103,
+     "min": 38,
+     "n": 30,
+     "q1": 63.25,
+     "q3": 117.5,
+     "timing": false
+    },
+    "sum_of_times_s": {
+     "iqr": 112.80000000000001,
+     "max": 357.3,
+     "median": 183,
+     "min": 75.8,
+     "n": 23,
+     "q1": 120.5,
+     "q3": 233.3,
+     "timing": false
+    },
+    "ticks": {
+     "iqr": 536.75,
+     "max": 1483,
+     "median": 632,
+     "min": 238,
+     "n": 30,
+     "q1": 542,
+     "q3": 1078.75,
+     "timing": false
+    }
+   },
+   "n": 30,
+   "status": {
+    "deadlock": 7,
+    "succeeded": 23
+   },
+   "success": {
+    "high": 0.8820761185551049,
+    "low": 0.5907167384187784,
+    "rate": 0.7666666666666667
+   },
+   "successes": 23,
+   "sweep": {},
+   "sweep_index": 0
+  },
+  {
+   "algorithm": "cbs",
+   "metrics": {
+    "cbs_nodes": {
+     "iqr": 0,
+     "max": 21,
+     "median": 1,
+     "min": 1,
+     "n": 30,
+     "q1": 1,
+     "q3": 1,
+     "timing": false
+    },
+    "compute_ms": {
+     "iqr": 6.678320749415434,
+     "max": 20.248606000677682,
+     "median": 8.404838500609912,
+     "min": 0.987295999948401,
+     "n": 30,
+     "q1": 6.1331367505772505,
+     "q3": 12.811457499992684,
+     "timing": true
+    },
+    "contacts": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "deadlocked_robots": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "expansions": {
+     "iqr": 87,
+     "max": 1637,
+     "median": 115,
+     "min": 40,
+     "n": 30,
+     "q1": 79,
+     "q3": 166,
+     "timing": false
+    },
+    "makespan_s": {
+     "iqr": 50.1,
+     "max": 148.3,
+     "median": 67.2,
+     "min": 40.1,
+     "n": 30,
+     "q1": 60.6,
+     "q3": 110.7,
+     "timing": false
+    },
+    "makespan_steps": {
+     "iqr": 25,
+     "max": 74,
+     "median": 32,
+     "min": 20,
+     "n": 30,
+     "q1": 30,
+     "q3": 55,
+     "timing": false
+    },
+    "path_length_m": {
+     "iqr": 32.257986987389124,
+     "max": 101.11880342164098,
+     "median": 61.11728676632464,
+     "min": 22.178891924170408,
+     "n": 30,
+     "q1": 37.44417960342965,
+     "q3": 69.70216659081878,
+     "timing": false
+    },
+    "plan_conflicts": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "robots": {
+     "iqr": 2,
+     "max": 4,
+     "median": 3,
+     "min": 2,
+     "n": 30,
+     "q1": 2,
+     "q3": 4,
+     "timing": false
+    },
+    "soc_steps": {
+     "iqr": 54.75,
+     "max": 173,
+     "median": 103,
+     "min": 38,
+     "n": 30,
+     "q1": 63.25,
+     "q3": 118,
+     "timing": false
+    },
+    "sum_of_times_s": {
+     "iqr": 112.85,
+     "max": 357.3,
+     "median": 208.75,
+     "min": 75.8,
+     "n": 30,
+     "q1": 127.125,
+     "q3": 239.975,
+     "timing": false
+    },
+    "ticks": {
+     "iqr": 501,
+     "max": 1483,
+     "median": 672,
+     "min": 401,
+     "n": 30,
+     "q1": 606,
+     "q3": 1107,
+     "timing": false
+    }
+   },
+   "n": 30,
+   "status": {
+    "succeeded": 30
+   },
+   "success": {
+    "high": 1,
+    "low": 0.8864866068260312,
+    "rate": 1
+   },
+   "successes": 30,
+   "sweep": {},
+   "sweep_index": 0
+  }
+ ],
+ "metrics": [
+  {
+   "better": "higher",
+   "id": "robots",
+   "label": "Robots",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "makespan_s",
+   "label": "Makespan (driven)",
+   "test": true,
+   "timing": false,
+   "unit": "s"
+  },
+  {
+   "better": "lower",
+   "id": "sum_of_times_s",
+   "label": "Sum of arrival times (driven)",
+   "test": true,
+   "timing": false,
+   "unit": "s"
+  },
+  {
+   "better": "lower",
+   "id": "makespan_steps",
+   "label": "Makespan (plan)",
+   "test": true,
+   "timing": false,
+   "unit": "steps"
+  },
+  {
+   "better": "lower",
+   "id": "soc_steps",
+   "label": "Sum of costs (plan)",
+   "test": true,
+   "timing": false,
+   "unit": "steps"
+  },
+  {
+   "better": "lower",
+   "id": "plan_conflicts",
+   "label": "Conflicts in the plan",
+   "test": true,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "contacts",
+   "label": "Robot-robot contacts",
+   "test": true,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "deadlocked_robots",
+   "label": "Robots deadlocked",
+   "test": true,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "path_length_m",
+   "label": "Distance driven (all robots)",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "expansions",
+   "label": "Search expansions",
+   "test": true,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "cbs_nodes",
+   "label": "CBS nodes",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "ticks",
+   "label": "Ticks",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "compute_ms",
+   "label": "Plan compute time",
+   "test": true,
+   "timing": true,
+   "unit": "ms"
+  }
+ ],
+ "n_planned": 60,
+ "n_runs": 60,
+ "notes": [
+  "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+  "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+  "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+ ],
+ "paired": [
+  {
+   "a": "independent",
+   "b": "cbs",
+   "metrics": {
+    "compute_ms": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": -1.0124515001734835,
+     "median_diff": -0.8947020005507511,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 0.19807579927146435,
+     "p_holm": 0.19807579927146435,
+     "rank_biserial": -0.2731182795698925,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": true,
+     "verdict": "no significant difference",
+     "w_minus": 296,
+     "w_plus": 169
+    },
+    "contacts": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": null,
+     "n_excluded": 0,
+     "n_nonzero": 0,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 30,
+     "p": null,
+     "p_holm": null,
+     "rank_biserial": null,
+     "reason": "all paired differences are 0: no difference, test undefined",
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no test",
+     "w_minus": null,
+     "w_plus": null
+    },
+    "deadlocked_robots": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 7,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 23,
+     "p": 0.015625,
+     "p_holm": 0.015625,
+     "rank_biserial": 1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 0,
+     "w_plus": 28
+    },
+    "expansions": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 7,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 23,
+     "p": 0.015625,
+     "p_holm": 0.015625,
+     "rank_biserial": -1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 28,
+     "w_plus": 0
+    },
+    "makespan_s": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": null,
+     "n_excluded": 7,
+     "n_nonzero": 0,
+     "n_pairs": 23,
+     "n_rounding_ties": 0,
+     "n_zero": 23,
+     "p": null,
+     "p_holm": null,
+     "rank_biserial": null,
+     "reason": "all paired differences are 0: no difference, test undefined",
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no test",
+     "w_minus": null,
+     "w_plus": null
+    },
+    "makespan_steps": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": null,
+     "n_excluded": 0,
+     "n_nonzero": 2,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 28,
+     "p": null,
+     "p_holm": null,
+     "rank_biserial": -1,
+     "reason": "too few non-zero pairs for a test (2 < 6)",
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no test",
+     "w_minus": 3,
+     "w_plus": 0
+    },
+    "path_length_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 7,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 23,
+     "p": 0.015625,
+     "p_holm": 0.015625,
+     "rank_biserial": -1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 28,
+     "w_plus": 0
+    },
+    "plan_conflicts": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 7,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 23,
+     "p": 0.015625,
+     "p_holm": 0.015625,
+     "rank_biserial": 1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 0,
+     "w_plus": 28
+    },
+    "soc_steps": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": null,
+     "n_excluded": 0,
+     "n_nonzero": 2,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 28,
+     "p": null,
+     "p_holm": null,
+     "rank_biserial": -1,
+     "reason": "too few non-zero pairs for a test (2 < 6)",
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no test",
+     "w_minus": 3,
+     "w_plus": 0
+    },
+    "sum_of_times_s": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0,
+     "median_diff": 0,
+     "method": null,
+     "n_excluded": 7,
+     "n_nonzero": 0,
+     "n_pairs": 23,
+     "n_rounding_ties": 0,
+     "n_zero": 23,
+     "p": null,
+     "p_holm": null,
+     "rank_biserial": null,
+     "reason": "all paired differences are 0: no difference, test undefined",
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no test",
+     "w_minus": null,
+     "w_plus": null
+    }
+   },
+   "n_shared": 30,
+   "success": {
+    "a_only": 0,
+    "b_only": 7,
+    "n_excluded": 0,
+    "n_pairs": 30,
+    "p": 0.015625,
+    "p_holm": 0.015625,
+    "reason": null,
+    "risk_difference": -0.23333333333333334,
+    "test": "mcnemar_exact",
+    "verdict": "significant difference"
+   },
+   "sweep_index": 0
+  }
+ ],
+ "scenario_info": {
+  "kind": "suite",
+  "suite": "multi-depot-30",
+  "suite_version": 1
+ },
+ "schema": "coco.experiment.summary.v1"
+}

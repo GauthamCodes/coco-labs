@@ -7,9 +7,9 @@
  * sandbox runs it never changes its record (the same records as `coco experiment run`).
  */
 import { Sandbox, type Ended, type Family } from './sandbox';
-import type { RunRecord } from '../workbench/pool';
+import { etaMs, type RunRecord } from '../workbench/pool';
 
-export interface PoolProgress { done: number; total: number; failed: number }
+export interface PoolProgress { done: number; total: number; failed: number; etaMs: number | null }
 
 export class SandboxPool {
   private boxes: Sandbox[];
@@ -29,11 +29,12 @@ export class SandboxPool {
     const queue = [...indices];
     const out: RunRecord[] = [];
     let failed = 0;
+    const durations: number[] = [];
     const worker = async (box: Sandbox) => {
       for (;;) {
         const i = queue.shift();
         if (i === undefined || this.cancelled) return;
-        const e: Ended = await box.run({ op: 'runs', spec, code, indices: [i] }, family);
+        const t0 = performance.now(), e: Ended = await box.run({ op: 'runs', spec, code, indices: [i] }, family);
         let rec: RunRecord;
         if (e.ok) rec = (JSON.parse(e.result) as RunRecord[])[0];
         else {
@@ -42,8 +43,9 @@ export class SandboxPool {
             status: 'error', success: false, metrics: {}, chain: `sandbox:${e.reason}`, fail_tick: null, error: `${e.reason}: ${e.message}` };
         }
         out.push(rec);
+        durations.push(performance.now() - t0);
         onRecord(rec);
-        onProgress({ done: out.length, total: indices.length, failed });
+        onProgress({ done: out.length, total: indices.length, failed, etaMs: etaMs(durations, indices.length - out.length, this.boxes.length) });
       }
     };
     await Promise.all(this.boxes.map(worker));

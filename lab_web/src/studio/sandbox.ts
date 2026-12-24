@@ -19,6 +19,8 @@ export type Family = 'planning' | 'control' | 'localisation';
 
 /** The hard limit on one call of the user's function (ms), per family. */
 export const CALL_LIMIT_MS: Record<Family, number> = { planning: 30_000, control: 5_000, localisation: 5_000 };
+/** COCO's own methods run in here beside the reader's file. The limit above is for the reader's code; these get time to finish, on a phone too. */
+export const OWN_LIMIT_MS = 900_000;
 /** Booting the interpreter and coco_lab is not a call; it has its own, longer limit. */
 export const BOOT_LIMIT_MS = 120_000;
 
@@ -33,7 +35,7 @@ export interface Frame {
 export type Ended = { ok: true; result: string; ms: number } |
   { ok: false; reason: 'time_limit' | 'memory_limit' | 'crashed' | 'error'; message: string; calls: number };
 
-interface Pending { family: Family; onChunk?: (c: Chunk) => void; done: (e: Ended) => void; timer: number; calls: number }
+interface Pending { family: Family; onChunk?: (c: Chunk) => void; done: (e: Ended) => void; timer: number; calls: number; /** one of COCO's own methods is running */ own: boolean }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -89,7 +91,7 @@ export class Sandbox {
     await this.start();
     const id = this.nextId++;
     return new Promise<Ended>((resolve) => {
-      const p: Pending = { family, onChunk, done: resolve, timer: 0, calls: 0 };
+      const p: Pending = { family, onChunk, done: resolve, timer: 0, calls: 0, own: false };
       this.pending.set(id, p);
       this.arm(id, p);
       this.worker!.postMessage({ type: 'run', id, request: JSON.stringify({ ...request, id }) });
@@ -119,8 +121,9 @@ export class Sandbox {
   private arm(id: number, p: Pending): void {
     clearTimeout(p.timer);
     p.timer = setTimeout(() => this.end(id, { ok: false, reason: 'time_limit', calls: p.calls,
-      message: `a call to your algorithm ran longer than ${CALL_LIMIT_MS[p.family] / 1000} s (the time limit); the sandbox was restarted` }),
-    CALL_LIMIT_MS[p.family]) as unknown as number;
+      message: p.own ? `it did not finish in ${OWN_LIMIT_MS / 60_000} minutes; the sandbox was restarted`
+        : `a call to your algorithm ran longer than ${CALL_LIMIT_MS[p.family] / 1000} s (the time limit); the sandbox was restarted` }),
+    p.own ? OWN_LIMIT_MS : CALL_LIMIT_MS[p.family]) as unknown as number;
   }
 
   private onMessage(m: Record<string, unknown>): void {
@@ -133,7 +136,7 @@ export class Sandbox {
     }
     if (m.type === 'beat') {
       // the beat carries no id: one request runs at a time
-      for (const [id, p] of this.pending) { p.calls = typeof m.calls === 'number' ? m.calls : p.calls; this.arm(id, p); }
+      for (const [id, p] of this.pending) { p.calls = typeof m.calls === 'number' ? m.calls : p.calls; if (typeof m.own === 'boolean') p.own = m.own; this.arm(id, p); }
       return;
     }
     const id = typeof m.id === 'number' ? m.id : -1;

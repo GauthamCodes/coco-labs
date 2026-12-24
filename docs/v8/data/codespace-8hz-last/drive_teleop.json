@@ -1,0 +1,27 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://scaling-spork-5g9jp5qwg46pf4jq6-8766.app.github.dev/ws",
+ "mode": "teleop",
+ "started_utc": "2026-12-24T00:25:07.550Z",
+ "telemetry_frames": 282,
+ "legs": [],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 24.170185509414516,
+  "y": 6.836622222010304,
+  "z": 0,
+  "yaw": 0.1471951362406551
+ },
+ "set_mode": "ack",
+ "drive_started_utc": "2026-12-24T00:25:09.540Z",
+ "drive_ended_utc": "2026-12-24T00:26:04.636Z",
+ "teleop": {
+  "seconds": 55,
+  "path_m": 7.248
+ },
+ "pass": true,
+ "seconds": 55.798,
+ "telemetry_hz": 5.05
+}

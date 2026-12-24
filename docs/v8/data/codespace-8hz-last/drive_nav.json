@@ -1,0 +1,74 @@
+{
+ "schema": "coco_ros2.drive_load",
+ "version": 1,
+ "url": "wss://scaling-spork-5g9jp5qwg46pf4jq6-8766.app.github.dev/ws",
+ "mode": "round",
+ "started_utc": "2026-12-24T00:23:46.770Z",
+ "telemetry_frames": 295,
+ "legs": [
+  {
+   "round": 1,
+   "leg": 1,
+   "goal": [
+    24.19999999999949,
+    5.999999999999891
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 7.388,
+   "end_error_m": 0.21858989789737238
+  },
+  {
+   "round": 1,
+   "leg": 2,
+   "goal": [
+    24.19999999999949,
+    6.999999999999891
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 12.068,
+   "end_error_m": 0.2170473844905013
+  },
+  {
+   "round": 1,
+   "leg": 3,
+   "goal": [
+    22.999999999999492,
+    5.99999999999989
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 20.195,
+   "end_error_m": 0.20804267751432315
+  },
+  {
+   "round": 1,
+   "leg": 4,
+   "goal": [
+    24.19999999999949,
+    6.999999999999891
+   ],
+   "ack": "ack",
+   "status": "succeeded",
+   "seconds": 12.754,
+   "end_error_m": 0.15586878749028843
+  }
+ ],
+ "errors": [],
+ "claim": "ack",
+ "start_pose": {
+  "x": 22.999999999999492,
+  "y": 5.99999999999989,
+  "z": 0,
+  "yaw": 6.443777948640528e-16
+ },
+ "set_mode": "ack",
+ "drive_started_utc": "2026-12-24T00:23:50.021Z",
+ "drive_ended_utc": "2026-12-24T00:24:45.427Z",
+ "legs_total": 4,
+ "legs_succeeded": 4,
+ "pass": true,
+ "seconds": 58.158,
+ "telemetry_hz": 5.07
+}

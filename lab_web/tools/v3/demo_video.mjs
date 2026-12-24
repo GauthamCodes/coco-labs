@@ -76,7 +76,7 @@ try {
   // the run's own pane (the planner's expansions and path) into view, until the run is done
   await hold(600);
   await p.evaluate(() => window.scrollBy({ top: 380, behavior: 'smooth' }));
-  await p.waitForFunction(() => { const e = document.querySelector('[data-testid=studio-status-0]'); return e && e.textContent && !/running/.test(e.textContent); }, null, { timeout: 120000 });
+  await p.waitForFunction(() => { const e = document.querySelector('[data-testid=studio-status-0]'); return e && e.dataset.status !== 'running'; }, null, { timeout: 120000 });
   await hold(3500);
   mark('studio_end');
   // 6 · Connect to ROS 2: COCO's full ROS 2 stack (Nav2 in Gazebo, a simulation), LIVE
@@ -105,13 +105,12 @@ try {
   // 7 · the Fleet in the 3D SIM view
   shot('Fleet: 4 COCOs in the 3D SIM view');
   await p.goto(`${site}?view=workbench&tab=fleet`);
-  await p.getByRole('button', { name: 'Free Drive' }).click({ timeout: 120000 });
   await p.waitForFunction(() => !document.querySelector('[data-testid=fleet-free-start]')?.disabled, null, { timeout: 180000 });
   await p.getByTestId('fleet-free-start').click();
   // the 3D view centred in the frame; once the fleet drives (after CBS plans) and the camera has framed it,
   // ten steps out so all four robots are in it
   await p.getByTestId('fleet-sim3d').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await p.waitForFunction(() => /t = ([1-9]\d*\.\d) s/.test(document.body.innerText) && /driving/.test(document.body.innerText), null, { timeout: 120000 });
+  await p.waitForFunction(() => Number(document.querySelector('[data-testid=fleet-free-status]')?.dataset.t) >= 1, null, { timeout: 120000 });
   await hold(500);
   const fb = await p.getByTestId('fleet-sim3d').boundingBox();
   await p.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2);

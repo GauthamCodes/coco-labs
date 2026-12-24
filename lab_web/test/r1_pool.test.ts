@@ -52,6 +52,21 @@ describe('the Workbench worker pool', () => {
     pool.close();
   });
 
+  it('a start that failed does not spoil the next one: the broken worker is replaced', async () => {
+    let online = false;
+    class Flaky extends FakeWorker { override postMessage(m: Parameters<FakeWorker['postMessage']>[0]) { if (m.type === 'warm' && !online) setTimeout(() => this.emit({ type: 'mark', name: 'model_warm_failed', at: 0 }), 0); else super.postMessage(m); } }
+    FakeWorker.made = [];
+    const pool = new ExperimentPool(2, () => new Flaky(() => 1) as unknown as Worker, '/');
+    await expect(pool.plan('{}', 'w', 2)).rejects.toThrow('COCO’s model did not load');
+    await new Promise((r) => setTimeout(r, 5));
+    expect(FakeWorker.made.map((w) => w.terminated)).toEqual([true, true]);
+    online = true;
+    expect((await pool.plan('{}', 'w', 2)).n_runs).toBe(20);
+    expect((await pool.run('{}', 'w', [0, 1, 2]).done).length).toBe(3);
+    expect(FakeWorker.made.length).toBe(4);
+    pool.close();
+  });
+
   it('cancel keeps every record received and terminates busy workers', async () => {
     FakeWorker.made = [];
     const pool = new ExperimentPool(3, make((i) => (i < 4 ? 1 : 200)), '/');

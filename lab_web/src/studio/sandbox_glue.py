@@ -19,7 +19,7 @@ _post = None
 _beat_at = [0.0]
 _calls = [0]
 #: what one run may send to the page for drawing (the rest is counted, never sent)
-MAX_DRAW_EVENTS = 200_000
+MAX_DRAW_EVENTS = 400_000
 MAX_FRAMES = 20_000
 
 
@@ -53,6 +53,21 @@ def _on_call(ms):
 
 
 exp_user.ON_CALL = _on_call
+
+
+def _beat(own=False):
+    """
+    Restart the page's clock.
+
+    ``own``: one of COCO's own methods runs next. It never calls the reader's file, so no
+    beat would follow, and the short limit for the reader's code must not stop it.
+    """
+    _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'ms': 0, 'own': own}))
+
+
+def _run_one(d, **seen):
+    _beat(own=not experiments.runs_code(d['name']))
+    return experiments.run_one(d, **seen)
 
 
 def register_worlds(worlds_json):
@@ -199,11 +214,11 @@ def run(request_json):
         # R4: the Learn course's grader -- coco_lab.course.grade, the very function the native
         # check runs; the learner's file still only runs through the guard
         from coco_lab import course
-        _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'ms': 0}))
+        _beat()
         return _dumps(course.grade(req['exercise'], req['answer']))
     if op == 'inspect':
         from coco_lab import course
-        _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'ms': 0}))
+        _beat()
         return _dumps(course.inspect(req['exercise']))
     if op == 'export':
         # R2.7: the ROS 2 package -- coco_lab.ros2_export, the very function the CLI runs
@@ -219,16 +234,16 @@ def run(request_json):
                            'sweep_points': p['sweep_points'], 'n_runs': len(p['runs'])})
     if op == 'summary':
         return _dumps(experiments.plain(experiments.summarise(p, req['records'])))
-    _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'ms': 0}))
+    _beat()
     if op == 'diagnosis':
         from coco_lab.diagnosis import explain_failure
         index = req['index']
         if type(index) is not int or not 0 <= index < len(p['runs']):
             raise ValueError('Invalid run index')
+        _beat(own=not experiments.runs_code(p['runs'][index]['name']))
         return _dumps(explain_failure(p['runs'][index], req['chain']))
     if op == 'runs':
-        return _dumps(experiments.plain([experiments.run_one(p['runs'][int(i)])
-                                         for i in req['indices']]))
+        return _dumps(experiments.plain([_run_one(p['runs'][int(i)]) for i in req['indices']]))
     if op == 'scenario':
         d = p['runs'][int(req['indices'][0])]
         draw = _Draw(req['id'], d['family'])
@@ -242,8 +257,8 @@ def run(request_json):
             elif builtin and row[0] in (0, 1):
                 x, y = m.cell_centre(row[1], row[2])
                 draw.event('expand' if row[0] == 1 else 'push', {'x': x, 'y': y})
-        rec = experiments.run_one(d, sink=sink if d['family'] == 'planning' else None,
-                                  on_tick=draw.frame, on_event=draw.event)
+        rec = _run_one(d, sink=sink if d['family'] == 'planning' else None,
+                       on_tick=draw.frame, on_event=draw.event)
         draw.flush()
         rec = experiments.plain(rec)
         rec['draw'] = {'events': draw.n_events, 'frames': draw.n_frames, 'cut': draw.cut,
