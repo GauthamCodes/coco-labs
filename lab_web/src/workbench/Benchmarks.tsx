@@ -6,6 +6,7 @@
  * (docs/v2/r1/bench/: every built-in algorithm at its default parameters, `coco experiment run`), which run again here.
  */
 import { useEffect, useState } from 'react';
+import { Scroll } from '../design/Scroll';
 import { REPO_BLOB_URL } from '../../site.config';
 import { fmt } from './charts';
 import { experimentLink } from './links';
@@ -60,12 +61,12 @@ function References({ suite }: { suite: string }) {
     const ran = r.summary.groups.reduce((s, g) => s + g.n, 0);
     return <details key={r.family} className="rs-fold" data-testid={`fold-${r.suite}-${r.family}`}><summary>{KIND[r.family]}: COCO’s own methods, {ran} runs</summary><div className="tl-in">
       <p>Every method built into COCO Lab, as it comes, on {r.suite === 'colour-fetch-4' ? 'the four coloured rods' : 'these routes'}. A run succeeds when {SUCCESS_MEANS[r.family]}.</p>
-      <div className="rs-scroll"><table className="rs-table" data-testid={`ref-${r.suite}-${r.family}`}>
+      <Scroll label="Every method on this set"><table className="rs-table" data-testid={`ref-${r.suite}-${r.family}`}>
         <thead><tr><th scope="col">Method</th><th scope="col">Succeeded of {of}</th>{metrics.map((m) => <th key={m.id} scope="col">{measure(m)}{unitOf(m)}</th>)}</tr></thead>
         <tbody>{r.summary.groups.map((g) => <tr key={g.algorithm}><th scope="row">{label(g.algorithm)}</th>
           <td>{g.successes}{g.success && <small>{(g.success.low * 100).toFixed(0)} to {(g.success.high * 100).toFixed(0)}%</small>}</td>
           {metrics.map((m) => { const d = g.metrics[m.id]; return <td key={m.id}>{d ? fmt(d.median) : '–'}{d && d.q1 !== null && <small>{fmt(d.q1)} to {fmt(d.q3)}</small>}</td>; })}</tr>)}</tbody>
-      </table></div>
+      </table></Scroll>
       <p className="rs-note">The large number is the median, the small ones are the middle half of the runs, or the 95% interval of the success. Version 0 of the set, with the same routes.</p>
       <p className="rs-buttons"><a className="cl-link" href={experimentLink(r.spec, site, r.summary.digest)}>Run them again here</a>
         {['results.csv', 'summary.json', 'manifest.json'].map((f) => <a key={f} className="cl-link" href={`${GEN}bench/${r.suite}/${r.family}/${f}`} download>{f}</a>)}</p>

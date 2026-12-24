@@ -200,7 +200,7 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says }: { map
   }, [playing, planning, fast]);
   return <div className="fl st-view cl-live" data-look={look}>
     <div className="fl-maps">{panes.map((p, i) => <section key={i} aria-label={p.title}>
-      <h3>{p.title}</h3>
+      <h2>{p.title}</h2>
       <p data-testid={`studio-says-${i}`}>{p.says}</p>
       <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={p.run ? `${p.run.label}: the run on the floor` : 'The floor from above, with the start as a circle and the goal as a square'} />
     </section>)}</div>

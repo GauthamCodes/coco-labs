@@ -13,6 +13,7 @@
  * No ROS, no Gazebo, no LIVE: a fleet in the model.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Scroll } from '../design/Scroll';
 import { reducedMotion } from '../prefs';
 import { defaultPoolSize, ExperimentPool } from '../workbench/pool';
 import type { ExperimentSpec } from '../workbench/spec';
@@ -155,7 +156,7 @@ function Maps({ floor, sides, waiting, says }: { floor: Floor | null; sides: { t
   }, [playing, last, dt]);
   return <div className="fl cl-live">
     <div className="fl-maps">{sides.map((s, i) => <section key={i} className="fleet-pane" aria-label={s.title}>
-      <h3>{s.title}</h3>
+      <h2>{s.title}</h2>
       <p>{s.replay ? outcomeText(s.replay.record.status, s.replay.record.metrics) : ' '}</p>
       <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={`${s.title}: the Depot from above, with every COCO and its route`} />
     </section>)}</div>
@@ -181,13 +182,13 @@ const ROWS: [string, (r: FleetReplay['record']) => string][] = [
 function Numbers({ sides }: { sides: { title: string; replay: FleetReplay | null }[] }) {
   const done = sides.flatMap((s) => (s.replay ? [{ title: s.title, r: s.replay.record }] : []));
   if (!done.length) return null;
-  return <div className="rs-scroll fl-numbers"><table className="rs-table">
+  return <Scroll label="What the drive measured" className="fl-numbers"><table className="rs-table">
     <thead><tr><td />{done.map((d) => <th key={d.title} scope="col">{d.title}</th>)}</tr></thead>
     <tbody>
       <tr><th scope="row">What happened</th>{done.map((d) => <td key={d.title} data-testid="fleet-status" data-status={d.r.status} data-chain={d.r.chain}><b>{OUTCOME[d.r.status] ?? d.r.status}</b></td>)}</tr>
       {ROWS.map(([name, of]) => <tr key={name}><th scope="row">{name}</th>{done.map((d) => <td key={d.title}>{of(d.r)}</td>)}</tr>)}
       <tr><th scope="row">Check code of the run</th>{done.map((d) => <td key={d.title}><code>{d.r.chain.slice(0, 12)}</code></td>)}</tr>
-    </tbody></table></div>;
+    </tbody></table></Scroll>;
 }
 
 type Ask = () => ExperimentPool;

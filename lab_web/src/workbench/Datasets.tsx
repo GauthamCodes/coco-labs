@@ -5,6 +5,7 @@
  * fixed sets of routes, and the drives that exist both in the browser model and in Gazebo, each file with its size,
  * sha256 and evidence class; and the notebook that works out a summary again from the runs (pandas + matplotlib).
  */
+import { Scroll } from '../design/Scroll';
 import { REPO_BLOB_URL } from '../../site.config';
 import { KIND, setName, SETS, useJson } from './sets';
 import type { Family } from './spec';
@@ -54,9 +55,9 @@ export function DatasetsTab() {
       <div className="tl-in">
         <p>A notebook reads one set of results with pandas, works out the summary again and draws it. It reads what you download from your own experiments too.</p>
         <p className="rs-buttons"><a className="cl-link" href={COLAB}>Open it in Colab</a><a className="cl-link" href={`${REPO_BLOB_URL}${NOTEBOOK}`}>Look at it first</a></p>
-        <details className="rs-fold"><summary>Checksums, to be sure a file is the right one</summary><div className="tl-in rs-scroll"><table className="rs-table">
+        <details className="rs-fold"><summary>Checksums, to be sure a file is the right one</summary><Scroll label="The checksums" className="tl-in"><table className="rs-table">
           <thead><tr><th scope="col">File</th><th scope="col">SHA-256</th></tr></thead>
-          <tbody>{index.datasets.flatMap((d) => d.files).map((f) => <tr key={f.path}><td>{f.path}</td><td><code>{f.sha256}</code></td></tr>)}</tbody></table></div></details>
+          <tbody>{index.datasets.flatMap((d) => d.files).map((f) => <tr key={f.path}><td>{f.path}</td><td><code>{f.sha256}</code></td></tr>)}</tbody></table></Scroll></details>
       </div>
     </section>
   </>;

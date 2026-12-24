@@ -76,6 +76,7 @@
 .rs-table :is(th, td) { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; font-weight: 400; }
 .rs-table thead :is(th, td) { border-bottom-color: var(--quiet); font-weight: 600; }
 .rs-table tbody td { white-space: nowrap; }
+.rs sup { font-size: var(--t14); line-height: 0; }
 .rs-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 52px; box-sizing: border-box; padding-block: 10px; border-block: 1px solid var(--rule); font-size: var(--t18); font-weight: 500; cursor: pointer; list-style: none; }
 .rs-fold > summary::-webkit-details-marker { display: none; }
 .rs-fold > summary::after { content: 'Show'; color: var(--quiet); font-weight: 400; font-size: var(--t16); }

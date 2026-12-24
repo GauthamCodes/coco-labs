@@ -58,13 +58,6 @@ export function SetPages({ groups, at, what, children }: { groups: Choices[]; at
   </div>;
 }
 
-/** Whether the screen is as narrow as the stylesheets' phone layout (699 px): for a table that shows fewer columns there. */
-export function useNarrow(): boolean {
-  const [query] = useState(() => (typeof matchMedia === 'undefined' ? null : matchMedia('(max-width: 699px)'))), [narrow, setNarrow] = useState(!!query?.matches);
-  useEffect(() => { const on = () => setNarrow(!!query?.matches); query?.addEventListener('change', on); return () => query?.removeEventListener('change', on); }, [query]);
-  return narrow;
-}
-
 /** A file this page needs, once: null while it loads, 'lost' when it did not arrive. */
 export function useJson<T>(path: string): T | null | 'lost' {
   const [data, setData] = useState<T | null | 'lost'>(null);

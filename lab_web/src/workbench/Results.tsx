@@ -10,6 +10,7 @@
  * V9: the methods side by side first; the tests and the table of every run are a fold away.
  */
 import { useMemo, useState } from 'react';
+import { Scroll } from '../design/Scroll';
 import { BoxPlot, fmt, Heatmap, Key, Legend, Scatter, SuccessBars, SweepLine, type Series } from './charts';
 import { FailureReason, type DiagnoseRun } from './FailureReason';
 import { fidelityText } from './Fidelity';
@@ -82,13 +83,13 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
         <label className="cl-field">Compare by<select value={metric} onChange={(e) => setMetric(e.target.value)}>{shownMetrics.map((x) => <option key={x.id} value={x.id}>{measure(x)}{unit(x)}{x.timing ? ', on this device' : ''}</option>)}</select></label>
         {at && <label className="cl-field">At<select value={point} onChange={(e) => setPoint(Number(e.target.value))}>{plan.sweep_points.map((pt, i) => <option key={i} value={i}>{Object.entries(pt).map(([k, v]) => `${k} ${v}`).join(', ')}</option>)}</select></label>}
       </div>
-      <div className="rs-scroll" tabIndex={0} role="region" aria-label="The methods side by side"><table className="rs-table" data-testid="wb-summary"><caption className="cl-sr">Each method{at ? ` at ${at}` : ''}</caption>
+      <Scroll label="The methods side by side"><table className="rs-table" data-testid="wb-summary"><caption className="cl-sr">Each method{at ? ` at ${at}` : ''}</caption>
         <thead><tr><th scope="col">Method</th><th scope="col">Succeeded</th><th scope="col">Typical run{unit(m)}</th>{mixed && <th scope="col">Outcomes</th>}</tr></thead>
         <tbody>{groups.map((g) => { const s = byId.get(g.algorithm)!, d = g.metrics[metric]; return <tr key={g.algorithm}>
           <th scope="row"><Key s={s} />{s.label}</th>
           <td>{g.successes} of {g.n}{g.success && <small>{pct(g.success.low)} to {pct(g.success.high)}</small>}</td>
           <td>{fmt(d.median)}<small>{fmt(d.q1)} to {fmt(d.q3)}{d.n < g.n && `, from ${d.n} runs`}</small></td>
-          {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></div>
+          {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></Scroll>
       <p className="rs-note">Typical is the median. Under it is the range of the middle half of the runs; under “Succeeded”, the 95% interval.</p>
 
       <div className="tl-charts wb-charts">
@@ -109,14 +110,14 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
 
       {summary.paired.some((p) => p.sweep_index === point) && <details className="rs-fold"><summary>Is the difference more than luck?</summary><div className="tl-in">
         <p className="rs-note">Both methods had the same routes, so the test compares them route by route. The differences are the first method minus the second, in {measure(m).toLowerCase()}{unit(m)}. The p values are corrected for the number of pairs (Holm).</p>
-        <div className="rs-scroll" tabIndex={0} role="region" aria-label="The paired tests"><table className="rs-table tl-all" data-testid="wb-paired"><caption className="cl-sr">Each pair of methods on the routes they share: {m.label}</caption>
+        <Scroll label="The paired tests"><table className="rs-table tl-all" data-testid="wb-paired"><caption className="cl-sr">Each pair of methods on the routes they share: {m.label}</caption>
           <thead><tr><th scope="col">First and second</th><th scope="col">Verdict</th><th scope="col">Routes used</th><th scope="col">Median difference</th><th scope="col">Hodges–Lehmann</th><th scope="col">Rank-biserial</th><th scope="col">Wilcoxon p, corrected</th><th scope="col">Only the first, only the second succeeded</th><th scope="col">McNemar p, corrected</th></tr></thead>
           <tbody>{summary.paired.filter((p) => p.sweep_index === point).map((p) => { const t = p.metrics[metric]; return <tr key={p.a + p.b}>
             <th scope="row">{byId.get(p.a)?.label} and {byId.get(p.b)?.label}</th>
             {t ? <><td>{t.p === null ? t.reason : t.verdict}</td><td>{t.n_pairs}{t.n_excluded > 0 && `, ${t.n_excluded} left out`}</td><td>{fmt(t.median_diff)}</td><td>{fmt(t.hodges_lehmann)}</td><td>{fmt(t.rank_biserial, 2)}</td>
               <td>{t.p === null ? '—' : `${pval(t.p)}, ${pval(t.p_holm)}${t.method === 'exact' ? '' : ' (normal approximation)'}`}</td></>
               : <td colSpan={6}>not tested for this</td>}
-            <td>{p.success.a_only}, {p.success.b_only}</td><td>{p.success.p === null ? p.success.reason : `${pval(p.success.p)}, ${pval(p.success.p_holm)}: ${p.success.verdict}`}</td></tr>; })}</tbody></table></div>
+            <td>{p.success.a_only}, {p.success.b_only}</td><td>{p.success.p === null ? p.success.reason : `${pval(p.success.p)}, ${pval(p.success.p_holm)}: ${p.success.verdict}`}</td></tr>; })}</tbody></table></Scroll>
       </div></details>}
     </>}
 
@@ -129,7 +130,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
           <label className="tl-check"><input type="checkbox" checked={failures} onChange={(e) => { setFailures(e.target.checked); setPage(0); }} />Only the ones that failed</label>
           <output aria-live="polite">{rows.length} of {records.length}</output>
         </div>
-        <div className="rs-scroll" tabIndex={0} role="region" aria-label="Every run"><table className="rs-table tl-all" data-testid="wb-runs"><caption className="cl-sr">Every run, the failed ones too</caption>
+        <Scroll label="Every run"><table className="rs-table tl-all" data-testid="wb-runs"><caption className="cl-sr">Every run, the failed ones too</caption>
           <thead><tr>{head('index', 'Run')}{sweepNames.map((n) => <th key={n} scope="col">{n}</th>)}{head('algorithm', 'Method')}{head('scenario', 'Route')}{head('status', 'Outcome')}
             {shownMetrics.slice(0, 6).map((x) => head(x.id, x.label))}<th scope="col">Watch it</th></tr></thead>
           <tbody>{rows.slice(page * PAGE, page * PAGE + PAGE).map((r) => <tr key={r.index}>
@@ -137,7 +138,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
             <td>{r.success ? words(r.status) : <b>{words(r.status)}</b>}{r.error ? ` (${r.error})` : ''}</td>
             {shownMetrics.slice(0, 6).map((x) => <td key={x.id}>{typeof r.metrics[x.id] === 'boolean' ? (r.metrics[x.id] ? 'yes' : 'no') : fmt(r.metrics[x.id] as number | null)}</td>)}
             <td>{compareHref ? <a href={compareHref(r)}>{r.success || r.fail_tick === null ? 'Replay' : `Replay from ${(r.fail_tick * 0.1).toFixed(1)} s`}</a>
-              : onPick && <button type="button" className="tl-plain" onClick={() => onPick(r)}>Watch it</button>}{!r.success && diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}</td></tr>)}</tbody></table></div>
+              : onPick && <button type="button" className="tl-plain" onClick={() => onPick(r)}>Watch it</button>}{!r.success && diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}</td></tr>)}</tbody></table></Scroll>
         {rows.length > PAGE && <div className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" disabled={page === 0} onClick={() => setPage((x) => x - 1)}>Previous</button><span>Page {page + 1} of {Math.ceil(rows.length / PAGE)}</span><button type="button" className="cl-btn cl-btn--line" disabled={(page + 1) * PAGE >= rows.length} onClick={() => setPage((x) => x + 1)}>Next</button></div>}
       </div></details>
     </>}

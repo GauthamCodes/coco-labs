@@ -10,6 +10,9 @@
  * link is shown, never run, until the reader presses "Run this code".
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { inWords } from '../design/EvidenceLabel';
+import { Scroll } from '../design/Scroll';
+import { useNarrow } from '../design/useNarrow';
 import { readPref, writePref } from '../prefs';
 import { label as algoLabel, META, type ExperimentSpec } from '../workbench/spec';
 import { FailureReason, type Diagnosis, type DiagnoseRun } from '../workbench/FailureReason';
@@ -20,7 +23,7 @@ import { SandboxPool, type PoolProgress } from './sandbox_pool';
 import { onPhone } from '../workbench/useExperiment';
 import { setName, useJson } from '../workbench/sets';
 import { floorMap, StudioView, type Floor, type Look, type MapInfo, type RunDraw } from './StudioView';
-import { ASKED, ended, FIRST, GROUPS } from './words';
+import { ASKED, ended, FIRST, GROUPS, measure, measured } from './words';
 import { codeFragment, readCodeFragment } from './codelink';
 import { saveBytes, zipFiles } from '../workbench/exports';
 import { codeSha256, FAMILY_OF, kindOf, TEMPLATES, templateById, type Kind, type StudioFamily } from './templates';
@@ -48,13 +51,19 @@ export interface StackEntry { label: string; rows: { metric: string; model: stri
 
 /** R2.7: the same file in the browser's model and as a real ROS 2 node in Gazebo + Nav2. */
 export function BrowserVsRos({ s }: { s: StackEntry }) {
+  const narrow = useNarrow();
   return <section className="rs-part" data-testid="studio-stack">
     <h2>The same file in ROS 2</h2>
     <p>This exact file has also run as a ROS 2 node, as a part of Nav2 in the Gazebo simulator.</p>
-    <div className="rs-scroll"><table className="rs-table"><thead><tr><th scope="col">Measure</th><th scope="col">Browser model</th><th scope="col">ROS 2 in Gazebo</th><th scope="col">Difference</th></tr></thead>
-      <tbody>{s.rows.map((r) => <tr key={r.metric}><th scope="row">{r.metric}</th><td>{r.model}</td><td>{r.stack}</td><td>{r.gap}</td></tr>)}</tbody></table></div>
+    <Scroll label="The browser model against ROS 2">{narrow
+      // on a phone each measure has a line of its own, with its three values under it
+      ? <table className="rs-table st-both"><thead><tr><th scope="col">Browser model</th><th scope="col">ROS 2 in Gazebo</th><th scope="col">Difference</th></tr></thead>
+        {s.rows.map((r) => <tbody key={r.metric}><tr><th scope="rowgroup" colSpan={3}>{measure(r.metric)}</th></tr>
+          <tr><td>{measured(r.model)}</td><td>{measured(r.stack)}</td><td>{measured(r.gap)}</td></tr></tbody>)}</table>
+      : <table className="rs-table"><thead><tr><th scope="col">Measure</th><th scope="col">Browser model</th><th scope="col">ROS 2 in Gazebo</th><th scope="col">Difference</th></tr></thead>
+        <tbody>{s.rows.map((r) => <tr key={r.metric}><th scope="row">{measure(r.metric)}</th><td>{measured(r.model)}</td><td>{measured(r.stack)}</td><td>{measured(r.gap)}</td></tr>)}</tbody></table>}</Scroll>
     {/* V3 (re-audit R-P2-16): the evidence paths are links, as in the lessons */}
-    <p className="rs-note">What was tested: {s.label}. {s.source.split(/(docs\/[\w./-]*\w)/).map((part, i) => (i % 2
+    <p className="rs-note">What was tested: {s.label}. {inWords(s.source).split(/(docs\/[\w./-]*\w)/).map((part, i) => (i % 2
       ? <a key={i} href={`${REPO_BLOB_URL}${part}`} target="_blank" rel="noreferrer">{part}</a> : part))}</p>
   </section>;
 }
@@ -371,7 +380,7 @@ export default function StudioTab() {
         {(family ? META.algorithms[family] : []).map((a) => <option key={a} value={a}>{algoLabel(a)}</option>)}</select></label>
     </form>
     {!blocked && <div className="tl-run st-run">
-      <p className="tl-run-says">{busy || (main ? says(main) : !guard.length ? 'Not run yet.' : guard[0].line ? `Nothing ran. Look at line ${guard[0].line}.` : 'Nothing ran.')}</p>
+      <p className="tl-run-says">{busy || (main?.rec ? 'Change a line and run it again.' : main ? says(main) : !guard.length ? 'Not run yet.' : guard[0].line ? `Nothing ran. Look at line ${guard[0].line}.` : 'Nothing ran.')}</p>
       <button className="cl-btn" form="st-form" disabled={!ready} data-testid="studio-run">{busy ? 'Running…' : rival ? 'Run both' : 'Run it'}</button>
     </div>}
     </div>
@@ -400,7 +409,7 @@ export default function StudioTab() {
       {wrong.length > 0 && <div className="tl-wrong" role="alert" data-testid="studio-guard">{wrong.map((g, i) => <p key={i}>{g.line ? <><button type="button" className="tl-plain" onClick={() => editor.current?.goto(g.line)}>Line {g.line}</button>: </> : null}{g.message}</p>)}</div>}
       <StudioView map={map?.world === suite?.world ? map?.info ?? early : early} ends={scenario ? { start: scenario.start, goal: scenario.goal } : null} turn={turn} look={look} onLook={(l) => { setLook(l); writePref('view', l); }}
         panes={panes.length ? panes.map((p) => ({ title: p.title, says: says(p), run: p.draw })) : [{ title: `Route ${index + 1}`, says: 'From the circle to the square.', run: null }]}
-        says={busy || (main ? '' : guard.length ? 'Nothing ran. Put it right and run it again.' : 'Run it to see what the code does. Then change a line and run it again.')} />
+        says={busy || (main?.rec ? 'This ran in COCO’s browser model, not in ROS 2.' : main ? '' : guard.length ? 'Nothing ran. Put it right and run it again.' : 'Run it to see what the code does. Then change a line and run it again.')} />
       {main && <Numbers panes={panes} />}
       {panes.map((p) => p.rec && !p.rec.success && p.diagnose ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
       {main && (main.rec || main.failure) && <div>
@@ -431,7 +440,7 @@ export default function StudioTab() {
       <div className="tl-in">
         <p>Your code runs apart from the page: without the network, storage, other tabs or devices, with a time limit for every call and a limit on memory. The button tries each of these from the inside and shows what happened. It uses COCO Lab’s own test, not your code.</p>
         <button type="button" className="cl-btn cl-btn--line" onClick={() => void box().probe().then((r) => setProbe({ ...r.js, ...r.python })).catch((e: Error) => setProbe({ error: e.message }))} data-testid="studio-probe-run">Try them all</button>
-        {probe && <div className="rs-scroll"><table className="rs-table"><tbody>{Object.entries(probe).map(([k, v]) => <tr key={k}><th scope="row"><code>{k}</code></th><td data-testid={`probe-${k}`}>{v}</td></tr>)}</tbody></table></div>}
+        {probe && <Scroll label="What it tried"><table className="rs-table"><tbody>{Object.entries(probe).map(([k, v]) => <tr key={k}><th scope="row"><code>{k}</code></th><td data-testid={`probe-${k}`}>{v}</td></tr>)}</tbody></table></Scroll>}
       </div>
     </details>
   </section>;

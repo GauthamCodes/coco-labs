@@ -89,7 +89,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (s: str
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorState.tabSize.of(4), EditorState.readOnly.of(readOnly),
         EditorView.updateListener.of((u) => { if (u.docChanged) onChange(u.state.doc.toString()); }),
-        EditorView.contentAttributes.of({ 'aria-label': 'Algorithm code (Python)', ...(paper ? { 'aria-describedby': 'code-leave' } : {}), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
+        EditorView.contentAttributes.of({ 'aria-label': 'Algorithm code (Python)', ...(paper ? { 'aria-describedby': 'code-leave' } : {}), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', tabindex: '0' }),
         EditorView.theme({
           '&': { height: '100%', fontSize: paper ? '14px' : '13px', background: 'var(--panel, #121a22)', color: 'var(--fg, #e8eef5)' },
           '.cm-scroller': { fontFamily: 'var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)', lineHeight: '1.5' },

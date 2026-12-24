@@ -8,6 +8,7 @@
  * how sure the answer is, how it was tested, the same routes in ROS 2, and every run with a link that replays it.
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Scroll } from '../design/Scroll';
 import { REPO_BLOB_URL } from '../../site.config';
 import { chance, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
 import { compareHrefFor } from './compare_link';
@@ -155,9 +156,9 @@ function Sure({ q, d, names, stored }: { q: Question; d: Numbers; names: [string
     {w.sure ? <p>{w.sure(d)} That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>
       : d.p === null ? <p>On every {one} the two numbers were the same, so there is no difference to test. That holds for these {d.n} {one}s on this floor.</p>
         : <p>{d.p < .05 ? 'It is very unlikely to be luck.' : 'It could be luck.'} If the two were really equal, a difference as clear as this would come up {chance(d.p)}. That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>}
-    <div className="rs-scroll"><table className="rs-table">
+    <Scroll label="The numbers"><table className="rs-table">
       <thead><tr><td /><th scope="col">{names[0]}</th><th scope="col">{names[1]}</th></tr></thead>
-      <tbody>{rowsOf(q, d, stored).map(([name, a, b]) => <tr key={name}><th scope="row">{name}</th><td>{a}</td><td>{b}</td></tr>)}</tbody></table></div>
+      <tbody>{rowsOf(q, d, stored).map(([name, a, b]) => <tr key={name}><th scope="row">{name}</th><td>{a}</td><td>{b}</td></tr>)}</tbody></table></Scroll>
     <p className="rs-note">A run succeeds when {SUCCESS_MEANS[q.spec.family]}.{w.sure ? <> The tests are a paired Wilcoxon signed-rank test on the times (<P p={d.both.p!} />) and McNemar’s exact test on the arrivals (<P p={d.alone.p!} />).</>
       : d.p !== null && <> The test is a paired Wilcoxon signed-rank test: <P p={d.p} />{!!d.difference && <>, estimated difference {N(d.difference)}{w.unit && ` ${w.unit}`}</>}.</>}</p>
   </section>;
@@ -182,9 +183,9 @@ function InRos2({ q }: { q: Question }) {
   return <section className="rs-part" aria-labelledby="rs-ros2">
     <h2 id="rs-ros2">The same {one}s in ROS 2</h2>
     <p>{keep(`${rows[0].n === NUMBERS[q.id].n ? 'All ' : ''}${rows[0].n} of these ${one}s were also recorded in ROS 2, with the Gazebo simulator and Nav2, the navigation software that many real robots use. How often ${q.spec.family === 'planning' ? 'each search found a path' : 'COCO arrived'}:`)}</p>
-    <div className="rs-scroll"><table className="rs-table">
+    <Scroll label="The browser model against ROS 2"><table className="rs-table">
       <thead><tr><td /><th scope="col">Browser model</th><th scope="col">ROS 2 in Gazebo</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{r.both + r.model_only} of {r.n}</td><td>{r.both + r.stack_only} of {r.n}</td></tr>)}</tbody></table></div>
+      <tbody>{rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{r.both + r.model_only} of {r.n}</td><td>{r.both + r.stack_only} of {r.n}</td></tr>)}</tbody></table></Scroll>
     <p>{keep(w.agrees(rows, of))}</p>
     <p><a href={`${BASE}?view=workbench&tab=gap#gap-${suite}-${q.spec.family}`}>See every comparison with ROS 2</a></p>
   </section>;

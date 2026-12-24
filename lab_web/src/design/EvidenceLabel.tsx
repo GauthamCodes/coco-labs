@@ -18,6 +18,9 @@ export const EVIDENCE: Record<Evidence, { name: string; says: string }> = {
   REMOTE: { name: 'Live ROS 2', says: 'COCO’s own ROS 2 software is running in the Gazebo simulator on a server, and this page shows it over the internet. No physical COCO exists.' },
 };
 
+/** The data's own MODEL and STACK, in the words its table uses. */
+export const inWords = (text: string) => text.replace(/\bMODEL\b/g, 'Browser model').replace(/\bSTACK\b/g, 'ROS 2');
+
 /** `evidence` is one kind, or two on a page that sets them side by side (the browser model against ROS 2). */
 export function EvidenceLabel({ evidence, research = false, children }: { evidence: Evidence | readonly Evidence[]; research?: boolean; children?: ReactNode }) {
   const [open, setOpen] = useState(false);

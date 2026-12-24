@@ -1,5 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+import { inWords } from '../design/EvidenceLabel';
 import type { Kind, StudioFamily } from './templates';
 
 /** V9: the Studio's words: how a run ended, which numbers stand beside each other, and what each kind of file is asked for (docs/v2/r2/API.md, section 1). */
@@ -33,3 +34,20 @@ export const ASKED: Record<Kind, [string, string]> = {
 };
 
 export const GROUPS: [Kind, string][] = [['planner', 'Find a way'], ['controller', 'Steer'], ['localiser', 'Know where COCO is']];
+
+/** What was measured in ROS 2 (r2/stack.json), in plain words; a measure that is not here shows its own name. */
+const MEASURE: [RegExp, string][] = [
+  [/^plans found$/, 'Paths found'],
+  [/^path length, median/, 'Length of the path, the median (m)'],
+  [/^vs stock Nav2/, 'Against Nav2’s own planner on the same route'],
+  [/^planning time, median/, 'Time to plan, the median (s)'],
+  [/^driven to the goal/, 'Drives that arrived, with this file as the planner'],
+  [/^rounds completed$/, 'Rounds finished'],
+  [/^legs reached$/, 'Goals reached'],
+  [/^time per leg, median/, 'Time from goal to goal, the median (s)'],
+  [/^pose error at each leg end/, 'How far off it thought it was at each goal (m)'],
+];
+export const measure = (name: string) => MEASURE.find(([of]) => of.test(name))?.[1] ?? name;
+/** One of its values: "57/60" is 57 of 60, "0.232 m paired median (n=60)" the median of 60. */
+export const measured = (value: string) => inWords(value).replace(/(\d+)\/(\d+)/g, '$1 of $2').replace(/\s*(?:paired )?median \(n=(\d+)(?: legs)?\)/, ', the median of $1')
+  .replace(/^-(?=\d)/, '−').replace('stock Nav2 planner', 'Nav2’s own planner').replace(' (devices differ)', ': different computers').replace(/^ROS 2 error: /, 'in ROS 2: ');

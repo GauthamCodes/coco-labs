@@ -98,7 +98,10 @@
 .tl-ranking .tl-place { width: 28px; font: 600 var(--t22)/1 var(--sign); }
 .tl-ranking .tl-act { padding-right: 0; text-align: right; }
 .tl-aside > :is(td, th) { color: var(--quiet); }
-.rs-table .tl-opened > td { border-top: 0; padding: 0 0 28px; }
+.st-both { table-layout: fixed; }
+.rs-table.st-both tbody td { padding-top: 0; white-space: normal; }
+.rs-table.st-both tbody th { padding-bottom: 2px; border-bottom: 0; }
+.rs-table .tl-opened > td { border-top: 0; padding: 0 0 28px; white-space: normal; }
 tr:has(+ .tl-opened:not([hidden])) > * { border-bottom-color: transparent; }
 .tl-opened p { max-width: 640px; margin: 14px 0 0; }
 .tl-opened .tl-facts { margin-top: 4px; }
@@ -126,6 +129,7 @@ tr:has(+ .tl-opened:not([hidden])) > * { border-bottom-color: transparent; }
 .fl-form > .cl-btn { justify-self: start; min-width: 148px; }
 .fl-maps { display: grid; gap: 28px 24px; }
 .fl-maps > section { min-width: 0; }
+:root[data-design='v9'] .fl-maps h2 { font-size: var(--t22); line-height: 1.25; }
 .fl-maps p { min-height: 24px; margin: 4px 0 12px; }
 .fl canvas { display: block; width: 100%; aspect-ratio: 3 / 2; max-height: calc(100svh - 150px); background: #1C2329; }
 .fl-one .fl-maps canvas { max-height: 640px; }

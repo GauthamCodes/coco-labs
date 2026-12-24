@@ -8,8 +8,10 @@
  */
 import { Fragment, useState } from 'react';
 import { REPO_BLOB_URL } from '../../site.config';
+import { inWords } from '../design/EvidenceLabel';
+import { useNarrow } from '../design/useNarrow';
 import { fmt } from './charts';
-import { KIND, SETS, SetPages, setName, useChoice, useJson, useNarrow, type Choices } from './sets';
+import { KIND, SETS, SetPages, setName, useChoice, useJson, type Choices } from './sets';
 import type { Family } from './spec';
 
 const BASE = import.meta.env.BASE_URL;
@@ -118,7 +120,7 @@ function Row({ e, place, cols, good }: { e: Entry; place: number | null; cols: C
         {sub && worst && <a className="cl-link" href={`${studio}&scenario=${worst.scenario_index}`}>See its worst run<span className="cl-sr">: {worst.scenario}, {worst.why}</span></a>}</p>
       {e.stack && <><h3>The same file as a ROS 2 node</h3><p>{e.stack.label}.</p>
         <dl className="tl-facts">{e.stack.rows.map((r) => <div key={r.metric}><dt>{r.metric}</dt><dd>{[['Browser model', r.model], ['ROS 2', r.stack], ['Difference', r.gap]].filter((x) => x[1] !== '—').map(([k, v]) => <span key={k} className="tl-of"><span className="tl-quiet">{k}</span> {v}</span>)}</dd></div>)}</dl>
-        <p className="rs-note">{e.stack.source}</p></>}
+        <p className="rs-note">{inWords(e.stack.source)}</p></>}
       <p className="cl-sr">{s.successes} of {s.n} {good}.</p>
     </td></tr>
   </>;
