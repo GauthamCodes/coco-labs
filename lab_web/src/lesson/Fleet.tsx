@@ -15,6 +15,7 @@ import { Pick } from './Dial';
 import { between, Pair, ReplayBar, turning, useReplay } from './Replay';
 import { Scene, type Box, type Pose, type View, type XY } from './Scene';
 import { Trouble } from './Trouble';
+import { setupOf } from './setup';
 
 const BASE = import.meta.env.BASE_URL;
 export type Plan = 'independent' | 'prioritised' | 'cbs';
@@ -37,7 +38,7 @@ const at = (r: Run, t: number, who: number): Pose => {
 
 function Watch() {
   const { info, end } = useChapter(), [near, seen] = useSeen<HTMLDivElement>('500px 0px'), [data, again] = useLoaded(load, seen);
-  const [n, setN] = useState<'2' | '4'>('2'), [right, setRight] = useState<'prioritised' | 'cbs'>('cbs');
+  const [asked] = useState(() => setupOf('multirobot')), [n, setN] = useState<'2' | '4'>(asked?.robots ?? '2'), [right, setRight] = useState<'prioritised' | 'cbs'>(asked?.right ?? 'cbs');
   const run = (plan: Plan) => data?.runs.find((r) => String(r.robots) === n && r.plan === plan), step = data?.step[n] ?? 0.2;
   const play = useReplay(data ? Math.max(run('independent')!.n, run(right)!.n) - 1 : 0, n === '2' ? 8 : 11, { what: n + right, onEnd: () => { end(); if (!lessonProgress(info.id).passed) finish(info.id); } });
   const side = (plan: Plan) => {

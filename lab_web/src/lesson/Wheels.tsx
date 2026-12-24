@@ -13,6 +13,7 @@ import { useModel, type Scenes } from './model';
 import { between, ReplayBar, turning, useReplay } from './Replay';
 import { Scene, type Pose, type Sight, type View, type XY } from './Scene';
 import { Trouble } from './Trouble';
+import { setupOf } from './setup';
 
 type Drive = Scenes['wheels']['out'];
 /** What the wheels do in cm/s on the floor, as the model wants it: rad/s, for wheels of 58.5 mm radius. */
@@ -52,7 +53,7 @@ export function told(left: number, right: number): string {
 
 function Watch() {
   const { end } = useChapter(), [near, seen] = useSeen<HTMLDivElement>('400px 0px');
-  const [set, setSet] = useState({ left: 30, right: 22, noise: 2 });
+  const [set, setSet] = useState(() => setupOf('motion') ?? { left: 30, right: 22, noise: 2 });
   const { data, fresh, trouble, again } = useModel('wheels', seen ? { left: spin(set.left), right: spin(set.right), noise: set.noise / 100 } : null);
   const play = useReplay(data ? STEPS : 0, 3, { what: data, onEnd: end, then: 'end' });
   const turned = data ? Math.round((data.turn * SECONDS * 180) / Math.PI) : 0;

@@ -19,15 +19,15 @@ export async function numbers({ rows, columns, unit, data }: Packed): Promise<Fl
 }
 
 const kept = new Map<string, Promise<unknown>>();
-/** A file of the site, once: the next one who asks gets the same. */
+/** A file of the site. It is fetched once; `read` makes of it what this asker needs (two pages want different parts of course.json, so what `read` made is not kept). */
 export function file<T>(url: string, read: (json: never) => T | Promise<T>): Promise<T> {
-  let got = kept.get(url) as Promise<T> | undefined;
+  let got = kept.get(url);
   if (!got) {
-    got = fetch(url, { credentials: 'omit' }).then(async (r) => { if (!r.ok) throw new Error('The recording did not load.'); return read(await r.json() as never); });
+    got = fetch(url, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error('The recording did not load.'); return r.json(); });
     got.catch(() => kept.delete(url));
     kept.set(url, got);
   }
-  return got;
+  return got.then((json) => read(json as never));
 }
 
 /** Something the page loads when `now`: undefined while it is on its way, null when it did not come. The second value asks again. */

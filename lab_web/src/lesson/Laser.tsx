@@ -12,6 +12,7 @@ import { Dial } from './Dial';
 import { useModel, type Scenes } from './model';
 import { Scene, type Box, type View, type XY } from './Scene';
 import { Trouble } from './Trouble';
+import { setupOf } from './setup';
 
 type Scan = Extract<Scenes['laser']['out'], { blocked: false }>;
 const ROOM: View = { x: 0, y: 0, w: 8, h: 5 };
@@ -31,7 +32,7 @@ const hit = (s: Scan, i: number, r: number): XY => [s.from[0] + r * Math.cos(s.a
 
 function useScan() {
   const [on, setOn] = useState(false);
-  const [set, setSet] = useState({ x: 1.2, y: 2.5, heading: 0, range: LIDAR.metres as number, noise: 0, dropout: 0 });
+  const [set, setSet] = useState(() => ({ x: 1.2, y: 2.5, heading: 0, range: LIDAR.metres as number, noise: 0, dropout: 0, ...setupOf('sensing') }));
   const model = useModel('laser', on ? { ...set, noise: set.noise / 100, dropout: set.dropout / 100 } : null);
   const scan = model.data && !model.data.blocked ? model.data : undefined;
   return { setOn, set, setSet, scan, ...model };

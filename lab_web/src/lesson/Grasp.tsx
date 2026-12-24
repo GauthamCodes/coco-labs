@@ -14,6 +14,7 @@ import { Band, Chapter, End, finish, Part, Parts, Shown, Told, useChapter } from
 import { Dial, Pick } from './Dial';
 import { useModel, type Scenes } from './model';
 import { Scene, type View } from './Scene';
+import { setupOf } from './setup';
 
 const BASE = import.meta.env.BASE_URL;
 type Item = Scenes['pick']['in']['item'];
@@ -82,7 +83,7 @@ const WHY: Record<string, string> = {
 
 function Watch() {
   const { info, end, told } = useChapter(), [near, seen] = useSeen<HTMLDivElement>('400px 0px');
-  const [item, setItem] = useState<Item>('canister'), [offset, setOffset] = useState(0), [height, setHeight] = useState(0);
+  const [asked] = useState(() => setupOf('grasping')), [item, setItem] = useState<Item>(asked?.item ?? 'canister'), [offset, setOffset] = useState(asked?.offset ?? 0), [height, setHeight] = useState(asked?.height ?? 0);
   const { data, fresh, trouble, again } = useModel('pick', seen ? { item, offset, height: height / 100 } : null);
   const canvas = useRef<HTMLCanvasElement>(null), table = useRef<Table | null>(null), [ready, setReady] = useState(false), [flat, setFlat] = useState(false), [going, setGoing] = useState(false), [held, setHeld] = useState(false);
   const colour = ITEMS.find((i) => i.id === item)!.colour;

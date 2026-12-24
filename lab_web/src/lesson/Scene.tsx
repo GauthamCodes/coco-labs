@@ -67,13 +67,15 @@ export function Scene({ view, page, says, draw, onPoint, onStep, hand, className
     latest.current(s);
     s.frame();
   };
+  const again = useRef(paint);   // a resize later on draws what the scene shows then, from where it looks then
+  again.current = paint;
   useEffect(paint);
   useEffect(() => {
-    void document.fonts.load('500 14px Barlow').then(paint);
-    const size = new ResizeObserver(paint);
+    void document.fonts.load('500 14px Barlow').then(() => again.current());
+    const size = new ResizeObserver(() => again.current());
     size.observe(canvas.current!);
     return () => size.disconnect();
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   const point = (e: React.PointerEvent, first: boolean) => {
     const r = canvas.current!.getBoundingClientRect(), k = r.width / view.w;
     onPoint!([view.x + (e.clientX - r.left) / k, view.y + view.h - (e.clientY - r.top) / k], first);
