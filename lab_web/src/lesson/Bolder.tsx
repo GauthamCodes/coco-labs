@@ -2,18 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: "Make the guess bolder". Drag w: the picture and the table follow at once (bench.ts). Then test it: COCO's model
- * runs in this browser, in the course's sandbox worker, and the course's own grader decides on seven trips.
+ * runs in this browser, and the course's own grader decides on seven trips (useCheck.ts).
  * The place under the button always says something and keeps its height, so nothing moves when a result arrives.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lessonProgress, updateLesson } from '../course/progress';
-import type { Grade } from '../course/types';
-import { savesData, useSeen } from '../home/useSeen';
+import { lessonProgress } from '../course/progress';
+import { useSeen } from '../home/useSeen';
 import { reducedMotion } from '../prefs';
-import { CALL_LIMIT_MS, Sandbox } from '../studio/sandbox';
-import { advice, graded, limits, loadRuns, request, stepOf, total, verdict, type Runs, type Trip } from './bench';
-import { LESSON, TRIPS, WEIGHT } from './content';
+import { advice, limits, loadRuns, stepOf, total, verdict, type Runs, type Trip } from './bench';
+import { EXERCISE, LESSON, TRIPS, WEIGHT } from './content';
 import { DepotMap } from './Floor';
+import { useCheck } from './useCheck';
 
 const N = (n: number) => n.toLocaleString('en-US');
 /** A sentence with its w in italics, as the text sets it. */
@@ -25,48 +24,17 @@ export function Bolder() {
   const [w, setW] = useState(before ?? WEIGHT.first);
   const [runs, setRuns] = useState<Runs | null>(null);
   const [lost, setLost] = useState(false);   // the three trips did not load
-  const [doing, setDoing] = useState<string | null>(null);   // what the model is doing, in words
-  const [found, setFound] = useState<{ w: number; grade?: Grade; trouble?: string } | null>(null);
-  const box = useRef<Sandbox | null>(null), says = useRef<HTMLDivElement>(null);
-  const model = () => (box.current ??= new Sandbox());
-  /** Stop the model: the next press starts a fresh one. */
-  const drop = (mine: Sandbox | null) => { mine?.terminate(); if (box.current === mine) box.current = null; };
+  const says = useRef<HTMLDivElement>(null);
+  const { doing, seconds, found, test, clear, passed } = useCheck<{ params: { heuristic_weight: number } }>(EXERCISE, LESSON, seen, 'Testing w on seven trips.');
   const load = useCallback(() => { setLost(false); loadRuns().then(setRuns, () => setLost(true)); }, []);
-
-  // the three trips load when the reader comes near; the model takes a few seconds to start, so it starts then too, unless they are saving data
-  useEffect(() => { if (seen) load(); }, [seen, load]);
-  useEffect(() => { if (seen && !savesData()) { const mine = model(); mine.start().catch(() => drop(mine)); } }, [seen]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => drop(box.current), []);   // eslint-disable-line react-hooks/exhaustive-deps
-
-  const test = async () => {
-    if (doing) return;
-    const mine = model();
-    let trouble = 'The test could not start. Check your connection and press the button again.';
-    setFound(null);
+  useEffect(() => { if (seen) load(); }, [seen, load]);   // the three trips load when the reader comes near
+  const press = () => {
     says.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });   // the answer comes here
-    try {
-      setDoing(mine.bootMemory ? 'Testing w on seven trips.' : 'Starting COCO’s model in this page. This takes longest the first time.');
-      await mine.start();
-      setDoing('Testing w on seven trips.');
-      trouble = 'The test stopped early, so it does not count. Press the button again.';
-      const end = await mine.run(request(w), 'planning');
-      if (box.current !== mine) return;   // the reader has left the page
-      if (!end.ok) {
-        if (end.reason === 'time_limit') trouble = `The test took longer than ${CALL_LIMIT_MS.planning / 1000} seconds, so it was stopped. Press the button to try again.`;
-        throw new Error(end.message);
-      }
-      const grade = graded(end.result), { passed, digest } = grade;
-      setFound({ w, grade });
-      updateLesson(LESSON, (p) => ({ ...p, attempts: p.attempts + 1,
-        ...(passed && !p.passed ? { passed, digest, answer: { params: { heuristic_weight: w } }, at: new Date().toISOString() } : {}) }));
-    } catch {
-      drop(mine);
-      setFound({ w, trouble });
-    } finally { setDoing(null); }
+    void test({ params: { heuristic_weight: w } });
   };
 
-  const step = stepOf(w), now = runs?.steps[step].trips, plain = runs?.steps[0].trips, passed = lessonProgress(LESSON).passed;
-  const drag = (e: React.ChangeEvent<HTMLInputElement>) => { setW(Number(e.target.value)); if (!doing) setFound(null); };
+  const step = stepOf(w), now = runs?.steps[step].trips, plain = runs?.steps[0].trips;
+  const drag = (e: React.ChangeEvent<HTMLInputElement>) => { setW(Number(e.target.value)); clear(); };
   return <div className="lesson-bench" ref={near}>
     <figure className="lesson-depot">
       {lost ? <div className="lesson-lost cl-live" role="alert"><p>The three trips did not load.</p><button type="button" className="cl-btn cl-btn--line" onClick={load}>Load them again</button></div>
@@ -79,11 +47,11 @@ export function Bolder() {
         style={{ '--done': `${(100 * (w - WEIGHT.min)) / (WEIGHT.max - WEIGHT.min)}%` } as React.CSSProperties} onChange={drag} />
       <p className="lesson-ends" aria-hidden="true"><span>1, plain A*</span><span>5</span></p>
       <Table now={now} plain={plain} />
-      <button type="button" className={passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={doing ? true : undefined} onClick={() => void test()}>{doing ? 'Testing' : 'Test it on four more trips'}</button>
+      <button type="button" className={passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={doing ? true : undefined} onClick={press}>{doing ? 'Testing' : 'Test it on four more trips'}</button>
       <div className="lesson-says" ref={says}>
-        <div role="status">{doing ? <p>{withW(doing)}</p>
+        <div role="status">{doing ? <p>{withW(doing)}{seconds > 3 && <span aria-hidden="true"> {seconds} seconds so far.</span>}</p>
           : found?.trouble ? <p>{found.trouble}</p>
-          : found?.grade && <div data-testid="check-result"><p data-testid="verdict" data-passed={String(found.grade.passed)} data-digest={found.grade.digest}><b><i>w</i> = {found.w.toFixed(1)} {found.grade.passed ? 'passes.' : 'does not pass.'}</b> <span>{withW(verdict(found.grade))}</span></p></div>}</div>
+          : found?.grade && <div data-testid="check-result"><p data-testid="verdict" data-passed={String(found.grade.passed)} data-digest={found.grade.digest}><b><i>w</i> = {found.answer.params.heuristic_weight.toFixed(1)} {found.grade.passed ? 'passes.' : 'does not pass.'}</b> <span>{withW(verdict(found.grade))}</span></p></div>}</div>
         {!doing && !found && now && plain && <p>{withW(advice(w, now, plain))}</p>}
       </div>
     </div>

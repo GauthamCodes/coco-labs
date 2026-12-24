@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { evidenceHref, githubSlug, LABEL_MEANING } from '../src/learn/LearnApp';
+import { evidenceHref, githubSlug, LABEL_MEANING } from '../src/learn/evidence';
 import { arenaHref, cfgFromParams, missionBackLink } from '../src/learn/links';
 
 describe('Learn links (M2.8)', () => {

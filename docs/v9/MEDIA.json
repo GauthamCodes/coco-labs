@@ -5,7 +5,11 @@
    "path": "lab_web/public/home/coco.webp",
    "shows": "COCO's 3D model from the rear right, its arm lifted, on a transparent background. Home paints it before its live 3D view or instead of it, and Drive shows it while it loads.",
    "made_with": "lab_web/tools/v9/render_stills.mjs",
-   "sources": ["lab_web/public/assets3d/coco.glb", "lab_web/src/design/coco_stage.ts", "lab_web/src/home/Coco.tsx"],
+   "sources": [
+    "lab_web/public/assets3d/coco.glb",
+    "lab_web/src/design/coco_stage.ts",
+    "lab_web/src/home/Coco.tsx"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "3e3285cbbeddb3bada07b600cd6a6df47b33279684ea8aa07c34be2b3cc4a238"
@@ -14,7 +18,11 @@
    "path": "lab_web/public/home/apart.webp",
    "shows": "COCO's 3D model pulled apart, every part a little way from its place, on a transparent background. Home paints it before the view a visitor can turn.",
    "made_with": "lab_web/tools/v9/render_stills.mjs",
-   "sources": ["lab_web/public/assets3d/coco.glb", "lab_web/src/design/coco_stage.ts", "lab_web/src/home/TakeApart.tsx"],
+   "sources": [
+    "lab_web/public/assets3d/coco.glb",
+    "lab_web/src/design/coco_stage.ts",
+    "lab_web/src/home/TakeApart.tsx"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "a4a0c2589ac1036ef871740bdf8a8fb8cffe3f1a5034599fbbb6ffe436608ed1"
@@ -23,7 +31,15 @@
    "path": "lab_web/public/home/depot.mp4",
    "shows": "COCO drives up to an aisle of the Depot and into it, along the path its planner found, while a forklift crosses the far end. The browser's model made every pose, wheel speed and path; the film is in real time and only the camera was placed by hand. Its last 0.8 seconds melt into the moment before its first frame.",
    "made_with": "lab_web/tools/v9/record_clips.mjs",
-   "sources": ["worlds/coco_depot_v1.json", "coco_lab/coco_lab/arena.py", "lab_web/src/game/session.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "coco_lab/coco_lab/arena.py",
+    "lab_web/src/game/session.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "9758d0bb68370fcf9c8f3627f7a0606e7e89466aaf3e7cca0b479e8e0e8adb8a"
@@ -32,7 +48,15 @@
    "path": "lab_web/public/home/depot.webp",
    "shows": "The first frame of depot.mp4, shown until the clip plays.",
    "made_with": "lab_web/tools/v9/record_clips.mjs",
-   "sources": ["worlds/coco_depot_v1.json", "coco_lab/coco_lab/arena.py", "lab_web/src/game/session.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "coco_lab/coco_lab/arena.py",
+    "lab_web/src/game/session.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "77c8aa656c104f3ccd0e7a3745042103f44d11728c96af89db3c88640138db89"
@@ -41,7 +65,15 @@
    "path": "lab_web/public/home/gazebo.mp4",
    "shows": "COCO's own ROS 2 software picks up a red can in the Gazebo simulator: the arm comes down, the two fingers close, the magnet holds the can, and the arm lifts it and holds it up. An uncut part of one run, recorded on 2026-12-23 in Gazebo Sim 8.11.0: 17.1 seconds on the simulator's clock, shown at twice that speed. Nothing is recoloured or retouched. A camera was added to the world, the simulator ran at half pace, and the script, which puts the can back at once, was paused at the top, so that the can stays up for the last second.",
    "made_with": "lab_web/tools/v9/film_gazebo.sh",
-   "sources": ["coco_moveit_config/scripts/pick_place.py", "coco_moveit_config/scripts/arm_control.py", "coco_moveit_config/launch/move_group.launch.py", "gazebo_models/launch/full_world_robo.launch.py", "gazebo_models/worlds/coco_navigation.world", "gazebo_models/urdf/coco_robo2.xacro", "lab_web/tools/v9/film_gazebo.py"],
+   "sources": [
+    "coco_moveit_config/scripts/pick_place.py",
+    "coco_moveit_config/scripts/arm_control.py",
+    "coco_moveit_config/launch/move_group.launch.py",
+    "gazebo_models/launch/full_world_robo.launch.py",
+    "gazebo_models/worlds/coco_navigation.world",
+    "gazebo_models/urdf/coco_robo2.xacro",
+    "lab_web/tools/v9/film_gazebo.py"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "75752340fdc54bef2a967a38337f6837db5f168c6d15131983d0aceee8b1f849"
@@ -50,7 +82,15 @@
    "path": "lab_web/public/home/gazebo.webp",
    "shows": "The first frame of gazebo.mp4, shown until the clip plays: the arm on its way down to the can.",
    "made_with": "lab_web/tools/v9/film_gazebo.sh",
-   "sources": ["coco_moveit_config/scripts/pick_place.py", "coco_moveit_config/scripts/arm_control.py", "coco_moveit_config/launch/move_group.launch.py", "gazebo_models/launch/full_world_robo.launch.py", "gazebo_models/worlds/coco_navigation.world", "gazebo_models/urdf/coco_robo2.xacro", "lab_web/tools/v9/film_gazebo.py"],
+   "sources": [
+    "coco_moveit_config/scripts/pick_place.py",
+    "coco_moveit_config/scripts/arm_control.py",
+    "coco_moveit_config/launch/move_group.launch.py",
+    "gazebo_models/launch/full_world_robo.launch.py",
+    "gazebo_models/worlds/coco_navigation.world",
+    "gazebo_models/urdf/coco_robo2.xacro",
+    "lab_web/tools/v9/film_gazebo.py"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "0355e8faa66b8e936777e11bb4774f1155f006d5b185f04d1dec065ff87024d0"
@@ -59,7 +99,13 @@
    "path": "lab_web/public/drive/depot.webp",
    "shows": "COCO in the Depot, in front of racks of cartons, with a forklift and a person behind it.",
    "made_with": "lab_web/tools/v9/render_worlds.mjs",
-   "sources": ["worlds/coco_depot_v1.json", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "b80e9177d436e6a8a3cf8aa7dc17644bb0dd820e3eb4d41440d991056dad5b14"
@@ -68,25 +114,224 @@
    "path": "lab_web/public/drive/proving.webp",
    "shows": "COCO on the Proving Ground, in front of the ramp that has blue blocks on both sides.",
    "made_with": "lab_web/tools/v9/render_worlds.mjs",
-   "sources": ["worlds/coco_arena_v1.json", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/render/day_view.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
+   "sources": [
+    "worlds/coco_arena_v1.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "7e5f6e49380b13e58889225ea4620d633cc25e52efe585d8d917c007b4d7dd33"
   },
   {
-   "path": "lab_web/public/learn/start.webp",
+   "path": "lab_web/public/learn/astar-vs-dijkstra.webp",
    "shows": "COCO at the start of the recorded trip, on the 5 cm squares of that recording's costmap. Each number is what it costs to get to its square. The blue ones are the 229 squares that the recorded Dijkstra search had checked when it had done every square that costs at most 9. COCO and the floor are drawn by the site's own 3D view; only the camera was placed by hand.",
    "made_with": "lab_web/tools/v9/render_lesson.mjs",
-   "sources": ["docs/data/lab1c/runs.json", "worlds/coco_arena_v1.json", "lab_web/src/design/search_race.ts", "lab_web/src/game/render/GameRenderer.ts", "lab_web/src/game/world/day.ts", "lab_web/public/assets3d/coco.glb"],
+   "sources": [
+    "docs/data/lab1c/runs.json",
+    "worlds/coco_arena_v1.json",
+    "lab_web/src/design/search_race.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "34929dc9c78710a4e9355d3be0e4e34397d3e89fbd178e36ed1e27111c5888c4"
   },
   {
+   "path": "lab_web/public/learn/two-wheels.webp",
+   "shows": "COCO in a bend, with the marks its tyres would leave. The marks are drawn: two arcs, as far apart as the wheels.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "9ffe23b5669a4feb0f205657f695c39814ce807c29c6091ffffe01d7b69ddc17"
+  },
+  {
+   "path": "lab_web/public/learn/laser.webp",
+   "shows": "COCO in an aisle of the Depot with every tenth beam of its laser and a dot where each beam ends, worked out from the World Spec's own boxes.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "2ebaa7e47786b9af8622d7ca5c43bf58e135b524ef0367c6bc6defa5ba15b911"
+  },
+  {
+   "path": "lab_web/public/learn/chicken-and-egg.webp",
+   "shows": "COCO on an empty floor on which a part of a map is painted: what its laser would see of the Depot's workshop from there, worked out from the World Spec's own boxes, in 10 cm squares.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0d1ca5f4b78933bb9bc8c2c2e28856e65237ebf991acb58d5d1dac5565fd0acd"
+  },
+  {
+   "path": "lab_web/public/learn/drift-and-kidnap.webp",
+   "shows": "COCO in an aisle of the Depot, with 300 small arrows on the floor around it: guesses of where it could be. The arrows are drawn by chance, always the same ones.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "540169629f0bf0d7da802ef99b443e9e61499f490482f6b04a639c13b88cf3a3"
+  },
+  {
+   "path": "lab_web/public/learn/why-paths-keep-distance.webp",
+   "shows": "COCO beside a rack of the Depot. The floor along the rack is painted blue, less the farther away it is.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3414ba3f74f543b010e13b5766f0001f0e5dde6679f5dd02feb5d1414ef09a52"
+  },
+  {
+   "path": "lab_web/public/learn/what-controllers-optimise.webp",
+   "shows": "COCO on a bend of a painted path, with a line to a point farther along it. Path and point are drawn.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "f8f8422f58254022a980451f98ebdff95517dacceb855daea26d6e76a8751a64"
+  },
+  {
+   "path": "lab_web/public/learn/replan-or-repair.webp",
+   "shows": "COCO in an aisle of the Depot, a pallet that was put there for the picture, and two painted paths: the old one through it and a new one round it.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "dcfe4fe504035d75b78f43fa7a722624243bb0cedc0555332ca28f1b3f520167"
+  },
+  {
+   "path": "lab_web/public/learn/stop-wins.webp",
+   "shows": "COCO in an aisle of the Depot, and one of the Depot's forklifts coming towards it.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4ae9dad77c292358af9da05b4bfbcc9eb4d8dcc423f6b122290eacc917ae9cc5"
+  },
+  {
+   "path": "lab_web/public/learn/which-bay-first.webp",
+   "shows": "COCO in the hall with the four ramps. The number on the floor is painted for the picture, and a red rod stands on the third platform.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_arena_v1.yaml",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d18e09de5e79099457fb16293fc0da0f84ecd813c3107117ed93255b3a071238"
+  },
+  {
+   "path": "lab_web/public/learn/grasping.webp",
+   "shows": "COCO's arm above a blue can, its fingers open: a moment of the model's own script for picking up the canister.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1a6ef39cfad0df1d5ef99e05f80fcc4dec0c691eb13d0ad3e79fe5e45d5874a2"
+  },
+  {
+   "path": "lab_web/public/learn/fleet.webp",
+   "shows": "Two COCOs nose to nose in an aisle of the Depot. The second is a copy of the first.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c41531a42f01d7444e816374f3ecb0d6c4f876c544e4b8cffa07dcb133b0f774"
+  },
+  {
+   "path": "lab_web/public/learn/read-a-recording.webp",
+   "shows": "COCO where it got stuck in the course's exercise m9-failure-stuck, with the path it was following, both from src/lesson/data/stuck.json.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "dc65a521022ed8c42e6a101367e2f6349fd1bdcbc059d138cd20c9229c8fa1f4"
+  },
+  {
+   "path": "lab_web/public/learn/topics-and-frames.webp",
+   "shows": "COCO close up: the laser on its mast, the arm and the wheels.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "074ff3e9759fa8abc1e10ac17617e4e43e2142dc3c5c6431ad1876d2576fddd1"
+  },
+  {
    "path": "lab_web/public/learn/race_astar.webp",
    "shows": "How the recorded A* search ends: the 7,100 squares it checked and its path, on the map COCO's ROS 2 software had made in the Gazebo simulator. Home and the lesson show it when the recording does not load.",
    "made_with": "lab_web/tools/v9/render_lesson.mjs",
-   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "sources": [
+    "docs/data/lab1c/runs.json",
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "c9ed4725f164a4b896b4381b709779db08b275e273e1a7faf630cf8e3f0b40fa"
@@ -95,7 +340,11 @@
    "path": "lab_web/public/learn/race_astar_phone.webp",
    "shows": "The same picture as race_astar.webp, drawn at the size it has on a phone: the west side of the floor, where both searches stay.",
    "made_with": "lab_web/tools/v9/render_lesson.mjs",
-   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "sources": [
+    "docs/data/lab1c/runs.json",
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "bfbb5150d6420b337130c9143d30f154b27bdd4b66bb1facb65bb111966b4adf"
@@ -104,7 +353,11 @@
    "path": "lab_web/public/learn/race_dijkstra.webp",
    "shows": "How the recorded Dijkstra search ends: the 33,374 squares it checked and its path, on the same map. Home and the lesson show it when the recording does not load.",
    "made_with": "lab_web/tools/v9/render_lesson.mjs",
-   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "sources": [
+    "docs/data/lab1c/runs.json",
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "cb640e05ca234daf8961de3a2661509a78874b373d6f2a88f5b48d3ff85ddc4f"
@@ -113,7 +366,11 @@
    "path": "lab_web/public/learn/race_dijkstra_phone.webp",
    "shows": "The same picture as race_dijkstra.webp, drawn at the size it has on a phone: the west side of the floor, where both searches stay.",
    "made_with": "lab_web/tools/v9/render_lesson.mjs",
-   "sources": ["docs/data/lab1c/runs.json", "lab_web/tools/v9/build_search_race.mjs", "lab_web/src/design/search_race.ts"],
+   "sources": [
+    "docs/data/lab1c/runs.json",
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "4283be187c2df4cb9e0712b4b4bb59f42ca92e2ccdb6e7b35dcd19e9ac5d4e92"
@@ -122,7 +379,11 @@
    "path": "lab_web/public/research/depot-search-a.webp",
    "shows": "What A* did on route 11 of the question depot-search: COCO's floor from above, drawn from the run whose hash chain begins with 74d2c7ef23662a10.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/depot-search/spec.json", "docs/v9/data/answers/depot-search/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/depot-search/spec.json",
+    "docs/v9/data/answers/depot-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "f82174a78b55266d826452fb5bff6dacbf1b1beb8087621ae4fb5842364a4d02"
@@ -131,7 +392,11 @@
    "path": "lab_web/public/research/depot-search-b.webp",
    "shows": "What Dijkstra did on route 11 of the question depot-search: COCO's floor from above, drawn from the run whose hash chain begins with 311a34272261ce12.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/depot-search/spec.json", "docs/v9/data/answers/depot-search/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/depot-search/spec.json",
+    "docs/v9/data/answers/depot-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "be92781fc3e0826a86798ed9f78dc6a0952581bc65e6520adea1a7c5c3ee13b1"
@@ -140,7 +405,11 @@
    "path": "lab_web/public/research/narrow-search-a.webp",
    "shows": "What A* did on route 9 of the question narrow-search: COCO's floor from above, drawn from the run whose hash chain begins with 5dd17e44538be66f.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/narrow-search/spec.json", "docs/v9/data/answers/narrow-search/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/narrow-search/spec.json",
+    "docs/v9/data/answers/narrow-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "3eb5ce9ac5b48a0298cb3f48e31c5a1cf3fd31a25340ba628f24f32bb364bf5e"
@@ -149,7 +418,11 @@
    "path": "lab_web/public/research/narrow-search-b.webp",
    "shows": "What Dijkstra did on route 9 of the question narrow-search: COCO's floor from above, drawn from the run whose hash chain begins with afe03b59f8edf5bc.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/narrow-search/spec.json", "docs/v9/data/answers/narrow-search/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/narrow-search/spec.json",
+    "docs/v9/data/answers/narrow-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "423902a53ca282803da2942bb46d2cc6831dab1c221c8156b40ed5eb25db478a"
@@ -158,7 +431,11 @@
    "path": "lab_web/public/research/search-cost-a.webp",
    "shows": "What A* did on route 44 of the question search-cost: COCO's floor from above, drawn from the run whose hash chain begins with 6b796604b7b51efa.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/search-cost/spec.json", "docs/v9/data/answers/search-cost/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/search-cost/spec.json",
+    "docs/v9/data/answers/search-cost/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "20e3b4db21292afdf698a5c2f94723cd48d47026192a9bba39dc55ef2fac9e23"
@@ -167,7 +444,11 @@
    "path": "lab_web/public/research/search-cost-b.webp",
    "shows": "What Dijkstra did on route 44 of the question search-cost: COCO's floor from above, drawn from the run whose hash chain begins with e067e3471e773ae7.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/search-cost/spec.json", "docs/v9/data/answers/search-cost/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/search-cost/spec.json",
+    "docs/v9/data/answers/search-cost/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "5194061265af74ac5c52fcd7707858e439d35b8ff92a7c5e08822f0ca99cf028"
@@ -176,7 +457,11 @@
    "path": "lab_web/public/research/any-angle-a.webp",
    "shows": "What Lazy Theta* (G. Anil) did on route 10 of the question any-angle: COCO's floor from above, drawn from the run whose hash chain begins with 503da56b15feee14.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/any-angle/spec.json", "docs/v9/data/answers/any-angle/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/any-angle/spec.json",
+    "docs/v9/data/answers/any-angle/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "ea290db05feaea1a83aae7df59e51689ea578ab112e2b68446c0d3e1d1f4cdaa"
@@ -185,7 +470,11 @@
    "path": "lab_web/public/research/any-angle-b.webp",
    "shows": "What A* did on route 10 of the question any-angle: COCO's floor from above, drawn from the run whose hash chain begins with 8cb2a1af32289b10.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/any-angle/spec.json", "docs/v9/data/answers/any-angle/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/any-angle/spec.json",
+    "docs/v9/data/answers/any-angle/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "90bf3c72e958ebd72cdc7b1c95986d24f76e40e40677370c58d028f2a69fa3f1"
@@ -194,7 +483,11 @@
    "path": "lab_web/public/research/forklift-contacts-a.webp",
    "shows": "What DWA did on route 18 of the question forklift-contacts: COCO's floor from above, drawn from the run whose hash chain begins with 1a6c79e98f3d78ce.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/forklift-contacts/spec.json", "docs/v9/data/answers/forklift-contacts/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/forklift-contacts/spec.json",
+    "docs/v9/data/answers/forklift-contacts/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "dec3213ad17f4b37562e05d71ca57a6860b935f4baef2e1d406b431b480609ff"
@@ -203,7 +496,11 @@
    "path": "lab_web/public/research/forklift-contacts-b.webp",
    "shows": "What Regulated Pure Pursuit did on route 18 of the question forklift-contacts: COCO's floor from above, drawn from the run whose hash chain begins with 3d9619537f82e602.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/forklift-contacts/spec.json", "docs/v9/data/answers/forklift-contacts/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/forklift-contacts/spec.json",
+    "docs/v9/data/answers/forklift-contacts/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "a3c892453a1f38d561a93220fa508c413b571841eb5bc3c1a61017af31661402"
@@ -212,7 +509,11 @@
    "path": "lab_web/public/research/corner-time-a.webp",
    "shows": "What DWA did on route 2 of the question corner-time: COCO's floor from above, drawn from the run whose hash chain begins with f5221be613660cd0.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/corner-time/spec.json", "docs/v9/data/answers/corner-time/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/corner-time/spec.json",
+    "docs/v9/data/answers/corner-time/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "e0bc553cc23f3a3ec9b865cf402a66aa2c0ef64df098e92923343a8d24b54e43"
@@ -221,7 +522,11 @@
    "path": "lab_web/public/research/corner-time-b.webp",
    "shows": "What Regulated Pure Pursuit did on route 2 of the question corner-time: COCO's floor from above, drawn from the run whose hash chain begins with 262d099825970ec4.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/corner-time/spec.json", "docs/v9/data/answers/corner-time/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/corner-time/spec.json",
+    "docs/v9/data/answers/corner-time/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "03292d05d8c0e1130c69eebac48795a3993859741d77f8f20cea8b795e2bfea8"
@@ -230,7 +535,11 @@
    "path": "lab_web/public/research/position-error-a.webp",
    "shows": "What MCL did on route 29 of the question position-error: COCO's floor from above, drawn from the run whose hash chain begins with b11992326ab1d962.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/position-error/spec.json", "docs/v9/data/answers/position-error/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/position-error/spec.json",
+    "docs/v9/data/answers/position-error/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "e21e6ba4f161685b753adb126a5aa84e5ecacae02469ba3e6b01f542eb2f2b01"
@@ -239,7 +548,11 @@
    "path": "lab_web/public/research/position-error-b.webp",
    "shows": "What EKF did on route 29 of the question position-error: COCO's floor from above, drawn from the run whose hash chain begins with 4062a790f96b2ccc.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/position-error/spec.json", "docs/v9/data/answers/position-error/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/position-error/spec.json",
+    "docs/v9/data/answers/position-error/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "eea4d23e77473db619729f52d448bf6458be8eb3ecb31401972cecd15ad22ca8"
@@ -248,7 +561,11 @@
    "path": "lab_web/public/research/fleet-deadlocks-a.webp",
    "shows": "What Independent A* (no coordination) did on route 3 of the question fleet-deadlocks: COCO's floor from above, drawn from the run whose hash chain begins with 7a1e0ea54a217f2a.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/fleet-deadlocks/spec.json", "docs/v9/data/answers/fleet-deadlocks/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/fleet-deadlocks/spec.json",
+    "docs/v9/data/answers/fleet-deadlocks/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "6b0f67db6f6a2fe06cc83c0dfe952c04959139dd9146d00bc705fe9e1ff82fb4"
@@ -257,7 +574,11 @@
    "path": "lab_web/public/research/fleet-deadlocks-b.webp",
    "shows": "What CBS did on route 3 of the question fleet-deadlocks: COCO's floor from above, drawn from the run whose hash chain begins with bbf4ec442c8866b2.",
    "made_with": "lab_web/tools/v9/draw_answers.py",
-   "sources": ["docs/v9/data/answers/fleet-deadlocks/spec.json", "docs/v9/data/answers/fleet-deadlocks/runs.jsonl", "coco_lab/coco_lab/experiments.py"],
+   "sources": [
+    "docs/v9/data/answers/fleet-deadlocks/spec.json",
+    "docs/v9/data/answers/fleet-deadlocks/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "853a503db30813b92f4e8303b2514d862dc8895d2744742c739aa1794b604ec7"
@@ -266,7 +587,10 @@
    "path": "lab_web/public/guide/codespace/aisle.webp",
    "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-24 (docs/v9/data/live/): Nav2 takes COCO down an aisle of the Depot; the laser's points, the map's outlines and the plan are drawn. The large picture at the top of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/live_shots.mjs",
-   "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_drive.json"],
+   "sources": [
+    "lab_web/tools/v9/guide_pictures.py",
+    "docs/v9/data/live/live_drive.json"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "a7c038d3929d09da68ca2bc66bcbe286ae49ad5797674d2e1b83f7227049ad3b"
@@ -275,7 +599,10 @@
    "path": "lab_web/public/guide/codespace/aisle_small.webp",
    "shows": "The same picture as aisle.webp at half its width, for small screens.",
    "made_with": "lab_web/tools/v9/live_shots.mjs",
-   "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_drive.json"],
+   "sources": [
+    "lab_web/tools/v9/guide_pictures.py",
+    "docs/v9/data/live/live_drive.json"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "1992e201e09e9f6396c8ac1860fda4ae19f49a1b021a59a70f727b16ce7a744b"
@@ -284,7 +611,10 @@
    "path": "lab_web/public/guide/codespace/drive.webp",
    "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-24 (docs/v9/data/live/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/live_shots.mjs",
-   "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_connected.json"],
+   "sources": [
+    "lab_web/tools/v9/guide_pictures.py",
+    "docs/v9/data/live/live_connected.json"
+   ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "6d139fc9cb23316ba50f960b5f0299993026e64e1cd7ba24f7f9fcf57d6477a9"
@@ -293,7 +623,10 @@
    "path": "lab_web/public/guide/codespace/create.webp",
    "shows": "The lower part of GitHub's page that creates a codespace from this repository. The part above it, which names the account that pays, is left out, and the mouse pointer is painted over. Step 1 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/guide_pictures.py",
-   "sources": ["docs/v7/data/guide/1-create.jpg", "docs/v7/data/guide/README.md"],
+   "sources": [
+    "docs/v7/data/guide/1-create.jpg",
+    "docs/v7/data/guide/README.md"
+   ],
    "evidence": "SCREEN",
    "licence": "Apache-2.0",
    "sha256": "e5ece0c77cb2b19a4588431b92788e4071165b2c68f4de473dbdb050145b2e2c"
@@ -302,7 +635,10 @@
    "path": "lab_web/public/guide/codespace/terminal.webp",
    "shows": "The terminal of VS Code in our first real codespace, 2026-12-15: COCO's software starts and the link to COCO Lab is printed. Link and control code are blurred. Step 2 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/guide_pictures.py",
-   "sources": ["docs/v7/data/guide/2-ready.jpg", "docs/v7/data/guide/README.md"],
+   "sources": [
+    "docs/v7/data/guide/2-ready.jpg",
+    "docs/v7/data/guide/README.md"
+   ],
    "evidence": "SCREEN",
    "licence": "Apache-2.0",
    "sha256": "3902a83ab642d6b9ba52b9c68730d05f7fc6d99df04947717dc1525d89430051"

@@ -64,8 +64,8 @@ try {
   report.checks.push('The portrait controls stay clear of the ROS 2 data.');
 
   await page.goto(new URL('?view=learn', site).href);
-  await page.getByText('0 of 20 lessons passed.', { exact: true }).waitFor();
-  report.checks.push('The course completion count is visible in portrait.');
+  await page.getByRole('link', { name: 'Start with chapter 1' }).waitFor();
+  report.checks.push('Learn opens upright, and says where to start.');
   assert.deepEqual(report.errors, []);
 } finally {
   await writeFile(output, JSON.stringify(report, null, 2) + '\n');

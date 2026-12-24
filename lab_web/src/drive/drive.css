@@ -21,7 +21,7 @@
 /* -- driving ---------------------------------------------------------------------------------------------------------
  * The world is the screen. STOP's place and size never change, and nothing is ever drawn over it. */
 .dr, .dr-stop-layer { --stop: clamp(64px, 22vh, 96px); --side: 16px; --between: 22px; --gap: 12px; }
-.dr { --g1-s: 1; --map: clamp(132px, 15vw, 204px); --plate: rgb(18 23 27 / .88);
+.dr { --stick: 1; --map: clamp(132px, 15vw, 204px); --plate: rgb(18 23 27 / .88);
   position: fixed; inset: 0; overflow: hidden; background: var(--live); color: var(--live-ink); font: 500 var(--t16)/1.35 var(--sans);
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .dr > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -64,7 +64,7 @@
 
 /* bottom left: the stick */
 .dr-joyzone { position: absolute; bottom: 0; left: 0; top: 25%; width: 50%; touch-action: none; }
-.dr-joy { position: absolute; box-sizing: border-box; width: calc(130px * var(--g1-s)); height: calc(130px * var(--g1-s)); margin: calc(-65px * var(--g1-s)) 0 0 calc(-65px * var(--g1-s)); border: 2px solid var(--live-ink); border-radius: 50%; background: rgb(18 23 27 / .5); pointer-events: none; }
+.dr-joy { position: absolute; box-sizing: border-box; width: calc(130px * var(--stick)); height: calc(130px * var(--stick)); margin: calc(-65px * var(--stick)) 0 0 calc(-65px * var(--stick)); border: 2px solid var(--live-ink); border-radius: 50%; background: rgb(18 23 27 / .5); pointer-events: none; }
 .dr-joy.is-ghost { bottom: 20px; left: 20px; margin: 0; }
 /* the keys that do the same, where they push it */
 .dr-joy kbd { position: absolute; top: 14%; left: 50%; transform: translate(-50%, -50%); }
@@ -135,7 +135,7 @@
 .dr-sheet header .cl-btn { flex: none; min-height: 48px; padding: 0 20px; font-size: var(--t16); white-space: nowrap; }
 .dr-sheet header .cl-btn--line { min-height: 44px; padding: 0 16px; }
 .dr-sheet-body > p { margin: 14px 0; max-width: 60ch; }
-.dr-sheet-body > .cl-field:first-child { margin-top: 20px; }
+.dr-sheet-body > .cl-field { margin-top: 20px; }
 :root[data-design='v9'] .dr-sheet-body h3 { margin: 32px 0 4px; }
 .dr-sheet-body > .cl-btn--line { margin: 6px 0 12px; }
 .dr-state { padding: 2px 0 2px 14px; border-left: 4px solid var(--ink); font-weight: 500; }
@@ -324,7 +324,7 @@
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
   .dr-load > div { width: min(560px, 100%); }
 }
-@media (max-height: 320px) { .dr { --g1-s: .8; } .dr-stop span { font-size: var(--t22); } }
+@media (max-height: 320px) { .dr { --stick: .8; } .dr-stop span { font-size: var(--t22); } }
 @media (max-width: 640px) and (orientation: landscape) { .dr-note:not([data-wide]) b { display: none; } }
 /* -- a phone held upright --------------------------------------------------------------------------------------------------------- */
 @media (max-width: 760px) and (orientation: portrait) {
@@ -381,3 +381,17 @@
   :root[data-design='v9'] .dr-sheet header h2 { font-size: var(--t18); }
 }
 @media (prefers-reduced-motion: reduce) { .dr-line i { transition: none; } }
+
+/* -- a round, and the challenges that come in several kinds ----------------------------------------------------------- */
+.dr-choice { display: grid; gap: 1px; padding: 10px 0 12px; }
+.dr-choice p { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; }
+:root[data-design='v9'] .dr-list .dr-choice p > :is(a, button) { display: block; width: auto; min-height: 36px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--t16)/36px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.dr-note p + p a, .dr-note p a { color: var(--live-ink); }
+.dr-rods { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dr-rods .cl-btn { width: 100%; justify-content: flex-start; gap: 12px; }
+.dr-rods small { margin-left: auto; font-size: var(--t14); font-weight: 400; }
+.dr-rods i { width: 8px; height: 26px; }
+.dr-rods [data-rod='red'] { background: #D03A2F; }
+.dr-rods [data-rod='green'] { background: #2F9E44; }
+.dr-rods [data-rod='blue'] { background: #2F6FD0; }
+.dr-rods [data-rod='yellow'] { background: #E0B020; }

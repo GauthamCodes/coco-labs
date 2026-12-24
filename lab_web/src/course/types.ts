@@ -53,7 +53,7 @@ export interface Exercise {
   timeline?: { columns: string[]; series: number[][]; status: string; ticks: number };
   max_ticks?: number;
 }
-export interface GlossaryTerm { term: string; module: number; text: string }
+export interface GlossaryTerm { term: string; module: number; text: string; /** the chapter of Learn, when it is not the one of its module */ chapter?: string }
 export interface Course {
   schema: 'coco.lesson.v1'; version: number; modules: Module[];
   exercises: Record<string, Exercise>; glossary: GlossaryTerm[]; max_explain_words: number;

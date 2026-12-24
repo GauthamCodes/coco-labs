@@ -54,11 +54,6 @@ async function newPage(landscape = true) {
     const fits = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth }));   // not innerWidth: an emulated phone's grows with a page that is too wide
     report.home[landscape ? 'landscape' : 'portrait'] = { drive, horizontal_overflow: fits.w > fits.vw + 1 };
     await snap(p, `home-${landscape ? 'landscape' : 'portrait'}`);
-    if (!PHONE || landscape) {
-      await p.getByTestId('v6-more').click();
-      await p.waitForSelector('[data-g1="modes"]', { timeout: 30000 });
-      report.home.more_menu_ids = await p.locator('[data-testid^="mode-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
-    }
     await ctx.close();
   }
 }

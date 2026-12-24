@@ -202,8 +202,63 @@ def _map(world_id):
                                               'mount': li['mount'][:2], 'every': 8}}
 
 
+def _watch(d, rid):
+    """One planned run, drawn as it goes; its record, with the squares of its path."""
+    draw = _Draw(rid, d['family'])
+    rows = []
+    m = experiments.world(d['world']).lab_map
+    builtin = d['name'] != 'user'   # a user's file draws its own ctx.emit events; a built-in its rows
+
+    def sink(row):
+        if row[0] == 3:
+            rows.append([row[1], row[2]])
+        elif builtin and row[0] in (0, 1):
+            x, y = m.cell_centre(row[1], row[2])
+            draw.event('expand' if row[0] == 1 else 'push', {'x': x, 'y': y})
+    rec = _run_one(d, sink=sink if d['family'] == 'planning' else None,
+                   on_tick=draw.frame, on_event=draw.event)
+    draw.flush()
+    rec = experiments.plain(rec)
+    rec['draw'] = {'events': draw.n_events, 'frames': draw.n_frames, 'cut': draw.cut,
+                   'path_cells': rows}
+    return rec
+
+
+def _trip(req):
+    """V9: the reader's file on one trip of an exercise of the course, set up exactly as the grader does it."""
+    from coco_lab import course
+    e, s = course.exercise(req['exercise']), req['trip']
+    algo = course._user_algo(req['code'][0])
+    if s.get('zone') is not None:
+        algo['params'] = {'user.nogo': s['zone']}
+    return _watch(experiments.plan(course._spec(e, [algo], [s]))['runs'][0], req['id'])
+
+
+def _cases(req):
+    """V9: what the reader's function returns for some arguments, and what the course's own returns."""
+    from coco_lab import api, course, user_code
+    from coco_lab.rng import Rng
+    e = course.exercise(req['exercise'])
+
+    def each(code):
+        fn, out = course._load(code, e['functions'])[0], []
+        for args in req['cases']:
+            if e['id'] == 'm5-resample':   # its last argument is the seed of the chance it draws from
+                args = [*args[:-1], api.Random(Rng(args[-1]))]
+            out.append(fn(*args))
+        return out
+    right = each(course.file_text(e['solution']))
+    _beat()
+    try:
+        return {'right': right, 'yours': experiments.plain(each(req['code'][0]))}
+    except user_code.GuardError as err:
+        return {'right': right, 'problems': err.problems}
+    except Exception as err:  # the reader's function raised: that is what the page shows
+        return {'right': right, 'error': user_code.describe_error(err)}
+
+
 def run(request_json):
-    """``{id, op, spec, code, indices}`` -> JSON (``check`` | ``map`` | ``plan`` | ``runs`` | ``scenario``)."""
+    """``{id, op, spec, code, indices}`` -> JSON (``check`` | ``map`` | ``plan`` | ``runs`` | ``scenario`` | ``trip`` | ``cases``)."""
     req = json.loads(request_json)
     op = req['op']
     if op == 'check':
@@ -220,6 +275,9 @@ def run(request_json):
         from coco_lab import course
         _beat()
         return _dumps(course.inspect(req['exercise']))
+    if op in ('trip', 'cases'):
+        _beat()
+        return _dumps(_trip(req) if op == 'trip' else _cases(req))
     if op == 'export':
         # R2.7: the ROS 2 package -- coco_lab.ros2_export, the very function the CLI runs
         from coco_lab import ros2_export
@@ -245,23 +303,5 @@ def run(request_json):
     if op == 'runs':
         return _dumps(experiments.plain([_run_one(p['runs'][int(i)]) for i in req['indices']]))
     if op == 'scenario':
-        d = p['runs'][int(req['indices'][0])]
-        draw = _Draw(req['id'], d['family'])
-        rows = []
-        m = experiments.world(d['world']).lab_map
-        builtin = d['name'] != 'user'   # a user's file draws its own ctx.emit events; a built-in its rows
-
-        def sink(row):
-            if row[0] == 3:
-                rows.append([row[1], row[2]])
-            elif builtin and row[0] in (0, 1):
-                x, y = m.cell_centre(row[1], row[2])
-                draw.event('expand' if row[0] == 1 else 'push', {'x': x, 'y': y})
-        rec = _run_one(d, sink=sink if d['family'] == 'planning' else None,
-                       on_tick=draw.frame, on_event=draw.event)
-        draw.flush()
-        rec = experiments.plain(rec)
-        rec['draw'] = {'events': draw.n_events, 'frames': draw.n_frames, 'cut': draw.cut,
-                       'path_cells': rows}
-        return _dumps(rec)
+        return _dumps(_watch(p['runs'][int(req['indices'][0])], req['id']))
     raise ValueError(f'unknown op {op!r}')

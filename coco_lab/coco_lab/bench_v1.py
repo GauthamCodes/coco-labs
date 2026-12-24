@@ -257,7 +257,7 @@ def generate(suite_id: str, seed: Optional[int] = None, n: Optional[int] = None)
     if kind == 'carried':
         v0 = ex.suite(d.get('from', suite_id), 0)
         if public:
-            scen = [dict(s) for s in v0['scenarios']]
+            scen = [dict(s) for s in v0['scenarios'][:n]]
         elif v0['generator']['kind'] == 'sampled':
             v = v0['generator']
             scen = _pool(w, n, seed, v['min_separation_m'], v['stratify'])

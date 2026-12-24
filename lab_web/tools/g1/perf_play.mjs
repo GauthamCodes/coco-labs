@@ -7,8 +7,8 @@
  *        [--minutes 10] [--label NAME] [--game free|fetch_rush] [--seed 1] [--view game|sim]
  *
  * G1.13: G1_GPU=nvidia|intel runs on the laptop's GPU (gpu.mjs; the renderer must match);
- * --game fetch_rush plays Fetch Rush (the round restarts through PLAY AGAIN when its timer
- * ends; restarts counted); drawn frames are also time-stamped, so the frame time (the
+ * --game fetch_rush plays "Deliver two things" (it starts over through Do it again when its time
+ * is up; restarts counted); drawn frames are also time-stamped, so the frame time (the
  * interval between drawn frames) has a median, p95 and maximum of its own.
  *
  * phone = the emulated Nothing Phone (1) (tools/phone/nothing-phone-1.mjs: 915 x 412
@@ -107,14 +107,12 @@ for (let i = 0; Date.now() < end; i++) {
   await p.keyboard.down(k);
   await p.waitForTimeout(1000);
   await p.keyboard.up(k);
-  if (i % 45 === 44) await p.keyboard.press('KeyV'); // Robot vision on/off now and then
-  if (game === 'fetch_rush' && await p.getByTestId('g1-results').isVisible().catch(() => false)) {
-    await p.getByRole('button', { name: /PLAY AGAIN/ }).click();
+  if (i % 45 === 44) await p.keyboard.press('KeyV'); // Sensors on and off now and then
+  if (game === 'fetch_rush' && await p.getByTestId('round-over').isVisible().catch(() => false)) {
+    await p.getByTestId('round-again').click();
     report.restarts++;
-    await p.waitForFunction(() => !document.querySelector('[data-testid="g1-results"]'), null, { timeout: 120000 }).catch(() => {});
-    // PLAY AGAIN remounts the game: its loading screen, then PLAY once the model and scene are ready
-    await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-    await p.click('[data-testid="g1-play"]');
+    // Do it again starts the model again, and the round with it
+    await p.waitForFunction(() => !document.querySelector('[data-testid="round-over"]'), null, { timeout: 120000 }).catch(() => {});
     await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 1, null, { timeout: 300000 });
   }
   const now = await p.evaluate(() => ({ n: window.__g19.drawn, t: performance.now(), tick: window.__cocoGame?.tick?.tick ?? null }));

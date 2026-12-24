@@ -76,6 +76,7 @@ describe('personal bests', () => {
 describe('the route', () => {
   it('opens Play by name', () => {
     expect(route('?view=play', 'arena')).toEqual({ app: 'play' });
-    expect(route('?view=play&c=next-node&l=wall', 'v1')).toEqual({ app: 'play' });
+    // V9: the puzzles are parts of Learn's chapters now
+    expect(route('?view=play&c=next-node&l=wall', 'v1')).toEqual({ redirect: '?view=learn&lesson=astar-vs-dijkstra&c=next-node&l=wall#hand' });
   });
 });

@@ -8,18 +8,30 @@
 import { useEffect, useRef, useState } from 'react';
 import type { World } from '../arena/protocol';
 import type { GameZone } from '../game/session';
-import { clampView, levelBounds, onLevel, type MapMarks, type MapView } from '../game/hud/Maps';
+import { clampView, levelBounds, onLevel, type MapView } from './view';
 
 const FLOOR = [28, 35, 41], WALL = [116, 129, 138], UNKNOWN = [18, 23, 27];
 const INK = '#EEF2F4', EDGE = '#74818A', LIVE = '#12171B', ORANGE = '#E6731A', TRAFFIC = '#F2C230';
 
-export interface PlanMarks extends MapMarks {
+/** What is drawn on the plan, in metres. */
+export interface PlanMarks {
+  /** COCO; null while the question is where it is */
+  pose: [number, number, number] | null;
+  /** its way */
+  plan: [number, number][];
+  goal: [number, number] | null;
+  /** forklifts and people */
+  actors: [number, number][];
+  /** places to go to: what an order asks for, or a challenge's */
+  targets?: { xy: [number, number]; state: 'next' | 'later' | 'done' }[];
+  /** floor the laser has not seen yet stays dark (`version` changes when it sees more) */
+  fog?: { mask: Uint8Array; seen: Uint8Array; version: number };
   /** the bays where COCO can put things down */
   bays?: GameZone[];
 }
 
 /** One pixel per grid cell; row 0 is the map's top (coco_lab.maps: FREE 0, OCCUPIED 1, UNKNOWN 2). */
-function planImage(world: World, occ: Uint8Array, unseen?: MapMarks['fog']): HTMLCanvasElement {
+function planImage(world: World, occ: Uint8Array, unseen?: PlanMarks['fog']): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = world.width; c.height = world.height;
   const g = c.getContext('2d')!, img = g.createImageData(world.width, world.height);
@@ -31,7 +43,7 @@ function planImage(world: World, occ: Uint8Array, unseen?: MapMarks['fog']): HTM
   return c;
 }
 /** The picture is redrawn only when the map or what has been seen of it changes. */
-function usePlanImage(world: World, occ: Uint8Array, fog: MapMarks['fog']) {
+function usePlanImage(world: World, occ: Uint8Array, fog: PlanMarks['fog']) {
   const cache = useRef<{ world: World; v: number; im: HTMLCanvasElement } | null>(null);
   const v = fog?.version ?? -1;
   if (!cache.current || cache.current.v !== v || cache.current.world !== world) cache.current = { world, v, im: planImage(world, occ, fog) };
@@ -101,7 +113,7 @@ export function MiniPlan({ world, occupancy, marks, keys, onOpen }: { world: Wor
 }
 
 /** The full plan: tap to set a goal, drag to move it, pinch or scroll to zoom. COCO keeps going meanwhile. */
-export function FullPlan({ world, occupancy, marks, touch, forPackage, onGoal, onClose }: { world: World; occupancy: Uint8Array; marks: PlanMarks; touch: boolean; forPackage: boolean; onGoal(x: number, y: number): void; onClose(): void }) {
+export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose }: { world: World; occupancy: Uint8Array; marks: PlanMarks; touch: boolean; /** what a tap on it chooses */ asks: string; onGoal(x: number, y: number): void; onClose(): void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const whole = (): MapView => { const b = levelBounds(world); return { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, mpp: Infinity }; };
   const size = () => { const r = ref.current?.getBoundingClientRect(); return [r?.width || window.innerWidth, r?.height || window.innerHeight] as const; };
@@ -160,8 +172,8 @@ export function FullPlan({ world, occupancy, marks, touch, forPackage, onGoal, o
     const x = cx + (e.clientX - r.left - r.width / 2) * mpp, y = cy - (e.clientY - r.top - r.height / 2) * mpp;
     if (onLevel(world, x, y)) onGoal(x, y);
   };
-  return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label="Map: choose where COCO goes">
-    <header><h2>{touch ? 'Tap' : 'Click'} {forPackage ? 'the goal to put in the package' : 'where COCO should go'}</h2><button ref={close} type="button" className="cl-btn cl-btn--line" data-testid="tactical-close" onClick={onClose}>Close</button></header>
+  return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label={`Map: ${touch ? 'tap' : 'click'} ${asks}`}>
+    <header><h2>{touch ? 'Tap' : 'Click'} {asks}</h2><button ref={close} type="button" className="cl-btn cl-btn--line" data-testid="tactical-close" onClick={onClose}>Close</button></header>
     <ul className="dr-legend">
       {marks.actors.length > 0 && <li><i data-k="traffic" />Forklifts and people</li>}
       {!!marks.bays?.length && <li><i data-k="bay" />Where COCO puts things down</li>}

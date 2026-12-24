@@ -10,13 +10,16 @@
  *   waypoints  following a sequence of waypoints (Nav2's FollowWaypoints)
  *   map        an occupancy map is built from what the LiDAR has seen (SLAM's mapping half)
  *   safety     COCO's real collision-monitor zones (gazebo_models/config/nav2_params.yaml), drawn from the scan
+ *   find       exploring: a marker shows up once the laser has seen its place (V9; before, the game Fog Scout)
+ *   lost       localisation: COCO is carried off, and the driver says where it is (V9; before, Lost & Found)
+ *   race       driving against COCO's own planner on the same clock (V9; before, Play's Race the planner's ghost)
  *
  * Targets are placed from the world's occupancy grid (coco_lab.maps: FREE 0, OCCUPIED 1, UNKNOWN 2),
  * deterministically: the same world always gives the same targets.
  */
 
-export type ActivityId = 'park' | 'waypoints' | 'map' | 'safety';
-export const ACTIVITY_IDS: ActivityId[] = ['park', 'waypoints', 'map', 'safety'];
+export type ActivityId = 'park' | 'waypoints' | 'map' | 'safety' | 'find' | 'lost' | 'race';
+export const ACTIVITY_IDS: ActivityId[] = ['park', 'waypoints', 'map', 'safety', 'find', 'lost', 'race'];
 
 export interface GridMap { width: number; height: number; resolution: number; origin: [number, number] }
 export interface Lidar { angle_min: number; angle_max: number; samples: number; range_max: number; mount: number[] }
@@ -42,6 +45,21 @@ export const ACTIVITY_INFO: Record<ActivityId, { title: string; concept: string;
     title: 'Watch the safety zones', concept: 'Collision monitor',
     goal: 'Drive slowly towards a wall and see which zone it enters.',
     learn: 'COCO’s ROS 2 software runs Nav2’s collision monitor. When the laser finds something inside one of these zones, it slows COCO down or stops it. The zones have the sizes COCO uses.',
+  },
+  find: {
+    title: 'Find the marker', concept: 'Exploring',
+    goal: 'A marker stands somewhere on this floor. It shows up once COCO’s laser has seen the place.',
+    learn: 'A robot that explores drives to the edge of its map, because what it has not seen lies behind it.',
+  },
+  lost: {
+    title: 'Where is COCO?', concept: 'Localisation',
+    goal: 'COCO was carried off, and the map does not show where to. Look around, then point to the place.',
+    learn: 'You compared what you saw with the map. COCO does that with its laser, for hundreds of guesses at a time.',
+  },
+  race: {
+    title: 'Race COCO’s planner', concept: 'Planning and following',
+    goal: 'Drive to the ring. The clock starts when you do, and so does the see-through COCO.',
+    learn: 'It drives the path that A* found, and no faster than you may.',
   },
 };
 
@@ -118,9 +136,17 @@ export interface ActivitySetup {
   /** map: the cells to see (index r * width + c), and the room's radius about the start */
   room?: { cells: number; radius: number };
   roomMask?: Uint8Array;
+  /** find: where the marker stands */
+  marker?: [number, number];
+  /** lost: where COCO is put down; race: where it starts */
+  from?: [number, number, number];
+  /** race: the level (coco_lab/levels, generated/play/levels.json): the ring, and the planner's own drive, a pose every tenth of a second */
+  race?: RaceLevel;
   /** why it could not be set up in this world (then the activity is not offered) */
   unavailable?: string;
 }
+
+export interface RaceLevel { id: string; title: string; goal: [number, number]; finish_m: number; ghost_track: [number, number, number][]; reference: { ghost: { time_s: number; path_m: number; contacts: number } } }
 
 /** The robot's clearance used for placing targets: its radius plus a margin a person can steer within. */
 const PLACE_CLEARANCE = 0.45;
@@ -138,8 +164,25 @@ function candidates(m: GridMap, occ: ArrayLike<number>, start: [number, number, 
   return out;
 }
 
-export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>, start: [number, number, number]): ActivitySetup {
+/** Whether the straight line between two points crosses only open floor. */
+export function sees(m: GridMap, occ: ArrayLike<number>, a: readonly number[], b: readonly number[]): boolean {
+  for (const [c, r] of line(...toCell(m, a[0], a[1]), ...toCell(m, b[0], b[1]))) if (at(m, occ, c, r) !== FREE) return false;
+  return true;
+}
+/** Places to go to, half a metre apart, with `clear` metres of room around them, that `ok` accepts; and the `round`-th of them, taken from all over the floor. Always the same for the same world. */
+function place(m: GridMap, reach: Uint8Array, occ: ArrayLike<number>, round: number, clear: number, ok: (p: [number, number]) => boolean): [number, number] | null {
+  const step = Math.max(1, Math.round(0.5 / m.resolution)), all: [number, number][] = [];
+  for (let r = step; r < m.height; r += step) for (let c = step; c < m.width; c += step) {
+    const p = cellCentre(m, c, r);
+    if (reach[r * m.width + c] && clearAt(m, occ, p[0], p[1], clear) && ok(p)) all.push(p);
+  }
+  return all.length ? all[(((round + 1) * 2654435761) >>> 0) % all.length] : null;
+}
+
+/** `round`: 0, 1, 2 … gives another place each time, for the challenges that hide something. `race`: the race's level. */
+export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>, start: [number, number, number], round = 0, race?: RaceLevel): ActivitySetup {
   if (id === 'safety') return { id };
+  if (id === 'race') return race ? { id, race, from: start } : { id, unavailable: 'this race is not in this world' };
   const reach = reachable(m, occ, start[0], start[1], 0.25);
   if (id === 'park') {
     const c = candidates(m, occ, start, [2.0, 2.5, 1.5, 3.0], reach);
@@ -170,6 +213,14 @@ export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>
     if (pts.length < 3) return { id, unavailable: 'not enough open floor near the start for a waypoint route' };
     return { id, points: pts };
   }
+  if (id === 'lost') {
+    // from where it is put down it must not see where it was: otherwise nobody would have to look
+    // and there is room behind it for whoever looks over its shoulder
+    const at = place(m, reach, occ, round, 1.1, (p) => hyp(p, [start[0], start[1]]) > 4 && !sees(m, occ, start, p));
+    return at ? { id, from: [at[0], at[1], wrap((round * 2.4) + 1)] } : { id, unavailable: 'this floor is too small to get lost on' };
+  }
+  const marker = id === 'find' ? place(m, reach, occ, round, PLACE_CLEARANCE, (p) => { const d = hyp(p, [start[0], start[1]]); return d > 5 && d < 16 && !sees(m, occ, start, p); }) : null;
+  if (id === 'find' && !marker) return { id, unavailable: 'there is no place to hide a marker on this floor' };
   // map: all the floor COCO's centre can reach (the same clearance as the targets). COCO's LiDAR and its
   // real SLAM both reach 12 m (slam_params.yaml max_laser_range), so one open hall is mapped from where
   // the robot stands; shelves and racks hide the rest, and that is what exploring is for.
@@ -177,7 +228,7 @@ export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>
   let cells = 0;
   for (let i = 0; i < reach.length; i++) if (reach[i]) { mask[i] = 1; cells++; }
   if (cells < 50) return { id, unavailable: 'too little open floor to map here' };
-  return { id, room: { cells, radius: Infinity }, roomMask: mask };
+  return { id, room: { cells, radius: Infinity }, roomMask: mask, ...(marker && { marker }) };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -253,9 +304,13 @@ export interface ActivityState {
   heldSince?: number | null;
   // waypoints
   next?: number;
-  // map
+  // map, find
   seen?: Uint8Array;
   seenCount?: number;
+  /** find: the laser has seen the marker's place */
+  found?: boolean;
+  /** lost: where the driver said COCO was */
+  guess?: [number, number];
   // safety
   zone?: Zone;
   zonesSeen?: Zone[];
@@ -273,8 +328,10 @@ export function startActivity(setup: ActivitySetup, m?: GridMap): ActivityState 
   const s: ActivityState = { id: setup.id, setup, t0: null, done: false, progress: 0, status: ACTIVITY_INFO[setup.id].goal, driven_m: 0 };
   if (setup.id === 'waypoints') s.next = 0;
   if (setup.id === 'park') s.heldSince = null;
-  if (setup.id === 'map' && m) { s.seen = new Uint8Array(m.width * m.height); s.seenCount = 0; }
-  if (setup.id === 'safety') { s.zone = 'clear'; s.zonesSeen = []; s.vmax = 0; s.contacts = 0; }
+  if ((setup.id === 'map' || setup.id === 'find') && m) { s.seen = new Uint8Array(m.width * m.height); s.seenCount = 0; }
+  if (setup.id === 'safety') { s.zone = 'clear'; s.zonesSeen = []; s.vmax = 0; }
+  if (setup.id === 'safety' || setup.id === 'race') s.contacts = 0;
+  if (setup.id === 'find') s.found = false;
   return s;
 }
 
@@ -291,8 +348,49 @@ function* line(c0: number, r0: number, c1: number, r1: number): Generator<[numbe
   }
 }
 
+/** What the laser saw this tick, added to what has been seen. */
+function look(s: ActivityState, x: Sample, ranges: ArrayLike<number>, lidar: Lidar, m: GridMap): { seen: Uint8Array; count: number } {
+  const seen = new Uint8Array(s.seen!);  // copy: states stay immutable
+  let count = s.seenCount ?? 0;
+  const [px, py, th] = x.pose;
+  const ox = px + (lidar.mount[0] ?? 0) * Math.cos(th) - (lidar.mount[1] ?? 0) * Math.sin(th);
+  const oy = py + (lidar.mount[0] ?? 0) * Math.sin(th) + (lidar.mount[1] ?? 0) * Math.cos(th);
+  const [c0, r0] = toCell(m, ox, oy);
+  const step = (lidar.angle_max - lidar.angle_min) / Math.max(1, lidar.samples - 1);
+  const mask = s.setup.roomMask!;
+  for (let k = 0; k < ranges.length; k += 2) {
+    const raw = ranges[k];
+    const hit = Number.isFinite(raw) && raw < lidar.range_max;
+    const r = hit ? raw : lidar.range_max;
+    const a = th + lidar.angle_min + k * step;
+    const [c1, r1] = toCell(m, ox + r * Math.cos(a), oy + r * Math.sin(a));
+    for (const [c, rr] of line(c0, r0, c1, r1)) {
+      if (c < 0 || rr < 0 || c >= m.width || rr >= m.height) break;
+      const i = rr * m.width + c;
+      if (mask[i] && !seen[i]) { seen[i] = 1; count++; }
+    }
+  }
+  return { seen, count };
+}
+
+/** lost: the driver points to where COCO is. How far off that is, and how long it took, is the result. */
+export function pointTo(s: ActivityState, xy: [number, number]): ActivityState {
+  if (s.id !== 'lost' || s.done || !s.last) return s;
+  const off = hyp(xy, [s.last.pose[0], s.last.pose[1]]);
+  return { ...s, guess: xy, done: true, progress: 1, status: 'Pointed', result: { off_m: +off.toFixed(1), time_s: +(s.last.t - (s.t0 ?? s.last.t)).toFixed(1), driven_m: +s.driven_m.toFixed(2) } };
+}
+
+/** race: where the planner's COCO is now. It starts when the driver does, and waits at the ring. */
+export function ghostAt(s: ActivityState): [number, number, number] | null {
+  const track = s.setup.race?.ghost_track;
+  if (!track?.length) return null;
+  const k = s.t0 === null || !s.last ? 0 : Math.max(0, Math.round((s.last.t - s.t0) * 10));
+  return track[Math.min(k, track.length - 1)];
+}
+
 export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<number> | null, lidar: Lidar | null, m?: GridMap): ActivityState {
   if (s.done) return s;
+  if (s.setup.from && !s.last && hyp([x.pose[0], x.pose[1]], [s.setup.from[0], s.setup.from[1]]) > 0.35) return s;   // COCO has not been put there yet
   const n: ActivityState = { ...s };
   if (n.t0 === null) n.t0 = x.t;
   if (n.last) n.driven_m += hyp([x.pose[0], x.pose[1]], [n.last.pose[0], n.last.pose[1]]);
@@ -328,32 +426,30 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     }
     return n;
   }
-  if (s.id === 'map' && s.setup.roomMask && s.seen && m && ranges && lidar) {
-    const seen = new Uint8Array(s.seen);  // copy: states stay immutable
-    let count = s.seenCount ?? 0;
-    const [px, py, th] = x.pose;
-    const ox = px + (lidar.mount[0] ?? 0) * Math.cos(th) - (lidar.mount[1] ?? 0) * Math.sin(th);
-    const oy = py + (lidar.mount[0] ?? 0) * Math.sin(th) + (lidar.mount[1] ?? 0) * Math.cos(th);
-    const [c0, r0] = toCell(m, ox, oy);
-    const step = (lidar.angle_max - lidar.angle_min) / Math.max(1, lidar.samples - 1);
-    const mask = s.setup.roomMask;
-    for (let k = 0; k < ranges.length; k += 2) {
-      const raw = ranges[k];
-      const hit = Number.isFinite(raw) && raw < lidar.range_max;
-      const r = hit ? raw : lidar.range_max;
-      const a = th + lidar.angle_min + k * step;
-      const [c1, r1] = toCell(m, ox + r * Math.cos(a), oy + r * Math.sin(a));
-      for (const [c, rr] of line(c0, r0, c1, r1)) {
-        if (c < 0 || rr < 0 || c >= m.width || rr >= m.height) break;
-        const i = rr * m.width + c;
-        if (mask[i] && !seen[i]) { seen[i] = 1; count++; }
-      }
-    }
+  if ((s.id === 'map' || s.id === 'find') && s.setup.roomMask && s.seen && m && ranges && lidar) {
+    const { seen, count } = look(s, x, ranges, lidar, m), total = s.setup.room!.cells, pct = Math.round((100 * count) / total);
     n.seen = seen; n.seenCount = count;
-    const total = s.setup.room!.cells;
+    if (s.id === 'find') {
+      const [mx, my] = s.setup.marker!, [c, r] = toCell(m, mx, my), d = hyp([x.pose[0], x.pose[1]], [mx, my]);
+      n.found = s.found || seen[r * m.width + c] === 1;
+      n.progress = n.found ? Math.max(s.progress, 0.6, 1 - d / 10) : Math.min(0.55, count / total);
+      n.status = n.found ? `There it is, ${d.toFixed(1)} m away. Drive to it.` : `Not seen yet. COCO knows ${pct} % of the floor.`;
+      if (n.found && d <= WAYPOINT_RADIUS_M) finish({ floor_seen_pct: pct }, 'Found');
+      return n;
+    }
     n.progress = Math.min(1, count / (MAP_TARGET * total));
-    n.status = `${Math.round((100 * count) / total)} % of the floor seen, you need ${Math.round(MAP_TARGET * 100)} %`;
-    if (count >= MAP_TARGET * total) finish({ floor_seen_pct: Math.round((100 * count) / total) }, 'Mapped');
+    n.status = `${pct} % of the floor seen, you need ${Math.round(MAP_TARGET * 100)} %`;
+    if (count >= MAP_TARGET * total) finish({ floor_seen_pct: pct }, 'Mapped');
+    return n;
+  }
+  if (s.id === 'lost') { n.status = s.driven_m < 0.5 ? 'Look around, or drive a little' : 'Do you know where it is? Point to it on the map.'; return n; }
+  if (s.id === 'race' && s.setup.race) {
+    const { goal, finish_m, reference: { ghost } } = s.setup.race, d = hyp([x.pose[0], x.pose[1]], goal), moves = Math.abs(x.v) > 1e-3 || Math.abs(x.w) > 1e-3;
+    if (s.t0 === null && !moves) { n.t0 = null; n.driven_m = 0; n.status = 'The clock starts when you move'; return n; }
+    n.contacts = (s.contacts ?? 0) + (x.blocked && !s.last?.blocked ? 1 : 0);
+    n.progress = Math.max(0, Math.min(1, 1 - d / hyp([s.setup.from![0], s.setup.from![1]], goal)));
+    n.status = `${elapsed.toFixed(1)} s, ${d.toFixed(1)} m to the ring`;
+    if (d <= finish_m) finish({ ghost_time_s: +ghost.time_s.toFixed(1), ghost_m: +ghost.path_m.toFixed(1), contacts: n.contacts }, 'At the ring');
     return n;
   }
   if (s.id === 'safety' && ranges && lidar) {

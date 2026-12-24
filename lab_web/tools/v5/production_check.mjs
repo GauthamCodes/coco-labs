@@ -38,6 +38,16 @@ async function metadata() {
   record('Metadata, share images, sitemap and missing-page recovery', { pages: pages.length });
 }
 
+/** An old address of a playground: it opens chapter 1 of Learn at its model, which then does what the sliders say. */
+async function turnRight(page) {
+  await page.goto(new URL('concepts/motion/', site).href);
+  await page.getByRole('heading', { level: 1, name: 'Steering without a steering wheel' }).waitFor();
+  const watch = page.locator('#watch');
+  await watch.locator('[data-model][data-ready]').waitFor({ timeout: 90000 });
+  await watch.getByRole('slider', { name: 'Right wheels' }).press('Home');
+  await watch.getByText(/COCO turns right/).waitFor();
+}
+
 async function runOffline(browser) {
   const context = await browser.newContext({ ...nothingPhone1(true) });
   const page = await context.newPage();
@@ -48,17 +58,14 @@ async function runOffline(browser) {
     const install = await cdp.send('Page.getInstallabilityErrors');
     assert.deepEqual(install.installabilityErrors, []);
     await context.setOffline(true);
-    await page.goto(new URL('concepts/motion/', site).href);
-    await page.locator('[data-model-ready="true"]').waitFor({ timeout: 90000 });
-    await page.getByRole('slider', { name: 'Right wheel speed' }).press('Home');
-    await page.getByText(/the robot turns right/).waitFor();
+    await turnRight(page);
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra');
     assert.match(await answerLesson(page, /Neither/i), /You were right/);
     await page.goto(site + '?view=play&game=free&world=depot&tier=low');
     await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
     await page.getByTestId('objective').waitFor();
     await page.waitForFunction(() => window.__cocoGame?.tick?.pose);
-    record('Installable in Chromium and Play, Concepts and Learn work offline after one visit');
+    record('Installable in Chromium, and Drive and Learn work offline after one visit');
   } finally {
     await context.close();
   }
@@ -69,11 +76,10 @@ async function recovery(browser) {
   try {
     const page = await context.newPage();
     await page.addInitScript(() => { Object.defineProperty(window, 'Worker', { value: undefined }); });
-    await page.goto(new URL('concepts/motion/', site).href);
-    await page.getByText(/This browser cannot run the model/).waitFor();
-    await page.getByRole('link', { name: /Open the lesson/ }).click();
-    await page.getByRole('heading', { name: /drift/i }).first().waitFor();
-    record('A missing Worker falls back to Learn');
+    await page.goto(site + '?view=learn&lesson=two-wheels#watch');
+    await page.locator('#watch').getByRole('alert').getByText('This browser cannot run COCO’s model.').waitFor();
+    await page.locator('#why').getByRole('heading').waitFor();
+    record('Without a Worker a chapter says so where its model would be, and the rest can be read');
   } finally {
     await context.close();
   }
@@ -113,12 +119,13 @@ async function browserCheck(name, engine) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const routes = ['', 'play/', 'concepts/motion/', 'learn/', 'research/', 'connect/', 'help/', 'about/', 'privacy/', 'licences/'];
+    const routes = ['', 'play/', 'concepts/motion/', 'learn/', '?view=learn&lesson=goal-tolerance', '?view=learn&page=glossary', '?view=learn&page=teacher', 'research/', 'connect/', 'help/', 'about/', 'privacy/', 'licences/'];
     for (const route of routes) {
       await page.goto(new URL(route, site).href);
       await page.getByRole('heading', { level: 1 }).first().waitFor({ timeout: 60000 });
-      if (route === 'learn/') await page.getByTestId('course-modules').waitFor();
-      if (route === 'concepts/motion/') await page.locator('[data-model-ready=true]').waitFor({ timeout: 90000 });
+      if (route === 'learn/') await page.getByTestId('carry-on').waitFor();
+      if (route === 'concepts/motion/') await page.locator('#watch [data-model][data-ready]').waitFor({ timeout: 90000 });
+      if (route.includes('goal-tolerance')) await page.locator('.cm-content').waitFor({ timeout: 60000 });
       if (name === 'chromium') {
         const result = await page.evaluate(async () => window.axe.run({
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
@@ -127,10 +134,7 @@ async function browserCheck(name, engine) {
           violations: result.violations.map(v => ({ id: v.id, impact: v.impact, selectors: v.nodes.map(n => n.target) })) });
       }
     }
-    await page.goto(new URL('concepts/motion/', site).href);
-    await page.locator('[data-model-ready=true]').waitFor({ timeout: 90000 });
-    await page.getByRole('slider', { name: 'Right wheel speed' }).press('Home');
-    await page.getByText(/the robot turns right/).waitFor();
+    await turnRight(page);
     await page.keyboard.press('Tab');
     await page.getByRole('button', { name: 'Report a problem' }).click();
     const modal = page.getByRole('dialog', { name: 'Report a problem' });

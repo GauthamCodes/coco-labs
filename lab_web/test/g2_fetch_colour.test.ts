@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { colourBestKey, colourFromQuery, colourHref, FETCH_COLOUR_RULES } from '../src/game/fetch_colour';
-import { bestKey } from '../src/game/GameApp';
-import { colourChip, colourObjective, FETCH_COLOURS, isFetch, primaryAction } from '../src/game/rules_view';
+import { roundKey } from '../src/drive/best';
+import { FETCH_COLOURS, isFetch, primaryAction } from '../src/game/rules_view';
 import { SPEC_FILES } from '../src/arena/protocol';
 import { SPEC_FOR, type GameTick } from '../src/game/session';
 import { REPO } from './helpers';
@@ -36,12 +36,7 @@ describe('Fetch by colour', () => {
     expect(colourBestKey('red')).toBe('coco.play.best.v1.g2-fetch-colour.r2-red');
     expect(colourBestKey('red', 'astar')).toBe(colourBestKey('red'));
     expect(colourBestKey('yellow', 'greedy')).toBe('coco.play.best.v1.g2-fetch-colour.r2-yellow.planner-greedy');
-    expect(bestKey(1, 'phone')).toBe('coco.play.best.v1.g1-fetch-rush.r5-phone.seed-1');
-  });
-  it('labels every chip with text, never colour alone', () => {
-    expect(FETCH_COLOURS.map((c) => colourChip(c.id))).toEqual(['RED · 20 mm', 'GREEN · 24 mm', 'BLUE · 28 mm', 'YELLOW · 32 mm']);
-    expect(colourObjective('red', false)).toBe('FETCH THE RED ROD → DISPATCH');
-    expect(colourObjective('red', true)).toBe('CARRY THE RED ROD → DISPATCH');
+    expect(roundKey({ game: 'fetch_colour', seed: 1, mode: 'phone', planner: 'greedy', colour: 'yellow' })).toBe(colourBestKey('yellow', 'greedy'));
   });
   it('GRAB takes only the chosen rod, DROP only at Dispatch', () => {
     expect(isFetch('fetch_colour') && isFetch('fetch_rush') && !isFetch('free')).toBe(true);

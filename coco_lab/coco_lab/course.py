@@ -182,7 +182,7 @@ def scenarios(e: Dict, which: str, answer: Optional[Dict] = None) -> List[Dict]:
         hidden_seed(e, {} if e['type'] == 'tune' else (answer or {}))
     if 'suite' in g:
         if which == 'public':
-            scen = B.generate(g['suite'])[:n]
+            scen = B.generate(g['suite'], n=n)   # only these: each one's features cost a search
         else:
             scen = B.generate(g['suite'], seed=seed % (1 << 31), n=n)
     else:
@@ -190,6 +190,7 @@ def scenarios(e: Dict, which: str, answer: Optional[Dict] = None) -> List[Dict]:
         scen, pool_seed = [], seed % (1 << 31)
         for attempt in range(4):
             for s in B._pool(w, g.get('pool', 60), pool_seed + attempt, g['min_separation_m']):
+                _beat()   # each one's features cost a search: nobody should think that it hangs
                 f = B.features(w, s)
                 if f is None or not _keep(f, g.get('keep', {})):
                     continue
@@ -702,9 +703,20 @@ def _load(code: str, entries: List[str]):
 STALL_RADIUS_M = 0.25
 
 
+_TRUE_TICKS: Dict[bytes, Optional[int]] = {}
+
+
 def _truth_tick(e: Dict) -> Optional[int]:
+    """Return the failure exercise's true tick. It is found once: a reader tries several."""
+    key = canonical(e)
+    if key not in _TRUE_TICKS:
+        _TRUE_TICKS[key] = _find_tick(e)
+    return _TRUE_TICKS[key]
+
+
+def _find_tick(e: Dict) -> Optional[int]:
     """
-    Return the failure exercise's true tick, by its rule.
+    Drive the failure exercise's run and return its true tick, by its rule.
 
     ``first_contact``: the first tick in contact; ``stall_start``: the first tick after which
     the robot stays within :data:`STALL_RADIUS_M` of where it was; ``fail_tick``: the record's.

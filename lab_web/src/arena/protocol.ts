@@ -64,11 +64,12 @@ export interface ExperimentRequest { type: 'experiment'; id: number; op: 'plan' 
   worldSpec?: string }
 /** R1.7: one tick of a replayed experiment run (Compare), the frame a Compare loop pane draws. */
 export interface ReplayFrame { pose: [number, number, number]; truth: [number, number, number]; hash: string; tick: number }
-export interface ConceptRequest {
-  type: 'concept'; id: number; kind: import('../concepts/model').Concept;
+/** V9: a scene of a chapter in Learn (src/lesson/model.py). */
+export interface LessonRequest {
+  type: 'lesson'; id: number; kind: import('../lesson/model').Kind;
   options: string; assetsBase: string; pyodideBase: string;
 }
-export type ToWorker = { type: 'costmap_view'; delta?: boolean } | LoopCompareRequest | BootRequest | WarmRequest | StepRequest | AmendRequest | CompareRequest | LoadPackRequest | PlayRequest | GameRequest | ExperimentRequest | ConceptRequest;
+export type ToWorker = { type: 'costmap_view'; delta?: boolean } | LoopCompareRequest | BootRequest | WarmRequest | StepRequest | AmendRequest | CompareRequest | LoadPackRequest | PlayRequest | GameRequest | ExperimentRequest | LessonRequest;
 
 export interface CompareSide { planner: string; status: string; summary: Record<string, number | string | null>; resolution: number }
 export interface CompareResult { A: CompareSide; B: CompareSide; C?: CompareSide; D?: CompareSide }
@@ -150,7 +151,7 @@ export type FromWorker =
   | { type: 'tick'; tick: Tick; ranges: Float32Array; stepMs: number; at: number }
   | { type: 'compare_done'; result: CompareResult }
   | { type: 'play_done'; id: number; result?: string; error?: string }
-  | { type: 'concept_done'; id: number; result?: string; error?: string }
+  | { type: 'lesson_done'; id: number; result?: string; error?: string }
   | { type: 'game_done'; id: number; result?: string; error?: string }
   | { type: 'experiment_done'; id: number; result?: string; error?: string; ms?: number }
   | { type: 'experiment_frames'; id: number; side: 'A' | 'B' | 'C' | 'D'; frames: ReplayFrame[] }

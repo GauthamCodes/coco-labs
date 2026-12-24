@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: choosing a world (?view=play). Two real pictures; tapping one, or its button, drives there. Challenges are inside the world,
- * behind Pause. The older games keep their own page (?view=play&menu=all).
+ * behind Pause.
  */
 import { useEffect, type MouseEvent } from 'react';
 import { warmModel } from '../arena/worker_pool';
@@ -39,9 +39,8 @@ export function Worlds() {
       </a>; })}
     </div>
     <div className="dw-more">
-      <p><a className="cl-link" href={`${BASE}?view=workbench&tab=editor`} data-testid="v6-world-levels">Build your own world</a>
-        <a className="cl-link" href={`${BASE}?view=play&menu=all`} data-testid="v6-more">Fetch Rush and other games</a></p>
-      <p>Here you drive a model of COCO. The same two worlds also run in the Gazebo simulator with COCO’s own software: <a href={`${BASE}?view=ros2`} data-testid="v6-play-live">run real ROS 2</a>.</p>
+      <p><a className="cl-link" href={`${BASE}?view=workbench&tab=editor`} data-testid="v6-world-levels">Build your own world</a></p>
+      <p>There are challenges in both: press Pause, then Challenges. Here you drive a model of COCO. The same two worlds also run in the Gazebo simulator with COCO’s own software: <a href={`${BASE}?view=ros2`} data-testid="v6-play-live">run real ROS 2</a>.</p>
     </div>
   </main>;
 }

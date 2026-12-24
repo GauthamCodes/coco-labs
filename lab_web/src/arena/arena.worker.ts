@@ -18,7 +18,7 @@
  */
 
 import glueSource from './arena_glue.py?raw';
-import { SPEC_FILES, wallMs, type BootRequest, type ConceptRequest, type FromWorker, type InputRow, type SearchColumns, type ToWorker } from './protocol';
+import { SPEC_FILES, wallMs, type BootRequest, type FromWorker, type InputRow, type LessonRequest, type SearchColumns, type ToWorker } from './protocol';
 
 interface PyBuf { data: ArrayBufferView & ArrayLike<number | bigint>; release(): void }
 interface PyProxy {
@@ -304,35 +304,31 @@ async function experiment(req: Extract<ToWorker, { type: 'experiment' }>) {
   }
 }
 
-let conceptRunner: { run_concept: (kind: string, options: string, spec: string) => string } | undefined;
-const conceptSpecs = new Map<string, string>();
-async function runConcept(req: ConceptRequest) {
+/** V9: the scenes of Learn's chapters (src/lesson/model.py), and what each needs beside the model's core. */
+let scenes: { run: (kind: string, options: string, spec: string) => string } | undefined;
+const SCENE_PACKS: Partial<Record<LessonRequest['kind'], Parameters<typeof loadPack>[0]>> = { scans: 'map', paths: 'experiments', mud: 'play', moves: 'move', pick: 'game' };
+const SCENE_SPECS: Partial<Record<LessonRequest['kind'], string>> = { wheels: SPEC_FILES.v1, laser: SPEC_FILES.v1, pick: SPEC_FILES.depot };
+const specTexts = new Map<string, string>();
+async function runScene(req: LessonRequest) {
   try {
     if (!booted) await boot({ type: 'warm', assetsBase: req.assetsBase, pyodideBase: req.pyodideBase,
       seed: 1, planner: 'astar', batchSize: 2048, hashVersion: 3 });
     if (!booted) throw new Error('The model did not start');
-    if (!conceptRunner) {
-      const { default: source } = await import('./concept_glue.py?raw');
-      booted.py.FS.writeFile('/home/pyodide/concept_glue.py', source);
-      conceptRunner = booted.py.pyimport('concept_glue') as unknown as typeof conceptRunner;
+    if (!scenes) {
+      const { default: source } = await import('../lesson/model.py?raw');
+      booted.py.FS.writeFile('/home/pyodide/lesson_model.py', source);
+      scenes = booted.py.pyimport('lesson_model') as unknown as typeof scenes;
     }
-    if (req.kind === 'localisation') await loadPack('localise');
-    if (req.kind === 'maps' || req.kind === 'exploration') await loadPack('map');
-    if (req.kind === 'dynamic' || req.kind === 'grasping') await loadPack('game');
-    if (req.kind === 'multirobot') await loadPack('experiments');
-    if (req.kind === 'control') await loadPack('move');
-    if (req.kind === 'planning' && ['theta', 'rrt'].includes(JSON.parse(req.options).algorithm)) await loadPack('experiments');
-    const filename = ['motion', 'sensing'].includes(req.kind) ? SPEC_FILES.v1
-      : ['dynamic', 'grasping', 'multirobot'].includes(req.kind) ? SPEC_FILES.depot : undefined;
-    if (filename && !conceptSpecs.has(filename)) {
-      const response = await fetch(`${req.assetsBase}arena/${filename}`, { credentials: 'omit' });
-      if (!response.ok) throw new Error(`Robot settings could not load (HTTP ${response.status})`);
-      conceptSpecs.set(filename, await response.text());
+    const pack = SCENE_PACKS[req.kind], file = SCENE_SPECS[req.kind];
+    if (pack) await loadPack(pack);
+    if (file && !specTexts.has(file)) {
+      const response = await fetch(`${req.assetsBase}arena/${file}`, { credentials: 'omit' });
+      if (!response.ok) throw new Error(`COCO’s measurements did not load (HTTP ${response.status})`);
+      specTexts.set(file, await response.text());
     }
-    const result = conceptRunner!.run_concept(req.kind, req.options, filename ? conceptSpecs.get(filename)! : '{}');
-    post({ type: 'concept_done', id: req.id, result });
+    post({ type: 'lesson_done', id: req.id, result: scenes!.run(req.kind, req.options, file ? specTexts.get(file)! : '{}') });
   } catch (error) {
-    post({ type: 'concept_done', id: req.id, error: error instanceof Error ? error.message : String(error) });
+    post({ type: 'lesson_done', id: req.id, error: error instanceof Error ? error.message : String(error) });
   }
 }
 
@@ -405,7 +401,7 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
       else if (req.type === 'play') await play(req);
       else if (req.type === 'game') gameQuery(req);
       else if (req.type === 'experiment') await experiment(req);
-      else if (req.type === 'concept') await runConcept(req);
+      else if (req.type === 'lesson') await runScene(req);
       else await step(req);
     } catch (e) {
       if (req.type === 'warm') {

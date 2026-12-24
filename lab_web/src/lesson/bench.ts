@@ -6,10 +6,10 @@
  * four more trips runs the model in this page, and the course's own grader decides. Nothing here decides a result.
  */
 import { boundedGunzip } from '../bundle/gzip';
-import { parseGrade } from '../course/grader';
 import type { Grade } from '../course/types';
 import type { Floor } from '../design/search_race';
-import { EXERCISE, LIMIT, WEIGHT } from './content';
+import { walk } from './data';
+import { LIMIT, WEIGHT } from './content';
 import runsUrl from './runs.json?url';
 
 /** One trip at one w: how long its path is, how many squares were checked, and the squares of its path, [row, column]. */
@@ -27,18 +27,13 @@ export interface Packed {
   depot: { width: number; height: number; kinds: string; checked: string; runs: [number, number, number, string][][] };
   octile: { squares: number; cost: number; checked: string };
 }
-/** The way each digit goes, [rows, columns]: clockwise from north. */
-const STEPS = [[-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1]];
 
 export async function unpack({ depot, octile }: Packed): Promise<Runs> {
   const { width, height, runs } = depot, n = (width * height + 7) >> 3;
   const bytes = (text: string, most: number) => boundedGunzip(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), most);
   const [kinds, bits, better] = await Promise.all([bytes(depot.kinds, width * height), bytes(depot.checked, n * runs.length), bytes(octile.checked, 1e6)]);
   for (let i = n; i < bits.length; i++) bits[i] ^= bits[i - n];   // the file has what changed from one w to the next
-  const trip = ([metres, squares, first, steps]: [number, number, number, string]): Trip => {
-    let r = Math.floor(first / width), c = first % width;
-    return { metres, squares, path: [[r, c], ...[...steps].map((d): [number, number] => [r += STEPS[+d][0], c += STEPS[+d][1]])] };
-  };
+  const trip = ([metres, squares, first, steps]: [number, number, number, string]): Trip => ({ metres, squares, path: walk(first, steps, width) });
   return { floor: { width, height, kinds }, steps: runs.map((trips, k) => ({ trips: trips.map(trip), checked: bits.subarray(n * k, n * (k + 1)) })), better: { ...octile, checked: better } };
 }
 
@@ -65,11 +60,6 @@ export function advice(w: number, now: Trip[], plain: Trip[]): string {
   if (total(now) > squares) return w === WEIGHT.min ? 'This is plain A*. Drag w to the right.' : `Still ${percent(total(now) / total(plain))} of the squares. Raise w.`;
   return 'All three trips are within the limits. Does this w also work on trips you can’t see?';
 }
-
-/** One press of the button: the course's own check of a w (coco_lab.course.grade), on these three trips and four more. */
-export const request = (w: number) => ({ op: 'grade', exercise: EXERCISE, answer: { params: { heuristic_weight: w } } });
-/** The model's answer, or an error: a stopped run or anything that is not a grade never becomes a result. */
-export const graded = (text: string): Grade => parseGrade(text, EXERCISE);
 
 /** What the check found: that it passed, or what to change. */
 export function verdict(g: Grade): string {

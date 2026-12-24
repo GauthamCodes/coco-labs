@@ -21,7 +21,7 @@ export const VIEW = { fov: 22, pitch: 0.3, dist: 1.36, lookY: 0.105, need: 1.15 
 
 /** pick_place.py's verified poses (coco_lab/arm.py POSES): shoulder, elbow. */
 export const POSES = { home: [0, 0], lift: [-0.3, 0.2], up: [-1.2, -0.5] } as const;
-const SHOULDER = 'm_link1_Revolute-6', ELBOW = 'm_link2_Revolute-7';
+const SHOULDER = 'm_link1_Revolute-6', ELBOW = 'm_link2_Revolute-7', FINGERS = ['m_link3_Revolute-8', 'm_link3_Revolute-9'] as const;
 /** the dark floor under COCO, among the links that seen() tells apart */
 const SHADE = 254;
 
@@ -175,8 +175,8 @@ export class CocoStage {
     this.compiling = null;
   }
 
-  setPose([shoulder, elbow]: readonly [number, number]) {
-    for (const [name, v] of [[SHOULDER, shoulder], [ELBOW, elbow]] as const) {
+  setPose([shoulder, elbow]: readonly [number, number], fingers?: readonly [number, number]) {
+    for (const [name, v] of [[SHOULDER, shoulder], [ELBOW, elbow], ...(fingers ? [[FINGERS[0], fingers[0]], [FINGERS[1], fingers[1]]] as const : [])] as const) {
       const j = this.joints.get(name);
       if (j) j.q.quaternion.setFromAxisAngle(j.axis, v);
     }

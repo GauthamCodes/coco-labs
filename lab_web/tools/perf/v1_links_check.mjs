@@ -24,6 +24,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { conditions } from './conditions.mjs';
+import { launchOptions } from '../g1/gpu.mjs';
 const CONDITIONS_AT_START = conditions();
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -81,14 +82,20 @@ FORMS.push(['?view=play', { kind:'play' }], ['?view=arena', { kind:'arena' }],
  ['?view=compare', { kind:'compare' }], ['?view=about', { kind:'about' }],
  ['?view=learn&mission=find-a-path', mission('find-a-path')],
  ['?view=compare&tour=find-a-path', mission('find-a-path')]);
-for (const [challenge, data] of Object.entries(levels.challenges)) FORMS.push([`?view=play&c=${challenge}&l=${data.levels[0].id}`, { kind:'play' }]);
+// V9: four of the old puzzles are parts of Learn's chapters now
+const DRIVEN = { 'race-the-ghost': { kind:'driven', activity:'race' }, 'map-the-arena': { kind:'driven', activity:'map' } };
+const PART = { 'next-node': ['astar-vs-dijkstra', 'hand'], 'beat-the-planner': ['why-paths-keep-distance', 'mud'], 'search-the-bays': ['which-bay-first', 'watch'], 'case-file-detective': ['read-a-recording', 'cases'] };
+for (const [challenge, data] of Object.entries(levels.challenges)) FORMS.push([`?view=play&c=${challenge}&l=${data.levels[0].id}`, PART[challenge] ? { kind:'part', lesson: PART[challenge][0], part: PART[challenge][1] } : DRIVEN[challenge]]);
+// and the older games are challenges in Drive's two worlds
+for (const [game, want] of [['fog_scout', 'find'], ['lost_found', 'lost'], ['fetch_rush&seed=1', null], ['fetch_colour&colour=blue', null], ['rush_hour', null]]) FORMS.push([`?view=play&game=${game}`, { kind:'driven', activity: want }]);
+FORMS.push(['?view=play&menu=all', { kind:'play' }], ['?view=play&list=1', { kind:'play' }]);
 for (const challenge of ['map-the-arena','case-file-detective','race-the-ghost']) {
  const level=levels.challenges[challenge].levels[0];
  const query=new URLSearchParams({view:'arena',play:challenge,pl:level.id});
  if(challenge==='race-the-ghost'){query.set('camera','follow');query.set('seed',String(level.seed));query.set('lens','plan');}
  else if(challenge==='map-the-arena'){query.set('lens','map');for(const cfg of level.config)query.append('cfg',cfg);}
  else {query.set('casefile',level.casefile);query.set('lens','localise');}
- FORMS.push(['?'+query.toString(),{kind:challenge==='case-file-detective'?'recording':'arena'}]);
+ FORMS.push(['?'+query.toString(), DRIVEN[challenge] ?? { kind:'part', lesson:PART[challenge][0], part:PART[challenge][1] }]);
 }
 const cases = JSON.parse(readFileSync(new URL('../../public/generated/casefiles/cases.json', import.meta.url)));
 const group = cases.groups.find(group => group.casefiles.some(file => !file.void));
@@ -108,10 +115,11 @@ const ARCHIVE_VIEWS = [
   ['v1/?view=search', 'view-search'], ['v1/?view=move', 'view-move'], ['v1/?view=live', 'view-live'],
 ];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(launchOptions());   // G1_GPU (gpu.mjs); software by default, as in CI
+const only = args.only ? new RegExp(args.only) : null;   // --only REGEX: these forms alone
 const out = { site: SITE, forms: [], archive_views: [], conditions: null };
 let failed = 0;
-for (const [form, want] of FORMS) {
+for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -130,9 +138,19 @@ for (const [form, want] of FORMS) {
     } else if (want.kind === 'play') {
       await page.waitForSelector('[data-testid="play"]', { timeout:60000 });
     } else if (want.kind === 'shared') {
-      await page.waitForSelector('[data-testid="play-reproduced"]', { timeout:120000 });
-      row.reproduced = await page.getByTestId('play-reproduced').textContent();
-      if (!row.reproduced.startsWith('Reproduced exactly')) throw new Error(row.reproduced);
+      if (/[?&]c=(race|map)-/.test(form)) await page.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout:120000 });
+      // somebody's answer in an old puzzle link: the chapter scores it again, and says if it is not what the link claims
+      await page.waitForFunction(() => /^Somebody sent you their answer\. (?!We are)/.test(document.querySelector('[data-testid="sent"]')?.textContent ?? ''), null, { timeout:120000 });
+      row.reproduced = await page.getByTestId('sent').textContent();
+      if (/may have been changed/.test(row.reproduced)) throw new Error(row.reproduced);
+    } else if (want.kind === 'part') {
+      await page.locator(`#${want.part}`).waitFor({ timeout:60000 });
+      const at = new URL(page.url());
+      if (at.searchParams.get('lesson') !== want.lesson || at.hash !== `#${want.part}`) throw new Error(`landed on ${page.url()}`);
+      await page.waitForFunction((part) => { const b = document.getElementById(part).getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }, want.part, { timeout:30000 });
+    } else if (want.kind === 'driven') {
+      await page.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout:120000 });
+      await page.locator(want.activity ? `[data-testid="v6-activity"][data-activity="${want.activity}"]` : '[data-testid="round"]').waitFor({ timeout:60000 });
     } else if (want.kind === 'library') {
       await page.waitForSelector('[data-testid="casefiles"]', { timeout:60000 });
     } else if (want.kind === 'case-group') {
@@ -176,7 +194,7 @@ for (const [form, want] of FORMS) {
   console.log(`${row.ok ? 'ok  ' : 'FAIL'} ${form || '(bare)'} -> ${row.landed}${row.failure ? ' ' + row.failure : ''}${errors.length ? ' errors: ' + errors.join(' | ') : ''}`);
   await page.close();
 }
-for (const [form, pressed] of ARCHIVE_VIEWS) {
+for (const [form, pressed] of only ? [] : ARCHIVE_VIEWS) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

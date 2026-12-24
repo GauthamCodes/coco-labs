@@ -23,6 +23,8 @@
   /* COCO's orange carries dark text (5.8:1); it is never text on the pale page (2.6:1) */
   --orange: #E6731A; --orange-lift: #F0862F; --orange-press: #D2640F;
   --danger: #C8201F;
+  /* plans and drawings (src/design/brush.ts draws with the same): what COCO knows, squares a search has checked and checks now, floor near a wall, floor that is taken, a wall; and the floor under a robot in 3D */
+  --known: #7FA8F5; --checked: #325291; --now: #F2C230; --near: #313C45; --taken: #606F79; --wall: #C6CFD4; --stage: #C9D0D4;
 
   --sans: Barlow, 'Barlow fallback', Arial, sans-serif;
   --sign: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
@@ -128,6 +130,8 @@
 @media (max-width: 820px) {
   .cl-nav, .cl-head-end > .cl-btn { display: none; }
   .cl-head .cl-label { position: static; }
+  /* two kinds on one page: on two lines, so that the menu keeps its place */
+  .cl-head [data-evidence*='+'] { max-width: 124px; line-height: 1.2; text-align: right; white-space: normal; }
   .cl-head .cl-says { top: var(--head); right: var(--edge); left: var(--edge); width: auto; }
   .cl-menu-btn { display: inline-flex; align-items: center; }
   .cl-menu { position: absolute; z-index: 29; top: var(--head); left: 0; right: 0; box-sizing: border-box; padding: 8px var(--edge) 28px; border-bottom: 1px solid var(--quiet); background: var(--page); }

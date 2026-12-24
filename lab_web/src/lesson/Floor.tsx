@@ -5,7 +5,8 @@
  * and the exercise's three trips across the Depot. All of them are drawn the way the race is (search_race.ts).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BLUE, FloorPainter, loadRace, PAPER, RACE_COLOURS, type Crop, type Floor, type Pen, type Race } from '../design/search_race';
+import { DARK, PAPER } from '../design/brush';
+import { BLUE, FloorPainter, loadRace, type Crop, type Floor, type Pen, type Race } from '../design/search_race';
 import { loadRuns, type Runs } from './bench';
 import { BETTER, RACE, SQUARES } from './content';
 
@@ -15,7 +16,7 @@ function Plan({ floor, crop, columns, page, paint, mark, says }: { floor: Floor 
   useEffect(() => {
     const c = canvas.current;
     if (!floor || !c) return;
-    if (painter.current?.floor !== floor) painter.current = new FloorPainter(c, floor, page ? PAPER : RACE_COLOURS);
+    if (painter.current?.floor !== floor) painter.current = new FloorPainter(c, floor, page ? PAPER : DARK);
     const p = painter.current;
     paint?.(p);
     const draw = () => { const pen = p.draw(crop); if (pen) mark(pen); };
@@ -45,9 +46,9 @@ const WHY: Crop = { top: 48, left: 92, rows: 196 }, WHY_COLUMNS = 112;
 export function WhyFigure() {
   const [race, again] = useLoaded(loadRace);
   const draw = useMemo(() => race && {
-    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { if (turn) p.paint(i, RACE_COLOURS.checked); }); },
+    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { if (turn) p.paint(i, DARK.checked); }); },
     mark: (pen: Pen) => {
-      pen.line(race.astar.path, [[3, RACE_COLOURS.path]]);
+      pen.line(race.astar.path, [[3, DARK.path]]);
       for (const { at } of SQUARES) {
         pen.line([at, GOAL], [[2, PAPER.ink]], [6, 5]);
         pen.line([[at[0], WHY.left - 1], at], [[1, PAPER.ink]]);   // from its numbers in the margin
@@ -76,7 +77,7 @@ const PALE = [168, 187, 226] as const;
 export function NextFigure() {
   const [race] = useLoaded(loadRace), [runs] = useLoaded(loadRuns);
   const draw = useMemo(() => race && runs && {
-    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { const still = runs.better.checked[i >> 3] & (128 >> (i & 7)); if (turn || still) p.paint(i, still ? RACE_COLOURS.checked : PALE); }); },
+    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { const still = runs.better.checked[i >> 3] & (128 >> (i & 7)); if (turn || still) p.paint(i, still ? DARK.checked : PALE); }); },
     mark: ends,
   }, [race, runs]);
   if (race === null || runs === null) return null;   // the text says it all without it
@@ -99,12 +100,12 @@ export function DepotMap({ runs, step }: { runs: Runs | undefined; step: number 
       const before = shown.current;
       at.checked.forEach((now, i) => {
         const was = before?.[i] ?? 0;
-        if (now !== was) for (let k = 0; k < 8; k++) if ((now ^ was) & (128 >> k)) p.paint(8 * i + k, now & (128 >> k) ? RACE_COLOURS.checked : null);
+        if (now !== was) for (let k = 0; k < 8; k++) if ((now ^ was) & (128 >> k)) p.paint(8 * i + k, now & (128 >> k) ? DARK.checked : null);
       });
       shown.current = at.checked;
     },
     mark: (pen: Pen) => {
-      for (const { path } of at.trips) pen.line(path, [[5, BLUE], [2.5, RACE_COLOURS.path]]);
+      for (const { path } of at.trips) pen.line(path, [[5, BLUE], [2.5, DARK.path]]);
       at.trips.forEach(({ path }, i) => { const s = path[0]; pen.ring(path[path.length - 1]); pen.coco(s, 15); pen.word(String(i + 1), s, 'center', { by: NUMBER[i] }); pen.word(String(i + 1), path[path.length - 1], 'center', { by: AT_GOAL[i] }); });
     } }, [at]);
   return <Plan floor={runs?.floor} crop={DEPOT} columns={DEPOT_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}

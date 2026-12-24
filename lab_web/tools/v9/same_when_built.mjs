@@ -12,16 +12,17 @@
  */
 import { chromium } from 'playwright';
 import { PAGES, SIZES } from './look.mjs';
+import { CHAPTERS } from '../../src/lesson/chapters.ts';
 
 const args = process.argv.slice(2), at = args.indexOf('--pages'), only = at < 0 ? null : args.splice(at, 2)[1];
-const [dev, built] = args, names = (only ?? 'home,drive,lesson,research,answer,fleetanswer,experiments,studio,editor,fleet,leaderboard,sets,gap,datasets,build,ros2').split(',');
+const [dev, built] = args, names = only?.split(',') ?? ['home', 'drive', 'learn', ...CHAPTERS.map((c) => c.id), 'write', 'writecases', 'glossary', 'progress', 'teacher', 'research', 'answer', 'fleetanswer', 'experiments', 'studio', 'editor', 'fleettool', 'leaderboard', 'sets', 'gap', 'datasets', 'build', 'ros2'];
 const PROPS = ['fontSize', 'fontWeight', 'fontFamily', 'lineHeight', 'color', 'backgroundColor', 'display', 'margin', 'padding', 'maxWidth', 'minHeight', 'borderTopWidth', 'borderRadius'];
 const browser = await chromium.launch();
 
 const read = async (site, name, size) => {
   const context = await browser.newContext({ ...SIZES[size], reducedMotion: 'reduce' }), page = await context.newPage(), { q, ready } = PAGES[name];
   try {
-    await page.goto(site + q);
+    await page.goto(site + q + (CHAPTERS.some((c) => c.id === name) ? '#' + CHAPTERS.find((c) => c.id === name).parts[1].id : ''));   // a link to a part opens the whole chapter
     if (ready) await page.waitForSelector(ready, { timeout: 60000 });
     await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(2500);
     return await page.evaluate((props) => [...document.querySelectorAll('header *, main, main *, footer *')].filter((e) => e.checkVisibility() && !e.closest('.cm-editor, svg')).map((e) => {

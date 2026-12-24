@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'react';
 import { warmModel } from '../arena/worker_pool';
 import { reducedMotion } from '../prefs';
 import { SearchRace } from '../design/SearchRace';
-import { V9_LESSON } from '../design/scope';
 import { Coco } from './Coco';
 import { TakeApart } from './TakeApart';
 import { savesData, useSeen } from './useSeen';
@@ -85,7 +84,7 @@ export function Home() {
         <p>COCO needs a way from start to goal that stays clear of the walls. A* and Dijkstra are two ways to look for one, both recorded here in the Gazebo simulator. Blue is the part of the floor each has checked.</p>
       </div>
       <SearchRace />
-      <a className="cl-link" href={`${BASE}?view=learn&lesson=${V9_LESSON}`} data-testid="home-learn">Which one finds the better path?</a>
+      <a className="cl-link" href={`${BASE}?view=learn&lesson=astar-vs-dijkstra`} data-testid="home-learn">Which one finds the better path?</a>
     </section>
 
     <section className="home-build" aria-labelledby="home-build-title">

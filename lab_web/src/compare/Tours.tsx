@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useState } from 'react';
 import stories from '../../tours/stories.json';
-import { LearnApp, evidenceHref } from '../learn/LearnApp';
+import { evidenceHref } from '../learn/evidence';
+import { LearnApp } from '../learn/LearnApp';
 import { lessonPreset } from './presets';
 export interface TourPreset { id: string; family: 'global' | 'control' | 'localise'; names: string[]; radius?: number; lens?: string }
 export function Tours({ onPreset }: { onPreset: (preset: TourPreset) => void }) {

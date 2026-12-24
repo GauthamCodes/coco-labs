@@ -10,7 +10,7 @@
  * for an update and expects "New version ready" without a reload. Then, in a fresh context:
  * Home; Drive (one tap on the Depot, then W moves COCO); Play (a Fetch Rush round starts and COCO
  * moves under AUTO); Compare (the workspace is ready); Workbench (a small experiment runs to a digest);
- * the Studio (the A* starter runs); the Leaderboard (boards render); Learn, and its first lesson.
+ * the Studio (the A* starter runs); the Leaderboard (boards render); Learn, and a chapter whose model runs.
  * Every step's result, page errors and screenshots go to OUT_DIR (smoke.json). Exit 1 on any failure.
  */
 import { chromium } from 'playwright';
@@ -133,14 +133,16 @@ try {
   const lbText = lb ? await p.locator('[data-testid="leaderboard"]').innerText() : '';
   step('Leaderboard: the boards render', lb, { theta_listed: /Theta/.test(lbText) });
   await shot(p, join(out, 'leaderboard.png'), { fullPage: true });
-  // 8. Learn, and V9's lesson
+  // 8. Learn: the contents, and the first chapter with its model running
   await p.goto(`${site}?view=learn`);
-  const learn = await p.locator('[data-testid="course-modules"]').waitFor({ timeout: 120000 }).then(() => true, () => false);   // R4: the course
+  const learn = await p.getByRole('link', { name: 'Start with chapter 1' }).waitFor({ timeout: 120000 }).then(() => true, () => false);
   step('Learn renders', learn);
   await shot(p, join(out, 'learn.png'));
-  await p.goto(`${site}?view=learn&lesson=astar-vs-dijkstra`);
-  const lesson = await p.getByTestId('lesson-step').first().waitFor({ timeout: 120000 }).then(() => true, () => false);
-  step('The A* against Dijkstra lesson renders', lesson);
+  await p.goto(`${site}?view=learn&lesson=two-wheels#watch`);
+  const drives = await p.locator('#watch [data-model][data-ready]').waitFor({ timeout: 120000 }).then(() => true, () => false);
+  await p.getByTestId('slider-right').press('Home');
+  const turns = drives && await p.locator('#watch').getByText(/COCO turns right/).waitFor({ timeout: 30000 }).then(() => true, () => false);
+  step('Chapter 1: the model drives in the page, and its words follow the sliders', turns);
   await shot(p, join(out, 'lesson.png'));
   report.page_errors = report.errors.length;
   step('no page errors', report.errors.length === 0, { n: report.errors.length });

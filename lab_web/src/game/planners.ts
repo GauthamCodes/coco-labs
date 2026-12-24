@@ -19,11 +19,11 @@ export const PLANNER_LABEL: Record<PlayPlanner, string> = {
 };
 
 export const PLANNER_WHAT: Record<PlayPlanner, string> = {
-  astar: 'Shortest path, guided by the distance still to go (octile).',
-  dijkstra: 'Shortest path, searching evenly in every direction: no guess about the goal.',
-  greedy: 'Heads straight for the goal by the distance still to go: fast to compute, routes can be longer.',
-  weighted_astar: 'A* that trusts its guess twice as much: faster to compute, routes at most twice as long.',
-  bfs: 'Counts steps, not metres: diagonal and straight moves cost the same.',
+  astar: 'Finds the cheapest way, and looks at fewer squares, because it guesses how far each one still is from the goal.',
+  dijkstra: 'Finds a way that costs the same as A* does, but looks in every direction.',
+  greedy: 'Heads straight for the goal. It finds a way quickly, and that way can be longer.',
+  weighted_astar: 'A* that trusts its guess twice as much. It looks at fewer squares, and its way costs at most twice as much.',
+  bfs: 'Counts steps, not metres. A diagonal step is longer than a straight one, but it does not know that.',
 };
 
 export const isPlayPlanner = (v: unknown): v is PlayPlanner => typeof v === 'string' && (PLAY_PLANNERS as readonly string[]).includes(v);

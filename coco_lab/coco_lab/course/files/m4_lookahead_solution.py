@@ -1,10 +1,5 @@
 """
-Builder exercise: choose the pure-pursuit lookahead. (Reference solution.)
-
-Pure pursuit chases a point one LOOKAHEAD further along the path. Too long and it cuts the
-corners: the arc it drives starts across the inside of the bend, into the wall. Too short
-and it creeps along every wiggle of the path. Pick a value (metres) that reaches every goal
-on the corner routes with no contact and without the body crossing into a wall.
+Pure pursuit: aim at a point on the path, LOOKAHEAD metres ahead, and drive the curve to it.
 """
 import math
 

@@ -20,15 +20,15 @@ export function Sensors({ on, keys, onPress }: { on: boolean; keys: boolean; onP
   return <button type="button" className="dr-sensors" data-testid="dr-sensors" aria-pressed={on} onClick={onPress}><i aria-hidden="true" />Sensors{keys && <>{' '}<kbd>V</kbd></>}</button>;
 }
 
-export function Corner({ evidence, keys, onPause, children }: { evidence: Evidence; keys: boolean; onPause(): void; children?: ReactNode }) {
+export function Corner({ evidence, keys, onPause, children }: { evidence: Evidence | readonly Evidence[]; keys: boolean; onPause(): void; children?: ReactNode }) {
   return <div className="dr-corner">
     <EvidenceLabel evidence={evidence}>{children}</EvidenceLabel>
     <button type="button" className="dr-pause" data-testid="g1-pause" onClick={onPause}><i aria-hidden="true" /><span className="cl-sr">Pause </span>{keys && <kbd>Esc</kbd>}</button>
   </div>;
 }
 
-export function ActionButton({ a, keys, onPress }: { a: Action; keys: boolean; onPress(): void }) {
-  const now = a.can && a.kind !== 'set';   // orange only when COCO can do something here and now
+export function ActionButton({ a, keys, quiet, onPress }: { a: Action; keys: boolean; /** a page is open over the world, and has the main action */ quiet: boolean; onPress(): void }) {
+  const now = a.can && a.kind !== 'set' && !quiet;   // orange only when COCO can do something here and now
   return <button type="button" className="dr-act" data-now={now || undefined} data-kind={a.kind} data-testid="hud-primary" aria-disabled={!a.can} onClick={onPress}>
     <span>{a.label}</span>
     {a.why && <>{' '}<small>{a.why}</small></>}

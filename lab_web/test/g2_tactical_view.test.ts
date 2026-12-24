@@ -4,7 +4,7 @@
 // off-screen and the whole screen looked black): zoom out stops where the whole level fits, the
 // centre stays on the level, and a tap off the level sends no goal.
 import { describe, expect, it } from 'vitest';
-import { clampView, fitMpp, levelBounds, MIN_MPP, onLevel } from '../src/game/hud/Maps';
+import { clampView, fitMpp, levelBounds, MIN_MPP, onLevel } from '../src/drive/view';
 import type { World } from '../src/arena/protocol';
 
 const depot = { width: 480, height: 320, resolution: 0.1, origin: [0, 0] } as unknown as World;

@@ -21,9 +21,8 @@ const page = await ctx.newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 const rec = { browser: which, steps: {}, page_errors: errors };
 try {
-  await page.goto(`${site}?view=learn`);
-  await page.getByTestId('learn-fidelity').waitFor({ timeout: 60000 });
-  const href = await page.getByTestId('learn-fidelity-experiment').getAttribute('href');
+  await page.goto(`${site}?view=learn&lesson=what-controllers-optimise#ros2`);
+  const href = await page.getByTestId('in-research').getAttribute('href', { timeout: 60000 });
   rec.steps.learn = { note: true, link: !!href };
   await page.goto(new URL(href, site).toString());
   await page.getByTestId('wb-fidelity').waitFor({ timeout: 120000 });

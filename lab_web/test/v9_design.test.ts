@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RACE_COLOURS } from '../src/design/search_race';
+import { DARK } from '../src/design/brush';
 import { LicencesPage } from '../src/shell/TrustPages';
 import { contrast, deltaE, simulate } from '../src/ui/colour_checks';
 import { TOKEN_CSS } from '../src/ui/tokens';
@@ -96,7 +96,7 @@ describe('V9 design: what DESIGN.md promises is what design.css does', () => {
   });
 
   it('the colours of a replayed search stay apart for people who are colour-blind', () => {
-    const { free, blocked, checked, now, path } = RACE_COLOURS, shown = [hexOf(free), hexOf(blocked), hexOf(checked), hexOf(now), path];
+    const { free, blocked, checked, now, path } = DARK, shown = [hexOf(free), hexOf(blocked), hexOf(checked), hexOf(now), path];
     for (const kind of ['deuteranopia', 'protanopia'] as const) shown.forEach((a, i) => shown.slice(i + 1).forEach((b) => {
       expect(deltaE(simulate(a, kind), simulate(b, kind)), `${a} and ${b}, ${kind}`).toBeGreaterThanOrEqual(10);   // the old pages' bar (night_shift.test.ts)
     }));
@@ -119,8 +119,8 @@ describe('V9 design: the typefaces', () => {
 });
 
 describe('V9 design: no page has a font, size, colour or corner of its own', () => {
-  /** Data, not decoration: the floor, the squares checked, being checked, near a wall and too tight. v9_search_race.test.ts holds them to what the replay draws. */
-  const DATA: Record<string, string[]> = { 'src/design/search_race.css': ['#1c2329', '#325291', '#f2c230', '#313c45', '#606f79', '#c6cfd4'] };
+  /** Data, not decoration: the dark floor of a map. v9_search_race.test.ts holds the replay's other colours, which are design.css's, to what it draws. */
+  const DATA: Record<string, string[]> = { 'src/design/search_race.css': ['#1c2329'] };
 
   it.each(files('.css'))('%s', (file) => { expect(strangers(read(file), DATA[file])).toEqual([]); });
 

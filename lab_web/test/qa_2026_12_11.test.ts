@@ -22,18 +22,9 @@ describe('Live page badges follow the connection', () => {
   });
 
   it('no page rule is named .live, which the LIVE evidence badge (class "evidence-badge live") would match', () => {
-    for (const css of ['src/ui/style.css', 'src/shell/shell.css', 'src/course/course.css']) {
+    for (const css of ['src/ui/style.css', 'src/shell/shell.css']) {
       expect(src(css)).not.toMatch(/(^|[\s,}])\.live\s*[{,]/m);
     }
     expect(src('src/ui/LiveView.tsx')).not.toMatch(/className="live"/);
-  });
-});
-
-describe("Learn's Observe step runs its experiment in the lesson", () => {
-  it('an experiment Observe step renders the inline run, with the Workbench link kept as secondary', () => {
-    const course = src('src/course/CourseApp.tsx');
-    expect(course).toMatch(/\{spec && <ObserveRun spec=\{spec\} \/>\}/);
-    expect(course).toMatch(/new ExperimentPool\(/);
-    expect(course).toMatch(/data-testid="observe-run-table"/);
   });
 });
