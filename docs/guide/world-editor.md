@@ -1,17 +1,17 @@
-# The world editor
+# Drawing a world
 
-**Workbench → World editor.** Draw a level on a 0.5 m grid: walls, boxes, the start and goals. Undo and redo
-freely.
+**Research → Draw a world.** Put walls, racks, boxes, a start and goals on a floor, on a grid of half a metre. **Undo** takes back anything.
 
-- **Check** (live, MODEL): the level is valid, COCO fits at its start, and each goal is reachable (with its path
-  length).
-- **Play it**: the level opens in Play as any other world.
-- **Share**: a level link carries the whole level.
-- **Download as ROS 2 package**: a `coco_level_<id>` package with the Gazebo world, the Nav2 map and parameters,
-  and `run_goals`, which sends your goals to Nav2 and writes a results file. Its README gives two ways to run it:
-  inside the `coco-ros2` image (nothing else to install) or on your own ROS 2 Jazzy.
+The page checks the floor while you draw: that COCO fits where it starts, and that it can get to every goal.
 
-![The world editor](img/world-editor.png)
+![A world, half drawn](img/world.jpg)
 
-To drive your level with your own planner, export it from the Algorithm Studio, put the two packages side by side,
-and launch the level with `user_package:=coco_user_<name>` (the package READMEs show the command).
+Then:
+
+- **Drive in it**: your world opens like the two that are built in.
+- **Compare A\* and Dijkstra on it**: the same experiment as on our floors, on yours.
+- **Copy a link to it**: the link holds the whole world.
+- **Download it for ROS 2**: a package `coco_level_<id>` with the Gazebo world, the Nav2 map and settings, and `run_goals`, which sends COCO to your goals and writes
+  down how it went. Its README says how to run it in the `coco-ros2` image, or on your own ROS 2 Jazzy.
+
+To drive it with your own planner, get that [as a ROS 2 package](algorithm-api.md) too, put the two next to each other and start the world with `user_package:=coco_user_<name>`.

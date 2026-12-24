@@ -1,38 +1,34 @@
-# Experiments, links and exports
+# Experiments that others can repeat
 
-An **experiment** is a spec: a world, a family (global planning, local control, localisation, full task or
-multi-robot), algorithms with parameters, scenarios (a benchmark suite, a seeded sample, hand-placed pairs) and
-limits. Every run is a pure function of the spec and its index, so the same spec gives the same counts in every
-browser and natively.
+An experiment is a short description: which world, which methods with which settings, which routes. Every run follows from it, so the same description gives
+the same numbers in every browser, and outside a browser too.
 
-## Run
+## Set it up and run it
 
-Build it in **Workbench → Experiments** and press **Run**. Optional: a parameter sweep (one parameter: a line with
-its IQR band; two: a heatmap), and for control and localisation the **fidelity knobs** (LiDAR dropout, measured
-odometry presets, command latency, acceleration limits). When a knob is on, every result says so.
+**Research → Set up an experiment.** Start from one of the eight questions, or choose the kind, the methods and the routes yourself. You can also let one
+setting take several values: then the answer is a line, or with two settings a coloured grid.
 
-## Link
+For driving and for knowing the place you can make the model less perfect: a laser that misses, wheels that slip as we measured it, commands that come late.
+When that is on, every result says so.
 
-**Copy link** puts the whole spec in the URL. Opening it runs the experiment again and compares the digest (a hash
-over every run's status, chain and counts): *Reproduced exactly*, or which runs differ. **Verify** re-runs a random
-10 % of a finished experiment and checks them.
+## Share it
 
-## Export
+**Copy link** puts the whole description into the address. Whoever opens it runs the experiment and reads whether every number is the same, or which runs
+differ. **Run a random 10% again** checks a finished one on the spot.
 
-**Export results (zip)**: `spec.json`, `runs.jsonl`, `results.csv`, `summary.json` and `manifest.json` (with
-checksums). The same export comes from the command line:
+## Take it with you
+
+**Download the results** gives a zip file: the description (`spec.json`), every run (`runs.jsonl`, `results.csv`), the summary (`summary.json`) and the
+checksums (`manifest.json`). The command line makes and checks the same files:
 
 ```bash
 python -m coco_lab.experiments run spec.json --out results/
 python -m coco_lab.experiments verify results/
 ```
 
-## The notebook
+A notebook on **Datasets** loads such a download, checks it, computes the summary again from the runs and draws the main figures.
 
-**Workbench → Datasets** links a Jupyter notebook that loads an export, checks its checksums, recomputes the
-summary from `results.csv` and compares it with `summary.json`, then draws the main figures.
+## Look at one run
 
-## Open a run
-
-Each row of the results opens that very run in Compare (or, for a fleet, in the Fleet view): the replay is the
-experiment's own run, so its numbers are the table's.
+**Replay**, at the end of a run's row, shows that very run in Compare, or with a fleet in A fleet of COCOs. It is not a similar one: its numbers are the
+table's.
