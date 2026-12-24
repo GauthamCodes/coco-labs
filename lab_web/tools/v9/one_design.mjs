@@ -56,20 +56,25 @@ export function strangers(d) {
   return [...found].map(([k, n]) => (n > 1 ? `${k} (${n} times)` : k));
 }
 
-/** The sliders nobody can see: the names of those whose handle does not stand out 3 to 1 (WCAG 1.4.11). `reader` is an empty page that opens the pictures. */
+/** The sliders nobody can see: the names of those without a handle that stands out 3 to 1 (WCAG 1.4.11). It is looked for along the whole line, because
+ *  the handle of something that runs moves while the picture is taken. `reader` is an empty page that opens the pictures. */
 export async function unseen(p, reader) {
   const names = [];
   for (const slider of await p.locator('input[type=range]:enabled:visible').elementHandles()) {   // the elements themselves: one more can appear meanwhile
-    const { part, width, name } = await slider.evaluate((e) => ({ part: (e.value - e.min) / ((e.max - e.min) || 1), width: e.getBoundingClientRect().width, name: e.getAttribute('aria-label') ?? e.closest('label, .dial, div')?.innerText.split('\n')[0] ?? '' }));
-    const png = (await slider.screenshot({ timeout: 10000, animations: 'disabled' })).toString('base64');
-    const seen = await reader.evaluate(async ({ png, part, width }) => {
+    const { width, name } = await slider.evaluate((e) => ({ width: e.getBoundingClientRect().width, name: e.getAttribute('aria-label') ?? e.closest('label, .dial, div')?.innerText.split('\n')[0] ?? '' }));
+    const png = (await slider.screenshot({ timeout: 60000, animations: 'disabled' })).toString('base64');
+    const seen = await reader.evaluate(async ({ png, width }) => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob()), c = new OffscreenCanvas(picture.width, picture.height).getContext('2d'); c.drawImage(picture, 0, 0);
-      const k = picture.width / width, light = ([r, g, b]) => { const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-      const behind = light(c.getImageData(Math.round(picture.width / 2), 1, 1, 1).data), x = 8 + part * (width - 16), box = c.getImageData(Math.round((x - 6) * k), Math.round(picture.height / 2 - 10 * k), Math.round(12 * k), Math.round(20 * k)).data;
-      let out = 0; for (let i = 0; i < box.length; i += 4) { const l = light(box.subarray(i, i + 3)); if ((Math.max(l, behind) + 0.05) / (Math.min(l, behind) + 0.05) >= 3) out++; }
-      return out / (box.length / 4);
-    }, { png, part, width });
-    if (seen < 0.8) names.push(name.trim());
+      const k = picture.width / width, light = (r, g, b) => { const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const behind = light(...c.getImageData(Math.round(picture.width / 2), 1, 1, 1).data), h = Math.round(20 * k), band = c.getImageData(0, Math.round(picture.height / 2 - h / 2), picture.width, h).data;
+      let run = 0;   // columns next to each other that are the handle's: 20 px high, where the line has 4
+      for (let x = 0; x < picture.width; x++) {
+        let out = 0; for (let y = 0; y < h; y++) { const at = (y * picture.width + x) * 4, l = light(band[at], band[at + 1], band[at + 2]); if ((Math.max(l, behind) + 0.05) / (Math.min(l, behind) + 0.05) >= 3) out++; }
+        run = out >= 0.8 * h ? run + 1 : 0; if (run >= 10 * k) return true;
+      }
+      return false;
+    }, { png, width });
+    if (!seen) names.push(name.trim());
   }
   return names;
 }
