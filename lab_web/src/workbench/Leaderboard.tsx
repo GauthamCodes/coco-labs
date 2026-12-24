@@ -9,7 +9,7 @@
 import { Fragment, useState } from 'react';
 import { REPO_BLOB_URL } from '../../site.config';
 import { inWords } from '../design/EvidenceLabel';
-import { useNarrow } from '../design/useNarrow';
+import { useNarrow } from '../design/useMedia';
 import { fmt } from './charts';
 import { KIND, SETS, SetPages, setName, useChoice, useJson, type Choices } from './sets';
 import type { Family } from './spec';

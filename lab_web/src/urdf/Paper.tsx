@@ -1,0 +1,80 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/** V9: what stands on paper beside the robot, besides the file itself: what was changed, a copy for Gazebo, and what is wrong with the file. */
+import { useMemo, type JSX } from 'react';
+import { saveBytes } from '../workbench/exports';
+import { lineDiff } from './edit';
+import type { Checked, Robot } from './model';
+import { sanitizeForGazebo, type Removed } from './sanitize';
+import { many } from './words';
+
+const BASE = import.meta.env.BASE_URL;
+
+export function Changes({ before, now }: { before: string; now: string }) {
+  const lines = useMemo(() => lineDiff(before, now), [before, now]);
+  if (before === now) return <div className="ur-pane" role="tabpanel" aria-label="Your changes" data-testid="urdf-diff"><p>Nothing yet. Every line that you change shows here, beside the one it replaced.</p></div>;
+  const near = new Set<number>(), out: JSX.Element[] = [];
+  lines.forEach((l, i) => { if (l.op !== ' ') for (let k = i - 1; k <= i + 1; k++) near.add(k); });
+  // the lines keep their steps in, less what they all share
+  const steps = (t: string) => t.length - t.trimStart().length, shared = Math.min(...lines.filter((l) => l.op !== ' ' && l.text.trim()).map((l) => steps(l.text)));
+  let gap = false;
+  lines.forEach((l, i) => {
+    if (!near.has(i)) { if (!gap && out.length) out.push(<li key={`g${i}`} className="ur-gap" aria-hidden="true">⋯</li>); gap = true; return; }
+    gap = false;
+    const line = l.text.trimStart(), style = { paddingLeft: `${Math.min(12, Math.max(0, steps(l.text) - shared))}ch` };
+    out.push(<li key={i} data-op={l.op === '+' ? 'new' : l.op === '-' ? 'old' : undefined}><span>{l.op === '-' ? l.a : l.b}</span><span>{l.op === '-' ? '−' : l.op}</span>{l.op === '-' ? <del style={style}>{line}</del> : l.op === '+' ? <ins style={style}>{line}</ins> : <span style={style}>{line}</span>}</li>);
+  });
+  const count = (op: string) => lines.filter((l) => l.op === op).length, news = count('+'), olds = count('-');
+  return <div className="ur-pane" role="tabpanel" aria-label="Your changes" tabIndex={0} data-testid="urdf-diff">
+    <p>{news && olds ? `${many(news, 'new line')} (+) in place of ${many(olds, 'old one')} (−).` : news ? `${many(news, 'new line')} (+).` : `${many(olds, 'line')} taken out (−).`}</p>
+    <ul className="ur-changes">{out}</ul>
+  </div>;
+}
+
+const KINDS: [RegExp, (n: number) => string][] = [
+  [/^mesh /, (n) => many(n, 'mesh', 'meshes')], [/^<sensor/, (n) => many(n, 'sensor')], [/^<plugin/, (n) => many(n, 'plugin')], [/^<ros2_control/, () => 'the motor drivers'], [/^<texture/, (n) => many(n, 'picture')], [/./, (n) => many(n, 'other setting')],
+];
+/** "3 sensors, 6 plugins and the motor drivers" */
+function kindsOf(removed: Removed[]): string {
+  const count = new Map<number, number>();
+  for (const x of removed) { const k = KINDS.findIndex(([is]) => is.test(x.what)); count.set(k, (count.get(k) ?? 0) + 1); }
+  const said = KINDS.flatMap(([, say], k) => (count.has(k) ? [say(count.get(k)!)] : []));
+  return said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
+}
+
+export function ForGazebo({ robot, text, errors, missing, coco }: { robot: Robot | null; text: string; errors: number; missing: string[]; coco: boolean }) {
+  const copy = useMemo(() => {
+    if (!robot || errors) return null;
+    const have = new Set(robot.files.filter((f) => f.kind === 'mesh' && !missing.includes(f.path)).map((f) => f.path));
+    try { return sanitizeForGazebo(text, have); } catch (e) { return (e as Error).message; }
+  }, [robot, text, errors, missing]);
+  const file = `${robot?.name || 'robot'}.gazebo.urdf`;
+  return <div className="ur-pane" role="tabpanel" aria-label="For Gazebo" data-testid="urdf-gazebo">
+    {errors > 0 ? <p>First put right what is wrong in the file.</p> : typeof copy === 'string' ? <p className="tl-wrong" role="alert">{copy}</p> : copy && robot && <>
+      <p>The Gazebo simulator reads the same file. This copy brings no programs of its own{copy.removed.length ? `: it leaves out ${kindsOf(copy.removed)}` : ', so nothing had to be left out'}.</p>
+      <button type="button" className="cl-btn cl-btn--line" onClick={() => saveBytes(file, new TextEncoder().encode(copy.text), 'application/xml')} data-testid="urdf-download-gazebo">Download the copy</button>
+      <p>With ROS 2 and Gazebo on your own computer, this puts it into the simulator:</p>
+      <pre><code>ros2 run ros_gz_sim create -file {file}</code></pre>
+      {coco && <p>COCO itself comes ready for Gazebo, with nothing to install: <a href={`${BASE}?view=ros2`}>run real ROS 2</a>.</p>}
+      {copy.removed.length > 0 && <details className="rs-fold"><summary>What is left out, and why</summary><ul className="ur-out">
+        {copy.removed.map((x, i) => <li key={i}><code>{x.what}</code> Line {x.line}: {x.why}.</li>)}
+        {robot.plugins.filter((p) => copy.kept.includes(p.filename)).map((p, i) => <li key={`k${i}`}><code>{`<plugin ${p.filename}>`}</code> Line {p.line} stays: {p.why}.</li>)}
+      </ul></details>}
+    </>}
+  </div>;
+}
+
+/** What is wrong with the file, or that nothing is. */
+export function Findings({ found, missing, left, onLine }: { found: Checked['findings']; missing: string[]; left: string[]; onLine: (line: number) => void }) {
+  const wrong = found.filter((f) => f.level === 'error'), odd = found.filter((f) => f.level === 'warning');
+  const item = (f: Checked['findings'][number], i: number) => <li key={i} data-level={f.level}><button type="button" className="tl-plain" onClick={() => onLine(f.line)}>Line {f.line}</button>: {f.message}</li>;
+  // where the file says they are, when that is one folder
+  const folders = new Set(missing.map((m) => (m.startsWith('package://') ? m.slice(10).split('/').slice(0, -1).join('/') : ''))), folder = folders.size === 1 ? [...folders][0] : '';
+  const some = <T,>(list: T[], show: (t: T) => JSX.Element | string) => <>{list.slice(0, 5).map((x, i) => <span key={i}>{i > 0 && ', '}{show(x)}</span>)}{list.length > 5 && ` and ${list.length - 5} more`}</>;
+  return <div className="ur-found" data-testid="urdf-findings">
+    {!wrong.length && !odd.length && !missing.length && <p>No mistakes found.</p>}
+    {wrong.length + odd.length > 0 && <ul>{[...wrong, ...odd].map(item)}</ul>}
+    {missing.length > 0 && <p data-testid="urdf-missing">{missing.length === 1 ? 'A shape is not drawn, because its file is not here' : `${missing.length} shapes are not drawn, because their files are not here`}: {some(missing, (m) => <code title={m}>{m.split('/').pop()}</code>)}. {folder ? <>Load a .zip that has {missing.length === 1 ? 'it' : 'them'} in <code>{folder}</code>.</> : 'Load them in one .zip with the robot’s file.'}</p>}
+    {left.length > 0 && <p>Not read: {some(left, (s) => s)}.</p>}
+  </div>;
+}

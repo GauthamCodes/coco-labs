@@ -19,7 +19,7 @@ import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
 const [site, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
 const ALL = {
-  title: { query: '', ready: '[data-testid="title"] canvas[data-scene-ready="true"], [data-g1="title"][data-ready="true"]' },
+  title: { query: '', ready: '[data-testid="title"] canvas[data-scene-ready="true"], [data-testid="title"][data-ready="true"], [data-g1="title"][data-ready="true"]' },
   play: { query: opt('--play', '?view=play'), click: opt('--play-click', null), ready: 'canvas[data-scene-ready="true"], [data-g1="play"][data-ready="true"]', settle: 4000 },
   compare: { query: opt('--compare', '?view=compare'), ready: '[data-testid="compare-workspace"][data-ready="true"]' },
   recordings: { query: '?view=research', ready: '.recording-card' },

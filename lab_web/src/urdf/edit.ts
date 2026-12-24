@@ -75,15 +75,16 @@ export function lineDiff(before: string, after: string): DiffLine[] {
 const b64url = (u: Uint8Array) => { let s = ''; for (let k = 0; k < u.length; k += 0x8000) s += String.fromCharCode(...u.subarray(k, k + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 export const SHARE_MAX_INFLATED = 2_000_000;
+export class ShareError extends Error {}
 
 /** The URDF in a link fragment (#urdf=1.<deflate, base64url>): it stays in the link, never sent to a server. */
 export function encodeShare(text: string): string { return `1.${b64url(deflateSync(strToU8(text), { level: 9 }))}`; }
 export function decodeShare(token: string): string {
-  if (!token.startsWith('1.')) throw new Error('this link was made by a newer Studio (unknown format)');
+  if (!token.startsWith('1.')) throw new ShareError('it was made by a newer Studio');
   const raw = unb64url(token.slice(2));
-  if (raw.length > SHARE_MAX_INFLATED) throw new Error('the link is too long');
+  if (raw.length > SHARE_MAX_INFLATED) throw new ShareError('it is too long');
   const out = inflateSync(raw, { out: undefined });
-  if (out.length > SHARE_MAX_INFLATED) throw new Error('the link inflates past 2 MB');
+  if (out.length > SHARE_MAX_INFLATED) throw new ShareError('it holds more than 2 MB');
   return strFromU8(out);
 }
 
@@ -112,6 +113,12 @@ function apply(text: string, edits: Edit[]): string {
   for (const e of [...edits].sort((x, y) => y.at - x.at)) out = out.slice(0, e.at) + e.text + out.slice(e.end);
   return out;
 }
+/** Put lines before the element at `at`, one step further in than its line, or in place when that line holds more. */
+function before(text: string, at: number, lines: string[]): Edit {
+  const bol = text.lastIndexOf('\n', at - 1) + 1, lead = text.slice(bol, at);
+  return /^[ \t]*$/.test(lead) ? { at: bol, end: bol, text: lines.map((l) => `${lead}  ${l}\n`).join('') } : { at, end: at, text: `\n${lines.join('\n')}\n` };
+}
+const ORANGE = '<color rgba="0.9 0.45 0.1 1"/>';
 const fmt = (v: number) => String(+v.toPrecision(6));
 const v3 = (s: string | undefined) => (s ?? '0 0 0').trim().split(/\s+/).map(Number);
 
@@ -156,27 +163,27 @@ export function setWheelRadius(text: string, r: number): string {
   return apply(text, edits);
 }
 
-/** A sensor mount: a small plate on a fixed joint above the base (a link with inertia, visual and collision). */
+/** A place for a sensor: a small plate on a short post, on a fixed joint (a link with inertia, visual and collision). On
+ *  COCO it stands on the body's right half, under the laser scanner's sight and clear of the largest wheels. */
 export function addSensorMount(text: string, name = 'sensor_mount'): string {
   const root = parseXml(text);
   if (find(root, (n) => n.tag === 'link' && n.attrs.name === name)) throw new Error(`a link named "${name}" already exists`);
   const parent = find(root, (n) => n.tag === 'link' && n.attrs.name === 'base_link') ? 'base_link' : root.children.find((c) => c.tag === 'link')?.attrs.name;
   if (!parent) throw new Error('the robot has no link to mount on');
-  const block = `
-  <!-- guided edit: a sensor mount -->
-  <link name="${name}">
-    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.05"/><inertia ixx="1.7e-05" ixy="0" ixz="0" iyy="1.7e-05" iyz="0" izz="3.0e-05"/></inertial>
-    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><box size="0.06 0.06 0.012"/></geometry><material name="mount_orange"><color rgba="1 0.48 0.1 1"/></material></visual>
-    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><box size="0.06 0.06 0.012"/></geometry></collision>
-  </link>
-  <joint name="${name}_joint" type="fixed">
-    <origin xyz="0.02 0.10 0.21" rpy="0 0 0"/>
-    <parent link="${parent}"/>
-    <child link="${name}"/>
-  </joint>
-`;
-  const end = text.lastIndexOf('</robot>');
-  return text.slice(0, end) + block + text.slice(end);
+  return apply(text, [before(text, text.lastIndexOf('</robot>'), [
+    '<!-- a place for a sensor -->',
+    `<link name="${name}">`,
+    '  <inertial>', '    <mass value="0.05"/>', '    <inertia ixx="1.56e-05" ixy="0" ixz="0" iyy="1.56e-05" iyz="0" izz="3e-05"/>', '  </inertial>',
+    '  <visual>', '    <geometry>', '      <box size="0.06 0.06 0.012"/>', '    </geometry>', '    <material name="mount_orange">', `      ${ORANGE}`, '    </material>', '  </visual>',
+    '  <visual>', '    <origin xyz="0 0 -0.023" rpy="0 0 0"/>', '    <geometry>', '      <cylinder radius="0.007" length="0.034"/>', '    </geometry>', '    <material name="mount_orange"/>', '  </visual>',
+    '  <collision>', '    <geometry>', '      <box size="0.06 0.06 0.012"/>', '    </geometry>', '  </collision>',
+    '</link>',
+    `<joint name="${name}_joint" type="fixed">`,
+    '  <origin xyz="0.03 -0.07 0.1" rpy="0 0 0"/>',
+    `  <parent link="${parent}"/>`,
+    `  <child link="${name}"/>`,
+    '</joint>',
+  ])]);
 }
 
 /**
@@ -194,7 +201,9 @@ export function extendArm(text: string, d: number): string {
   const u = xyz.map((c) => c / len), out = xyz.map((c, k) => c + u[k] * d);
   const mid = xyz.map((c, k) => c + u[k] * d / 2);
   const pitch = Math.atan2(u[0], u[2]);   // the cylinder's z axis turned onto the link direction (in its x-z plane)
-  const vis = `<visual name="m_link2_extension"><origin xyz="${mid.map(fmt).join(' ')}" rpy="0 ${fmt(pitch)} 0"/><geometry><cylinder radius="0.012" length="${fmt(d)}"/></geometry><material name="extension_orange"><color rgba="1 0.48 0.1 1"/></material></visual>`;
-  const close = text.lastIndexOf('</link>', link.end);
-  return apply(text, [setAttr(text, o, 'xyz', out.map(fmt).join(' ')), { at: close, end: close, text: vis }]);
+  const piece = [
+    '<visual name="m_link2_extension">', `  <origin xyz="${mid.map(fmt).join(' ')}" rpy="0 ${fmt(pitch)} 0"/>`,
+    '  <geometry>', `    <cylinder radius="0.012" length="${fmt(d)}"/>`, '  </geometry>', '  <material name="extension_orange">', `    ${ORANGE}`, '  </material>', '</visual>',
+  ];
+  return apply(text, [setAttr(text, o, 'xyz', out.map(fmt).join(' ')), before(text, text.lastIndexOf('</link>', link.end), piece)]);
 }

@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { newGltfLoader } from '../game/render/gltf_loader';
 import type { Seen } from '../home/names';
-import { trueColours } from './coco_colours';
+import { cocoFinish, trueColours } from './coco_colours';
 
 /** The camera every picture of COCO on the page uses, so a still and the live view line up. */
 export const VIEW = { fov: 22, pitch: 0.3, dist: 1.36, lookY: 0.105, need: 1.15 };
@@ -122,12 +122,7 @@ export class CocoStage {
       const m = n as THREE.Mesh;
       if (m.isMesh) {
         m.castShadow = m.receiveShadow = true;
-        // one finish per part: matt rubber tyres, everything else satin (parts share a material in the file, so each gets its own)
-        const mat = m.material = (m.material as THREE.MeshStandardMaterial).clone();
-        const tyre = /^visual.*wheel/.test(m.name);
-        mat.roughness = tyre ? 0.72 : 0.5;
-        // black shows its shape only by what it reflects: more of the studio's light panels for the tyres, the LiDAR and the fingers
-        if (mat.name === 'coco_black') { mat.envMap = this.scene.environment; mat.envMapIntensity = tyre ? 1.5 : 2.2; }
+        m.material = cocoFinish(m, this.scene.environment);
       }
       const u = n.userData as { joint?: string; axis?: number[] };
       if (u.joint && u.axis) this.joints.set(u.joint, { q: n, axis: new THREE.Vector3(...u.axis).normalize() });
