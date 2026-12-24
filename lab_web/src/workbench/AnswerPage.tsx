@@ -54,7 +54,7 @@ function Reading({ q, names, pairs, at, onAt, stored }: { q: Question; names: [s
   const lost = (r?: RunRecord) => (w.one === 'round' ? '' : `, ${WHY[r?.status ?? ''] ?? 'did not arrive'}`);
   const one = (which: 'a' | 'b', name: string, v: number | null, ok: 0 | 1, r?: RunRecord) => <span className="rs-read">
     <svg width="16" height="16" aria-hidden="true"><Mark which={which} ok={ok === 1} x={8} y={8} r={5} /></svg>
-    <b>{name}</b> {v === null ? 'no number' : w.said(v)}{ok ? '' : lost(r)}</span>;
+    <span><b>{name}</b> {v === null ? 'no number' : w.said(v)}{ok ? '' : lost(r)}</span></span>;
   const step = (to: number, name: string, d: string) => <button type="button" className="rs-step" aria-label={name} disabled={to < 0 || to >= pairs.length} onClick={() => onAt(to)}>
     <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d={d} /></svg></button>;
   return <div className="rs-reading">

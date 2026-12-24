@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EVIDENCE } from '../src/design/EvidenceLabel';
-import { v9Screen } from '../src/design/scope';
+import { evidenceOf, v9Screen } from '../src/design/scope';
 import { ChallengeSheet } from '../src/drive/Challenges';
 import { Worlds } from '../src/drive/Worlds';
 import { ACTIVITY_IDS, ACTIVITY_INFO } from '../src/game/activities';
@@ -57,7 +57,8 @@ describe('V6.2, V9: choosing a world and a challenge, nothing removed', () => {
 
   it('MODEL is said once on this page, by the header', () => {
     expect(v9Screen('play', new URLSearchParams('view=play'))).toBe('worlds');
-    expect(readFileSync('src/main.tsx', 'utf-8')).toMatch(/<SiteHeader here=\{PLACE\[v9\]\} evidence="MODEL" \/>/);
+    expect(readFileSync('src/main.tsx', 'utf-8')).toMatch(/<SiteHeader here=\{PLACE\[v9\]\} evidence=\{evidenceOf\(v9, /);
+    expect(evidenceOf('worlds', new URLSearchParams('view=play'))).toBe('MODEL');
     expect(EVIDENCE.MODEL.name).toBe('Browser model');
     expect(EVIDENCE.MODEL.says).toMatch(/not ROS 2 and not Gazebo/);
     expect(renderToStaticMarkup(createElement(Worlds))).not.toMatch(/MODEL|STACK|LIVE/);

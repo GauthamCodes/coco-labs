@@ -52,7 +52,9 @@
 .rs-step { display: grid; place-content: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .rs-step path { fill: none; stroke: currentColor; stroke-width: 2; }
 .rs-step:disabled { color: var(--rule); cursor: default; }
-.rs-read { display: inline-flex; align-items: center; gap: 7px; }
+.rs-read { display: grid; grid-template-columns: 16px auto; gap: 0 7px; }
+.rs-read svg { margin-top: 5px; }
+.rs-reading .cl-link { justify-self: end; white-space: nowrap; }
 .rs-read b { font-weight: 600; }
 .rs-figure figcaption { max-width: 560px; margin-top: 12px; color: var(--quiet); }
 .rs-part { margin-top: 64px; }
