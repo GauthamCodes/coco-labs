@@ -15,10 +15,8 @@ COPY docker/coco-ros2/stack_status.py docker/coco-ros2/variant.py /opt/coco/bin/
 # stop/start never re-applies it): costmap updates local 5 -> 2 Hz, global 5 -> 1 Hz; costmap publishing -> 1 Hz.
 # 2026-12-22: without its LiDAR 10 -> 5 Hz part (variant costrates, not rates): 5 Hz scans were 0.2 s apart, exactly
 # the collision monitor's source_timeout, which then stopped the robot ~120 times a run and caused Nav2's leg-3
-# aborts (docs/v8/V8_STATUS.md).
-# V9 trial (2026-12-22, Gautham): lidar8 = LiDAR 8 Hz with a 0.25 s source_timeout, because 10 Hz cost about 24 % of
-# the driving speed in a real Codespace. lidar10 on top gives 10 Hz and 0.2 s back, to compare.
-RUN python3 /opt/coco/bin/variant.py costrates,lidar8 \
+# aborts. The 0.2 s guard is kept (docs/v8/V8_STATUS.md).
+RUN python3 /opt/coco/bin/variant.py costrates \
       /opt/coco/levels/world/coco_depot_v1/gazebo_models/worlds/coco_depot_v1.sdf \
       /opt/coco/levels/gen/coco_depot_v1/nav2/nav2_params.yaml \
       /opt/coco_ws/install/gazebo_models/share/gazebo_models /opt/coco/v8_costrates.json
