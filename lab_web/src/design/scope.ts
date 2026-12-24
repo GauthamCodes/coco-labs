@@ -6,6 +6,7 @@
  * this file goes away.
  */
 import type { AppId } from '../landing';
+import { chapterOf } from '../lesson/chapters';
 import type { Evidence } from '../ui/ModeNav';
 
 export type V9Screen = 'home' | 'worlds' | 'drive' | 'learn' | 'research' | 'build' | 'ros2';
@@ -27,6 +28,8 @@ export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
 /** What the label in the header says about a page: what it runs, and, where two kinds are compared, both. */
 export function evidenceOf(screen: V9Screen, q: URLSearchParams): Evidence | readonly Evidence[] {
   if (screen === 'ros2') return 'STACK';   // two pictures of it; it goes live in Drive
+  const shows = screen === 'learn' && !q.get('page') ? chapterOf(q.get('lesson'))?.shows : undefined;
+  if (shows) return shows === 'both' ? ['MODEL', 'STACK'] : 'STACK';
   return screen === 'research' && ['gap', 'datasets'].includes(q.get('tab') ?? '') ? ['MODEL', 'STACK'] : 'MODEL';
 }
 

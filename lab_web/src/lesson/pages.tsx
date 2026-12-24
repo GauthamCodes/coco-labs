@@ -5,13 +5,21 @@ import type { ComponentType, ReactNode } from 'react';
 import { chapterOf, chapterWriting, WRITE, type ChapterId } from './chapters';
 
 type Page = { default: ComponentType<{ at?: string | null }> };
-const CHAPTER_PAGES: Partial<Record<ChapterId, () => Promise<Page>>> = {
+const CHAPTER_PAGES: Record<ChapterId, () => Promise<Page>> = {
   'two-wheels': () => import('./Wheels'),
   laser: () => import('./Laser'),
   'chicken-and-egg': () => import('./Mapping'),
   'drift-and-kidnap': () => import('./Where'),
   'astar-vs-dijkstra': () => import('./AstarLesson'),
   'why-paths-keep-distance': () => import('./Walls'),
+  'what-controllers-optimise': () => import('./Follow'),
+  'replan-or-repair': () => import('./Blocked'),
+  'stop-wins': () => import('./Moving'),
+  'which-bay-first': () => import('./Bays'),
+  grasping: () => import('./Grasp'),
+  fleet: () => import('./Fleet'),
+  'read-a-recording': () => import('./Detective'),
+  'topics-and-frames': () => import('./Talk'),
 };
 
 const PAGES: Record<string, string> = { glossary: 'Glossary', progress: 'My progress', teacher: 'For teachers', verify: 'Completion link', assignment: 'Assignment' };
@@ -25,7 +33,7 @@ export function learnTitle(q: URLSearchParams): string | null {
 export async function learnPage(q: URLSearchParams): Promise<ReactNode> {
   const lesson = q.get('lesson'), chapter = q.get('page') ? undefined : chapterOf(lesson);
   if (chapter) {
-    const { default: Chapter } = await CHAPTER_PAGES[chapter.id as ChapterId]!();
+    const { default: Chapter } = await CHAPTER_PAGES[chapter.id as ChapterId]();
     return <Chapter key={chapter.id} />;
   }
   const { CourseApp } = await import('../course/CourseApp');

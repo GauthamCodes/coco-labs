@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FromWorker, LessonRequest } from '../arena/protocol';
 import { claimWarmWorker } from '../arena/worker_pool';
 import { pinnedBase, workerPathsReady } from '../offline/updates';
-import type { Box, Pose, XY } from './Scene';
+import type { Pose, XY } from './Scene';
 
 export type Cell = [column: number, row: number];
 export interface Search { seen: XY[]; path: XY[]; metres: number | null }
@@ -23,9 +23,7 @@ export interface Scenes {
   moves: { in: { crate: boolean }; out: { pose: Pose; path: XY[]; chosen: XY[]; free: XY[][]; touching: XY[][] } };
   push: { in: { kp: number; ki: number; kd: number }; out: { line: XY[]; over: number; settled: number | null } };
   repair: { in: { crate: Cell[] }; out: { plan: Cell[]; first: number; again?: { seen: Cell[]; path: Cell[]; cost: number | null }; repair?: { seen: Cell[]; path: Cell[]; cost: number | null } } };
-  forklift: { in: { scene: 'lane' | 'crossing'; rule: 'both' | 'stop' | 'none'; delay: number }; out: { frames: { t: number; pose: Pose; forklifts: { pose: Pose; held: boolean; size: XY }[]; touch: boolean; waiting: boolean; plans: number; way: XY[] }[]; goal: XY; boxes: Box[]; touched: number; held: number; arrived: boolean } };
-  pick: { in: { item: 'canister' | 'paint_tin' | 'low_tin' | 'plastic_bottle'; offset: number; height: number }; out: { ahead: number; width: number; top: number; band: number; near: number; far: number; reasons: string[]; path: XY[] } };
-  aisle: { in: { count: number; plan: 'independent' | 'prioritised' | 'cbs' }; out: { frames: Pose[][]; goals: XY[]; boxes: Box[]; status: string; stuck: number; clashes: number | null } };
+  pick: { in: { item: 'canister' | 'paint_tin' | 'low_tin' | 'plastic_bottle'; offset: number; height: number }; /** `frames`: ten a second, shoulder, elbow, both fingers and the magnet */ out: { ahead: number; width: number; tall: number; near: number; far: number; reasons: string[]; frames: [number, number, number, number, number][] } };
 }
 export type Kind = keyof Scenes;
 

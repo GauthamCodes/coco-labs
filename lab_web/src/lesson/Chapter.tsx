@@ -26,7 +26,7 @@ export function Shown({ by, file, children }: { by?: Claim; file?: string; child
 /** An answer to choose, and what to say to whoever chose it: far below the question, so it says what they chose. */
 export interface Option { says: string; chose: string; why: string }
 /** `options` in the course's own order, `order`: the order on the page, so that the right one is not always in the same place. */
-export interface Ask { title: string; text?: ReactNode; options: readonly Option[]; answer: number; order?: readonly number[] }
+export interface Ask { title: string; text?: ReactNode; options: readonly Option[]; answer: number; order?: readonly number[]; /** the right answer to it is the chapter's exercise in the course */ counts?: boolean }
 
 interface Reading { info: Info; ask: Ask; picked: number | null; told: boolean; end: () => void; here: string; open: boolean; go: (part: string) => (e: React.MouseEvent) => void }
 const Page = createContext<Reading | null>(null);
@@ -128,6 +128,7 @@ export function Chapter({ id, at: asked, children, picture, ask, on, rest }: Pro
   const pick = (i: number) => {
     chosen.current = true; setPicked(i); setOpen(true);
     updateLesson(id, (p) => ({ ...p, predicted: p.predicted ?? i }));   // the first answer is the prediction
+    if (ask.counts && i === ask.answer) finish(id, { answer: { choice: i } });
   };
   return <Page.Provider value={{ info, ask, picked, told, end: end.current, here, open, go }}><main className="lesson" data-testid="course"><article data-testid="lesson" data-lesson={id}>
     <div className="lesson-spread"><Margin /><div className="lesson-first">
@@ -200,12 +201,13 @@ export function End({ children }: { children?: ReactNode }) {
 export const finish = (id: string, answer?: Parameters<typeof updateLesson>[1] extends (l: infer L) => unknown ? Partial<L> : never) =>
   updateLesson(id, (p) => ({ ...p, attempts: p.attempts + 1, ...(p.passed ? {} : { passed: true, at: new Date().toISOString(), ...answer }) }));
 
-/** One more question, which is the chapter's exercise in the course: right or wrong is said at once, and it can be tried again. */
+/** One more question: right or wrong is said at once, and it can be tried again. With `counts` it is the chapter's exercise in the course. */
 export function OneMore({ ask, id = 'again' }: { ask: Ask; id?: string }) {
-  const { info } = useChapter(), done = lessonProgress(info.id).answer?.choice;
+  const { info } = useChapter(), done = ask.counts ? lessonProgress(info.id).answer?.choice : undefined;
   const [picked, setPicked] = useState<number | null>(done ?? null);
   const pick = (i: number) => {
     setPicked(i);
+    if (!ask.counts) return;
     if (i === ask.answer) finish(info.id, { answer: { choice: i } });
     else updateLesson(info.id, (p) => ({ ...p, attempts: p.attempts + 1 }));
   };

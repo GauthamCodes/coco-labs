@@ -103,7 +103,7 @@
 
 /* a floor of squares to work on: as many buttons as it has squares lie over the drawing */
 .grid-touch { position: relative; touch-action: none; cursor: crosshair; }
-.grid-touch > div { position: absolute; inset: 0; display: grid; }
+.grid-touch > [role='group'] { position: absolute; inset: 0; display: grid; }
 .grid-touch button { min-width: 0; min-height: 0; padding: 0; border: 0; background: none; }
 :root[data-design='v9'] .grid-touch button:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
 .scene-touch { touch-action: none; cursor: grab; }
@@ -165,6 +165,107 @@
 .judged > div + div { margin-top: 18px; }
 .lesson .judged p { margin: 6px 0 0; font-size: var(--t16); font-weight: 500; }
 .lesson-tally:is(.fit, .walls) { margin-top: 12px; }
+/* many runs as dots, each where its result stands */
+.worlds svg { display: block; width: 100%; }
+.worlds line { stroke: var(--ink); }
+.worlds circle { fill: #7D9FE2; }
+.worlds [data-dear] { fill: var(--ink); }
+.worlds text { fill: var(--ink); font-size: 14px; font-weight: 500; }
+.worlds [data-quiet] { fill: var(--quiet); font-weight: 400; }
+.lesson-try { display: grid; gap: 10px; margin-bottom: 18px; }
+/* three who want the wheels, a line from each, and the one that gets through */
+.switch { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: stretch; max-width: 560px; margin: 22px 0 26px; }
+.switch ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.switch li { display: grid; grid-template-columns: minmax(0, 250px) minmax(24px, 1fr); align-items: center; }
+.switch button { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 10px 0 0; border: 0; background: none; color: inherit; font: 400 var(--t16)/1.25 var(--sans); text-align: left; cursor: pointer; }
+.switch button span { display: grid; }
+.switch button b { font-weight: 500; }
+.switch small { color: var(--quiet); font-size: var(--t14); }
+.switch i { position: relative; flex: none; box-sizing: border-box; width: 44px; height: 24px; border: 1px solid var(--quiet); border-radius: 12px; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--quiet); }
+.switch [aria-checked='true'] i { background: var(--ink); border-color: var(--ink); }
+.switch [aria-checked='true'] i::after { left: 23px; background: var(--page); }
+.switch [data-stop] [aria-checked='true'] i { background: var(--danger); border-color: var(--danger); }
+.switch hr { width: 100%; height: 0; margin: 0; border: 0; border-top: 1px dashed var(--quiet); }
+.switch [data-to] hr { border-top: 4px solid var(--ink); }
+.switch [data-to][data-stop] hr { border-top-color: var(--danger); }
+.switch-wheels { display: grid; place-content: center; border: 1px solid var(--quiet); text-align: center; }
+.switch-wheels[data-moves] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.lesson .switch p { grid-column: 1 / -1; min-height: 3em; margin: 14px 0 0; }
+/* four bays to press, over the map */
+.bays-map { position: relative; }
+.bays-bay { position: absolute; bottom: 5%; box-sizing: border-box; display: grid; justify-items: center; align-content: end; width: 21%; height: 62%; padding: 0; border: 0; background: none; color: var(--live-ink); font: 500 var(--t14)/1.2 var(--sans); transform: translateX(-50%); cursor: pointer; }
+.bays-bay b { font: 600 var(--t28)/1.1 var(--sign); }
+.bays-bay i { position: absolute; top: 34%; display: grid; place-content: center; width: 32px; height: 32px; border-radius: 50%; font: 600 var(--t18)/1 var(--sans); }
+.bays-bay[data-n] i { background: var(--orange); color: var(--ink); }
+.bays-bay:hover small, .bays-bay:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.lesson .bays-now { min-height: 7em; margin-top: 16px; }
+.lesson .bays-again { margin: 18px 0 0; }
+.miss ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.miss li > div { display: flex; flex-direction: column; justify-content: end; height: 190px; border-bottom: 1px solid var(--ink); }
+.miss li i { background: #7D9FE2; transition: height .3s; }
+.miss li b { margin-bottom: 6px; font: 600 var(--t22)/1 var(--sign); text-align: center; }
+.miss li .cl-btn { width: 100%; margin-top: 12px; padding: 0; }
+.miss-again { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .miss li i { transition: none; } }
+@media (max-width: 760px) { .bays-bay { bottom: 3%; } .bays-bay b { font-size: var(--t22); } .bays-bay i { top: 6%; width: 26px; height: 26px; font-size: var(--t16); } }
+/* COCO in 3D, on a floor of its own */
+.grasp-stage { aspect-ratio: 1.42; background: #C9D0D4; }
+.lesson .grasp-stage :is(canvas, img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.grasp-dials { margin-top: 20px; }
+.grasp-dials + .lesson-now { min-height: 5em; margin-top: 14px; }
+/* a recording: the place, what was measured against time, and what the reader says about it */
+.recorder { display: grid; gap: 20px 32px; margin: 24px 0 28px; }
+.recorder > * { min-width: 0; }
+.recorder-strips { display: grid; gap: 10px; }
+.lesson .strip p { margin: 0 0 4px; color: var(--live-quiet); font-size: var(--t16); }
+.strip b { margin-left: 8px; color: var(--live-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.strip svg { display: block; box-sizing: border-box; width: 100%; height: 48px; padding: 0 8px; overflow: visible; }
+.strip :is(line, polyline) { fill: none; stroke: var(--live-edge); vector-effect: non-scaling-stroke; }
+.strip [data-done] { stroke: var(--live-ink); stroke-width: 2.5px; }
+.strip [data-now] { stroke: var(--live-ink); }
+.strip [data-mark] { stroke: var(--orange); stroke-width: 1.5px; }
+.recorder-strips input { width: 100%; margin-top: -14px; }
+.recorder-side code { font-size: var(--t18); }
+.lesson .recorder-side p { margin: 0 0 6px; }
+.recorder-side .cl-btn { margin-top: 14px; }
+.recorder-side .lesson-now { min-height: 5em; margin-top: 14px; }
+.moments { display: grid; margin: 0; padding: 0; border-top: 1px solid var(--live-edge); list-style: none; }
+.moments button { display: grid; grid-template-columns: 76px 1fr; align-items: baseline; width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--live-edge); background: none; color: inherit; font: 400 var(--t16)/1.3 var(--sans); text-align: left; cursor: pointer; }
+.moments button b { font: 600 var(--t22)/1 var(--sign); font-variant-numeric: tabular-nums; }
+.moments button:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.recording-time { margin-top: 20px; }
+.recording-time + .lesson-says { min-height: 104px; }
+.lesson-dial .lesson-try { margin: 18px 0 0; }
+.lesson-dial .lesson-try .cl-btn { margin: 0; }
+/* one message on its way: the programs as stations on a line, what this one works with, and what it says */
+.talk { display: grid; gap: 20px 32px; margin: 24px 0 28px; }
+.talk > * { min-width: 0; }
+.talk-line { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0; padding: 0; list-style: none; }
+.talk-line li { position: relative; }
+.talk-line li + li::before { content: ''; position: absolute; top: 33px; right: 50%; width: 100%; border-top: 2px solid var(--live-edge); pointer-events: none; }
+.talk-line :is([data-past] + li, [data-past])::before { border-color: var(--live-ink); }
+.talk-line button { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; width: 100%; min-height: 66px; padding: 0; border: 0; background: none; color: var(--live-quiet); font: 500 var(--t16)/1.25 var(--sans); cursor: pointer; }
+.talk-line small { font-size: var(--t14); font-variant-numeric: tabular-nums; }
+.talk-line i { box-sizing: border-box; width: 16px; height: 16px; border: 2px solid var(--live-quiet); border-radius: 50%; background: var(--live); }
+.talk-line [data-past] i { border-color: var(--live-ink); background: var(--live-ink); }
+.talk-line b { font-weight: 500; }
+.talk-line [aria-current] { color: var(--live-ink); }
+.talk-line [aria-current] i { border: 5px solid var(--live-ink); }
+.talk-line [aria-current] b { font-weight: 600; }
+.talk-line button:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.talk-side { display: flex; flex-direction: column; align-items: start; gap: 18px; }
+.talk-side > div { width: 100%; min-height: 292px; }
+.talk-side h3 { margin-bottom: 8px; }
+.lesson .talk-side p { margin: 0 0 16px; }
+.talk-message { box-sizing: border-box; overflow-x: auto; margin: 0; padding: 14px 16px; border: 1px solid var(--live-edge); color: var(--live-ink); font: 400 var(--t14)/1.6 var(--mono); }
+.talk-message b { font-weight: 500; font-size: var(--t16); }
+.talk-message span { color: var(--live-quiet); }
+.talk-frame { margin-top: 20px; }
+.talk-type { overflow-x: auto; max-width: 560px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--quiet); font: 400 var(--t16)/1.5 var(--mono); }
+.talk-try { display: grid; gap: 2px; max-width: 560px; margin: 0; }
+.talk-try dt { margin-top: 10px; font: 400 var(--t16)/1.5 var(--mono); }
+.talk-try dd { margin: 0; color: var(--quiet); }
 /* methods to choose between, each with what it needed */
 .lesson-dial .lesson-methods { table-layout: auto; }
 .lesson-dial .lesson-methods :is(th, td) { height: 52px; padding: 0; }
@@ -179,6 +280,8 @@
 .lesson-methods [data-on] b { font-weight: 600; }
 @media (hover: hover) { .lesson-methods tr:not([data-on]) button:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .lesson .lesson-room-foot { margin: 18px 0 0; }
+
+@media (max-width: 480px) { .talk-line b { font-family: var(--sign); letter-spacing: .01em; } .talk-type { font-size: var(--t14); } }
 
 /* the end: what the reader can write, and the next chapter */
 .lesson-write { margin: 0; padding: 0; border-top: 1px solid var(--rule); list-style: none; }
@@ -204,8 +307,15 @@
   .lesson-part > .lesson-bench { grid-column: 1 / -1; grid-template-columns: minmax(0, 560fr) minmax(0, 372fr); max-width: none; }
   .lesson-watch-row { grid-template-columns: 1fr 1fr; }
 }
-@media (min-width: 740px) { .lesson-live { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); } }
-@media (min-width: 1100px) { .lesson-live { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); } }
+@media (min-width: 740px) {
+  .lesson-live { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
+  .recorder { grid-template: auto auto / minmax(0, 1fr) minmax(0, 300px); }
+  .recorder-strips { grid-area: 2 / 1 / 3 / -1; }
+  .recorder-side { grid-area: 1 / 2 / 2 / 3; }
+  .talk { grid-template: auto auto / minmax(0, 1fr) minmax(0, 300px); }
+  .talk-line { grid-area: 1 / 1 / 2 / -1; }
+}
+@media (min-width: 1100px) { .lesson-live, .recorder, .talk { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); } }
 /* a small tablet, or a phone on its side: the drawings need half of the page to hold their numbers */
 @media (min-width: 740px) and (max-width: 959px) {
   .lesson :is(.lesson-first, .lesson-part, .lesson-bench) { grid-template-columns: 1fr 1fr; }
@@ -225,6 +335,13 @@
   .lesson-watch .race { margin-top: 10px; }
   .lesson-watch .race-bar { margin-top: 10px; }
   .lesson-part > .lesson-bench { grid-template-columns: 1fr 1fr; }
+  /* the line to drag beside the place it moves through, and what the reader says about it under both */
+  .recorder { grid-template: auto auto / 1fr 1fr; gap: 12px 32px; margin-top: 12px; }
+  .recorder-strips { grid-area: 1 / 2 / 2 / 3; gap: 4px; align-content: start; }
+  .strip svg { height: 40px; }
+  .recorder-side { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; align-items: start; }
+  .recorder-side .cl-btn { grid-area: 1 / 2 / 3 / 3; justify-self: start; margin-top: 0; }
+  .recorder-side .lesson-now { grid-column: 1 / -1; min-height: 3em; margin-top: 8px; }
   /* what you set, the table and what it says, on one screen beside the picture */
   .lesson-w output { font-size: var(--t40); }
   .lesson .lesson-ends { margin-bottom: 4px; }

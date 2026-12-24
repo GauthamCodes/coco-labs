@@ -18,6 +18,8 @@ export interface Chapter {
   /** what the contents page says about it */
   line: string;
   parts: readonly Part[];
+  /** what runs on its page, when that is not only the browser model: the header's label says it */
+  shows?: 'recorded' | 'both';
   /** its lesson in the course (generated/course.json), which keeps the reader's progress */
   lesson?: string;
   /** the course's modules and the playgrounds that this chapter holds now */
@@ -40,7 +42,7 @@ export const CHAPTERS = [
     line: 'COCO gets a row of distances, ten times a second. What does that tell it?',
     topics: { sensing: 'watch' },
     parts: [{ id: 'question', title: 'The question' }, { id: 'watch', title: 'Look around the room' }, { id: 'why', title: 'What COCO gets' }, { id: 'ros2', title: 'In ROS 2' }] },
-  { id: 'chicken-and-egg', title: 'Drawing a map while driving', names: 'SLAM',
+  { id: 'chicken-and-egg', shows: 'both', title: 'Drawing a map while driving', names: 'SLAM',
     line: 'To draw a map you must know where you are. To know that, you need a map.',
     lesson: 'chicken-and-egg', modules: ['build-a-map'], topics: { maps: 'why', exploration: 'explore' }, write: ['log-odds'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'One drive, drawn twice', steps: steps.watch }, { id: 'why', title: 'How sure is a wall', steps: steps.why }, { id: 'explore', title: 'Map a room yourself', steps: steps.do }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
@@ -48,7 +50,7 @@ export const CHAPTERS = [
     line: 'COCO keeps hundreds of guesses of where it is, and lets the laser decide between them.',
     lesson: 'drift-and-kidnap', modules: ['where-am-i'], topics: { localisation: 'why' }, path: 'localiser', write: ['resampling'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Carry COCO away', steps: steps.watch }, { id: 'why', title: 'How a guess is judged', steps: steps.why }, { id: 'find', title: 'Find COCO yourself', steps: steps.do }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
-  { id: 'astar-vs-dijkstra', title: 'Two ways to find a path', names: 'A* against Dijkstra',
+  { id: 'astar-vs-dijkstra', shows: 'both', title: 'Two ways to find a path', names: 'A* against Dijkstra',
     line: 'One search looks everywhere, the other makes a guess. Which finds the cheaper path?',
     lesson: 'astar-vs-dijkstra', modules: ['find-a-path'], topics: { planning: 'draw' }, path: 'planner', write: ['write-the-heuristic', 'implement-dijkstra', 'benchmark-a-planner'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Watch both', steps: steps.watch }, { id: 'why', title: 'Why A* checks less', steps: steps.why }, { id: 'bolder', title: 'Make the guess bolder', steps: steps.do }, { id: 'draw', title: 'Draw your own walls' }, { id: 'ros2', title: 'Both are in real robot software', steps: steps.ros2 }] },
@@ -56,11 +58,11 @@ export const CHAPTERS = [
     line: 'The shortest way round a corner touches the corner. So squares near a wall cost extra.',
     lesson: 'why-paths-keep-distance', modules: ['costmaps'], path: 'parameter', write: ['write-inflation'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Give the walls a soft edge', steps: steps.watch }, { id: 'why', title: 'What a square costs', steps: steps.why }, { id: 'tune', title: 'Find the right edge', steps: steps.do }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
-  { id: 'what-controllers-optimise', title: 'Following a path', names: 'Pure pursuit, DWA and MPPI',
+  { id: 'what-controllers-optimise', shows: 'both', title: 'Following a path', names: 'Pure pursuit, DWA and MPPI',
     line: 'A path is a line on a map. Something has to turn it into wheel speeds.',
     lesson: 'what-controllers-optimise', modules: ['follow-a-path'], topics: { control: 'dwa' }, path: 'controller', write: ['choose-lookahead', 'goal-tolerance'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'aim', title: 'Aim at a point', steps: steps.do }, { id: 'dwa', title: 'Or try many moves', steps: steps.why }, { id: 'watch', title: 'Three ways round one wall', steps: steps.watch }, { id: 'pid', title: 'When a line is all you need' }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
-  { id: 'replan-or-repair', title: 'When the way is blocked', names: 'Planning again: A* or D* Lite',
+  { id: 'replan-or-repair', shows: 'both', title: 'When the way is blocked', names: 'Planning again: A* or D* Lite',
     line: 'Someone puts a pallet on the path. Start the search again, or repair the old one?',
     lesson: 'replan-or-repair', modules: ['world-changes'], write: ['keep-out'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'A person stops in the way', steps: steps.watch }, { id: 'why', title: 'Why a repair can cost more', steps: steps.why }, { id: 'block', title: 'Block the path yourself', steps: steps.do }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
@@ -79,12 +81,12 @@ export const CHAPTERS = [
   { id: 'fleet', title: 'Two robots, one aisle', names: 'Planning for a fleet',
     line: 'Each robot has a perfect plan. They meet nose to nose, and nobody moves.',
     topics: { multirobot: 'watch' },
-    parts: [{ id: 'question', title: 'The question' }, { id: 'watch', title: 'Plan alone, or together' }, { id: 'why', title: 'A plan needs times' }, { id: 'more', title: 'Add more robots' }, { id: 'ros2', title: 'In ROS 2' }] },
-  { id: 'read-a-recording', title: 'Finding out what went wrong', names: 'Reading a recording',
+    parts: [{ id: 'question', title: 'The question' }, { id: 'watch', title: 'Plan alone, or together' }, { id: 'why', title: 'A plan needs times' }, { id: 'ros2', title: 'In ROS 2' }] },
+  { id: 'read-a-recording', shows: 'both', title: 'Finding out what went wrong', names: 'Reading a recording',
     line: 'The error comes at the end. What caused it happened earlier.',
     lesson: 'read-a-recording', modules: ['why-did-it-fail'],
-    parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Find the moment', steps: [...steps.watch, ...steps.do] }, { id: 'why', title: 'Run 15', steps: steps.why }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
-  { id: 'topics-and-frames', title: 'How robot programs talk', names: 'ROS 2: topics, messages and frames',
+    parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Find the moment', steps: [...steps.watch, ...steps.do] }, { id: 'why', title: 'Run 15', steps: steps.why }, { id: 'cases', title: 'Four times lost' }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
+  { id: 'topics-and-frames', shows: 'recorded', title: 'How robot programs talk', names: 'ROS 2: topics, messages and frames',
     line: 'Everything in this book, as the programs that run it on a robot.',
     lesson: 'topics-and-frames', modules: ['browser-to-ros2'], topics: { ros2: 'watch' }, write: ['export-a-node'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Follow one scan', steps: steps.watch }, { id: 'why', title: 'Where is “one metre ahead”?', steps: steps.why }, { id: 'again', title: 'One more question', steps: steps.do }, { id: 'ros2', title: 'Run it yourself', steps: steps.ros2 }] },

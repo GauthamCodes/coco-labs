@@ -26,8 +26,13 @@ export class Sight extends Brush<XY> {
     if (fill) { g.fillStyle = fill; g.fillRect(left, top, w * k, h * k); }
     if (edge) { g.lineWidth = 1.5 * this.px; g.strokeStyle = edge; g.strokeRect(left, top, w * k, h * k); }
   }
-  /** What stands on the floor: shelves, walls, crates. */
-  walls(boxes: readonly Box[]) { for (const b of boxes) this.box(b, css(this.colours.blocked)); for (const b of boxes) this.box(b, null, css(this.colours.wall)); }
+  /** What stands on the floor: shelves, walls, crates. Where two touch there is no line between them. */
+  walls(boxes: readonly Box[]) {
+    const { g, px } = this;
+    g.lineWidth = 3 * px; g.strokeStyle = css(this.colours.wall);
+    for (const [x, y, w, h] of boxes) { const [left, top] = this.xy([x, y + h]); g.strokeRect(left, top, w * this.k, h * this.k); }
+    for (const b of boxes) this.box(b, css(this.colours.blocked));
+  }
   area(points: readonly XY[], fill: string) {
     const { g } = this;
     g.beginPath(); points.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...this.xy(p))); g.closePath(); g.fillStyle = fill; g.fill();

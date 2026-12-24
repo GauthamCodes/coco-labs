@@ -193,7 +193,7 @@ export default function Mapping({ at }: { at?: string | null }) {
           <p>A single beam can be wrong: someone walked by, or it just brushed an edge. So COCO never says “this is a wall”. It keeps a number for every square of the map. If a beam ends in the square, the number goes up by <Shown by="occgrid-params">{SURE.ends}</Shown>. If a beam goes through it, it goes down by {Math.abs(SURE.passes)}. At 0, COCO has no idea.</p>
           <p>Robot people call this number log-odds. It has one great advantage: to add a beam, you only have to add.</p>
           <Square />
-          <OneMore ask={{ title: `Why does COCO stop counting at ${SURE.most}?`, answer: 1, order: [0, 2, 1, 3], options: [
+          <OneMore ask={{ title: `Why does COCO stop counting at ${SURE.most}?`, answer: 1, counts: true, order: [0, 2, 1, 3], options: [
             { says: 'To save memory', chose: 'That is not the reason.', why: 'A larger number takes no more room in the computer. Think of what happens when the world changes.' },
             { says: 'So that it can change its mind when something is moved', chose: 'Right.', why: 'A wall seen a thousand times would otherwise need more than two thousand beams through it before COCO stops believing in it. Like this, ten are enough.' },
             { says: 'Because nothing can be more than 100% sure', chose: 'That is not the reason.', why: 'It is true, but the number can grow for ever without the chance ever reaching 100%. Try it above: at 4 it is 98%.' },

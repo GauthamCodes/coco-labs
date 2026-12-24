@@ -301,49 +301,6 @@ def repair(options):
     return out
 
 
-# -- 9: a forklift on the way ------------------------------------------------------------------------------------------
-
-def _boxes(spec):
-    dx, dy = spec['world_to_map']
-    return [[b['center'][0] + dx - b['size'][0] / 2, b['center'][1] + dy - b['size'][1] / 2, *b['size'][:2]] for b in spec['boxes']]
-
-
-def forklift(options, spec):
-    """COCO drives towards a forklift, or across its lane. `rule`: who gives way."""
-    from coco_lab.arena import Arena, InputEvent
-    from coco_lab.games import RUSH_HOUR, YIELD_SETUP
-
-    arena = Arena(spec, SEED, lidar_every=12, hash_version=3)
-    crossing = RUSH_HOUR['aisle_to_dispatch']
-    dx, dy = spec['world_to_map']
-    if options['scene'] == 'lane':
-        x, y, heading = 24.0, 11.0, math.pi
-        gx, gy = 18.0, 11.0
-    else:
-        x, y = crossing['staging']
-        gx, gy = crossing['across']
-        heading = -math.pi / 2
-    goal = (gx + dx, gy + dy)
-    setup = ['actors.on=1', *{'both': YIELD_SETUP, 'stop': YIELD_SETUP[:1], 'none': ()}[options['rule']]]
-    arena.step([InputEvent(tick=arena.tick, kind='kidnap', x=x + dx, y=y + dy, theta=heading, has_theta=True),
-                *(InputEvent(tick=arena.tick, kind='config', choice=line) for line in setup)])
-    actors, avoid = arena.subsystems['actors'], arena.subsystems.get('avoid')
-    frames, touched, held_for, arrived = [], 0, 0, False
-    for i in range(400 + options['delay']):
-        tick = arena.step([InputEvent(tick=arena.tick, kind='goal', x=goal[0], y=goal[1])] if i == options['delay'] else [])
-        holding = actors.holding()
-        forks = [(pose, held, a['footprint']) for pose, held, a in zip(actors.poses(), holding, actors.actors) if a['actor'] == 'forklift']
-        touched += bool(tick.contact)
-        held_for += any(held for _, held, _ in forks)
-        view = avoid.view() if avoid else {}
-        frames.append({'t': round(tick.t_world, 2), 'pose': tick.pose, 'forklifts': [{'pose': p, 'held': h, 'size': f} for p, h, f in forks], 'touch': bool(tick.contact),
-                       'waiting': view.get('state') == 'waiting', 'plans': view.get('replans', 0), 'way': arena.waypoints[arena.wp_index:]})
-        if tick.arrived:
-            arrived = True
-            break
-    return {'frames': frames, 'goal': goal, 'boxes': _boxes(spec), 'touched': touched, 'held': held_for, 'arrived': arrived}
-
-
 # -- 11: will the gripper hold it? -------------------------------------------------------------------------------------
 
 def pick(options, spec):
@@ -361,35 +318,10 @@ def pick(options, spec):
     script = assist.pick_script(ahead, band) if not reasons else None
     if not reasons and script is None:
         reasons.append('out_of_reach')
-    return {'ahead': ahead, 'width': assist.width(thing), 'top': assist.top(thing), 'band': band, 'near': near, 'far': far, 'reasons': reasons,
-            'path': [arm.fk(*waypoint[1]) for waypoint in script or ()]}
-
-
-# -- 12: robots that meet in an aisle ----------------------------------------------------------------------------------
-
-@lru_cache(maxsize=1)
-def _depot(text):
-    from coco_lab.exp_scenarios import World
-
-    return World(json.loads(text))
-
-
-def aisle(options, text):
-    """Robots at both ends of a shelf aisle want to change places. `plan`: each alone, one after another, or all together."""
-    from coco_lab import fleet
-
-    world = _depot(text)
-    robots = [{'start': [17.1, 17.1, 0.0], 'goal': [23.1, 17.1]}, {'start': [23.1, 17.1, math.pi], 'goal': [17.1, 17.1]},
-              {'start': [17.1, 13.5, 0.0], 'goal': [22.5, 13.5]}, {'start': [28.5, 13.5, math.pi], 'goal': [23.7, 13.5]}][:options['count']]
-    dx, dy = world.spec['world_to_map']
-    frames = [[(r['start'][0] - dx, r['start'][1] - dy, r['start'][2]) for r in robots]]
-
-    def capture(model, ticks):
-        frames.append([tick.pose for tick in ticks])
-
-    got = fleet.run(world, robots, options['plan'], SEED, 1000, on_tick=capture)
-    return {'frames': frames, 'goals': [(r['goal'][0] - dx, r['goal'][1] - dy) for r in robots], 'boxes': _boxes(world.spec),
-            'status': got['status'], 'stuck': got['metrics']['deadlocked_robots'], 'clashes': got['metrics']['plan_conflicts']}
+    frames = []   # ten a second: shoulder, elbow, both fingers, the magnet
+    while script and (now := assist.script_at(script, len(frames) / 10)):
+        frames.append([now['joint1'], now['joint2'], now['finger_left'], now['finger_right'], int(now['magnet_on'])])
+    return {'ahead': ahead, 'width': assist.width(thing), 'tall': item['height'], 'near': near, 'far': far, 'reasons': reasons, 'frames': frames}
 
 
 def run(kind, options, spec):
@@ -397,10 +329,10 @@ def run(kind, options, spec):
     options = json.loads(options)
     if kind in ('scans', 'paths', 'moves', 'push', 'repair'):
         result = globals()[kind](options)
-    elif kind in ('wheels', 'forklift', 'pick'):
+    elif kind in ('wheels', 'pick'):
         result = globals()[kind](options, json.loads(spec))
-    elif kind in ('laser', 'aisle'):   # these keep their world between two requests
-        result = globals()[kind](options, spec)
+    elif kind == 'laser':   # it keeps its room from one request to the next
+        result = laser(options, spec)
     else:
         raise ValueError(f'No such scene: {kind}')
     return json.dumps(result, allow_nan=False, separators=(',', ':'))

@@ -151,7 +151,7 @@ export default function Where({ at }: { at?: string | null }) {
           <p>Then a scan comes. COCO lays it over its map as it would look from each guess, and counts how well its dots lie on the walls. A guess that fits counts for much, one that doesn’t for little.</p>
           <Judged />
           <p>The last step is to copy. A new set of guesses is drawn from the old one, so that those that count for much are copied often, and those that count for little disappear. After a few scans the cloud sits tightly around COCO.</p>
-          <OneMore ask={{ title: 'One of 100 guesses counts for as much as all the others together. How many of the next 100 are copies of it?', answer: 1, order: [0, 2, 1, 3], options: [
+          <OneMore ask={{ title: 'One of 100 guesses counts for as much as all the others together. How many of the next 100 are copies of it?', answer: 1, counts: true, order: [0, 2, 1, 3], options: [
             { says: 'One', chose: 'Not one.', why: 'Then copying would change nothing. The better a guess fits, the more copies it gets.' },
             { says: 'About 50', chose: 'Right.', why: 'It carries half of the total, so it gets about half of the places. If that happens often, the cloud soon consists of copies of very few guesses.' },
             { says: 'None', chose: 'Not none.', why: 'None is what the guesses get that don’t fit at all. This one fits better than any other.' },
