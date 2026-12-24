@@ -81,7 +81,9 @@ FORMS.push(['?view=play', { kind:'play' }], ['?view=arena', { kind:'arena' }],
  ['?view=compare', { kind:'compare' }], ['?view=about', { kind:'about' }],
  ['?view=learn&mission=find-a-path', mission('find-a-path')],
  ['?view=compare&tour=find-a-path', mission('find-a-path')]);
-for (const [challenge, data] of Object.entries(levels.challenges)) FORMS.push([`?view=play&c=${challenge}&l=${data.levels[0].id}`, { kind:'play' }]);
+// V9: four of the old puzzles are parts of Learn's chapters now
+const PART = { 'next-node': ['astar-vs-dijkstra', 'hand'], 'beat-the-planner': ['why-paths-keep-distance', 'mud'], 'search-the-bays': ['which-bay-first', 'watch'], 'case-file-detective': ['read-a-recording', 'cases'] };
+for (const [challenge, data] of Object.entries(levels.challenges)) FORMS.push([`?view=play&c=${challenge}&l=${data.levels[0].id}`, PART[challenge] ? { kind:'part', lesson: PART[challenge][0], part: PART[challenge][1] } : { kind:'play' }]);
 for (const challenge of ['map-the-arena','case-file-detective','race-the-ghost']) {
  const level=levels.challenges[challenge].levels[0];
  const query=new URLSearchParams({view:'arena',play:challenge,pl:level.id});
@@ -109,9 +111,10 @@ const ARCHIVE_VIEWS = [
 ];
 
 const browser = await chromium.launch();
+const only = args.only ? new RegExp(args.only) : null;   // --only REGEX: these forms alone
 const out = { site: SITE, forms: [], archive_views: [], conditions: null };
 let failed = 0;
-for (const [form, want] of FORMS) {
+for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -130,9 +133,15 @@ for (const [form, want] of FORMS) {
     } else if (want.kind === 'play') {
       await page.waitForSelector('[data-testid="play"]', { timeout:60000 });
     } else if (want.kind === 'shared') {
-      await page.waitForSelector('[data-testid="play-reproduced"]', { timeout:120000 });
-      row.reproduced = await page.getByTestId('play-reproduced').textContent();
-      if (!row.reproduced.startsWith('Reproduced exactly')) throw new Error(row.reproduced);
+      // somebody's answer in an old puzzle link: the chapter scores it again, and says if it is not what the link claims
+      await page.waitForFunction(() => /^Somebody sent you their answer\. (?!We are)/.test(document.querySelector('[data-testid="sent"]')?.textContent ?? ''), null, { timeout:120000 });
+      row.reproduced = await page.getByTestId('sent').textContent();
+      if (/may have been changed/.test(row.reproduced)) throw new Error(row.reproduced);
+    } else if (want.kind === 'part') {
+      await page.locator(`#${want.part}`).waitFor({ timeout:60000 });
+      const at = new URL(page.url());
+      if (at.searchParams.get('lesson') !== want.lesson || at.hash !== `#${want.part}`) throw new Error(`landed on ${page.url()}`);
+      await page.waitForFunction((part) => { const b = document.getElementById(part).getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }, want.part, { timeout:30000 });
     } else if (want.kind === 'library') {
       await page.waitForSelector('[data-testid="casefiles"]', { timeout:60000 });
     } else if (want.kind === 'case-group') {
@@ -176,7 +185,7 @@ for (const [form, want] of FORMS) {
   console.log(`${row.ok ? 'ok  ' : 'FAIL'} ${form || '(bare)'} -> ${row.landed}${row.failure ? ' ' + row.failure : ''}${errors.length ? ' errors: ' + errors.join(' | ') : ''}`);
   await page.close();
 }
-for (const [form, pressed] of ARCHIVE_VIEWS) {
+for (const [form, pressed] of only ? [] : ARCHIVE_VIEWS) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
