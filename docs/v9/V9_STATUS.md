@@ -76,6 +76,9 @@ Pictures at the three sizes: [`data/v93/`](data/v93/) (these three pages, before
   drawing one would not be real; their words are quoted instead.
 - **Open:** nobody signs the site (question 1 below).
 
+Afterwards every sentence on the three pages was read aloud. That found a doubled word, "very unlikely to be luck" where the test says once in
+64 tries, and lines nobody would say; all corrected.
+
 ## Measured
 
 On mains power, balanced profile, Intel graphics where not said otherwise, this laptop; phones are emulated.
@@ -126,7 +129,7 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 
 - A fresh GitHub codespace with the new page and Drive: no further run is approved. The real stack ran on this laptop instead.
 - A real phone: none is connected. Phone pictures, speed and loading are emulated.
-- Safari by hand; CI runs its WebKit checks.
+- Safari by hand; CI runs its WebKit checks. In Firefox all 39 first screens of these pages were opened and looked at.
 - Once, one page of one run on the NVIDIA chip drew every texture of the Depot black. It did not come back in five more runs. Not explained.
 
 ## Questions for Gautham

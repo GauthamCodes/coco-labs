@@ -50,9 +50,9 @@ const COLUMNS: Record<string, Column[]> = {
 };
 /** What decides the place: tools/r2/leaderboard.py ranks, this says it. */
 export const RULE: Record<string, string> = {
-  planning: 'First comes who found a path on the most routes. If that is equal, the shorter path counts, then the wider gap, then fewer squares checked.',
-  control: 'First comes who arrived most often. If that is equal, the shorter time counts, then the wider gap.',
-  localisation: 'First comes who arrived most often and knew where it was. If that is equal, the smaller error at the end counts.',
+  planning: 'The method that found a path on the most routes comes first. If that is equal, the shorter path counts, then the wider gap, then fewer squares checked.',
+  control: 'The method that arrived most often comes first. If that is equal, the shorter time counts, then the wider gap.',
+  localisation: 'The method that arrived most often, and knew where it was, comes first. If that is equal, the smaller error at the end counts.',
 };
 const MAKER = 'Gautham Anil';
 const GOOD: Record<string, string> = { planning: 'found a path', control: 'arrived', localisation: 'arrived and knew where it was' };
@@ -92,7 +92,7 @@ function Boards({ idx }: { idx: Index }) {
       </table>
       <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'planning' && ' A path length of 1 is the shortest that keeps to the squares; a method that cuts across them can be shorter.'} COCO’s browser model did all of these runs.</p>
       <details className="rs-fold" data-testid="lb-submit" ref={add}><summary>Add your own method</summary><div className="tl-in"><ol className="tl-steps">
-        <li>Write a planner, a controller or a localiser. The <a href={`${BASE}?view=workbench&tab=studio`}>The editor here</a> has a starter for each.</li>
+        <li>Write a planner, a controller or a localiser. <a href={`${BASE}?view=workbench&tab=studio`}>The editor</a> has a starter for each.</li>
         <li>Choose the set of routes it is for, from the list on this page.</li>
         <li>Open a pull request that adds <code>leaderboard/submissions/{suite}/&lt;name&gt;/</code> with <code>algorithm.py</code>, <code>meta.yaml</code> and <code>summary.json</code>.</li>
         <li>The project runs it again, twice and without a network, on these routes and on new ones drawn for your pull request. When the numbers agree, a maintainer merges it.</li>

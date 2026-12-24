@@ -23,7 +23,7 @@ export const CODESPACE_TROUBLE: { when: string; what: string }[] = [
   { when: 'No link and no second question', what: 'If you did not press Trust, COCO still starts, but nothing opens. Open a terminal in VS Code and type coco-codespace. It prints the link.' },
   { when: 'It has been starting for more than 15 minutes', what: 'After 20 minutes the terminal says so, and where its logs are (/tmp/coco). Reload that tab, or delete the codespace at github.com/codespaces and start a new one.' },
   { when: 'The terminal says READY, but the label still says Browser model', what: 'GitHub may have lost the way to it. In VS Code, open the Ports tab, right-click 8766 and choose Stop Forwarding Port. Press Add Port and type 8766. Then right-click it and set Port Visibility to Public.' },
-  { when: 'Drive says “Your codespace does not answer”', what: 'It has probably stopped: it does so after 30 idle minutes, and after 12 hours at most. Open it again from github.com/codespaces, wait for READY and click the new link. In the Ports tab, 8765 and 8766 must say Public.' },
+  { when: 'The Drive page says “Your codespace does not answer”', what: 'It has probably stopped: it does so after 30 idle minutes, and after 12 hours at most. Open it again from github.com/codespaces, wait for READY and click the new link. In the Ports tab, 8765 and 8766 must say Public.' },
   { when: 'You can watch, but not drive', what: 'The code is missing. The terminal prints it under the link. On the Drive page, open Pause, then The connection to ROS 2, disconnect, and connect again with the code.' },
   { when: 'GitHub says your free hours are used up', what: 'Without a payment method GitHub stops there and charges nothing. The hours come back next month. Until then you can run it on your own computer, as below.' },
 ];
@@ -72,8 +72,8 @@ export function RunRealRos2Page() {
         <p>GitHub says there that your account pays. It uses your free hours, not money.</p>
       </Step>
       <Step title="Answer two questions" picture={<div><dl className="r2-asks">
-        <div><dt>Do you trust the authors of the files in this folder?</dt><dd>Press <b>Trust Folder &amp; Continue</b>. COCO’s programs may run there then.</dd></div>
-        <div><dt>Do you want Code to open the external website?</dt><dd>Press <b>Open</b>. The website is this one.</dd></div>
+        <div><dt>Do you trust the authors of the files in this folder?</dt><dd>Press <b>Trust Folder &amp; Continue</b>. That lets COCO’s programs run there.</dd></div>
+        <div><dt>Do you want Code to open the external website?</dt><dd>Press <b>Open</b>. It means this site.</dd></div>
       </dl><figure className="r2-shot">
         <img className="r2-screen" src={`${SHOTS}terminal.webp`} width="757" height="192" loading="lazy" alt="The terminal in VS Code. It says that COCO’s ROS 2 stack is starting, and prints a link and a control code, both blurred." />
         <figcaption>No second question? Then click the link that VS Code’s terminal prints. We blurred this one, and its code.</figcaption></figure></div>}>
@@ -95,7 +95,7 @@ export function RunRealRos2Page() {
           <div><dt>Cost</dt><dd>Nothing. A free GitHub account has 120 core hours a month, which is 60 hours on the 2-core machine this uses. Without a payment method GitHub stops when they are used up, and charges nothing.</dd></div>
           <div><dt>Time to start</dt><dd>3.5 and 3.9 minutes in our two tests with a copy that GitHub keeps ready in India and Southeast Asia. 8.8 minutes in the test where GitHub had to build it first.</dd></div>
           <div><dt>Speed</dt><dd>About half of real time while COCO drives, because the free machine is small. Now and then COCO stops for a moment, when its laser data comes in late.</dd></div>
-          <div><dt>How long it stays</dt><dd>Until you leave it alone for 30 minutes, and 12 hours at most. When you are done, delete it at github.com/codespaces.</dd></div>
+          <div><dt>How long it stays</dt><dd>It stops when you leave it alone for 30 minutes, and after 12 hours at most. When you are done, delete it at github.com/codespaces.</dd></div>
           <div><dt>Who can see it</dt><dd>Anyone who has its address can watch. Only someone with its 8-character code can drive or press STOP.</dd></div>
         </dl>
         <p><a className="cl-link" href={`${REPO_BLOB_URL}docs/v7/CODESPACES.md`} rel="noopener">GitHub’s rules on free hours</a></p>
@@ -118,7 +118,7 @@ export function RunRealRos2Page() {
     <section className="rs-group" aria-labelledby="r2-robot">
       <h2 id="r2-robot">With your own robot</h2>
       <div>
-        <p className="r2-p">Does your robot use ROS&nbsp;2 already? Then you can look at what it sends here, through Foxglove Bridge. This site only watches it and cannot move it.</p>
+        <p className="r2-p">Does your robot already use ROS&nbsp;2? Then this site can show you what it sends, through Foxglove Bridge. It only watches. It cannot move your robot.</p>
         <p><a className="cl-link" data-testid="v7-guide-own-robot" href={`${BASE}?view=live&robot=external`}>Connect my robot</a></p>
       </div>
     </section>

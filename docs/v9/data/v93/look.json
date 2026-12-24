@@ -1,6 +1,6 @@
 {
  "what": "tools/v9/look.mjs --axe on the built site: what it measured on each state of the three pages, and axe (WCAG 2.0 to 2.2, A and AA, best practice). undecided: left to a person, all checked by hand; text over the 3D view was measured, 4.7:1 or more at every pixel behind it",
- "taken_utc": "2026-12-24T10:43:43.017Z",
+ "taken_utc": "2026-12-24T10:51:58.233Z",
  "phone": "emulated Nothing Phone (1)",
  "states": {
   "research": {
@@ -199,53 +199,6 @@
     ]
    }
   },
-  "fleetanswer-running": {
-   "desktop": {
-    "findings": [],
-    "axe_rules_passed": 50,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     40
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": []
-   },
-   "landscape": {
-    "findings": [],
-    "axe_rules_passed": 48,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     28
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": []
-   },
-   "portrait": {
-    "findings": [],
-    "axe_rules_passed": 48,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     28
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": []
-   }
-  },
   "experiments": {
    "desktop": {
     "findings": [],
@@ -297,6 +250,53 @@
     ]
    }
   },
+  "fleetanswer-running": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 48,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 48,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": []
+   }
+  },
   "experiments-results": {
    "desktop": {
     "findings": [],
@@ -345,21 +345,6 @@
    }
   },
   "fleetanswer-done": {
-   "desktop": {
-    "findings": [],
-    "axe_rules_passed": 50,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     40
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": []
-   },
    "landscape": {
     "findings": [],
     "axe_rules_passed": 48,
@@ -369,6 +354,21 @@
     ],
     "h1": [
      28
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": []
+   },
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     40
     ],
     "labels": [
      "MODEL"
@@ -445,6 +445,55 @@
     ]
    }
   },
+  "editor": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 40,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": [
+     "Drive in it"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 40,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": [
+     "Drive in it"
+    ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 40,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": [
+     "Drive in it"
+    ]
+   }
+  },
   "studio-ran": {
    "desktop": {
     "findings": [],
@@ -459,21 +508,6 @@
     "labels": [
      "MODEL"
     ],
-    "main_actions": [
-     "Run it"
-    ]
-   },
-   "landscape": {
-    "findings": [],
-    "axe_rules_passed": 54,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     28
-    ],
-    "labels": [],
     "main_actions": [
      "Run it"
     ]
@@ -493,27 +527,10 @@
     "main_actions": [
      "Run it"
     ]
-   }
-  },
-  "editor": {
-   "desktop": {
-    "findings": [],
-    "axe_rules_passed": 40,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     40
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": [
-     "Drive in it"
-    ]
    },
-   "portrait": {
+   "landscape": {
     "findings": [],
-    "axe_rules_passed": 40,
+    "axe_rules_passed": 54,
     "axe_faults": [],
     "axe_undecided": [
      "color-contrast (serious)"
@@ -521,26 +538,9 @@
     "h1": [
      28
     ],
-    "labels": [
-     "MODEL"
-    ],
+    "labels": [],
     "main_actions": [
-     "Drive in it"
-    ]
-   },
-   "landscape": {
-    "findings": [],
-    "axe_rules_passed": 40,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     28
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": [
-     "Drive in it"
+     "Run it"
     ]
    }
   },
@@ -574,45 +574,6 @@
    "portrait": {
     "findings": [],
     "axe_rules_passed": 42,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     28
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": []
-   }
-  },
-  "leaderboard-more": {
-   "desktop": {
-    "findings": [],
-    "axe_rules_passed": 43,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     40
-    ],
-    "labels": [
-     "MODEL"
-    ],
-    "main_actions": []
-   },
-   "landscape": {
-    "findings": [],
-    "axe_rules_passed": 44,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     28
-    ],
-    "labels": [],
-    "main_actions": []
-   },
-   "portrait": {
-    "findings": [],
-    "axe_rules_passed": 44,
     "axe_faults": [],
     "axe_undecided": [],
     "h1": [
@@ -669,6 +630,45 @@
     "main_actions": [
      "Run both"
     ]
+   }
+  },
+  "leaderboard-more": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 43,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 44,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 44,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "MODEL"
+    ],
+    "main_actions": []
    }
   },
   "sets": {
@@ -810,7 +810,7 @@
      "Run both"
     ]
    },
-   "portrait": {
+   "landscape": {
     "findings": [],
     "axe_rules_passed": 49,
     "axe_faults": [],
@@ -825,7 +825,7 @@
      "Run both"
     ]
    },
-   "landscape": {
+   "portrait": {
     "findings": [],
     "axe_rules_passed": 49,
     "axe_faults": [],
@@ -1006,6 +1006,19 @@
      "Give it a longer arm"
     ]
    },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 48,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   },
    "landscape": {
     "findings": [],
     "axe_rules_passed": 48,
@@ -1020,19 +1033,6 @@
     "main_actions": [
      "Give it a longer arm"
     ]
-   },
-   "portrait": {
-    "findings": [],
-    "axe_rules_passed": 48,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     28
-    ],
-    "labels": [],
-    "main_actions": []
    }
   },
   "build-wrong": {
@@ -1237,9 +1237,9 @@
      "Start it on GitHub"
     ]
    },
-   "portrait": {
+   "landscape": {
     "findings": [],
-    "axe_rules_passed": 45,
+    "axe_rules_passed": 44,
     "axe_faults": [],
     "axe_undecided": [],
     "h1": [
@@ -1252,9 +1252,9 @@
      "Start it on GitHub"
     ]
    },
-   "landscape": {
+   "portrait": {
     "findings": [],
-    "axe_rules_passed": 44,
+    "axe_rules_passed": 45,
     "axe_faults": [],
     "axe_undecided": [],
     "h1": [
@@ -1286,13 +1286,11 @@
      "Start it on GitHub"
     ]
    },
-   "portrait": {
+   "landscape": {
     "findings": [],
-    "axe_rules_passed": 45,
+    "axe_rules_passed": 44,
     "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
+    "axe_undecided": [],
     "h1": [
      28
     ],
@@ -1303,11 +1301,13 @@
      "Start it on GitHub"
     ]
    },
-   "landscape": {
+   "portrait": {
     "findings": [],
-    "axe_rules_passed": 44,
+    "axe_rules_passed": 45,
     "axe_faults": [],
-    "axe_undecided": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
     "h1": [
      28
     ],
@@ -1333,19 +1333,6 @@
     "labels": [],
     "main_actions": []
    },
-   "portrait": {
-    "findings": [],
-    "axe_rules_passed": 45,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     28
-    ],
-    "labels": [],
-    "main_actions": []
-   },
    "landscape": {
     "findings": [],
     "axe_rules_passed": 44,
@@ -1358,6 +1345,19 @@
     "main_actions": [
      "Start it on GitHub"
     ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 45,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
    }
   },
   "ros2-facts": {
@@ -1374,19 +1374,6 @@
     "labels": [],
     "main_actions": []
    },
-   "portrait": {
-    "findings": [],
-    "axe_rules_passed": 45,
-    "axe_faults": [],
-    "axe_undecided": [
-     "color-contrast (serious)"
-    ],
-    "h1": [
-     28
-    ],
-    "labels": [],
-    "main_actions": []
-   },
    "landscape": {
     "findings": [],
     "axe_rules_passed": 44,
@@ -1399,6 +1386,19 @@
     "main_actions": [
      "Start it on GitHub"
     ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 45,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
    }
   },
   "ros2-trouble": {
@@ -1413,17 +1413,6 @@
     "labels": [],
     "main_actions": []
    },
-   "portrait": {
-    "findings": [],
-    "axe_rules_passed": 45,
-    "axe_faults": [],
-    "axe_undecided": [],
-    "h1": [
-     28
-    ],
-    "labels": [],
-    "main_actions": []
-   },
    "landscape": {
     "findings": [],
     "axe_rules_passed": 44,
@@ -1436,6 +1425,17 @@
     "main_actions": [
      "Start it on GitHub"
     ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 45,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
    }
   },
   "waiting": {

@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPyodide, type PyodideAPI } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { chance, NUMBERS, tally, WORDS, type Counted } from '../src/workbench/answers';
+import { chance, luck, NUMBERS, tally, WORDS, type Counted } from '../src/workbench/answers';
 import { drawn, same } from '../src/workbench/PairChart';
 import { PICTURED } from '../src/workbench/TwoPictures';
 import { QUESTIONS } from '../src/workbench/questions';
@@ -221,6 +221,9 @@ describe('V9 answers: what the sentences say', () => {
     for (const id of ids.filter((x) => x !== 'corner-time' && x !== 'search-cost')) expect(NUMBERS[id].p!).toBeLessThan(.05);
     expect(NUMBERS['search-cost'].p).toBeNull();                              // the same on every route: nothing to test
     for (const [p, says] of [[1e-10, 'less than once in a billion tries'], [5e-7, 'less than once in a million tries'], [3e-5, 'less than once in a thousand tries'], [.0078, 'about once in 128 tries'], [.0117, 'about once in 85 tries'], [.697, 'about 70 times in a hundred tries']] as const) expect(chance(p)).toBe(says);
+    // once in 64 tries is not "very unlikely"
+    expect(NUMBERS['fleet-deadlocks'].p!).toBeGreaterThan(.01);
+    for (const [p, says] of [[.0078, 'It is very unlikely to be luck.'], [NUMBERS['fleet-deadlocks'].p!, 'It is unlikely to be luck.'], [.05, 'It could be luck.'], [.697, 'It could be luck.']] as const) expect(luck(p)).toBe(says);
   });
 });
 

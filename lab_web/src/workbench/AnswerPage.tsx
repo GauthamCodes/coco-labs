@@ -11,7 +11,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Scroll } from '../design/Scroll';
 import { useNarrow } from '../design/useMedia';
 import { REPO_BLOB_URL } from '../../site.config';
-import { chance, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
+import { chance, luck, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
 import { compareHrefFor } from './compare_link';
 import { downloadExport, saveBytes } from './exports';
 import { drawn, Mark, PairChart, type Pair } from './PairChart';
@@ -157,7 +157,7 @@ function Sure({ q, d, names, stored }: { q: Question; d: Numbers; names: [string
     <h2 id="rs-sure">How sure is this?</h2>
     {w.sure ? <p>{w.sure(d)} That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>
       : d.p === null ? <p>On every {one} the two numbers were the same, so there is no difference to test. That holds for these {d.n} {one}s on this floor.</p>
-        : <p>{d.p < .05 ? 'It is very unlikely to be luck.' : 'It could be luck.'} If the two were really equal, a difference as clear as this would come up {chance(d.p)}. That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>}
+        : <p>{luck(d.p)} If the two were really equal, a difference as clear as this would come up {chance(d.p)}. That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>}
     <Scroll label="The numbers"><table className="rs-table">
       <thead><tr><td /><th scope="col">{names[0]}</th><th scope="col">{names[1]}</th></tr></thead>
       <tbody>{rowsOf(q, d, stored).map(([name, a, b]) => <tr key={name}><th scope="row">{name}</th><td>{a}</td><td>{b}</td></tr>)}</tbody></table></Scroll>

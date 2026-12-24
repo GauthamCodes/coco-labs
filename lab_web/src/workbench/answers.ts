@@ -160,7 +160,7 @@ export const WORDS: Record<string, Words> = {
     watch: 'Watch both drives',
     is: ['tries out many short moves and takes the best.', 'steers for a point a little way ahead.'], here: (v) => (v ? `Here it touched something ${times(v)}.` : 'Here it touched nothing.'),
     see: 'White is the way COCO drove, orange the path it was to follow. A red cross is where it touched something, yellow a walker or a forklift.',
-    ends: 'It set off from the dot on the right. At the other one it saw no safe way on.',
+    ends: 'It set off from the dot on the right. At the other dot it saw no safe way on.',
     second: true, rest: (t) => `On the other ${t.none} it made no difference.`,
     rows: 'total', count: 'Contacts', won: 'Drives that arrived',
     tried: '15 routes among moving forklifts and walkers in the Depot, each driven twice: once the others made way for COCO, once they did not. A drive could last two and a half minutes.',
@@ -219,6 +219,8 @@ export const WORDS: Record<string, Words> = {
   },
 };
 
+/** What the chance below means, said no more strongly than it is. */
+export const luck = (p: number) => (p < .01 ? 'It is very unlikely to be luck.' : p < .05 ? 'It is unlikely to be luck.' : 'It could be luck.');
 /** How often a difference this clear would come up if the two were really the same: the paired test's p, in words. */
 export function chance(p: number): string {
   if (p < 1e-9) return 'less than once in a billion tries';

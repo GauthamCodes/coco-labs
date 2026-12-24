@@ -423,7 +423,7 @@ export default function StudioTab() {
 
     <section className="rs-part">
       <h2>Test it on {n ? `all ${n} routes` : 'every route'}</h2>
-      <p>One route can be luck. This runs your code and the methods you tick on every route of “{setName(suiteId)}”. Yours runs twice each time, to see that it gives the same result.</p>
+      <p>One route can be luck. This runs your code and the methods you tick on every route of “{setName(suiteId)}”. Yours runs twice each time, to check that it gives the same result.</p>
       <div className="tl-checks" role="group" aria-label="Against">{(family ? META.algorithms[family] : []).map((a) => <label key={a} className="tl-check"><input type="checkbox" checked={rivals.includes(a)}
         onChange={(e) => setRivals((r) => (e.target.checked ? [...r, a] : r.filter((x) => x !== a)))} />{algoLabel(a)}</label>)}</div>
       <div className="rs-buttons">

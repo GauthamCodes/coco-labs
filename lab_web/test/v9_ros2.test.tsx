@@ -65,7 +65,7 @@ describe('V9 Run real ROS 2', () => {
     const terms = read('docs/v7/CODESPACES.md');
     for (const quote of ['120 hrs compute', 'usage is blocked once you use up your quota', 'By default this period is 30 minutes', 'maximum lifetime of 12 hours', 'anyone who knows the URL and port number can view']) expect(terms).toContain(quote);
     expect(fact('Cost')).toContain('120 core hours a month, which is 60 hours on the 2-core machine');
-    expect(fact('How long it stays')).toMatch(/30 minutes, and 12 hours at most/);
+    expect(fact('How long it stays')).toMatch(/30 minutes, and after 12 hours at most/);
     expect(fact('Who can see it')).toMatch(/^Anyone who has its address can watch\. Only someone with its 8-character code can drive/);
   });
 
@@ -74,7 +74,7 @@ describe('V9 Run real ROS 2', () => {
     expect(text).toContain('Trust Folder &amp; Continue');
     expect(read('docs/v8/V8_STATUS.md')).toContain('"Do you want Code to open\n   the external website?"');
     expect(text).toContain('Do you want Code to open the external website?');
-    const said = CODESPACE_TROUBLE.map((t) => t.when.match(/Drive says “(.*)”/)?.[1]).filter(Boolean);
+    const said = CODESPACE_TROUBLE.map((t) => t.when.match(/Drive page says “(.*)”/)?.[1]).filter(Boolean);
     expect(said).toHaveLength(1);
     expect(read('lab_web/src/game/PlayGame.tsx')).toContain(`setLiveWords('${said[0]}.`);
     const terminal = read('.devcontainer/coco-codespace');
