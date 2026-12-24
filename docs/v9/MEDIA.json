@@ -269,7 +269,7 @@
    "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_drive.json"],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "417cbc97185085f51a11b0d7027d1be8fa76f416e67bfdb593f9a696d3d6b448"
+   "sha256": "a7c038d3929d09da68ca2bc66bcbe286ae49ad5797674d2e1b83f7227049ad3b"
   },
   {
    "path": "lab_web/public/guide/codespace/aisle_small.webp",
@@ -278,7 +278,7 @@
    "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_drive.json"],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "1b8b946c2281263d36a323c8015b8e322c3161b7c87226bdd8a7ef750a90c6ac"
+   "sha256": "1992e201e09e9f6396c8ac1860fda4ae19f49a1b021a59a70f727b16ce7a744b"
   },
   {
    "path": "lab_web/public/guide/codespace/drive.webp",
@@ -287,7 +287,7 @@
    "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_connected.json"],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "d9514350ecfc665cfbf6014ee66db1fb9b93e3a871b24230981436a91af09fb3"
+   "sha256": "6d139fc9cb23316ba50f960b5f0299993026e64e1cd7ba24f7f9fcf57d6477a9"
   },
   {
    "path": "lab_web/public/guide/codespace/create.webp",

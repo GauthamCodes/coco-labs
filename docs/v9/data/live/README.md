@@ -11,14 +11,15 @@ world, the laser and the route are as they were. Distances are Gazebo's own, not
 
 | | upright | on its side | with keys, Nav2 driving | Nav2 driving, Pause open |
 | --- | --- | --- | --- | --- |
-| STOP pressed to STOP on (ms) | 208 | 104 | 207 | 205 |
-| rolled on (m) | 0.097 | 0.108 | 0.060 | 0.072 |
+| STOP pressed to STOP on (ms) | 208 | 105 | 106 | 206 |
+| rolled on (m) | 0.085 | 0.093 | 0.054 | 0.054 |
 | moved in the next 2 s (m) | 0 | 0 | 0 | 0 |
 
 On the phone a second finger pressed STOP while the first kept the stick pushed. The telemetry comes five times a second,
 so the first row cannot be finer than 0.2 s.
 
-- Nav2 reached all four goals it was given to finish, 0.29 to 0.31 m from the place clicked.
+- Nav2 reached all four goals it was given to finish. Gazebo then had COCO 0.27 to 0.40 m from the place clicked: Nav2 stops
+  within 0.25 m of it by COCO's own idea of where it is, and that was 0.08 to 0.17 m off.
 - After letting go of STOP, COCO stayed where it was until it was driven or sent again (0 m in 1.5 s, twice).
 - A cart appeared in Gazebo and stood upright. The page does not draw it, and it is too low for COCO's laser.
 - The simulation ran at 0.4 to 0.8 of real time: this laptop simulated and drew the page at once.
@@ -26,4 +27,5 @@ so the first row cannot be finer than 0.2 s.
 Found this way and fixed in the same pull request: the page drew Nav2's old route again after STOP; it said "You are
 driving" for a moment while STOP was on, or "You are watching" before the code was accepted; a closed comparison went on
 drawing; the comparison went on counting after somebody took over by hand; a dark frame appeared around the whole view as
-soon as a key was pressed.
+soon as a key was pressed. The laser's dots on one shelf of an aisle were hidden inside it, because COCO's idea of where it is
+was some centimetres off; a dot now shows in front of what it lies in.

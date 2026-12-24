@@ -8,7 +8,7 @@
  *   COCO_CODE=... G1_GPU=intel node tools/v9/live_shots.mjs SITE OUT_DIR upright|side|drive|connected
  *
  *   upright, side   a phone, held one way or the other: let go of STOP and drive with a finger, STOP with a second one
- *   drive           by hand, then with Nav2 to several places, one of them down an aisle (aisle.png); STOP while Nav2 drives, by
+ *   drive           by hand, then with Nav2 to several places, one of them down an aisle (aisle_1.png to aisle_4.png); STOP while Nav2 drives, by
  *                   key and with Pause open; taking over by hand; a cart in Gazebo; back to the model
  *   connected       the moment after connecting (drive.png); from the second connection on, STOP is on at that moment
  *
@@ -98,7 +98,12 @@ async function send(p, x, y, heading) {
   await p.getByTestId('hud-primary').click();
   await until(p, async () => await goal(p) === 'executing', 8000);
 }
-const arrives = async (p, x, y) => { const ms = await until(p, async () => await goal(p) !== 'executing', 120000); await p.waitForTimeout(400); log('Nav2', { to: [x, y], status: await goal(p), seconds: ms === null ? null : +(ms / 1000).toFixed(1), from_the_goal_m: apart([x, y], await truth(p)), says: await message(p) }); };
+/** The goal Nav2 was given (the click lands on the nearest floor in the picture, not always on the place asked for), and how far from it COCO ended. */
+const arrives = async (p) => {
+  const ms = await until(p, async () => await goal(p) !== 'executing', 120000); await p.waitForTimeout(400);
+  const { given, pose } = await p.evaluate(() => { const t = window.__telemetry; return { given: [t.nav.goal.x, t.nav.goal.y], pose: [t.robot.pose.x, t.robot.pose.y] }; }), real = await truth(p);
+  log('Nav2', { to: given.map((v) => +v.toFixed(2)), status: await goal(p), seconds: ms === null ? null : +(ms / 1000).toFixed(1), from_the_goal_m: apart(given, real), belief_off_m: apart(pose, real), says: await message(p) });
+};
 
 async function byFinger(b, side) {
   const p = await open(b, nothingPhone1(side)), cdp = await p.context().newCDPSession(p), way = side ? 'on its side' : 'upright';
@@ -121,17 +126,17 @@ async function byHandAndNav2(b) {
   await letGo(p);
   const a = await truth(p); await p.keyboard.down('KeyW'); await p.waitForTimeout(2000); await p.keyboard.up('KeyW'); await p.waitForTimeout(500);
   log('held W for 2 s', { drove_m: apart(a, await truth(p)) });
-  for (const [x, y] of [[16, 13.4], [15.8, 17.6]]) { await send(p, x, y); await arrives(p, x, y); }
+  for (const [x, y] of [[16, 13.4], [15.8, 17.6]]) { await send(p, x, y); await arrives(p); }
   // down the aisle, with nothing on the picture but Drive itself
   await p.keyboard.press('KeyV'); await p.waitForTimeout(3500);
   await send(p, 22.5, 17.35, 0.05);
   await p.locator('.dr-note button', { hasText: 'Close' }).click({ timeout: 4000 }).catch(() => {});
-  await p.mouse.move(560, 8); await p.waitForTimeout(4200);
+  await p.mouse.move(560, 8); await p.waitForTimeout(2200);
   const bare = await p.addStyleTag({ content: '.dr-hud, .dr-stop-layer { visibility: hidden !important; }' });   // the world alone: nothing in the picture looks as if it could be pressed
-  await p.screenshot({ path: join(OUT, 'aisle.png') });
+  for (const i of [1, 2, 3, 4]) { await p.waitForTimeout(2000); await p.screenshot({ path: join(OUT, `aisle_${i}.png`) }); }   // guide_pictures.py says which one the page shows
   await bare.evaluate((e) => e.remove());
-  log('picture', { file: 'aisle.png', says: await message(p) });
-  await arrives(p, 22.5, 17.35);
+  log('pictures', { files: 'aisle_1.png to aisle_4.png, 2 s apart', says: await message(p) });
+  await arrives(p);
   await send(p, 19.4, 17.3); await stops(p, 'STOP with the space bar while Nav2 drives', () => p.keyboard.press('Space'));
   await letGo(p);
   await send(p, 16, 17.3);
@@ -142,7 +147,7 @@ async function byHandAndNav2(b) {
   const taken = await truth(p); await p.waitForTimeout(1500);
   log('took over by hand from Nav2', { then_moved_m: apart(taken, await truth(p)), says: await p.getByTestId('r5-compare-live').textContent().catch(() => null) });
   await p.screenshot({ path: join(OUT, 'taken_over.png') });
-  await send(p, 22.5, 17.35); await arrives(p, 22.5, 17.35);
+  await send(p, 22.5, 17.35); await arrives(p);
   await openConnection(p); await p.getByTestId('v7-spawn-cart').click();
   await until(p, async () => /is in Gazebo|not created/.test(await p.getByTestId('v7-spawn-words').textContent().catch(() => '')), 45000);
   log('a cart in Gazebo', { says: await p.getByTestId('v7-spawn-words').textContent() });

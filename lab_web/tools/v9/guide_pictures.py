@@ -37,7 +37,7 @@ def crops():
 
 
 def live(at):
-    aisle = Image.open(at / 'aisle.png')
+    aisle = Image.open(at / 'aisle_1.png')   # the first of the four: the longest view down the aisle
     save(aisle.resize((1912, 1195), Image.LANCZOS), 'aisle', 74)
     save(aisle.resize((956, 598), Image.LANCZOS), 'aisle_small', 78)
     save(Image.open(at / 'drive.png').resize((1232, 770), Image.LANCZOS), 'drive', 76)

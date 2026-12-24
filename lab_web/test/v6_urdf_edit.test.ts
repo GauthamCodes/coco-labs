@@ -31,7 +31,7 @@ describe('layout, diff and share links', () => {
     expect(decodeShare(tok)).toBe(t);
     expect(tok.length).toBeLessThan(12_000);
     expect(tok).toMatch(/^1\.[A-Za-z0-9_-]+$/);
-    expect(() => decodeShare('9.abc')).toThrow(/newer Studio/);
+    expect(() => decodeShare('9.abc')).toThrow(/newer COCO Lab/);
   });
 });
 

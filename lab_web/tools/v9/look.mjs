@@ -87,10 +87,10 @@ export const PAGES = {
   studio: { q: '?view=workbench&tab=studio', ready: '[data-testid=studio-editor] .cm-content', wait: 2500, then: {
     ran: async (p) => { await p.getByTestId('studio-run').click(); await p.locator('[data-testid=studio-status-0]:not([data-status=running])').waitFor({ timeout: 240000 });
     await p.waitForFunction(() => document.querySelector('.st-view .race-bar button').textContent === 'Play again', null, { timeout: 30000 }); } } },   // it plays by itself, to the end
-
   editor: { q: '?view=workbench&tab=editor', ready: '[data-testid=r5-check][data-ok]', wait: 1500 },
   fleet: { q: '?view=workbench&tab=fleet', ready: '[data-testid=fleet-run]:not([disabled])', wait: 1500, then: {
-    ran: async (p) => { await p.getByTestId('fleet-run').click(); await p.waitForFunction(() => { const s = [...document.querySelectorAll('[data-testid=fleet-status]')]; return s.length > 1 && s.every((c) => c.dataset.chain); }, null, { timeout: 240000 }); await p.waitForTimeout(1500); } } },
+    ran: async (p) => { await p.getByTestId('fleet-run').click(); await p.waitForFunction(() => { const s = [...document.querySelectorAll('[data-testid=fleet-status]')]; return s.length > 1 && s.every((c) => c.dataset.chain); }, null, { timeout: 240000 });
+    await p.waitForFunction(() => document.querySelector('.race-bar button')?.textContent === 'Play again', null, { timeout: 60000 }); } } },
   leaderboard: { q: '?view=workbench&tab=leaderboard', ready: '[data-testid=leaderboard] table', then: {
     more: (p) => p.locator('.tl-act button').first().click() } },
   sets: { q: '?view=workbench&tab=benchmarks', ready: '[data-testid=bench-v1]', wait: 2000 },

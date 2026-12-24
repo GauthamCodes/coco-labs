@@ -82,7 +82,8 @@ function Boards({ idx }: { idx: Index }) {
     <section key={at} aria-labelledby="set-name">
       <h2 id="set-name">{KIND[fam as Family]}: {setName(suite).replace(/^(All|Long|Tight|A|The|Many|Forklifts|From|Unknown|Picked) /, (w) => w.toLowerCase())}</h2>
       <p className="tl-says">{SETS[suite]?.says} <a href={`${BASE}?view=workbench&tab=benchmarks#${suite}`}>See the routes on the map</a></p>
-      <p className="rs-note">{RULE[fam]} <button type="button" className="tl-plain" onClick={() => { const d = add.current!; d.open = true; d.scrollIntoView({ block: 'start' }); }}>Add your own method</button></p>
+      <p className="rs-note">{RULE[fam]}</p>
+      <p className="rs-buttons"><button type="button" className="tl-plain" onClick={() => { const d = add.current!; d.open = true; d.scrollIntoView({ block: 'start' }); }}>Add your own method</button></p>
       <table className="rs-table tl-ranking" data-testid={at}>
         <thead><tr><th scope="col"><span className="cl-sr">Place</span></th><th scope="col">Method</th><th scope="col">{GOOD[fam][0].toUpperCase() + GOOD[fam].slice(1)}<small>of {n}</small></th>
           {cols.map((c, i) => <th key={c.key} scope="col" className={i ? 'tl-side' : undefined}>{c.label}{c.says && <small>{c.says}</small>}</th>)}
@@ -125,7 +126,7 @@ function Row({ e, place, cols, good }: { e: Entry; place: number | null; cols: C
         <div><dt>Whose it is</dt><dd>{e.entry.author}, {e.entry.licence}{e.entry.paper?.startsWith('https://') && <>, <a href={e.entry.paper} rel="noopener noreferrer">the paper</a></>}</dd></div>
       </dl>
       <p className="rs-buttons"><a className="cl-link" href={`${REPO_BLOB_URL}${e.entry.code_path}`}>Read its code</a>
-        {sub && <a className="cl-link" href={studio}>Run it in the Studio</a>}
+        {sub && <a className="cl-link" href={studio}>Run it yourself</a>}
         {sub && worst && <a className="cl-link" href={`${studio}&scenario=${worst.scenario_index}`}>See its worst run<span className="cl-sr">: {worst.scenario}, {worst.why}</span></a>}</p>
       {e.stack && <><h3>The same file as a ROS 2 node</h3><p>{e.stack.label}.</p>
         <dl className="tl-facts">{e.stack.rows.map((r) => <div key={r.metric}><dt>{r.metric}</dt><dd>{[['Browser model', r.model], ['ROS 2', r.stack], ['Difference', r.gap]].filter((x) => x[1] !== '—').map(([k, v]) => <span key={k} className="tl-of"><span className="tl-quiet">{k}</span> {v}</span>)}</dd></div>)}</dl>

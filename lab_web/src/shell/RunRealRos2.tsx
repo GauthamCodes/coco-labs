@@ -52,7 +52,7 @@ export function RunRealRos2Page() {
     <div className="r2-top">
       <div className="r2-say">
         <h1>Run real ROS&nbsp;2</h1>
-        <p>ROS&nbsp;2 is the software that many real robots are built with. Elsewhere on this site you drive a model in your browser. Here COCO’s own ROS&nbsp;2 software drives it, in a robot simulator called Gazebo. There is no physical COCO.</p>
+        <p>ROS&nbsp;2 is the software that many real robots are built with. Here it drives COCO in Gazebo, a robot simulator, instead of the model in your browser. There is no physical COCO.</p>
         <p>It runs on a computer that GitHub lends you. There is nothing to install and nothing to pay.</p>
         <p className="r2-touch">Better from a computer: we have not started it from a phone yet. On a phone you can <a href={`${BASE}?view=play`}>drive the model</a>.</p>
         <p className="r2-go"><a className="cl-btn" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer"

@@ -1,126 +1,153 @@
 # COCO Lab V9 · status
 
-[Prompt](V9_PROMPT.md) (word for word) · [approved plan](V9_PLAN.md) · [design rules](DESIGN.md) · started 2026-12-23 from main d23498d6.
-Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
+[Prompt](V9_PROMPT.md) (word for word, with Gautham's answer of 2026-12-24 at its end) · [approved plan](V9_PLAN.md) ·
+[design rules](DESIGN.md) · started 2026-12-23 from main d23498d6. Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
 
-**V9.1 is built and waits for Gautham (2026-12-24).** Draft PR #123, branch `v9/three-screens`, not merged, not public.
-Nothing else is restyled before he says yes. If he says no, the direction changes, not just the colours.
+**Now (2026-12-24): Research, Build (URDF Studio) and Run real ROS 2 are built and wait for Gautham's yes.** Three draft PRs, one on
+top of the other: #124 `v9/research` → #125 `v9/build` → #126 `v9/ros2`, which also has what the look check of all three changed.
+None is merged. V9.1 (Home, Drive, one lesson) is approved and merged into `v9/site` (#123, `29539a10`). Nothing is public: main is
+still `1dfefd89`. After his yes: merge the three into `v9/site`, then Learn, the remaining pages, V9.4 and V9.5. v8.0.0 needs a yes
+of its own.
 
 ## See it
 
 ```bash
-cd ~/coco_labs_ws/worktrees/v6/lab_web
+cd ~/coco_labs_ws/worktrees/v6/lab_web      # branch v9/ros2
 export PATH=/home/gautham/coco_v2_ws/node/node-v24.21.0-linux-x64/bin:$PATH
-node tools/perf/serve_dist.mjs --port 4174     # then open http://localhost:4174/coco-labs/
+npm run build && node tools/perf/serve_dist.mjs --port 4174     # then open http://localhost:4174/coco-labs/
 ```
 
-Phone on USB: `adb reverse tcp:4174 tcp:4174`, then the same address on the phone.
-Pictures: [`data/v91/`](data/v91/), the old site beside the new one in the four `before_after_*.jpg`.
+Pictures at the three sizes: [`data/v93/`](data/v93/) (these three pages, before and after), [`data/v91/`](data/v91/) (Home, Drive, the lesson).
 
-| Screen | What it is now |
+| Page | What it is now |
 | --- | --- |
-| Home | COCO in 3D from its own URDF, in its true colours, to turn by hand. One sentence, Drive COCO, Run real ROS 2. Below: two films, two recorded searches, COCO taken apart, one measured answer. Each place is linked once |
-| Drive | Two worlds with their own pictures; a tap starts the drive. Stick, STOP, one action button, map, Pause. The rest is behind Pause. Upright and on its side |
-| Lesson | A* against Dijkstra as one page: a question, the two recorded searches, why, an exercise COCO's model checks, ROS 2 |
+| Research | Eight questions you can read, each with its answer and who did better how often. An answer shows what the two methods did on the same route, seen from above and drawn from the stored runs; under it every run, how sure it is, and what ROS 2 did. One quiet index of tools |
+| Build | COCO large on a lit floor, its 16 parts with plain names, its file on paper. Bigger wheels, a longer arm and a sensor plate are one press away; "Your changes" shows the old line, then the new one |
+| Run real ROS 2 | What ROS 2 is, one button, an honest time, a real picture. Three numbered steps with a picture each, what you get and what it costs, seven troubles as single lines, two other ways |
+
+## Gautham's decisions of 2026-12-24, all done
+
+1. Drive has a "Sensors" button (key V): laser, map and planned path in the world. Nothing else was added to the screen.
+2. Home says under its headline that you can also learn how a robot finds its way and test your own ideas.
+3. Visitors read "Browser model", "Recorded ROS 2" or "Live ROS 2", once on a screen, explained behind a tap. Research, the data and
+   the docs keep MODEL, STACK and LIVE. AGENTS.md says so.
+4. Pause has "Keep driving".
+5. 8 Hz LiDAR: one last Codespace run, 0.543 of real time where 0.60 was needed. **10 Hz stays and the subject is closed**
+   (`docs/v8/V8_STATUS.md`).
+6. PR #123 merged into `v9/site` once its CI was green (12 of 12). No deploy.
 
 ## The list in the prompt's section 2
 
-"9.1": fixed on the three screens, the rest follows when they are approved.
+| Problem | Now |
+| --- | --- |
+| Header moves and wraps; eight title sizes | fixed on every V9 page: drawn once, 64 px high (56 on a phone); titles 40, or 28 on a phone |
+| Play looks like another site | fixed for Drive; the older games follow |
+| Home is cards; Play three times; weak hero clip | fixed: COCO itself, to turn; no boxes; each place once |
+| Everything is a bordered box | fixed on the V9 pages |
+| "Sessions are on the way" | fixed: links to the guide |
+| Research: button touches the presets, bare dropdown under an empty search box | fixed: a list of questions, no search box, a form in four parts |
+| Worlds share one picture; challenge row cut off; four loading messages; nearly 20 things over the phone game | fixed |
+| "All tools" is 19 plain links | Research's own have a line each; the old page itself follows |
+| MODEL repeated | fixed on the V9 pages: once per screen |
+| Codespace picture says GauthamCodes pays | fixed: cut below that line, and the page says what a visitor sees there |
+| Learn button overlaps the text below | open: Learn is next |
 
-| Problem | Before, measured on the live site (2026-12-22) | Now |
-| --- | --- | --- |
-| Header moves and wraps | wordmark at x = 12 to 331, 63 to 204 px high | 9.1: drawn once, 64 px (56 on a phone), same place |
-| Title sizes | eight, 18.4 to 86.4 px | 9.1: 40, or 28 on a phone |
-| Play looks like another site | its own two typefaces and accent | fixed for Drive; the older games in V9.3 |
-| Home is cards; Play three times | 9 boxes | fixed: no boxes, each place once |
-| Everything is a bordered box | 14 on Play, 13 on Learn, 11 on Concepts | 9.1 |
-| Weak hero clip | dark, COCO tiny | fixed: COCO itself, to turn |
-| "Sessions are on the way" | on Play | fixed: links to the guide, 3 to 4 minutes |
-| Learn button overlaps the text below | all three sizes | V9.3 |
-| Research: button touches the presets; bare dropdown | | V9.3 |
-| Worlds share one picture | all three | fixed: their own |
-| Challenge row cut off | | fixed: a list behind Pause |
-| "All tools" is 19 plain links | | V9.3 |
-| Four loading messages at once | | fixed: one message, one line, COCO |
-| Nearly 20 things over the phone game | | fixed: map, label with Pause, stick, action, STOP |
-| MODEL repeated | 3 in the game, 7 on Play | 9.1: once per screen |
-| Codespace picture says GauthamCodes pays | | V9.3 |
+## What a reviewer without history said (45 pictures of the three pages, no context)
 
-## What a reviewer without history said (34 pictures, no context)
+"The faults are in words and priorities more than in looks." Its 37 points and what became of them:
 
-It called the pages one designer's work. Its 17 points:
-
-- **Fixed:** "Hold" did not say what for · no steering keys on a desktop · Home never said that no physical COCO exists, nor
-  what ROS 2, Gazebo and a "link" are · DWA and DWB unexplained · the Pause list was one long row of jargon · columns that ran
-  together in the ROS 2 data · the exercise's task and limits were hard to find · "Yes." far below its question · Home gave
-  away the lesson's answer · two greys in the key looked the same · the map had no key · a yellow rod looked like a stray
-  line · Home's sections all had the same layout · a name ran into the phone's margin.
-- **Kept, and why:** *"MODEL · kinematic" means nothing to an outsider*: our own rule (AGENTS.md) and the prompt ask for it, with the
-  explanation behind a tap; see the question below. *The orange route zigzags*: it is the route COCO's planner found, square by
-  square; a straighter line would not be true, so the help explains it. *Run real ROS 2 twice on a screen*: the prompt asks for
-  both. *Dimension lines as decoration*: they are the URDF's own size. *A focus frame round the slider*: only for keyboard users.
-  *The ROS 2 data is an engineer's console*: it is one, behind Pause.
+- **Fixed, Research:** it never said what is compared, nor why fewer is better · nothing showed COCO or its floor · the small charts
+  could not be read · "On 8 of 30 drives" did not sound like winning · the rows did not look like links · tools had two names each ·
+  "places", "squares" and "expansions" for one thing · no robotics terms beside the plain ones · the ROS 2 table came before the
+  sentence on what ROS 2 did not record · the marked column had nothing to do with the text · the key did not match the chart on a
+  phone · results and player lay below the screen · sentences in the code were cut off · every map had its own signs · the experiment
+  form and "Draw a world" gave unclear orders · the leaderboard did not say what decides, which way is good, or that its first entry
+  is the maker's own.
+- **Fixed, Build:** the orange button was on the hardest action · the file opened with a machine's note · corner marks looked like
+  stray lines · new lines stood above old ones, tinted whole · "16 links" and three parts without a name · on a phone switches came
+  before any part · black tyres on a black floor.
+- **Fixed, Run real ROS 2:** the page never said what ROS 2 is or what runs there · the GitHub account came too late, and the time
+  meant nothing to a visitor · the large picture looked like a running game · step 2's picture did not show the two questions · on a
+  phone the warning came after the button.
+- **Kept, and why:** *MODEL in Research*: Gautham's decision. *A label on Run real ROS 2 although nothing runs there*: its pictures are
+  recordings, so it says "Recorded ROS 2". *The Drive button on "Draw a world" before there is a goal*: you can drive there without
+  one; the words say it now. *A part opens inside the list*: it keeps its place among the others. *Benchmarks inside the Leaderboard, the
+  drawing tool under Build*: taste, and old links would change their meaning. *A picture of VS Code's two questions*: we have none, and
+  drawing one would not be real; their words are quoted instead.
+- **Open:** nobody signs the site (question 1 below).
 
 ## Measured
 
+On mains power, balanced profile, Intel graphics where not said otherwise, this laptop; phones are emulated.
+
 | | Result | Where |
 | --- | --- | --- |
-| Home, first paint, v7.1.0 → V9 | desktop 836 → 704 ms; emulated phone 860 → 768 ms (medians of 9, same emulated link) | [`data/loading.json`](data/loading.json) |
-| Home, largest paint | 964 → 944 ms; 968 → 944 ms | same |
-| The price | COCO in 3D loads afterwards: 0.7 MB more, the page busy for 0.15 s (phone 0.3 s) longer. Not for visitors who save data | same |
-| Driving for a minute | median 60 pictures a second on both chips, desktop and emulated phone; lowest second 47 to 59 | [`data/frame_rate.json`](data/frame_rate.json) |
-| Accessibility | axe, WCAG 2.2 A and AA: 58 states, 0 faults | [`data/v91/look.json`](data/v91/look.json) |
-| Look check | 58 states at the three sizes: nothing overlaps, touches or is cut off | same |
+| Home, first paint, v7.1.0 → V9.1 | desktop 820 → 704 ms, phone 868 → 788 ms; largest paint 960 → 960 and 976 → 956 ms (NVIDIA) | [`data/loading.json`](data/loading.json) |
+| The price | COCO in 3D loads afterwards: 0.7 MB more, the page busy for up to 0.2 s longer. Not for visitors who save data | same |
+| Driving for a minute | median 60 pictures a second on both graphics chips, lowest second 58 | [`data/frame_rate.json`](data/frame_rate.json) |
+| An experiment of 400 runs | 49.4 s, the same digest as in November (54.3 s) | [`data/speed/`](data/speed/) |
+| Testing one's own algorithm on 50 routes | in turn: old 36 and 40 s, new 39 and 39 s; one run 5.7 to 5.9 s in both | same |
+| Look check with axe (WCAG 2.2 A, AA) | LOOK_COUNT | [`data/v93/look.json`](data/v93/look.json) |
+| Drive on the real ROS 2 stack | STOP is on 0.1 to 0.2 s after it is pressed; COCO rolls on 5 to 9 cm, then stands still. Nav2 reached all four goals | [`data/live/`](data/live/) |
 
-On mains power, balanced profile. Both were taken before the last commits of the night; the laptop has been off mains since.
+## Older faults found and fixed on the way
 
-## Older faults found and fixed on the way (all in v7.1.0 too)
-
-- A window that loses the focus while W is held: COCO drove on. Now it stops.
-- W pressed again right after R released STOP was lost if one frame was slow.
-- After Pause in LIVE the page claimed "10–60× real time" for two seconds.
-- Without a fast graphics chip the pictures queued up without limit and the page stood still: 13 and 19 s in v7.1.0, drawn by the
-  processor alone. It also failed 4 of 20 LIVE runs in CI. Now at most two pictures wait, and all 20 pass.
-- The first path COCO planned waited for its shader. All shaders are made behind the loading page now.
-- COCO's colours were wrong everywhere: `convert_robot.py` wrote sRGB values where glTF expects linear ones.
+- *V9.1, in v7.1.0 too:* a window that loses the focus while W is held drove on · W right after R was lost in a slow frame · "10–60× real
+  time" for two seconds after Pause · without a fast graphics chip the page stood still for 13 to 19 s · the first path waited for its
+  shader · COCO's colours were wrong.
+- *Studio:* the 5-second limit for the reader's code also stopped COCO's own methods. They have their own limit now.
+- *Build:* missing mesh files left an empty picture; now the collision shapes show, with a message · the view stayed black after the
+  graphics card was lost.
+- *Drive while it is live, found on the real stack:* Nav2's old route was drawn again after STOP or a takeover · on connecting it could say
+  "You are driving" with STOP on, or "You are watching" before the code was accepted · a closed comparison went on drawing · the laser's dots
+  on one shelf of an aisle were hidden inside it.
 
 ## Decided with the plan (Gautham, 2026-12-23)
 
-1. The public site changes once. V9.2 and V9.3 PRs merge into `v9/site`; that branch merges to main when every page is done.
+1. The public site changes once: V9.2 and V9.3 collect on `v9/site`; that branch merges to main when every page is done.
 2. The light/dark setting goes away: dark means a simulator or viewer is running. Old `?theme=` links still open.
-3. COCO's path is orange wherever it is drawn. The edge of a search gets another colour, and the Arena's picture
-   baselines are re-recorded. Model traces and golden hashes do not change.
-4. COCO's colours are corrected. V9.1 does it as the three screens load the model; V9.2 fixes the file.
+3. COCO's path is orange wherever it is drawn. The edge of a search gets another colour, and the Arena's picture baselines are
+   re-recorded. Model traces and golden hashes do not change.
+4. COCO's colours are corrected: V9.1 does it as the model loads, V9.2 fixes the file.
 5. v8.0.0 is prepared, then waits for Gautham's yes before a tag or release.
 
 ## Checkpoints
 
 | Step | State | Evidence |
 | --- | --- | --- |
-| 0. Close V8 | #120 merged (d23498d6). 8 Hz: 0/50 leg-3 aborts in CI, but the one Codespace run measured nothing, so 10 Hz stays. Record: #122, merged (1dfefd89) | `docs/v8/V8_STATUS.md` |
-| V9.0 start, before pictures | done (#121, merged f4823be9) | [`data/before/`](data/before/) |
-| V9.1 three screens | built, waits for Gautham | PR #123, `data/v91/` |
-| V9.2 shared system | waits for V9.1's yes | |
-| V9.3 other pages | | |
-| V9.4 small things | | |
-| V9.5 release v8.0.0 | | |
+| 0. Close V8 | done; 8 Hz tried twice, 10 Hz stays | #120, #122, `docs/v8/V8_STATUS.md` |
+| V9.0 start, before pictures | done | #121, [`data/before/`](data/before/) |
+| V9.1 three screens | approved, merged into `v9/site` | #123, `data/v91/` |
+| V9.3 Research, Build, Run real ROS 2 | built, wait for Gautham | #124, #125, #126, `data/v93/` |
+| V9.2 shared system, V9.3 the other pages | after his yes | |
+| V9.4 small things, V9.5 release v8.0.0 | | |
 
 ## Not verified
 
+- A fresh GitHub codespace with the new page and Drive: no further run is approved. The real stack ran on this laptop instead.
 - A real phone: none is connected. Phone pictures, speed and loading are emulated.
-- Safari: the three screens were tried in Chromium and Firefox. CI runs its WebKit checks on the site as a whole.
-- The final build's speed on mains power (above).
+- Safari by hand; CI runs its WebKit checks.
+- Once, one page of one run on the NVIDIA chip drew every texture of the Depot black. It did not come back in five more runs. Not explained.
 
 ## Questions for Gautham
 
-1. Do these three screens have the right direction?
-2. May the label say just MODEL? "kinematic" is our rule, but the reviewer did not understand it.
-3. One more 8 Hz Codespace run (at most 0.93 core-hours of the free allowance)? The first measured nothing.
+1. May the footer say who made COCO Lab ("COCO Lab, by Gautham Anil")? The reviewer missed a name; the About page and the citation have
+   it already.
+2. When you next start a codespace: two screenshots of VS Code's questions ("Do you trust the authors…", "Do you want Code to open…")
+   would complete step 2.
 
 ## For whoever works on this next
 
-- These older milestone tools no longer fit the new screens and were left as they are: `tools/r4/phone_explorer.mjs`,
+- The built site puts a page's own stylesheet *before* the shared ones, development after them, so of two rules of equal weight another one
+  wins. `tools/v9/same_when_built.mjs DEV BUILT` compares every V9 page in both. V9.2 should end this for good (cascade layers).
+- `tools/v9/look.mjs SITE OUT --axe` is the look check. `tools/v9/draw_answers.py` draws the pictures of the answers from the stored runs,
+  `tools/v9/live_shots.mjs` checks Drive on a real stack and takes its pictures. Every shipped picture is in [MEDIA.json](MEDIA.json)
+  with its hash.
+- COCO's stack starts without Docker from `docker/coco-ros2/entrypoint.sh --level depot` with this laptop's paths, a ROS domain of its own
+  and the loopback only; ready after about 45 s.
+- An experiment's title is part of every run's hash chain. A question can be worded better, its stored title must stay
+  (`src/workbench/questions.ts`).
+- Older milestone tools that no longer fit the new screens: `tools/r4/phone_explorer.mjs`,
   `tools/v4/{intent_paths,persona_rehearsal,polish_preview,startup_profile}.mjs`, `tools/v3/reaudit_probe.mjs`,
   `tools/v5/{first_goals_precise,record_demo}.mjs`.
 - The arm in the Gazebo film is amber: Gazebo draws the URDF's orange so. The film is unretouched.
-- `tools/v9/look.mjs SITE OUT --axe` is the look check: pictures, measurements and accessibility of every state.

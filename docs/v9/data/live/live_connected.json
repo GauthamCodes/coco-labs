@@ -3,12 +3,12 @@
  "part": "connected",
  "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
  "site": "http://127.0.0.1:4300/coco-labs/",
- "started": "2026-12-24T09:58:24.480Z",
+ "started": "2026-12-24T10:33:05.088Z",
  "steps": [
   {
    "name": "connected",
    "live": true,
-   "ms": 487,
+   "ms": 477,
    "stop_on": true,
    "says": "Real ROS 2 is connected. Hold the red button, then drive."
   }

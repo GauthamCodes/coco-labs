@@ -3,12 +3,12 @@
  "part": "drive",
  "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
  "site": "http://127.0.0.1:4300/coco-labs/",
- "started": "2026-12-24T09:54:29.167Z",
+ "started": "2026-12-24T10:29:00.987Z",
  "steps": [
   {
    "name": "connected",
    "live": true,
-   "ms": 463,
+   "ms": 566,
    "stop_on": true,
    "says": "Real ROS 2 is connected. Hold the red button, then drive."
   },
@@ -19,50 +19,53 @@
   },
   {
    "name": "held W for 2 s",
-   "drove_m": 0.65
+   "drove_m": 0.64
   },
   {
    "name": "Nav2",
    "to": [
-    16,
-    13.4
+    15.29,
+    13.65
    ],
    "status": "succeeded",
-   "seconds": 87.6,
-   "from_the_goal_m": 0.304,
+   "seconds": 91.8,
+   "from_the_goal_m": 0.398,
+   "belief_off_m": 0.173,
    "says": "COCO is there."
   },
   {
    "name": "Nav2",
    "to": [
     15.8,
-    17.6
+    17.62
    ],
    "status": "succeeded",
-   "seconds": 31.2,
-   "from_the_goal_m": 0.308,
+   "seconds": 30.8,
+   "from_the_goal_m": 0.272,
+   "belief_off_m": 0.084,
    "says": "COCO is there."
   },
   {
-   "name": "picture",
-   "file": "aisle.png",
+   "name": "pictures",
+   "files": "aisle_1.png to aisle_4.png, 2 s apart",
    "says": ""
   },
   {
    "name": "Nav2",
    "to": [
-    22.5,
-    17.35
+    22.71,
+    17.38
    ],
    "status": "succeeded",
-   "seconds": 30.9,
-   "from_the_goal_m": 0.314,
+   "seconds": 23.5,
+   "from_the_goal_m": 0.393,
+   "belief_off_m": 0.126,
    "says": "COCO is there."
   },
   {
    "name": "STOP with the space bar while Nav2 drives",
-   "ms": 207,
-   "rolled_on_m": 0.06,
+   "ms": 106,
+   "rolled_on_m": 0.054,
    "moved_after_m": 0
   },
   {
@@ -72,8 +75,8 @@
   },
   {
    "name": "STOP while Nav2 drives and Pause is open",
-   "ms": 205,
-   "rolled_on_m": 0.072,
+   "ms": 206,
+   "rolled_on_m": 0.054,
    "moved_after_m": 0
   },
   {
@@ -84,17 +87,18 @@
   {
    "name": "took over by hand from Nav2",
    "then_moved_m": 0,
-   "says": "ROS 2 in Gazebo drove 0.13 m in 0.8 s until someone took over"
+   "says": "ROS 2 in Gazebo drove 0.06 m in 0.9 s until someone took over"
   },
   {
    "name": "Nav2",
    "to": [
-    22.5,
-    17.35
+    22.52,
+    17.36
    ],
    "status": "succeeded",
-   "seconds": 4,
-   "from_the_goal_m": 0.288,
+   "seconds": 3.5,
+   "from_the_goal_m": 0.393,
+   "belief_off_m": 0.095,
    "says": "COCO is there."
   },
   {

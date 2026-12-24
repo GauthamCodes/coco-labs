@@ -59,7 +59,7 @@ describe('V9: COCO’s parts have plain names that are true', () => {
     expect(named('Middle of COCO')).toBe('base_link');
     expect([Math.abs(mean('x')) < 0.01, Math.abs(mean('y')) < 0.01]).toEqual([true, true]);        // the wheels stand evenly round it
     const foot = coco.joints.find((j) => j.name === 'base_footprint_joint')!;
-    expect([foot.parent, foot.child, foot.origin.xyz.slice(0, 2)]).toEqual([named('Point on the floor'), 'base_link', [0, 0]]);
+    expect([foot.parent, foot.child, foot.origin.xyz.slice(0, 2)]).toEqual([named('Floor point'), 'base_link', [0, 0]]);
     for (const w of wheels) expect(foot.origin.xyz[2] + w.z - COCO_WHEEL_RADIUS).toBeCloseTo(0, 2);      // the wheels touch the floor at its height
     expect(coco.joints.find((j) => j.child === named('Camera’s view'))!.parent).toBe(named('Depth camera'));
   });
