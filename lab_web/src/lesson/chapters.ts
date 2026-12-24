@@ -130,9 +130,12 @@ export function moved(q: URLSearchParams): string | null {
   };
   switch (q.get('view')) {
     case 'concepts': { const topic = q.get('topic') ?? '', c = all.find((x) => x.topics && Object.hasOwn(x.topics, topic)); return to(c, c?.topics?.[topic]); }
+    case 'arena':   // the case file detective was played there: &play=case-file-detective&pl=<level>
     case 'play': {   // with the level, and the answer that somebody sent along (Sent.tsx)
-      const c = all.find((x) => x.puzzle && x.puzzle[0] === q.get('c')), keep = new URLSearchParams([...q].filter(([k]) => ['c', 'l', 's', 'z'].includes(k)));
-      return c ? `?view=learn&lesson=${c.id}&${keep}#${c.puzzle![1]}` : null;
+      const [name, level] = q.get('view') === 'arena' ? ['play', 'pl'] : ['c', 'l'], c = all.find((x) => x.puzzle && x.puzzle[0] === q.get(name));
+      if (!c) return null;
+      const keep = new URLSearchParams([['c', q.get(name)!], ...['l', 's', 'z'].flatMap((k): [string, string][] => { const v = q.get(k === 'l' ? level : k); return v === null ? [] : [[k, v]]; })]);
+      return `?view=learn&lesson=${c.id}&${keep}#${c.puzzle![1]}`;
     }
     case 'algorithms': { const step = q.get('step'); return to(all.find((c) => step && c.path === step)); }
     case 'learn': { const module = q.get('module'); return module && !q.has('lesson') ? to(all.find((c) => c.modules?.includes(module))) : null; }

@@ -169,12 +169,12 @@ export function sees(m: GridMap, occ: ArrayLike<number>, a: readonly number[], b
   for (const [c, r] of line(...toCell(m, a[0], a[1]), ...toCell(m, b[0], b[1]))) if (at(m, occ, c, r) !== FREE) return false;
   return true;
 }
-/** Places to go to, half a metre apart, that `ok` accepts; and the `round`-th of them, taken from all over the floor. Always the same for the same world. */
-function place(m: GridMap, reach: Uint8Array, occ: ArrayLike<number>, round: number, ok: (p: [number, number]) => boolean): [number, number] | null {
+/** Places to go to, half a metre apart, with `clear` metres of room around them, that `ok` accepts; and the `round`-th of them, taken from all over the floor. Always the same for the same world. */
+function place(m: GridMap, reach: Uint8Array, occ: ArrayLike<number>, round: number, clear: number, ok: (p: [number, number]) => boolean): [number, number] | null {
   const step = Math.max(1, Math.round(0.5 / m.resolution)), all: [number, number][] = [];
   for (let r = step; r < m.height; r += step) for (let c = step; c < m.width; c += step) {
     const p = cellCentre(m, c, r);
-    if (reach[r * m.width + c] && clearAt(m, occ, p[0], p[1], PLACE_CLEARANCE) && ok(p)) all.push(p);
+    if (reach[r * m.width + c] && clearAt(m, occ, p[0], p[1], clear) && ok(p)) all.push(p);
   }
   return all.length ? all[(((round + 1) * 2654435761) >>> 0) % all.length] : null;
 }
@@ -215,10 +215,11 @@ export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>
   }
   if (id === 'lost') {
     // from where it is put down it must not see where it was: otherwise nobody would have to look
-    const at = place(m, reach, occ, round, (p) => hyp(p, [start[0], start[1]]) > 4 && !sees(m, occ, start, p));
+    // and there is room behind it for whoever looks over its shoulder
+    const at = place(m, reach, occ, round, 1.1, (p) => hyp(p, [start[0], start[1]]) > 4 && !sees(m, occ, start, p));
     return at ? { id, from: [at[0], at[1], wrap((round * 2.4) + 1)] } : { id, unavailable: 'this floor is too small to get lost on' };
   }
-  const marker = id === 'find' ? place(m, reach, occ, round, (p) => { const d = hyp(p, [start[0], start[1]]); return d > 5 && d < 16 && !sees(m, occ, start, p); }) : null;
+  const marker = id === 'find' ? place(m, reach, occ, round, PLACE_CLEARANCE, (p) => { const d = hyp(p, [start[0], start[1]]); return d > 5 && d < 16 && !sees(m, occ, start, p); }) : null;
   if (id === 'find' && !marker) return { id, unavailable: 'there is no place to hide a marker on this floor' };
   // map: all the floor COCO's centre can reach (the same clearance as the targets). COCO's LiDAR and its
   // real SLAM both reach 12 m (slam_params.yaml max_laser_range), so one open hall is mapped from where
@@ -448,7 +449,7 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.contacts = (s.contacts ?? 0) + (x.blocked && !s.last?.blocked ? 1 : 0);
     n.progress = Math.max(0, Math.min(1, 1 - d / hyp([s.setup.from![0], s.setup.from![1]], goal)));
     n.status = `${elapsed.toFixed(1)} s, ${d.toFixed(1)} m to the ring`;
-    if (d <= finish_m) finish({ ghost_time_s: ghost.time_s, ghost_m: +ghost.path_m.toFixed(1), contacts: n.contacts }, 'At the ring');
+    if (d <= finish_m) finish({ ghost_time_s: +ghost.time_s.toFixed(1), ghost_m: +ghost.path_m.toFixed(1), contacts: n.contacts }, 'At the ring');
     return n;
   }
   if (s.id === 'safety' && ranges && lidar) {

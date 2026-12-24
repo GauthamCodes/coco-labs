@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Speed } from '../src/drive/Hud';
-import { TelemetryStrip } from '../src/game/hud/RosHud';
 import { SimClock, simSpeedText } from '../src/ros/telemetry';
 
 describe('V8 close: simulation speed in LIVE', () => {
@@ -44,10 +43,7 @@ describe('V8 close: simulation speed in LIVE', () => {
     c.resume(33000); ticks(36000);
     expect(new Set(speeds)).toEqual(new Set(['', 'Simulation running at 0.5× real time']));
   });
-  it('appears in the LIVE strip only, never on the model', () => {
-    expect(renderToStaticMarkup(<TelemetryStrip s={null} live rtf={0.51} />)).toContain('Simulation running at 0.5× real time');
-    expect(renderToStaticMarkup(<TelemetryStrip s={null} live rtf={null} />)).not.toContain('Simulation running');
-    expect(renderToStaticMarkup(<TelemetryStrip s={null} rtf={0.51} />)).not.toContain('Simulation running');
+  it('appears while real ROS 2 is connected, never on the model', () => {
     expect(readFileSync(new URL('../src/game/PlayGame.tsx', import.meta.url), 'utf8')).toContain("live={liveOn ? simSpeedText(clock.current.rtf()) : ''}");
     expect(renderToStaticMarkup(<Speed v={0} live={simSpeedText(0.51)} />)).toContain('Simulation running at 0.5× real time');
     expect(renderToStaticMarkup(<Speed v={0} live="" />)).not.toContain('Simulation running');

@@ -308,6 +308,10 @@ jobs:
       - name: Portrait phone HUD has no overlaps (V6.6)
         working-directory: lab_web
         run: node tools/v6/portrait_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/portrait_hud.json"
+      # V9: the older games are challenges on Drive's one screen; each is opened by its own address at three sizes
+      - name: Every round and challenge starts, says what to do and fits the screen (V9)
+        working-directory: lab_web
+        run: node tools/v9/rounds_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-rounds.json" --quick --jobs 2
       - name: Every v1 URL form resolves, 0 console errors (M2.10)
         working-directory: lab_web
         run: node tools/perf/v1_links_check.mjs --site http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v1links"
@@ -353,7 +357,7 @@ jobs:
         working-directory: lab_web
         run: node tools/r1/compare_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_compare.json"
 
-      - name: Rush Hour recovers from a stalled model on phone landscape (V4)
+      - name: Dodge the forklifts recovers from a stalled model on phone landscape (V4)
         working-directory: lab_web
         run: node tools/v4/rush_reference_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-rush" --startup-only
       - name: Phone Quick experiment shows its answer and reproduces it (V4)

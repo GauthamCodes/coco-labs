@@ -203,7 +203,7 @@ try {
     windows.push(((now.n - prev.n) * 1000) / (now.t - prev.t)); ticks.push(now.tick);
     // G1.13: each window's state, so a slow window can be placed (results, full screen, visibility)
     trace.push({ s: Math.round((Date.now() - t0) / 100) / 10, ms: Math.round(now.t - prev.t), fps: Math.round(windows.at(-1) * 10) / 10, tick: now.tick,
-      ...(await p.evaluate(() => ({ results: !!document.querySelector('[data-testid="g1-results"]'), play_button: !!document.querySelector('[data-testid="g1-play"]'), fs: !!document.fullscreenElement, hidden: document.hidden, o: screen.orientation?.type }))) });
+      ...(await p.evaluate(() => ({ results: !!document.querySelector('[data-testid="round-over"]'), play_button: !!document.querySelector('[data-testid="g1-play"]'), fs: !!document.fullscreenElement, hidden: document.hidden, o: screen.orientation?.type }))) });
     prev = now;
     if (oneMinute === null && Date.now() - t0 >= 60000) {
       const at = await p.evaluate(() => window.__phone.at);
@@ -212,13 +212,11 @@ try {
       console.log('1 min', JSON.stringify(oneMinute));
     }
     if (Date.now() - lastBattery > 30000) { report.battery.push(battery()); lastBattery = Date.now(); save(); }
-    if (await p.getByTestId('g1-results').isVisible().catch(() => false)) {
+    if (await p.getByTestId('round-over').isVisible().catch(() => false)) {
       const r0 = Date.now(), ev = { at_s: Math.round((r0 - t0) / 1000) };
-      await tapEl(p, cdp, '[data-testid="g1-results"] button');
+      await tapEl(p, cdp, '[data-testid="round-again"]');   // V9: the model starts again, and the round with it
       restarts++;
-      await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-      ev.play_enabled_ms = Date.now() - r0;
-      await tapEl(p, cdp, '[data-testid="g1-play"]');
+      await p.waitForFunction(() => !document.querySelector('[data-testid="round-over"]'), null, { timeout: 120000 }).catch(() => {});
       await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 1, null, { timeout: 300000 });
       ev.ticking_ms = Date.now() - r0;
       ev.fullscreen_after = await p.evaluate(() => !!document.fullscreenElement);

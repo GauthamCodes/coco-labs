@@ -53,6 +53,16 @@ in 3D on the pale page, in its true colours).
 - A chosen part changes colour. No frames or corner marks round it.
 - Nothing in a still picture may look as if it could be pressed: hide the controls when it is taken.
 
+## Drive
+
+- The world is the screen. Over it stand five things that never move: the map with speed and Sensors, the label with Pause, the
+  stick, STOP, and **one button** that offers what COCO can do here and now (Go there, Grab, Drop, Set goal, Point to it). It is
+  orange only then.
+- Everything that is driven uses this one screen. A challenge adds **one line at the top**: in bold what to do, then how it stands,
+  then End. When it is over, the same line says how it went, what there was to learn, and which chapter says more.
+- What is waiting to be reached has a pin, in the world and on the map. A second COCO is blue and see-through, and the line says
+  what it is.
+
 ## A chapter of Learn
 
 - The **question comes first**. The rest opens when it is answered or skipped, and who was right is said when it has been seen, not before.

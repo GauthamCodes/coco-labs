@@ -23,7 +23,7 @@ import { trueColours } from '../../design/coco_colours';
 import { DAY_FOG, ground, SLATE } from '../world/day';
 import { ORDER, SIGN } from '../world/flat';
 import { DayView } from './day_view';
-import { axesMesh, label, nothing, SIM_BACKGROUND, SimView } from './simview';
+import { axesMesh, nothing, SIM_BACKGROUND, SimView } from './simview';
 import type { Displays } from '../../ros/displays';
 import type { RosInfo, TFMessage } from '../../ros/shapes';
 
@@ -460,6 +460,8 @@ export class GameRenderer {
 
   /** V9: what COCO senses and knows, over the world in the day's GAME view (senses.ts). */
   setSensors(on: boolean) { if (this.day) this.day.senses.group.visible = on; }
+  /** how far the see-through COCO is from this one (m): standing in it, it would only hide it */
+  private beside(p: readonly number[]) { return Math.hypot(p[0] - this.pose[0], p[1] - this.pose[1]) > 0.3; }
   /** COCO's scanner as it is drawn, in COCO's frame: the middle of its head, where the scan leaves it */
   private scanner: THREE.Object3D | null = null;
   private readonly scanAt = new THREE.Vector3();
@@ -621,30 +623,28 @@ export class GameRenderer {
 
   /**
    * G2.6: a race -- a see-through copy of COCO, driven by a recording: of COCO's ROS 2 software in Gazebo, or (V9) of its
-   * planner in this model. What it is stands above it. Built before play (prepareGhost, so its shader compiles behind the
+   * planner in this model. The line at the top of the screen says which. Built before play (prepareGhost, so its shader compiles behind the
    * loading screen); posed every tick from the recording (presentation only: it is not in the model).
    */
   private stackGhost: THREE.Group | null = null;
   private ghostFrom: [number, number, number] = [0, 0, 0];
   private ghostTo: [number, number, number] = [0, 0, 0];
   private ghostAt = 0;
-  prepareGhost(says: string) {
+  prepareGhost() {
     if (this.stackGhost || !this.body) return;
     const g = new THREE.Group();
-    const copy = this.body.clone(true);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x2a5fcb, transparent: true, opacity: 0.4, depthWrite: false });
-    copy.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = mat; });
-    const tag = label(says, '#eef2f4');
-    tag.position.set(0, 0, 0.62);
-    g.add(copy, tag);
+    // drawn twice: first only where it is, then in one even blue, so that its insides do not show through
+    const drawn = (m: THREE.MeshBasicMaterial, order: number) => { const copy = this.body!.clone(true); copy.traverse((o) => { if ((o as THREE.Mesh).isMesh) Object.assign(o, { material: m, renderOrder: order, castShadow: false }); }); return copy; };
+    const first = drawn(new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true }), 18), copy = drawn(new THREE.MeshBasicMaterial({ color: 0x2a5fcb, transparent: true, opacity: 0.45, depthWrite: false }), 19);
+    g.add(first, copy);
     g.visible = false;
-    g.name = 'race:stack-ghost';
+    g.name = 'race:ghost';
     this.stackGhost = g;
     this.scene.add(g);
   }
   setStackGhost(pose: [number, number, number] | null) {
     if (!this.stackGhost) return;
-    this.stackGhost.visible = !!pose;
+    this.stackGhost.visible = !!pose && this.beside(pose);
     if (!pose) return;
     this.ghostFrom = this.stackGhost.visible && this.ghostAt ? [this.stackGhost.position.x, this.stackGhost.position.y, this.stackGhost.rotation.z] : pose;
     this.ghostTo = pose;

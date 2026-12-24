@@ -102,14 +102,10 @@ async function display() {
       case 'play': {
         if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <BrowserModelFallback />; break; }
         footer = v9 === 'worlds';
-        // G1: the game shell owns ?view=play; every M5 challenge link (c, l, s, z, list) keeps M5's Play
-        if (['c', 'l', 's', 'z', 'list'].some((key) => params.has(key))) { const { PlayApp } = await import('./play/PlayApp'); node = <PlayApp />; }
-        else {
-          // Start the interpreter while this game's drawing code loads.
-          const warmed = params.get('game') && typeof Worker !== 'undefined' ? warmModel() : undefined;
-          const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
-          node = <GameApp />;
-        }
+        // Start the interpreter while the drawing code loads.
+        const warmed = params.get('game') ? warmModel() : undefined;
+        const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
+        node = <GameApp />;
         break;
       }
       case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }

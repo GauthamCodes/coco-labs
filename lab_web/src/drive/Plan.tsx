@@ -8,18 +8,30 @@
 import { useEffect, useRef, useState } from 'react';
 import type { World } from '../arena/protocol';
 import type { GameZone } from '../game/session';
-import { clampView, levelBounds, onLevel, type MapMarks, type MapView } from '../game/hud/Maps';
+import { clampView, levelBounds, onLevel, type MapView } from './view';
 
 const FLOOR = [28, 35, 41], WALL = [116, 129, 138], UNKNOWN = [18, 23, 27];
 const INK = '#EEF2F4', EDGE = '#74818A', LIVE = '#12171B', ORANGE = '#E6731A', TRAFFIC = '#F2C230';
 
-export interface PlanMarks extends MapMarks {
+/** What is drawn on the plan, in metres. */
+export interface PlanMarks {
+  /** COCO; null while the question is where it is */
+  pose: [number, number, number] | null;
+  /** its way */
+  plan: [number, number][];
+  goal: [number, number] | null;
+  /** forklifts and people */
+  actors: [number, number][];
+  /** places to go to: what an order asks for, or a challenge's */
+  targets?: { xy: [number, number]; state: 'next' | 'later' | 'done' }[];
+  /** floor the laser has not seen yet stays dark (`version` changes when it sees more) */
+  fog?: { mask: Uint8Array; seen: Uint8Array; version: number };
   /** the bays where COCO can put things down */
   bays?: GameZone[];
 }
 
 /** One pixel per grid cell; row 0 is the map's top (coco_lab.maps: FREE 0, OCCUPIED 1, UNKNOWN 2). */
-function planImage(world: World, occ: Uint8Array, unseen?: MapMarks['fog']): HTMLCanvasElement {
+function planImage(world: World, occ: Uint8Array, unseen?: PlanMarks['fog']): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = world.width; c.height = world.height;
   const g = c.getContext('2d')!, img = g.createImageData(world.width, world.height);
@@ -31,7 +43,7 @@ function planImage(world: World, occ: Uint8Array, unseen?: MapMarks['fog']): HTM
   return c;
 }
 /** The picture is redrawn only when the map or what has been seen of it changes. */
-function usePlanImage(world: World, occ: Uint8Array, fog: MapMarks['fog']) {
+function usePlanImage(world: World, occ: Uint8Array, fog: PlanMarks['fog']) {
   const cache = useRef<{ world: World; v: number; im: HTMLCanvasElement } | null>(null);
   const v = fog?.version ?? -1;
   if (!cache.current || cache.current.v !== v || cache.current.world !== world) cache.current = { world, v, im: planImage(world, occ, fog) };

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * G1.3: the floating joystick (PUBG-style). It appears where the left thumb
- * lands anywhere in the left half below the top quarter, rests as a ghost at
- * bottom-left, travels 60 px (scaled with the HUD, --g1-s) with an 8 % dead zone.
+ * G1.3: the stick. It appears where the left thumb lands anywhere in the left
+ * half below the top quarter, rests as an outline at the bottom left, and
+ * travels 60 px with an 8 % dead zone.
  * QA 2026-12-12: the base stays where the thumb landed. Dragging past the ring
  * clamps the knob at the ring's edge (full deflection) instead of sliding the
  * whole stick along after the thumb, which made it wander across the screen.
@@ -32,8 +32,8 @@ export function stickVector(dx: number, dy: number, travel: number = JOY.travel,
   return { knob, forward: c((-knob[1] / travel) * k) + 0, turn: c((-knob[0] / travel) * k) + 0 };
 }
 
-/** `cls`: whose styles draw it (g1: the older games' game.css; dr: V9's drive.css). `keys`: the keys that do the same, on the ring */
-export function FloatJoystick({ onChange, enabled, hint, keys = false, cls = 'g1' }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string; keys?: boolean; cls?: 'g1' | 'dr' }) {
+/** `keys`: the keys that do the same, on the ring */
+export function Stick({ onChange, enabled, hint, keys = false }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string; keys?: boolean }) {
   const zone = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<{ id: number; bx: number; by: number; kx: number; ky: number } | null>(null);
   const s = useRef(state);
@@ -52,8 +52,7 @@ export function FloatJoystick({ onChange, enabled, hint, keys = false, cls = 'g1
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const r = zone.current!.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
-    const scale = parseFloat(getComputedStyle(zone.current!).getPropertyValue('--g1-s')) || 1;
-    travel.current = JOY.travel * scale;   // the knob's reach matches the ring as drawn
+    travel.current = JOY.travel * (parseFloat(getComputedStyle(zone.current!).getPropertyValue('--stick')) || 1);   // the knob's reach matches the ring as drawn
     zone.current!.setPointerCapture(e.pointerId);
     setState({ id: e.pointerId, bx: x, by: y, kx: x, ky: y });
     e.preventDefault();
@@ -71,11 +70,11 @@ export function FloatJoystick({ onChange, enabled, hint, keys = false, cls = 'g1
     if (!st || e.pointerId !== st.id) return;
     release();
   };
-  return <div ref={zone} className={`${cls}-joyzone`} data-testid="joystick-zone" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+  return <div ref={zone} className="dr-joyzone" data-testid="joystick-zone" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
     onLostPointerCapture={up}
     role="application" aria-label="Drive: drag the stick (on a touch screen, anywhere on the left half; with a keyboard, WASD or the arrows)">
     {state
-      ? <div className={`${cls}-joy is-active`} style={{ left: state.bx, top: state.by }}><i style={{ transform: `translate(${state.kx - state.bx}px, ${state.ky - state.by}px)` }} /></div>
-      : <div className={`${cls}-joy is-ghost`}>{hint && <span className={`${cls}-joy-hint`}>{hint}</span>}{keys && ['W', 'A', 'S', 'D'].map((k) => <kbd key={k} aria-hidden="true">{k}</kbd>)}<i /></div>}
+      ? <div className="dr-joy is-active" style={{ left: state.bx, top: state.by }}><i style={{ transform: `translate(${state.kx - state.bx}px, ${state.ky - state.by}px)` }} /></div>
+      : <div className="dr-joy is-ghost">{hint && <span className="dr-joy-hint">{hint}</span>}{keys && ['W', 'A', 'S', 'D'].map((k) => <kbd key={k} aria-hidden="true">{k}</kbd>)}<i /></div>}
   </div>;
 }

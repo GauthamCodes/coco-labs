@@ -43,7 +43,7 @@ Pictures at the three sizes: [`data/learn/`](data/learn/) (every chapter), [`dat
 | Problem | Now |
 | --- | --- |
 | Header moves and wraps; eight title sizes | fixed on every V9 page: drawn once, 64 px high (56 on a phone); titles 40, or 28 on a phone |
-| Play looks like another site | fixed for Drive; the older games follow |
+| Play looks like another site | fixed: everything that is driven has one screen |
 | Home is cards; Play three times; weak hero clip | fixed: COCO itself, to turn; no boxes; each place once |
 | Everything is a bordered box | fixed on the V9 pages |
 | "Sessions are on the way" | fixed: links to the guide |
@@ -66,6 +66,22 @@ Pictures at the three sizes: [`data/learn/`](data/learn/) (every chapter), [`dat
 | "Was this clear?", kept on the device | gone; "Report a problem" is in the footer |
 
 Old addresses all land on the right part (`src/lesson/chapters.ts`, `test/v9_chapters.test.ts`).
+
+## What went where in Drive
+
+| Before | Now, behind Pause and "Challenges", in either world |
+| --- | --- |
+| Fetch Rush | "Deliver" two things, or three; six different rounds |
+| Fetch by colour | "Fetch a coloured rod" |
+| Rush Hour | "Dodge the forklifts" |
+| Race Nav2 | "Race real ROS 2", against the same recording |
+| Fog Scout, Lost & Found (2D pages of their own) | "Find the marker", "Where is COCO?": in the 3D world, a new place each time |
+| Race the ghost, Map the arena (in the arena) | "Race COCO's planner" (its three routes), "Map the world" |
+| Next node, beat the planner, search the bays, case file detective | chapters 5, 6, 10 and 13 of Learn |
+| Stars, a results screen for each, a menu with 12 games, a tutorial, "Rotate your phone" | one line at the end, in words, with the model's own numbers |
+
+Every old address opens the same thing (`src/landing.ts`, `test/v9_rounds.test.ts`), and bests are kept under their old names. A link
+that carries somebody's score still opens and is scored again; **the new pages do not make such links any more.**
 
 ## What a reviewer without history said (45 pictures of the three pages, no context)
 
@@ -107,6 +123,7 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 | Testing one's own algorithm on 50 routes | in turn: old 36 and 40 s, new 39 and 39 s; one run 5.7 to 5.9 s in both | same |
 | Look check with axe (WCAG 2.2 A, AA) | 102 states of these three pages at the three sizes: nothing overlaps, touches or is cut off, 0 faults. Text over the 3D view has 4.7:1 or more | [`data/v93/look.json`](data/v93/look.json) |
 | Learn, every part of every chapter, with axe | 244 states at the three sizes. Nothing overlaps or is cut off; what it found (a caption's role, a name that differed from the words on it, one text under 14 px, a box without keyboard) is fixed | [`data/learn/look.json`](data/learn/look.json) |
+| Every round and challenge | opened at the three sizes: 21 of 21 say what to do and fit. COCO played each to its end by its own button | `tools/v9/rounds_check.mjs` |
 | Drive on the real ROS 2 stack | STOP is on 0.1 to 0.2 s after it is pressed; COCO rolls on 5 to 9 cm, then stands still. Nav2 reached all four goals | [`data/live/`](data/live/) |
 
 ## Older faults found and fixed on the way
@@ -141,8 +158,9 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 | V9.0 start, before pictures | done | #121, [`data/before/`](data/before/) |
 | V9.1 three screens | approved, merged into `v9/site` | #123, `data/v91/` |
 | V9.3 Research, Build, Run real ROS 2 | approved 2026-12-24, merged into `v9/site` with his four fixes and the footer | #124–#127, `data/v93/` |
-| V9.3 Learn | built | `v9/learn` |
-| V9.3 the older games, tools and small pages; V9.2 shared system | next | |
+| V9.3 Learn | built | #128 |
+| V9.3 the older games | built | `v9/games` |
+| V9.3 tools and small pages; V9.2 shared system | next | |
 | V9.4 small things, V9.5 release v8.0.0 | | |
 
 ## Not verified
@@ -169,6 +187,7 @@ None that stop the work. The two screenshots of VS Code's questions are coming f
   (`src/workbench/questions.ts`).
 - `tools/v9/learn_check.mjs` reads every chapter as a reader does; `tools/v9/make_chapters.py` makes the recordings they show, and
   `tools/v9/render_chapters.mjs` their pictures.
+- `tools/v9/rounds_check.mjs` opens every round and challenge (`--quick`, in CI), or lets COCO play them to their ends.
 - Older milestone tools that no longer fit the new screens: `tools/v4/{intent_paths,persona_rehearsal,polish_preview,startup_profile}.mjs`, `tools/v3/reaudit_probe.mjs`,
   `tools/v5/{first_goals_precise,record_demo}.mjs`.
 - The arm in the Gazebo film is amber: Gazebo draws the URDF's orange so. The film is unretouched.

@@ -13,11 +13,7 @@ export type V9Screen = 'home' | 'worlds' | 'drive' | 'learn' | 'research' | 'bui
 
 export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
   if (app === 'title') return 'home';
-  if (app === 'play') {
-    if (['c', 'l', 's', 'z', 'list', 'menu'].some((key) => q.has(key))) return null;   // an older challenge link keeps its game; the older games' menu, its look
-    const game = q.get('game');
-    return game === null ? 'worlds' : game === 'free' ? 'drive' : null;
-  }
+  if (app === 'play') return ['free', 'fetch_rush', 'fetch_colour', 'rush_hour'].includes(q.get('game') ?? '') ? 'drive' : 'worlds';
   if (app === 'learnhome') return 'learn';
   if (app === 'workbench') return 'research';
   if (app === 'urdf') return 'build';
