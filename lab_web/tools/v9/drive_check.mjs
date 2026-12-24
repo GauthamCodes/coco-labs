@@ -200,7 +200,7 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
   // whole, on the screen, and apart
   const g = await hudGeometry(p);
   assert.deepEqual(g.clashes, [], 'overlaps'); assert.deepEqual(g.cut, [], 'cut off');
-  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'stick'], 'what is on the world');
+  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'sensors', 'stick'], 'what is on the world');
   for (const x of g.parts) if (x.name === 'STOP' || x.name === 'action') assert.ok(x.right - x.left >= 64 && x.bottom - x.top >= 64, `${x.name} is small`);
   pass('The map, the label with Pause, the stick, the action button and STOP are whole and apart.');
 
