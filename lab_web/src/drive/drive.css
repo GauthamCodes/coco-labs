@@ -135,7 +135,7 @@
 .dr-sheet header .cl-btn { flex: none; min-height: 48px; padding: 0 20px; font-size: var(--t16); white-space: nowrap; }
 .dr-sheet header .cl-btn--line { min-height: 44px; padding: 0 16px; }
 .dr-sheet-body > p { margin: 14px 0; max-width: 60ch; }
-.dr-sheet-body > .cl-field:first-child { margin-top: 20px; }
+.dr-sheet-body > .cl-field { margin-top: 20px; }
 :root[data-design='v9'] .dr-sheet-body h3 { margin: 32px 0 4px; }
 .dr-sheet-body > .cl-btn--line { margin: 6px 0 12px; }
 .dr-state { padding: 2px 0 2px 14px; border-left: 4px solid var(--ink); font-weight: 500; }

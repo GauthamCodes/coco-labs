@@ -843,7 +843,7 @@ export function PlayGame(p: PlayProps) {
       const to = await ss.query<{ x: number; y: number; why: string } | null>('auto_goal');
       if (!to) { say('COCO can’t find a way from here.'); return; }
       const there: [number, number] = [to.x, to.y];
-      ss.goal(to.x, to.y); setGoal(there); setSent(there); r.current?.setGoal(there);
+      ss.goal(to.x, to.y); setGoal(there); setSent(there); r.current?.setGoal(to.why === 'drop' ? there : null);   // what it is to fetch has a pin of its own
       setAuto(true);
       say(to.why === 'drop' ? 'COCO drives to the dock. Drive at any time to take over.' : 'COCO drives there. Drive at any time to take over.');
     } else if (goal) { sendTo(goal); say('On its way. Drive at any time to take over.'); }
@@ -1163,7 +1163,7 @@ export function PlayGame(p: PlayProps) {
           {busy ? <p data-testid="g1-busy">COCO is working out the way. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched && <p>{stoppedWords}</p>)}
         </div>
       </div>
-      {!over && !racing && <ActionButton a={action} keys={keys} onPress={doPrimary} />}
+      {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} onPress={doPrimary} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}
         info={world?.game.ros ?? null} stats={(liveOn ? liveStats : stats).current} recorder={(liveOn ? liveRecorder : recorder).current} frame={(liveOn ? liveRecorder : recorder).current.frames.at(-1) ?? null}
         map={world ? { width: world.width, height: world.height, resolution: world.resolution, origin: world.origin } : null} occupancy={occ.current} goal={planGoal.current}

@@ -36,7 +36,7 @@ export function ChallengeNote({ a, live, best, onAgain, onEnd, onMore }: { a: Ac
       ? <>
         <p role="status" data-testid="v6-activity-result"><b>{resultWords(a)}</b>{best !== null && best === a.result?.[a.id === 'lost' ? 'off_m' : 'time_s'] && ' Your best here.'}</p>
         <p data-testid="v6-activity-why">{info.learn}{a.id === 'safety' && !live && ' In this model nothing slows COCO down; it only stops when it would touch something.'}{more && <> <a href={`${BASE}?view=learn&lesson=${more[0]}`}>{more[1]}</a>.</>}</p>
-        <nav><button type="button" onClick={onMore}>Another challenge</button><button type="button" onClick={onAgain}>{a.id === 'find' || a.id === 'lost' ? 'Another place' : 'Do it again'}</button><button type="button" aria-label="End the challenge" onClick={onEnd}>Close</button></nav>
+        <nav><button type="button" onClick={onMore}>Another challenge</button><button type="button" onClick={onAgain}>{a.id === 'find' || a.id === 'lost' ? 'Another place' : 'Do it again'}</button><button type="button" onClick={onEnd}>Close</button></nav>
       </>
       : <>
         <p><b>{info.title}</b> <span role="status" data-testid="v6-activity-status">{a.status}</span></p>

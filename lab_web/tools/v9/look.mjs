@@ -40,6 +40,7 @@ const sendTo = (ahead, left) => async (p) => {
   await p.getByTestId('hud-primary').click();
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.1, null, { timeout: 30000 }); await p.waitForTimeout(1500);
 };
+const start = (p) => p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }).then(() => p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 60000 }));
 /** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
 export const PAGES = {
   home: { q: '', ready: '[data-testid=title][data-ready=true]', wait: 2500, then: {
@@ -113,6 +114,19 @@ export const PAGES = {
     steps: (p) => go(p, '.r2-steps'),
     facts: (p) => go(p, '[aria-labelledby=r2-facts]'),
     trouble: async (p) => { await p.getByText('No link and no second question').click(); await go(p, '[data-testid=v7-guide-trouble]'); } } },
+  // the challenges: the list in both worlds, a round and its end, and the two that hide something (rounds_check.mjs plays them all)
+  challenges: { q: GAME, game: true, wait: 600, steps: async (p) => { await start(p); await press('g1-pause')(p); await press('v6-challenges-button')(p); } },
+  proving: { q: '?view=play&game=free&world=proving&activity=race', game: true, wait: 900, steps: async (p) => { await start(p); await p.keyboard.down('KeyW'); await p.waitForTimeout(700); await p.keyboard.up('KeyW'); await p.waitForTimeout(1200); }, then: {
+    over: async (p) => { await p.evaluate(() => { const [x, y] = window.__cocoGame.activity.setup.goal; window.__cocoGame.session.send([{ kind: 'kidnap', x, y, theta: 0, has_theta: true }]); }); await p.locator('[data-testid=v6-activity][data-done=true]').waitFor(); await p.waitForTimeout(900); },
+    list: async (p) => { await press('g1-pause')(p); await press('v6-challenges-button')(p); } } },
+  rods: { q: '?view=play&game=fetch_colour', wait: 900 },
+  round: { q: '?view=play&game=fetch_colour&colour=yellow', game: true, wait: 900, steps: start, then: {
+    going: async (p) => { await press('hud-primary')(p); await p.waitForTimeout(2500); },
+    pause: press('g1-pause'),
+    settings: async (p) => { await p.getByRole('dialog').getByRole('button', { name: /^Settings/ }).click(); } } },
+  lost: { q: '?view=play&game=free&world=proving&activity=lost', game: true, wait: 1500, steps: start, then: {
+    point: press('hud-primary'),
+    over: async (p) => { const c = p.getByTestId('tactical-map').locator('canvas'), b = await c.boundingBox(); await c.click({ position: { x: b.width * .6, y: b.height * .45 } }); await p.locator('[data-testid=v6-activity][data-done=true]').waitFor(); await p.waitForTimeout(500); } } },
   waiting: { q: '?view=play&game=free&world=depot&live=codespace-wait', game: true, wait: 900, then: {   // the tab it leaves behind
     driving: async (p) => { await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1500); },
     stages: (p) => p.getByTestId('v8-wait-note').getByRole('button').click() } },

@@ -78,7 +78,7 @@ export function RoundOver({ game, end, next, onAgain, onNext, onMore, onEnd }: {
     <p role="status"><b>{first}</b>{end.best && ' Your best here.'} {rest.join(' ')}</p>
     {end.stack ? <p>What you raced is COCO’s real software. <a href={`${BASE}?view=ros2`}>You can run it yourself</a>.</p> : more && <p>{more[0]} <a href={`${BASE}?view=learn&lesson=${more[1]}`}>{more[2]}</a>.</p>}
     <nav>{next && <button type="button" data-testid="round-next" onClick={onNext}>{next}</button>}<button type="button" data-testid="round-again" onClick={onAgain}>Do it again</button>
-      <button type="button" onClick={onMore}>Another challenge</button><button type="button" aria-label="End the round" onClick={onEnd}>Close</button></nav>
+      <button type="button" onClick={onMore}>Another challenge</button><button type="button" onClick={onEnd}>Close</button></nav>
   </section>;
 }
 
