@@ -26,22 +26,22 @@ export const ACTIVITY_INFO: Record<ActivityId, { title: string; concept: string;
   park: {
     title: 'Park precisely', concept: 'Pose and tolerance',
     goal: 'Stop inside the bay, facing the arrow.',
-    learn: "A robot's pose is where it is AND which way it faces. Nav2 calls a goal reached only when both are within a tolerance: here 15 cm and 15°.",
+    learn: 'A robot’s pose is where it is and which way it faces. Nav2 calls a goal reached only when both are close enough: here 15 cm and 15°.',
   },
   waypoints: {
     title: 'Follow the waypoints', concept: 'Waypoint following',
     goal: 'Drive through the rings in order.',
-    learn: 'A route is often given as waypoints. Nav2\'s FollowWaypoints sends them one at a time; each counts once the robot is close enough (here 30 cm).',
+    learn: 'A route is often given as waypoints. Nav2’s FollowWaypoints sends them one at a time. Each counts once the robot is close enough, here 30 cm.',
   },
   map: {
     title: 'Map the world', concept: 'Mapping from a laser scan',
-    goal: 'Explore until the LiDAR has seen 60 % of the floor COCO can reach. The minimap shows the unseen floor as fog.',
-    learn: 'Every laser beam says "free space up to here, then something solid". Add up the beams as the robot moves and you get an occupancy map: what SLAM builds.',
+    goal: 'Drive around until COCO’s laser has seen 60 % of the floor it can reach. The map stays dark where it has not looked yet.',
+    learn: 'Every laser beam says: free up to here, then something solid. Add up the beams while the robot moves and you get the kind of map SLAM builds.',
   },
   safety: {
     title: 'Watch the safety zones', concept: 'Collision monitor',
-    goal: 'Drive towards a wall slowly. See which zone the scan enters.',
-    learn: "COCO's real ROS 2 stack runs Nav2's collision monitor: scan points inside a zone change the speed. These are its zones, as configured.",
+    goal: 'Drive slowly towards a wall and see which zone it enters.',
+    learn: 'COCO’s ROS 2 software runs Nav2’s collision monitor. When the laser finds something inside one of these zones, it slows COCO down or stops it. The zones have the sizes COCO uses.',
   },
 };
 
@@ -309,7 +309,7 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.heldSince = inside && still ? (s.heldSince ?? x.t) : null;
     const held = n.heldSince !== null ? x.t - n.heldSince : 0;
     n.progress = Math.max(0, Math.min(1, inside ? 0.8 + 0.2 * Math.min(1, held / PARK_HOLD_S) : 0.8 * Math.max(0, 1 - d / 3)));
-    n.status = inside ? (still ? 'In the bay. Hold still…' : 'In the bay: now stop') : `${(d * 100).toFixed(0)} cm from the bay · heading ${(e * 180 / Math.PI).toFixed(0)}° off`;
+    n.status = inside ? (still ? 'In the bay. Stay still.' : 'In the bay, now stop.') : `${(d * 100).toFixed(0)} cm from the bay, heading ${(e * 180 / Math.PI).toFixed(0)}° off`;
     if (held >= PARK_HOLD_S) finish({ position_error_cm: +(d * 100).toFixed(1), heading_error_deg: +(e * 180 / Math.PI).toFixed(1) }, 'Parked');
     return n;
   }
@@ -319,7 +319,7 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     if (k < pts.length && hyp([x.pose[0], x.pose[1]], pts[k]) <= WAYPOINT_RADIUS_M) k++;
     n.next = k;
     n.progress = k / pts.length;
-    n.status = k < pts.length ? `Ring ${k + 1} of ${pts.length} · ${hyp([x.pose[0], x.pose[1]], pts[k]).toFixed(1)} m` : 'All rings';
+    n.status = k < pts.length ? `Ring ${k + 1} of ${pts.length}, ${hyp([x.pose[0], x.pose[1]], pts[k]).toFixed(1)} m away` : 'All rings';
     if (k >= pts.length) {
       // the shortest possible route through the rings: straight lines (a lower bound; walls make it longer)
       let straight = 0, from: [number, number] | null = null;
@@ -352,7 +352,7 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.seen = seen; n.seenCount = count;
     const total = s.setup.room!.cells;
     n.progress = Math.min(1, count / (MAP_TARGET * total));
-    n.status = `Floor seen: ${Math.round((100 * count) / total)} % (goal ${Math.round(MAP_TARGET * 100)} %)`;
+    n.status = `${Math.round((100 * count) / total)} % of the floor seen, you need ${Math.round(MAP_TARGET * 100)} %`;
     if (count >= MAP_TARGET * total) finish({ floor_seen_pct: Math.round((100 * count) / total) }, 'Mapped');
     return n;
   }
@@ -366,10 +366,10 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.zonesSeen = (['limit', 'slow', 'stop'] as Zone[]).filter((z) => seen.has(z));
     n.progress = n.zonesSeen.length / 3;
     const eff = zoneEffect(zone, x.v, x.w);
-    n.status = zone === 'clear' ? 'Scan clear: the monitor lets every command through'
-      : zone === 'stop' ? 'STOP zone: the real monitor would stop the wheels'
-      : zone === 'slow' ? `SLOW zone: the real monitor would cut ${Math.abs(x.v).toFixed(2)} → ${Math.abs(eff.v).toFixed(2)} m/s`
-      : `LIMIT zone: the real monitor would cap ${Math.abs(x.v).toFixed(2)} → ${Math.abs(eff.v).toFixed(2)} m/s (at most ${COLLISION_ZONES.limit.linear})`;
+    n.status = zone === 'clear' ? 'Nothing is close, COCO may go at full speed'
+      : zone === 'stop' ? 'STOP zone: in ROS 2 the monitor would stop COCO here'
+      : zone === 'slow' ? `SLOW zone: in ROS 2 the monitor would slow COCO from ${Math.abs(x.v).toFixed(2)} to ${Math.abs(eff.v).toFixed(2)} m/s`
+      : `LIMIT zone: in ROS 2 the monitor would allow at most ${COLLISION_ZONES.limit.linear} m/s, COCO goes ${Math.abs(x.v).toFixed(2)}`;
     if (n.zonesSeen.length === 3) finish({ zones: 3, top_speed_mps: +(n.vmax).toFixed(2), contacts: n.contacts }, 'All three zones seen');
     return n;
   }

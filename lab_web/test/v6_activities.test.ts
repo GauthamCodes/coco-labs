@@ -186,7 +186,7 @@ describe('safety zones are COCO\'s collision monitor, as configured', () => {
     s = stepActivity(s, S(0, [0, 0, 0], 0.3), wallAt(0.5), lidar);
     s = stepActivity(s, S(1, [0, 0, 0], 0.2), wallAt(0.35), lidar);
     expect(s.done).toBe(false);
-    expect(s.status).toMatch(/SLOW zone.*0\.20 → 0\.06/);
+    expect(s.status).toMatch(/SLOW zone.*from 0\.20 to 0\.06/);
     s = stepActivity(s, S(2, [0, 0, 0], 0.1, 0, true), wallAt(0.2), lidar);
     expect(s.done).toBe(true);
     expect(s.result).toMatchObject({ zones: 3, top_speed_mps: 0.3, contacts: 1 });

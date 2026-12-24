@@ -3,13 +3,17 @@
 /**
  * G1.12: the chase camera never puts COCO under the HUD (Gautham, 2026-10-22).
  *
- * The real game page (Free Drive on the Depot, chase camera), phone landscape (the
+ * V9: Drive's own HUD (tools/v9/hud.mjs): the map, the label with Pause, the stick, the action button and STOP.
+ *
+ * The real game page (Drive in the Depot, chase camera), phone landscape (the
  * Nothing Phone (1) profile, emulated) and desktop (1280 x 720). COCO is moved to 20
  * scripted map poses by the model's own kidnap input; after the camera's springs settle,
- * COCO's projected bounding box (GameRenderer.robotScreenRect: its model only) must not
- * overlap the rectangle of any HUD element (the list below), and must lie on the canvas.
+ * COCO's outline on the screen must not overlap the rectangle of any HUD element, and must
+ * lie on the canvas. V9: the outline is taken from every vertex of its model. The corners of
+ * the box round it (GameRenderer.robotScreenRect, still used to see the camera settle) are
+ * where COCO is not: from V9's camera, 0.9 m behind, they fall up to 60 px below its wheels.
  *
- *   node tools/g1/chase_hud_check.mjs SITE OUT.json [--shots DIR]
+ *   node tools/g1/chase_hud_check.mjs SITE OUT.json [--shots DIR] [--only phone-landscape,desktop]
  *
  * G1.13: a third profile, the REAL Nothing Phone (1)'s landscape viewport in a Chrome tab as
  * measured over USB (710 x 269 CSS px, DPR 2.9875; docs/v2/g1/data/g113/README.md section 5), and
@@ -23,19 +27,13 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { launchOptions } from './gpu.mjs';
+import { hudGeometry } from '../v9/hud.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const shots = rest.includes('--shots') ? rest[rest.indexOf('--shots') + 1] : null;
 if (shots) mkdirSync(shots, { recursive: true });
-
-/** The HUD: everything drawn over the world while driving (transient toasts aside). */
-const HUD = ['[data-testid="objective"]', '.g1-top-right > *', '.g1-drive-help', '.g1-chip', '[data-testid="speed"]', '[data-testid="hud-primary"]',
-  '[data-testid="hud-autonomy"]', '[data-testid="hud-camera"]', '[data-testid="hud-stop"]', '[data-testid="hud-release"]',
-  '[data-testid="minimap"]', '.g1-joy',
-  // G2.3: the telemetry strip and the /rosout console (always on); the Gazebo-style clock (desktop SIM)
-  '[data-testid="g2-telemetry"]', '[data-testid="g2-rosout"]', '[data-testid="g2-gazebo"]'];
-/** G1.13: HUD elements that must not overlap one another (the joystick's label included) */
-const HUD_PAIRS = [...HUD, '.g1-joy-hint'];
+const only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : null;
 
 /**
  * Twenty map poses (x, y, heading): open floor, aisles, beside walls and racks, corners (G1.4's
@@ -49,12 +47,13 @@ const POSES = [
   [24, 8, Math.PI / 2], [40, 7, Math.PI], [35, 18, Math.PI / 4], [22, 7, -Math.PI / 2], [44, 20, -Math.PI * 0.75],
 ];
 
-const browser = await chromium.launch({ ...(process.env.G1_CHROMIUM ? { executablePath: process.env.G1_CHROMIUM } : {}), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(launchOptions());   // G1_GPU (gpu.mjs); software by default, as in CI
 const report = { scope: 'G1.12: COCO\'s projected box vs every HUD rectangle, chase camera, 20 poses; G2.2: SIM view\'s HUD (no overlaps, STOP visible, the run goes on)', site, profiles: {}, passed: true };
 const REAL_TAB = { viewport: { width: 710, height: 269 }, deviceScaleFactor: 2.9875, isMobile: true, hasTouch: true, userAgent: nothingPhone1(true).userAgent };
 // G2.8: the real phone in full screen (Play's own size there: 803 x 361 CSS px, docs/v2/g2/data/g28)
 const REAL_FULL = { ...REAL_TAB, viewport: { width: 803, height: 361 } };
 for (const [name, ctxOpts] of [['phone-landscape', nothingPhone1(true)], ['desktop', { viewport: { width: 1280, height: 720 } }], ['real-phone-tab-710x269', REAL_TAB], ['real-phone-full-803x361', REAL_FULL]]) {
+  if (only && !only.includes(name)) continue;
   const ctx = await browser.newContext(ctxOpts);
   const page = await ctx.newPage();
   const errors = [];
@@ -69,85 +68,63 @@ for (const [name, ctxOpts] of [['phone-landscape', nothingPhone1(true)], ['deskt
     await page.evaluate(([x, y, th]) => window.__cocoGame.session.send([{ kind: 'kidnap', x, y, theta: th, has_theta: true }]), [x, y, th]);
     await page.waitForFunction(([x, y]) => { const t = window.__cocoGame.tick; const p = t?.truth ?? t?.pose; return p && Math.hypot(p[0] - x, p[1] - y) < 0.05; }, [x, y], { timeout: 30000 }).catch(() => {});
     // the springs settle after the teleport (chase k = 6/s, yaw 4.5/s): wait until COCO's box stops
-    // moving (< 1.5 px over two samples 300 ms apart), up to 20 s -- a slow software renderer
-    // takes longer frames, and the spring is stepped per frame
+    // moving (< 1.5 px over two samples 300 ms apart), up to 40 s -- a slow software renderer
+    // takes longer frames, and the spring is stepped per frame. V9: a sample counts only when the renderer has
+    // drawn 0.15 s of its own time since the last one (Play leaves pictures out while two are unfinished)
     const t0 = Date.now();
-    let prev = null, still = 0;
-    while (Date.now() - t0 < 20000) {
+    let prev = null, still = 0, drawn = -1;
+    while (Date.now() - t0 < 40000) {
       await page.waitForTimeout(300);
-      const b = await page.evaluate(() => window.__cocoGame.renderer.robotScreenRect());
+      const [b, clock] = await page.evaluate(() => { const g = window.__cocoGame.renderer; return [g.robotScreenRect(), g.clock]; });
+      if (clock - drawn < 0.15) continue;
+      drawn = clock;
       const moved = !b || !prev ? Infinity : Math.max(Math.abs(b.left - prev.left), Math.abs(b.top - prev.top), Math.abs(b.right - prev.right), Math.abs(b.bottom - prev.bottom));
       still = moved < 1.5 ? still + 1 : 0;
       prev = b;
       if (still >= 2 && Date.now() - t0 > 1500) break;
     }
     const settleMs = Date.now() - t0;
-    const r = await page.evaluate((sel) => {
-      const g = window.__cocoGame;
-      const box = g.renderer.robotScreenRect();
+    const r = await page.evaluate(() => {
+      const g = window.__cocoGame, { cam: { camera }, body } = g.renderer;
       const canvas = document.querySelector('[data-testid="arena-canvas"]').getBoundingClientRect();
-      const hud = [];
-      for (const s of sel) for (const el of document.querySelectorAll(s)) {
-        const b = el.getBoundingClientRect();
-        const cs = getComputedStyle(el);
-        if (b.width < 1 || b.height < 1 || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-        hud.push({ sel: s, testid: el.getAttribute('data-testid'), cls: el.className?.baseVal ?? el.className, left: b.left, top: b.top, right: b.right, bottom: b.bottom });
-      }
+      const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+      body?.updateWorldMatrix(true, true); camera.updateMatrixWorld();
+      const toScreen = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse), v = camera.position.clone();
+      body?.traverse((o) => {
+        if (!o.isMesh) return;
+        const m = toScreen.clone().multiply(o.matrixWorld), at = o.geometry.getAttribute('position');
+        for (let i = 0; i < at.count; i++) {
+          v.fromBufferAttribute(at, i).applyMatrix4(m);
+          const x = (v.x + 1) / 2 * canvas.width, y = (1 - v.y) / 2 * canvas.height;
+          box.left = Math.min(box.left, x); box.right = Math.max(box.right, x); box.top = Math.min(box.top, y); box.bottom = Math.max(box.bottom, y);
+        }
+      });
       const t = g.tick; const p = t?.truth ?? t?.pose;
-      return { box: box && { left: box.left + canvas.left, top: box.top + canvas.top, right: box.right + canvas.left, bottom: box.bottom + canvas.top }, canvas: { left: canvas.left, top: canvas.top, right: canvas.right, bottom: canvas.bottom }, hud, pose: p, cam: g.renderer.cam.mode };
-    }, HUD);
-    const clashes = await page.evaluate((sel) => {
-      const els = [];
-      for (const s of sel) for (const el of document.querySelectorAll(s)) {
-        const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-        if (b.width < 1 || b.height < 1 || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-        els.push([s, el, b]);
-      }
-      const out = [];
-      for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
-        const [sa, a, A] = els[i], [sb, b, B] = els[j];
-        if (a === b || a.contains(b) || b.contains(a)) continue;
-        const w = Math.min(A.right, B.right) - Math.max(A.left, B.left), h = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
-        if (w > 1 && h > 1) out.push(`${sa} x ${sb}`);
-      }
-      return [...new Set(out)];
-    }, HUD_PAIRS);
-    const overlaps = r.box ? r.hud.filter((h) => Math.min(r.box.right, h.right) - Math.max(r.box.left, h.left) > 0 && Math.min(r.box.bottom, h.bottom) - Math.max(r.box.top, h.top) > 0)
-      .map((h) => h.testid || h.cls) : ['no box'];
+      return { box: box.left < box.right && { left: box.left + canvas.left, top: box.top + canvas.top, right: box.right + canvas.left, bottom: box.bottom + canvas.top }, canvas: { left: canvas.left, top: canvas.top, right: canvas.right, bottom: canvas.bottom }, pose: p, cam: g.renderer.cam.mode };
+    });
+    const { parts: hud, clashes, cut } = await hudGeometry(page);
+    const overlaps = r.box ? hud.filter((h) => Math.min(r.box.right, h.right) - Math.max(r.box.left, h.left) > 0 && Math.min(r.box.bottom, h.bottom) - Math.max(r.box.top, h.top) > 0)
+      .map((h) => h.name) : ['no box'];
     const onCanvas = !!r.box && r.box.left >= r.canvas.left && r.box.right <= r.canvas.right && r.box.top >= r.canvas.top && r.box.bottom <= r.canvas.bottom;
     const placed = !!r.pose && Math.hypot(r.pose[0] - x, r.pose[1] - y) < 0.05;
     const centreY = r.box ? ((r.box.top + r.box.bottom) / 2 - r.canvas.top) / (r.canvas.bottom - r.canvas.top) : null;
-    const ok = overlaps.length === 0 && clashes.length === 0 && onCanvas && placed && r.cam === 'chase';
+    const ok = overlaps.length === 0 && clashes.length === 0 && cut.length === 0 && onCanvas && placed && r.cam === 'chase';
     if (!ok) report.passed = false;
-    rows.push({ k, hud_clashes: clashes, want: [x, y, th], settle_ms: settleMs, placed, cam: r.cam, box: r.box && Object.fromEntries(Object.entries(r.box).map(([a, b]) => [a, Math.round(b)])), centre_y_fraction: centreY && Math.round(centreY * 1000) / 1000, on_canvas: onCanvas, overlaps, ok });
+    rows.push({ k, hud_clashes: clashes, hud_cut_off: cut, want: [x, y, th], settle_ms: settleMs, placed, cam: r.cam, box: r.box && Object.fromEntries(Object.entries(r.box).map(([a, b]) => [a, Math.round(b)])), centre_y_fraction: centreY && Math.round(centreY * 1000) / 1000, on_canvas: onCanvas, overlaps, ok });
     if (shots) await page.screenshot({ path: join(shots, `${name}-${String(k + 1).padStart(2, '0')}.png`) });
   }
-  // G2.2: SIM view -- the HUD shrinks to STOP, the joystick, the primary action and the switch (plus pause,
-  // the MODEL chip, the SIM caption, telemetry and /rosout): none may overlap another, STOP stays visible,
+  // G2.2: what COCO senses (the SIM view, behind Pause): nothing overlaps its caption either, STOP stays visible,
   // and the run keeps going (the model's ticks advance across the switch)
   const before = await page.evaluate(() => window.__cocoGame.tick.tick);
+  await page.click('[data-testid="g1-pause"]');
   await page.click('[data-testid="g2-view-sim"]');
   await page.waitForTimeout(2500);
-  const sim = await page.evaluate((sel) => {
-    const els = [];
-    for (const s of sel) for (const el of document.querySelectorAll(s)) {
-      const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-      if (b.width < 1 || b.height < 1 || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-      els.push([s, el, b]);
-    }
-    const out = [];
-    for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
-      const [sa, a, A] = els[i], [sb, b, B] = els[j];
-      if (a === b || a.contains(b) || b.contains(a)) continue;
-      const w = Math.min(A.right, B.right) - Math.max(A.left, B.left), h = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
-      if (w > 1 && h > 1) out.push(`${sa} x ${sb}`);
-    }
-    const stop = document.querySelector('[data-testid="hud-stop"], [data-testid="hud-release"]')?.getBoundingClientRect();
-    return { clashes: [...new Set(out)], shown: els.map(([s]) => s), stop_visible: !!stop && stop.width > 10 && stop.right <= innerWidth && stop.bottom <= innerHeight,
-      view: document.querySelector('[data-testid="g2-view"]')?.getAttribute('data-view'), tick: window.__cocoGame.tick.tick };
-  }, [...HUD_PAIRS, '[data-testid="g2-view"]', '[data-testid="g2-sim-caption"]']);
+  const g = await hudGeometry(page);
+  const sim = { clashes: g.clashes, cut_off: g.cut, shown: g.parts.map((x) => x.name), stop_visible: g.parts.some((x) => x.name === 'STOP'),
+    caption: await page.locator('[data-testid="g2-sim-caption"]').isVisible(),
+    ...await page.evaluate(() => ({ view: document.querySelector('[data-testid="arena"]')?.getAttribute('data-view'), tick: window.__cocoGame.tick.tick })) };
   sim.kept_ticking = sim.tick > before;
-  sim.ok = sim.clashes.length === 0 && sim.stop_visible && sim.view === 'sim' && sim.kept_ticking;
+  sim.ok = sim.clashes.length === 0 && sim.cut_off.length === 0 && sim.caption && sim.stop_visible && sim.view === 'sim' && sim.kept_ticking;
   if (!sim.ok) report.passed = false;
   if (shots) await page.screenshot({ path: join(shots, `${name}-sim.png`) });
   report.profiles[name] = { viewport: ctxOpts.viewport, poses: rows.length, failed: rows.filter((x) => !x.ok).length, errors, rows, sim };

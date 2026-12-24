@@ -8,12 +8,16 @@ import { warmModel } from './arena/worker_pool';
 import { startLessonPreview } from './course/early';
 import { AccessibleEntry } from './shell/AccessibleEntry';
 import { AppFooter } from './shell/AppFooter';
+import { setDesign, v9Screen, type V9Screen } from './design/scope';
+import { SiteHeader } from './design/SiteHeader';
+import { SiteFooter } from './design/SiteFooter';
 import { GlobalHelp } from './shell/help';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
 import { applyTheme, isTheme } from './ui/theme';
 import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './ui/style.css';
+import './design/design.css';
 import { registerStaticCache } from './offline/register';
 import { initUpdates } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
@@ -24,7 +28,17 @@ applyTheme();
 const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page
-const render = (node: ReactNode, footer = true) => root.render(<StrictMode><Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}><AccessibleEntry />{node}{footer && <AppFooter />}</StageBoundary></Fragment><GlobalSettings /><GlobalHelp /><UpdateNotice /></StrictMode>);
+// V9.1: the header is drawn here, outside the page, so it cannot move between pages (src/design/)
+const PLACE = { home: null, worlds: 'drive', drive: 'drive', lesson: 'learn' } as const;
+const render = (node: ReactNode, footer = true, v9: V9Screen | null = null) => {
+  setDesign(v9 !== null);
+  root.render(<StrictMode>
+    <AccessibleEntry />
+    {v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence="MODEL" />}
+    <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}>{node}{footer && (v9 ? <SiteFooter /> : <AppFooter />)}</StageBoundary></Fragment>
+    <GlobalSettings /><GlobalHelp />{v9 !== 'drive' && <UpdateNotice />}
+  </StrictMode>);
+};
 let generation = 0;
 async function display() {
   const ownGeneration = ++generation;
@@ -35,6 +49,7 @@ async function display() {
   const reference = params.get('reference');
   let node: ReactNode;
   let footer = true;
+  let v9: V9Screen | null = null;
   if (['title', 'play', 'compare'].includes(reference ?? '') && !['run', 'replay', 'casefile', 'play', 'c', 'l', 's', 'z'].some(key => params.has(key))) {
     footer = false;
     const { ReferenceScreens } = await import('./ui/reference/ReferenceScreens'); node = <ReferenceScreens />;
@@ -60,6 +75,7 @@ async function display() {
       if (ownGeneration === generation) render(<main><p role="alert">Share link refused: {linkError}</p></main>);
       return;
     }
+    v9 = v9Screen(destination.app, params);
     const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', help: 'Help and glossary', privacy: 'Privacy', licences: 'Licences and credits', about: 'About', compare: 'Compare',
       workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
       casefiles: 'Recordings', play: 'Play', live: 'Live Stack', status: 'Real ROS 2 sessions: status', ros2: 'Run real ROS 2', urdf: 'URDF Studio', algorithms: 'How algorithms move the robot' };
@@ -67,10 +83,10 @@ async function display() {
     const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
       ? currentPage.title
       : undefined;
-    const area = staticTitle ?? titles[destination.app];
+    const area = v9 === 'lesson' ? 'A* against Dijkstra' : staticTitle ?? titles[destination.app];
     document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
     switch (destination.app) {
-      case 'title': { const { TitleScreen } = await import('./shell/TitleScreen'); node = <TitleScreen />; break; }
+      case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
       case 'privacy': { const { PrivacyPage } = await import('./shell/TrustPages'); node = <PrivacyPage />; break; }
       case 'licences': { const { LicencesPage } = await import('./shell/TrustPages'); node = <LicencesPage />; break; }
       case 'help': { const { HelpPage } = await import('./shell/HelpPage'); node = <HelpPage />; break; }
@@ -81,6 +97,7 @@ async function display() {
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
       case 'learnhome': {
+        if (v9 === 'lesson') { const { AstarLesson } = await import('./lesson/AstarLesson'); node = <AstarLesson />; break; }
         startLessonPreview(window.location.search);
         const { CourseApp } = await import('./course/CourseApp');
         node = <CourseApp />;
@@ -91,7 +108,7 @@ async function display() {
       case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }
       case 'play': {
         if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <BrowserModelFallback />; break; }
-        footer = false;
+        footer = v9 === 'worlds';
         // G1: the game shell owns ?view=play; every M5 challenge link (c, l, s, z, list) keeps M5's Play
         if (['c', 'l', 's', 'z', 'list'].some((key) => params.has(key))) { const { PlayApp } = await import('./play/PlayApp'); node = <PlayApp />; }
         else {
@@ -109,7 +126,7 @@ async function display() {
       case 'urdf': { const { UrdfStudio } = await import('./urdf/UrdfStudio'); node = <UrdfStudio />; break; }
     }
   }
-  if (ownGeneration === generation) render(node, footer);
+  if (ownGeneration === generation) render(node, footer, v9);
 }
 const show = () => void display().catch(error => render(<PageError error={error instanceof Error ? error : new Error(String(error))} />));
 window.addEventListener('popstate', show);

@@ -14,6 +14,8 @@
 import * as THREE from 'three';
 import type { ActorLook, Mat, Part, Shape, WorldLook } from './describe';
 import { concreteRoughness, floorTexture, surface } from './textures';
+import { bayColour, dayFloor, dayMaterial, rampParts } from './day';
+import { dayFigure } from './figures';
 
 export type Tier = 'low' | 'medium' | 'high';
 
@@ -167,15 +169,16 @@ export interface BuiltWorld {
   dispose(): void;
 }
 
-export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture | null): BuiltWorld {
+/** V9: `day` draws the same parts with the lights on (day.ts): no baked light, and only COCO casts a real shadow. */
+export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture | null, day = false): BuiltWorld {
   const group = new THREE.Group();
   group.name = `g1-world-${look.id}`;
   const colliders: THREE.Object3D[] = [];
   const disposables: { dispose(): void }[] = [];
   let triangles = 0, draws = 0;
   const groups = new Map<string, Part[]>();
-  for (const p of look.parts) {
-    if (tier === 'low' && (p.mat === 'ceiling' || p.cls === 'light')) continue;
+  for (const p of day ? [...look.parts, ...rampParts(look)] : look.parts) {
+    if ((day || tier === 'low') && (p.mat === 'ceiling' || p.cls === 'light')) continue;
     const key = `${p.shape}:${p.mat}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(p);
@@ -183,23 +186,30 @@ export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture 
   for (const [key, parts] of groups) {
     const [shape, mat] = key.split(':') as [Shape, Mat];
     const geom = GEOMETRY[shape]();
-    const m = material(mat, tier);
+    const m = day ? dayMaterial(mat) : material(mat, tier);
     const mesh = new THREE.InstancedMesh(geom, m, parts.length);
     mesh.name = key;
-    const tint = MATS[mat].tint;
+    const tint = day ? mat === 'landmark' : MATS[mat].tint;
     parts.forEach((p, k) => {
       mesh.setMatrixAt(k, partMatrix(p));
-      if (tint) mesh.setColorAt(k, new THREE.Color(p.tint ?? 0xffffff));
+      if (tint) mesh.setColorAt(k, new THREE.Color(day ? bayColour(p.id) : p.tint ?? 0xffffff));
     });
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
-    mesh.castShadow = tier === 'high' && mat !== 'ceiling' && mat !== 'fixture';
-    mesh.receiveShadow = tier !== 'low';
+    mesh.castShadow = !day && tier === 'high' && mat !== 'ceiling' && mat !== 'fixture';
+    mesh.receiveShadow = !day && tier !== 'low';
     group.add(mesh);
     disposables.push(geom, m);
     triangles += (geom.index ? geom.index.count : geom.attributes.position.count) / 3 * parts.length;
     draws += 1;
     if (parts.some(blocksView)) colliders.push(mesh);
+  }
+  const dispose = () => { for (const d of disposables) d.dispose(); };
+  if (day) {
+    const d = dayFloor(look, tier === 'high');
+    group.add(...d.meshes, ...d.dropZones.values());
+    disposables.push(d);
+    return { group, colliders, dropZones: d.dropZones, triangles, draws: draws + d.meshes.length, dispose };
   }
   // the floor: paint and concrete in one texture, the baked light map, a roughness detail
   const f = look.floor;
@@ -236,13 +246,13 @@ export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture 
     disposables.push(g, m);
   }
   return {
-    group, colliders, dropZones, triangles, draws,
-    dispose() { for (const d of disposables) d.dispose(); },
+    group, colliders, dropZones, triangles, draws, dispose,
   };
 }
 
-/** One actor as one merged mesh (vertex colours) plus its emissive beacon: 2 draws. */
-export function buildActor(a: ActorLook): THREE.Group {
+/** One actor as one merged mesh (vertex colours) plus its emissive beacon: 2 draws. By `day` it is a figure of its own (figures.ts). */
+export function buildActor(a: ActorLook, day = false): THREE.Group {
+  if (day) return dayFigure(a);
   const g = new THREE.Group();
   g.name = `actor:${a.id}`;
   const geoms: THREE.BufferGeometry[] = [];

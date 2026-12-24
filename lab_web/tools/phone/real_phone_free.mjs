@@ -13,11 +13,12 @@
  * sees. Here DevTools is attached only to install a recorder in the page (drawn-frame times,
  * WebGL context losses, errors, every touch-to-motion sample) and to read it back at the end.
  * In between, the phone is driven only by Android itself: `input tap` on PLAY IN LANDSCAPE (the
- * portrait rotate card), `input swipe` on the joystick (real touches), `dumpsys battery` every
+ * portrait rotate card; V9's Drive, --game free, has none: the phone is turned on its side first
+ * and Drive is tapped), `input swipe` on the joystick (real touches), `dumpsys battery` every
  * 30 s, `screencap` at the start, 1 minute and the end. SITE must be reachable from the phone
- * (`adb reverse tcp:4174 tcp:4174`). --tap / --joy: device-pixel coordinates of the rotate
- * card's PLAY IN LANDSCAPE button (portrait) and the joystick's centre (landscape), read from
- * a screencap. Every phone setting changed is restored.
+ * (`adb reverse tcp:4174 tcp:4174`). --tap / --joy: device-pixel coordinates of that first
+ * button (portrait for the card, landscape for Drive) and the joystick's centre (landscape),
+ * read from a screencap. Every phone setting changed is restored.
  */
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -122,11 +123,13 @@ try {
     report.saved_prefs = await p.evaluate(() => { const o = {}; for (const k of ['coco.prefs.v1.quality', 'coco.prefs.v1.phone120']) { o[k] = localStorage.getItem(k); localStorage.removeItem(k); } return o; });
   }
   await p.reload();
-  await p.waitForSelector('[data-testid="g1-rotate-play"]', { state: 'visible', timeout: 120000 });
-  await p.waitForFunction(() => !document.querySelector('[data-testid="g1-play"]')?.disabled, null, { timeout: 300000 });
+  const card = GAME !== 'free';
+  if (card) await p.waitForSelector('[data-testid="g1-rotate-play"]', { state: 'visible', timeout: 120000 });
+  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { state: 'attached', timeout: 300000 });
   report.before = await p.evaluate(() => ({ iw: innerWidth, ih: innerHeight, dpr: devicePixelRatio, o: screen.orientation.type }));
   await browser.close();
   run('forward', '--remove-all');
+  if (!card) sh('settings', 'put', 'system', 'user_rotation', '1');
   await sleep(1500);
   report.shots.portrait_card = shot('01-portrait-card');
   // 2. a real tap on PLAY IN LANDSCAPE; then real swipes only

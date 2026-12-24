@@ -1,0 +1,235 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+
+// V9: the 'day' look. Its chase camera never goes through a wall and never lets one hide COCO, on the three shapes of
+// screen the site is checked on; COCO keeps its share of each screen, clear of the controls; the ramps it draws are the
+// World Spec's; and nothing in its warehouse is orange, which belongs to COCO and its path.
+
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import * as THREE from 'three';
+import { describe as group, expect, it } from 'vitest';
+
+import { DAY_CHASE, GameCamera } from '../src/game/render/camera';
+import { along, begins, OFF, route, smooth } from '../src/game/render/day_view';
+import { colliderMeshes } from '../src/game/world/build3d';
+import { bayColour, DAY, ground, RAMPS, rampParts, WHITE, YELLOW } from '../src/game/world/day';
+import { describe, type Part, type Spec } from '../src/game/world/describe';
+import { Flat, type XY } from '../src/game/world/flat';
+import { REPO } from './helpers';
+
+type Pose = [number, number, number];
+const load = (id: string) => JSON.parse(readFileSync(join(REPO, 'worlds', `${id}.json`), 'utf-8')) as Spec;
+/** a world as the 'day' look draws it, and what its camera may not see through */
+const world = (id: string) => {
+  const look = describe(load(id)), drawn = { ...look, parts: [...look.parts, ...rampParts(look)] };
+  return { look, solids: drawn.parts.filter((p) => p.cls === 'solid' || p.cls === 'wall'), colliders: colliderMeshes(drawn) };
+};
+const WORLDS = { depot: world('coco_depot_v1'), proving: world('coco_arena_v1') };
+const SCREENS: [string, number, number][] = [['desktop', 1440, 900], ['a phone on its side', 915, 412], ['a phone held upright', 412, 915]];
+
+/** Poses at 60 Hz: still for a second, then each leg of (m/s, rad/s, s), as the model would drive it. */
+function drive([x, y, th]: Pose, legs: [number, number, number][]): Pose[] {
+  const out: Pose[] = Array.from({ length: 60 }, () => [x, y, th]);
+  for (const [v, w, s] of legs) for (let k = 0; k < s * 60; k++) { th += w / 60; x += v * Math.cos(th) / 60; y += v * Math.sin(th) / 60; out.push([x, y, th]); }
+  return out;
+}
+/** Whether the way from a to b passes through a part's box. */
+function crosses(a: number[], b: number[], p: Part): boolean {
+  let t0 = 0, t1 = 1;
+  for (let k = 0; k < 3; k++) {
+    const d = b[k] - a[k];
+    if (Math.abs(d) < 1e-12) { if (a[k] <= p.min[k] || a[k] >= p.max[k]) return false; continue; }
+    const u = (p.min[k] - a[k]) / d, v = (p.max[k] - a[k]) / d;
+    t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v));
+    if (t0 >= t1) return false;
+  }
+  return true;
+}
+
+// beside walls and racks, into corners, backwards into them, and turning on the spot next to them
+const PATHS: [keyof typeof WORLDS, string, Pose, [number, number, number][]][] = [
+  ['depot', 'along the south wall, west', [30, 0.6, Math.PI], [[0.5, 0, 6]]],
+  ['depot', 'along the south wall, turning out', [20, 0.6, 0], [[0.5, 0, 4], [0.3, 0.8, 2]]],
+  ['depot', 'into the west hall corner', [16.2, 2.0, Math.PI * 0.75], [[0.5, 0, 2.5], [0, 1.2, 2.6]]],
+  ['depot', 'backwards into the south wall', [26, 1.2, Math.PI / 2], [[-0.3, 0, 2.5]]],
+  ['depot', 'turning on the spot beside the south wall', [28, 0.55, 0], [[0, 1.2, 5.3]]],
+  ['depot', 'down the first aisle', [16.5, 17.3, 0], [[0.5, 0, 8]]],
+  ['depot', 'out of the second aisle', [31, 21.9, Math.PI], [[0.5, 0, 6], [0.3, -0.6, 2]]],
+  ['depot', 'close along a rack', [18, 16.4, 0], [[0.4, 0, 6]]],
+  ['depot', 'turning on the spot in an aisle', [20, 17.3, 0], [[0, 1.2, 5.3]]],
+  ['depot', 'into the maze', [15.2, 3, Math.PI], [[0.5, 0, 3], [0.2, 0.9, 2]]],
+  ['depot', 'turning on the spot in the maze', [11, 1, 0], [[0, 1.0, 6.3]]],
+  ['depot', 'through the office door', [15.5, 26.5, Math.PI], [[0.4, 0, 4]]],
+  ['depot', 'past the pallets', [37.6, 3.6, 0], [[0.4, 0, 8]]],
+  ['depot', 'beside the mezzanine', [37, 23.65, 0], [[0.4, 0, 6]]],
+  ['depot', 'into the corner by the docks', [45.5, 1.5, 0], [[0.5, 0, 3], [0, 1.2, 2]]],
+  ['proving', 'towards the ramps', [0, 0, 0], [[0.5, 0, 5]]],
+  ['proving', 'turning on the spot at the start', [0, 0, 0], [[0, 1.2, 5.3]]],
+  ['proving', 'backwards', [1, -1, Math.PI], [[-0.3, 0, 3]]],
+  ['proving', 'an arc', [0, 0, 0], [[0.3, 0.3, 4]]],
+  ['proving', 'into a bay', [-2, 2, Math.PI], [[0.4, 0, 4]]],
+];
+
+group("V9 'day' chase camera: beside walls, racks and corners", () => {
+  for (const [screen, w, h] of SCREENS) for (const [name, what, start, legs] of PATHS) {
+    it(`${screen}: ${what} (${name})`, () => {
+      const { look, solids, colliders } = WORLDS[name], cam = new GameCamera(), faults: string[] = [];
+      cam.day = true; cam.colliders = colliders; cam.setAspect(w, h);
+      let jump = 0, was: THREE.Vector3 | null = null;
+      for (const [k, pose] of drive(start, legs).entries()) {
+        const [x, y, th] = pose, sx = -Math.sin(th) * 0.17, sy = Math.cos(th) * 0.17;
+        expect(look.footprints.some((f) => f.kind === 'box' && x > f.min[0] - 0.2 && x < f.max[0] + 0.2 && y > f.min[1] - 0.2 && y < f.max[1] + 0.2), 'the path itself is not free').toBe(false);
+        cam.update(1 / 60, pose, 0, 0);
+        if (k < 60) continue;
+        const c = cam.camera.position.toArray();
+        if (c[2] < 0.2) faults.push(`frame ${k}: the camera is at the floor (${c[2].toFixed(2)} m)`);
+        for (const p of solids) {
+          if (c.every((v, a) => v > p.min[a] - 0.02 && v < p.max[a] + 0.02)) faults.push(`frame ${k}: the camera is in ${p.id}`);
+          else if ([[x, y, 0.2], [x + sx, y + sy, 0.2], [x - sx, y - sy, 0.2]].some((q) => crosses(c, q, p))) faults.push(`frame ${k}: ${p.id} hides COCO`);
+        }
+        if (was) jump = Math.max(jump, was.distanceTo(cam.camera.position));
+        was = cam.camera.position.clone();
+      }
+      expect(faults.slice(0, 4)).toEqual([]);
+      expect(jump, 'the most the camera moves in one frame (m)').toBeLessThan(0.35);
+    });
+  }
+});
+
+group("V9 'day' chase camera: COCO on the screen", () => {
+  // COCO's model at rest: its box, front to back, side to side, floor to top (m)
+  const [X, Y, Z] = [[-0.149, 0.17], [-0.154, 0.154], [0, 0.234]];
+  for (const [screen, w, h] of SCREENS) it(screen, () => {
+    const cam = new GameCamera();
+    cam.day = true; cam.setAspect(w, h);
+    for (let k = 0; k < 60; k++) cam.update(1 / 60, [30, 12, 0.7], 0, 0);
+    cam.camera.updateMatrixWorld();
+    const at = X.flatMap((x) => Y.flatMap((y) => Z.map((z) => new THREE.Vector3(30 + x * Math.cos(0.7) - y * Math.sin(0.7), 12 + x * Math.sin(0.7) + y * Math.cos(0.7), z).project(cam.camera))));
+    const xs = at.map((p) => ((p.x + 1) / 2) * w), ys = at.map((p) => ((1 - p.y) / 2) * h), upright = h > w;
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // about a quarter of a wide screen, about 40 % of one held upright; its middle a little below the screen's
+    expect((right - left) / w).toBeGreaterThan(upright ? 0.36 : 0.22);
+    expect((right - left) / w).toBeLessThan(upright ? 0.45 : 0.3);
+    expect((top + bottom) / 2 / h).toBeGreaterThan(0.5);
+    expect((top + bottom) / 2 / h).toBeLessThan(0.72);
+    // clear of the controls: the bottom 210 px of an upright phone; the stick's 150 px and the buttons' 130 px on a wide one
+    if (upright) expect(bottom).toBeLessThan(h - 210);
+    else { expect(left).toBeGreaterThan(150); expect(right).toBeLessThan(w - 130); expect(bottom).toBeLessThan(h - 10); }
+    // and the far floor is in the picture: the horizon is on the screen, above COCO
+    const far = new THREE.Vector3(30 + 60 * Math.cos(0.7), 12 + 60 * Math.sin(0.7), 0).project(cam.camera), horizon = ((1 - far.y) / 2) * h;
+    expect(horizon).toBeGreaterThan(h * 0.15);
+    expect(horizon).toBeLessThan(top - h * 0.1);
+  });
+  it('is the night camera until a game asks for the day', () => {
+    const cam = new GameCamera();
+    cam.setAspect(915, 412);
+    cam.update(1 / 60, [30, 12, 0], 0, 0);
+    expect(cam.day).toBe(false);
+    expect(cam.camera.fov).toBe(58);
+    expect(DAY_CHASE.dist[1]).toBeLessThan(1);
+  });
+  it('a drag starts from the view on the screen, not from somewhere else', () => {
+    const cam = new GameCamera();
+    cam.day = true; cam.reducedMotion = true; cam.setAspect(915, 412);
+    for (let k = 0; k < 5; k++) cam.update(1 / 60, [30, 12, 0.7], 0, 0);
+    const before = cam.camera.position.clone();
+    cam.drag(0, 0); cam.update(1 / 60, [30, 12, 0.7], 0, 0);
+    expect(cam.mode).toBe('orbit');
+    expect(cam.camera.position.distanceTo(before)).toBeLessThan(1e-6);
+  });
+});
+
+group("V9 COCO's path", () => {
+  it('is hidden as far as COCO has driven it: round a corner after a long stretch too, never less, and not on to where it crosses itself', () => {
+    const r = route([[0, 0], [4, 0], [4, 4], [2, 4], [2, -2]]);
+    expect(along(r, [1, 0.1])).toBeCloseTo(1, 9);
+    expect(along(r, [0.5, 0])).toBeCloseTo(1, 9);
+    expect(along(r, [2, 0])).toBeCloseTo(2, 9);   // the path comes through this point again, 12 m on
+    expect(along(r, [3.9, 0.1])).toBeCloseTo(3.9, 9);
+    expect(along(r, [4.05, 1])).toBeCloseTo(5, 9);
+  });
+  // a planner's way over a grid of 5 cm squares: along x, slantwise, along y, back slantwise, and a wobble of one square
+  const cells: XY[] = [];
+  for (let [i, j, k] = [0, 0, 0]; k < 90; k++) { cells.push([i * 0.05, j * 0.05]); if (k < 60) i++; if (k >= 20 && k < 70) j++; if (k >= 70) i--; if (k === 40) j--; }
+  const near = (p: XY, pts: readonly XY[]) => Math.min(...pts.slice(1).map((b, k) => {
+    const a = pts[k], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  }));
+  it("is drawn as a smooth line that is nowhere more than 5 cm off the planner's own, from its first point to its last", () => {
+    const line = smooth(cells);
+    expect([line[0], line[line.length - 1]]).toEqual([cells[0], cells[cells.length - 1]]);
+    const even = (pts: readonly XY[]) => pts.slice(1).flatMap((b, k) => Array.from({ length: 8 }, (_, i): XY => [pts[k][0] + ((b[0] - pts[k][0]) * i) / 8, pts[k][1] + ((b[1] - pts[k][1]) * i) / 8]));
+    expect(OFF).toBeLessThanOrEqual(0.05);
+    expect(Math.max(...even(line).map((p) => near(p, cells)))).toBeLessThanOrEqual(OFF + 1e-9);
+    expect(Math.max(...even(cells).map((p) => near(p, line)))).toBeLessThanOrEqual(OFF + 0.01);
+    // and it turns only a little at each of its points
+    const way = line.slice(1).map((b, k) => Math.atan2(b[1] - line[k][1], b[0] - line[k][0]));
+    expect(Math.max(...way.slice(1).map((w, k) => Math.abs(Math.atan2(Math.sin(w - way[k]), Math.cos(w - way[k])))))).toBeLessThan(0.3);
+  });
+  it('begins beside COCO, and straight ahead only where the arm no longer hides it', () => {
+    const ahead = route([[0, 0], [5, 0]]), left = route([[0, 0], [0, 5]]), towards = route([[0, 0], [-5, 0]]);
+    expect(begins(ahead, [0, 0], 0, 0.7, 0.4)).toBeGreaterThan(0.45);
+    expect(begins(ahead, [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.7);
+    for (const r of [left, towards]) { expect(begins(r, [0, 0], 0, 0.7, 0.4)).toBeGreaterThan(0.25); expect(begins(r, [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.3); }
+    // never further than 0.9 m on, and it ends for a path that is all hidden
+    expect(begins(route([[0, 0], [0.1, 0]]), [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.95);
+  });
+  it('lies on the ramps it leads over', () => {
+    const g = ground(WORLDS.proving.look), { foot, run, top, rise, middles } = RAMPS;
+    expect(g.on(0, 0)).toEqual([0, 0]);
+    expect(g.on(foot + run / 2, middles[1])[0]).toBeCloseTo(rise / 2, 9);
+    expect(g.on(foot + run + top / 2, middles[1])).toEqual([rise, 0]);
+    const f = new Flat(0.005, g);
+    f.band([[foot - 1, middles[1]], [foot + 2 * run + top + 1, middles[1]]], 0.06, 0xffffff);
+    const at = f.mesh(new THREE.MeshBasicMaterial()).geometry.attributes.position, off: number[] = [];
+    for (let k = 0; k < at.count; k++) off.push(at.getZ(k) - Math.max(g.on(at.getX(k) - 1e-4, at.getY(k))[0], g.on(at.getX(k) + 1e-4, at.getY(k))[0]));
+    expect(Math.min(...off)).toBeGreaterThan(0.004);
+    expect(Math.max(...off)).toBeLessThan(0.006);
+    expect(Math.max(...Array.from({ length: at.count }, (_, k) => at.getZ(k)))).toBeCloseTo(rise + 0.005, 6);
+  });
+});
+
+group("V9 'day' world", () => {
+  it("draws World Spec v1's own ramps", () => {
+    const spec = JSON.parse(readFileSync(join(REPO, 'worlds', 'coco_arena_v1.json'), 'utf-8'));
+    const r = spec.ramps as { angle_deg: number; centres_y: number[]; foot_x: number; platform_length: number; run: number; width: number };
+    expect(RAMPS.foot).toBeCloseTo(r.foot_x + spec.world_to_map[0], 9);
+    expect([RAMPS.run, RAMPS.top, RAMPS.width]).toEqual([r.run, r.platform_length, r.width]);
+    expect(RAMPS.rise).toBeCloseTo(r.run * Math.tan((r.angle_deg * Math.PI) / 180), 9);
+    expect(RAMPS.middles).toEqual(r.centres_y.map((y) => y + spec.world_to_map[1]));
+    expect(rampParts(WORLDS.proving.look).length).toBe(12);
+    expect(rampParts(WORLDS.depot.look)).toEqual([]);   // no other world has them
+  });
+  it('has nothing orange in it', () => {
+    const hsl = { h: 0, s: 0, l: 0 };
+    const colours = [...Object.entries(DAY).map(([k, m]) => [k, m.color] as const), ['white', WHITE], ['yellow', YELLOW], ...['red', 'green', 'blue', 'yellow'].map((c) => [`bay ${c}`, bayColour(`${c}_bay`)] as const)] as [string, number][];
+    for (const [name, hex] of colours) {
+      new THREE.Color(hex).getHSL(hsl, THREE.SRGBColorSpace);
+      expect(hsl.s > 0.6 && hsl.h * 360 > 12 && hsl.h * 360 < 42, `${name} #${hex.toString(16)} is orange`).toBe(false);
+    }
+  });
+});
+
+group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
+  const list = join(REPO, 'docs/v9/MEDIA.json');
+  it('names every shipped file, with its hash, its class and how it was made', () => {
+    const media = JSON.parse(readFileSync(list, 'utf-8')) as { files: { path: string; shows: string; made_with: string; sources: string[]; evidence: string; licence: string; sha256: string }[] };
+    const shipped = ['home', 'drive', 'learn'].flatMap((d) => readdirSync(join(REPO, 'lab_web/public', d)).map((f) => `lab_web/public/${d}/${f}`)).sort();
+    expect(media.files.map((f) => f.path).sort()).toEqual(shipped);
+    for (const f of media.files) {
+      expect(createHash('sha256').update(readFileSync(join(REPO, f.path))).digest('hex'), f.path).toBe(f.sha256);
+      expect(['MODEL', 'STACK']).toContain(f.evidence);
+      expect(f.licence).toBe('Apache-2.0');
+      expect(f.shows.length).toBeGreaterThan(20);
+      for (const s of [f.made_with, ...f.sources]) expect(existsSync(join(REPO, s)), `${f.path}: ${s}`).toBe(true);
+    }
+  });
+  it('stays small enough for a phone', () => {
+    const size = (f: string) => statSync(join(REPO, 'lab_web/public', f)).size;
+    expect(size('home/depot.mp4')).toBeLessThanOrEqual(2.5e6);
+    expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(1e6);
+    for (const f of ['drive/depot.webp', 'drive/proving.webp', 'learn/start.webp']) expect(size(f)).toBeLessThan(180e3);
+  });
+});

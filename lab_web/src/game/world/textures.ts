@@ -9,14 +9,14 @@
 import * as THREE from 'three';
 import { variety, type Paint, type WorldLook } from './describe';
 
-const canvas = (w: number, h: number) => {
+export const canvas = (w: number, h: number) => {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   return [c, c.getContext('2d')!] as const;
 };
 
 /** Value noise, tiling, in [0, 1]: `octaves` layers on a `size` square. */
-function tilingNoise(size: number, seed: number, octaves = 4): Float32Array {
+export function tilingNoise(size: number, seed: number, octaves = 4): Float32Array {
   const rnd = variety(seed);
   const out = new Float32Array(size * size);
   let amp = 1, total = 0;
@@ -37,7 +37,7 @@ function tilingNoise(size: number, seed: number, octaves = 4): Float32Array {
   return out;
 }
 
-const texture = (c: HTMLCanvasElement, srgb = true, repeat = true) => {
+export const texture = (c: HTMLCanvasElement, srgb = true, repeat = true) => {
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;

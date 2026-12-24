@@ -9,9 +9,9 @@ import './help.css';
 const BASE = import.meta.env.BASE_URL;
 const GUIDE: Record<HelpArea, { title: string; text: string; first: string }> = {
   home: { title: 'Find a place to start', text: 'COCO Lab lets you drive, learn and test in the browser.',
-    first: 'Pick Play to drive, or Explore concepts to change one setting and see what happens.' },
-  play: { title: 'Drive a robot', text: 'Pick a world and drive. Challenges give you a job to finish, each about one idea: open them from the flag button while you drive.',
-    first: 'Drag the joystick, or use the arrow keys or W, A, S and D. Use Stop to hold still. To start again, choose Restart run in the pause menu, or press N on a keyboard.' },
+    first: 'Press Drive COCO, or open Learn to change one setting and see what happens.' },
+  play: { title: 'Drive a robot', text: 'Pick a world and drive. Challenges give you a job to finish, each about one idea. Press Pause to find them.',
+    first: 'Drag on the left half of the screen, or use the arrow keys or W, A, S and D. STOP holds COCO still. To start again, press Pause and choose Start again, or press N on a keyboard.' },
   concepts: { title: 'Change one thing', text: 'Each playground answers one question with a small model.',
     first: 'Open the playground for wheel motion. Slow one wheel and watch the path bend.' },
   learn: { title: 'Learn by trying', text: 'Start by predicting what the robot will do. Then watch and test your answer.',
@@ -25,9 +25,9 @@ const GUIDE: Record<HelpArea, { title: string; text: string; first: string }> = 
 };
 
 const TOURS = {
-  play: { title: 'I want to play', link: intentHref('play'), label: 'Start Free Drive', steps: [
-    'Open Free Drive in the Depot.', 'Try the joystick or arrow keys. Use Stop when you want the robot to hold still.',
-    'Switch from Game to Sim to see the robot’s laser and map.',
+  play: { title: 'I want to play', link: intentHref('play'), label: 'Start driving', steps: [
+    'Open the Depot.', 'Drag on the left half of the screen, or use the arrow keys. STOP holds COCO still.',
+    'Press Pause and choose See what COCO senses to see its laser and its map.',
   ] },
   learn: { title: 'I want to learn', link: intentHref('learn'), label: 'Open the first lesson', steps: [
     'Make a prediction about two ways to find a path.', 'Watch the paths and see how many squares each method checked.',

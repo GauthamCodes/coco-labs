@@ -162,3 +162,22 @@ describe('LIVE ticks', () => {
     expect(gatewayUrl('127.0.0.1:9000')).toBe('ws://127.0.0.1:9001/ws');
   });
 });
+
+describe('V9: who is driving', () => {
+  const live = (code: string, control?: object, you?: string) => {
+    const l = new LiveSource('ws://localhost:8765', code, { onTick() {} });
+    if (you) l.welcome = { type: 'welcome', protocol: 'coco.v1', commands: [], limits: {} as never, you };
+    if (control) l.state.telemetry = { platform: { control } } as never;
+    return l.driving;
+  };
+  it('is what the gateway says, by this connection\'s own id', () => {
+    expect(live('CODE', { access: 'code', driver: true, driver_id: 'c1' }, 'c1')).toBe(true);
+    expect(live('CODE', { access: 'code', driver: true, driver_id: 'c2' }, 'c1')).toBe(false);   // someone else holds it
+    expect(live('CODE', { access: 'code', driver: false, driver_id: null }, 'c1')).toBe(false);  // the code was refused
+    expect(live('', { access: 'open' }, 'c1')).toBe(true);                                       // a local gateway without a code
+  });
+  it('before the gateway has said so, only a page that sent a code may think it drives', () => {
+    expect(live('CODE')).toBe(true);
+    expect(live('')).toBe(false);
+  });
+});

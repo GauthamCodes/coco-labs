@@ -322,9 +322,12 @@ jobs:
       - name: Studio starter downloads the same ROS 2 package as the sandbox (V4)
         working-directory: lab_web
         run: node tools/v4/studio_starter.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-studio-starter.json"
-      - name: Portrait Play reports the STOP latch and clears the telemetry (V4)
+      - name: Drive held upright, from Home; STOP latches, a hold releases it (V4, V9)
         working-directory: lab_web
         run: node tools/v4/play_stop_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-play-stop.json"
+      - name: V9 Drive, STOP with every page open, the keyboard, a goal on the map
+        working-directory: lab_web
+        run: node tools/v9/drive_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-drive.json"
       - name: STOP's hold-to-release survives a blocked main thread (V8 close)
         working-directory: lab_web
         run: node tools/v8/stop_hold_blocked.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v8-stop-hold.json"

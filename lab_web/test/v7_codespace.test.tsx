@@ -63,6 +63,6 @@ describe('V7.2 Run real ROS 2 in a free GitHub Codespace', () => {
   });
   it('a spawn the gateway refuses is said in the spawn box, not left at "Spawning…"', () => {
     const src = readFileSync(new URL('../src/game/PlayGame.tsx', import.meta.url), 'utf8');
-    expect(src).toMatch(/onControl: \(words\) => \{[^}]*if \(\/URDF refused\|spawn\/i\.test\(words\)\) setSpawnWords\(words\)/);
+    expect(src).toMatch(/onControl: \(raw\) => \{[^}]*if \(\/URDF refused\|spawn\/i\.test\(raw\)\) setSpawnWords\(words\)/);
   });
 });

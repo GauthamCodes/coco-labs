@@ -6,14 +6,15 @@
  *   node tools/v8/real_wait.mjs BASE_URL OUT.json LINK_FILE [--browser chromium|firefox] [--shots DIR] [--minutes 20]
  *
  * Tab A opens Play's waiting screen (?live=codespace-wait) and presses PLAY, as the guide's button does, BEFORE the
- * Codespace exists, and records every stage the card shows (creating -> container -> gazebo -> nav2 -> connected)
- * with its UTC time, and when the evidence chip says LIVE. When LINK_FILE appears (the link `coco-codespace`
+ * Codespace exists, and records every stage the page shows (creating -> container -> gazebo -> nav2 -> connected)
+ * with its UTC time, and when the label says LIVE. When LINK_FILE appears (the link `coco-codespace`
  * printed in the Codespace's terminal, written there by the person running the test), tab B opens it, as a visitor
  * clicking the terminal's link does, and must hand the link over to tab A. The control code is never written to
  * OUT, the console or a screenshot name. Evidence class: LIVE.
  */
 import { chromium, firefox } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { label, stageOf } from '../v9/live_page.mjs';
 
 const [base, out, linkFile, ...rest] = process.argv.slice(2);
 const arg = (k, d = null) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
@@ -29,11 +30,6 @@ const rec = { schema: 'coco_lab.v8_real_wait', base, browser: arg('--browser', '
 
 const browser = await engine.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-const stageOf = (page) => page.evaluate(() => {
-  const now = document.querySelector('[data-testid="v8-wait"] [data-state="now"]');
-  return now ? now.getAttribute('data-testid').replace('v8-stage-', '') : null;
-});
-const chip = (page) => page.evaluate(() => document.querySelector('[data-testid="r5-evidence-chip"]')?.textContent?.trim() ?? null);
 const redact = (u) => u.replace(/#.*$/, '#…').replace(/code=[^&]*/g, 'code=…');
 
 try {
@@ -43,13 +39,13 @@ try {
   await A.waitForSelector('[data-testid="v8-wait-title"]', { timeout: 60000 });
   await A.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
   await A.click('[data-testid="g1-play"]');
-  await A.waitForSelector('[data-testid="v8-wait"]', { timeout: 30000 });
+  await A.waitForSelector('[data-testid="v8-wait-note"]', { timeout: 30000 });
   rec.play_pressed_utc = utc();
   const until = Date.now() + minutes * 60000;
   let B = null; let shot = 0;
   while (Date.now() < until) {
     const st = await stageOf(A).catch(() => null);
-    const c = await chip(A).catch(() => null);
+    const c = await label(A).catch(() => null);
     if (rec.stages.at(-1)?.stage !== st) {
       rec.stages.push({ at_utc: utc(), stage: st });
       if (shots && st) await A.screenshot({ path: `${shots}/${++shot}-${st}.jpg`, type: 'jpeg', quality: 80 });

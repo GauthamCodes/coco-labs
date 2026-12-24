@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useState } from 'react';
-import { DOCKER_COMMAND } from '../game/hud/LiveConnect';
+import { DOCKER_COMMAND } from './container';
 import type { ProbeReport } from './gate';
 import type { ConnState } from './client';
 const BASE = import.meta.env.BASE_URL;

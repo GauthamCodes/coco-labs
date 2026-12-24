@@ -119,7 +119,7 @@ for (const [device, options] of Object.entries({ desktop: { viewport: { width: 1
         await page.getByLabel('Foxglove Bridge address').waitFor();
       }
       test.comparison = await caption.innerText();
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
       assert.deepEqual(errors, []);
       test.pass = true;
     } catch (error) {

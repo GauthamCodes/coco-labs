@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 
+/** STOP in Drive, on a phone held upright, from Home as a visitor gets there. Evidence class: MODEL (browser model; no ROS 2). */
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -14,30 +15,35 @@ try {
   page.on('pageerror', error => report.errors.push(error.message));
   await page.goto(site);
   report.build = await page.locator('meta[name=coco-build]').getAttribute('content');
-  await page.getByTestId('intent-play').click();
-  await page.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 120000 });
-  await page.getByTestId('g1-rotate-portrait').click();
-
-  const tutorial = page.getByTestId('g1-tutorial');
-  await tutorial.getByRole('heading', { name: 'Drag to drive' }).waitFor();
-  await tutorial.getByRole('heading', { name: 'Tap GRAB when the can glows' }).waitFor({ timeout: 8000 });
-  await tutorial.getByRole('button', { name: 'SKIP' }).click();
-  report.checks.push('The first tutorial card advanced while the model kept ticking.');
-
+  await page.getByTestId('home-drive').tap();
+  await page.getByTestId('v6-world-depot').tap();
   const stop = page.getByTestId('hud-stop');
+  await stop.waitFor({ timeout: 120000 });
+  report.checks.push('A tap on the Depot starts the drive by itself: no second button.');
+
+  const ticks = () => page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0);
+  const first = await ticks();
+  await page.getByText('Drag to drive', { exact: true }).waitFor();
+  // (drawn in software a picture holds the page for 0.2 s, and the model steps in between: these limits are for a model that stands still)
+  await page.waitForFunction(at => window.__cocoGame.tick.tick >= at + 20, first, { timeout: 60000 });
+  assert.equal(await page.getByTestId('mode-chip').getAttribute('data-mode'), 'idle');
+  report.checks.push('The model keeps ticking, and COCO stands still, while the first hint shows.');
+
   await stop.tap();
   const release = page.getByTestId('hud-release');
   await release.waitFor();
+  await page.getByTestId('g1-pause').tap();
+  await page.getByTestId('g2-panels-button').tap();
+  await page.getByTestId('g2-tab-log').tap();
   const log = page.getByTestId('g2-rosout');
-  await log.getByRole('button').click();
   await log.getByText('STOP latched: zero to the wheels', { exact: false }).waitFor();
-  const stoppedAt = await page.evaluate(() => window.__cocoGame.tick.tick);
+  const stoppedAt = await ticks();
   await page.waitForFunction(at => {
     const tick = window.__cocoGame?.tick;
     return tick?.tick >= at + 10 && tick.source === 'idle';
-  }, stoppedAt, { timeout: 10000 });
+  }, stoppedAt, { timeout: 60000 });
   assert.equal(await log.getByText('STOP released', { exact: false }).count(), 0);
-  assert.equal(await page.getByTestId('mode-chip').innerText(), 'STOPPED');
+  assert.equal(await page.getByTestId('mode-chip').getAttribute('data-mode'), 'stopped');
   report.checks.push('An idle command leaves the model STOP latched in the controls and log.');
 
   const box = await release.boundingBox();
@@ -50,12 +56,12 @@ try {
   await log.getByText('STOP released', { exact: false }).waitFor();
   report.checks.push('Holding STOP releases the model and records the release.');
 
-  const strip = await page.getByTestId('g2-telemetry').boundingBox();
-  for (const id of ['hud-primary', 'hud-autonomy']) {
-    const control = await page.getByTestId(id).boundingBox();
-    assert.ok(control.y + control.height <= strip.y, id + ' overlaps telemetry');
+  const panel = await page.getByTestId('g2-panels').boundingBox();
+  for (const [name, at] of [['STOP', stop], ['the action button', page.getByTestId('hud-primary')], ['the stick', page.locator('.dr-joy')]]) {
+    const control = await at.boundingBox();
+    assert.ok(control.y >= panel.y + panel.height || control.x >= panel.x + panel.width, name + ' is under the ROS 2 data');
   }
-  report.checks.push('The portrait controls clear the telemetry strip.');
+  report.checks.push('The portrait controls stay clear of the ROS 2 data.');
 
   await page.goto(new URL('?view=learn', site).href);
   await page.getByText('0 of 20 lessons passed.', { exact: true }).waitFor();

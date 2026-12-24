@@ -29,8 +29,12 @@ describe('V7.1 honest labels', () => {
       ['urdf/UrdfStudio.tsx', 'urdf']]) {
       expect(src(file), file).toContain(`<ModelLine where="${where}"`);
     }
-    // the model's clock bar is never drawn over a LIVE session
-    expect(src('game/PlayGame.tsx')).toContain("view === 'sim' && !liveOn && <GazeboBar");
+    // V9: Drive says it with the one label, whose words change with the source; its explanation says "not ROS 2"
+    expect(src('game/PlayGame.tsx')).toContain("<Corner evidence={liveOn ? 'LIVE' : 'MODEL'}");
+    expect(src('design/EvidenceLabel.tsx')).toContain('not ROS 2 and not Gazebo');
+    // the older games' screen says MODEL in its own markup (its clock bar too), so only Drive can go LIVE
+    expect(src('game/PlayGame.tsx')).toContain('if (!drive) return;   // only Drive goes LIVE');
+    expect(src('game/PlayGame.tsx').match(/openPage\(csWait \? 'waiting' : 'connect'\)/g)).toHaveLength(1);
     expect(src('ui/ModeNav.tsx')).toContain("evidence === 'MODEL' && <ModelLine");
     // the hosted-sessions status page runs nothing itself, so it carries no LIVE badge
     expect(src('shell/HostedStatus.tsx')).not.toMatch(/evidence="LIVE"/);

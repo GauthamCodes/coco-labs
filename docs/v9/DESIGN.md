@@ -1,0 +1,69 @@
+# COCO Lab: how it looks and how it talks
+
+One design for every page. The values live in `lab_web/src/design/design.css`; nothing outside it sets a font, size,
+colour or corner. Home (`lab_web/src/home/`) is the reference for how the pieces go together. V9.1 uses this on three
+screens; V9.2 moves every page here.
+
+**The subject is a warehouse robot, its drawings and its instruments.** Every choice comes from that.
+
+## Two surfaces
+
+- **Reading pages are light**: page `#E9EDEF`, near-black text `#14191D`, quiet text `#4A555D`.
+- **Dark means something is running or being replayed**: the simulator, a viewer, a recording (`.cl-live`, `#12171B`).
+  Never dark as decoration. Around it the page stays light.
+
+## Orange
+
+`#E6731A` is the colour of COCO's arm. It is used for two things only: the **one main action** on a screen (filled,
+near-black text) and **COCO's own path**, wherever it is drawn. Never as text on the pale page (2.6:1), never for
+headings, icons, borders or hover effects. Sensor, plan, search and danger colours exist only inside the simulator.
+Red is for STOP.
+
+## Type
+
+- **Barlow** for everything you read: 400 for text, 500 for links and labels, 600 for headings and buttons.
+- **Barlow Condensed 600** for the wordmark, signs and large numerals only.
+- **IBM Plex Mono** for code, topic and link names, and measured values on a drawing. Not for looks.
+- Sizes: 14, 16, 18, 22, 28, 40, 64. One page title, 40 (28 on a phone). Section headings 28. Reading text 18.
+
+## Layout
+
+- The header, the title and the text start on **one left edge** (`--edge`), on every page.
+- Structure comes from **lines, space and alignment**. A 1 px rule separates; it does not surround.
+- A box is allowed only when the thing is an object you can pick up (a level, a recording).
+- Corners are square. Buttons and fields have 4 px.
+- Neighbouring sections are laid out differently, because they show different things. No rows of matching cards.
+- One obvious next action per screen.
+
+## Pieces
+
+`SiteHeader` (drawn by `main.tsx`, outside the page) · `SiteFooter` · `EvidenceLabel` (the only place that says
+"Browser model", "Recorded ROS 2" or "Live ROS 2", once per screen, explained behind a tap; in Research MODEL, STACK, LIVE) · `.cl-btn` (the main action) · `.cl-btn--line` (outlined) ·
+`.cl-link` (a plain underlined link with room for a thumb) · `SearchRace` (two recorded searches) · `CocoStage` (COCO
+in 3D on the pale page, in its true colours).
+
+## Pictures
+
+Only real ones: COCO from its own 3D file, the worlds as the simulator draws them, recorded scans, searches and plans,
+links from the URDF. No stock pictures, no decorative icons, no gradients, no glow.
+
+## Words
+
+- Plain and specific, as if explaining to a friend beside you. Read it aloud; rewrite what a person would not say.
+- Say what happens when you press the button: "Drive COCO", "Pull it apart", "Start again".
+- Short sentences. No slogans, no "Explore", "Discover", "Unlock", "Dive in", no exclamation marks, no dashes as drama.
+- Say a thing once. If the picture shows it, the text does not repeat it.
+- Name robotics things by their real names, and explain each one the first time in a few everyday words.
+- True always: a model is a model, a recording is a recording, a failure is shown. No invented numbers.
+
+## Do not use
+
+Rows of three or five matching cards · a small capitals label above a heading · an icon beside every title · pills or
+badges as decoration · emoji · glowing or gradient buttons · arrows on links · rounded boxes with a thin border around
+everything · centred paragraphs.
+
+## The look check, before every merge
+
+Screenshots at 1440 × 900, 915 × 412 and 412 × 915, opened and looked at. Nothing overlaps, touches or is cut off. The
+header does not move. One obvious next action. Cover the wordmark: if this could be any other product, it is not done.
+Then someone with no history lists what looks generated, crowded or unclear.

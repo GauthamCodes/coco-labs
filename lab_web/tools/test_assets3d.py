@@ -74,6 +74,18 @@ def test_every_asset_is_meshopt_compressed_and_the_robot_keeps_its_joints():
             assert {'link:camera_link', 'link:lidar_link', 'link:grip1', 'link:grip2'} <= names
 
 
+def test_v9s_coco_stores_its_wheel_once_and_every_part_still_says_what_it_is():
+    j = glb(os.path.join(ASSETS, 'coco.glb'))
+    parts = {n['name']: n for n in j['nodes'] if 'mesh' in n}
+    assert {n['name'] for n in glb(os.path.join(ASSETS, 'robot_high.glb'))['nodes'] if 'mesh' in n} == set(parts)
+    assert all(n['extras']['link'] == name.split(':')[1] for name, n in parts.items())
+    assert len({parts[f'visual:wheel{k}:0']['mesh'] for k in (1, 2, 3, 4)}) == 1
+    near = MANIFEST['levels']['near']
+    wheel = [m['tris'] for m in near['meshes'] if m['mesh'] == 'wheel1:0']
+    assert wheel == [15878] and near['triangles'] <= 22000 and near['drawn_triangles'] == 69184
+    assert os.path.getsize(os.path.join(ASSETS, 'coco.glb')) < os.path.getsize(os.path.join(ASSETS, 'robot_high.glb'))
+
+
 def test_the_levels_of_detail_meet_their_triangle_budgets():
     # README §5.4: about 20k triangles near the camera, well under 5k for phones
     lv = MANIFEST['levels']

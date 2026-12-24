@@ -83,7 +83,8 @@ report.title = await p.evaluate(() => {
 report.title.wall_ms_to_title = Date.now() - t0;
 // mode select -> PLAY -> playable
 await p.goto(game === 'fetch_rush' ? `${site}?view=play&game=fetch_rush&seed=${seed}&tier=${tier}` : `${site}?view=play&game=free&world=depot&tier=${tier}`);
-await p.waitForSelector('[data-testid="g1-play"]', { timeout: 180000 });
+// V9: from the loading page's first moment, as before: its button used to be there from the start, and now comes when it can be pressed
+await p.waitForSelector('[data-testid="g1-loading"]', { timeout: 180000 });
 const tPlay = Date.now();
 await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
 report.loading = { mode_select_to_play_enabled_ms: Date.now() - tPlay, perf_marks: await p.evaluate(() => window.__cocoPerf?.marks ?? null) };

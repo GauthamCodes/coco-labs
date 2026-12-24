@@ -91,3 +91,19 @@ Labels. Say MODEL, STACK or LIVE once per screen, in one fixed place in the head
 ## 7. Report
 
 Before and after screenshots per page, the list in section 2 with each item fixed or not, what the subagent still disliked, measurements, what is not verified, PRs and deploys, questions for Gautham.
+
+---
+
+# Gautham's answer to V9.1 (2026-12-24, word for word)
+
+Yes, this is the right direction. Give every other page the same design, with nothing public until all are done. Merge PR #123 into v9/site once CI is green.
+
+Change these first:
+1. Drive: add one always-visible button, "Sensors", that shows COCO's laser, map and planned path in the world (key V on a desktop). Drive must visibly be a robot simulator, not only a game. Nothing else is added to the screen.
+2. Home: under the headline, add one plain sentence saying you can also learn how a robot finds its way and test your own ideas.
+3. Label: show "Browser model", "Recorded ROS 2" or "Live ROS 2" to visitors, once per screen, with the explanation behind a tap. Keep MODEL, STACK and LIVE in Research, the data and the docs. Update AGENTS.md.
+4. Pause: "Keep driving" instead of "Close".
+
+8 Hz LiDAR: yes, one last Codespace run, at most 0.93 core-hours, deleted afterwards. First prove the script records data on a CI container. If this run also fails, keep 10 Hz and close the subject.
+
+Next, build Research, URDF Studio and Run real ROS 2 before the simpler pages. They hold the most tools and are the hardest to keep clean. Show me those three at the three screen sizes and wait for my yes, then finish the rest. v8.0.0 still needs my yes before the tag.
