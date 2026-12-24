@@ -44,13 +44,14 @@ class Table {
     this.stage = new CocoStage(canvas, { yaw: -0.42, pitch: 0.2, dist: 1.06, lookY: 0.128, need: 1.42, shift: [-0.06, 0] });
     for (const m of [this.body, this.stand]) { m.castShadow = m.receiveShadow = true; }
     this.thing.add(this.body);
+    this.thing.visible = this.stand.visible = false;   // how large it is, the model says (below)
     const strip = new THREE.Mesh(new THREE.PlaneGeometry((WINDOW.far - WINDOW.near) / 1000, 0.17).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x14191d, toneMapped: false }));
     strip.position.set((WINDOW.near + WINDOW.far) / 2000, 0.0006, 0);
     this.stage.table.add(this.thing, this.stand, strip);
   }
   set(answer: Answer, colour: number, height: number) {
     this.answer = answer; this.height = height;
-    this.body.scale.set(answer.width / 2, answer.tall, answer.width / 2);
+    this.body.scale.set(answer.width / 2, answer.tall, answer.width / 2); this.thing.visible = true;
     (this.body.material as THREE.MeshStandardMaterial).color.setHex(colour);
     this.stand.visible = height > 0.001;
     this.stand.scale.y = Math.max(0.001, height);
