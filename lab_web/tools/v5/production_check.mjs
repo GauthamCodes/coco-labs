@@ -34,7 +34,7 @@ async function metadata() {
   const missing = new URL(site).hostname === 'gauthamcodes.github.io' ? 'missing-page-check-30891' : '404.html';
   const response = await fetch(new URL(missing, site));
   if (missing !== '404.html') assert.equal(response.status, 404);
-  assert.match(await response.text(), /Return to COCO Lab/);
+  assert.match(await response.text(), /<title>There is no page here · COCO Lab<\/title>[\s\S]*<meta name="robots" content="noindex">/);
   record('Metadata, share images, sitemap and missing-page recovery', { pages: pages.length });
 }
 

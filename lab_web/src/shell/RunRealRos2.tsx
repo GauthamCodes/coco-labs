@@ -11,7 +11,6 @@ import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../l
 import { READY_IN } from '../live/codespace_times';
 import { DOCKER_COMMAND } from '../live/container';
 import { REPO_BLOB_URL } from '../../site.config';
-import '../workbench/pages.css';
 import '../workbench/tools.css';
 import './ros2.css';
 
@@ -35,7 +34,7 @@ function Step({ title, picture, children }: { title: string; picture: ReactNode;
 function Docker() {
   const [said, setSaid] = useState('');
   return <>
-    <pre className="r2-code" tabIndex={0}>{DOCKER_COMMAND}</pre>
+    <pre className="tl-code" tabIndex={0}>{DOCKER_COMMAND}</pre>
     <p className="rs-buttons">
       <button type="button" className="cl-btn cl-btn--line" onClick={() => {
         (navigator.clipboard?.writeText(DOCKER_COMMAND) ?? Promise.reject(new Error())).then(() => setSaid('Copied.'), () => setSaid('Your browser did not allow it. Select the command and copy it.'));

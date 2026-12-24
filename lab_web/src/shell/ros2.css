@@ -24,7 +24,6 @@
 .r2 .r2-screen { max-width: 651px; }
 
 .r2-p { margin-top: 0; }
-.r2-code { box-sizing: border-box; max-width: 760px; margin: 18px 0; padding: 14px 16px; overflow-x: auto; background: var(--panel2); font: 400 var(--t14)/1.5 var(--mono); }
 .r2 .rs-fold > p { max-width: 640px; margin: 14px 0 24px; }
 .r2 .tl-facts { margin-top: 0; }
 .r2-steps + .rs-group { margin-top: 24px; }

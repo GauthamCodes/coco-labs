@@ -46,7 +46,5 @@ describe('V7.1 honest labels', () => {
     expect(src('game/PlayGame.tsx')).toContain('if (round) return;   // only driving freely goes live');
     expect(src('game/PlayGame.tsx').match(/openPage\(csWait \? 'waiting' : 'connect'\)/g)).toHaveLength(1);
     expect(src('ui/ModeNav.tsx')).toContain("evidence === 'MODEL' && <ModelLine");
-    // the hosted-sessions status page runs nothing itself, so it carries no LIVE badge
-    expect(src('shell/HostedStatus.tsx')).not.toMatch(/evidence="LIVE"/);
   });
 });

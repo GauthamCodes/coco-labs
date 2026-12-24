@@ -62,6 +62,12 @@ export const PAGES = {
     connect: press('r5-menu-live'),
     data: async (p) => { await p.getByRole('button', { name: 'Back', exact: true }).click(); await p.getByTestId('g2-panels-button').click(); },
     map: async (p) => { await p.getByRole('button', { name: 'Close the ROS 2 data' }).click(); await p.getByTestId('minimap').click(); } } },
+  // the pages about the site, the dialogs of its footer, and what shows when a page cannot be shown
+  pages: { q: '?view=directory' }, help: { q: '?view=help' }, about: { q: '?view=about', then: { labels: (p) => p.locator('details > summary').first().click() } },
+  privacy: { q: '?view=privacy', then: { clear: (p) => p.getByRole('button', { name: 'Clear what this browser keeps' }).click() } }, licences: { q: '?view=licences' },
+  settings: { q: '?view=about', steps: (p) => p.getByRole('contentinfo').getByRole('button', { name: 'Settings' }).click(), wait: 500, then: { keys: (p) => p.getByTestId('settings').locator('summary').click() } },
+  report: { q: '?view=help', steps: (p) => p.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).click(), wait: 400 },
+  nowhere: { q: 'there/is/nothing/here' }, badlink: { q: '?view=play&c=race-the-ghost&l=warm-up&z=broken', then: { why: (p) => p.locator('details > summary').click() } },
   learn: { q: '?view=learn' },
   lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500, then: {   // the rest of the page opens with the answer
     answered: (p) => p.getByRole('radio', { name: /^Dijkstra/ }).click(),

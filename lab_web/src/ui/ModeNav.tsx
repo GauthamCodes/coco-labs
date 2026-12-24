@@ -9,7 +9,6 @@
  */
 
 import { ModelLine } from '../shell/ModelLine';
-import { HelpButton, type HelpArea } from '../shell/help';
 import { Settings } from 'lucide-react';
 import { openSettings } from '../shell/settings_events';
 import '../shell/shell.css';
@@ -47,7 +46,6 @@ export function EvidenceBadge({ evidence }: { evidence: Evidence }) {
 export function ModeNav({ current, evidence }: { current: ModeId; evidence?: Evidence }) {
   const mode = current === 'sandbox' ? 'play'
     : current === 'casefiles' || current === 'research' || current === 'compare' ? 'workbench' : current;
-  const helpArea: HelpArea = mode === 'workbench' ? 'research' : mode === 'urdf' ? 'learn' : mode;
   return (
     <header className="mode-head" data-testid="mode-head">
       <a className="brand" href={BASE}>COCO Lab</a>
@@ -63,7 +61,6 @@ export function ModeNav({ current, evidence }: { current: ModeId; evidence?: Evi
       {evidence && <EvidenceBadge evidence={evidence} />}
       {evidence === 'MODEL' && <ModelLine where="nav" />}
       <div className="mode-actions">
-        <HelpButton area={helpArea} />
         <button className="settings-gear" aria-label="Settings" onClick={openSettings}><Settings size={20}/></button>
       </div>
     </header>

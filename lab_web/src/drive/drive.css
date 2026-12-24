@@ -168,7 +168,7 @@
 .dr-sheet details p { margin: 0 0 12px; max-width: 60ch; }
 .dr-form { display: grid; justify-items: start; gap: 14px; margin: 8px 0 20px; }
 .dr-form .cl-field { width: 100%; }
-.dr-code { margin: 0 0 12px; padding: 14px 16px; overflow-x: auto; background: var(--panel2); font: 400 var(--t14)/1.5 var(--mono); }
+.dr-code { margin: 0 0 12px; padding: 14px 16px; overflow-x: auto; background: var(--inset); font: 400 var(--t14)/1.5 var(--mono); }
 .dr-check { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 52px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: var(--t18); cursor: pointer; }
 .dr-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 .dr-help { margin: 0; }

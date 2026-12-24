@@ -28,7 +28,7 @@ import { moved } from './lesson/chapters';
 /** What the bare URL opens (the build-time switch). */
 export type Landing = 'arena' | 'v1';
 /** The code-split apps this build serves. */
-export type AppId = 'arena' | 'learn' | 'live' | 'status' | 'ros2' | 'urdf' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome' | 'directory' | 'help' | 'privacy' | 'licences';
+export type AppId = 'arena' | 'learn' | 'live' | 'ros2' | 'urdf' | 'casefiles' | 'play' | 'title' | 'about' | 'compare' | 'workbench' | 'learnhome' | 'directory' | 'help' | 'privacy' | 'licences';
 /** Open an app here, or go to a URL relative to the site root. */
 export type Route = { app: AppId } | { redirect: string };
 
@@ -99,7 +99,7 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
     if (!q.has('live') && !q.has('robot') && !q.has('setup')) return { redirect: '?view=ros2' };
     return { app: 'live' };
   }
-  if (view === 'status') return { app: 'status' };
+  if (view === 'status') return { redirect: '?view=ros2' };   // V9: it told whether a server of ours was free; there is none any more (V7)
   if (view === 'ros2') return { app: 'ros2' };
   if (view === 'urdf') return { app: 'urdf' };
   if (view === 'casefiles') { q.set('view', 'research'); return { redirect: '?' + q.toString() }; }
@@ -108,7 +108,7 @@ export function route(search: string, landing: Landing, runIds: ReadonlySet<stri
   if (view === 'workbench') return { app: 'workbench' };
   if (view === 'fleet') return { app: 'workbench' };   // V3: the Fleet is a Workbench tab
   if (view === 'privacy' || view === 'licences') return { app: view };
-  if (view === 'help') return { app: 'help' };
+  if (view === 'help') return q.has('term') ? { redirect: `?${new URLSearchParams({ view: 'learn', page: 'glossary', term: q.get('term')! })}` } : { app: 'help' };   // the words are in Learn's list now
   if (view === 'directory') return { app: 'directory' };
   if (view === 'about') return { app: 'about' };
   if (view === 'play') return { app: 'play' }; // M3.5
