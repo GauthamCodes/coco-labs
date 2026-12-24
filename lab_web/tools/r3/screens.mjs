@@ -42,7 +42,7 @@ try {
       const boards = [];
       for (const href of sets) {
         await page.evaluate((h) => { location.hash = h; }, href);
-        await page.waitForSelector(`[data-testid="board-${href.slice(1)}"]`, { timeout: 30000 });
+        await page.waitForSelector(`[data-testid="${href.slice(1)}"]`, { timeout: 30000 });
         boards.push(await page.$eval('[data-testid="leaderboard"] table', (t, id) => ({ id, touched: /touch/i.test(t.querySelector('thead').textContent) }), href.slice(1)));
       }
       const tiers = await page.$$('[data-testid="lb-tiers"]');
@@ -54,8 +54,8 @@ try {
     }
     if (name === 'model-vs-ros2') {
       const pending = await page.$('[data-testid="gap-pending"]');
-      const tables = await page.$$('[data-testid="model-vs-ros2"] table');
-      step('model vs ROS 2: paired tables shown (not the pending note)', !pending && tables.length > 0, { tables: tables.length });
+      const tables = await page.$$('[data-testid="gap-contents"] .tl-pairs li');
+      step('model vs ROS 2: the pairs are shown (not the pending note)', !pending && tables.length > 0, { pairs: tables.length });
     }
     if (name === 'about') {
       const href = await page.getAttribute('[data-testid="reproduce-paper"]', 'href');

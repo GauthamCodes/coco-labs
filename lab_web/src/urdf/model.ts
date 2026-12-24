@@ -44,10 +44,10 @@ export interface Checked { robot: Robot | null; findings: Finding[] }
  * path. Everything else is stripped before Gazebo ever sees the file (sanitizeForGazebo).
  */
 export const PLUGIN_ALLOWLIST: Record<string, string> = {
-  'gz-sim-joint-state-publisher-system': 'publishes joint angles (read only)',
-  'gz-sim-joint-position-controller-system': 'moves one joint to a commanded angle (the joint sliders)',
-  'gz-sim-diff-drive-system': 'drives two wheels (only for a robot matching the differential-drive template)',
-  'gz-sim-odometry-publisher-system': 'publishes the base pose (read only)',
+  'gz-sim-joint-state-publisher-system': 'it tells the joints’ angles',
+  'gz-sim-joint-position-controller-system': 'it moves one joint',
+  'gz-sim-diff-drive-system': 'it drives two wheels',
+  'gz-sim-odometry-publisher-system': 'it tells where the robot is',
 };
 
 const num = (s: string | undefined, d = 0) => { if (s === undefined || s.trim() === '') return d; const v = Number(s); return v; };
@@ -208,7 +208,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     if (n.tag === 'plugin') {
       // a Gazebo plugin names its library in `filename`; a ros2_control hardware plugin names it in its text
       const filename = n.attrs.filename ?? n.text.trim(), allowed = !!n.attrs.filename && filename in PLUGIN_ALLOWLIST;
-      plugins.push({ filename, name: n.attrs.name ?? '', line: n.line, allowed, why: allowed ? PLUGIN_ALLOWLIST[filename] : 'not on the allowlist: removed before a hosted Gazebo spawn' });
+      plugins.push({ filename, name: n.attrs.name ?? '', line: n.line, allowed, why: allowed ? PLUGIN_ALLOWLIST[filename] : 'a plugin is a program, and this one is unknown here' });
     }
     if (n.tag === 'sensor') sensors.push({ name: n.attrs.name ?? '', type: n.attrs.type ?? '', line: n.line });
     n.children.forEach(walkG);

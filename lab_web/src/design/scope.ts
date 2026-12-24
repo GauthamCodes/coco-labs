@@ -20,6 +20,7 @@ export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
   }
   if (app === 'learnhome' && q.get('lesson') === V9_LESSON) return 'lesson';
   if (app === 'workbench') return 'research';
+  if (app === 'urdf') return 'build';
   return null;
 }
 

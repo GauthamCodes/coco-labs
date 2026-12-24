@@ -68,7 +68,14 @@ export const PAGES = {
   concepts: { q: '?view=concepts' },
   concept: { q: '?view=concepts&topic=planning', wait: 3000 },
   algorithms: { q: '?view=algorithms' },
-  build: { q: '?view=urdf', wait: 5000 },
+  build: { q: '?view=urdf', ready: '[data-testid=urdf-studio]', steps: (p) => p.waitForFunction(() => window.__cocoUrdf?.shownLinks === 16, null, { timeout: 60000 }), wait: 1500, then: {
+    label: press('evidence-badge'),
+    wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'bigger wheels' }).click(); await p.waitForTimeout(500); },
+    changes: press('urdf-tab-changes'),
+    wrong: async (p) => { await p.evaluate(() => window.__cocoUrdf.setText(window.__cocoUrdf.text.replace('<child link="lidar_link"/>', '<child link="lidar"/>'))); await p.getByTestId('urdf-stale').waitFor(); },
+    file: press('urdf-tab-xml'),
+    gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); await p.getByTestId('urdf-tab-gazebo').click(); },
+    joints: async (p) => { const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
   research: { q: '?view=workbench' },
   answer: { q: '?view=workbench&question=depot-search', ready: '[data-testid=pair-chart]', then: {
     label: press('evidence-badge') } },
@@ -189,12 +196,15 @@ export function measure() {
   const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
   const controls = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button]')].filter((e) => see(e) && e.getBoundingClientRect().width > 1);
   const shown = controls.map((el) => ({ el, b: box(el), at: shared(box(el), box(el)) })).filter((c) => c.at && seenAt(...c.at, c.el));
+  // what stays in place while the page goes by under it is not beside what passes
+  const stuck = (e) => { for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return a; return null; };
+  const passing = (c, d) => scrollY > 0 && stuck(c.el) !== stuck(d.el);
   // the squares of a board are meant to touch
   const board = (c, d) => c.el.parentElement === d.el.parentElement && c.el.parentElement.children.length > 12 && Math.abs(c.b.r - c.b.l - d.b.r + d.b.l) < 1 && Math.abs(c.b.b - c.b.t - d.b.b + d.b.t) < 1;
   for (const c of shown.filter((x) => boxed(x.el))) {
     for (const t of flat) { const at = c.el.contains(t.el) ? null : shared(c.b, t.b);
       if (at && bothSeen(...at, c.el, t.el)) overlap.push(`the control "${label(c.el)}" and "${t.says.slice(0, 36)}"`); }
-    for (const d of shown) { if (d === c || c.el.contains(d.el) || d.el.contains(c.el) || !boxed(d.el) || c.el.compareDocumentPosition(d.el) & 2 || board(c, d)) continue;
+    for (const d of shown) { if (d === c || c.el.contains(d.el) || d.el.contains(c.el) || !boxed(d.el) || c.el.compareDocumentPosition(d.el) & 2 || board(c, d) || passing(c, d)) continue;
       const w = Math.min(c.b.r, d.b.r) - Math.max(c.b.l, d.b.l), h = Math.min(c.b.b, d.b.b) - Math.max(c.b.t, d.b.t);
       if ((w > 4 && h > -4) || (h > 4 && w > -4)) touching.push(`"${label(c.el)}" and "${label(d.el)}" are ${Math.round(Math.max(-w, -h, 0) * 10) / 10} px apart`); }
   }
@@ -222,9 +232,10 @@ export function measure() {
     h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
-    main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
-    // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label
-    views: [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure, section') ?? e.parentElement, e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
+    main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
+    // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
+    // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough
+    views: /nothing is simulated/.test(document.querySelector('.cl-says')?.textContent) ? 0 : [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure, section') ?? e.parentElement, e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,

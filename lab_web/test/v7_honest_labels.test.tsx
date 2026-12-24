@@ -26,8 +26,8 @@ describe('V7.1 honest labels', () => {
     expect(renderToStaticMarkup(<GazeboBar clock={clock} now={0} />)).toContain('MODEL clock');
   });
   it('places the line on every page where the browser model drives COCO', () => {
-    // the shared nav carries it on every MODEL page (Compare, Arena, Learn, Course); Play and URDF Studio have their own headers
-    for (const [file, where] of [['game/PlayGame.tsx', 'play'], ['ui/ModeNav.tsx', 'nav'], ['urdf/UrdfStudio.tsx', 'urdf']]) {
+    // the shared nav carries it on every MODEL page (Compare, Arena, Learn, Course); Play has its own header
+    for (const [file, where] of [['game/PlayGame.tsx', 'play'], ['ui/ModeNav.tsx', 'nav']]) {
       expect(src(file), file).toContain(`<ModelLine where="${where}"`);
     }
     // V9: every page of Research says it in the header, and offers the real thing beside it
@@ -36,6 +36,13 @@ describe('V7.1 honest labels', () => {
       expect(label(`view=workbench${tab}`), tab).toEqual(['research', 'MODEL']);
     }
     for (const tab of ['gap', 'datasets']) expect(label(`view=workbench&tab=${tab}`), tab).toEqual(['research', ['MODEL', 'STACK']]);
+    // V9: Build says it in the header too, and that nothing is simulated there
+    expect([v9Screen('urdf', new URLSearchParams()), evidenceOf('build', new URLSearchParams())]).toEqual(['build', 'MODEL']);
+    expect(src('main.tsx')).toMatch(/note=\{v9 === 'build' \? 'On this page nothing is simulated: the joints go where you set them\.' : undefined\}/);
+    const build = renderToStaticMarkup(<SiteHeader here="build" evidence="MODEL" note="Nothing is simulated." />);
+    expect(build).toMatch(/data-testid="evidence-badge"[^>]*><span>Browser model<\/span>/);
+    expect(build).toContain('<p>Nothing is simulated.</p>');
+    expect(build).toContain(`href="${RUN_REAL_ROS2_HREF}"`);
     const header = renderToStaticMarkup(<SiteHeader here="research" evidence="MODEL" research />);
     expect(header).toMatch(/data-testid="evidence-badge"[^>]*><span>MODEL<\/span>/);
     expect(header).toContain(EVIDENCE.MODEL.says);

@@ -103,6 +103,7 @@
 /* in the header it hangs from the header's own line; on a phone it is as wide as the page */
 .cl-head .cl-says { top: calc((var(--head) + 44px) / 2); }
 .cl-says p { margin: 0; }
+.cl-says p + p { margin-top: 10px; }
 .cl-says a { display: inline-block; margin-top: 10px; }
 
 /* -- the footer -------------------------------------------------------------------------------------------------- */

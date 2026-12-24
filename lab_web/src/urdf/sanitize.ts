@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * V6.3: making an uploaded URDF safe for a hosted Gazebo spawn (V6.5). The output keeps the robot's
+ * V6.3: a copy of a robot that is safe to put into Gazebo, whoever wrote the file. The output keeps the robot's
  * links and joints; from every <gazebo> extension it keeps ONLY allowlisted plugins (exact system names)
  * and a few plain physics numbers. It removes every other plugin, every <sensor>, every <ros2_control>
  * block, every <texture>, and any mesh that is not one of the uploaded files. The result is checked again
- * (checkUrdf) before anything is sent: a plugin or file outside the allowlist is a stop condition.
+ * (checkUrdf): a plugin or file outside the allowlist is an error, never a warning.
  */
 import { checkUrdf, PLUGIN_ALLOWLIST } from './model';
 import { parseXml, type XmlNode } from './xml';
@@ -18,6 +18,7 @@ const SAFE_GAZEBO_TAGS = new Set(['mu1', 'mu2', 'kp', 'kd', 'minDepth', 'maxVel'
 export interface Removed { what: string; line: number; why: string }
 export interface Sanitized { text: string; removed: Removed[]; kept: string[] }
 
+const SENSOR = 'this copy is for how the robot stands and falls', PROGRAM = 'a plugin is a program, and this one is unknown here';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function serialize(n: XmlNode, indent = ''): string {
   const attrs = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
@@ -37,26 +38,26 @@ export function sanitizeForGazebo(text: string, uploaded: Set<string>, diffDrive
   const allowed = (f: string) => f in PLUGIN_ALLOWLIST && (f !== 'gz-sim-diff-drive-system' || diffDrive);
 
   const clean = (n: XmlNode, inGazebo: boolean): XmlNode | null => {
-    if (n.tag === 'ros2_control') { removed.push({ what: '<ros2_control>', line: n.line, why: 'hardware plugins load libraries and controller files' }); return null; }
-    if (n.tag === 'sensor') { removed.push({ what: `<sensor ${n.attrs.name ?? ''}>`, line: n.line, why: 'sensors render and cost CPU; the spawn checks physics only' }); return null; }
-    if (n.tag === 'texture') { removed.push({ what: '<texture>', line: n.line, why: 'textures are not used in the spawn' }); return null; }
+    if (n.tag === 'ros2_control') { removed.push({ what: '<ros2_control>', line: n.line, why: 'it loads motor drivers' }); return null; }
+    if (n.tag === 'sensor') { removed.push({ what: `<sensor ${n.attrs.name ?? ''}>`, line: n.line, why: SENSOR }); return null; }
+    if (n.tag === 'texture') { removed.push({ what: '<texture>', line: n.line, why: 'this copy has colours only' }); return null; }
     if (n.tag === 'plugin') {
       const f = n.attrs.filename ?? n.text.trim();
-      if (!allowed(f)) { removed.push({ what: `<plugin ${f || '(no filename)'}>`, line: n.line, why: f === 'gz-sim-diff-drive-system' ? 'driving needs the differential-drive template' : 'not on the plugin allowlist' }); return null; }
+      if (!allowed(f)) { removed.push({ what: `<plugin ${f || '(no filename)'}>`, line: n.line, why: f === 'gz-sim-diff-drive-system' ? 'it has to know which wheels drive' : PROGRAM }); return null; }
       kept.push(f);
       // an allowlisted plugin keeps only its plain parameters: no nested element may name a file
       const params = n.children.filter((c) => !c.children.length && !/[/\\]/.test(c.text) && !/uri|file|path|script/i.test(c.tag));
       return { ...n, attrs: { filename: f, name: n.attrs.name ?? f }, children: params };
     }
     if (n.tag === 'gazebo') {
-      const children = n.children.map((c) => (c.tag === 'plugin' ? clean(c, true) : SAFE_GAZEBO_TAGS.has(c.tag) && !c.children.length ? c : (removed.push({ what: `<gazebo> <${c.tag}>`, line: c.line, why: 'only plain physics settings and allowlisted plugins are kept' }), null)))
+      const children = n.children.map((c) => (c.tag === 'plugin' ? clean(c, true) : SAFE_GAZEBO_TAGS.has(c.tag) && !c.children.length ? c : (removed.push(c.tag === 'sensor' ? { what: `<sensor ${c.attrs.name ?? ''}>`, line: c.line, why: SENSOR } : { what: `<${c.tag}>`, line: c.line, why: 'only plain settings for contact and springs stay' }), null)))
         .filter((c): c is XmlNode => c !== null);
       const attrs: Record<string, string> = n.attrs.reference ? { reference: n.attrs.reference } : {};
       return children.length ? { ...n, attrs, children } : null;
     }
     if (n.tag === 'mesh') {
       const f = n.attrs.filename ?? '';
-      if (!uploaded.has(f)) { removed.push({ what: `mesh ${f}`, line: n.line, why: 'not one of the uploaded files' }); return null; }
+      if (!uploaded.has(f)) { removed.push({ what: `mesh ${f}`, line: n.line, why: 'its file is not here' }); return null; }
     }
     if (inGazebo) return null;
     const children: XmlNode[] = [];
@@ -72,12 +73,12 @@ export function sanitizeForGazebo(text: string, uploaded: Set<string>, diffDrive
     return { ...n, attrs, children };
   };
   const out = clean(root, false)!;
-  const result = `<?xml version="1.0"?>\n<!-- sanitised for a hosted Gazebo spawn by COCO Lab's URDF Studio -->\n${serialize(out)}\n`;
+  const result = `<?xml version="1.0"?>\n<!-- A copy for Gazebo, made by COCO Lab's URDF Studio: without sensors, motor drivers and unknown plugins. -->\n${serialize(out)}\n`;
   // the guarantee, re-checked on the output itself
   const again = checkUrdf(result).robot;
-  if (!again) throw new Error('the sanitised URDF did not parse');
+  if (!again) throw new Error('the copy for Gazebo could not be read back');
   const bad = again.plugins.filter((p) => !allowed(p.filename));
   const files = again.files.filter((f) => f.kind === 'texture' || !uploaded.has(f.path));
-  if (bad.length || files.length || again.sensors.length) throw new Error(`sanitiser failure: ${bad.map((p) => p.filename).concat(files.map((f) => f.path)).join(', ')}`);
+  if (bad.length || files.length || again.sensors.length) throw new Error(`the copy for Gazebo still names what it must leave out: ${bad.map((p) => p.filename).concat(files.map((f) => f.path)).join(', ')}`);
   return { text: result, removed, kept };
 }

@@ -12,7 +12,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inWords } from '../design/EvidenceLabel';
 import { Scroll } from '../design/Scroll';
-import { useNarrow } from '../design/useNarrow';
+import { useNarrow } from '../design/useMedia';
 import { readPref, writePref } from '../prefs';
 import { label as algoLabel, META, type ExperimentSpec } from '../workbench/spec';
 import { FailureReason, type Diagnosis, type DiagnoseRun } from '../workbench/FailureReason';
