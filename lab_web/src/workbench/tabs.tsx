@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** Research's tools: where each one is and what it is for (V9: one index with a line each, in place of a row of tabs). */
-export type Tab = 'studio' | 'experiments' | 'benchmarks' | 'leaderboard' | 'gap' | 'recordings' | 'datasets' | 'editor' | 'fleet' | 'compare';
+export type Tab = 'studio' | 'experiments' | 'benchmarks' | 'leaderboard' | 'gap' | 'recordings' | 'datasets' | 'editor' | 'fleet' | 'compare' | 'inside';
 /** `label`: its name, in the index and at the top of its page. `says`: what it is for, in the index. `start`: what to do there, on its page. */
 export interface Tool { id: Tab; label: string; href: string; says: string; start?: string }
 
@@ -9,6 +9,7 @@ export const TOOLS: { title: string; tools: Tool[] }[] = [
   { title: 'Try things out', tools: [
     { id: 'experiments', label: 'Set up an experiment', href: '?view=workbench&tab=experiments', says: 'Choose the methods and the routes. Your browser runs them all and says who did better, and how sure that is.' },
     { id: 'compare', label: 'Compare', href: '?view=compare', says: 'Watch up to four methods work on the same route, side by side.' },
+    { id: 'inside', label: 'Look inside COCO', href: '?view=arena', says: 'Its search, its guesses, its map and its moves, while it drives where you send it.' },
     { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.' },
     { id: 'editor', label: 'Draw a world', href: '?view=workbench&tab=editor', says: 'Put walls and shelves on a floor of your own, then plan or drive on it.', start: 'Pick a part, then draw it on the floor.' },
     { id: 'studio', label: 'Write an algorithm', href: '?view=workbench&tab=studio', says: 'A planner or a controller in Python, tested against COCO’s own.', start: 'Run this one first. Then change a line and see the difference.' },

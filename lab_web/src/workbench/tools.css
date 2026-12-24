@@ -4,8 +4,22 @@
 /* the methods, in this order, on the page's grey: checked with the dataviz validator; each also has its own shape */
 .rs { --s1: #257DE0; --s2: #4A555D; --s3: #008A17; --s4: #EE7FAC; --s5: #6A4CE2; --s6: #F2A600; --s7: #EC4647; --s8: #00B894; }
 
-/* code and numbers a machine wrote */
-.rs code { font-family: var(--mono); font-size: .94em; }
+
+/* -- a row of tabs, and under it the dark band with what runs ------------------------------------------------------- */
+.tl-tabs { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 28px; }
+.tl-tabs button { min-height: 44px; padding: 0; border: solid transparent; border-width: 3px 0; background: none; color: var(--quiet); font: 500 var(--t18)/1.2 var(--sans); cursor: pointer; }
+.tl-tabs [aria-selected='true'] { border-bottom-color: var(--ink); color: var(--ink); }
+.tl-tabs button:not(:disabled):hover { color: var(--ink); }
+.tl-tabs button:disabled { cursor: default; }
+/* the same in the dark band */
+.cl-live .tl-tabs { gap: 0 20px; margin: 0; }
+.cl-live .tl-tabs button { color: var(--live-quiet); font-size: var(--t16); }
+.cl-live .tl-tabs button:is([aria-selected='true'], :not(:disabled):hover) { color: var(--live-ink); }
+.cl-live .tl-tabs [aria-selected='true'] { border-bottom-color: var(--live-ink); }
+.tl-band { margin: 24px calc(-1 * var(--edge)) 0; padding: 28px var(--edge) 32px; background: var(--live); color: var(--live-ink); }
+.tl-tabs + .tl-band { margin-top: 12px; }
+.tl-band > .tl-wrong { margin-bottom: 20px; }
+@media (max-width: 760px) { .tl-tabs { gap: 4px 20px; } }
 
 /* -- a form: its parts named in the margin, and beside it what will happen and the button for it ------------------- */
 .tl-build { display: grid; gap: 40px 32px; margin-top: 40px; }
@@ -28,8 +42,6 @@
 .tl-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .tl-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
 .tl-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
-.tl-plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px; text-underline-offset: 4px; cursor: pointer; }
-.tl-plain:hover { text-decoration-thickness: 2px; }
 .tl-wrong { box-sizing: border-box; max-width: 100%; margin: 0; padding: 12px 16px; border-radius: var(--corner); background: var(--error-bg); color: var(--error-fg); overflow-wrap: anywhere; }
 .tl-note { max-width: 760px; margin: 24px 0 0; padding-top: 14px; border-top: 1px solid var(--quiet); }
 .tl-note + .tl-note, .tl-note + .tl-wrong { margin-top: 14px; }
@@ -41,9 +53,7 @@
 :is(.tl-method, .tl-more) > summary::-webkit-details-marker, .tl-method summary::-webkit-details-marker { display: none; }
 .tl-method details[open] > .tl-fields, .tl-more[open] > :not(summary) { margin: 6px 0 12px; }
 
-.rs-fold { width: 100%; min-width: 0; }
 .tl-which > b { margin-right: 4px; font-weight: 500; }
-.rs-fold + .rs-fold > summary { border-top: 0; }
 .rs-fold > .tl-in { padding: 18px 0 28px; }
 
 /* what will run, and its button: it stays beside the form, or at the bottom of a phone's screen */
@@ -73,14 +83,9 @@
 .tl-put { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .tl-map figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 12px; color: var(--quiet); }
 .tl-map figcaption span { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
-.tl-facts { max-width: 760px; margin: 32px 0 0; border-top: 1px solid var(--rule); }
-.tl-facts > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 32px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-.tl-facts dt { font-weight: 500; }
-.tl-facts dd { margin: 0; text-wrap: pretty; }
 .tl-onward { margin: 24px 0 36px; }
 
 .tl-set h2 small { margin-left: 10px; color: var(--quiet); font-weight: 400; font-size: var(--t18); }
-.tl-quiet { color: var(--quiet); }
 .tl-steps { max-width: 640px; margin: 0; padding-left: 22px; }
 .tl-steps li { margin-bottom: 8px; }
 
@@ -366,7 +371,6 @@ p.st-toggles { display: flex; gap: 24px; margin: 0; }
 .tl-interval { fill: none; stroke: var(--ink); stroke-width: 2; }
 
 @media (min-width: 700px) {
-  .tl-facts > div { grid-template-columns: 172px minmax(0, 1fr); }
   .tl-facts > .tl-small { display: none; }
   .tl-found > div { grid-template-columns: 172px minmax(0, 1fr); }
   .tl-strip { grid-template-columns: minmax(0, 1fr) minmax(0, 400px) 64px; }

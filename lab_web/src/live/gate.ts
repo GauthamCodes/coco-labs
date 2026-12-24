@@ -10,8 +10,8 @@
  * fetch to a dead endpoint is ALSO a console error in Chromium (measured:
  * "Failed to load resource: net::ERR_CONNECTION_REFUSED", and
  * "...ERR_NAME_NOT_RESOLVED" for an unresolvable host), so the page only
- * probes an endpoint someone asked for: the `?live=` link, Connect, Watch,
- * or the scheduled demo's endpoint while a demo is on (LiveView.tsx).
+ * probes an endpoint someone asked for: the `?live=` link, or Connect
+ * (InsideRos2.tsx).
  *
  * Retries run only while the view is open: `stop()` on unmount cancels the
  * pending timer, and a result that lands after `stop()` is dropped.
@@ -86,7 +86,7 @@ export class HealthWatch {
     try {
       r = await this.run();
     } catch {
-      r = { reachable: false, verdict: { state: 'offline', why: 'the check failed' } };
+      r = { reachable: false };
     }
     if (this.stopped) return;
     let next: number | null;

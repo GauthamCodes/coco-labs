@@ -4,8 +4,8 @@
 /**
  * Home on a desktop and on the emulated phone, both ways round, by someone who asked for less motion. One way to each
  * place, and it opens; nothing wider than the screen; every control in reach of the keyboard, in order, with a visible
- * focus; recordings that wait to be asked; popups that close with Escape and give the focus back; settings and tours
- * that are still there after a reload; the glossary; and the first answer in the lesson.
+ * focus; recordings that wait to be asked; popups that close with Escape and give the focus back; settings that are
+ * still there after a reload; Help and its list of words; and the first answer in the lesson.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -108,25 +108,13 @@ try {
       }
       await page.getByRole('navigation').getByRole('link', { name: 'Learn', exact: true }).and(page.locator(':visible')).click();
       await test('carry-on').waitFor();
-      await page.goto(site + '?view=directory');
-      const help = page.getByRole('button', { name: /^Help with/ });
-      await help.click();
-      const dialog = page.getByRole('dialog');
-      await dialog.getByRole('button', { name: 'I want to learn' }).click();
-      await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-      await dialog.getByText('Step 2 of 3').waitFor();
-      await dialog.getByRole('button', { name: 'Skip tour' }).click();
-      await dialog.getByRole('button', { name: 'I want to learn · replay tour' }).waitFor();
-      await page.keyboard.press('Escape');
-      assert.equal(await help.evaluate(button => document.activeElement === button), true);
-      await page.reload();
-      await help.click();
-      await dialog.getByRole('button', { name: 'I want to learn · replay tour' }).waitFor();
-      done.push('tours are remembered');
+      done.push('labels and menus close with Escape');
 
       await home();
       const settings = page.getByRole('contentinfo').getByRole('button', { name: 'Settings' });
-      const sound = test('settings-drawer').getByRole('checkbox', { name: 'Motor sound' });
+      const sound = test('settings').getByRole('checkbox', { name: 'Sound while driving' });
+      await escapeCloses(page, settings, test('settings'));
+      await escapeCloses(page, page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }), test('report'));
       await settings.click();
       assert.equal(await sound.isChecked(), false);
       await sound.check();
@@ -138,14 +126,16 @@ try {
       done.push('settings are remembered');
 
       await page.getByRole('contentinfo').getByRole('link', { name: 'Help' }).click();
-      await page.getByRole('heading', { name: 'Help and glossary' }).waitFor();
-      await page.getByRole('searchbox', { name: 'Search terms' }).fill('Theta*');
+      await page.getByRole('heading', { level: 1, name: 'Help' }).waitFor();
+      await page.getByRole('link', { name: 'list of words' }).click();
+      await page.getByRole('heading', { level: 1, name: 'What the words mean' }).waitFor();
+      await page.getByRole('searchbox').fill('Theta*');
       await page.getByRole('term').filter({ hasText: 'Theta*' }).waitFor();
       await page.getByRole('searchbox').fill('no-matching-term');
-      await page.getByText('No terms match. Try a shorter search.').waitFor();
+      await page.getByText('No word like that here.').waitFor();
       await page.getByRole('link', { name: 'COCO Lab', exact: true }).click();
       await page.locator('[data-testid=title][data-ready=true]').waitFor();
-      done.push('glossary');
+      done.push('Help and its list of words');
 
       for (const [way, there] of [['drive', test('v6-world-depot')], ['ros2', test('v7-ros2-guide')], ['build', test('urdf-studio')], ['research', test('workbench')]]) {
         await test('home-' + way).click();

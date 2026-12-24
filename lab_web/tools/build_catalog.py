@@ -631,15 +631,14 @@ def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
         # every metric recomputed, and the evidence every claim cites
         catalog['version'] = '1.5'
         catalog['move'] = build_move.move_block(out)
-    # M2.8: the Learn missions, refused here if any claim's evidence does
-    # not resolve or any v1 claim has no mission carrying it
+    # M2.8: the missions' claims, refused here if any claim's evidence does
+    # not resolve or any v1 claim has no mission carrying it (V9: the course
+    # and the chapters cite them; no page reads the missions themselves)
     ms = missions.load()
     bad = missions.evidence_problems(ms)
     _, uncovered, unknown = missions.coverage(ms)
     if bad or uncovered or unknown:
         raise SystemExit('missions: ' + '; '.join(bad + uncovered + unknown))
-    with open(os.path.join(out, 'missions.json'), 'w') as f:
-        f.write(json.dumps(missions.site_json(ms), indent=1, sort_keys=True) + '\n')
     # R4: the Learn course (coco.lesson.v1), refused here if any claim's evidence does not resolve
     import course
     mods = course.load()

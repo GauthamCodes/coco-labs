@@ -91,11 +91,11 @@ def test_every_cited_checksum_was_checked_by_its_labs_definition(loaded):
 
 
 def test_every_generated_fact_cites_committed_evidence(loaded):
-    doc, index = loaded
+    _, index = loaded
     heads = missions.headings()
     n = 0
     for e in index['casefiles']:
-        for f in C.facts(doc, e):
+        for f in C.facts(e):
             assert f['label'] in C.LABELS and f['evidence']
             for r in f['evidence']:
                 missions.resolve(r, heads)

@@ -121,6 +121,17 @@ export function partAsked(chapter: Chapter, search: string, hash: string): strin
   return (chapter.parts.find((p) => hash === `#${p.id}`) ?? chapter.parts.find((p) => p.steps?.includes(step)))?.id ?? null;
 }
 
+/** The missions (M2.8) and the guided tours (M5.7) that this book took over, where a chapter has another name for it: the chapter, and the part that tells it. */
+const TOLD: Readonly<Record<string, readonly [ChapterId, string?]>> = {
+  'where-it-is': ['drift-and-kidnap'], 'avoid-things': ['what-controllers-optimise'], 'story-44mm': ['why-paths-keep-distance', 'ros2'], 'story-astar': ['astar-vs-dijkstra', 'why'], 'story-dstar': ['replan-or-repair', 'why'],
+  'story-hairpin': ['what-controllers-optimise', 'watch'], 'story-run15': ['read-a-recording', 'why'],
+};
+/** The chapter of a mission or a tour; without a name, or with one that never was, the contents page. */
+export function toldIn(id: string): string {
+  const [chapter, part] = Object.hasOwn(TOLD, id) ? TOLD[id] : [all.find((c) => c.modules?.includes(id))?.id];
+  return chapter ? `?view=learn&lesson=${chapter}${part ? `#${part}` : ''}` : '?view=learn';
+}
+
 /** Where an address from before this book goes, as a query and a part; null: it is not one. A playground's own settings (&setup=) go with it. */
 export function moved(q: URLSearchParams): string | null {
   const to = (c: Chapter | undefined, part?: string) => {
@@ -129,7 +140,8 @@ export function moved(q: URLSearchParams): string | null {
     return `?view=learn&lesson=${c.id}${setup ? `&${new URLSearchParams({ setup })}` : ''}${part ? `#${part}` : ''}`;
   };
   switch (q.get('view')) {
-    case 'concepts': { const topic = q.get('topic') ?? '', c = all.find((x) => x.topics && Object.hasOwn(x.topics, topic)); return to(c, c?.topics?.[topic]); }
+    // the playground of controllers was one with three ways to steer; each has its own part here
+    case 'concepts': { const topic = q.get('topic') ?? '', c = all.find((x) => x.topics && Object.hasOwn(x.topics, topic)), mode = topic === 'control' ? /"mode":"(rpp|pid)"/.exec(q.get('setup') ?? '')?.[1] : undefined; return to(c, mode ? { rpp: 'aim', pid: 'pid' }[mode] : c?.topics?.[topic]); }
     case 'arena':   // the case file detective was played there: &play=case-file-detective&pl=<level>
     case 'play': {   // with the level, and the answer that somebody sent along (Sent.tsx)
       const [name, level] = q.get('view') === 'arena' ? ['play', 'pl'] : ['c', 'l'], c = all.find((x) => x.puzzle && x.puzzle[0] === q.get(name));
@@ -138,7 +150,8 @@ export function moved(q: URLSearchParams): string | null {
       return `?view=learn&lesson=${c.id}&${keep}#${c.puzzle![1]}`;
     }
     case 'algorithms': { const step = q.get('step'); return to(all.find((c) => step && c.path === step)); }
-    case 'learn': { const module = q.get('module'); return module && !q.has('lesson') ? to(all.find((c) => c.modules?.includes(module))) : null; }
+    case 'compare': return q.has('tour') ? toldIn(q.get('tour')!) : null;
+    case 'learn': { if (q.has('mission') || q.has('tour')) return toldIn(q.get('mission') ?? q.get('tour')!); const module = q.get('module'); return module && !q.has('lesson') ? to(all.find((c) => c.modules?.includes(module))) : null; }
     default: return null;
   }
 }

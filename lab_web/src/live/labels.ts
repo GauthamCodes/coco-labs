@@ -9,14 +9,6 @@
 
 import type { Control, MissionSearch, Telemetry, Welcome } from './protocol';
 
-/**
- * Rule 4: the mode is labelled on screen. Live drives the full ROS 2 stack
- * in Gazebo, never hardware (README §2, correction 3), so the label says so.
- */
-export function liveLabel(url: string): string {
-  return isLocal(url) ? 'Live Stack (simulated) — local' : 'Live Stack (simulated) — scheduled demo';
-}
-
 export function isLocal(url: string): boolean {
   try {
     const h = new URL(url).hostname;
@@ -33,21 +25,14 @@ export function isLocal(url: string): boolean {
  * the only autonomous mode, and the page always said so.
  */
 export const LANE_TOLD =
-  'Honest label: this mission was launched TOLD (search:=false): it is told ' +
-  'which bay this colour is in (resolve_lane() / lane_for_colour()) and does ' +
-  'not search for the target.';
+  'This mission is told which bay the colour is in (search:=false; resolve_lane(), lane_for_colour()). It does not search.';
 
 /** Phase 5: what a mission that reports mode=discover does. */
 export const DISCOVERS =
-  'The robot discovers the target: it is told only the colour, then searches ' +
-  "the bays in the order coco_lab chooses (least expected search cost, " +
-  're-planned after every look). No bay and no position reaches it; the ' +
-  'camera finds the target.';
+  'COCO is told only the colour. It looks in the bays, the one that promises the least driving first, thinks again after every look, and finds the thing with its camera.';
 
 /** Until the running mission says which it is, no claim either way. */
-export const SEARCH_UNKNOWN =
-  'The running mission has not reported whether it searches, so this page ' +
-  'claims neither: an older stack is told the bay.';
+export const SEARCH_UNKNOWN = 'The mission has not said yet whether it searches or is told the bay.';
 
 /**
  * The autonomous mode's honest label, from what the RUNNING mission
@@ -64,24 +49,22 @@ export function autonomousLabel(search: MissionSearch | null | undefined):
 /** One line of search progress, from the mission's own report; null when it is not searching. */
 export function searchLine(search: MissionSearch | null | undefined): string | null {
   if (!search?.online || search.mode !== 'discover') return null;
-  const parts: string[] = [];
-  if (search.discovered) parts.push(`found in ${search.discovered}`);
-  if (search.searched.length) parts.push(`searched: ${search.searched.join(', ')}`);
-  if (search.current && !search.discovered) parts.push(`now: ${search.current}`);
-  if (search.seen.length) parts.push(`last look saw ${search.seen.join(', ')}`);
+  const bay = (id: string) => id.replace(/^bay_/, 'bay '), parts: string[] = [];
+  if (search.discovered) parts.push(`It found it in ${bay(search.discovered)}.`);
+  if (search.searched.length) parts.push(`Not in ${search.searched.map(bay).join(', ')}.`);
+  if (search.current && !search.discovered) parts.push(`Now it looks in ${bay(search.current)}.`);
+  if (search.seen.length) parts.push(`Its last look saw ${search.seen.join(', ')}.`);
   if (search.belief.length === search.regions.length && search.regions.length) {
-    parts.push(`belief ${search.regions.map((r, i) => `${r} ${Math.round(search.belief[i] * 100)}%`).join(' · ')}`);
+    parts.push(`How likely it is in each: ${search.regions.map((r, i) => `${bay(r)} ${Math.round(search.belief[i] * 100)} %`).join(', ')}.`);
   }
-  return parts.length ? `Search: ${parts.join('; ')}` : 'Search: not started';
+  return parts.length ? parts.join(' ') : 'It has not begun to look.';
 }
 
 /** Shown when the server's colours, depth clip or limits are defaults. */
 export function fallbackWarning(welcome: Welcome | null): string | null {
   const c = welcome?.config;
   if (!c || c.source !== 'fallback') return null;
-  return `This server is running on FALLBACK configuration: coco_config did not ` +
-    `load (${c.fallbacks.join(', ') || 'unknown'}), so colours, depth clip or ` +
-    `limits are built-in defaults, not the robot's own.`;
+  return `COCO’s own settings did not load there (${c.fallbacks.join(', ') || 'unknown'}). It runs with built-in ones instead, so limits and colours may be wrong.`;
 }
 
 /**
@@ -99,42 +82,43 @@ export function role(t: Telemetry | null, you: string | undefined): Role {
 /** What a refusal code means to the person who got it. */
 export function refusalWords(code: string, message: string): string {
   switch (code) {
-    case 'stopped': return 'Stopped — pick a mode to move again.';
-    case 'spectator': return 'You are watching. Only the driver, who entered the control code, can command COCO.';
-    case 'bad_code': return 'That control code is not right for this session.';
-    case 'driver_present': return 'Someone else is driving. Control passes only when they let go or go idle.';
-    case 'rate_limited': return 'Too many commands at once; slow down.';
-    case 'session_over': return 'This live session has ended. COCO is stopped.';
-    case 'session_full': return 'This live session is full. Try again later.';
+    case 'stopped': return 'COCO is stopped. Choose what to do, and it moves again.';
+    case 'spectator': return 'You are watching. Only somebody with the code can tell COCO what to do.';
+    case 'bad_code': return 'That is not the code.';
+    case 'driver_present': return 'Somebody else is driving. You can take over when they let go.';
+    case 'rate_limited': return 'That was too much at once. Try again in a moment.';
+    case 'session_over': return 'This session has ended. COCO is stopped.';
+    case 'session_full': return 'Too many people are watching. Try again later.';
     default: return message;
   }
 }
 
 /** Who holds the stick, from this tab's point of view. */
 export function controlHolder(t: Telemetry | null, you: string | undefined): string {
-  if (!t) return 'unknown';
+  if (!t) return 'nobody yet';
   const c = t.platform.control;
   if (c && c.access === 'code') {
-    if (c.over) return 'nobody — the session has ended';
-    if (role(t, you) === 'driver') return 'you (the driver)';
-    return c.driver ? 'the driver (another person)' : 'nobody — enter the control code to drive';
+    if (c.over) return 'nobody: the session has ended';
+    if (role(t, you) === 'driver') return 'you';
+    return c.driver ? 'somebody else' : 'whoever enters the code';
   }
   const pilot = t.platform.pilot;
   const active = t.platform.arbiter?.active ?? null;
   if (pilot && you && pilot === you) return 'you';
   if (pilot) return 'another browser';
-  if (active && active !== 'teleop') return 'the robot (autonomous)';
+  if (active && active !== 'teleop') return 'COCO itself';
   return 'nobody';
 }
 
 /** The arbiter's forwarded source, in words. */
-export function sourceWords(active: string | null | undefined): string {
+export function sourceWords(active: string | null | undefined, stopped = false): string {
+  if (stopped) return 'nobody: COCO is stopped';
   switch (active) {
-    case 'teleop': return 'teleop (a person)';
+    case 'teleop': return 'a person';
     case 'nav': return 'Nav2';
-    case 'rl': return 'the RL ramp policy';
-    case 'approach': return 'the visual approach';
-    default: return 'nothing (wheels held still)';
+    case 'rl': return 'the policy it learned for ramps';
+    case 'approach': return 'its camera, on the last stretch';
+    default: return 'nobody: they stand still';
   }
 }
 
@@ -146,7 +130,14 @@ export function overriding(t: Telemetry | null): boolean {
 /** Why the Live map may not yet show a localised pose. */
 export function localisationNote(t: Telemetry | null): string | null {
   if (!t || !t.robot.online) return null;
-  return t.robot.localised ? null : 'Not localised yet: the pose is odometry only.';
+  return t.robot.localised ? null : 'COCO has not found its place on the map yet. What you see is only what its wheels say.';
+}
+
+/** When the session ends, in the unit a person would use; the server counts seconds. */
+export function endsIn(seconds: number | null | undefined): string {
+  if (seconds == null) return '';
+  const minutes = Math.floor(seconds / 60);
+  return minutes >= 120 ? ` The session ends in ${Math.floor(minutes / 60)} hours.` : ` The session ends in ${minutes === 1 ? '1 minute' : `${minutes} minutes`}.`;
 }
 
 /**
@@ -158,7 +149,7 @@ export function localisationNote(t: Telemetry | null): string | null {
  */
 export function idleLine(ctl: Control | null | undefined): string {
   if (!ctl || ctl.access !== 'code') return '';
-  if (ctl.lease === 'autonomy') return ' Idle release paused: autonomy is running (the session cap still applies).';
-  if (ctl.idle_left_s != null) return ` Idle release in ${Math.ceil(ctl.idle_left_s)} s.`;
+  if (ctl.lease === 'autonomy') return ' You keep that while COCO drives itself.';
+  if (ctl.idle_left_s != null) return ` If you do nothing for ${Math.ceil(ctl.idle_left_s)} seconds, COCO stops and you only watch.`;
   return '';
 }

@@ -2,12 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * The fetch mission's panel (M2.6): where the state machine is and why,
- * the robot's belief over the bays, the error it cannot see beside the one
- * it believes, and the arm in a side-view inset -- two links, two fingers
- * and the magnet, which is what holds. Everything is read from the
- * model's batches (coco.mission.v1, coco.decide.v1, coco.arm.v1,
- * coco.metrics.v1); the page computes no kinematics.
+ * COCO's job (M2.6): which step it is at, how likely the thing is in each bay, how wrong it is about its own place, and
+ * the arm from the side: two links, two fingers, and the magnet, which is what holds. Everything is read from the
+ * model's or the recording's batches (coco.mission.v1, coco.decide.v1, coco.arm.v1, coco.metrics.v1).
  */
 
 import type { ArenaSession } from '../session';
@@ -31,8 +28,8 @@ function ArmInset({ session, tick }: { session: ArenaSession; tick: number }) {
   // the fingers: two short strokes from the pinch, opened by the finger angle
   const f = 0.025;
   return (
-    <svg className="arm-inset" data-testid="arm-inset" viewBox="0 0 320 190" role="img"
-      aria-label={`arm, side view: ${b ? String((b.columns.phase as string[])[0]) : 'stowed'}; magnet ${magnet ? 'on' : 'off'}${holding ? ', holding the target' : ''}`}>
+    <figure className="in-arm"><svg data-testid="arm-inset" viewBox="0 0 320 180" role="img"
+      aria-label={`Its arm from the side: ${b ? String((b.columns.phase as string[])[0]) : 'at rest'}`}>
       <rect className="arm-chassis" x={X(-0.15)} y={Z(0.12)} width={0.3 * S} height={0.09 * S} />
       <line className="arm-ground" x1={0} y1={Z(0)} x2={320} y2={Z(0)} />
       {!holding && <rect className="arm-target" x={X(tx - 0.014)} y={Z(tz + 0.03)} width={0.028 * S} height={0.06 * S} />}
@@ -44,10 +41,23 @@ function ArmInset({ session, tick }: { session: ArenaSession; tick: number }) {
       <circle className={magnet ? 'arm-magnet on' : 'arm-magnet'} cx={X(px)} cy={Z(pz)} r={5} />
       <circle className="arm-joint" cx={X(sx)} cy={Z(sz)} r={4} />
       <circle className="arm-joint" cx={X(ex)} cy={Z(ez)} r={3} />
-      <text x={6} y={14}>side view · 2 joints · 2 fingers + magnet</text>
-      <text x={6} y={184}>{magnet ? (holding ? 'magnet on — the magnet holds the target' : 'magnet on') : 'magnet off'}</text>
-    </svg>
+    </svg><figcaption>Its arm from the side. {holding ? 'The magnet holds the thing.' : magnet ? 'The magnet is on.' : 'The magnet is off.'}</figcaption></figure>
   );
+}
+
+/** What COCO does, for each step of the model's mission (coco_lab/mission_arena.py) and of the robot's (coco_mission/scripts/mission_states.py). */
+const DOES: Record<string, string> = {
+  idle: 'COCO waits.', localise: 'COCO works out where it is.', choose_bay: 'COCO chooses a bay.', go_to_bay: 'COCO drives to a bay.', detect: 'COCO looks for the thing.', grasp: 'COCO takes the thing.', return: 'COCO drives home.',
+  recover: 'COCO is stuck, so it backs up a little and asks for another way.', done: 'COCO is home with the thing.', failed: 'COCO gave up.',
+  localize: 'COCO works out where it is.', navigate_to_ramp: 'COCO drives to the ramp of a bay.', align_for_climb: 'COCO lines up with the ramp.', climb: 'COCO drives up the ramp.', verify_climb: 'COCO checks that it is up.', search_target: 'COCO looks for the thing.',
+  stow_arm: 'COCO folds its arm.', approach_target: 'COCO goes closer to the thing.', verify_grasp: 'COCO checks that it has the thing.', descend: 'COCO drives down the ramp.', return_home: 'COCO drives home.', place: 'COCO puts the thing down.', verify_placement: 'COCO checks that the thing stands there.',
+  complete: 'COCO is home. The job is done.', recovery: 'Something went wrong. COCO stops and tries again.', relocalize: 'Its laser does not fit the map. COCO turns on the spot to find out where it is.', abort: 'COCO gave up.',
+  select_search_region: 'COCO chooses the next bay.', survey_region: 'COCO looks round the bay.', mark_region_searched: 'It is not here. COCO crosses this bay off.', leave_region: 'COCO leaves the bay.',
+};
+/** The step in a sentence. The model says why it chose a bay: that is worth a second one. */
+export function does(state: string, reason: string): string {
+  const says = DOES[state.toLowerCase()] ?? `COCO: ${state.toLowerCase().replace(/_/g, ' ')}.`, bay = /^(.+) \(bay_\d\): expected ([\d.]+) m$/.exec(reason);
+  return bay ? `COCO drives to ${bay[1].toLowerCase()}. In this order it expects to drive ${bay[2]} metres until it has the thing.` : says;
 }
 
 export function MissionPanel({ session, tick }: { session: ArenaSession; tick: number }) {
@@ -58,32 +68,16 @@ export function MissionPanel({ session, tick }: { session: ArenaSession; tick: n
   const params = (head?.params ?? {}) as Record<string, unknown>;
   const err = session.families.series('loc_error', tick).at(-1)?.value;
   const sig = session.families.series('loc_sigma', tick).at(-1)?.value;
-  if (!tr) return <p className="lens-empty" data-testid="mission-panel">No mission yet: choose a colour and start a fetch.</p>;
+  if (!tr) return <p className="in-mission" data-testid="mission-panel">COCO has no job yet.</p>;
   const last = (k: string) => (tr.columns[k] as string[]).at(-1) ?? '';
   return (
-    <div className="mission-panel" data-testid="mission-panel">
-      <div className="mission-state" role="status" aria-live="polite">
-        <strong data-testid="mission-state">{last('to_state').replace(/_/g, ' ')}</strong>
-        {last('result') && <span className="mission-result"> — {last('result')}</span>}
-        <span className="mission-why"> {last('reason')}</span>
+    <div className="in-mission" data-testid="mission-panel">
+      <div>
+        <p data-testid="mission-state" data-state={last('to_state')}>{does(last('to_state'), last('reason'))}</p>
+        {bel && <dl data-testid="mission-belief" aria-label="How likely the thing is in each bay">{Array.from(bel.columns.probability as Num, (p, i) => <div key={ids[i] ?? i}><dt>{String(params[`${ids[i]}.label`] ?? ids[i].replace('bay_', 'Bay '))}</dt><dd><i style={{ width: `${Math.round(100 * p)}%` }} /><span>{Math.round(100 * p)} %</span></dd></div>)}</dl>}
+        {err !== undefined && <p data-testid="mission-loc">{err < 0.005 ? 'The model tells COCO exactly where it is.' : <>COCO is {err.toFixed(2)} metres from where it believes it is. It cannot know that{sig !== undefined && `; it reckons with ${sig.toFixed(2)}`}.</>}</p>}
       </div>
-      {bel && (
-        <table className="mission-belief" data-testid="mission-belief">
-          <caption>P(the target is in the bay) — d = {String(head?.detection)} is an {String(head?.detection_label)}</caption>
-          <tbody>
-            {Array.from(bel.columns.probability as Num, (p, i) => (
-              <tr key={ids[i] ?? i}><th scope="row">{String(params[`${ids[i]}.label`] ?? ids[i])}</th>
-                <td><span className="belief-bar" style={{ width: `${Math.round(100 * p)}%` }} /></td><td>{(100 * p).toFixed(1)} %</td></tr>
-            ))}
-          </tbody>
-        </table>
-      )}
       <ArmInset session={session} tick={tick} />
-      <p className="mission-loc" data-testid="mission-loc">
-        where it is: true error {err === undefined ? '—' : `${err.toFixed(2)} m`} (you can see this; it cannot)
-        {sig !== undefined && <> · its own uncertainty σ {sig.toFixed(2)} m</>}
-      </p>
-      <p className="lens-hint">SIMPLIFIED: the Arena is flat, so the ramp climb is not modelled — the robot looks and grasps from the bay's pre-ramp pose.</p>
     </div>
   );
 }

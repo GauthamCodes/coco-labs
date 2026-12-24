@@ -6,7 +6,7 @@
  * coco.v1, exponential backoff capped at 30 s while nothing answers, and
  * the same LiveClient connection as before once something does.
  *
- * The wiring under test is `openWhenReachable`, the function LiveView.tsx
+ * The wiring under test is `openWhenReachable`, the function InsideRos2.tsx
  * calls, with the real LiveClient behind it. Time is a manual clock, and
  * `WebSocket` is a stub that counts every socket the page tries to open.
  */
@@ -14,10 +14,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { LiveClient } from '../src/live/client';
-import { HealthWatch, openWhenReachable, retryDelayMs, type ProbeReport, type Timers } from '../src/live/gate';
-import {
-  check, demoWindowOpen, isLoopback, lastCheckWords, loadSchedule, nextSession, OFFLINE_HEADLINE, offlineWords, remoteReached,
-} from '../src/live/status';
+import { openWhenReachable, retryDelayMs, type ProbeReport, type Timers } from '../src/live/gate';
+import { check, isLoopback } from '../src/live/status';
+import { connection } from '../src/live/InsideRos2';
 
 const WS = 'ws://localhost:8080/ws';
 const HEALTH = 'http://localhost:8080/healthz';
@@ -105,11 +104,10 @@ describe('offline: no stack reachable', () => {
     expect(timers.delays.slice(0, 7)).toEqual([2000, 4000, 8000, 16000, 30000, 30000, 30000]);
     expect(asked.length).toBe(reports.length);
     expect(new Set(asked)).toEqual(new Set([HEALTH]));
-    expect(reports.every((r) => !r.reachable && r.verdict.state === 'offline')).toBe(true);
+    expect(reports.every((r) => !r.reachable)).toBe(true);
     const last = reports[reports.length - 1];
     expect(last.failures).toBe(reports.length);
-    expect(lastCheckWords({ at: last.at, contacted: HEALTH, reachable: false, nextInMs: last.nextInMs }))
-      .toMatch(/^Last checked .+: no answer from http:\/\/localhost:8080\/healthz\. Next check in 30 s\.$/);
+    expect(connection(WS, true, last, 'closed', null)).toEqual({ state: 'offline', says: 'Nobody answers at localhost:8080. Does the terminal say READY? This page asks again in 30 seconds.' });
   });
 
   it('stops checking when the view closes (cancel), including a check already in flight', async () => {
@@ -198,50 +196,25 @@ describe('recovery: the stack comes up', () => {
   });
 });
 
-describe('the scheduled-demo endpoint is asked only while a demo is on', () => {
-  const sessions = loadSchedule({ version: 1, sessions: [{ start: '2026-10-10T15:00:00Z', minutes: 60, note: '' }] });
-
-  it('closed before the 10-minute lead, open through the session, closed after', () => {
-    const at = (iso: string) => demoWindowOpen(sessions, new Date(iso));
-    expect(at('2026-10-10T14:49:59Z')).toBe(false);
-    expect(at('2026-10-10T14:50:00Z')).toBe(true);
-    expect(at('2026-10-10T15:59:59Z')).toBe(true);
-    expect(at('2026-10-10T16:00:00Z')).toBe(false);
-    expect(demoWindowOpen([], new Date('2026-10-10T15:30:00Z'))).toBe(false);
+describe('what the page says about the connection', () => {
+  const up: ProbeReport = { reachable: true, at: 0, failures: 0, nextInMs: null };
+  it('says connected only when it is, and names what is missing until then', () => {
+    expect(connection(WS, false, null, 'closed', null)).toEqual({ state: 'not connected', says: 'This page contacts nothing until you press Connect.' });
+    expect(connection(WS, true, null, 'closed', null).state).toBe('checking');
+    expect(connection(WS, true, up, 'connecting', null).state).toBe('connecting');
+    expect(connection(WS, true, up, 'open', null).state).toBe('connected');
+    expect(connection(WS, true, up, 'silent', null).state).toBe('silent');
+    expect(connection(WS, true, up, 'closed', null).says).toMatch(/^It answers, but the connection was closed\./);
   });
-
-  it('the committed (empty) schedule never opens a window', async () => {
-    const doc = (await import('../src/live/schedule.json')).default;
-    expect(demoWindowOpen(loadSchedule(doc), new Date())).toBe(false);
-  });
-
-  it('offline words: the plan\'s sentence, then the next demo or "none scheduled"', () => {
-    expect(OFFLINE_HEADLINE).toBe('Live Stack (simulated) is offline — it runs during scheduled demos');
-    expect(offlineWords(null)).toBe(`${OFFLINE_HEADLINE}. No demo is scheduled.`);
-    const next = nextSession(sessions, new Date('2026-10-09T00:00:00Z'));
-    expect(offlineWords(next)).toBe(`${OFFLINE_HEADLINE}. Next: Sat, 10 Oct 2026 15:00:00 GMT (60 min).`);
-    expect(lastCheckWords({ at: Date.now(), contacted: null, reachable: false, nextInMs: null }))
-      .toMatch(/: no demo is scheduled now, so nothing was contacted\.$/);
-  });
-
-  it('the remote card counts live, starting and ended as reached; offline is retried', async () => {
-    expect(['live', 'starting', 'ended', 'offline', 'unconfigured'].map((state) =>
-      remoteReached({ state, driver: false, leftS: null, clients: null, why: '' } as never).reachable))
-      .toEqual([true, true, true, false, false]);
-    const timers = new ManualTimers();
-    const reports: ProbeReport[] = [];
-    const w = new HealthWatch(async () => remoteReached({ state: 'ended' }), (r) => reports.push(r), {}, timers);
-    w.start();
-    await timers.advance(65_000);
-    w.stop();
-    // Reached: it keeps refreshing at the v1 card's 30 s, not the backoff.
-    expect(timers.delays).toEqual([30_000, 30_000, 30_000]);
-    expect(reports).toHaveLength(3);
+  it('a browser that keeps the site away from the computer is named as the reason, but only for this computer', () => {
+    const down: ProbeReport = { reachable: false, at: 0, failures: 1, nextInMs: 2000 };
+    expect(connection(WS, true, down, 'closed', 'denied').says).toMatch(/^Your browser does not let this site reach your computer\./);
+    expect(connection('wss://coco.example.net/ws', true, down, 'closed', 'denied').says).toMatch(/^Nobody answers at coco\.example\.net\./);
   });
 });
 
 describe('the Live tab is wired through the gate', () => {
-  it('only client.ts opens a socket, and LiveView opens one only from openWhenReachable, only when asked', async () => {
+  it('only client.ts opens a socket, and the page opens one only from openWhenReachable, only when asked', async () => {
     const { readFileSync, readdirSync, statSync } = await import('node:fs');
     const { join } = await import('node:path');
     const files: string[] = [];
@@ -256,11 +229,9 @@ describe('the Live tab is wired through the gate', () => {
     // command gateway. The external viewer can advertise a Twist topic after explicit consent.
     expect(openers.map((p) => p.slice(src.length + 1)).sort()).toEqual([join('live', 'client.ts'), join('ros', 'foxglove.ts')]);
     expect(readFileSync(join(src, 'ros', 'foxglove.ts'), 'utf-8')).not.toMatch(/op: '(publish|callService|setParameters)'/);
-    const tsx = readFileSync(join(src, 'ui', 'LiveView.tsx'), 'utf-8');
+    const tsx = readFileSync(join(src, 'live', 'InsideRos2.tsx'), 'utf-8');
     expect(tsx.match(/\.connect\(\)/g)).toHaveLength(1);
     expect(tsx).toMatch(/if \(!explicit\) return undefined;[\s\S]*openWhenReachable\(url, \(u, init\) => fetch\(u, init\), \(\) => \{ void open\(\); \}/);
-    // The scheduled-demo card asks its endpoint only inside a demo window.
-    expect(tsx).toMatch(/if \(!windowOpen\) return undefined;[\s\S]*probe\(LIVE_REMOTE\?\.ws, \(u, init\) => fetch\(u, init\)\)/);
-    expect(tsx.match(/fetch\(u, init\)/g)).toHaveLength(2);
+    expect(tsx.match(/fetch\(u, init\)/g)).toHaveLength(1);   // nothing else is contacted
   });
 });

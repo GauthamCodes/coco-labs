@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isZero, keysVelocity, stickVelocity } from '../src/live/drive';
 import {
-  autonomousLabel, controlHolder, DISCOVERS, fallbackWarning, idleLine, LANE_TOLD, liveLabel, localisationNote, overriding,
+  autonomousLabel, controlHolder, DISCOVERS, endsIn, fallbackWarning, idleLine, isLocal, LANE_TOLD, localisationNote, overriding,
   searchLine, sourceWords,
 } from '../src/live/labels';
 import { fit, toCanvas, toMap } from '../src/live/mapdraw';
@@ -63,10 +63,8 @@ describe('the browser never names a topic', () => {
     const src = readFileSync(join(repo, 'coco_web', 'coco_web', f), 'utf-8');
     for (const m of src.matchAll(/'(\/[a-z_]+(?:\/[a-z_]+)*)'/g)) needles.add(m[1]);
   }
-  const liveFiles = [
-    ...readdirSync(join(here, '..', 'src', 'live')).map((n) => join(here, '..', 'src', 'live', n)),
-    join(here, '..', 'src', 'ui', 'LiveView.tsx'),
-  ];
+  // OwnRobot.tsx is the visitor's own robot, through Foxglove Bridge: there the topics are the point (r5_foxglove, external_read)
+  const liveFiles = readdirSync(join(here, '..', 'src', 'live')).filter((n) => n !== 'OwnRobot.tsx').map((n) => join(here, '..', 'src', 'live', n));
   it('harvested a real needle list', () => {
     for (const n of ['/cmd_vel_teleop', '/mission/mode', '/goal_pose', '/model/coco/odometry']) {
       expect(needles.has(n), n).toBe(true);
@@ -103,10 +101,9 @@ describe('driving', () => {
 });
 
 describe('honest labels', () => {
-  it('labels the mode, local or remote (rule 4)', () => {
-    expect(liveLabel('ws://localhost:8080/ws')).toBe('Live Stack (simulated) — local');
-    expect(liveLabel('ws://127.0.0.1:8080/ws')).toBe('Live Stack (simulated) — local');
-    expect(liveLabel('wss://coco.example.net/ws')).toBe('Live Stack (simulated) — scheduled demo');
+  it('a stack on this computer is LIVE, one on a server is REMOTE (rule 4)', () => {
+    for (const here of ['ws://localhost:8080/ws', 'ws://127.0.0.1:8080/ws']) expect(isLocal(here)).toBe(true);
+    for (const away of ['wss://coco.example.net/ws', 'wss://x-8766.app.github.dev/ws', 'nonsense']) expect(isLocal(away)).toBe(false);
   });
   // Phase 5: the label comes from what the RUNNING mission reports
   // (/mission/search via coco_web), never from a constant.
@@ -133,19 +130,19 @@ describe('honest labels', () => {
   });
   it('shows the search as it happens, from the mission\'s own line', () => {
     expect(searchLine(search('told'))).toBeNull();
-    expect(searchLine(search('discover'))).toContain('belief bay_1 25%');
+    expect(searchLine(search('discover'))).toContain('How likely it is in each: bay 1 25 %');
     const line = searchLine(search('discover', {
       searched: ['bay_3'], current: 'bay_4', seen: ['blue'], belief: [0.3226, 0.3226, 0.0323, 0.3226],
     }))!;
-    expect(line).toContain('searched: bay_3');
-    expect(line).toContain('now: bay_4');
-    expect(line).toContain('last look saw blue');
-    expect(searchLine(search('discover', { discovered: 'bay_4', current: 'bay_4' }))).toContain('found in bay_4');
+    expect(line).toContain('Not in bay 3.');
+    expect(line).toContain('Now it looks in bay 4.');
+    expect(line).toContain('Its last look saw blue.');
+    expect(searchLine(search('discover', { discovered: 'bay_4', current: 'bay_4' }))).toContain('It found it in bay 4.');
   });
   it('warns only when the server fell back', () => {
     expect(fallbackWarning(null)).toBeNull();
     expect(fallbackWarning({ config: { source: 'coco_config', fallbacks: [] } } as never)).toBeNull();
-    expect(fallbackWarning({ config: { source: 'fallback', fallbacks: ['colours'] } } as never)).toMatch(/FALLBACK.*colours/);
+    expect(fallbackWarning({ config: { source: 'fallback', fallbacks: ['colours'] } } as never)).toMatch(/settings did not load there \(colours\)/);
   });
   const t = (pilot: string | null, active: string | null, missionActive = false, localised = true) => ({
     platform: { pilot, arbiter: { active, mode: null, online: true }, health: 'HEALTHY' },
@@ -155,18 +152,19 @@ describe('honest labels', () => {
   it('names who holds control and what drives the wheels', () => {
     expect(controlHolder(t('abc', 'teleop'), 'abc')).toBe('you');
     expect(controlHolder(t('xyz', 'teleop'), 'abc')).toBe('another browser');
-    expect(controlHolder(t(null, 'nav'), 'abc')).toBe('the robot (autonomous)');
+    expect(controlHolder(t(null, 'nav'), 'abc')).toBe('COCO itself');
     expect(controlHolder(t(null, null), 'abc')).toBe('nobody');
-    expect(sourceWords('rl')).toBe('the RL ramp policy');
-    expect(sourceWords(null)).toMatch(/nothing/);
+    expect(sourceWords('rl')).toBe('the policy it learned for ramps');
+    expect(sourceWords(null)).toMatch(/^nobody/);
+    expect(sourceWords('teleop', true)).toBe('nobody: COCO is stopped');
   });
   it('shows preemption only while a person overrides a running mission', () => {
     expect(overriding(t('abc', 'teleop', true))).toBe(true);
     expect(overriding(t('abc', 'teleop', false))).toBe(false);
     expect(overriding(t(null, 'nav', true))).toBe(false);
   });
-  it('says "not localised yet" instead of pretending', () => {
-    expect(localisationNote(t(null, null, false, false))).toMatch(/Not localised yet/);
+  it('says that COCO has not found its place yet, instead of pretending', () => {
+    expect(localisationNote(t(null, null, false, false))).toMatch(/has not found its place on the map yet/);
     expect(localisationNote(t(null, null, false, true))).toBeNull();
   });
 });
@@ -182,15 +180,19 @@ describe('map transform', () => {
   });
 });
 
+describe('when the session ends', () => {
+  it('is said in minutes, and in hours when there are many', () => {
+    expect([null, 60, 1790, 7199, 86220].map(endsIn)).toEqual(['', ' The session ends in 1 minute.', ' The session ends in 29 minutes.', ' The session ends in 119 minutes.', ' The session ends in 23 hours.']);
+  });
+});
+
 describe('the idle line names who holds the lease', () => {
   it('shows a countdown only while the driver holds it', () => {
-    expect(idleLine({ access: 'code', over: null, lease: 'driver', idle_left_s: 41.2 })).toBe(' Idle release in 42 s.');
+    expect(idleLine({ access: 'code', over: null, lease: 'driver', idle_left_s: 41.2 })).toBe(' If you do nothing for 42 seconds, COCO stops and you only watch.');
   });
-  it('says autonomy holds it, with no countdown, and that the cap still applies', () => {
+  it('says that it stays yours while COCO drives itself, with no countdown', () => {
     const line = idleLine({ access: 'code', over: null, lease: 'autonomy', idle_left_s: null });
-    expect(line).toContain('paused: autonomy is running');
-    expect(line).toContain('session cap still applies');
-    expect(line).not.toMatch(/\d+ s/);
+    expect(line).toBe(' You keep that while COCO drives itself.');
   });
   it('says nothing in open access or without a block', () => {
     expect(idleLine({ access: 'open', over: null })).toBe('');

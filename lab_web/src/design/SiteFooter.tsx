@@ -12,6 +12,7 @@ export function SiteFooter() {
     <a href={REPO_BLOB_URL + 'CHANGELOG.md'}>Version {__LAB_VERSION__}</a>
     <a href={BASE + '?view=about'}>About</a>
     <a href={BASE + '?view=help'}>Help</a>
+    <a href={BASE + '?view=directory'}>All pages</a>
     <button type="button" onClick={openSettings}>Settings</button>
     <a href={BASE + '?view=privacy'}>Privacy</a>
     <a href={BASE + '?view=licences'}>Licences</a>

@@ -10,12 +10,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DARK } from '../src/design/brush';
-import { LicencesPage } from '../src/shell/TrustPages';
+import { Licences } from '../src/pages/Small';
 import { contrast, deltaE, simulate } from '../src/ui/colour_checks';
 import { TOKEN_CSS } from '../src/ui/tokens';
 import { LAB_WEB, REPO } from './helpers';
 
-const PAGES = ['src/design', 'src/home', 'src/lesson'];
+const PAGES = ['src/design', 'src/home', 'src/lesson', 'src/pages'];
 
 const read = (path: string) => readFileSync(join(LAB_WEB, path), 'utf-8');
 const files = (ending: string) => PAGES.flatMap((folder) => readdirSync(join(LAB_WEB, folder)).filter((f) => f.endsWith(ending)).map((f) => `${folder}/${f}`));
@@ -113,7 +113,7 @@ describe('V9 design: the typefaces', () => {
   });
 
   it('every licence text the site carries is linked from the licences page', () => {
-    const page = renderToStaticMarkup(createElement(LicencesPage));
+    const page = renderToStaticMarkup(createElement(Licences));
     expect([...page.matchAll(/licenses\/([\w-]+\.txt)"/g)].map((m) => m[1]).sort()).toEqual(readdirSync(join(LAB_WEB, 'public/licenses')).sort());
   });
 });

@@ -34,7 +34,7 @@ async function metadata() {
   const missing = new URL(site).hostname === 'gauthamcodes.github.io' ? 'missing-page-check-30891' : '404.html';
   const response = await fetch(new URL(missing, site));
   if (missing !== '404.html') assert.equal(response.status, 404);
-  assert.match(await response.text(), /Return to COCO Lab/);
+  assert.match(await response.text(), /<title>There is no page here · COCO Lab<\/title>[\s\S]*<meta name="robots" content="noindex">/);
   record('Metadata, share images, sitemap and missing-page recovery', { pages: pages.length });
 }
 
@@ -104,8 +104,10 @@ async function recovery(browser) {
       };
     });
     await page.goto(site + '?view=play&game=free&world=depot');
-    await page.getByTestId('page-error').getByRole('link', { name: 'Lost & Found' }).waitFor({ timeout: 90000 });
-    record('The 3D fallback links to the 2D challenge');
+    const error = page.getByTestId('page-error');
+    await error.getByTestId('no-webgl-links').getByRole('link', { name: /^Learn/ }).waitFor({ timeout: 90000 });
+    await page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).waitFor();
+    record('Without 3D, Drive says what to try and what works without it, and a problem can be reported');
   } finally {
     await no3d.close();
   }
@@ -139,7 +141,7 @@ async function browserCheck(name, engine) {
     await page.getByRole('button', { name: 'Report a problem' }).click();
     const modal = page.getByRole('dialog', { name: 'Report a problem' });
     await modal.getByRole('textbox').fill('Example edited message');
-    assert.equal(new URL(await modal.getByRole('link', { name: /new GitHub issue/ }).getAttribute('href')).searchParams.get('body'),
+    assert.equal(new URL(await modal.getByRole('link', { name: 'Go on to GitHub' }).getAttribute('href')).searchParams.get('body'),
       'Example edited message');
     await page.keyboard.press('Escape');
     await modal.waitFor({ state: 'hidden' });
@@ -164,6 +166,7 @@ try {
   report.pass = true;
 } catch (error) {
   report.error = String(error);
+  console.error(report.error);
   report.pass = false;
   process.exitCode = 1;
 } finally {

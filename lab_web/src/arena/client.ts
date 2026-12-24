@@ -14,7 +14,7 @@ import { claimWarmWorker } from './worker_pool';
 import { pinnedBase } from '../offline/updates';
 
 export interface ArenaEvents {
-  onLoopCompareBatch?(frames: import('./protocol').LoopFrame[][], done: boolean): void;
+  onLoopCompareBatch?(frames: import('./protocol').LoopFrame[][], done: boolean, id: number): void;
   onWorld?(world: World, occupancy: Uint8Array): void;
   onPlanBatch?(meta: Extract<FromWorker, { type: 'plan_batch' }>['meta'], columns: SearchColumns): void;
   onTick?(tick: Tick, ranges: Float32Array): void;
@@ -63,7 +63,7 @@ export class ArenaClient {
           if (d.meta.compare) ev.onCompareBatch?.(d.meta, d.columns);
           else ev.onPlanBatch?.(d.meta, d.columns);
         } else if (d.type === 'compare_loop_batch') {
-          ev.onLoopCompareBatch?.(d.frames, d.done);
+          ev.onLoopCompareBatch?.(d.frames, d.done, d.id);
         } else if (d.type === 'compare_done') {
           ev.onCompareDone?.(d.result);
         } else if (d.type === 'play_done') {

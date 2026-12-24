@@ -17,6 +17,7 @@ import { between, Pair, ReplayBar, turning, useReplay } from './Replay';
 import { experimentHref } from './research';
 import { Scene, type Pose, type Sight, type View, type XY } from './Scene';
 import { Trouble } from './Trouble';
+import { setupOf } from './setup';
 
 interface Track { arrived: boolean; seconds: number; rows: number; place: Float32Array; heading: Float32Array }
 export interface Aim extends Track { ahead: number; closest: number; aim: Float32Array }
@@ -37,13 +38,16 @@ const poseAt = (r: Track, t: number): Pose => {
 };
 const driven = (r: Track, t: number): XY[] => Array.from({ length: Math.min(r.rows, Math.floor(t) + 1) }, (_, i) => [r.place[2 * i], r.place[2 * i + 1]] as const);
 
+const nearest = (of: readonly number[], to: number) => of.reduce((best, v, i) => (Math.abs(v - to) < Math.abs(of[best] - to) ? i : best), 0);
+
 const CORNERS: View = { x: -3, y: -2.6, w: 10, h: 7.4 };
 /** What this page says about the ten runs: COCO arrives up to `works` metres, and stands still from `stuck` on. */
 export const AHEAD = { first: 0.45, long: 2, works: 1.15, stuck: 1.3 } as const;
 
 function Watch() {
   const { end, told } = useChapter(), [near, seen] = useSeen<HTMLDivElement>('500px 0px'), [data, again] = useLoaded(load, seen);
-  const [k, setK] = useState(2), run = data?.aims[k];
+  const [ahead] = useState(() => { const s = setupOf('control'); return s?.mode === 'rpp' ? s.lookahead : null; }), [picked, setK] = useState<number | null>(null);
+  const k = picked ?? (data && ahead !== null ? nearest(data.aims.map((a) => a.ahead), ahead) : 2), run = data?.aims[k];
   const play = useReplay(run ? run.rows - 1 : 0, 10, { what: k, onEnd: () => undefined }), i = Math.floor(play.t);
   if (run && run.ahead >= AHEAD.stuck && play.ended && !told) queueMicrotask(end);
   const says = !run ? '' : run.ahead < AHEAD.first ? 'COCO follows every bend of the path, and turns late.' : run.ahead <= AHEAD.works ? 'It begins to turn before the corner, and comes closer to the wall.'
@@ -82,7 +86,7 @@ function Watch() {
 
 const NEAR: View = { x: 1.18, y: 2.72, w: 1.62, h: 1.11 };
 function Moves() {
-  const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [crate, setCrate] = useState<'free' | 'crate'>('free');
+  const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [crate, setCrate] = useState<'free' | 'crate'>(() => (setupOf('control')?.crate ? 'crate' : 'free'));
   const { data, fresh, trouble, again } = useModel('moves', seen ? { crate: crate === 'crate' } : null);
   const all = data ? data.free.length + data.touching.length : 0;
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
@@ -144,7 +148,7 @@ function Round() {
 /** The exercise's limits, in seconds and centimetres, which some settings of the sliders meet (test/v9_chapters.test.ts). */
 export const LINE = { seconds: 2, over: 2 } as const;
 function Line() {
-  const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [set, setSet] = useState({ kp: 3, ki: 0, kd: 0 });
+  const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [set, setSet] = useState(() => { const s = setupOf('control'); return s?.mode === 'pid' ? { kp: s.kp, ki: s.ki, kd: s.kd } : { kp: 3, ki: 0, kd: 0 }; });
   const { data, fresh, trouble, again } = useModel('push', seen ? set : null);
   const over = data ? Math.round(100 * data.over) : 0, done = data && data.settled !== null && data.settled <= LINE.seconds && over <= LINE.over;
   const advice = () => {

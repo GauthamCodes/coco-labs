@@ -18,6 +18,9 @@
 
 import * as THREE from 'three';
 
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import type { Palette } from './palette';
 
 /** Above the M1 path (0.02), below the robot (0.05). */
@@ -50,7 +53,6 @@ export function ellipseAxes(a: number, b: number, c: number): [number, number, n
 export class LensLayers {
   private entries = new Map<string, Entry>();
   private visible = new Map<string, boolean>();
-  private dim = new Map<string, number>();
   /** M4.4: told of every map-wide texture plane, so the renderer can drape it over the terrain. */
   onDecal?: (m: THREE.Mesh) => void;
   /**
@@ -97,9 +99,8 @@ export class LensLayers {
   }
 
   private applyOpacity(id: string, e: Entry) {
-    const f = this.dim.get(id) ?? 1;
     materials(e.obj).forEach((m, i) => {
-      m.opacity = (e.baseOpacity[i] ?? 1) * f;
+      m.opacity = e.baseOpacity[i] ?? 1;
       // a material drawn transparent stays so at full opacity: a texture's own alpha needs it (the built map drew unknown as black)
       m.transparent = m.opacity < 1 || (e.baseTransparent[i] ?? false);
     });
@@ -125,13 +126,6 @@ export class LensLayers {
     this.visible.set(id, v);
     const e = this.entries.get(id);
     if (e) e.obj.visible = v;
-  }
-
-  /** Focus: multiply a layer's opacity (1 = as drawn). */
-  setDim(id: string, factor: number) {
-    this.dim.set(id, factor);
-    const e = this.entries.get(id);
-    if (e) this.applyOpacity(id, e);
   }
 
   /** Instanced discs at (x, y), radius r[i] metres (or `r0`). */
@@ -160,9 +154,16 @@ export class LensLayers {
       pos.push(x, y, z, hx, hy, z);
       for (const s of [2.6, -2.6]) pos.push(hx, hy, z, hx + 0.35 * len * Math.cos(t + s), hy + 0.35 * len * Math.sin(t + s), z);
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    this.put(id, new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: this.palette[colour] as string, transparent: alpha < 1, opacity: alpha })), colour);
+    this.put(id, this.thick(pos, this.palette[colour] as string, alpha, 2.5), colour);
+  }
+
+  /** Lines of some pixels' width, whatever the zoom (WebGL's own are always one pixel wide). */
+  private thick(pos: number[], colour: string, alpha: number, width: number) {
+    const g = new LineSegmentsGeometry();
+    g.setPositions(pos);
+    const l = new LineSegments2(g, new LineMaterial({ color: colour, linewidth: width, transparent: alpha < 1, opacity: alpha, depthWrite: false }));
+    l.frustumCulled = false;
+    return l;
   }
 
   /**
@@ -202,10 +203,16 @@ export class LensLayers {
 
   /**
    * Line segments: `pos` = x0, y0, x1, y1, ... ; one shade per segment
-   * (0..1 mixes the layer colour toward the background), or all full.
+   * (0..1 mixes the layer colour toward the background), or all full. `width` in pixels: what matters most is thicker.
    */
-  segments(id: string, pos: ArrayLike<number>, colour: keyof Palette, alpha: number, shade?: ArrayLike<number>) {
+  segments(id: string, pos: ArrayLike<number>, colour: keyof Palette, alpha: number, shade?: ArrayLike<number>, width = 1) {
     const n = Math.floor(pos.length / 4);
+    if (width > 1) {
+      const p: number[] = [];
+      for (let i = 0; i < n; i += 1) { const [x0, y0, x1, y1] = [pos[4 * i], pos[4 * i + 1], pos[4 * i + 2], pos[4 * i + 3]]; p.push(x0, y0, this.lift(x0, y0), x1, y1, this.lift(x1, y1)); }
+      this.put(id, this.thick(p, this.palette[colour] as string, alpha, width), colour);
+      return;
+    }
     const p = new Float32Array(n * 6);
     const c = new Float32Array(n * 6);
     const fg = new THREE.Color(this.palette[colour] as string);

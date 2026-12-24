@@ -45,7 +45,7 @@ function drawMap(c: DrawContext) {
     shownSnap = snap;
   } else { L.remove('built_map'); shownSnap = null; }
   const seg = trajectory(c);
-  if (seg.length) L.segments('slam_pose', seg, 'estimate', 0.9); else L.remove('slam_pose');
+  if (seg.length) L.segments('slam_pose', seg, 'estimate', 0.9, undefined, 2.5); else L.remove('slam_pose');
   const lm = c.session.families.latest('coco.map.slam.landmarks.v1', c.tick);
   if (lm) {
     const x = lm.columns.x as Num; const y = lm.columns.y as Num;
@@ -66,8 +66,8 @@ function drawMap(c: DrawContext) {
       if (a >= nx.length || b >= nx.length) continue;
       (kind[i] === 'loop' ? loop : seq).push(nx[a], ny[a], nx[b], ny[b]);
     }
-    L.segments('graph', seq, 'graphEdge', 0.8);
-    if (loop.length) L.segments('graph_loops', loop, 'graphLoop', 1); else L.remove('graph_loops');
+    L.segments('graph', seq, 'graphEdge', 0.8, undefined, 2);
+    if (loop.length) L.segments('graph_loops', loop, 'graphLoop', 1, undefined, 2.5); else L.remove('graph_loops');
     // the last closure: the graph before it was optimised, faint, until the next closure
     const last = c.session.families.before('coco.map.slam.nodes.v1', c.tick).filter((b) => b.scalars.stage === 'optimised').at(-1);
     const raw = last && c.session.families.at('coco.map.slam.nodes.v1', last.tick).find((b) => b.scalars.stage === 'raw');

@@ -40,7 +40,10 @@ mkdirSync(OUT, { recursive: true });
 const SETTINGS = '4.1.4.1.9';
 const EDIT = Buffer.from([0xbd, 0x01, 0x01]).toString('base64url');
 
-const mission = (id) => ({ kind: 'mission', id });
+// V9: what a mission or a guided tour told is in a chapter of Learn now (src/lesson/chapters.ts, toldIn)
+const TOLD = { 'find-a-path': ['astar-vs-dijkstra'], 'world-changes': ['replan-or-repair'], 'where-it-is': ['drift-and-kidnap'], 'build-a-map': ['chicken-and-egg'], 'avoid-things': ['what-controllers-optimise'], 'where-to-look': ['which-bay-first'], 'why-did-it-fail': ['read-a-recording'],
+  'story-44mm': ['why-paths-keep-distance', 'ros2'], 'story-astar': ['astar-vs-dijkstra', 'why'], 'story-dstar': ['replan-or-repair', 'why'], 'story-hairpin': ['what-controllers-optimise', 'watch'], 'story-run15': ['read-a-recording', 'why'] };
+const mission = (id) => ({ kind: 'part', lesson: TOLD[id][0], part: TOLD[id][1] ?? null });
 const v1 = (pressed) => ({ kind: 'v1', pressed });
 const FORMS = [
   ['', { kind: 'title' }],
@@ -50,7 +53,9 @@ const FORMS = [
   ['?view=search', mission('where-to-look')],
   ['?view=move', mission('avoid-things')],
   ['?view=plan&perf', mission('find-a-path')],
-  ['?view=live&setup=docker', { kind: 'live' }],
+  ['?view=live&setup=docker', { kind: 'live', id: 'live' }],
+  ['?view=live&robot=external', { kind: 'live', id: 'own-robot' }],
+  ['index.html?view=about', { kind: 'about' }],
   ['?view=exhibit', v1('view-exhibit')], // the README links here; v1 opens the exhibit once its catalog loads
   ['?view=localise&loc=exhibits', v1('view-localise')],
   ['?view=map&scene=map_loop', v1('view-map')],
@@ -80,7 +85,7 @@ FORMS.push(['?view=play', { kind:'play' }], ['?view=arena', { kind:'arena' }],
  ['?view=arena&world=v2&camera=follow', { kind:'arena' }],
  ['?view=arena&lens=localise&level=inspect&camera=topdown', { kind:'arena' }],
  ['?view=compare', { kind:'compare' }], ['?view=about', { kind:'about' }],
- ['?view=learn&mission=find-a-path', mission('find-a-path')],
+ ...Object.keys(TOLD).map((id) => [id.startsWith('story-') ? `?view=compare&tour=${id}` : `?view=learn&mission=${id}`, mission(id)]),
  ['?view=compare&tour=find-a-path', mission('find-a-path')]);
 // V9: four of the old puzzles are parts of Learn's chapters now
 const DRIVEN = { 'race-the-ghost': { kind:'driven', activity:'race' }, 'map-the-arena': { kind:'driven', activity:'map' } };
@@ -144,10 +149,10 @@ for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
       row.reproduced = await page.getByTestId('sent').textContent();
       if (/may have been changed/.test(row.reproduced)) throw new Error(row.reproduced);
     } else if (want.kind === 'part') {
-      await page.locator(`#${want.part}`).waitFor({ timeout:60000 });
+      await page.locator(want.part ? `#${want.part}` : '#question').waitFor({ timeout:60000 });
       const at = new URL(page.url());
-      if (at.searchParams.get('lesson') !== want.lesson || at.hash !== `#${want.part}`) throw new Error(`landed on ${page.url()}`);
-      await page.waitForFunction((part) => { const b = document.getElementById(part).getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }, want.part, { timeout:30000 });
+      if (at.searchParams.get('lesson') !== want.lesson || at.hash !== (want.part ? `#${want.part}` : '')) throw new Error(`landed on ${page.url()}`);
+      if (want.part) await page.waitForFunction((part) => { const b = document.getElementById(part).getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }, want.part, { timeout:30000 });
     } else if (want.kind === 'driven') {
       await page.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout:120000 });
       await page.locator(want.activity ? `[data-testid="v6-activity"][data-activity="${want.activity}"]` : '[data-testid="round"]').waitFor({ timeout:60000 });
@@ -156,14 +161,13 @@ for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
     } else if (want.kind === 'case-group') {
       await page.waitForSelector('[data-testid="casefile-group"]', { timeout:60000 });
     } else if (want.kind === 'case-detail') {
-      await page.waitForSelector('[data-testid="casefile-compare"]', { timeout:60000 });
+      await page.waitForSelector('[data-testid="same-in-model"]', { timeout:60000 });
+      await page.waitForFunction(() => document.querySelector('[data-testid="arena-mode"]')?.dataset.mode === 'recording', null, { timeout:60000 });
     } else if (want.kind === 'recording') {
       await page.waitForFunction(() => document.querySelector('[data-testid="arena-mode"]')?.dataset.mode === 'recording', null, { timeout:60000 });
     } else if (want.kind === 'run') {
-      await page.waitForFunction(() => document.querySelector('[data-testid="arena-mode"]')?.textContent?.includes('reproduced exactly'), null, { timeout:120000 });
+      await page.waitForFunction(() => document.querySelector('[data-testid="arena-mode"]')?.dataset.status === 'same', null, { timeout:120000 });
       row.reproduced = await page.getByTestId('arena-mode').textContent();
-    } else if (want.kind === 'mission') {
-      await page.waitForSelector(`[data-testid="mission"][data-mission="${want.id}"]`, { timeout: 30_000 });
     } else if (want.kind === 'replay') {
       await page.waitForFunction(() => document.querySelector('[data-testid="arena-mode"]')?.dataset.mode === 'recording', null, { timeout: 60_000 });
       await page.waitForFunction(() => !!window.__cocoArena?.session()?.shownTick, null, { timeout:120000 });
@@ -172,8 +176,8 @@ for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
       await page.waitForSelector('[data-testid="arena"]', { timeout: 60_000 });
       await page.waitForFunction(() => !!window.__cocoArena?.client?.world, null, { timeout:120000 });
     } else if (want.kind === 'live') {
-      await page.waitForSelector('[data-testid="mode-badge"]', { timeout: 30_000 });   // V3: the Live page has the site's top bar now
-      row.badge = await page.getByTestId('mode-badge').textContent();
+      await page.getByTestId(want.id).getByRole('heading', { level: 1 }).waitFor({ timeout: 30_000 });
+      if (await page.getByTestId('evidence-badge').count()) throw new Error('it says what it shows before anything is connected');
     } else {
       await page.waitForURL((u) => u.pathname.endsWith('/coco-labs/v1/'), { timeout: 30_000 });
       await page.waitForSelector(`[data-testid="${want.pressed}"][aria-pressed="true"]`, { timeout: 60_000 });

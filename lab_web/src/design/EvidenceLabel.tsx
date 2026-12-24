@@ -6,7 +6,7 @@
  * (Gautham, 2026-12-24). This is the only component that writes either.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import type { Evidence } from '../ui/ModeNav';
+import type { Evidence } from './evidence';
 
 export const EVIDENCE: Record<Evidence, { name: string; says: string }> = {
   MODEL: {
@@ -16,6 +16,7 @@ export const EVIDENCE: Record<Evidence, { name: string; says: string }> = {
   STACK: { name: 'Recorded ROS 2', says: 'This was recorded from COCO’s full ROS 2 software running in the Gazebo simulator. No physical COCO exists.' },
   LIVE: { name: 'Live ROS 2', says: 'COCO’s own ROS 2 software is running in the Gazebo simulator right now, and this page shows what it does. No physical COCO exists.' },
   REMOTE: { name: 'Live ROS 2', says: 'COCO’s own ROS 2 software is running in the Gazebo simulator on a server, and this page shows it over the internet. No physical COCO exists.' },
+  EXTERNAL: { name: 'Live ROS 2', says: 'This comes from your own robot or simulator, through Foxglove Bridge on your computer. COCO Lab shows it and stores nothing.' },
 };
 
 /** The data's own MODEL and STACK, in the words its table uses. */

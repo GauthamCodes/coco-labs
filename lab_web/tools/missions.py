@@ -13,7 +13,10 @@
 # limitations under the License.
 
 """
-Learn missions (M2.8): load them, check their evidence, write their JSON.
+Learn missions (M2.8): load them and check their evidence.
+
+V9: the chapters of Learn tell what the missions told, and nothing plays them any more. Their claims stay, each with its
+evidence: the course and the chapters cite them (``course.py``, ``lab_web/src/lesson/claims.ts``).
 
 A mission is DATA (``lab_web/missions/NN-<id>.yaml``): the seven beats --
 hook, predict, reveal, manipulate, explain, check against the Stack,
@@ -171,17 +174,6 @@ def evidence_problems(missions) -> List[str]:
                     resolve(ref, heads)
                 except MissionError as e:
                     bad.append(f'{m["id"]}/{c["id"]}: {e}')
-    with open(os.path.join(HERE, '..', 'tours', 'stories.json'), encoding='utf-8') as stream:
-        stories = json.load(stream)
-    for story in stories:
-        for claim in story['claims']:
-            if not claim.get('text') or not claim.get('evidence'):
-                bad.append(story['id'] + ': every story sentence needs evidence')
-            for ref in claim.get('evidence', []):
-                try:
-                    resolve(ref, heads)
-                except MissionError as error:
-                    bad.append(story['id'] + ': ' + str(error))
     return bad + casefile_link_problems(missions)
 
 
@@ -278,17 +270,6 @@ def coverage_markdown(missions) -> str:
             lines.append(f'| `{c["id"]}` | {text} | {carriers} | {labels} | {ev.replace("|", chr(92) + "|")} |')
         lines.append('')
     return '\n'.join(lines)
-
-
-def site_json(missions) -> Dict[str, object]:
-    """Return what the mission player reads (generated/missions.json)."""
-    heads = headings()
-    out = []
-    for m in missions:
-        mm = dict(m)
-        mm['claims'] = [dict(c, resolved=[resolve(r, heads) for r in c['evidence']]) for c in m['claims']]
-        out.append(mm)
-    return {'schema': 'lab_web.missions', 'version': '1.0', 'missions': out}
 
 
 if __name__ == '__main__':

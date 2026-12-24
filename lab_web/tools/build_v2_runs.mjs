@@ -100,13 +100,6 @@ try {
     writeFileSync(join(CASE_OUT, 'world.grid.bin'), toBinary(WorldGridSchema, navGrid));
     console.log(`casefiles: ${caseIndex.casefiles.length} copied, ${caseIndex.total_bytes} B, the map once`);
   }
-  // a Learn mission (M2.8) may link only to a run this index holds (build_catalog.py wrote missions.json)
-  const ids = new Set(index.map((x) => x.id));
-  const missions = JSON.parse(readFileSync(join(GEN, 'missions.json'), 'utf-8')).missions;
-  for (const m of missions) for (const b of m.beats) {
-    if (b.arena?.replay && !ids.has(b.arena.replay)) throw new Error(`mission ${m.id} beat ${b.beat}: no recorded run "${b.arena.replay}"`);
-  }
-  console.log(`missions: ${missions.length}, every replay link names a run here`);
 } finally {
   await server.close();
 }

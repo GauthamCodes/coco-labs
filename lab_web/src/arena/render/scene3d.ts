@@ -22,9 +22,7 @@ import { newGltfLoader } from '../../game/render/gltf_loader';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { TIER_SETTINGS, type Tier } from './quality';
-import { TOKENS } from '../../ui/tokens';
-import { activeTheme } from '../../ui/theme';
-import type { Theme } from '../../ui/tokens';
+import { HALL } from './palette';
 
 /**
  * M4.4: the 3D world draws on its own layer, in a first pass with tone mapping, the sun's shadow and
@@ -120,10 +118,9 @@ export class Scene3D {
     this.camera.up.set(0, 0, 1);
     this.root.visible = false;
     scene.add(this.root);
-    const lighting = TOKENS.warehouse[activeTheme()];
-    this.hemi = new THREE.HemisphereLight(lighting.sky, lighting.ground, lighting.ambient);
+    this.hemi = new THREE.HemisphereLight(HALL.sky, HALL.ground, HALL.ambient);
     this.hemi.position.set(0, 0, 1);
-    this.sun = new THREE.DirectionalLight(lighting.workLight, lighting.key);
+    this.sun = new THREE.DirectionalLight(HALL.light, HALL.key);
     this.sun.position.set(-4, -6, 10);
     // the sun's shadow follows the robot: a small square around it, so the map stays cheap
     const sc = this.sun.shadow.camera;
@@ -135,20 +132,6 @@ export class Scene3D {
     this.sun.shadow.normalBias = 0.02;
     this.root.add(this.hemi, this.sun, this.sun.target, this.robotHolder);
     onWorldLayer(this.root);
-  }
-
-  /** Display-only palette change; keeps the running session and geometry. */
-  setTheme(theme: Theme) {
-    const finish = TOKENS.warehouse[theme];
-    this.hemi.color.set(finish.sky); this.hemi.groundColor.set(finish.ground); this.hemi.intensity = finish.ambient;
-    this.sun.color.set(finish.workLight); this.sun.intensity = finish.key;
-    this.warehouse?.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-        (material as THREE.MeshStandardMaterial).color.set(material.name === 'ground' ? finish.floor : finish.structure);
-      }
-    });
   }
 
   /**
@@ -197,8 +180,7 @@ export class Scene3D {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const tuned = materials.map((original) => {
         const material = (original as THREE.MeshStandardMaterial).clone();
-        const finish = TOKENS.warehouse[activeTheme()];
-        material.color.set(original.name === 'ground' ? finish.floor : finish.structure);
+        material.color.set(original.name === 'ground' ? HALL.floor : HALL.walls);
         material.roughness = .92; material.metalness = .02;
         return material;
       });
@@ -235,7 +217,7 @@ if (uCut > 0.5) {
       });
     }
     for(const mesh of this.wallMeshes) {
-      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,25),new THREE.LineBasicMaterial({color:TOKENS.warehouse[activeTheme()].structure,transparent:true,opacity:.5}));
+      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,25),new THREE.LineBasicMaterial({ color: HALL.walls, transparent: true, opacity: .5 }));
       mesh.add(edges);
     }
     onWorldLayer(this.root);
@@ -348,23 +330,6 @@ if (uCut > 0.5) {
       m.position.set(x, y, (c === carried ? this.z + 0.06 : z) + height / 2);
     }
   }
-
-  /** M4.8: the race's ghost: a translucent body at `pose` (null hides it); z is the surface under it. */
-  setGhost(pose: [number, number, number] | null, z = 0) {
-    if (!this.ghostBody) {
-      this.ghostBody = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.14),
-        new THREE.MeshStandardMaterial({ color: 0x5aa0e6, transparent: true, opacity: 0.35, depthWrite: false }));
-      this.ghostBody.layers.set(WORLD_LAYER);
-      this.root.add(this.ghostBody);
-    }
-    this.ghostBody.visible = !!pose;
-    if (pose) {
-      this.ghostBody.position.set(pose[0], pose[1], z + 0.0135 + 0.07);
-      this.ghostBody.rotation.set(0, 0, pose[2]);
-    }
-  }
-
-  private ghostBody: THREE.Mesh | null = null;
 
   /** The wheels' speeds (rad/s); the wheels turn at them in the render loop (presentation only). */
   setWheelSpeeds(w: [number, number]) {

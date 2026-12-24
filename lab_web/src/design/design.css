@@ -18,6 +18,7 @@
 :root[data-design='v9'] {
   /* reading pages */
   --page: #E9EDEF; --ink: #14191D; --quiet: #4A555D; --rule: #C3CBD0;
+  --faint: #98A4AB; --inset: #DDE3E6;   /* a thin mark that is not read, such as the line under a quiet link; and a block of code */
   /* live surfaces: a simulator, a viewer, a recording */
   --live: #12171B; --live-ink: #EEF2F4; --live-quiet: #A9B4BB; --live-rule: #39444C; --live-edge: #74818A;
   /* COCO's orange carries dark text (5.8:1); it is never text on the pale page (2.6:1) */
@@ -80,6 +81,18 @@
 .cl-field { display: grid; gap: 6px; font-weight: 500; }
 .cl-field :is(input, select) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--panel); color: var(--ink); font: 400 var(--t16)/1.2 var(--sans); }
 .cl-field input[type='file'] { padding: 9px 12px; }
+/* the one slider: a line, the part done, and a square handle big enough for a thumb. Whoever uses it says how far it is (--done) */
+:root[data-design='v9'] { --on: var(--ink); --off: var(--faint); }
+:root[data-design='v9'] .cl-live { --on: var(--live-ink); --off: var(--live-edge); }
+:root[data-design='v9'] input[type='range'] { -webkit-appearance: none; appearance: none; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--on) var(--done, 0%), var(--off) var(--done, 0%)); }
+input[type='range']::-moz-range-track { height: 4px; background: var(--off); }
+input[type='range']::-moz-range-progress { height: 4px; background: var(--on); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 28px; margin-top: -12px; border: 0; border-radius: var(--corner); background: var(--on); }
+input[type='range']::-moz-range-thumb { width: 16px; height: 28px; border: 0; border-radius: var(--corner); background: var(--on); }
+.cl-field textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--panel); color: var(--ink); font: 400 var(--t16)/1.5 var(--sans); resize: vertical; }
+.cl-check { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--rule); font-size: var(--t18); cursor: pointer; }
+.cl-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 /* a link that starts something: plain words, underlined, with room for a thumb */
 .cl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t18); font-weight: 500; }
 
@@ -109,6 +122,18 @@
 .cl-says p { margin: 0; }
 .cl-says p + p { margin-top: 10px; }
 .cl-says a { display: inline-block; margin-top: 10px; }
+
+/* -- a dialog: settings, a report ----------------------------------------------------------------------------------- */
+.cl-dialog { box-sizing: border-box; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--quiet); background: var(--page); color: var(--ink); overscroll-behavior: contain; }
+.cl-dialog::backdrop { background: rgb(20 25 29 / .45); }
+.cl-dialog > div { padding: 20px 24px 28px; }
+.cl-dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.cl-dialog p { margin: 16px 0 0; }
+.cl-dialog .cl-field { margin: 12px 0; }
+.cl-keys { margin: 0 0 8px; padding: 0; list-style: none; }
+.cl-keys li { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; align-items: center; gap: 4px 16px; min-height: 48px; border-bottom: 1px solid var(--rule); }
+.cl-keys button { justify-self: end; }
+.cl-keys kbd { font: 500 var(--t14)/1.3 var(--mono); text-align: right; }
 
 /* -- the footer -------------------------------------------------------------------------------------------------- */
 /* "New version ready": the reader decides when */

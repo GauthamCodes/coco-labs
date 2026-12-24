@@ -15,6 +15,7 @@ import { between, Pair, ReplayBar, turning, useReplay } from './Replay';
 import { Scene, type Box, type Pose, type Sight, type View, type XY } from './Scene';
 import { Trouble } from './Trouble';
 import { useMoment } from './useMoment';
+import { setupOf } from './setup';
 
 const LESSON = 'stop-wins';
 /** The course's exercise, and how many tenths of a second an answer may be from the moment. */
@@ -56,7 +57,7 @@ const RULES: Record<Rule, string> = { nobody: 'Nobody gives way', forklift: 'Onl
 
 function Watch() {
   const { end } = useChapter(), [near, seen] = useSeen<HTMLDivElement>('500px 0px'), [data, again] = useLoaded(load, seen);
-  const [left, setLeft] = useState<'nobody' | 'forklift'>('nobody'), [place, setPlace] = useState<Place>('head on');
+  const [asked] = useState(() => setupOf('dynamic')), [left, setLeft] = useState<'nobody' | 'forklift'>(asked?.left ?? 'nobody'), [place, setPlace] = useState<Place>(asked?.place ?? 'head on');
   const run = (rule: Rule) => data?.runs.find((r) => r.scene === place && r.rule === rule), pair = [run(left), run('both')];
   const play = useReplay(data ? Math.max(...pair.map((r) => r!.n)) - 1 : 0, place === 'head on' ? 13 : 8, { what: left + place, onEnd: end });
   const side = (rule: Rule) => {

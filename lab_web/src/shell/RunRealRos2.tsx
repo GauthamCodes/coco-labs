@@ -11,7 +11,6 @@ import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../l
 import { READY_IN } from '../live/codespace_times';
 import { DOCKER_COMMAND } from '../live/container';
 import { REPO_BLOB_URL } from '../../site.config';
-import '../workbench/pages.css';
 import '../workbench/tools.css';
 import './ros2.css';
 
@@ -35,13 +34,13 @@ function Step({ title, picture, children }: { title: string; picture: ReactNode;
 function Docker() {
   const [said, setSaid] = useState('');
   return <>
-    <pre className="r2-code" tabIndex={0}>{DOCKER_COMMAND}</pre>
+    <pre className="tl-code" tabIndex={0}>{DOCKER_COMMAND}</pre>
     <p className="rs-buttons">
       <button type="button" className="cl-btn cl-btn--line" onClick={() => {
         (navigator.clipboard?.writeText(DOCKER_COMMAND) ?? Promise.reject(new Error())).then(() => setSaid('Copied.'), () => setSaid('Your browser did not allow it. Select the command and copy it.'));
       }}>Copy the command</button>
       <a className="cl-link" href={`${BASE}?view=play&game=free&world=depot&live=1`}>Open the Drive page</a>
-      <a className="cl-link" data-testid="v7-guide-docker-check" href={`${BASE}?view=live&setup=docker`}>Check it step by step</a>
+      <a className="cl-link" data-testid="v7-guide-docker-check" href={`${BASE}?view=live&setup=docker`}>Watch it from inside: its map, its plan, its camera</a>
       <span role="status">{said}</span>
     </p>
   </>;
@@ -118,7 +117,7 @@ export function RunRealRos2Page() {
     <section className="rs-group" aria-labelledby="r2-robot">
       <h2 id="r2-robot">With your own robot</h2>
       <div>
-        <p className="r2-p">Does your robot already use ROS&nbsp;2? Then this site can show you what it sends, through Foxglove Bridge. It only watches. It cannot move your robot.</p>
+        <p className="r2-p">Does your robot already use ROS&nbsp;2? Then this site can show you what it sends, through Foxglove Bridge. It only listens, until you allow it to drive.</p>
         <p><a className="cl-link" data-testid="v7-guide-own-robot" href={`${BASE}?view=live&robot=external`}>Connect my robot</a></p>
       </div>
     </section>

@@ -69,9 +69,12 @@ export async function compareModel(grid: OccupancyGridIn, start: Planar, goal: G
   }
 }
 
+/** One drive, from the robot's own odometry: how far, and how long from the moment it set off until it stood. */
 export class OdomLeg {
-  private origin: number | null = null;
-  private end = 0;
+  private began: number | null = null;
+  private ended = 0;
+  private stood: Planar | null = null;   // where it last was still, or passed
+  private end = -Infinity;
   private frame = '';
   private distance = 0;
   private last: Planar | null = null;
@@ -80,16 +83,20 @@ export class OdomLeg {
   sample(odom: Odometry) {
     const { sec, nanosec } = odom.header.stamp;
     const time = sec + nanosec / 1e9;
-    if (this.origin === null) { this.origin = time; this.frame = odom.header.frame_id; }
+    if (!this.last) this.frame = odom.header.frame_id;
     if (this.frame !== odom.header.frame_id || time < this.end) { this.invalid = true; return; }
     if (this.last && time === this.end) return;
     const current = fromPose(odom.pose.pose);
     if (this.last) this.distance += Math.hypot(current[0] - this.last[0], current[1] - this.last[1]);
+    this.stood ??= current;
+    if (Math.hypot(current[0] - this.stood[0], current[1] - this.stood[1]) > 0.005 || Math.abs(Math.atan2(Math.sin(current[2] - this.stood[2]), Math.cos(current[2] - this.stood[2]))) > 0.01) {
+      this.began ??= this.end; this.ended = time; this.stood = current;   // 5 mm or half a degree on: it moves
+    }
     this.last = current;
     this.end = time;
   }
 
   values() {
-    return this.origin === null || this.invalid ? null : { metres: this.distance, seconds: this.end - this.origin };
+    return !this.last || this.invalid ? null : { metres: this.distance, seconds: this.began === null ? 0 : this.ended - this.began };
   }
 }

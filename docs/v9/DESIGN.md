@@ -71,6 +71,17 @@ in 3D on the pale page, in its true colours).
 - On every plan **orange is where COCO goes, blue is what it knows**, and COCO, walls and words have the colour of the text.
 - Every number that was measured is an exported constant beside its text, and a test holds it to the recording.
 
+## A recording, a comparison, a live robot
+
+- What runs or was recorded lies in **one dark band** from edge to edge (`.tl-band.cl-live`). Beside the picture stands what to do or what was
+  measured, never on it. The rest of the page is read.
+- A recording says **who recorded it and where** in one sentence, and its result in plain words before any number.
+- A comparison keeps everything the same but one thing, and says which. The panes are drawn by one hand, at one scale.
+- **STOP** is there whenever something can be stopped: beside the picture with a keyboard, in a bar of its own at the bottom of the screen
+  on a touch screen (`.cl-stop-bar`). Nobody sees a STOP that would not work.
+- A page about a visitor's own robot sends nothing until they allow it, and says so.
+- Whoever only watches sees no controls, and how to get them.
+
 ## Pictures
 
 Only real ones: COCO from its own 3D file, the worlds as the simulator draws them, recorded scans, searches and plans,

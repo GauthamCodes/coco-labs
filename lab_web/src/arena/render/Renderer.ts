@@ -12,12 +12,13 @@
  *                             state and expansion order) and one shader:
  *                             closed set tinted, or the expansion heatmap
  *   frontier                  INSTANCED quads, one per frontier cell
- *   path                      a line
+ *   path                      a line four pixels wide
  *   LiDAR fan                 MERGED line segments, one buffer for all beams
- *   footprint                 the collision circle, dashed
- *   robot                     COCO's outline from the Gazebo chassis mesh,
- *                             with a heading mark
- *   truth                     ALWAYS an outline (dashed), never a fill
+ *   footprint                 the circle the planner keeps clear, dashed
+ *   believed                  where COCO believes it is: an outline, and only
+ *                             while that is not where it is
+ *   robot                     COCO where it is, solid, as on every plan of
+ *                             the site (design/brush.ts)
  *   goal, pick                markers
  *
  * World units are metres in the map frame. Grid cells follow coco_lab's
@@ -35,34 +36,38 @@ import type { Tick, World, FamilyMessage } from '../protocol';
 const ARM_JOINTS: [string, string][] = [['joint1', 'm_link1_Revolute-6'], ['joint2', 'm_link2_Revolute-7'],
   ['finger_left', 'm_link3_Revolute-8'], ['finger_right', 'm_link3_Revolute-9']];
 
-/**
- * Give a line new points. `geometry.setFromPoints` on a geometry that
- * already has positions only overwrites them in place (three r186): a
- * longer path was cut to the old length and a shorter one kept the old
- * tail, so every replanned path after the first was drawn wrong (found in
- * M2.4). A new geometry each time is always right.
- */
-export function setLinePoints(line: THREE.Line, pts: THREE.Vector3[]) {
-  line.geometry.dispose();
-  line.geometry = new THREE.BufferGeometry().setFromPoints(pts);
-}
-import { PALETTES, VIRIDIS, type Palette, type Theme } from './palette';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { ARM, COCO } from '../../design/brush';
+import { ORDER, type Palette } from './palette';
 import { CLOSED, FRONTIER, PATH, type PlanStore } from './planStore';
 import { Scene3D, WORLD_LAYER, type CameraMode, type Scene3DAssets } from './scene3d';
 import { DRAPE_LIFT, drapedPlane, surfaces, type Elevation, type Quad } from './drape';
 import { QualityController, TIER_SETTINGS, type QualityEvent, type Tier, type TierChoice } from './quality';
 
+/**
+ * Give a line new points: always a new geometry. (Writing them into the old one
+ * cut a longer path to the old length, and a shorter one kept the old tail, so
+ * every way after the first was drawn wrong. Found in M2.4.)
+ */
+export function setLinePoints(line: Line2, pts: readonly THREE.Vector3[]) {
+  line.geometry.dispose();
+  line.geometry = new LineGeometry();
+  if (pts.length > 1) line.geometry.setPositions(pts.flatMap((q) => [q.x, q.y, q.z]));
+}
+
 export interface LayerVisibility {
   occupancy: boolean; closed: boolean; heatmap: boolean; frontier: boolean; path: boolean;
-  lidar: boolean; robot: boolean; footprint: boolean; truth: boolean;
+  lidar: boolean; robot: boolean; footprint: boolean; /** where COCO believes it is */ believed: boolean;
 }
 
 export const DEFAULT_LAYERS: LayerVisibility = {
   occupancy: true, closed: true, heatmap: false, frontier: true, path: true,
-  lidar: true, robot: true, footprint: true, truth: true,
+  lidar: true, robot: true, footprint: true, believed: true,
 };
 
-const Z = { grid: 0, frontier: 0.01, path: 0.02, lidar: 0.03, footprint: 0.04, robot: 0.05, truth: 0.06, marker: 0.07 };
+const Z = { grid: 0, frontier: 0.01, path: 0.02, lidar: 0.03, footprint: 0.04, believed: 0.05, robot: 0.06, marker: 0.045 };
 
 const VERT = /* glsl */ `
 varying vec2 vUv;
@@ -74,37 +79,31 @@ uniform sampler2D uOcc;
 uniform sampler2D uState;
 uniform sampler2D uCost;
 uniform bool uShowCost;
-uniform vec3 uFree, uOccupied, uUnknown, uClosed, uPath;
-uniform vec3 uViridis[5];
+uniform vec3 uFree, uOccupied, uUnknown, uClosed;
+uniform vec3 uOrder[5];
 uniform float uClosedAlpha, uMaxOrder;
-uniform bool uShowOcc, uShowClosed, uHeat, uShowPath;
-uniform float uPlanDim, uWorldDim;
-uniform vec3 uBg;
+uniform bool uShowOcc, uShowClosed, uHeat;
 varying vec2 vUv;
-vec3 viridis(float t) {
+vec3 ramp(float t) {
   t = clamp(t, 0.0, 1.0) * 4.0;
   int i = int(floor(min(t, 3.999)));
   float f = t - float(i);
-  vec3 a = uViridis[0], b = uViridis[1];
-  if (i == 1) { a = uViridis[1]; b = uViridis[2]; }
-  else if (i == 2) { a = uViridis[2]; b = uViridis[3]; }
-  else if (i == 3) { a = uViridis[3]; b = uViridis[4]; }
+  vec3 a = uOrder[0], b = uOrder[1];
+  if (i == 1) { a = uOrder[1]; b = uOrder[2]; }
+  else if (i == 2) { a = uOrder[2]; b = uOrder[3]; }
+  else if (i == 3) { a = uOrder[3]; b = uOrder[4]; }
   return mix(a, b, f);
 }
 void main() {
   float occ = texture2D(uOcc, vUv).r * 255.0;
   vec3 c = uShowOcc ? (occ < 0.5 ? uFree : occ < 1.5 ? uOccupied : uUnknown) : uFree;
-  c = mix(uBg, c, uWorldDim);  // Focus (M2.2): the world, dimmed outside the lens
-  if (uShowCost) { float cost = texture2D(uCost, vUv).r * 255.0; if (cost > 0.5) c = viridis(cost / 254.0); }
-  vec3 base = c;
+  if (uShowCost) { float cost = texture2D(uCost, vUv).r * 255.0; if (cost > 0.5) c = ramp(cost / 254.0); }
   vec4 st = texture2D(uState, vUv) * 255.0;
   float s = st.r;
   float order = st.g * 65536.0 + st.b * 256.0 + st.a;
   bool expanded = s > 1.5;
-  if (uHeat && expanded) c = viridis(uMaxOrder > 0.0 ? order / uMaxOrder : 0.0);
-  else if (uShowClosed && s > 1.5 && s < 2.5) c = mix(c, uClosed, uClosedAlpha);
-  if (uShowPath && s > 2.5) c = mix(c, uPath, uHeat ? 0.0 : 0.25);
-  c = mix(base, c, uPlanDim);  // Focus: the Plan lens's layers, dimmed outside it
+  if (uHeat && expanded) c = ramp(uMaxOrder > 0.0 ? order / uMaxOrder : 0.0);
+  else if (uShowClosed && expanded) c = mix(c, uClosed, uClosedAlpha);
   gl_FragColor = vec4(c, 1.0);
   // Palette inputs are linear THREE.Color values. Emit sRGB like the CAD
   // materials, otherwise the dark free-cell decal becomes almost black.
@@ -129,7 +128,7 @@ export class ArenaRenderer {
   private stateData: Uint8Array | null = null;
   private gridMat: THREE.ShaderMaterial | null = null;
   private frontier: THREE.InstancedMesh | null = null;
-  private pathLine: THREE.Line | null = null;
+  private pathLine: Line2 | null = null;
   private lidar: THREE.LineSegments | null = null;
   private scanFill: THREE.Mesh | null = null;
   private scanHits: THREE.Points | null = null;
@@ -137,7 +136,7 @@ export class ArenaRenderer {
   setScanArea(enabled: boolean) { this.scanAsArea = enabled; this.setLayers({}); }
 
   private robot = new THREE.Group();
-  private truth: THREE.LineLoop | null = null;
+  private believed: THREE.LineSegments | null = null;
   private footprint: THREE.LineLoop | null = null;
   private goal: THREE.Mesh | null = null;
   private pickBox: THREE.LineLoop | null = null;
@@ -172,11 +171,11 @@ export class ArenaRenderer {
   /** Called after each frame is submitted (the measurement hook for "drawn"). */
   onAfterRender?: () => void;
 
-  constructor(readonly canvas: HTMLCanvasElement, theme: Theme) {
+  constructor(readonly canvas: HTMLCanvasElement, palette: Palette) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     if (!this.renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is required');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.palette = PALETTES[theme];
+    this.palette = palette;
     this.scene.background = col(this.palette.background);
     this.robot.position.z = Z.robot;
     this.scene.add(this.robot);
@@ -185,12 +184,13 @@ export class ArenaRenderer {
 
   // -- world ---------------------------------------------------------------
 
-  setTheme(theme: Theme) {
-    const p = this.palette = PALETTES[theme];
+  /** V9: a plan is dark, the stage in 3D is pale: the same marks, in colours that can be seen there. */
+  setPalette(p: Palette) {
+    this.palette = p;
     this.scene.background = col(p.background);
     const uniforms = this.gridMat?.uniforms;
     if (uniforms) {
-      for (const [name, value] of Object.entries({ uFree:p.free, uOccupied:p.occupied, uUnknown:p.unknown, uClosed:p.closed, uPath:p.path, uBg:p.background })) uniforms[name].value.set(value);
+      for (const [name, value] of Object.entries({ uFree:p.free, uOccupied:p.occupied, uUnknown:p.unknown, uClosed:p.closed })) uniforms[name].value.set(value);
       uniforms.uClosedAlpha.value = p.closedAlpha;
     }
     const colour = (object: THREE.Object3D | null | undefined, value: string) => {
@@ -198,14 +198,12 @@ export class ArenaRenderer {
       material?.color?.set(value);
     };
     colour(this.frontier,p.frontier); colour(this.pathLine,p.path); colour(this.lidar,p.lidar); colour(this.scanFill,p.lidar); colour(this.scanHits,p.lidar);
-    colour(this.truth,p.truth); colour(this.footprint,p.footprint); colour(this.goal,p.goal); colour(this.pickBox,p.pick);
-    colour(this.robot.children[0],p.robot); colour(this.robot.children[1],p.heading);
-    colour(this.flag,p.goal); colour(this.ghost,p.truth);
+    colour(this.believed,p.believed); colour(this.footprint,p.footprint); colour(this.goal,p.goal); colour(this.pickBox,p.pick);
+    colour(this.robot.children[0],p.robot);
     if (this.lidar) (this.lidar.material as THREE.LineBasicMaterial).opacity = p.lidarAlpha;
-    this.three?.setTheme(theme);
   }
 
-  setWorld(world: World, occupancy: Uint8Array, robotOutline: [number, number][]) {
+  setWorld(world: World, occupancy: Uint8Array) {
     this.world = world;
     const { width: W, height: H, resolution: r, origin } = world;
     // texture rows go bottom-up; LabMap rows go top-down
@@ -225,10 +223,9 @@ export class ArenaRenderer {
       uniforms: {
         uOcc: { value: this.occTex }, uState: { value: this.stateTex }, uCost: { value: this.costTex }, uShowCost: { value: false },
         uFree: { value: col(p.free) }, uOccupied: { value: col(p.occupied) }, uUnknown: { value: col(p.unknown) },
-        uClosed: { value: col(p.closed) }, uPath: { value: col(p.path) },
-        uViridis: { value: VIRIDIS.map(col) }, uClosedAlpha: { value: p.closedAlpha }, uMaxOrder: { value: 1 },
-        uShowOcc: { value: true }, uShowClosed: { value: true }, uHeat: { value: false }, uShowPath: { value: true },
-        uPlanDim: { value: 1 }, uWorldDim: { value: 1 }, uBg: { value: col(p.background) },
+        uClosed: { value: col(p.closed) },
+        uOrder: { value: ORDER.map(col) }, uClosedAlpha: { value: p.closedAlpha }, uMaxOrder: { value: 1 },
+        uShowOcc: { value: true }, uShowClosed: { value: true }, uHeat: { value: false },
       },
     });
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(W * r, H * r), this.gridMat);
@@ -239,7 +236,9 @@ export class ArenaRenderer {
     // frontier: instanced squares, capacity grows
     this.frontier = this.makeFrontier(4096, r);
 
-    this.pathLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: p.path, linewidth: 2 }));
+    this.pathLine = new Line2(new LineGeometry(), new LineMaterial({ color: p.path, linewidth: 4 }));
+    this.pathLine.frustumCulled = false;
+    this.pathLine.visible = false;
     this.pathLine.position.z = Z.path;
     this.scene.add(this.pathLine);
 
@@ -258,18 +257,17 @@ export class ArenaRenderer {
     this.scene.add(this.scanFill,this.scanHits);
     this.setLayers({});
 
-    // the robot, from the chassis mesh outline (base_link frame)
-    const shape = new THREE.Shape(robotOutline.map(([x, y]) => new THREE.Vector2(x, y)));
-    this.robot.add(new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: p.robot })));
-    const nose = new THREE.Shape([new THREE.Vector2(0.11, 0), new THREE.Vector2(0.03, 0.05), new THREE.Vector2(0.03, -0.05)]);
-    const noseMesh = new THREE.Mesh(new THREE.ShapeGeometry(nose), new THREE.MeshBasicMaterial({ color: p.heading }));
-    noseMesh.position.z = 0.001;
-    this.robot.add(noseMesh);
+    // COCO from above, as on every plan of the site: its body, its wheels, and its arm ahead
+    const parts = [...COCO, ...ARM], corners = ([x, y, l, w]: readonly number[]) => [[x, y], [x + l, y], [x + l, y + w], [x, y + w]].map(([a, b]) => new THREE.Vector2(a, b));
+    this.robot.add(new THREE.Mesh(new THREE.ShapeGeometry(parts.map((q) => new THREE.Shape(corners(q)))), new THREE.MeshBasicMaterial({ color: p.robot })));
+    // where it believes it is: the same, as an outline
+    const edges = parts.flatMap((q) => { const c = corners(q); return c.flatMap((a, i) => [a, c[(i + 1) % 4]]); }).map((v) => new THREE.Vector3(v.x, v.y, 0));
+    this.believed = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), new THREE.LineBasicMaterial({ color: p.believed }));
+    this.believed.position.z = Z.believed;
+    this.scene.add(this.believed);
 
     this.footprint = this.dashedLoop(this.circle(world.radius, 48), p.footprint, 0.04);
     this.footprint.position.z = Z.footprint;
-    this.truth = this.dashedLoop(robotOutline.map(([x, y]) => new THREE.Vector3(x, y, 0)), p.truth, 0.03);
-    this.truth.position.z = Z.truth;
 
     this.goal = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.18, 32), new THREE.MeshBasicMaterial({ color: p.goal }));
     this.goal.position.z = Z.marker;
@@ -313,17 +311,19 @@ export class ArenaRenderer {
 
   // -- state from the model -------------------------------------------------
 
-  /** COCO's pose (map frame): the robot, its footprint and the truth outline. */
+  /** What COCO believes and the truth are not the same place. */
+  private apart = false;
+  /** Where COCO believes it is (map frame) and where it is. */
   setPose(pose: [number, number, number], truth: [number, number, number] = pose, tilt?: [number, number, number],
     truthTilt?: [number, number, number]) {
-    this.lastPose = pose;
-    this.lastTilt = tilt;
-    // M4.7: a recording with 3D ground truth puts the 3D body where Gazebo had it (pose and tilt as recorded);
-    // the belief stays the solid footprint mark. Without it the body is the belief, on the floor (planar).
-    if (truthTilt) this.three?.setPose(truth, truthTilt);
-    else this.three?.setPose(pose, tilt);
-    this.robot.position.set(pose[0], pose[1], Z.robot);
-    this.robot.rotation.z = pose[2];
+    this.lastPose = truth;
+    this.lastTilt = truthTilt ?? tilt;
+    // V9: COCO stands where it really is; where it believes it is, is an outline, and only when the two differ. Its height
+    // and tilt are the recording's own (M4.7); a planar recording has none, and none is made up.
+    this.three?.setPose(truth, this.lastTilt);
+    this.robot.position.set(truth[0], truth[1], Z.robot);
+    this.robot.rotation.z = truth[2];
+    this.apart = Math.hypot(pose[0] - truth[0], pose[1] - truth[1]) > 0.04 || Math.abs(Math.atan2(Math.sin(pose[2] - truth[2]), Math.cos(pose[2] - truth[2]))) > 0.09;
     // M4.3: in 3D the marks that belong to the robot stand on its surface (a platform's top, not
     // the floor beneath it); top-down keeps the layer order. The scan is horizontal, as the model's is.
     // a recording's marks stand at the recorded truth's height (where the robot was), so they stay visible on a
@@ -333,9 +333,10 @@ export class ArenaRenderer {
     // M4.6: in 3D the scan is drawn where the model casts it, at the sensor's height over the surface
     const scanZ=this.is3D ? lift + (this.world?.beam_height ?? Z.lidar) : Z.lidar;
     for(const scan of [this.lidar,this.scanFill,this.scanHits])if(scan)scan.position.z=scanZ;
-    if (this.truth) {
-      this.truth.position.set(truth[0], truth[1], Z.truth + lift);
-      this.truth.rotation.z = truth[2];
+    if (this.believed) {
+      this.believed.position.set(pose[0], pose[1], Z.believed + lift);
+      this.believed.rotation.z = pose[2];
+      this.believed.visible = this.layers.believed && this.apart;
     }
   }
 
@@ -389,9 +390,17 @@ export class ArenaRenderer {
       this.stateData.fill(0);
       this.stateTex.needsUpdate = true;
       if (this.frontier) this.frontier.count = 0;
-      if (this.pathLine) setLinePoints(this.pathLine, []);
+      this.setPath([]);
     }
   }
+
+  private setPath(pts: THREE.Vector3[]) {
+    if (!this.pathLine) return;
+    setLinePoints(this.pathLine, pts);
+    this.hasPath = pts.length > 1;
+    this.pathLine.visible = this.hasPath && this.layers.path;
+  }
+  private hasPath = false;
 
   private syncPlan() {
     const st = this.store;
@@ -431,7 +440,7 @@ export class ArenaRenderer {
       const px = origin[0] + ((i % W) + 0.5) * r, py = origin[1] + (H - 1 - Math.floor(i / W) + 0.5) * r;
       return new THREE.Vector3(px, py, this.liftAt(px, py));
     });
-    if (this.pathLine) setLinePoints(this.pathLine, pts);
+    this.setPath(pts);
     st.dirty = false;
   }
 
@@ -470,36 +479,17 @@ export class ArenaRenderer {
     const L = this.layers;
     if (this.gridMat) {
       const u = this.gridMat.uniforms;
-      u.uShowOcc.value = L.occupancy; u.uShowClosed.value = L.closed; u.uHeat.value = L.heatmap; u.uShowPath.value = L.path;
+      u.uShowOcc.value = L.occupancy; u.uShowClosed.value = L.closed; u.uHeat.value = L.heatmap;
     }
     if (this.frontier) this.frontier.visible = L.frontier;
-    if (this.pathLine) this.pathLine.visible = L.path;
+    if (this.pathLine) this.pathLine.visible = L.path && this.hasPath;
     if (this.lidar) this.lidar.visible = L.lidar && !this.scanAsArea;
     if (this.scanFill) this.scanFill.visible = L.lidar && this.scanAsArea;
     if (this.scanHits) this.scanHits.visible = L.lidar && this.scanAsArea;
     this.robot.visible = L.robot && !this.is3D;
     if (this.three) this.three.robotHolder.visible = L.robot && this.cameraMode !== 'robot_eye';
     if (this.footprint) this.footprint.visible = L.footprint;
-    if (this.truth) this.truth.visible = L.truth;
-  }
-
-  /**
-   * Focus (M2.2): dim the Plan lens's layers (closed set, heatmap, path,
-   * frontier) and the world (occupancy, LiDAR, footprint) by these factors
-   * (1 = as drawn). The robot and the truth outline are never dimmed.
-   */
-  setFocusDim(plan: number, world: number) {
-    if (this.gridMat) { this.gridMat.uniforms.uPlanDim.value = plan; this.gridMat.uniforms.uWorldDim.value = 0.35 + 0.65 * world; }
-    const fade = (o: THREE.Object3D | null, f: number, base: number) => {
-      const m = (o as THREE.Mesh | null)?.material as THREE.Material | undefined;
-      if (!m) return;
-      m.transparent = true;
-      m.opacity = base * f;
-    };
-    fade(this.frontier, plan, 1);
-    fade(this.pathLine, plan, 1);
-    fade(this.lidar, world, this.palette.lidarAlpha);
-    fade(this.footprint, world, 1);
+    if (this.believed) this.believed.visible = L.believed && this.apart;
   }
 
   // -- camera and input -----------------------------------------------------
@@ -611,6 +601,7 @@ export class ArenaRenderer {
       this.applyTier('low');
     }
     this.three?.setVisible(on);
+    this.sizeMarks();
     if (on !== was) {
       this.redrape();
       this.setPlan(this.store);           // the frontier and the path redrawn at the new height
@@ -623,33 +614,6 @@ export class ArenaRenderer {
     this.robot.visible = this.layers.robot && !on;
     if (this.three) this.three.robotHolder.visible = this.layers.robot && mode !== 'robot_eye';
   }
-
-  /**
-   * M4.8: the race: the flag (x, y, finish radius) as a ring on the surface, and the ghost (the level's
-   * committed track, coco_lab.race) as a dashed outline and, in 3D, a translucent body. Nulls hide them.
-   */
-  setRace(flag: [number, number, number] | null, ghost: [number, number, number] | null) {
-    if (!this.world) return;
-    if (!this.flag) {
-      this.flag = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 48), new THREE.MeshBasicMaterial({ color: this.palette.goal, transparent: true, opacity: 0.85 }));
-      this.ghost = this.dashedLoop(this.circle(this.world.radius, 48), this.palette.truth, 0.03);
-      this.scene.add(this.flag, this.ghost);
-    }
-    this.flag.visible = !!flag;
-    if (flag) {
-      this.flag.scale.set(flag[2], flag[2], 1);
-      this.flag.position.set(flag[0], flag[1], Z.marker + this.liftAt(flag[0], flag[1]));
-    }
-    this.ghost!.visible = !!ghost;
-    if (ghost) {
-      this.ghost!.position.set(ghost[0], ghost[1], Z.truth + this.liftAt(ghost[0], ghost[1]));
-      this.ghost!.rotation.z = ghost[2];
-    }
-    this.three?.setGhost(ghost, ghost ? this.liftAt(ghost[0], ghost[1]) : 0);
-  }
-
-  private flag: THREE.Mesh | null = null;
-  private ghost: THREE.LineLoop | null = null;
 
   /** M4.4: a person's tier choice in settings ('auto' measures). */
   setTier(choice: TierChoice) {
@@ -709,11 +673,18 @@ export class ArenaRenderer {
     this.applyView();
   }
 
+  /** From above COCO would be a few pixels long. It, what it believes and its goal are drawn larger than they are, so that they can be seen. */
+  private sizeMarks() {
+    const k = (metres: number, pixels: number) => (this.is3D ? 1 : Math.max(1, pixels / (metres * this.view.scale)));
+    this.robot.scale.setScalar(k(0.35, 24)); this.believed?.scale.setScalar(k(0.35, 24)); this.goal?.scale.setScalar(k(0.36, 16));
+  }
+
   private applyView() {
     const w = this.canvas.clientWidth || 1;
     const h = this.canvas.clientHeight || 1;
     const hw = w / 2 / this.view.scale;
     const hh = h / 2 / this.view.scale;
+    this.sizeMarks();
     Object.assign(this.camera, { left: this.view.cx - hw, right: this.view.cx + hw, top: this.view.cy + hh, bottom: this.view.cy - hh });
     this.camera.updateProjectionMatrix();
   }

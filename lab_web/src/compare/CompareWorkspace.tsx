@@ -1,280 +1,188 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+/**
+ * V9: Compare (?view=compare): the same floor, start and goal for two to four methods, side by side, on one timeline.
+ * `&world=`, `&goal=x,y`, and `#xexp=…&xrun=i` for a run of an experiment (its row in the results leads here).
+ */
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CompareSide } from '../arena/protocol';
+import { alongTabs, tab } from '../design/tabs';
+import { Swatch, type Shape } from '../design/Swatch';
 import { fidelityText } from '../workbench/Fidelity';
-import { useEffect, useRef, useState } from 'react';
-import { ArenaClient } from '../arena/client';
-import { PlanStore } from '../arena/render/planStore';
-import { type CompareInflation, type CompareResult, type World, type LoopFrame } from '../arena/protocol';
-import { WorldStage, type ComparisonData } from '../ui/reference/WorldStage';
-import type { CostmapData, CostLayer } from '../ui/reference/comparisonPixels';
-import { ModeNav } from '../ui/ModeNav';
-import { StageBoundary, WebGLHelp } from '../ui/StageBoundary';
-import '../ui/reference/reference.css';
-import './compare.css';
-import '../game/fonts.css';
-import '../game/skin.css';
-import { Tours, type TourPreset } from './Tours';
-import { asCompareSide, C_FAMILY, experimentFromCompare, fragmentSpec, lockstep, runsLike, scenarioSpec, WORLD_NAME, WORLD_PARAM, worldIdOf, type Source } from './experiment_mode';
-import { META, type ExperimentSpec } from '../workbench/spec';
 import { experimentLink } from '../workbench/links';
-import type { RunRecord } from '../workbench/pool';
-import type { ReplayFrame } from '../arena/protocol';
+import { META } from '../workbench/spec';
+import { experimentFromCompare, WORLD_NAME, type CompareFamily, type Source } from './experiment_mode';
+import { closeUp, floorPixels, PlanPane, wholeFloor, type CostLayer, type Shown, type View } from './pane';
+import { KEYS, METHODS, useCompare, type CompareModel } from './useCompare';
+import '../workbench/tools.css';
+import '../design/replay.css';
+import './compare.css';
+
 const BASE = import.meta.env.BASE_URL;
-const LABELS: Record<string, string> = { bfs: 'BFS', dijkstra: 'Dijkstra', astar: 'A*', greedy: 'Greedy best-first', weighted_astar: 'Weighted A*', dstar_lite: 'D* Lite' };
-const FAMILY_NAMES = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar'], control: ['dwa', 'rpp', 'mppi', 'dwa'], localise: ['mcl', 'mcl_augmented', 'ekf', 'mcl'] };
-type Family = keyof typeof FAMILY_NAMES;
-Object.assign(LABELS, { dwa: 'DWA-style sampler', rpp: 'Pure pursuit', mppi: 'MPPI', mcl: 'MCL · no injection', mcl_augmented: 'MCL · injection', ekf: 'EKF' });
-const KEYS = ['A', 'B', 'C', 'D'] as const;
-/** G1.6: `?world=depot` compares on the COCO Depot (World Spec v3); R1.7: every shipped world (v1, v2, depot, depot_colours); `&goal=x,y` (map frame) sets the goal. */
-const urlWorld = () => WORLD_PARAM[new URLSearchParams(location.search).get('world') ?? ''] ?? undefined;
-/** R1.7: a run opened from the Workbench table: its spec in the fragment, its index and failing tick in the query. */
-const urlRun = (): { spec: ExperimentSpec; index: number; tick: number | null } | null => {
-  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
-  const x = h.get('xexp'), i = Number(q.get('xrun')), t = q.get('t');
-  if (!x || !Number.isInteger(i) || i < 0) return null;
-  try { return { spec: fragmentSpec(x), index: i, tick: t !== null && Number.isInteger(Number(t)) ? Number(t) : null }; } catch { return null; }
+const FAMILY: Record<CompareFamily, string> = { global: 'Finding a way', control: 'Following the way', localise: 'Knowing where it is' };
+export const METHOD: Record<string, string> = {
+  astar: 'A*', dijkstra: 'Dijkstra', greedy: 'Greedy best-first', weighted_astar: 'Weighted A*', bfs: 'Breadth-first', dstar_lite: 'D* Lite',
+  dwa: 'DWA', rpp: 'Regulated pure pursuit', mppi: 'MPPI', mcl: 'Particle filter', mcl_augmented: 'Particle filter, random guesses', ekf: 'Kalman filter',
 };
-const urlGoal = (): [number, number] | null => {
-  const g = (new URLSearchParams(location.search).get('goal') ?? '').split(',').map(Number);
-  return g.length === 2 && g.every(Number.isFinite) && Math.abs(g[0]) < 1e4 && Math.abs(g[1]) < 1e4 ? [g[0], g[1]] : null;
+const named = (id: string) => METHOD[id] ?? META.labels[id as keyof typeof META.labels] ?? id;
+/** How a search, a drive or a filter ended (coco_lab's own words for it on the left). */
+const ENDED: Record<string, string> = {
+  found: 'It found a way', no_path: 'There is no way', start_blocked: 'COCO stands too close to something', goal_blocked: 'The goal is too close to something', budget_exceeded: 'It gave up: too many squares',
+  succeeded: 'It arrived', invalid_path: 'There was no way to follow', no_valid_control: 'It saw no safe way on', failed_to_make_progress: 'It got stuck', timeout: 'It ran out of time', stopped: 'It was stopped', window_incomplete: 'It was still driving', running: 'It was still driving',
+  localized: 'Right to half a metre', localised: 'Right to half a metre', not_localized: 'Wrong about where it is', not_localised: 'Wrong about where it is',
 };
-const fresh = (world: World, occupancy: Uint8Array, count: number): ComparisonData => ({ world, occupancy, stores: Array.from({ length: count }, () => new PlanStore(world.width, world.height)) });
+export const ended = (status: string) => ENDED[status] ?? status.replace(/_/g, ' ');
+const LAYERS: readonly (readonly [CostLayer, string])[] = [['combined', 'All together'], ['static', 'The walls'], ['inflation', 'The floor near them'], ['obstacle', 'What its laser sees']];
+const NTH = ['First', 'Second', 'Third', 'Fourth'];
+const N = (n: number) => n.toLocaleString('en');
+const num = (v: unknown, digits: number, unit = '') => (typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(digits)}${unit}` : '–');
+const metres = (s: CompareSide) => (s.summary.path_length_m != null ? Number(s.summary.path_length_m) : s.summary.path_length != null ? Number(s.summary.path_length) * s.resolution : null);
+
+/** What each plan's marks mean. */
+function Key({ family, alone, costs }: { family: CompareFamily; alone: boolean; costs: boolean }) {
+  const floor: [Shape, string, string][] = [...(costs ? [['square', 'var(--near)', 'Costs more, near a wall'], ['square', 'var(--taken)', 'Too close to a wall']] as [Shape, string, string][] : []), ['square', 'var(--wall)', 'Wall']];
+  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', 'var(--checked)', 'Checked'], ['square', 'var(--now)', 'Next in line']] as [Shape, string, string][]), ['line', 'var(--orange)', 'Its way'], ...floor]
+    : family === 'control' ? [['line', 'var(--orange)', 'Where it drove'], ['line', 'var(--live-ink)', 'The move it chose'], ...floor]
+      : [['square', 'var(--live-ink)', 'Where COCO is'], ['outline', 'var(--known)', 'Where it believes it is'], ['dots', 'var(--known)', 'Its guesses'], ['line', 'var(--live-quiet)', 'Where it really drove']];
+  return <ul className="race-key cmp-key">{marks.map(([shape, colour, says]) => <li key={says}><Swatch shape={shape} colour={colour} />{says}</li>)}</ul>;
+}
+
+/** Where the route begins and ends. */
+const ends = ({ data, route, goal }: CompareModel) => (data ? { start: route ? [route.start[0], route.start[1], route.start[2] ?? 0] as const : data.world.start, goal: route ? [route.goal[0], route.goal[1]] as const : goal } : null);
+/** The stretch of floor that the drives are about, the same in every pane. */
+function around(m: CompareModel): View | null {
+  const e = ends(m);
+  return e ? closeUp(m.data!.world, [[e.start[0], e.start[1]], e.goal, ...m.history.flatMap((f, i) => (i % 5 ? [] : f.flatMap((x) => [[x.truth[0], x.truth[1]], [x.pose[0], x.pose[1]]] as const)))]) : null;
+}
+
+/** One method on its floor: its name, which can be changed, the number that tells how it goes, and the plan. */
+function Pane({ m, k, layer, alone, view, onUnder }: { m: CompareModel; k: number; layer: CostLayer; alone: boolean; view: View | null; onUnder: (cell: number | null) => void }) {
+  const { data, family, cursor, names } = m, canvas = useRef<HTMLCanvasElement>(null), pane = useRef<PlanPane | null>(null), [size, setSize] = useState(0);
+  const store = data?.stores[k], frames = m.history, frame = frames[Math.max(0, cursor - 1)]?.[k], side = m.result?.[KEYS[k]] ?? null, over = cursor === m.end && !m.busy;
+  useEffect(() => { const o = new ResizeObserver(() => setSize((n) => n + 1)); if (canvas.current) o.observe(canvas.current); return () => o.disconnect(); }, [!data]);
+  const floor = useRef<{ of: string; pixels: Uint8ClampedArray } | null>(null);
+  useEffect(() => {
+    const c = canvas.current; if (!c || !data) return;
+    if (pane.current?.canvas !== c || pane.current.world !== data.world) { pane.current = new PlanPane(c, data.world); floor.current = null; }
+    const of = `${layer} ${data.costRevision}`;
+    if (floor.current?.of !== of) floor.current = { of, pixels: floorPixels(data.world, data.occupancy, data.costs?.[layer]) };
+    const { start, goal } = ends(m)!, shown: Shown = { floor: floor.current.pixels, view: view ?? wholeFloor(data.world), start, goal };
+    if (family === 'global') { if (store) shown.search = { store, others: alone ? data.stores.filter((_, i) => i !== k) : null }; } else shown.drive = { trail: frames.slice(0, cursor).map((f) => f[k]).filter(Boolean), lost: family === 'localise' };
+    pane.current.draw(shown);
+  }, [data, cursor, layer, alone, view, m.goal, m.route, family, size]);
+  const off = frame ? Math.hypot(frame.pose[0] - frame.truth[0], frame.pose[1] - frame.truth[1]) : null;
+  const [count, says, then] = family === 'global' ? [N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status)) : '']
+    : family === 'control' ? [num(frame?.summary.path_length_m ?? (side && metres(side)), 1), 'metres driven', over && side ? ended(side.status) : ''] : [num(off, 2), 'metres wrong', over && side ? ended(side.status) : ''];
+  const under = (e: { clientX: number; clientY: number }) => pane.current?.under(e.clientX, e.clientY) ?? null;
+  return <section aria-label={`${NTH[k]}: ${named(names[k])}`} data-testid={`compare-pane-${k}`} data-method={names[k]}>
+    <label><span className="cl-sr">{NTH[k]}</span><select value={names[k]} disabled={m.locked} data-testid={`compare-method-${k}`} onChange={(e) => m.chooseMethod(k, e.target.value)}>
+      {(METHODS[family].includes(names[k]) ? METHODS[family] : [names[k], ...METHODS[family]]).map((id) => <option key={id} value={id}>{named(id)}</option>)}</select></label>
+    <p><b>{count}</b> {says}{then && <small>{then}</small>}</p>
+    <canvas ref={canvas} style={{ aspectRatio: data ? `${data.world.width} / ${data.world.height}` : '500 / 380' }} role="img" aria-label={`The floor for ${named(names[k])}`} data-live={m.source.kind === 'live' || undefined}
+      onPointerMove={(e) => onUnder(e.pointerType === 'mouse' ? under(e)?.cell ?? null : null)} onPointerLeave={() => onUnder(null)} onClick={(e) => { const at = under(e); if (at) m.chooseGoal([Number(at.xy[0].toFixed(3)), Number(at.xy[1].toFixed(3))]); }} />
+  </section>;
+}
+
+function Numbers({ m }: { m: CompareModel }) {
+  const side = (k: number) => m.result?.[KEYS[k]], rows: [id: string, name: string, of: (s: CompareSide) => string][] = [
+    ...(m.family === 'global' ? [['expansions', 'Squares checked', (s: CompareSide) => (s.summary.expansions == null ? '–' : N(Number(s.summary.expansions)))]] as [string, string, (s: CompareSide) => string][] : []),
+    ...(m.family === 'localise' ? [['wrong', 'Wrong at the end', (s: CompareSide) => num(s.summary.pose_error_m, 2, ' m')]] as [string, string, (s: CompareSide) => string][] : []),
+    ['length', m.family === 'global' ? 'Length of its way' : 'Driven', (s) => num(metres(s), 2, ' m')],
+    ...(m.family === 'global' ? [['cost', 'Cost of its way', (s: CompareSide) => (s.summary.path_cost == null ? '–' : num(Number(s.summary.path_cost), 2))]] as [string, string, (s: CompareSide) => string][] : []),
+    ['clearance', 'Nearest to a wall', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
+    ['ms', 'Time on this device', (s) => num(s.summary.compute_ms, 1, ' ms')],
+    ['status', 'How it ended', (s) => ended(s.status)],
+  ];
+  return <section className="rs-group" aria-labelledby="cmp-numbers"><h2 id="cmp-numbers">The numbers</h2>
+    <div className="rs-scroll" role="region" aria-label="The table of numbers" tabIndex={0}><table className="rs-table cmp-table" data-testid="compare-numbers">
+      <thead><tr><td />{m.names.map((n, k) => <th key={k} scope="col">{named(n)}</th>)}</tr></thead>
+      <tbody>{rows.map(([id, name, of]) => <tr key={id}><th scope="row">{name}</th>{m.names.map((_, k) => <td key={k} data-testid={`compare-${id}-${k}`} data-status={id === 'status' ? side(k)?.status : undefined}>{side(k) ? of(side(k)!) : '…'}</td>)}</tr>)}</tbody>
+    </table></div></section>;
+}
+
+/** Where from and where to. */
+function From({ m }: { m: CompareModel }) {
+  const { source, goal, suites } = m, set = META.suites.find((s) => source.kind === 'suite' && s.id === source.id);
+  const step = (d: number) => { if (source.kind === 'random') m.runSource({ kind: 'random', seed: Math.max(0, source.seed + d) }); else if (source.kind === 'suite') { const n = set?.n ?? 1; m.runSource({ ...source, index: (source.index + d + n) % n }); } };
+  const put = (k: number, v: number) => { if (source.kind !== 'hand' || !Number.isFinite(v)) return; const start: [number, number, number] = [...source.start], to: [number, number] = [...source.goal]; if (k < 2) start[k] = v; else to[k - 2] = v; m.setSource({ kind: 'hand', start, goal: to }); };
+  return <>
+    <label className="cl-field">Start and goal<select value={source.kind} data-testid="compare-source" onChange={(e) => { const k = e.target.value as Source['kind'];
+      m.runSource(k === 'random' ? { kind: 'random', seed: 1 } : k === 'suite' && suites.length ? { kind: 'suite', id: suites[0].id, index: 0 } : k === 'hand' ? { kind: 'hand', start: [goal[0] - 2, goal[1], 0], goal } : { kind: 'live' }); }}>
+      <option value="live">COCO’s place, and a goal you choose</option><option value="random">A random route</option><option value="suite" disabled={!suites.length}>A route from a fixed set</option><option value="hand">Two places you type in</option></select></label>
+    {source.kind === 'random' && <label className="cl-field">Its number<input type="number" min={0} step={1} value={source.seed} onChange={(e) => m.runSource({ kind: 'random', seed: Math.max(0, Math.floor(+e.target.value)) })} /></label>}
+    {source.kind === 'suite' && <label className="cl-field">The set<select value={source.id} data-testid="compare-suite" onChange={(e) => m.runSource({ kind: 'suite', id: e.target.value, index: 0 })}>{suites.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</select></label>}
+    {source.kind === 'hand' && (['Start, x', 'Start, y', 'Goal, x', 'Goal, y'] as const).map((name, k) => <label key={name} className="cl-field">{name}, in metres<input type="number" step="any" value={k < 2 ? source.start[k] : source.goal[k - 2]} onChange={(e) => put(k, +e.target.value)} /></label>)}
+    {source.kind === 'hand' && <button type="button" className="cl-btn cl-btn--line" onClick={() => m.runSource(source)}>Take these</button>}
+    {(source.kind === 'random' || source.kind === 'suite') && <p className="cmp-step"><button type="button" className="tl-plain" onClick={() => step(-1)}>The one before</button><button type="button" className="tl-plain" data-testid="compare-next" onClick={() => step(1)}>The next</button>{source.kind === 'suite' && <span>{source.index + 1} of {set?.n}</span>}</p>}
+  </>;
+}
+
+/** A setting that is taken over when the slider is let go, or with every step of the keyboard. */
+function Slide({ says, value, min, max, step, take }: { says: (v: number) => string; value: number; min: number; max: number; step: number; take: (v: number) => void }) {
+  const [now, setNow] = useState(value), taken = useRef(value), put = () => { if (taken.current !== now) { taken.current = now; take(now); } };
+  useEffect(() => { setNow(value); taken.current = value; }, [value]);
+  return <label className="cl-field">{says(now)}<input type="range" min={min} max={max} step={step} value={now} style={{ '--done': `${(100 * (now - min)) / (max - min)}%` } as CSSProperties} onChange={(e) => setNow(+e.target.value)} onPointerUp={put} onKeyUp={put} onBlur={put} /></label>;
+}
+
+function Change({ m, layer, setLayer, alone, setAlone }: { m: CompareModel; layer: CostLayer; setLayer: (l: CostLayer) => void; alone: boolean; setAlone: (on: boolean) => void }) {
+  const { params: p, family } = m, most = family === 'global' ? 4 : 3;
+  return <section className="rs-group" aria-labelledby="cmp-change"><h2 id="cmp-change">Change it</h2><div className="cmp-change">
+    <fieldset disabled={m.locked} data-testid="compare-scenario"><legend className="cl-sr">What is compared, and where</legend><div className="tl-fields">
+      <label className="cl-field">How many<select value={m.names.length} data-testid="compare-count" onChange={(e) => m.chooseCount(+e.target.value)}>{m.names.length === 1 && <option value={1}>One</option>}<option value={2}>Two</option><option value={most}>{most === 4 ? 'Four' : 'All three'}</option></select></label>
+      <From m={m} />
+      {family !== 'global' && m.source.kind === 'live' && <label className="cl-field">How long<select value={m.steps} data-testid="compare-steps" onChange={(e) => m.chooseSteps(+e.target.value)}><option value={60}>6 seconds</option><option value={200}>20 seconds</option></select></label>}
+    </div>
+    {m.route && <p data-testid="compare-scenario-note" className="in-hint">{m.route.id}: from x {m.route.start[0].toFixed(2)}, y {m.route.start[1].toFixed(2)} to x {m.route.goal[0].toFixed(2)}, y {m.route.goal[1].toFixed(2)}.</p>}</fieldset>
+    {family !== 'localise' && <fieldset disabled={m.locked}><legend>What driving near a wall costs</legend><div className="tl-fields">
+      <Slide says={(v) => `It costs more up to ${v.toFixed(2)} m from a wall`} value={p.inflation_radius} min={p.robot_radius} max={1.5} step={.05} take={(v) => m.chooseParam('inflation_radius', v)} />
+      <Slide says={(v) => `How quickly it gets cheaper: ${v}`} value={p.cost_scaling_factor} min={0} max={65} step={1} take={(v) => m.chooseParam('cost_scaling_factor', v)} />
+      <Slide says={(v) => `COCO is ${(2 * v).toFixed(2)} m wide`} value={p.robot_radius} min={.1} max={.5} step={.01} take={(v) => m.chooseParam('robot_radius', v)} />
+      {m.data?.costs && <label className="cl-field">Costs shown on the floor<select value={layer} data-testid="compare-layer" onChange={(e) => setLayer(e.target.value as CostLayer)}>{LAYERS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>}
+    </div></fieldset>}
+    {family === 'global' && m.names.length > 1 && <label className="tl-check"><input type="checkbox" checked={alone} data-testid="compare-alone" onChange={(e) => setAlone(e.target.checked)} />Light up what only one of them checked</label>}
+    {m.source.kind === 'live' && <details className="tl-more"><summary>{family === 'localise' ? 'Type in where it is put down' : 'Type in a goal'}</summary><form className="tl-fields" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget); m.chooseGoal([Number(d.get('x')), Number(d.get('y'))]); }}>
+      {(['x', 'y'] as const).map((a, i) => <label key={`${a}${m.goal[i]}`} className="cl-field">{a}, in metres<input required name={a} type="number" step="any" defaultValue={m.goal[i]} /></label>)}
+      <p className="rs-buttons"><button type="submit" className="cl-btn cl-btn--line" disabled={m.locked}>Take it</button></p></form></details>}
+  </div></section>;
+}
+
+/** What the panes share, so that a difference comes from the method. */
+function Same({ m }: { m: CompareModel }) {
+  const { family } = m;
+  return <details className="rs-fold cmp-same"><summary>What is the same for all of them</summary><div>
+    <p>The floor ({WORLD_NAME[m.worldId] ?? m.worldId}), the start, the goal and every chance (seed 1). What the squares cost is worked out once, from the map and what COCO’s laser sees at the start.</p>
+    {m.source.kind !== 'live' && <p>These are runs of an experiment, so the numbers are the ones in its table.</p>}
+    {family === 'control' && <p>All of them follow one way, which A* found, and each has its own laser. {m.source.kind === 'live' && `The drive ends when everybody has arrived, or after ${m.steps / 10} seconds.`}</p>}
+    {family === 'localise' && <p>All of them drive with the same commands. {m.source.kind === 'live' && `After ${(Math.min(50, Math.max(1, Math.floor(m.steps / 3))) / 10).toFixed(1)} seconds COCO is put down at the ring, and nobody tells it. `}Each reads 12 beams of the laser, and the particle filters have 60 guesses.</p>}
+    {family === 'global' && m.names.includes('dstar_lite') && <p>D* Lite searches from the goal back to COCO. This is its first plan. What it is made for is <a href={`${BASE}?view=learn&lesson=replan-or-repair`}>repairing a plan when something is in the way</a>.</p>}
+  </div></details>;
+}
+
 export function CompareWorkspace() {
+  const m = useCompare(), [layer, setLayer] = useState<CostLayer>('combined'), [alone, setAlone] = useState(false), [cell, setCell] = useState<number | null>(null), [whole, setWhole] = useState(false);
+  const drives = m.family !== 'global', kept = useRef<View | null>(null), now = drives && !whole ? around(m) : null;
+  if (!now || !kept.current || (['x', 'y', 'w', 'h'] as const).some((k) => Math.abs(now[k] - kept.current![k]) > .01)) kept.current = now;   // the same view stays the same object, so that nothing is drawn twice
+  const view = kept.current;
+  const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
   useEffect(() => { document.title = 'Compare · COCO Lab'; }, []);
-  const [data, setData] = useState<ComparisonData>();
-  const state = useRef<ComparisonData | undefined>(undefined); const client = useRef<ArenaClient | undefined>(undefined);
-  const [family, setFamily] = useState<Family>('global');
-  const [windowSteps, setWindowSteps] = useState(60);
-  const history = useRef<LoopFrame[][]>([]);
-  const [loopFrames, setLoopFrames] = useState<LoopFrame[]>();
-  const [loopCount, setLoopCount] = useState(0);
-  const [names, setNames] = useState(['astar', 'dijkstra']);
-  const [params, setParams] = useState<CompareInflation>({ inflation_radius: .5, cost_scaling_factor: 10, robot_radius: .25 });
-  const [deviceLabel, setDeviceLabel] = useState('This device · ' + navigator.platform);
-  const [goal, setGoal] = useState<[number, number]>(() => urlGoal() ?? [2.5, 2]);
-  const [result, setResult] = useState<CompareResult>();
-  const [busy, setBusy] = useState(true), [error, setError] = useState('');
-  const [perspective, setPerspective] = useState(false), [difference, setDifference] = useState(false);
-  const [layer, setLayer] = useState<CostLayer>('combined');
-  const cursorRef = useRef(0);
-  const [cursor, setCursor] = useState(0), [playing, setPlaying] = useState(false);
-  const [hover, setHover] = useState<[number, number] | null>(null);
-  const controlsToggle = useRef<HTMLButtonElement>(null);
-  // V6.4: opened from the Learners' path on a phone, the step caption leads; the controls sheet (which would cover it) starts closed
-  const [controls, setControls] = useState(() => { const q = new URLSearchParams(location.search); return q.has('tour') && !(q.has('path') && window.innerWidth <= 700); });
-  const [tours, setTours] = useState(new URLSearchParams(location.search).has('tour'));
-  const [preset, setPreset] = useState<TourPreset>(); const appliedPreset = useRef('');
-  const worldId = worldIdOf(urlWorld());
-  const opened = useRef(urlRun());
-  const [source, setSource] = useState<Source>({ kind: 'live' });
-  const [scenarioNote, setScenarioNote] = useState('');
-  const replayFrames = useRef<ReplayFrame[][]>([]);
-  const suites = META.suites.filter((st) => st.world === worldId && st.families.includes(({ global: 'planning', control: 'control', localise: 'localisation' } as const)[family]));
-  const closeControls = () => { setControls(false); requestAnimationFrame(() => controlsToggle.current?.focus()); };
-  useEffect(() => {
-    const escape = (event: KeyboardEvent) => { if (controls && event.key === 'Escape' && !document.querySelector('dialog[open]')) { event.preventDefault(); closeControls(); } };
-    window.addEventListener('keydown', escape); return () => window.removeEventListener('keydown', escape);
-  }, [controls]);
-  const config = useRef({ names, params, goal, family }); config.current = { names, params, goal, family };
-  const run = (nextNames = names, nextParams = params, nextGoal = goal, nextFamily = family, steps = windowSteps) => {
-    const old = state.current, c = client.current; if (!old || !c) return;
-    const next = fresh(old.world, old.occupancy, nextNames.length);
-    state.current = next; setData(next); setResult(undefined); setBusy(true); setError(''); setPlaying(false); setCursor(0); history.current = []; setLoopCount(0); setLoopFrames(undefined);
-    if (nextFamily === 'global') c.compareMany(nextNames, nextGoal[0], nextGoal[1], nextParams);
-    else c.compareLoop({ family: nextFamily, names: nextNames, goal: nextGoal, inflation: nextParams, steps, hash_version: 3 });
-  };
-  /** R1.7: replay experiment runs in the panes (the Workbench's own runs: identical numbers). */
-  const replay = (spec: ExperimentSpec, indices: number[], nextFamily = family, tick: number | null = null) => {
-    const old = state.current, c = client.current; if (!old || !c) return;
-    const next = fresh(old.world, old.occupancy, indices.length);
-    state.current = next; setData(next); setResult(undefined); setBusy(true); setError(''); setPlaying(false); setCursor(0); history.current = []; setLoopCount(0); setLoopFrames(undefined);
-    replayFrames.current = indices.map(() => []);
-    const text = JSON.stringify(spec);
-    void c.experiment<{ scenarios: { id: string; start: number[]; goal: number[]; start_zone?: string; goal_zone?: string }[] }>('plan', text, worldId)
-      .then((pl) => {
-        const sc = pl.scenarios[indices[0] % pl.scenarios.length];
-        setScenarioNote(`${sc.id}: start (${sc.start.slice(0, 2).map((v) => v.toFixed(2)).join(', ')}) → goal (${sc.goal.map((v) => v.toFixed(2)).join(', ')})${sc.start_zone ? ` · ${sc.start_zone.replace('zone_', '')} → ${(sc.goal_zone ?? '').replace('zone_', '')}` : ''}`);
-        return c.experiment<RunRecord[]>('replay', text, worldId, indices);
-      })
-      .then((records) => {
-        const d = state.current; if (!d) return;
-        setResult(Object.fromEntries(records.map((r, k) => [KEYS[k], asCompareSide(r, d.world.resolution)])) as unknown as CompareResult);
-        if (nextFamily === 'global') {
-          d.stores.forEach((store) => store.seek(store.received));
-          setCursor(Math.max(...d.stores.map((store) => store.received))); setData({ ...d });
-        } else {
-          history.current = lockstep(replayFrames.current, records); setLoopCount(history.current.length);
-          applyLoopCursor(tick !== null ? Math.min(tick + 1, history.current.length) : history.current.length);
-        }
-        setBusy(false);
-      })
-      .catch((e: Error) => { setError('experiment: ' + e.message); setBusy(false); });
-  };
-  const runSource = (src: Source, nextNames = names, nextParams = params, nextFamily = family) => {
-    setSource(src);
-    if (src.kind === 'live') { setScenarioNote(''); run(nextNames, nextParams, goal, nextFamily); return; }
-    const n = src.kind === 'suite' ? META.suites.find((st) => st.id === src.id)?.n ?? 1 : 1;
-    const { spec, indices } = scenarioSpec(nextFamily, worldId, nextNames, nextParams, src, n);
-    replay(spec, indices, nextFamily);
-  };
-  const applyLoopCursor = (value: number) => {
-    const d = state.current; if (!d) return;
-    d.stores.forEach((store, pane) => {
-      store.state.fill(0); store.cursor = value;
-      for (const frame of history.current.slice(0, value)) {
-        const pose = frame[pane].pose, col = Math.floor((pose[0] - d.world.origin[0]) / d.world.resolution), row = d.world.height - 1 - Math.floor((pose[1] - d.world.origin[1]) / d.world.resolution);
-        if (row >= 0 && row < d.world.height && col >= 0 && col < d.world.width) store.state[row * d.world.width + col] = 3;
-      }
-    });
-    setLoopFrames(history.current[Math.max(0, value - 1)]); setCursor(value); setData({ ...d });
-  };
-  useEffect(() => {
-    const c = new ArenaClient({
-      onWorld(world, occupancy) {
-        const next = fresh(world, occupancy, config.current.names.length);
-        state.current = next; setData(next);
-        const x = opened.current;
-        if (x) {
-          // R1.7: a run from the Workbench table, with the runs that share its scenario beside it
-          const fam = C_FAMILY[x.spec.family];
-          if (!fam) { setError('Compare replays planning, control and localisation runs; full-task runs play in Play.'); setBusy(false); return; }
-          void c.experiment<{ spec: { algorithms: { name: string }[] }; scenarios: unknown[] }>('plan', JSON.stringify(x.spec), worldIdOf(urlWorld())).then((pl) => {
-            const indices = runsLike(x.index, pl.spec.algorithms.length, pl.scenarios.length);
-            const nm = indices.map((i) => pl.spec.algorithms[Math.floor(i / pl.scenarios.length) % pl.spec.algorithms.length].name);
-            setFamily(fam); setNames(nm); config.current = { ...config.current, names: nm, family: fam };
-            replay(x.spec, indices, fam, x.tick);
-          }).catch((e: Error) => { setError('experiment: ' + e.message); setBusy(false); });
-          return;
-        }
-        const cfg = config.current; c.compareMany(cfg.names, ...cfg.goal, cfg.params);
-      },
-      onFamily(message) {
-        const d = state.current, columns = message.columns;
-        if (!d || message.channel !== 'coco.costmap.layers.cells.v1' || !columns) return;
-        d.costRevision = (d.costRevision ?? 0) + 1;
-        d.costs ??= Object.fromEntries(['static', 'inflation', 'obstacle', 'combined'].map(key => [key, new Uint8Array(d.world.width * d.world.height)])) as unknown as CostmapData;
-        for (let k = 0; k < columns.row.length; k++) {
-          const i = Number(columns.row[k]) * d.world.width + Number(columns.col[k]);
-          for (const key of ['static', 'inflation', 'obstacle', 'combined'] as const) d.costs[key][i] = Number(columns[key + '_cost'][k]);
-        }
-      },
-      onLoopCompareBatch(frames, done) {
-        history.current.push(...frames); setLoopCount(history.current.length); applyLoopCursor(history.current.length);
-        if (done) {
-          setBusy(false);
-          const last = history.current.at(-1)!;
-          setResult(Object.fromEntries(last.map((frame, i) => [KEYS[i], { planner: config.current.names[i], status: frame.status, resolution: state.current!.world.resolution, summary: frame.summary }])) as unknown as CompareResult);
-        }
-      },
-      onCompareBatch(meta, columns) {
-        const store = state.current?.stores[KEYS.indexOf(meta.compare!)]; if (!store) return;
-        if (store.searchId !== meta.search_id) store.begin(meta.search_id, meta.planner);
-        store.append(columns, meta.final);
-      },
-      onCompareDone(done) {
-        const d = state.current; if (!d) return;
-        d.stores.forEach(store => store.seek(store.received));
-        setCursor(Math.max(...d.stores.map(store => store.received))); setData({ ...d }); setResult(done); setBusy(false);
-      },
-      onExperimentFrames(side, frames) { replayFrames.current[KEYS.indexOf(side)] = frames; },
-      onError(stage, message) { setError(stage + ': ' + message); setBusy(false); },
-    }, { seed: 1, hashVersion: 3, spec: urlWorld() });
-    client.current = c; return () => { c.close(); client.current = undefined; };
-  }, []);
-  cursorRef.current = cursor;
-  const end = family === 'global' ? Math.max(0, ...(data?.stores.map(store => store.received) ?? [])) : loopCount;
-  const seek = (value: number) => { if (family !== 'global') { applyLoopCursor(value); return; } state.current?.stores.forEach(store => store.seek(Math.min(value, store.received))); setCursor(value); };
-  useEffect(() => {
-    if (!playing || !end) return;
-    const timer = setInterval(() => {
-      const next = Math.min(end, cursorRef.current + Math.max(1, Math.ceil(end / 200)));
-      cursorRef.current = next;
-      if (family !== 'global') applyLoopCursor(next);
-      else { state.current?.stores.forEach(store => store.seek(Math.min(next, store.received))); setCursor(next); }
-      if (next === end) setPlaying(false);
-    }, 50); return () => clearInterval(timer);
-  }, [playing, end, family]);
-  const shown = data ? { ...data, layer, difference: difference && family === 'global', revision: cursor, loopFrames } : undefined;
-  useEffect(() => {
-    if (busy || !preset || appliedPreset.current === preset.id) return;
-    appliedPreset.current = preset.id;
-    const nextParams = { ...params, robot_radius: preset.radius ?? params.robot_radius };
-    nextParams.inflation_radius = Math.max(nextParams.inflation_radius, nextParams.robot_radius);
-    setFamily(preset.family); setNames(preset.names); setParams(nextParams); run(preset.names, nextParams, goal, preset.family);
-  }, [preset, busy]);
-  const changeParams = (key: keyof CompareInflation, value: number) => {
-    const next = { ...params, [key]: value };
-    if (next.inflation_radius < next.robot_radius) next.inflation_radius = next.robot_radius;
-    setParams(next); if (source.kind === 'live') run(names, next); else runSource(source, names, next);
-  };
-  const select = (index: number, value: string) => { const next = [...names]; next[index] = value; setNames(next); if (source.kind === 'live') run(next); else runSource(source, next); };
-  const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, worldId, [...new Set(names)], params, source), new URL(BASE, location.href).href); };
-  const stepSource = (d: number) => {
-    if (source.kind === 'random') runSource({ kind: 'random', seed: Math.max(0, source.seed + d) });
-    else if (source.kind === 'suite') { const n = META.suites.find((st) => st.id === source.id)?.n ?? 1; runSource({ ...source, index: (source.index + d + n) % n }); }
-  };
-  const familyOk = (f: Family) => source.kind !== 'suite' || !!META.suites.find((st) => st.id === source.id)?.families.includes(({ global: 'planning', control: 'control', localise: 'localisation' } as const)[f]);
-  return <main className={`compare-workspace ${controls ? 'controls-open' : ''}`} data-testid="compare-workspace" data-ready={!!result}>
-    <ModeNav current="compare" evidence="MODEL" />
-    <section className="compare-stage" aria-label="Comparison panes">
-      {/* no WebGL: the map is not drawn, the comparison still runs and its results are listed */}
-      <StageBoundary fallback={() => <div className="compare-no-3d" data-testid="compare-no-3d" role="note" style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', padding: 16, maxWidth: 560, margin: 'auto' }}>
-        <h2 style={{ margin: '0 0 6px' }}>The map needs 3D graphics (WebGL), and the browser did not provide it</h2>
-        <p style={{ margin: 0 }}>The comparison still runs: its results are listed with each pane, and every control works (goals can be typed in the controls).</p>
-        <WebGLHelp />
-      </div>}><WorldStage kind="compare" data={shown} perspective={perspective} onHover={setHover} onGoal={(x, y) => { if (!busy) { setGoal([x, y]); run(names, params, [x, y]); } }} /></StageBoundary>
-      <div className={`compare-labels panes-${names.length}`}>{names.map((name, i) => <div key={i}><strong>{KEYS[i]} · {LABELS[name] ?? name}</strong><span>MODEL · kinematic</span></div>)}</div>
-      <div className="compare-toolbar"><button onClick={() => setPerspective(!perspective)}>{perspective ? 'Top down' : '3D view'}</button><button disabled={family !== 'global'} onClick={() => setDifference(!difference)} aria-pressed={difference}>A/B difference</button><button ref={controlsToggle} className="compare-controls-toggle" onClick={() => setControls(!controls)} aria-expanded={controls}>Controls</button></div>
-      <output className={`compare-hover ${hover ? 'has-cell' : 'is-hint'}`}>{hover && data?.costs ? `Cell ${hover.join(', ')} · ${layer} cost ${data.costs[layer][hover[0] * data.world.width + hover[1]]}` : 'Hover a cell for its cost · or focus/edit goal coordinates · click for the shared goal'}</output>
+  const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
+  return <main className="rs cmp" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
+    <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>The same floor, start and goal for each of them. Watch where they differ.</p></div>
+    {fidelity && <p className="tl-note" data-testid="compare-fidelity" role="note">In these runs the robot was made less perfect: {fidelityText(fidelity)}. Here it is as well.</p>}
+    <div className="tl-tabs" role="tablist" aria-label="What to compare" onKeyDown={alongTabs}>{(Object.keys(FAMILY) as CompareFamily[]).map((f) => <button key={f} type="button" {...tab(f === family)} disabled={locked && f !== family} data-testid={`compare-family-${f}`} onClick={() => { if (f !== family) m.chooseFamily(f); }}>{FAMILY[f]}</button>)}</div>
+    <section className="tl-band cl-live" aria-label="Side by side">
+      {m.error && <p className="tl-wrong" role="alert">It did not work: {m.error}</p>}
+      <div className="cmp-panes" data-n={m.names.length}>{m.names.map((_, k) => <Pane key={k} m={m} k={k} layer={layer} alone={alone && family === 'global'} view={view} onUnder={setCell} />)}</div>
+      <div className="race-bar"><button type="button" className="cl-btn cl-btn--line" disabled={locked || !end} data-testid="compare-play" onClick={m.play}>{m.playing ? 'Pause' : cursor === end ? 'Play again' : 'Play'}</button>
+        <input aria-label="Time" type="range" min={0} max={end || 1} value={cursor} disabled={locked} style={{ '--done': `${end ? (100 * cursor) / end : 0}%` } as CSSProperties} data-testid="compare-time" onChange={(e) => m.seek(+e.target.value)} />
+        <output>{locked ? 'Working …' : busy ? `${(cursor / 10).toFixed(1)} s, driving …` : time}</output></div>
+      <Key family={family} alone={alone && family === 'global'} costs={!!data?.costs} />
+      <p className="cmp-now" data-testid="compare-under">{cell !== null && data?.costs && family !== 'localise' ? `This square costs ${data.costs[layer][cell]}. 254 is a wall.` : m.source.kind !== 'live' ? '' : family === 'localise' ? 'Choose a place on a floor, and COCO is put down there. It hardly ever finds back in this hall: the four bays look alike.' : 'Choose a place on a floor: it becomes the goal for all of them.'}{drives && <> <button type="button" className="tl-plain" data-testid="compare-whole" onClick={() => setWhole(!whole)}>{whole ? 'Show it from closer' : 'Show the whole floor'}</button></>}</p>
     </section>
-    <aside className="compare-controls" aria-label="Comparison controls"><button className="compare-close-controls" onClick={closeControls}>Close controls</button><div className="compare-mobile-view"><button onClick={() => setPerspective(!perspective)}>{perspective ? 'Top down' : '3D view'}</button><button disabled={family !== 'global'} onClick={() => setDifference(!difference)} aria-pressed={difference}>A/B difference</button></div>
-      <h1>One world.<br />Different decisions.</h1><p>Same map, start, goal and seed.</p>
-      {tours && <Tours onPreset={setPreset} />}
-      {preset?.lens && ['map', 'decide'].includes(preset.lens) && <p>This lesson continues in the existing {preset.lens === 'map' ? 'mapping' : 'decision'} Inspect view. <a href={`${BASE}?view=arena&lens=${preset.lens}&level=explain&camera=topdown`}>Open this lesson's computation</a></p>}
-      <fieldset disabled={busy}><legend>Compare algorithms</legend>
-        <label>Family<select aria-label="Family" value={family} onChange={e => { const next = e.target.value as Family, values = FAMILY_NAMES[next].slice(0, names.length); setFamily(next); setNames(values); if (source.kind === 'live' || !familyOk(next)) { setSource({ kind: 'live' }); setScenarioNote(''); run(values, params, goal, next); } else runSource(source, values, params, next); }}><option value="global">Global planning</option><option value="control">Local control</option><option value="localise">Localisation</option></select></label>
-        <label>Panes<select aria-label="Panes" value={names.length} onChange={e => { const next = Number(e.target.value) === 4 ? [...names.slice(0, 2), ...FAMILY_NAMES[family].slice(2)] : names.slice(0, 2); setNames(next); if (source.kind === 'live') run(next); else runSource(source, next); }}><option value={2}>2 panes</option><option value={4}>4 panes</option></select></label>
-        {names.map((name, index) => <label key={index}>Algorithm {KEYS[index]}<select aria-label={`Algorithm ${KEYS[index]}`} value={name} onChange={e => select(index, e.target.value)}>{Object.entries(LABELS).filter(([key]) => family === 'global' ? ![...FAMILY_NAMES.control, ...FAMILY_NAMES.localise].includes(key) : FAMILY_NAMES[family].includes(key)).map(([key, title]) => <option key={key} value={key}>{title}</option>)}</select></label>)}
-        <label>Inflation radius · {params.inflation_radius.toFixed(2)} m<input type="range" min={params.robot_radius} max={1.5} step={.05} value={params.inflation_radius} onChange={e => changeParams('inflation_radius', +e.target.value)} /></label>
-        <label>Cost scaling · {params.cost_scaling_factor}<input type="range" min={0} max={65} step={1} value={params.cost_scaling_factor} onChange={e => changeParams('cost_scaling_factor', +e.target.value)} /></label>
-        <label>Robot radius · {params.robot_radius.toFixed(2)} m<input type="range" min={.1} max={.5} step={.01} value={params.robot_radius} onChange={e => changeParams('robot_radius', +e.target.value)} /></label>
-      </fieldset>
-      <fieldset disabled={busy} data-testid="compare-scenario"><legend>Scenario</legend>
-        <label>Start and goal<select aria-label="Scenario source" value={source.kind} onChange={(e) => {
-          const k = e.target.value;
-          runSource(k === 'random' ? { kind: 'random', seed: 1 } : k === 'suite' && suites.length ? { kind: 'suite', id: suites[0].id, index: 0 }
-            : k === 'hand' ? { kind: 'hand', start: [goal[0] - 2, goal[1], 0], goal } : { kind: 'live' });
-        }}><option value="live">Robot's start, clicked goal</option><option value="random">Seeded random pair</option><option value="suite" disabled={!suites.length}>Benchmark suite pair</option><option value="hand">Hand-placed pair</option></select></label>
-        {source.kind === 'random' && <label>Seed<input type="number" min={0} step={1} value={source.seed} onChange={(e) => runSource({ kind: 'random', seed: Math.max(0, Math.floor(+e.target.value)) })} /></label>}
-        {source.kind === 'suite' && <label>Suite<select aria-label="Suite" value={source.id} onChange={(e) => runSource({ kind: 'suite', id: e.target.value, index: 0 })}>{suites.map((st) => <option key={st.id} value={st.id}>{st.id} v{st.version} ({st.n})</option>)}</select></label>}
-        {source.kind === 'hand' && <>{(['Start X', 'Start Y', 'Goal X', 'Goal Y'] as const).map((lbl, k) => <label key={lbl}>{lbl} (m)<input type="number" step="any" value={k < 2 ? source.start[k] : source.goal[k - 2]} onChange={(e) => {
-          const v = +e.target.value; if (!Number.isFinite(v)) return;
-          const st: [number, number, number] = [source.start[0], source.start[1], source.start[2]]; const gl: [number, number] = [source.goal[0], source.goal[1]];
-          if (k < 2) st[k] = v; else gl[k - 2] = v; setSource({ kind: 'hand', start: st, goal: gl });
-        }} /></label>)}<button type="button" onClick={() => runSource(source)}>Run this pair</button></>}
-        {(source.kind === 'random' || source.kind === 'suite') && <div className="compare-steps"><button type="button" onClick={() => stepSource(-1)}>Previous</button><button type="button" onClick={() => stepSource(1)}>Next</button>{source.kind === 'suite' && <output>{source.index + 1} / {META.suites.find((st) => st.id === source.id)?.n}</output>}</div>}
-        {scenarioNote && <p data-testid="compare-scenario-note">{scenarioNote}</p>}
-        {source.kind !== 'live' && <p>Each pane replays an experiment run (coco_lab.experiments), so its numbers are the Workbench's for the same spec.</p>}
-        {opened.current?.spec.fidelity && <p className="wb-fidelity-chip" data-testid="compare-fidelity" role="note"><b>Fidelity knobs on:</b> {fidelityText(opened.current.spec.fidelity)} (the run replays with them)</p>}
-        <button type="button" onClick={toExperiment} data-testid="compare-to-experiment">Turn this into an experiment</button>
-      </fieldset>
-      <form onSubmit={event => { event.preventDefault(); if (!busy && goal.every(Number.isFinite)) run(); }}>
-        <fieldset disabled={busy}><legend>{family === 'localise' ? 'Shared relocation point' : 'Shared goal'}</legend>
-        {(['X', 'Y'] as const).map((axis, index) => <label key={axis}>{axis} (m)<input type="number" required step="any" value={goal[index]} onFocus={() => { if(data)setHover([data.world.height-1-Math.floor((goal[1]-data.world.origin[1])/data.world.resolution),Math.floor((goal[0]-data.world.origin[0])/data.world.resolution)]); }} onChange={event => { const next=goal.map((v,i)=>i===index?+event.target.value:v) as [number,number];setGoal(next);if(data){const row=data.world.height-1-Math.floor((next[1]-data.world.origin[1])/data.world.resolution),col=Math.floor((next[0]-data.world.origin[0])/data.world.resolution);setHover(row>=0&&row<data.world.height&&col>=0&&col<data.world.width?[row,col]:null);} }} /></label>)}
-        <button type="submit">Apply to all panes</button></fieldset>
-      </form>
-      <label>Timing device (editable)<input type="text" maxLength={100} value={deviceLabel} onChange={event => setDeviceLabel(event.target.value)} /></label>
-      {family !== 'global' && <label>Shared time window<select aria-label="Shared time window" disabled={busy} value={windowSteps} onChange={event => { const steps = +event.target.value; setWindowSteps(steps); run(names, params, goal, family, steps); }}><option value={60}>6 seconds</option><option value={200}>20 seconds</option></select></label>}
-      <label>Costmap layer<select aria-label="Costmap layer" value={layer} onChange={e => setLayer(e.target.value as CostLayer)}>{['static', 'inflation', 'obstacle', 'combined'].map(key => <option key={key}>{key}</option>)}</select></label>
-      {family !== 'global' && <p>{windowSteps / 10}-second MODEL window, shared 0.1 s ticks. {family === 'localise' ? `Same open-loop commands; shared relocation at ${Math.min(50, Math.max(1, Math.floor(windowSteps / 3))) / 10} s. Shared teaching profile: 60 MCL particles and 12 LiDAR beams for each filter. Purple particles, pink estimated trail, green truth outline. Costmap sliders change the displayed common grid, not the localisation sensor model. Success means final position error ≤0.5 m.` : 'Same A* global goal; current LiDAR drives each controller. Amber line is the selected candidate. Success means reached within this window.'} The floor costmap shows the common initial grid.</p>}
-      <p>{WORLD_NAME[worldId] ?? worldId} · seed 1<br />{source.kind === 'live' ? `Goal ${goal.map(v => v.toFixed(2)).join(', ')} m` : scenarioNote}</p>
-      {names.includes('dstar_lite') && <p>D* Lite searches backwards. This is its first plan; the real-story tour examines repair after a costmap change.</p>}
-      <p>White contour: lethal 254. Dashed contour: inscribed 253. Circular model radius; current scan marks have no persistence.</p>
-      {difference && family === 'global' && <p>Expanded cells stay blue: A only has rising stripes, B only falling stripes, both solid. Paths stay pink: A solid, B dashed where separate.</p>}
-      <button onClick={() => setTours(!tours)} aria-expanded={tours}>{tours ? 'Close tours' : 'Guided tours'}</button><a href={`${BASE}?view=arena&lens=${family === 'control' ? 'move' : family === 'localise' ? 'localise' : 'plan'}&level=inspect&camera=topdown`} className="compare-loop-link">Inspect the full robot loop</a>
-      <p role="status">{busy ? family === 'global' ? 'Computing every pane…' : `Computing ${loopCount} / ${windowSteps} shared ticks…` : 'Ready'}</p>{error && <p role="alert">{error}</p>}
-    </aside>
-    <section className="compare-results" aria-label="Final results">{names.map((name, i) => { const side = result?.[KEYS[i]]; return <div key={i}><strong>{KEYS[i]} · {LABELS[name]}</strong><span>{side?.summary.expansions ?? '—'} expansions</span><span>{side?.summary.path_length_m != null ? Number(side.summary.path_length_m).toFixed(2) : side?.summary.path_length != null ? (Number(side.summary.path_length) * side.resolution).toFixed(2) : '—'} m {family === 'global' ? 'planned path' : 'travelled (truth)'}</span><span>Cost {side?.summary.path_cost != null ? Number(side.summary.path_cost).toFixed(2) : '—'}</span><span>{side?.summary.minimum_clearance_m != null ? Number(side.summary.minimum_clearance_m).toFixed(2) : '—'} m minimum clearance</span><span>{side?.summary.compute_ms != null ? Number(side.summary.compute_ms).toFixed(1) : '—'} ms · {deviceLabel || 'Device not named'} · {family === 'global' ? 'search + trace' : 'model window'}</span><span>{side?.status ?? 'computing'}</span></div>; })}</section>
-    <section className="compare-timeline" aria-label="Lockstep timeline"><button disabled={busy || !end} onClick={() => { if (cursor === end) seek(0); setPlaying(!playing); }}>{playing ? 'Pause' : 'Replay'}</button><input aria-label="Shared event cursor" type="range" min={0} max={end || 1} value={cursor} disabled={busy} onChange={e => { setPlaying(false); seek(+e.target.value); }} /><output>{cursor} / {end} {family === 'global' ? 'events' : 'ticks'}</output></section>
+    <Change m={m} layer={layer} setLayer={setLayer} alone={alone} setAlone={setAlone} />
+    <Numbers m={m} />
+    <section className="rs-group" aria-labelledby="cmp-more"><h2 id="cmp-more">Now on many routes</h2><div><p className="tl-says">One route says little. An experiment takes the same methods over {m.source.kind === 'suite' ? 'the whole set' : m.source.kind === 'hand' ? 'this route' : '20 routes'} and says who did better.</p>
+      <p className="rs-buttons cmp-go"><button type="button" className="cl-btn" onClick={toExperiment} data-testid="compare-to-experiment">Make it an experiment</button></p></div></section>
+    <Same m={m} />
   </main>;
 }

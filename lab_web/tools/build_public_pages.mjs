@@ -14,6 +14,8 @@ const htmlEscape = (value) => value.replace(/[&<>"']/g, char => ({
 const urlFor = path => new URL(path ? path + '/' : '', publicSite).href;
 export const imageFor = page => page.image ?? (page.path.replaceAll('/', '-') || 'home') + '.jpg';
 
+const withoutPreload = html => html.replace(/<!-- coco-home-preload -->[\s\S]*?<!-- \/coco-home-preload -->\n?\s*/g, '');
+
 export function buildPublicPages(root, base) {
   const sourceFile = join(root, 'index.html');
   const source = readFileSync(sourceFile, 'utf8').replace(/<meta name="coco-build" content="[^"]*">/g, '');
@@ -42,16 +44,14 @@ export function buildPublicPages(root, base) {
     ];
     mkdirSync(target, { recursive: true });
     // V5.5: the home's chunk preloads (vite.config.ts, coco-lab-home-preload) belong only on the home page
-    const page_template = path === '' ? template : template.replace(/<!-- coco-home-preload -->[\s\S]*?<!-- \/coco-home-preload -->\n?\s*/g, '');
+    const page_template = path === '' ? template : withoutPreload(template);
     writeFileSync(join(target, 'index.html'), page_template.replace('</head>', `  <!-- coco-public-page -->\n    ${head.join('\n    ')}\n  <!-- /coco-public-page -->\n  </head>`));
   }
   const links = pages.map(page => `  <url><loc>${htmlEscape(urlFor(page.path))}</loc></url>`);
   writeFileSync(join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + links.join('\n') + '\n</urlset>\n');
-  writeFileSync(join(root, '404.html'), `<!doctype html><html lang="en"><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><title>Page missing · COCO Lab</title>
-    <meta name="robots" content="noindex"><main><h1>This page moved or does not exist.</h1>
-    <p><a href="${htmlEscape(base)}">Return to COCO Lab</a> or <a href="${htmlEscape(base)}help/">open Help</a>.</p></main></html>\n`);
+  // GitHub Pages answers every address that leads nowhere with this file. It is the app, which then says so (src/pages/Errors.tsx)
+  writeFileSync(join(root, '404.html'), withoutPreload(template).replace('</head>', `  <title>There is no page here · COCO Lab</title>\n    <meta name="robots" content="noindex">\n  </head>`));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   buildPublicPages(resolve(process.argv[2] ?? join(web, 'dist')), process.env.LAB_BASE ?? defaultBase);

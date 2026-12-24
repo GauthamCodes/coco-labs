@@ -1,6 +1,7 @@
 # Copyright 2026 Gautham Anil
 # SPDX-License-Identifier: Apache-2.0
 """The broker over HTTP and websockets: a fake runtime, real upstream websocket servers."""
+import hashlib
 import json
 
 from tornado import web, websocket
@@ -197,11 +198,14 @@ class BrokerPoW(AsyncHTTPTestCase):
         return make_app(self.svc)
 
     def test_challenge_then_session(self):
-        from coco_broker.botcheck import solve
+        from coco_broker.botcheck import leading_zero_bits, solve
         c = json.loads(self.fetch('/api/challenge', headers={'Origin': ORIGIN}).body)
         assert c['kind'] == 'pow' and c['bits'] == 10
+        # any fixed word solves 10 bits once in 1,024 challenges: take the first number that does not
+        wrong = next(str(n) for n in range(100)
+                     if leading_zero_bits(hashlib.sha256(f"{c['challenge']}:{n}".encode()).digest()) < 10)
         bad = self.fetch('/api/sessions', method='POST', headers={'Origin': ORIGIN}, raise_error=False,
-                         body=json.dumps({'pow': {'challenge': c['challenge'], 'nonce': 'nope'}}))
+                         body=json.dumps({'pow': {'challenge': c['challenge'], 'nonce': wrong}}))
         assert bad.code == 403
         ok = self.fetch('/api/sessions', method='POST', headers={'Origin': ORIGIN},
                         body=json.dumps({'pow': {'challenge': c['challenge'], 'nonce': solve(c['challenge'], 10)}}))

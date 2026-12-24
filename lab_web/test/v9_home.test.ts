@@ -17,7 +17,6 @@ import agreement from '../src/home/agreement.json';
 import { Home } from '../src/home/Home';
 import { route } from '../src/landing';
 import { CHAPTERS, moved } from '../src/lesson/chapters';
-import { intentHref } from '../src/shell/intent';
 import { cocoForBrowser } from '../src/urdf/edit';
 import { checkUrdf } from '../src/urdf/model';
 import { TABS } from '../src/workbench/tabs';
@@ -100,11 +99,10 @@ describe('V9 Home: one way to each place, and one label', () => {
     const places = links(home);
     expect(new Set(places).size).toBe(places.length);
     expect(Object.fromEntries(places.map((q) => [q, route(q, 'arena')]))).toEqual({
-      '?view=play': { app: 'play' }, '?view=ros2': { app: 'ros2' }, '?view=learn&lesson=astar-vs-dijkstra': { app: 'learnhome' },
-      '?view=urdf': { app: 'urdf' }, '?view=workbench&intent=research': { app: 'workbench' },
+      '?view=play': { app: 'play' }, '?view=ros2': { app: 'ros2' }, '?view=learn&lesson=astar-vs-dijkstra': { app: 'learn' },
+      '?view=urdf': { app: 'urdf' }, '?view=workbench': { app: 'workbench' },
     });
-    expect(home).toContain(intentHref('research').replaceAll('&', '&amp;'));   // the prepared questions, not the empty form
-    expect(v9Screen('learnhome', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('learn');
+    expect(v9Screen('learn', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('learn');
     // the main action: one filled button on the page, to drive
     expect(home.match(/class="cl-btn"/g)).toHaveLength(1);
     expect(home).toMatch(/<a class="cl-btn" href="[^"]*\?view=play"[^>]*>Drive COCO<\/a>/);
@@ -138,11 +136,13 @@ describe('V9 Home: one way to each place, and one label', () => {
   });
 
   it('the label says what each word means, and that no physical COCO exists', () => {
-    expect(Object.fromEntries(Object.entries(EVIDENCE).map(([k, v]) => [k, v.name]))).toEqual({ MODEL: 'Browser model', STACK: 'Recorded ROS 2', LIVE: 'Live ROS 2', REMOTE: 'Live ROS 2' });
+    expect(Object.fromEntries(Object.entries(EVIDENCE).map(([k, v]) => [k, v.name]))).toEqual({ MODEL: 'Browser model', STACK: 'Recorded ROS 2', LIVE: 'Live ROS 2', REMOTE: 'Live ROS 2', EXTERNAL: 'Live ROS 2' });
     const says = (research: boolean) => words(renderToStaticMarkup(h(EvidenceLabel, { evidence: 'MODEL', research })));
     expect([says(false).includes('Browser model'), says(true).includes('Browser model'), /\bMODEL\b/.test(says(true))]).toEqual([true, false, true]);
     expect(EVIDENCE.MODEL.says).toMatch(/runs in your browser, not ROS 2 and not Gazebo\..*friction, contact forces and tipping/);
     expect(EVIDENCE.STACK.says).toMatch(/recorded from COCO’s full ROS 2 software running in the Gazebo simulator/);
-    for (const { says } of Object.values(EVIDENCE)) expect(says).toMatch(/No physical COCO exists\.$/);
+    const { EXTERNAL, ...coco } = EVIDENCE;
+    for (const { says } of Object.values(coco)) expect(says).toMatch(/No physical COCO exists\.$/);
+    expect(EXTERNAL.says).toMatch(/^This comes from your own robot or simulator/);   // that one may be physical
   });
 });

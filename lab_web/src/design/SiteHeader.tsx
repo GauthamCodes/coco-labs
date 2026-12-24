@@ -5,7 +5,7 @@
  * under it. Four items; Run real ROS 2 is the button. Help and Settings are in the footer.
  */
 import { useEffect, useRef, useState } from 'react';
-import type { Evidence } from '../ui/ModeNav';
+import { useLive, type Evidence } from './evidence';
 import { EvidenceLabel } from './EvidenceLabel';
 
 const BASE = import.meta.env.BASE_URL;
@@ -19,7 +19,7 @@ const ITEMS: { id: Exclude<Place, null | 'ros2'>; name: string; href: string }[]
 
 /** `research`: the label reads MODEL or STACK, as Research's data and the docs do. `note`: one more sentence in its explanation, for this page only. */
 export function SiteHeader({ here, evidence, research, note }: { here: Place; evidence: Evidence | readonly Evidence[] | null; research?: boolean; note?: string }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), shown = useLive() ?? evidence;
   const button = useRef<HTMLButtonElement>(null), root = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -35,7 +35,7 @@ export function SiteHeader({ here, evidence, research, note }: { here: Place; ev
     <a className="cl-name" href={BASE}>COCO Lab</a>
     <nav className="cl-nav" aria-label="Main">{links}</nav>
     <div className="cl-head-end">
-      {evidence && <EvidenceLabel evidence={evidence} research={research}>{note && <p>{note}</p>}</EvidenceLabel>}
+      {shown && <EvidenceLabel evidence={shown} research={research}>{note && <p>{note}</p>}</EvidenceLabel>}
       {ros2}
       <button ref={button} type="button" className="cl-menu-btn" aria-expanded={open} aria-controls="cl-menu" data-testid="menu" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
     </div>

@@ -38,7 +38,7 @@ const TOOL: Record<Tab, () => ReactNode> = {
   editor: () => <Suspense fallback={<p className="rs-note" role="status">Loading the floor…</p>}><WorldEditor /></Suspense>,
   fleet: () => <Suspense fallback={<p className="rs-note" role="status">Loading the fleet…</p>}><FleetApp /></Suspense>,
   benchmarks: () => <BenchmarksTab />, leaderboard: () => <LeaderboardTab />, gap: () => <ModelVsRos2Tab />, datasets: () => <DatasetsTab />,
-  experiments: () => <Experiments />, recordings: () => null, compare: () => null,
+  experiments: () => <Experiments />, recordings: () => null, compare: () => null, inside: () => null,   // these have pages of their own
 };
 
 export function WorkbenchApp() {

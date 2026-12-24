@@ -74,14 +74,14 @@ async def dom(b, ctx):
     return await b.eval(ctx, '''(() => {
       const q = (id) => document.querySelector(`[data-testid="${id}"]`);
       const tx = (id) => (q(id) ? q(id).textContent : null);
-      return {badge: tx('mode-badge'), conn: tx('live-conn'), rate: tx('live-rate'),
+      return {badge: q('evidence-badge')?.dataset.evidence ?? null, conn: q('live-conn')?.dataset.state ?? null, rate: tx('live-rate'),
               fallback: tx('live-fallback'), latched: tx('live-latched'),
               override: tx('live-override'), mode: tx('live-mode'),
               source: tx('live-source'), holder: tx('live-holder'),
-              lane: tx('live-lane-told'), mission: tx('live-mission'),
+              lane: q('live-autonomous-label')?.dataset.kind ?? null, mission: q('live-mission')?.dataset.state ?? null,
               goal: tx('live-goal'), localised: tx('live-localised'),
-              timeline: [...document.querySelectorAll('[data-testid="live-timeline"] li')].map(e => e.textContent),
-              status: tx('live-status-words'), session: tx('live-session')};
+              timeline: [...document.querySelectorAll('[data-testid="live-timeline"] li')].map(e => e.dataset.state),
+              session: tx('live-session')};
     })()''')
 
 

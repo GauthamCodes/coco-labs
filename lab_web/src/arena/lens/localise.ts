@@ -54,7 +54,7 @@ function drawLocalise(c: DrawContext) {
     const x = ps.columns.x as Num; const y = ps.columns.y as Num; const w = ps.columns.weight as Num;
     const n = x.length;
     const r = new Float32Array(n);
-    for (let i = 0; i < n; i += 1) r[i] = 0.018 + 0.05 * Math.min(1, Math.sqrt(w[i] * n));
+    for (let i = 0; i < n; i += 1) r[i] = 0.03 + 0.07 * Math.min(1, Math.sqrt(w[i] * n));
     L.points('particles', x, y, 'particles', paletteAlpha(c, 'particlesAlpha'), 0.03, r);
   } else L.remove('particles');
   const poses: [number, number, number][] = [];
@@ -66,14 +66,14 @@ function drawLocalise(c: DrawContext) {
     poses.push([g('x'), g('y'), g('theta')]);
     ells.push({ x: g('x'), y: g('y'), cxx: g('cov_xx'), cxy: g('cov_xy'), cyy: g('cov_yy') });
   }
-  if (poses.length) L.poses('estimate', poses, 'estimate', 0.3); else L.remove('estimate');
+  if (poses.length) L.poses('estimate', poses, 'estimate', 0.7); else L.remove('estimate');
   if (ells.length) L.ellipses('covariance', ells, 'covariance', paletteAlpha(c, 'covarianceAlpha')); else L.remove('covariance');
   const ods = odometryEstimators(c).map((who) => latestEstimate(c, who)).filter((b): b is FamilyBatch => !!b);
   if (ods.length) {
     L.poses('odometry', ods.map((od) => {
       const g = (k: string) => (od.columns[k] as Num)[0];
       return [g('x'), g('y'), g('theta')] as [number, number, number];
-    }), 'odometry', 0.25);
+    }), 'odometry', 0.7);
   } else L.remove('odometry');
   for (const id of ['particles', 'estimate', 'covariance', 'odometry']) L.setVisible(id, c.on(id));
 }
