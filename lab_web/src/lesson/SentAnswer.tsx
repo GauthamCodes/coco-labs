@@ -17,6 +17,8 @@ export function inWords(r: PlayResult, inputs: unknown): string {
     case 'next-node': return `They named the next ten squares of a longer search, and ${n('matches')} were right.`;
     case 'beat-the-planner': return `Their way costs ${n('your_cost').toFixed(1)}. The cheapest costs ${n('optimal_cost').toFixed(1)}.`;
     case 'search-the-bays': return `They look in the bays in the order ${(inputs as number[]).map((i) => i + 1).join(', ')}, and drive ${n('expected_cost').toFixed(1)} metres on average. The best order needs ${n('optimal_expected_cost').toFixed(1)}.`;
+    case 'race-the-ghost': return `Their race took ${n('time_s').toFixed(1)} seconds, and COCO’s planner needs ${Number(/([\d.]+) s/.exec(r.metrics.find((m) => m.name === 'time_s')?.meaning ?? '')?.[1]).toFixed(1)}.`;
+    case 'map-the-arena': return `They drove ${n('path_m').toFixed(1)} metres, and their map scores ${Math.round(100 * n('f1'))} out of 100.`;
     default: return `They were ${n('error_s').toFixed(1)} seconds from the moment.`;
   }
 }

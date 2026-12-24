@@ -101,7 +101,7 @@ export function MiniPlan({ world, occupancy, marks, keys, onOpen }: { world: Wor
 }
 
 /** The full plan: tap to set a goal, drag to move it, pinch or scroll to zoom. COCO keeps going meanwhile. */
-export function FullPlan({ world, occupancy, marks, touch, forPackage, onGoal, onClose }: { world: World; occupancy: Uint8Array; marks: PlanMarks; touch: boolean; forPackage: boolean; onGoal(x: number, y: number): void; onClose(): void }) {
+export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose }: { world: World; occupancy: Uint8Array; marks: PlanMarks; touch: boolean; /** what a tap on it chooses */ asks: string; onGoal(x: number, y: number): void; onClose(): void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const whole = (): MapView => { const b = levelBounds(world); return { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, mpp: Infinity }; };
   const size = () => { const r = ref.current?.getBoundingClientRect(); return [r?.width || window.innerWidth, r?.height || window.innerHeight] as const; };
@@ -160,8 +160,8 @@ export function FullPlan({ world, occupancy, marks, touch, forPackage, onGoal, o
     const x = cx + (e.clientX - r.left - r.width / 2) * mpp, y = cy - (e.clientY - r.top - r.height / 2) * mpp;
     if (onLevel(world, x, y)) onGoal(x, y);
   };
-  return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label="Map: choose where COCO goes">
-    <header><h2>{touch ? 'Tap' : 'Click'} {forPackage ? 'the goal to put in the package' : 'where COCO should go'}</h2><button ref={close} type="button" className="cl-btn cl-btn--line" data-testid="tactical-close" onClick={onClose}>Close</button></header>
+  return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label={`Map: ${touch ? 'tap' : 'click'} ${asks}`}>
+    <header><h2>{touch ? 'Tap' : 'Click'} {asks}</h2><button ref={close} type="button" className="cl-btn cl-btn--line" data-testid="tactical-close" onClick={onClose}>Close</button></header>
     <ul className="dr-legend">
       {marks.actors.length > 0 && <li><i data-k="traffic" />Forklifts and people</li>}
       {!!marks.bays?.length && <li><i data-k="bay" />Where COCO puts things down</li>}

@@ -3,6 +3,7 @@
 /** V9: Pause. Everything that is not needed every second lives here, as plain text you can read down. */
 import { useState, type ButtonHTMLAttributes } from 'react';
 import type { CamMode } from '../game/render/camera';
+import { PLANNER_LABEL, PLANNER_WHAT, PLAY_PLANNERS, type PlayPlanner } from '../game/planners';
 import type { Tier } from '../game/world/build3d';
 import { isPhone } from '../play/phone';
 import { isBool, readPref, writePref } from '../prefs';
@@ -31,6 +32,8 @@ export interface PauseProps {
   live: boolean;
   /** LIVE without the control code: someone else, or nobody, drives */
   watching: boolean; keys: boolean; auto: boolean; hasGoal: boolean; cam: CamMode; senses: boolean; waiting: boolean;
+  /** a round with things to carry: COCO knows where to go by itself */
+  round: boolean; onLeave(): void;
   onPage(p: Page): void; onClose(): void; onAuto(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void; onData(): void; onPackage(): void;
 }
 
@@ -39,9 +42,10 @@ export function PauseSheet(p: PauseProps) {
   return <Sheet title="Paused" main testId="g1-pause-menu" onClose={p.onClose}>
     {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
     <div className="dr-menu"><ul className="dr-list">
-      <Row name="Challenges" says="Park, follow a route, map the floor" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
-      <Row name={p.auto ? 'Drive it myself again' : p.hasGoal ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.hasGoal ? 'It plans the way there' : 'You choose a place, it finds the way'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
-      {!p.live && <Row name="Start again" says="Back to where COCO started" k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
+      <Row name="Challenges" says="Park, race, find things, fetch and carry" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
+      <Row name={p.auto ? 'Drive it myself again' : p.hasGoal && !p.round ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.round ? 'To the next thing it has to do' : p.hasGoal ? 'It plans the way there' : 'You choose a place, it finds the way'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
+      {!p.live && <Row name="Start again" says={p.round ? 'This round, from its beginning' : 'Back to where COCO started'} k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
+      {p.round && <Row name="End the round" says="And go on driving in the Depot" data-testid="dr-leave-round" onClick={p.onLeave} />}
       <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}</div></li>
       <Row name={p.senses ? 'Back to the normal view' : 'The view of a robot engineer'} says={p.senses ? undefined : 'As in RViz, the viewer made for ROS 2'} k={k('X')} data-testid={p.senses ? 'g2-view-game' : 'g2-view-sim'} onClick={p.onSenses} />
     </ul><h3>ROS 2</h3><ul className="dr-list">
@@ -64,11 +68,13 @@ function Check({ name, pref, on, onChange }: { name: string; pref: Parameters<ty
   return <label className="dr-check"><input type="checkbox" checked={v} onChange={(e) => { set(e.target.checked); writePref(pref, e.target.checked); onChange?.(e.target.checked); }} />{name}</label>;
 }
 
-export function SettingsSheet({ tier, onTier, onSound, onBack, onClose }: { tier: Tier; onTier(t: Tier): void; onSound(on: boolean): void; onBack(): void; onClose(): void }) {
+export function SettingsSheet({ tier, onTier, planner, onPlanner, onSound, onBack, onClose }: { tier: Tier; onTier(t: Tier): void; /** how COCO looks for its way; null in a race, whose recording used A* */ planner: PlayPlanner | null; onPlanner(p: PlayPlanner): void; onSound(on: boolean): void; onBack(): void; onClose(): void }) {
   const phone = isPhone();
   return <Sheet title="Settings" testId="g1-settings" onBack={onBack} onClose={onClose}>
     <label className="cl-field">Picture quality<select value={tier} data-testid="dr-quality" onChange={(e) => onTier(e.target.value as Tier)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
-    <p>Changing the quality starts the drive again.</p>
+    {planner && <><label className="cl-field">How COCO looks for its way<select value={planner} data-testid="dr-planner" onChange={(e) => onPlanner(e.target.value as PlayPlanner)}>{PLAY_PLANNERS.map((id) => <option key={id} value={id}>{PLANNER_LABEL[id]}</option>)}</select></label>
+      <p>{PLANNER_WHAT[planner]}</p></>}
+    <p>Changing one of these starts the drive again.</p>
     <Check name="Sound" pref="sound" on={false} onChange={onSound} />
     {phone && <Check name="Vibration" pref="haptics" on />}
     {phone && <Check name="Draw up to 120 pictures a second (uses more battery)" pref="phone120" on={false} />}

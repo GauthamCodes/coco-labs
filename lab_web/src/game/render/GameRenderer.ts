@@ -620,21 +620,21 @@ export class GameRenderer {
   }
 
   /**
-   * G2.6: Race Nav2 -- a see-through copy of COCO driven by a recorded Gazebo + Nav2 run (STACK),
-   * labelled so. Built before play (prepareStackGhost, so its shader compiles behind the loading
-   * screen); posed every tick from the recording (presentation only: it is not in the model).
+   * G2.6: a race -- a see-through copy of COCO, driven by a recording: of COCO's ROS 2 software in Gazebo, or (V9) of its
+   * planner in this model. What it is stands above it. Built before play (prepareGhost, so its shader compiles behind the
+   * loading screen); posed every tick from the recording (presentation only: it is not in the model).
    */
   private stackGhost: THREE.Group | null = null;
   private ghostFrom: [number, number, number] = [0, 0, 0];
   private ghostTo: [number, number, number] = [0, 0, 0];
   private ghostAt = 0;
-  prepareStackGhost() {
+  prepareGhost(says: string) {
     if (this.stackGhost || !this.body) return;
     const g = new THREE.Group();
     const copy = this.body.clone(true);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.38, depthWrite: false });
+    const mat = new THREE.MeshBasicMaterial({ color: 0x2a5fcb, transparent: true, opacity: 0.4, depthWrite: false });
     copy.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = mat; });
-    const tag = label('Nav2 in Gazebo · STACK', '#7dd3fc');
+    const tag = label(says, '#eef2f4');
     tag.position.set(0, 0, 0.62);
     g.add(copy, tag);
     g.visible = false;

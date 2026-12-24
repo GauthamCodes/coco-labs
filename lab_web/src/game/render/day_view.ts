@@ -253,8 +253,8 @@ export class DayView {
     pts.forEach(([x, y], k) => {
       const [px, py] = k ? pts[k - 1] : from, rot = Math.atan2(y - py, x - px) - Math.PI / 2, hex = k < next ? DONE : WHITE, w = k === next ? 0.075 : 0.035;
       f.ring(x, y, 0.3, w, INK, { rim: RIM }); f.ring(x, y, 0.3, w, hex, { rim: 0 });
-      if (k === next) this.marks.add(this.pinAt(x, y, { says: String(k + 1) }));
-      else f.word(letters, String(k + 1), [x, y], 0.46, k < next ? DONE : INK, { rot, narrow: 0.75 });
+      if (k === next) this.marks.add(this.pinAt(x, y, pts.length > 1 ? { says: String(k + 1) } : {}));
+      else if (pts.length > 1) f.word(letters, String(k + 1), [x, y], 0.46, k < next ? DONE : INK, { rot, narrow: 0.75 });
     });
     const mesh = this.flat(f, ORDER.marks, m);
     this.marks.add(mesh);
