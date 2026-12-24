@@ -45,7 +45,7 @@ export function PauseSheet(p: PauseProps) {
       <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}</div></li>
       <Row name={p.senses ? 'Back to the normal view' : 'The view of a robot engineer'} says={p.senses ? undefined : 'As in RViz, the viewer made for ROS 2'} k={k('X')} data-testid={p.senses ? 'g2-view-game' : 'g2-view-sim'} onClick={p.onSenses} />
     </ul><h3>ROS 2</h3><ul className="dr-list">
-      <Row name={p.live ? 'The connection to ROS 2' : p.waiting ? 'Your Codespace is starting' : 'Drive real ROS 2'} says={p.live ? 'Disconnect, or add a robot' : p.waiting ? 'See how far it is' : 'COCO’s real software, in the Gazebo simulator'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting && !p.live ? 'waiting' : 'connect')} />
+      <Row name={p.live ? 'The connection to ROS 2' : p.waiting ? 'Real ROS 2 is starting' : 'Drive real ROS 2'} says={p.live ? 'Disconnect, or add a robot' : p.waiting ? 'See how far it is' : 'COCO’s real software, in the Gazebo simulator'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting && !p.live ? 'waiting' : 'connect')} />
       <Row name="ROS 2 data" says="What COCO’s programs tell each other" k={k('P')} data-testid="g2-panels-button" onClick={p.onData} />
       {!p.live && <SaveRun />}
       <Row name="Download this world" says="With your goal, for a computer that has ROS 2" data-testid="r5-menu-package" onClick={p.onPackage} />

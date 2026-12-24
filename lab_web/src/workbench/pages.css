@@ -7,7 +7,7 @@
 .rs-up a:hover { color: var(--ink); text-decoration: underline; }
 
 /* a group: its name in the margin, its rows beside it, one line under each */
-.rs-group { display: grid; gap: 12px 32px; margin-top: 64px; }
+.rs-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 32px; margin-top: 64px; }
 :root[data-design='v9'] .rs-group h2 { font-size: var(--t22); }
 .rs-list { margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
 .rs-list a { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 2px 32px; min-height: 60px; box-sizing: border-box; padding: 12px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }

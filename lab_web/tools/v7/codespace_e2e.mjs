@@ -99,7 +99,7 @@ try {
     await p.waitForSelector('[data-testid="v7-spawn-cart"]', { timeout: 15000 });
     const sp0 = got.length;
     await p.click('[data-testid="v7-spawn-cart"]');
-    await p.waitForFunction(() => /in Gazebo and|not created/.test(document.querySelector('[data-testid="v7-spawn-words"]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
+    await p.waitForFunction(() => /is in Gazebo|not created/.test(document.querySelector('[data-testid="v7-spawn-words"]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
     rep.steps.spawn_safe = { words: await text('v7-spawn-words'), result: got.slice(sp0).find((m) => m.type === 'spawn_result') ?? null };
     await shot('spawn.jpg');
     const un0 = got.length;

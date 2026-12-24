@@ -6,6 +6,7 @@
  */
 import { useState } from 'react';
 import { codespaceNewUrl, parseCodespaceInput, type CodespaceLink } from '../live/codespace';
+import { READY_IN } from '../live/codespace_times';
 import { DEFAULT_BRIDGE, dockerCommand } from '../live/container';
 import type { HostedPhase } from '../live/hosted';
 import { SAMPLE_CART } from '../live/sample_cart';
@@ -40,7 +41,7 @@ function PasteLink({ onConnect }: { onConnect(link: CodespaceLink): void }) {
   return <form className="dr-form" onSubmit={(e) => {
     e.preventDefault();
     const link = parseCodespaceInput(text);
-    if (!link) { setWhy('That is not a Codespace link. Paste the link its terminal printed, or its name, like fuzzy-space-train-abc123.'); return; }
+    if (!link) { setWhy('That is not a codespace’s link. Paste the link its terminal printed, or its name, like fuzzy-space-train-abc123.'); return; }
     setWhy(''); onConnect({ ...link, code: link.code || code.trim().toUpperCase() });
   }}>
     <label className="cl-field">Its link or name<input data-testid="v7-codespace-input" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} autoComplete="off" /></label>
@@ -69,7 +70,7 @@ function Spawn({ words, onSpawn }: { words: string; onSpawn(urdf: string, name: 
   const [why, setWhy] = useState('');
   return <div data-testid="v7-spawn">
     <h3>Put a robot into Gazebo</h3>
-    <p>It appears 1.5 m in front of COCO, with real physics. It may only be made of boxes, cylinders and spheres.</p>
+    <p>Gazebo puts it 1.5 m in front of COCO, waits 3 seconds and says here how it stands. This page does not draw it. It may only be made of boxes, cylinders and spheres.</p>
     <div className="dr-form">
       <button type="button" className="cl-btn cl-btn--line" data-testid="v7-spawn-cart" onClick={() => onSpawn(SAMPLE_CART, 'cart')}>Add a small cart</button>
       <label className="cl-field">Or your own URDF file<input type="file" accept=".urdf,.xml" data-testid="v7-spawn-file" onChange={(e) => {
@@ -112,7 +113,7 @@ export function ConnectSheet(p: ConnectProps) {
         <a className="cl-btn" data-testid="v7-codespace-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer" onClick={p.onCodespaceOpened}>Start it on GitHub</a>
         <a className="cl-link" href={`${BASE}?view=ros2`} data-testid="v7-codespace-guide">How it works, step by step</a>
       </p>
-      <p>It opens in a new tab and takes about 3 to 4 minutes. You can keep driving the model here. This page switches over by itself.</p>
+      <p>It opens in a new tab and is ready in {READY_IN}. You can drive the model here until then. This page changes over by itself.</p>
       <details data-testid="v7-codespace"><summary data-testid="v7-codespace-paste">Mine is already running</summary><PasteLink onConnect={p.onCodespace} /></details>
       {p.hosted && <HostedPart h={p.hosted} on={false} />}
       <details open={p.docker}><summary data-testid="r5-live-docker">Run it on my own computer</summary><OwnComputer world={p.world} onConnect={p.onConnect} /></details>

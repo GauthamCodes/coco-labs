@@ -1,0 +1,110 @@
+{
+ "schema": "coco_lab.v9_live_shots",
+ "part": "drive",
+ "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
+ "site": "http://127.0.0.1:4300/coco-labs/",
+ "started": "2026-12-24T08:59:45.706Z",
+ "steps": [
+  {
+   "name": "connected",
+   "live": true,
+   "ms": 471,
+   "stop_on": true,
+   "says": "Real ROS 2 is connected. Hold the red button, then drive."
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "held W for 2 s",
+   "drove_m": 0.627
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    16,
+    13.4
+   ],
+   "status": "succeeded",
+   "seconds": 59.7,
+   "from_the_goal_m": 0.364,
+   "says": ""
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    15.8,
+    17.6
+   ],
+   "status": "succeeded",
+   "seconds": 36,
+   "from_the_goal_m": 0.081,
+   "says": "COCO is there."
+  },
+  {
+   "name": "picture",
+   "file": "aisle.png",
+   "says": ""
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    22.5,
+    17.35
+   ],
+   "status": "succeeded",
+   "seconds": 34.3,
+   "from_the_goal_m": 0.143,
+   "says": ""
+  },
+  {
+   "name": "STOP with the space bar while Nav2 drives",
+   "ms": 103,
+   "rolled_on_m": 0.042,
+   "moved_after_m": 0
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "STOP while Nav2 drives and Pause is open",
+   "ms": 105,
+   "rolled_on_m": 0.063,
+   "moved_after_m": 0
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "took over by hand from Nav2",
+   "then_moved_m": 0,
+   "says": "ROS 2 in Gazebo drove 0.06 m in 0.7 s until someone took over"
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    22.5,
+    17.35
+   ],
+   "status": "succeeded",
+   "seconds": 3.6,
+   "from_the_goal_m": 0.294,
+   "says": ""
+  },
+  {
+   "name": "a cart in Gazebo",
+   "says": "“cart_2” is in Gazebo. After 3 seconds it stands upright."
+  },
+  {
+   "name": "disconnected",
+   "model": true,
+   "says": "Disconnected. You are driving the model again."
+  }
+ ]
+}

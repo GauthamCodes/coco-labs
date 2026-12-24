@@ -21,11 +21,13 @@ export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
   if (app === 'learnhome' && q.get('lesson') === V9_LESSON) return 'lesson';
   if (app === 'workbench') return 'research';
   if (app === 'urdf') return 'build';
+  if (app === 'ros2') return 'ros2';
   return null;
 }
 
 /** What the label in the header says about a page: what it runs, and, where two kinds are compared, both. */
 export function evidenceOf(screen: V9Screen, q: URLSearchParams): Evidence | readonly Evidence[] {
+  if (screen === 'ros2') return 'STACK';   // two pictures of it; it goes live in Drive
   return screen === 'research' && ['gap', 'datasets'].includes(q.get('tab') ?? '') ? ['MODEL', 'STACK'] : 'MODEL';
 }
 

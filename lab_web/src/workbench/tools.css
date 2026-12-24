@@ -73,7 +73,7 @@
 .tl-facts { max-width: 760px; margin: 32px 0 0; border-top: 1px solid var(--rule); }
 .tl-facts > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 32px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .tl-facts dt { font-weight: 500; }
-.tl-facts dd { margin: 0; }
+.tl-facts dd { margin: 0; text-wrap: pretty; }
 .tl-onward { margin: 24px 0 36px; }
 
 .tl-set h2 small { margin-left: 10px; color: var(--quiet); font-weight: 400; font-size: var(--t18); }

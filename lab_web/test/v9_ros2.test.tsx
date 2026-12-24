@@ -1,0 +1,84 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/** V9: Run real ROS 2. Its words, held to GitHub's own terms and to what we measured in real Codespaces. */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { evidenceOf, v9Screen } from '../src/design/scope';
+import { CODESPACE_TOOK, READY_IN } from '../src/live/codespace_times';
+import { CODESPACE_TROUBLE, RunRealRos2Page } from '../src/shell/RunRealRos2';
+import { REPO } from './helpers';
+
+const read = (f: string) => readFileSync(join(REPO, f), 'utf8'), data = (f: string) => JSON.parse(read(f));
+const html = renderToStaticMarkup(<RunRealRos2Page />);
+const text = html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+const fact = (name: string) => html.match(new RegExp(`<dt>${name}</dt><dd>(.*?)</dd>`))![1];
+
+describe('V9 Run real ROS 2', () => {
+  it('is three steps with one real picture each, and one main action, named as in Drive', () => {
+    expect(html.match(/<li>/g)).toHaveLength(3);
+    for (const li of html.split('<li>').slice(1)) expect(li.split('</li>')[0].match(/<img/g)).toHaveLength(1);
+    const main = [...html.matchAll(/class="cl-btn"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    expect(main).toEqual(['Start it on GitHub']);
+    expect(read('lab_web/src/drive/Connect.tsx')).toMatch(/className="cl-btn"[^>]*onClick=\{p\.onCodespaceOpened\}>Start it on GitHub<\/a>/);
+  });
+
+  it('shows two pictures of the real software, so its one label says recorded; the words are for visitors', () => {
+    const q = new URLSearchParams('view=ros2');
+    expect(v9Screen('ros2', q)).toBe('ros2');
+    expect(evidenceOf('ros2', q)).toBe('STACK');
+    expect(text).not.toMatch(/\b(MODEL|STACK|LIVE)\b/);
+  });
+
+  it('gives the times of our own tests, and where GitHub keeps a ready copy', () => {
+    const minutes = (s: number) => (s / 60).toFixed(1), [fast, slow] = CODESPACE_TOOK.ready_copy_s;
+    expect(text).toContain(READY_IN);
+    expect(fact('Time to start')).toBe(`${minutes(fast)} and ${minutes(slow)} minutes in our two tests with a copy that GitHub keeps ready in India and Southeast Asia. ${minutes(CODESPACE_TOOK.built_s)} minutes in the test where GitHub had to build it first.`);
+    expect(data('docs/v8/data/combined-codespace/timeline.json').prebuild_run.target_locations).toEqual(['CentralIndia', 'SouthEastAsia']);
+    expect(data('docs/v8/data/codespace-real/timings.json').first_build_s).toBeGreaterThan(300);   // GitHub built that one
+  });
+
+  it('says how slow the free machine is, and that COCO stops now and then', () => {
+    const run = data('docs/v8/data/codespace-10hz/summary.json') as { rtf_nav: number[]; rtf_teleop: number[]; collision_monitor_stops: string };
+    const speed = [...run.rtf_nav, ...run.rtf_teleop], mean = speed.reduce((a, b) => a + b, 0) / speed.length;
+    expect(mean).toBeGreaterThan(0.45); expect(mean).toBeLessThan(0.6);
+    expect(Math.min(...speed)).toBeGreaterThan(0.45); expect(Math.max(...speed)).toBeLessThan(0.6);
+    expect(fact('Speed')).toMatch(/^About half of real time while COCO drives/);
+    expect(Number(run.collision_monitor_stops)).toBeGreaterThan(0);
+    expect(fact('Speed')).toContain('Now and then COCO stops for a moment');
+  });
+
+  it('gives GitHub’s own terms: the free hours, no charge without a payment method, when it stops, who can watch', () => {
+    const terms = read('docs/v7/CODESPACES.md');
+    for (const quote of ['120 hrs compute', 'usage is blocked once you use up your quota', 'By default this period is 30 minutes', 'maximum lifetime of 12 hours', 'anyone who knows the URL and port number can view']) expect(terms).toContain(quote);
+    expect(fact('Cost')).toContain('120 core hours a month, which is 60 hours on the 2-core machine');
+    expect(fact('How long it stays')).toMatch(/30 minutes, and 12 hours at most/);
+    expect(fact('Who can see it')).toMatch(/^Anyone who has its address can watch\. Only someone with its 8-character code can drive/);
+  });
+
+  it('names the buttons as GitHub and VS Code do, and quotes Drive’s own message', () => {
+    expect(text).toContain('Do you trust the authors of the files in this folder?');
+    expect(text).toContain('Trust Folder &amp; Continue');
+    expect(read('docs/v8/V8_STATUS.md')).toContain('"Do you want Code to open\n   the external website?"');
+    expect(text).toContain('Do you want Code to open the external website?');
+    const said = CODESPACE_TROUBLE.map((t) => t.when.match(/Drive says “(.*)”/)?.[1]).filter(Boolean);
+    expect(said).toHaveLength(1);
+    expect(read('lab_web/src/game/PlayGame.tsx')).toContain(`setLiveWords('${said[0]}.`);
+    const terminal = read('.devcontainer/coco-codespace');
+    expect(terminal).toContain('Not ready after 20 minutes'); expect(terminal).toContain('/tmp/coco'); expect(terminal).toContain('READY: ');
+  });
+
+  it('ships no picture that names the owner’s account as the one that pays', () => {
+    const shipped = readdirSync(join(REPO, 'lab_web/public/guide/codespace')).sort();
+    expect(shipped).toEqual(['aisle.webp', 'aisle_small.webp', 'create.webp', 'drive.webp', 'terminal.webp']);
+    for (const f of shipped) expect(html).toContain(f);
+    for (const f of ['1-create.jpg', '2-ready.jpg', '3-live.jpg']) expect(existsSync(join(REPO, 'docs/v7/data/guide', f)), f).toBe(true);   // the originals stay in the records
+    expect(text).toContain('GitHub says there that your account pays. It means your free hours.');
+  });
+
+  it('the image is as large as measured', () => {
+    const mb = data('docs/v2/r6/data/a_image_run_46113778162/size.json').registry_compressed_bytes / 1e6;
+    expect(text).toContain(`downloads about ${Math.round(mb / 100) * 100} MB`);
+  });
+});

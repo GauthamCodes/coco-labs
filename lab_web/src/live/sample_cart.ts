@@ -17,10 +17,11 @@ export const SAMPLE_CART = '<robot name="cart"><link name="base"><inertial><mass
   + '<collision><geometry><box size="0.30 0.20 0.08"/></geometry></collision></link>'
   + wheel('wheel_l', 0.13) + wheel('wheel_r', -0.13) + '</robot>';
 
-/** The words for a spawn_result, as a visitor reads them. */
+/** What became of a robot put into Gazebo (the gateway's spawn_result), as a visitor reads it. */
 export function spawnWords(r: { ok: boolean; name: string; verdict?: string; tilt_deg?: number | null; z_m?: number | null; settle_s?: number; detail?: string }): string {
-  if (!r.ok) return `${r.name} was not created: ${r.detail ?? 'Gazebo said no'}`;
-  const how = r.verdict === 'upright' ? 'stands upright' : r.verdict === 'leaning' ? 'leans' : r.verdict === 'tipped' ? 'tipped over' : 'was created (its pose was not seen)';
-  const tilt = r.tilt_deg != null ? `, tilted ${r.tilt_deg}°` : '';
-  return `${r.name} is in Gazebo and ${how}${tilt} after ${r.settle_s ?? 3} s of physics (LIVE).`;
+  const own = r.name.replace(/^visitor_/, ''), it = /^cart(_\d+)?$/.test(own) ? 'The cart' : `“${own}”`;   // the gateway puts visitor_ before a name, and a number behind a second one
+  if (!r.ok) return `${it} was not created: ${r.detail ?? 'Gazebo said no'}`;
+  const by = r.tilt_deg ? ` by ${r.tilt_deg}°` : '';
+  const how = r.verdict === 'upright' ? `stands upright${by && `, tilted${by}`}` : r.verdict === 'leaning' ? `leans${by}` : r.verdict === 'tipped' ? 'has tipped over' : null;
+  return how ? `${it} is in Gazebo. After ${r.settle_s ?? 3} seconds it ${how}.` : `${it} is in Gazebo, but Gazebo did not say how it stands.`;
 }

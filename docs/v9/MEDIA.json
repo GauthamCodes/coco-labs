@@ -1,5 +1,5 @@
 {
- "about": "Every picture and clip in lab_web/public/home, lab_web/public/drive and lab_web/public/learn. A file made again needs its new sha256 here: lab_web/test/v9_day_look.test.ts compares them. MODEL: COCO's kinematic model in the browser, or its 3D model file. STACK: a recording of COCO's ROS 2 software in the Gazebo simulator. No physical COCO exists.",
+ "about": "Every picture and clip in lab_web/public/home, lab_web/public/drive, lab_web/public/learn and lab_web/public/guide. A file made again needs its new sha256 here: lab_web/test/v9_day_look.test.ts compares them. MODEL: COCO's kinematic model in the browser, or its 3D model file. STACK: a recording of COCO's ROS 2 software in the Gazebo simulator. SCREEN: a window of GitHub or VS Code, shown to explain how to use it; the interface belongs to its owner. No physical COCO exists.",
  "files": [
   {
    "path": "lab_web/public/home/coco.webp",
@@ -117,6 +117,51 @@
    "evidence": "STACK",
    "licence": "Apache-2.0",
    "sha256": "4283be187c2df4cb9e0712b4b4bb59f42ca92e2ccdb6e7b35dcd19e9ac5d4e92"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/aisle.webp",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-24 (docs/v9/data/live/): Nav2 takes COCO down an aisle of the Depot; the laser's points, the map's outlines and the plan are drawn. The large picture at the top of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/live_shots.mjs",
+   "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_drive.json"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "c67ddee413c091e289ba6a6aec11771fb2b38c4a7986a259c426db0ee2d3a208"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/aisle_small.webp",
+   "shows": "The same picture as aisle.webp at half its width, for small screens.",
+   "made_with": "lab_web/tools/v9/live_shots.mjs",
+   "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_drive.json"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "c10a0d970b9dd8714013d7c1a04e63f0f9be0a102bf28a3eb1b354074e76bf8d"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/drive.webp",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-24 (docs/v9/data/live/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/live_shots.mjs",
+   "sources": ["lab_web/tools/v9/guide_pictures.py", "docs/v9/data/live/live_connected.json"],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "334c6f496a9be7036d8235bd5b3b71269c2d23a72bde1c7923266e64ba87d515"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/create.webp",
+   "shows": "The lower part of GitHub's page that creates a codespace from this repository. The part above it, which names the account that pays, is left out, and the mouse pointer is painted over. Step 1 of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/guide_pictures.py",
+   "sources": ["docs/v7/data/guide/1-create.jpg", "docs/v7/data/guide/README.md"],
+   "evidence": "SCREEN",
+   "licence": "Apache-2.0",
+   "sha256": "e5ece0c77cb2b19a4588431b92788e4071165b2c68f4de473dbdb050145b2e2c"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/terminal.webp",
+   "shows": "The terminal of VS Code in our first real codespace, 2026-12-15: COCO's software starts and the link to COCO Lab is printed. Link and control code are blurred. Step 2 of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/guide_pictures.py",
+   "sources": ["docs/v7/data/guide/2-ready.jpg", "docs/v7/data/guide/README.md"],
+   "evidence": "SCREEN",
+   "licence": "Apache-2.0",
+   "sha256": "3902a83ab642d6b9ba52b9c68730d05f7fc6d99df04947717dc1525d89430051"
   }
  ]
 }

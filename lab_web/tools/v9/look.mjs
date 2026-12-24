@@ -96,7 +96,14 @@ export const PAGES = {
   datasets: { q: '?view=workbench&tab=datasets', ready: 'main h2' },
   recordings: { q: '?view=research', wait: 2500 },
   compare: { q: '?view=compare', wait: 6000 },
-  ros2: { q: '?view=ros2' },
+  ros2: { q: '?view=ros2', wait: 1500, then: {
+    label: press('evidence-badge'),
+    steps: (p) => go(p, '.r2-steps'),
+    facts: (p) => go(p, '[aria-labelledby=r2-facts]'),
+    trouble: async (p) => { await p.getByText('No link and no second question').click(); await go(p, '[data-testid=v7-guide-trouble]'); } } },
+  waiting: { q: '?view=play&game=free&world=depot&live=codespace-wait', game: true, wait: 900, then: {   // the tab it leaves behind
+    driving: async (p) => { await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1500); },
+    stages: (p) => p.getByTestId('v8-wait-note').getByRole('button').click() } },
   tools: { q: '?view=directory' },
   about: { q: '?view=about' },
   help: { q: '?view=help' },

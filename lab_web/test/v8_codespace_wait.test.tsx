@@ -125,7 +125,7 @@ describe('V8.3, V9: the page that shows the wait', () => {
     const { readFileSync } = await import('node:fs');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const { createElement } = await import('react');
-    const { CODESPACE_TOOK } = await import('../src/live/codespace_times');
+    const { CODESPACE_TOOK, READY_IN } = await import('../src/live/codespace_times');
     const { WaitingSteps } = await import('../src/drive/Waiting');
     const data = (f: string) => JSON.parse(readFileSync(new URL(`../../docs/v8/data/${f}`, import.meta.url), 'utf8'));
     expect(CODESPACE_TOOK.built_s).toBe(data('codespace-real/timings.json').create_to_ready_s);
@@ -133,7 +133,9 @@ describe('V8.3, V9: the page that shows the wait', () => {
     const run = data('combined-codespace/timeline.json').timeline_utc;   // from pressing Play to LIVE
     expect(CODESPACE_TOOK.ready_copy_s[1]).toBe(Math.round((Date.parse(run.live_chromium) - Date.parse(run.play_pressed_chromium)) / 1000));
     const html = renderToStaticMarkup(createElement(WaitingSteps, { wait: initialWait(), startedAt: 0, now: () => 0 }));
-    expect(html).toContain('this took 4 minutes when GitHub had a ready copy nearby, and 9 when it had to build one');
+    expect(html).toContain(READY_IN);
+    const [fast, slow] = CODESPACE_TOOK.ready_copy_s.map((s) => s / 60);
+    expect(READY_IN).toBe(`about ${Math.floor(fast)} to ${Math.ceil(slow)} minutes, or ${Math.round(CODESPACE_TOOK.built_s / 60)} where GitHub has no ready copy`);
   });
 });
 
