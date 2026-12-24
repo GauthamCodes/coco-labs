@@ -5,15 +5,18 @@
  *
  *   node tools/v9/one_design.mjs SITE [--pages home,learn] [--sizes desktop,landscape,portrait] [--jobs 4] [--out FILE]
  *
- * It opens every page of look.mjs at the three sizes, and every public address (public_pages.json) once, and reads what
- * the browser really draws: typeface, size and weight of every text, every colour, every corner, every shadow. Anything
- * that is not a value of src/design/design.css fails, and so does a page without the one header, with a header that
- * moved, with two labels, or with two filled main buttons on one screen. A page of the old design has none of these.
+ * It opens every page of look.mjs at the three sizes, every chapter with all its parts, and every public address
+ * (public_pages.json) once, and reads what the browser really draws: typeface, size and weight of every text, every
+ * colour, every corner, every shadow. Anything that is not a value of src/design/design.css fails, and so does a page
+ * without the one header, with a header that moved, with two labels, or with two filled main buttons on one screen. A
+ * page of the old design has none of these.
+ * A slider's handle has no style that can be read, so a picture of it is: it has to stand out from what is behind it.
  * What is drawn on a canvas is not read; test/v9_design.test.ts holds the source of those colours.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
+import { CHAPTERS } from '../../src/lesson/chapters.ts';   // plain types only: Node reads it as it is
 import { findings, measure, PAGES, SIZES } from './look.mjs';
 
 const css = readFileSync(new URL('../../src/design/design.css', import.meta.url), 'utf-8');
@@ -53,19 +56,39 @@ export function strangers(d) {
   return [...found].map(([k, n]) => (n > 1 ? `${k} (${n} times)` : k));
 }
 
+/** The sliders nobody can see: the names of those whose handle does not stand out 3 to 1 (WCAG 1.4.11). `reader` is an empty page that opens the pictures. */
+export async function unseen(p, reader) {
+  const names = [];
+  for (const slider of await p.locator('input[type=range]:enabled:visible').elementHandles()) {   // the elements themselves: one more can appear meanwhile
+    const { part, width, name } = await slider.evaluate((e) => ({ part: (e.value - e.min) / ((e.max - e.min) || 1), width: e.getBoundingClientRect().width, name: e.getAttribute('aria-label') ?? e.closest('label, .dial, div')?.innerText.split('\n')[0] ?? '' }));
+    const png = (await slider.screenshot({ timeout: 10000, animations: 'disabled' })).toString('base64');
+    const seen = await reader.evaluate(async ({ png, part, width }) => {
+      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob()), c = new OffscreenCanvas(picture.width, picture.height).getContext('2d'); c.drawImage(picture, 0, 0);
+      const k = picture.width / width, light = ([r, g, b]) => { const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const behind = light(c.getImageData(Math.round(picture.width / 2), 1, 1, 1).data), x = 8 + part * (width - 16), box = c.getImageData(Math.round((x - 6) * k), Math.round(picture.height / 2 - 10 * k), Math.round(12 * k), Math.round(20 * k)).data;
+      let out = 0; for (let i = 0; i < box.length; i += 4) { const l = light(box.subarray(i, i + 3)); if ((Math.max(l, behind) + 0.05) / (Math.min(l, behind) + 0.05) >= 3) out++; }
+      return out / (box.length / 4);
+    }, { png, part, width });
+    if (seen < 0.8) names.push(name.trim());
+  }
+  return names;
+}
+
 async function main() {
   const [site, ...rest] = process.argv.slice(2), opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
   const only = opt('--pages', null)?.split(','), sizes = opt('--sizes', Object.keys(SIZES).join(',')).split(',');
   const paths = JSON.parse(readFileSync(new URL('../../public_pages.json', import.meta.url), 'utf-8')).map((p) => p.path).filter(Boolean);
   const names = (only ?? Object.keys(PAGES)).filter((n) => n !== 'home');
   const work = [...names.flatMap((name) => sizes.map((size) => ({ name, size, ...PAGES[name] }))), ...(only ? [] : paths.map((path) => ({ name: `/${path}/`, size: 'desktop', q: `${path}/` })))];
+  const last = Object.fromEntries(CHAPTERS.map((c) => [c.id, `#${c.parts.at(-1).id}`]));   // an address of its last part opens all of a chapter
   const browser = await chromium.launch(launchOptions()), report = { schema: 'coco.v9.one_design', site, design: DESIGN, pages: {}, wrong: 0 }, homes = {};
+  const reader = await browser.newPage();
   const visit = async ({ name, size, q, ready, steps, wait, game }) => {
     const context = await browser.newContext({ ...SIZES[size], reducedMotion: 'reduce' }), p = await context.newPage(), wrong = [];
     p.on('pageerror', (e) => wrong.push(`the page failed: ${String(e).slice(0, 160)}`));
     try {
-      await p.goto(new URL(q, site).href, { waitUntil: 'load', timeout: 60000 });
-      await p.waitForSelector(ready ?? 'main, h1, canvas', { timeout: 60000 });
+      await p.goto(new URL(q + (last[name] ?? ''), site).href, { waitUntil: 'load', timeout: 60000 });
+      await p.waitForSelector(ready ?? 'main, h1, canvas', { timeout: 60000 }); if (last[name]) await p.waitForSelector(last[name], { timeout: 60000 });
       await steps?.(p, size); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(Math.min(wait ?? 600, 1500)); await p.evaluate(() => window.scrollTo(0, 0)); await p.mouse.move(1, 1); await p.waitForTimeout(150);
       wrong.push(...await p.evaluate(strangers, DESIGN));
       const m = { ...await p.evaluate(measure), errors: [] }, drive = game || !!await p.locator('.dr').count();   // the world is the whole screen there
@@ -73,6 +96,7 @@ async function main() {
       if (!drive && !m.header) wrong.push('without the header every page has');
       if (m.labels.length > 1) wrong.push(`${m.labels.length} labels`);
       wrong.push(...findings(m, homes[size]).filter((f) => /^(\d+ main actions|the header)/.test(f)));
+      wrong.push(...(await unseen(p, reader)).map((n) => `a slider nobody can see: ${n}`));   // last: it scrolls to each
     } catch (e) { wrong.push(`could not be read: ${String(e).split('\n')[0]}`); }
     await context.close();
     (report.pages[name] ??= {})[size] = wrong; if (wrong.length) report.wrong++;
