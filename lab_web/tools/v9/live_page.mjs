@@ -39,6 +39,6 @@ export async function floorAhead(page, [x, y], metres) {
 
 /** The line at the top while a Codespace starts, in the page's words (test/v9_tools.test.ts holds them to the page's own). */
 export const STAGES = {
-  'GitHub creates your Codespace': 'creating', 'The container starts': 'container', 'Gazebo starts (headless)': 'gazebo', 'Nav2 starts': 'nav2', 'Connected: LIVE': 'connected',
+  'GitHub gets the computer ready': 'creating', 'COCO’s software starts': 'container', 'Gazebo, the simulator, starts': 'gazebo', 'Nav2, which finds the way, starts': 'nav2', 'Connected': 'connected',
 };
 export const stageOf = (page) => page.evaluate((stages) => stages[document.querySelector('[data-testid="v8-wait-note"] b')?.textContent ?? ''] ?? null, STAGES);

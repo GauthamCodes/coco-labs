@@ -65,7 +65,8 @@ report.coco = { links: s?.links, joints: s?.joints, shown: s?.shown, missing: s?
 await sleep(800);
 await snap(p, 'coco');
 
-// layers
+// layers (folded on a phone)
+if (PHONE) await p.getByText('What the picture shows').click();
 for (const k of ['collision', 'inertia', 'axes']) await p.getByTestId(`urdf-layer-${k}`).check();
 await p.getByTestId('urdf-layer-visual').uncheck();
 await sleep(400); await snap(p, 'layers-collision-inertia-axes');

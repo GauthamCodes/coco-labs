@@ -408,7 +408,7 @@ export default function StudioTab() {
     <div className="st-right" ref={view}>
       {wrong.length > 0 && <div className="tl-wrong" role="alert" data-testid="studio-guard">{wrong.map((g, i) => <p key={i}>{g.line ? <><button type="button" className="tl-plain" onClick={() => editor.current?.goto(g.line)}>Line {g.line}</button>: </> : null}{g.message}</p>)}</div>}
       <StudioView map={map?.world === suite?.world ? map?.info ?? early : early} ends={scenario ? { start: scenario.start, goal: scenario.goal } : null} turn={turn} look={look} onLook={(l) => { setLook(l); writePref('view', l); }}
-        panes={panes.length ? panes.map((p) => ({ title: p.title, says: says(p), run: p.draw })) : [{ title: `Route ${index + 1}`, says: 'From the circle to the square.', run: null }]}
+        panes={panes.length ? panes.map((p) => ({ title: p.title, says: says(p), run: p.draw })) : [{ title: `Route ${index + 1}`, says: 'From the dot to the ring.', run: null }]}
         says={busy || (main?.rec ? 'This ran in COCO’s browser model, not in ROS 2.' : main ? '' : guard.length ? 'Nothing ran. Put it right and run it again.' : 'Run it to see what the code does. Then change a line and run it again.')} />
       {main && <Numbers panes={panes} />}
       {panes.map((p) => p.rec && !p.rec.success && p.diagnose ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
@@ -423,7 +423,7 @@ export default function StudioTab() {
 
     <section className="rs-part">
       <h2>Test it on {n ? `all ${n} routes` : 'every route'}</h2>
-      <p>One route can be luck. This runs your code and the methods you tick on every route of “{setName(suiteId)}”. Yours runs twice each time, to see that it gives the same result.</p>
+      <p>One route can be luck. This runs your code and the methods you tick on every route of “{setName(suiteId)}”. Yours runs twice each time, to check that it gives the same result.</p>
       <div className="tl-checks" role="group" aria-label="Against">{(family ? META.algorithms[family] : []).map((a) => <label key={a} className="tl-check"><input type="checkbox" checked={rivals.includes(a)}
         onChange={(e) => setRivals((r) => (e.target.checked ? [...r, a] : r.filter((x) => x !== a)))} />{algoLabel(a)}</label>)}</div>
       <div className="rs-buttons">

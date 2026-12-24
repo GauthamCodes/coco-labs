@@ -9,16 +9,18 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Scroll } from '../design/Scroll';
+import { useNarrow } from '../design/useMedia';
 import { REPO_BLOB_URL } from '../../site.config';
-import { chance, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
+import { chance, luck, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
 import { compareHrefFor } from './compare_link';
 import { downloadExport, saveBytes } from './exports';
-import { drawn, Mark, PairChart, same, type Pair } from './PairChart';
+import { drawn, Mark, PairChart, type Pair } from './PairChart';
 import type { PlanInfo, RunRecord } from './pool';
 import type { questionFor } from './questions';
 import { QUESTIONS } from './questions';
 import { GROUPS, questionHref } from './ResearchHome';
 import type { Summary } from './Results';
+import { PICTURED, TwoPictures } from './TwoPictures';
 import { runCount, SUCCESS_MEANS, worldId } from './spec';
 import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
 import './pages.css';
@@ -48,13 +50,13 @@ function Margin({ id }: { id: string }) {
 const WHY: Record<string, string> = { timeout: 'ran out of time', no_valid_control: 'saw no safe way on', failed_to_make_progress: 'got stuck', not_localised: 'wrong about where it was' };
 
 /** The two methods and the chosen route's numbers: the chart's key and its reading, in one line. */
-function Reading({ q, names, pairs, at, onAt, stored }: { q: Question; names: [string, string]; pairs: readonly Pair[]; at: number; onAt: (i: number) => void; stored: Stored | null }) {
+function Reading({ q, names, pairs, at, onAt, stored, tiny }: { tiny: boolean; q: Question; names: [string, string]; pairs: readonly Pair[]; at: number; onAt: (i: number) => void; stored: Stored | null }) {
   const w = WORDS[q.id], [scenario, a, b, okA, okB] = pairs[at];
   const [run, other] = stored?.records.filter((r) => r.scenario_index === scenario) ?? [];   // in the order of the two methods
   /** What ended a drive that did not make it, as its own record says. A stuck round says it in its number. */
   const lost = (r?: RunRecord) => (w.one === 'round' ? '' : `, ${WHY[r?.status ?? ''] ?? 'did not arrive'}`);
   const one = (which: 'a' | 'b', name: string, v: number | null, ok: 0 | 1, r?: RunRecord) => <span className="rs-read">
-    <svg width="16" height="16" aria-hidden="true"><Mark which={which} ok={ok === 1} x={8} y={8} r={5} /></svg>
+    <svg width="16" height="16" aria-hidden="true"><Mark which={which} ok={ok === 1} x={8} y={8} r={5} solid={tiny} /></svg>
     <span><b>{name}</b> {v === null ? 'no number' : w.said(v)}{ok ? '' : lost(r)}</span></span>;
   const step = (to: number, name: string, d: string) => <button type="button" className="rs-step" aria-label={name} disabled={to < 0 || to >= pairs.length} onClick={() => onAt(to)}>
     <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d={d} /></svg></button>;
@@ -127,8 +129,8 @@ function Again({ q, x, stored, order, chosen, checked, onChecked }: {
         {long && !(complete && whole) && <button type="button" className="tl-plain" onClick={() => start(order)} disabled={!stored} data-testid="rs-again-all">Run all {all}</button>}
         {x.records.length > 0 && <button type="button" className={long ? 'tl-plain' : 'cl-btn cl-btn--line'} onClick={() => void downloadExport(x.getPool(), q.spec, x.records, hostInfo(x.getPool().size), false)}>Download your runs</button>}
       </div>}
-    {!started && <p>{long ? <>Your browser does this {one} twice, once {w.one === 'round' ? 'each way' : 'with each method'}. {took(q.id, one)}Both have to come out exactly the same as here. All {all} runs take much longer.</>
-      : <>Your browser repeats all {all} runs. {took(q.id)}Each one has to come out exactly the same.</>}</p>}
+    {!started && <p>{long ? <>Your browser does this {one} twice, once {w.one === 'round' ? 'each way' : 'with each method'}, and checks that both come out exactly as ours did. {took(q.id, one)}All {all} runs take much longer.</>
+      : <>Your browser repeats all {all} runs and checks that each comes out exactly as ours did. {took(q.id)}</>}</p>}
     {x.summary && whole && <p className="rs-note">Digest <code data-testid="wb-digest">{x.summary.digest.slice(0, 16)}…</code>{complete ? ', the same as the stored runs’' : ''}</p>}
   </div>;
 }
@@ -155,7 +157,7 @@ function Sure({ q, d, names, stored }: { q: Question; d: Numbers; names: [string
     <h2 id="rs-sure">How sure is this?</h2>
     {w.sure ? <p>{w.sure(d)} That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>
       : d.p === null ? <p>On every {one} the two numbers were the same, so there is no difference to test. That holds for these {d.n} {one}s on this floor.</p>
-        : <p>{d.p < .05 ? 'It is very unlikely to be luck.' : 'It could be luck.'} If the two were really equal, a difference as clear as this would come up {chance(d.p)}. That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>}
+        : <p>{luck(d.p)} If the two were really equal, a difference as clear as this would come up {chance(d.p)}. That holds for these {d.n} {one}s on this floor, not for every robot everywhere.</p>}
     <Scroll label="The numbers"><table className="rs-table">
       <thead><tr><td /><th scope="col">{names[0]}</th><th scope="col">{names[1]}</th></tr></thead>
       <tbody>{rowsOf(q, d, stored).map(([name, a, b]) => <tr key={name}><th scope="row">{name}</th><td>{a}</td><td>{b}</td></tr>)}</tbody></table></Scroll>
@@ -182,7 +184,7 @@ function InRos2({ q }: { q: Question }) {
   const { rows, of } = found, one = w.one ?? 'route';
   return <section className="rs-part" aria-labelledby="rs-ros2">
     <h2 id="rs-ros2">The same {one}s in ROS 2</h2>
-    <p>{keep(`${rows[0].n === NUMBERS[q.id].n ? 'All ' : ''}${rows[0].n} of these ${one}s were also recorded in ROS 2, with the Gazebo simulator and Nav2, the navigation software that many real robots use. How often ${q.spec.family === 'planning' ? 'each search found a path' : 'COCO arrived'}:`)}</p>
+    <p>{keep(`${rows[0].n === NUMBERS[q.id].n ? 'All ' : ''}${rows[0].n} of these ${one}s were also recorded in ROS 2, with the Gazebo simulator and Nav2, the navigation software that many real robots use. ${w.notThere ? `${w.notThere} What can be compared is how often` : 'How often'} ${q.spec.family === 'planning' ? 'each search found a path' : 'COCO arrived'}:`)}</p>
     <Scroll label="The browser model against ROS 2"><table className="rs-table">
       <thead><tr><td /><th scope="col">Browser model</th><th scope="col">ROS 2 in Gazebo</th></tr></thead>
       <tbody>{rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{r.both + r.model_only} of {r.n}</td><td>{r.both + r.stack_only} of {r.n}</td></tr>)}</tbody></table></Scroll>
@@ -202,14 +204,11 @@ export function AnswerPage({ q }: { q: Question }) {
   }, [q.id]);
   useEffect(() => { document.title = `${q.question} · COCO Lab`; }, [q]);
   const pairs = useMemo(() => drawn(d.pairs, w.difference), [d, w]);
-  const [at, setAt] = useState(() => {   // the middle one of those where the two differ
-    const apart = pairs.flatMap((p, i) => (p[1] !== null && p[2] !== null && !same(p[1], p[2]) ? [i] : []));
-    return apart.length ? apart[Math.floor(apart.length / 2)] : Math.floor(pairs.length / 2);
-  });
+  const [at, setAt] = useState(() => pairs.findIndex((p) => p[0] === PICTURED[q.id].scenario));   // the one in the pictures: the middle one of those where the two differ
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   const order = useMemo(() => pairs.flatMap((p) => [p[0], d.n + p[0]]), [pairs, d.n]);
   const [copied, setCopied] = useState('');
-  const link = HREF(q.id), x = useExperiment();
+  const link = HREF(q.id), x = useExperiment(), narrow = useNarrow();
   const spec = JSON.stringify(q.spec);
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied('Copied.'); } catch { setCopied(link); } };
   const seen = useCallback((routes: ReadonlySet<number>, from?: 'new') => setChecked((old) => (from ? routes : [...routes].every((r) => old.has(r)) ? old : new Set([...old, ...routes]))), []);
@@ -231,12 +230,13 @@ export function AnswerPage({ q }: { q: Question }) {
           <p className="rs-short">{w.short(d)}</p>
           <p data-testid="research-finding">{keep(w.long(d))}</p>
         </div>
+        <Again q={q} x={x} stored={stored} order={order} chosen={pairs[at][0]} checked={checked} onChecked={seen} />
+        <TwoPictures id={q.id} href={compareHrefFor(q.spec, stored?.records.find((r) => r.scenario_index === PICTURED[q.id].scenario) ?? { index: PICTURED[q.id].scenario, fail_tick: null, success: true } as RunRecord)} link={w.watch} />
         <figure className="rs-figure">
           <PairChart pairs={pairs} axis={w.axis} at={at} onAt={setAt} says={says} difference={w.difference} checked={x.running || checked.size ? checked : undefined} />
-          <Reading q={q} names={names} pairs={pairs} at={at} onAt={setAt} stored={stored} />
-          <figcaption>Each column is one {one}, {w.order}. {w.cross && `${w.cross} `}Press a column to see its numbers.</figcaption>
+          <Reading q={q} names={names} pairs={pairs} at={at} onAt={setAt} stored={stored} tiny={narrow && pairs.length > 45} />
+          <figcaption>Each column is one {one}, {w.order}. {w.cross && `${w.cross} `}The marked one is the {one} in the pictures, until you press another.</figcaption>
         </figure>
-        <Again q={q} x={x} stored={stored} order={order} chosen={pairs[at][0]} checked={checked} onChecked={seen} />
       </div>
       <Sure q={q} d={d} names={names} stored={stored} />
       <section className="rs-part" aria-labelledby="rs-how">

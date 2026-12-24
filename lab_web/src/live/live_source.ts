@@ -63,6 +63,7 @@ export class LiveSource {
   welcome: Welcome | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private k = 0;
+  private waited = 0;
   lastTick: GameTick | null = null;
   latched = false;
   /** the stick as last set: coco_web zeroes a driver whose drive frames stop (its dead-man), so it is re-sent at 10 Hz */
@@ -121,6 +122,9 @@ export class LiveSource {
     if (this.held[0] || this.held[1]) this.control.send({ type: 'drive', linear: this.held[0], angular: this.held[1] });
     const t = buildTick(this.state, this.k);
     if (!t) return;
+    // V9: whether STOP is on, and who drives, comes from the gateway, not from the bridge's topics. The page says both the moment it
+    // is LIVE, so the first tick waits for a report in which this page's code has been taken, for a second at most.
+    if (this.k === 0 && !(this.state.telemetry && (!this.code || this.driving)) && this.waited++ < 10) return;
     const g = this.state.telemetry?.nav.goal ?? null;
     const a = arrivalOnce(t.arrived, g ? String(g.sent_at) : null, this.arrivedFor, this.k === 0);
     t.arrived = a.arrived; this.arrivedFor = a.seen;

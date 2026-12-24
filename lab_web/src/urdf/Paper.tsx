@@ -1,17 +1,36 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** V9: what stands on paper beside the robot, besides the file itself: what was changed, a copy for Gazebo, and what is wrong with the file. */
-import { useMemo, type JSX } from 'react';
+import { useMemo, type JSX, type ReactNode } from 'react';
 import { saveBytes } from '../workbench/exports';
-import { lineDiff } from './edit';
+import { lineDiff, type DiffLine } from './edit';
 import type { Checked, Robot } from './model';
 import { sanitizeForGazebo, type Removed } from './sanitize';
 import { many } from './words';
 
 const BASE = import.meta.env.BASE_URL;
 
+/** In every place that changed: each old line with the new one after it when there are as many of both, or all the old ones first. */
+export function oldFirst(lines: DiffLine[]): (DiffLine & { pair?: string })[] {
+  const out: (DiffLine & { pair?: string })[] = [];
+  for (let i = 0; i < lines.length;) {
+    if (lines[i].op === ' ') { out.push(lines[i++]); continue; }
+    const from = i;
+    while (i < lines.length && lines[i].op !== ' ') i++;
+    const olds = lines.slice(from, i).filter((l) => l.op === '-'), news = lines.slice(from, i).filter((l) => l.op === '+');
+    if (olds.length === news.length) olds.forEach((o, k) => out.push(o, { ...news[k], pair: o.text }));
+    else out.push(...olds, ...news);
+  }
+  return out;
+}
+/** The new line, with the numbers and words that are not in the old one marked. */
+function marked(line: string, old?: string): ReactNode {
+  const cut = (t: string) => t.trimStart().split(/([\s"=<>/]+)/), now = cut(line), was = old === undefined ? null : cut(old);
+  return !was || was.length !== now.length ? line : now.map((t, i) => (t === was[i] ? t : <mark key={i}>{t}</mark>));
+}
+
 export function Changes({ before, now }: { before: string; now: string }) {
-  const lines = useMemo(() => lineDiff(before, now), [before, now]);
+  const lines = useMemo(() => oldFirst(lineDiff(before, now)), [before, now]);
   if (before === now) return <div className="ur-pane" role="tabpanel" aria-label="Your changes" data-testid="urdf-diff"><p>Nothing yet. Every line that you change shows here, beside the one it replaced.</p></div>;
   const near = new Set<number>(), out: JSX.Element[] = [];
   lines.forEach((l, i) => { if (l.op !== ' ') for (let k = i - 1; k <= i + 1; k++) near.add(k); });
@@ -22,7 +41,7 @@ export function Changes({ before, now }: { before: string; now: string }) {
     if (!near.has(i)) { if (!gap && out.length) out.push(<li key={`g${i}`} className="ur-gap" aria-hidden="true">⋯</li>); gap = true; return; }
     gap = false;
     const line = l.text.trimStart(), style = { paddingLeft: `${Math.min(12, Math.max(0, steps(l.text) - shared))}ch` };
-    out.push(<li key={i} data-op={l.op === '+' ? 'new' : l.op === '-' ? 'old' : undefined}><span>{l.op === '-' ? l.a : l.b}</span><span>{l.op === '-' ? '−' : l.op}</span>{l.op === '-' ? <del style={style}>{line}</del> : l.op === '+' ? <ins style={style}>{line}</ins> : <span style={style}>{line}</span>}</li>);
+    out.push(<li key={i} data-op={l.op === '+' ? 'new' : l.op === '-' ? 'old' : undefined}><span>{l.op === '-' ? l.a : l.b}</span><span>{l.op === '-' ? '−' : l.op}</span>{l.op === '-' ? <del style={style}>{line}</del> : l.op === '+' ? <ins style={style}>{marked(line, l.pair)}</ins> : <span style={style}>{line}</span>}</li>);
   });
   const count = (op: string) => lines.filter((l) => l.op === op).length, news = count('+'), olds = count('-');
   return <div className="ur-pane" role="tabpanel" aria-label="Your changes" tabIndex={0} data-testid="urdf-diff">

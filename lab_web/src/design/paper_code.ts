@@ -3,7 +3,8 @@
 /** V9: code on paper, the one look of the site's editors (Python in the Algorithm Studio, a robot's file on Build). Its colours: --code-* in design.css. */
 import { EditorView } from '@codemirror/view';
 
-export const paperCode = EditorView.theme({
+/** Long lines go on below: a sentence in the file can be read without scrolling sideways. */
+export const paperCode = [EditorView.lineWrapping, EditorView.theme({
   '&': { height: '100%', fontSize: '14px', background: 'var(--panel)', color: 'var(--ink)' },
   '&.cm-focused': { outline: 'none' },   // the box around it shows the focus
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.5' },
@@ -16,4 +17,4 @@ export const paperCode = EditorView.theme({
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { padding: '6px 10px' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { background: 'var(--ink)', color: 'var(--page)' },
   '.cm-completionDetail': { fontFamily: 'var(--sans)', fontStyle: 'normal' },
-});
+})];

@@ -119,6 +119,8 @@ function standardize(root: THREE.Object3D) {
 /** What the switches draw over the robot; the page shows the same colours beside their names. */
 export const LAYER_COLOUR = { collision: 0x5ea8f5, inertia: 0xc3a6ff, axis: 0xffd166 } as const;
 const LIVE = 0x12171b, LIVE_INK = 0xeef2f4;
+/** what the chosen part gives off, so that a black tyre stands out from the other three */
+const CHOSEN = 0x3b6ea8;
 /** where the first look comes from: x forward, y left, z up */
 const FROM = new THREE.Vector3(0.62, -0.72, 0.36).normalize();
 
@@ -129,14 +131,14 @@ function floorFor(size: number): { group: THREE.Group; square: number } {
   const disc = new THREE.RingGeometry(0, R, 72, 14), at = disc.attributes.position, rgba = new Float32Array(at.count * 4);
   for (let i = 0; i < at.count; i++) rgba.set([1, 1, 1, fade(Math.hypot(at.getX(i), at.getY(i)))], i * 4);
   disc.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-  const floor = new THREE.Mesh(disc, new THREE.MeshStandardMaterial({ color: 0x39444c, roughness: 1, metalness: 0, vertexColors: true, transparent: true, depthWrite: false }));
+  const floor = new THREE.Mesh(disc, new THREE.MeshStandardMaterial({ color: 0x66757f, roughness: 1, metalness: 0, vertexColors: true, transparent: true, depthWrite: false }));
   floor.receiveShadow = true; floor.renderOrder = -2;
   const p: number[] = [], c: number[] = [], n = Math.floor(R / square), put = (x: number, y: number) => { p.push(x, y, size * 0.0004); c.push(1, 1, 1, 0.5 * fade(Math.hypot(x, y))); };
   for (let i = -n; i <= n; i++) for (let k = -n; k < n; k++) { const a = i * square, b0 = k * square, b1 = b0 + square; put(a, b0); put(a, b1); put(b0, a); put(b1, a); }
   const lines = new THREE.BufferGeometry();
   lines.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   lines.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
-  const grid = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0x8b99a2, vertexColors: true, transparent: true, depthWrite: false }));
+  const grid = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0x9dabb4, vertexColors: true, transparent: true, depthWrite: false }));
   grid.renderOrder = -1;
   group.add(floor, grid);
   return { group, square };
@@ -173,6 +175,8 @@ export class UrdfView {
   private readonly mark = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: LIVE_INK, linewidth: 2, depthTest: false, transparent: true }));
   private readonly point = new THREE.AxesHelper(0.05);
   private selected: string | null = null;
+  /** the chosen part's meshes with the material they had */
+  private lit: [THREE.Mesh, THREE.Material][] = [];
   private layers: Layers = { visual: true, collision: false, inertia: false, axes: false };
   private raf = 0;
   private ro: ResizeObserver;
@@ -452,11 +456,20 @@ export class UrdfView {
   jointValue(name: string): number { return Number(this.robot?.joints[name]?.angle ?? 0); }
 
   select(link: string | null) { this.selected = link; this.highlight(); this.kick(); }
-  /** The chosen part's corners, or, for a part without a shape, its point with the three axes. */
+  /** The chosen part in a lighter colour; the corners of one that shows only its collision shape; for a part without a shape, its point with the three axes. */
   private highlight() {
     const link = this.selected && this.robot?.links[this.selected];
     this.mark.visible = this.point.visible = false;
+    for (const [m, was] of this.lit) { (m.material as THREE.Material).dispose(); m.material = was; }
+    this.lit = [];
     if (!link) return;
+    if (this.layers.visual) for (const c of link.children) if ((c as THREE.Object3D & { isURDFVisual?: boolean }).isURDFVisual) c.traverse((o) => {
+      const m = o as THREE.Mesh, was = m.material as THREE.MeshStandardMaterial | undefined;
+      if (!m.isMesh || !was?.isMeshStandardMaterial) return;
+      const mat = was.clone();   // other parts share the colour
+      mat.emissive.setHex(CHOSEN); mat.emissiveIntensity = 1;
+      m.material = mat; this.lit.push([m, was]);
+    });
     const box = new THREE.Box3();
     this.robot!.updateMatrixWorld(true);
     for (const c of link.children) {
@@ -469,6 +482,7 @@ export class UrdfView {
       link.matrixWorld.decompose(this.point.position, this.point.quaternion, new THREE.Vector3());
       return;
     }
+    if (this.lit.length) return;
     this.mark.geometry.dispose();
     this.mark.geometry = new LineSegmentsGeometry().setPositions(cornersOf(box.expandByScalar(this.size * 0.008)));
     this.mark.visible = true;

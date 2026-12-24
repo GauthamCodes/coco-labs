@@ -21,11 +21,11 @@ export const WAIT_STAGES = ['creating', 'container', 'gazebo', 'nav2', 'connecte
 export type WaitStage = typeof WAIT_STAGES[number];
 
 export const STAGE_WORDS: Record<WaitStage, string> = {
-  creating: 'GitHub creates your Codespace',
-  container: 'The container starts',
-  gazebo: 'Gazebo starts (headless)',
-  nav2: 'Nav2 starts',
-  connected: 'Connected: LIVE',
+  creating: 'GitHub gets the computer ready',
+  container: 'COCO’s software starts',
+  gazebo: 'Gazebo, the simulator, starts',
+  nav2: 'Nav2, which finds the way, starts',
+  connected: 'Connected',
 };
 
 /** stack_status.py's stage names (docker/coco-ros2/entrypoint.sh) to Play's stages. */

@@ -103,7 +103,11 @@ try {
     await p2.goto(link);
     await p2.locator('[data-testid=studio-consent]').waitFor({ timeout: 60000 });
     await p2.locator('[data-testid=studio-editor] .cm-content').waitFor();
-    const shown = await p2.locator('[data-testid=studio-editor] .cm-content').innerText();
+    let shown = '';   // the editor draws only the lines in view: read on, as a visitor would
+    for (let page = 0; page < 8 && !/def control/.test(shown); page++) {
+      shown += await p2.locator('[data-testid=studio-editor] .cm-content').innerText();
+      await p2.locator('[data-testid=studio-editor] .cm-scroller').evaluate((e) => e.scrollBy(0, e.clientHeight)); await p2.waitForTimeout(150);
+    }
     const runButtons = await p2.locator('[data-testid=studio-run]').count();
     const sandboxBooted = requests.some((u) => /sandbox\.worker/.test(u));
     step('a code link: the code is shown, there is no Run button, nothing ran before consent', /def control/.test(shown) && runButtons === 0 && !sandboxBooted, { chars: link.length, runButtons, sandboxBooted });

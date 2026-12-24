@@ -1,8 +1,8 @@
 # COCO Lab: how it looks and how it talks
 
 One design for every page. The values live in `lab_web/src/design/design.css`; nothing outside it sets a font, size,
-colour or corner. Home (`lab_web/src/home/`) is the reference for how the pieces go together. V9.1 uses this on three
-screens; V9.2 moves every page here.
+colour or corner. Home (`lab_web/src/home/`) is the reference for how the pieces go together. Home, Drive, a lesson, Research,
+Build and Run real ROS 2 use it; V9.2 moves every page here.
 
 **The subject is a warehouse robot, its drawings and its instruments.** Every choice comes from that.
 
@@ -24,6 +24,7 @@ Red is for STOP.
 - **Barlow** for everything you read: 400 for text, 500 for links and labels, 600 for headings and buttons.
 - **Barlow Condensed 600** for the wordmark, signs and large numerals only.
 - **IBM Plex Mono** for code, topic and link names, and measured values on a drawing. Not for looks.
+- Text is drawn with `text-rendering: geometricPrecision`: without it the gaps between letters are a pixel off on an ordinary screen.
 - Sizes: 14, 16, 18, 22, 28, 40, 64. One page title, 40 (28 on a phone). Section headings 28. Reading text 18.
 
 ## Layout
@@ -41,6 +42,16 @@ Red is for STOP.
 "Browser model", "Recorded ROS 2" or "Live ROS 2", once per screen, explained behind a tap; in Research MODEL, STACK, LIVE) · `.cl-btn` (the main action) · `.cl-btn--line` (outlined) ·
 `.cl-link` (a plain underlined link with room for a thumb) · `SearchRace` (two recorded searches) · `CocoStage` (COCO
 in 3D on the pale page, in its true colours).
+
+## Maps, charts and changes
+
+- On every flat map a **dot is where COCO starts, a ring is where it has to go**, with "Start" and "Goal" beside them where there is room.
+- Two methods are shown **on the same route, side by side**, from the stored runs. The caption says which route, and the chart below
+  marks the same one.
+- Who did better how often is a bar with its names and numbers beside it, never only a colour. A chart says which way is good.
+- A change to a file reads as people who write code expect it: the old line, then the new one, and only what differs is marked.
+- A chosen part changes colour. No frames or corner marks round it.
+- Nothing in a still picture may look as if it could be pressed: hide the controls when it is taken.
 
 ## Pictures
 

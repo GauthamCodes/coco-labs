@@ -6,7 +6,7 @@ import type { Side } from '../live/model_vs_live';
 export interface Comparison { goal: [number, number]; model: Side | null; modelNote: string; live: Side }
 
 /** How a run ended, as a person says it. An ending not listed here is quoted as it was reported. */
-const ENDS: Record<string, string> = { succeeded: 'and got there', stopped: 'and was stopped', aborted: 'and Nav2 gave up', canceled: 'and the goal was cancelled', cancelled: 'and the goal was cancelled' };
+const ENDS: Record<string, string> = { succeeded: 'and got there', stopped: 'and was stopped', 'taken over': 'until someone took over', aborted: 'and Nav2 gave up', canceled: 'and the goal was cancelled', cancelled: 'and the goal was cancelled' };
 export const words = (s: Side | null, waiting: string) => !s ? waiting
   : s.time_s === null ? 'is driving'
     : `${s.length_m === null ? 'drove for' : `drove ${s.length_m.toFixed(2)} m in`} ${s.time_s.toFixed(1)} s ${ENDS[s.status] ?? `and ended with “${s.status}”`}`;

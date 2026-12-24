@@ -168,7 +168,10 @@ export function PlayGame(p: PlayProps) {
   };
   // R5.3: Model vs LIVE for the last LIVE goal
   const leg = useRef<LiveLeg | null>(null);
-  const modelPath = useRef<[number, number][] | null>(null);
+  /** LIVE: Nav2 has the wheels, or STOP holds them while its goal waits */
+  const navDrives = useRef(false);
+  /** the two paths of the comparison on the floor; none once its note is closed, and a new goal starts a new pair */
+  const paths = useRef<{ model: [number, number][] | null; live: [number, number][] | null } | null>(null);
   const [cmp, setCmp] = useState<Comparison | null>(null);
   const sound = useRef(new GameSound(readPref('sound', false, isBool)));
   const hapticsOn = readPref('haptics', true, isBool);
@@ -433,7 +436,7 @@ export function PlayGame(p: PlayProps) {
       const done = lg.add(t);
       const live = lg.side();
       setCmp((c) => (c ? { ...c, live } : c));
-      rr.setCompare(modelPath.current, live.path);
+      if (paths.current) { paths.current.live = live.path; rr.setCompare(paths.current.model, live.path); }
       if (done) leg.current = null;
     }
     const before = prev.current;
@@ -453,10 +456,12 @@ export function PlayGame(p: PlayProps) {
     if (g?.objects && w?.game.objects) rr.setObjects(new Map(w.game.objects.map((o) => [o.id, o])), g.objects);
     if (g?.actors) rr.setActors(g.actors);
     const navStatus = (x: GameTick | null) => x?.plans.at(-1)?.summary?.nav_status ?? null;
-    // V9: the gateway keeps reporting the last goal and its route; the route is drawn only while that goal is under way
-    const over = (x: GameTick | null) => ['succeeded', 'aborted', 'canceled'].includes(String(navStatus(x)));
-    if (isLive && over(t) && !over(before)) { rr.setPlan([]); setRoute([]); }
-    const last = t.plans.length && !(isLive && over(t)) ? t.plans[t.plans.length - 1] : null;
+    // V9: the gateway keeps reporting the last goal and its route, as under way even when STOP or a stick has taken the wheels from
+    // Nav2. The route is drawn from when Nav2 drives until the goal is over or somebody else drives; under STOP it waits, as the model's does.
+    const ended = (x: GameTick | null) => ['succeeded', 'aborted', 'canceled'].includes(String(navStatus(x))), had = navDrives.current;
+    if (isLive) navDrives.current = !ended(t) && (t.source === 'planner' || (had && t.source === 'stop'));
+    if (isLive && had && !navDrives.current) { rr.setPlan([]); setRoute([]); }
+    const last = t.plans.length && (!isLive || navDrives.current) ? t.plans[t.plans.length - 1] : null;
     if (last) { rr.setPlan([[t.pose[0], t.pose[1]], ...last.waypoints]); planGoal.current = last.goal; setRoute(last.waypoints); }
     // V9: say when there is no way to the goal: the model's planner found none, or Nav2 gave up on it
     if (last && last.status !== 'found') { say('COCO can’t find a way there.'); setAuto(false); rr.setPlan([]); setRoute([]); }
@@ -680,7 +685,7 @@ export function PlayGame(p: PlayProps) {
           const ctx = { pageHost: window.location.hostname, pageSecure: window.location.protocol === 'https:', targetHost: target };
           // V7.2: a Codespace's forwarded port, not a local container: say what to check there
           if (target.endsWith('.app.github.dev')) {
-            setLiveWords('Your Codespace does not answer. Check at github.com/codespaces that it is running, that its terminal said ready, and that ports 8765 and 8766 are Public in its PORTS tab. The command coco-codespace in its terminal prints a new link.');
+            setLiveWords('Your codespace does not answer. See at github.com/codespaces whether it is still on. In its Ports tab, 8765 and 8766 must say Public. Type coco-codespace in its terminal for a new link.');
             disconnectLive(false); return;
           }
           setLiveWords(failureWords(f, ctx)); disconnectLive(false);
@@ -728,7 +733,7 @@ export function PlayGame(p: PlayProps) {
   const stopWaiting = () => {
     csWaiter.current?.stop(); csWaiter.current = null; csListen.current?.(); csListen.current = null; setCsWait(null);
     setPage('connect');
-    setLiveWords('This page stopped waiting. The Codespace itself keeps running on your free hours until it has been idle for a while. You can stop it at github.com/codespaces.');
+    setLiveWords('This page stopped waiting. The codespace itself goes on using your free hours until it has been idle for a while. You can stop it at github.com/codespaces.');
   };
   // ?live=codespace&cs=…#code=… (the link a Codespace's terminal prints): forget the code's address; hand it to a waiting tab
   // if there is one (V8.3), else wait here (the stack may still be starting) and connect when its gateway answers.
@@ -782,7 +787,7 @@ export function PlayGame(p: PlayProps) {
     if (!was) return;   // it never got as far as LIVE: the model has been driving all along
     setLatched(s.current?.latched ?? false); holdDownTs.current = null; setHoldStart(null);
     setLog([...rosout.current.lines]);
-    setLiveOn(false); setLiveGraph(null); leg.current = null; modelPath.current = null; setCmp(null); r.current?.setCompare(null, null);
+    setLiveOn(false); setLiveGraph(null); navDrives.current = false; endCompare();
     setAuto(false); setSent(null); setRoute([]); setTick(s.current?.lastTick ?? null);   // (liveOn going false sets the model going again, unless a page is open)
     again();
     if (byUser) setLiveWords('Disconnected. You are driving the model again.');
@@ -794,7 +799,7 @@ export function PlayGame(p: PlayProps) {
   useEffect(() => { const bye = () => { void hosted.current?.end(); }; window.addEventListener('pagehide', bye); return () => window.removeEventListener('pagehide', bye); }, []);
 
   /** R5.3: the same goal to the model, from the LIVE robot's pose now (an R1 experiment run in this worker) */
-  const c_live = () => leg.current?.path ?? null;
+  const endCompare = () => { leg.current = null; paths.current = null; setCmp(null); r.current?.setCompare(null, null); };
   const startCompare = (goalXY: [number, number]) => {
     const lt = liveSrc.current?.lastTick;
     const worldId = MODEL_WORLD[p.world];
@@ -802,14 +807,14 @@ export function PlayGame(p: PlayProps) {
     // the same start for both: where Nav2 believes COCO is (the map frame both plan in); truth is reported beside it
     const start = lt.pose as [number, number, number];
     leg.current = new LiveLeg(goalXY, start, lt.t_world);
-    modelPath.current = null;
+    const mine = paths.current = { model: null, live: null } as NonNullable<typeof paths.current>;
     setCmp({ goal: goalXY, model: null, modelNote: 'is working it out', live: leg.current.side() });
     const frames: { truth: [number, number, number] }[] = [];
     const w = s.current.client.worker;
     const onMsg = (m: MessageEvent) => { const d = m.data as { type: string; frames?: { truth: [number, number, number] }[] }; if (d.type === 'experiment_frames' && d.frames) frames.push(...d.frames); };
     w.addEventListener('message', onMsg);
     s.current.client.experiment<{ status: string; metrics: Record<string, number | null> }[]>('replay', JSON.stringify(modelSpec(worldId, start, goalXY)), worldId, [0])
-      .then((recs) => { const m = modelSide(recs?.[0] ?? null, frames); modelPath.current = m?.path ?? null; setCmp((c) => (c && c.goal === goalXY ? { ...c, model: m } : c)); r.current?.setCompare(modelPath.current, c_live()); })
+      .then((recs) => { if (paths.current !== mine) return; const m = modelSide(recs?.[0] ?? null, frames); mine.model = m?.path ?? null; setCmp((c) => (c && c.goal === goalXY ? { ...c, model: m } : c)); r.current?.setCompare(mine.model, mine.live); })
       .catch((e) => setCmp((c) => (c && c.goal === goalXY ? { ...c, modelNote: `could not run: ${String(e).slice(0, 120)}` } : c)))
       .finally(() => w.removeEventListener('message', onMsg));
   };
@@ -897,6 +902,7 @@ export function PlayGame(p: PlayProps) {
     const down = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === 'Tab') byPointer.current = false;
+      if (e.code === 'Tab' || e.code === 'Enter') document.documentElement.removeAttribute('data-pointer');
       const at = e.target instanceof Element ? e.target : null, field = at?.closest('input,select,textarea,dialog');
       const still = drive && p.paused && !liveOn;   // the model stands still behind an open page
       const clicked = drive && !still && byPointer.current && field?.matches('select,input[type=checkbox]');
@@ -937,7 +943,8 @@ export function PlayGame(p: PlayProps) {
       else if (e.code === 'KeyM') setMapOpen((m) => !m);
     };
     const up = (e: KeyboardEvent) => { if (e.code === 'Space' && spaceTaken.current) { spaceTaken.current = false; e.preventDefault(); } if (keyMap[e.code]) { held.current.delete(keyMap[e.code]); if (!held.current.size) perf.driveRelease(); live.current.applyHeld(); } };
-    const pointer = () => { byPointer.current = true; };
+    // drive.css: keys steer here, so what a mouse pressed last would get the keyboard's ring as soon as COCO is driven
+    const pointer = () => { byPointer.current = true; document.documentElement.setAttribute('data-pointer', ''); };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('pointerdown', pointer, true);
@@ -1117,8 +1124,8 @@ export function PlayGame(p: PlayProps) {
     const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
     const getting = [`Starting the model`, 'Loading Python', 'Loading COCO', `Building the ${worldName}`][loadIndex];
     const says = error ? `It could not start. ${error}`
-      : csHandedOff ? 'Your other COCO Lab tab has this Codespace now. It switches to real ROS 2 there by itself, so you can close this tab.'
-        : csWait ? `${STAGE_WORDS[csWait.w.stage]}. You can drive the model while your Codespace starts.`
+      : csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
+        : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.`
           : readyToPlay ? (keys ? 'Drive with W, A, S and D. Space is STOP.' : 'Drag on the left half of the screen to drive. STOP is on the right.')
             : slowStart ? 'This is taking longer than usual. You can wait, or start again.'
               : modelReady ? `Drawing the ${worldName}` : getting;
@@ -1149,7 +1156,7 @@ export function PlayGame(p: PlayProps) {
             <nav><button type="button" onClick={() => { const to = recommend.to; setRecommend(null); p.onRecommended?.(to); }}>Use them and start again</button><button type="button" onClick={() => setRecommend(null)}>Keep mine</button></nav></Note>}
           <UpdateNotice drive />
           {csWait && !liveOn && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
-          {cmp && <CompareNote c={cmp} onClose={() => { setCmp(null); modelPath.current = null; r.current?.setCompare(null, null); }} />}
+          {cmp && <CompareNote c={cmp} onClose={endCompare} />}
           {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
           {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
           <div className="dr-says" role="status" data-testid="play-message">

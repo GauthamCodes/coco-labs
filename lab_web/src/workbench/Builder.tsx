@@ -91,7 +91,7 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
   const key = (id: string, version = 0) => version === 0 ? id : `${id}:v${version}`;
   const pick = (s: { id: string; version: number }): Scenarios => ({ kind: 'suite', id: s.id, ...(s.version ? { version: s.version } : {}) });
   return <>
-    <div className="tl-checks" role="radiogroup" aria-label="Where the routes come from">
+    <div className="tl-checks tl-which" role="radiogroup" aria-labelledby="which-routes"><b id="which-routes">Which routes</b>
       <Check name="routes" on={sc.kind === 'sampled'} set={() => onChange({ kind: 'sampled', n: 20, seed: spec.seed ?? 1, min_separation_m: 3 })}>Random</Check>
       {sets.length > 0 && <Check name="routes" on={sc.kind === 'suite'} set={() => onChange(pick(sets[0]))}>A ready-made set</Check>}
       <Check name="routes" on={sc.kind === 'pairs'} set={() => onChange({ kind: 'pairs', pairs: [] })}>My own</Check>
@@ -173,7 +173,7 @@ export function Builder({ spec, onSpec, onRun, start, run }: { spec: ExperimentS
   const setMethod = (i: number, a: AlgorithmSpec) => onSpec({ ...spec, algorithms: spec.algorithms.map((x, j) => (j === i ? a : x)) });
   return <form className="tl-build wb-builder" aria-label="Your experiment" onSubmit={(e) => { e.preventDefault(); onRun(); }}>
     <div className="tl-form">
-      <Part title="What to compare"><div className="tl-fields">
+      <Part title="Kind of experiment"><div className="tl-fields">
         {start}
         <label className="cl-field">Methods for<select value={family} onChange={(e) => onSpec(defaultSpec(e.target.value as Family))}>{META.families.map((f) => <option key={f} value={f}>{FAMILY_LABEL[f]}</option>)}</select></label>
       </div></Part>

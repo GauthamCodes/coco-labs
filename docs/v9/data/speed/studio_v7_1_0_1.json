@@ -1,0 +1,85 @@
+{
+ "site": "http://127.0.0.1:4298/coco-labs/",
+ "case": "laptop",
+ "device": "laptop",
+ "gpu": "intel",
+ "machine": {
+  "gpu_asked": "intel",
+  "power_profile": "balanced",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P0, 69",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-155-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "18.2 % 2.1.357 (gautham)",
+   "0.0 % systemd (root)",
+   "0.0 % kthreadd (root)",
+   "0.0 % pool_workqueue_release (root)",
+   "0.0 % kworker/R-rcu_g (root)",
+   "0.0 % kworker/R-rcu_p (root)"
+  ],
+  "nvidia_util": "6 %, 211 MiB",
+  "nvidia_procs": [
+   "Xorg sm 7 %",
+   "gnome-shell sm - %",
+   "gnome-control-c sm - %"
+  ]
+ },
+ "conditions": {
+  "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07",
+  "at_utc": "2026-12-24T09:22:58.675Z",
+  "power_profile": "balanced",
+  "ac_power": true,
+  "battery": {
+   "status": "Full",
+   "capacity_pct": 100
+  },
+  "cpu_governor": "powersave",
+  "load_average": {
+   "1m": 2.9,
+   "5m": 2.92,
+   "15m": 4.19
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "threads": 12,
+  "standard": true
+ },
+ "when": "2026-12-24T09:22:58.677Z",
+ "renderer": "ANGLE (Intel, Vulkan 1.4.318 (Intel(R) Graphics (RPL-P) (0x0000A7A8)), Intel open-source Mesa driver)",
+ "page": {
+  "cores": 12,
+  "memory_gb": 16
+ },
+ "one_run": {
+  "wall_s": 5.891,
+  "status": "found ✓",
+  "validation": "Contract problems: 0\nClamped outputs (logged, never silent): 0\nDeterminism: ran twice, identical hash chains\nCalls: 1; per call 1633.60 ms mean, 1633.6 ms max (wall time on HeadlessChrome on Linux, 12 cores; never a ranking metric)\nThinking events dropped past the per-call cap: 0"
+ },
+ "benchmark": {
+  "button": "Run on all 50 scenarios of arena-nav-50",
+  "wall_s": 36.143,
+  "heading": "Experiment · Global planning · 100 of 100 runs",
+  "summary": "Summary per algorithm\nAlgorithm\tN\tSuccess (Wilson 95%)\tOutcomes\tExpansions: N · median [IQR] count\n planner_astar\t50\t50/50 · 100.0% [92.9%, 100.0%]\tfound 50\t50 · 12300 [3767–27649]\n A*\t50\t50/50 · 100.0% [92.9%, 100.0%]\tfound 50\t50 · 12105 [3150–27620]"
+ },
+ "errors": [],
+ "conditions_end": {
+  "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07",
+  "at_utc": "2026-12-24T09:23:41.892Z",
+  "power_profile": "balanced",
+  "ac_power": true,
+  "battery": {
+   "status": "Full",
+   "capacity_pct": 100
+  },
+  "cpu_governor": "powersave",
+  "load_average": {
+   "1m": 3.57,
+   "5m": 3.08,
+   "15m": 4.18
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "threads": 12,
+  "standard": true
+ }
+}

@@ -23,9 +23,6 @@ const FleetApp = lazy(() => import('../fleet/FleetApp').then((m) => ({ default: 
 const StudioTab = lazy(() => import('../studio/StudioTab'));
 const BASE = import.meta.env.BASE_URL;
 
-/** What each tool is called at the top of its own page. */
-const TITLES: Partial<Record<Tab, string>> = { studio: 'Test your own algorithm', experiments: 'Set up an experiment', editor: 'Draw your own world', fleet: 'Several robots at once', gap: 'The browser model against ROS 2' };
-
 /** Which of Research's pages an address asks for. Exported for the tests. */
 export function researchPage(q: URLSearchParams, hash = ''): { page: 'home' } | { page: 'answer'; id: string } | { page: 'tool'; tab: Tab } {
   if (q.get('view') === 'fleet') return { page: 'tool', tab: 'fleet' };   // V3: its old links, and a fleet run's #xexp=..&xrun=
@@ -37,8 +34,8 @@ export function researchPage(q: URLSearchParams, hash = ''): { page: 'home' } | 
 }
 
 const TOOL: Record<Tab, () => ReactNode> = {
-  studio: () => <Suspense fallback={<p className="rs-note" role="status">Loading the Algorithm Studio…</p>}><StudioTab /></Suspense>,
-  editor: () => <Suspense fallback={<p className="rs-note" role="status">Loading the world editor…</p>}><WorldEditor /></Suspense>,
+  studio: () => <Suspense fallback={<p className="rs-note" role="status">Loading the editor…</p>}><StudioTab /></Suspense>,
+  editor: () => <Suspense fallback={<p className="rs-note" role="status">Loading the floor…</p>}><WorldEditor /></Suspense>,
   fleet: () => <Suspense fallback={<p className="rs-note" role="status">Loading the fleet…</p>}><FleetApp /></Suspense>,
   benchmarks: () => <BenchmarksTab />, leaderboard: () => <LeaderboardTab />, gap: () => <ModelVsRos2Tab />, datasets: () => <DatasetsTab />,
   experiments: () => <Experiments />, recordings: () => null, compare: () => null,
@@ -54,8 +51,8 @@ export function WorkbenchApp() {
   return <main className="rs" data-testid="workbench" data-tool={at.tab}>
     <header className="rs-top">
       <p className="rs-up"><a href={`${BASE}?view=workbench#tools`}>Research</a></p>
-      <h1>{TITLES[at.tab] ?? tool!.label}</h1>
-      <p>{tool!.says}</p>
+      <h1>{tool!.label}</h1>
+      <p>{tool!.start ?? tool!.says}</p>
     </header>
     {TOOL[at.tab]()}
   </main>;

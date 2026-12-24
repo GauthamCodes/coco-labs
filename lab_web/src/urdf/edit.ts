@@ -80,7 +80,7 @@ export class ShareError extends Error {}
 /** The URDF in a link fragment (#urdf=1.<deflate, base64url>): it stays in the link, never sent to a server. */
 export function encodeShare(text: string): string { return `1.${b64url(deflateSync(strToU8(text), { level: 9 }))}`; }
 export function decodeShare(token: string): string {
-  if (!token.startsWith('1.')) throw new ShareError('it was made by a newer Studio');
+  if (!token.startsWith('1.')) throw new ShareError('it was made by a newer COCO Lab');
   const raw = unb64url(token.slice(2));
   if (raw.length > SHARE_MAX_INFLATED) throw new ShareError('it is too long');
   const out = inflateSync(raw, { out: undefined });

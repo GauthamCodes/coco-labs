@@ -19,6 +19,8 @@ const DONE = 0x2f8a57, STOP = 0xc8201f, MODEL = 0xa78bfa;
 const PATH = 0.06, GOAL = 0.17;
 /** The dark edge round a mark (m). */
 const RIM = 0.018;
+/** The paths of a comparison, thinner than the one COCO is to take (m). */
+const DROVE = 0.035, EDGE = 0.007;
 
 export interface Activity {
   bay?: { x: number; y: number; heading: number; length: number; width: number };
@@ -220,7 +222,7 @@ export class DayView {
   setCompare(model: XY[] | null, live: XY[] | null) {
     this.empty(this.lines);
     const f = new Flat(0.004, this.ground);
-    for (const [pts, hex] of [[model, MODEL], [live, ORANGE]] as const) if (pts && pts.length > 1) { f.ribbon(pts, PATH, INK, { rim: RIM }); f.ribbon(pts, PATH, hex, { rim: 0 }); }
+    for (const [pts, hex] of [[model, MODEL], [live, ORANGE]] as const) if (pts && pts.length > 1) { f.ribbon(pts, DROVE, INK, { rim: EDGE }); f.ribbon(pts, DROVE, hex, { rim: 0 }); }
     if (model || live) this.lines.add(this.flat(f, ORDER.lines));
   }
 

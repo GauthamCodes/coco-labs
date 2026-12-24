@@ -55,8 +55,9 @@ export class Senses {
   constructor() {
     this.group.visible = false;
     const list = (n: number) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0); return g; };
-    // a dot stands on what the beam hit: a hair nearer, so that it is not half inside it
-    const nearer = (v: string) => v.replace('#include <project_vertex>', '#include <project_vertex>\n  gl_Position.z -= 0.0004 * gl_Position.w;');
+    // COCO is a few centimetres from where it thinks it is, so a dot can lie inside the very thing its beam hit. For what hides it, it
+    // counts as an eighth nearer; on the screen it stays where it is
+    const nearer = (v: string) => v.replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 nearerBy = projectionMatrix * vec4(mvPosition.xyz * 0.875, 1.0);\n  gl_Position.z = nearerBy.z / nearerBy.w * gl_Position.w;');
     const dot = new THREE.PointsMaterial({ map: disc(), size: DOT, sizeAttenuation: true, transparent: true, alphaTest: 0.4, depthWrite: false, toneMapped: false, fog: false });
     dot.onBeforeCompile = (sh) => {
       sh.vertexShader = nearer(sh.vertexShader).replace('#include <logdepthbuf_vertex>', `  gl_PointSize = clamp(gl_PointSize, ${LEAST.toFixed(1)} * size / ${DOT.toFixed(3)}, ${MOST.toFixed(1)} * size / ${DOT.toFixed(3)});\n#include <logdepthbuf_vertex>`);

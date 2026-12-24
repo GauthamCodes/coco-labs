@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ENDED } from '../src/studio/words';
+import { RULE } from '../src/workbench/Leaderboard';
 import { KIND, SETS } from '../src/workbench/sets';
 import { META, type Family } from '../src/workbench/spec';
 import { LAB_WEB, REPO } from './helpers';
@@ -21,6 +22,19 @@ const json = (path: string) => JSON.parse(readFileSync(path, 'utf-8'));
 const suite = (id: string) => json(join(REPO, 'coco_lab/coco_lab/benchmarks', `${id}.v1.json`)) as { world: string | null; families: Family[]; scenarios: Scenario[] };
 const of = (id: string) => suite(id).scenarios, feature = (id: string, name: string) => of(id).map((s) => s.features[name] as number), says = (id: string) => SETS[id].says;
 const ends = (s: Scenario) => JSON.stringify([s.start, s.goal]);
+
+describe('V9: the leaderboard', () => {
+  it('says how methods are placed as the ranking does it (tools/r2/leaderboard.py)', () => {
+    const rank = /def rank\(r\):([\s\S]*?)for k in boards/.exec(readFileSync(join(REPO, 'tools/r2/leaderboard.py'), 'utf-8'))![1].split('return').slice(1);
+    const words: Record<string, RegExp> = { success_rate: /most|most often/, path_ratio: /shorter path/, time_s: /shorter time/, min_clearance_m: /wider gap/, expansions: /fewer squares/, final_err_xy_m: /smaller error at the end/ };
+    for (const [i, fam] of ['planning', 'control', 'localisation'].entries()) {
+      const by = [...rank[i].matchAll(/'(success_rate|path_ratio|time_s|min_clearance_m|expansions|final_err_xy_m)'/g)].map((m) => m[1]);
+      const at = by.map((k) => RULE[fam].search(words[k]));
+      expect([fam, at.every((x) => x >= 0), [...at].sort((a, b) => a - b)]).toEqual([fam, true, at]);
+      expect(Object.entries(words).filter(([k, re]) => !by.includes(k) && re.test(RULE[fam])).map(([k]) => k)).toEqual([]);
+    }
+  });
+});
 
 describe('V9: the words for each set of routes', () => {
   it('every set has a name of its own and a line of words, and nothing else does', () => {

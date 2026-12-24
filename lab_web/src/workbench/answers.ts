@@ -5,7 +5,7 @@
  * tools/v9/make_answers.py writes from the stored runs (docs/v9/data/answers/); test/v9_answers.test.ts works them out
  * again from those runs and holds every sentence to them.
  */
-import type { Pair } from './PairChart';
+import { same, type Pair } from './PairChart';
 import raw from './answers.json';
 
 export interface Numbers {
@@ -40,6 +40,18 @@ interface Words {
   said: (v: number | null) => string;
   watch: string;
   difference?: boolean;
+  /** under the two pictures: what each method does, as the rest of a sentence that begins with its name; what came of it there; what the drawing shows */
+  is: [string, string];
+  here: (v: number) => string;
+  see: string;
+  /** in place of the usual sentence on where the route begins and ends */
+  ends?: string;
+  /** the answer names the second method first */
+  second?: boolean;
+  /** the list's second line: what the other runs did */
+  rest?: (t: Tally) => string;
+  /** only runs that both methods finished can be held against each other */
+  bothOnly?: boolean;
   /** what the runs were, in one sentence */
   tried: string;
   /** the names of the two methods when the stored label is long, or an abbreviation */
@@ -55,40 +67,60 @@ interface Words {
   sure?: (d: Numbers) => string;
   /** the comparisons with ROS 2 (generated/r3/gap.json) that belong to this question, and what each one compares */
   ros2?: [key: string, name: string][];
+  /** what this answer is about, when those recordings do not have it: said before the table that shows something else */
+  notThere?: string;
   /** a second set of recordings that belongs to the same question */
   ros2Too?: string;
   /** what those comparisons do and do not say about this answer; `of` gives any other comparison on the same routes */
   agrees: (rows: Counted[], of: (key: string) => Counted) => string;
 }
+/** Who did better, run by run: the method that the answer names first, the other one, or neither. */
+export interface Tally { first: number; second: number; none: number }
+export function tally(id: string): Tally {
+  const { second, bothOnly } = WORDS[id], t = { first: 0, second: 0, none: 0 };
+  for (const [, a, b, okA, okB] of NUMBERS[id].pairs) {
+    if (a === null || b === null || same(a, b) || (bothOnly && !(okA && okB))) t.none++;
+    else if (a < b === !second) t.first++;
+    else t.second++;
+  }
+  return t;
+}
+
 export interface Counted { both: number; model_only: number; stack_only: number; n: number }
 
 /** Nav2's planner took a start or goal as given. Where its own map showed one as blocked, it found no way; COCO Lab moves it (docs/v2/r3/data/r34). */
 const navfn = (rows: Counted[], of: (key: string) => Counted) => {
   const given = rows[1], moved = of('compute_path_to_pose@NavFn+snapped'), found = moved.both + moved.stack_only;
-  return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no way. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}. How many places each search checked was not recorded there.`;
+  return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no way. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}.`;
 };
 
 export const WORDS: Record<string, Words> = {
   'depot-search': {
-    axis: 'Places on the map checked',
+    axis: 'Squares of the map checked',
     short: (d) => `Yes, on all ${d.less} routes.`,
-    long: (d) => `On a typical route across the Depot, A* checked ${N(d.median[0])} places on the map before it reached the goal. Dijkstra checked ${N(d.median[1])}.`,
+    long: (d) => `On a typical route across the Depot, COCO’s warehouse, A* checked ${N(d.median[0])} squares of the map before it reached the goal. Dijkstra checked ${N(d.median[1])}. The fewer, the sooner COCO can set off.`,
     order: 'from the quickest search for Dijkstra to the longest',
-    said: (v) => `${N(v!)} places`,
+    said: (v) => `${N(v!)} squares`,
     watch: 'Watch both searches',
-    tried: '100 routes across the Depot, COCO’s warehouse, at least 5 metres long, with starts spread over all six zones.',
+    is: ['looks toward the goal first.', 'looks in every direction.'], here: (v) => `Here it checked ${N(v)} squares.`,
+    see: 'Blue is what each search checked, orange the path it found.',
+    tried: '100 routes across the Depot, at least 5 metres long, with starts spread over all six zones.',
     ros2: [['user_compute_path_to_pose', 'The same A* program, here and as a ROS 2 node'], ['compute_path_to_pose@NavFn', 'Dijkstra here, Nav2’s NavFn planner there']],
+    notThere: 'How many squares each search checked was not recorded there, so the answer above is only the browser model’s.',
     agrees: navfn,
   },
   'narrow-search': {
-    axis: 'Places on the map checked',
+    axis: 'Squares of the map checked',
     short: (d) => `Yes, on all ${d.less} routes.`,
-    long: (d) => `These routes thread the workshop’s maze or cross the aisles between the racks. On a typical one, A* checked ${N(d.median[0])} places on the map and Dijkstra ${N(d.median[1])}.`,
+    long: (d) => `These routes thread the workshop’s maze or cross the aisles between the racks. On a typical one, A* checked ${N(d.median[0])} squares of the map and Dijkstra ${N(d.median[1])}.`,
     order: 'from the quickest search for Dijkstra to the longest',
-    said: (v) => `${N(v!)} places`,
+    said: (v) => `${N(v!)} squares`,
     watch: 'Watch both searches',
+    is: ['looks toward the goal first.', 'looks in every direction.'], here: (v) => `Here it checked ${N(v)} squares.`,
+    see: 'Blue is what each search checked, orange the path it found.',
     tried: '30 routes through the tightest parts of the Depot: 15 in the workshop’s maze, 15 across the rack aisles.',
     ros2: [['user_compute_path_to_pose', 'The same A* program, here and as a ROS 2 node'], ['compute_path_to_pose@NavFn', 'Dijkstra here, Nav2’s NavFn planner there']],
+    notThere: 'How many squares each search checked was not recorded there, so the answer above is only the browser model’s.',
     agrees: navfn,
   },
   'search-cost': {
@@ -98,6 +130,8 @@ export const WORDS: Record<string, Words> = {
     order: 'from the cheapest path to the dearest',
     said: (v) => `cost ${v!.toFixed(1)}`,
     watch: 'Watch both searches',
+    is: ['looks toward the goal first.', 'looks in every direction.'], here: (v) => `Its path costs ${v.toFixed(1)}.`,
+    see: 'Orange is the path each search found, blue what it checked on the way.',
     tried: '50 routes on the Proving Ground, COCO’s small test floor, at least 3 metres long.',
     agrees: () => '',
   },
@@ -108,6 +142,9 @@ export const WORDS: Record<string, Words> = {
     order: 'from the most metres saved to the least',
     said: (v) => `${v!.toFixed(1)} m`,
     watch: 'Watch both searches',
+    is: ['may cut straight across the squares.', 'steps from square to square.'], here: (v) => `This path is ${v.toFixed(1)} m long.`,
+    see: 'Orange is the path each search found, blue what it checked on the way.',
+    rest: (t) => `A* found the shorter one on the other ${t.second === 1 ? 'route' : `${t.second} routes`}.`,
     difference: true,
     names: ['Theta*', 'A*'],
     tried: '30 routes through the tightest parts of the Depot: 15 in the workshop’s maze, 15 across the rack aisles.',
@@ -121,11 +158,15 @@ export const WORDS: Record<string, Words> = {
     order: 'from no contact at all to the most',
     said: (v) => (v ? `touched something ${times(v)}` : 'touched nothing'),
     watch: 'Watch both drives',
+    is: ['tries out many short moves and takes the best.', 'steers for a point a little way ahead.'], here: (v) => (v ? `Here it touched something ${times(v)}.` : 'Here it touched nothing.'),
+    see: 'White is the way COCO drove, orange the path it was to follow. A red cross is where it touched something, yellow a walker or a forklift.',
+    ends: 'It set off from the dot on the right. At the other dot it saw no safe way on.',
+    second: true, rest: (t) => `On the other ${t.none} it made no difference.`,
     rows: 'total', count: 'Contacts', won: 'Drives that arrived',
     tried: '15 routes among moving forklifts and walkers in the Depot, each driven twice: once the others made way for COCO, once they did not. A drive could last two and a half minutes.',
     ros2: [['dwb', 'DWA here, Nav2’s DWB there'], ['rpp', 'Regulated Pure Pursuit, here and in Nav2']],
-    ros2Too: 'ctrl-dynamic-30 (actors keep schedule)',
-    agrees: () => 'So the browser model is too gloomy: in ROS 2 both methods arrive more often. Whether they touched anything was not recorded there, so this answer is only the browser model’s. (In this table the browser’s drives could last five minutes instead of two and a half, so one more arrived.)',
+    ros2Too: 'ctrl-dynamic-30 (actors keep schedule)', notThere: 'Whether COCO touched anything was not recorded there, so the answer above is only the browser model’s.',
+    agrees: () => 'So the browser model is too gloomy: in ROS 2 both methods arrive more often. (In this table the browser’s drives could last five minutes instead of two and a half, so one more arrived.)',
   },
   'corner-time': {
     one: 'drive', cross: 'A cross is a drive that did not arrive.',
@@ -135,6 +176,9 @@ export const WORDS: Record<string, Words> = {
     order: 'from Regulated Pure Pursuit’s shortest drive to its longest',
     said: (v) => `${v!.toFixed(1)} s`,
     watch: 'Watch both drives',
+    is: ['tries out many short moves and takes the best.', 'steers for a point a little way ahead.'], here: (v) => `This drive took ${v.toFixed(1)} seconds.`,
+    see: 'White is the way COCO drove, orange the path it was to follow.',
+    bothOnly: true, rest: (t) => `DWA was quicker on ${t.first} drives, Regulated Pure Pursuit on ${t.second}.`,
     rows: 'both', count: 'Seconds', won: 'Drives that arrived',
     sure: (d) => `The small difference in time could well be luck: it would come up ${chance(d.both.p!)} if the two were really equal. How often they arrive is another matter. ${d.alone.a} drives were finished only by DWA and ${d.alone.b} only by Regulated Pure Pursuit, which would come up ${chance(d.alone.p!)} if they were equally good.`,
     tried: '30 routes across the Depot with at least five turns each. A drive could last two and a half minutes.',
@@ -149,6 +193,9 @@ export const WORDS: Record<string, Words> = {
     order: 'from the Kalman filter’s best drive to its worst',
     said: (v) => `${N(100 * v!)} cm off`,
     watch: 'Watch both drives',
+    is: ['keeps many guesses at once.', 'keeps one best guess.'], here: (v) => `Here it was ${N(100 * v)} cm off, on average.`,
+    see: 'White is the way COCO drove, the dashed line where it thought it was.',
+    second: true, rest: (t) => `The particle filter on the other ${t.second}.`,
     names: ['Particle filter', 'Kalman filter'], won: 'Drives that arrived, with COCO right about where it was',
     tried: '30 drives across the Depot. COCO was told where it starts and then steered by its own estimate, from a particle filter (MCL) or an extended Kalman filter (EKF), for at most two minutes.',
     ros2: [['amcl:mcl', 'Particle filter here, Nav2’s AMCL there']],
@@ -162,6 +209,9 @@ export const WORDS: Record<string, Words> = {
     order: 'from the rounds where nobody got stuck to those where most did',
     said: (v) => (v ? `${v} robots got stuck` : 'nobody got stuck'),
     watch: 'Watch this round',
+    is: [': every robot takes its shortest way.', ': their ways are made to fit.'], here: (v) => (v ? `Here ${v} robots got stuck.` : 'Here nobody got stuck.'),
+    see: 'This is how the round ended. Each robot has its own colour, its way, and a ring where it has to go.', ends: '',
+    second: true, rest: (t) => `In the other ${t.none} nobody got stuck.`,
     rows: 'total', count: 'Robots that got stuck', won: 'Rounds in which every robot arrived',
     names: ['Planning alone', 'Planning together'],
     tried: '30 rounds in the Depot, with two to four robots that each have their own start and goal. Alone, every robot takes its shortest way and stops when another is in front of it. Together (conflict-based search, CBS), their ways are planned so that they never block each other.',
@@ -169,6 +219,8 @@ export const WORDS: Record<string, Words> = {
   },
 };
 
+/** What the chance below means, said no more strongly than it is. */
+export const luck = (p: number) => (p < .01 ? 'It is very unlikely to be luck.' : p < .05 ? 'It is unlikely to be luck.' : 'It could be luck.');
 /** How often a difference this clear would come up if the two were really the same: the paired test's p, in words. */
 export function chance(p: number): string {
   if (p < 1e-9) return 'less than once in a billion tries';

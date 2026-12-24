@@ -104,7 +104,7 @@ export function Experiments() {
             <button type="button" className="cl-btn cl-btn--line" onClick={() => void x.stop(spec)}>Stop here</button></div>
         </> : <>
           <p className="tl-run-says">{some(methods, 'method')} on {some(n / methods / points, 'route')}{points > 1 && `, ${points} settings`}.{seconds !== null && ` About ${seconds} seconds in our test.`}{load.warn && ` ${load.reason}`}</p>
-          <button type="submit" className="cl-btn" disabled={running}>{running ? 'Starting…' : done ? 'Run it again' : `Run ${some(n, 'run')}`}</button>
+          <button type="submit" className="cl-btn" disabled={running}>{running ? 'Starting…' : done ? 'Run it again' : 'Run the experiment'}</button>
         </>}
         {x.busy && <p role="status" className="tl-run-says">{x.busy}</p>}
         {x.error && <p role="alert" className="tl-wrong">{x.error}</p>}

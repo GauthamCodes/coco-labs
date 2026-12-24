@@ -70,7 +70,7 @@ export const PAGES = {
   algorithms: { q: '?view=algorithms' },
   build: { q: '?view=urdf', ready: '[data-testid=urdf-studio]', steps: (p) => p.waitForFunction(() => window.__cocoUrdf?.shownLinks === 16, null, { timeout: 60000 }), wait: 1500, then: {
     label: press('evidence-badge'),
-    wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'bigger wheels' }).click(); await p.waitForTimeout(500); },
+    wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'Give it bigger wheels' }).click(); await p.waitForTimeout(500); },
     changes: press('urdf-tab-changes'),
     wrong: async (p) => { await p.evaluate(() => window.__cocoUrdf.setText(window.__cocoUrdf.text.replace('<child link="lidar_link"/>', '<child link="lidar"/>'))); await p.getByTestId('urdf-stale').waitFor(); },
     file: press('urdf-tab-xml'),
@@ -85,10 +85,12 @@ export const PAGES = {
   experiments: { q: '?view=workbench&tab=experiments', ready: '.wb-runbar', then: {
     results: async (p) => { await p.locator('.wb-runbar button[type=submit]').click(); await p.getByTestId('wb-digest').waitFor({ timeout: 240000 }); await go(p, '.wb-results'); } } },
   studio: { q: '?view=workbench&tab=studio', ready: '[data-testid=studio-editor] .cm-content', wait: 2500, then: {
-    ran: async (p) => { await p.getByTestId('studio-run').click(); await p.locator('[data-testid=studio-status-0]:not([data-status=running])').waitFor({ timeout: 240000 }); await p.waitForTimeout(1500); } } },
+    ran: async (p) => { await p.getByTestId('studio-run').click(); await p.locator('[data-testid=studio-status-0]:not([data-status=running])').waitFor({ timeout: 240000 });
+    await p.waitForFunction(() => document.querySelector('.st-view .race-bar button').textContent === 'Play again', null, { timeout: 30000 }); } } },   // it plays by itself, to the end
   editor: { q: '?view=workbench&tab=editor', ready: '[data-testid=r5-check][data-ok]', wait: 1500 },
   fleet: { q: '?view=workbench&tab=fleet', ready: '[data-testid=fleet-run]:not([disabled])', wait: 1500, then: {
-    ran: async (p) => { await p.getByTestId('fleet-run').click(); await p.waitForFunction(() => { const s = [...document.querySelectorAll('[data-testid=fleet-status]')]; return s.length > 1 && s.every((c) => c.dataset.chain); }, null, { timeout: 240000 }); await p.waitForTimeout(1500); } } },
+    ran: async (p) => { await p.getByTestId('fleet-run').click(); await p.waitForFunction(() => { const s = [...document.querySelectorAll('[data-testid=fleet-status]')]; return s.length > 1 && s.every((c) => c.dataset.chain); }, null, { timeout: 240000 });
+    await p.waitForFunction(() => document.querySelector('.race-bar button')?.textContent === 'Play again', null, { timeout: 60000 }); } } },
   leaderboard: { q: '?view=workbench&tab=leaderboard', ready: '[data-testid=leaderboard] table', then: {
     more: (p) => p.locator('.tl-act button').first().click() } },
   sets: { q: '?view=workbench&tab=benchmarks', ready: '[data-testid=bench-v1]', wait: 2000 },
@@ -96,7 +98,14 @@ export const PAGES = {
   datasets: { q: '?view=workbench&tab=datasets', ready: 'main h2' },
   recordings: { q: '?view=research', wait: 2500 },
   compare: { q: '?view=compare', wait: 6000 },
-  ros2: { q: '?view=ros2' },
+  ros2: { q: '?view=ros2', wait: 1500, then: {
+    label: press('evidence-badge'),
+    steps: (p) => go(p, '.r2-steps'),
+    facts: (p) => go(p, '[aria-labelledby=r2-facts]'),
+    trouble: async (p) => { await p.getByText('No link and no second question').click(); await go(p, '[data-testid=v7-guide-trouble]'); } } },
+  waiting: { q: '?view=play&game=free&world=depot&live=codespace-wait', game: true, wait: 900, then: {   // the tab it leaves behind
+    driving: async (p) => { await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1500); },
+    stages: (p) => p.getByTestId('v8-wait-note').getByRole('button').click() } },
   tools: { q: '?view=directory' },
   about: { q: '?view=about' },
   help: { q: '?view=help' },

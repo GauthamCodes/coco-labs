@@ -41,10 +41,10 @@ export function Parts({ robot, coco, values, open, onOpen, onJoint, onLine, edit
   };
   const root = robot.links.find((l) => l.name === robot.root);
   return <>
-    <h2><span>Parts</span> <small>{many(robot.links.length, 'link')}, {many(robot.joints.length, 'joint')}</small></h2>
+    <h2><span>Parts</span> <small>{many(robot.links.length, 'part')}, {many(robot.joints.length, 'joint')}</small></h2>
     {root && <ul className="ur-list" ref={list}>{row(root, null, 0)}</ul>}
     {robot.joints.length > 0 && <button type="button" className="tl-plain" aria-pressed={joints} onClick={() => setJoints(!joints)}>{joints ? 'Hide the joints’ names' : 'Show the joints’ names'}</button>}
-    {moving.length > 0 && <details className="ur-all" data-testid="urdf-sliders"><summary>Move every joint ({moving.length})</summary>
+    {moving.length > 0 && <details className="ur-all" data-testid="urdf-sliders"><summary>Move {moving.length === 1 ? 'the joint that can move' : `the ${moving.length} joints that can move`}</summary>
       {moving.map((j) => <JointSlider key={j.name} joint={j} name={plainName(j.child, coco) ?? j.name} value={values[j.name] ?? 0} onJoint={onJoint} testid={`urdf-all-${j.name}`} />)}
     </details>}
   </>;
@@ -59,10 +59,10 @@ function Details({ link, joint, deep, value, onJoint, onLine, edits }: { link: L
       <input type="range" min={0.04} max={0.09} step={0.0005} value={wheel.radius} style={done(wheel.radius, 0.04, 0.09)} aria-valuetext={`${cm(wheel.radius)} cm`} onChange={(e) => edits!.wheels(Number(e.target.value))} data-testid="urdf-wheel" />
       <output>{cm(wheel.radius)} cm</output></label>}
     {edits && link.name === 'm_link2' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.arm} data-testid="urdf-extend-arm">Make it 5 cm longer</button>}
-    {edits && link.name === 'chassis_link' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.mount} data-testid="urdf-add-mount">Add a place for a sensor</button>}
+    {edits && link.name === 'chassis_link' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.mount} data-testid="urdf-add-mount">Add a sensor plate</button>}
     <dl>
       {!link.visuals.length && !link.collisions.length && <div className="ur-point"><dt>What it is</dt><dd>A point without a body: a place to measure from.</dd></div>}
-      {joint && <div><dt>Held by</dt><dd><code>{joint.name}</code> <span>{HOW[joint.type]}{joint.mimic ? `, together with ${joint.mimic}` : ''}</span></dd></div>}
+      {joint && <div><dt>Its joint</dt><dd><code>{joint.name}</code> <span>{HOW[joint.type]}{joint.mimic ? `, together with ${joint.mimic}` : ''}</span></dd></div>}
       {i && <div><dt>Mass</dt><dd>{mass(i.mass)}</dd></div>}
       {link.visuals.length > 0 && <div><dt>Shape</dt><dd>{shapes(link.visuals)}</dd></div>}
       {(link.visuals.length > 0 || link.collisions.length > 0) && <div><dt>Collision shape</dt><dd>{shapes(link.collisions)}</dd></div>}

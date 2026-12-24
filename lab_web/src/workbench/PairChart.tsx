@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: two methods on the same routes. Every column is one route: a blue disc for the first method, a grey ring for the
- * second, and a line between them. A cross is a run that did not reach its goal. The small version of the same picture
- * stands beside each question in the list. It draws stored numbers; it works nothing out but the scales.
+ * second, and a line between them. A cross is a run that did not reach its goal. It draws stored numbers; it works
+ * nothing out but the scales.
  */
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ticks, useWidth } from './charts';
@@ -16,9 +16,10 @@ export const inOrder = (pairs: readonly Pair[]) => [...pairs].sort((p, q) => (p[
 
 const N = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-export function Mark({ which, ok, x, y, r }: { which: 'a' | 'b'; ok: boolean; x: number; y: number; r: number }) {
+/** `solid`: the second method's mark too, as in a chart where it is too small for a ring. */
+export function Mark({ which, ok, x, y, r, solid = r <= 2.4 }: { which: 'a' | 'b'; ok: boolean; x: number; y: number; r: number; solid?: boolean }) {
   if (!ok) { const d = Math.max(2, r * .95); return <path className={`pc-${which} pc-cross`} d={`M${x - d} ${y - d}L${x + d} ${y + d}M${x - d} ${y + d}L${x + d} ${y - d}`} />; }
-  return which === 'b' && r > 2.4 ? <circle className="pc-b pc-ring" cx={x} cy={y} r={r - .5} /> : <circle className={`pc-${which}`} cx={x} cy={y} r={r} />;
+  return which === 'b' && !solid ? <circle className="pc-b pc-ring" cx={x} cy={y} r={r - .5} /> : <circle className={`pc-${which}`} cx={x} cy={y} r={r} />;
 }
 
 function Columns({ pairs, x, y, r, y0, difference }: { pairs: readonly Pair[]; x: (i: number) => number; y: (v: number) => number; r: number; y0: number; difference?: boolean }) {
@@ -41,16 +42,6 @@ const extent = (pairs: readonly Pair[], difference?: boolean) => {
 /** `difference`: one bar for each route, what the first method saves, from the most to the least. */
 const byDifference = (pairs: readonly Pair[]) => [...pairs].sort((p, q) => (p[1]! - p[2]!) - (q[1]! - q[2]!));
 export const drawn = (pairs: readonly Pair[], difference?: boolean) => difference ? byDifference(pairs) : inOrder(pairs);
-
-/** The same picture, small and still, beside a question. */
-export function SmallPairs({ pairs, difference }: { pairs: readonly Pair[]; difference?: boolean }) {
-  const W = 220, H = 48, edge = difference ? 0 : 3, [lo, hi] = extent(pairs, difference), all = drawn(pairs, difference), col = (W - 2 * edge) / all.length;
-  const y = (v: number) => 4 + (1 - (v - lo) / (hi - lo || 1)) * (H - 8);
-  return <svg className="pc pc-small" viewBox={`0 0 ${W} ${H}`} width={W} height={H} preserveAspectRatio="xMaxYMid" aria-hidden="true">
-    {difference && <line className="pc-zero" x1={0} x2={W} y1={y(0)} y2={y(0)} />}
-    <Columns pairs={all} x={(i) => edge + (i + .5) * col} y={y} r={difference ? col * .32 : Math.min(2.6, Math.max(1.1, col * .4))} y0={y(0)} difference={difference} />
-  </svg>;
-}
 
 export function PairChart({ pairs, says, axis, at, onAt, difference, checked, height = 340 }: {
   pairs: readonly Pair[]; axis: string; at: number; onAt: (i: number) => void; difference?: boolean; height?: number;

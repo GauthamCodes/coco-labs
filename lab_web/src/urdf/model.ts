@@ -105,7 +105,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
   }
   if (root.tag !== 'robot') {
     const xacro = /xmlns:xacro|<xacro:/.test(text);
-    return { robot: null, findings: [{ level: 'error', line: root.line, message: xacro ? 'this looks like xacro; the Studio reads plain URDF (run `xacro file.xacro > file.urdf` first)' : `the root element is <${root.tag}>, not <robot>` }] };
+    return { robot: null, findings: [{ level: 'error', line: root.line, message: xacro ? 'this looks like xacro; this page reads plain URDF (run `xacro file.xacro > file.urdf` first)' : `the root element is <${root.tag}>, not <robot>` }] };
   }
   // leftover xacro: an <xacro:...> element, or ${...} / $(...) in an attribute (text inside a plugin's
   // <parameters> may legitimately hold $(find ...), which the plugin substitutes at run time)
@@ -116,7 +116,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     n.children.forEach(findXacro);
   };
   findXacro(root);
-  if (xacroLine) push({ level: 'error', line: xacroLine, message: 'this file still contains xacro (${...}, $(...) or <xacro:...>): the Studio reads plain URDF. Expand it with `xacro file.xacro > file.urdf` first.' });
+  if (xacroLine) push({ level: 'error', line: xacroLine, message: 'this file still contains xacro (${...}, $(...) or <xacro:...>): this page reads plain URDF. Expand it with `xacro file.xacro > file.urdf` first.' });
 
   const links: Link[] = [];
   const seen = new Map<string, number>();

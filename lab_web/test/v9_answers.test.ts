@@ -11,7 +11,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPyodide, type PyodideAPI } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { chance, NUMBERS, WORDS, type Counted } from '../src/workbench/answers';
+import { chance, luck, NUMBERS, tally, WORDS, type Counted } from '../src/workbench/answers';
+import { drawn, same } from '../src/workbench/PairChart';
+import { PICTURED } from '../src/workbench/TwoPictures';
 import { QUESTIONS } from '../src/workbench/questions';
 import { GROUPS } from '../src/workbench/ResearchHome';
 import { researchPage } from '../src/workbench/WorkbenchApp';
@@ -94,6 +96,41 @@ describe('V9 answers: the runs behind them', () => {
     for (const id of ids) expect([id, NUMBERS[id].browser_s]).toEqual([id, t.seconds[id]?.s]);
     for (const [id, { says }] of Object.entries(t.seconds)) expect([id, says]).toEqual([id, expect.stringMatching(/came out exactly the same/)]);
     expect(t.conditions).toMatchObject({ on_mains: true, power_profile: 'balanced' });
+  });
+});
+
+describe('V9 answers: the bars and the pictures', () => {
+  it.each(ids)('%s: the bar in the list counts who did better in the runs', (id) => {
+    const { two, v, w } = answer(id), t = { first: 0, second: 0, none: 0 };
+    for (const [x, y] of two) {
+      if (!apart(v(x), v(y)) || (w.bothOnly && !(x.success && y.success))) t.none++;
+      else if (v(x) < v(y) !== !!w.second) t.first++;
+      else t.second++;
+    }
+    expect(tally(id)).toEqual(t);
+    const rest = w.rest?.(t) ?? '';   // every number in the second line is one of the three
+    for (const n of rest.match(/\d+/g) ?? []) expect([t.first, t.second, t.none]).toContain(Number(n));
+    if (w.short(NUMBERS[id]).startsWith('Yes, on all')) expect(t.second).toBe(0);
+  });
+
+  it.each(ids)('%s: the two pictures are of the stored runs that the chart marks first', (id) => {
+    const { d, w, two, v } = answer(id), seen = PICTURED[id], all = drawn(d.pairs, w.difference), differ = all.filter((p) => !same(p[1]!, p[2]!)), from = differ.length ? differ : all;
+    expect(seen.scenario).toBe(from[Math.floor(from.length / 2)][0]);
+    const [x, y] = two.find(([r]) => r.scenario_index === seen.scenario)!;
+    expect([seen.chains, seen.ended]).toEqual([[x.chain.slice(0, 16), y.chain.slice(0, 16)], [x.status, y.status]]);
+    for (const [side, r] of [['a', x], ['b', y]] as const) {
+      expect(existsSync(join(LAB_WEB, 'public/research', `${id}-${side}.webp`))).toBe(true);
+      const shown = d.pairs.find((p) => p[0] === seen.scenario)![side === 'a' ? 1 : 2]!;
+      near(shown, v(r)); expect(w.here(shown)).toMatch(/^(Here|This|Its) .*\.$/);
+    }
+  });
+
+  it('each group says what is compared: every method its questions name, and what robotics calls it', () => {
+    for (const g of GROUPS) {
+      expect(g.says).toMatch(/^In robotics: [a-z-]+/);
+      const methods = g.ids.flatMap((id) => WORDS[id].names ?? NUMBERS[id].names).filter((m) => !/^Planning/.test(m));
+      for (const m of new Set(methods)) expect(g.says.toLowerCase()).toContain(m.toLowerCase());
+    }
   });
 });
 
@@ -184,6 +221,9 @@ describe('V9 answers: what the sentences say', () => {
     for (const id of ids.filter((x) => x !== 'corner-time' && x !== 'search-cost')) expect(NUMBERS[id].p!).toBeLessThan(.05);
     expect(NUMBERS['search-cost'].p).toBeNull();                              // the same on every route: nothing to test
     for (const [p, says] of [[1e-10, 'less than once in a billion tries'], [5e-7, 'less than once in a million tries'], [3e-5, 'less than once in a thousand tries'], [.0078, 'about once in 128 tries'], [.0117, 'about once in 85 tries'], [.697, 'about 70 times in a hundred tries']] as const) expect(chance(p)).toBe(says);
+    // once in 64 tries is not "very unlikely"
+    expect(NUMBERS['fleet-deadlocks'].p!).toBeGreaterThan(.01);
+    for (const [p, says] of [[.0078, 'It is very unlikely to be luck.'], [NUMBERS['fleet-deadlocks'].p!, 'It is unlikely to be luck.'], [.05, 'It could be luck.'], [.697, 'It could be luck.']] as const) expect(luck(p)).toBe(says);
   });
 });
 

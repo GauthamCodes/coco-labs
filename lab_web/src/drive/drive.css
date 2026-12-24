@@ -33,6 +33,8 @@
 .dr-hud > *, .dr-notes > * { pointer-events: auto; }
 /* seen on a pale floor and on a dark rack alike */
 :root[data-design='v9'] .dr-hud :focus-visible, :root[data-design='v9'] .dr-stop:focus-visible { outline: 3px solid var(--live-ink); outline-offset: 2px; box-shadow: 0 0 0 8px var(--live); }
+/* only what the keyboard has reached: the keys that steer are no reason to ring what a mouse has pressed */
+:root[data-design='v9'][data-pointer] :is(.dr > canvas, .dr-hud *, .dr-stop):focus-visible { outline: none; box-shadow: none; }
 
 /* top left, COCO's instruments: the whole world, the speed, and what it senses */
 .dr-gauge { position: absolute; top: var(--gap); left: var(--gap); width: var(--map); background: var(--plate); }

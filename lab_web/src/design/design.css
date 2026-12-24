@@ -45,6 +45,7 @@
 
   color-scheme: light;
   font: 400 var(--t16)/1.5 var(--sans);
+  text-rendering: geometricPrecision;   /* letters stand where the font puts them, also on an ordinary screen: otherwise a word's gap is a pixel more or less */
   -webkit-text-size-adjust: 100%;
 }
 @font-face { font-family: 'Barlow fallback'; src: local('Arial'); size-adjust: 95.5%; ascent-override: 104.7%; descent-override: 20.9%; line-gap-override: 0%; }
@@ -90,6 +91,7 @@
 .cl-nav a[aria-current] { border-bottom-color: var(--ink); }
 .cl-head-end { display: flex; align-items: center; gap: 24px; margin-left: auto; }
 .cl-head .cl-btn--line { min-height: 40px; }
+.cl-head .cl-btn--line[aria-current] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .cl-head .cl-label > button { padding-top: 2px; }   /* its smaller letters stand on the menu's line */
 .cl-menu-btn { display: none; min-height: 44px; padding: 0 0 0 8px; border: 0; background: none; color: inherit; font: 500 var(--t16)/1 var(--sans); cursor: pointer; }
 .cl-menu { display: none; }

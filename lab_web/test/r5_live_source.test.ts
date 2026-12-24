@@ -157,6 +157,33 @@ describe('LIVE ticks', () => {
     }
   });
 
+  it('V9: goes LIVE only once the gateway has said whether STOP is on and has taken the code; without that, after a second', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('WebSocket', class { static readonly OPEN = 1; readonly readyState = 1; binaryType = ''; send = vi.fn(); close() {} });
+    const report = (driver_id: string | null) => telemetry({ stop: { latched: true, since: 1, violations: 0 }, control: { access: 'code', driver: !!driver_id, driver_id } as never });
+    const open = (code: string) => {
+      const said: object[] = [];
+      const live: LiveSource = new LiveSource('ws://localhost:8765', code, { onTick() {}, onPhase: (ph) => { if (ph === 'live') said.push({ latched: live.latched, driving: live.driving }); } });
+      live.connect();
+      live.welcome = { type: 'welcome', protocol: 'coco.v1', commands: [], limits: {} as never, you: 'c1' };
+      apply(live.state, '/tf', 'tf2_msgs/msg/TFMessage', serialize('tf2_msgs/msg/TFMessage', { transforms: [tf('map', 'odom', 0, 0, 0), tf('odom', 'base_footprint', 23, 6, 0)] }));
+      const hear = (t: Telemetry) => { live.state.telemetry = t; live.latched = !!t.platform.stop?.latched; };
+      return { live, said, hear };
+    };
+    try {
+      const a = open('CODE');
+      vi.advanceTimersByTime(300); expect(a.said).toEqual([]);                      // the pose is known, STOP is not
+      a.hear(report(null)); vi.advanceTimersByTime(200); expect(a.said).toEqual([]);   // the code is not taken yet
+      a.hear(report('c1')); vi.advanceTimersByTime(100); expect(a.said).toEqual([{ latched: true, driving: true }]);
+      const b = open('');                                                            // no code: only watching
+      b.hear(report('c9')); vi.advanceTimersByTime(100); expect(b.said).toEqual([{ latched: true, driving: false }]);
+      const c = open('WRONG');
+      c.hear(report('c9')); vi.advanceTimersByTime(900); expect(c.said).toEqual([]);
+      vi.advanceTimersByTime(300); expect(c.said).toEqual([{ latched: true, driving: false }]);
+      a.live.close(); b.live.close(); c.live.close();
+    } finally { vi.unstubAllGlobals(); vi.useRealTimers(); }
+  });
+
   it('finds the gateway beside the bridge: same host, next port, /ws', () => {
     expect(gatewayUrl('ws://localhost:8765')).toBe('ws://localhost:8766/ws');
     expect(gatewayUrl('127.0.0.1:9000')).toBe('ws://127.0.0.1:9001/ws');

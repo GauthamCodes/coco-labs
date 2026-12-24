@@ -20,7 +20,7 @@ function files(dir: string): string[] {
 }
 const ALL = files(SRC).map((p) => ({ p: p.slice(REPO.length + 1), text: readFileSync(p, 'utf-8') }));
 /** what is shown or saved: string literals and JSX text, not comments */
-const shown = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+const shown = (t: string) => t.replace(/&nbsp;/g, ' ').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
 describe('the browser never claims to run ROS 2', () => {
   it('no shipped text says the browser runs ROS 2', () => {

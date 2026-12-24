@@ -24,7 +24,7 @@ try {
   await mobile.getByRole('button', { name: 'Run 100 runs' }).waitFor();
   await mobile.getByRole('button', { name: 'Quick · 20 runs' }).click();
   const eta = await mobile.getByText(/seconds on the reference laptop/).innerText();
-  await mobile.getByRole('button', { name: 'Run 20 runs' }).click();
+  await mobile.getByRole('button', { name: 'Run the experiment' }).click();
   evidence.steps.workbench = { eta, answer: await mobile.getByTestId('experiment-answer').innerText({ timeout: 180000 }) };
   save();
 

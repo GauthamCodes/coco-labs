@@ -41,6 +41,7 @@ export class LiveLeg {
   private lastTruth: [number, number] | null = null;
   /** V3 (audit A-P0-2): a STOP counts only once this leg has seen the latch released (the robot free to drive) */
   private released = false;
+  private driving = false;
   status = 'sent';
 
   constructor(readonly goal: [number, number], readonly start: [number, number, number], private readonly sentAtSim: number) {}
@@ -68,7 +69,10 @@ export class LiveLeg {
     // is not this leg being stopped; a STOP after the robot was free to drive is
     if (t.source !== 'stop') this.released = true;
     else if (this.released) this.status = 'stopped';
-    if (STATUS_DONE.has(this.status) || this.status === 'stopped') this.tEnd = t.t_world;
+    // V9: a stick takes the wheels from Nav2, which goes on calling its goal under way; what follows is not its drive
+    if (t.source === 'planner') this.driving = true;
+    else if (this.driving && t.source === 'teleop' && !STATUS_DONE.has(this.status)) this.status = 'taken over';
+    if (STATUS_DONE.has(this.status) || ['stopped', 'taken over'].includes(this.status)) this.tEnd = t.t_world;
     return this.tEnd !== null;
   }
 

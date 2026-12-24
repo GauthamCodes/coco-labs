@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LiveLeg, modelSide, modelSpec, sideWords } from '../src/live/model_vs_live';
+import { words } from '../src/drive/Compare';
 import type { GameTick } from '../src/game/session';
 
 const tick = (k: number, t: number, x: number, status: string | null, extra: Partial<GameTick> = {}): GameTick => ({
@@ -53,6 +54,15 @@ describe('Model vs LIVE', () => {
     expect(leg.add(tick(1, 52, 23.5, 'executing', { source: 'stop' }))).toBe(true);
     expect(leg.side().status).toBe('stopped');
     expect(leg.side().time_s).toBe(2);
+  });
+
+  it('ends a LIVE leg when somebody takes over by hand, though Nav2 still calls the goal under way (V9)', () => {
+    const leg = new LiveLeg([26, 6], [23, 6, 0], 50);
+    expect(leg.add(tick(0, 50, 23, 'executing', { source: 'teleop' }))).toBe(false);   // still by hand: Nav2 has not begun
+    expect(leg.add(tick(1, 51, 23.3, 'executing', { source: 'planner' }))).toBe(false);
+    expect(leg.add(tick(2, 52, 23.6, 'executing', { source: 'teleop' }))).toBe(true);
+    expect(leg.side()).toMatchObject({ status: 'taken over', time_s: 2, length_m: 0.6 });
+    expect(words(leg.side(), '')).toBe('drove 0.60 m in 2.0 s until someone took over');
   });
 
   it('does not end on a STOP still latched from before GO (V3, audit A-P0-2)', () => {
