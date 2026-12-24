@@ -11,7 +11,7 @@ on:
   push:
     branches: [ lab1, main ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'v9/**' ]   # V9's pages collect on v9/site and go public together
   workflow_dispatch:
     inputs:
       confirmation:

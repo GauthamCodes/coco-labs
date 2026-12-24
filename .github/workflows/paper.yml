@@ -4,7 +4,7 @@ name: Paper
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'v9/**' ]
   push:
     branches: [ main ]
 
