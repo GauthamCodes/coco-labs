@@ -31,6 +31,7 @@ import type { CameraMode } from './render/scene3d';
 import { useArenaScene, type ArenaSceneModel } from './sceneCore';
 import '../workbench/tools.css';
 import '../design/replay.css';
+import { Lost } from '../design/Lost';
 import './inspect.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -204,7 +205,7 @@ export default function InspectPage() {
       <h1>{title}</h1>
       <p data-testid="arena-mode" data-mode={m.mode} data-status={shared?.[0]}>{shared?.[1] ?? run?.says ?? search?.says ?? (drive || m.recId ? 'Recorded from ROS 2 in Gazebo.' : 'COCO drives here while you watch what it works out. Choose what to look at, then a place for it to go.')}{m.converted && m.evidence === 'STACK' && !m.converted.pose3d && !m.caseId && <span data-testid="planar-chip"> Its height and tilt were not recorded, so COCO stays flat in 3D.</span>}</p>
     </div>
-    {(m.error || noList) && <p className="tl-wrong" role="alert">{m.error ?? `The words about this recording did not load (${noList}).`}</p>}
+    {m.error ? <Lost error={m.error} /> : noList && <Lost error={noList}>The words about this recording did not load.</Lost>}
     {m.qualityNote && <p className="tl-note" role="status">{m.qualityNote}</p>}
     {Tabs}
     <Stage m={m} lens={lens} />

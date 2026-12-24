@@ -13,10 +13,14 @@ import { PAGES } from '../src/pages/AllPages';
 import { BadLink, NoModel, NotFound, PageError } from '../src/pages/Errors';
 import { ANSWERS, Help } from '../src/pages/Help';
 import { Licences, Privacy } from '../src/pages/Small';
-import { publicPageFor } from '../src/publicPages';
+import { addressFor, entryRoute, publicPageFor, titleOf } from '../src/publicPages';
+import { CHAPTERS } from '../src/lesson/chapters';
+import { QUESTIONS } from '../src/workbench/questions';
 import { TABS } from '../src/workbench/tabs';
 // @ts-expect-error -- a Node tool, plain JavaScript
-import { buildPublicPages } from '../tools/build_public_pages.mjs';
+import { buildPublicPages, imageFor, pages as listed, titleFor } from '../tools/build_public_pages.mjs';
+
+const pages = listed as { path: string; view: string; title?: string; description?: string; at?: string }[];
 
 const BASE = import.meta.env.BASE_URL;
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
@@ -84,7 +88,7 @@ describe('V9 when a page cannot be shown', () => {
     const root = mkdtempSync(join(tmpdir(), 'coco-404-'));
     mkdirSync(join(root, 'social'));
     writeFileSync(join(root, 'index.html'), '<!doctype html><html><head><!-- coco-home-preload -->\n<link rel="modulepreload" href="x"><!-- /coco-home-preload -->\n<title>COCO Lab</title></head><body><div id="root"></div></body></html>');
-    for (const p of JSON.parse(readFileSync(new URL('../public_pages.json', import.meta.url), 'utf8')) as { path: string; image?: string }[]) writeFileSync(join(root, 'social', p.image ?? (p.path.replaceAll('/', '-') || 'home') + '.jpg'), '');
+    for (const p of pages) writeFileSync(join(root, 'social', imageFor(p)), '');
     buildPublicPages(root, '/coco-labs/');
     const html = readFileSync(join(root, '404.html'), 'utf8');
     expect(html).toContain('<title>There is no page here · COCO Lab</title>');
@@ -98,5 +102,43 @@ describe('V9 when a page cannot be shown', () => {
     for (const at of ['nowhere', 'index.htm', 'learn/index', 'xindex.html']) expect(publicPageFor(BASE + at), at).toBeUndefined();
     // a page that throws keeps the footer, where a problem can be reported
     expect(src('main.tsx')).toContain('fallback={(error) => <><PageError error={error} /><SiteFooter /></>}');
+  });
+});
+
+describe('V9 a page has an address of its own, and a link to it says what it is', () => {
+  it('every chapter and every question has one, with its own title, and old addresses say what the new ones do', () => {
+    for (const c of CHAPTERS) expect(pages.find((p) => p.path === `learn/${c.id}`), c.id).toMatchObject({ view: 'learn', lesson: c.id, title: c.title, description: c.line });
+    for (const q of QUESTIONS) expect(pages.find((p) => p.path === `research/${q.id}`), q.id).toMatchObject({ view: 'workbench', question: q.id, title: q.question });
+    for (const p of pages) {
+      expect(titleFor(p), p.path).toBe(titleOf(p.at === undefined ? p : pages.find((x) => x.path === p.at)!));
+      if (p.at === undefined) { expect(p.description!.length, p.path).toBeGreaterThan(20); expect(p.description!.length, p.path).toBeLessThan(180); } else expect(pages.some((x) => x.path === p.at && x.at === undefined), p.path).toBe(true);
+    }
+    expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length);
+  });
+  it('is shown whichever way somebody came, unless their address says more', () => {
+    const at = (pathname: string, search = '') => addressFor(entryRoute({ pathname, search }));
+    expect(at(BASE, '?view=learn&lesson=two-wheels')).toBe(`${BASE}learn/two-wheels/`);
+    expect(at(`${BASE}learn/two-wheels/`)).toBe(`${BASE}learn/two-wheels/`);
+    expect(at(BASE, '?view=workbench&question=any-angle')).toBe(`${BASE}research/any-angle/`);
+    expect([at(BASE), at(BASE, '?view=urdf'), at(BASE, '?view=research')]).toEqual([BASE, `${BASE}build/`, `${BASE}recordings/`]);
+    // more than which page: a setting, a run, a world; and a page that is only one of many
+    for (const q of ['?view=learn&lesson=two-wheels&setup=1', '?view=play&game=free&world=depot', '?view=research&case=lab5-move', '?view=workbench&tab=studio', '?view=learn&lesson=write-the-heuristic']) expect(at(BASE, q), q).toBeNull();
+    // the app is not answerable for the server's other addresses
+    expect(publicPageFor('/another-site/')).toBeUndefined();
+  });
+  it('the file on the server has it all: title, words, picture, the address to keep, and something to read without JavaScript', () => {
+    const root = mkdtempSync(join(tmpdir(), 'coco-pages-')); mkdirSync(join(root, 'social'));
+    writeFileSync(join(root, 'index.html'), '<!doctype html><html><head><title>COCO Lab</title></head><body><div id="root"></div><noscript><p>It needs JavaScript.</p></noscript></body></html>');
+    for (const p of pages) writeFileSync(join(root, 'social', imageFor(p)), '');
+    buildPublicPages(root, '/coco-labs/');
+    const wheels = readFileSync(join(root, 'learn/two-wheels/index.html'), 'utf8'), old = readFileSync(join(root, 'concepts/motion/index.html'), 'utf8');
+    for (const html of [wheels, old]) {
+      expect(html).toContain('<title>Steering without a steering wheel · COCO Lab</title>');
+      expect(html).toContain('<link rel="canonical" href="https://gauthamcodes.github.io/coco-labs/learn/two-wheels/">');
+      expect(html).toContain('/social/learn-two-wheels.jpg"');
+      expect(html).toMatch(/<noscript><h1>Steering without a steering wheel<\/h1><p>COCO’s wheels cannot turn to the side[^<]*<\/p><p>It needs JavaScript\.<\/p>/);
+    }
+    const map = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+    expect(map).toContain('/coco-labs/learn/two-wheels/</loc>'); expect(map).not.toContain('/concepts/');
   });
 });

@@ -6,6 +6,7 @@
  * Leaderboard and Model vs ROS 2 all use this one list: in the margin of a wide screen, in one field on a small one.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Lost } from '../design/Lost';
 import { META, type Family } from './spec';
 
 const GEN = `${import.meta.env.BASE_URL}generated/`;
@@ -79,7 +80,7 @@ export function SetMap({ id }: { id: string }) {
   const maps = useJson<Maps>('r1/sets.json');
   const set = maps && maps !== 'lost' ? maps.sets[id] : undefined, floor = maps && maps !== 'lost' && set ? maps.floors[set.world] : undefined;
   const lines = useMemo(() => (set?.routes ?? []).flat().map((r) => { let d = `M${r[0]} ${r[1]}`; for (let i = 2; i < r.length; i += 2) d += `L${r[i]} ${r[i + 1]}`; return d; }), [set]);
-  if (maps === 'lost') return <p className="rs-note" role="alert">The map did not load. Reload the page to try again.</p>;
+  if (maps === 'lost') return <Lost>The map did not load.</Lost>;
   if (!set || !floor) return <div className="tl-map tl-map-wait" aria-hidden="true" />;
   const [w, h] = floor.size, [ox, oy] = floor.origin, ends = set.routes.flat();
   const line = lines.length > 40 ? .3 : .42;

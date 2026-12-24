@@ -10,6 +10,7 @@ import { Fragment, useRef, useState } from 'react';
 import { REPO_BLOB_URL } from '../../site.config';
 import { inWords } from '../design/EvidenceLabel';
 import { useNarrow } from '../design/useMedia';
+import { Lost } from '../design/Lost';
 import { fmt } from './charts';
 import { KIND, SETS, SetPages, setName, useChoice, useJson, type Choices } from './sets';
 import type { Family } from './spec';
@@ -70,7 +71,7 @@ const choices = (idx: Index): Choices[] => (['planning', 'control', 'localisatio
 export function LeaderboardTab() {
   const idx = useJson<Index>('r2/leaderboard.json');
   if (idx === null) return <p className="rs-note" role="status">Loading the results…</p>;
-  if (idx === 'lost') return <p className="tl-wrong" role="alert">The results did not load. Reload the page to try again.</p>;
+  if (idx === 'lost') return <Lost>The results did not load.</Lost>;
   if (!Object.keys(idx.boards).length) return <p className="rs-note">Nobody has sent in a method yet. <a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>How to add yours</a></p>;
   return <div data-testid="leaderboard"><Boards idx={idx} /></div>;
 }

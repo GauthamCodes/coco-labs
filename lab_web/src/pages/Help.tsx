@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** V9: Help. Short answers to what people ask most; the words themselves are explained in Learn's glossary. The names of buttons are the ones on the buttons (test/v9_small_pages.test.tsx). */
-import { useEffect, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { EVIDENCE } from '../design/EvidenceLabel';
 import { NoWebGL } from './Errors';
 import './pages.css';
@@ -36,7 +36,6 @@ export const ANSWERS: readonly { title: string; of: readonly [asks: string, says
 ];
 
 export function Help() {
-  useEffect(() => { document.title = 'Help · COCO Lab'; }, []);
   return <main className="rs pg" data-testid="help">
     <div className="rs-top"><h1>Help</h1><p>Short answers to what people ask most. A word you do not know is probably in the {to('?view=learn&page=glossary', 'list of words')}.</p></div>
     {ANSWERS.map((g, i) => <section key={g.title} className="rs-group" aria-labelledby={`help-${i}`}>

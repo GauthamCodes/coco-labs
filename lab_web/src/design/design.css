@@ -69,7 +69,7 @@ p { text-wrap: pretty; }
 b, strong { font-weight: 600; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 2px; }
-button, input, select, textarea { font: inherit; }
+button, input, select, textarea { font: inherit; text-rendering: inherit; }   /* browsers set both back: a button's letters would stand a pixel lower than a link's */
 input::placeholder { color: var(--quiet); opacity: 1; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .cl-live { --on: var(--live-ink); --off: var(--live-edge); }
@@ -105,6 +105,9 @@ a.cl-btn { color: var(--ink); text-decoration: none; }
 .cl-field :is(input:not([type='range']), select) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--panel); color: var(--ink); font: 400 var(--t16)/1.2 var(--sans); }
 .cl-field input[type='file'] { padding: 9px 12px; }
 .cl-field textarea { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--panel); color: var(--ink); font: 400 var(--t16)/1.5 var(--sans); resize: vertical; }
+.cl-lost { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; box-sizing: border-box; max-width: 640px; margin: 16px 0; padding: 12px 16px; background: var(--wrong); color: var(--wrong-ink); }
+.cl-lost p { flex: 1 1 260px; margin: 0; }
+.cl-lost .cl-btn--line { border-color: currentColor; color: inherit; }
 .cl-check { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--rule); font-size: var(--t18); cursor: pointer; }
 .cl-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 /* a link that starts something: plain words, underlined, with room for a thumb */
@@ -160,6 +163,8 @@ a.cl-btn { color: var(--ink); text-decoration: none; }
 .cl-foot > p { flex-basis: 100%; margin: 0; }
 .cl-foot > :first-child { margin-right: auto; }
 
+noscript { display: block; max-width: 640px; padding: 48px var(--edge); font-size: var(--t18); }
+noscript h1 + p { margin: 14px 0 0; }
 /* the way past the header, for a keyboard: seen when it has the focus */
 .cl-skip { position: fixed; z-index: 99; top: 8px; left: 8px; padding: 12px 16px; border: 1px solid var(--ink); background: var(--page); color: var(--ink); font-weight: 500; }
 .cl-skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }

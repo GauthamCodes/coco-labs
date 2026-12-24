@@ -14,6 +14,7 @@ import { ModelVsRos2Tab } from './ModelVsRos2';
 import { QUESTIONS } from './questions';
 import { ResearchHome } from './ResearchHome';
 import { TABS, type Tab } from './tabs';
+import { entryRoute } from '../publicPages';
 import './pages.css';
 import './tools.css';
 
@@ -42,10 +43,9 @@ const TOOL: Record<Tab, () => ReactNode> = {
 };
 
 export function WorkbenchApp() {
-  const at = researchPage(new URLSearchParams(window.location.search), window.location.hash);
+  const at = researchPage(entryRoute(window.location), window.location.hash);
   const tool = at.page === 'tool' ? TABS.find((t) => t.id === at.tab)! : null;
-  const title = tool ? tool.label : 'Research';
-  useEffect(() => { if (at.page !== 'answer') document.title = `${title} · COCO Lab`; }, [at.page, title]);
+  useEffect(() => { if (tool) document.title = `${tool.label} · COCO Lab`; }, [tool]);   // the other pages have an address and a title of their own (public_pages.json)
   if (at.page === 'home') return <ResearchHome />;
   if (at.page === 'answer') return <AnswerPage q={QUESTIONS.find((q) => q.id === at.id)!} />;
   return <main className="rs" data-testid="workbench" data-tool={at.tab}>

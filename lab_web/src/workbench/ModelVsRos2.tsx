@@ -7,6 +7,7 @@
  * above and ROS 2 below, so both the score and the agreement can be seen; every number is counted from the file.
  */
 import { REPO_BLOB_URL } from '../../site.config';
+import { Lost } from '../design/Lost';
 import { SETS, SetPages, setName, useChoice, useJson, type Choices } from './sets';
 
 const BASE = import.meta.env.BASE_URL;
@@ -68,7 +69,7 @@ export function ModelVsRos2Tab() {
   const gap = useJson<Gap>('r3/gap.json');
   return <div data-testid="model-vs-ros2">
     {gap === null && <p className="rs-note" role="status">Loading the comparison…</p>}
-    {gap === 'lost' && <p className="rs-note" data-testid="gap-pending">The comparison did not load. Reload the page to try again.</p>}
+    {gap === 'lost' && <div data-testid="gap-pending"><Lost>The comparison did not load.</Lost></div>}
     {gap && gap !== 'lost' && <Pairs gap={gap} />}
   </div>;
 }

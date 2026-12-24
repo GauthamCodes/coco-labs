@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { inWords } from '../design/EvidenceLabel';
 import { Scroll } from '../design/Scroll';
 import { useNarrow } from '../design/useMedia';
+import { Lost } from '../design/Lost';
 import { readPref, writePref } from '../prefs';
 import { label as algoLabel, META, type ExperimentSpec } from '../workbench/spec';
 import { FailureReason, type Diagnosis, type DiagnoseRun } from '../workbench/FailureReason';
@@ -122,7 +123,7 @@ export default function StudioTab() {
   const kind: Kind | null = kindOf(code);
   const family = kind ? FAMILY_OF[kind] : null;
   const suiteOptions = META.suites.filter((s) => family && (s.families as string[]).includes(family));
-  const suite = suites[suiteId];
+  const suite = suites[suiteId], [lost, setLost] = useState('');   // a set of routes that did not come
   const blocked = linked !== null && !linked.consented;
 
   // a code link (or a leaderboard entry): show it, never run it until the reader says so
@@ -171,7 +172,7 @@ export default function StudioTab() {
   useEffect(() => {
     const s = META.suites.find((x) => x.id === suiteId);
     if (!s || suites[suiteId]) return;
-    void fetch(`${BASE}generated/r1/benchmarks/${s.id}.v${s.version}.json`).then((r) => r.json()).then((j: SuiteFile) => setSuites((m) => ({ ...m, [suiteId]: j })));
+    fetch(`${BASE}generated/r1/benchmarks/${s.id}.v${s.version}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((j: SuiteFile) => setSuites((m) => ({ ...m, [suiteId]: j })), () => setLost(suiteId));
   }, [suiteId, suites]);
   useEffect(() => { if (family && !suiteOptions.some((s) => s.id === suiteId) && suiteOptions[0]) setSuiteId(suiteOptions[0].id); setRival(''); setRivals(family ? [OWN[family]] : []); }, [family]); // eslint-disable-line react-hooks/exhaustive-deps
   const floors = useJson<{ floors: Record<string, Floor> }>('r1/sets.json'), floor = floors && floors !== 'lost' && suite ? floors.floors[suite.world] : undefined;
@@ -407,6 +408,7 @@ export default function StudioTab() {
 
     <div className="st-right" ref={view}>
       {wrong.length > 0 && <div className="tl-wrong" role="alert" data-testid="studio-guard">{wrong.map((g, i) => <p key={i}>{g.line ? <><button type="button" className="tl-plain" onClick={() => editor.current?.goto(g.line)}>Line {g.line}</button>: </> : null}{g.message}</p>)}</div>}
+      {lost === suiteId && !suite && <Lost>The routes did not load.</Lost>}
       <StudioView map={map?.world === suite?.world ? map?.info ?? early : early} ends={scenario ? { start: scenario.start, goal: scenario.goal } : null} turn={turn} look={look} onLook={(l) => { setLook(l); writePref('view', l); }}
         panes={panes.length ? panes.map((p) => ({ title: p.title, says: says(p), run: p.draw })) : [{ title: `Route ${index + 1}`, says: 'From the dot to the ring.', run: null }]}
         says={busy || (main?.rec ? 'This ran in COCO’s browser model, not in ROS 2.' : main ? '' : guard.length ? 'Nothing ran. Put it right and run it again.' : 'Run it to see what the code does. Then change a line and run it again.')} />
