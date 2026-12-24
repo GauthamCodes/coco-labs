@@ -59,6 +59,8 @@ const NOT_FETCHED = [
   // R2.2: the user-code worker's lockdown probe proves a dynamic import() of a remote module is
   // blocked (the CSP refuses it); .invalid never resolves (RFC 2606)
   /^https:\/\/example\.invalid\/x\.mjs$/,
+  // V9: the author's own page, a link in the footer (Gautham, 2026-12-24); followed by a visitor, never requested
+  /^https:\/\/gauthamcodes\.github\.io\/$/,
   // V7.2: "Run real ROS 2 in a free GitHub Codespace": hyperlinks a visitor follows (create a Codespace from this
   // repository, manage or stop it, GitHub's billing docs); navigation, never requested by the page
   /^https:\/\/codespaces\.new\/\$\{/,
@@ -154,7 +156,6 @@ const starterMetadata = new Set([
   'http://download.ros.org/schema/package_format3.xsd',
   'http://www.w3.org/2001/XMLSchema',
   'https://github.com/GauthamCodes/coco-labs',
-  'https://gauthamcodes.github.io/',   // V9: the author's own page, a link in the footer (Gautham, 2026-12-24)
 ]);
 const papers = new Set();
 try {
