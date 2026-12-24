@@ -3,7 +3,7 @@
  "part": "connected",
  "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
  "site": "http://127.0.0.1:4300/coco-labs/",
- "started": "2026-12-24T09:05:30.859Z",
+ "started": "2026-12-24T09:58:24.480Z",
  "steps": [
   {
    "name": "connected",

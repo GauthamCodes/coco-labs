@@ -3,12 +3,12 @@
  "part": "drive",
  "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
  "site": "http://127.0.0.1:4300/coco-labs/",
- "started": "2026-12-24T08:59:45.706Z",
+ "started": "2026-12-24T09:54:29.167Z",
  "steps": [
   {
    "name": "connected",
    "live": true,
-   "ms": 471,
+   "ms": 463,
    "stop_on": true,
    "says": "Real ROS 2 is connected. Hold the red button, then drive."
   },
@@ -19,7 +19,7 @@
   },
   {
    "name": "held W for 2 s",
-   "drove_m": 0.627
+   "drove_m": 0.65
   },
   {
    "name": "Nav2",
@@ -28,9 +28,9 @@
     13.4
    ],
    "status": "succeeded",
-   "seconds": 59.7,
-   "from_the_goal_m": 0.364,
-   "says": ""
+   "seconds": 87.6,
+   "from_the_goal_m": 0.304,
+   "says": "COCO is there."
   },
   {
    "name": "Nav2",
@@ -39,8 +39,8 @@
     17.6
    ],
    "status": "succeeded",
-   "seconds": 36,
-   "from_the_goal_m": 0.081,
+   "seconds": 31.2,
+   "from_the_goal_m": 0.308,
    "says": "COCO is there."
   },
   {
@@ -55,14 +55,14 @@
     17.35
    ],
    "status": "succeeded",
-   "seconds": 34.3,
-   "from_the_goal_m": 0.143,
-   "says": ""
+   "seconds": 30.9,
+   "from_the_goal_m": 0.314,
+   "says": "COCO is there."
   },
   {
    "name": "STOP with the space bar while Nav2 drives",
-   "ms": 103,
-   "rolled_on_m": 0.042,
+   "ms": 207,
+   "rolled_on_m": 0.06,
    "moved_after_m": 0
   },
   {
@@ -72,8 +72,8 @@
   },
   {
    "name": "STOP while Nav2 drives and Pause is open",
-   "ms": 105,
-   "rolled_on_m": 0.063,
+   "ms": 205,
+   "rolled_on_m": 0.072,
    "moved_after_m": 0
   },
   {
@@ -84,7 +84,7 @@
   {
    "name": "took over by hand from Nav2",
    "then_moved_m": 0,
-   "says": "ROS 2 in Gazebo drove 0.06 m in 0.7 s until someone took over"
+   "says": "ROS 2 in Gazebo drove 0.13 m in 0.8 s until someone took over"
   },
   {
    "name": "Nav2",
@@ -93,13 +93,13 @@
     17.35
    ],
    "status": "succeeded",
-   "seconds": 3.6,
-   "from_the_goal_m": 0.294,
-   "says": ""
+   "seconds": 4,
+   "from_the_goal_m": 0.288,
+   "says": "COCO is there."
   },
   {
    "name": "a cart in Gazebo",
-   "says": "“cart_2” is in Gazebo. After 3 seconds it stands upright."
+   "says": "The cart is in Gazebo. After 3 seconds it stands upright."
   },
   {
    "name": "disconnected",

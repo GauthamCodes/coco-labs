@@ -127,7 +127,9 @@ async function byHandAndNav2(b) {
   await send(p, 22.5, 17.35, 0.05);
   await p.locator('.dr-note button', { hasText: 'Close' }).click({ timeout: 4000 }).catch(() => {});
   await p.mouse.move(560, 8); await p.waitForTimeout(4200);
+  const bare = await p.addStyleTag({ content: '.dr-hud, .dr-stop-layer { visibility: hidden !important; }' });   // the world alone: nothing in the picture looks as if it could be pressed
   await p.screenshot({ path: join(OUT, 'aisle.png') });
+  await bare.evaluate((e) => e.remove());
   log('picture', { file: 'aisle.png', says: await message(p) });
   await arrives(p, 22.5, 17.35);
   await send(p, 19.4, 17.3); await stops(p, 'STOP with the space bar while Nav2 drives', () => p.keyboard.press('Space'));

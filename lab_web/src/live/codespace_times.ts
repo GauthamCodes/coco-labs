@@ -7,4 +7,4 @@
  */
 export const CODESPACE_TOOK = { ready_copy_s: [212, 233], built_s: 526 } as const;
 /** The same, before anyone starts one. GitHub keeps the ready-made copy only in India and Southeast Asia (docs/v8/V8_STATUS.md). */
-export const READY_IN = 'about 3 to 4 minutes, or 9 where GitHub has no ready copy';
+export const READY_IN = 'about 4 minutes in India and Southeast Asia, and about 9 elsewhere';

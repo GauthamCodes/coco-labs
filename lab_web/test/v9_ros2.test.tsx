@@ -31,6 +31,18 @@ describe('V9 Run real ROS 2', () => {
     expect(text).not.toMatch(/\b(MODEL|STACK|LIVE)\b/);
   });
 
+  it('says what ROS 2 is before anything else, and what really runs there', () => {
+    expect(html.match(/<h1>.*?<\/h1><p>(.*?)<\/p>/)![1].replace(/\u00a0/g, ' ')).toMatch(/^ROS 2 is the software that many real robots are built with\. .* There is no physical COCO\.$/);
+    const image = read('docker/coco-ros2/Dockerfile'), runs = fact('What runs there').replace(/\u00a0/g, ' ');
+    expect(runs).toMatch(/^ROS 2 Jazzy, Nav2 and Gazebo Harmonic/);
+    expect(image).toMatch(/jazzy/); expect(image).toMatch(/nav2/i); expect(image).toMatch(/harmonic|ros-gz|ros_gz/i);
+  });
+
+  it('a phone gets the warning before the button, not after it', () => {
+    expect(html.indexOf('we have not started it from a phone yet')).toBeGreaterThan(0);
+    expect(html.indexOf('we have not started it from a phone yet')).toBeLessThan(html.indexOf('Start it on GitHub</a>'));
+  });
+
   it('gives the times of our own tests, and where GitHub keeps a ready copy', () => {
     const minutes = (s: number) => (s / 60).toFixed(1), [fast, slow] = CODESPACE_TOOK.ready_copy_s;
     expect(text).toContain(READY_IN);
@@ -74,7 +86,7 @@ describe('V9 Run real ROS 2', () => {
     expect(shipped).toEqual(['aisle.webp', 'aisle_small.webp', 'create.webp', 'drive.webp', 'terminal.webp']);
     for (const f of shipped) expect(html).toContain(f);
     for (const f of ['1-create.jpg', '2-ready.jpg', '3-live.jpg']) expect(existsSync(join(REPO, 'docs/v7/data/guide', f)), f).toBe(true);   // the originals stay in the records
-    expect(text).toContain('GitHub says there that your account pays. It means your free hours.');
+    expect(text).toContain('GitHub says there that your account pays. It uses your free hours, not money.');
   });
 
   it('the image is as large as measured', () => {

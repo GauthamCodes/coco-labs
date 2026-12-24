@@ -3,14 +3,14 @@
  "part": "upright",
  "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
  "site": "http://127.0.0.1:4300/coco-labs/",
- "started": "2026-12-24T09:04:10.797Z",
+ "started": "2026-12-24T09:53:55.599Z",
  "steps": [
   {
    "name": "connected",
    "live": true,
-   "ms": 437,
-   "stop_on": true,
-   "says": "Real ROS 2 is connected. Hold the red button, then drive."
+   "ms": 434,
+   "stop_on": false,
+   "says": "Real ROS 2 is connected. You are driving COCO in Gazebo now."
   },
   {
    "name": "upright: let go with a finger",
@@ -18,12 +18,12 @@
   },
   {
    "name": "upright: pushed the stick for 2.2 s",
-   "drove_m": 0.635
+   "drove_m": 0.644
   },
   {
    "name": "upright: STOP with a second finger, the stick still pushed",
-   "ms": 205,
-   "rolled_on_m": 0.1,
+   "ms": 208,
+   "rolled_on_m": 0.097,
    "moved_after_m": 0
   }
  ]

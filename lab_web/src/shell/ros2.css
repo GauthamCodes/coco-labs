@@ -14,7 +14,13 @@
 .r2-steps h2 { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; }
 .r2-steps h2::before { content: counter(step); font: 600 var(--t64)/.8 var(--sign); }
 .r2-do p:first-child { margin-top: 0; }
-.r2 q { quotes: '“' '”'; }
+/* the two questions, as large as the pictures beside them */
+.r2-asks { margin: 0 0 24px; border-top: 1px solid var(--quiet); }
+.r2-asks > div { padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
+.r2-asks dt { font-size: var(--t18); font-weight: 600; }
+.r2-asks dt::before { content: '“'; }
+.r2-asks dt::after { content: '”'; }
+.r2-asks dd { margin: 2px 0 0; font-size: var(--t18); }
 .r2 .r2-screen { max-width: 651px; }
 
 .r2-p { margin-top: 0; }

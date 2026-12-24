@@ -135,7 +135,7 @@ describe('V8.3, V9: the page that shows the wait', () => {
     const html = renderToStaticMarkup(createElement(WaitingSteps, { wait: initialWait(), startedAt: 0, now: () => 0 }));
     expect(html).toContain(READY_IN);
     const [fast, slow] = CODESPACE_TOOK.ready_copy_s.map((s) => s / 60);
-    expect(READY_IN).toBe(`about ${Math.floor(fast)} to ${Math.ceil(slow)} minutes, or ${Math.round(CODESPACE_TOOK.built_s / 60)} where GitHub has no ready copy`);
+    expect(READY_IN).toBe(`about ${Math.round((fast + slow) / 2)} minutes in India and Southeast Asia, and about ${Math.round(CODESPACE_TOOK.built_s / 60)} elsewhere`);
   });
 });
 
