@@ -39,7 +39,7 @@ export function researchPage(q: URLSearchParams, hash = ''): { page: 'home' } | 
 const TOOL: Record<Tab, () => ReactNode> = {
   studio: () => <Suspense fallback={<p className="rs-note" role="status">Loading the Algorithm Studio…</p>}><StudioTab /></Suspense>,
   editor: () => <Suspense fallback={<p className="rs-note" role="status">Loading the world editor…</p>}><WorldEditor /></Suspense>,
-  fleet: () => <Suspense fallback={<p className="rs-note" role="status">Loading the fleet…</p>}><FleetApp embedded /></Suspense>,
+  fleet: () => <Suspense fallback={<p className="rs-note" role="status">Loading the fleet…</p>}><FleetApp /></Suspense>,
   benchmarks: () => <BenchmarksTab />, leaderboard: () => <LeaderboardTab />, gap: () => <ModelVsRos2Tab />, datasets: () => <DatasetsTab />,
   experiments: () => <Experiments />, recordings: () => null, compare: () => null,
 };

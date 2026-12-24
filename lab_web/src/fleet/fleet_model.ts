@@ -11,9 +11,14 @@ export const FLEET_WORLD = 'coco_depot_v1';
 export const FLEET_ALGORITHMS = ['independent', 'prioritised', 'cbs'] as const;
 export type FleetAlgorithm = typeof FLEET_ALGORITHMS[number];
 export const FLEET_LABEL: Record<FleetAlgorithm, string> = {
-  independent: 'Independent A* (no coordination)', prioritised: 'Prioritised planning', cbs: 'CBS',
+  independent: 'Each plans alone (A*)', prioritised: 'They plan in turn (prioritised)', cbs: 'They plan together (CBS)',
 };
-/** One colour per robot (robot_1 is the one Free Drive gives you). */
+export const FLEET_SAYS: Record<FleetAlgorithm, string> = {
+  independent: 'Every COCO takes its own shortest way and does not think of the others.',
+  prioritised: 'The first one plans, the next one plans around it, and so on.',
+  cbs: 'When two plans clash, it tries both ways round, until it has the best plan for all of them.',
+};
+/** One colour per robot, and always its number beside it: no four colours are safe for every kind of colour blindness. */
 export const ROBOT_COLOURS = ['#ffcc33', '#4fc3f7', '#ef6c8f', '#8bd17c'];
 
 export interface FleetMap { width: number; height: number; resolution: number; origin: [number, number]; occupancy: string; world_to_map: [number, number]; lidar_mount?: [number, number, number] }
@@ -54,13 +59,18 @@ export function mapToCanvas(m: FleetMap, w: number, h: number) {
   return { scale: s, x: (x: number) => ox + (x - m.origin[0]) * s, y: (y: number) => h - oy - (y - m.origin[1]) * s };
 }
 
+/** A round of the set, as its three kinds are described in coco_lab/fleet.py sample_fleet. */
+export interface Round { id: string; robots: { start: [number, number, number]; goal: [number, number] }[]; features?: { mode?: string } }
+export const ROUND_KINDS: [string, string][] = [['aisle', 'Meeting in one aisle'], ['swap', 'Going to where another one starts'], ['random', 'Each its own way']];
+
 /** What a run's outcome means, in words (the record's status, never re-judged). */
+export const OUTCOME: Record<string, string> = { succeeded: 'All arrived', deadlock: 'Stuck', stalled: 'Stuck', budget: 'No plan in time', no_solution: 'No plan' };
 export function outcomeText(status: string, metrics: Record<string, number | null>): string {
-  if (status === 'succeeded') return `every robot arrived: makespan ${fmt(metrics.makespan_s)} s, sum of arrival times ${fmt(metrics.sum_of_times_s)} s`;
-  if (status === 'deadlock') return `deadlock: ${metrics.deadlocked_robots} robot(s) each waiting for another, for ever (the plan conflicts)`;
-  if (status === 'stalled') return `stalled: ${metrics.deadlocked_robots} robot(s) made no progress for 60 s`;
-  if (status === 'budget') return 'the planner ran out of its search budget';
-  if (status === 'no_solution') return 'the planner found no plan';
+  if (status === 'succeeded') return `All arrived, the last one after ${fmt(metrics.makespan_s)} s.`;
+  if (status === 'deadlock') return `${metrics.deadlocked_robots} COCOs are stuck. Each waits for another, so nobody moves.`;
+  if (status === 'stalled') return `${metrics.deadlocked_robots} COCOs are stuck. Nobody got any further for 60 seconds.`;
+  if (status === 'budget') return 'The planner gave up: there were too many ways to try.';
+  if (status === 'no_solution') return 'The planner found no plan.';
   return status;
 }
 
