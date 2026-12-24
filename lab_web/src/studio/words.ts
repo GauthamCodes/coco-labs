@@ -1,0 +1,35 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+import type { Kind, StudioFamily } from './templates';
+
+/** V9: the Studio's words: how a run ended, which numbers stand beside each other, and what each kind of file is asked for (docs/v2/r2/API.md, section 1). */
+
+export const ENDED: Record<StudioFamily, Record<string, string>> = {
+  planning: {
+    found: 'Found a path', no_path: 'Found no path', start_blocked: 'The start is blocked', goal_blocked: 'The goal is blocked', collision: 'Its path runs into something',
+    invalid_output: 'What it gave back is not a path', budget_exceeded: 'Used up the steps it may take', error: 'Stopped with an error',
+  },
+  control: {
+    succeeded: 'COCO arrived', no_path: 'There was no path to follow', invalid_path: 'Could not follow the path', no_valid_control: 'Saw no safe way to go on', failed_to_make_progress: 'COCO got stuck',
+    timeout: 'Time ran out', stopped: 'COCO was stopped', error: 'Stopped with an error',
+  },
+  localisation: {
+    localised: 'COCO arrived and knew where it was', not_localised: 'COCO did not know where it was', timeout: 'Time ran out', no_path: 'There was no path to follow', error: 'Stopped with an error',
+  },
+};
+export const ended = (family: StudioFamily, status: string) => ENDED[family][status] ?? status.replaceAll('_', ' ');
+
+/** The numbers that matter first; the rest are one fold away. */
+export const FIRST: Record<StudioFamily, [string, string][]> = {
+  planning: [['path_length_m', 'Length of the path'], ['path_cost', 'Cost of the path'], ['expansions', 'Squares checked'], ['min_clearance_m', 'Closest it comes to something']],
+  control: [['time_s', 'Time'], ['path_length_m', 'Distance driven'], ['contacts', 'Times it touched something'], ['min_clearance_m', 'Closest it came to something']],
+  localisation: [['final_err_xy_m', 'How far off at the end'], ['mean_err_xy_m', 'How far off on average'], ['time_s', 'Time'], ['path_length_m', 'Distance driven']],
+};
+
+export const ASKED: Record<Kind, [string, string]> = {
+  planner: ['plan()', 'finds a way. It gets a map of what each square costs, the start and the goal, and gives back a path.'],
+  controller: ['control()', 'steers. Ten times a second it gets where COCO is, what the laser sees and the path, and gives back a speed and a turn.'],
+  localiser: ['localise()', 'works out where COCO is. Ten times a second it gets how far the wheels say COCO has moved, what the laser sees and the map, and gives back a position.'],
+};
+
+export const GROUPS: [Kind, string][] = [['planner', 'Find a way'], ['controller', 'Steer'], ['localiser', 'Know where COCO is']];

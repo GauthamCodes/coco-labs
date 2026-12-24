@@ -38,6 +38,8 @@
   /* the old names, for the dialogs every page shares, until V9.2 */
   --bg: var(--page); --fg: var(--ink); --muted: var(--quiet); --line: var(--rule); --panel: #F4F6F7; --panel2: #DDE3E6;
   --accent: var(--ink); --recorded: #225774; --browser: var(--ink); --glass: var(--quiet); --error-bg: #F3D9D6; --error-fg: #7A1712;
+  /* code: names blue, text in quotes green, notes quiet, everything else ink */
+  --code-fn: #1D5FB5; --code-str: #1B6E3C; --code-num: var(--ink); --code-def: var(--ink); --code-cls: var(--ink); --code-op: var(--ink); --code-key: 500; --code-note: normal;
   --font-ui: var(--sans); --font-display: var(--sans); --radius-sm: 4px; --radius-md: 4px; --radius-lg: 0px; --radius-pill: 4px;
   --elevation-low: none; --elevation-high: 0 12px 40px rgb(20 25 29 / .22);
 

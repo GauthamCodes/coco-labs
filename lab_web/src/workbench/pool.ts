@@ -52,6 +52,9 @@ export function etaMs(durations: number[], remaining: number, workers: number): 
   return (median * remaining) / Math.max(1, workers);
 }
 
+/** That estimate in words. */
+export const timeLeft = (ms: number | null) => (ms === null ? '' : ms < 1000 ? 'nearly there' : ms < 100_000 ? `about ${Math.round(ms / 1000)} s left` : `about ${Math.round(ms / 60_000)} minutes left`);
+
 interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: Map<number, (m: Extract<FromWorker, { type: 'experiment_done' }>) => void> }
 
 export class ExperimentPool {

@@ -1,13 +1,14 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * R2.3: one run drawn as it streams in -- the world, the robot (truth and belief), and the
- * algorithm's own thinking from ctx.emit (expansions and pushes; candidate trajectories and the
- * lookahead; the particle cloud), in the GAME look or the RViz-style SIM look. Drawing never
- * changes the run (README §3): every number here came from the sandboxed model.
+ * R2.3: one run, or two on one timeline, drawn as they stream in: the floor, COCO (where it is and where it thinks
+ * it is), and the algorithm's own thinking from ctx.emit (squares checked, moves considered, the point it chases,
+ * its guesses), in COCO Lab's colours or in RViz's. Drawing never changes the run (README §3): every number here
+ * came from the sandboxed model.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Frame } from './sandbox';
+import '../design/search_race.css';
 
 export interface MapInfo {
   width: number; height: number; resolution: number; origin: [number, number]; occupancy: string; radius: number;
@@ -19,150 +20,202 @@ export interface RunDraw {
   start: number[]; goal: number[]; done: boolean; label: string;
 }
 export type Look = 'game' | 'sim';
+/** A floor without a run yet: its boxes in centimetres (generated/r1/sets.json). */
+export interface Floor { size: [number, number]; origin: [number, number]; boxes: number[][] }
 
-const GAME = { bg: '#0b1118', free: '#131d27', wall: '#3a5068', unknown: '#0e151c', expand: 'rgba(255,181,71,0.55)', push: 'rgba(124,199,255,0.35)',
-  path: '#7cc7ff', trail: '#ffb547', robot: '#e8eef5', belief: '#9ad7a0', cand: 'rgba(154,215,160,0.35)', bad: 'rgba(255,110,110,0.30)', part: 'rgba(255,158,122,0.7)', scan: 'rgba(255,110,110,0.7)', text: '#e8eef5' };
-const SIM = { bg: '#303030', free: '#cdcdcd', wall: '#000000', unknown: '#707f84', expand: 'rgba(230,120,0,0.6)', push: 'rgba(0,120,255,0.35)',
-  path: '#00c000', trail: '#ff00ff', robot: '#00ff00', belief: '#ffff00', cand: 'rgba(0,160,255,0.45)', bad: 'rgba(255,0,0,0.35)', part: '#ff0000', scan: '#ff0000', text: '#ffffff' };
+const LAB = { free: '#1C2329', wall: '#C6CFD4', unknown: '#12171B', checked: '#3F6FD1', listed: '#2B426E', path: '#E6731A', trail: '#EEF2F4', robot: '#EEF2F4', ink: '#12171B',
+  belief: '#F2C230', cand: 'rgb(94 184 118 / .5)', bad: 'rgb(236 70 71 / .4)', part: '#7FB0FF', scan: '#EC4647', ends: '#EEF2F4' };
+/** RViz's own colours, as its default display config has them. */
+const RVIZ: typeof LAB = { free: '#CDCDCD', wall: '#000000', unknown: '#707F84', checked: '#4F8FE0', listed: '#A9C4E6', path: '#19FF00', trail: '#FF00FF', robot: '#19FF00', ink: '#303030',
+  belief: '#C9A400', cand: 'rgb(0 120 255 / .5)', bad: 'rgb(255 0 0 / .35)', part: '#FF0000', scan: '#FF0000', ends: '#303030' };
 
-function mapImage(m: MapInfo, look: Look): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = m.width; c.height = m.height;
-  const g = c.getContext('2d')!;
-  const img = g.createImageData(m.width, m.height);
-  const pal = look === 'game' ? GAME : SIM;
-  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const cols = [rgb(pal.free), rgb(pal.wall), rgb(pal.unknown)];
-  for (let i = 0; i < m.occupancy.length; i++) {
-    const v = cols[m.occupancy.charCodeAt(i) - 48] ?? cols[2];
-    img.data[i * 4] = v[0]; img.data[i * 4 + 1] = v[1]; img.data[i * 4 + 2] = v[2]; img.data[i * 4 + 3] = 255;
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** The floor's boxes as a map, for the time before the first run. */
+export function floorMap(f: Floor): MapInfo {
+  const res = .1, width = Math.round(f.size[0] / 10), height = Math.round(f.size[1] / 10), cells = new Uint8Array(width * height).fill(48);
+  for (const [x, y, w, h] of f.boxes) {
+    const c0 = Math.max(0, Math.floor((x - f.origin[0]) / 10)), c1 = Math.min(width, Math.ceil((x + w - f.origin[0]) / 10)), r0 = Math.max(0, Math.floor((y - f.origin[1]) / 10)), r1 = Math.min(height, Math.ceil((y + h - f.origin[1]) / 10));
+    for (let r = r0; r < r1; r++) cells.fill(49, (height - 1 - r) * width + c0, (height - 1 - r) * width + c1);
   }
-  g.putImageData(img, 0, 0);   // lab maps are stored top row first: row 0 is the image's top
-  return c;
+  return { width, height, resolution: res, origin: [f.origin[0] / 100, f.origin[1] / 100], occupancy: new TextDecoder().decode(cells), radius: .22, lidar: { angle_min: 0, angle_inc: 0, mount: [0, 0], every: 1 } };
 }
 
-export function StudioView({ map, run, look, onLook, title }: { map: MapInfo | null; run: RunDraw | null; look: Look; onLook: (l: Look) => void; title?: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [speed, setSpeed] = useState(4);
-  const base = useMemo(() => (map ? mapImage(map, look) : null), [map, look]);
-  const n = run ? (run.family === 'planning' ? 100 : run.frames.length) : 0;
-
-  useEffect(() => { setFrame(0); setPlaying(true); }, [run?.label, run?.start?.join(',')]);
-  useEffect(() => {
-    if (!playing || !run) return;
-    const id = setInterval(() => setFrame((f) => {
-      const last = Math.max(0, n - 1);
-      if (f >= last) { if (run.done) setPlaying(false); return last; }
-      return Math.min(last, f + (run.family === 'planning' ? 2 : speed));
-    }), 50);
-    return () => clearInterval(id);
-  }, [playing, run, n, speed]);
-
-  useEffect(() => {
-    const cv = canvas.current;
-    if (!cv || !map || !base) return;
-    const pal = look === 'game' ? GAME : SIM;
-    const W = cv.clientWidth || 640;
-    const scale = W / map.width;
-    cv.width = Math.round(W * devicePixelRatio);
-    cv.height = Math.round(map.height * scale * devicePixelRatio);
-    cv.style.height = `${map.height * scale}px`;
-    const g = cv.getContext('2d')!;
-    g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    g.fillStyle = pal.bg; g.fillRect(0, 0, W, map.height * scale);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(base, 0, 0, map.width * scale, map.height * scale);
-    const [ox, oy] = map.origin, res = map.resolution;
-    const X = (x: number) => ((x - ox) / res) * scale;
-    const Y = (y: number) => (map.height - (y - oy) / res) * scale;
-    const cell = (r: number, c: number): [number, number] => [ox + (c + 0.5) * res, oy + (map.height - 1 - r + 0.5) * res];
-    if (look === 'sim') {   // RViz's grid: 1 m cells
-      g.strokeStyle = 'rgba(160,160,164,0.25)'; g.lineWidth = 1;
-      for (let x = Math.ceil(ox); x < ox + map.width * res; x++) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), map.height * scale); g.stroke(); }
-      for (let y = Math.ceil(oy); y < oy + map.height * res; y++) { g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W, Y(y)); g.stroke(); }
+/** One floor in squares. Checked and listed squares are coloured once each, so a search of 75,000 squares costs no more to replay than a short one. */
+class Ink {
+  readonly canvas = document.createElement('canvas');
+  private readonly g: CanvasRenderingContext2D;
+  private readonly img: ImageData;
+  private readonly base: Uint8ClampedArray;
+  private checked = 0;
+  private listed = 0;
+  private readonly checkedRgb: number[];
+  private readonly listedRgb: number[];
+  constructor(private readonly m: MapInfo, pal: typeof LAB) {
+    this.canvas.width = m.width; this.canvas.height = m.height;
+    this.g = this.canvas.getContext('2d')!;
+    this.img = this.g.createImageData(m.width, m.height);
+    const cols = [rgb(pal.free), rgb(pal.wall), rgb(pal.unknown)], d = this.img.data;
+    for (let i = 0; i < m.occupancy.length; i++) { const v = cols[m.occupancy.charCodeAt(i) - 48] ?? cols[2]; d[i * 4] = v[0]; d[i * 4 + 1] = v[1]; d[i * 4 + 2] = v[2]; d[i * 4 + 3] = 255; }
+    this.base = d.slice();
+    this.checkedRgb = rgb(pal.checked); this.listedRgb = rgb(pal.listed);
+    this.g.putImageData(this.img, 0, 0);   // lab maps are stored top row first: row 0 is the image's top
+  }
+  private put(list: number[], from: number, to: number, c: number[]) {
+    const { m } = this, d = this.img.data;
+    for (let i = from; i < to; i++) {
+      const col = Math.floor((list[2 * i] - m.origin[0]) / m.resolution), row = m.height - 1 - Math.floor((list[2 * i + 1] - m.origin[1]) / m.resolution);
+      if (col < 0 || row < 0 || col >= m.width || row >= m.height) continue;
+      const k = (row * m.width + col) * 4;
+      d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2];
     }
-    if (!run) return;
-    const dot = (x: number, y: number, r: number, col: string) => { g.fillStyle = col; g.fillRect(X(x) - r / 2, Y(y) - r / 2, r, r); };
-    const ps = Math.max(1.5, scale * res * 0.9);
-    if (run.family === 'planning') {
-      const frac = Math.min(1, (frame + 1) / n);
-      const k = Math.floor((run.push.length / 2) * frac);
-      for (let i = 0; i < k; i++) dot(run.push[2 * i], run.push[2 * i + 1], ps, pal.push);
-      const e = Math.floor((run.expand.length / 2) * frac);
-      for (let i = 0; i < e; i++) dot(run.expand[2 * i], run.expand[2 * i + 1], ps, pal.expand);
-      if (frac >= 1 && run.pathCells.length) {
-        g.strokeStyle = pal.path; g.lineWidth = Math.max(2, scale * res * 1.2); g.lineJoin = 'round';
-        if (look === 'game') { g.shadowColor = pal.path; g.shadowBlur = 8; }
-        g.beginPath();
-        run.pathCells.forEach(([r, c], i) => { const [x, y] = cell(r, c); if (i) g.lineTo(X(x), Y(y)); else g.moveTo(X(x), Y(y)); });
-        g.stroke(); g.shadowBlur = 0;
-      }
-    } else {
-      const f = run.frames[Math.min(frame, run.frames.length - 1)];
-      let wp: number[][] | null = null;
-      for (let i = Math.min(frame, run.frames.length - 1); i >= 0 && !wp; i--) wp = run.frames[i].waypoints;
-      if (wp?.length) {
-        g.strokeStyle = pal.path; g.lineWidth = 2; g.beginPath();
-        wp.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke();
-      }
-      g.strokeStyle = pal.trail; g.lineWidth = 2; g.beginPath();
-      run.frames.slice(0, frame + 1).forEach((fr, i) => (i ? g.lineTo(X(fr.truth[0]), Y(fr.truth[1])) : g.moveTo(X(fr.truth[0]), Y(fr.truth[1])))); g.stroke();
-      if (f) {
-        for (const c of f.candidates) {
-          g.strokeStyle = c.valid ? pal.cand : pal.bad; g.lineWidth = 1; g.beginPath();
-          c.points.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke();
-        }
-        if (f.particles) for (let i = 0; i < f.particles.x.length; i++) dot(f.particles.x[i], f.particles.y[i], 2.5, pal.part);
-        if (f.lookahead) { g.strokeStyle = pal.trail; g.beginPath(); g.arc(X(f.lookahead[0]), Y(f.lookahead[1]), 5, 0, 2 * Math.PI); g.stroke(); }
-        const [bx, by, bt] = f.belief;
-        if (look === 'sim' && f.scan) {
-          const L = map.lidar, c = Math.cos(bt), s = Math.sin(bt);
-          const sx = bx + c * L.mount[0] - s * L.mount[1], sy = by + s * L.mount[0] + c * L.mount[1];
-          f.scan.forEach((r, i) => { if (r > 0 && r < 11.9) { const a = bt + L.angle_min + i * L.every * L.angle_inc; dot(sx + r * Math.cos(a), sy + r * Math.sin(a), 2, pal.scan); } });
-        }
-        const [tx, ty, tt] = f.truth;
-        const R = map.radius / res * scale;
-        g.strokeStyle = pal.belief; g.setLineDash([3, 3]); g.beginPath(); g.arc(X(bx), Y(by), R, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]);
-        if (look === 'game') { g.shadowColor = '#7cc7ff'; g.shadowBlur = 12; }
-        g.fillStyle = look === 'game' ? 'rgba(232,238,245,0.9)' : 'rgba(0,0,0,0)';
-        g.strokeStyle = pal.robot; g.lineWidth = 2;
-        g.beginPath(); g.arc(X(tx), Y(ty), R, 0, 2 * Math.PI); g.fill(); g.stroke(); g.shadowBlur = 0;
-        if (look === 'sim') {   // base_footprint's TF axes: x red, y green
-          g.lineWidth = 2;
-          g.strokeStyle = '#ff0000'; g.beginPath(); g.moveTo(X(tx), Y(ty)); g.lineTo(X(tx + 0.4 * Math.cos(tt)), Y(ty + 0.4 * Math.sin(tt))); g.stroke();
-          g.strokeStyle = '#00ff00'; g.beginPath(); g.moveTo(X(tx), Y(ty)); g.lineTo(X(tx - 0.4 * Math.sin(tt)), Y(ty + 0.4 * Math.cos(tt))); g.stroke();
-        } else {
-          g.strokeStyle = '#0b1118'; g.beginPath(); g.moveTo(X(tx), Y(ty)); g.lineTo(X(tx + map.radius * Math.cos(tt)), Y(ty + map.radius * Math.sin(tt))); g.stroke();
-        }
-      }
-    }
-    // start (circle) and goal (square)
-    g.lineWidth = 2; g.strokeStyle = pal.text;
-    if (run.start?.length) { g.beginPath(); g.arc(X(run.start[0]), Y(run.start[1]), 6, 0, 2 * Math.PI); g.stroke(); }
-    if (run.goal?.length) g.strokeRect(X(run.goal[0]) - 6, Y(run.goal[1]) - 6, 12, 12);
-  }, [map, base, run, frame, look]);
+  }
+  to(run: RunDraw, checked: number, listed: number) {
+    if (checked < this.checked || listed < this.listed) { this.img.data.set(this.base); this.checked = this.listed = 0; }
+    if (checked === this.checked && listed === this.listed) return;
+    if (listed > this.listed) { this.put(run.push, this.listed, listed, this.listedRgb); this.put(run.expand, 0, this.checked, this.checkedRgb); }
+    this.put(run.expand, this.checked, checked, this.checkedRgb);
+    this.checked = checked; this.listed = listed;
+    this.g.putImageData(this.img, 0, 0);
+  }
+}
 
-  const t = run && run.family !== 'planning' ? run.frames[Math.min(frame, run.frames.length - 1)] : null;
-  return <figure className="studio-view" data-look={look}>
-    <div className="studio-view-bar">
-      <span className="studio-badge" title="Every view of the model says so (README §3)">MODEL · kinematic</span>
-      {title && <span className="studio-pane-title">{title}</span>}
-      <span className="studio-seg" role="group" aria-label="View">
-        <button aria-pressed={look === 'game'} onClick={() => onLook('game')}>GAME</button>
-        <button aria-pressed={look === 'sim'} onClick={() => onLook('sim')}>SIM</button>
-      </span>
+/** The part of the floor to show, in metres: all of it, or what a drive uses. */
+function boxOf(m: MapInfo, points: number[][] | null): [number, number, number, number] {
+  const [ox, oy] = m.origin, W = m.width * m.resolution, H = m.height * m.resolution;
+  if (!points?.length) return [ox, oy, ox + W, oy + H];
+  const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), room = 2;
+  return [Math.max(ox, Math.min(...xs) - room), Math.max(oy, Math.min(...ys) - room), Math.min(ox + W, Math.max(...xs) + room), Math.min(oy + H, Math.max(...ys) + room)];
+}
+
+/** The last frame at or before a moment (ticks may be thinned out). */
+function frameAt(frames: Frame[], tick: number): number {
+  let lo = 0, hi = frames.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (frames[mid].tick <= tick) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+
+function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number, number, number], look: Look, run: RunDraw | null, ends: { start: number[]; goal: number[] } | null, at: number) {
+  const pal = look === 'game' ? LAB : RVIZ, dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight, g = cv.getContext('2d')!;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const [x0, y0, x1, y1] = box, k = Math.min(W / (x1 - x0), H / (y1 - y0)), left = (W - (x1 - x0) * k) / 2, top = (H - (y1 - y0) * k) / 2, res = m.resolution, [ox, oy] = m.origin;
+  const X = (x: number) => left + (x - x0) * k, Y = (y: number) => top + (y1 - y) * k;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = look === 'game' ? LAB.unknown : '#303030'; g.fillRect(0, 0, W, H);
+  const planning = run?.family === 'planning', checked = planning ? Math.min(at, run.expand.length / 2) : 0, over = !!planning && run.done && at >= run.expand.length / 2;
+  if (run && planning) ink.to(run, checked, over ? run.push.length / 2 : Math.floor((run.push.length / 2) * (checked / Math.max(1, run.expand.length / 2))));
+  g.imageSmoothingEnabled = false;
+  g.drawImage(ink.canvas, X(ox), Y(oy + m.height * res), m.width * res * k, m.height * res * k);
+  const line = (pts: number[][], colour: string, width: number) => { if (pts.length < 2) return; g.strokeStyle = colour; g.lineWidth = width; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke(); };
+  const dot = (x: number, y: number, r: number, colour: string) => { g.fillStyle = colour; g.fillRect(X(x) - r / 2, Y(y) - r / 2, r, r); };
+  const ring = (x: number, y: number, r: number, colour: string, width: number, dash: number[] = []) => { g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); g.arc(X(x), Y(y), r, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); };
+  if (look === 'sim') {   // RViz's grid: 1 m squares
+    g.strokeStyle = 'rgb(160 160 164 / .35)'; g.lineWidth = 1; g.beginPath();
+    for (let x = Math.ceil(x0); x < x1; x++) { g.moveTo(X(x), Y(y0)); g.lineTo(X(x), Y(y1)); }
+    for (let y = Math.ceil(y0); y < y1; y++) { g.moveTo(X(x0), Y(y)); g.lineTo(X(x1), Y(y)); }
+    g.stroke();
+  }
+  if (run && over) line(run.pathCells.map(([r, c]) => [ox + (c + .5) * res, oy + (m.height - 1 - r + .5) * res]), pal.path, 3);
+  const e = run ?? ends;
+  if (e?.goal?.length) { g.strokeStyle = pal.ends; g.lineWidth = 2; g.strokeRect(X(e.goal[0]) - 6, Y(e.goal[1]) - 6, 12, 12); }
+  if (e?.start?.length) ring(e.start[0], e.start[1], 6, pal.ends, 2);
+  if (!run || planning || !run.frames.length) return;
+  const i = frameAt(run.frames, at), f = run.frames[i];
+  let way: number[][] | null = null;
+  for (let j = i; j >= 0 && !way; j--) way = run.frames[j].waypoints;
+  if (way) line(way, pal.path, 3);
+  line(run.frames.slice(0, i + 1).map((fr) => fr.truth), pal.trail, 2);
+  for (const c of f.candidates) line(c.points, c.valid ? pal.cand : pal.bad, 1);
+  if (f.particles) for (let j = 0; j < f.particles.x.length; j++) dot(f.particles.x[j], f.particles.y[j], 3, pal.part);
+  if (f.lookahead) ring(f.lookahead[0], f.lookahead[1], 5, pal.belief, 2);
+  const [bx, by, bt] = f.belief, [tx, ty, tt] = f.truth, R = Math.max(6, m.radius * k);
+  if (look === 'sim' && f.scan) {
+    const L = m.lidar, c = Math.cos(bt), s = Math.sin(bt), sx = bx + c * L.mount[0] - s * L.mount[1], sy = by + s * L.mount[0] + c * L.mount[1];
+    f.scan.forEach((r, j) => { if (r > 0 && r < 11.9) { const a = bt + L.angle_min + j * L.every * L.angle_inc; dot(sx + r * Math.cos(a), sy + r * Math.sin(a), 2.5, pal.scan); } });
+  }
+  if (Math.hypot(bx - tx, by - ty) * k > 1.5) ring(bx, by, R, pal.belief, 2, [4, 3]);   // where it thinks it is, once that is another place
+  if (look === 'game') { g.fillStyle = f.contact ? LAB.scan : pal.robot; g.beginPath(); g.arc(X(tx), Y(ty), R, 0, 2 * Math.PI); g.fill(); }
+  else ring(tx, ty, R, pal.robot, 2);
+  const nose = (a: number, colour: string, l: number) => { g.strokeStyle = colour; g.lineWidth = 2; g.beginPath(); g.moveTo(X(tx), Y(ty)); g.lineTo(X(tx) + l * Math.cos(a), Y(ty) - l * Math.sin(a)); g.stroke(); };
+  if (look === 'sim') { nose(tt, '#FF0000', R * 1.8); nose(tt + Math.PI / 2, '#00AA00', R * 1.8); }   // base_footprint's axes: x red, y green
+  else nose(tt, pal.ink, R);
+}
+
+export interface Pane { title: string; says: string; run: RunDraw | null }
+const FAST = [1, 4, 16];
+const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** What the colours mean, for what is on the map. */
+function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
+  const runs = panes.map((p) => p.run).filter((r): r is RunDraw => !!r), any = (f: (x: Frame) => unknown) => runs.some((r) => r.frames.some(f));
+  if (!runs.length) return [];
+  if (runs[0].family === 'planning') return [['box', pal.checked, 'checked'], ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'on its list, not checked'] as [string, string, string]] : []), ['line', pal.path, 'its path']];
+  return [['line', pal.path, 'path'], ['line', pal.trail, 'driven'],
+    ...(any((x) => x.candidates.length) ? [['line', pal.cand, 'moves it weighs up'], ['line', pal.bad, 'would hit something']] as [string, string, string][] : []),
+    ...(any((x) => x.lookahead) ? [['ring', pal.belief, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),
+    ...(any((x) => Math.hypot(x.belief[0] - x.truth[0], x.belief[1] - x.truth[1]) > .1) ? [['ring', pal.belief, 'where it thinks COCO is']] as [string, string, string][] : [])];
+}
+
+/** `turn` counts the presses of Run: every new one is shown from its start. */
+export function StudioView({ map, ends, panes, turn, look, onLook, says }: { map: MapInfo | null; ends: { start: number[]; goal: number[] } | null; panes: Pane[]; turn: number; look: Look; onLook: (l: Look) => void; says: string }) {
+  const canvases = useRef<(HTMLCanvasElement | null)[]>([]), slider = useRef<HTMLInputElement>(null), clock = useRef<HTMLParagraphElement>(null), at = useRef(0);
+  const [playing, setPlaying] = useState(false), [over, setOver] = useState(false), [fast, setFast] = useState(4);
+  const runs = panes.map((p) => p.run), planning = runs[0]?.family === 'planning', pal = look === 'game' ? LAB : RVIZ;
+  const last = Math.max(0, ...runs.map((r) => (!r ? 0 : planning ? r.expand.length / 2 : r.frames.length ? r.frames[r.frames.length - 1].tick : 0))), done = !!runs[0] && runs.every((r) => r?.done);
+  const inks = useMemo(() => (map ? panes.map(() => new Ink(map, pal)) : []), [map, pal, panes.length, turn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const start = (runs[0] ?? ends)?.start.join(), goal = (runs[0] ?? ends)?.goal.join();
+  const box = useMemo(() => map && boxOf(map, runs[0]?.family === 'control' ? [runs[0].start, runs[0].goal, ...(runs.flatMap((r) => r?.frames.flatMap((f) => [f.truth, ...(f.waypoints ?? [])]) ?? []))] : null), [map, start, goal, planning, done, runs[0]?.family, runs[0]?.frames.length === 0]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const show = useCallback((to: number) => {
+    at.current = Math.max(0, Math.min(last, to));
+    if (map && box) canvases.current.slice(0, panes.length).forEach((c, i) => { if (c && inks[i]) paint(c, map, inks[i], box, look, runs[i], ends, Math.round(at.current)); });
+    if (slider.current) { slider.current.value = String(Math.round(at.current)); slider.current.style.setProperty('--done', `${last ? 100 * at.current / last : 0}%`); }
+    if (clock.current) clock.current.textContent = !runs[0] ? '' : planning ? `${Math.round(at.current).toLocaleString('en-US')} squares` : `${(at.current * .1).toFixed(1)} s`;
+    setOver(done && at.current >= last);
+  }, [map, box, inks, look, last, done, planning, start, goal, panes]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const latest = useRef(show);
+  latest.current = show;
+  useEffect(() => { show(still() && last ? last : at.current); }, [show]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const size = new ResizeObserver(() => latest.current(at.current));
+    if (canvases.current[0]) size.observe(canvases.current[0]);
+    return () => size.disconnect();
+  }, []);
+  // a new run from its start; two of them once more together, when both are there
+  useEffect(() => { at.current = 0; setPlaying(!!runs[0] && !still()); }, [turn, panes.length > 1 && done]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const end = useRef({ last, done });
+  end.current = { last, done };
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0, before = 0;
+    const step = (now: number) => {
+      const s = before ? Math.min(.1, (now - before) / 1000) : 0, e = end.current;
+      before = now;
+      latest.current(at.current + s * (planning ? Math.max(200, e.last / 5) : 10 * fast));
+      if (e.done && at.current >= e.last) { setPlaying(false); return; }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, planning, fast]);
+  return <div className="fl st-view cl-live" data-look={look}>
+    <div className="fl-maps">{panes.map((p, i) => <section key={i} aria-label={p.title}>
+      <h3>{p.title}</h3>
+      <p data-testid={`studio-says-${i}`}>{p.says}</p>
+      <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={p.run ? `${p.run.label}: the run on the floor` : 'The floor from above, with the start as a circle and the goal as a square'} />
+    </section>)}</div>
+    <div className="race-bar">
+      <button type="button" className="cl-btn cl-btn--line" disabled={!last} onClick={() => { if (!playing && over) show(0); setPlaying(!playing); }}>{playing ? 'Pause' : over ? 'Play again' : 'Play'}</button>
+      <input ref={slider} type="range" min={0} max={Math.max(1, last)} step={1} defaultValue={0} disabled={!last} aria-label={planning ? 'How far the search is' : 'Time in the drive'} onChange={(e) => { setPlaying(false); show(Number(e.target.value)); }} />
+      <p ref={clock} className="fl-clock" />
     </div>
-    <canvas ref={canvas} className="studio-canvas" role="img" aria-label={run ? `${run.label}: the run drawn on the map` : 'The map'} />
-    {run && <div className="studio-play">
-      <button onClick={() => { if (frame >= n - 1) setFrame(0); setPlaying(!playing); }} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>
-      <input type="range" min={0} max={Math.max(0, n - 1)} value={Math.min(frame, Math.max(0, n - 1))} onChange={(e) => { setPlaying(false); setFrame(Number(e.target.value)); }} aria-label="Time" />
-      {run.family !== 'planning' && <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Speed">
-        {[1, 4, 16].map((s) => <option key={s} value={s}>×{s}</option>)}</select>}
-      <span className="studio-muted">{run.family === 'planning'
-        ? `${run.expand.length / 2} expansions${run.done ? '' : ' (running…)'}`
-        : t ? `t = ${(t.tick * 0.1).toFixed(1)} s · v ${t.v.toFixed(2)} m/s · ω ${t.w.toFixed(2)} rad/s${t.contact ? ' · CONTACT' : ''}${run.done ? '' : ' (running…)'}` : 'starting…'}</span>
-    </div>}
-  </figure>;
+    <div className="st-under">
+      <ul className="race-key">{key(panes, pal).map(([shape, colour, words]) => <li key={words}><i data-shape={shape} style={{ color: colour }} />{words}</li>)}</ul>
+      <p className="st-toggles">
+        {!planning && runs[0] && <button type="button" className="tl-plain" aria-label={`Speed: ${fast} times the real one. Change it`} onClick={() => setFast(FAST[(FAST.indexOf(fast) + 1) % FAST.length])}>{fast === 1 ? 'Real speed' : `${fast} times as fast`}</button>}
+        <button type="button" className="tl-plain" aria-pressed={look === 'sim'} onClick={() => onLook(look === 'sim' ? 'game' : 'sim')}>{look === 'sim' ? 'COCO Lab’s colours' : 'RViz’s colours'}</button>
+      </p>
+    </div>
+    <p className="fl-says" role="status" data-testid="studio-busy">{says}</p>
+  </div>;
 }

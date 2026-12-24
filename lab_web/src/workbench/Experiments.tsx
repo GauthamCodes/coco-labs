@@ -16,6 +16,7 @@ import { QUESTIONS } from './questions';
 import { Results } from './Results';
 import { setName } from './sets';
 import { defaultSpec, heavy, META, planningPreset, runCount, worldId, type ExperimentSpec, type PlanningPreset } from './spec';
+import { timeLeft } from './pool';
 import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
 
 const SITE = () => new URL(import.meta.env.BASE_URL, window.location.href).href;
@@ -78,7 +79,7 @@ export function Experiments() {
   const n = runCount(spec), points = (spec.sweep?.params ?? []).reduce((all, q) => all * Math.max(1, q.values.length), 1), methods = spec.algorithms.length;
   const load = heavy(spec, onPhone()), done = summary && !running;
   const seconds = PRESETS.includes(from as PlanningPreset) ? Math.ceil(SECONDS_200() * n / 200) : null;
-  const left = p && (p.paused ? 'paused' : p.etaMs === null ? '' : p.etaMs < 1000 ? 'nearly there' : `about ${Math.round(p.etaMs / 1000)} s left`);
+  const left = p && (p.paused ? 'paused' : timeLeft(p.etaMs));
 
   return <>
     {opened.link && <p role="note" className="tl-note">This experiment came with the link. Your browser is running it again{opened.link.digest ? ' and will say whether every number is the same' : ''}.</p>}
