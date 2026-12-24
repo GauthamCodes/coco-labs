@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { addSensorMount, cocoForBrowser, COCO_WHEEL_RADIUS, extendArm, formatXml, lineDiff, setWheelRadius } from '../src/urdf/edit';
 import { checkUrdf, movable, type Origin, type Robot } from '../src/urdf/model';
-import { Changes, Findings, ForGazebo } from '../src/urdf/Paper';
+import { Changes, Findings, ForGazebo, oldFirst } from '../src/urdf/Paper';
 import { Parts } from '../src/urdf/Parts';
 import { sanitizeForGazebo } from '../src/urdf/sanitize';
 import { isCoco, mass, place, plainName, shapes } from '../src/urdf/words';
@@ -54,8 +54,18 @@ describe('V9: COCO’s parts have plain names that are true', () => {
     expect(['Laser scanner', 'Depth camera', 'Motion sensor'].map((n) => sensorOf(named(n)))).toEqual(['gpu_lidar', 'rgbd_camera', 'imu']);
   });
 
-  it('every part with a body has one, and only COCO’s parts do', () => {
-    for (const l of coco.links) expect(!!plainName(l.name, true), l.name).toBe(l.visuals.length + l.collisions.length > 0 || l.name === 'imu_link');
+  it('the three points without a body are where their names say', () => {
+    const wheels = ['wheel1', 'wheel2', 'wheel3', 'wheel4'].map(where), mean = (k: 'x' | 'y') => wheels.reduce((s, w) => s + w[k], 0) / 4;
+    expect(named('Middle of COCO')).toBe('base_link');
+    expect([Math.abs(mean('x')) < 0.01, Math.abs(mean('y')) < 0.01]).toEqual([true, true]);        // the wheels stand evenly round it
+    const foot = coco.joints.find((j) => j.name === 'base_footprint_joint')!;
+    expect([foot.parent, foot.child, foot.origin.xyz.slice(0, 2)]).toEqual([named('Point on the floor'), 'base_link', [0, 0]]);
+    for (const w of wheels) expect(foot.origin.xyz[2] + w.z - COCO_WHEEL_RADIUS).toBeCloseTo(0, 2);      // the wheels touch the floor at its height
+    expect(coco.joints.find((j) => j.child === named('Camera’s view'))!.parent).toBe(named('Depth camera'));
+  });
+
+  it('every part has one, and only COCO’s parts do', () => {
+    for (const l of coco.links) expect(plainName(l.name, true), l.name).toBeTruthy();
     expect(plainName('wheel1', false)).toBeNull();
     expect(isCoco(coco)).toBe(true);
     expect(isCoco(parse('<robot name="r"><link name="m_link2"/></robot>'))).toBe(false);
@@ -131,24 +141,39 @@ describe('V9: the paper beside the robot', () => {
   });
 });
 
+describe('V9: the changes, as a reader of files expects them', () => {
+  it('each old line, then the new one, and only what differs is marked', () => {
+    const html = renderToStaticMarkup(<Changes before={COCO} now={setWheelRadius(COCO, 0.075)} />), rows = [...html.matchAll(/<li data-op="(old|new)">(.*?)<\/li>/g)];
+    expect(rows.length).toBeGreaterThan(20);
+    rows.forEach(([, op], i) => expect(op).toBe(i % 2 ? 'new' : 'old'));
+    expect([...rows[1][2].matchAll(/<mark>(.*?)<\/mark>/g)].map((m) => m[1])).toEqual(['0.03']);
+    for (const [, op, row] of rows) if (op === 'new') { const m = [...row.matchAll(/<mark>(.*?)<\/mark>/g)].map((x) => x[1]); expect(m.length).toBeGreaterThan(0); for (const x of m) expect(x).toMatch(/^[-\d.e]+$/); }
+  });
+  it('keeps every line of the difference, and puts the old ones first where their number differs', () => {
+    const now = addSensorMount(COCO), all = lineDiff(COCO, now), sorted = oldFirst(all), only = (op: string, xs: { op: string; text: string }[]) => xs.filter((l) => l.op === op).map((l) => l.text);
+    for (const op of [' ', '+', '-']) expect(only(op, sorted)).toEqual(only(op, all));
+    expect(oldFirst([{ op: '+', text: 'n1' }, { op: '-', text: 'o1' }, { op: '+', text: 'n2' }]).map((l) => l.text)).toEqual(['o1', 'n1', 'n2']);
+  });
+});
+
 describe('V9: a part, opened', () => {
   const open = (r: Robot, name: string | null, isIt = true) => words(renderToStaticMarkup(<Parts robot={r} coco={isIt} values={Object.fromEntries(movable(r).map((j) => [j.name, 0]))} open={name} onOpen={() => undefined} onJoint={() => undefined} onLine={() => undefined} edits={isIt ? { wheels: () => undefined, arm: () => undefined, mount: () => undefined } : null} />));
 
   it('says how it moves, what it weighs and where it is in the file', () => {
     const w = link(coco, 'wheel1'), j = coco.joints.find((x) => x.child === 'wheel1')!, said = open(coco, 'wheel1');
-    expect(said).toContain(`${coco.links.length} links, ${coco.joints.length} joints`);
-    expect(said).toContain(`Held by ${j.name} turns for ever`);
+    expect(said).toContain(`${coco.links.length} parts, ${coco.joints.length} joints`);
+    expect(said).toContain(`Its joint ${j.name} turns freely`);
     expect(said).toContain(`Mass ${mass(w.inertial!.mass)}`);
     expect(said).toContain(`In the file line ${w.line}, its joint line ${j.line}`);
     expect(COCO.split('\n')[w.line - 1]).toContain('<link name="wheel1">');
-    expect(said).toContain(`Move every joint (${movable(coco).length})`);
+    expect(said).toContain(`Move the ${movable(coco).length} joints that can move`);
   });
 
   it('offers a change only on the part it changes, and none on another robot', () => {
     expect(open(coco, 'm_link2')).toContain('Make it 5 cm longer');
-    expect(open(coco, 'chassis_link')).toContain('Add a place for a sensor');
+    expect(open(coco, 'chassis_link')).toContain('Add a sensor plate');
     expect(open(coco, 'wheel3')).toContain('Radius of all four wheels 5.85 cm');
-    for (const l of ['m_link3', 'lidar_link', null]) expect(open(coco, l)).not.toMatch(/longer|place for a sensor|all four wheels/);
+    for (const l of ['m_link3', 'lidar_link', null]) expect(open(coco, l)).not.toMatch(/longer|sensor plate|all four wheels/);
     expect(open(coco, 'm_link2', false)).not.toContain('longer');
   });
 

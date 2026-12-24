@@ -70,7 +70,7 @@ export const PAGES = {
   algorithms: { q: '?view=algorithms' },
   build: { q: '?view=urdf', ready: '[data-testid=urdf-studio]', steps: (p) => p.waitForFunction(() => window.__cocoUrdf?.shownLinks === 16, null, { timeout: 60000 }), wait: 1500, then: {
     label: press('evidence-badge'),
-    wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'bigger wheels' }).click(); await p.waitForTimeout(500); },
+    wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'Give it bigger wheels' }).click(); await p.waitForTimeout(500); },
     changes: press('urdf-tab-changes'),
     wrong: async (p) => { await p.evaluate(() => window.__cocoUrdf.setText(window.__cocoUrdf.text.replace('<child link="lidar_link"/>', '<child link="lidar"/>'))); await p.getByTestId('urdf-stale').waitFor(); },
     file: press('urdf-tab-xml'),

@@ -67,6 +67,8 @@ interface Words {
   sure?: (d: Numbers) => string;
   /** the comparisons with ROS 2 (generated/r3/gap.json) that belong to this question, and what each one compares */
   ros2?: [key: string, name: string][];
+  /** what this answer is about, when those recordings do not have it: said before the table that shows something else */
+  notThere?: string;
   /** a second set of recordings that belongs to the same question */
   ros2Too?: string;
   /** what those comparisons do and do not say about this answer; `of` gives any other comparison on the same routes */
@@ -89,7 +91,7 @@ export interface Counted { both: number; model_only: number; stack_only: number;
 /** Nav2's planner took a start or goal as given. Where its own map showed one as blocked, it found no way; COCO Lab moves it (docs/v2/r3/data/r34). */
 const navfn = (rows: Counted[], of: (key: string) => Counted) => {
   const given = rows[1], moved = of('compute_path_to_pose@NavFn+snapped'), found = moved.both + moved.stack_only;
-  return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no way. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}. How many squares each search checked was not recorded there.`;
+  return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no way. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}.`;
 };
 
 export const WORDS: Record<string, Words> = {
@@ -104,6 +106,7 @@ export const WORDS: Record<string, Words> = {
     see: 'Blue is what each search checked, orange the path it found.',
     tried: '100 routes across the Depot, at least 5 metres long, with starts spread over all six zones.',
     ros2: [['user_compute_path_to_pose', 'The same A* program, here and as a ROS 2 node'], ['compute_path_to_pose@NavFn', 'Dijkstra here, Nav2’s NavFn planner there']],
+    notThere: 'How many squares each search checked was not recorded there, so the answer above is only the browser model’s.',
     agrees: navfn,
   },
   'narrow-search': {
@@ -117,6 +120,7 @@ export const WORDS: Record<string, Words> = {
     see: 'Blue is what each search checked, orange the path it found.',
     tried: '30 routes through the tightest parts of the Depot: 15 in the workshop’s maze, 15 across the rack aisles.',
     ros2: [['user_compute_path_to_pose', 'The same A* program, here and as a ROS 2 node'], ['compute_path_to_pose@NavFn', 'Dijkstra here, Nav2’s NavFn planner there']],
+    notThere: 'How many squares each search checked was not recorded there, so the answer above is only the browser model’s.',
     agrees: navfn,
   },
   'search-cost': {
@@ -161,8 +165,8 @@ export const WORDS: Record<string, Words> = {
     rows: 'total', count: 'Contacts', won: 'Drives that arrived',
     tried: '15 routes among moving forklifts and walkers in the Depot, each driven twice: once the others made way for COCO, once they did not. A drive could last two and a half minutes.',
     ros2: [['dwb', 'DWA here, Nav2’s DWB there'], ['rpp', 'Regulated Pure Pursuit, here and in Nav2']],
-    ros2Too: 'ctrl-dynamic-30 (actors keep schedule)',
-    agrees: () => 'So the browser model is too gloomy: in ROS 2 both methods arrive more often. Whether they touched anything was not recorded there, so this answer is only the browser model’s. (In this table the browser’s drives could last five minutes instead of two and a half, so one more arrived.)',
+    ros2Too: 'ctrl-dynamic-30 (actors keep schedule)', notThere: 'Whether COCO touched anything was not recorded there, so the answer above is only the browser model’s.',
+    agrees: () => 'So the browser model is too gloomy: in ROS 2 both methods arrive more often. (In this table the browser’s drives could last five minutes instead of two and a half, so one more arrived.)',
   },
   'corner-time': {
     one: 'drive', cross: 'A cross is a drive that did not arrive.',

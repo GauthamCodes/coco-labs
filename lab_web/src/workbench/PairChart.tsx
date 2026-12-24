@@ -16,9 +16,10 @@ export const inOrder = (pairs: readonly Pair[]) => [...pairs].sort((p, q) => (p[
 
 const N = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-export function Mark({ which, ok, x, y, r }: { which: 'a' | 'b'; ok: boolean; x: number; y: number; r: number }) {
+/** `solid`: the second method's mark too, as in a chart where it is too small for a ring. */
+export function Mark({ which, ok, x, y, r, solid = r <= 2.4 }: { which: 'a' | 'b'; ok: boolean; x: number; y: number; r: number; solid?: boolean }) {
   if (!ok) { const d = Math.max(2, r * .95); return <path className={`pc-${which} pc-cross`} d={`M${x - d} ${y - d}L${x + d} ${y + d}M${x - d} ${y + d}L${x + d} ${y - d}`} />; }
-  return which === 'b' && r > 2.4 ? <circle className="pc-b pc-ring" cx={x} cy={y} r={r - .5} /> : <circle className={`pc-${which}`} cx={x} cy={y} r={r} />;
+  return which === 'b' && !solid ? <circle className="pc-b pc-ring" cx={x} cy={y} r={r - .5} /> : <circle className={`pc-${which}`} cx={x} cy={y} r={r} />;
 }
 
 function Columns({ pairs, x, y, r, y0, difference }: { pairs: readonly Pair[]; x: (i: number) => number; y: (v: number) => number; r: number; y0: number; difference?: boolean }) {

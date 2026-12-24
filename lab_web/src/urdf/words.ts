@@ -5,6 +5,7 @@ import type { Geometry, Joint, JointType, Robot, Shape } from './model';
 
 /** COCO's parts (test/v9_build.test.ts holds these names to where the file puts each part and to its sensors). */
 const PLAIN: Record<string, string> = {
+  base_footprint: 'Point on the floor', base_link: 'Middle of COCO', camera_optical_frame: 'Camera’s view',
   chassis_link: 'Body', wheel1: 'Front right wheel', wheel2: 'Rear right wheel', wheel3: 'Front left wheel', wheel4: 'Rear left wheel',
   m_link1: 'Arm base', m_link2: 'Upper arm', m_link3: 'Forearm', grip1: 'Right finger', grip2: 'Left finger',
   lidar_link: 'Laser scanner', camera_link: 'Depth camera', imu_link: 'Motion sensor', sensor_mount: 'Sensor plate',
@@ -15,7 +16,7 @@ export const isCoco = (r: Robot | null) => !!r && r.links.some((l) => l.name ===
 export const plainName = (link: string, coco: boolean): string | null => (coco ? PLAIN[link] ?? null : null);
 
 export const HOW: Record<JointType, string> = {
-  fixed: 'does not move', revolute: 'turns between two limits', continuous: 'turns for ever', prismatic: 'slides between two limits', floating: 'moves freely', planar: 'moves in a plane',
+  fixed: 'does not move', revolute: 'turns between two limits', continuous: 'turns freely', prismatic: 'slides between two limits', floating: 'moves freely', planar: 'moves in a plane',
 };
 
 const n = (v: number, digits = 1) => String(+v.toFixed(digits));
