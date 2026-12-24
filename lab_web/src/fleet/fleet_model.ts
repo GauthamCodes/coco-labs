@@ -4,6 +4,7 @@
  * R6.B3: the Fleet view's pure helpers (MODEL only). Nothing here computes a result:
  * every number the view shows is coco_lab's (coco_lab.mapf + coco_lab.fleet, in the worker).
  */
+import { FLEET } from '../design/brush';
 import type { ExperimentSpec } from '../workbench/spec';
 
 export const FLEET_SUITE = 'multi-depot-30';
@@ -19,7 +20,7 @@ export const FLEET_SAYS: Record<FleetAlgorithm, string> = {
   cbs: 'When two plans clash, it tries both ways round, until it has the best plan for all of them.',
 };
 /** One colour per robot, and always its number beside it: no four colours are safe for every kind of colour blindness. */
-export const ROBOT_COLOURS = ['#ffcc33', '#4fc3f7', '#ef6c8f', '#8bd17c'];
+export const ROBOT_COLOURS = FLEET;
 
 export interface FleetMap { width: number; height: number; resolution: number; origin: [number, number]; occupancy: string; world_to_map: [number, number]; lidar_mount?: [number, number, number] }
 export interface FleetRobot { name: string; x: number; y: number; theta: number; free: boolean; contact: boolean; done?: boolean; waiting?: boolean; route?: [number, number][] }

@@ -1,10 +1,11 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the pages about the book: its words, the reader's progress, and what teachers need (values: src/design/design.css) */
+@layer pages {
 .learn-about { padding: 24px var(--edge) 0; }
 .learn-about p { max-width: 640px; margin: 0; text-wrap: pretty; }
 .learn-about .learn-back { margin-bottom: 14px; font-size: var(--t16); }
 .learn-back a { color: var(--ink); font-weight: 500; }
 .learn-about .learn-says { margin-top: 12px; }
-:root[data-design='v9'] .learn-about h2 { margin: 48px 0 14px; }
+.learn-about h2 { margin: 48px 0 14px; }
 .learn-find { max-width: 420px; margin-top: 28px; }
 .learn-words { max-width: 1000px; margin: 28px 0 0; border-top: 1px solid var(--quiet); }
 .learn-words > div { display: grid; gap: 4px 32px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
@@ -38,7 +39,7 @@
 .learn-table tr:not([data-ok]) td b { color: var(--danger); }
 .learn-table small { display: block; color: var(--quiet); font-size: var(--t16); }
 .learn-step { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--quiet); }
-:root[data-design='v9'] .learn-step h2 { margin: 0 0 20px; }
+.learn-step h2 { margin: 0 0 20px; }
 .learn-step > div { display: grid; justify-items: start; gap: 22px; }
 .learn-step .cl-field { width: 100%; max-width: 560px; }
 .learn-step fieldset { box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; }
@@ -54,3 +55,4 @@
   .learn-pick { break-inside: avoid; }
 }
 @media (min-width: 1240px) { .learn-about { padding-top: 48px; } }
+}

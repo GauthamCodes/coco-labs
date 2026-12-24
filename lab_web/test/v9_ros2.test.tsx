@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { evidenceOf, v9Screen } from '../src/design/scope';
+import { evidenceOf, screenOf } from '../src/design/screens';
 import { CODESPACE_TOOK, READY_IN } from '../src/live/codespace_times';
 import { CODESPACE_TROUBLE, RunRealRos2Page } from '../src/shell/RunRealRos2';
 import { REPO } from './helpers';
@@ -26,7 +26,7 @@ describe('V9 Run real ROS 2', () => {
 
   it('shows two pictures of the real software, so its one label says recorded; the words are for visitors', () => {
     const q = new URLSearchParams('view=ros2');
-    expect(v9Screen('ros2', q)).toBe('ros2');
+    expect(screenOf('ros2', q)).toBe('ros2');
     expect(evidenceOf('ros2', q)).toBe('STACK');
     expect(text).not.toMatch(/\b(MODEL|STACK|LIVE)\b/);
   });

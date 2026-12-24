@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { evidenceOf } from '../src/design/scope';
+import { evidenceOf } from '../src/design/screens';
 import { LAB_WEB } from './helpers';
 
 const src = (p: string) => readFileSync(join(LAB_WEB, p), 'utf8');

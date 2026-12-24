@@ -7,7 +7,7 @@ import { TIER_CHOICES, type TierChoice } from '../arena/render/quality';
 import { Dialog } from '../design/Dialog';
 import { isPhone } from '../play/phone';
 import { isBool, readPref, reducedMotion, writePref } from '../prefs';
-import { applyMotion } from '../ui/theme';
+import { applyMotion } from '../design/motion';
 import { notifySettings } from './settings_events';
 
 const QUALITY: Record<TierChoice, string> = { auto: 'Automatic', high: 'High', medium: 'Medium', low: 'Low' };

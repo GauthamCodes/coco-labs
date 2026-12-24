@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { World } from '../src/arena/protocol';
 import { closeUp, floorPixels, wholeFloor } from '../src/compare/pane';
 import { METHOD, ended } from '../src/compare/CompareWorkspace';
-import { METHODS } from '../src/compare/useCompare';
+import { METHODS, methodsFor } from '../src/compare/useCompare';
 import { META } from '../src/workbench/spec';
 
 const world = { width: 500, height: 380, resolution: .05, origin: [-6.5, -9.5] } as unknown as World;   // the Proving Ground's
@@ -43,5 +43,13 @@ describe('the words', () => {
     for (const id of Object.values(METHODS).flat()) expect(METHOD[id], id).toBeTruthy();
     for (const family of ['planning', 'control', 'localisation'] as const) for (const s of META.statuses[family]) if (!['error', 'collision', 'invalid_output'].includes(s)) expect(ended(s), s).not.toBe(s.replace(/_/g, ' '));
     for (const s of ['window_incomplete', 'localized', 'not_localized', 'succeeded']) expect(ended(s)).toMatch(/^[A-Z]/);
+  });
+});
+
+describe('another kind of question', () => {
+  it('asks for two methods or for all there are, never for three planners (the worker takes two or four)', () => {
+    for (const before of [1, 2, 3, 4]) expect([2, 4], `${before} before`).toContain(methodsFor('global', before).length);
+    expect(methodsFor('global', 3)).toEqual(['astar', 'dijkstra', 'greedy', 'weighted_astar']);
+    expect([methodsFor('control', 4).length, methodsFor('localise', 2).length]).toEqual([3, 2]);
   });
 });

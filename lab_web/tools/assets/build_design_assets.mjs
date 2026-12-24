@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-/** Pin provenance and bytes for the self-hosted typefaces and one icon set. */
+/** Pin provenance and bytes for the self-hosted typefaces, and for the libraries whose licences the site carries. */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -27,9 +27,8 @@ export function urdfLoaderLicence() {
     'Licensed under the Apache License, Version 2.0, as declared in its package.json and README (the npm package ships no LICENSE file).\n\n' +
     notice + '\n\nThe full licence text follows.\n\n----------------------------------------\n\n' + readFileSync(join(repo, 'LICENSE'), 'utf8');
 }
-/** The faces the site ships, where a package holds more of them. V9's six are the @font-face rules in src/design/design.css. */
+/** The faces the site ships, where a package holds more of them: the @font-face rules in src/design/design.css. */
 const SHIPPED = {
-  'chakra-petch': /^chakra-petch-latin-(500|700)-normal\.woff2$/, inter: /^inter-latin(-ext)?-wght-normal\.woff2$/,
   barlow: /^barlow-latin-(400|500|600)-normal\.woff2$/, 'barlow-condensed': /^barlow-condensed-latin-600-normal\.woff2$/,
   'ibm-plex-mono': /^ibm-plex-mono-latin-(400|500)-normal\.woff2$/,
 };
@@ -57,11 +56,8 @@ export function codemirror() {
 export function designManifest() {
   const lock = JSON.parse(readFileSync(join(web, 'package-lock.json')));
   const assets = [];
-  // G1.1: Chakra Petch (game display face) and Inter (small text), both OFL, self-hosted
-  // V9.1: Barlow, Barlow Condensed and IBM Plex Mono, the only three V9.2 keeps
-  for (const [name, family, role] of [['@fontsource-variable/outfit', 'outfit', 'display'], ['@fontsource-variable/manrope', 'manrope', 'UI'],
-    ['@fontsource/chakra-petch', 'chakra-petch', 'game display (G1)'], ['@fontsource-variable/inter', 'inter', 'game UI (G1)'],
-    ['@fontsource/barlow', 'barlow', 'text (V9)'], ['@fontsource/barlow-condensed', 'barlow-condensed', 'wordmark, signs and large numerals (V9)'],
+  // the only three typefaces of the site (V9)
+  for (const [name, family, role] of [['@fontsource/barlow', 'barlow', 'text (V9)'], ['@fontsource/barlow-condensed', 'barlow-condensed', 'wordmark, signs and large numerals (V9)'],
     ['@fontsource/ibm-plex-mono', 'ibm-plex-mono', 'code, topics and measured values (V9)']]) {
     const root = join(web, 'node_modules', name);
     const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
@@ -75,17 +71,6 @@ export function designManifest() {
       npm_integrity: lock.packages['node_modules/' + name].integrity, files,
       licence_path: 'lab_web/public/licenses/' + family + '.txt', licence_sha256: sha(licence) });
   }
-  const root = join(web, 'node_modules/lucide-react');
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
-  if (pkg.license !== 'ISC') throw new Error('Expected permissive Lucide licence');
-  const sources = walk(join(root, 'dist/esm')).filter((path) => /\.(js|mjs)$/.test(path)).sort();
-  if (!sources.length) throw new Error('No distributed icon modules to checksum');
-  const digest = createHash('sha256');
-  for (const path of sources) { digest.update(relative(root, path) + '\0'); digest.update(readFileSync(path)); digest.update('\0'); }
-  assets.push({ name: 'Lucide', kind: 'icon set', package: pkg.name, version: pkg.version, licence: 'ISC (retained Feather MIT notice included)',
-    source: 'https://lucide.dev', npm_integrity: lock.packages['node_modules/lucide-react'].integrity,
-    checksum_method: 'sha256 of sorted ESM JavaScript paths and bytes, NUL-separated', sha256: digest.digest('hex'), source_files: sources.length,
-    licence_path: 'lab_web/public/licenses/lucide.txt', licence_sha256: sha(readFileSync(join(root, 'LICENSE'))) });
   // R2.2: the Algorithm Studio's code editor -- CodeMirror 6 and every package it pulls in, all MIT
   const cm = codemirror();
   const cmDigest = createHash('sha256');
@@ -121,7 +106,7 @@ export function designAssetDoc() {
   return ['## Fonts and icons', '', 'Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are pinned in lab_web/package-lock.json; licences are self-hosted under public/licenses/.', '',
     '| Asset | Role | Version | Licence | Source |', '| --- | --- | --- | --- | --- |',
     ...manifest.assets.map((asset) => `| ${asset.name} | ${asset.role ?? asset.kind} | ${asset.version} | ${asset.licence} | ${asset.source} |`), '',
-    ...manifest.assets.flatMap((asset) => [`**${asset.name}**`, '', ...(asset.files ?? [{ path: asset.checksum_label ?? 'complete distributed Lucide ESM tree', sha256: asset.sha256 }]).map((file) => `- ${file.path}: \`${file.sha256}\``), `- Licence checksum: \`${asset.licence_sha256}\``, ''])].join('\n');
+    ...manifest.assets.flatMap((asset) => [`**${asset.name}**`, '', ...(asset.files ?? [{ path: asset.checksum_label, sha256: asset.sha256 }]).map((file) => `- ${file.path}: \`${file.sha256}\``), `- Licence checksum: \`${asset.licence_sha256}\``, ''])].join('\n');
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const manifest = designManifest();

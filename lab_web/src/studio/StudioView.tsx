@@ -7,6 +7,7 @@
  * came from the sandboxed model.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ALARM, css, DARK, faint, LIVE, type RGB } from '../design/brush';
 import type { Frame } from './sandbox';
 import '../design/replay.css';
 
@@ -23,13 +24,16 @@ export type Look = 'game' | 'sim';
 /** A floor without a run yet: its boxes in centimetres (generated/r1/sets.json). */
 export interface Floor { size: [number, number]; origin: [number, number]; boxes: number[][] }
 
-const LAB = { free: '#1C2329', wall: '#C6CFD4', unknown: '#12171B', checked: '#3F6FD1', listed: '#2B426E', path: '#E6731A', trail: '#EEF2F4', robot: '#EEF2F4', ink: '#12171B',
-  belief: '#F2C230', cand: 'rgb(94 184 118 / .5)', bad: 'rgb(236 70 71 / .4)', part: '#7FB0FF', scan: '#EC4647', ends: '#EEF2F4' };
+const hex = (c: RGB) => `#${c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`, between = (a: RGB, b: RGB, k: number) => a.map((n, i) => n * k + b[i] * (1 - k)) as unknown as RGB;
+/** The site's own: orange is where COCO goes, blue what it knows and may do (src/design/brush.ts). */
+const LAB = { free: hex(DARK.free), wall: hex(DARK.wall), unknown: LIVE, checked: hex(DARK.checked), listed: hex(between(DARK.checked, DARK.free, .45)), path: DARK.path as string, trail: DARK.ink as string, robot: DARK.ink as string, ink: LIVE as string,
+  belief: DARK.known as string, aim: css(DARK.now), cand: faint(DARK.known, .5), bad: faint(DARK.quiet, .3), part: faint(DARK.known, .55), scan: DARK.known as string, ends: DARK.ink as string };
 /** RViz's own colours, as its default display config has them. */
 const RVIZ: typeof LAB = { free: '#CDCDCD', wall: '#000000', unknown: '#707F84', checked: '#4F8FE0', listed: '#A9C4E6', path: '#19FF00', trail: '#FF00FF', robot: '#19FF00', ink: '#303030',
-  belief: '#C9A400', cand: 'rgb(0 120 255 / .5)', bad: 'rgb(255 0 0 / .35)', part: '#FF0000', scan: '#FF0000', ends: '#303030' };
+  belief: '#C9A400', aim: '#C9A400', cand: 'rgb(0 120 255 / .5)', bad: 'rgb(255 0 0 / .35)', part: '#FF0000', scan: '#FF0000', ends: '#303030' };
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const RVIZ_GRID = 'rgb(160 160 164 / .35)', RVIZ_AXES = ['#FF0000', '#00AA00'];
+const rgb = (colour: string) => [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
 
 /** The floor's boxes as a map, for the time before the first run. */
 export function floorMap(f: Floor): MapInfo {
@@ -102,7 +106,7 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   const [x0, y0, x1, y1] = box, k = Math.min(W / (x1 - x0), H / (y1 - y0)), left = (W - (x1 - x0) * k) / 2, top = (H - (y1 - y0) * k) / 2, res = m.resolution, [ox, oy] = m.origin;
   const X = (x: number) => left + (x - x0) * k, Y = (y: number) => top + (y1 - y) * k;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = look === 'game' ? LAB.unknown : '#303030'; g.fillRect(0, 0, W, H);
+  g.fillStyle = look === 'game' ? LAB.unknown : RVIZ.ink; g.fillRect(0, 0, W, H);
   const planning = run?.family === 'planning', checked = planning ? Math.min(at, run.expand.length / 2) : 0, over = !!planning && run.done && at >= run.expand.length / 2;
   if (run && planning) ink.to(run, checked, over ? run.push.length / 2 : Math.floor((run.push.length / 2) * (checked / Math.max(1, run.expand.length / 2))));
   g.imageSmoothingEnabled = false;
@@ -111,14 +115,14 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   const dot = (x: number, y: number, r: number, colour: string) => { g.fillStyle = colour; g.fillRect(X(x) - r / 2, Y(y) - r / 2, r, r); };
   const ring = (x: number, y: number, r: number, colour: string, width: number, dash: number[] = []) => { g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); g.arc(X(x), Y(y), r, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); };
   if (look === 'sim') {   // RViz's grid: 1 m squares
-    g.strokeStyle = 'rgb(160 160 164 / .35)'; g.lineWidth = 1; g.beginPath();
+    g.strokeStyle = RVIZ_GRID; g.lineWidth = 1; g.beginPath();
     for (let x = Math.ceil(x0); x < x1; x++) { g.moveTo(X(x), Y(y0)); g.lineTo(X(x), Y(y1)); }
     for (let y = Math.ceil(y0); y < y1; y++) { g.moveTo(X(x0), Y(y)); g.lineTo(X(x1), Y(y)); }
     g.stroke();
   }
   if (zone) {   // closed floor: left, bottom, right, top
     const [l, b, r, t] = zone, w = (r - l) * k, h = (t - b) * k;
-    g.fillStyle = 'rgb(200 32 31 / .38)'; g.fillRect(X(l), Y(t), w, h); g.strokeStyle = '#EC4647'; g.lineWidth = 2; g.strokeRect(X(l), Y(t), w, h);
+    g.fillStyle = faint(ALARM, .38); g.fillRect(X(l), Y(t), w, h); g.strokeStyle = ALARM; g.lineWidth = 2; g.strokeRect(X(l), Y(t), w, h);
   }
   if (run && over) line(run.pathCells.map(([r, c]) => [ox + (c + .5) * res, oy + (m.height - 1 - r + .5) * res]), pal.path, 3);
   const e = run ?? ends;
@@ -135,17 +139,17 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   line(run.frames.slice(0, i + 1).map((fr) => fr.truth), pal.trail, 2);
   for (const c of f.candidates) line(c.points, c.valid ? pal.cand : pal.bad, 1);
   if (f.particles) for (let j = 0; j < f.particles.x.length; j++) dot(f.particles.x[j], f.particles.y[j], 3, pal.part);
-  if (f.lookahead) ring(f.lookahead[0], f.lookahead[1], 5, pal.belief, 2);
+  if (f.lookahead) ring(f.lookahead[0], f.lookahead[1], 5, pal.aim, 2);
   const [bx, by, bt] = f.belief, [tx, ty, tt] = f.truth, R = Math.max(6, m.radius * k);
   if (look === 'sim' && f.scan) {
     const L = m.lidar, c = Math.cos(bt), s = Math.sin(bt), sx = bx + c * L.mount[0] - s * L.mount[1], sy = by + s * L.mount[0] + c * L.mount[1];
     f.scan.forEach((r, j) => { if (r > 0 && r < 11.9) { const a = bt + L.angle_min + j * L.every * L.angle_inc; dot(sx + r * Math.cos(a), sy + r * Math.sin(a), 2.5, pal.scan); } });
   }
   if (Math.hypot(bx - tx, by - ty) * k > 1.5) ring(bx, by, R, pal.belief, 2, [4, 3]);   // where it thinks it is, once that is another place
-  if (look === 'game') { g.fillStyle = f.contact ? LAB.scan : pal.robot; g.beginPath(); g.arc(X(tx), Y(ty), R, 0, 2 * Math.PI); g.fill(); }
+  if (look === 'game') { g.fillStyle = f.contact ? ALARM : pal.robot; g.beginPath(); g.arc(X(tx), Y(ty), R, 0, 2 * Math.PI); g.fill(); }
   else ring(tx, ty, R, pal.robot, 2);
   const nose = (a: number, colour: string, l: number) => { g.strokeStyle = colour; g.lineWidth = 2; g.beginPath(); g.moveTo(X(tx), Y(ty)); g.lineTo(X(tx) + l * Math.cos(a), Y(ty) - l * Math.sin(a)); g.stroke(); };
-  if (look === 'sim') { nose(tt, '#FF0000', R * 1.8); nose(tt + Math.PI / 2, '#00AA00', R * 1.8); }   // base_footprint's axes: x red, y green
+  if (look === 'sim') { nose(tt, RVIZ_AXES[0], R * 1.8); nose(tt + Math.PI / 2, RVIZ_AXES[1], R * 1.8); }   // base_footprint's axes: x red, y green
   else nose(tt, pal.ink, R);
 }
 
@@ -160,7 +164,7 @@ function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
   if (runs[0].family === 'planning') return [['box', pal.checked, 'checked'], ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'on its list, not checked'] as [string, string, string]] : []), ['line', pal.path, 'its path']];
   return [['line', pal.path, 'path'], ['line', pal.trail, 'driven'],
     ...(any((x) => x.candidates.length) ? [['line', pal.cand, 'moves it weighs up'], ['line', pal.bad, 'would hit something']] as [string, string, string][] : []),
-    ...(any((x) => x.lookahead) ? [['ring', pal.belief, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),
+    ...(any((x) => x.lookahead) ? [['ring', pal.aim, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),
     ...(any((x) => Math.hypot(x.belief[0] - x.truth[0], x.belief[1] - x.truth[1]) > .1) ? [['ring', pal.belief, 'where it thinks COCO is']] as [string, string, string][] : [])];
 }
 

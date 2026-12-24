@@ -52,7 +52,10 @@ createServer((req, res) => {
   let file = resolve(ROOT, normalize(url.slice(BASE.length)));
   if (!file.startsWith(ROOT + sep) && file !== ROOT) { res.writeHead(403).end(); return; }
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-  if (!existsSync(file)) { res.writeHead(404).end(); return; }
+  if (!existsSync(file)) {   // as GitHub Pages answers: the site's own 404.html, which is the app
+    const none = join(ROOT, '404.html');
+    res.writeHead(404, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }).end(existsSync(none) ? readFileSync(none) : undefined); return;
+  }
   const ext = extname(file);
   const headers = { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': PAGES ? 'max-age=600' : 'no-cache' };
   if (PAGES) {

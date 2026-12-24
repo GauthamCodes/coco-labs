@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the recorded drives (values: src/design/design.css) */
+@layer pages {
 /* one drive: a dot, a cross, a ring or a square, with room for a thumb round it */
 .rc-sign { display: block; fill: none; stroke: none; }
 .rc-sign[data-outcome='ok'], .rc-sign[data-outcome='plain'] { fill: var(--ink); }
@@ -14,7 +15,7 @@
 .rc-test > div:first-child p { max-width: 300px; margin: 8px 0 0; }
 .rc-rows { border-top: 1px solid var(--quiet); }
 .rc-row { padding: 14px 0; border-bottom: 1px solid var(--rule); }
-:root[data-design='v9'] .rc-row h3 { font-size: var(--t18); }
+.rc-row h3 { font-size: var(--t18); }
 .rc-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 24px; min-height: 44px; }
 .rc-line > b { font-weight: 500; }
 .rc-line > span { color: var(--quiet); font-variant-numeric: tabular-nums; }
@@ -38,4 +39,5 @@
   .rc-row[data-lone] { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; }
   .rc-row[data-lone] .rc-line { grid-template-columns: minmax(0, 1fr) auto; }
   .rc-row[data-lone] .rc-line > span { grid-area: 1 / 2; }
+}
 }

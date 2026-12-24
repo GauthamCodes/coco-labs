@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { HOSTED_SESSIONS } from '../site.config';
 import { EVIDENCE, EvidenceLabel } from '../src/design/EvidenceLabel';
-import { evidenceOf, v9Screen } from '../src/design/scope';
+import { evidenceOf, screenOf } from '../src/design/screens';
 import { SiteHeader } from '../src/design/SiteHeader';
 import agreement from '../src/home/agreement.json';
 import { Home } from '../src/home/Home';
@@ -102,7 +102,7 @@ describe('V9 Home: one way to each place, and one label', () => {
       '?view=play': { app: 'play' }, '?view=ros2': { app: 'ros2' }, '?view=learn&lesson=astar-vs-dijkstra': { app: 'learn' },
       '?view=urdf': { app: 'urdf' }, '?view=workbench': { app: 'workbench' },
     });
-    expect(v9Screen('learn', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('learn');
+    expect(screenOf('learn', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('learn');
     // the main action: one filled button on the page, to drive
     expect(home.match(/class="cl-btn"/g)).toHaveLength(1);
     expect(home).toMatch(/<a class="cl-btn" href="[^"]*\?view=play"[^>]*>Drive COCO<\/a>/);
@@ -131,7 +131,7 @@ describe('V9 Home: one way to each place, and one label', () => {
     expect(model).toMatch(/\bThe model\b.*\bIt runs in this page\b/);
     expect(real).toMatch(/\bCOCO’s real software\b.*\bbuilt with ROS 2\b.*\bdrives COCO in Gazebo, a robot simulator\. There is no physical COCO\./);
     // main.tsx draws that header above Home (and above every V9 page but the game, which carries its own label)
-    expect(read('src/main.tsx')).toContain("{v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence={evidenceOf(v9, ");
+    expect(read('src/main.tsx')).toContain("{screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, ");
     for (const screen of ['home', 'worlds', 'learn'] as const) expect(evidenceOf(screen, new URLSearchParams()), screen).toBe('MODEL');
   });
 

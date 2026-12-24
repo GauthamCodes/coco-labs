@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: Research as pages you read (values: src/design/design.css) */
+@layer pages {
 
 /* the list's first screen: what is asked, and what it looks like */
 .rs-lead { display: grid; gap: 28px 32px; }
@@ -19,16 +20,16 @@
 /* who did better, one cell for each run */
 .rs-tally { display: block; width: 100%; max-width: 220px; height: 14px; margin-top: 8px; }
 .ty-first { fill: var(--ink); }
-.ty-second { fill: #7C8890; }
+.ty-second { fill: var(--live-edge); }
 .ty-none { fill: var(--rule); }
 
 /* two methods on the same routes: blue and the page's grey, each with its own shape */
 .pc { display: block; overflow: visible; }
-.pc-a { fill: #257DE0; }
+.pc-a { fill: var(--s1); }
 .pc-b { fill: var(--quiet); }
 .pc-ring { fill: var(--page); stroke: var(--quiet); stroke-width: 2; }
 .pc-cross { fill: none; stroke-width: 2; stroke-linecap: round; }
-.pc-a.pc-cross { stroke: #257DE0; }
+.pc-a.pc-cross { stroke: var(--s1); }
 .pc-b.pc-cross { stroke: var(--quiet); }
 .pc-stem { stroke: var(--faint); stroke-width: 1; }
 .pc-grid { stroke: var(--rule); stroke-width: 1; }
@@ -44,11 +45,11 @@
 .rs-margin nav { display: none; }
 .rs-answer { min-width: 0; }
 .rs-first { display: grid; gap: 16px 32px; }
-:root[data-design='v9'] .rs-short { margin: 0; font-size: var(--t28); font-weight: 600; line-height: 1.18; }
+.rs-short { margin: 0; font-size: var(--t28); font-weight: 600; line-height: 1.18; }
 .rs-said > p:last-child { max-width: 560px; margin: 8px 0 0; font-size: var(--t18); }
 .rs-figure { min-width: 0; margin: 14px 0 0; }
 @media (max-width: 699px) {
-  :root[data-design='v9'] .rs-short { font-size: var(--t22); }
+  .rs-short { font-size: var(--t22); }
   .rs-first > .rs-two { order: 1; }
   .rs-first > .rs-again { order: 2; }
   .rs-first > .rs-figure { order: 3; }
@@ -67,7 +68,7 @@
 .rs-figure figcaption { max-width: 560px; margin-top: 12px; color: var(--quiet); }
 .rs-part { margin-top: 64px; }
 .rs-part p { max-width: 560px; margin: 0 0 14px; font-size: var(--t18); }
-:root[data-design='v9'] .rs-part h2 { margin-bottom: 14px; }
+.rs-part h2 { margin-bottom: 14px; }
 .rs-part .rs-note, .rs-part .rs-digest { color: var(--quiet); font-size: var(--t16); }
 .rs-buttons .rs-note { margin: 0; }
 .rs-bar { height: 6px; margin: 4px 0 12px; background: var(--rule); }
@@ -108,6 +109,7 @@
   .rs-spread { display: grid; grid-template-columns: minmax(0, 300fr) minmax(0, 964fr); column-gap: 32px; }
   .rs-margin { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow-y: auto; }
   .rs-margin nav { display: block; margin-top: 22px; }
+  .tl-sets .rs-margin nav { margin-top: -18px; }   /* its first word stands on the first heading's line */
   .rs-margin b { display: block; margin: 18px 0 2px; color: var(--quiet); font-weight: 500; font-size: var(--t14); }
   .rs-margin ul { margin: 0; padding: 0; border-left: 1px solid var(--rule); list-style: none; }
   .rs-margin nav a { display: block; margin-left: -1px; padding: 6px 12px 6px 16px; line-height: 1.3; text-decoration: none; }
@@ -123,10 +125,11 @@
 
 /* on paper: the answer and what is behind it, without the site around it */
 @media print {
-  :root[data-design='v9'] :is(.cl-head, .cl-foot, .rs-margin, .rs-again, .rs-take, .rs-next, .rs-step, .rs-watch, .update-notice), .rs-reading .cl-link { display: none; }
-  :root[data-design='v9'], :root[data-design='v9'] body { --page: #fff; background: #fff; }
+  :is(.cl-head, .cl-foot, .rs-margin, .rs-again, .rs-take, .rs-next, .rs-step, .rs-watch, .update-notice), .rs-reading .cl-link { display: none; }
+  :root, body { --page: #fff; background: #fff; }
   .rs { padding: 0; }
   .rs-spread { display: block; }
   .rs-part, .rs-figure { break-inside: avoid; }
   .rs svg { print-color-adjust: exact; }
+}
 }

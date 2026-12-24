@@ -13,6 +13,7 @@
  * No ROS, no Gazebo, no LIVE: a fleet in the model.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { css, DARK, LIVE } from '../design/brush';
 import { Scroll } from '../design/Scroll';
 import { reducedMotion } from '../prefs';
 import { defaultPoolSize, ExperimentPool } from '../workbench/pool';
@@ -89,7 +90,7 @@ function paint(canvas: HTMLCanvasElement | null, floor: Floor | null, robots: Sh
   const r = Math.max(5.5, .22 * t.scale), taken = robots.map((p) => ({ x: t.x(p.x) - r - 1, y: t.y(p.y) - r - 1, w: 2 * r + 2, h: 2 * r + 2 }));
   robots.forEach((p, i) => {
     const x = t.x(p.x), y = t.y(p.y);
-    g.fillStyle = ROBOT_COLOURS[i % 4]; g.strokeStyle = '#12171B'; g.lineWidth = 1.5;
+    g.fillStyle = ROBOT_COLOURS[i % 4]; g.strokeStyle = LIVE; g.lineWidth = 1.5;
     g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill(); g.stroke();
     g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r * Math.cos(p.theta), y - r * Math.sin(p.theta)); g.stroke();   // which way it faces
   });
@@ -102,8 +103,8 @@ function paint(canvas: HTMLCanvasElement | null, floor: Floor | null, robots: Sh
     const onShelf = (b: { x: number; y: number }) => [0, .5, 1].some((u) => [.1, .5, .9].some((v) => shelf(b.x + u * tw, b.y + v * th)));
     const at = places.find((b) => free(b) && !onShelf(b)) ?? places.find(free) ?? places[0];
     taken.push({ ...at, w: tw, h: th });
-    g.lineWidth = 4; g.strokeStyle = 'rgb(28 35 41 / .85)'; g.strokeText(text, at.x + 2, at.y + th / 2);
-    g.fillStyle = '#EEF2F4'; g.fillText(text, at.x + 2, at.y + th / 2);
+    g.lineWidth = 4; g.strokeStyle = css(DARK.free, .85); g.strokeText(text, at.x + 2, at.y + th / 2);
+    g.fillStyle = DARK.ink; g.fillText(text, at.x + 2, at.y + th / 2);
   });
 }
 

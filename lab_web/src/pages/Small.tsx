@@ -64,12 +64,6 @@ export const OTHERS: readonly { what: string; for: string; licence: string; href
   { what: 'three.js', for: 'Draws everything in 3D.', licence: 'MIT', href: 'https://github.com/mrdoob/three.js/blob/dev/LICENSE' },
   { what: 'React', for: 'Puts the pages together.', licence: 'MIT', href: 'https://github.com/facebook/react/blob/main/LICENSE' },
   { what: 'CodeMirror', for: 'The editor for code.', licence: 'MIT', href: `${BASE}licenses/codemirror.txt` },
-  // until the last of the older pages is gone
-  { what: 'Outfit', for: 'Letters on the older pages.', licence: 'SIL Open Font License 1.1', href: `${BASE}licenses/outfit.txt` },
-  { what: 'Manrope', for: 'Letters on the older pages.', licence: 'SIL Open Font License 1.1', href: `${BASE}licenses/manrope.txt` },
-  { what: 'Chakra Petch', for: 'Letters on the older pages.', licence: 'SIL Open Font License 1.1', href: `${BASE}licenses/chakra-petch.txt` },
-  { what: 'Inter', for: 'Letters on the older pages.', licence: 'SIL Open Font License 1.1', href: `${BASE}licenses/inter.txt` },
-  { what: 'Lucide', for: 'Signs on the older pages.', licence: 'ISC', href: `${BASE}licenses/lucide.txt` },
   { what: 'urdf-loader', for: 'Reads robot files on the Build page.', licence: 'Apache 2.0', href: `${BASE}licenses/urdf-loader.txt` },
 ];
 

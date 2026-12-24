@@ -39,5 +39,3 @@ export async function grade(e: Exercise, answer: Answer): Promise<Grade> {
   return parseGrade(end.result, e.id);
 }
 
-/** Boot the interpreter ahead of the first check (it takes a few seconds). */
-export function warmUp(): void { void sandbox().start().catch(() => {}); }

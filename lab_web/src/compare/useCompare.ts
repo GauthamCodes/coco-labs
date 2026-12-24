@@ -17,6 +17,8 @@ import type { Costs } from './pane';
 export const METHODS: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar', 'bfs', 'dstar_lite'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
 /** What the panes begin with, two or four of them. */
 const FIRST: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
+/** Another kind of question, with as many methods as before: two, or all there are (three or four). One, from an old link, becomes two. */
+export const methodsFor = (family: CompareFamily, before: number) => FIRST[family].slice(0, before > 2 ? FIRST[family].length : 2);
 /** The goal they begin with, and for how long they drive. From here every controller arrives within the 20 seconds; the filters get 6, which are slow to work out. */
 const GOAL: Record<CompareFamily, [number, number]> = { global: [2.5, 2], control: [.5, 3], localise: [2.5, 2] }, STEPS = { global: 60, control: 200, localise: 60 } as const;
 /** The model drives two or four at a time (coco_lab.compare_loop): of three, the first drives twice, and the fourth is not shown. */
@@ -173,7 +175,7 @@ export function useCompare() {
     play: () => { following.current = false; if (cursor === end) show(0); setPlaying(!playing); },
     seek: (value: number) => { following.current = value === end; setPlaying(false); show(value); },
     chooseFamily: (next: CompareFamily) => {
-      const values = FIRST[next].slice(0, names.length), kept = source.kind !== 'suite' || META.suites.find((s) => s.id === source.id)?.families.includes(X_FAMILY[next]);
+      const values = methodsFor(next, names.length), kept = source.kind !== 'suite' || META.suites.find((s) => s.id === source.id)?.families.includes(X_FAMILY[next]);
       setFamily(next); setNames(values); setSteps(STEPS[next]);
       if (source.kind === 'live' || !kept) { setSource({ kind: 'live' }); setRoute(null); run(values, params, goalOf(next), next, STEPS[next]); } else runSource(source, values, params, next);
     },

@@ -9,6 +9,8 @@ export type RGB = readonly [number, number, number];
 export const DARK = { free: [28, 35, 41], near: [49, 60, 69], blocked: [96, 111, 121], wall: [198, 207, 212], checked: [63, 111, 209], now: [242, 194, 48], path: '#E6731A', ink: '#EEF2F4', quiet: '#A9B4BB', known: '#7FA8F5' } as const;
 export const PAPER = { free: [233, 237, 239], near: [217, 223, 227], blocked: [195, 203, 208], wall: [74, 85, 93], path: DARK.path, ink: '#14191D', quiet: '#4A555D', known: '#2A5FCB' } as const;
 export type Colours = typeof DARK | typeof PAPER;
+/** A dark surface, and an edge on it; a page where one writes. */
+export const LIVE = '#12171B', EDGE = '#74818A', FIELD = '#F4F6F7';
 /** An alarm, whoever moves besides COCO, and robots of a fleet, which are all COCOs. */
 export const ALARM = '#C8201F', OTHER = '#8D9AA3', FLEET = [DARK.known, css(DARK.now), '#7BD389', '#F29BBF'] as const;
 /** The same colour, seen through. */

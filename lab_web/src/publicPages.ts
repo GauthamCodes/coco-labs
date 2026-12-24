@@ -16,7 +16,3 @@ export function entryRoute(location: Pick<Location, 'pathname' | 'search'>): URL
   return params;
 }
 
-export function conceptPath(topic: string): string {
-  const page = PAGES.find(page => page.topic === topic);
-  return page ? `${BASE}${page.path}/` : `${BASE}?view=concepts`;
-}

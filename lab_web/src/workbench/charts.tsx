@@ -191,7 +191,7 @@ export function Heatmap({ xs, ys, cell, xLabel, yLabel, title, better }: { xs: (
       {xs.map((x, i) => ys.map((y, j) => {
         const c = cell(i, j), k = c.v === null ? 0 : t(c.v);
         return <g key={`${i}-${j}`}>
-          <rect x={left + i * cw + 1} y={top + j * ch + 1} width={cw - 2} height={ch - 2} fill={c.v === null ? 'var(--rule)' : `color-mix(in oklab, #1D5FB0 ${Math.round(100 * k)}%, #D3E3F7)`}>
+          <rect x={left + i * cw + 1} y={top + j * ch + 1} width={cw - 2} height={ch - 2} fill={c.v === null ? 'var(--rule)' : `color-mix(in oklab, var(--blue) ${Math.round(100 * k)}%, var(--marked))`}>
             <title>{`${xLabel} ${x}, ${yLabel} ${y}: ${c.v === null ? 'no value' : fmt(c.v)} (${c.n} runs)`}</title></rect>
           <text x={left + i * cw + cw / 2} y={top + j * ch + ch / 2 + 5} textAnchor="middle" className={k > 0.55 ? 'tl-on-deep' : 'tl-on-pale'}>{c.v === null ? '—' : fmt(c.v, 2)}</text>
         </g>;

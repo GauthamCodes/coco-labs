@@ -2,15 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * G2.4: the panels, docked on the left on a desktop (as RViz or Foxglove dock theirs) and a
- * bottom sheet on a phone that stops short of STOP's column, so STOP is never covered.
- *
+ * G2.4: the ROS 2 data in Drive, one part each (src/drive/Data.tsx shows them, and says whose data it is):
  * - Displays: RViz's display tree for SIM view, with each display's options (saved in prefs);
- * - ROS 2 graph (model of COCO's stack): nodes and topics, live rates and last message times;
- *   tap a topic to echo it;
+ * - ROS 2 graph (model of COCO's stack): nodes and topics, live rates and last message times; tap a topic to echo it;
  * - Topic echo: the chosen topic's latest message, as `ros2 topic echo` prints it;
  * - Plot: v, ω, distance to the goal and the nearest LiDAR return over sim time.
- * Every panel is MODEL (the browser model's messages); each has a "?" (learn.ts).
  */
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -20,7 +16,7 @@ import { laserScan, occupancyGrid, odometry, path, twistStamped, type RosGraph, 
 import { STACK_NODES, STACK_TOPICS } from '../../ros/stack';
 import { toYaml } from '../../ros/yaml';
 import { arrow, boxSize, PLACE, SHEET, strokes, wire } from './graph_plan';
-import { LEARN, type PanelId } from './learn';
+import type { PanelId } from './learn';
 import type { LiveGraph } from '../../ros/foxglove';
 
 export interface MapMeta { width: number; height: number; resolution: number; origin: [number, number] }
@@ -33,31 +29,6 @@ export interface PanelsProps {
   echo: string; onEcho: (topic: string) => void;
   /** R5.2: while LIVE (COCO's ROS 2 stack running now), the real graph from foxglove_bridge */
   live?: { graph: LiveGraph | null } | null;
-}
-
-const TABS: [PanelId, string][] = [['displays', 'Displays'], ['graph', 'ROS 2 graph'], ['echo', 'Topic echo'], ['plot', 'Plot']];
-
-export function Panels(p: PanelsProps) {
-  const [learn, setLearn] = useState(false);
-  const l = LEARN[p.tab];
-  return <aside className="g2-panels g1-glass" data-testid="g2-panels" aria-label="ROS 2 panels (model of COCO's stack)">
-    <header>
-      <nav role="tablist">{TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={p.tab === id} data-testid={`g2-tab-${id}`} onClick={() => { p.onTab(id); setLearn(false); }}>{label}</button>)}</nav>
-      <button className="q" aria-expanded={learn} aria-label={`What is ${l.title}?`} data-testid="g2-learn" onClick={() => setLearn((x) => !x)}>?</button>
-      <button className="x" aria-label="Close the panels" onClick={p.onClose}>✕</button>
-    </header>
-    {p.live
-      ? <p className="g2-panel-tag" data-testid="r5-panel-tag-live"><b>LIVE</b> {p.tab === 'graph' ? "ROS 2 graph of COCO's stack in your container (a Gazebo simulation)" : "values from COCO's ROS 2 stack in your container, shown in ROS 2 shapes"}</p>
-      : <p className="g2-panel-tag"><b>MODEL</b> {p.tab === 'graph' ? "the shape of COCO's ROS 2 graph, drawn by the model — not ROS 2 running" : 'the browser model\'s messages, ROS 2 shapes — not ROS 2'}</p>}
-    {learn && <p className="g2-learn" data-testid="g2-learn-text"><b>{l.title}.</b> {l.text}</p>}
-    <div className="g2-panel-body">
-      {p.tab === 'displays' && <DisplaysPanel displays={p.displays} onDisplays={p.onDisplays} />}
-      {p.tab === 'graph' && p.live && <LiveGraphPanel graph={p.live.graph} />}
-      {p.tab === 'graph' && !p.live && p.info && <GraphPanel graph={p.info.graph} stats={p.stats} onEcho={p.onEcho} />}
-      {p.tab === 'echo' && <EchoPanel {...p} />}
-      {p.tab === 'plot' && <PlotPanel recorder={p.recorder} frame={p.frame} goal={p.goal} info={p.info} />}
-    </div>
-  </aside>;
 }
 
 export function DisplaysPanel({ displays, onDisplays }: { displays: Displays; onDisplays: (d: Displays) => void }) {
@@ -175,7 +146,7 @@ export function EchoPanel(p: PanelsProps) {
 const PLOT_S = 30;
 
 /** V9: one row per value: its name and latest number above its line, the scale at the left edge. */
-function drawPlain(g: CanvasRenderingContext2D, rows: { name: string; unit: string; points: [number, number | null][] }[], now: number, W: number, H: number, text: number, ink: string) {
+function drawPlot(g: CanvasRenderingContext2D, rows: { name: string; unit: string; points: [number, number | null][] }[], now: number, W: number, H: number, text: number, ink: string) {
   const each = (H - text - 4) / rows.length;
   rows.forEach((r, k) => {
     const top = k * each + text + 6, h = each - text - 18, vals = r.points.map((p) => p[1]).filter((v): v is number => v !== null);
@@ -195,8 +166,8 @@ function drawPlain(g: CanvasRenderingContext2D, rows: { name: string; unit: stri
   g.fillStyle = ink; g.textAlign = 'right'; g.fillText(`the last ${PLOT_S} s`, W, H - 3);
 }
 
-/** `plain`: V9's look -- every line in the canvas's own text colour and font (each has its own row and name) */
-export function PlotPanel({ recorder, frame, goal, info, plain = false }: { recorder: Recorder; frame: Frame | null; goal: [number, number] | null; info: RosInfo | null; plain?: boolean }) {
+/** Every line in the canvas's own text colour and font: each has its own row and name. */
+export function PlotPanel({ recorder, frame, goal, info }: { recorder: Recorder; frame: Frame | null; goal: [number, number] | null; info: RosInfo | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -204,41 +175,19 @@ export function PlotPanel({ recorder, frame, goal, info, plain = false }: { reco
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = c.clientWidth, H = c.clientHeight;
     if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-    const g = c.getContext('2d')!;
+    const g = c.getContext('2d')!, own = getComputedStyle(c);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
-    const fs = recorder.frames.filter((x) => frame.t - x.t <= PLOT_S);
-    const minRange = (x: Frame) => { let m = Infinity; const lo = info?.scan.range_min ?? 0, hi = info?.scan.range_max ?? Infinity; for (const r of x.ranges) if (r >= lo && r <= hi && r < m) m = r; return Number.isFinite(m) ? m : null; };
-    const series: { name: string; unit: string; colour: string; value: (x: Frame) => number | null }[] = [
-      { name: 'v (/cmd_vel)', unit: 'm/s', colour: '#ff7a1a', value: (x) => x.v },
-      { name: 'ω (/cmd_vel)', unit: 'rad/s', colour: '#22d3ee', value: (x) => x.w },
-      { name: 'distance to goal', unit: 'm', colour: '#a3e635', value: (x) => (goal ? Math.hypot(goal[0] - x.pose[0], goal[1] - x.pose[1]) : null) },
-      { name: 'nearest return (/scan)', unit: 'm', colour: '#f472b6', value: minRange },
+    g.font = own.font;
+    const nearest = (x: Frame) => { let m = Infinity; const lo = info?.scan.range_min ?? 0, hi = info?.scan.range_max ?? Infinity; for (const r of x.ranges) if (r >= lo && r <= hi && r < m) m = r; return Number.isFinite(m) ? m : null; };
+    const rows: { name: string; unit: string; value: (x: Frame) => number | null }[] = [
+      { name: 'v (/cmd_vel)', unit: 'm/s', value: (x) => x.v },
+      { name: 'ω (/cmd_vel)', unit: 'rad/s', value: (x) => x.w },
+      { name: 'distance to goal', unit: 'm', value: (x) => (goal ? Math.hypot(goal[0] - x.pose[0], goal[1] - x.pose[1]) : null) },
+      { name: 'nearest return (/scan)', unit: 'm', value: nearest },
     ];
-    const rowH = H / series.length;
-    const css = plain ? getComputedStyle(c) : null, line = css ? parseFloat(css.fontSize) : 10;   // the text's height
-    g.font = css ? css.font : '10px ui-monospace, monospace';
-    if (css) { drawPlain(g, series.map((s) => ({ name: s.name, unit: s.unit, points: fs.map((x) => [x.t, s.value(x)] as [number, number | null]) })), frame.t, W, H, line, css.color); return; }
-    series.forEach((s, k) => {
-      const y0 = k * rowH, vals = fs.map((x) => s.value(x)).filter((v): v is number => v !== null);
-      let lo = Math.min(0, ...vals), hi = Math.max(0.05, ...vals);
-      if (hi - lo < 1e-6) hi = lo + 1;
-      g.strokeStyle = 'rgba(255,255,255,.12)'; g.strokeRect(36, y0 + 4, W - 40, rowH - 18);
-      g.fillStyle = '#94a3b8';
-      g.fillText(`${s.name} ${vals.length ? vals[vals.length - 1].toFixed(2) : '—'} ${s.unit}`, 40, y0 + 14);
-      g.fillText(hi.toFixed(2), 2, y0 + 12); g.fillText(lo.toFixed(2), 2, y0 + rowH - 14);
-      g.strokeStyle = s.colour; g.lineWidth = 1.5; g.beginPath();
-      let started = false;
-      for (const x of fs) {
-        const v = s.value(x);
-        if (v === null) { started = false; continue; }
-        const px = 36 + ((x.t - (frame.t - PLOT_S)) / PLOT_S) * (W - 40), py = y0 + 4 + (1 - (v - lo) / (hi - lo)) * (rowH - 18);
-        if (started) g.lineTo(px, py); else { g.moveTo(px, py); started = true; }
-      }
-      g.stroke();
-    });
-    g.fillStyle = '#64748b';
-    g.fillText(`sim time ${(frame.t - PLOT_S).toFixed(0)} … ${frame.t.toFixed(1)} s`, 40, H - 2);
-  }, [frame, recorder, goal, info, plain]);
+    const shown = recorder.frames.filter((x) => frame.t - x.t <= PLOT_S);
+    drawPlot(g, rows.map((s) => ({ name: s.name, unit: s.unit, points: shown.map((x) => [x.t, s.value(x)] as [number, number | null]) })), frame.t, W, H, parseFloat(own.fontSize), own.color);
+  }, [frame, recorder, goal, info]);
   return <canvas ref={ref} className="g2-plot" data-testid="g2-plot" aria-label="Plot: v, ω, distance to goal and nearest LiDAR return over sim time (model)" />;
 }

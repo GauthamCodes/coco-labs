@@ -11,13 +11,13 @@
   "robot_bytes": 1500000
  },
  "first_scene": {
-  "desktop_bytes": 567792,
-  "phone_bytes": 171532
+  "desktop_bytes": 567816,
+  "phone_bytes": 171556
  },
  "levels": {
   "high": {
    "file": "robot_high.glb",
-   "bytes": 540152,
+   "bytes": 540176,
    "triangles": 20000,
    "budget": 20000,
    "meshes": [
@@ -103,7 +103,7 @@
   },
   "low": {
    "file": "robot_low.glb",
-   "bytes": 143892,
+   "bytes": 143916,
    "triangles": 4412,
    "budget": 4500,
    "meshes": [
@@ -189,7 +189,7 @@
   },
   "near": {
    "file": "coco.glb",
-   "bytes": 400648,
+   "bytes": 400672,
    "triangles": 21246,
    "drawn_triangles": 69184,
    "budget": 16000,
@@ -282,8 +282,8 @@
   {
    "file": "robot_high.glb",
    "kind": "robot",
-   "bytes": 540152,
-   "sha256": "71269a169d7e7239751385a7b0f3491e389620529c29b4963746352e796270a4",
+   "bytes": 540176,
+   "sha256": "3b623b7cfb269dc7564d943e71a512bb259f763a012d25edbec09669b27823e0",
    "triangles": 20000,
    "first_scene": "desktop",
    "licence": "Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence",
@@ -341,8 +341,8 @@
   {
    "file": "robot_low.glb",
    "kind": "robot",
-   "bytes": 143892,
-   "sha256": "ae764ad679cb84c4837f227a6fd04d0fa4d914ee5629aa0de2592f3145913a5e",
+   "bytes": 143916,
+   "sha256": "552baba199d84af4d25dd0e7d14f5afdb0f0271bb805768e97476b7de04ba836",
    "triangles": 4412,
    "first_scene": "phone (coarse pointer)",
    "licence": "Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence",
@@ -400,8 +400,8 @@
   {
    "file": "coco.glb",
    "kind": "robot",
-   "bytes": 400648,
-   "sha256": "5e6c8e29b78e6caccd071217c3014d7743eab846efc47fe055c45b7ddd3689d8",
+   "bytes": 400672,
+   "sha256": "47c4c841e21b70c0cb8a778c600c68b26d25f9339d5c28e12c8b6822453cd712",
    "triangles": 21246,
    "first_scene": "V9: Home and Drive",
    "licence": "Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence",
