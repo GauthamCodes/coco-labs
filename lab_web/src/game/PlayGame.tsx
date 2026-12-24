@@ -341,7 +341,7 @@ export function PlayGame(p: PlayProps) {
     window.addEventListener('resize', resize);
     (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, session, get tick() { return s.current?.lastTick; },
       // V6.2: the running activity (setup and state), for the browser checks
-      get activity() { const a = act.current; return a ? { id: a.id, setup: { bay: a.setup.bay, points: a.setup.points, room: a.setup.room }, done: a.done, progress: a.progress, status: a.status, next: a.next, zone: a.zone, zonesSeen: a.zonesSeen, result: a.result } : null; } };
+      get activity() { const a = act.current; return a ? { id: a.id, setup: { bay: a.setup.bay, points: a.setup.points, room: a.setup.room, marker: a.setup.marker, goal: a.setup.race?.goal }, done: a.done, progress: a.progress, status: a.status, next: a.next, zone: a.zone, zonesSeen: a.zonesSeen, result: a.result } : null; } };
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
@@ -824,6 +824,7 @@ export function PlayGame(p: PlayProps) {
     if (action.kind === 'set' || action.kind === 'point') { setMapOpen(true); return; }
     if (action.kind === 'auto') { void toggleAuto(); return; }
     if (action.can) {
+      if (auto && (action.kind === 'grab' || action.kind === 'drop')) sendNowhere();   // the arm's own small drive takes the wheels: COCO is not on its way any more
       if (action.kind === 'grab') { ss.grasp(action.target); haptic('tick', hapticsOn); return; }
       if (action.kind === 'drop') { ss.grasp(); haptic('tick', hapticsOn); return; }
       if (action.kind === 'go' && goal) { sendTo(goal); say('On its way. Drive at any time to take over.'); return; }
@@ -881,7 +882,7 @@ export function PlayGame(p: PlayProps) {
     const got = await ss.query<{ card: Record<string, unknown>; stars: number | null; reference: Record<string, unknown> | null }>('stars', p.game === 'fetch_rush' ? refs?.fetch_rush?.[String(p.seed)] ?? null : null);
     const f = recorder.current.frames, card = got?.card ?? null, stars = got?.stars ?? null;
     const best = !!card && !!stars && keepRoundBest(me, { stars, net: Number(card.net_deliveries ?? 0), time: Number(card.time_used ?? 0) });
-    setAuto(false); r.current?.setPlan([]); setRoute([]); r.current?.setStackGhost(null);
+    sendNowhere(); way.current = []; r.current?.setTarget(null, null); r.current?.setStackGhost(null);
     setOver({ card, stars, reference: got?.reference ?? null, reference_s: w?.game.round?.reference_time_s ?? null, route_m: w?.game.round ? w.game.round.ghost_m.reduce((a, b) => a + b, 0) : null,
       driven_m: f.reduce((sum, x, k) => sum + (k ? Math.hypot(x.pose[0] - f[k - 1].pose[0], x.pose[1] - f[k - 1].pose[1]) : 0), 0), stack: ghost && { driving_s: ghost.driving_s, driven_m: ghost.driven_m }, best });
   };
@@ -1135,7 +1136,7 @@ export function PlayGame(p: PlayProps) {
     {started && <div className="dr-hud" inert={sheet || !!mapOpen} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
       <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
       <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
-      <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
+      <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
         {world && occ.current && <MiniPlan world={world} occupancy={occ.current} marks={marks} keys={keys} onOpen={() => setMapOpen(true)} />}
         <Speed v={v} live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
@@ -1159,7 +1160,7 @@ export function PlayGame(p: PlayProps) {
         <SentNote />
         {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
         <div className="dr-says" role="status" data-testid="play-message">
-          {busy ? <p data-testid="g1-busy">COCO is working out the way. The clock waits for it.</p> : !p.paused && (toast ? <p key={toast.key}>{toast.text}</p> : latched && <p>{stoppedWords}</p>)}
+          {busy ? <p data-testid="g1-busy">COCO is working out the way. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched && <p>{stoppedWords}</p>)}
         </div>
       </div>
       {!over && !racing && <ActionButton a={action} keys={keys} onPress={doPrimary} />}

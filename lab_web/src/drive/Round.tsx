@@ -32,7 +32,7 @@ export function roundNow(o: { game: GameKind; tick: GameTick | null; objects: Ga
   const thing = o.game === 'fetch_colour' ? `the ${o.colour ?? 'red'} rod` : `the ${low(o.objects?.find((x) => x.id === order?.[0])?.label ?? 'thing')}`;
   const what = carried ? `Take it to ${to}` : `Fetch ${thing}`, where = carried ? '' : `for ${to}.`;
   const f = g?.fetch, touched = (n: number) => (n ? `, touched something ${n === 1 ? 'once' : `${n} times`}` : '');
-  if (f) return { what, where, done: (f.deliveries + (carried ? 0.5 : 0)) / Math.max(1, f.orders), status: `${f.orders > 1 ? `${f.deliveries} of ${f.orders} delivered, ` : ''}${clock(f.seconds - f.t)} left${touched(f.contacts)}` };
+  if (f) return { what, where, done: (f.deliveries + (carried ? 0.5 : 0)) / Math.max(1, f.orders), status: `${f.orders > 1 ? `${f.deliveries}\u00a0of\u00a0${f.orders} delivered, ` : ''}${clock(f.seconds - f.t)} left${touched(f.contacts)}` };
   const r = g?.rush;
   return { what, where, done: carried ? 0.5 : 0, status: r ? `${clock(r.elapsed_s)}${touched(r.contacts)}` : '' };
 }
@@ -43,14 +43,15 @@ export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: 
   if (game === 'rush_hour') {
     rest.push(touches(n('contacts')));
     const own = e.reference?.time;
-    if (typeof own === 'number') rest.push(`On its own COCO needs ${own.toFixed(0)} seconds.`);
+    if (typeof own === 'number') rest.push(`On its own COCO needs ${own.toFixed(0)}${c.delivered ? '' : ' seconds'}.`);
     return { first: c.delivered ? `Delivered in ${n('time').toFixed(0)} seconds.` : 'Not delivered.', rest };
   }
   const orders = Number(e.reference?.deliveries ?? (Array.isArray(c.orders) ? c.orders.length : 1)), got = n('deliveries'), all = got >= orders;
   const first = all ? `${orders > 1 ? `All ${COUNT[orders] ?? orders} delivered` : 'Delivered'} in ${n('time_used').toFixed(0)} seconds.` : `The time is up. ${got ? `${COUNT[got]!.charAt(0).toUpperCase()}${COUNT[got]!.slice(1)} of ${COUNT[orders] ?? orders} delivered.` : 'Nothing was delivered.'}`;
   rest.push(touches(n('contacts')));
-  if (all) rest.push(`COCO drove ${e.driven_m.toFixed(0)} metres${e.route_m ? `. Its planner’s way is ${e.route_m.toFixed(0)}` : ''}.`);
-  if (e.reference_s) rest.push(`On its own it needs ${e.reference_s.toFixed(0)} seconds${orders > 1 ? ' for all of it' : ''}.`);
+  // how far, where it says something: a good way round is a tenth longer than the planner's, not a half
+  if (all && e.route_m && e.driven_m > 1.2 * e.route_m) rest.push(`COCO drove ${e.driven_m.toFixed(0)} metres, and its planner’s way is ${e.route_m.toFixed(0)}.`);
+  if (e.reference_s) rest.push(`On its own COCO needs ${e.reference_s.toFixed(0)}${all ? '' : ` seconds${orders > 1 ? ' for all of it' : ''}`}.`);
   if (e.stack) rest.push(`The recording from Gazebo drove the same way in ${e.stack.driving_s.toFixed(0)} seconds. It picked nothing up.`);
   return { first, rest };
 }

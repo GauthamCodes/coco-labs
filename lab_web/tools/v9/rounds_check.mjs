@@ -80,7 +80,7 @@ async function check(name, size, play) {
         if (!/^(Delivered|All two delivered) in \d+ seconds\./.test(row.end)) fault(`the end says "${row.end}"`);
       } else {
         const put = (x, y) => p.evaluate(([x, y]) => window.__cocoGame.session.send([{ kind: 'kidnap', x, y, theta: 0, has_theta: true }]), [x, y]);
-        const at = await p.evaluate(() => { const s = window.__cocoGame.activity.setup; return s.marker ?? s.race?.goal ?? null; });
+        const at = await p.evaluate(() => { const s = window.__cocoGame.activity.setup; return s.marker ?? s.goal ?? null; });
         if (name === 'lost') { await button.click(); const plan = p.getByTestId('tactical-map').locator('canvas'); await plan.waitFor(); await layout('the map'); const box = await plan.boundingBox(); await plan.click({ position: { x: box.width * 0.6, y: box.height * 0.45 } }); }
         else if (name === 'race') { await p.keyboard.down('KeyW'); await p.waitForTimeout(400); await p.keyboard.up('KeyW'); await p.waitForTimeout(1500); await shot('together'); await put(...at); }
         else { await put(at[0] - 1, at[1]); await p.waitForTimeout(1200); await shot('seen'); await put(...at); }
