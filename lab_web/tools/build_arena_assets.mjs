@@ -257,6 +257,33 @@ function main() {
   }
   const datasets = join(repo, 'docs', 'v2', 'r1', 'datasets', 'index.json');
   if (existsSync(datasets)) copyFileSync(datasets, join(r1Dir, 'datasets.json'));
+  // V9: every set's real routes (docs/v9/data/sets/routes.json, tools/v9/make_set_routes.py) with the walls of its floor
+  const routesFile = join(repo, 'docs', 'v9', 'data', 'sets', 'routes.json');
+  if (existsSync(routesFile)) {
+    const { sets } = JSON.parse(readFileSync(routesFile, 'utf-8')), floors = {}, cm = (v) => Math.round(v * 100);
+    for (const world of new Set(Object.values(sets).map((s) => s.world))) {
+      const w = JSON.parse(readFileSync(join(arenaDir, `${world}.json`), 'utf-8')), [dx, dy] = w.world_to_map, b = w.bounds;
+      floors[world] = { size: [cm(b.x_max - b.x_min), cm(b.y_max - b.y_min)], origin: [cm(b.x_min + dx), cm(b.y_min + dy)],
+        boxes: w.boxes.map((x) => [cm(x.center[0] - x.size[0] / 2 + dx), cm(x.center[1] - x.size[1] / 2 + dy), cm(x.size[0]), cm(x.size[1])]) };
+    }
+    writeFileSync(join(r1Dir, 'sets.json'), JSON.stringify({ floors, sets }) + '\n');
+  }
+
+  // V9: every run behind Research's questions (docs/v9/data/answers/, tools/v9/make_answers.py), one file per question
+  const answersFrom = join(repo, 'docs', 'v9', 'data', 'answers'), answersTo = join(out, 'answers');
+  rmSync(answersTo, { recursive: true, force: true });
+  if (existsSync(answersFrom)) {
+    for (const id of readdirSync(answersFrom).sort().filter((name) => existsSync(join(answersFrom, name, 'summary.json')))) {
+      const from = (name) => readFileSync(join(answersFrom, id, name), 'utf-8');
+      const summary = JSON.parse(from('summary.json')), spec = JSON.parse(from('spec.json')), made = JSON.parse(from('manifest.json'));
+      mkdirSync(join(answersTo, id), { recursive: true });
+      writeFileSync(join(answersTo, id, 'answer.json'), JSON.stringify({
+        plan: { spec, id: made.experiment, world_sha256: spec.world_sha256, scenarios: [], scenario_info: summary.scenario_info, sweep_points: [{}], n_runs: made.n_runs },
+        summary, records: from('runs.jsonl').trim().split('\n').map((line) => { const { series: _, ...r } = JSON.parse(line); return r; }),
+      }) + '\n');
+      copyFileSync(join(answersFrom, id, 'results.csv'), join(answersTo, id, 'results.csv'));
+    }
+  }
 
   // R2.6: the leaderboard (leaderboard/index.json, ranked by tools/r2/leaderboard.py index) and
   // each submission's file, which the Studio opens (shown, never run without consent)

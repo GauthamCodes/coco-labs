@@ -51,18 +51,22 @@ export const KEY_METRICS: Record<Family, string[]> = {
 };
 
 export const FAMILY_LABEL: Record<Family, string> = {
-  planning: 'Global planning', control: 'Local control', localisation: 'Localisation', fulltask: 'Full task (Fetch)',
-  multirobot: 'Multi-robot (fleet)',
+  planning: 'finding a route (planning)', control: 'following a route (control)', localisation: 'knowing where COCO is (localisation)',
+  fulltask: 'the whole job (fetch and deliver)', multirobot: 'several robots at once (fleet)',
 };
 
 /** What a run's success means, per family (shown beside every success rate). */
 export const SUCCESS_MEANS: Record<Family, string> = {
-  planning: 'a path was found',
-  control: 'FollowPath succeeded (within 0.25 m and 0.25 rad)',
-  localisation: 'reached the goal with the estimate within 0.5 m and 0.3 rad',
-  fulltask: 'every order delivered before the timer',
-  multirobot: 'every robot reached its goal (no deadlock, no stall)',
+  planning: 'it finds a path',
+  control: 'COCO arrives within 0.25 m and 0.25 rad of the goal',
+  localisation: 'COCO arrives and knows where it is to within 0.5 m and 0.3 rad',
+  fulltask: 'every order is delivered before the time is up',
+  multirobot: 'every robot reaches its goal, with no deadlock and nobody stuck',
 };
+
+/** A measure's name for a reader, and its unit when it has one ("count" and "ratio" are not units). */
+export const measure = (m: MetricDef) => (m.id === 'expansions' ? 'Places checked (expansions)' : m.label);
+export const unitOf = (m: MetricDef) => (['', '-', 'count', 'ratio', 'cost'].includes(m.unit) ? '' : ` (${m.unit})`);
 
 export const label = (name: string) => META.labels[name] ?? name;
 export const worldOf = (id: string | undefined) => META.worlds.find((w) => w.id === id);
@@ -143,5 +147,5 @@ export function heavy(spec: ExperimentSpec, phone: boolean): { runs: number; war
   const weight = { planning: 1, control: 20, localisation: 60, fulltask: 40, multirobot: 120 }[spec.family];
   const budget = phone ? 120 : 2400;
   const warn = runs * weight > budget;
-  return { runs, warn, reason: warn ? `${runs} runs of ${FAMILY_LABEL[spec.family].toLowerCase()} may take a long time${phone ? ' on a phone' : ''}; try fewer scenarios first.` : '' };
+  return { runs, warn, reason: warn ? `This many can take a long time${phone ? ' on a phone' : ''}. Try fewer routes first.` : '' };
 }

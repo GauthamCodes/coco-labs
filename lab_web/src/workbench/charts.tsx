@@ -1,23 +1,35 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * R1: the Workbench's charts, plain SVG. Every number drawn comes from the
- * experiment's summary (coco_lab.exp_stats); nothing is computed here but scales.
- * Identity is never colour alone: each algorithm has a fixed colour slot AND a
- * shape, a legend, and every chart has a table beside it (Results.tsx). Colours are
- * the validated categorical palette (dataviz reference; dark and light steps).
+ * R1: the experiments' charts, plain SVG. Every number drawn comes from the experiment's summary (coco_lab.exp_stats);
+ * nothing is worked out here but the scales. Each method has its own colour AND its own shape, a legend, and a table
+ * beside every chart (Results.tsx). V9: a chart is drawn at the width it has, so its text is never scaled; the colours
+ * are the ones the answers use, first method blue, second the page's grey (tools.css, checked with the dataviz validator).
  */
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-export const SHAPES = ['circle', 'square', 'triangle', 'diamond', 'cross', 'ring', 'down', 'bar'] as const;
+export const SHAPES = ['circle', 'ring', 'square', 'triangle', 'diamond', 'cross', 'down', 'bar'] as const;
 export type Shape = typeof SHAPES[number];
 export interface Series { id: string; label: string; slot: number }
 
-export const seriesColour = (slot: number) => `var(--wb-s${(slot % 8) + 1})`;
+export const seriesColour = (slot: number) => `var(--s${(slot % 8) + 1})`;
 export const seriesShape = (slot: number): Shape => SHAPES[slot % SHAPES.length];
 
+/** The width a drawing has, so that its text is never scaled. */
+export function useWidth<T extends HTMLElement>(first: number) {
+  const box = useRef<T>(null), [width, setWidth] = useState(first);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    const see = () => { if (el.clientWidth) setWidth(el.clientWidth); };
+    see();
+    const ro = new ResizeObserver(see); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [box, width] as const;
+}
+
 export function Mark({ shape, x, y, r = 5, fill, title, onClick }: { shape: Shape; x: number; y: number; r?: number; fill: string; title?: string; onClick?: () => void }) {
-  const common = { fill, stroke: 'var(--wb-surface)', strokeWidth: 1.5, onClick, style: onClick ? { cursor: 'pointer' } : undefined, tabIndex: onClick ? 0 : undefined,
+  const common = { fill, stroke: 'var(--page)', strokeWidth: 1, onClick, style: onClick ? { cursor: 'pointer' } : undefined, tabIndex: onClick ? 0 : undefined,
     onKeyDown: onClick ? (e: { key: string }) => { if (e.key === 'Enter') onClick(); } : undefined };
   const t = title ? <title>{title}</title> : null;
   switch (shape) {
@@ -26,16 +38,16 @@ export function Mark({ shape, x, y, r = 5, fill, title, onClick }: { shape: Shap
     case 'down': return <polygon points={`${x},${y + r * 1.2} ${x + r * 1.1},${y - r * 0.8} ${x - r * 1.1},${y - r * 0.8}`} {...common}>{t}</polygon>;
     case 'diamond': return <polygon points={`${x},${y - r * 1.3} ${x + r * 1.1},${y} ${x},${y + r * 1.3} ${x - r * 1.1},${y}`} {...common}>{t}</polygon>;
     case 'cross': return <path d={`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`} stroke={fill} strokeWidth={2.5} fill="none" onClick={onClick}>{t}</path>;
-    case 'ring': return <circle cx={x} cy={y} r={r} fill="none" stroke={fill} strokeWidth={2.5} onClick={onClick}>{t}</circle>;
+    case 'ring': return <circle cx={x} cy={y} r={r - .5} fill="var(--page)" stroke={fill} strokeWidth={2} onClick={onClick}>{t}</circle>;
     case 'bar': return <rect x={x - r} y={y - r / 2.5} width={2 * r} height={(2 * r) / 2.5} {...common}>{t}</rect>;
     default: return <circle cx={x} cy={y} r={r} {...common}>{t}</circle>;
   }
 }
+/** A method's own mark, beside its name. */
+export const Key = ({ s }: { s: Series }) => <svg className="tl-key" width="14" height="14" aria-hidden="true"><Mark shape={seriesShape(s.slot)} x={7} y={7} r={5.5} fill={seriesColour(s.slot)} /></svg>;
 
 export function Legend({ series }: { series: Series[] }) {
-  return <ul className="wb-legend" aria-label="Algorithms">
-    {series.map((s) => <li key={s.id}><svg width="16" height="16" aria-hidden="true"><Mark shape={seriesShape(s.slot)} x={8} y={8} r={5} fill={seriesColour(s.slot)} /></svg>{s.label}</li>)}
-  </ul>;
+  return <ul className="tl-legend" aria-label="Methods">{series.map((s) => <li key={s.id}><Key s={s} />{s.label}</li>)}</ul>;
 }
 
 /** Round, readable ticks covering [lo, hi]. */
@@ -50,140 +62,141 @@ export function ticks(lo: number, hi: number, n = 5): number[] {
   return out;
 }
 
+/** Round ticks that reach past both ends, so that no mark stands outside the scale. */
+export function cover(lo: number, hi: number, n = 5): number[] {
+  const t = ticks(lo, hi, n), step = t.length > 1 ? t[1] - t[0] : 1, r = (v: number) => +v.toPrecision(12);
+  return [...(t[0] > lo ? [r(t[0] - step)] : []), ...t, ...(t[t.length - 1] < hi ? [r(t[t.length - 1] + step)] : [])];
+}
+
 export const fmt = (v: number | null | undefined, digits = 3): string => {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
-  // V3 (audit A-P1-6): no thousands separators: '43,186' inside a '[q1, q3]' read as two numbers
-  if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+  // V3 (audit A-P1-6) dropped the thousands commas, because '43,186' inside a '[q1, q3]' read as two numbers; a range now
+  // says "2,482 to 14,740", so they are back, as on the answer pages
+  if (Number.isInteger(v) && Math.abs(v) < 1e15) return v.toLocaleString('en-US');
   const a = Math.abs(v);
-  return a !== 0 && (a < 1e-3 || a >= 1e6) ? v.toExponential(2) : (+v.toPrecision(digits + 1)).toString();
+  if (a >= 1000 && a < 1e6) return Math.round(v).toLocaleString('en-US');
+  return a !== 0 && (a < 1e-3 || a >= 1e6) ? v.toExponential(2) : (+v.toPrecision(digits + 1)).toLocaleString('en-US', { maximumFractionDigits: 12 });
 };
+/** A median with its middle half, one way everywhere: `68520 (43186 to 85830)`. */
+export const iqr = (median: number | null | undefined, q1: number | null | undefined, q3: number | null | undefined): string =>
+  `${fmt(median)} (${fmt(q1)} to ${fmt(q3)})`;
 
-function Frame({ width, height, title, children }: { width: number; height: number; title: string; children: ReactNode }) {
-  return <svg className="wb-chart" viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={title} style={{ maxWidth: width }}>{children}</svg>;
+function Frame({ first = 560, height, title, children }: { first?: number; height: number; title: string; children: (width: number) => ReactNode }) {
+  const [box, W] = useWidth<HTMLDivElement>(first);
+  return <div ref={box} className="tl-chart"><svg width={W} height={height} viewBox={`0 0 ${W} ${height}`} role="img" aria-label={title}>{children(W)}</svg></div>;
+}
+
+const ROW = 54;
+/** One method on each row: its name and what it did on one line, its mark on the scale under it. */
+function Rows({ rows, title, scale, at }: { rows: { series: Series; says: string; draw: (x: (v: number) => number, y: number) => ReactNode }[]; title: string; scale: number[]; at: (v: number) => string }) {
+  const H = rows.length * ROW + 26, lo = scale[0], hi = scale[scale.length - 1];
+  return <Frame height={H} title={title}>{(W) => {
+    const x = (v: number) => 1 + ((v - lo) / (hi - lo)) * (W - 2), every = Math.max(1, Math.ceil(scale.length / Math.max(2, Math.floor(W / 76))));
+    const words = scale.filter((_, i) => i % every === 0);
+    return <>
+      {scale.map((t) => <line key={t} className="tl-grid" x1={x(t)} x2={x(t)} y1={24} y2={H - 22} />)}
+      {words.map((t) => <text key={t} x={x(t)} y={H - 5} textAnchor={x(t) < 20 ? 'start' : x(t) > W - 20 ? 'end' : 'middle'}>{at(t)}</text>)}
+      {rows.map((r, i) => <g key={r.series.id}>
+        <rect className="tl-behind" x={0} y={i * ROW} width={W} height={23} />
+        <text className="tl-name" x={20} y={i * ROW + 16}>{r.series.label}</text>
+        <Mark shape={seriesShape(r.series.slot)} x={7} y={i * ROW + 11} r={5.5} fill={seriesColour(r.series.slot)} />
+        <text x={W} y={i * ROW + 16} textAnchor="end">{r.says}</text>
+        {r.draw(x, i * ROW + 36)}
+      </g>)}
+    </>;
+  }}</Frame>;
 }
 
 export interface BoxStats { n: number; median: number | null; q1: number | null; q3: number | null; min: number | null; max: number | null }
 
-/** One horizontal box per algorithm: quartile box, median line, whiskers to min and max, N beside it. */
+/** Each method's runs: a line from the lowest to the highest, a bar for the middle half, and the median. */
 export function BoxPlot({ rows, unit, title }: { rows: { series: Series; stats: BoxStats }[]; unit: string; title: string }) {
-  const W = 560, rowH = 34, left = 150, right = 70, top = 8, H = top + rows.length * rowH + 30;
   const vals = rows.flatMap((r) => [r.stats.min, r.stats.max]).filter((v): v is number => v !== null);
-  if (!vals.length) return <p className="wb-muted">No defined values to plot.</p>;
+  if (!vals.length) return <p className="rs-note">No run has a value for this.</p>;
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (lo === hi) { lo -= 1; hi += 1; }
-  const tk = ticks(lo, hi); lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk[tk.length - 1]);
-  const x = (v: number) => left + ((v - lo) / (hi - lo)) * (W - left - right);
-  return <Frame width={W} height={H} title={title}>
-    {tk.map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={top} y2={H - 24} className="wb-grid" /><text x={x(t)} y={H - 8} className="wb-tick" textAnchor="middle">{fmt(t)}</text></g>)}
-    {rows.map((r, i) => {
-      const y = top + i * rowH + rowH / 2, s = r.stats, c = seriesColour(r.series.slot);
-      return <g key={r.series.id}>
-        <text x={left - 8} y={y + 4} textAnchor="end" className="wb-label">{r.series.label}</text>
-        {s.median !== null && s.q1 !== null && s.q3 !== null && s.min !== null && s.max !== null ? <>
-          <line x1={x(s.min)} x2={x(s.max)} y1={y} y2={y} stroke={c} strokeWidth={2} />
-          <rect x={x(s.q1)} y={y - 10} width={Math.max(2, x(s.q3) - x(s.q1))} height={20} rx={4} fill={c} fillOpacity={0.35} stroke={c} strokeWidth={2}>
-            <title>{`${r.series.label}: median ${fmt(s.median)} ${unit}, IQR ${fmt(s.q1)}–${fmt(s.q3)}, range ${fmt(s.min)}–${fmt(s.max)}, N=${s.n}`}</title>
-          </rect>
-          <line x1={x(s.median)} x2={x(s.median)} y1={y - 12} y2={y + 12} stroke="var(--fg)" strokeWidth={2.5} />
-        </> : <text x={left + 4} y={y + 4} className="wb-muted">no defined values</text>}
-        <text x={W - right + 8} y={y + 4} className="wb-tick">N={s.n}</text>
-      </g>;
-    })}
-  </Frame>;
+  return <Rows title={title} scale={cover(lo, hi)} at={(t) => fmt(t)} rows={rows.map(({ series, stats: s }) => ({ series, says: s.median === null ? 'no value' : `${fmt(s.median)}${unit && unit !== '-' ? ` ${unit}` : ''}`,
+    draw: (x, y) => s.median !== null && s.q1 !== null && s.q3 !== null && s.min !== null && s.max !== null && <g>
+      <line x1={x(s.min)} x2={x(s.max)} y1={y} y2={y} stroke={seriesColour(series.slot)} strokeWidth={2} />
+      <rect x={x(s.q1)} y={y - 7} width={Math.max(3, x(s.q3) - x(s.q1))} height={14} fill={seriesColour(series.slot)}>
+        <title>{`${series.label}: median ${fmt(s.median)} ${unit}, middle half ${fmt(s.q1)} to ${fmt(s.q3)}, lowest ${fmt(s.min)}, highest ${fmt(s.max)}, ${s.n} runs`}</title></rect>
+      <rect className="tl-median" x={x(s.median) - 2.5} y={y - 10} width={5} height={20} /></g> }))} />;
 }
 
-/** Success rate per algorithm with its Wilson 95% interval. */
+/** How often each method succeeded, with its 95% interval. */
 export function SuccessBars({ rows, title }: { rows: { series: Series; k: number; n: number; low: number | null; high: number | null }[]; title: string }) {
-  const W = 560, rowH = 34, left = 150, right = 80, top = 8, H = top + rows.length * rowH + 30;
-  const x = (v: number) => left + v * (W - left - right);
-  return <Frame width={W} height={H} title={title}>
-    {[0, 0.25, 0.5, 0.75, 1].map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={top} y2={H - 24} className="wb-grid" /><text x={x(t)} y={H - 8} textAnchor="middle" className="wb-tick">{t * 100}%</text></g>)}
-    {rows.map((r, i) => {
-      const y = top + i * rowH + rowH / 2, c = seriesColour(r.series.slot), rate = r.n ? r.k / r.n : 0;
-      return <g key={r.series.id}>
-        <text x={left - 8} y={y + 4} textAnchor="end" className="wb-label">{r.series.label}</text>
-        <rect x={left} y={y - 9} width={Math.max(0, x(rate) - left)} height={18} rx={4} fill={c}>
-          <title>{`${r.series.label}: ${r.k}/${r.n} (${(rate * 100).toFixed(1)}%), Wilson 95% ${r.low === null ? '—' : (r.low * 100).toFixed(1)}–${r.high === null ? '—' : (r.high * 100).toFixed(1)}%`}</title>
-        </rect>
-        {r.low !== null && r.high !== null && <g stroke="var(--fg)" strokeWidth={2}><line x1={x(r.low)} x2={x(r.high)} y1={y} y2={y} /><line x1={x(r.low)} x2={x(r.low)} y1={y - 6} y2={y + 6} /><line x1={x(r.high)} x2={x(r.high)} y1={y - 6} y2={y + 6} /></g>}
-        <text x={W - right + 8} y={y + 4} className="wb-tick">{r.k}/{r.n}</text>
-      </g>;
-    })}
-  </Frame>;
+  return <Rows title={title} scale={[0, .25, .5, .75, 1]} at={(t) => `${t * 100}%`} rows={rows.map((r) => ({ series: r.series, says: `${r.k} of ${r.n}`,
+    draw: (x, y) => <g>
+      <rect x={x(0)} y={y - 7} width={Math.max(0, x(r.n ? r.k / r.n : 0) - x(0))} height={14} fill={seriesColour(r.series.slot)}>
+        <title>{`${r.series.label}: ${r.k} of ${r.n}${r.low === null || r.high === null ? '' : `, 95% interval ${(r.low * 100).toFixed(1)}% to ${(r.high * 100).toFixed(1)}%`}`}</title></rect>
+      {r.low !== null && r.high !== null && ['tl-halo', 'tl-interval'].map((c) => <path key={c} className={c} d={`M${x(r.low!)} ${y}H${x(r.high!)}M${x(r.low!)} ${y - 5}v10M${x(r.high!)} ${y - 5}v10`} />)}
+    </g> }))} />;
 }
 
-/** Points per run; click one to open it in Compare. */
-export function Scatter({ points, xLabel, yLabel, series, title, onPick }: { points: { x: number; y: number; slot: number; tip: string; run: number }[]; xLabel: string; yLabel: string; series: Series[]; title: string; onPick?: (run: number) => void }) {
-  const W = 560, H = 340, left = 64, right = 16, top = 12, bottom = 44;
-  if (!points.length) return <p className="wb-muted">No runs with both values defined.</p>;
-  const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
-  const tx = ticks(Math.min(...xs), Math.max(...xs)), ty = ticks(Math.min(...ys), Math.max(...ys));
-  const [x0, x1, y0, y1] = [Math.min(tx[0], ...xs), Math.max(tx[tx.length - 1], ...xs), Math.min(ty[0], ...ys), Math.max(ty[ty.length - 1], ...ys)];
-  const sx = (v: number) => left + ((v - x0) / (x1 - x0 || 1)) * (W - left - right);
-  const sy = (v: number) => H - bottom - ((v - y0) / (y1 - y0 || 1)) * (H - top - bottom);
-  return <><Frame width={W} height={H} title={title}>
-    {tx.map((t) => <g key={'x' + t}><line x1={sx(t)} x2={sx(t)} y1={top} y2={H - bottom} className="wb-grid" /><text x={sx(t)} y={H - bottom + 16} textAnchor="middle" className="wb-tick">{fmt(t)}</text></g>)}
-    {ty.map((t) => <g key={'y' + t}><line x1={left} x2={W - right} y1={sy(t)} y2={sy(t)} className="wb-grid" /><text x={left - 6} y={sy(t) + 4} textAnchor="end" className="wb-tick">{fmt(t)}</text></g>)}
-    {points.map((p, i) => <Mark key={i} shape={seriesShape(p.slot)} x={sx(p.x)} y={sy(p.y)} r={4.5} fill={seriesColour(p.slot)} title={p.tip} onClick={onPick ? () => onPick(p.run) : undefined} />)}
-    <text x={(left + W - right) / 2} y={H - 6} textAnchor="middle" className="wb-label">{xLabel}</text>
-    <text x={14} y={(top + H - bottom) / 2} textAnchor="middle" className="wb-label" transform={`rotate(-90 14 ${(top + H - bottom) / 2})`}>{yLabel}</text>
-  </Frame><Legend series={series} /></>;
+/** Two scales, their lines and their names: the name of the upright one stands above it, level. */
+function Plane({ xs, ys, xLabel, yLabel, title, children }: { xs: number[]; ys: number[]; xLabel: string; yLabel: string; title: string; children: (sx: (v: number) => number, sy: (v: number) => number) => ReactNode }) {
+  const H = 330, top = 30, bottom = 50;
+  const tx = cover(Math.min(...xs), Math.max(...xs)), ty = cover(Math.min(...ys), Math.max(...ys));
+  const [x0, x1, y0, y1] = [tx[0], tx[tx.length - 1], ty[0], ty[ty.length - 1]];
+  const left = 12 + 7.6 * Math.max(...ty.map((t) => fmt(t).length)), right = 10;
+  return <Frame height={H} title={title}>{(W) => {
+    const sx = (v: number) => left + ((v - x0) / (x1 - x0 || 1)) * (W - left - right), sy = (v: number) => H - bottom - ((v - y0) / (y1 - y0 || 1)) * (H - top - bottom);
+    const every = Math.max(1, Math.ceil(tx.length / Math.max(2, Math.floor((W - left) / 70))));
+    return <>
+      <text className="tl-name" x={0} y={13}>{yLabel}</text>
+      {ty.map((t) => <g key={'y' + t}><line x1={left} x2={W - right} y1={sy(t)} y2={sy(t)} className="tl-grid" /><text x={left - 8} y={sy(t) + 5} textAnchor="end">{fmt(t)}</text></g>)}
+      {tx.map((t, i) => <g key={'x' + t}><line x1={sx(t)} x2={sx(t)} y1={H - bottom} y2={H - bottom + 5} className="tl-tick" />{i % every === 0 && <text x={sx(t)} y={H - bottom + 20} textAnchor="middle">{fmt(t)}</text>}</g>)}
+      <text className="tl-name" x={W - right} y={H - 6} textAnchor="end">{xLabel}</text>
+      {children(sx, sy)}
+    </>;
+  }}</Frame>;
 }
 
-/** A one-parameter sweep: median per point with its IQR band, one line per algorithm. */
-export function SweepLine({ lines, xLabel, yLabel, series, title }: { lines: { series: Series; pts: { x: number; median: number | null; q1: number | null; q3: number | null; n: number }[] }[]; xLabel: string; yLabel: string; series: Series[]; title: string }) {
-  const W = 560, H = 320, left = 64, right = 16, top = 12, bottom = 44;
+/** One point for each run; press one to open it in Compare. */
+export function Scatter({ points, xLabel, yLabel, title, onPick }: { points: { x: number; y: number; slot: number; tip: string; run: number }[]; xLabel: string; yLabel: string; title: string; onPick?: (run: number) => void }) {
+  if (!points.length) return <p className="rs-note">No run has both values.</p>;
+  return <Plane xs={points.map((p) => p.x)} ys={points.map((p) => p.y)} xLabel={xLabel} yLabel={yLabel} title={title}>{(sx, sy) =>
+    points.map((p, i) => <Mark key={i} shape={seriesShape(p.slot)} x={sx(p.x)} y={sy(p.y)} r={4.5} fill={seriesColour(p.slot)} title={p.tip} onClick={onPick ? () => onPick(p.run) : undefined} />)}</Plane>;
+}
+
+/** A setting varied: the median at each value with a band for the middle half, one line for each method. */
+export function SweepLine({ lines, xLabel, yLabel, title }: { lines: { series: Series; pts: { x: number; median: number | null; q1: number | null; q3: number | null; n: number }[] }[]; xLabel: string; yLabel: string; title: string }) {
   const all = lines.flatMap((l) => l.pts.flatMap((p) => [p.q1, p.q3, p.median])).filter((v): v is number => v !== null);
-  const xsAll = lines.flatMap((l) => l.pts.map((p) => p.x));
-  if (!all.length || !xsAll.length) return <p className="wb-muted">No defined values to plot.</p>;
-  const tx = ticks(Math.min(...xsAll), Math.max(...xsAll)), ty = ticks(Math.min(...all), Math.max(...all));
-  const [x0, x1, y0, y1] = [Math.min(tx[0], ...xsAll), Math.max(tx[tx.length - 1], ...xsAll), Math.min(ty[0], ...all), Math.max(ty[ty.length - 1], ...all)];
-  const sx = (v: number) => left + ((v - x0) / (x1 - x0 || 1)) * (W - left - right);
-  const sy = (v: number) => H - bottom - ((v - y0) / (y1 - y0 || 1)) * (H - top - bottom);
-  return <><Frame width={W} height={H} title={title}>
-    {tx.map((t) => <g key={'x' + t}><line x1={sx(t)} x2={sx(t)} y1={top} y2={H - bottom} className="wb-grid" /><text x={sx(t)} y={H - bottom + 16} textAnchor="middle" className="wb-tick">{fmt(t)}</text></g>)}
-    {ty.map((t) => <g key={'y' + t}><line x1={left} x2={W - right} y1={sy(t)} y2={sy(t)} className="wb-grid" /><text x={left - 6} y={sy(t) + 4} textAnchor="end" className="wb-tick">{fmt(t)}</text></g>)}
-    {lines.map((l) => {
-      const pts = l.pts.filter((p) => p.median !== null && p.q1 !== null && p.q3 !== null);
-      const c = seriesColour(l.series.slot);
-      const band = pts.map((p) => `${sx(p.x)},${sy(p.q3!)}`).concat([...pts].reverse().map((p) => `${sx(p.x)},${sy(p.q1!)}`)).join(' ');
-      return <g key={l.series.id}>
-        {pts.length > 1 && <polygon points={band} fill={c} fillOpacity={0.18} />}
-        <polyline points={pts.map((p) => `${sx(p.x)},${sy(p.median!)}`).join(' ')} fill="none" stroke={c} strokeWidth={2} />
-        {pts.map((p) => <Mark key={p.x} shape={seriesShape(l.series.slot)} x={sx(p.x)} y={sy(p.median!)} r={4.5} fill={c} title={`${l.series.label} at ${fmt(p.x)}: median ${fmt(p.median)}, IQR ${fmt(p.q1)}–${fmt(p.q3)}, N=${p.n}`} />)}
-      </g>;
-    })}
-    <text x={(left + W - right) / 2} y={H - 6} textAnchor="middle" className="wb-label">{xLabel}</text>
-    <text x={14} y={(top + H - bottom) / 2} textAnchor="middle" className="wb-label" transform={`rotate(-90 14 ${(top + H - bottom) / 2})`}>{yLabel}</text>
-  </Frame><Legend series={series} /></>;
+  const xs = lines.flatMap((l) => l.pts.map((p) => p.x));
+  if (!all.length || !xs.length) return <p className="rs-note">No run has a value for this.</p>;
+  return <Plane xs={xs} ys={all} xLabel={xLabel} yLabel={yLabel} title={title}>{(sx, sy) => lines.map((l) => {
+    const pts = l.pts.filter((p) => p.median !== null && p.q1 !== null && p.q3 !== null), c = seriesColour(l.series.slot);
+    const band = pts.map((p) => `${sx(p.x)},${sy(p.q3!)}`).concat([...pts].reverse().map((p) => `${sx(p.x)},${sy(p.q1!)}`)).join(' ');
+    return <g key={l.series.id}>
+      {pts.length > 1 && <polygon points={band} fill={c} fillOpacity={0.16} />}
+      <polyline points={pts.map((p) => `${sx(p.x)},${sy(p.median!)}`).join(' ')} fill="none" stroke={c} strokeWidth={2} />
+      {pts.map((p) => <Mark key={p.x} shape={seriesShape(l.series.slot)} x={sx(p.x)} y={sy(p.median!)} r={4.5} fill={c} title={`${l.series.label} at ${fmt(p.x)}: median ${fmt(p.median)}, middle half ${fmt(p.q1)} to ${fmt(p.q3)}, ${p.n} runs`} />)}
+    </g>;
+  })}</Plane>;
 }
 
-/** A two-parameter sweep for one algorithm: a single-hue ramp, the value written in each cell. */
+/** Two settings varied, one method: one hue from pale to deep, the value written in each square. */
 export function Heatmap({ xs, ys, cell, xLabel, yLabel, title, better }: { xs: (number | string)[]; ys: (number | string)[]; cell: (xi: number, yi: number) => { v: number | null; n: number }; xLabel: string; yLabel: string; title: string; better: 'lower' | 'higher' }) {
-  const cw = 64, ch = 34, left = 90, top = 10, W = left + xs.length * cw + 10, H = top + ys.length * ch + 44;
+  const ch = 40, left = 60, top = 24, H = top + ys.length * ch + 46;
   const vals: number[] = [];
   xs.forEach((_, i) => ys.forEach((__, j) => { const c = cell(i, j); if (c.v !== null) vals.push(c.v); }));
   const lo = Math.min(...vals), hi = Math.max(...vals);
   const t = (v: number) => (hi === lo ? 0.5 : (v - lo) / (hi - lo));
-  return <Frame width={W} height={H} title={title}>
-    {ys.map((y, j) => <text key={'y' + j} x={left - 8} y={top + j * ch + ch / 2 + 4} textAnchor="end" className="wb-tick">{String(y)}</text>)}
-    {xs.map((x, i) => <text key={'x' + i} x={left + i * cw + cw / 2} y={top + ys.length * ch + 16} textAnchor="middle" className="wb-tick">{String(x)}</text>)}
-    {xs.map((x, i) => ys.map((y, j) => {
-      const c = cell(i, j); const k = c.v === null ? 0 : t(c.v);
-      return <g key={`${i}-${j}`}>
-        <rect x={left + i * cw + 1} y={top + j * ch + 1} width={cw - 2} height={ch - 2} rx={3}
-          fill={c.v === null ? 'url(#wb-hatch)' : `color-mix(in oklab, var(--wb-seq-hi) ${Math.round(15 + 85 * k)}%, var(--wb-seq-lo))`}>
-          <title>{`${xLabel} ${x}, ${yLabel} ${y}: ${c.v === null ? 'no defined value' : fmt(c.v)} (N=${c.n})`}</title>
-        </rect>
-        <text x={left + i * cw + cw / 2} y={top + j * ch + ch / 2 + 4} textAnchor="middle" className={k > 0.55 ? 'wb-cell-dark' : 'wb-cell'}>{c.v === null ? '—' : fmt(c.v, 2)}</text>
-      </g>;
-    }))}
-    <defs><pattern id="wb-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line)" strokeWidth="2" /></pattern></defs>
-    <text x={left + (xs.length * cw) / 2} y={H - 6} textAnchor="middle" className="wb-label">{xLabel} · darker = higher ({better} is better)</text>
-    <text x={12} y={top + (ys.length * ch) / 2} textAnchor="middle" className="wb-label" transform={`rotate(-90 12 ${top + (ys.length * ch) / 2})`}>{yLabel}</text>
-  </Frame>;
+  return <Frame height={H} title={title}>{(W) => {
+    const cw = Math.min(96, (W - left) / xs.length);
+    return <>
+      <text className="tl-name" x={0} y={13}>{yLabel}</text>
+      {ys.map((y, j) => <text key={'y' + j} x={left - 8} y={top + j * ch + ch / 2 + 5} textAnchor="end">{String(y)}</text>)}
+      {xs.map((x, i) => <text key={'x' + i} x={left + i * cw + cw / 2} y={top + ys.length * ch + 18} textAnchor="middle">{String(x)}</text>)}
+      {xs.map((x, i) => ys.map((y, j) => {
+        const c = cell(i, j), k = c.v === null ? 0 : t(c.v);
+        return <g key={`${i}-${j}`}>
+          <rect x={left + i * cw + 1} y={top + j * ch + 1} width={cw - 2} height={ch - 2} fill={c.v === null ? 'var(--rule)' : `color-mix(in oklab, #1D5FB0 ${Math.round(100 * k)}%, #D3E3F7)`}>
+            <title>{`${xLabel} ${x}, ${yLabel} ${y}: ${c.v === null ? 'no value' : fmt(c.v)} (${c.n} runs)`}</title></rect>
+          <text x={left + i * cw + cw / 2} y={top + j * ch + ch / 2 + 5} textAnchor="middle" className={k > 0.55 ? 'tl-on-deep' : 'tl-on-pale'}>{c.v === null ? '—' : fmt(c.v, 2)}</text>
+        </g>;
+      }))}
+      <text className="tl-name" x={left} y={H - 6}>{xLabel} (deeper is more; {better === 'lower' ? 'less' : 'more'} is better)</text>
+    </>;
+  }}</Frame>;
 }
-
-/** A median with its interquartile range, one way everywhere: `68520 [43186–85830]`. */
-export const iqr = (median: number | null | undefined, q1: number | null | undefined, q3: number | null | undefined): string =>
-  `${fmt(median)} [${fmt(q1)}–${fmt(q3)}]`;

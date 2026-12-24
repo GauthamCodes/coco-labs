@@ -1,12 +1,14 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9.1: which screens use the new design (Home, choosing a world, driving, one lesson). Every other page keeps its
- * current look until V9.2 and V9.3, when this file goes away.
+ * V9: which screens use the new design. Home, choosing a world, driving and one lesson came first (V9.1); then
+ * Research with its tools, URDF Studio and Run real ROS 2. Every other page keeps its current look until V9.3, when
+ * this file goes away.
  */
 import type { AppId } from '../landing';
+import type { Evidence } from '../ui/ModeNav';
 
-export type V9Screen = 'home' | 'worlds' | 'drive' | 'lesson';
+export type V9Screen = 'home' | 'worlds' | 'drive' | 'lesson' | 'research' | 'build' | 'ros2';
 export const V9_LESSON = 'astar-vs-dijkstra';
 
 export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
@@ -17,7 +19,13 @@ export function v9Screen(app: AppId, q: URLSearchParams): V9Screen | null {
     return game === null ? 'worlds' : game === 'free' ? 'drive' : null;
   }
   if (app === 'learnhome' && q.get('lesson') === V9_LESSON) return 'lesson';
+  if (app === 'workbench') return 'research';
   return null;
+}
+
+/** What the label in the header says about a page: what it runs, and, where two kinds are compared, both. */
+export function evidenceOf(screen: V9Screen, q: URLSearchParams): Evidence | readonly Evidence[] {
+  return screen === 'research' && ['gap', 'datasets'].includes(q.get('tab') ?? '') ? ['MODEL', 'STACK'] : 'MODEL';
 }
 
 /** Turn the design on or off for the page about to be drawn. */

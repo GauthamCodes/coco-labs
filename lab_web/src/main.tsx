@@ -8,7 +8,7 @@ import { warmModel } from './arena/worker_pool';
 import { startLessonPreview } from './course/early';
 import { AccessibleEntry } from './shell/AccessibleEntry';
 import { AppFooter } from './shell/AppFooter';
-import { setDesign, v9Screen, type V9Screen } from './design/scope';
+import { evidenceOf, setDesign, v9Screen, type V9Screen } from './design/scope';
 import { SiteHeader } from './design/SiteHeader';
 import { SiteFooter } from './design/SiteFooter';
 import { GlobalHelp } from './shell/help';
@@ -29,12 +29,12 @@ const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page
 // V9.1: the header is drawn here, outside the page, so it cannot move between pages (src/design/)
-const PLACE = { home: null, worlds: 'drive', drive: 'drive', lesson: 'learn' } as const;
+const PLACE = { home: null, worlds: 'drive', drive: 'drive', lesson: 'learn', research: 'research', build: 'build', ros2: 'ros2' } as const;
 const render = (node: ReactNode, footer = true, v9: V9Screen | null = null) => {
   setDesign(v9 !== null);
   root.render(<StrictMode>
     <AccessibleEntry />
-    {v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence="MODEL" />}
+    {v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence={evidenceOf(v9, new URLSearchParams(window.location.search))} research={v9 === 'research'} />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}>{node}{footer && (v9 ? <SiteFooter /> : <AppFooter />)}</StageBoundary></Fragment>
     <GlobalSettings /><GlobalHelp />{v9 !== 'drive' && <UpdateNotice />}
   </StrictMode>);

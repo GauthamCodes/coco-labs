@@ -18,7 +18,8 @@ export const EVIDENCE: Record<Evidence, { name: string; says: string }> = {
   REMOTE: { name: 'Live ROS 2', says: 'COCO’s own ROS 2 software is running in the Gazebo simulator on a server, and this page shows it over the internet. No physical COCO exists.' },
 };
 
-export function EvidenceLabel({ evidence, research = false, children }: { evidence: Evidence; research?: boolean; children?: ReactNode }) {
+/** `evidence` is one kind, or two on a page that sets them side by side (the browser model against ROS 2). */
+export function EvidenceLabel({ evidence, research = false, children }: { evidence: Evidence | readonly Evidence[]; research?: boolean; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -31,9 +32,9 @@ export function EvidenceLabel({ evidence, research = false, children }: { eviden
     window.addEventListener('keydown', esc, true);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('focusin', away); window.removeEventListener('keydown', esc, true); };
   }, [open]);
-  const { name, says } = EVIDENCE[evidence];
+  const kinds = typeof evidence === 'string' ? [evidence] : evidence;
   return <div className="cl-label" ref={box}>
-    <button ref={button} type="button" data-testid="evidence-badge" data-evidence={evidence} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}><span>{research ? evidence : name}</span></button>
-    <div className="cl-says" id={id} hidden={!open} data-testid="evidence-says"><p>{says}</p>{children}</div>
+    <button ref={button} type="button" data-testid="evidence-badge" data-evidence={kinds.join('+')} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}><span>{kinds.map((k, i) => (research ? k : i ? EVIDENCE[k].name.toLowerCase().replace('ros', 'ROS') : EVIDENCE[k].name)).join(' and ')}</span></button>
+    <div className="cl-says" id={id} hidden={!open} data-testid="evidence-says">{kinds.map((k) => <p key={k}>{EVIDENCE[k].says}</p>)}{children}</div>
   </div>;
 }
