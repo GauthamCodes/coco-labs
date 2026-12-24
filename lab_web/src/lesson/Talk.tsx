@@ -110,7 +110,7 @@ function Watch() {
         <div role="status">
           <h3>{now.name}</h3>
           <p>{now.says} <a href={lessonHref(now.chapter)}>Chapter&nbsp;{numberOf(now.chapter)}</a></p>
-          <pre className="talk-message"><b>{now.topic}</b>{'\n'}<span>{now.type}</span>{'\n'}{now.message}</pre>
+          <pre className="talk-message" tabIndex={0} role="region" aria-label="The message"><b>{now.topic}</b>{'\n'}<span>{now.type}</span>{'\n'}{now.message}</pre>
         </div>
         <button type="button" className={next ? 'cl-btn' : 'cl-btn cl-btn--line'} data-testid="station-next" onClick={() => go(next ? i + 1 : 0)}>{next ? `On to: ${next.name}` : 'Start again'}</button>
       </div>
@@ -139,7 +139,7 @@ function Frames() {
         s.dot(ahead, 6, s.colours.path);
         s.robot(at, { least: 26 });
       }} />
-      <figcaption>The same scan as above. The orange dot is one metre ahead of COCO.</figcaption>
+      <figcaption>The same recorded scan. The orange dot is one metre ahead of COCO.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Pick name="Who is counting" value={frame} onPick={setFrame} testid="frame" of={(Object.keys(FRAMES) as Frame[]).map((id) => ({ id, name: FRAMES[id].name }))} />

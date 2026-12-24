@@ -21,6 +21,7 @@ import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { answerLesson } from './answer_lesson.mjs';
+import { CHAPTERS } from '../../src/lesson/chapters.ts';   // plain types only: Node reads it as it is
 
 const press = (id) => (p) => p.getByTestId(id).click();
 const go = (p, css) => p.locator(css).evaluate((e) => e.scrollIntoView({ block: 'start' }));
@@ -65,9 +66,18 @@ export const PAGES = {
     answered: (p) => p.getByRole('radio', { name: /^Dijkstra/ }).click(),
     watched: async (p) => { await answerLesson(p, /^Neither/); await p.locator('#watch').evaluate((e) => e.scrollIntoView()); },
     tried: async (p) => { await p.getByTestId('slider-heuristic_weight').fill('3'); await p.getByTestId('check').click(); await p.getByTestId('check-result').waitFor({ timeout: 90000 }); } } },
-  concepts: { q: '?view=concepts' },
-  concept: { q: '?view=concepts&topic=planning', wait: 3000 },
-  algorithms: { q: '?view=algorithms' },
+  // every chapter, with a picture of each of its parts
+  ...Object.fromEntries(CHAPTERS.map((c) => [c.id, { q: `?view=learn&lesson=${c.id}`, ready: '[data-testid=option-0]', wait: 600, then: Object.fromEntries(c.parts.slice(1).map(({ id }) => [id, async (p) => {
+    if (!await p.locator('#' + id).count()) await p.locator('#question .lesson-foot a').last().click();
+    await go(p, '#' + id);
+    await p.waitForFunction((part) => ![...document.getElementById(part).querySelectorAll('[data-model]')].some((e) => !e.hasAttribute('data-ready')), id, { timeout: 60000 });
+    await p.waitForTimeout(400); }])) }])),
+  write: { q: '?view=learn&lesson=write-the-heuristic', ready: '.cm-content', wait: 1200, then: {
+    tested: async (p) => { await p.getByTestId('check').click(); await p.getByTestId('check-result').getByTestId('verdict').waitFor({ timeout: 120000 }); } } },
+  writecases: { q: '?view=learn&lesson=goal-tolerance', ready: '.cm-content', wait: 1200 },
+  glossary: { q: '?view=learn&page=glossary', ready: '[data-testid=glossary] dt' },
+  progress: { q: '?view=learn&page=progress', ready: '[data-testid=make-completion]' },
+  teacher: { q: '?view=learn&page=teacher', ready: '[data-testid=check-class]' },
   build: { q: '?view=urdf', ready: '[data-testid=urdf-studio]', steps: (p) => p.waitForFunction(() => window.__cocoUrdf?.shownLinks === 16, null, { timeout: 60000 }), wait: 1500, then: {
     label: press('evidence-badge'),
     wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'Give it bigger wheels' }).click(); await p.waitForTimeout(500); },
@@ -88,7 +98,7 @@ export const PAGES = {
     ran: async (p) => { await p.getByTestId('studio-run').click(); await p.locator('[data-testid=studio-status-0]:not([data-status=running])').waitFor({ timeout: 240000 });
     await p.waitForFunction(() => document.querySelector('.st-view .race-bar button').textContent === 'Play again', null, { timeout: 30000 }); } } },   // it plays by itself, to the end
   editor: { q: '?view=workbench&tab=editor', ready: '[data-testid=r5-check][data-ok]', wait: 1500 },
-  fleet: { q: '?view=workbench&tab=fleet', ready: '[data-testid=fleet-run]:not([disabled])', wait: 1500, then: {
+  fleettool: { q: '?view=workbench&tab=fleet', ready: '[data-testid=fleet-run]:not([disabled])', wait: 1500, then: {
     ran: async (p) => { await p.getByTestId('fleet-run').click(); await p.waitForFunction(() => { const s = [...document.querySelectorAll('[data-testid=fleet-status]')]; return s.length > 1 && s.every((c) => c.dataset.chain); }, null, { timeout: 240000 });
     await p.waitForFunction(() => document.querySelector('.race-bar button')?.textContent === 'Play again', null, { timeout: 60000 }); } } },
   leaderboard: { q: '?view=workbench&tab=leaderboard', ready: '[data-testid=leaderboard] table', then: {
@@ -244,7 +254,8 @@ export function measure() {
     main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
     // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
     // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough
-    views: /nothing is simulated/.test(document.querySelector('.cl-says')?.textContent) ? 0 : [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure, section') ?? e.parentElement, e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
+    // and one that says one thing speaks for its whole page
+    views: /nothing is simulated/.test(document.querySelector('.cl-says')?.textContent) || (document.documentElement.dataset.design === 'v9' && /^(Browser model|Recorded ROS 2)$/.test(document.querySelector('[data-testid=evidence-badge]')?.innerText ?? '')) ? 0 : [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure') ?? e.parentElement, e.closest('section'), e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,

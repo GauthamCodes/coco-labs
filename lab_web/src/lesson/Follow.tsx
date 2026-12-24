@@ -96,7 +96,7 @@ function Moves() {
         for (const m of data.free) s.line(m, [[1, faint(DARK.known, 0.5)]]);
         s.line(data.chosen, [[7, css(DARK.free)], [3.5, s.colours.ink]]);
       }} />}
-      <figcaption>Blue: moves that are free. Grey: moves that would touch something. White: the one that COCO takes. Orange: its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Blue: moves that are free. Grey: moves that would touch something. White: the one that COCO takes. Orange: its path.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Pick name="What stands on the path" value={crate} onPick={setCrate} testid="crate" of={[{ id: 'free', name: 'Nothing in the way' }, { id: 'crate', name: 'A crate on the path' }]} />
@@ -162,7 +162,7 @@ function Line() {
         s.line([[0, 1], [6 * X, 1]], [[2, DARK.path]]); s.word('the line', [6 * X, 1], 'right', { colour: DARK.ink, by: [0, 14] });
         if (data) s.line(data.line.map(([t, x]) => [t * X, x] as const), [[3, s.colours.ink]]);
       }} />}
-      <figcaption>Where the weight is, second by second. It starts at the bottom, one metre from the line.</figcaption>
+      <figcaption>The weight, second by second, in a small model of its own. It starts at the bottom, one metre from the line.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Dial name="Push towards the line (P)" value={set.kp} min={0.2} max={8} step={0.1} shown={set.kp.toFixed(1)} onChange={(kp) => setSet({ ...set, kp })} testid="kp" />

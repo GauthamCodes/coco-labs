@@ -94,12 +94,12 @@
 .tl-in > p { max-width: 640px; margin: 0; }
 
 /* a ranking: on a small screen the measures move into the opened row */
-.tl-ranking { max-width: none; margin-top: 24px; }
-.tl-ranking th small { font-weight: 400; }
-.tl-ranking tbody th { font-weight: 600; }
-.tl-ranking tbody :is(td, th) { padding-block: 12px; }
+.rs-table.tl-ranking { max-width: none; margin-top: 24px; }
+.rs-table.tl-ranking th small { font-weight: 400; }
+.rs-table.tl-ranking tbody th { font-weight: 600; }
+.rs-table.tl-ranking tbody :is(td, th) { padding-block: 12px; }
 .rs-table.tl-ranking .tl-place { width: 28px; padding-right: 12px; font: 600 var(--t22)/1 var(--sign); }
-.tl-ranking .tl-act { padding-right: 0; text-align: right; }
+.rs-table.tl-ranking .tl-act { padding-right: 0; text-align: right; }
 .tl-aside > :is(td, th) { color: var(--quiet); }
 .st-both { table-layout: fixed; }
 .rs-table.st-both tbody td { padding-top: 0; white-space: normal; }
@@ -281,7 +281,7 @@ tr:has(+ .tl-opened:not([hidden])) > * { border-bottom-color: transparent; }
 .st .rs-buttons { margin-top: 18px; }
 .st-under { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 4px 24px; min-height: 44px; margin-top: 8px; }
 .st-under .race-key { display: flex; flex: 0 1 auto; margin: 0; padding-top: 12px; gap: 6px 22px; }
-.st-toggles { display: flex; gap: 24px; margin: 0; }
+p.st-toggles { display: flex; gap: 24px; margin: 0; }
 .st-numbers { margin: 0; }
 .st-numbers thead th { color: var(--ink); }
 .st-console { max-height: 320px; margin: 16px 0 24px; padding: 14px; overflow: auto; background: var(--panel); font: 400 var(--t14)/1.5 var(--mono); white-space: pre-wrap; }
@@ -376,11 +376,11 @@ tr:has(+ .tl-opened:not([hidden])) > * { border-bottom-color: transparent; }
 @media (max-width: 699px) {
   .tl-side { display: none; }
   .tl-facts > .tl-small { grid-template-columns: minmax(0, 1fr) auto; }
-  .tl-ranking { table-layout: fixed; }
-  .tl-ranking :is(th, td) { padding-right: 12px; }
-  .tl-ranking thead th:first-child { width: 14px; }
-  .tl-ranking thead th:nth-child(3) { width: 96px; }
-  .tl-ranking thead th:last-child { width: 44px; }
+  .rs-table.tl-ranking { table-layout: fixed; }
+  .rs-table.tl-ranking :is(th, td) { padding-right: 12px; }
+  .rs-table.tl-ranking thead th:first-child { width: 14px; }
+  .rs-table.tl-ranking thead th:nth-child(3) { width: 96px; }
+  .rs-table.tl-ranking thead th:last-child { width: 44px; }
   .tl-of { display: block; }
 }
 @media (min-width: 960px) {

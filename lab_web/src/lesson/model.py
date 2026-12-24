@@ -205,37 +205,6 @@ def scans(options):
     return {'frames': frames}
 
 
-# -- 5: A*, one square at a time, by the reader ------------------------------------------------------------------------
-
-#: a small room with a dead end in it, so that the sums fit into its squares on a phone too
-HAND = {'columns': 9, 'rows': 6, 'start': (1, 2), 'goal': (7, 3), 'walls': ((3, 1), (3, 3), (4, 1), (4, 2), (4, 3))}
-
-
-def hand(options):
-    """The squares that wait once these have been checked, in this order: for each, the steps so far and the straight line to the goal."""
-    wide, high = HAND['columns'], HAND['rows']
-    turned = lambda cell: (high - 1 - cell[1], cell[0])
-    solid = {turned(w) for w in HAND['walls']}
-    grid = Grid(wide, high, blocked=[(r, c) in solid for r in range(high) for c in range(wide)], connectivity=8)
-    start, goal = turned(HAND['start']), turned(HAND['goal'])
-    waiting, checked, before = {start: (0.0, grid.heuristic('euclidean', start, goal))}, {}, {}
-    for pick in options['picks']:
-        cell = turned(pick)
-        checked[cell] = so_far = waiting.pop(cell)[0]
-        if cell == goal:
-            break
-        for near in grid.neighbours(cell):
-            cost = so_far + grid.edge_cost(cell, near)
-            if near not in checked and (near not in waiting or cost < waiting[near][0] - 1e-9):
-                waiting[near], before[near] = (cost, grid.heuristic('euclidean', near, goal)), cell
-    path = [goal] if goal in checked else []
-    while path and path[-1] != start:
-        path.append(before[path[-1]])
-    order = sorted(waiting, key=lambda cell: (round(sum(waiting[cell]), 9), waiting[cell][1]))
-    return {'waiting': [[c, high - 1 - r, *waiting[r, c]] for r, c in order], 'path': [(c, high - 1 - r) for r, c in reversed(path)],
-            'cost': checked.get(goal), 'dijkstra': len(search(grid, start, goal, 'dijkstra').expanded), 'floor': sum(not grid.is_blocked((r, c)) for r in range(high) for c in range(wide))}
-
-
 # -- 5: five searches on the reader's own walls ------------------------------------------------------------------------
 
 START = (1, 1)
@@ -279,14 +248,15 @@ MUD = {
 
 def mud(options):
     """What the reader's way costs so far, and the cheapest there is, by A*."""
+    from coco_lab.dstarlite import DStarLite
     from coco_lab.play import parse_grid
 
     grid, marks = parse_grid(MUD[options['field']])
     high = grid.height
-    path = [(high - 1 - r, c) for c, r in options['path']]
+    costs = DStarLite(grid, marks['S'], marks['G'], 'octile').path_cost   # the model's own sum along a path
     best = search(grid, marks['S'], marks['G'], 'astar', 'octile')
-    step = {digit: grid.edge_cost((r, c - 1), (r, c)) for r, row in enumerate(MUD[options['field']]) for c, digit in enumerate(row) if digit.isdigit()}
-    return {'cost': math.fsum(grid.edge_cost(a, b) for a, b in zip(path, path[1:])), 'cheapest': best.cost,
+    step = {digit: costs([(r, c - 1), (r, c)]) for r, row in enumerate(MUD[options['field']]) for c, digit in enumerate(row) if digit.isdigit()}
+    return {'cost': costs([(high - 1 - r, c) for c, r in options['path']]), 'cheapest': best.cost,
             'best': [(c, high - 1 - r) for r, c in best.path], 'step': step}
 
 
@@ -384,7 +354,7 @@ def pick(options, spec):
 def run(kind, options, spec):
     """One request of the page, as text; the answer is text too."""
     options = json.loads(options)
-    if kind in ('scans', 'hand', 'paths', 'mud', 'moves', 'push', 'repair'):
+    if kind in ('scans', 'paths', 'mud', 'moves', 'push', 'repair'):
         result = globals()[kind](options)
     elif kind in ('wheels', 'pick'):
         result = globals()[kind](options, json.loads(spec))

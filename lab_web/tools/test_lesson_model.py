@@ -85,23 +85,21 @@ def test_the_search_by_hand_is_cocos_own_search():
     from coco_lab.grid import Grid
     from coco_lab.search import search
 
-    room = constant('ROOM', page('ByHand').replace(' as { columns: number; rows: number; start: Cell; goal: Cell; walls: Cell[] };', ';'))
-    assert room == json.loads(json.dumps(model.HAND))
-    picks = [room['start']]
-    while not (now := ask('hand', picks=picks))['path']:
-        sums = [w[2] + w[3] for w in now['waiting']]
-        assert sums == sorted(sums, key=lambda s: round(s, 9))
-        shown = {f'{s:.1f}' for s in sums if s > sums[0] + 1e-6}
-        assert f'{sums[0]:.1f}' not in shown   # no other square looks as good as the best ones
-        picks.append(now['waiting'][0][:2])
-    turned = lambda c: (room['rows'] - 1 - c[1], c[0])
-    solid = {turned(w) for w in room['walls']}
-    grid = Grid(room['columns'], room['rows'], blocked=[(r, c) in solid for r in range(room['rows']) for c in range(room['columns'])], connectivity=8)
-    own = search(grid, turned(room['start']), turned(room['goal']), 'astar', 'euclidean')
-    assert now['cost'] == pytest.approx(own.cost) and len(picks) == len(own.expanded)
-    assert now['path'][0] == room['start'] and now['path'][-1] == room['goal']
+    data = DATA('hand')
+    turned = lambda c: (data['rows'] - 1 - c[1], c[0])
+    solid = {turned(w) for w in data['walls']}
+    grid = Grid(data['columns'], data['rows'], blocked=[(r, c) in solid for r in range(data['rows']) for c in range(data['columns'])], connectivity=8)
+    own = search(grid, turned(data['start']), turned(data['goal']), 'astar', 'euclidean')
+    assert [turned(c) for c in data['order']] == [(r, c) for r, c, _ in own.expanded]
+    assert [turned(c) for c in data['path']] == own.path and data['cost'] == pytest.approx(own.cost, abs=1e-3)
+    assert data['dijkstra'] == len(search(grid, turned(data['start']), turned(data['goal']), 'dijkstra').expanded)
+    for took, waiting in zip(data['order'], data['waiting']):
+        sums = {(c, r): g + h for c, r, g, h in waiting}
+        least = min(sums.values())
+        assert sums[tuple(took)] == pytest.approx(least, abs=1e-3)   # always the smallest number, as the page says
+        assert f'{least:.1f}' not in {f'{v:.1f}' for v in sums.values() if v > least + 1e-3}   # and no other square looks as good
     trap = json.loads(re.search(r'const TRAP: Cell = (\[[\d, ]+\]);', page('ByHand')).group(1))
-    assert trap in picks and trap not in now['path']   # A* goes in there, and finds nothing
+    assert trap in data['order'] and trap not in data['path']   # A* goes in there, and finds nothing
 
 
 def test_the_mud_is_the_old_puzzles_and_costs_what_it_did():

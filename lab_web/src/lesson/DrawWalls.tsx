@@ -90,7 +90,7 @@ export function DrawWalls() {
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
       {trouble ? <Trouble says={trouble} again={again} shape="1.6" /> : <GridTouch columns={COLUMNS} rows={ROWS} name="The room, square by square" says={says} onCell={onCell}><canvas ref={canvas} style={{ aspectRatio: `${COLUMNS} / ${ROWS}` }} role="img" aria-label="The room from above, with the walls, the squares that were looked at and the path" /></GridTouch>}
-      <figcaption>Press a square to build a wall or take it away, and drag to draw. Drag the ring to move the goal. Each square is half a metre.</figcaption>
+      <figcaption>Press a square to build a wall or take it away, and drag to draw. Drag the ring to move the goal. COCO’s model then searches again. Each square is half a metre.</figcaption>
     </figure>
     <div className="lesson-dial" data-testid="own-walls">
       <table className="lesson-methods">

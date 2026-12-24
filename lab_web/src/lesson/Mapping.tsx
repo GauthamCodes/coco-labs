@@ -110,7 +110,7 @@ function Square() {
       <button type="button" className="cl-btn cl-btn--line" onClick={() => setList([...list, SURE.ends])}>A beam ends here</button>
       <button type="button" className="cl-btn cl-btn--line" onClick={() => setList([...list, SURE.passes])}>A beam goes through</button>
     </div>
-    <figcaption role="status">{!list.length ? 'One square of the map. Send some beams at it.' : full ? 'That is as sure as COCO will ever be. More of the same changes nothing.' : `After ${list.length} ${list.length === 1 ? 'beam' : 'beams'}, its number is ${n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}.`}</figcaption>
+    <figcaption><span role="status">{!list.length ? 'One square of the map. Send some beams at it.' : full ? 'That is as sure as COCO will ever be. More of the same changes nothing.' : `After ${list.length} ${list.length === 1 ? 'beam' : 'beams'}, its number is ${n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}.`}</span></figcaption>
   </figure>;
 }
 
@@ -165,7 +165,7 @@ function MapIt() {
       {trouble ? <Trouble says={trouble} again={mine.trouble ? mine.again : rule.again} shape="1.6" /> : <GridTouch columns={COLUMNS} rows={ROWS} name="The room, square by square" onCell={go}
         says={(c) => `Column ${c[0] + 1}, row ${c[1] + 1}, ${c.join() === (frame?.stop ?? FIRST).join() ? 'COCO' : open.has(c.join()) ? (frame!.edges.some((e) => e.join() === c.join()) ? 'free, at the edge of the map' : 'free') : 'not known to be free'}`}>
         <canvas ref={canvas} style={{ aspectRatio: `${COLUMNS} / ${ROWS}` }} role="img" aria-label="The map so far, with COCO on it" /></GridTouch>}
-      <figcaption>The map COCO draws. A blue dot is free floor next to something it has not seen. This laser reaches only 2.5 metres, to make it harder.</figcaption>
+      <figcaption>The map that COCO’s model draws here. A blue dot is free floor next to something it has not seen. This laser reaches only 2.5 metres, to make it harder.</figcaption>
     </figure>
     <div className="lesson-dial">
       <dl className="lesson-figures lesson-tally">

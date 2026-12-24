@@ -3,16 +3,17 @@
 [Prompt](V9_PROMPT.md) (word for word, with Gautham's answer of 2026-12-24 at its end) · [approved plan](V9_PLAN.md) ·
 [design rules](DESIGN.md) · started 2026-12-23 from main d23498d6. Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
 
-**Now (2026-12-24): Research, Build (URDF Studio) and Run real ROS 2 are built and wait for Gautham's yes.** Three draft PRs, one on
-top of the other: #124 `v9/research` → #125 `v9/build` → #126 `v9/ros2`, which also has what the look check of all three changed.
-None is merged. V9.1 (Home, Drive, one lesson) is approved and merged into `v9/site` (#123, `29539a10`). Nothing is public: main is
-still `1dfefd89`. After his yes: merge the three into `v9/site`, then Learn, the remaining pages, V9.4 and V9.5. v8.0.0 needs a yes
-of its own.
+**Now (2026-12-24, night): Gautham approved Research, Build and Run real ROS 2, and asked for everything that is left without stopping
+page by page.** #124, #125, #126 and his fixes (#127) are merged into `v9/site` (`868e1c96`). Learn follows from `v9/learn`. Then: the
+older games as challenges inside the two worlds · Compare, Recordings, Inspect, the live pages, All tools, Help, About, Privacy,
+Licences, Status, 404 · V9.2 · V9.4. **One more stop before anything is public**: the whole site on localhost, pictures of every page at
+the three sizes, a fresh reviewer's list, and what is not verified. Merging `v9/site` into main and tagging v8.0.0 both need his yes.
+Nothing is public: main is still `1dfefd89`.
 
 ## See it
 
 ```bash
-cd ~/coco_labs_ws/worktrees/v6/lab_web      # branch v9/ros2
+cd ~/coco_labs_ws/worktrees/v6/lab_web
 export PATH=/home/gautham/coco_v2_ws/node/node-v24.21.0-linux-x64/bin:$PATH
 npm run build && node tools/perf/serve_dist.mjs --port 4174     # then open http://localhost:4174/coco-labs/
 ```
@@ -24,6 +25,7 @@ Pictures at the three sizes: [`data/v93/`](data/v93/) (these three pages, before
 | Research | Eight questions you can read, each with its answer and who did better how often. An answer shows what the two methods did on the same route, seen from above and drawn from the stored runs; under it every run, how sure it is, and what ROS 2 did. One quiet index of tools |
 | Build | COCO large on a lit floor, its 16 parts with plain names, its file on paper. Bigger wheels, a longer arm and a sensor plate are one press away; "Your changes" shows the old line, then the new one |
 | Run real ROS 2 | What ROS 2 is, one button, an honest time, a real picture. Three numbered steps with a picture each, what you get and what it costs, seven troubles as single lines, two other ways |
+| Learn | One book of 14 chapters, each with a picture of its own and one question that comes first. Every chapter has something that runs in the page, something to do, and what the same looks like in ROS 2. Ten pages to write Python on. Glossary, progress, and what teachers need |
 
 ## Gautham's decisions of 2026-12-24, all done
 
@@ -50,7 +52,20 @@ Pictures at the three sizes: [`data/v93/`](data/v93/) (these three pages, before
 | "All tools" is 19 plain links | Research's own have a line each; the old page itself follows |
 | MODEL repeated | fixed on the V9 pages: once per screen |
 | Codespace picture says GauthamCodes pays | fixed: cut below that line, and the page says what a visitor sees there |
-| Learn button overlaps the text below | open: Learn is next |
+| Learn button overlaps the text below | fixed: that page is gone, Learn begins with its contents |
+
+## What went where in Learn
+
+| Before | Now |
+| --- | --- |
+| The course: 10 modules, 20 lessons of six tabs each | 14 chapters, one page each, and 10 pages to write code on. Every exercise is still there and still graded by the course |
+| 11 Concepts playgrounds | the part "watch" or "try it" of their chapter, with more to do than before |
+| The algorithms path (4 steps) | chapters 4 to 7 |
+| Puzzles: next node, beat the planner, search the bays, case file detective | parts of chapters 5, 6, 10 and 13. A link that carries somebody's answer opens there and is scored again |
+| Notes on six planners and on late commands | links from chapters 5 and 7 to the prepared experiment |
+| "Was this clear?", kept on the device | gone; "Report a problem" is in the footer |
+
+Old addresses all land on the right part (`src/lesson/chapters.ts`, `test/v9_chapters.test.ts`).
 
 ## What a reviewer without history said (45 pictures of the three pages, no context)
 
@@ -74,7 +89,7 @@ Pictures at the three sizes: [`data/v93/`](data/v93/) (these three pages, before
   one; the words say it now. *A part opens inside the list*: it keeps its place among the others. *Benchmarks inside the Leaderboard, the
   drawing tool under Build*: taste, and old links would change their meaning. *A picture of VS Code's two questions*: we have none, and
   drawing one would not be real; their words are quoted instead.
-- **Open:** nobody signs the site (question 1 below).
+- **Then open, now done:** nobody signed the site. The footer says "COCO Lab, by Gautham Anil", with his page behind the name.
 
 Afterwards every sentence on the three pages was read aloud. That found a doubled word, "very unlikely to be luck" where the test says once in
 64 tries, and lines nobody would say; all corrected.
@@ -101,6 +116,9 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 - *Studio:* the 5-second limit for the reader's code also stopped COCO's own methods. They have their own limit now.
 - *Build:* missing mesh files left an empty picture; now the collision shapes show, with a message · the view stayed black after the
   graphics card was lost.
+- *Learn, on the public site today:* the tests of three exercises could never finish in a browser ("Why paths keep their distance",
+  "Benchmark your own planner", "Choose the lookahead"): they measured all their trips before the first word, and were stopped as hung.
+  Each trip reports now; no trip and no result changed. · In the old puzzle "Next node" two squares had the same sum and only one counted.
 - *Drive while it is live, found on the real stack:* Nav2's old route was drawn again after STOP or a takeover · on connecting it could say
   "You are driving" with STOP on, or "You are watching" before the code was accepted · a closed comparison went on drawing · the laser's dots
   on one shelf of an aisle were hidden inside it.
@@ -121,8 +139,9 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 | 0. Close V8 | done; 8 Hz tried twice, 10 Hz stays | #120, #122, `docs/v8/V8_STATUS.md` |
 | V9.0 start, before pictures | done | #121, [`data/before/`](data/before/) |
 | V9.1 three screens | approved, merged into `v9/site` | #123, `data/v91/` |
-| V9.3 Research, Build, Run real ROS 2 | built, wait for Gautham | #124, #125, #126, `data/v93/` |
-| V9.2 shared system, V9.3 the other pages | after his yes | |
+| V9.3 Research, Build, Run real ROS 2 | approved 2026-12-24, merged into `v9/site` with his four fixes and the footer | #124–#127, `data/v93/` |
+| V9.3 Learn | built | `v9/learn` |
+| V9.3 the older games, tools and small pages; V9.2 shared system | next | |
 | V9.4 small things, V9.5 release v8.0.0 | | |
 
 ## Not verified
@@ -134,10 +153,7 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 
 ## Questions for Gautham
 
-1. May the footer say who made COCO Lab ("COCO Lab, by Gautham Anil")? The reviewer missed a name; the About page and the citation have
-   it already.
-2. When you next start a codespace: two screenshots of VS Code's questions ("Do you trust the authors…", "Do you want Code to open…")
-   would complete step 2.
+None that stop the work. The two screenshots of VS Code's questions are coming from him; they complete step 2 of Run real ROS 2.
 
 ## For whoever works on this next
 
@@ -150,7 +166,8 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
   and the loopback only; ready after about 45 s.
 - An experiment's title is part of every run's hash chain. A question can be worded better, its stored title must stay
   (`src/workbench/questions.ts`).
-- Older milestone tools that no longer fit the new screens: `tools/r4/phone_explorer.mjs`,
-  `tools/v4/{intent_paths,persona_rehearsal,polish_preview,startup_profile}.mjs`, `tools/v3/reaudit_probe.mjs`,
+- `tools/v9/learn_check.mjs` reads every chapter as a reader does; `tools/v9/make_chapters.py` makes the recordings they show, and
+  `tools/v9/render_chapters.mjs` their pictures.
+- Older milestone tools that no longer fit the new screens: `tools/v4/{intent_paths,persona_rehearsal,polish_preview,startup_profile}.mjs`, `tools/v3/reaudit_probe.mjs`,
   `tools/v5/{first_goals_precise,record_demo}.mjs`.
 - The arm in the Gazebo film is amber: Gazebo draws the URDF's orange so. The film is unretouched.

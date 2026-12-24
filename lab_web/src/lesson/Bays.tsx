@@ -61,7 +61,7 @@ function Watch() {
           g.robot([...turn(bays.home as unknown as XY), -Math.PI / 2], { least: 20 });
         }} />
         {s.prior.map((p, bay) => { const n = order.indexOf(bay), x = (100 * ((bays.bays[bay].at[1] - VIEW.x) / VIEW.w)); return <button key={bay} type="button" className="bays-bay" data-testid={`bay-${bay + 1}`} data-n={n < 0 ? undefined : ''} style={{ left: `${x}%` }}
-          aria-label={`Bay ${bay + 1}, ${Math.round(100 * p)}% likely${n < 0 ? '' : `, number ${n + 1} in your order`}`} onClick={() => press(bay)}><small>Bay {bay + 1}</small><b>{Math.round(100 * p)}%</b><i>{n < 0 ? '' : n + 1}</i></button>; })}
+          onClick={() => press(bay)}><small>Bay {bay + 1}</small>{' '}<b>{Math.round(100 * p)}%</b><span className="cl-sr"> likely{n < 0 ? '' : ', in your order number'}</span>{' '}<i>{n < 0 ? '' : n + 1}</i></button>; })}
       </div>
       <div>
         <Pick name="What COCO knows" value={id} onPick={(v) => { setId(v); setOrder([]); }} testid="level" of={LEVELS.map((l) => ({ id: l.id, name: NAMES[l.id].name }))} />
@@ -82,7 +82,7 @@ function Miss() {
       <div><b>{Math.round(100 * p)}%</b><i style={{ height: `${86 * p}%` }} /></div>
       <button type="button" className="cl-btn cl-btn--line" disabled={looks[i] >= 2} aria-label={`Look in bay ${i + 1} and find nothing. Now ${Math.round(100 * p)}% likely.`} onClick={() => setLooks(looks.map((v, k) => (k === i ? v + 1 : v)))}>Bay {i + 1}</button>
     </li>)}</ul>
-    <figcaption role="status">{n === 0 ? 'How likely each bay is. Press one: COCO looks there and finds nothing.' : <>After {n} {n === 1 ? 'look' : 'looks'} in vain. <button type="button" className="miss-again" onClick={() => setLooks([0, 0, 0, 0])}>Start again</button></>}</figcaption>
+    <figcaption><span role="status">{n === 0 ? 'How likely each bay is. Press one: COCO looks there and finds nothing.' : <>After {n} {n === 1 ? 'look' : 'looks'} in vain. <button type="button" className="miss-again" onClick={() => setLooks([0, 0, 0, 0])}>Start again</button></>}</span></figcaption>
   </figure>;
 }
 

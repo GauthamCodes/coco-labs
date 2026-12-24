@@ -23,7 +23,7 @@ import {
   teleopFromKeys, type FleetAlgorithm, type FleetMap, type FleetReplay, type FleetRobot, type FleetState, type Round,
 } from './fleet_model';
 import { FleetSim3D } from './FleetSim3D';
-import '../design/search_race.css';
+import '../design/replay.css';
 
 const BASE = import.meta.env.BASE_URL;
 const SPEC = JSON.stringify(fleetSpec([...FLEET_ALGORITHMS]));

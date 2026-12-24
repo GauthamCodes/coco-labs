@@ -21,8 +21,6 @@ export interface Scenes {
   laser: { in: { x: number; y: number; heading: number; range: number; noise: number; dropout: number }; out: { blocked: true } | { blocked: false; from: XY; angles: number[]; range: number; true: (number | null)[]; got: (number | null)[] } };
   scans: { in: { stops: Cell[] | null }; /** `map`: a digit for each of its squares, the north row first: 0 free, 1 a wall, 2 not seen; `floor`: the share of the room's floor on it */
     out: { frames: { stop: Cell; way: Cell[]; map: string; open: Cell[]; edges: Cell[]; floor: number; done: boolean }[] } };
-  hand: { in: { picks: Cell[] }; /** `waiting`: column, row, the steps so far and the guess; the smallest sum first. `path` is empty until the goal has been checked */
-    out: { waiting: [number, number, number, number][]; path: Cell[]; cost: number | null; dijkstra: number; floor: number } };
   mud: { in: { field: Field; path: Cell[] }; /** `step`: how many times as much a step into each kind of mud costs */ out: { cost: number; cheapest: number; best: Cell[]; step: Record<string, number> } };
   paths: { in: { goal: Cell; walls: Cell[] }; out: Record<Method, Search> };
   moves: { in: { crate: boolean }; out: { pose: Pose; path: XY[]; chosen: XY[]; free: XY[][]; touching: XY[][] } };

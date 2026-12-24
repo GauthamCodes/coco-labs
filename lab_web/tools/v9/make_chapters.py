@@ -158,6 +158,30 @@ def _edge(setting):
     return trips
 
 
+def hand():
+    """Chapter 5, "Be A* yourself": COCO's own A* in a small room with a dead end, one square after another, with the squares that wait before each."""
+    from coco_lab.grid import Grid
+    from coco_lab.search import search, search_events
+    from coco_lab.trace import EXPAND, PUSH, RELAX
+
+    wide, high, start, goal, walls = 9, 6, (1, 2), (7, 3), ((3, 1), (3, 3), (4, 1), (4, 2), (4, 3))   # small, so that numbers fit into its squares on a phone
+    turned = lambda cell: (high - 1 - cell[1], cell[0])
+    solid = {turned(w) for w in walls}
+    grid = Grid(wide, high, blocked=[(r, c) in solid for r in range(high) for c in range(wide)], connectivity=8)
+    waiting, order, before = {}, [], []
+    for kind, r, c, _, g, h, *_ in search_events(grid, turned(start), turned(goal), 'astar', 'euclidean'):
+        if kind in (PUSH, RELAX):
+            waiting[r, c] = g, h
+        elif kind == EXPAND:
+            before.append([[q[1], high - 1 - q[0], round(v[0], 4), round(v[1], 4)] for q, v in sorted(waiting.items())])
+            order.append([c, high - 1 - r])
+            del waiting[r, c]
+    found = search(grid, turned(start), turned(goal), 'astar', 'euclidean')
+    write('hand', {'columns': wide, 'rows': high, 'start': start, 'goal': goal, 'walls': walls, 'order': order, 'waiting': before, 'left': [[c, high - 1 - r] for r, c in waiting],
+                   'path': [[c, high - 1 - r] for r, c in found.path], 'cost': round(found.cost, 4),
+                   'dijkstra': len(search(grid, turned(start), turned(goal), 'dijkstra').expanded), 'floor': wide * high - len(solid)})
+
+
 def walls():
     """COCO's model plans the exercise's three trips with every soft edge that the two sliders can set."""
     from multiprocessing import Pool
@@ -451,7 +475,7 @@ def stuck():
     write('stuck', {'boxes': standing(depot_spec()), 'way': rounded([list(rows[0, :2])] + way), 'corner': round_the_corner, 'stuck': stuck, 'tried': tried, 'rows': pack(rows, 0.002)})
 
 
-ALL = {f.__name__: f for f in (arena, mapping, where, walls, follow, blocked, meet, aisle, bays, stuck)}
+ALL = {f.__name__: f for f in (arena, mapping, where, hand, walls, follow, blocked, meet, aisle, bays, stuck)}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:

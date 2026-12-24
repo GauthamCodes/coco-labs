@@ -6,7 +6,7 @@
  */
 import { SearchRace } from '../design/SearchRace';
 import { Bolder } from './Bolder';
-import { ByHand, ROOM } from './ByHand';
+import { ByHand, HAND } from './ByHand';
 import { Band, Chapter, End, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import { ANSWER, BETTER, GUESS, LESSON, OPTIONS, PICTURE, RACE, RUNS, SQUARES } from './content';
 import { DrawWalls } from './DrawWalls';
@@ -45,7 +45,7 @@ export default function AstarLesson({ at }: { at?: string | null }) {
         </Part>
 
         <Part id="hand">
-          <p>All of that is one small rule, and you can follow it yourself. Here is a room of {ROOM.columns} by {ROOM.rows} squares, with a dead end in it.</p>
+          <p>All of that is one small rule, and you can follow it yourself. Here is a room of {HAND.columns} by {HAND.rows} squares with a dead end in it, and what COCO’s own A* did there, square by square.</p>
           <p><b>Your task: do what A* does until you stand on the ring.</b> Always check the square with the smallest number.</p>
           <ByHand />
         </Part>

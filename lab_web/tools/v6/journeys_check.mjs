@@ -109,38 +109,24 @@ await journey('player', async (p, press, milestone, rec) => {
 
 // (b) Learner
 await journey('learner', async (p, press, milestone, rec) => {
-  const ready = () => p.waitForSelector('[data-testid=compare-workspace][data-ready=true]', { timeout: 90000 });
-  const strip = async () => ({ title: await p.locator('[data-testid=compare-path] strong').innerText(),
-    // folded on a phone (no element): read it only when shown, never wait for it
-    why: (await p.getByTestId('compare-path-why').count()) ? await p.getByTestId('compare-path-why').innerText() : null,
-    labels: await p.locator('.compare-labels strong').allInnerTexts() });
   if (PHONE) await press(p.getByTestId('menu'));
   await press(p.getByRole('navigation', { name: PHONE ? 'Menu' : 'Main', exact: true }).getByRole('link', { name: 'Learn' }));
-  await p.getByTestId('course-modules').waitFor({ timeout: 60000 });
+  await p.getByTestId('carry-on').waitFor({ timeout: 60000 });
   await milestone('learn');
-  await press(p.getByTestId('course-algorithms-link').getByRole('link'));
-  await p.getByTestId('algorithms-path').waitFor({ timeout: 60000 });
-  const titles = await p.locator('[data-testid^="algo-step-"] h2').allInnerTexts();
-  rec.path_steps = titles;
-  await milestone('algorithms-path');
-  const open1 = p.getByTestId('algo-open-planner');
-  rec.step1_button = await open1.innerText();
-  await press(open1);
-  await ready();
-  await p.getByTestId('compare-path').waitFor({ state: 'visible' });
-  rec.step1 = { path: new URL(p.url()).searchParams.get('path'), ...(await strip()) };
-  await milestone('step1-compare-ready');
-  if (await p.locator('.compare-close-controls').isVisible()) { await press(p.locator('.compare-close-controls')); rec.closed_controls = true; }
-  // "Next →" loads a new page: wait for it (the old page's ready flag and caption stay on screen until it commits)
-  await press(p.getByTestId('compare-path-next'));
-  await p.waitForURL((u) => u.searchParams.get('path') === 'controller', { timeout: 60000 });
-  await p.waitForFunction((old) => { const s = document.querySelector('[data-testid=compare-path] strong'); return s && s.textContent !== old; }, rec.step1.title, { timeout: 90000 });
-  await ready();
-  await p.getByTestId('compare-path').waitFor({ state: 'visible' });
-  rec.step2 = { path: new URL(p.url()).searchParams.get('path'), ...(await strip()) };
-  await milestone('step2-compare-ready');
-  rec.done = rec.step1_button === 'Watch them side by side' && rec.step1.path === 'planner' && rec.step1.title === titles[0]
-    && rec.step2.path === 'controller' && rec.step2.title === titles[1] && (PHONE || (!!rec.step1.why && !!rec.step2.why));
+  await press(p.getByTestId('carry-on'));
+  await p.getByRole('heading', { level: 1, name: 'Steering without a steering wheel' }).waitFor({ timeout: 60000 });
+  await press(p.getByTestId('option-1'));
+  await press(p.locator('#question').getByRole('link'));
+  await p.locator('#watch [data-model][data-ready]').waitFor({ timeout: 90000 });
+  await milestone('the-model-drives');
+  // what the sliders do is said in words, and the answer to the question comes with it
+  await p.locator('#watch').getByTestId('slider-right').press('Home');
+  await p.locator('#watch').getByText(/COCO turns right/).waitFor();
+  rec.words = await p.locator('#watch [role=status]').first().innerText();
+  await press(p.getByTestId('next'));
+  await p.getByRole('heading', { level: 1, name: 'Seeing with a laser' }).waitFor({ timeout: 60000 });
+  await milestone('chapter-2');
+  rec.done = /right/.test(rec.words);
 });
 
 // (c) Builder

@@ -133,7 +133,7 @@ function Block() {
           if (data) pen.line((crate.length && data[view] ? data[view]!.path : data.plan).map(square), [[5.5, crate.length ? BLUE : css(DARK.free)], [2.5, DARK.path]]);
           pen.ring(square(TO)); pen.coco(square(FROM), 18);
         }} /></GridTouch>}
-      <figcaption>COCO, its path, and the squares that {view === 'again' ? 'A*' : 'D* Lite'} looks at when the crate lands. Each square is one step.</figcaption>
+      <figcaption>COCO’s model with its path, and the squares that {view === 'again' ? 'A*' : 'D* Lite'} looks at when the crate lands. Each square is one step.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Pick name="Which search is shown" value={view} onPick={setView} testid="search" of={[{ id: 'again', name: 'Start again' }, { id: 'repair', name: 'Repair' }]} />

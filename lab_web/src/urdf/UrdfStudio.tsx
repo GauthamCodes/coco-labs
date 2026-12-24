@@ -24,7 +24,7 @@ import { LIMITS, readUpload, UploadError } from './upload';
 import type { Layers, MeshSource, UrdfView } from './view3d';
 import { cm, isCoco } from './words';
 import type { XmlEditor } from './xmlEditor';
-import '../design/search_race.css';
+import '../design/replay.css';
 import '../workbench/pages.css';
 import '../workbench/tools.css';
 import './studio.css';

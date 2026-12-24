@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Frame } from './sandbox';
-import '../design/search_race.css';
+import '../design/replay.css';
 
 export interface MapInfo {
   width: number; height: number; resolution: number; origin: [number, number]; occupancy: string; radius: number;

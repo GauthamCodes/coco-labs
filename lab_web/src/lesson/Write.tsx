@@ -164,7 +164,7 @@ function Desk({ id, e, onPass }: { id: string; e: Exercise | undefined; onPass: 
 
     <div className="write-result" ref={result} data-testid={g ? 'check-result' : undefined}>
       {g ? <>
-        <h2 role="status" data-testid="verdict" data-passed={String(g.passed)} data-digest={g.digest}>{g.passed ? 'It passes.' : 'Not yet.'}</h2>
+        <h2 data-testid="verdict" data-passed={String(g.passed)} data-digest={g.digest}><span role="status">{g.passed ? 'It passes.' : 'Not yet.'}</span></h2>
         <ul>{kinds.map(({ kind, name, rs }) => rs.length > 0 && <li key={kind} data-ok={rs.every((r) => r.passed) || undefined}><i aria-hidden="true" /><span>{name}<small>{MEASURED[kind](rs)}</small></span><b className="cl-sr">{rs.every((r) => r.passed) ? 'passed' : 'failed'}</b></li>)}</ul>
         {first && <p><code>{first}</code></p>}
         {lost && <p><button type="button" className="cl-btn cl-btn--line" data-testid="show-lost" onClick={showLost}>Show me where</button></p>}

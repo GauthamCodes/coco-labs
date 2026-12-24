@@ -200,6 +200,7 @@
 /* four bays to press, over the map */
 .bays-map { position: relative; }
 .bays-bay { position: absolute; bottom: 5%; box-sizing: border-box; display: grid; justify-items: center; align-content: end; width: 21%; height: 62%; padding: 0; border: 0; background: none; color: var(--live-ink); font: 500 var(--t14)/1.2 var(--sans); transform: translateX(-50%); cursor: pointer; }
+.bays-bay small { font-size: var(--t14); }
 .bays-bay b { font: 600 var(--t28)/1.1 var(--sign); }
 .bays-bay i { position: absolute; top: 34%; display: grid; place-content: center; width: 32px; height: 32px; border-radius: 50%; font: 600 var(--t18)/1 var(--sans); }
 .bays-bay[data-n] i { background: var(--orange); color: var(--ink); }
