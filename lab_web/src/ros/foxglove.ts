@@ -80,9 +80,9 @@ export class FoxgloveClient {
 
   enableVelocity(topic: string) {
     if (!this.allowExternalVelocity || this.failed || !this.info?.capabilities.includes('clientPublish'))
-      throw new Error('The bridge has not enabled client publishing.');
+      throw new Error('This bridge does not let a page send anything. Start it with “clientPublish” among its capabilities.');
     if (this.velocity || !/^\/(?:[a-zA-Z_][a-zA-Z0-9_]*\/)*[a-zA-Z_][a-zA-Z0-9_]*$/.test(topic))
-      throw new Error('Enter an absolute velocity topic such as /cmd_vel.');
+      throw new Error('That is not the name of a topic. One looks like /cmd_vel.');
     this.send({ op: 'advertise', channels: [{ id: 1, topic, encoding: 'cdr', schemaName: 'geometry_msgs/msg/Twist' }] });
     this.velocity = true;
   }

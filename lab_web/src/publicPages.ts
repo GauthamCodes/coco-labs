@@ -4,7 +4,7 @@ import PAGES from '../public_pages.json';
 const BASE = import.meta.env.BASE_URL;
 
 export function publicPageFor(pathname: string) {
-  const path = pathname.slice(BASE.length).replace(/(?:\/index\.html|\/)$/, '');
+  const path = pathname.slice(BASE.length).replace(/(^|\/)(index\.html)?$/, '');
   return PAGES.find(page => page.path === path);
 }
 

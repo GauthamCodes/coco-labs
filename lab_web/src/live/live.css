@@ -15,26 +15,20 @@
 /* what arrives: the plan, and beside it what to do and what COCO says */
 .lv-band { display: grid; gap: 28px 32px; }
 .lv-band[hidden] { display: none; }
-.lv-map { position: relative; min-width: 0; }
+.lv-map { min-width: 0; }
 .lv-map canvas { display: block; width: 100%; aspect-ratio: 4 / 3; }
 .lv-map canvas[data-empty] { display: none; }
 .lv-map canvas[data-goal] { cursor: crosshair; }
-.lv-stop { min-height: 56px; padding: 0 22px; border: 2px solid var(--live-ink); border-radius: var(--corner); background: var(--danger); color: var(--live-ink); font: 600 var(--t22)/1 var(--sign); letter-spacing: .02em; cursor: pointer; }
-.lv-map .lv-stop { position: absolute; top: 12px; right: 12px; }
-/* without a keyboard, STOP stays on the screen, wherever the page is scrolled to */
-@media (pointer: coarse), (max-width: 899px) { .lv-map .lv-stop { position: fixed; z-index: 20; top: auto; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); } }
-.lv-stop:disabled { border-color: var(--live-edge); background: var(--live); color: var(--live-quiet); cursor: default; }
 .lv-key label { display: flex; align-items: center; gap: 9px; min-height: 32px; cursor: pointer; }
 .lv-key input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--live-ink); }
 .lv-quiet { max-width: 640px; margin: 12px 0 0; color: var(--live-quiet); }
-.lv-side { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.lv-side { display: grid; grid-row: span 2; align-content: start; gap: 20px; min-width: 0; }
 .lv-side p { margin: 0; }
-.lv-tabs { gap: 0 20px; margin: 0; }
-.lv-tabs button { color: var(--live-quiet); font-size: var(--t16); }
-.lv-tabs [aria-selected='true'] { border-bottom-color: var(--live-ink); color: var(--live-ink); }
-.lv-tabs button:not(:disabled):hover { color: var(--live-ink); }
-.lv-do { display: grid; gap: 14px; min-height: 168px; align-content: start; }
+.lv-do { display: grid; gap: 14px; align-content: start; }
+.lv-side .tl-tabs + .lv-do { min-height: 168px; }
+.lv-do:empty { display: none; }
 .lv-latched, .lv-note, .lv-session { padding: 12px 14px; border: 1px solid var(--live-edge); }
+.lv-latched .cl-btn { margin-top: 12px; }
 .lv-session form { display: grid; gap: 12px; justify-items: start; }
 .lv-side .cl-field input { border-color: var(--live-edge); background: var(--live); color: var(--live-ink); }
 .lv-drive { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
@@ -53,7 +47,7 @@
 .lv-facts dt code { color: var(--live-ink); }
 .lv-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .lv-code { font-family: var(--mono); }
-.lv-camera { margin: 0; }
+.lv-camera { align-self: start; max-width: 420px; margin: 0; }
 .lv-camera canvas { display: block; width: 100%; height: auto; background: var(--near); }
 .lv-camera figcaption { margin-top: 8px; color: var(--live-quiet); font-size: var(--t14); }
 .lv-under { margin: 18px 0 0; color: var(--quiet); }
@@ -63,16 +57,16 @@
 .lv-hold { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 20px 0 12px; }
 .lv-hold button { min-height: 60px; border: 1px solid var(--quiet); border-radius: var(--corner); background: none; color: inherit; font: 500 var(--t18)/1 var(--sans); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .lv-hold button:active { background: var(--ink); color: var(--page); }
-.lv-hold .lv-stop { grid-column: 1 / -1; border: 0; background: var(--danger); color: var(--live-ink); font: 600 var(--t22)/1 var(--sign); }
+.lv-hold .cl-stop { grid-column: 1 / -1; border: 0; background: var(--danger); color: var(--live-ink); font: 600 var(--t22)/1 var(--sign); }
 
 @media (min-width: 700px) {
   .lv-steps > li { grid-template-columns: minmax(0, 300fr) minmax(0, 964fr); }
   .lv-steps form { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (min-width: 900px) { .lv-band { grid-template-columns: minmax(0, 860fr) minmax(0, 404fr); } }
-@media (max-width: 760px) { .lv-band { padding-top: 0; } .lv-map canvas { width: calc(100% + 2 * var(--edge)); margin-inline: calc(-1 * var(--edge)); } }
+@media (max-width: 760px) { .tl-band.lv-band { padding-top: 0; } .lv-map canvas { width: calc(100% + 2 * var(--edge)); margin-inline: calc(-1 * var(--edge)); } }
 /* a phone on its side: the plan, STOP and the stick on one screen */
 @media (min-width: 640px) and (max-width: 899px), (min-width: 640px) and (max-height: 480px) {
-  .lv-band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-top: 16px; }
+  .tl-band.lv-band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-top: 16px; }
   .lv-map canvas { width: 100%; margin: 0; }
 }

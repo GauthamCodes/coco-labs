@@ -3,27 +3,12 @@
 [Prompt](V9_PROMPT.md) (word for word, with Gautham's answer of 2026-12-24 at its end) · [approved plan](V9_PLAN.md) ·
 [design rules](DESIGN.md) · started 2026-12-23 from main d23498d6. Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
 
-**Now (2026-12-24, night): Gautham approved Research, Build and Run real ROS 2, and asked for everything that is left without stopping
-page by page.** #124, #125, #126 and his fixes (#127) are merged into `v9/site` (`868e1c96`). Learn follows from `v9/learn`. Then: the
-older games as challenges inside the two worlds · Compare, Recordings, Inspect, the live pages, All tools, Help, About, Privacy,
-Licences, Status, 404 · V9.2 · V9.4. **One more stop before anything is public**: the whole site on localhost, pictures of every page at
-the three sizes, a fresh reviewer's list, and what is not verified. Merging `v9/site` into main and tagging v8.0.0 both need his yes.
-Nothing is public: main is still `1dfefd89`.
-
-## Where the work stands (2026-12-25, 00:30 IST)
-
-- In `v9/site`: Learn (#128) and the older games (#129). Open: #130, the small pages. Nothing is public; `main` is untouched.
-- Branch `v9/tools` (no PR yet, contains #130): Recordings, Compare, Look inside COCO, Inside COCO's ROS 2 and Your own
-  robot are rebuilt, and the review findings of #128 and #129 are fixed. 1,105 unit tests pass.
-- **Still to do on `v9/tools`:** run the catalogue build and the site build, then the browser checks. These still expect the
-  old pages: `replay_check`, `v1_links_check` (missions, library, cases), `live_wizard_probe`, `console_check`,
-  `external_preview`, `webgl_fallback_check`, `look.mjs`. Re-record the viewer's picture baselines, look at every new page at
-  the three sizes with axe, and try both live pages against the real container (only the pretend server so far).
-- `hosting/broker/tests/test_server.py::test_challenge_then_session` fails by chance once in 1,024 runs: choose a nonce that
-  is certainly wrong.
-- Then V9.2 (old styles, fonts and tokens out, a CI check that fails on an old page), V9.4 (small things, `docs/guide`), and
-  the last stop: everything on localhost, pictures, a fresh reviewer, what is not verified. Merging into `main` and tagging
-  v8.0.0 need Gautham's yes.
+**Now (2026-12-25, morning): every page is rebuilt.** Gautham approved Research, Build and Run real ROS 2 on 2026-12-24 and asked for
+everything that is left without stopping page by page. Learn (#128) and the older games (#129) are in `v9/site`; the small pages, Recordings,
+Compare, Look inside COCO and the two live pages follow from `v9/tools`. Then V9.2 (old styles, fonts and tokens out, a CI check that
+fails on an old page) and V9.4 (the small things, the guides). **One more stop before anything is public**: the whole site on localhost,
+pictures of every page at the three sizes, a fresh reviewer's list, and what is not verified. Merging `v9/site` into main and tagging
+v8.0.0 both need his yes. Nothing is public: main is still `1dfefd89`.
 
 ## See it
 
@@ -98,6 +83,18 @@ Old addresses all land on the right part (`src/lesson/chapters.ts`, `test/v9_cha
 Every old address opens the same thing (`src/landing.ts`, `test/v9_rounds.test.ts`), and bests are kept under their old names. A link
 that carries somebody's score still opens and is scored again; **the new pages do not make such links any more.**
 
+## What went where in Research and Run real ROS 2
+
+| Before | Now |
+| --- | --- |
+| Case files, the recordings library, guided tours, missions | one page, **Recordings**: 100 drives of COCO's real software in six tests, good and bad, each with what was measured and where from, and two questions they answered. A mission's claim stands in the chapter it belongs to, and `missions/*.yaml` still holds each claim to its evidence |
+| The arena with 5 modes, 40 switches and its own look | **Look inside COCO**: five things to watch (finding a way, knowing where it is, drawing a map, following the way, choosing where to look), drawn on COCO's plan |
+| Compare in 3D, up to four worlds at once | **Compare**: up to four methods on the same way, drawn flat and from close by, with the numbers of all of them in one table |
+| Mission Control | **Inside COCO's ROS 2**: its map, its plan, who turns the wheels. To drive it in 3D there is Drive |
+| Connect your own robot | **Your own robot**, in three steps; the same drive in the browser beside it |
+
+Every old address opens the page that has its content (`src/landing.ts`, `tools/perf/v1_links_check.mjs`).
+
 ## What a reviewer without history said (45 pictures of the three pages, no context)
 
 "The faults are in words and priorities more than in looks." Its 37 points and what became of them:
@@ -156,6 +153,9 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
   "You are driving" with STOP on, or "You are watching" before the code was accepted · a closed comparison went on drawing · the laser's dots
   on one shelf of an aisle were hidden inside it.
 
+- *The live pages, found on the real stack:* bays of another world on the Depot's map · the keys did nothing right after "Drive it" was pressed ·
+  the comparison with your own robot could name an old goal, and counted the time spent waiting ([`data/live/`](data/live/)).
+
 ## Decided with the plan (Gautham, 2026-12-23)
 
 1. The public site changes once: V9.2 and V9.3 collect on `v9/site`; that branch merges to main when every page is done.
@@ -173,10 +173,10 @@ On mains power, balanced profile, Intel graphics where not said otherwise, this 
 | V9.0 start, before pictures | done | #121, [`data/before/`](data/before/) |
 | V9.1 three screens | approved, merged into `v9/site` | #123, `data/v91/` |
 | V9.3 Research, Build, Run real ROS 2 | approved 2026-12-24, merged into `v9/site` with his four fixes and the footer | #124–#127, `data/v93/` |
-| V9.3 Learn | built | #128 |
-| V9.3 the older games | built | `v9/games` |
-| V9.3 tools and small pages; V9.2 shared system | next | |
-| V9.4 small things, V9.5 release v8.0.0 | | |
+| V9.3 Learn; the older games | merged into `v9/site` | #128, #129 |
+| V9.3 small pages, Recordings, Compare, Look inside COCO, live pages | built | `v9/tools` (contains #130), `data/live/` |
+| V9.2 shared system | next | |
+| V9.4 small things, then the last stop; V9.5 release v8.0.0 | | |
 
 ## Not verified
 

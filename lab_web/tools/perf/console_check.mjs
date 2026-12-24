@@ -72,11 +72,8 @@ async function open(url, width) {
 }
 
 const texts = (page) => page.evaluate(() => {
-  const t = (id) => document.querySelector(`[data-testid="${id}"]`)?.textContent ?? null;
-  return {
-    badge: t('mode-badge'), conn: t('live-conn'), probe: t('live-probe'),
-    status: t('live-status-words'), last_check: t('live-last-check'),
-  };
+  const at = (id) => document.querySelector(`[data-testid="${id}"]`);
+  return { label: at('evidence-badge')?.dataset.evidence ?? null, conn: at('live-conn')?.dataset.state ?? null, says: at('live-conn')?.textContent ?? null };
 });
 
 const result = {

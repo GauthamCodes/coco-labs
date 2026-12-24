@@ -30,6 +30,8 @@
 @media (min-width: 1100px) { .cmp-panes[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cmp-panes[data-n='1'] { max-width: 860px; } }
 @media (max-width: 760px) {
   .cmp-panes b { font-size: var(--t28); }
+  .cmp-table { table-layout: fixed; font-size: var(--t14); }   /* four methods fit beside each other */
+  .cmp .cmp-table :is(th, td) { padding-right: 8px; overflow-wrap: anywhere; }
   .cmp .race-bar { flex-wrap: wrap; gap: 0 14px; }
   .cmp .race-bar input { order: -1; flex-basis: 100%; }
   .cmp .race-bar output { flex: 1; min-width: 0; }

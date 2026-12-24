@@ -29,3 +29,23 @@ driving" for a moment while STOP was on, or "You are watching" before the code w
 drawing; the comparison went on counting after somebody took over by hand; a dark frame appeared around the whole view as
 soon as a key was pressed. The laser's dots on one shelf of an aisle were hidden inside it, because COCO's idea of where it is
 was some centimetres off; a dot now shows in front of what it lies in.
+
+# The two other live pages on the same software, 2026-12-25
+
+Started the same way (0 other simulators, mains power, performance profile), pages from the branch `v9/tools`.
+`lab_web/tools/v9/live_pages_probe.mjs` wrote `live_pages.json`; CI runs it against the real container on every pull
+request (the "Live wizard" job of `lab.yml`). `own_robot.jpg`, `inside.jpg` and `inside_upright.jpg` are the pages in
+those minutes.
+
+- *Your own robot* hears COCO's laser, odometry, frames, map and plan through `foxglove_bridge`, and sends nothing but what
+  it wants to hear. Between Start and Finish Nav2 drove COCO 4.51 m in 18.8 s and stopped 0.25 m from the goal; the browser
+  model, from the same start to the same goal on a copy of the map, drove 4.73 m in 18.9 s. One drive, so an example and not
+  a result.
+- *Inside COCO's ROS 2*: without the container's code a visitor only watches. With it, W held for 1.5 s moved COCO 0.30 m, the
+  stick pulled back moved it 0.38 m, a press on the map sent it there, and STOP latched.
+
+Found this way and fixed: the page drew the four bays of COCO's own arena on the Depot, and offered "Let it fetch" where no
+mission runs · a watcher saw controls that did nothing, and nobody said where the code is · the keys did nothing while the tab
+"Drive it" had the focus, which is right after pressing it · "The session ends in 1437 minutes" · the comparison took the plan
+it already had when Start was pressed, but Nav2 plans when it gets a goal and leaves at once, so it could name an old goal; it
+also counted the time spent waiting · what an unwilling bridge says is in plain words now.

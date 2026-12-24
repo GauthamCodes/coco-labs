@@ -104,8 +104,10 @@ async function recovery(browser) {
       };
     });
     await page.goto(site + '?view=play&game=free&world=depot');
-    await page.getByTestId('page-error').getByRole('link', { name: 'Lost & Found' }).waitFor({ timeout: 90000 });
-    record('The 3D fallback links to the 2D challenge');
+    const error = page.getByTestId('page-error');
+    await error.getByTestId('no-webgl-links').getByRole('link', { name: /^Learn/ }).waitFor({ timeout: 90000 });
+    await page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).waitFor();
+    record('Without 3D, Drive says what to try and what works without it, and a problem can be reported');
   } finally {
     await no3d.close();
   }
@@ -139,7 +141,7 @@ async function browserCheck(name, engine) {
     await page.getByRole('button', { name: 'Report a problem' }).click();
     const modal = page.getByRole('dialog', { name: 'Report a problem' });
     await modal.getByRole('textbox').fill('Example edited message');
-    assert.equal(new URL(await modal.getByRole('link', { name: /new GitHub issue/ }).getAttribute('href')).searchParams.get('body'),
+    assert.equal(new URL(await modal.getByRole('link', { name: 'Go on to GitHub' }).getAttribute('href')).searchParams.get('body'),
       'Example edited message');
     await page.keyboard.press('Escape');
     await modal.waitFor({ state: 'hidden' });
@@ -164,6 +166,7 @@ try {
   report.pass = true;
 } catch (error) {
   report.error = String(error);
+  console.error(report.error);
   report.pass = false;
   process.exitCode = 1;
 } finally {

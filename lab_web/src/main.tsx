@@ -36,7 +36,7 @@ const render = (node: ReactNode, footer = true, v9: V9Screen | null = null) => {
   root.render(<StrictMode>
     <AccessibleEntry />
     {v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence={evidenceOf(v9, new URLSearchParams(window.location.search))} research={v9 === 'research'} note={v9 === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
-    <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}>{node}{footer && (v9 ? <SiteFooter /> : <AppFooter />)}</StageBoundary></Fragment>
+    <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && (v9 ? <SiteFooter /> : <AppFooter />)}</StageBoundary></Fragment>
     <GlobalSettings />{v9 !== 'drive' && <UpdateNotice />}
   </StrictMode>);
 };

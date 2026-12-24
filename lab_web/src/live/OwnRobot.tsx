@@ -11,8 +11,8 @@ import { css, sized } from '../design/brush';
 import { setLive } from '../design/evidence';
 import { Swatch } from '../design/Swatch';
 import { REPO_BLOB_URL } from '../../site.config';
-import { compose, ExternalRead, fromPose, inverse, TOPIC_TYPES, topicNames } from '../ros/external_read';
-import { compareModel, OdomLeg, type GroundPoint } from '../ros/external_comparison';
+import { compose, ExternalRead, fromPose, inverse, TOPIC_TYPES, topicNames, type Planar } from '../ros/external_read';
+import { compareModel, OdomLeg } from '../ros/external_comparison';
 import { FoxgloveClient, normaliseUrl } from '../ros/foxglove';
 import { draw, gridImage, toCanvas } from './mapdraw';
 import type { Side } from './model_vs_live';
@@ -40,8 +40,8 @@ export function OwnRobot() {
   const [driveError, setDriveError] = useState('');
   const commandTimer = useRef<number>(0);
   const connectionTimer = useRef<number>(0);
-  const track = useRef<OdomLeg | null>(null);
-  const [comparison, setComparison] = useState<{ leg: OdomLeg; goal: GroundPoint; model: Side | null; error: string; finished: boolean; remaining: number | null } | null>(null);
+  const track = useRef<{ leg: OdomLeg; from: Planar; toward: ExternalRead['state']['plan'] } | null>(null);   // the drive that is recorded, and the newest plan since it began
+  const [comparison, setComparison] = useState<{ leg: OdomLeg; model: Side | null; error: string; finished: boolean; remaining: number | null } | null>(null);
   const [active, setActive] = useState(false);
   const [stamp, setStamp] = useState(0);
   const client = useRef<FoxgloveClient | null>(null);
@@ -109,13 +109,14 @@ export function OwnRobot() {
         onChannels: channels => { read.advertise(channels); redraw(); },
         onMessage: (topic, type, bytes) => {
           read.accept(topic, type, bytes);
-          if (topic === '/odom' && read.state.odom) track.current?.sample(read.state.odom);
+          if (topic === '/odom' && read.state.odom) track.current?.leg.sample(read.state.odom);
+          if (topic === '/plan' && track.current && read.state.plan?.poses.length) track.current.toward = read.state.plan;
           redraw();
         },
         onFailure: f => {
           window.clearTimeout(connectionTimer.current);
           stop();
-          if (track.current) setComparison(c => c && { ...c, finished: true, remaining: null });
+          if (track.current) setComparison(null);
           track.current = null;
           setDriving(false);
           setConfirm(false);
@@ -179,28 +180,28 @@ export function OwnRobot() {
     });
   }, [connected, grid, laser, mapFrame, planFrame, planInMap, read, robot, stamp, comparison]);
 
-  const last = read.state.plan?.poses.at(-1);
-  const planToMap = last && read.relative(mapFrame, last.header.frame_id || planFrame);
   const startComparison = () => {
-    if (!grid || !robot || !last || !planToMap || !read.state.odom) return;
-    const gridFromMap = inverse(fromPose(grid.info.origin));
-    const start = compose(gridFromMap, robot);
-    const [x, y] = compose(gridFromMap, compose(planToMap, fromPose(last.pose)));
-    const goal: GroundPoint = [x, y];
+    if (!robot || !read.state.odom) return;
     const leg = new OdomLeg();
     leg.sample(read.state.odom);
-    track.current = leg;
-    setComparison({ leg, goal, model: null, error: '', finished: false, remaining: null });
-    void compareModel(grid, start, goal)
+    track.current = { leg, from: robot, toward: null };
+    setComparison({ leg, model: null, error: '', finished: false, remaining: null });
+  };
+  const finishComparison = () => {
+    const drive = track.current;
+    track.current = null;
+    if (!drive || !grid || !robot) { setComparison(null); return; }
+    const gridFromMap = inverse(fromPose(grid.info.origin)), { leg, from, toward } = drive, last = toward?.poses.at(-1);
+    // its goal is the end of the newest plan since Start; without one, for a robot driven by hand, the place where it stands
+    const planToMap = last && read.relative(mapFrame, last.header.frame_id || toward!.header.frame_id);
+    const planned = last && planToMap ? compose(planToMap, fromPose(last.pose)) : null, [x, y] = compose(gridFromMap, planned ?? robot);
+    const moved = (leg.values()?.metres ?? 1) > 0.05;
+    setComparison({ leg, model: null, error: moved ? '' : 'Your robot has not moved, so there is nothing to compare.', finished: true, remaining: planned && Math.hypot(robot[0] - planned[0], robot[1] - planned[1]) });
+    if (moved) void compareModel(grid, compose(gridFromMap, from), [x, y])
       .then(model => setComparison(c => c?.leg === leg ? { ...c, model, error: model ? '' : 'The model has no drive for this.' } : c))
       .catch((error: Error) => setComparison(c => c?.leg === leg ? { ...c, error: error.message } : c));
   };
-  const finishComparison = () => {
-    track.current = null;
-    const end = grid && robot && compose(inverse(fromPose(grid.info.origin)), robot);
-    setComparison(c => c && { ...c, finished: true, remaining: end ? Math.hypot(end[0] - c.goal[0], end[1] - c.goal[1]) : null });
-  };
-  const values = comparison?.leg.values(), frames = read.frames(), ready = !!robot && !!planToMap;
+  const values = comparison?.leg.values(), frames = read.frames(), ready = !!robot;
   return <main className="rs lv" data-testid="own-robot" data-connected={connected || undefined}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
@@ -244,22 +245,22 @@ export function OwnRobot() {
         </div>
       </section>
       <section className="rs-group" aria-labelledby="ext-model"><h2 id="ext-model">The same drive in the browser</h2><div>
-        <p className="tl-says">Press Start just before your robot drives the way it planned, and Finish when it stands. The browser model drives from the same start to the same goal, on a copy of your map.</p>
+        <p className="tl-says">Press Start, then send your robot somewhere. Press Finish when it has arrived. The browser model then drives from the same start to the same goal, on a copy of your map.</p>
         <p className="tl-quiet">The model has COCO’s size and COCO’s speeds. Your robot’s numbers come from its wheels, which can slip.</p>
-        <p className="rs-buttons">{track.current ? <button type="button" className="cl-btn" data-testid="ext-finish" onClick={finishComparison}>Finish</button> : <button type="button" className="cl-btn cl-btn--line" data-testid="ext-start" onClick={startComparison} disabled={!ready}>Start</button>}{!ready && <span>It needs a map, a place on it and a plan.</span>}</p>
+        <p className="rs-buttons">{track.current ? <button type="button" className="cl-btn" data-testid="ext-finish" onClick={finishComparison}>Finish</button> : <button type="button" className="cl-btn cl-btn--line" data-testid="ext-start" onClick={startComparison} disabled={!ready}>Start</button>}{!ready && <span>It needs a map, and a place on it.</span>}</p>
         {comparison && <dl className="tl-facts" data-testid="ext-compared">
-          <div><dt>Your robot</dt><dd data-testid="ext-live">{values ? `${values.metres.toFixed(2)} m in ${values.seconds.toFixed(1)} s${!comparison.finished ? ', and driving' : comparison.remaining === null ? '. Where it ended, it did not say' : `. It ended ${comparison.remaining.toFixed(2)} m from the goal`}.` : 'Its clock or its frames changed while it drove, so there is no number.'}</dd></div>
-          <div><dt>The model</dt><dd data-testid="ext-modelled" data-status={comparison.model?.status}>{comparison.model ? `${comparison.model.length_m?.toFixed(2) ?? '–'} m in ${comparison.model.time_s?.toFixed(1) ?? '–'} s of its own time${comparison.model.status === 'succeeded' ? ', and it arrived' : `. It ended with “${comparison.model.status}”`}.` : comparison.error || 'It is driving …'}</dd></div>
+          <div><dt>Your robot</dt><dd data-testid="ext-live">{values ? `${values.metres.toFixed(2)} m in ${values.seconds.toFixed(1)} s${!comparison.finished ? ' so far' : comparison.remaining === null ? '' : `. It ended ${comparison.remaining.toFixed(2)} m from the goal`}.` : 'Its clock or its frames changed while it drove, so there is no number.'}</dd></div>
+          <div><dt>The model</dt><dd data-testid="ext-modelled" data-status={comparison.model?.status}>{comparison.model ? `${comparison.model.length_m?.toFixed(2) ?? '–'} m in ${comparison.model.time_s?.toFixed(1) ?? '–'} s of its own time${comparison.model.status === 'succeeded' ? ', and it arrived' : `. It ended with “${comparison.model.status}”`}.` : comparison.error || (comparison.finished ? 'It is driving …' : 'It drives when your robot has arrived.')}</dd></div>
         </dl>}
       </div></section>
       <section className="rs-group" aria-labelledby="ext-drive"><h2 id="ext-drive">Drive it from here</h2><div>
         <p className="tl-says"><b>Your robot will move.</b> Clear the space around it, keep its own stop button in reach, and check first that it stands still when no more speeds arrive.</p>
-        <div className="tl-fields lv-allow"><label className="cl-field">Where it takes its speeds from (a Twist topic)<input disabled={driving} value={cmdTopic} onChange={e => setCmdTopic(e.target.value)} data-testid="ext-topic" spellCheck={false} /></label></div>
+        <div className="tl-fields lv-allow"><label className="cl-field">The topic it takes its speeds from<input disabled={driving} value={cmdTopic} onChange={e => setCmdTopic(e.target.value)} data-testid="ext-topic" spellCheck={false} /></label></div>
         <label className="tl-check"><input type="checkbox" checked={confirm} disabled={driving} data-testid="ext-confirm" onChange={e => setConfirm(e.target.checked)} />I can see the robot, and I have checked that it stops.</label>
         <p className="rs-buttons">{driving ? <button type="button" className="cl-btn cl-btn--line" data-testid="ext-disable" onClick={() => { stop(); client.current?.disableVelocity(); setDriving(false); setConfirm(false); }}>Only listen again</button>
           : <button type="button" className="cl-btn cl-btn--line" data-testid="ext-enable" disabled={!confirm} onClick={() => {
             try { client.current?.enableVelocity(cmdTopic); setDriving(true); setDriveError(''); }
-            catch (e) { setDriveError(String(e)); }
+            catch (e) { setDriveError((e as Error).message); }
           }}>Let me drive it</button>}</p>
         {driveError && <p className="tl-wrong" role="alert">{driveError}</p>}
         {driving && <><div className="lv-hold" aria-label="Hold to drive">{HOLD.map(([label, x, yaw]) => <button key={label} type="button" data-testid={`ext-${label.toLowerCase()}`}
@@ -269,7 +270,7 @@ export function OwnRobot() {
             client.current?.commandVelocity(x, yaw);
             commandTimer.current = window.setInterval(() => client.current?.commandVelocity(x, yaw), 100);
           }} onPointerUp={stop} onLostPointerCapture={stop}>{label}</button>)}
-          <button type="button" className="lv-stop" data-testid="ext-stop" onClick={() => { stop(); client.current?.commandVelocity(0, 0); }}>STOP</button></div>
+          <button type="button" className="cl-stop" data-testid="ext-stop" onClick={() => { stop(); client.current?.commandVelocity(0, 0); }}>STOP</button></div>
           <p className="tl-quiet">It drives while you hold a button: at most 0.15 metres a second.</p></>}
       </div></section>
     </>}

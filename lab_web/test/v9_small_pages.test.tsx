@@ -13,10 +13,12 @@ import { PAGES } from '../src/pages/AllPages';
 import { BadLink, NoModel, NotFound, PageError } from '../src/pages/Errors';
 import { ANSWERS, Help } from '../src/pages/Help';
 import { Licences, Privacy } from '../src/pages/Small';
+import { publicPageFor } from '../src/publicPages';
 import { TABS } from '../src/workbench/tabs';
 // @ts-expect-error -- a Node tool, plain JavaScript
 import { buildPublicPages } from '../tools/build_public_pages.mjs';
 
+const BASE = import.meta.env.BASE_URL;
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '’').replace(/\s+/g, ' ');
 
@@ -90,5 +92,11 @@ describe('V9 when a page cannot be shown', () => {
     expect(html).toContain('<div id="root"></div>');
     expect(html).not.toContain('modulepreload');
     expect(src('main.tsx')).toMatch(/if \(!publicPageFor\(window\.location\.pathname\)\) \{[^\n]*<NotFound \/>/);
+    // the same page under every address a server gives it, and nothing for one that is mistyped
+    for (const at of ['', 'index.html', 'learn', 'learn/', 'learn/index.html']) expect(publicPageFor(BASE + at), at).toBeDefined();
+    expect([publicPageFor(BASE), publicPageFor(`${BASE}index.html`)].map((p) => p?.path)).toEqual(['', '']);
+    for (const at of ['nowhere', 'index.htm', 'learn/index', 'xindex.html']) expect(publicPageFor(BASE + at), at).toBeUndefined();
+    // a page that throws keeps the footer, where a problem can be reported
+    expect(src('main.tsx')).toContain('fallback={(error) => <><PageError error={error} /><SiteFooter /></>}');
   });
 });

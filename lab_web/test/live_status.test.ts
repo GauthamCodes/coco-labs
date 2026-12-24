@@ -104,6 +104,7 @@ describe('roles are read from the server, never decided here', () => {
   it('names the holder in a code session', () => {
     expect(controlHolder(tele({ access: 'code', over: null, driver: true, driver_id: 'me' }), 'me')).toBe('you');
     expect(controlHolder(tele({ access: 'code', over: null, driver: true, driver_id: 'x' }), 'me')).toBe('somebody else');
+    expect(controlHolder(tele({ access: 'code', over: null, driver: false, driver_id: null }), 'me')).toBe('whoever enters the code');
     expect(controlHolder(tele({ access: 'code', over: 'killed' }), 'me')).toMatch(/ended/);
   });
 

@@ -11,10 +11,15 @@
 .tl-tabs [aria-selected='true'] { border-bottom-color: var(--ink); color: var(--ink); }
 .tl-tabs button:not(:disabled):hover { color: var(--ink); }
 .tl-tabs button:disabled { cursor: default; }
+/* the same in the dark band */
+.cl-live .tl-tabs { gap: 0 20px; margin: 0; }
+.cl-live .tl-tabs button { color: var(--live-quiet); font-size: var(--t16); }
+.cl-live .tl-tabs button:is([aria-selected='true'], :not(:disabled):hover) { color: var(--live-ink); }
+.cl-live .tl-tabs [aria-selected='true'] { border-bottom-color: var(--live-ink); }
 .tl-band { margin: 24px calc(-1 * var(--edge)) 0; padding: 28px var(--edge) 32px; background: var(--live); color: var(--live-ink); }
 .tl-tabs + .tl-band { margin-top: 12px; }
 .tl-band > .tl-wrong { margin-bottom: 20px; }
-@media (max-width: 760px) { .tl-tabs { gap: 0 20px; } }
+@media (max-width: 760px) { .tl-tabs { gap: 4px 20px; } }
 
 /* -- a form: its parts named in the margin, and beside it what will happen and the button for it ------------------- */
 .tl-build { display: grid; gap: 40px 32px; margin-top: 40px; }

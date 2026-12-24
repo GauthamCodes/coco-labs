@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isZero, keysVelocity, stickVelocity } from '../src/live/drive';
 import {
-  autonomousLabel, controlHolder, DISCOVERS, fallbackWarning, idleLine, isLocal, LANE_TOLD, localisationNote, overriding,
+  autonomousLabel, controlHolder, DISCOVERS, endsIn, fallbackWarning, idleLine, isLocal, LANE_TOLD, localisationNote, overriding,
   searchLine, sourceWords,
 } from '../src/live/labels';
 import { fit, toCanvas, toMap } from '../src/live/mapdraw';
@@ -156,6 +156,7 @@ describe('honest labels', () => {
     expect(controlHolder(t(null, null), 'abc')).toBe('nobody');
     expect(sourceWords('rl')).toBe('the policy it learned for ramps');
     expect(sourceWords(null)).toMatch(/^nobody/);
+    expect(sourceWords('teleop', true)).toBe('nobody: COCO is stopped');
   });
   it('shows preemption only while a person overrides a running mission', () => {
     expect(overriding(t('abc', 'teleop', true))).toBe(true);
@@ -179,13 +180,19 @@ describe('map transform', () => {
   });
 });
 
+describe('when the session ends', () => {
+  it('is said in minutes, and in hours when there are many', () => {
+    expect([null, 60, 1790, 7199, 86220].map(endsIn)).toEqual(['', ' The session ends in 1 minute.', ' The session ends in 29 minutes.', ' The session ends in 119 minutes.', ' The session ends in 23 hours.']);
+  });
+});
+
 describe('the idle line names who holds the lease', () => {
   it('shows a countdown only while the driver holds it', () => {
-    expect(idleLine({ access: 'code', over: null, lease: 'driver', idle_left_s: 41.2 })).toBe(' If you do nothing, you lose it in 42 seconds.');
+    expect(idleLine({ access: 'code', over: null, lease: 'driver', idle_left_s: 41.2 })).toBe(' If you do nothing for 42 seconds, COCO stops and you only watch.');
   });
   it('says that it stays yours while COCO drives itself, with no countdown', () => {
     const line = idleLine({ access: 'code', over: null, lease: 'autonomy', idle_left_s: null });
-    expect(line).toBe(' While COCO drives itself, you keep it.');
+    expect(line).toBe(' You keep that while COCO drives itself.');
   });
   it('says nothing in open access or without a block', () => {
     expect(idleLine({ access: 'open', over: null })).toBe('');

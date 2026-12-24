@@ -143,9 +143,8 @@ def test_dwa_goes_round_the_crate():
 
 
 def test_the_line_can_be_reached_within_the_limits_but_not_with_the_first_setting():
-    limits, source = constant('LINE', page('Follow')), page('Follow')
-    first = {k: float(v) for k, v in re.search(r'useState\(\{ kp: ([\d.]+), ki: ([\d.]+), kd: ([\d.]+) \}\)', source).groups() and
-             zip(('kp', 'ki', 'kd'), re.search(r'useState\(\{ kp: ([\d.]+), ki: ([\d.]+), kd: ([\d.]+) \}\)', source).groups())}
+    limits = constant('LINE', page('Follow'))
+    first = dict(zip(('kp', 'ki', 'kd'), map(float, re.search(r'\{ kp: ([\d.]+), ki: ([\d.]+), kd: ([\d.]+) \}', page('Follow')).groups())))
 
     def good(**s):
         got = ask('push', **s)

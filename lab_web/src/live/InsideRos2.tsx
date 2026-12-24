@@ -14,12 +14,13 @@ import { setLive } from '../design/evidence';
 import { sized } from '../design/brush';
 import { Swatch } from '../design/Swatch';
 import { alongTabs, tab } from '../design/tabs';
+import { useMedia } from '../design/useMedia';
 import { LiveClient, type ConnState } from './client';
 import { DOCKER_COMMAND } from './container';
 import { isZero, keysVelocity, KEYS, stickVelocity, type Velocity } from './drive';
 import { loadFrameDecoder, type DecodedFrame } from './frame';
 import { openWhenReachable, type ProbeReport } from './gate';
-import { autonomousLabel, controlHolder, fallbackWarning, idleLine, isLocal, localisationNote, overriding, refusalWords, role, searchLine, sourceWords } from './labels';
+import { autonomousLabel, controlHolder, endsIn, fallbackWarning, idleLine, isLocal, localisationNote, overriding, refusalWords, role, searchLine, sourceWords } from './labels';
 import { draw, gridImage, toCanvas, toMap, type View } from './mapdraw';
 import type { Intent, MapFrame, Telemetry, Welcome } from './protocol';
 import '../workbench/tools.css';
@@ -95,7 +96,7 @@ export function InsideRos2() {
   const [timeline, setTimeline] = useState<{ state: string; at: number }[]>([]);
   const [frameErr, setFrameErr] = useState<string | null>(null);
   const [rate, setRate] = useState(0);
-  const permission = useLoopbackPermission();
+  const permission = useLoopbackPermission(), touch = useMedia('(pointer: coarse)');
   const client = useRef<LiveClient | null>(null);
   const camera = useRef<HTMLCanvasElement | null>(null);
   const uiMode = useRef<'teleop' | 'auto' | 'stop' | null>(null);
@@ -157,7 +158,7 @@ export function InsideRos2() {
   }, [missionActive, command]);
 
   // ── driving: one 10 Hz loop for stick and keys, 3 zeros on release ──
-  const stick = useRef<Velocity>({ linear: 0, angular: 0 });
+  const stick = useRef<Velocity>({ linear: 0, angular: 0 }), pad = useRef<HTMLDivElement | null>(null);
   const held = useRef(new Set<string>());
   const zeros = useRef(0);
   const limits = welcome?.limits ?? { linear: 0.5, angular: 1.2 };
@@ -197,7 +198,7 @@ export function InsideRos2() {
       if (!connected) return;   // before there is a robot, the space bar scrolls and the arrows are the page's
       if (e.code === 'Space') { e.preventDefault(); stop(); return; }
       const k = KEYS[e.key];
-      if (!k || (e.target as HTMLElement)?.matches?.('[role=tab]')) return;
+      if (!k || (e.key.startsWith('Arrow') && (e.target as HTMLElement)?.matches?.('[role=tab]'))) return;   // on a tab the arrows go to the next one
       e.preventDefault();
       if (e.repeat && !held.current.has(k)) return; // held through a STOP
       if (!held.current.size) startDriving();
@@ -220,6 +221,8 @@ export function InsideRos2() {
   // ── the plan ─────────────────────────────────────────────────────────
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const view = useRef<View | null>(null);
+  // the bays and what lies on them belong to COCO's own arena, where its mission runs; the server names them on every level
+  const fetches = !!tele?.mission?.online;
   const grid = useMemo(() => (map ? gridImage(map) : null), [map]);
   const [size, setSize] = useState(0);
   useEffect(() => { const o = new ResizeObserver(() => setSize((n) => n + 1)); if (canvas.current) o.observe(canvas.current); return () => o.disconnect(); }, [connected]);
@@ -227,10 +230,10 @@ export function InsideRos2() {
     const cv = canvas.current, room = cv && sized(cv), ctx = cv?.getContext('2d');
     if (!cv || !room || !ctx) return;
     view.current = draw(ctx, {
-      map, grid, world: welcome?.world, path: tele?.nav.path ?? [], local: tele?.nav.local_path ?? [],
+      map, grid, world: fetches ? welcome?.world : null, path: tele?.nav.path ?? [], local: tele?.nav.local_path ?? [],
       pose: tele?.robot.pose ?? null, belief: tele?.robot.belief, truth: tele?.robot.truth, showTruth, goal: tele?.nav.goal,
     }, room.w, room.h, room.px);
-  }, [map, grid, welcome, tele, showTruth, size]);
+  }, [map, grid, welcome, tele, showTruth, size, fetches]);
 
   useEffect(() => {
     window.__cocoLiveToScreen = (x, y) => {
@@ -260,6 +263,8 @@ export function InsideRos2() {
   // ── render ───────────────────────────────────────────────────────────
   const warning = fallbackWarning(welcome), locNote = localisationNote(tele), goal = tele?.nav.goal, m = tele?.mission, ctl = tele?.platform.control;
   const now = connection(url, explicit, reach, conn, permission), auto = autonomousLabel(m?.search), found = searchLine(m?.search);
+  // who watches has no STOP (Gautham, 2026-10-02): the driver's, and the host's, always work
+  const halt = spectator ? null : <button type="button" className="cl-stop" onClick={stop} data-testid="live-stop">STOP{!touch && <kbd>Space</kbd>}</button>;
   return <main className="rs lv" data-testid="live" data-connected={connected || undefined}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
@@ -271,7 +276,6 @@ export function InsideRos2() {
     <section className="tl-band cl-live lv-band" hidden={!connected} aria-label="COCO’s ROS 2, live">
       <div className="lv-map">
         <canvas ref={canvas} onClick={onMapClick} data-testid="live-map" data-goal={panel === 'nav2' || undefined} role="img" aria-label="COCO’s map from above, with COCO on it" />
-        <button type="button" className="lv-stop" onClick={stop} data-testid="live-stop" disabled={spectator}>STOP</button>
         <ul className="race-key lv-key">
           <li><Swatch shape="outline" colour="var(--known)" />Where it believes it is</li><li><Swatch shape="line" colour="var(--orange)" />The way it planned</li><li><Swatch shape="line" colour="var(--live-ink)" />What it does next</li>
           <li><label><input type="checkbox" checked={showTruth} onChange={(e) => setShowTruth(e.target.checked)} data-testid="live-truth" />Show where it really is. Gazebo knows; COCO is never told.</label></li>
@@ -280,31 +284,33 @@ export function InsideRos2() {
       </div>
       <div className="lv-side">
         {warning && <p className="tl-wrong" role="alert" data-testid="live-fallback">{warning}</p>}
-        {ctl?.access === 'code' && <Session testId="live-session">{ctl.over ? <p>This session has ended. COCO is stopped.</p>
-          : myRole === 'driver' ? <p>You are driving.{idleLine(ctl)}{ctl.session_left_s != null ? ` The session ends in ${Math.floor(ctl.session_left_s / 60)} minutes.` : ''} <button type="button" className="tl-plain" data-testid="live-release" onClick={() => send({ type: 'release' })}>Let go of COCO. It stops.</button></p>
-            : <ClaimBox driverPresent={!!ctl.driver} onClaim={(code) => send({ type: 'claim', code })} />}</Session>}
-        <div className="tl-tabs lv-tabs" role="tablist" aria-label="What to do with COCO" onKeyDown={alongTabs}>{PANELS.map(([p, name]) => <button key={p} type="button" {...tab(panel === p)} data-testid={`live-panel-${p}`} onClick={() => { setPanel(p); if (p === 'teleop') pickMode('teleop'); if (p === 'nav2') pickMode('auto'); }}>{name}</button>)}</div>
+        {!touch && halt}
+        {ctl?.access === 'code' && myRole !== 'driver' && <div className="lv-session" data-testid="live-session">{ctl.over ? <p><b>This session has ended.</b> COCO is stopped.</p>
+          : <ClaimBox driverPresent={!!ctl.driver} onClaim={(code) => send({ type: 'claim', code })} />}</div>}
+        {!spectator && <div className="tl-tabs" role="tablist" aria-label="What to do with COCO" onKeyDown={alongTabs}>{PANELS.filter(([p]) => p !== 'auto' || fetches || panel === 'auto').map(([p, name]) => <button key={p} type="button" {...tab(panel === p)} data-testid={`live-panel-${p}`} onClick={(e) => { setPanel(p); if (p === 'teleop') { pickMode('teleop'); if (e.detail) requestAnimationFrame(() => pad.current?.focus()); } if (p === 'nav2') pickMode('auto'); }}>{name}</button>)}</div>}
         <div className="lv-do">
-          {latched && <p className="lv-latched" data-testid="live-latched"><b>COCO is stopped.</b> Choose what to do, and it moves again. {panel !== 'auto' && <button type="button" className="tl-plain" data-testid="live-go-on" onClick={() => pickMode(panel === 'teleop' ? 'teleop' : 'auto')}>Let it move again</button>}</p>}
+          {latched && !spectator && <div className="lv-latched" data-testid="live-latched"><p><b>COCO is stopped.</b> Choose what to do, and it moves again.</p>{panel !== 'auto' && <button type="button" className="cl-btn cl-btn--line" data-testid="live-go-on" onClick={() => pickMode(panel === 'teleop' ? 'teleop' : 'auto')}>Let it move again</button>}</div>}
           {overriding(tele) && <p data-testid="live-override">You drive now, and COCO’s mission waits. Let go, and it goes on.</p>}
-          {panel === 'teleop' && <div className="lv-drive"><Joystick onMove={(dx, dy) => { if (isZero(stick.current)) startDriving(); stick.current = stickVelocity(dx, dy, limits); }} onEnd={() => { stick.current = { linear: 0, angular: 0 }; }} />
-            <p>Drag the stick, or hold W, A, S, D or the arrows. The space bar is STOP.</p></div>}
-          {panel === 'nav2' && <p data-testid="live-goal">Choose a place on the map. Nav2 finds the way and drives COCO there.{goal && <> <b>{GOAL[goal.status] ?? `Nav2 says: ${goal.status}.`}</b></>}</p>}
-          {panel === 'auto' && <Fetch m={m ?? null} colours={welcome?.limits.colours ?? []} colour={colour} off={spectator} timeline={timeline}
-            onColour={(c) => { setColour(c); command({ type: 'select_target', colour: c }); }} onStart={() => command({ type: 'mission', action: 'start' })} onAbort={() => command({ type: 'mission', action: 'abort' })}><p className="lv-quiet" data-testid="live-autonomous-label" data-kind={auto.kind}>{auto.text}</p>{found && <p data-testid="live-search">{found}</p>}</Fetch>}
+          {spectator ? m?.active && <Mission m={m} timeline={timeline} /> : <>{panel === 'teleop' && <div className="lv-drive"><Joystick pad={pad} onMove={(dx, dy) => { if (isZero(stick.current)) startDriving(); stick.current = stickVelocity(dx, dy, limits); }} onEnd={() => { stick.current = { linear: 0, angular: 0 }; }} />
+            <p>{touch ? 'Drag the stick. The further you drag it, the faster COCO goes.' : 'Drag the stick, or hold W, A, S, D or the arrows. The space bar is STOP.'}</p></div>}
+          {panel === 'nav2' && <p data-testid="live-goal">Choose a place on the map. Nav2 finds the way and drives COCO there.{goal && !latched && <> <b>{GOAL[goal.status] ?? `Nav2 says: ${goal.status}.`}</b></>}</p>}
+          {panel === 'auto' && <Fetch m={m ?? null} colours={welcome?.limits.colours ?? []} colour={colour} timeline={timeline}
+            onColour={(c) => { setColour(c); command({ type: 'select_target', colour: c }); }} onStart={() => command({ type: 'mission', action: 'start' })} onAbort={() => command({ type: 'mission', action: 'abort' })}><p className="lv-quiet" data-testid="live-autonomous-label" data-kind={auto.kind}>{auto.text}</p>{found && <p data-testid="live-search">{found}</p>}</Fetch>}</>}
           {note && <p className="lv-note" role="status">{note}</p>}
         </div>
+        {ctl?.access === 'code' && myRole === 'driver' && <p className="lv-quiet" data-testid="live-session">You are the driver.{idleLine(ctl)}{endsIn(ctl.session_left_s)} <button type="button" className="tl-plain" data-testid="live-release" onClick={() => send({ type: 'release' })}>Let go of COCO. It stops.</button></p>}
         <dl className="lv-facts">
-          <div><dt>Who turns the wheels</dt><dd data-testid="live-source">{sourceWords(tele?.nav.active_source)}</dd></div>
+          <div><dt>Who turns the wheels</dt><dd data-testid="live-source">{sourceWords(tele?.nav.active_source, latched)}</dd></div>
           <div><dt>Who may tell COCO what to do</dt><dd data-testid="live-holder">{controlHolder(tele, welcome?.you)}</dd></div>
           <div><dt>The arbiter’s mode</dt><dd data-testid="live-mode" className="lv-code">{tele?.platform.arbiter?.mode ?? '–'}</dd></div>
           <div><dt>Its programs</dt><dd>{HEALTH[tele?.platform.health ?? ''] ?? tele?.platform.health ?? '–'}</dd></div>
-          <div><dt>News from it</dt><dd data-testid="live-rate">{rate.toFixed(1)} times a second{client.current?.rttMs != null && `, ${client.current.rttMs.toFixed(0)} ms there and back`}</dd></div>
+          <div><dt>News from it</dt><dd data-testid="live-rate">{rate ? `${rate.toFixed(1)} times a second` : '–'}{!!rate && client.current?.rttMs != null && `, ${client.current.rttMs.toFixed(0)} ms there and back`}</dd></div>
         </dl>
-        <figure className="lv-camera"><canvas ref={camera} width={320} height={240} role="img" aria-label="What COCO’s camera sees" /><figcaption>What its camera sees</figcaption></figure>
       </div>
+      <figure className="lv-camera"><canvas ref={camera} width={320} height={240} role="img" aria-label="What COCO’s camera sees" /><figcaption>What its camera sees</figcaption></figure>
     </section>
     {connected && <p className="lv-under" data-testid="live-conn" data-state={now.state}>Connected to <code>{url}</code>. <button type="button" className="tl-plain" onClick={() => { setExplicit(false); setConn('closed'); }}>Disconnect</button></p>}
+    {connected && touch && halt && <div className="cl-stop-bar"><p>{latched ? 'COCO is stopped.' : 'COCO is live in Gazebo.'}</p>{halt}</div>}
   </main>;
 }
 
@@ -334,34 +340,39 @@ function Connect({ url, onUrl, now, onConnect }: { url: string; onUrl: (v: strin
   </ol>;
 }
 
-function Session({ testId, children }: { testId: string; children: React.ReactNode }) { return <div className="lv-session" data-testid={testId}>{children}</div>; }
 
-/** A spectator's way in: the control code the host gave them. */
+/** A watcher's way in: the code that the container prints when it is ready (docker/coco-ros2/entrypoint.sh). */
 function ClaimBox({ driverPresent, onClaim }: { driverPresent: boolean; onClaim(code: string): void }) {
   const [code, setCode] = useState('');
+  if (driverPresent) return <p><b>You are watching.</b> Somebody else is driving. You can take over when they let go.</p>;
   return <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) onClaim(code.trim()); }}>
-    <p>You are watching{driverPresent ? '. Somebody else is driving' : ''}.</p>
+    <p><b>You are watching.</b> To drive, enter the code that COCO’s container printed when it was ready, after the words “CONTROL CODE”.</p>
     <label className="cl-field">The code<input type="password" value={code} onChange={(e) => setCode(e.target.value)} data-testid="live-code" autoComplete="off" spellCheck={false} /></label>
-    <button type="submit" className="cl-btn cl-btn--line" data-testid="live-claim" disabled={driverPresent}>Take over</button>
+    <button type="submit" className="cl-btn" data-testid="live-claim">Drive COCO</button>
   </form>;
 }
 
-/** The mission: which colour, start and stop, and what COCO is doing. */
-function Fetch({ m, colours, colour, off, timeline, onColour, onStart, onAbort, children }: { m: Telemetry['mission']; colours: string[]; colour: string | null; off: boolean; timeline: { state: string; at: number }[]; onColour: (c: string) => void; onStart: () => void; onAbort: () => void; children: React.ReactNode }) {
-  const active = !!m?.active;
-  return <div className="lv-fetch">
-    <div className="lv-colours" role="radiogroup" aria-label="Which one">{colours.map((c) => <button key={c} type="button" role="radio" aria-checked={colour === c} data-testid={`live-colour-${c}`} disabled={off} onClick={() => onColour(c)}>{c}</button>)}</div>
-    <p className="rs-buttons">{active ? <button type="button" className="cl-btn cl-btn--line" disabled={off} data-testid="live-abort" onClick={onAbort}>Call it off</button>
-      : <button type="button" className="cl-btn" disabled={off || !colour} data-testid="live-start" onClick={onStart}>{colour ? `Fetch the ${colour} one` : 'Choose a colour'}</button>}</p>
-    {children}
+/** What COCO's mission is doing, and what it did. */
+function Mission({ m, timeline }: { m: Telemetry['mission']; timeline: { state: string; at: number }[] }) {
+  return <>
     {m?.state && <p data-testid="live-mission" data-state={m.state}><b>{does(m.state, '')}</b>{m.step && m.steps ? ` Step ${m.step} of ${m.steps}.` : ''}{m.reason ? ` ${m.reason_words ?? m.reason}.`.replace(/\.\.$/, '.') : ''}</p>}
-    <details className="tl-more"><summary>Every step so far</summary><ol data-testid="live-timeline">{timeline.map((s, i) => <li key={`${s.state}-${i}`} data-state={s.state}>{does(s.state, '')}</li>)}</ol></details>
+    {!!timeline.length && <details className="tl-more"><summary>Every step so far</summary><ol data-testid="live-timeline">{timeline.map((s, i) => <li key={`${s.state}-${i}`} data-state={s.state}>{does(s.state, '')}</li>)}</ol></details>}
+  </>;
+}
+
+/** Which colour to fetch, and the way to call it off. */
+function Fetch({ m, colours, colour, timeline, onColour, onStart, onAbort, children }: { m: Telemetry['mission']; colours: string[]; colour: string | null; timeline: { state: string; at: number }[]; onColour: (c: string) => void; onStart: () => void; onAbort: () => void; children: React.ReactNode }) {
+  return <div className="lv-fetch">
+    <div className="lv-colours" role="radiogroup" aria-label="Which one">{colours.map((c) => <button key={c} type="button" role="radio" aria-checked={colour === c} data-testid={`live-colour-${c}`} onClick={() => onColour(c)}>{c}</button>)}</div>
+    <p className="rs-buttons">{m?.active ? <button type="button" className="cl-btn cl-btn--line" data-testid="live-abort" onClick={onAbort}>Call it off</button>
+      : <button type="button" className="cl-btn" disabled={!colour} data-testid="live-start" onClick={onStart}>{colour ? `Fetch the ${colour} one` : 'Choose a colour'}</button>}</p>
+    {children}
+    <Mission m={m} timeline={timeline} />
   </div>;
 }
 
 /** A stick for mouse, pen and touch alike. */
-function Joystick({ onMove, onEnd }: { onMove(dx: number, dy: number): void; onEnd(): void }) {
-  const pad = useRef<HTMLDivElement | null>(null);
+function Joystick({ pad, onMove, onEnd }: { pad: React.RefObject<HTMLDivElement | null>; onMove(dx: number, dy: number): void; onEnd(): void }) {
   const [knob, setKnob] = useState<[number, number]>([0, 0]);
   const at = (e: React.PointerEvent) => {
     const r = pad.current!.getBoundingClientRect();
@@ -374,7 +385,7 @@ function Joystick({ onMove, onEnd }: { onMove(dx: number, dy: number): void; onE
     onMove(dx, dy);
   };
   const end = () => { setKnob([0, 0]); onEnd(); };
-  return <div ref={pad} className="lv-stick" data-testid="live-joystick" role="application" aria-label="A stick that drives COCO"
+  return <div ref={pad} className="lv-stick" data-testid="live-joystick" tabIndex={0} role="application" aria-label="A stick that drives COCO"
     onPointerDown={(e) => { pad.current!.setPointerCapture(e.pointerId); at(e); }}
     onPointerMove={(e) => { if (e.buttons || e.pointerType === 'touch') at(e); }}
     onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>

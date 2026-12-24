@@ -24,6 +24,15 @@
 .race-key [data-k='blocked'] { background: var(--taken); }
 .race-key [data-k='wall'] { height: 4px; background: var(--wall); }
 
+/* STOP: in a corner of the picture where a keyboard has the space bar as well; on a touch screen in a bar of its own, at the bottom of the screen wherever the page is scrolled to */
+.cl-stop { min-height: 56px; padding: 0 20px; border: 2px solid var(--live-ink); border-radius: var(--corner); background: var(--danger); color: var(--live-ink); font: 600 var(--t22)/1 var(--sign); letter-spacing: .02em; cursor: pointer; }
+.cl-stop[data-latched] { background: var(--live); font: 600 var(--t16)/1.2 var(--sans); }
+.cl-stop:disabled { border-color: var(--live-edge); background: var(--live); color: var(--live-quiet); cursor: default; }
+.cl-stop kbd { margin-left: 8px; font: 500 var(--t14)/1 var(--sans); letter-spacing: 0; }
+.cl-stop-bar { position: sticky; z-index: 20; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 48px calc(-1 * var(--edge)) 0; padding: 8px var(--edge) max(8px, env(safe-area-inset-bottom)); background: var(--live); color: var(--live-ink); }
+.cl-stop-bar p { margin: 0; }
+.cl-stop-bar + .cl-foot, main:has(> .cl-stop-bar) + .cl-foot { margin-top: 0; }
+
 /* the sample of a mark, beside its name */
 .cl-swatch { flex: none; margin-top: 1px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
 .cl-swatch path { fill: none; }

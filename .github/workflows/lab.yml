@@ -388,8 +388,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           tar -xf "$RUNNER_TEMP/site-artifact/artifact.tar" -C "$RUNNER_TEMP/site"
           node lab_web/tools/perf/serve_dist.mjs --root "$RUNNER_TEMP/site" > "$RUNNER_TEMP/site.log" 2>&1 &
-          docker run -d --name v4-live-wizard -p 127.0.0.1:8766:8766 "$STACK_IMAGE" --level depot
-      - name: Verify Docker, real gateway health and browser connection
+          docker run -d --name v4-live-wizard -p 127.0.0.1:8765:8765 -p 127.0.0.1:8766:8766 "$STACK_IMAGE" --level depot
+      - name: Both live pages against the running stack (V4, V9)
         working-directory: lab_web
         run: |
           npm ci
@@ -399,8 +399,12 @@ jobs:
             sleep 2
           done
           test -s "$RUNNER_TEMP/live-health.json"
-          node tools/v4/live_wizard_probe.mjs http://127.0.0.1:4174/coco-labs/ \
-            ws://localhost:8766/ws "$(docker info --format '{{.ServerVersion}}')" "$RUNNER_TEMP/live-wizard"
+          # the gateway is up before Nav2 is; the code to drive is there when all of it is
+          timeout 300 bash -c 'until docker exec v4-live-wizard test -s /tmp/coco/control_code; do sleep 3; done'
+          COCO_CONTROL_CODE="$(docker exec v4-live-wizard cat /tmp/coco/control_code)"
+          echo "::add-mask::$COCO_CONTROL_CODE"
+          export COCO_CONTROL_CODE
+          node tools/v9/live_pages_probe.mjs http://127.0.0.1:4174/coco-labs/ ws://localhost:8766/ws ws://localhost:8765 "$RUNNER_TEMP/live-wizard"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

@@ -94,7 +94,7 @@ function Numbers({ m }: { m: CompareModel }) {
     ['status', 'How it ended', (s) => ended(s.status)],
   ];
   return <section className="rs-group" aria-labelledby="cmp-numbers"><h2 id="cmp-numbers">The numbers</h2>
-    <div className="rs-scroll" role="region" aria-labelledby="cmp-numbers" tabIndex={0}><table className="rs-table cmp-table" data-testid="compare-numbers">
+    <div className="rs-scroll" role="region" aria-label="The table of numbers" tabIndex={0}><table className="rs-table cmp-table" data-testid="compare-numbers">
       <thead><tr><td />{m.names.map((n, k) => <th key={k} scope="col">{named(n)}</th>)}</tr></thead>
       <tbody>{rows.map(([id, name, of]) => <tr key={id}><th scope="row">{name}</th>{m.names.map((_, k) => <td key={k} data-testid={`compare-${id}-${k}`} data-status={id === 'status' ? side(k)?.status : undefined}>{side(k) ? of(side(k)!) : '…'}</td>)}</tr>)}</tbody>
     </table></div></section>;

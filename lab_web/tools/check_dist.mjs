@@ -43,10 +43,9 @@ const NOT_FETCHED = [
   /^http:\/\/www\.w3\.org\/(2000\/svg|1999\/xlink|1998\/Math\/MathML|XML\/1998\/namespace|1999\/xhtml)$/,
   /^https:\/\/react\.dev\/errors\/$/, // React builds an error message with this link text
   /^http:\/\/www\.apache\.org\/licenses\/LICENSE-2\.0$/, // the licence header of the embedded recompute.py
-  // Phase 2 Part C: a hyperlink a visitor may follow from the Live tab when
-  // no session is live (site.config DOCKER_QUICKSTART_URL). Navigation, not
-  // a request the page makes.
-  /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/docs\/DOCKER\.md$/,
+  // two of our documents that a visitor may open: the Docker quickstart, and the bridge for their own robot. Navigation,
+  // not a request the page makes.
+  /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/docs\/(DOCKER|v4\/ROS2)\.md$/,
   // M2.8: the prefix of Learn's evidence hyperlinks (a claim's committed
   // file); followed by a visitor, never requested by the page
   /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/$/,
@@ -68,7 +67,9 @@ const NOT_FETCHED = [
   // V8.4: the guide's "How did it go?" link (a link the visitor opens, never fetched)
   /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/issues\/new\?template=first-visit\.yml$/,
   /^https:\/\/github\.com\/settings\/codespaces$/,
-  /^https:\/\/docs\.github\.com\/en\/[\w/-]+$/,
+  /^https:\/\/docs\.github\.com\/en\/[\w/-]+(#[\w-]+)?$/,
+  // V9: the licences of what the site is made with, links on the page of licences
+  /^https:\/\/github\.com\/(pyodide\/pyodide\/blob\/main|mrdoob\/three\.js\/blob\/dev|facebook\/react\/blob\/main)\/LICENSE$/,
 ];
 
 // Local licence texts contain credit URLs; they never trigger a network request.
@@ -164,6 +165,7 @@ try {
   }
 } catch { /* no leaderboard in this build */ }
 const found = new Map();
+const isPage = (f) => /\/(index|404)\.html$/.test(f);   // V9: 404.html is the app as well, for an address that leads nowhere
 for (const f of files) {
   if (!/\.(html|js|css|json|txt|map)$/.test(f)) continue;
   const text = readFileSync(f, 'utf-8');
@@ -173,14 +175,14 @@ for (const f of files) {
       NOT_FETCHED.some((re) => re.test(url)) || (f.includes('/licenses/') && LICENCE_CREDITS.some((re) => re.test(url))) || url.startsWith('https://cdn.jsdelivr.net/pyodide/v${') ||
       // R3.7: About's "Cite" BibTeX names the project's own site (citation text in a <pre>, copied
       // by a visitor, never requested): its origin, joined to the base path at run time; About only
-      (f.includes('AboutPage-') && /^https:\/\/gauthamcodes\.github\.io(\$\{\w+\})?$/.test(url)) ||
+      (/\/About-[\w-]+\.js$/.test(f) && /^https:\/\/gauthamcodes\.github\.io(\$\{\w+\})?$/.test(url)) ||
       // the configured remote session's probe origin, named in the CSP
-      (f.endsWith('index.html') && publicMetadata.has(url)) ||
-      (remoteHttps !== null && f.endsWith('index.html') && url.replace(/;$/, '') === remoteHttps) ||
+      (isPage(f) && publicMetadata.has(url)) ||
+      (remoteHttps !== null && isPage(f) && url.replace(/;$/, '') === remoteHttps) ||
       // V6.5: the hosted broker's origin, in the CSP and as site.config's HOSTED_DEPLOYED base
-      (hostedHttps !== null && (f.endsWith('index.html') || /site\.config-[\w-]+\.js$/.test(f)) && url.replace(/;$/, '') === hostedHttps) ||
+      (hostedHttps !== null && (isPage(f) || /site\.config-[\w-]+\.js$/.test(f)) && url.replace(/;$/, '') === hostedHttps) ||
       // a local stack's /healthz origin, named in the CSP (checked above)
-      (f.endsWith('index.html') && localHttp.includes(url.replace(/;$/, ''))) ||
+      (isPage(f) && localHttp.includes(url.replace(/;$/, ''))) ||
       // R1.6: the Datasets tab's hyperlinks to each dataset's committed files; followed by a
       // visitor, never requested by the page (only in that one generated file)
       (f.endsWith(join('generated', 'r1', 'datasets.json')) && /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/[\w./-]+$/.test(url)) ||
@@ -209,10 +211,9 @@ const appAssets = files.filter((f) => /assets\/[^/]+\.js$/.test(f) && !f.include
 if (appAssets.filter((f) => /\/three-[\w-]+\.js$/.test(f)).length !== 1) {
   failures.push('expected one content-hashed Three.js engine chunk');
 }
-for (const shell of ['PlayScene', 'CompareScene', 'ResearchScene']) {
-  if (!appAssets.some((f) => new RegExp('/' + shell + '-[\\w-]+\\.js$').test(f))) {
-    failures.push(`missing lazy ${shell} chunk`);
-  }
+// every place is a part of its own, loaded when it is opened
+for (const page of ['GameApp', 'Contents', 'Chapter', 'UrdfStudio', 'WorkbenchApp', 'ArenaApp', 'Recordings', 'CompareWorkspace', 'InsideRos2', 'OwnRobot']) {
+  if (!appAssets.some((f) => new RegExp('/' + page + '-[\\w-]+\\.js$').test(f))) failures.push(`missing lazy ${page} chunk`);
 }
 
 // M5.11: the title app (including its worker) must fit 350 kB gzip.

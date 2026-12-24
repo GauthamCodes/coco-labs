@@ -109,6 +109,8 @@ export function useArenaScene() {
   const [mode, setModeState] = useState<Mode>(runParam ? 'replay' : recordedId ? 'recording' : specFile === SPEC_FILES.v2 ? 'live' : 'attract');
   const [session, setSession] = useState<ArenaSession | null>(null);
   const [error, setError] = useState<string | null>(linkFieldError);
+  /** the browser gives no 3D: there is no picture, and everything beside it still works */
+  const [no3d, setNo3d] = useState(false);
   const [inspect, setInspect] = useState(false);
   const [picked, setPicked] = useState<CellInfo | null>(null);
   const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
@@ -264,9 +266,7 @@ export function useArenaScene() {
     } catch (e) {
       // M4.4: no WebGL 2, no view at all (three.js has no WebGL 1 path, so top-down needs it too);
       // the model and the panels still run
-      setError((e as Error).message === 'WebGL 2 is required'
-        ? 'This browser has no WebGL 2, so nothing can be drawn here. The numbers below still work.'
-        : (e as Error).message);
+      if ((e as Error).message === 'WebGL 2 is required' || /webgl/i.test((e as Error).message)) setNo3d(true); else setError(`The picture did not start (${(e as Error).message}).`);
     }
     r.current = rr;
     let worldSet = false;
@@ -827,7 +827,7 @@ export function useArenaScene() {
   const showLive = mode !== 'recording';
 
   return {
-    params, showPerf, recId, caseId, runParam, gaps, cfgInitial, canvas, world, liveReady, mode, session, error, inspect, setInspect, picked,
+    params, showPerf, recId, caseId, runParam, gaps, cfgInitial, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
     layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, share, replay, converted, r, client, queue, log, occupancy, lastTick,
     qualityNote, coarse, camera, latched, setLatched, latchedRef, bindings, takeOver, sendConfig, toggle, choosePlanner, chooseCamera, makeShare,
     tick, lensesAvailable, plan, res, evidence, note, stats, showLive, goal,

@@ -1,0 +1,33 @@
+{
+  "site": "http://127.0.0.1:4180/coco-labs/",
+  "gateway": "ws://127.0.0.1:8766/ws",
+  "bridge": "ws://127.0.0.1:8765",
+  "steps": [
+    {
+      "says": "Your own robot: laser, odometry, frames and map arrive",
+      "frames": "base_footprint, base_link, camera_link, camera_optical_frame, chassis_link, grip1, grip2, imu_link, lidar_link, m_link1, m_link2, m_link3, map, odom, wheel1, wheel2, wheel3, wheel4"
+    },
+    {
+      "says": "Inside COCO’s ROS 2: nothing contacted before Connect, then LIVE with its map and its place",
+      "health": "HEALTHY"
+    },
+    {
+      "says": "Without the code a visitor watches; with it they drive"
+    },
+    {
+      "says": "A press on the map sends COCO there: Nav2 plans and drives, and the plan arrives on both pages"
+    },
+    {
+      "says": "STOP is on the screen at the end of the page, latches, and COCO stands"
+    },
+    {
+      "says": "Your own robot sent nothing but what it wants to hear",
+      "sent": [
+        "subscribeConnectionGraph",
+        "subscribe"
+      ]
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

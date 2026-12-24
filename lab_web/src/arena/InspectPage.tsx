@@ -21,6 +21,7 @@ import { lately } from './lens/captions';
 import { LensControls } from './lens/controls';
 import { MissionPanel } from './lens/mission';
 import { EventLog, LensCharts, LensInspector } from './lens/panels';
+import { NoWebGL } from '../pages/Errors';
 import { LENS_BY_ID, LENSES, type LayerDef, type LensId } from './lens/registry';
 import { PerfOverlay } from './PerfOverlay';
 import { Player } from './Player';
@@ -86,8 +87,8 @@ function Now({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
 /** COCO's stop: always there while the model runs, and with the space bar. */
 function Stop({ m }: { m: ArenaSceneModel }) {
   return m.latched
-    ? <button type="button" className="in-stop" data-latched="" data-testid="hud-release" onClick={() => { m.latchedRef.current = false; m.setLatched(false); }}>Let it drive again{!m.coarse && <kbd>R</kbd>}</button>
-    : <button type="button" className="in-stop" data-testid="hud-stop" onClick={() => { m.takeOver(); m.queue.current.push({ kind: 'stop' }); m.latchedRef.current = true; m.setLatched(true); }}>STOP{!m.coarse && <kbd>Space</kbd>}</button>;
+    ? <button type="button" className="cl-stop" data-latched="" data-testid="hud-release" onClick={() => { m.latchedRef.current = false; m.setLatched(false); }}>Let it drive again{!m.coarse && <kbd>R</kbd>}</button>
+    : <button type="button" className="cl-stop" data-testid="hud-stop" onClick={() => { m.takeOver(); m.queue.current.push({ kind: 'stop' }); m.latchedRef.current = true; m.setLatched(true); }}>STOP{!m.coarse && <kbd>Space</kbd>}</button>;
 }
 
 function Stage({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
@@ -96,9 +97,10 @@ function Stage({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
     <div className="in-stage">
       <div className="in-picture" data-camera={m.camera === 'topdown' ? 'plan' : 'stage'}>
         <canvas ref={m.canvas} className="arena-canvas" data-testid="arena-canvas" role="img" aria-label={running ? 'The hall from above. Press on a place, and COCO goes there.' : 'The hall, and COCO in it.'} />
-        {!m.world && !m.error && <p className="in-wait" data-testid="arena-status">{m.recId || m.caseId ? 'The recording is loading.' : 'COCO’s model is starting.'}</p>}
+        {m.no3d && <div className="in-no3d" data-testid="arena-no-3d" role="note"><p><b>The picture needs 3D, and your browser did not give it any.</b> What is written on this page is still right.</p><NoWebGL /></div>}
+        {!m.world && !m.error && !m.no3d && <p className="in-wait" data-testid="arena-status">{m.recId || m.caseId ? 'The recording is loading.' : 'COCO’s model is starting.'}</p>}
         {m.hover && <span className="in-hover" data-testid="hover-label" style={{ left: m.hover.x, top: m.hover.y }}>{m.hover.text}</span>}
-        {running && <Stop m={m} />}
+        {running && !m.coarse && <Stop m={m} />}
       </div>
       <Key m={m} lens={lens} />
       <div className="in-under">
@@ -210,6 +212,7 @@ export default function InspectPage() {
     {run && group ? <About run={run} group={group} near={{ next }} /> : <Measured m={m} />}
     <div className="in-folds"><Numbers m={m} lens={lens} />{live && <Differs lens={lens} />}</div>
     {live && <Share m={m} />}
+    {live && m.coarse && <div className="cl-stop-bar"><p>{m.latched ? 'COCO is stopped.' : 'COCO’s model is running.'}</p><Stop m={m} /></div>}
     {m.showPerf && <PerfOverlay />}
   </main>;
 }

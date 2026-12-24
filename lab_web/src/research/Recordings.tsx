@@ -23,8 +23,10 @@ const QUESTIONS: readonly { id: string; name: string; says: string }[] = [
   { id: 'run15', name: 'What happened in run 15?', says: 'COCO had the thing in its hand and could not come home.' },
 ];
 
-function Key() {
-  return <ul className="rc-key"><li><Sign outcome="ok" />It did what it was to do</li><li><Sign outcome="not" />It did not</li><li><Sign outcome="void" />Not counted: the test itself went wrong</li></ul>;
+/** What the marks mean, but only those that are there. */
+function Key({ runs }: { runs: readonly Run[] }) {
+  const all = [['ok', 'It did what it was to do'], ['not', 'It did not'], ['void', 'Not counted: the test itself went wrong'], ['plain', 'A drive with no goal of its own']] as const, has = all.filter(([o]) => runs.some((r) => r.outcome === o));
+  return has.length > 1 ? <ul className="rc-key">{has.map(([o, says]) => <li key={o}><Sign outcome={o} />{says}</li>)}</ul> : null;
 }
 function Rows({ test, runs }: { test: TestId; runs: readonly Run[] }) {
   return <div className="rc-rows">{testOf(test)!.rows.map((row) => { const own = runs.filter((r) => r.row === row), lines = linesOf(test, own); return <div key={row} className="rc-row" data-lone={lines.length === 1 || undefined}>
@@ -38,7 +40,7 @@ function Library({ groups }: { groups: readonly CaseGroup[] }) {
   return <>
     <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Recordings</h1>
       <p>{runs.length} drives of COCO’s ROS&nbsp;2 software in the Gazebo simulator, the good ones and the bad ones. Each mark is one drive. Open it to watch it again.</p>
-      <Key />
+      <Key runs={runs} />
     </div>
     {TESTS.map((t) => <section key={t.id} className="rs-group rc-test" aria-labelledby={t.id} data-testid={`test-${t.id}`}>
       <div><h2 id={t.id}>{t.title}</h2><p>{t.says}</p><p><a href={`${BASE}?view=research&case=${t.id}`}>What it showed</a></p></div>
@@ -55,7 +57,7 @@ function Library({ groups }: { groups: readonly CaseGroup[] }) {
 
 /** The maps of the two tours as the mapping programs drew them, with their scores (Lab 3). */
 function Maps({ of }: { of: readonly Record<string, unknown>[] }) {
-  return <section className="rs-group" aria-labelledby="rc-maps" data-testid="backends"><h2 id="rc-maps">The maps they drew</h2><div className="rs-scroll" role="region" aria-labelledby="rc-maps" tabIndex={0}>
+  return <section className="rs-group" aria-labelledby="rc-maps" data-testid="backends"><h2 id="rc-maps">The maps they drew</h2><div className="rs-scroll" role="region" aria-label="The table of maps" tabIndex={0}>
     <table className="rs-table"><thead><tr><th>Program</th><th>Tour</th><th>May recognise places</th><th>Score of its map</th><th>Its place was off by</th></tr></thead>
       <tbody>{of.map((b, i) => <tr key={i}><td>{b.backend === 'cartographer' ? 'Cartographer' : 'slam_toolbox'}</td><td>{b.drive === 's1_tour' ? 'first' : 'second'}</td><td>{b['loop closure'] === 'on' ? 'yes' : 'no'}</td><td>{Math.round(100 * Number(b['map F1']))} of 100</td><td>{(100 * Number(b['ATE RMSE (m)'])).toFixed(0)} cm</td></tr>)}</tbody></table>
   </div></section>;
@@ -65,8 +67,8 @@ function OneTest({ group, groups }: { group: CaseGroup; groups: readonly CaseGro
   const test = testOf(group.id), question = QUESTIONS.find((q) => q.id === group.id), every = runsOf(groups);
   const runs = test ? every.filter((r) => r.test === test.id) : every.filter((r) => group.members?.includes(r.id));
   return <>
-    <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=research`}>Recordings</a></p><h1>{test?.title ?? question?.name ?? group.title}</h1><p>{test?.says ?? question?.says}</p>{test && <Key />}</div>
-    {test && <section className="rc-whole" aria-label="All drives at a glance"><Rows test={test.id} runs={runs} /></section>}
+    <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=research`}>Recordings</a></p><h1>{test?.title ?? question?.name ?? group.title}</h1><p>{test?.says ?? question?.says}</p>{test && <Key runs={runs} />}</div>
+    {test && <section className="rc-whole" aria-labelledby="rc-glance"><h2 id="rc-glance" className="cl-sr">All drives at a glance</h2><Rows test={test.id} runs={runs} /></section>}
     {!!group.explain?.length && <section className="rs-group" aria-labelledby="rc-said"><h2 id="rc-said">What it showed</h2><Sentences of={checked(group.explain)} testId="explain" /></section>}
     {!!group.unresolved?.length && <section className="rs-group" aria-labelledby="rc-open"><h2 id="rc-open">What we do not know</h2><Sentences of={checked(group.unresolved)} testId="unresolved" /></section>}
     {!!group.backends?.length && <Maps of={group.backends} />}

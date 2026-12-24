@@ -100,7 +100,7 @@ export function controlHolder(t: Telemetry | null, you: string | undefined): str
   if (c && c.access === 'code') {
     if (c.over) return 'nobody: the session has ended';
     if (role(t, you) === 'driver') return 'you';
-    return c.driver ? 'somebody else' : 'nobody: it takes the code';
+    return c.driver ? 'somebody else' : 'whoever enters the code';
   }
   const pilot = t.platform.pilot;
   const active = t.platform.arbiter?.active ?? null;
@@ -111,7 +111,8 @@ export function controlHolder(t: Telemetry | null, you: string | undefined): str
 }
 
 /** The arbiter's forwarded source, in words. */
-export function sourceWords(active: string | null | undefined): string {
+export function sourceWords(active: string | null | undefined, stopped = false): string {
+  if (stopped) return 'nobody: COCO is stopped';
   switch (active) {
     case 'teleop': return 'a person';
     case 'nav': return 'Nav2';
@@ -132,6 +133,13 @@ export function localisationNote(t: Telemetry | null): string | null {
   return t.robot.localised ? null : 'COCO has not found its place on the map yet. What you see is only what its wheels say.';
 }
 
+/** When the session ends, in the unit a person would use; the server counts seconds. */
+export function endsIn(seconds: number | null | undefined): string {
+  if (seconds == null) return '';
+  const minutes = Math.floor(seconds / 60);
+  return minutes >= 120 ? ` The session ends in ${Math.floor(minutes / 60)} hours.` : ` The session ends in ${minutes === 1 ? '1 minute' : `${minutes} minutes`}.`;
+}
+
 /**
  * The driver's idle line. While a mission or a Nav2 goal runs, AUTONOMY
  * holds the inactivity lease and the idle clock is suspended (coco_web
@@ -141,7 +149,7 @@ export function localisationNote(t: Telemetry | null): string | null {
  */
 export function idleLine(ctl: Control | null | undefined): string {
   if (!ctl || ctl.access !== 'code') return '';
-  if (ctl.lease === 'autonomy') return ' While COCO drives itself, you keep it.';
-  if (ctl.idle_left_s != null) return ` If you do nothing, you lose it in ${Math.ceil(ctl.idle_left_s)} seconds.`;
+  if (ctl.lease === 'autonomy') return ' You keep that while COCO drives itself.';
+  if (ctl.idle_left_s != null) return ` If you do nothing for ${Math.ceil(ctl.idle_left_s)} seconds, COCO stops and you only watch.`;
   return '';
 }

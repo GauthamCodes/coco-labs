@@ -41,6 +41,9 @@ const sendTo = (ahead, left) => async (p) => {
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.1, null, { timeout: 30000 }); await p.waitForTimeout(1500);
 };
 const start = (p) => p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }).then(() => p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 60000 }));
+/** A recording, stopped at one of its ticks. */
+const at = (tick) => async (p) => { await p.waitForFunction((t) => (window.__cocoArena?.session()?.head ?? 0) >= t, tick, { timeout: 90000 }); await p.evaluate((t) => { const s = window.__cocoArena.session(); s.playing = false; s.seekTick(s.history[0].tick + t); }, tick); };
+const compared = (p) => p.waitForSelector('[data-testid=compare-workspace][data-ready=true]', { timeout: 120000 });
 /** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
 export const PAGES = {
   home: { q: '', ready: '[data-testid=title][data-ready=true]', wait: 2500, then: {
@@ -113,8 +116,26 @@ export const PAGES = {
   sets: { q: '?view=workbench&tab=benchmarks', ready: '[data-testid=bench-v1]', wait: 2000 },
   gap: { q: '?view=workbench&tab=gap', ready: '[data-testid=gap-contents] a' },
   datasets: { q: '?view=workbench&tab=datasets', ready: 'main h2' },
-  recordings: { q: '?view=research', wait: 2500 },
-  compare: { q: '?view=compare', wait: 6000 },
+  // the recordings: all of them, one test, a question, a drive, a fetch, and a search of our own; each drive stands still at one moment
+  recordings: { q: '?view=research', ready: '[data-testid=test-lab5-move] .rc-marks a', then: { searches: (p) => go(p, '[aria-labelledby=rc-search]') } },
+  test: { q: '?view=research&case=lab5-move', ready: '[data-testid=explain]', then: { drives: (p) => go(p, '[aria-labelledby=rc-each]') } },
+  maps: { q: '?view=research&case=lab3-slam', ready: '[data-testid=backends]' }, question: { q: '?view=research&case=run15', ready: '[data-testid=explain]' },
+  recording: { q: '?view=research&casefile=lab5_crossing_dwb_1', steps: at(60), wait: 600, then: {
+    numbers: async (p) => { const f = p.getByText('Every number at this moment'); await f.click(); await f.evaluate((e) => e.scrollIntoView()); },
+    behind: async (p) => { await p.getByTestId('camera-follow').click(); await go(p, '.tl-band'); await p.waitForTimeout(2500); },
+    facts: (p) => go(p, '[aria-labelledby=in-facts]') } },
+  fetching: { q: '?view=research&casefile=lab4_b2_colours_s1_red', steps: at(900), wait: 600 },
+  search: { q: '?view=arena&replay=astar_open', ready: '[data-testid=tl-seq]', wait: 2500 },
+  inside: { q: '?view=arena', wait: 1500, steps: (p) => p.waitForFunction(() => !!window.__cocoArena?.client?.world, null, { timeout: 90000 }), then: Object.fromEntries(['localise', 'map', 'move', 'decide'].map((l) => [l, async (p) => { await p.getByTestId(`lens-${l}`).click(); await p.waitForTimeout(3000); }])) },
+  compare: { q: '?view=compare', ready: '[data-testid=compare-workspace][data-ready=true]', then: {
+    four: async (p) => { await p.getByTestId('compare-count').selectOption('4'); await compared(p); await p.getByTestId('compare-alone').check(); },
+    route: async (p) => { await p.getByTestId('compare-count').selectOption('2'); await compared(p); await p.getByTestId('compare-source').selectOption('random'); await compared(p); await go(p, '[aria-labelledby=cmp-change]'); },
+    drives: async (p) => { await p.getByTestId('compare-source').selectOption('live'); await compared(p); await p.getByTestId('compare-family-control').click(); await compared(p); await go(p, 'body'); },
+    places: async (p) => { await p.getByTestId('compare-family-localise').click(); await compared(p); } } },
+  // ROS 2 that runs now: before anything is connected; and COCO's own when a server is named (LOOK_LIVE=ws://127.0.0.1:8790/ws)
+  live: { q: '?view=live&setup=docker' }, ownrobot: { q: '?view=live&robot=external' },
+  ...(process.env.LOOK_LIVE ? { liveon: { q: `?view=live&live=${encodeURIComponent(process.env.LOOK_LIVE)}`, ready: '[data-testid=live][data-connected]', wait: 2000, then: {
+    send: press('live-panel-nav2'), fetch: async (p) => { await press('live-panel-auto')(p); await press('live-colour-red')(p); }, stopped: press('live-stop') } } } : {}),
   ros2: { q: '?view=ros2', wait: 1500, then: {
     label: press('evidence-badge'),
     steps: (p) => go(p, '.r2-steps'),
@@ -136,13 +157,6 @@ export const PAGES = {
   waiting: { q: '?view=play&game=free&world=depot&live=codespace-wait', game: true, wait: 900, then: {   // the tab it leaves behind
     driving: async (p) => { await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1500); },
     stages: (p) => p.getByTestId('v8-wait-note').getByRole('button').click() } },
-  tools: { q: '?view=directory' },
-  about: { q: '?view=about' },
-  help: { q: '?view=help' },
-  privacy: { q: '?view=privacy' },
-  licences: { q: '?view=licences' },
-  status: { q: '?view=status', wait: 2500 },
-  inspect: { q: '?view=arena', wait: 6000 },
 };
 export const SIZES = {
   desktop: { viewport: { width: 1440, height: 900 } },
@@ -237,7 +251,7 @@ export function measure() {
   const shown = controls.map((el) => ({ el, b: box(el), at: shared(box(el), box(el)) })).filter((c) => c.at && seenAt(...c.at, c.el));
   // what stays in place while the page goes by under it is not beside what passes
   const stuck = (e) => { for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return a; return null; };
-  const passing = (c, d) => scrollY > 0 && stuck(c.el) !== stuck(d.el);
+  const passing = (c, d) => scrolls && stuck(c.el) !== stuck(d.el);
   // the squares of a board are meant to touch
   const board = (c, d) => c.el.parentElement === d.el.parentElement && c.el.parentElement.children.length > 12 && Math.abs(c.b.r - c.b.l - d.b.r + d.b.l) < 1 && Math.abs(c.b.b - c.b.t - d.b.b + d.b.t) < 1;
   for (const c of shown.filter((x) => boxed(x.el))) {
