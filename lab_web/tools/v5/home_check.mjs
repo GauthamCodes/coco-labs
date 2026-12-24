@@ -107,8 +107,9 @@ try {
         await test('menu').click();
       }
       await page.getByRole('navigation').getByRole('link', { name: 'Learn', exact: true }).and(page.locator(':visible')).click();
-      await test('course-modules').waitFor();
-      const help = page.getByRole('button', { name: 'Help with Learn' });
+      await test('carry-on').waitFor();
+      await page.goto(site + '?view=directory');
+      const help = page.getByRole('button', { name: /^Help with/ });
       await help.click();
       const dialog = page.getByRole('dialog');
       await dialog.getByRole('button', { name: 'I want to learn' }).click();

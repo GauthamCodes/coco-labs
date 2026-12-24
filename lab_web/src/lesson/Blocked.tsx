@@ -5,7 +5,7 @@
  * a new one: A* from the beginning, and D* Lite by repairing the old search. Then the reader blocks a path.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DARK } from '../design/brush';
+import { css, DARK, faint } from '../design/brush';
 import { BLUE, FloorPainter, type Crop, type Floor, type Pen } from '../design/search_race';
 import { useSeen } from '../home/useSeen';
 import { Band, Chapter, End, OneMore, Part, Parts, Shown, Told, useChapter } from './Chapter';
@@ -60,7 +60,7 @@ function Watch() {
     const s = data?.[id], n = Math.min(s?.seen.length ?? 0, Math.floor(play.t));
     return { name, number: N(n), unit: 'squares looked at', more: s && play.t >= s.seen.length ? `path cost ${data.cost}` : undefined, scene: <Looked floor={data?.after} seen={s?.seen} t={play.t} crop={ALL} columns={177}
       says={`A strip of floor from above. A person stands on the straight path from COCO to its goal. ${id === 'again' ? 'A* looks at a patch around the person.' : 'D* Lite looks at a much larger patch, from the goal back to COCO.'}`} mark={(pen, done) => {
-        pen.line(data!.plan, [[2, 'rgb(230 115 26 / .5)']], [5, 5]);
+        pen.line(data!.plan, [[2, faint(DARK.path, 0.5)]], [5, 5]);
         if (done) pen.line(s!.path, [[5.5, BLUE], [2.5, DARK.path]]);
         pen.ring(data!.goal); pen.coco(data!.start, 17);
       }} /> };
@@ -130,7 +130,7 @@ function Block() {
     <figure>
       {trouble ? <Trouble says={trouble} again={again} shape="1.6" /> : <GridTouch columns={COLUMNS} rows={ROWS} name="The floor, square by square" onCell={put} says={(c) => `Column ${c[0] + 1}, row ${c[1] + 1}, ${c.join() === FROM.join() ? 'COCO' : c.join() === TO.join() ? 'the goal' : onShelf(c) ? 'a shelf' : crate.some((x) => x.join() === c.join()) ? 'the crate' : 'free'}`}>
         <Looked floor={floor} seen={looked} t={1e6} crop={FLOOR} columns={COLUMNS} says="A floor with four rows of shelves, COCO at the lower left and its goal at the upper right" mark={(pen) => {
-          if (data) pen.line((crate.length && data[view] ? data[view]!.path : data.plan).map(square), [[5.5, crate.length ? BLUE : 'rgb(28 35 41)'], [2.5, DARK.path]]);
+          if (data) pen.line((crate.length && data[view] ? data[view]!.path : data.plan).map(square), [[5.5, crate.length ? BLUE : css(DARK.free)], [2.5, DARK.path]]);
           pen.ring(square(TO)); pen.coco(square(FROM), 18);
         }} /></GridTouch>}
       <figcaption>COCO, its path, and the squares that {view === 'again' ? 'A*' : 'D* Lite'} looks at when the crate lands. Each square is one step.</figcaption>

@@ -16,7 +16,7 @@ import { SiteHeader } from '../src/design/SiteHeader';
 import agreement from '../src/home/agreement.json';
 import { Home } from '../src/home/Home';
 import { route } from '../src/landing';
-import { AlgorithmsPath } from '../src/learn/AlgorithmsPath';
+import { CHAPTERS, moved } from '../src/lesson/chapters';
 import { intentHref } from '../src/shell/intent';
 import { cocoForBrowser } from '../src/urdf/edit';
 import { checkUrdf } from '../src/urdf/model';
@@ -104,7 +104,7 @@ describe('V9 Home: one way to each place, and one label', () => {
       '?view=urdf': { app: 'urdf' }, '?view=workbench&intent=research': { app: 'workbench' },
     });
     expect(home).toContain(intentHref('research').replaceAll('&', '&amp;'));   // the prepared questions, not the empty form
-    expect(v9Screen('learnhome', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('lesson');
+    expect(v9Screen('learnhome', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('learn');
     // the main action: one filled button on the page, to drive
     expect(home.match(/class="cl-btn"/g)).toHaveLength(1);
     expect(home).toMatch(/<a class="cl-btn" href="[^"]*\?view=play"[^>]*>Drive COCO<\/a>/);
@@ -118,9 +118,9 @@ describe('V9 Home: one way to each place, and one label', () => {
     expect(links(header).sort()).toEqual(['', ...menu, ...menu].sort());
   });
 
-  it('what the old Home listed as well is one page further on: the concepts, the algorithms path, testing your own algorithm', () => {
-    expect(read('src/course/CourseApp.tsx')).toContain('?view=algorithms`}>How algorithms move the robot</a>');   // Learn
-    expect(links(renderToStaticMarkup(h(AlgorithmsPath)))).toContain('?view=concepts');
+  it('what the old Home listed as well is one page further on: the concepts and the algorithms path in Learn, testing your own algorithm in Research', () => {
+    for (const old of ['?view=concepts', '?view=algorithms']) expect(moved(new URLSearchParams(old))).toBe('?view=learn');
+    expect(CHAPTERS.length).toBe(14);
     expect(TABS.map((tab) => tab.href)).toContain('?view=workbench&tab=studio');   // Research
   });
 
@@ -134,7 +134,7 @@ describe('V9 Home: one way to each place, and one label', () => {
     expect(real).toMatch(/\bCOCO’s real software\b.*\bbuilt with ROS 2\b.*\bdrives COCO in Gazebo, a robot simulator\. There is no physical COCO\./);
     // main.tsx draws that header above Home (and above every V9 page but the game, which carries its own label)
     expect(read('src/main.tsx')).toContain("{v9 && v9 !== 'drive' && <SiteHeader here={PLACE[v9]} evidence={evidenceOf(v9, ");
-    for (const screen of ['home', 'worlds', 'lesson'] as const) expect(evidenceOf(screen, new URLSearchParams()), screen).toBe('MODEL');
+    for (const screen of ['home', 'worlds', 'learn'] as const) expect(evidenceOf(screen, new URLSearchParams()), screen).toBe('MODEL');
   });
 
   it('the label says what each word means, and that no physical COCO exists', () => {

@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 import { RecordingsLibrary } from '../research/RecordingsLibrary';
 
 import { GapChips, useGaps } from '../learn/gaps';
-import { evidenceHref, LABEL_MEANING } from '../learn/LearnApp';
+import { evidenceHref, LABEL_MEANING } from '../learn/evidence';
 import { ModeNav } from '../ui/ModeNav';
 
 const BASE = import.meta.env.BASE_URL;

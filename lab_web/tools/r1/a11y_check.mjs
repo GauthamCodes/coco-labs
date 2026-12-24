@@ -26,10 +26,10 @@ const VIEWS = { research: '?view=workbench', workbench: '?view=workbench&tab=exp
   teacher: '?view=learn&page=teacher', progress: '?view=learn&page=progress' };
 const R2_WAIT = { '?view=workbench&tab=studio': '[data-testid="studio"]', '?view=workbench&tab=leaderboard': '[data-testid="leaderboard"]',
   '?view=workbench&tab=gap': '[data-testid="model-vs-ros2"], [data-testid="gap-pending"]', '?view=workbench': '[data-testid^="question-"]', '?view=about': '[data-testid="reproduce-paper"]',
-  '?view=learn': '[data-testid="course-modules"]', '?view=learn&page=glossary': '[data-testid="glossary"] dt',
-  '?view=learn&page=teacher': '[data-testid="teacher"]', '?view=learn&page=progress': '[data-testid="progress"] table',
+  '?view=learn': '[data-testid="carry-on"]', '?view=learn&page=glossary': '[data-testid="glossary"] dt',
+  '?view=learn&page=teacher': '[data-testid="teacher"]', '?view=learn&page=progress': '[data-testid="progress"] h2',
   '?view=learn&lesson=astar-vs-dijkstra&step=predict': '[data-testid="option-0"]',
-  '?view=learn&lesson=astar-vs-dijkstra&step=explain': '[data-testid="diagram-search"]',
+  '?view=learn&lesson=astar-vs-dijkstra&step=explain': '#why',
   '?view=learn&lesson=write-the-heuristic&step=try': '.cm-content' };
 const DEFAULT_VIEWS = 'workbench,benchmarks,datasets,learn';
 const views = (rest.includes('--views') ? rest[rest.indexOf('--views') + 1] : DEFAULT_VIEWS).split(',').map((v) => VIEWS[v]);

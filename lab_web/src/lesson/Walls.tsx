@@ -5,7 +5,7 @@
  * costs, the two numbers that shape the edge (the course's exercise, m2-tune-clearance), and 44 millimetres.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { css, DARK, type RGB } from '../design/brush';
+import { css, DARK, faint, PAPER, type RGB } from '../design/brush';
 import { FloorPainter, type Crop, type Floor, type Pen } from '../design/search_race';
 import { useSeen } from '../home/useSeen';
 import { reducedMotion } from '../prefs';
@@ -13,6 +13,7 @@ import { Band, Chapter, End, Part, Parts, Shown, Told, useChapter } from './Chap
 import { bytes, file, useLoaded, walk } from './data';
 import wallsUrl from './data/walls.json?url';
 import { Dial } from './Dial';
+import { Mud } from './Mud';
 import { Pair, ReplayBar, useReplay } from './Replay';
 import { Scene, type View } from './Scene';
 import { Trouble } from './Trouble';
@@ -118,7 +119,7 @@ function CostFigure() {
       s.robot([0.25, -0.29, Math.PI / 2]);
       s.line([[0, 0], [1.12, 0]], [[1, s.colours.ink]]);
       s.box([0, 0, 0.25, top], soft);
-      s.area([[0.25, 0], ...Array.from({ length: 76 }, (_, i) => [0.25 + i / 100, at(25 + i)] as const), [1, 0]], 'rgb(42 95 203 / .16)');
+      s.area([[0.25, 0], ...Array.from({ length: 76 }, (_, i) => [0.25 + i / 100, at(25 + i)] as const), [1, 0]], faint(PAPER.known, 0.16));
       s.line(Array.from({ length: 76 }, (_, i) => [0.25 + i / 100, at(25 + i)] as const), [[2.5, s.colours.known]]);
       s.line([[0.25, 0], [0.25, top]], [[1.5, s.colours.ink]]);
       s.word('too close', [0.125, 0.45], 'center');
@@ -187,7 +188,7 @@ function GapFigure() {
     <Scene page view={view} says={`A wall, and three distances from it: the planner stays ${STUCK.planner} millimetres away, the safety stop acts within ${STUCK.stop}, and COCO’s middle was at ${STUCK.was}.`} draw={(s) => {
       s.box([-30, 0, 30, 210], css(s.colours.wall));
       s.box([0, 130, STUCK.planner, 34], css(s.colours.blocked)); s.box([0, 70, STUCK.stop, 34], css(s.colours.blocked));
-      s.box([STUCK.planner, 130, STUCK.stop - STUCK.planner, 34], 'rgb(230 115 26 / .3)');
+      s.box([STUCK.planner, 130, STUCK.stop - STUCK.planner, 34], faint(DARK.path, 0.3));
       s.word('the planner keeps out', [8, 147], 'left'); s.word('the safety stop acts', [8, 87], 'left');
       s.line([[STUCK.was, 30], [STUCK.was, 182]], [[2, s.colours.ink]]); s.dot([STUCK.was, 30], 4, s.colours.ink);
       s.word('COCO’s middle', [STUCK.was, 30], 'right', { by: [-9, 0] });
@@ -220,6 +221,11 @@ export default function Walls({ at }: { at?: string | null }) {
           <p>Two numbers shape the edge: how quickly the extra cost falls off, and how high it starts. Too low, and nothing changes. Too high, and COCO takes long ways round for no more room.</p>
           <p><b>Your task: find an edge that gives COCO at least 10% more room, with no path more than 25% longer.</b> Then test it on three trips you can’t see. If that was easy: 18% more room is possible for paths only 4% longer.</p>
           <Tune />
+        </Part>
+        <Part id="mud">
+          <p>A square can cost more for any reason. Mud, a steep ramp, an aisle where people walk: give those squares a higher price, and the planner weighs them against the longer way round.</p>
+          <p><b>Your task: be the planner once.</b> Bring COCO to the ring as cheaply as you can.</p>
+          <Mud />
         </Part>
         <Part id="ros2">
           <p>In ROS 2 the soft edge is one of the layers of Nav2’s costmap. Without a setting of your own it reaches <Shown by="inflation-defaults">55&nbsp;centimetres</Shown>, and the extra cost halves every 7. Our model uses the same formula. On COCO’s real map, its paths cost <Shown by="smac-raw">exactly as much as Nav2’s</Shown> in all 36 cases that can be compared.</p>

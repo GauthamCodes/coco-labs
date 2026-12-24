@@ -17,12 +17,12 @@
 .race-key { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 16px 0 0; padding: 0; list-style: none; color: var(--live-quiet); font-size: var(--t14); }
 .race-key li { display: flex; align-items: center; gap: 9px; }
 .race-key i { width: 14px; height: 14px; }
-.race-key [data-k='checked'] { background: #325291; }
-.race-key [data-k='now'] { background: #F2C230; }
+.race-key [data-k='checked'] { background: var(--checked); }
+.race-key [data-k='now'] { background: var(--now); }
 .race-key [data-k='path'] { height: 4px; background: var(--orange); }
-.race-key [data-k='near'] { background: #313C45; }
-.race-key [data-k='blocked'] { background: #606F79; }
-.race-key [data-k='wall'] { height: 4px; background: #C6CFD4; }
+.race-key [data-k='near'] { background: var(--near); }
+.race-key [data-k='blocked'] { background: var(--taken); }
+.race-key [data-k='wall'] { height: 4px; background: var(--wall); }
 
 /* the one slider: a line, the part done, and a square handle big enough for a thumb */
 .cl-live input[type='range'] { -webkit-appearance: none; appearance: none; height: 44px; margin: 0; background: transparent; cursor: pointer; }

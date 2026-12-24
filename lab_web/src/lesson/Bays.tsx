@@ -5,12 +5,13 @@
  * them in order (this was the puzzle "Search the bays"), and sees what it tells COCO when it looks and finds nothing.
  */
 import { useState } from 'react';
-import { DARK } from '../design/brush';
+import { DARK, faint } from '../design/brush';
 import { STANDING } from './arena';
 import { Band, Chapter, End, OneMore, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import bays from './data/bays.json';
 import { Pick } from './Dial';
 import { Scene, type Box, type View, type XY } from './Scene';
+import { levelAsked, Sent } from './Sent';
 
 export interface Situation { id: string; prior: number[]; sees: number; costs: Record<string, number>; nearest: string; most_likely: string; optimal: string }
 export const LEVELS = bays.levels as unknown as Situation[];
@@ -38,7 +39,7 @@ const metres = (n: number) => `${n.toFixed(1)} m`;
 const spoken = (order: string) => [...order].map((c) => Number(c) + 1).join(', ');
 
 function Watch() {
-  const { end, told } = useChapter(), [id, setId] = useState(LEVELS[0].id), [order, setOrder] = useState<number[]>([]);
+  const { end, told } = useChapter(), [id, setId] = useState(() => LEVELS.find((l) => l.id === levelAsked('search-the-bays'))?.id ?? LEVELS[0].id), [order, setOrder] = useState<number[]>([]);
   const s = LEVELS.find((l) => l.id === id)!, key = order.join(''), cost = s.costs[key] as number | undefined, best = s.costs[s.optimal];
   const press = (bay: number) => {
     const next = order.includes(bay) ? order.slice(0, order.indexOf(bay)) : [...order, bay];
@@ -56,7 +57,7 @@ function Watch() {
       <div className="bays-map">
         <Scene view={VIEW} says={`Four bays side by side, and COCO above them. ${order.length ? `The order so far: ${spoken(key)}.` : ''}`} draw={(g) => {
           g.walls(STANDING.map(turned));
-          legs(order).forEach((leg, k) => g.line(leg, [[k === order.length - 1 ? 3.5 : 2.5, k === order.length - 1 ? DARK.path : 'rgb(230 115 26 / .55)']]));
+          legs(order).forEach((leg, k) => g.line(leg, [[k === order.length - 1 ? 3.5 : 2.5, k === order.length - 1 ? DARK.path : faint(DARK.path, 0.55)]]));
           g.robot([...turn(bays.home as unknown as XY), -Math.PI / 2], { least: 20 });
         }} />
         {s.prior.map((p, bay) => { const n = order.indexOf(bay), x = (100 * ((bays.bays[bay].at[1] - VIEW.x) / VIEW.w)); return <button key={bay} type="button" className="bays-bay" data-testid={`bay-${bay + 1}`} data-n={n < 0 ? undefined : ''} style={{ left: `${x}%` }}
@@ -67,6 +68,7 @@ function Watch() {
         <div className="lesson-now bays-now"><p>{NAMES[id].story}</p><p role="status" data-testid="bays-says"><b>{cost ? `${metres(cost)} on average. ` : ''}</b>{says}</p></div>
         {cost !== undefined && <><dl className="lesson-figures">{row('Nearest first', s.nearest)}{row('Likeliest first', s.most_likely)}</dl>
           <p className="bays-again"><button type="button" className="cl-btn cl-btn--line" onClick={() => setOrder([])}>Try another order</button></p></>}
+        <Sent puzzle="search-the-bays" />
       </div>
     </div>
   </Band>;

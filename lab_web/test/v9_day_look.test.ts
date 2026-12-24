@@ -230,6 +230,6 @@ group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
     const size = (f: string) => statSync(join(REPO, 'lab_web/public', f)).size;
     expect(size('home/depot.mp4')).toBeLessThanOrEqual(2.5e6);
     expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(1e6);
-    for (const f of ['drive/depot.webp', 'drive/proving.webp', 'learn/start.webp', 'guide/codespace/aisle.webp']) expect(size(f)).toBeLessThan(180e3);
+    for (const f of ['drive/depot.webp', 'drive/proving.webp', 'learn/astar-vs-dijkstra.webp', 'guide/codespace/aisle.webp']) expect(size(f)).toBeLessThan(180e3);
   });
 });

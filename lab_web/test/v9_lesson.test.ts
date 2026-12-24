@@ -11,23 +11,29 @@ import { join } from 'node:path';
 import { loadPyodide, type PyodideAPI } from 'pyodide';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { boundedGunzip } from '../src/bundle/gzip';
 import type { DecodedBundle } from '../src/bundle/model';
 import { STEPS, type Course, type Grade, type Step } from '../src/course/types';
 import { decodeRace, END, WORDS, type Race } from '../src/design/search_race';
-import { AstarLesson } from '../src/lesson/AstarLesson';
-import { advice, graded, limits, request, stepOf, total, unpack, verdict, type Packed, type Runs, type Trip } from '../src/lesson/bench';
-import { ANSWER, BETTER, EVIDENCE, EXERCISE, GUESS, LESSON, LIMIT, OPTIONS, PARTS, partAsked, PICTURE, RACE, RUNS, SQUARES, TRIPS, WEIGHT, type Part } from '../src/lesson/content';
+import { parseGrade } from '../src/course/grader';
+import AstarLesson from '../src/lesson/AstarLesson';
+import { advice, limits, stepOf, total, unpack, verdict, type Packed, type Runs, type Trip } from '../src/lesson/bench';
+import { chapterOf, CHAPTERS, numberOf, partAsked as asked } from '../src/lesson/chapters';
+import { EVIDENCE as ALL } from '../src/lesson/claims';
+import { ANSWER, BETTER, EXERCISE, GUESS, LESSON, LIMIT, OPTIONS, PICTURE, RACE, RUNS, SQUARES, TRIPS, WEIGHT } from '../src/lesson/content';
 import packed from '../src/lesson/runs.json';
 import worlds from '../src/workbench/meta.json';
 import { LAB_WEB, loadDir, REPO } from './helpers';
 
+vi.stubGlobal('window', { location: { search: '', hash: '', href: 'https://x/' } });   // a reader who came without a link of their own
 const generated = (path: string) => join(LAB_WEB, 'public/generated', path);
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf-8'));
 const course = json(generated('course.json')) as Course;
 const chapter = course.modules.find((m) => m.lessons.some((l) => l.id === LESSON))!, lesson = chapter.lessons.find((l) => l.id === LESSON)!;
-const page = (at: Part | null) => renderToStaticMarkup(h(AstarLesson, { at }));
+const book = chapterOf(LESSON)!, PARTS = book.parts, partAsked = (search: string, hash: string) => asked(book, search, hash);
+const graded = (text: string) => parseGrade(text, EXERCISE), request = (w: number) => ({ op: 'grade', exercise: EXERCISE, answer: { params: { heuristic_weight: w } } });
+const page = (at: string | null) => renderToStaticMarkup(h(AstarLesson, { at }));
 /** What is read on the page, without the tags. */
 const words = (html: string) => html.replace(/<\/(p|h\d|dt|dd|li|figcaption|button)>/g, ' ').replace(/<[^>]*>/g, '').replace(/&#x27;/g, '’').replace(/&amp;/g, '&').replace(/[\s\u00a0]+/g, ' ');
 const whole = page('watch'), said = words(whole);
@@ -41,7 +47,7 @@ beforeAll(async () => {
 });
 
 describe('V9 lesson: old links and what is open', () => {
-  const lands: Record<Step, Part> = { predict: 'question', observe: 'watch', explain: 'why', try: 'bolder', check: 'bolder', ros2: 'ros2' };
+  const lands: Record<Step, string> = { predict: 'question', observe: 'watch', explain: 'why', try: 'bolder', check: 'bolder', ros2: 'ros2' };
 
   it.each(STEPS)('&step=%s lands on its part of the page', (step) => {
     const at = partAsked(`?view=learn&lesson=${LESSON}&step=${step}`, '');
@@ -94,11 +100,10 @@ describe('V9 lesson: it is the course’s lesson', () => {
     expect([TRIPS.length, e.scenarios.hidden]).toEqual([3, 4]);
   });
 
-  it('the chapter in the margin and the next lesson are the ones in the course', () => {
-    expect(said).toContain(`Chapter ${chapter.number}: ${chapter.title}`);
-    const next = chapter.lessons[chapter.lessons.indexOf(lesson) + 1];
-    expect(whole).toMatch(new RegExp(`data-testid="next" href="[^"]*\\?view=learn&amp;lesson=${next.id}&amp;`));
-    expect(whole).toContain(`?view=learn&amp;module=${chapter.id}"`);
+  it('its number is in the margin, what its module lets you write is at the end, and then comes the next chapter', () => {
+    expect(said).toContain(`Chapter ${numberOf(LESSON)} of ${CHAPTERS.length}`);
+    for (const { id } of chapter.lessons.filter((l) => l.id !== LESSON)) expect(whole).toMatch(new RegExp(`href="[^"]*\\?view=learn&amp;lesson=${id}" data-testid="write-${id}"`));
+    expect(whole).toMatch(new RegExp(`data-testid="next" href="[^"]*\\?view=learn&amp;lesson=${CHAPTERS[numberOf(LESSON)].id}"`));
   });
 });
 
@@ -167,10 +172,9 @@ describe('V9 lesson: the numbers are the recording’s', () => {
 });
 
 describe('V9 lesson: every claim keeps its evidence', () => {
-  const file = (ref: string) => ref.split('::')[0], ids = [...lesson.explain.claims!, ...lesson.ros2.claims], claim = (id: string) => chapter.claims.find((c) => c.id === id)!;
+  const file = (ref: string) => ref.split('::')[0], ids = [...lesson.explain.claims!, ...lesson.ros2.claims], claim = (id: string) => chapter.claims.find((c) => c.id === id)!, EVIDENCE = Object.fromEntries(ids.map((id) => [id, ALL[id as keyof typeof ALL]]));
 
   it('the claims are the ones this lesson had, with the course’s labels, each one linked to a file the course names for it', () => {
-    expect(Object.keys(EVIDENCE).sort()).toEqual([...ids].sort());
     for (const [id, { label, at }] of Object.entries(EVIDENCE)) {
       expect(label).toBe(claim(id).label);
       expect(claim(id).resolved.map(file)).toContain(at);

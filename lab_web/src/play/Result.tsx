@@ -6,7 +6,7 @@ import {trapDialogTab} from '../ui/dialog';
 
 import { useEffect, useState, useRef, type ReactNode } from 'react';
 
-import { evidenceHref } from '../learn/LearnApp';
+import { evidenceHref } from '../learn/evidence';
 import { keepBest, type Best, type PlayResult } from './best';
 import { encodeScore, type Submission } from './share';
 

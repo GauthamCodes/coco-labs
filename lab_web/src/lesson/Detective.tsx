@@ -6,6 +6,7 @@
  * the reader finds the moment COCO lost its place, by looking at the laser's dots.
  */
 import { useEffect, useState } from 'react';
+import { DARK, faint } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { STANDING } from './arena';
 import { Band, Chapter, End, Part, Parts, Shown, Told, useChapter } from './Chapter';
@@ -14,11 +15,13 @@ import casesUrl from './data/cases.json?url';
 import stuckUrl from './data/stuck.json?url';
 import { Dial, Pick } from './Dial';
 import { Scene, type Box, type Pose, type Sight, type View, type XY } from './Scene';
+import { levelAsked, Sent } from './Sent';
 import { Trouble } from './Trouble';
-import { useCheck } from './useCheck';
+import { useMoment } from './useMoment';
 
 const BASE = import.meta.env.BASE_URL, LESSON = 'read-a-recording';
-export const EXERCISE = 'm9-failure-stuck';
+/** The course's exercise, and how many tenths of a second an answer may be from the moment. */
+export const EXERCISE = 'm9-failure-stuck', WITHIN = 15;
 
 /** A row for each tick: x, y, heading, speed, and the end of the piece of path in the controller's window. */
 export interface Stuck { boxes: Box[]; way: XY[]; corner: number; stuck: number; tried: { all: number; free: number; nearer: number }; rows: Float32Array; n: number; gone: number[] }
@@ -66,21 +69,18 @@ function Strip({ name, shown, values, max, at, marks }: { name: string; shown: s
 
 function Watch() {
   const { end } = useChapter(), [near, seen] = useSeen<HTMLDivElement>('500px 0px'), [data, again] = useLoaded(loadStuck, seen), [at, setAt] = useState(0);
-  const check = useCheck<{ tick: number }>(EXERCISE, LESSON, false, 'Looking at the whole drive once more.', 'control');
-  useEffect(() => { if (check.passed) end(); }, [check.passed]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const { right, tell, clear, passed } = useMoment(LESSON, data?.stuck, WITHIN);
+  useEffect(() => { if (passed) end(); }, [passed]);   // eslint-disable-line react-hooks/exhaustive-deps
   const row = (i: number) => data!.rows.subarray(6 * i, 6 * i + 6), now = data ? row(at) : [0, 0, 0, 0, 0, 0], way = data ? dense(data.way) : [];
   const seconds = (at + 1) / 10, to = data ? data.gone[data.n - 1] - data.gone[at] : 0, before = data ? data.gone[at] - data.gone[Math.max(0, at - 10)] : 0;
   const says = () => {
-    const f = check.found;
-    if (check.doing) return check.doing;
-    if (f?.trouble) return f.trouble;
-    if (f?.grade) return f.grade.passed ? 'From here on COCO only creeps, and four seconds later it stands still.' : to > 0.25 ? `After this moment COCO still drove ${to < 1 ? `${Math.round(to * 100)} centimetres` : `${to.toFixed(1)} metres`}.` : `In the second before it, COCO moved ${Math.round(before * 100)} centimetres. It had been stuck for a while.`;
+    if (right !== null) return right ? 'From here on COCO only creeps, and four seconds later it stands still.' : to > 0.25 ? `After this moment COCO still drove ${to < 1 ? `${Math.round(to * 100)} centimetres` : `${to.toFixed(1)} metres`}.` : `In the second before it, COCO moved ${Math.round(before * 100)} centimetres. It had been stuck for a while.`;
     return 'Drag the line. From which moment on does COCO get no farther than 25 centimetres?';
   };
-  const go = (tick: number) => () => { setAt(tick - 1); check.clear(); };
+  const go = (tick: number) => () => { setAt(tick - 1); clear(); };
   return <Band id="watch" lead="COCO’s model was driving through the Depot. It gave up after 23 seconds. When did it really get stuck?" foot={<>
     <Told before="The log says how it ended. The recording says how it came to that.">The message came 12 seconds late.</Told>
-    {check.passed ? <div>
+    {passed ? <div>
       <p>COCO’s controller sees only a square of three by three metres, and wants to get nearer to where the path leaves it. After 9 seconds, that point jumps round the corner. The path to it first leads farther away. Of the {DRIVE.tried} moves that were free, {DRIVE.farther} would have done that too. So COCO found nothing better than to stand still.</p>
       <ol className="moments">
         <li><button type="button" onClick={go(data?.corner ?? 93)}><b>{DRIVE.corner} s</b> <span>Its path goes round the corner</span></button></li>
@@ -94,24 +94,24 @@ function Watch() {
         s.walls(data?.boxes ?? []);
         if (!data) return;
         const half = DRIVE.square / 2, me: XY = [now[0], now[1]];
-        s.line(way, [[1.5, 'rgb(230 115 26 / .65)']]);
+        s.line(way, [[1.5, faint(DARK.path, 0.65)]]);
         s.line(way.slice(nearest(way, me), nearest(way, [now[4], now[5]]) + 1), [[5, s.colours.path]]);
-        s.box([me[0] - half, me[1] - half, 2 * half, 2 * half], null, 'rgb(238 242 244 / .55)');
+        s.box([me[0] - half, me[1] - half, 2 * half, 2 * half], null, faint(DARK.ink, 0.55));
         s.dot([now[4], now[5]], 7, s.colours.path);
         s.robot([now[0], now[1], now[2]]);
       }} />}
       <div className="recorder-strips">
-        <Strip name="Speed" shown={`${now[3].toFixed(2)} m/s`} values={data ? Array.from({ length: data.n }, (_, i) => row(i)[3]) : []} max={0.3} at={at} marks={check.passed && data ? [data.corner - 1, data.stuck - 1] : []} />
-        <Strip name="Driven so far" shown={`${(data?.gone[at] ?? 0).toFixed(2)} m`} values={data?.gone ?? []} max={data?.gone[data.n - 1] ?? 1} at={at} marks={check.passed && data ? [data.corner - 1, data.stuck - 1] : []} />
+        <Strip name="Speed" shown={`${now[3].toFixed(2)} m/s`} values={data ? Array.from({ length: data.n }, (_, i) => row(i)[3]) : []} max={0.3} at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
+        <Strip name="Driven so far" shown={`${(data?.gone[at] ?? 0).toFixed(2)} m`} values={data?.gone ?? []} max={data?.gone[data.n - 1] ?? 1} at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
         <div className="strip"><p>Time <b>{seconds.toFixed(1)} s</b></p></div>
         <input type="range" min={0} max={data ? data.n - 1 : 1} step={1} value={at} disabled={!data} aria-label="Time" aria-valuetext={`${seconds.toFixed(1)} seconds, COCO drives ${now[3].toFixed(2)} metres a second and has come ${(data?.gone[at] ?? 0).toFixed(2)} metres`} data-testid="tick-slider"
-          style={{ '--done': `${data ? (100 * at) / (data.n - 1) : 0}%` } as React.CSSProperties} onChange={(e) => { setAt(Number(e.target.value)); check.clear(); }} />
+          style={{ '--done': `${data ? (100 * at) / (data.n - 1) : 0}%` } as React.CSSProperties} onChange={(e) => { setAt(Number(e.target.value)); clear(); }} />
       </div>
       <div className="recorder-side">
         <p>The last line of its log:</p>
         <p><code>Failed to make progress</code></p>
-        <button type="button" className={check.passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={check.doing || !data ? true : undefined} onClick={() => { if (data) void check.test({ tick: at + 1 }); }}>{check.doing ? 'Checking' : 'Here COCO got stuck'}</button>
-        <div className="lesson-now"><p role="status" data-testid="verdict" data-passed={check.found?.grade ? String(check.found.grade.passed) : undefined}>{check.found?.grade && <><b>{check.found.grade.passed ? 'That is the moment.' : 'Not at that moment.'}</b> </>}{says()}</p></div>
+        <button type="button" className={passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={!data || undefined} onClick={() => tell(at + 1)}>Here COCO got stuck</button>
+        <div className="lesson-now"><p role="status" data-testid="verdict" data-passed={right ?? undefined}>{right !== null && <><b>{right ? 'That is the moment.' : 'Not at that moment.'}</b> </>}{says()}</p></div>
       </div>
     </div>
   </Band>;
@@ -160,7 +160,7 @@ function drawCase(s: Sight, data: Cases, c: Lost, k: number, solved: boolean) {
 
 function Detective() {
   const [near, seen] = useSeen<HTMLDivElement>('400px 0px'), [data, again] = useLoaded(loadCases, seen);
-  const [id, setId] = useState<string>(() => { const q = new URLSearchParams(window.location.search).get('recording'); return ORDER.find((o) => o === q) ?? ORDER[0]; });
+  const [id, setId] = useState<string>(() => { const q = new URLSearchParams(window.location.search).get('recording') ?? levelAsked('case-file-detective'); return ORDER.find((o) => o === q) ?? ORDER[0]; });
   const [k, setK] = useState(0), [marked, setMarked] = useState<number | null>(null), [said, setSaid] = useState<Reason | null>(null);
   const c = data?.cases.find((x) => x.id === id), right = marked !== null && c !== undefined && Math.abs(marked - c.moment) <= NEAR, solved = right && said === reasonOf(id), seconds = c ? (c.at[k] - c.at[0]) / 10 : 0;
   const choose = (next: string) => { setId(next); setK(0); setMarked(null); setSaid(null); };
@@ -181,6 +181,7 @@ function Detective() {
       <div className="lesson-says" role="status" data-testid="recording-says" data-solved={solved || undefined}>{verdict}</div>
       {right && !solved ? <div className="lesson-try"><button type="button" className="cl-btn cl-btn--line" data-testid="reason-carried" onClick={() => setSaid('carried')}>Someone carried it away</button><button type="button" className="cl-btn cl-btn--line" data-testid="reason-told" onClick={() => setSaid('told')}>Someone told it a wrong place</button></div>
         : <button type="button" className="cl-btn cl-btn--line" data-testid="mark" aria-disabled={!c ? true : undefined} onClick={() => { if (!c) return; if (solved) choose(ORDER[(ORDER.indexOf(id as typeof ORDER[number]) + 1) % ORDER.length]); else setMarked(c.at[k]); }}>{solved ? 'Next recording' : 'Here it went wrong'}</button>}
+      <Sent puzzle="case-file-detective" />
     </div>
   </div>;
 }

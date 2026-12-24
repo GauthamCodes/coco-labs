@@ -4,8 +4,8 @@
  * V9: chapter 3, "Drawing a map while driving": one recorded drive drawn twice, once where the wheels put each scan and
  * once where the scans fit; how sure a map is of a wall; and a room to map by hand, against COCO's own rule.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { DARK } from '../design/brush';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { css, DARK, faint } from '../design/brush';
 import { FloorPainter, type Floor } from '../design/search_race';
 import { useSeen } from '../home/useSeen';
 import { reducedMotion } from '../prefs';
@@ -42,7 +42,7 @@ const VIEW: View = { x: -8, y: -11, w: 28, h: 22 };
 function Drawn({ drive, by, t, name }: { drive: Drive | null | undefined; by: 'wheels' | 'matched'; t: number; name: string }) {
   const layer = useRef<{ canvas: HTMLCanvasElement; upto: number; k: number } | null>(null);
   const draw = (s: Sight) => {
-    for (const b of STANDING) s.box(b, 'rgb(96 111 121 / .45)');
+    for (const b of STANDING) s.box(b, css(DARK.blocked, 0.45));
     if (!drive) return;
     const { width, height } = s.g.canvas, { place, heading } = drive[by], { angle_min: from, angle_max: to, mount: [mx, my] } = drive.lidar, last = Math.min(drive.scans - 1, Math.floor(t));
     let l = layer.current;
@@ -60,7 +60,7 @@ function Drawn({ drive, by, t, name }: { drive: Drive | null | undefined; by: 'w
     }
     l.upto = last;
     s.g.drawImage(l.canvas, 0, 0);
-    s.line(Array.from({ length: last + 1 }, (_, i) => [place[2 * i], place[2 * i + 1]] as const), [[1.5, 'rgb(238 242 244 / .55)']]);
+    s.line(Array.from({ length: last + 1 }, (_, i) => [place[2 * i], place[2 * i + 1]] as const), [[1.5, faint(DARK.ink, 0.55)]]);
     s.robot([place[2 * last], place[2 * last + 1], heading[last]] as Pose, { least: 15 });
   };
   return <Scene view={VIEW} draw={draw} says={`COCO’s arena from above in grey, and the map that comes out: ${name}.`} />;
@@ -100,7 +100,7 @@ function Square() {
   const [list, setList] = useState<number[]>([]);
   const n = list.reduce(add, 0), p = Math.round(chance(n)), full = Math.abs(n) === SURE.most, x = (v: number) => 20 + ((v + SURE.most) / (2 * SURE.most)) * 332;
   return <figure className="lesson-side sure">
-    <div className="sure-square" style={{ background: `color-mix(in srgb, #14191D ${p}%, #FFFFFF)`, color: p > 50 ? '#FFFFFF' : '#14191D' }}><b>{p}%</b><span>a wall</span></div>
+    <div className="sure-square" data-dark={p > 50 || undefined} style={{ '--sure': p / 100 } as CSSProperties}><b>{p}%</b><span>a wall</span></div>
     <svg viewBox="0 0 372 56" role="img" aria-label={`The number is ${n.toFixed(2)}, on a line from minus 4 to plus 4.`}>
       <line x1={x(-4)} x2={x(4)} y1={22} y2={22} /><line x1={x(0)} x2={x(0)} y1={14} y2={30} />
       <path d={`M${x(n)} 22 l-7 -13 h14 z`} />

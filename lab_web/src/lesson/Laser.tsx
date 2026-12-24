@@ -5,7 +5,7 @@
  * dark, and the row of numbers it really is.
  */
 import { useEffect, useState } from 'react';
-import { css } from '../design/brush';
+import { css, DARK, faint } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { Band, Chapter, End, finish, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import { Dial } from './Dial';
@@ -63,7 +63,7 @@ function Watch({ setOn, set, setSet, scan, fresh, trouble, again }: Using) {
           says={`A room from above, with COCO, its laser’s beams and four things that stand in their way. This scan shows ${Math.round(100 * now)}% of the floor.`} draw={(s) => {
             if (scan) {
               s.area([scan.from, ...scan.true.map((r, i) => hit(scan, i, r ?? scan.range))], css(s.colours.near));
-              for (let i = 0; i < scan.got.length; i += 4) if (scan.got[i] !== null) s.line([scan.from, hit(scan, i, scan.got[i]!)], [[1, 'rgb(127 168 245 / .4)']]);
+              for (let i = 0; i < scan.got.length; i += 4) if (scan.got[i] !== null) s.line([scan.from, hit(scan, i, scan.got[i]!)], [[1, faint(DARK.known, 0.4)]]);
             }
             s.walls(FURNITURE);
             scan?.got.forEach((r, i) => { if (r !== null) s.dot(hit(scan, i, r), 2.6, s.colours.known); });

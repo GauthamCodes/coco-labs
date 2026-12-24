@@ -123,11 +123,18 @@ try {
     await page.waitForTimeout(3000);
     await page.screenshot({ path: join(out, `desktop-${name}.png`), fullPage: tab === 'leaderboard' });
   }
-  // R4: the course replaced the mission cards; a Builder lesson's Observe step opens its starter in the Studio
-  await page.goto(`${site}?view=learn&lesson=write-the-heuristic&step=observe`);
-  await page.locator('[data-testid=observe-studio]').waitFor({ timeout: 60000 });
-  step('Learn: a Builder lesson opens its starter in the Studio', /tab=studio#code=/.test(await page.getAttribute('[data-testid=observe-studio]', 'href') ?? ''));
+  // V9: what passes in Learn goes on to the Studio, with the reader's own code
+  await page.goto(`${site}?view=learn&lesson=write-the-heuristic`);
+  await page.locator('.cm-content').waitFor({ timeout: 60000 });
   await page.screenshot({ path: join(out, 'desktop-learn.png'), fullPage: true });
+  const course = await (await fetch(new URL('generated/course.json', site))).json();
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.insertText(course.exercises[course.modules.flatMap((m) => m.lessons).find((l) => l.id === 'write-the-heuristic').try].solution_code);
+  await page.getByTestId('check').click();
+  await page.getByTestId('write-to-research').click({ timeout: 120000 });
+  await page.locator('[data-testid=studio-editor] .cm-content').waitFor({ timeout: 60000 });
+  step('Learn: the code of a lesson opens in the Studio', /def heuristic|def h\b|heuristic/.test(await page.locator('[data-testid=studio-editor] .cm-content').innerText()));
   await ctx.close();
   // the emulated Nothing Phone (1): landscape and portrait
   for (const landscape of [true, false]) {

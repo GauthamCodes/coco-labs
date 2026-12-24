@@ -97,8 +97,8 @@ describe('V9 the picture of a search', () => {
   });
 
   it('the key under the maps shows the colours the maps are drawn in', () => {
-    const [half, end] = draw([3000, race.astar.checked]), css = readFileSync(join(LAB_WEB, 'src/design/search_race.css'), 'utf-8');
-    const key = (k: string) => [1, 3, 5].map((at) => parseInt(css.match(new RegExp(`\\[data-k='${k}'\\] \\{ background: #(\\w{6});`))![1].slice(at - 1, at + 1), 16)).join();
+    const [half, end] = draw([3000, race.astar.checked]), css = readFileSync(join(LAB_WEB, 'src/design/replay.css'), 'utf-8'), design = readFileSync(join(LAB_WEB, 'src/design/design.css'), 'utf-8');
+    const value = (name: string) => design.match(new RegExp(`${name}: #(\\w{6});`))![1], key = (k: string) => [1, 3, 5].map((at) => parseInt(value(css.match(new RegExp(`\\[data-k='${k}'\\] \\{ background: var\\((--\\w+)\\);`))![1]).slice(at - 1, at + 1), 16)).join();
     expect(end.floor).toContain(key('checked'));
     expect(half.floor).toContain(key('now'));
     expect(end.floor).toContain(key('blocked'));

@@ -27,6 +27,8 @@ export interface Chapter {
   topics?: Readonly<Record<string, string>>;
   /** a step of the old algorithms path */
   path?: string;
+  /** an old puzzle (?view=play&c=), and the part it is now */
+  puzzle?: readonly [id: string, part: string];
   /** what the reader can write in Python: lessons of the course */
   write?: readonly string[];
 }
@@ -52,12 +54,12 @@ export const CHAPTERS = [
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Carry COCO away', steps: steps.watch }, { id: 'why', title: 'How a guess is judged', steps: steps.why }, { id: 'find', title: 'Find COCO yourself', steps: steps.do }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
   { id: 'astar-vs-dijkstra', shows: 'both', title: 'Two ways to find a path', names: 'A* against Dijkstra',
     line: 'One search looks everywhere, the other makes a guess. Which finds the cheaper path?',
-    lesson: 'astar-vs-dijkstra', modules: ['find-a-path'], topics: { planning: 'draw' }, path: 'planner', write: ['write-the-heuristic', 'implement-dijkstra', 'benchmark-a-planner'],
-    parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Watch both', steps: steps.watch }, { id: 'why', title: 'Why A* checks less', steps: steps.why }, { id: 'bolder', title: 'Make the guess bolder', steps: steps.do }, { id: 'draw', title: 'Draw your own walls' }, { id: 'ros2', title: 'Both are in real robot software', steps: steps.ros2 }] },
+    lesson: 'astar-vs-dijkstra', modules: ['find-a-path'], topics: { planning: 'draw' }, path: 'planner', puzzle: ['next-node', 'hand'], write: ['write-the-heuristic', 'implement-dijkstra', 'benchmark-a-planner'],
+    parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Watch both', steps: steps.watch }, { id: 'why', title: 'Why A* checks less', steps: steps.why }, { id: 'hand', title: 'Be A* yourself' }, { id: 'bolder', title: 'Make the guess bolder', steps: steps.do }, { id: 'draw', title: 'Draw your own walls' }, { id: 'ros2', title: 'Both are in real robot software', steps: steps.ros2 }] },
   { id: 'why-paths-keep-distance', title: 'Keeping away from walls', names: 'The costmap',
     line: 'The shortest way round a corner touches the corner. So squares near a wall cost extra.',
-    lesson: 'why-paths-keep-distance', modules: ['costmaps'], path: 'parameter', write: ['write-inflation'],
-    parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Give the walls a soft edge', steps: steps.watch }, { id: 'why', title: 'What a square costs', steps: steps.why }, { id: 'tune', title: 'Find the right edge', steps: steps.do }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
+    lesson: 'why-paths-keep-distance', modules: ['costmaps'], path: 'parameter', puzzle: ['beat-the-planner', 'mud'], write: ['write-inflation'],
+    parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Give the walls a soft edge', steps: steps.watch }, { id: 'why', title: 'What a square costs', steps: steps.why }, { id: 'tune', title: 'Find the right edge', steps: steps.do }, { id: 'mud', title: 'Not only walls' }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
   { id: 'what-controllers-optimise', shows: 'both', title: 'Following a path', names: 'Pure pursuit, DWA and MPPI',
     line: 'A path is a line on a map. Something has to turn it into wheel speeds.',
     lesson: 'what-controllers-optimise', modules: ['follow-a-path'], topics: { control: 'dwa' }, path: 'controller', write: ['choose-lookahead', 'goal-tolerance'],
@@ -72,7 +74,7 @@ export const CHAPTERS = [
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Meet a forklift', steps: steps.watch }, { id: 'why', title: 'Who may turn the wheels', steps: steps.why }, { id: 'touch', title: 'Find the first touch', steps: steps.do }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
   { id: 'which-bay-first', title: 'Where to look first', names: 'Search when you can miss things',
     line: '“Fetch the red one.” COCO knows four places it could be, and has to start somewhere.',
-    lesson: 'which-bay-first', modules: ['where-to-look'],
+    lesson: 'which-bay-first', modules: ['where-to-look'], puzzle: ['search-the-bays', 'watch'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Choose the order', steps: [...steps.watch, ...steps.do] }, { id: 'why', title: 'What a miss tells COCO', steps: steps.why }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
   { id: 'grasping', title: 'Picking things up', names: 'Two fingers and a magnet',
     line: 'The arm can lift a can, but only if COCO stops within a few millimetres of the right place.',
@@ -84,7 +86,7 @@ export const CHAPTERS = [
     parts: [{ id: 'question', title: 'The question' }, { id: 'watch', title: 'Plan alone, or together' }, { id: 'why', title: 'A plan needs times' }, { id: 'ros2', title: 'In ROS 2' }] },
   { id: 'read-a-recording', shows: 'both', title: 'Finding out what went wrong', names: 'Reading a recording',
     line: 'The error comes at the end. What caused it happened earlier.',
-    lesson: 'read-a-recording', modules: ['why-did-it-fail'],
+    lesson: 'read-a-recording', modules: ['why-did-it-fail'], puzzle: ['case-file-detective', 'cases'],
     parts: [{ id: 'question', title: 'The question', steps: steps.ask }, { id: 'watch', title: 'Find the moment', steps: [...steps.watch, ...steps.do] }, { id: 'why', title: 'Run 15', steps: steps.why }, { id: 'cases', title: 'Four times lost' }, { id: 'ros2', title: 'In ROS 2', steps: steps.ros2 }] },
   { id: 'topics-and-frames', shows: 'recorded', title: 'How robot programs talk', names: 'ROS 2: topics, messages and frames',
     line: 'Everything in this book, as the programs that run it on a robot.',
@@ -128,6 +130,10 @@ export function moved(q: URLSearchParams): string | null {
   };
   switch (q.get('view')) {
     case 'concepts': { const topic = q.get('topic') ?? '', c = all.find((x) => x.topics && Object.hasOwn(x.topics, topic)); return to(c, c?.topics?.[topic]); }
+    case 'play': {   // with the level, and the answer that somebody sent along (Sent.tsx)
+      const c = all.find((x) => x.puzzle && x.puzzle[0] === q.get('c')), keep = new URLSearchParams([...q].filter(([k]) => ['c', 'l', 's', 'z'].includes(k)));
+      return c ? `?view=learn&lesson=${c.id}&${keep}#${c.puzzle![1]}` : null;
+    }
     case 'algorithms': { const step = q.get('step'); return to(all.find((c) => step && c.path === step)); }
     case 'learn': { const module = q.get('module'); return module && !q.has('lesson') ? to(all.find((c) => c.modules?.includes(module))) : null; }
     default: return null;

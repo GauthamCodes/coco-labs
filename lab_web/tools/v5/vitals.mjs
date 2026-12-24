@@ -42,8 +42,8 @@ const journeys = {
       await page.waitForTimeout(600);
       await page.keyboard.up('KeyW');
     } },
-  concepts: { path: 'concepts/motion/', ready: page => page.locator('[data-model-ready=true]'), action: page =>
-    page.getByRole('slider', { name: 'Right wheel speed' }).press('Home') },
+  concepts: { path: 'concepts/motion/', ready: page => page.locator('#watch [data-model][data-ready]'), action: page =>
+    page.locator('#watch').getByRole('slider', { name: 'Right wheels' }).press('Home') },
   learn: { path: 'learn/?lesson=astar-vs-dijkstra', ready: page => page.getByRole('radio', { name: /Neither/i }),
     action: page => page.getByRole('radio', { name: /Neither/i }).click() },
   // V5.5: selectOption sets the value from script, which records no Event Timing entry, so INP

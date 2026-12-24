@@ -7,7 +7,7 @@
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { lessonProgress, updateLesson } from '../course/progress';
-import { evidenceHref } from '../learn/LearnApp';
+import { evidenceHref } from '../learn/evidence';
 import { reducedMotion } from '../prefs';
 import { CHAPTERS, chapterOf, numberOf, partAsked, WRITE, type ChapterId, type Chapter as Info } from './chapters';
 import { EVIDENCE, type Claim } from './claims';

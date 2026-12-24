@@ -53,7 +53,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
       <p>This file is nearly empty. Write whatever you like, as long as it finds a way: Dijkstra, A*, or something nobody has thought of yet. As it stands, it draws a straight line to the goal, through every wall.</p>
       <p>One good trip proves nothing. So your planner gets six trips that you can see, and six that you can’t. Those depend on your file: change one letter, and they are different ones. Nobody can learn them by heart.</p>
     </>,
-    tests: { success_rate_min: TRIP, median_ratio_max: 'Its usual path is at most 5% longer than A*’s' },
+    tests: { success_rate_min: TRIP, median_ratio_max: 'Its usual path is at most 5% longer than the one A* finds' },
     hints: ['A straight line hits something on most trips. You need a real search.', 'Any search over the squares will do. Keep out of every square that costs 253 or more.', <>The planner from “Dijkstra’s algorithm” in this chapter works here too. Paste it in, and then change one thing at a time.</>],
     ros2: <>
       <p>Is your planner good? Then put it <a href={`${import.meta.env.BASE_URL}?view=workbench&tab=leaderboard`}>on the leaderboard</a>. A program checks every entry on trips that nobody has seen.</p>

@@ -315,10 +315,12 @@ def _touching():
 
     e = course.exercise('m7-failure-contact')
     run = experiments.plan(course._spec(e, [e['run']], [e['scenario']]))['runs'][0]
-    rows, people, speed = [], [], []
+    rows, people, speed, first = [], [], [], []
 
     def tick(a, t):
         who = a.subsystems['actors']
+        if t.contact:
+            first.append(t.tick)
         rows.append([*t.pose, *(v for p in who.poses() for v in p)])
         speed.append([t.v, a.smap.clearance(t.pose[0], t.pose[1]) - a.radius])
         people[:] = [{'is': x['actor'], 'size': list(x['footprint'])} for x in who.actors]
@@ -327,7 +329,7 @@ def _touching():
     assert len(line) == len(rows) and all(abs(a[1] - b[0]) < 2e-3 and abs(a[2] - b[1]) < 2e-3 for a, b in zip(line, rows))
     rows = np.asarray(rows, float)
     rows[:, 2::3] = np.unwrap(rows[:, 2::3], axis=0)
-    return {'who': people, 'rows': pack(rows, 0.005), 'speed': pack(speed, 0.001), 'goal': [e['scenario']['goal'][k] for k in (0, 1)]}
+    return {'first': first[0], 'who': people, 'rows': pack(rows, 0.005), 'speed': pack(speed, 0.001), 'goal': [e['scenario']['goal'][k] for k in (0, 1)]}
 
 
 def meet():

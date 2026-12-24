@@ -306,7 +306,7 @@ async function experiment(req: Extract<ToWorker, { type: 'experiment' }>) {
 
 /** V9: the scenes of Learn's chapters (src/lesson/model.py), and what each needs beside the model's core. */
 let scenes: { run: (kind: string, options: string, spec: string) => string } | undefined;
-const SCENE_PACKS: Partial<Record<LessonRequest['kind'], Parameters<typeof loadPack>[0]>> = { scans: 'map', paths: 'experiments', moves: 'move', pick: 'game' };
+const SCENE_PACKS: Partial<Record<LessonRequest['kind'], Parameters<typeof loadPack>[0]>> = { scans: 'map', paths: 'experiments', mud: 'play', moves: 'move', pick: 'game' };
 const SCENE_SPECS: Partial<Record<LessonRequest['kind'], string>> = { wheels: SPEC_FILES.v1, laser: SPEC_FILES.v1, pick: SPEC_FILES.depot };
 const specTexts = new Map<string, string>();
 async function runScene(req: LessonRequest) {

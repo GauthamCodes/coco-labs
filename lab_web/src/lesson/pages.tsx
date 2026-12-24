@@ -22,22 +22,23 @@ const CHAPTER_PAGES: Record<ChapterId, () => Promise<Page>> = {
   'topics-and-frames': () => import('./Talk'),
 };
 
-const PAGES: Record<string, string> = { glossary: 'Glossary', progress: 'My progress', teacher: 'For teachers', verify: 'Completion link', assignment: 'Assignment' };
+type AboutPage = 'Glossary' | 'Progress' | 'Teacher' | 'Verify' | 'AssignmentPage';
+const PAGES: Record<string, { title: string; page: AboutPage }> = {
+  glossary: { title: 'What the words mean', page: 'Glossary' }, progress: { title: 'Your progress', page: 'Progress' }, teacher: { title: 'For teachers', page: 'Teacher' },
+  verify: { title: 'What somebody has done', page: 'Verify' }, assignment: { title: 'Something to do', page: 'AssignmentPage' },
+};
 
 /** What the browser's tab says. */
 export function learnTitle(q: URLSearchParams): string | null {
-  const lesson = q.get('lesson'), page = q.get('page');
-  return (page && PAGES[page]) ?? chapterOf(lesson)?.title ?? (chapterWriting(lesson) ? WRITE[lesson!].title : null);
+  const lesson = q.get('lesson'), about = PAGES[q.get('page') ?? ''];
+  return about?.title ?? chapterOf(lesson)?.title ?? (chapterWriting(lesson) ? WRITE[lesson!].title : null);
 }
 
 export async function learnPage(q: URLSearchParams): Promise<ReactNode> {
-  const lesson = q.get('lesson'), chapter = q.get('page') ? undefined : chapterOf(lesson);
-  if (chapter) {
-    const { default: Chapter } = await CHAPTER_PAGES[chapter.id as ChapterId]();
-    return <Chapter key={chapter.id} />;
-  }
-  if (!q.get('page') && chapterWriting(lesson)) { const { default: Write } = await import('./Write'); return <Write key={lesson} id={lesson!} />; }
-  if (!lesson && !q.get('page')) { const { default: Contents } = await import('./Contents'); return <Contents />; }
-  const { CourseApp } = await import('../course/CourseApp');
-  return <CourseApp />;
+  const lesson = q.get('lesson'), about = PAGES[q.get('page') ?? ''], chapter = chapterOf(lesson);
+  if (about) { const Page = (await import('./About'))[about.page]; return <Page />; }
+  if (chapter) { const { default: Chapter } = await CHAPTER_PAGES[chapter.id as ChapterId](); return <Chapter key={chapter.id} />; }
+  if (chapterWriting(lesson)) { const { default: Write } = await import('./Write'); return <Write key={lesson} id={lesson!} />; }
+  const { default: Contents } = await import('./Contents');
+  return <Contents />;
 }

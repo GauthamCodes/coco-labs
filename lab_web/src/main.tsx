@@ -6,7 +6,6 @@ import { entryRoute, publicPageFor } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { warmModel } from './arena/worker_pool';
-import { startLessonPreview } from './course/early';
 import { AccessibleEntry } from './shell/AccessibleEntry';
 import { AppFooter } from './shell/AppFooter';
 import { evidenceOf, setDesign, v9Screen, type V9Screen } from './design/scope';
@@ -98,7 +97,7 @@ async function display() {
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
       case 'learnhome': node = await learnPage(params); break;
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
-      case 'learn': { startLessonPreview(window.location.search); const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
+      case 'learn': { const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
       case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }
       case 'play': {
         if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <BrowserModelFallback />; break; }

@@ -1,0 +1,56 @@
+/* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the pages about the book: its words, the reader's progress, and what teachers need (values: src/design/design.css) */
+.learn-about { padding: 24px var(--edge) 0; }
+.learn-about p { max-width: 640px; margin: 0; text-wrap: pretty; }
+.learn-about .learn-back { margin-bottom: 14px; font-size: var(--t16); }
+.learn-back a { color: var(--ink); font-weight: 500; }
+.learn-about .learn-says { margin-top: 12px; }
+:root[data-design='v9'] .learn-about h2 { margin: 48px 0 14px; }
+.learn-find { max-width: 420px; margin-top: 28px; }
+.learn-words { max-width: 1000px; margin: 28px 0 0; border-top: 1px solid var(--quiet); }
+.learn-words > div { display: grid; gap: 4px 32px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.learn-words dt { font-weight: 600; }
+.learn-words dd { margin: 0; max-width: 640px; text-wrap: pretty; }
+.learn-words dd a { white-space: nowrap; }
+.learn-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+.learn-do p { min-height: 24px; }
+.learn-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.learn-load { position: relative; }
+.learn-load input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.learn-load:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+.learn-about .learn-says + .learn-rows { margin-top: 28px; }
+.learn-rows { max-width: 800px; margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
+.learn-rows li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 0 14px; min-height: 48px; border-bottom: 1px solid var(--rule); }
+.learn-rows span { font: 600 var(--t22)/1 var(--sign); }
+.learn-rows span i { color: var(--quiet); font-style: normal; font-weight: 500; }
+.learn-rows a { padding: 10px 0; color: var(--ink); font-weight: 500; text-underline-offset: 5px; }
+.learn-rows small { color: var(--quiet); font-size: var(--t16); text-align: right; }
+.learn-rows [data-done] small { color: var(--ink); }
+.learn-make { display: grid; justify-items: start; gap: 18px; max-width: 640px; }
+.learn-make .cl-field { width: 100%; max-width: 420px; }
+.learn-about .learn-link { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.learn-link a { color: var(--ink); font-weight: 600; }
+.learn-about :is(.learn-who, [data-testid='verify-status']) { margin-top: 20px; }
+.learn-table { overflow-x: auto; margin-top: 20px; }
+.learn-table table { width: 100%; max-width: 900px; border-collapse: collapse; }
+.learn-table :is(th, td) { padding: 12px 24px 12px 0; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: left; vertical-align: top; }
+.learn-table thead th { border-bottom-color: var(--quiet); color: var(--quiet); font-size: var(--t16); }
+.learn-table b { font-weight: 600; }
+.learn-table tr:not([data-ok]) td b { color: var(--danger); }
+.learn-table small { display: block; color: var(--quiet); font-size: var(--t16); }
+.learn-step { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--quiet); }
+:root[data-design='v9'] .learn-step h2 { margin: 0 0 20px; }
+.learn-step > div { display: grid; justify-items: start; gap: 22px; }
+.learn-step .cl-field { width: 100%; max-width: 560px; }
+.learn-step fieldset { box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; }
+.learn-step legend { padding: 0 0 6px; font-weight: 600; }
+.learn-pick { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.learn-pick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.learn-student { width: 100%; }
+@media (min-width: 740px) {
+  .learn-words > div { grid-template-columns: minmax(0, 240fr) minmax(0, 720fr); }
+  .learn-step { display: grid; grid-template-columns: minmax(0, 260fr) minmax(0, 960fr); gap: 0 32px; }
+  .learn-step fieldset { columns: 2; column-gap: 32px; }
+  .learn-step legend { column-span: all; }
+  .learn-pick { break-inside: avoid; }
+}
+@media (min-width: 1240px) { .learn-about { padding-top: 48px; } }

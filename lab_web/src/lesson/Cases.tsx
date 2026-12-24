@@ -6,6 +6,7 @@
  * Both sets of answers come from the sandbox (sandbox_glue.py, `cases`); this only draws them.
  */
 import { useState } from 'react';
+import { ALARM, DARK, faint } from '../design/brush';
 import { Dial } from './Dial';
 import { Scene, type Sight, type XY } from './Scene';
 
@@ -40,11 +41,11 @@ export function counted(out: unknown): number[] | null {
 }
 
 /** A chart in a Scene: `x` and `y` put its own numbers on a field 10 wide and 6 high. */
-const FIELD = { x: -1, y: -0.95, w: 11.4, h: 7.35 };
+const FIELD = { x: -1, y: -1.35, w: 11.4, h: 7.75 };
 function axes(s: Sight, across: string, ups: readonly [number, string][], floor = 0) {
   s.line([[0, 0], [0, 6]], [[1, s.colours.quiet]]); s.line([[0, floor], [10, floor]], [[1, s.colours.quiet]]);
   for (const [y, word] of ups) s.word(word, [-0.15, y], 'right', { colour: s.colours.quiet });
-  s.word(across, [10, floor], 'right', { colour: s.colours.quiet, by: [0, 16] });
+  s.word(across, [10, floor], 'right', { colour: s.colours.quiet, by: [0, 34] });
 }
 
 export function Cases({ kind, answers }: { kind: keyof typeof CASES; answers: Answers | null }) {
@@ -72,7 +73,7 @@ export function Cases({ kind, answers }: { kind: keyof typeof CASES; answers: An
         s.line([[-0.02, 0], [0.12, 0]], [[4, s.colours.path]]); s.line([[0.08, 0.035], [0.12, 0], [0.08, -0.035]], [[4, s.colours.path]]);
         STAND.forEach(([x, y, a], i) => {
           const says = yours ? yours[i] === true : false, wrong = yours !== undefined && yours[i] !== right?.[i];
-          if (wrong) s.dot([x, y], 23, 'rgb(200 32 31 / .6)');
+          if (wrong) s.dot([x, y], 23, faint(ALARM, 0.6));
           s.coco([x, y], 26, { heading: a, ...(says ? {} : { outline: true, colour: s.colours.ink }) });
         });
       }} />
@@ -84,7 +85,7 @@ export function Cases({ kind, answers }: { kind: keyof typeof CASES; answers: An
     return <figure className="write-cases-view cl-live">
       <Scene view={FIELD} says="How sure the square is after each beam. The white line is right, the blue one is yours." draw={(s) => {
         axes(s, 'beam after beam', [[Y(4), '4'], [Y(0), '0'], [Y(-4), '−4']], 0);
-        for (const l of [-4, 0, 4]) s.line([[0, Y(l)], [10, Y(l)]], [[1, 'rgb(169 180 187 / .35)']]);
+        for (const l of [-4, 0, 4]) s.line([[0, Y(l)], [10, Y(l)]], [[1, faint(DARK.quiet, 0.35)]]);
         BEAMS.forEach((hit, i) => { const x = X(i + 0.5); if (hit) s.dot([x, 0.3], 4, s.colours.ink); else s.line([[x, 0.12], [x, 0.48]], [[1.5, s.colours.quiet]]); });
         if (yours) s.line(steps(yours), [[5, s.colours.known]]);
         if (right) s.line(steps(right), [[1.5, s.colours.ink]]);
@@ -96,7 +97,7 @@ export function Cases({ kind, answers }: { kind: keyof typeof CASES; answers: An
   return <figure className="write-cases-view cl-live">
     <Scene view={FIELD} says="Sixty guesses in a row. The bars say how often each should be copied, the dots how often it was." draw={(s) => {
       axes(s, 'the 60 guesses, side by side', [[Y(most), String(most)], [Y(most / 2), String(most / 2)], [0, '0']]);
-      WEIGHTS.forEach((w, i) => s.box([X(i) + 0.02, 0, 10 / n - 0.04, Y(n * w)], 'rgb(169 180 187 / .55)'));
+      WEIGHTS.forEach((w, i) => s.box([X(i) + 0.02, 0, 10 / n - 0.04, Y(n * w)], faint(DARK.quiet, 0.55)));
       mine?.forEach((c, i) => s.dot([X(i + 0.5), Y(c)], 3.5, s.colours.known));
     }} />
     <p role="status">{!answers ? 'The higher the bar, the more copies that guess should get.' : !yours ? 'Your function gave no answer.' : !mine ? 'What came back is not a list of the guesses that went in.' : `Blue: how often your function copied each one. That makes ${kept} guesses${kept === n ? ', as many as before' : `, but there were ${n} before`}.`}</p>

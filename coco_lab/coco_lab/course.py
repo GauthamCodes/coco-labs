@@ -703,9 +703,20 @@ def _load(code: str, entries: List[str]):
 STALL_RADIUS_M = 0.25
 
 
+_TRUE_TICKS: Dict[bytes, Optional[int]] = {}
+
+
 def _truth_tick(e: Dict) -> Optional[int]:
+    """Return the failure exercise's true tick. It is found once: a reader tries several."""
+    key = canonical(e)
+    if key not in _TRUE_TICKS:
+        _TRUE_TICKS[key] = _find_tick(e)
+    return _TRUE_TICKS[key]
+
+
+def _find_tick(e: Dict) -> Optional[int]:
     """
-    Return the failure exercise's true tick, by its rule.
+    Drive the failure exercise's run and return its true tick, by its rule.
 
     ``first_contact``: the first tick in contact; ``stall_start``: the first tick after which
     the robot stays within :data:`STALL_RADIUS_M` of where it was; ``fail_tick``: the record's.

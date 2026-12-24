@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lessonProgress, updateLesson } from '../course/progress';
 import type { CheckResult, Exercise, Scenario } from '../course/types';
-import { readPref, writePref } from '../prefs';
+import { readPref, reducedMotion, writePref } from '../prefs';
 import type { StudioEditor } from '../studio/editor';
 import { codeFragment } from '../studio/codelink';
 import { floorMap, StudioView, type Floor, type Look, type MapInfo, type RunDraw } from '../studio/StudioView';
@@ -64,24 +64,24 @@ const exercises = () => file(`${BASE}generated/course.json`, (j: { exercises: Re
 const floors = () => file(`${BASE}generated/r1/sets.json`, (j: { floors: Record<string, Floor> }) => j.floors);
 
 export default function Write({ id }: { id: string }) {
-  const task = TASKS[id], chapter = chapterWriting(id)!, others = chapter.write!, [all, again] = useLoaded(exercises), e = all?.[task.exercise];
+  const task = TASKS[id], chapter = chapterWriting(id)!, others = chapter.write!, [all, again] = useLoaded(exercises), e = all?.[task.exercise], [passed, setPassed] = useState(() => lessonProgress(id).passed), next = others[others.indexOf(id) + 1];
   return <main className="lesson write" data-testid="course"><article data-testid="lesson" data-lesson={id}>
     <p className="lesson-chapter"><a href={`${BASE}?view=learn`}>All chapters</a><a href={lessonHref(chapter.id)}>Chapter {numberOf(chapter.id)}: {chapter.title}</a></p>
     <div className="write-top">
       <header className="lesson-top"><h1>{WRITE[id].title}</h1><p className="lesson-names">{others.length > 1 ? `Write it yourself, ${others.indexOf(id) + 1} of ${others.length} in this chapter` : 'Write it yourself'}</p>{task.text}</header>
       <section className="write-passes" aria-labelledby="passes"><h2 id="passes">It is good enough when</h2><ul>{Object.entries(task.tests).map(([k, t]) => <li key={k}>{t[0].toLowerCase() + t.slice(1)}</li>)}</ul></section>
     </div>
-    {all === null ? <Trouble says="The exercise did not load." again={again} shape="3" /> : <Desk key={id} id={id} e={e} />}
+    {all === null ? <Trouble says="The exercise did not load." again={again} shape="3" /> : <Desk id={id} e={e} onPass={() => setPassed(true)} />}
     <div className="lesson-part write-ros2"><h2>In ROS 2</h2>{task.ros2}</div>
-    <section className="lesson-part lesson-next">{(() => { const next = others[others.indexOf(id) + 1]; return <p>{next ? <a className="cl-btn cl-btn--line" data-testid="next" href={lessonHref(next)}>Next: {WRITE[next].title}</a> : <a className="cl-btn cl-btn--line" data-testid="next" href={lessonHref(chapter.id)}>Back to chapter {numberOf(chapter.id)}</a>}</p>; })()}</section>
+    <section className="lesson-part lesson-next"><p><a className={passed ? 'cl-btn' : 'cl-btn cl-btn--line'} data-testid="next" href={lessonHref(next ?? chapter.id)}>{next ? `Next: ${WRITE[next].title}` : `Back to chapter ${numberOf(chapter.id)}`}</a></p></section>
   </article></main>;
 }
 
 /** The file on one side; on the other what it does, and under both what the tests say. */
-function Desk({ id, e }: { id: string; e: Exercise | undefined }) {
+function Desk({ id, e, onPass }: { id: string; e: Exercise | undefined; onPass: () => void }) {
   const task = TASKS[id], told = lessonProgress(id), runs = task.drawing === 'floor' || task.drawing === 'drive', control = task.drawing === 'drive';
   const check = useCheck<{ code: string }>(task.exercise, id, false, 'Testing it. Some of the trips are new to everyone.', task.family);
-  const host = useRef<HTMLDivElement>(null), editor = useRef<StudioEditor | null>(null), code = useRef(''), view = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null), editor = useRef<StudioEditor | null>(null), code = useRef(''), view = useRef<HTMLDivElement>(null), result = useRef<HTMLDivElement>(null);
   const [wrong, setWrong] = useState<Wrong[]>([]), [hints, setHints] = useState(told.hints), [solution, setSolution] = useState(told.solution), [, again] = useState(0);
   const [look, setLook] = useState<Look>(() => readPref<Look>('view', 'game', isLook)), [plans] = useLoaded(floors, runs), [map, setMap] = useState<MapInfo | null>(null);
   const [trip, setTrip] = useState(task.trip ?? 0), [extra, setExtra] = useState<Scenario | null>(null), [run, setRun] = useState<RunDraw | null>(null), [says, setSays] = useState(''), [turn, setTurn] = useState(0), [answers, setAnswers] = useState<Answers | null>(null);
@@ -128,7 +128,7 @@ function Desk({ id, e }: { id: string; e: Exercise | undefined }) {
     if (got) { const r = JSON.parse(got) as Ran; draw.pathCells = r.draw?.path_cells ?? []; setSays(ended(r, control)); const err = r.report?.error; if (err?.line) show([{ line: err.line, message: `${err.type}: ${err.message}` }]); }
     setRun({ ...draw });
   };
-  const testIt = async () => { show([]); await check.test({ code: code.current }); again((n) => n + 1); };
+  const testIt = async () => { show([]); await check.test({ code: code.current }); again((n) => n + 1); if (lessonProgress(id).passed) onPass(); requestAnimationFrame(() => result.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })); };
 
   const g = check.found?.grade, kinds = Object.entries(task.tests).map(([kind, name]) => ({ kind, name, rs: g?.results.filter((r) => r.check === kind) ?? [] })), first = g ? firstWrong(g.results) : null;
   const lost = g && !g.passed && runs ? [...(g.scenarios?.public ?? []), ...(g.scenarios?.hidden ?? [])].find((s) => g.results.some((r) => !r.passed && r.scenario === s.id)) : undefined;
@@ -148,7 +148,7 @@ function Desk({ id, e }: { id: string; e: Exercise | undefined }) {
       <div className="st-paper"><div className="st-lines" ref={host} data-testid="editor" /><p className="st-leave" id="code-leave">Tab moves a line in. To leave the code, press Esc and then Tab.</p></div>
       {wrong.length > 0 && <div className="tl-wrong" role="alert" data-testid="write-wrong">{wrong.map((w, i) => <p key={i}>{w.line ? <><button type="button" className="tl-plain" onClick={() => editor.current?.goto(w.line)}>Line {w.line}</button>: </> : null}{w.message}</p>)}</div>}
       <div className="write-do">
-        <button type="button" className="cl-btn" data-testid="check" aria-disabled={check.doing || !e ? true : undefined} onClick={() => void testIt()}>Test it</button>
+        <button type="button" className={g?.passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={check.doing || !e ? true : undefined} onClick={() => void testIt()}>Test it</button>
         <button type="button" className="cl-btn cl-btn--line" data-testid="write-run" aria-disabled={check.doing || !e ? true : undefined} onClick={() => void tryIt()}>Run it</button>
         <button type="button" className="tl-plain" disabled={!e} onClick={() => editor.current?.setText(e!.starter_code!)}>Start over</button>
       </div>
@@ -162,14 +162,14 @@ function Desk({ id, e }: { id: string; e: Exercise | undefined }) {
       </> : <Cases kind={task.drawing as keyof typeof CASES} answers={answers} />}
     </div>
 
-    <div className="write-result" data-testid={g ? 'check-result' : undefined}>
+    <div className="write-result" ref={result} data-testid={g ? 'check-result' : undefined}>
       {g ? <>
         <h2 role="status" data-testid="verdict" data-passed={String(g.passed)} data-digest={g.digest}>{g.passed ? 'It passes.' : 'Not yet.'}</h2>
         <ul>{kinds.map(({ kind, name, rs }) => rs.length > 0 && <li key={kind} data-ok={rs.every((r) => r.passed) || undefined}><i aria-hidden="true" /><span>{name}<small>{MEASURED[kind](rs)}</small></span><b className="cl-sr">{rs.every((r) => r.passed) ? 'passed' : 'failed'}</b></li>)}</ul>
         {first && <p><code>{first}</code></p>}
         {lost && <p><button type="button" className="cl-btn cl-btn--line" data-testid="show-lost" onClick={showLost}>Show me where</button></p>}
-        {g.passed && id === 'export-a-node' && <p><button type="button" className="cl-btn" data-testid="write-export" onClick={() => void pack()}>Download the ROS 2 package</button></p>}
-        {g.passed && runs && id !== 'export-a-node' && <p><button type="button" className="tl-plain" onClick={() => void toResearch()}>Take it to Research</button>, and try it on a hundred trips.</p>}
+        {g.passed && id === 'export-a-node' && <p><button type="button" className="cl-btn cl-btn--line" data-testid="write-export" onClick={() => void pack()}>Download the ROS 2 package</button></p>}
+        {g.passed && runs && id !== 'export-a-node' && <p><button type="button" className="tl-plain" data-testid="write-to-research" onClick={() => void toResearch()}>Take it to Research</button>, and try it on a hundred trips.</p>}
       </> : p.passed ? <p>You have done this one.{p.solution ? ' You had a look at our way of doing it.' : p.hints ? ` You used ${p.hints} of 3 hints.` : ''}</p> : <p>“Run it” shows what your file does. “Test it” tells you whether it is good enough.</p>}
     </div>
     <div className="write-help">

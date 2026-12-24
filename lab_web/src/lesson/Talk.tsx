@@ -6,6 +6,7 @@
  * that a robot counts in. The recording is packed by tools/v9/one_scan.py.
  */
 import { useMemo, useState, type ReactNode } from 'react';
+import { css, DARK, faint } from '../design/brush';
 import { boundedGunzip } from '../bundle/gzip';
 import { useSeen } from '../home/useSeen';
 import { STANDING } from './arena';
@@ -57,7 +58,7 @@ export const STATIONS: readonly Station[] = [
     says: 'Nobody has pressed STOP, and no hand is on the stick. So COCO’s own command goes to the wheels, and the right ones turn faster than the left ones.', message: command },
 ];
 
-const HERE: View = { x: -5.6, y: 5.95, w: 6, h: 3.4 }, FAINT = 'rgb(230 115 26 / .6)';
+const HERE: View = { x: -5.6, y: 5.95, w: 6, h: 3.4 }, FAINT = faint(DARK.path, 0.6);
 /** The squares of the costmap, given in the frame that the wheels count in. */
 function squares(s: Sight, grid: Uint8Array) {
   const { width, resolution: r, origin: [x0, y0] } = costmap, [ox, oy, a] = ONE.odom, at = (x: number, y: number) => seen([ox, oy, a], [x, y]);
@@ -65,10 +66,10 @@ function squares(s: Sight, grid: Uint8Array) {
     const cost = grid[i];
     if (!cost || cost > 100) continue;
     const x = x0 + (i % width) * r, y = y0 + Math.floor(i / width) * r;
-    s.area([at(x, y), at(x + r, y), at(x + r, y + r), at(x, y + r)], cost === 100 ? '#C6CFD4' : `rgb(127 168 245 / ${(0.12 + (0.55 * cost) / 100).toFixed(2)})`);
+    s.area([at(x, y), at(x + r, y), at(x + r, y + r), at(x, y + r)], cost === 100 ? css(DARK.wall) : faint(DARK.known, 0.12 + (0.55 * cost) / 100));
   }
   const w = width * r, edge = [at(x0, y0), at(x0 + w, y0), at(x0 + w, y0 + w), at(x0, y0 + w), at(x0, y0)];
-  s.line(edge, [[1, 'rgb(238 242 244 / .6)']]);
+  s.line(edge, [[1, faint(DARK.ink, 0.6)]]);
 }
 /** Where COCO comes with one command, going on for this long. */
 const drive = (from: Pose, v: number, w: number, seconds: number): XY[] => Array.from({ length: 25 }, (_, i) => { const t = (seconds * i) / 24; return seen(from, [(v / w) * Math.sin(w * t), (v / w) * (1 - Math.cos(w * t))]); });
@@ -132,7 +133,7 @@ function Frames() {
     <figure>
       <Scene view={own ? AROUND : HALL} says={own ? 'COCO in the middle, and the laser’s dots around it.' : `The hall from above, and COCO where ${frame === 'odom' ? 'its wheels put it: inside a wall, and the dots lie nowhere near the walls' : 'AMCL puts it: the dots fit the walls, or nearly'}.`} draw={(s) => {
         if (!own) s.walls(STANDING);
-        s.line([...trail, [at[0], at[1]]], [[2, 'rgb(238 242 244 / .7)']]);
+        s.line([...trail, [at[0], at[1]]], [[2, faint(DARK.ink, 0.7)]]);
         for (const d of DOTS) s.dot(seen(at, d), 1.8, s.colours.known);
         s.line([[at[0], at[1]], ahead], [[2, s.colours.path]]);
         s.dot(ahead, 6, s.colours.path);

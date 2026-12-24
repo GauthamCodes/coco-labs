@@ -5,7 +5,7 @@
  * round one wall; and the oldest controller of all, for when a line is all you need.
  */
 import { useState } from 'react';
-import { DARK } from '../design/brush';
+import { css, DARK, faint } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { STANDING } from './arena';
 import { Band, Chapter, End, OneMore, Part, Parts, Shown, Told, useChapter } from './Chapter';
@@ -14,6 +14,7 @@ import followUrl from './data/follow.json?url';
 import { Dial, Pick } from './Dial';
 import { useModel } from './model';
 import { between, Pair, ReplayBar, turning, useReplay } from './Replay';
+import { experimentHref } from './research';
 import { Scene, type Pose, type Sight, type View, type XY } from './Scene';
 import { Trouble } from './Trouble';
 
@@ -60,7 +61,7 @@ function Watch() {
           s.walls(STANDING);
           if (!data || !run) return;
           s.line(data.way, [[3, DARK.path]]); s.ring(data.way[data.way.length - 1]);
-          s.line(driven(run, play.t), [[2, 'rgb(238 242 244 / .7)']]);
+          s.line(driven(run, play.t), [[2, faint(DARK.ink, 0.7)]]);
           const at = poseAt(run, play.t), aim: XY = [run.aim[2 * i], run.aim[2 * i + 1]];
           if (!play.ended || !run.arrived) { s.line([[at[0], at[1]], aim], [[1.5, s.colours.ink]], [5, 4]); s.dot(aim, 5, s.colours.ink); }
           s.robot(at);
@@ -91,9 +92,9 @@ function Moves() {
         if (!data) return;
         s.line(data.path, [[3, DARK.path]]);
         s.robot(data.pose);
-        for (const m of data.touching) s.line(m, [[1, 'rgb(150 160 168 / .22)']]);
-        for (const m of data.free) s.line(m, [[1, 'rgb(127 168 245 / .5)']]);
-        s.line(data.chosen, [[7, 'rgb(28 35 41)'], [3.5, s.colours.ink]]);
+        for (const m of data.touching) s.line(m, [[1, faint(DARK.quiet, 0.22)]]);
+        for (const m of data.free) s.line(m, [[1, faint(DARK.known, 0.5)]]);
+        s.line(data.chosen, [[7, css(DARK.free)], [3.5, s.colours.ink]]);
       }} />}
       <figcaption>Blue: moves that are free. Grey: moves that would touch something. White: the one that COCO takes. Orange: its path.</figcaption>
     </figure>
@@ -120,8 +121,8 @@ function Round() {
     return { name: NAMES[by], number: data ? `${won} of ${runs.length}` : '', unit: 'drives arrived', scene: <Scene view={ROOM} says={`The end of a wall in COCO’s arena, from above, and five drives round it. ${won} of them reach the goal behind the wall.`} draw={(s) => {
       s.walls(STANDING);
       if (!data) return;
-      s.line(data.path, [[3, 'rgb(230 115 26 / .55)']]); s.ring(data.path[data.path.length - 1]);
-      for (const d of runs) s.line(driven(d, play.t), [[1.5, 'rgb(238 242 244 / .5)']]);
+      s.line(data.path, [[3, faint(DARK.path, 0.55)]]); s.ring(data.path[data.path.length - 1]);
+      for (const d of runs) s.line(driven(d, play.t), [[1.5, faint(DARK.ink, 0.5)]]);
       if (runs[0]) s.robot(poseAt(runs[0], Math.min(play.t, runs[0].rows - 1)), { least: 18 });
     }} /> };
   };
@@ -156,7 +157,7 @@ function Line() {
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
       {trouble ? <Trouble says={trouble} again={again} shape="1.55" /> : <Scene view={{ x: -0.12, y: -0.14, w: 2.72, h: 1.86 }} says={`Where the weight is over six seconds, and the line it should stop on. It goes ${over} centimetres too far.`} draw={(s) => {
-        for (let t = 1; t <= 6; t++) { s.line([[t * X, 0], [t * X, 1.62]], [[1, 'rgb(49 60 69)']]); s.word(t === 6 ? '6 s' : String(t), [t * X, 0], 'center', { colour: s.colours.quiet, by: [0, 13] }); }
+        for (let t = 1; t <= 6; t++) { s.line([[t * X, 0], [t * X, 1.62]], [[1, css(DARK.near)]]); s.word(t === 6 ? '6 s' : String(t), [t * X, 0], 'center', { colour: s.colours.quiet, by: [0, 13] }); }
         s.line([[0, 0], [6 * X, 0]], [[1, s.colours.quiet]]);
         s.line([[0, 1], [6 * X, 1]], [[2, DARK.path]]); s.word('the line', [6 * X, 1], 'right', { colour: DARK.ink, by: [0, 14] });
         if (data) s.line(data.line.map(([t, x]) => [t * X, x] as const), [[3, s.colours.ink]]);
@@ -210,6 +211,7 @@ export default function Follow({ at }: { at?: string | null }) {
         <Part id="ros2">
           <p>In ROS 2, Nav2 has all three as plug-ins: Regulated Pure Pursuit, DWB and MPPI. Its pure pursuit aims <Shown by="rpp-lookahead">60&nbsp;centimetres</Shown> ahead unless you change it, and slows down in tight bends and near obstacles.</p>
           <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 70 drives, in the browser and in Gazebo. They <Shown by="r3-control-gap">ended the same way</Shown> in only 25 of 70 with pure pursuit, 37 with DWA and 39 with MPPI. For paths our model is a good stand-in. For steering, trust Gazebo.</p>
+          <p>One difference you can switch on yourself: on a real robot no command arrives at once. <a href={experimentHref('late')} data-testid="in-research">Let two controllers drive with every command half a second late</a>, in Research.</p>
         </Part>
         <End />
       </Parts>

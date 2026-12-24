@@ -3,7 +3,7 @@
 /**
  * V9: the lesson's pictures (src/lesson/, src/design/SearchRace.tsx).
  *
- * - start.webp: COCO at the start of the recorded trip, on the 5 cm squares of that recording's costmap. The Drive
+ * - astar-vs-dijkstra.webp: COCO at the start of the recorded trip, on the 5 cm squares of that recording's costmap. The Drive
  *   screen's own renderer draws COCO and the floor; the squares, the numbers in them and which of them are blue are the
  *   recorded Dijkstra search's own, read from its bundle: every square that costs at most REACH, in the state the search
  *   was in when it had checked them all. Only the camera is placed by hand.
@@ -43,7 +43,7 @@ try {
   mkdirSync(out, { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 2 * SHOT.scale });
   await page.goto(site + '?view=about');
-  const urls = { start: await page.evaluate(async ({ base, shot, squares }) => {
+  const urls = { 'astar-vs-dijkstra': await page.evaluate(async ({ base, shot, squares }) => {
     const load = (path) => import(/* @vite-ignore */ base + path);
     const [{ GameRenderer }, { describe }, { loadRace }, THREE] = await Promise.all(['src/game/render/GameRenderer.ts', 'src/game/world/describe.ts', 'src/design/search_race.ts', 'node_modules/three/build/three.module.js'].map(load));
     const race = await loadRace(), [w, h] = shot.size, canvas = document.createElement('canvas');

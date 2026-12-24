@@ -5,6 +5,7 @@
  * robots planned together; and why a plan for several needs times.
  */
 import { useState } from 'react';
+import { FLEET, PAPER } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { lessonProgress } from '../course/progress';
 import { Band, Chapter, End, finish, Part, Parts, Shown, Told, useChapter } from './Chapter';
@@ -23,7 +24,7 @@ type Json = Omit<Aisle, 'runs'> & { runs: (Omit<Run, 'rows' | 'n'> & { rows: Pac
 export const readAisle = async (j: Json): Promise<Aisle> => ({ ...j, runs: await Promise.all(j.runs.map(async (r) => ({ ...r, rows: await numbers(r.rows), n: r.rows.rows }))) });
 const load = () => file(aisleUrl, (j) => readAisle(j as unknown as Json));
 
-const DARKS = ['#7FA8F5', '#F2C230', '#7BD389', '#F29BBF'], LIGHTS = ['#257DE0', '#14191D'];
+const LIGHTS = [PAPER.known, PAPER.ink];
 const VIEWS: Record<'2' | '4', View> = { 2: { x: 14.2, y: 13.2, w: 11.8, h: 8.1 }, 4: { x: 13.6, y: 20.6, w: 20.8, h: 12.4 } };
 const NAMES: Record<Plan, string> = { independent: 'Each plans alone', prioritised: 'One after another', cbs: 'All together' };
 /** What this page says about the runs, and about the benchmark of 30 jobs (generated/answers/fleet-deadlocks). */
@@ -45,9 +46,9 @@ function Watch() {
       s.walls(data?.boxes ?? []);
       if (!r) return;
       const w = 3 * r.robots;
-      r.goals.forEach((g, i) => s.ring(g, DARKS[i]));
-      for (let i = 0; i < r.robots; i++) s.line(Array.from({ length: Math.floor(t) + 1 }, (_, k) => [r.rows[k * w + 3 * i], r.rows[k * w + 3 * i + 1]] as const), [[2, DARKS[i]]]);
-      for (let i = 0; i < r.robots; i++) { const p = at(r, t, i); s.coco([p[0], p[1]], Math.max(22, 0.35 * s.metre), { heading: p[2], colour: DARKS[i] }); }
+      r.goals.forEach((g, i) => s.ring(g, FLEET[i]));
+      for (let i = 0; i < r.robots; i++) s.line(Array.from({ length: Math.floor(t) + 1 }, (_, k) => [r.rows[k * w + 3 * i], r.rows[k * w + 3 * i + 1]] as const), [[2, FLEET[i]]]);
+      for (let i = 0; i < r.robots; i++) { const p = at(r, t, i); s.coco([p[0], p[1]], Math.max(22, 0.35 * s.metre), { heading: p[2], colour: FLEET[i] }); }
     }} /> };
   };
   return <Band id="watch" lead="Each robot wants to get to the ring of its own colour. On the left each one has planned the shortest path for itself." foot={<>
