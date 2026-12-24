@@ -89,7 +89,7 @@ export const RUNS = { all: 16, complete: 14 } as const;
 
 export default function Bays({ at }: { at?: string | null }) {
   return <Chapter id="which-bay-first" at={at} on="Choose the order"
-    picture={{ alt: 'COCO in front of a row of four ramps with a number on each. A red rod stands on one of the platforms, half hidden.', caption: 'Four bays, and a red rod in one of them. From here COCO can’t see which.' }}
+    picture={{ alt: 'COCO in front of walled ramps. A large 3 is painted on the floor before one of them, and far back on its platform stands a red rod, half hidden.', caption: 'Four bays, and a red rod in one of them. From here COCO can’t see which.' }}
     ask={{ title: 'COCO is told to fetch the red one, but not where it is. It could be in any of four bays. Which one should it try first?', answer: 2, order: [0, 2, 1, 3], options: [
       { says: 'Always the nearest', chose: 'You said the nearest.', why: 'That is cheap, but it forgets how likely each bay is. If the far one is almost certain, the near one is a waste.' },
       { says: 'Always bay 1', chose: 'You said bay 1.', why: 'A fixed order is easy to program. But it ignores both what COCO knows and where it stands.' },

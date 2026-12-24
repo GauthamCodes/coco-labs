@@ -139,7 +139,7 @@ export const STOPS = { ms: [105, 208], cm: [5, 9] } as const;
 
 export default function Moving({ at }: { at?: string | null }) {
   return <Chapter id={LESSON} at={at} on="Meet a forklift"
-    picture={{ alt: 'COCO in an aisle of the Depot, with a yellow forklift and its driver coming towards it.', caption: 'The forklift was somewhere else when COCO planned its path.' }}
+    picture={{ alt: 'COCO in an aisle of the Depot. A yellow forklift is coming towards it, its forks a hand’s width above the floor.', caption: 'The forklift was somewhere else when COCO planned its path.' }}
     ask={{ title: 'COCO is driving itself. You push the stick the other way. Someone presses STOP. Who gets the wheels?', answer: 2, order: [0, 1, 3, 2], options: [
       { says: 'COCO’s own plan: it was there first', chose: 'You said COCO’s own plan.', why: 'It has the wheels only as long as nobody else wants them. A hand on the stick takes them away from it.' },
       { says: 'Your hand: people come first', chose: 'You said your hand.', why: 'You do come before COCO’s own plan. But STOP comes before everyone, you included.' },

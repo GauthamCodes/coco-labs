@@ -1,16 +1,8 @@
 """
-Builder exercise: implement Dijkstra's algorithm.
+Dijkstra's algorithm: the loop in plan() is yours to write.
 
-Dijkstra keeps a priority queue of cells ordered by g, the cheapest cost found so far from
-the start. It always takes out the cheapest cell, marks it done, and "relaxes" its
-neighbours: if going through this cell makes a neighbour cheaper, remember the new cost and
-the parent, and push the neighbour.
-
-Costs come from the costmap, as in Nav2: stepping into a cell costs the step's length (1 cell
-straight, sqrt(2) diagonal) times (1 + WEIGHT x the cell's cost / 252), so a step beside a wall
-costs more than one in the open. step_cost() computes it. A cell with cost >= 253 (inscribed or
-lethal) cannot hold the robot's centre, and a diagonal step may not cut a blocked corner.
-Everything around the loop is written; the loop is yours.
+A step costs its length, 1 or about 1.41, and more near a wall: step_cost() works it out.
+neighbours() leaves out every square that COCO cannot stand on.
 """
 import heapq
 import math

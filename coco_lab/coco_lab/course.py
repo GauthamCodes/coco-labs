@@ -190,6 +190,7 @@ def scenarios(e: Dict, which: str, answer: Optional[Dict] = None) -> List[Dict]:
         scen, pool_seed = [], seed % (1 << 31)
         for attempt in range(4):
             for s in B._pool(w, g.get('pool', 60), pool_seed + attempt, g['min_separation_m']):
+                _beat()   # each one's features cost a search: nobody should think that it hangs
                 f = B.features(w, s)
                 if f is None or not _keep(f, g.get('keep', {})):
                     continue

@@ -95,7 +95,7 @@ function frameAt(frames: Frame[], tick: number): number {
   return lo;
 }
 
-function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number, number, number], look: Look, run: RunDraw | null, ends: { start: number[]; goal: number[] } | null, at: number) {
+function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number, number, number], look: Look, run: RunDraw | null, ends: { start: number[]; goal: number[] } | null, at: number, zone?: number[]) {
   const pal = look === 'game' ? LAB : RVIZ, dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight, g = cv.getContext('2d')!;
   if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -115,6 +115,10 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
     for (let x = Math.ceil(x0); x < x1; x++) { g.moveTo(X(x), Y(y0)); g.lineTo(X(x), Y(y1)); }
     for (let y = Math.ceil(y0); y < y1; y++) { g.moveTo(X(x0), Y(y)); g.lineTo(X(x1), Y(y)); }
     g.stroke();
+  }
+  if (zone) {   // closed floor: left, bottom, right, top
+    const [l, b, r, t] = zone, w = (r - l) * k, h = (t - b) * k;
+    g.fillStyle = 'rgb(200 32 31 / .38)'; g.fillRect(X(l), Y(t), w, h); g.strokeStyle = '#EC4647'; g.lineWidth = 2; g.strokeRect(X(l), Y(t), w, h);
   }
   if (run && over) line(run.pathCells.map(([r, c]) => [ox + (c + .5) * res, oy + (m.height - 1 - r + .5) * res]), pal.path, 3);
   const e = run ?? ends;
@@ -161,7 +165,7 @@ function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
 }
 
 /** `turn` counts the presses of Run: every new one is shown from its start. */
-export function StudioView({ map, ends, panes, turn, look, onLook, says }: { map: MapInfo | null; ends: { start: number[]; goal: number[] } | null; panes: Pane[]; turn: number; look: Look; onLook: (l: Look) => void; says: string }) {
+export function StudioView({ map, ends, panes, turn, look, onLook, says, zone }: { map: MapInfo | null; ends: { start: number[]; goal: number[] } | null; panes: Pane[]; turn: number; look: Look; onLook: (l: Look) => void; says: string; /** a part of the floor that is closed */ zone?: number[] }) {
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]), slider = useRef<HTMLInputElement>(null), clock = useRef<HTMLParagraphElement>(null), at = useRef(0);
   const [playing, setPlaying] = useState(false), [over, setOver] = useState(false), [fast, setFast] = useState(4);
   const runs = panes.map((p) => p.run), planning = runs[0]?.family === 'planning', pal = look === 'game' ? LAB : RVIZ;
@@ -171,11 +175,11 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says }: { map
   const box = useMemo(() => map && boxOf(map, runs[0]?.family === 'control' ? [runs[0].start, runs[0].goal, ...(runs.flatMap((r) => r?.frames.flatMap((f) => [f.truth, ...(f.waypoints ?? [])]) ?? []))] : null), [map, start, goal, planning, done, runs[0]?.family, runs[0]?.frames.length === 0]);   // eslint-disable-line react-hooks/exhaustive-deps
   const show = useCallback((to: number) => {
     at.current = Math.max(0, Math.min(last, to));
-    if (map && box) canvases.current.slice(0, panes.length).forEach((c, i) => { if (c && inks[i]) paint(c, map, inks[i], box, look, runs[i], ends, Math.round(at.current)); });
+    if (map && box) canvases.current.slice(0, panes.length).forEach((c, i) => { if (c && inks[i]) paint(c, map, inks[i], box, look, runs[i], ends, Math.round(at.current), zone); });
     if (slider.current) { slider.current.value = String(Math.round(at.current)); slider.current.style.setProperty('--done', `${last ? 100 * at.current / last : 0}%`); }
     if (clock.current) clock.current.textContent = !runs[0] ? '' : planning ? `${Math.round(at.current).toLocaleString('en-US')} squares` : `${(at.current * .1).toFixed(1)} s`;
     setOver(done && at.current >= last);
-  }, [map, box, inks, look, last, done, planning, start, goal, panes]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map, box, inks, look, last, done, planning, start, goal, panes, zone]);   // eslint-disable-line react-hooks/exhaustive-deps
   const latest = useRef(show);
   latest.current = show;
   useEffect(() => { show(still() && last ? last : at.current); }, [show]);   // eslint-disable-line react-hooks/exhaustive-deps

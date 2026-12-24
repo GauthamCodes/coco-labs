@@ -1,15 +1,8 @@
 """
-Builder exercise: implement Dijkstra's algorithm. (Reference solution.)
+Dijkstra's algorithm.
 
-Dijkstra keeps a priority queue of cells ordered by g, the cheapest cost found so far from
-the start. It always takes out the cheapest cell, marks it done, and "relaxes" its
-neighbours: if going through this cell makes a neighbour cheaper, remember the new cost and
-the parent, and push the neighbour.
-
-Costs come from the costmap, as in Nav2: stepping into a cell costs the step's length (1 cell
-straight, sqrt(2) diagonal) times (1 + WEIGHT x the cell's cost / 252), so a step beside a wall
-costs more than one in the open. step_cost() computes it. A cell with cost >= 253 (inscribed or
-lethal) cannot hold the robot's centre, and a diagonal step may not cut a blocked corner.
+Always take the cheapest square out of the queue, and look whether it is a cheaper way to
+get to its neighbours.
 """
 import heapq
 import math

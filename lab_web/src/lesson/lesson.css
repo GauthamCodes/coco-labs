@@ -283,6 +283,45 @@
 
 @media (max-width: 480px) { .talk-line b { font-family: var(--sign); letter-spacing: .01em; } .talk-type { font-size: var(--t14); } }
 
+/* a page to write code on: what to do and when it is good enough, the file, what it does, and what the tests say */
+.write .lesson-chapter { flex-wrap: wrap; }
+.write-top { display: grid; gap: 24px 64px; }
+.write .lesson-top > p { max-width: 640px; }
+.write-passes { padding-top: 14px; border-top: 1px solid var(--quiet); }
+:root[data-design='v9'] .write-passes h2 { margin: 0 0 10px; font-size: var(--t18); line-height: 1.3; }
+.write-passes ul { margin: 0; padding: 0; list-style: none; }
+.write-passes li { padding: 10px 0; border-top: 1px solid var(--rule); }
+.write-cases { display: grid; grid-template-columns: 1fr auto; max-width: 560px; margin: 0 0 16px; border-top: 1px solid var(--quiet); }
+.write-cases :is(dt, dd) { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.write-cases dd { padding-left: 20px; text-align: right; }
+.write-cases sup { font-size: .72em; line-height: 0; }
+.write-desk { display: grid; gap: 28px 32px; margin-top: 36px; }
+.write-desk > * { min-width: 0; }
+.write-code .st-paper { height: min(64svh, 600px); }
+.write-code .tl-wrong { margin-top: 14px; }
+.write-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
+.write-do .cl-btn { min-width: 124px; }
+.lesson .write-now { min-height: 24px; margin: 12px 0 0; }
+.write-view { display: grid; align-content: start; gap: 14px; }
+.write-view > * { min-width: 0; }
+.write-cases-view { padding: 24px; background: var(--live); color: var(--live-ink); }
+.write-cases-view .dial { margin-top: 14px; }
+.lesson .write-cases-view > p { min-height: 3em; margin: 14px 0 0; }
+:root[data-design='v9'] :is(.write-result, .write-help) h2 { margin: 0 0 10px; }
+.write-result ul { margin: 0 0 18px; padding: 0; border-top: 1px solid var(--rule); list-style: none; }
+.write-result li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.write-result li i { position: relative; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--danger); border-radius: 50%; }
+.write-result li:not([data-ok]) i::before { content: ''; position: absolute; top: 9px; left: 4px; width: 12px; height: 2px; background: var(--danger); }
+.write-result li[data-ok] i { border-color: var(--ink); background: var(--ink); }
+.write-result li[data-ok] i::before { content: ''; position: absolute; top: 3px; left: 7px; width: 4px; height: 9px; border: solid var(--page); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.write-result small { display: block; color: var(--quiet); font-size: var(--t16); }
+.write-help pre { overflow-x: auto; max-height: 520px; margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--rule); background: var(--panel); font: 400 var(--t14)/1.5 var(--mono); }
+.write-help summary { min-height: 44px; padding-top: 10px; box-sizing: border-box; font-weight: 500; cursor: pointer; }
+.write-help .tl-plain { display: block; text-align: left; }
+@media (min-width: 740px) { .write-top { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: start; } .write-passes { margin-top: 6px; } }
+@media (min-width: 1000px) { .write-desk { grid-template-columns: 1fr 1fr; margin-top: 48px; } }
+@media (max-width: 699px) { .write-cases-view { margin-inline: calc(-1 * var(--edge)); padding: 20px var(--edge); } }
+
 /* the end: what the reader can write, and the next chapter */
 .lesson-write { margin: 0; padding: 0; border-top: 1px solid var(--rule); list-style: none; }
 .lesson-write li { display: grid; gap: 2px; padding: 14px 0 16px; border-bottom: 1px solid var(--rule); }

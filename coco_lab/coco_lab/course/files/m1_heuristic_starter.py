@@ -1,17 +1,9 @@
 """
-Try it yourself: write A*'s heuristic.
+A*, with a guess that is yours to write: heuristic(), just below.
 
-A* expands cells in order of f = g + h: g is the cost so far, h your guess of the
-cost still to go. Everything else is written. Your heuristic decides how many cells
-A* expands -- and whether the path it finds is the shortest.
-
-  h = 0                     A* becomes Dijkstra: correct, but expands everything nearby
-  h = straight-line         never overestimates on this grid: still optimal, fewer expansions
-  h = octile                the exact cost on an empty 8-connected grid: fewer still
-  h = 3 x octile            overestimates: very few expansions, but the path may be longer
-
-Run it on one scenario, look at the expansions, then run an experiment against the
-built-in A* and Dijkstra.
+A* looks next at the square with the least f = g + h. g is what it cost to get there, h is
+your guess of what is still to come. Too low a guess only costs time. Too high a guess can
+cost you the best path.
 """
 import heapq
 import math
@@ -20,9 +12,9 @@ from coco_lab.api import INSCRIBED_INFLATED_OBSTACLE, Pose2D
 
 
 def heuristic(cell, goal):
-    """Your guess of the cost from cell (mx, my) to goal (mx, my), in cells."""
+    """A guess of what it still costs to get from cell to goal. Both are (column, row)."""
     dx, dy = abs(cell[0] - goal[0]), abs(cell[1] - goal[1])
-    # TODO: replace 0.0 with a better guess (dx and dy are ready for you)
+    # TODO: a better guess than nothing at all
     return 0.0
 
 

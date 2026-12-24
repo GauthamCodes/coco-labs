@@ -90,7 +90,7 @@ function Watch() {
     </div> : <p>A recording keeps more than where COCO was. It also keeps what its programs were looking at: here a square of three by three metres, and the piece of path inside it.</p>}
   </>}>
     <div className="recorder" ref={near} data-model="" data-ready={data ? '' : undefined}>
-      {data === null ? <Trouble says="The recording did not load." again={again} shape="1.7" /> : <Scene view={VIEW} says={`Shelves in the Depot from above, with COCO on its path after ${seconds.toFixed(1)} seconds.`} draw={(s) => {
+      {data === null ? <Trouble says="The recording did not load." again={again} shape="1.7" /> : <Scene view={VIEW} says={`The fences of the Depot’s workshop from above, with COCO on its path after ${seconds.toFixed(1)} seconds.`} draw={(s) => {
         s.walls(data?.boxes ?? []);
         if (!data) return;
         const half = DRIVE.square / 2, me: XY = [now[0], now[1]];
@@ -187,7 +187,7 @@ function Detective() {
 
 export default function ReadARecording({ at }: { at?: string | null }) {
   return <Chapter id={LESSON} at={at} on="Look into a recording"
-    picture={{ alt: 'COCO standing still in front of the end of a long shelf, with its orange path leading round the corner.', caption: 'It says: “Failed to make progress.” That is true, and no help at all.' }}
+    picture={{ alt: 'COCO standing still beside the end of a long wire fence, with its orange path leading round the corner.', caption: 'It says: “Failed to make progress.” That is true, and no help at all.' }}
     ask={{ title: 'A drive ends with “Failed to make progress”. Where in its recording do you look first?', answer: 1, order: [3, 0, 1, 2], options: [
       { says: 'At the very end, where the error is', chose: 'You said at the very end.', why: 'By then COCO had been waiting for a long time. The end is when it gave up, not when it got into trouble.' },
       { says: 'Where it stopped getting anywhere, some time before the end', chose: 'You were right.', why: 'The message only comes when COCO has waited long enough. What caused it is earlier.' },

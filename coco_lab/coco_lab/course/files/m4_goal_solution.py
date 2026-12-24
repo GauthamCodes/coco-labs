@@ -1,12 +1,5 @@
 """
-Builder exercise: add a goal tolerance. (Reference solution.)
-
-Nav2's goal checker says the goal is reached when BOTH hold:
-
-  - the distance to the goal is at most xy_tolerance (Nav2 compares squared distances:
-    dx*dx + dy*dy <= xy_tolerance**2)
-  - the heading differs from the goal's by at most yaw_tolerance, measured the SHORT way
-    round (3.1 rad and -3.1 rad are only about 0.08 rad apart)
+Has COCO arrived? Close enough, and facing the right way.
 """
 import math
 
@@ -17,7 +10,7 @@ def angle_diff(a, b):
 
 
 def goal_reached(pose, goal, xy_tolerance, yaw_tolerance):
-    """pose and goal are [x, y, theta] (metres, radians); True when within both tolerances."""
+    """True when pose is close enough to goal, and faces the same way."""
     dx, dy = pose[0] - goal[0], pose[1] - goal[1]
     if dx * dx + dy * dy > xy_tolerance * xy_tolerance:
         return False

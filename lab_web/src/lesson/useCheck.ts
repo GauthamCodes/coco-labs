@@ -9,7 +9,7 @@ import { parseGrade } from '../course/grader';
 import { lessonProgress, updateLesson } from '../course/progress';
 import type { Answer, Grade } from '../course/types';
 import { savesData } from '../home/useSeen';
-import { CALL_LIMIT_MS, Sandbox, type Family } from '../studio/sandbox';
+import { CALL_LIMIT_MS, Sandbox, type Chunk, type Family } from '../studio/sandbox';
 
 export interface Checked<A extends Answer> { answer: A; grade?: Grade; trouble?: string }
 
@@ -54,5 +54,25 @@ export function useCheck<A extends Answer>(exercise: string, lesson: string, nea
       setFound({ answer, trouble });
     } finally { setDoing(null); }
   };
-  return { doing, seconds, found, test, clear: () => { if (!doing) setFound(null); }, passed: lessonProgress(lesson).passed };
+  /** Something else for the same model to do with the reader's code: its answer as text, or null, and then `lost` says why. */
+  const [lost, setLost] = useState<string | null>(null);
+  const ask = async (request: Record<string, unknown>, saying: string, onChunk?: (c: Chunk) => void): Promise<string | null> => {
+    if (doing) return null;
+    const mine = model();
+    let why = 'Python could not start. Check your connection and press the button again.';
+    setLost(null);
+    try {
+      setDoing(mine.bootMemory ? saying : 'Starting Python in this page. This takes longest the first time.');
+      await mine.start();
+      setDoing(saying);
+      const end = await mine.run(request, family, onChunk);
+      if (box.current !== mine) return null;   // the reader has left the page
+      if (!end.ok) {
+        why = end.reason === 'time_limit' ? `One call of your code took longer than ${CALL_LIMIT_MS[family] / 1000} seconds, so it was stopped. Is there a loop that never ends?` : `Your code was stopped: ${end.message}.`;
+        throw new Error(end.message);
+      }
+      return end.result;
+    } catch { drop(mine); setLost(why); return null; } finally { setDoing(null); }
+  };
+  return { doing, seconds, found, lost, ask, test, clear: () => { if (!doing) setFound(null); }, passed: lessonProgress(lesson).passed };
 }

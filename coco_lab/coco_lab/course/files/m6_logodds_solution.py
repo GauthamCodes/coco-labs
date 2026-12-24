@@ -1,8 +1,6 @@
 """
-Builder exercise: update an occupancy cell in log-odds. (Reference solution.)
-
-Each hit adds L_OCC, each pass adds L_FREE; clamp to [L_MIN, L_MAX] after every step.
-These are COCO's mapping constants (coco_lab.occgrid.GridParams).
+Is this square a wall? Add up what each beam says, and keep the sum within its limits after
+every one.
 """
 L_OCC = 0.85
 L_FREE = -0.4
@@ -11,7 +9,7 @@ L_MAX = 4.0
 
 
 def update(l, hits):
-    """The cell's log-odds after the observations in hits (True = hit, False = passed)."""
+    """How sure COCO is after these beams (True: it ended here, False: it went through)."""
     for hit in hits:
         l += L_OCC if hit else L_FREE
         if l > L_MAX:

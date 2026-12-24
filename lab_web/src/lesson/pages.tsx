@@ -36,6 +36,8 @@ export async function learnPage(q: URLSearchParams): Promise<ReactNode> {
     const { default: Chapter } = await CHAPTER_PAGES[chapter.id as ChapterId]();
     return <Chapter key={chapter.id} />;
   }
+  if (!q.get('page') && chapterWriting(lesson)) { const { default: Write } = await import('./Write'); return <Write key={lesson} id={lesson!} />; }
+  if (!lesson && !q.get('page')) { const { default: Contents } = await import('./Contents'); return <Contents />; }
   const { CourseApp } = await import('../course/CourseApp');
   return <CourseApp />;
 }

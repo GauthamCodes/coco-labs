@@ -1,16 +1,13 @@
 """
-Builder exercise: choose the pure-pursuit lookahead.
+Pure pursuit: aim at a point on the path, LOOKAHEAD metres ahead, and drive the curve to it.
 
-Pure pursuit chases a point one LOOKAHEAD further along the path. Too long and it cuts the
-corners: the arc it drives starts across the inside of the bend, into the wall. Too short
-and it creeps along every wiggle of the path. Pick a value (metres) that reaches every goal
-on the corner routes with no contact and without the body crossing into a wall.
+That number is yours to choose. The rest works.
 """
 import math
 
 from coco_lab.api import NoValidControl, Pose2D, Twist
 
-LOOKAHEAD = 2.0       # m  TODO: choose a lookahead that takes the corners
+LOOKAHEAD = 2.0       # metres. TODO: is that a good distance?
 SPEED = 0.25          # m/s, cruising
 ROTATE_FIRST = 1.0    # rad: turn on the spot when the lookahead is further off than this
 STOP_RANGE = 0.30     # m: anything this close in front of the LiDAR stops forward motion

@@ -1,13 +1,8 @@
 """
-Builder exercise: make a planner respect a no-go zone. (Reference solution.)
+A* that keeps out of a closed part of the floor.
 
-A zone has just been closed: a forklift is parked in an aisle, or people are working there.
-Your A* below must never put the robot's path through it. The zone arrives as
-ctx.params['nogo'] = [xmin, ymin, xmax, ymax] in map-frame metres (it changes per scenario;
-it may be absent). Nav2 does this with a keepout filter: a mask that marks the zone lethal.
-
-Write in_zone(): True when the point (x, y) -- a cell's centre -- is inside the rectangle
-(edges included). plan() already skips any cell whose centre is in the zone.
+A point lies in the zone when it lies in it from left to right and from bottom to top. The
+edge belongs to the zone.
 """
 import heapq
 import math
