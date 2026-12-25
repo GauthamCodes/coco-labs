@@ -241,8 +241,9 @@ group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
   });
   it('stays small enough for a phone', () => {
     const size = (f: string) => statSync(join(REPO, 'lab_web/public', f)).size;
-    expect(size('home/depot.mp4')).toBeLessThanOrEqual(2.5e6);
-    expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(1e6);
+    // reading Home takes less than 1.5 MB in all (Gautham, 2026-12-25; tools/v9/first_visit.mjs measures the visit)
+    expect(size('home/depot.mp4')).toBeLessThanOrEqual(0.37e6);
+    expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(0.09e6);
     for (const f of ['drive/depot.webp', 'drive/proving.webp', 'learn/astar-vs-dijkstra.webp', 'guide/codespace/aisle.webp']) expect(size(f)).toBeLessThan(180e3);
   });
 });

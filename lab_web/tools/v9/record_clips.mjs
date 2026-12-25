@@ -10,6 +10,7 @@
  * its poses, wheel speeds, plan and actors are kept. The Drive screen's renderer ('day' look, high tier) then draws that
  * run frame by frame. Only the camera is placed here. The end melts into the moment before the beginning, so the loop
  * has no jump: COCO has the same place in both pictures, and only what is around it changes. It takes about a minute.
+ * This is the full film; tools/v9/small_clip.sh makes the one that Home shows.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
