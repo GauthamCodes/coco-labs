@@ -8,7 +8,7 @@
 /* V10: the first scene: the warehouse, to the edges of the screen; the words where nothing stands */
 .home-top { height: 100svh; min-height: 560px; background: var(--bg); color: var(--text); }
 .home-scene, .home-scene canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.home-scene canvas { opacity: 0; }
+.home-scene canvas { opacity: 0; object-fit: cover; }
 .home-scene[data-live] canvas { opacity: 1; transition: opacity .2s; }
 .home-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(72deg, rgb(5 8 12 / .86), rgb(5 8 12 / .38) 40%, transparent 60%); pointer-events: none; }
 .home-say { position: absolute; z-index: 1; bottom: clamp(40px, 8vh, 92px); left: var(--pad); width: min(780px, 56vw); }

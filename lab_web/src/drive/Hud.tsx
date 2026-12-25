@@ -12,7 +12,7 @@ import { FAR, NEAR, SCALE_CSS, TICKS } from '../design/turbo';
 import type { Action } from './action';
 
 export function Speed({ v, live }: { v: number; live: string }) {
-  return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span>metres a second{v < -0.002 && ', back'}</span>
+  return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span><span className="dr-unit">metres a second{v < -0.002 && ', back'}</span><abbr title="metres a second">m/s</abbr></span>
     {live && <span className="dr-sim" data-testid="v8-sim-speed">{live}</span>}</p>;
 }
 

@@ -4,10 +4,10 @@
  * V9: choosing a world (/drive/). Two real pictures; tapping one, or its button, drives there. Below them the six challenges, each
  * of which starts at once. While somebody drives, they are behind Pause.
  */
-import { useEffect, type PointerEvent } from 'react';
+import type { PointerEvent } from 'react';
 import { warmModel } from '../arena/worker_pool';
 import { challenges } from '../game/challenges';
-import { clearStart, driveOff } from './start';
+import { driveOff } from './start';
 import './drive.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -19,7 +19,6 @@ const WORLDS = [
 ] as const;
 
 export function Worlds() {
-  useEffect(() => { clearStart(); }, []);
   const warm = (e: PointerEvent) => { if (typeof Worker !== 'undefined' && e.pointerType === 'mouse') void warmModel(); };   // not for a thumb that scrolls past
   return <main className="dw" data-testid="play" data-ready="true">
     <h1>Choose a world</h1>

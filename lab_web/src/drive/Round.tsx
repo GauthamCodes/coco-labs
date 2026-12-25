@@ -66,7 +66,7 @@ const MORE: Record<Exclude<GameKind, 'free'>, [says: string, chapter: string, wo
 
 export function RoundNote({ now, race, onEnd }: { now: Now; race: boolean; onEnd(): void }) {
   return <section className="dr-note" data-testid="round" aria-label="This round" data-wide={race || undefined}>
-    <p><b data-testid="round-what">{now.what}</b> {now.where} <span data-testid="round-status">{now.status}</span></p>
+    <p><b data-testid="round-what">{now.what}</b> <span className="dr-where">{now.where}</span> <span data-testid="round-status">{now.status}</span></p>
     {race && <p data-testid="g2-race-chip">The see-through COCO is recorded: its real software, ROS 2 and Nav2, driving in Gazebo.</p>}
     <button type="button" aria-label="End the round" onClick={onEnd}>End</button>
     <i role="progressbar" aria-label="How much is done" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(now.done * 100)} style={{ transform: `scaleX(${now.done})` }} />
@@ -77,9 +77,9 @@ export function RoundOver({ game, end, next, onAgain, onNext, onMore, onEnd }: {
   const { first, rest } = roundWords(game, end), BASE = import.meta.env.BASE_URL, more = game === 'free' ? null : MORE[game];
   return <section className="dr-note" data-testid="round-over" data-stars={end.stars ?? undefined} data-wide aria-label="How it went">
     <p role="status"><b>{first}</b>{end.best && ' Your best here.'} {rest.join(' ')}</p>
-    {end.stack ? <p>What you raced is COCO’s real software. <a href={`${BASE}?view=ros2`}>You can run it yourself</a>.</p> : more && <p>{more[0]} <a href={`${BASE}?view=learn&lesson=${more[1]}`}>{more[2]}</a>.</p>}
+    {end.stack ? <p className="dr-extra">What you raced is COCO’s real software. <a href={`${BASE}?view=ros2`}>You can run it yourself</a>.</p> : more && <p className="dr-extra">{more[0]} <a href={`${BASE}?view=learn&lesson=${more[1]}`}>{more[2]}</a>.</p>}
     <nav>{next && <button type="button" data-testid="round-next" onClick={onNext}>{next}</button>}<button type="button" data-testid="round-again" onClick={onAgain}>Do it again</button>
-      <button type="button" onClick={onMore}>Another challenge</button><button type="button" onClick={onEnd}>Close</button></nav>
+      <button type="button" className="dr-extra" onClick={onMore}>Another challenge</button><button type="button" onClick={onEnd}>Close</button></nav>
   </section>;
 }
 

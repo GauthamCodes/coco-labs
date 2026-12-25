@@ -1,18 +1,18 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 
-// V9: the 'day' look. Its chase camera never goes through a wall and never lets one hide COCO, on the three shapes of
-// screen the site is checked on; COCO keeps its share of each screen, clear of the controls; the ramps it draws are the
-// World Spec's; and nothing in its warehouse is orange, which belongs to COCO and its path.
+// The world as the site draws it (V9's 'day' look, V10's dark one). Its chase camera never goes through a wall and never lets one hide COCO, on the shapes of
+// screen the site is checked on, a phone held sideways among them, which is how COCO is driven there (V10); COCO is whole on each of them, large enough and clear of the
+// controls; the ramps it draws are the World Spec's; and only what is orange in a real warehouse is orange beside COCO and its path.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import * as THREE from 'three';
-import { describe as group, expect, it } from 'vitest';
+import { describe as group, expect, it, vi } from 'vitest';
 
-import { DAY_CHASE, GameCamera } from '../src/game/render/camera';
-import { along, begins, OFF, route, smooth } from '../src/game/render/day_view';
+import { CHASE, DAY_CHASE, GameCamera, HAND_CHASE } from '../src/game/render/camera';
+import { along, DayView, OFF, route, smooth } from '../src/game/render/day_view';
 import { colliderMeshes } from '../src/game/world/build3d';
 import { bayColour, DAY, ground, RAMPS, rampParts, WHITE, YELLOW } from '../src/game/world/day';
 import { describe, type Part, type Spec } from '../src/game/world/describe';
@@ -27,7 +27,8 @@ const world = (id: string) => {
   return { look, solids: drawn.parts.filter((p) => p.cls === 'solid' || p.cls === 'wall'), colliders: colliderMeshes(drawn) };
 };
 const WORLDS = { depot: world('coco_depot_v1'), proving: world('coco_arena_v1') };
-const SCREENS: [string, number, number][] = [['desktop', 1440, 900], ['a phone on its side', 915, 412], ['a phone held upright', 412, 915]];
+/** `hand`: a phone, which is held sideways to drive; its own browser tab is lower still */
+const SCREENS: [screen: string, w: number, h: number, hand: boolean][] = [['desktop', 1440, 900, false], ['a phone sideways', 915, 412, true], ['a phone sideways, in a browser’s tab', 710, 269, true], ['a phone held upright', 412, 915, true]];
 
 /** Poses at 60 Hz: still for a second, then each leg of (m/s, rad/s, s), as the model would drive it. */
 function drive([x, y, th]: Pose, legs: [number, number, number][]): Pose[] {
@@ -78,10 +79,10 @@ const PATHS: [keyof typeof WORLDS, string, Pose, [number, number, number][]][] =
 ];
 
 group("V9 'day' chase camera: beside walls, racks and corners", () => {
-  for (const [screen, w, h] of SCREENS) for (const [name, what, start, legs] of PATHS) {
+  for (const [screen, w, h, hand] of SCREENS) for (const [name, what, start, legs] of PATHS) {
     it(`${screen}: ${what} (${name})`, () => {
       const { look, solids, colliders } = WORLDS[name], cam = new GameCamera(), faults: string[] = [];
-      cam.day = true; cam.colliders = colliders; cam.setAspect(w, h);
+      cam.day = true; cam.hand = hand; cam.colliders = colliders; cam.setAspect(w, h);
       let jump = 0, was: THREE.Vector3 | null = null;
       for (const [k, pose] of drive(start, legs).entries()) {
         const [x, y, th] = pose;
@@ -107,34 +108,40 @@ group("V9 'day' chase camera: beside walls, racks and corners", () => {
 group("V9 'day' chase camera: COCO on the screen", () => {
   // COCO's model at rest: its box, front to back, side to side, floor to top (m)
   const [X, Y, Z] = [[-0.149, 0.17], [-0.154, 0.154], [0, 0.234]];
-  for (const [screen, w, h] of SCREENS) it(screen, () => {
+  /** how large COCO is to be: the least and the most of the screen's width; the free floor below the box around it, at least (px; its round wheels end about 10 px higher) */
+  const SHARE: Record<string, [least: number, most: number, below: number]> = {
+    desktop: [0.14, 0.2, 12],
+    // at least as large as on the public site on 2026-12-26: 195 px of 915, 150 px of 710 (Gautham's order of that day)
+    'a phone sideways': [195 / 915, 0.26, 12], 'a phone sideways, in a browser’s tab': [150 / 710, 0.26, 8],
+    'a phone held upright': [0.28, 0.4, 160],   // (there the thumbs have the bottom of the screen)
+  };
+  for (const [screen, w, h, hand] of SCREENS) it(screen, () => {
     const cam = new GameCamera();
-    cam.day = true; cam.setAspect(w, h);
+    cam.day = true; cam.hand = hand; cam.setAspect(w, h);
     for (let k = 0; k < 60; k++) cam.update(1 / 60, [30, 12, 0.7], 0, 0);
     cam.camera.updateMatrixWorld();
     const at = X.flatMap((x) => Y.flatMap((y) => Z.map((z) => new THREE.Vector3(30 + x * Math.cos(0.7) - y * Math.sin(0.7), 12 + x * Math.sin(0.7) + y * Math.cos(0.7), z).project(cam.camera))));
-    const xs = at.map((p) => ((p.x + 1) / 2) * w), ys = at.map((p) => ((1 - p.y) / 2) * h), upright = h > w;
+    const xs = at.map((p) => ((p.x + 1) / 2) * w), ys = at.map((p) => ((1 - p.y) / 2) * h), [least, most, below] = SHARE[screen];
     const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    // about a quarter of a wide screen, about 40 % of one held upright; its middle a little below the screen's
-    expect((right - left) / w).toBeGreaterThan(upright ? 0.36 : 0.22);
-    expect((right - left) / w).toBeLessThan(upright ? 0.45 : 0.3);
+    expect((right - left) / w).toBeGreaterThan(least);
+    expect((right - left) / w).toBeLessThan(most);
+    // whole, with floor below it, in the lower half
+    expect(h - bottom).toBeGreaterThan(below);
     expect((top + bottom) / 2 / h).toBeGreaterThan(0.5);
-    expect((top + bottom) / 2 / h).toBeLessThan(0.72);
-    // clear of the controls: the bottom 210 px of an upright phone; the stick's 150 px and the buttons' 130 px on a wide one
-    if (upright) expect(bottom).toBeLessThan(h - 210);
-    else { expect(left).toBeGreaterThan(150); expect(right).toBeLessThan(w - 130); expect(bottom).toBeLessThan(h - 10); }
-    // and the far floor is in the picture: the horizon is on the screen, above COCO
+    // between the thumbs: the stick is 150 px wide with its edge, STOP 110 px
+    if (w > h) { expect(left).toBeGreaterThan(150); expect(right).toBeLessThan(w - 110); }
+    // and what is ahead is in the picture: the far floor is on the screen, well above COCO
     const far = new THREE.Vector3(30 + 60 * Math.cos(0.7), 12 + 60 * Math.sin(0.7), 0).project(cam.camera), horizon = ((1 - far.y) / 2) * h;
-    expect(horizon).toBeGreaterThan(h * 0.15);
-    expect(horizon).toBeLessThan(top - h * 0.1);
+    expect(horizon).toBeGreaterThan(h * 0.05);
+    expect(horizon).toBeLessThan(top - h * 0.25);
   });
-  it('is the night camera until a game asks for the day', () => {
-    const cam = new GameCamera();
-    cam.setAspect(915, 412);
-    cam.update(1 / 60, [30, 12, 0], 0, 0);
-    expect(cam.day).toBe(false);
-    expect(cam.camera.fov).toBe(58);
-    expect(DAY_CHASE.dist[1]).toBeLessThan(1);
+  it('is the night camera until a game asks for the day, and the phone’s only on a phone held sideways', () => {
+    const cam = new GameCamera(), of = (w: number, h: number, day: boolean, hand: boolean) => { cam.day = day; cam.hand = hand; cam.setAspect(w, h); cam.update(1 / 60, [30, 12, 0], 0, 0); return cam.camera.fov; };
+    expect(of(915, 412, false, false)).toBe(58);
+    expect(of(915, 412, false, true)).toBe(58);
+    expect(of(412, 915, true, true)).toBe(of(412, 915, true, false));
+    expect(of(915, 412, true, true)).not.toBe(of(915, 412, true, false));   // (a computer's low window keeps its own)
+    for (const D of [DAY_CHASE, HAND_CHASE]) expect(Math.max(...D.dist)).toBeLessThan(CHASE.minDist);
   });
   it('a drag starts from the view on the screen, not from somewhere else', () => {
     const cam = new GameCamera();
@@ -187,13 +194,16 @@ group("V9 COCO's path", () => {
     const way = line.slice(1).map((b, k) => Math.atan2(b[1] - line[k][1], b[0] - line[k][0]));
     expect(Math.max(...way.slice(1).map((w, k) => Math.abs(Math.atan2(Math.sin(w - way[k]), Math.cos(w - way[k])))))).toBeLessThan(0.3);
   });
-  it('begins beside COCO, and straight ahead only where the arm no longer hides it', () => {
-    const ahead = route([[0, 0], [5, 0]]), left = route([[0, 0], [0, 5]]), towards = route([[0, 0], [-5, 0]]);
-    expect(begins(ahead, [0, 0], 0, 0.7, 0.4)).toBeGreaterThan(0.45);
-    expect(begins(ahead, [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.7);
-    for (const r of [left, towards]) { expect(begins(r, [0, 0], 0, 0.7, 0.4)).toBeGreaterThan(0.25); expect(begins(r, [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.3); }
-    // never further than 0.9 m on, and it ends for a path that is all hidden
-    expect(begins(route([[0, 0], [0.1, 0]]), [0, 0], 0, 0.7, 0.4)).toBeLessThan(0.95);
+  it('begins under COCO, on the planner’s own line, wherever it leads and however far COCO has come', () => {
+    // (V9 left out what the arm might hide, so it began beside COCO; now it begins where COCO stands, and COCO hides that end)
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => new Proxy({}, { get: (_, k) => (() => (k === 'measureText' ? { width: 10 } : { addColorStop() {} })), set: () => true }) }) });
+    const day = new DayView(), camera = new THREE.PerspectiveCamera(), drawn = () => (day as unknown as { span: { value: THREE.Vector2 } }).span.value.x;
+    for (const to of [[5, 0], [0, 5], [-5, 0]] as XY[]) {
+      day.setPlan([[0, 0], to]);
+      day.frame([0, 0], camera, 900); expect(drawn()).toBeCloseTo(0, 6);
+      day.frame([to[0] * 0.3, to[1] * 0.3], camera, 900); expect(drawn()).toBeCloseTo(1.5, 1);
+    }
+    vi.unstubAllGlobals();
   });
   it('lies on the ramps it leads over', () => {
     const g = ground(WORLDS.proving.look), { foot, run, top, rise, middles } = RAMPS;
@@ -221,13 +231,12 @@ group("V9 'day' world", () => {
     expect(rampParts(WORLDS.proving.look).length).toBe(12);
     expect(rampParts(WORLDS.depot.look)).toEqual([]);   // no other world has them
   });
-  it('has nothing orange in it', () => {
+  it('is orange only where a real warehouse is: the beams of its racks, between blue posts', () => {
     const hsl = { h: 0, s: 0, l: 0 };
     const colours = [...Object.entries(DAY).map(([k, m]) => [k, m.color] as const), ['white', WHITE], ['yellow', YELLOW], ...['red', 'green', 'blue', 'yellow'].map((c) => [`bay ${c}`, bayColour(`${c}_bay`)] as const)] as [string, number][];
-    for (const [name, hex] of colours) {
-      new THREE.Color(hex).getHSL(hsl, THREE.SRGBColorSpace);
-      expect(hsl.s > 0.6 && hsl.h * 360 > 12 && hsl.h * 360 < 42, `${name} #${hex.toString(16)} is orange`).toBe(false);
-    }
+    const orange = colours.filter(([, hex]) => { new THREE.Color(hex).getHSL(hsl, THREE.SRGBColorSpace); return hsl.s > 0.6 && hsl.h * 360 > 12 && hsl.h * 360 < 42; });
+    expect(orange.map(([name]) => name)).toEqual(['beam']);
+    expect([DAY.beam.color, DAY.upright.color]).toEqual([0xff6a13, 0x1763e6]);
   });
 });
 

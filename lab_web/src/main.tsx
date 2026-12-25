@@ -7,6 +7,8 @@ import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { askFor, withoutChip } from './game/files';
 import { isKept } from './game/kept';
+import { opensDrive } from './drive/start';
+import { enterPhonePlay, leavePhonePlay } from './play/phone';
 import { evidenceOf, screenOf, type Screen } from './design/screens';
 import { css, NIGHT, PAPER } from './design/brush';
 import { SkipLink } from './design/SkipLink';
@@ -44,6 +46,7 @@ async function display(hops = 0) {
   const ownGeneration = ++generation;
   const params = entryRoute(window.location);
   const search = params.size ? '?' + params.toString() : '';
+  if (!opensDrive(params)) void leavePhonePlay();   // V10: a phone is held as one likes again, whichever way this page was reached
   // GitHub Pages answers an address that leads nowhere with 404.html, which is this app (tools/build_public_pages.mjs)
   if (!publicPageFor(window.location.pathname)) { document.title = 'There is no page here · COCO Lab'; render(<NotFound />, 'site'); return; }
   let node: ReactNode;
@@ -123,6 +126,7 @@ document.addEventListener('click', event => {
   // a place on the page that is open already: the browser goes there by itself
   if (url.hash && url.pathname === location.pathname && url.search === location.search) return;
   event.preventDefault();
+  if (opensDrive(entryRoute(url))) void enterPhonePlay();   // V10: on a phone this tap is the one that may take the whole screen and turn it
   if (url.hash && addressFor(entryRoute(url)) === location.pathname && !location.search) window.location.hash = url.hash;
   else navigate(url.pathname + url.search + url.hash);
 });

@@ -33,6 +33,7 @@
   position: fixed; inset: 0; overflow: hidden; background: var(--bg); font: 400 var(--t18)/1.35 var(--sans);
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .dr-world, .dr-world canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.dr-world canvas { object-fit: cover; }   /* never stretched, not even for one picture while a phone turns */
 .dr-world canvas:not([data-live]) { visibility: hidden; }
 .dr-world canvas:focus-visible { outline-offset: -4px; }
 .dr p { margin: 0; }
@@ -45,6 +46,16 @@
 /* only what the keyboard has reached: the keys that steer are no reason to ring what a mouse has pressed */
 :root[data-pointer] :is(.dr-world canvas, .dr-hud *, .dr-stop):focus-visible { outline: none; box-shadow: none; }
 
+/* -- V10: until a phone stands sideways: the place, and the words that ask for it ----------------------------------------- */
+.dr[data-wait] .dr-hud { visibility: hidden; }
+.dr-hud, .dr-stop-layer { animation: dr-late .25s backwards; }
+.dr-turn { position: absolute; z-index: 30; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: calc(40px + env(safe-area-inset-top)) var(--pad) calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgb(5 8 12 / .92), rgb(5 8 12 / .6) 30%, transparent 48%, transparent 70%, rgb(5 8 12 / .8)); touch-action: manipulation; }
+.dr-turn h1 { font: 600 clamp(40px, 15vw, 96px)/.96 var(--sign); letter-spacing: -.012em; text-wrap: balance; }
+.dr-turn > p { max-width: 34em; margin-top: 14px; color: var(--bright); font-size: var(--t19); line-height: 1.42; }
+.dr-turn .cl-go { width: 100%; margin-top: auto; }
+.dr .dr-turn .cl-go { color: var(--on-go); }
+.dr-turn-up { align-self: center; min-height: 48px; margin-top: 8px; padding: 0 12px; border: 0; background: none; font: 500 var(--t16)/1 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
 /* top left, COCO's instruments: the whole world, and the speed */
 .dr-gauge { position: absolute; top: var(--gap); left: var(--gap); }
 .dr-map { display: block; width: var(--map); padding: 0; border: 0; background: var(--plate); }
@@ -54,6 +65,7 @@
 .dr-speed b { display: block; font: 600 var(--speed)/.9 var(--sign); font-variant-numeric: tabular-nums; }
 .dr-gauge .cl-scale { box-sizing: border-box; width: 100%; padding: 8px 10px 9px; background: var(--plate); font-size: var(--t16); }
 .dr-gauge .cl-scale i { height: 6px; margin: 6px 0 4px; }
+.dr-speed abbr { display: none; text-decoration: none; }
 .dr-sim { display: block; color: var(--soft); }
 .dr-perf { display: block; color: var(--soft); }
 
@@ -207,7 +219,7 @@
 .dr-plan header { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(24px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 20px; }
 .dr-plan h2 { font-size: var(--t18); }
 /* what the marks on the map are */
-.dr-legend { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: calc(176px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; padding: 0; color: var(--live-quiet); font-size: var(--t14); line-height: 1.3; list-style: none; }
+.dr-legend { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: calc(176px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; padding: 0; color: var(--live-quiet); font-size: var(--t16); line-height: 1.25; list-style: none; }
 .dr-legend li { display: flex; align-items: center; gap: 9px; }
 .dr-legend i { box-sizing: border-box; flex: none; width: 15px; height: 11px; border: 1.5px solid var(--live-ink); }
 .dr-legend [data-k='aim'] { display: grid; place-content: center; width: 15px; height: 15px; border-radius: 50%; }
@@ -298,17 +310,24 @@
 }
 /* -- a phone on its side -------------------------------------------------------------------------------------------------------- */
 @media (max-height: 480px) and (orientation: landscape) {
-  .dr, .dr-stop-layer { --stop: 84px; --goal: 70px; --side: 20px; --low: 16px; --between: 14px; --gap: 14px; }
-  .dr { --stick: .92; --map: 150px; --speed: 38px; font-size: var(--t16); }
+  /* V10: the main view on a phone: everything in the corners, under the thumbs, so that COCO and the way ahead of it stay free */
+  .dr, .dr-stop-layer { --stop: clamp(70px, 21vh, 88px); --goal: clamp(54px, 17vh, 72px); --side: 20px; --low: clamp(10px, 4.2vh, 18px); --between: clamp(8px, 3.2vh, 14px); --gap: 12px; }
+  .dr { --stick: .92; --map: clamp(104px, 30vh, 124px); --speed: 32px; font-size: var(--t16); }
   .dr-corner { gap: 12px; }
   .dr-corner .cl-label > button { min-height: 48px; font-size: var(--t16); }
   .dr-pause { width: 48px; height: 48px; }
   .dr-stop span { font-size: 26px; }
-  .dr-speed { position: absolute; top: -4px; left: calc(100% + 14px); padding: 0; background: none; font-size: var(--t16); white-space: nowrap; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
-  .dr-gauge .cl-scale { padding: 7px 8px 5px; }
-  .dr-gauge .cl-scale p { display: none; }
-  .dr-gauge .cl-scale i { height: 6px; margin: 0 0 3px; }
-  .dr-joy.is-ghost { bottom: 14px; left: 26px; }
+  .dr-act > span { font-size: 17px; }
+  .dr-speed { position: absolute; top: -2px; left: calc(100% + 10px); padding: 0; background: none; font-size: var(--t16); line-height: 1.15; white-space: nowrap; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
+  .dr-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dr-speed abbr { display: inline; }
+  .dr-gauge .cl-scale { padding: 5px 6px 2px; line-height: 1.2; }
+  .dr-gauge .cl-scale :is(p, li:nth-child(2)) { display: none; }
+  .dr-gauge .cl-scale i { height: 5px; margin: 0 0 2px; }
+  .dr-notes { top: 8px; right: 200px; left: calc(var(--gap) + var(--map) + 66px); gap: 4px; }
+  .dr-note { min-height: 40px; padding: 7px 12px; }
+  .dr-says p { padding: 7px 12px; }
+  .dr-joy.is-ghost { bottom: var(--low); left: 26px; }
   .dw { padding-top: 16px; }
   .dw-worlds { margin-top: 10px; }
   .dw-worlds > a:nth-child(n) { grid-column: span 6; }
@@ -317,13 +336,16 @@
   .dw-worlds p { margin: 0 0 8px; font-size: var(--t16); }
   .dw-worlds .cl-btn { min-height: 44px; }
   .dw-more { margin-top: 24px; }
-  .dr-sheet { width: calc(100% - 212px - env(safe-area-inset-right)); padding-inline: max(24px, env(safe-area-inset-left)) 24px; }
-  .dr-sheet header { min-height: 60px; }
-  .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: 53px; padding-block: 5px; }
+  .dr-sheet { width: calc(100% - 212px - env(safe-area-inset-right)); padding: 0 24px max(6px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+  .dr-sheet-body > .dr-foot { margin: 4px 0 0; }
+  .dr-sheet header { min-height: clamp(50px, 15vh, 60px); }
+  .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: clamp(48px, 15vh, 62px); padding-block: 3px; }
+  .dr-list[data-pause] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .dr-list[data-pause] > li[data-wide] { grid-column: 1 / -1; }
   .dr-corner .cl-says { right: calc(var(--stop) + var(--side)); }
-  .dr-plan header { flex-direction: column; align-items: flex-start; gap: 12px; width: 136px; }
-  .dr-legend { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); right: auto; left: calc(24px + env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; width: 144px; }
-  .dr-plan canvas { --t: calc(10px + env(safe-area-inset-top)); --b: calc(10px + env(safe-area-inset-bottom)); --l: calc(176px + env(safe-area-inset-left)); --r: calc(160px + env(safe-area-inset-right)); }
+  .dr-plan header { top: calc(12px + env(safe-area-inset-top)); left: calc(20px + env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; gap: 10px; width: 140px; }
+  .dr-legend { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); right: auto; left: calc(20px + env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; width: 150px; }
+  .dr-plan canvas { --t: calc(10px + env(safe-area-inset-top)); --b: calc(10px + env(safe-area-inset-bottom)); --l: calc(178px + env(safe-area-inset-left)); --r: calc(160px + env(safe-area-inset-right)); }
   .dr-data { width: auto; right: calc(var(--gap) * 2 + 216px); }
   .dr-hud[data-dock] .dr-notes { right: calc(var(--gap) * 2 + 216px); bottom: 0; }
   .dr-load img { max-height: 92svh; }
@@ -332,15 +354,21 @@
 }
 /* a small phone on its side: the pictures and the buttons fit on the screen, without the line of text between them */
 @media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
-  .dr-legend { display: none; }
-  .dr-plan header { flex-direction: row; align-items: center; top: calc(12px + env(safe-area-inset-top)); left: calc(20px + env(safe-area-inset-left)); gap: 16px; width: auto; }
-  .dr-plan canvas { --t: calc(66px + env(safe-area-inset-top)); --l: calc(16px + env(safe-area-inset-left)); --r: calc(var(--stop) + 2 * var(--side) + env(safe-area-inset-right)); }
+  /* one short line, above where the floor begins: what COCO is to do, or for a moment what has just happened */
+  .dr-note:not([data-wide]) :is(.dr-name, .dr-where) { display: none; }
+  /* and how it went, above COCO: the rest of it is behind Pause */
+  .dr-note[data-wide] .dr-extra { display: none; }
+  .dr-note[data-wide] { padding: 7px 12px 5px; }
+  .dr-note[data-wide] nav { gap: 0 18px; margin-top: 2px; }
+  .dr-notes:has(.dr-says p) .dr-note:not([data-wide]) { display: none; }
+  .dr-sheet header h2 { font-size: var(--t22); }
+  .dr-list[data-pause] span { display: none; }
+  .dr-list[data-pause] :is(button:not(.dr-camera button), a), .dr-list[data-pause] .dr-camera { min-height: 46px; }
   .dw-worlds img { height: calc(100svh - var(--head) - 162px); min-height: 110px; }
   .dw-worlds p { display: none; }
   .dw-worlds h2 { margin-bottom: 8px; }
 }
 @media (max-width: 640px) and (orientation: landscape) { .dw-worlds .cl-btn { padding: 0 12px; font-size: var(--t16); } }
-@media (max-height: 299px) and (orientation: landscape) { .dr-joy-hint { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translateY(-50%); } }
 /* -- a tablet held upright: STOP is below the plan, not beside it -------------------------------------------------------------- */
 @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
   .dr-plan canvas { --r: 24px; --b: calc(var(--foot) + 16px + env(safe-area-inset-bottom)); }
@@ -348,8 +376,7 @@
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
   .dr-load > div { width: min(560px, 100%); }
 }
-@media (max-height: 320px) { .dr { --stick: .8; } .dr-stop span { font-size: var(--t22); } }
-@media (max-width: 640px) and (orientation: landscape) { .dr-note:not([data-wide]) b { display: none; } }
+@media (max-height: 340px) and (orientation: landscape) { .dr { --stick: .8; } .dr-stop span { font-size: var(--t22); } .dr-act small { display: none; } .dr-joy-hint { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translateY(-50%); } }
 /* -- a phone held upright --------------------------------------------------------------------------------------------------------- */
 @media (max-width: 760px) and (orientation: portrait) {
   .dw { padding-top: 24px; }

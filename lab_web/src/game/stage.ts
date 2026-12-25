@@ -45,6 +45,8 @@ export const SHOTS: Record<'home' | 'drive', { wide: Shot; tall: Shot }> = {
   home: { wide: { from: [26.781, 17.645, 0.35], to: [27.698, 17.246, 0.222], fov: 50, shape: 1.6, arm: UP }, tall: { from: [26.691, 17.538, 0.5], to: [27.5, 16.95, 0.29], fov: 66, shape: 0.75, arm: UP } },
   drive: { wide: { from: [26.35, 16.95, 0.8], to: [29.9, 16.95, 0.05], fov: 55, shape: 1.6 }, tall: { from: [26.15, 16.95, 0.95], to: [29.7, 16.95, 0.08], fov: 72, shape: 0.75 } },
 };
+/** From the same place, COCO nearer the middle: where a phone that has just been turned begins its flight. No words need room beside it there, and STOP is on the right. */
+export const TURNED = (aspect: number): Scene => ({ ...shot('home')(aspect), to: [27.579, 17.043, 0.2] });
 export const shot = (of: 'home' | 'drive') => (aspect: number): Scene => {
   const s = aspect <= 1 ? SHOTS[of].tall : SHOTS[of].wide;
   return { ...s, fov: (2 * Math.atan(Math.tan((s.fov * Math.PI) / 360) * Math.min(1, s.shape / aspect)) * 180) / Math.PI };

@@ -33,11 +33,11 @@ export function PauseSheet(p: PauseProps) {
   const k = (key: string) => (p.keys ? key : undefined);
   return <Sheet title="Paused" main testId="g1-pause-menu" onClose={p.onClose}>
     {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
-    <ul className="dr-list">
+    <ul className="dr-list" data-pause="">
       {(p.live || p.waiting) && <Row name={p.live ? 'The connection to ROS 2' : 'Real ROS 2 is starting'} says={p.live ? 'Disconnect, or add a robot' : 'See how far it is'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting ? 'waiting' : 'connect')} />}
       <Row name="Challenges" says="Fetch a rod, dodge the forklifts, race COCO" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
       {!p.live && <Row name="Start again" says={p.round ? 'This round, from its beginning' : 'Back to where COCO started'} k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
-      <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}
+      <li data-wide=""><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}
         <button type="button" aria-pressed={p.senses} data-testid="g2-view-sim" title="As in RViz, the viewer made for ROS 2" onClick={() => { if (!p.senses) p.onSenses(); }}>Engineer</button></div></li>
       <li><div className="dr-camera" role="group" aria-label="Sensors"><b>Sensors</b>{([[true, 'Shown'], [false, 'Hidden']] as const).map(([on, name]) => <button key={name} type="button" aria-pressed={p.sensors === on} data-testid={`dr-sensors-${on ? 'on' : 'off'}`} onClick={() => p.onSensors(on)}>{name}</button>)}</div></li>
       <li><a href={BASE} data-testid="dr-home"><b>Home</b></a></li>
@@ -70,7 +70,7 @@ export function SettingsSheet({ tier, onTier, planner, onPlanner, onSound, onBac
 
 export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): void; onClose(): void }) {
   const line = 'The path COCO has found. It plans on a grid of squares, so the line has corners even where the floor is empty.';
-  const senses = 'The coloured lines are its laser, the dots what it hits: red is near, violet 6 m away or more. Pause has a switch for it.';
+  const senses = 'The coloured lines are its laser, the dots what it hits: red is a metre away or less, blue five metres or more. Pause has a switch for it.';
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
     ['Stop', 'Space. Press R, or hold the same button for a moment, to drive again.'],

@@ -57,7 +57,7 @@ export function FirstScene() {
       s.renderer.cam.scene = shot('home'); s.renderer.cam.setMode('scene'); s.renderer.resize();
       await s.scene;
       if (gone || s.failed || !s.waiting) return;
-      s.renderer.frame(0);
+      s.renderer.resize(); s.renderer.frame(0);   // (a phone that comes back from a drive may have turned meanwhile)
       setLive(true);
       eye.observe(box.current!);
       document.addEventListener('visibilitychange', onHide); window.addEventListener('resize', onSize);

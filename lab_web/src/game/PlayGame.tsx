@@ -32,7 +32,8 @@ import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseS
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
 import { RoundNote, RoundOver, roundNow, type RoundEnd } from '../drive/Round';
 import { SentNote } from '../drive/Sent';
-import { askToStart, fromHome } from '../drive/start';
+import { askToStart, fromHome, opensDrive } from '../drive/start';
+import { TurnPhone, useTurn } from '../drive/Turn';
 import { Stick } from '../drive/Stick';
 import { StopButton } from '../drive/StopButton';
 import { WaitingNote, WaitingSheet } from '../drive/Waiting';
@@ -41,7 +42,7 @@ import type { InputRow, World } from '../arena/protocol';
 import { readPref, isBool } from '../prefs';
 import { Backlog } from './render/backlog';
 import type { GameRenderer, Led, View } from './render/GameRenderer';
-import { shot, stageFor, type Stage } from './stage';
+import { shot, stageFor, type Stage, TURNED } from './stage';
 import { Rosout, type LogLine } from '../ros/rosout';
 import { SimClock, simSpeedText, strip, truthGap } from '../ros/telemetry';
 import { Recorder, TopicStats, topicsOf } from '../ros/recorder';
@@ -57,7 +58,7 @@ import type { GameSession, AvoidState, Candidate, FetchColourId, GameInfo, GameK
 import { GameSound, haptic } from './sound';
 import { cargoOrder, FETCH_RUSH_SHIFTS, hasCargoOrder, type FetchRushMode } from './rules_view';
 import { loadLevels } from '../play/levels';
-import { enterPhonePlay, FrameGate, isPhone, leavePhonePlay, phoneFrameCap } from '../play/phone';
+import { enterPhonePlay, FrameGate, isHandset, isPhone, phoneFrameCap, UPRIGHT } from '../play/phone';
 import { FpsWatch, heavier, recommendedSettings, type PlaySettings } from './fps_watch';
 import { LiveSource } from '../live/live_source';
 import { failureWords, type LiveGraph } from '../ros/foxglove';
@@ -134,7 +135,7 @@ export function PlayGame(p: PlayProps) {
   const paused = useRef(p.paused); paused.current = p.paused;
   const pageNow = useRef(page); pageNow.current = page;
   const openPage = (to: Page) => { setPage(to); p.onPaused(true); };
-  const closePage = () => p.onPaused(false);
+  const closePage = () => { p.onPaused(false); if (isHandset()) void enterPhonePlay(); };
   useEffect(() => { if (!p.paused) setPage('pause'); }, [p.paused]);
   // R5.2: LIVE -- COCO's ROS 2 stack in the coco-ros2 container; while connected, the model is paused
   const liveSrc = useRef<LiveSource | null>(null);
@@ -267,13 +268,16 @@ export function PlayGame(p: PlayProps) {
   const holder = useRef<HTMLDivElement>(null), stageNow = useRef<Stage | null>(null);
   /** V10: this drive begins where its picture was taken, so the picture is there first and the live world follows in the same frame */
   const pictured = p.world === 'depot' && p.game === 'free' && !p.custom && !p.activity;
-  const [picture] = useState(() => (fromHome() ? 'home' as const : 'drive' as const));
+  // (a phone held upright shows Home's picture, which leaves room for the words that ask for it to be turned)
+  const [picture] = useState(() => (fromHome() || (isHandset() && matchMedia(UPRIGHT).matches) ? 'home' as const : 'drive' as const));
+  const turn = useTurn(started);
   useLayoutEffect(() => {
     const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, aisle: pictured });
     const { renderer, canvas: c } = stage, done = stage.claim();
     stageNow.current = stage; canvas.current = c; r.current = renderer;
     c.dataset.testid = 'arena-canvas';
     holder.current!.append(c);
+    renderer.cam.hand = isHandset();
     renderer.cam.reducedMotion = readPref('motion', false, isBool) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (renderer.cam.mode !== 'scene' && pictured) { renderer.cam.scene = shot(picture); renderer.cam.setMode('scene'); }
     renderer.resize();
@@ -281,8 +285,7 @@ export function PlayGame(p: PlayProps) {
       specRef.current = stage.spec; look.current = stage.look; stackGhost.current = stage.ghost;
       const pose = renderer.pose;
       shown.current = { from: pose, to: pose, at: 0, z0: 0, z1: 0 };
-      renderer.frame(0);   // the picture's own frame, or Home's, and from there the flight to behind COCO
-      renderer.setGameCamera('chase');
+      renderer.frame(0);   // the picture's own frame, or Home's
       setSceneReady(true);
     };
     const onWorld = (w: World & { game: GameInfo }, o: Uint8Array) => {
@@ -346,7 +349,8 @@ export function PlayGame(p: PlayProps) {
       if (now - fp.t0 > 1000) { fp.fps = (fp.frames * 1000) / (now - fp.t0); fp.frames = 0; fp.t0 = now; if (p.showPerf) setPerfText(`${fp.fps.toFixed(0)} fps · ${rr.stats.draws} draws · ${(rr.stats.triangles / 1000).toFixed(0)}k tri · step ${(perf.snapshot().stepMsMedian ?? 0).toFixed(1)} ms`); }
     };
     raf = requestAnimationFrame(frame);
-    const resize = () => { renderer.resize(); same = 0; };
+    // (a canvas whose size changes is empty until it is drawn again: so in the same moment)
+    const resize = () => { renderer.resize(); if (stage.sceneReady) renderer.frame(0); same = 0; };
     window.addEventListener('resize', resize);
     (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, get session() { return s.current; }, get tick() { return s.current?.lastTick; },
       // V9: an activity that is no longer in the list of challenges, begun in this drive (its own address begins it too)
@@ -355,9 +359,6 @@ export function PlayGame(p: PlayProps) {
       get activity() { const a = act.current; return a ? { id: a.id, setup: { bay: a.setup.bay, points: a.setup.points, room: a.setup.room, marker: a.setup.marker, goal: a.setup.race?.goal }, done: a.done, progress: a.progress, status: a.status, next: a.next, zone: a.zone, zonesSeen: a.zonesSeen, result: a.result } : null; } };
     return () => {
       cancelAnimationFrame(raf);
-      // G1.13: leaving Play releases the landscape lock (M5's leavePhonePlay; it keeps the lock
-      // when the next view is Play again). Seen on the real phone: the lock outlived the game.
-      void leavePhonePlay();
       window.removeEventListener('resize', resize);
       done();
       sound.current.dispose();
@@ -630,9 +631,21 @@ export function PlayGame(p: PlayProps) {
     if (p.connectFirst) openPage('connect');
   };
   // V10: whoever is here has asked to drive: it begins as soon as it can. A phone gives the whole screen only to a finger: the first one on the world
-  useEffect(() => { if (readyToPlay && !started) begin(); }, [readyToPlay]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (readyToPlay && !started && turn.wait === 'no') begin(); }, [readyToPlay, turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
+  // from the picture's place the camera flies in behind COCO: on a phone once the screen has turned, so that it flies in the picture one drives in
+  useEffect(() => {
+    if (!sceneReady || turn.wait !== 'no') return;
+    const rr = r.current!;
+    if (rr.cam.hand && picture === 'home') rr.cam.scene = TURNED;
+    rr.resize(); rr.frame(0);
+    rr.setGameCamera('chase');
+  }, [sceneReady, turn.wait]);
   const wholeScreen = useRef(false);
-  const touched = (e: React.PointerEvent) => { sound.current.unlock(); if (e.pointerType === 'mouse' || wholeScreen.current) return; wholeScreen.current = true; void enterPhonePlay({ landscape: false }); };
+  const touched = (e: React.PointerEvent) => { sound.current.unlock(); if (e.pointerType === 'mouse' || wholeScreen.current || turn.wait !== 'no' || p.paused) return; wholeScreen.current = true; void enterPhonePlay(); };
+  // a phone's way back leaves the whole screen first. Then COCO stands still behind Pause, and the next one leads out of the drive
+  const outside = useRef(() => {});
+  outside.current = () => { if (started && !over && !p.paused && isHandset() && !document.fullscreenElement && opensDrive(new URLSearchParams(window.location.search))) openPage('pause'); };
+  useEffect(() => { const on = () => outside.current(); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on); }, []);
 
   const showStop = useCallback(() => {
     setLatched(true); setAuto(false); setToast(null);   // whatever was said before gives way to how to drive again
@@ -1143,11 +1156,12 @@ export function PlayGame(p: PlayProps) {
 
   // V9: the world is the screen: the map and speed, the label and Pause, the stick, one action button, STOP
   const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
-  return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} onPointerDown={touched}>
+  return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} data-wait={turn.wait === 'no' ? undefined : turn.wait} onPointerDown={touched}>
     <div ref={holder} className="dr-world" onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}>
-      {pictured && <Picture of={picture} />}
+      {(pictured || turn.wait !== 'no') && <Picture of={pictured ? picture : 'home'} />}
     </div>
-    <div className="dr-hud" inert={sheet || !!mapOpen} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
+    {turn.wait === 'ask' && <TurnPhone turn={turn} />}
+    <div className="dr-hud" inert={sheet || !!mapOpen || turn.wait !== 'no'} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
       <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
       <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
       <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
@@ -1205,7 +1219,7 @@ export function PlayGame(p: PlayProps) {
       <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>
       <nav><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load it again</button><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav>
     </section>}
-    {<StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
+    {turn.wait === 'no' && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
   </main>;
 }
 

@@ -67,6 +67,12 @@ export const DAY_CHASE = {
 };
 
 /**
+ * V10: the same on a phone held sideways, for its three shapes: 16 to 9, 915 x 412 (the whole screen) and 710 x 269 (in a browser's tab). There it is the main
+ * view, under two thumbs: COCO nearer, so that it is 22 % of the width, and the camera lower, so that what is ahead stays in a picture that is this low.
+ */
+export const HAND_CHASE = { shape: [1.78, 2.22, 2.64], lens: [0.9, 0.95, 1], dist: [0.9, 0.85, 0.82], elev: [0.42, 0.38, 0.32], screenY: [-0.22, -0.18, -0.07] };
+
+/**
  * Where the day chase's lines of sight begin, besides COCO's head: how far to its left, behind its middle, and up (m). They lie
  * closer together than a rack's post is wide (9 cm), and some begin low at COCO's back, which a shelf 25 cm above the floor can hide.
  */
@@ -97,6 +103,8 @@ export class GameCamera {
   reducedMotion = false;
   /** V9: the 'day' look's chase and lens */
   day = false;
+  /** V10: on a phone, which is held sideways to drive */
+  hand = false;
   /** the chase rig's sprung state */
   private rig = { x: 0, y: 0, z: 0, yaw: 0, back: CHASE.dist, elev: CHASE.elev, init: false };
   /** orbit: yaw, pitch, distance about the target */
@@ -164,7 +172,7 @@ export class GameCamera {
 
   /** V9: the lens and the boom for this shape of screen. */
   private framing() {
-    const D = DAY_CHASE, a = this.camera.aspect, k = a < D.shape[1] ? 0 : 1, t = Math.min(1, Math.max(0, (a - D.shape[k]) / (D.shape[k + 1] - D.shape[k])));
+    const a = this.camera.aspect, D = this.hand && a > 1 ? HAND_CHASE : DAY_CHASE, k = a < D.shape[1] ? 0 : 1, t = Math.min(1, Math.max(0, (a - D.shape[k]) / (D.shape[k + 1] - D.shape[k])));
     const mix = (v: number[]) => v[k] + (v[k + 1] - v[k]) * t;
     return { fov: (2 * Math.atan(mix(D.lens) / a) * 180) / Math.PI, dist: mix(D.dist), elev: mix(D.elev), screenY: mix(D.screenY) };
   }
