@@ -168,6 +168,11 @@ def test_lab5_actors_strings_and_metrics(lab5_full):
     _, _, ch = lab5_full
     actors = [b for _, b in ch['coco.truth.actors.v1']]
     assert sum(len(b.x) for b in actors) == 41
+    # lab_actors publishes map-frame poses: they come out as they went in
+    # (adapter 1 moved them by world_to_map, 2 m)
+    published = [json.loads(m.data)['poses']['actor_0']
+                 for _, m, _ in A.read_bag(LAB5, ['/lab/actors'])]
+    assert [(x, y) for b in actors for x, y in zip(b.x, b.y)] == [(p[0], p[1]) for p in published]
     ann = [b for _, b in ch['coco.annotation.text.v1']]
     sources = collections.Counter(s for b in ann for s in b.source)
     assert sources == {'/lab/status': 2, '/cmd_vel_arbiter/status': 6}
