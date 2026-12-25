@@ -70,7 +70,8 @@ h2 { font-size: var(--h2); line-height: 1; letter-spacing: -.008em; }
 h3 { font-size: var(--h3); line-height: 1.06; letter-spacing: -.004em; }
 p { text-wrap: pretty; }
 b, strong { font-weight: 600; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a { color: inherit; text-decoration: underline 1px var(--quiet); text-underline-offset: 5px; }
+a:hover { text-decoration-color: currentColor; }
 a:hover { text-decoration-thickness: 2px; }
 button, input, select, textarea { font: inherit; text-rendering: inherit; }   /* browsers set both back: a button's letters would stand a pixel lower than a link's */
 input::placeholder { color: var(--quiet); opacity: 1; }
@@ -114,7 +115,8 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 .cl-check { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--rule); font-size: var(--t19); cursor: pointer; }
 .cl-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 /* a link that starts something: plain words, underlined, with room for a thumb */
-.cl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t19); font-weight: 500; }
+.cl-link { display: inline-block; padding: 8px 0 5px; border-bottom: 2px solid var(--go); font-size: var(--t19); font-weight: 600; line-height: 1.25; text-decoration: none; }
+.cl-link:hover { color: var(--go); }
 
 /* -- V10: what lies on a picture that runs to the edge of the screen ------------------------------------------------- */
 .cl-scene, .cl-scene img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -139,6 +141,32 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 @media (max-width: 900px) and (min-width: 761px) { .cl-head { gap: 32px; } .cl-nav { gap: 24px; } }
 @media (max-height: 560px) and (orientation: landscape) { :root { --head: 60px; } .cl-name { font-size: 28px; } }
 /* the main button */
+/* a page that opens with a picture to the edges of the screen: its words at the left below, on an upright screen above, where nothing stands */
+.cl-open { position: relative; box-sizing: border-box; height: 80vh; min-height: 560px; overflow: hidden; background: var(--bg); }
+.cl-open::after { content: ''; position: absolute; inset: 0; background: linear-gradient(80deg, rgb(5 8 12 / .9), rgb(5 8 12 / .35) 48%, transparent 70%); pointer-events: none; }
+.cl-open-say { position: absolute; z-index: 1; bottom: 64px; left: var(--pad); width: min(760px, 56vw); }
+.cl-open-say h1 { font-size: clamp(56px, 7.4vw, 128px); line-height: .94; letter-spacing: -.012em; }
+.cl-open-say p { max-width: 27em; margin: 22px 0 30px; color: var(--bright); font-size: 21px; line-height: 1.42; }
+.cl-open-say .cl-open-note { margin: 16px 0 0; font-size: var(--t19); }
+.cl-open .cl-scale { position: absolute; z-index: 1; right: var(--pad); bottom: 64px; }
+@media (orientation: portrait) {
+  .cl-open { height: 88svh; }
+  .cl-open::after { background: linear-gradient(180deg, rgb(5 8 12 / .9), rgb(5 8 12 / .62) 36%, transparent 54%, transparent 74%, rgb(5 8 12 / .72)); }
+  .cl-open-say { inset: 92px var(--pad) 28px; display: flex; flex-direction: column; width: auto; }
+  .cl-open-say h1 { font-size: clamp(44px, 14.4vw, 128px); }
+  .cl-open-say p { margin: 14px 0; font-size: var(--t19); }
+  .cl-open-say .cl-go { width: 100%; margin-top: auto; }
+  .cl-open .cl-scale { right: var(--pad); bottom: 116px; left: var(--pad); width: auto; }
+  .cl-open:has(.cl-open-note) .cl-scale { bottom: 152px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .cl-open { height: 100svh; min-height: 0; }
+  .cl-open-say { bottom: 22px; width: 42vw; }
+  .cl-open-say h1 { font-size: clamp(34px, 13vh, 60px); }
+  .cl-open-say p { margin: 8px 0 14px; font-size: var(--t19); line-height: 1.35; }
+  .cl-open-say .cl-go { height: 52px; padding: 0 28px; font-size: var(--t19); }
+  .cl-open-say .cl-open-note, .cl-open .cl-scale { display: none; }
+}
 .cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: 2px; background: var(--go); color: var(--on-go); font: 600 22px/1 var(--sans); text-decoration: none; cursor: pointer; }
 .cl-go:hover { background: var(--go-lift); }
 .cl-go:active { background: var(--go-press); }

@@ -41,10 +41,10 @@ describe('V7.2 Run real ROS 2 in a free GitHub Codespace', () => {
   });
 
   it('every Run real ROS 2 tap leads to the guide, which has the steps, the facts and the error states', () => {
-    expect(renderToStaticMarkup(<SiteHeader here={null} evidence={null} />)).toMatch(/href="[^"]*\?view=ros2"[^>]*>Run real ROS 2</);
+    expect(renderToStaticMarkup(<SiteHeader here={null} />)).toMatch(/href="[^"]*\?view=ros2"[^>]*>Real ROS 2</);
     expect(route('?view=ros2', 'arena', null)).toEqual({ app: 'ros2' });
     const html = renderToStaticMarkup(<RunRealRos2Page />);
-    expect(html).toMatch(/<a class="cl-btn"[^>]*href="https:\/\/codespaces\.new\/GauthamCodes\/coco-labs\?quickstart=1"[^>]*>Start it on GitHub<\/a>/);
+    expect(html).toMatch(/<a class="cl-go"[^>]*href="https:\/\/codespaces\.new\/GauthamCodes\/coco-labs\?quickstart=1"[^>]*>Start it on GitHub<\/a>/);
     expect(html).toContain('60 hours on the 2-core machine');
     expect(html).toContain('at most');
     expect(CODESPACE_TROUBLE.length).toBeGreaterThanOrEqual(5);

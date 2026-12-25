@@ -1,0 +1,14 @@
+# Drive on COCO's real ROS 2 software in the new look, 2026-12-26
+
+Evidence class: LIVE. COCO's own ROS 2 stack (Jazzy, Nav2, the arbiter, the two gateways) in Gazebo Harmonic on the
+maintainer's laptop, started as in docs/v9/data/live (`docker/coco-ros2/entrypoint.sh --level depot` without Docker), on
+mains power. The page is the built site of the branch `v10/look`, in Chromium on the NVIDIA or Intel chip. The phone is
+emulated. `lab_web/tools/v9/live_shots.mjs` made these files; distances are Gazebo's own.
+
+- Held sideways, driven by finger: STOP with a second finger, the stick still pushed: on after 207 ms, 0.061 m further.
+- With keys: STOP while Nav2 drives, after 209 ms and 0.033 m; with Pause open, 208 ms and 0.054 m. After STOP and after
+  letting go of it COCO stood still (0 m). The telemetry comes five times a second, so no time can be finer than 0.2 s.
+- Nav2 reached all four goals. Gazebo then had COCO 0.23 to 0.37 m from the place that was clicked: Nav2 stops within
+  0.25 m of it by COCO's own idea of where it is, and that was 0.02 to 0.18 m off.
+- Taking over by hand from Nav2 works, and so do a cart in Gazebo and going back to the model.
+- The simulation ran at 0.5 to 0.6 of real time: this laptop simulated and drew the page at once.

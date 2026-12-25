@@ -1,14 +1,6 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V10: the contents of Learn (values: src/design/design.css) */
 @layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
-.book-top { position: relative; box-sizing: border-box; height: 80vh; min-height: 560px; overflow: hidden; background: var(--bg); }
-.book-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(80deg, rgb(5 8 12 / .9), rgb(5 8 12 / .35) 48%, transparent 70%); pointer-events: none; }
-.book-say { position: absolute; z-index: 1; bottom: 64px; left: var(--pad); width: min(760px, 56vw); }
-.book-say h1 { font-size: clamp(56px, 7.4vw, 128px); line-height: .94; letter-spacing: -.012em; }
-.book-say p { max-width: 27em; margin: 22px 0 30px; color: var(--bright); font-size: 21px; line-height: 1.42; }
-.book-say .book-done { margin: 16px 0 0; font-size: var(--t19); }
-.book-top .cl-scale { position: absolute; z-index: 1; right: var(--pad); bottom: 64px; }
-
 .book-part { padding: clamp(64px, 6.4vw, 110px) var(--pad) 0; }
 .book-part h2 { margin-bottom: 34px; font-size: clamp(40px, 4vw, 70px); }
 .book-part ol { display: grid; grid-template-columns: 1fr .62fr 1fr; gap: clamp(44px, 4vw, 68px) clamp(14px, 1.8vw, 30px); margin: 0; padding: 0; list-style: none; }
@@ -37,23 +29,5 @@
   .book-part ol { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .book-part li:nth-child(n), .book-part [data-first='narrow'] li:nth-child(n) { grid-column: 1 / -1; }
   .book-part .cl-scene, .book-part li:last-child:nth-child(odd) .cl-scene { width: 100vw; height: 64vw; margin: 0 calc(-1 * var(--pad)); }
-}
-@media (orientation: portrait) {
-  .book-top { height: 88svh; }
-  .book-top::after { background: linear-gradient(180deg, rgb(5 8 12 / .9), rgb(5 8 12 / .62) 36%, transparent 54%, transparent 74%, rgb(5 8 12 / .72)); }
-  .book-say { inset: 92px var(--pad) 28px; display: flex; flex-direction: column; width: auto; }
-  .book-say h1 { font-size: clamp(44px, 14.4vw, 128px); }
-  .book-say p { margin: 14px 0; font-size: var(--t19); }
-  .book-say .cl-go { width: 100%; margin-top: auto; }
-  .book-top .cl-scale { right: var(--pad); bottom: 116px; left: var(--pad); width: auto; }
-  .book-top:has(.book-done) .cl-scale { bottom: 152px; }
-}
-@media (max-height: 560px) and (orientation: landscape) {
-  .book-top { height: 100svh; min-height: 0; }
-  .book-say { bottom: 22px; width: 42vw; }
-  .book-say h1 { font-size: clamp(34px, 13vh, 60px); }
-  .book-say p { margin: 8px 0 14px; font-size: var(--t19); line-height: 1.35; }
-  .book-say .cl-go { height: 52px; padding: 0 28px; font-size: var(--t19); }
-  .book-say .book-done, .book-top .cl-scale { display: none; }
 }
 }

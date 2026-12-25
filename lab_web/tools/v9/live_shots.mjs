@@ -1,14 +1,14 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: Drive on COCO's real ROS 2 software in Gazebo, checked as a visitor uses it, and the two live pictures of the Run
+ * V9: Drive on COCO's real ROS 2 software in Gazebo, checked as a visitor uses it, and the live picture of the Run
  * real ROS 2 page. Evidence class: LIVE. It needs a COCO stack on this computer, in the Depot, that has just started
  * (docker run ... --level depot, or docker/coco-ros2/entrypoint.sh), so that COCO stands where it starts.
  *
  *   COCO_CODE=... G1_GPU=intel node tools/v9/live_shots.mjs SITE OUT_DIR upright|side|drive|connected
  *
  *   upright, side   a phone, held one way or the other: let go of STOP and drive with a finger, STOP with a second one
- *   drive           by hand, then with Nav2 to several places, one of them down an aisle (aisle_1.png to aisle_4.png); STOP while Nav2 drives, by
+ *   drive           by hand, then with Nav2 to several places, one of them down an aisle (aisle_1.png to aisle_4.png, to look at); STOP while Nav2 drives, by
  *                   key and with Pause open; taking over by hand; a cart in Gazebo; back to the model
  *   connected       the moment after connecting (drive.png); from the second connection on, STOP is on at that moment
  *
@@ -47,8 +47,9 @@ async function open(b, device) {
   const ctx = await b.newContext(device), p = await ctx.newPage();
   p.on('pageerror', (e) => log('page error', { text: String(e).slice(0, 300) }));
   await p.addInitScript(listen);
-  await p.goto(`${SITE}?view=play&game=free&world=depot`);
-  await p.locator('[data-testid=g1-play]:not([disabled])').click({ timeout: 60000 });
+  // V10: the drive begins by itself; its link to a stack on this computer opens the page that connects (Pause no longer leads there)
+  await p.goto(`${SITE}?view=play&game=free&world=depot&live=1`);
+  await p.getByTestId('r5-live-sheet').waitFor({ timeout: 60000 });
   await p.waitForTimeout(800);
   const t = Date.now();
   await connectOwn(p, process.env.COCO_CODE);
@@ -135,7 +136,7 @@ async function byHandAndNav2(b) {
   log('held W for 2 s', { drove_m: apart(a, await truth(p)) });
   for (const [x, y] of [[16, 13.4], [15.8, 17.6]]) { await send(p, x, y); await arrives(p); }
   // down the aisle, with nothing on the picture but Drive itself
-  await p.keyboard.press('KeyV'); await p.waitForTimeout(3500);
+  await p.waitForTimeout(3500);
   await send(p, 22.5, 17.35, 0.05);
   await p.locator('.dr-note button', { hasText: 'Close' }).click({ timeout: 4000 }).catch(() => {});
   await p.mouse.move(560, 8); await p.waitForTimeout(2200);

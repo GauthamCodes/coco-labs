@@ -45,7 +45,7 @@
 .dr-gauge .cl-scale { box-sizing: border-box; width: 100%; padding: 8px 10px 9px; background: var(--plate); font-size: var(--t16); }
 .dr-gauge .cl-scale i { height: 6px; margin: 6px 0 4px; }
 .dr-speed abbr { display: none; text-decoration: none; }
-.dr-sim { display: block; color: var(--soft); }
+.dr-sim { display: block; width: 0; min-width: 100%; color: var(--soft); }   /* as wide as the map above it */
 .dr-perf { display: block; color: var(--soft); }
 
 /* top centre, until the model is there: how much of it is */
@@ -314,6 +314,7 @@
   .dr-speed { position: absolute; top: -2px; left: calc(100% + 10px); padding: 0; background: none; font-size: var(--t16); line-height: 1.15; white-space: nowrap; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
   .dr-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dr-speed abbr { display: inline; }
+  .dr-sim { width: auto; }
   .dr-gauge .cl-scale { padding: 5px 6px 2px; line-height: 1.2; }
   .dr-gauge .cl-scale :is(p, li:nth-child(2)) { display: none; }
   .dr-gauge .cl-scale i { height: 5px; margin: 0 0 2px; }

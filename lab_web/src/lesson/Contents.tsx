@@ -38,13 +38,13 @@ export default function Contents() {
   const marks = useMemo(() => CHAPTERS.map((c) => markOf(c.id)), []), done = marks.filter((m) => m === 'done').length, at = goOn(marks), fresh = marks.every((m) => m === null);
   const next = CHAPTERS[at] as typeof CHAPTERS[number] | undefined;
   return <main className="book" data-testid="course">
-    <header className="book-top">
+    <header className="cl-open">
       <Picture of="book" alt="COCO at a crossing in the warehouse. Four hundred small arrows lie on the floor around it, each a guess of where it might be. A person and a forklift stand behind." />
-      <div className="book-say">
+      <div className="cl-open-say">
         <h1>How a robot finds its way</h1>
         <p>Fourteen short chapters. Each starts with a question, shows you what really happens and lets you try it.</p>
         {next ? <a className="cl-go" data-testid="carry-on" href={lessonHref(next.id)}>{fresh ? 'Start with chapter 1' : `Carry on with chapter ${at + 1}`}</a> : <a className="cl-go" data-testid="carry-on" href={`${BASE}?view=workbench&tab=studio`}>Write your own algorithm</a>}
-        {!fresh && <p className="book-done">{done === CHAPTERS.length ? 'You have done all fourteen.' : `${done === 0 ? 'None' : done} of 14 done so far.`}</p>}
+        {!fresh && <p className="cl-open-note">{done === CHAPTERS.length ? 'You have done all fourteen.' : `${done === 0 ? 'None' : done} of 14 done so far.`}</p>}
       </div>
       <Scale over title="How well a guess fits, the best being 1" says="The colours of the arrows: red fits best what COCO’s laser sees, green less, blue worst: 0.3 of the best." ticks={[{ name: '0.3', at: 0 }, { name: '0.6', at: 0.44 }, { name: '1', at: 1 }]} />
     </header>
