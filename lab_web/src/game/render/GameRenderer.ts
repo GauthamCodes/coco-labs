@@ -108,6 +108,9 @@ function dayCoat(mesh: string, mat: THREE.MeshStandardMaterial): THREE.Material 
   return byHallLight(new THREE.MeshLambertMaterial({ name: mat.name, color: mat.color, map: mat.map, dithering: true }), 1.75, tyre ? 1.25 : black ? 2.4 : 0.85, tyre ? 7 : 26);
 }
 
+/** What a thing that COCO can pick up is painted with. */
+const thingCoat = (color: THREE.ColorRepresentation) => byHallLight(new THREE.MeshLambertMaterial({ color, dithering: true }), 1.5, 1.2);
+
 export class GameRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -732,7 +735,7 @@ export class GameRenderer {
         this.scene.add(m);
         if (this.day) {
           const night = m.material as THREE.MeshStandardMaterial;
-          this.coats.push({ mesh: m, night, day: byHallLight(new THREE.MeshLambertMaterial({ color: night.color, dithering: true }), 1.5, 1.2) });
+          this.coats.push({ mesh: m, night, day: thingCoat(night.color) });
           this.light();
         }
       }
@@ -915,11 +918,16 @@ export class GameRenderer {
   private async precompileDay() {
     const view = this.view, r = this.renderer, cam = this.cam.camera;
     const parts = (o: THREE.Object3D): THREE.Object3D[] => { let lit = false; o.traverse((c) => { lit ||= c !== o && (c as THREE.Light).isLight; }); return lit ? o.children.flatMap(parts) : [o]; };
-    this.later ??= this.day!.samples();
+    this.later ??= new THREE.Group().add(this.day!.samples(), new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), thingCoat(0xffffff)));   // (the things come with the model's first tick)
     this.view = 'game'; this.light();
     const jobs = [this.world?.group, this.robot, this.day!.group, ...this.dayActors.values(), ...this.objects.values(), this.later].flatMap((o) => (o ? parts(o) : [])).map((o) => r.compileAsync(o, cam, this.scene));
     this.view = view; this.light();
     await Promise.all(jobs);
+    // one picture with all there is, seen or not: shapes and pictures go to the graphics chip now, and not in the moment COCO first turns towards them
+    const outside: THREE.Object3D[] = [];
+    this.scene.traverse((o) => { if (o.frustumCulled) { outside.push(o); o.frustumCulled = false; } });
+    this.frame(0);
+    for (const o of outside) o.frustumCulled = true;
   }
 
   /**
