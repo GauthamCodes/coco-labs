@@ -63,7 +63,14 @@ describe('V9 answers: the runs behind them', () => {
     expect(listed).toHaveLength(7);
     expect([...listed, 'narrow-search'].sort()).toEqual([...ids].sort());
     expect([...home.matchAll(/data-testid="question-([\w-]+)"/g)].map((m) => m[1])).toEqual(listed);
-    expect(home).toContain('<h1>Seven questions, answered by trying</h1>');
+    // V10: the first one opens the page, in large type and with its answer; the six others follow as rows, each with its answer and one block for every run
+    const question = (id: string) => QUESTIONS.find((q) => q.id === id)!.question;
+    expect(home).toContain(`<h1>${question(listed[0])}</h1><p><b>${WORDS[listed[0]].short(NUMBERS[listed[0]])}</b>`);
+    const rows = [...home.matchAll(/<li><a href="[^"]*question=([\w-]+)"[^>]*><h3>(.*?)<\/h3><p>(.*?)<\/p>(<svg.*?<\/svg>)<\/a><\/li>/g)];
+    expect(rows.map((r) => [r[1], r[2], `${r[3]}.`])).toEqual(listed.slice(1).map((id) => [id, question(id), WORDS[id].short(NUMBERS[id])]));
+    for (const [, id, , , bar] of rows) expect(['first', 'second', 'none'].map((k) => bar.split(`class="ty-${k}"`).length - 1), id).toEqual(Object.values(tally(id)));
+    // two tools; the others are linked from the questions they belong to
+    expect([...home.matchAll(/data-testid="wb-tab-([\w-]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]])).toEqual([['studio', 'Test your own method'], ['compare', 'Compare two methods']]);
     vi.stubGlobal('window', { location: { href: 'https://coco.test/coco-labs/' }, matchMedia: () => ({ matches: false }) });
     const page = (id: string) => renderToStaticMarkup(createElement(AnswerPage, { q: QUESTIONS.find((q) => q.id === id)! })), part = page('depot-search').match(/<section [^>]*data-testid="rs-also">.*?<\/section>/)![0];
     expect(part).toContain(`<b>${WORDS['narrow-search'].short(NUMBERS['narrow-search'])}</b>`);
@@ -71,6 +78,9 @@ describe('V9 answers: the runs behind them', () => {
     expect(listed.filter((id) => page(id).includes('rs-also'))).toEqual(['depot-search']);
     // the tools that left Research's list are reached from where they belong: the fleet from its question
     expect(listed.filter((id) => />send a fleet yourself</.test(page(id)))).toEqual(['fleet-deadlocks']);
+    const beside = (id: string) => [...page(id).match(/<section [^>]*aria-labelledby="rs-beside".*?<\/section>/)![0].matchAll(/href="[^"]*\?([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&'));
+    expect(listed.map((id) => [id, beside(id)])).toEqual([...['depot-search', 'search-cost', 'any-angle', 'forklift-contacts', 'corner-time'].map((id) => [id, ['view=workbench&tab=leaderboard', 'view=research']]),
+      ['position-error', ['view=research', 'view=arena']], ['fleet-deadlocks', ['view=workbench&tab=fleet']]]);
     vi.unstubAllGlobals();
     expect([Object.keys(NUMBERS).sort(), Object.keys(WORDS).sort()]).toEqual([[...ids].sort(), [...ids].sort()]);
     for (const id of ids) expect(researchPage(new URLSearchParams(`view=workbench&question=${id}`))).toEqual({ page: 'answer', id });

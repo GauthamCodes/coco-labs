@@ -23,7 +23,7 @@ import { GROUPS, questionHref } from './ResearchHome';
 import { addressFor } from '../publicPages';
 import type { Summary } from './Results';
 import { PICTURED, TwoPictures } from './TwoPictures';
-import { runCount, SUCCESS_MEANS, worldId } from './spec';
+import { runCount, SUCCESS_MEANS, worldId, type Family } from './spec';
 import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
 import './pages.css';
 
@@ -197,6 +197,23 @@ function InRos2({ q }: { q: Question }) {
   </section>;
 }
 
+/** V10: what else belongs to this question. These pages are in no list of Research, so each question leads to those that go on from it. */
+const BESIDE: Partial<Record<Family, readonly { href: string; name: string; says: string }[]>> = (() => {
+  const board = { href: '?view=workbench&tab=leaderboard', name: 'The leaderboard', says: 'how every other method did on the same routes' }, inside = { href: '?view=arena', name: 'Look inside COCO', says: 'what it searches, guesses and tries, while it drives where you send it' };
+  return {
+    planning: [board, { href: '?view=research', name: 'Recordings', says: 'searches of COCO’s real software, to replay step by step' }],
+    control: [board, { href: '?view=research', name: 'Recordings', says: 'drives of COCO’s real software in Gazebo, to replay step by step' }],
+    localisation: [{ href: '?view=research', name: 'Recordings', says: 'drives on which COCO’s real software lost its place, to replay step by step' }, inside],
+    multirobot: [{ href: '?view=workbench&tab=fleet', name: 'A fleet of COCOs', says: 'up to four of them on the floor, planned the way you choose' }],
+  };
+})();
+function Beside({ q }: { q: Question }) {
+  return <section className="rs-part" aria-labelledby="rs-beside">
+    <h2 id="rs-beside">Go on from here</h2>
+    <ul className="rs-beside">{(BESIDE[q.spec.family] ?? []).map((b) => <li key={b.name}><a href={BASE + b.href}>{b.name}</a>: {b.says}.</li>)}</ul>
+  </section>;
+}
+
 /** "And in narrow aisles?", under the answer about the whole Depot. */
 function Also() {
   const w = WORDS[ALSO.id], d = NUMBERS[ALSO.id];
@@ -258,6 +275,7 @@ export function AnswerPage({ q }: { q: Question }) {
         <p>{keep(w.tried)} Both methods got the same {one}s and the same settings, which makes {d.runs} runs.</p>
         <p>The runs are <a href={`${REPO_BLOB_URL.replace('/blob/', '/tree/')}docs/v9/data/answers/${q.id}`}>stored with the project</a>, with everything needed to repeat them. You can also {q.spec.family === 'multirobot' && <><a href={`${BASE}?view=workbench&tab=fleet`}>send a fleet yourself</a> or </>}<a href={`${BASE}?view=workbench&tab=experiments&question=${q.id}`}>change something and run your own version</a>.</p>
       </section>
+      <Beside q={q} />
       <InRos2 q={q} />
       <section className="rs-part" aria-labelledby="rs-runs">
         <h2 id="rs-runs">Every run</h2>

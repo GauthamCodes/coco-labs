@@ -22,10 +22,10 @@ export function TwoPictures({ id, href, link, brief = false }: { id: string; hre
   </figure>;
 }
 
-/** One cell for every run: dark where the first method did better, grey where the second did, pale where neither did. */
+/** One block for every run: orange where the method that the answer names did better, blue where the other one did, dark where it made no difference. */
 export function TallyBar({ t }: { t: Tally }) {
-  const n = t.first + t.second + t.none, W = 220, H = 14, w = W / n, gap = n > 60 ? 0 : 1.5;
+  const n = t.first + t.second + t.none, W = 320, H = 20, w = W / n, gap = n > 60 ? 0 : 2;
   const part = (from: number, count: number, name: string) => (gap ? Array.from({ length: count }, (_, i) => <rect key={`${name}${i}`} className={name} x={(from + i) * w} width={w - gap} height={H} />)
     : count > 0 && <rect key={name} className={name} x={from * w} width={count * w} height={H} />);
-  return <svg className="rs-tally" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">{part(0, t.first, 'ty-first')}{part(t.first, t.second, 'ty-second')}{part(t.first + t.second, t.none, 'ty-none')}</svg>;
+  return <svg className="rs-tally" viewBox={`0 0 ${W} ${H}`} width={W} height={H} preserveAspectRatio="none" aria-hidden="true">{part(0, t.first, 'ty-first')}{part(t.first, t.second, 'ty-second')}{part(t.first + t.second, t.none, 'ty-none')}</svg>;
 }
