@@ -47,7 +47,7 @@ function Drawn({ drive, by, t, name }: { drive: Drive | null | undefined; by: 'w
     const { width, height } = s.g.canvas, { place, heading } = drive[by], { angle_min: from, angle_max: to, mount: [mx, my] } = drive.lidar, last = Math.min(drive.scans - 1, Math.floor(t));
     let l = layer.current;
     if (!l || l.canvas.width !== width || l.canvas.height !== height || l.upto > last) l = layer.current = { canvas: Object.assign(document.createElement('canvas'), { width, height }), upto: -1, k: s.k };
-    const g = l.canvas.getContext('2d')!, dot = Math.max(1, 1.1 * s.px);
+    const g = l.canvas.getContext('2d', { willReadFrequently: true })!, dot = Math.max(1, 1.1 * s.px);
     g.fillStyle = DARK.known;
     for (let i = l.upto + 1; i <= last; i++) {
       const x = place[2 * i], y = place[2 * i + 1], a = heading[i], c = Math.cos(a), n = Math.sin(a), ox = x + c * mx - n * my, oy = y + n * mx + c * my;

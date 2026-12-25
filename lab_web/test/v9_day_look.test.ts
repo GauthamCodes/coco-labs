@@ -225,6 +225,16 @@ group("V9 'day' world", () => {
   });
 });
 
+group('V9 pictures that the page paints itself', () => {
+  // one that lives on the graphics chip is blank after the chip was lost, and three.js then draws the world with black walls (tools/v9/lost_chip_check.mjs)
+  it('those that become textures, or are painted once and drawn again and again, stay in ordinary memory', () => {
+    const made = ['game/world/textures.ts', 'game/render/simview.ts', 'drive/Plan.tsx', 'fleet/FleetApp.tsx', 'lesson/Mapping.tsx', 'live/mapdraw.ts', 'design/search_race.ts'];
+    const read = (f: string) => readFileSync(join(REPO, 'lab_web/src', f), 'utf-8');
+    for (const f of made) expect(read(f), f).toContain("getContext('2d', { willReadFrequently: true })");
+    for (const f of ['game/world/textures.ts', 'game/render/simview.ts', 'game/render/GameRenderer.ts', 'game/render/day_view.ts', 'game/render/senses.ts', 'game/world/day.ts', 'game/world/flat.ts', 'game/world/build3d.ts']) expect(read(f), f).not.toMatch(/getContext\('2d'\)/);
+  });
+});
+
 group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
   const list = join(REPO, 'docs/v9/MEDIA.json');
   it('names every shipped file, with its hash, its class and how it was made', () => {

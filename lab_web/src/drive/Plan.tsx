@@ -32,11 +32,11 @@ export interface PlanMarks {
   bays?: GameZone[];
 }
 
-/** One pixel per grid cell; row 0 is the map's top (coco_lab.maps: FREE 0, OCCUPIED 1, UNKNOWN 2). */
+/** One pixel per grid cell; row 0 is the map's top (coco_lab.maps: FREE 0, OCCUPIED 1, UNKNOWN 2). In ordinary memory: see game/world/textures.ts. */
 function planImage(world: World, occ: Uint8Array, unseen?: PlanMarks['fog']): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = world.width; c.height = world.height;
-  const g = c.getContext('2d')!, img = g.createImageData(world.width, world.height);
+  const g = c.getContext('2d', { willReadFrequently: true })!, img = g.createImageData(world.width, world.height);
   for (let k = 0; k < occ.length; k++) {
     const dark = unseen && unseen.mask[k] && !unseen.seen[k];
     img.data.set([...(dark ? UNSEEN : occ[k] === 0 ? FLOOR : occ[k] === 1 ? WALL : INSIDE), 255], k * 4);

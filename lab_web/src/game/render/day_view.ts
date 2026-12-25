@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { INK, WHITE, YELLOW } from '../world/day';
 import { Flat, flatMaterial, lettering, ORDER, SIGN, type Ground, type XY } from '../world/flat';
+import { canvas } from '../world/textures';
 import { Senses } from './senses';
 import type { Tier } from '../world/build3d';
 
@@ -329,9 +330,8 @@ interface Pin { at: THREE.Group; own: PinMaterials | null; tall: number; near: n
 interface PinMaterials { open: THREE.SpriteMaterial; hidden: THREE.SpriteMaterial }
 /** The pin: white, with a dark edge, its point on the floor; in its head a dark dot or a number. In the open, and behind something. */
 function pinMaterials(says?: string): PinMaterials {
-  const c = document.createElement('canvas'), w = 128, h = 200, r = 52, cx = w / 2, cy = r + 10;
-  c.width = w; c.height = h;
-  const g = c.getContext('2d')!, side = Math.acos(r / (h - 14 - cy)), css = (hex: number) => `#${new THREE.Color(hex).getHexString()}`;
+  const w = 128, h = 200, r = 52, cx = w / 2, cy = r + 10, [c, g] = canvas(w, h);
+  const side = Math.acos(r / (h - 14 - cy)), css = (hex: number) => `#${new THREE.Color(hex).getHexString()}`;
   g.beginPath(); g.moveTo(cx, h - 14); g.arc(cx, cy, r, Math.PI / 2 + side, Math.PI / 2 - side); g.closePath();
   g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = css(INK); g.stroke(); g.fillStyle = css(WHITE); g.fill();
   g.fillStyle = css(INK);

@@ -22,6 +22,7 @@ import { GameCamera, type CamMode } from './camera';
 import { DAY_FOG, ground, SLATE } from '../world/day';
 import { ORDER, SIGN } from '../world/flat';
 import { DayView } from './day_view';
+import { canvas as picture } from '../world/textures';
 import { axesMesh, nothing, SIM_BACKGROUND, SimView } from './simview';
 import type { Displays } from '../../ros/displays';
 import type { RosInfo, TFMessage } from '../../ros/shapes';
@@ -205,7 +206,7 @@ export class GameRenderer {
     this.ledStrip.position.set(-0.15, 0, 0.12);
     this.robot.add(this.ledStrip);
     // G1.11: the status LED as a glow the chase camera always sees (a light, never a solid)
-    const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+    const glowTex = (() => { const [c, g] = picture(64, 64); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     this.ledGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: LED_COLOUR.idle, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.ledGlow.scale.set(0.24, 0.24, 1);
     this.ledGlow.position.set(-0.17, 0, 0.3);
@@ -216,13 +217,13 @@ export class GameRenderer {
     this.head.target.position.set(1.6, 0, -0.1);
     this.robot.add(this.head, this.head.target);
     // the headlight's pool on the floor: a flat, translucent fan (a light, never a solid)
-    const poolTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d')!; const gr = g.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(255,241,214,0.4)'); gr.addColorStop(1, 'rgba(255,241,214,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 128); return new THREE.CanvasTexture(c); })();
+    const poolTex = (() => { const [c, g] = picture(64, 128); const gr = g.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(255,241,214,0.4)'); gr.addColorStop(1, 'rgba(255,241,214,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 128); return new THREE.CanvasTexture(c); })();
     const fan = new THREE.BufferGeometry();
     fan.setAttribute('position', new THREE.Float32BufferAttribute([0.16, 0, 0.004, 2.4, -0.9, 0.004, 2.4, 0.9, 0.004], 3));
     fan.setAttribute('uv', new THREE.Float32BufferAttribute([0.5, 0, 0, 1, 1, 1], 2));
     this.cone = new THREE.Mesh(fan, new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.25 }));
     this.robot.add(this.cone);
-    const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,0.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+    const blobTex = (() => { const [c, g] = picture(64, 64); const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,0.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.55), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
     this.blob.position.z = 0.003;
     this.robot.add(this.blob);

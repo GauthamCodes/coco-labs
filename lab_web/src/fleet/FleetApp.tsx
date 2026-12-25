@@ -44,12 +44,12 @@ function linkSpec(): { spec: ExperimentSpec; run: number } | null {
   } catch { return null; }
 }
 
-/** The floor, and its picture: one point for each square of the map, drawn once and then only copied. */
+/** The floor, and its picture: one point for each square of the map, drawn once and then only copied (in ordinary memory: see game/world/textures.ts). */
 interface Floor { map: FleetMap; occ: Uint8Array; picture: HTMLCanvasElement }
 function floorOf(map: FleetMap): Floor {
   const occ = decodeOccupancy(map), picture = document.createElement('canvas');
   picture.width = map.width; picture.height = map.height;
-  const g = picture.getContext('2d')!, image = g.createImageData(map.width, map.height);
+  const g = picture.getContext('2d', { willReadFrequently: true })!, image = g.createImageData(map.width, map.height);
   for (let i = 0; i < occ.length; i++) image.data.set(occ[i] ? [198, 207, 212, 255] : [28, 35, 41, 255], 4 * i);   // the walls and the floor of every live map
   g.putImageData(image, 0, 0);
   return { map, occ, picture };

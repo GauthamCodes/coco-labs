@@ -9,10 +9,15 @@
 import * as THREE from 'three';
 import { variety, type Paint, type WorldLook } from './describe';
 
+/**
+ * A picture that becomes a texture. It stays in ordinary memory (`willReadFrequently`): one that the browser keeps on the graphics
+ * chip goes blank when the chip's context is lost, and three.js then sends the blank one again: the whole Depot was once drawn
+ * with black walls and floors (found 2026-12-25 by crashing the graphics process on purpose: tools/v9/lost_chip_check.mjs).
+ */
 export const canvas = (w: number, h: number) => {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
-  return [c, c.getContext('2d')!] as const;
+  return [c, c.getContext('2d', { willReadFrequently: true })!] as const;
 };
 
 /** Value noise, tiling, in [0, 1]: `octaves` layers on a `size` square. */

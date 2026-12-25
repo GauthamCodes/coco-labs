@@ -29,7 +29,7 @@ export const toMap = (v: View, px: number, py: number): [number, number] => [(px
 const UNSEEN = [22, 28, 32] as const;
 /** The base64 int8 grid as a picture, one pixel a square, once for each map that arrives. */
 export function gridImage(m: MapFrame): HTMLCanvasElement {
-  const raw = atob(m.data), c = Object.assign(document.createElement('canvas'), { width: m.width, height: m.height }), g = c.getContext('2d')!, img = g.createImageData(m.width, m.height);
+  const raw = atob(m.data), c = Object.assign(document.createElement('canvas'), { width: m.width, height: m.height }), g = c.getContext('2d', { willReadFrequently: true })!, img = g.createImageData(m.width, m.height);
   for (let j = 0; j < m.height; j++) for (let i = 0; i < m.width; i++) {
     const v = raw.charCodeAt(j * m.width + i), occ = v === 255 ? -1 : v;   // -1, unknown, arrives as byte 255
     img.data.set([...(occ < 0 ? UNSEEN : occ >= 50 ? DARK.wall : DARK.free), 255], ((m.height - 1 - j) * m.width + i) * 4);   // row 0 is the BOTTOM
