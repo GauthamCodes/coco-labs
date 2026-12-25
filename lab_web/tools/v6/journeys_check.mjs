@@ -82,10 +82,7 @@ async function journey(name, steps) {
 
 // (a) Player
 await journey('player', async (p, press, milestone, rec) => {
-  await press(p.getByTestId('home-drive'));
-  await p.waitForSelector('[data-testid=play][data-ready=true]', { timeout: 60000 });
-  await milestone('worlds');
-  await press(p.getByTestId('v6-world-depot'));   // the drive starts by itself
+  await press(p.getByTestId('home-drive'));   // straight into the Depot, and the drive starts by itself
   const tick = () => p.evaluate(() => window.__cocoGame?.tick?.t_world ?? null);
   const advancing = async () => {
     let a = null;

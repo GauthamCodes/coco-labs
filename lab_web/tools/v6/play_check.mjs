@@ -5,9 +5,9 @@
  *
  *   G1_GPU=nvidia node tools/v6/play_check.mjs SITE OUTDIR [--world depot|proving] [--activities park,waypoints,map,safety] [--phone]
  *
- * 1. ?view=play: the two worlds; every old game is still linked ("Other games" = ?view=play&menu=all, which still
- *    shows the old menu).
- * 2. For each activity: a tap on the world drives there; Pause -> Challenges -> the activity; its line shows at the top;
+ * 1. ?view=play: the two worlds.
+ * 2. For each activity: a tap on the world drives there; Pause -> Challenges -> the activity, or its own address if it is
+ *    not in that list any more (V9: waypoints, map, safety, find); its line shows at the top;
  *    then the robot is driven with the keyboard (W/A/D, a closed loop on window.__cocoGame's pose: the
  *    way a person steers, not a model shortcut) until the activity reports done, or a time limit.
  *    Records the activity's own setup, status, result and the pose stream; screenshots each.
@@ -103,17 +103,23 @@ async function waitDone(p, limitS) {
 
 /** Pause, then the list of challenges: the same way for every activity. */
 const challenges = async (p) => { await p.getByTestId('g1-pause').click(); await p.getByTestId('v6-challenges-button').click(); await p.waitForSelector('[data-testid="v6-challenges"]'); };
+const LISTED = ['park', 'lost'];
 for (const id of ACTS) {
   const { ctx, p } = await newPage(true);
   const rec = { opened_from: 'Pause, Challenges', ok: false };
   report.activities[id] = rec;
   try {
-    await p.goto(`${site}?view=play`, { waitUntil: 'domcontentloaded' });
-    await p.getByTestId(`v6-world-${WORLD}`).click();   // the drive starts by itself
+    if (LISTED.includes(id)) {
+      await p.goto(`${site}?view=play`, { waitUntil: 'domcontentloaded' });
+      await p.getByTestId(`v6-world-${WORLD}`).click();   // the drive starts by itself
+    } else {
+      rec.opened_from = 'its own address';
+      await p.goto(`${site}?view=play&game=free&world=${WORLD}&activity=${id}`, { waitUntil: 'domcontentloaded' });
+      await p.getByTestId('g1-play').click({ timeout: 240000 });
+    }
     await p.waitForFunction(() => !!window.__cocoGame?.tick, null, { timeout: 240000 });
     if (!report.renderer) report.renderer = await renderer(p).catch(() => null);
-    await challenges(p);
-    await p.getByTestId(`v6-start-${id}`).click();
+    if (LISTED.includes(id)) { await challenges(p); await p.getByTestId(`v6-start-${id}`).click(); }
     await p.waitForSelector('[data-testid="v6-activity"]', { timeout: 60000 });
     rec.url = p.url();
     let s0 = await st(p);
@@ -176,7 +182,7 @@ for (const id of ACTS) {
     if (!report.sheet) {
       await challenges(p);
       await snap(p, 'sheet');
-      const other = id === 'park' ? 'waypoints' : 'park';
+      const other = id === 'park' ? 'lost' : 'park';
       const listed = await p.locator('[data-testid^="v6-start-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
       const games = await p.locator('[data-testid^="v6-open-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
       await p.getByTestId(`v6-start-${other}`).click();

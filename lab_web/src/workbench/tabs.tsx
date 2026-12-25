@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Research's tools: where each one is and what it is for (V9: one index of seven with a line each, in place of a row of tabs). */
 export type Tab = 'studio' | 'experiments' | 'benchmarks' | 'leaderboard' | 'gap' | 'recordings' | 'datasets' | 'editor' | 'fleet' | 'compare' | 'inside';
-/** `label`: its name, in the index and at the top of its page. `says`: what it is for, in the index. `start`: what to do there, on its page. */
-export interface Tool { id: Tab; label: string; href: string; says: string; start?: string }
+/** `label`: its name, in the index and at the top of its page. `says`: what it is for, in the index. `start`: what to do there, on its page. `up`: where it is reached from, if not from the index. */
+export interface Tool { id: Tab; label: string; href: string; says: string; start?: string; up?: { name: string; href: string } }
 
 /** Every tool that has a page. */
 export const TABS: readonly Tool[] = [
@@ -15,9 +15,9 @@ export const TABS: readonly Tool[] = [
   { id: 'leaderboard', label: 'Leaderboard', href: '?view=workbench&tab=leaderboard', says: 'How every method did on the same fixed routes, and how to add one.' },
   { id: 'gap', label: 'The browser model against ROS 2', href: '?view=workbench&tab=gap', says: 'The same routes in both, and how often the two agree.' },
   // not in Research's index (Gautham, 2026-12-25): reached from the leaderboard, from chapter 12 and its question, from Drive, and from the end of Research
-  { id: 'benchmarks', label: 'Benchmarks', href: '?view=workbench&tab=benchmarks', says: 'The fixed sets of routes behind the leaderboard, drawn on the floor.', start: 'The fixed sets of routes that every method is measured on.' },
-  { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.' },
-  { id: 'editor', label: 'Draw a world', href: '?view=workbench&tab=editor', says: 'Put walls and shelves on a floor of your own, then plan or drive on it.', start: 'Pick a part, then draw it on the floor.' },
+  { id: 'benchmarks', label: 'Benchmarks', href: '?view=workbench&tab=benchmarks', says: 'The fixed sets of routes behind the leaderboard, drawn on the floor.', start: 'The fixed sets of routes that every method is measured on.', up: { name: 'Leaderboard', href: '?view=workbench&tab=leaderboard' } },
+  { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.', up: { name: 'Research', href: '?view=workbench#rs-fleet' } },
+  { id: 'editor', label: 'Draw a world', href: '?view=workbench&tab=editor', says: 'Put walls and shelves on a floor of your own, then plan or drive on it.', start: 'Pick a part, then draw it on the floor.', up: { name: 'Drive', href: '?view=play' } },
   { id: 'datasets', label: 'Datasets', href: '?view=workbench&tab=datasets', says: 'The results and the recordings as files you can download.' },
 ];
 const tool = (id: Tab) => TABS.find((t) => t.id === id)!;

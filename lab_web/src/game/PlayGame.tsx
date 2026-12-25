@@ -340,6 +340,8 @@ export function PlayGame(p: PlayProps) {
     const resize = () => renderer.resize();
     window.addEventListener('resize', resize);
     (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, session, get tick() { return s.current?.lastTick; },
+      // V9: an activity that is no longer in the list of challenges, begun in this drive (its own address begins it too)
+      begin: (id: ActivityId) => setAskedAct((x) => ({ id, k: x ? x.k + 1 : 0 })),
       // V6.2: the running activity (setup and state), for the browser checks
       get activity() { const a = act.current; return a ? { id: a.id, setup: { bay: a.setup.bay, points: a.setup.points, room: a.setup.room, marker: a.setup.marker, goal: a.setup.race?.goal }, done: a.done, progress: a.progress, status: a.status, next: a.next, zone: a.zone, zonesSeen: a.zonesSeen, result: a.result } : null; } };
     return () => {

@@ -51,10 +51,10 @@ export const PAGES = {
     label: press('evidence-badge'),
     menu: async (p) => { if (!await p.getByTestId('menu').isVisible()) return false; await p.getByTestId('menu').click(); },
     clips: async (p) => { const menu = p.getByTestId('menu'); if (await menu.getAttribute('aria-expanded').catch(() => null) === 'true') await menu.click(); await go(p, '.home-drive'); },
+    agree: (p) => go(p, '.home-agree'),
     race: async (p) => { await go(p, '.home-learn'); await p.getByTestId('search-race').getByRole('button', { name: 'Play again' }).waitFor({ timeout: 30000 }); },
-    apart: async (p) => { await go(p, '.home-build'); await p.locator('[data-testid=home-apart][data-named]').waitFor({ timeout: 20000 }); },
-    same: (p) => go(p, '.home-research') } },
-  drive: { q: '?view=play', wait: 1500 },
+    apart: async (p) => { await go(p, '.home-build'); await p.locator('[data-testid=home-apart][data-named]').waitFor({ timeout: 20000 }); } } },
+  drive: { q: '?view=play', wait: 1500, then: { challenges: (p) => go(p, '.dw-more') } },
   loading: { q: GAME, wait: 600, game: true },
   game: { q: GAME, game: true, wait: 900, steps: async (p) => {
     await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1200);
@@ -69,10 +69,10 @@ export const PAGES = {
   // the pages about the site, the dialogs of its footer, and what shows when a page cannot be shown
   pages: { q: '?view=directory' }, help: { q: '?view=help' }, about: { q: '?view=about', then: { labels: (p) => p.locator('details > summary').first().click() } },
   privacy: { q: '?view=privacy', then: { clear: (p) => p.getByRole('button', { name: 'Clear what this browser keeps' }).click() } }, licences: { q: '?view=licences' },
-  settings: { q: '?view=about', steps: (p) => p.getByRole('contentinfo').getByRole('button', { name: 'Settings' }).click(), wait: 500, then: { keys: (p) => p.getByTestId('settings').locator('summary').click() } },
+  settings: { q: '?view=help', steps: (p) => p.getByRole('main').getByRole('button', { name: 'Settings' }).click(), wait: 500, then: { keys: (p) => p.getByTestId('settings').locator('summary').click() } },
   report: { q: '?view=help', steps: (p) => p.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).click(), wait: 400 },
   nowhere: { q: 'there/is/nothing/here' }, badlink: { q: '?view=play&c=race-the-ghost&l=warm-up&z=broken', then: { why: (p) => p.locator('details > summary').click() } },
-  learn: { q: '?view=learn' },
+  learn: { q: '?view=learn', then: { end: (p) => go(p, '#g-write') } }, writing: { q: '?view=learn&page=write' },
   lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500, then: {   // the rest of the page opens with the answer
     answered: (p) => p.getByRole('radio', { name: /^Dijkstra/ }).click(),
     watched: async (p) => { await answerLesson(p, /^Neither/); await p.locator('#watch').evaluate((e) => e.scrollIntoView()); },
@@ -97,9 +97,11 @@ export const PAGES = {
     file: press('urdf-tab-xml'),
     gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); await p.getByTestId('urdf-tab-gazebo').click(); },
     joints: async (p) => { const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
-  research: { q: '?view=workbench' },
+  research: { q: '?view=workbench', then: { tools: (p) => go(p, '#tools') } },
   answer: { q: '?view=workbench&question=depot-search', ready: '[data-testid=pair-chart]', then: {
-    label: press('evidence-badge') } },
+    label: press('evidence-badge'),
+    aisles: async (p) => { await p.getByTestId('evidence-badge').click(); await go(p, '[data-testid=rs-also]'); } } },
+  narrow: { q: '?view=workbench&question=narrow-search', ready: '[data-testid=pair-chart]' },
   fleetanswer: { q: '?view=workbench&question=fleet-deadlocks', ready: '[data-testid=pair-chart]', then: {
     running: async (p) => { await p.getByTestId('rs-again-start').click(); await p.getByText(/seconds so far/).waitFor({ timeout: 60000 }); },
     done: (p) => p.getByText(/came out exactly the same/).waitFor({ timeout: 180000 }) } },

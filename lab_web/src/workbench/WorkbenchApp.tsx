@@ -48,9 +48,10 @@ export function WorkbenchApp() {
   useEffect(() => { if (tool) document.title = `${tool.label} · COCO Lab`; }, [tool]);   // the other pages have an address and a title of their own (public_pages.json)
   if (at.page === 'home') return <ResearchHome />;
   if (at.page === 'answer') return <AnswerPage q={QUESTIONS.find((q) => q.id === at.id)!} />;
+  const up = tool!.up ?? { name: 'Research', href: '?view=workbench#tools' };
   return <main className="rs" data-testid="workbench" data-tool={at.tab}>
     <header className="rs-top">
-      <p className="rs-up"><a href={`${BASE}?view=workbench#tools`}>Research</a></p>
+      <p className="rs-up"><a href={BASE + up.href}>{up.name}</a></p>
       <h1>{tool!.label}</h1>
       <p>{tool!.start ?? tool!.says}</p>
     </header>

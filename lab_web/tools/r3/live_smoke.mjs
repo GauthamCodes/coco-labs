@@ -73,16 +73,15 @@ try {
   const title = await p.title();
   step('title screen', /COCO/.test(title) && await p.getByTestId('home-drive').isVisible(), { title });
   await shot(p, join(out, 'title.png'));
-  // 2. V9: from Home, one tap on the Depot starts the drive, and W moves COCO
+  // 2. V9: Home's button goes straight into the Depot, and W moves COCO
   await p.getByTestId('home-drive').click();
-  await p.getByTestId('v6-world-depot').click({ timeout: 120000 });
   await p.waitForFunction(() => !!window.__cocoGame?.tick, null, { timeout: 240000 });
   const at = () => p.evaluate(() => window.__cocoGame.tick.pose);
   const from = await at();
   await p.keyboard.down('w');
   const drove = await p.waitForFunction(([x, y]) => Math.hypot(window.__cocoGame.tick.pose[0] - x, window.__cocoGame.tick.pose[1] - y) > 0.2, from, { timeout: 60000 }).then(() => true, () => false);
   await p.keyboard.up('w');
-  step('Drive: one tap on the Depot, then W moves COCO', drove, { from, to: await at(), label: await p.getByTestId('evidence-badge').textContent().catch(() => null) });
+  step('Drive: one press on Home, then W moves COCO in the Depot', drove, { from, to: await at(), label: await p.getByTestId('evidence-badge').textContent().catch(() => null) });
   await shot(p, join(out, 'drive.png'));
   // 3. Play: a Fetch Rush round starts and COCO moves under AUTO
   await p.goto(`${site}?view=play&game=fetch_rush&seed=1&tier=low`);

@@ -11,6 +11,7 @@ export function screenOf(app: AppId, q: URLSearchParams): Screen {
   if (app === 'title') return 'home';
   if (app === 'play') return ['free', 'fetch_rush', 'fetch_colour', 'rush_hour'].includes(q.get('game') ?? '') ? 'drive' : 'worlds';
   if (app === 'learn') return 'learn';
+  if (app === 'workbench' && q.get('tab') === 'editor') return 'worlds';   // drawing a world is reached from choosing one (Gautham, 2026-12-25)
   if (app === 'workbench' || app === 'arena' || app === 'casefiles' || app === 'compare') return 'research';
   if (app === 'urdf') return 'build';
   if (app === 'ros2' || app === 'live') return 'ros2';

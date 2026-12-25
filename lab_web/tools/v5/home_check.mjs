@@ -62,12 +62,12 @@ try {
     const home = async () => { await page.goto(site); await page.locator('[data-testid=title][data-ready=true]').waitFor(); };
     try {
       await home();
-      for (const way of ['drive', 'ros2', 'learn', 'build', 'research']) assert.equal(await test('home-' + way).count(), 1, way);
+      for (const way of ['drive', 'ros2', 'drive-model', 'run-ros2', 'gap', 'learn', 'build']) assert.equal(await test('home-' + way).count(), 1, way);
       assert.equal(await test('evidence-badge').count(), 1);
       assert.equal(await test('evidence-badge').innerText(), 'Browser model');
       // not innerWidth: on a phone it grows with a page that is too wide
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'wider than the screen');
-      done.push('one way to each place, one label');
+      done.push('each way on once, one label');
 
       // the recordings below load as they come near: walk down to them once
       await test('search-race').scrollIntoViewIfNeeded();
@@ -111,10 +111,13 @@ try {
       done.push('labels and menus close with Escape');
 
       await home();
-      const settings = page.getByRole('contentinfo').getByRole('button', { name: 'Settings' });
+      await escapeCloses(page, page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }), test('report'));
+      await page.getByRole('contentinfo').getByRole('link', { name: 'Help' }).click();
+      await page.getByRole('heading', { level: 1, name: 'Help' }).waitFor();
+      // the settings are behind Pause, and Help opens them too
+      const settings = page.getByRole('main').getByRole('button', { name: 'Settings' });
       const sound = test('settings').getByRole('checkbox', { name: 'Sound while driving' });
       await escapeCloses(page, settings, test('settings'));
-      await escapeCloses(page, page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }), test('report'));
       await settings.click();
       assert.equal(await sound.isChecked(), false);
       await sound.check();
@@ -125,8 +128,6 @@ try {
       await page.keyboard.press('Escape');
       done.push('settings are remembered');
 
-      await page.getByRole('contentinfo').getByRole('link', { name: 'Help' }).click();
-      await page.getByRole('heading', { level: 1, name: 'Help' }).waitFor();
       await page.getByRole('link', { name: 'list of words' }).click();
       await page.getByRole('heading', { level: 1, name: 'What the words mean' }).waitFor();
       await page.getByRole('searchbox').fill('Theta*');
@@ -137,9 +138,12 @@ try {
       await page.locator('[data-testid=title][data-ready=true]').waitFor();
       done.push('Help and its list of words');
 
-      for (const [way, there] of [['drive', test('v6-world-depot')], ['ros2', test('v7-ros2-guide')], ['build', test('urdf-studio')], ['research', test('workbench')]]) {
+      // both ways to drive go straight into the Depot; choosing a world stays under Drive in the header
+      const inDepot = test('g1-loading').or(page.locator('.dr-hud')).first();
+      for (const [way, there] of [['drive', inDepot], ['drive-model', inDepot], ['ros2', test('v7-ros2-guide')], ['run-ros2', test('v7-ros2-guide')], ['gap', test('workbench')], ['build', test('urdf-studio')]]) {
         await test('home-' + way).click();
-        await there.waitFor();
+        await there.waitFor({ timeout: 90000 });
+        if (there === inDepot) assert.match(page.url(), /view=play&game=free&world=depot$/);
         await page.goBack();
         await page.locator('[data-testid=title][data-ready=true]').waitFor();
         done.push('Home opens ' + way);

@@ -1,5 +1,5 @@
 // R5.4: "Download as ROS 2 package" in a real browser: Play (Free drive, the Depot), a goal set on the
-// map, the pause menu's DOWNLOAD AS ROS 2 PACKAGE; the zip is saved for the native comparison and the run.
+// map, then Pause, ROS 2 data, Download this world; the zip is saved for the native comparison and the run.
 //   node tools/r5/package_e2e.mjs SITE OUT_ZIP [chromium|firefox]
 import { writeFileSync } from 'node:fs';
 import { chromium, firefox } from 'playwright';
@@ -17,6 +17,7 @@ await page.waitForTimeout(2000);
 await page.mouse.click(640, 200); await page.waitForTimeout(500);
 const primary = await page.getByTestId('hud-primary').getAttribute('aria-label');
 await page.keyboard.press('Escape');
+await page.getByTestId('g2-panels-button').click();
 await page.getByTestId('r5-menu-package').waitFor({ timeout: 10000 });
 const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), page.getByTestId('r5-menu-package').click()]);
 await dl.saveAs(out);

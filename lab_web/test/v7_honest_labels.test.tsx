@@ -14,9 +14,10 @@ describe('V7.1 honest labels', () => {
   it('every page where the browser model drives COCO says so, and offers the real thing', () => {
     // every page of Research says it in the header, and offers the real thing beside it
     const label = (query: string) => { const q = new URLSearchParams(query); return [screenOf('workbench', q), evidenceOf('research', q)]; };
-    for (const tab of ['', '&question=depot-search', '&tab=experiments', '&tab=studio', '&tab=editor', '&tab=fleet', '&tab=benchmarks', '&tab=leaderboard']) {
+    for (const tab of ['', '&question=depot-search', '&tab=experiments', '&tab=studio', '&tab=fleet', '&tab=benchmarks', '&tab=leaderboard']) {
       expect(label(`view=workbench${tab}`), tab).toEqual(['research', 'MODEL']);
     }
+    expect(label('view=workbench&tab=editor')).toEqual(['worlds', 'MODEL']);   // drawing a world stands with choosing one
     for (const tab of ['gap', 'datasets']) expect(label(`view=workbench&tab=${tab}`), tab).toEqual(['research', ['MODEL', 'STACK']]);
     // V9: Build says it in the header too, and that nothing is simulated there
     expect([screenOf('urdf', new URLSearchParams()), evidenceOf('build', new URLSearchParams())]).toEqual(['build', 'MODEL']);
