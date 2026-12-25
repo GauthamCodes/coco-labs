@@ -3,10 +3,9 @@
 [Prompt](V9_PROMPT.md) (word for word, with Gautham's later answers at its end) · [plan](V9_PLAN.md) · [design rules](DESIGN.md) ·
 started 2026-12-23 from main d23498d6. Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
 
-**Now (2026-12-25): V9 is approved and public (#136), and this is the smaller site that follows it**, as Gautham ordered in his message of
-2026-12-25, the last part of the [prompt](V9_PROMPT.md): fewer doors, the addresses people type, a light first visit, a few faults. After it nothing
-new gets built. **v8.0.0 waits for his word "release"**: then his two pictures of VS Code go in, the version becomes 8.0.0 everywhere it is shown, tag,
-release, deploy. He tests on 29 December, on his phone and in a real Codespace.
+**Now: V9 is finished, and this is v8.0.0** ([changelog](../../CHANGELOG.md), [release notes](RELEASE_NOTES.md)). The approved V9 became public on
+2026-12-25 (#136), the smaller site the same day (#138), and Gautham approved that too. His order for the release is the last part of the
+[prompt](V9_PROMPT.md). **From here only real faults get touched.** `main` is what is public.
 
 ## Fewer doors
 
@@ -176,8 +175,8 @@ These were on the public site until V9 replaced it:
 | The last stop | approved on 2026-12-25 | [`data/final/`](data/final/) |
 | Corrected recordings | merged | #135 |
 | V9 public | merged into main and deployed | #136 |
-| The smaller site | this page; the last comment on the pull request has the deploy and what was checked on the public address | #138 |
-| Release v8.0.0 | when Gautham writes "release" | |
+| The smaller site | merged and deployed on 2026-12-25 (run 51781427373); the last comment there has what was checked on the public address | #138 |
+| Release v8.0.0 | changelog, version, the places for two pictures of VS Code, and a stricter rule for updates that merge by themselves | branch `v9/release` |
 
 ## For whoever works on this next
 
@@ -189,5 +188,7 @@ These were on the public site until V9 replaced it:
 - An experiment's title is part of every run's hash chain. A question can be worded better, its stored title must stay
   (`src/workbench/questions.ts`).
 - Every shipped picture is in [MEDIA.json](MEDIA.json) with its hash and how it was made. The film from Gazebo is unretouched.
+- Step 2 of Run real ROS 2 has a place for a picture of each question that VS Code asks. `tools/v9/vscode_pictures.py` puts one in and paints over
+  what must not be read (the access code). Without a picture nothing is shown there.
 - COCO's stack starts without Docker from `docker/coco-ros2/entrypoint.sh --level depot` with this laptop's paths, a ROS domain of its own
   and the loopback only; ready after about 45 s. `tools/v9/live_pages_probe.mjs` reads both live pages on it.

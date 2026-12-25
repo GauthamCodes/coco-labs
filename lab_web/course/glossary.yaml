@@ -14,12 +14,14 @@ terms:
   - {term: "CBS", module: 1, chapter: fleet, text: "Conflict-based search. It plans for several robots at once: each alone at first, and then it resolves the places where two would collide."}
   - {term: "Clearance", module: 2, text: "How much room there is between COCO’s body and the nearest thing."}
   - {term: "cmd_vel", module: 7, text: "The topic on which ROS 2 sends commands for the wheels: how fast ahead, and how fast to turn."}
+  - {term: "Codespace", module: 10, text: "A computer that GitHub lends you: you use it in your browser, and COCO’s real ROS 2 software can run on it with nothing to install."}
   - {term: "Collision monitor", module: 7, text: "A small program between the plan and the wheels. If the laser sees something too close to COCO, it stops it, whatever the plan says."}
   - {term: "Controller", module: 4, text: "The program that turns a path into commands for the wheels, many times a second."}
   - {term: "Costmap", module: 2, text: "A map on which every square has a price, from 0 to 255. Squares near a wall are expensive, and squares where COCO doesn’t fit are closed."}
   - {term: "D* Lite", module: 3, text: "A search that keeps what it found and repairs it when something changes, instead of searching again."}
   - {term: "Deadlock", module: 1, chapter: fleet, text: "Robots that wait for each other forever."}
   - {term: "Dijkstra’s algorithm", module: 1, text: "A search that always checks the cheapest square next, in every direction. It always finds the cheapest path, but it checks many squares."}
+  - {term: "Docker", module: 0, text: "A program that runs ready-packed software on your own computer: COCO’s real ROS 2 software comes as one such package."}
   - {term: "DWA and DWB", module: 4, text: "A controller that tries many short moves in its head, scores each one, and drives the best. DWB is Nav2’s version."}
   - {term: "Expansion", module: 1, text: "One square that a search has checked. The fewer, the less work."}
   - {term: "Frame", module: 10, text: "A place to measure from, and which way is ahead there: the map, the point where the robot was switched on, or the robot itself."}

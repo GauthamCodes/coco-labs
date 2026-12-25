@@ -23,6 +23,8 @@
 .r2-asks dt::after { content: '”'; }
 .r2-asks dd { margin: 2px 0 0; font-size: var(--t18); }
 .r2 .r2-screen { max-width: 651px; }
+/* a picture of the question itself, never larger than it was taken */
+.r2 .r2-asked { width: auto; max-width: min(100%, 651px); margin: 10px 0 4px; }
 /* GitHub's form on a phone: its right half, with every choice and the button, large enough to read */
 @media (max-width: 480px) { .r2 .r2-form { width: 100%; height: 260px; object-fit: cover; object-position: 100% 50%; } }
 

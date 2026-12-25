@@ -16,7 +16,7 @@ The first time it downloads about 900 MB. Wait until it says **READY**, about 40
 
 ## Connect
 
-Open **Drive COCO → Depot**, then **Pause → Drive real ROS 2**, and enter the code. The Depot is the world you started with `--level depot`.
+Press **Drive COCO** on the site, then **Pause → Drive real ROS 2 → Run it on my own computer**, and enter the code. The Depot is the world you started with `--level depot`.
 
 **Your browser will ask** whether this site may reach devices on your network: allow it. The site has to reach your own computer (`localhost`). Chromium
 asks in a small window; Firefox waits until you answer.

@@ -9,6 +9,7 @@
 import { useState, type ReactNode } from 'react';
 import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../live/codespace';
 import { READY_IN } from '../live/codespace_times';
+import VSCODE_PICTURES from './vscode_pictures.json';
 import { DOCKER_COMMAND } from '../live/container';
 import { REPO_BLOB_URL } from '../../site.config';
 import '../workbench/tools.css';
@@ -26,6 +27,21 @@ export const CODESPACE_TROUBLE: { when: string; what: string }[] = [
   { when: 'You can watch, but not drive', what: 'The code is missing. The terminal prints it under the link. On the Drive page, open Pause, then The connection to ROS 2, disconnect, and connect again with the code.' },
   { when: 'GitHub says your free hours are used up', what: 'Without a payment method GitHub stops there and charges nothing. The hours come back next month. Until then you can run it on your own computer, as below.' },
 ];
+
+/** The sizes of Gautham's pictures of VS Code's two questions. tools/v9/vscode_pictures.py puts one in; until then its place stays empty. */
+export type Pictures = Partial<Record<'trust' | 'open', { width: number; height: number }>>;
+const ASKED = [
+  { id: 'trust', asks: 'Do you trust the authors of the files in this folder?', press: <>Press <b>Trust Folder &amp; Continue</b>. That lets COCO’s programs run there.</>,
+    shows: 'VS Code asks whether you trust the authors of the files in this folder. The button to press is Trust Folder & Continue.' },
+  { id: 'open', asks: 'Do you want Code to open the external website?', press: <>Press <b>Open</b>. It means this site.</>,
+    shows: 'VS Code asks whether it may open this site. The button to press is Open. The code in the address is blacked out.' },
+] as const;
+export function Questions({ pictures = VSCODE_PICTURES }: { pictures?: Pictures }) {
+  return <dl className="r2-asks">{ASKED.map(({ id, asks, press, shows }) => {
+    const size = pictures[id];
+    return <div key={id}><dt>{asks}</dt><dd>{press}</dd>{size && <dd><img className="r2-asked" src={`${SHOTS}${id}.webp`} {...size} loading="lazy" alt={shows} /></dd>}</div>;
+  })}</dl>;
+}
 
 function Step({ title, picture, children }: { title: string; picture: ReactNode; children: ReactNode }) {
   return <li><h2>{title}</h2><div className="r2-do">{children}</div>{picture}</li>;
@@ -70,10 +86,7 @@ export function RunRealRos2Page() {
         <p>Press the button above. GitHub opens in a new tab. Sign in, leave everything as it is and press <b>Create codespace</b>, GitHub’s name for the computer it lends you.</p>
         <p>GitHub writes there that your account pays. That means your free monthly hours, which are used first. Without a payment method it can’t charge you anything.</p>
       </Step>
-      <Step title="Answer two questions" picture={<div><dl className="r2-asks">
-        <div><dt>Do you trust the authors of the files in this folder?</dt><dd>Press <b>Trust Folder &amp; Continue</b>. That lets COCO’s programs run there.</dd></div>
-        <div><dt>Do you want Code to open the external website?</dt><dd>Press <b>Open</b>. It means this site.</dd></div>
-      </dl><figure className="r2-shot">
+      <Step title="Answer two questions" picture={<div><Questions /><figure className="r2-shot">
         <img className="r2-screen" src={`${SHOTS}terminal.webp`} width="505" height="90" loading="lazy" alt="The terminal in VS Code. Under “Open COCO Lab, connected to this Codespace” stand a link and a control code, both blurred." />
         <figcaption>No second question? Then click the link that VS Code’s terminal prints. We blurred this one, and its code.</figcaption></figure></div>}>
         <p>When the computer is ready, GitHub shows it in an editor called VS Code. It does not know COCO Lab yet, so it asks twice.</p>

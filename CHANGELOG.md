@@ -5,19 +5,31 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
-## Unreleased
+## v8.0.0 — 2026-12-30
 
-- **Faster in a real Codespace, still below the target.** The Codespace now runs the LiDAR at 5 Hz and updates
-  the costmaps less often (local 2 Hz, global 1 Hz). In one real Codespace, driving went from 0.47–0.53 to
-  0.67–0.70 of real time (one run each); the round gate passes 10/10. The 0.8 target is still not met.
-  [Measurements](docs/v8/V8_STATUS.md)
-- **LIVE says how fast the simulation runs**: "Simulation running at 0.5× real time", from Gazebo's own clock.
-- **Grasping checked at the 8 ms physics step**: the magnet grasp holds and releases cleanly at 8 ms, as at 4 ms,
-  so every session keeps 8 ms. [Contact check](docs/v8/data/contact/)
-- **STOP releases when you let go after holding it.** Hold until the button says LET GO, then lift your finger.
-  The hold is judged from the finger's own touch times. Before, on a busy page, a 1.5 s hold could be refused,
-  and a 200 ms tap could release STOP.
-- **Codespaces prebuild**: a new Codespace for COCO Lab was ready in 25 s in a real test.
+One designed site, made for somebody who has never seen it. What was checked, and how: [V9 status](docs/v9/V9_STATUS.md).
+
+**What changed for a visitor**
+- Home shows COCO itself, to turn by hand. **Drive COCO** takes you straight into the Depot.
+- The site has four parts: **Drive** (two worlds, six challenges), **Learn** (a book of 14 chapters, and ten pages to write code on),
+  **Build** (COCO part by part) and **Research** (seven questions, answered by runs that your browser can repeat).
+- Where COCO drives, the screen says what you see: **Browser model**, **Recorded ROS 2** or **Live ROS 2**.
+- **Run real ROS 2**: you answer two questions on GitHub, and the page changes over by itself. That took 3.5 and 3.9 minutes in two tests
+  where GitHub had a copy ready, and 8.8 where it had none ([tests](docs/v8/V8_STATUS.md)).
+- Over an emulated mobile line Home appears after 0.65 s instead of 0.80 on our laptop, and 0.74 instead of 0.86 on an emulated phone
+  ([before](docs/v9/data/loading.json), [now](docs/v9/data/loading_smaller.json)). Reading it takes [1.4 MB](docs/v9/data/first_visit.json) in all.
+- Old links still open. The browser model did not change, so earlier experiments give the same numbers.
+
+**Repaired**
+- COCO got stuck for good when its goal was right beside a shelf ([28 of 60 drives](docs/v9/data/goals_beside_things.json)). Now it stops where it fits.
+- On a busy page a short tap could release STOP, and a long hold could be refused ([record](docs/v8/data/flaky/)).
+- Three exercises never finished their test, the Depot could turn black, and without a fast graphics chip the page stood still for 13 to 19 s.
+- In recordings the laser lay 10 cm off the walls on average (now 2), and ten drives in which a person walked through COCO counted as a success.
+
+**Still not good**
+- Real ROS 2 in a Codespace runs at about half of real time ([0.52 by hand, 0.54 with Nav2](docs/v8/V8_STATUS.md)). COCO sometimes stops for a moment there.
+- The browser model is not ROS 2: they agree on 77 of 80 planned routes, but only on 25 to 39 of 70 drives ([results](docs/v2/r3/R3_RESULTS.md)).
+- Nobody who is new to the site has tried it yet, and nobody has tried it in Safari by hand.
 
 ## v7.1.0 — 2026-12-17
 

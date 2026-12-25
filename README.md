@@ -47,8 +47,8 @@ docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level
 # levels: depot, depot_colours, depot_clutter, arena;  docker exec <id> coco-ros2 check
 ```
 
-Then open **Drive → Depot**, press **Pause → Drive real ROS 2** and enter the code the container prints. Port 8766 is the control
-gateway (`coco.v1` intents only). Port 8765 is a read-only foxglove_bridge. Your browser asks before a website
+Then open **Drive → Depot**, press **Pause → Drive real ROS 2 → Run it on my own computer** and enter the code the container prints. Port 8766
+is the control gateway (`coco.v1` intents only). Port 8765 is a read-only foxglove_bridge. Your browser asks before a website
 reaches localhost: choose **Allow**.
 - **Size:** the image is an 894 MB download and 2.68 GB unpacked
   ([record](docs/v2/r6/data/a_image_run_46113778162/size.json)). Docker's containerd store reports more,
@@ -66,6 +66,9 @@ with every number generated from committed data, is in [`docs/paper/`](docs/pape
 ---
 
 # COCO Lab v2 — Master Plan: Play, Compare, Research
+
+> **This plan is a record.** It is from October 2026 and stays as it was written. COCO Lab is finished with v8.0.0. What the site is today
+> stands above and in the [user guide](docs/guide/README.md); where the plan describes pages, keys or games, the site is different by now.
 
 > **Authority file for all COCO Lab work. Revision 3, 14 October 2026: three purposes, three modes.**
 > Every coding agent (Claude Code, Codex or any other) reads this file, `AGENTS.md` and `docs/STATUS.md` before touching anything.

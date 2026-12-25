@@ -1,7 +1,8 @@
 # V7.4: merge Dependabot's grouped update PRs only when CI is green on their exact head commit.
-# main has no branch protection, so GitHub's own auto-merge would merge at once; this checks instead: every check
-# run on the head commit has completed and none failed, and at least MIN_CHECKS ran. Then it merges with a merge
-# commit pinned to that head (--match-head-commit). It never deploys: a person deploys (docs/MAINTAINING.md).
+# main has no branch protection, so GitHub's own auto-merge would merge at once; tools/v7/deps_gate.py decides instead
+# (Gautham, 2026-12-25): each check that a pull request into main always runs must be there and have passed, and nothing
+# else on that commit may have failed or still be running. Then this merges with a merge commit pinned to that head
+# (--match-head-commit). It never deploys: a person deploys (docs/MAINTAINING.md).
 name: dependabot-automerge
 on:
   schedule:
@@ -12,6 +13,8 @@ permissions:
   contents: write
   pull-requests: write
   checks: read
+  actions: read
+  statuses: read
 
 jobs:
   merge-green:
@@ -19,21 +22,18 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      MIN_CHECKS: '4'
     steps:
-      - name: Merge each green Dependabot PR
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Merge each update whose every check passed
         run: |
           set -u
-          gh pr list --repo "$GITHUB_REPOSITORY" --author 'app/dependabot' --state open --json number,headRefOid,title \
+          gh pr list --repo "$GITHUB_REPOSITORY" --author 'app/dependabot' --base main --state open --json number,headRefOid,title \
             --jq '.[] | "\(.number) \(.headRefOid) \(.title)"' | while read -r n sha title; do
-            runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100" \
-              --jq '[.check_runs[] | select(.name != "merge-green")]')
-            total=$(jq 'length' <<<"$runs")
-            pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
-            bad=$(jq '[.[] | select(.status == "completed" and (.conclusion | IN("success","skipped","neutral") | not))] | length' <<<"$runs")
-            echo "#$n $title: $total checks, $pending pending, $bad not green"
-            if [ "$total" -ge "$MIN_CHECKS" ] && [ "$pending" -eq 0 ] && [ "$bad" -eq 0 ]; then
-              gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$sha" \
-                || gh pr comment "$n" --repo "$GITHUB_REPOSITORY" --body "Green, but the automatic merge failed (workflow files need a person). See docs/MAINTAINING.md."
+            if said=$(python3 tools/v7/deps_gate.py "$GITHUB_REPOSITORY" "$sha" </dev/null); then
+              echo "#$n $title: $said"
+              gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$sha" </dev/null \
+                || gh pr comment "$n" --repo "$GITHUB_REPOSITORY" --body "Green, but the automatic merge failed (workflow files need a person). See docs/MAINTAINING.md." </dev/null
+            else
+              echo "#$n $title: not merged. $said"
             fi
           done

@@ -1,6 +1,6 @@
 # Your first visit
 
-1. Open [the site](https://gauthamcodes.github.io/coco-labs/) and press **Drive COCO**. Choose the **Depot**, a warehouse with racks and
+1. Open [the site](https://gauthamcodes.github.io/coco-labs/) and press **Drive COCO**. You are in the **Depot**, a warehouse with racks and
    forklifts. The first time it takes a few seconds: Python and COCO's model start in your browser.
 2. Drive with **W A S D** or the arrow keys. On a phone, use the stick. The **space bar** or the red button is **STOP**: COCO stands
    still until you hold that button, or **R**, for a moment.
