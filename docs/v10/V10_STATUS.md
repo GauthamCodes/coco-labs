@@ -31,3 +31,25 @@ local server (`tools/v10/serve.mjs`: HTTP/2, gzip and ten minutes of caching, as
 
 | | Before | Now | Target |
 |---|---|---|---|
+| Home, the first scene is complete | 0.56 s | 0.50 s | 1.2 s |
+| Press on Home after 10 s of reading, until COCO moves | 8.3 s | 0.23 s | 1.5 s |
+| Direct link, first visit: the world is on the screen | 8.7 s | 2.3 s | 2.5 s |
+| Direct link, first visit: COCO moves | 8.9 s | **7.7 s** | 6 s |
+| Second visit, pressed at once, until COCO moves | 7.8 s | **3.0 s** | 2.5 s |
+| While driving (`tools/v10/frames.mjs`) | 60 pictures a second | 60, the longest step 17 ms | 60, no pause over 50 ms |
+
+The last row: this laptop's Intel chip at 1440 x 900, and a window like a phone's with the processor slowed to a quarter; its graphics chip is still the laptop's, so it is no phone.
+
+Two targets are not reached yet. On this line the model's 4.7 MB alone take 3.8 s, after 1.2 s for the world's own files; then Python needs about two seconds to begin and to build the model. For
+step 4: a memory snapshot for second visits (tried in Node: it works, but adds about 4 MB, so it cannot help a first visit on a slow line), a smaller Python file, a smaller light file.
+
+## Not done yet
+
+Everything after the first stop: the other pages, the other worlds' light (they are drawn in an even one), the choices outside the driving screen, the README, the staging job, and the tests of
+the old look: 13 of 1,159 unit tests hold V9's colours, sizes and words and fail on this branch; 1,146 pass. Not verified: a real phone.
+
+## To look at it
+
+    node lab_web/tools/v10/serve.mjs ~/coco_labs_ws/look_target/first_stop --lan --port 4443
+
+It prints the address for a phone on the same Wi-Fi. The phone warns once, because the certificate is home-made: "Advanced", then "Proceed". Pictures beside the target: `docs/v10/first_stop/`.

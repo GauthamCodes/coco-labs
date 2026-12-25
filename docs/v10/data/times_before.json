@@ -1,0 +1,130 @@
+{
+ "schema": "coco_lab.v10_times",
+ "site": "https://127.0.0.1:4443/coco-labs/",
+ "when": "2026-12-25T17:50:58.137Z",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), pressed after 10 s of reading",
+ "mains": true,
+ "profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "times": 5,
+ "summary": {
+  "home": {
+   "text": 496,
+   "scene": 559.2,
+   "largest": 580
+  },
+  "press": {
+   "drive": 8292.4,
+   "mb": 6.35
+  },
+  "link": {
+   "world": 8731.3,
+   "drive": 8888.3,
+   "mb": 5.92
+  },
+  "again": {
+   "drive": 7755.6
+  }
+ },
+ "runs": {
+  "home": [
+   {
+    "text": 492,
+    "scene": 559.2000000178814,
+    "largest": 584,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 496,
+    "scene": 576.9000000059605,
+    "largest": 588,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 496,
+    "scene": 571.4000000059605,
+    "largest": 580,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 504,
+    "scene": 550.7000000178814,
+    "largest": 572,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 496,
+    "scene": 557.4000000059605,
+    "largest": 580,
+    "what": "IMG coco.webp"
+   }
+  ],
+  "press": [
+   {
+    "drive": 8415,
+    "mb": 6.348463
+   },
+   {
+    "drive": 8292.40000000596,
+    "mb": 6.348416
+   },
+   {
+    "drive": 8409.5,
+    "mb": 6.348417
+   },
+   {
+    "drive": 7808.800000011921,
+    "mb": 6.34848
+   },
+   {
+    "drive": 8284.5,
+    "mb": 6.348438
+   }
+  ],
+  "link": [
+   {
+    "world": 8764.90000000596,
+    "drive": 8940.5,
+    "mb": 5.919857
+   },
+   {
+    "world": 8813.59999999404,
+    "drive": 8901.09999999404,
+    "mb": 5.919901
+   },
+   {
+    "world": 8649.59999999404,
+    "drive": 8773.59999999404,
+    "mb": 5.919924
+   },
+   {
+    "world": 8628.5,
+    "drive": 8783.300000011921,
+    "mb": 5.919816
+   },
+   {
+    "world": 8731.300000011921,
+    "drive": 8888.300000011921,
+    "mb": 5.920013
+   }
+  ],
+  "again": [
+   {
+    "drive": 7755.600000023842
+   },
+   {
+    "drive": 8354.59999999404
+   },
+   {
+    "drive": 8187
+   },
+   {
+    "drive": 6674.5999999940395
+   },
+   {
+    "drive": 6862.100000023842
+   }
+  ]
+ },
+ "note": "build of v9/release (118a70de); the second visits were measured again once the browser trusted the local certificate and so kept its files"
+}

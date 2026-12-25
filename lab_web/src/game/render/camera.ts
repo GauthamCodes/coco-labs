@@ -105,7 +105,7 @@ export class GameCamera {
   readonly tactical = { x: 0, y: 0, h: 14, follow: true };
   /** G2.2 SIM: RViz's Orbit view about base_link (+ a pan, m), its yaw, pitch and distance */
   readonly rviz = { yaw: -2.2, pitch: 0.75, dist: 7, px: 0, py: 0 };
-  private blend: { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number; at: number; over: number } | null = null;
+  private blend: { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number; at: number; t: number; over: number } | null = null;
   /** V10: a device that cannot draw a movement smoothly gets a cut */
   cuts = false;
   /** V10: where the camera of the first scene stands, for this shape of screen */
@@ -132,7 +132,7 @@ export class GameCamera {
     // V9: in the day, free looking starts close, over COCO's shoulder
     if (this.day && mode === 'orbit') Object.assign(this.orbit, { yaw: this.rig.yaw + Math.PI - 0.6, pitch: 0.32, dist: 1.2 });
     if (mode === 'scene') this.blend = null;   // a picture was taken from there: the world stands in it at once
-    else if (!this.reducedMotion && !this.cuts) this.blend = { pos: this.camera.position.clone(), quat: this.camera.quaternion.clone(), fov: this.camera.fov, at: performance.now(), over: this.mode === 'scene' ? FLIGHT_S : BLEND_S };
+    else if (!this.reducedMotion && !this.cuts) this.blend = { pos: this.camera.position.clone(), quat: this.camera.quaternion.clone(), fov: this.camera.fov, at: performance.now(), t: 0, over: this.mode === 'scene' ? FLIGHT_S : BLEND_S };
     this.mode = mode;
     if (mode === 'tactical') this.tactical.follow = true;
   }
@@ -334,7 +334,8 @@ export class GameCamera {
       cam.lookAt(t.x, t.y, 0);
     }
     if (this.blend) {
-      const f = Math.min(1, (performance.now() - this.blend.at) / 1000 / this.blend.over), e = f * f * (3 - 2 * f);   // by the clock, however few pictures a device draws of it
+      this.blend.t += dt;   // (a long gap between two pictures counts as a tenth of a second only, so on a slow device the clock says how far it is)
+      const f = Math.min(1, Math.max(this.blend.t, (performance.now() - this.blend.at) / 1000) / this.blend.over), e = f * f * (3 - 2 * f);
       const endPos = cam.position.clone(), endQ = cam.quaternion.clone();
       cam.position.lerpVectors(this.blend.pos, endPos, e);
       cam.quaternion.slerpQuaternions(this.blend.quat, endQ, e);
