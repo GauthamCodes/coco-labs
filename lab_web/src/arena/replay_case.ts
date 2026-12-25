@@ -13,7 +13,8 @@
  * simulation time from the window's start to the last ground-truth sample;
  * the robot is drawn where the stack believed it was (AMCL) when it had a
  * belief, with ground truth beside it; LiDAR is the latest recorded scan at
- * each tick; a global path is shown from the tick it arrived.
+ * each tick, drawn from where the stack believed COCO was when it was taken
+ * (scanPose); a global path is shown from the tick it arrived.
  */
 
 import { fromBinary } from '@bufbuild/protobuf';
@@ -31,11 +32,16 @@ import type { WorldGrid } from '../schemas/gen/coco/world/v1/world_pb';
 import type { Manifest } from '../schemas/gen/coco/envelope/v1/manifest_pb';
 import type { ReadMessage } from '../schemas/mcap';
 import type { FamilyMessage, Tick, World } from './protocol';
-import type { ConvertedRun } from './replay';
+import type { ConvertedRun, Series } from './replay';
+import type { TickRecord } from './session';
 
 export const CASE_SPEC_FORMAT = 'coco_lab_ros.case_spec.v1+json';
 const DT = 0.1;
 type Pose = [number, number, number];
+/** Where the laser sits on COCO (lidar_joint in gazebo_models/urdf/coco_robo2.xacro): every recording was made with it there. */
+export const LASER: Pose = [-0.09, 0.10, 0];
+/** The person in Lab 5's runs is a cylinder of this radius (coco_lab_ros/coco_lab_ros/actors.py). */
+const PERSON = 0.15;
 
 export function isCaseFile(manifest: Manifest): boolean {
   return manifest.specFormat === CASE_SPEC_FORMAT;
@@ -90,11 +96,14 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
     if (xy.length) paths.push({ t: b.tWorld[0], xy });
   }
   paths.sort((a, b) => a.t - b.t);
+  // `lab_actors` publishes the person's place on the map. Adapter 1 took it for a place in Gazebo's world and moved it by world_to_map once more,
+  // and it was told 25 cm for a radius of 15. Its files are kept as they are and read rightly here: the laser then meets the person in every scan.
+  const moved: [number, number] = spec.adapter?.version === '1' ? spec.adapter.world_to_map ?? [0, 0] : [0, 0];
   const actorRows: { id: string; t: number; x: number; y: number; r: number }[] = [];
   for (const m of on('coco.truth.actors.v1')) {
     const b = fromBinary(ActorPoseBatchSchema, m.data);
-    b.tWorld.forEach((tw, i) => actorRows.push({ id: b.actorId[i], t: tw, x: b.x[i], y: b.y[i],
-      r: Number.isFinite(b.radius[i]) ? b.radius[i] : 0.25 }));
+    b.tWorld.forEach((tw, i) => actorRows.push({ id: b.actorId[i], t: tw, x: b.x[i] - moved[0], y: b.y[i] - moved[1],
+      r: spec.adapter?.version !== '1' && Number.isFinite(b.radius[i]) ? b.radius[i] : PERSON }));
   }
   actorRows.sort((a, b) => a.t - b.t);
 
@@ -125,7 +134,7 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
     if (newPath) tk.path = paths[ip].xy;
     ticks.push(tk);
   }
-  const ranges = scanRanges(scans, t0, ticks.length);
+  const poses = { truth: gt, belief }, ranges = placeScans(scans, t0, ticks, poses);
 
   const families = new Map<number, FamilyMessage[]>();
   const add = (tick: number, f: FamilyMessage) => (families.get(tick) ?? families.set(tick, []).get(tick)!).push(f);
@@ -199,7 +208,7 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
   return {
     world, occupancy: grid.occupancy, ticks, ranges, batches: new Map(), runId: manifest.runId,
     source: manifest.provenance?.source ?? '', evidence: 'STACK', title: spec.case?.title ?? manifest.runId, notes, pose3d,
-    results: null, bundle: '', families, headers, caseT0: t0,
+    results: null, bundle: '', families, headers, caseT0: t0, casePoses: poses,
     card: `Recorded on the full ROS 2 stack in Gazebo · ${src} · converted by ${spec.adapter?.name ?? 'the adapter'} ${spec.adapter?.version ?? ''} (${spec.adapter?.detail ?? ''} detail)`,
   };
 }
@@ -208,16 +217,16 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
 export const SCAN_CHANNEL = 'coco.sensor.scan.lidar.v1';
 
 /** The recorded scans in time order, and the LiDAR they describe (no samples: none recorded). */
-export function readScans(messages: ReadMessage[]): { lidar: World['lidar']; scans: { t: number; ranges: Float32Array }[] } {
-  const scans: { t: number; ranges: Float32Array }[] = [];
-  let lidar: World['lidar'] = { samples: 0, angle_min: 0, angle_max: 0, range_max: 0, mount: [0, 0, 0] };
+export function readScans(messages: ReadMessage[]): { lidar: World['lidar']; scans: Scans } {
+  const scans: Scans = [];
+  let lidar: World['lidar'] = { samples: 0, angle_min: 0, angle_max: 0, range_max: 0, mount: LASER };
   for (const m of messages) {
     const b = fromBinary(ScanBatchSchema, m.data);
     let off = 0;
     b.count.forEach((n, i) => {
       if (!lidar.samples) {
         lidar = { samples: n, angle_min: b.angleMin[i], angle_max: b.angleMin[i] + b.angleIncrement[i] * (n - 1),
-          range_max: b.rangeMax[i], mount: [0, 0, 0] };
+          range_max: b.rangeMax[i], mount: LASER };
       }
       scans.push({ t: b.tWorld[i], ranges: Float32Array.from(b.ranges.slice(off, off + n)) });
       off += n;
@@ -227,15 +236,47 @@ export function readScans(messages: ReadMessage[]): { lidar: World['lidar']; sca
   return { lidar, scans };
 }
 
-/** Each tick's scan: the latest recorded at or before it, set on the tick it first applies to (and tick 1). */
-export function scanRanges(scans: { t: number; ranges: Float32Array }[], t0: number, nTicks: number): Map<number, Float32Array> {
+type Scans = { t: number; ranges: Float32Array }[];
+const last = (t: number[], at: number) => { let i = -1; while (i + 1 < t.length && t[i + 1] <= at) i += 1; return i; };
+const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/**
+ * Where the stack believed COCO was when a scan was taken; without a belief, where it was. A recording keeps a scan every half second and the
+ * belief only when it was corrected (/amcl_pose), so the last belief before the scan is carried along by what COCO itself moved since, as the
+ * count of its wheels does in the stack. A step that no wheel can make is somebody carrying COCO off, which it does not notice.
+ */
+export function scanPose(at: number, { truth, belief }: { truth: Series; belief: Series }): Pose {
+  const between = (time: number): Pose => {
+    const i = Math.max(0, last(truth.t, time)), a = truth.p[i], b = truth.p[i + 1];
+    if (!b || !(time > truth.t[i]) || carriedOff(a, b)) return a;
+    const f = (time - truth.t[i]) / (truth.t[i + 1] - truth.t[i]);
+    return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]), a[2] + f * turn(b[2] - a[2])];
+  };
+  const k = last(belief.t, at);
+  if (k < 0) return between(at);
+  const steps = [between(belief.t[k]), ...truth.p.filter((_, i) => truth.t[i] > belief.t[k] && truth.t[i] < at), between(at)];
+  let [x, y, h] = belief.p[k];
+  steps.slice(1).forEach((to, i) => {
+    const from = steps[i], dx = to[0] - from[0], dy = to[1] - from[1], c = Math.cos(h - from[2]), n = Math.sin(h - from[2]);
+    if (carriedOff(from, to)) return;
+    x += c * dx - n * dy; y += n * dx + c * dy; h += turn(to[2] - from[2]);
+  });
+  return [x, y, h];
+}
+/** Between two samples, 0.1 s apart, COCO drives 3 cm and turns 0.1 rad at most (0.3 m/s, 1 rad/s). */
+const carriedOff = (a: Pose, b: Pose) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.2 || Math.abs(turn(b[2] - a[2])) > 0.6;
+
+/** Each tick's scan: the latest recorded at or before it, set on the tick it first applies to (and tick 1), and on every tick where it was measured from. */
+function placeScans(scans: Scans, t0: number, ticks: Tick[], poses: { truth: Series; belief: Series }): Map<number, Float32Array> {
   const ranges = new Map<number, Float32Array>();
-  let is = -1;
-  for (let k = 1; k <= nTicks; k += 1) {
-    const t = t0 + (k - 1) * DT;
+  let is = -1, from: Pose | undefined;
+  for (const tk of ticks) {
+    const t = t0 + (tk.tick - 1) * DT;
     let newScan = false;
     while (is + 1 < scans.length && scans[is + 1].t <= t) { is += 1; newScan = true; }
-    if (is >= 0 && (newScan || k === 1)) ranges.set(k, scans[is].ranges);
+    if (is < 0) continue;
+    if (newScan || !from) { ranges.set(tk.tick, scans[is].ranges); from = scanPose(scans[is].t, poses); }
+    tk.scan_pose = from;
   }
   return ranges;
 }
@@ -245,16 +286,18 @@ export function scanRanges(scans: { t: number; ranges: Float32Array }[], t0: num
  * the session already holds -- each tick shows the latest scan at or before it, exactly
  * what it would have shown had the scans been loaded first.
  */
-export function attachScans(rec: ConvertedRun, session: { history: { tick: number; ranges: Float32Array | null }[] },
+export function attachScans(rec: ConvertedRun, session: { history: Pick<TickRecord, 'tick' | 'ranges' | 'scan_pose'>[] },
   messages: ReadMessage[]): boolean {
   const { lidar, scans } = readScans(messages);
-  if (!lidar.samples || rec.caseT0 === undefined) return false;
+  if (!lidar.samples || rec.caseT0 === undefined || !rec.casePoses) return false;
   rec.world.lidar = lidar;
-  rec.ranges = scanRanges(scans, rec.caseT0, rec.ticks.length);
-  let last: Float32Array | null = null;
+  rec.ranges = placeScans(scans, rec.caseT0, rec.ticks, rec.casePoses);
+  const from = new Map(rec.ticks.map((t) => [t.tick, t.scan_pose]));
+  let shown: Float32Array | null = null;
   for (const h of session.history) {
-    last = rec.ranges.get(h.tick) ?? last;
-    h.ranges = last ?? new Float32Array(lidar.samples).fill(Infinity);
+    shown = rec.ranges.get(h.tick) ?? shown;
+    h.ranges = shown ?? new Float32Array(lidar.samples).fill(Infinity);
+    h.scan_pose = from.get(h.tick);
   }
   return true;
 }

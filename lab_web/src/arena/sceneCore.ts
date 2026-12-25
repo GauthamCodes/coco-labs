@@ -470,7 +470,7 @@ export function useArenaScene() {
           rr!.setWheels(t.wheels ?? [0, 0]);
           motor.current.update(t.wheels ?? [0, 0], fullWheel.current);
           if (t.grasp) rr!.setGrasp(t.grasp);
-          if (t.ranges) rr!.setScan(t.pose, t.ranges);
+          if (t.ranges) rr!.setScan(t.scan_pose ?? t.pose, t.ranges);
         }
       };
       rr.onAfterRender = () => {

@@ -140,6 +140,7 @@ export function parseRecording(bytes: Uint8Array): Promise<Recording> {
 export class AttractPlayer {
   private i = 0;
   private lastRanges: Float32Array | null = null;
+  private measuredFrom: Tick['scan_pose'];
 
   constructor(readonly rec: Recording, public session: ArenaSession) {}
 
@@ -150,8 +151,9 @@ export class AttractPlayer {
     if (this.i === 0) for (const h of this.rec.headers ?? []) this.session.onFamily(h);
     for (const b of this.rec.batches.get(t.tick - 1) ?? []) this.session.onPlanBatch(b.meta, b.cols);
     for (const f of this.rec.families?.get(t.tick) ?? []) this.session.onFamily(f);
-    this.lastRanges = this.rec.ranges.get(t.tick) ?? this.lastRanges;
-    this.session.onTick(t, this.lastRanges ?? new Float32Array(this.rec.world.lidar.samples).fill(Infinity));
+    const scan = this.rec.ranges.get(t.tick);   // not every tick has one: until the next, the last is shown where it was measured
+    if (scan) { this.lastRanges = scan; this.measuredFrom = t.scan_pose ?? t.pose; }
+    this.session.onTick(this.measuredFrom ? { ...t, scan_pose: this.measuredFrom } : t, this.lastRanges ?? new Float32Array(this.rec.world.lidar.samples).fill(Infinity));
     this.i += 1;
     return true;
   }
