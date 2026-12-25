@@ -7,7 +7,7 @@
  */
 import type { EditorLevel } from '../editor/level_link';
 import { FETCH_COLOUR_RULES } from './fetch_colour';
-import { giveUp, keep, take } from './kept';
+import { giveUp, isKept, keep, take } from './kept';
 import type { PlayPlanner } from './planners';
 import { GameRenderer } from './render/GameRenderer';
 import type { Scene } from './render/camera';
@@ -131,10 +131,20 @@ export class Stage {
     r.setScan(ranges, { min: w.lidar.angle_min, max: w.lidar.angle_max, samples: w.lidar.samples }, w.lidar.mount as [number, number, number], w.lidar.range_max, { tf: null, tickPose: t.pose, v: t.v, w: t.w, goal: null });
   }
 
+  /** Home made it, and nobody has taken it over yet. */
+  get waiting() { return isKept(this); }
+  wait() { keep(this); }
   /** Somebody drives it: whoever comes next needs one of their own. */
   driven = false;
-  /** This page is done with it: the next one may take it over, in the same moment or never. */
-  leave() { this.ev = {}; if (this.driven) { this.dispose(); return; } keep(this); giveUp(this); }
+  private owner = 0;
+  /**
+   * It belongs to the page that calls this, from now until the function it gets back is called: then the next page may take it over, in the same
+   * moment or never. When another page has taken it meanwhile, that function does nothing.
+   */
+  claim(): () => void {
+    const me = ++this.owner;
+    return () => { if (this.owner !== me) return; this.ev = {}; if (this.driven) this.dispose(); else { keep(this); giveUp(this); } };
+  }
   dispose() {
     if (this.gone) return;
     this.gone = true;

@@ -10,7 +10,7 @@ let kept: Stage | null = null;
 /** Keep it for whoever drives next. One that nobody takes before the next page is there is given up. */
 export function keep(stage: Stage) { if (kept !== stage) kept?.dispose(); kept = stage; }
 export function giveUp(stage: Stage) { setTimeout(() => { if (kept === stage) { kept = null; stage.dispose(); } }, 0); }
-export const isKept = () => kept !== null;
+export const isKept = (stage?: Stage) => (stage ? kept === stage : kept !== null);
 /** The one that is ready for this drive, if there is one; any other is given up. */
 export function take(name: string): Stage | null {
   const s = kept;

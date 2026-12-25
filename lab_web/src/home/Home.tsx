@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: Home. COCO fills the first screen. Below it, one scroll of real pieces: two recordings, two searches replayed,
+ * Home. V10: the first screen is the live warehouse. Below it, one scroll of real pieces: two recordings, two searches replayed,
  * the robot taken apart. Each leads to one of the places in the header.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -9,7 +9,7 @@ import { warmModel } from '../arena/worker_pool';
 import { reducedMotion } from '../prefs';
 import { SearchRace } from '../design/SearchRace';
 import { DEPOT, driveOff } from '../drive/start';
-import { Coco } from './Coco';
+import { FirstScene } from './FirstScene';
 import { TakeApart } from './TakeApart';
 import { savesData, useSeen } from './useSeen';
 import './home.css';
@@ -52,17 +52,7 @@ function Clip({ name, width, height, says, title, go, children }: { name: string
 
 export function Home() {
   return <main className="home" data-testid="title" data-ready="true">
-    <section className="home-top" aria-labelledby="home-title">
-      <Coco />
-      <div className="home-say">
-        <h1 id="home-title">COCO is a simulated warehouse robot you can drive in your browser.</h1>
-        <p>You can also learn how a robot finds its way, and test your own ideas on it.</p>
-        <p className="home-go">
-          <a className="cl-btn" href={DEPOT} data-testid="home-drive" onClick={driveOff(DEPOT)} onPointerEnter={warm}>Drive COCO</a>
-          <a className="cl-link" href={`${BASE}?view=ros2`} data-testid="home-ros2">Run real ROS 2</a>
-        </p>
-      </div>
-    </section>
+    <FirstScene />
 
     <section className="home-drive" aria-labelledby="home-drive-title">
       <h2 id="home-drive-title">Drive a model of COCO, or run its real software</h2>

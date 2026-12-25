@@ -51,6 +51,13 @@
   --quoted: #1B6E3C;  /* text in quotes, in code; names there are blue, notes quiet, everything else ink */
   --wrong: #F3D9D6; --wrong-ink: #7A1712; --live-wrong: #FF8F86;   /* something went wrong, in words */
 
+  /* V10: the dark warehouse, on Home's first scene and while driving; the other pages follow */
+  --bg: #05080C; --board: #10161D; --line: #263340; --text: #F1F5F8; --soft: #9FB0BF; --bright: #DFE7ED;
+  --go: #FF7A1A; --go-lift: #FF9340; --go-press: #E86608; --on-go: #170A02; --stop-red: #E0231C;
+  /* the one scale of colours for what COCO measures and computes (src/design/turbo.ts), from low to high */
+  --turbo: linear-gradient(90deg, #30123B, #4669E2 14%, #28BCEB 29%, #32F298 43%, #A7FC3C 55%, #FBB938 71%, #F0590C 86%, #A01101);
+  --t19: 19px; --t23: 23px; --hero: clamp(58px, 8.8vw, 156px); --pad: clamp(20px, 4.6vw, 88px);
+
   color-scheme: light;
   font: 400 var(--t16)/1.5 var(--sans);
   text-rendering: geometricPrecision;   /* letters stand where the font puts them, also on an ordinary screen: otherwise a word's gap is a pixel more or less */
@@ -112,6 +119,35 @@ a.cl-btn { color: var(--ink); text-decoration: none; }
 .cl-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 /* a link that starts something: plain words, underlined, with room for a thumb */
 .cl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t18); font-weight: 500; }
+
+/* -- V10: what lies on a picture that runs to the edge of the screen ------------------------------------------------- */
+.cl-scene, .cl-scene img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.cl-over { position: absolute; z-index: 30; inset: 0 0 auto; display: flex; align-items: center; gap: 54px; box-sizing: border-box; height: 84px; padding: 0 var(--pad); color: var(--text); font: 500 var(--t19)/1 var(--sans); }
+.cl-over::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -40px; background: linear-gradient(rgb(5 8 12 / .82), transparent); pointer-events: none; }
+.cl-over a { display: flex; align-items: center; min-height: 48px; text-decoration: none; }
+.cl-over a:hover { color: var(--go); }
+.cl-over .cl-name { font-size: 32px; }
+.cl-over-nav { display: flex; flex: 1; gap: 36px; }
+.cl-over-nav a:last-child { margin-left: auto; }
+.cl-over-btn { display: none; min-height: 48px; margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cl-over-menu { display: none; }
+.cl-over :focus-visible { outline-color: var(--text); }
+@media (max-width: 760px) {
+  .cl-over { height: 68px; }
+  .cl-over-nav { display: none; }
+  .cl-over-btn { display: block; }
+  .cl-over-menu[data-open] { position: absolute; inset: 100% 0 auto; display: grid; padding: 8px var(--pad) 20px; background: var(--bg); font-size: 28px; }
+  .cl-over-menu a { min-height: 58px; }
+}
+/* the main button */
+.cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: 2px; background: var(--go); color: var(--on-go); font: 600 22px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.cl-go:hover { background: var(--go-lift); }
+.cl-go:active { background: var(--go-press); }
+/* what the colours mean, in numbers: near is red, so the scale runs from far to near */
+.cl-scale { display: grid; grid-template-columns: auto auto; width: 290px; margin: 0; color: #CFDAE3; font: 400 var(--t16)/1.35 var(--sans); }
+.cl-scale > span:first-child { grid-column: 1 / -1; }
+.cl-scale i { grid-column: 1 / -1; height: 8px; margin: 8px 0 6px; background: var(--turbo); }
+.cl-scale > span:last-child { text-align: right; }
 
 /* -- the header: the same place, height and width on every page ---------------------------------------------------- */
 .cl-head { position: relative; z-index: 30; display: flex; align-items: center; gap: 32px; box-sizing: border-box; height: var(--head); padding: 0 var(--edge); border-bottom: 1px solid var(--rule); background: var(--page); }

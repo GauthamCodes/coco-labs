@@ -6,8 +6,9 @@ import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { warmModel } from './arena/worker_pool';
+import { isKept } from './game/kept';
 import { evidenceOf, screenOf, type Screen } from './design/screens';
-import { css, LIVE, PAPER } from './design/brush';
+import { css, NIGHT, PAPER } from './design/brush';
 import { SkipLink } from './design/SkipLink';
 import { applyMotion } from './design/motion';
 import { SiteHeader } from './design/SiteHeader';
@@ -30,10 +31,10 @@ const BASE = import.meta.env.BASE_URL;
 // the header is drawn here, outside the page, so it cannot move between pages (src/design/)
 const PLACE = { home: null, worlds: 'drive', drive: 'drive', learn: 'learn', research: 'research', build: 'build', ros2: 'ros2', site: null } as const;
 const render = (node: ReactNode, screen: Screen, footer = true) => {
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', screen === 'drive' ? LIVE : css(PAPER.free));   // the browser's own bar on a phone, dark over the world
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', screen === 'drive' || screen === 'home' ? NIGHT : css(PAPER.free));   // the browser's own bar on a phone, dark over the world
   root.render(<StrictMode>
     <SkipLink />
-    {screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
+    {screen !== 'drive' && <SiteHeader over={screen === 'home'} here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && <SiteFooter />}</StageBoundary></Fragment>
     <GlobalSettings />{screen !== 'drive' && <UpdateNotice />}
   </StrictMode>);
@@ -96,7 +97,7 @@ async function display(hops = 0) {
         if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; screen = 'site'; break; }
         footer = screen === 'worlds';
         // Start the interpreter while the drawing code loads.
-        const warmed = params.get('game') ? warmModel() : undefined;
+        const warmed = params.get('game') && !isKept() ? warmModel() : undefined;   // (Home may have a whole drive ready: game/stage.ts)
         const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
         node = <GameApp />;
         break;

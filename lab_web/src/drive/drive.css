@@ -24,91 +24,93 @@
 
 /* -- driving ---------------------------------------------------------------------------------------------------------
  * The world is the screen. STOP's place and size never change, and nothing is ever drawn over it. */
-.dr, .dr-stop-layer { --stop: clamp(64px, 22vh, 96px); --side: 16px; --between: 22px; --gap: 12px; }
-.dr { --stick: 1; --map: clamp(132px, 15vw, 204px); --plate: rgb(18 23 27 / .88);
-  position: fixed; inset: 0; overflow: hidden; background: var(--live); color: var(--live-ink); font: 500 var(--t16)/1.35 var(--sans);
+.dr, .dr-stop-layer { --stop: 106px; --goal: 88px; --side: 36px; --low: 40px; --between: 18px; --gap: 28px; color: var(--text); }
+.dr { --stick: 1.15; --map: 250px; --speed: 60px; --plate: rgb(5 8 12 / .75);
+  position: fixed; inset: 0; overflow: hidden; background: var(--bg); font: 400 var(--t18)/1.35 var(--sans);
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.dr > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.dr > canvas:focus-visible { outline-offset: -4px; }
+.dr-world, .dr-world canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.dr-world canvas:not([data-live]) { visibility: hidden; }
+.dr-world canvas:focus-visible { outline-offset: -4px; }
 .dr p { margin: 0; }
 .dr button { font-family: inherit; color: inherit; cursor: pointer; }
 .dr kbd, .dr-stop kbd { font: 400 var(--t14)/1 var(--mono); }
 .dr-hud { position: absolute; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; }
 .dr-hud > *, .dr-notes > * { pointer-events: auto; }
 /* seen on a pale floor and on a dark rack alike */
-.dr-hud :focus-visible, .dr-stop:focus-visible { outline: 3px solid var(--live-ink); outline-offset: 2px; box-shadow: 0 0 0 8px var(--live); }
+.dr-hud :focus-visible, .dr-stop:focus-visible { outline: 3px solid var(--live-ink); outline-offset: 2px; box-shadow: 0 0 0 8px var(--bg); }
 /* only what the keyboard has reached: the keys that steer are no reason to ring what a mouse has pressed */
-:root[data-pointer] :is(.dr > canvas, .dr-hud *, .dr-stop):focus-visible { outline: none; box-shadow: none; }
+:root[data-pointer] :is(.dr-world canvas, .dr-hud *, .dr-stop):focus-visible { outline: none; box-shadow: none; }
 
-/* top left, COCO's instruments: the whole world, the speed, and what it senses */
-.dr-gauge { position: absolute; top: var(--gap); left: var(--gap); width: var(--map); background: var(--plate); }
-.dr-map { display: block; width: 100%; padding: 0; border: 0; background: none; }
+/* top left, COCO's instruments: the whole world, and the speed */
+.dr-gauge { position: absolute; top: var(--gap); left: var(--gap); }
+.dr-map { display: block; width: var(--map); padding: 0; border: 0; background: var(--plate); }
 .dr-map canvas { display: block; width: 100%; }
-.dr-speed { padding: 5px 8px 6px; font: 400 var(--t14)/1.3 var(--mono); font-variant-numeric: tabular-nums; }
-.dr-sensors { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-top: 1px solid var(--live-rule); background: none; font: 500 var(--t16)/1 var(--sans); }
-.dr-sensors:hover { background: var(--live); }
-.dr-sensors kbd { margin-left: auto; }
-/* a ring, and when they are on, a dot like those in the world (senses.ts, KNOWN) */
-.dr-sensors i { box-sizing: border-box; width: 14px; height: 14px; border: 2px solid var(--live-ink); border-radius: 50%; }
-.dr-sensors[aria-pressed='true'] i { background: var(--blue); }
-.dr-sim { display: block; color: var(--live-quiet); font-family: var(--sans); }
-.dr-perf { display: block; color: var(--live-quiet); }
+.dr-speed { margin-top: 14px !important; font-size: var(--t18); line-height: 1.3; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
+.dr-speed b { display: block; font: 600 var(--speed)/.9 var(--sign); font-variant-numeric: tabular-nums; }
+.dr-sim { display: block; color: var(--soft); }
+.dr-perf { display: block; color: var(--soft); }
+
+/* bottom centre, until the model is there: how much of it is */
+.dr-get { position: absolute; bottom: max(3vh, 14px); left: 50%; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; box-sizing: border-box; width: min(340px, 44vw); padding: 14px 18px 16px; transform: translateX(-50%); background: var(--plate); }
+.dr-get > div { grid-column: 1 / -1; height: 4px; background: var(--line); overflow: hidden; }
+.dr-get > p { grid-area: 1 / 1; }
+.dr-get > span { grid-area: 1 / 2; font-variant-numeric: tabular-nums; }
+.dr-get i { display: block; height: 100%; background: var(--go); transform-origin: left; transition: transform .25s linear; }
+.dr-get button { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; }
+/* what the laser's colours mean */
+.dr-scale { position: absolute; top: calc(var(--gap) + 74px); right: var(--gap); width: 210px !important; text-shadow: 0 0 10px var(--bg), 0 0 3px var(--bg); }
 
 /* top right: what you are looking at, and pause */
-.dr-corner { position: absolute; top: var(--gap); right: var(--gap); display: flex; align-items: center; background: var(--plate); }
-.dr-corner .cl-label > button { min-height: 44px; padding: 0 12px 0 14px; }
-.dr-corner .cl-label > button span { text-decoration-color: var(--live-edge); }
-.dr-corner .cl-says button { min-height: 44px; margin: 6px 0 -8px; padding: 0; border: 0; background: none; font: 500 var(--t16)/1 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.dr-pause { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 48px; height: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--live-rule); background: none; }
-.dr-pause i { width: 14px; height: 18px; border: solid currentColor; border-width: 0 5px; }
-.dr-pause:hover, .dr-corner .cl-label > button:hover, .dr-map:hover { background: var(--live); }
+.dr-corner { position: absolute; top: var(--gap); right: var(--gap); display: flex; align-items: center; gap: 26px; }
+.dr-corner .cl-label > button { min-height: 56px; font-size: var(--t18); text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+.dr-corner .cl-says button { min-height: 44px; margin: 6px 0 -8px; padding: 0; border: 0; background: none; font: 500 var(--t16)/1 var(--sans); text-decoration: underline; }
+.dr-pause { position: relative; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; background: var(--plate); }
+.dr-pause i { box-sizing: border-box; width: 18px; height: 20px; border: solid currentColor; border-width: 0 6px; }
+.dr-pause kbd { position: absolute; top: calc(100% + 7px); left: 0; width: 100%; text-align: center; text-shadow: 0 0 8px var(--bg); }
+.dr-pause:hover { background: var(--bg); }
 /* a page is open: what is left of the HUD beside it cannot be used, and looks it (STOP can) */
 .dr-hud[data-covered] :is(.dr-act, .dr-pause, .dr-joy) { opacity: .45; }
 .dr-hud[data-covered] .dr-notes { visibility: hidden; }
 
 /* bottom left: the stick */
 .dr-joyzone { position: absolute; bottom: 0; left: 0; top: 25%; width: 50%; touch-action: none; }
-.dr-joy { position: absolute; box-sizing: border-box; width: calc(130px * var(--stick)); height: calc(130px * var(--stick)); margin: calc(-65px * var(--stick)) 0 0 calc(-65px * var(--stick)); border: 2px solid var(--live-ink); border-radius: 50%; background: rgb(18 23 27 / .5); pointer-events: none; }
-.dr-joy.is-ghost { bottom: 20px; left: 20px; margin: 0; }
+.dr-joy { position: absolute; box-sizing: border-box; width: calc(130px * var(--stick)); height: calc(130px * var(--stick)); margin: calc(-65px * var(--stick)) 0 0 calc(-65px * var(--stick)); border: 2px solid rgb(255 255 255 / .8); border-radius: 50%; background: rgb(5 8 12 / .4); }
+.dr-joy.is-ghost { bottom: var(--low); left: var(--low); margin: 0; }
 /* the keys that do the same, where they push it */
-.dr-joy kbd { position: absolute; top: 14%; left: 50%; transform: translate(-50%, -50%); }
+.dr-joy kbd { position: absolute; top: 14%; left: 50%; font-size: var(--t18); transform: translate(-50%, -50%); }
 .dr-joy kbd:nth-of-type(2) { top: 50%; left: 14%; }
 .dr-joy kbd:nth-of-type(3) { top: 86%; }
 .dr-joy kbd:nth-of-type(4) { top: 50%; left: 86%; }
-.dr-joy i { position: absolute; inset: 29%; border-radius: 50%; background: var(--live-ink); }
-.dr-joy-hint { position: absolute; bottom: calc(100% + 8px); left: 0; padding: 5px 10px; background: var(--plate); font-size: var(--t14); line-height: 1.3; white-space: nowrap; }
+.dr-joy i { position: absolute; inset: 30%; border-radius: 50%; background: #fff; }
+.dr-joy-hint { position: absolute; bottom: calc(100% + 10px); left: 0; font-size: var(--t18); line-height: 1.3; white-space: nowrap; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 .dr[data-stopped] .dr-joy { opacity: .45; }
 
 /* bottom right: what COCO can do now, and always above it, STOP */
-.dr-act { position: absolute; right: var(--side); bottom: var(--side); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--stop); height: var(--stop); padding: 4px; overflow: hidden; border: 0; border-radius: var(--corner); background: var(--plate); text-align: center; touch-action: manipulation; }
+.dr-act { position: absolute; right: var(--side); bottom: var(--low); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: var(--stop); height: var(--goal); padding: 4px; border: 0; background: var(--go); color: var(--on-go); text-align: center; }
 .dr-act > span { font: 600 var(--t18)/1.05 var(--sans); }
-.dr-act small { font: 500 var(--t14)/1.15 var(--sans); color: var(--live-quiet); }
-.dr-act:hover { background: var(--live); }
-.dr-act[aria-disabled='true'] { color: var(--live-quiet); cursor: default; }
-.dr-act[data-now] { background: var(--orange); color: var(--ink); }
-.dr-act[data-now] small { color: var(--ink); }
-.dr-act[data-now]:hover { background: var(--orange-lift); }
-.dr-act[data-now]:active { background: var(--orange-press); }
-.dr-act > i { position: absolute; bottom: 0; left: 0; width: 100%; height: 6px; background: var(--live-ink); transform-origin: left; }
+.dr-act small { font: 500 var(--t16)/1.1 var(--sans); }
+.dr-act:hover { background: var(--go-lift); }
+.dr-act:active { background: var(--go-press); }
+.dr-act[aria-disabled='true'] { background: var(--plate); color: var(--soft); cursor: default; }
+.dr-act > i { position: absolute; bottom: 0; left: 0; width: 100%; height: 6px; background: var(--text); transform-origin: left; }
 
 .dr-stop-layer { position: fixed; z-index: 60; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; }
-.dr-stop { position: absolute; right: var(--side); bottom: calc(var(--side) + var(--stop) + var(--between)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--stop); height: var(--stop); padding: 0; border: 0; background: none; color: var(--live-ink); cursor: pointer; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.dr-stop::before, .dr-stop::after, .dr-stop i { content: ''; position: absolute; inset: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); background: var(--live-ink); }
-.dr-stop::after { inset: 3px; background: var(--danger); }
+.dr-stop { position: absolute; right: var(--side); bottom: calc(var(--low) + var(--goal) + var(--between)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: var(--stop); height: var(--stop); padding: 0; border: 0; background: none; color: #fff; pointer-events: auto; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dr-stop::before, .dr-stop::after, .dr-stop i { content: ''; position: absolute; inset: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); background: var(--stop-red); }
 .dr-stop > :is(span:not(.cl-sr), kbd, small) { position: relative; z-index: 2; }
-.dr-stop span { font: 600 var(--t28)/1 var(--sign); letter-spacing: .02em; }
-.dr-stop small { font: 500 var(--t14)/1 var(--sans); }
-.dr-stop i { z-index: 1; inset: 3px; background: var(--danger); transform: scaleY(0); transform-origin: bottom; }
+.dr-stop span { font: 600 32px/1 var(--sign); letter-spacing: .01em; }
+.dr-stop small { font: 500 var(--t16)/1 var(--sans); }
+.dr-stop:hover::after { background: #F0332B; }
+.dr-stop i { z-index: 1; transform: scaleY(0); transform-origin: bottom; }
 /* stopped: white, and it fills red while it is held */
-.dr-stop[data-latched] { color: var(--danger); }
-.dr-stop[data-latched]::before { background: var(--danger); }
-.dr-stop[data-latched]::after { inset: 5px; background: var(--live-ink); }
-.dr-stop[data-latched] i { inset: 5px; }
+.dr-stop[data-latched] { color: #B5130E; }
+.dr-stop[data-latched]::after { inset: 4px; background: #fff; }
+.dr-stop[data-latched] i { inset: 4px; }
 .dr-stop[data-holding] i { transform: scaleY(1); transition: transform var(--hold) linear; }
-.dr-stop[data-holding] span { color: var(--ink); }
+.dr-stop[data-holding] span { color: var(--on-go); }
 
 /* top centre: one line that is there only while it matters */
-.dr-notes { position: absolute; top: var(--gap); right: calc(var(--gap) * 2 + 216px); left: calc(var(--gap) * 2 + var(--map)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.dr-notes { position: absolute; top: var(--gap); right: calc(var(--gap) + 250px); left: calc(var(--gap) + 250px); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 .dr-note { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 16px; max-width: 560px; min-height: 44px; padding: 9px 14px; background: var(--plate); }
 .dr-note b { font-weight: 600; }
 .dr-note button { flex: none; min-height: 36px; margin: -5px 0; padding: 0 2px; border: 0; background: none; font: 500 var(--t16)/1 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

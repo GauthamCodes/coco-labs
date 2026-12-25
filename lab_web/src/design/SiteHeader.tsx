@@ -18,7 +18,7 @@ const ITEMS: { id: Exclude<Place, null | 'ros2'>; name: string; href: string }[]
 ];
 
 /** `note`: one more sentence in the label's explanation, for this page only. */
-export function SiteHeader({ here, evidence, note }: { here: Place; evidence: Evidence | readonly Evidence[] | null; note?: string }) {
+export function SiteHeader({ here, evidence, note, over = false }: { here: Place; evidence: Evidence | readonly Evidence[] | null; note?: string; /** V10: it lies on the picture that opens the page */ over?: boolean }) {
   const [open, setOpen] = useState(false), shown = useLive() ?? evidence;
   const button = useRef<HTMLButtonElement>(null), root = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -31,6 +31,15 @@ export function SiteHeader({ here, evidence, note }: { here: Place; evidence: Ev
   }, [open]);
   const links = ITEMS.map((i) => <a key={i.id} href={BASE + i.href} aria-current={i.id === here ? 'page' : undefined} onClick={() => setOpen(false)}>{i.name}</a>);
   const ros2 = <a className="cl-btn cl-btn--line" href={`${BASE}?view=ros2`} aria-current={here === 'ros2' ? 'page' : undefined} onClick={() => setOpen(false)}>Run real ROS 2</a>;
+  if (over) {
+    const real = <a href={`${BASE}?view=ros2`} data-testid="home-ros2" onClick={() => setOpen(false)}>Real ROS 2</a>;
+    return <header className="cl-over" ref={root} data-testid="site-header">
+      <a className="cl-name" href={BASE}>COCO Lab</a>
+      <nav className="cl-over-nav" aria-label="Main">{links}{real}</nav>
+      <button ref={button} type="button" className="cl-over-btn" aria-expanded={open} aria-controls="cl-menu" data-testid="menu" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
+      <nav className="cl-over-menu" id="cl-menu" aria-label="Menu" data-open={open || undefined}>{links}{real}</nav>
+    </header>;
+  }
   return <header className="cl-head" ref={root} data-testid="site-header">
     <a className="cl-name" href={BASE}>COCO Lab</a>
     <nav className="cl-nav" aria-label="Main">{links}</nav>

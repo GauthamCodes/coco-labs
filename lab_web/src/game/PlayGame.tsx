@@ -259,7 +259,7 @@ export function PlayGame(p: PlayProps) {
   const pictured = p.world === 'depot' && p.game === 'free' && !p.custom && !p.activity;
   useLayoutEffect(() => {
     const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, aisle: pictured });
-    const { renderer, canvas: c } = stage;
+    const { renderer, canvas: c } = stage, done = stage.claim();
     stageNow.current = stage; canvas.current = c; r.current = renderer;
     c.dataset.testid = 'arena-canvas';
     holder.current!.append(c);
@@ -345,7 +345,7 @@ export function PlayGame(p: PlayProps) {
       // when the next view is Play again). Seen on the real phone: the lock outlived the game.
       void leavePhonePlay();
       window.removeEventListener('resize', resize);
-      stage.leave();
+      done();
       sound.current.dispose();
     };
   }, [p.restartKey]); // eslint-disable-line react-hooks/exhaustive-deps
