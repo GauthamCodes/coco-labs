@@ -5,7 +5,7 @@
  "adapter": "1",
  "detail": "summary",
  "built_at_commit": "f5170c97296a822bef65e14f704f29fbe93d7aec",
- "total_bytes": 40019390,
+ "total_bytes": 40020357,
  "budget": {
   "per_file": 20000000,
   "total": 150000000
@@ -1361,14 +1361,14 @@
     "scenario": "crossing",
     "controller": "DWB",
     "run": "crossing_DWB_1",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_dwb_1",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · DWB DWB_1"
    },
-   "bytes": 178361,
-   "sha256": "edd3d250ad25525044a28654a63840959b46876b2403a47c765e8cb9bd7bd777",
-   "run_id": "39d5fd6410b2f42010a41f7c58c3f579c5cd4c9b0db88c1dcc1b16b59325a33c",
+   "bytes": 178477,
+   "sha256": "9390629e3baee262e15e9877fea2338bcaedcb415abecc5a15c001924a4672e3",
+   "run_id": "e63ecc0882fc76a99119910080f2b22748e62d84e1e5f52dbb9ad90cd6789158",
    "messages": 1415,
    "bags": [
     "lab5/matrix/crossing_DWB_1/bag"
@@ -1383,7 +1383,9 @@
     75.94200000000001,
     112.206
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_dwb_2",
@@ -1394,14 +1396,14 @@
     "scenario": "crossing",
     "controller": "DWB",
     "run": "crossing_DWB_2",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_dwb_2",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · DWB DWB_2"
    },
-   "bytes": 176341,
-   "sha256": "edbbdbe60c394123c83ab613a148c1fb62cc4228eb35c9b7ec5a9ab1d85be4ab",
-   "run_id": "f98288825274588299f6bfa195db8579aa89be1cd789ad158504e0440b2f93dc",
+   "bytes": 176417,
+   "sha256": "1342b560b6b17ee0390d2027f2f6327fccd432592864e8d9b1f93cbbb1f338cb",
+   "run_id": "cf639fa4de51b0354ff2be8ad7edd75508b84fb4fcd116e31b2199afe9a18208",
    "messages": 1390,
    "bags": [
     "lab5/matrix/crossing_DWB_2/bag"
@@ -1416,7 +1418,9 @@
     80.53800000000001,
     116.652
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_dwb_3",
@@ -1427,14 +1431,14 @@
     "scenario": "crossing",
     "controller": "DWB",
     "run": "crossing_DWB_3",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_dwb_3",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · DWB DWB_3"
    },
-   "bytes": 178394,
-   "sha256": "1e9db97ef26368fe13b5cb3edae3e97adbda40e2ed679b8b2a3f56a5a69e85c3",
-   "run_id": "cefd83eeedcefb3b886e1ccd201ee55011e40d6f4ef9aea0a06e1aeff24eb2ae",
+   "bytes": 178470,
+   "sha256": "a2f357504629067b0e980749842fea79b582e4d87332098641f3b93a0564065e",
+   "run_id": "07cbaed31aa6e755141eb7b373681996ca53de7c3cf4ee00ce86d626146927b1",
    "messages": 1397,
    "bags": [
     "lab5/matrix/crossing_DWB_3/bag"
@@ -1449,7 +1453,9 @@
     70.06400000000001,
     106.55000000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_dwb_4",
@@ -1460,14 +1466,14 @@
     "scenario": "crossing",
     "controller": "DWB",
     "run": "crossing_DWB_4",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_dwb_4",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · DWB DWB_4"
    },
-   "bytes": 176719,
-   "sha256": "78345685a004ce22dd5b627892ef1cc091be70e62a1b4546ac03e9c250b4af97",
-   "run_id": "b58608079ac24b12303eacdbf803dfcb7d16e3608e0fe1c5fdfb4e5204fc7c68",
+   "bytes": 176753,
+   "sha256": "f7edb5f5003d2d5fc4abde2182c3765c4f469c063cab2a6638e4f6448615e5f5",
+   "run_id": "3a9af82b4590998adb74c5c138adce00cabeb890c42ab1936cc2a836f341d779",
    "messages": 1410,
    "bags": [
     "lab5/matrix/crossing_DWB_4/bag"
@@ -1482,7 +1488,9 @@
     74.546,
     110.866
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_dwb_5",
@@ -1493,14 +1501,14 @@
     "scenario": "crossing",
     "controller": "DWB",
     "run": "crossing_DWB_5",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_dwb_5",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · DWB DWB_5"
    },
-   "bytes": 174103,
-   "sha256": "f76668e51219f2297b5f08d7b57b3875b8f153d140337160d2cff956fe1db329",
-   "run_id": "525f9b0fcdfe57ed8f4fd40288042f5a5f2510dec625349209cf8e38112a05b8",
+   "bytes": 174211,
+   "sha256": "3d1ed59442cd7a6cf58785fd4ea445a98147455eb16edb7535468056f2f2c01b",
+   "run_id": "38cb37c9f5d5affe2567350431eefd09677d2a5af411ec1f0e23183e2a92c9b4",
    "messages": 1318,
    "bags": [
     "lab5/matrix/crossing_DWB_5/bag"
@@ -1515,7 +1523,9 @@
     73.072,
     109.59400000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_mppi_1",
@@ -1526,14 +1536,14 @@
     "scenario": "crossing",
     "controller": "MPPI",
     "run": "crossing_MPPI_1",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_mppi_1",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · MPPI MPPI_1"
    },
-   "bytes": 209227,
-   "sha256": "eb46ff7a4c63e72a95cb07c27348ffebd8e85472e724e6bcb988429fe715c752",
-   "run_id": "3e4f342956e5886f6f50470bb3a4e0af2cbbbad8326a5f2b795e1e2072a29c94",
+   "bytes": 209268,
+   "sha256": "e534658be70b5c72f30343f1de2b249e4b31cfa8dfb297eb3028b9ec22bf407d",
+   "run_id": "268a75a2980169b68404643c2cd17c7ea6dc230638f7bea07bee199698770c6b",
    "messages": 1539,
    "bags": [
     "lab5/matrix/crossing_MPPI_1/bag"
@@ -1548,7 +1558,9 @@
     76.262,
     115.74400000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_mppi_2",
@@ -1559,14 +1571,14 @@
     "scenario": "crossing",
     "controller": "MPPI",
     "run": "crossing_MPPI_2",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_mppi_2",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · MPPI MPPI_2"
    },
-   "bytes": 211350,
-   "sha256": "b01f0cb639a75363ab0ef914a7a3c0f36f1836fb7d58c934782ce066ff05e3d7",
-   "run_id": "b452dc346b7b64be6826543f6c1da3315359de25b0419184e4fbf68cf4464f5a",
+   "bytes": 211397,
+   "sha256": "7d127b1534e4454aec665d3a17aea7d02aef4b003c874f1e76cb00c8a1d36026",
+   "run_id": "874a6acbddb07dc44fbeee3f8fd7f82e8cbcb49ed4cbb571e6b6ee1a7ac4091a",
    "messages": 1521,
    "bags": [
     "lab5/matrix/crossing_MPPI_2/bag"
@@ -1581,7 +1593,9 @@
     80.602,
     120.33000000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_mppi_3",
@@ -1592,14 +1606,14 @@
     "scenario": "crossing",
     "controller": "MPPI",
     "run": "crossing_MPPI_3",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_mppi_3",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · MPPI MPPI_3"
    },
-   "bytes": 207045,
-   "sha256": "848beedd1c11dbf1723ddd45eb5d1c63725cddd817e456ff4341e59fb0648ba3",
-   "run_id": "96283c35e39822cecdf8102cfecd7fe44af9e22f9461f0c770c5ed9d95d69b20",
+   "bytes": 207008,
+   "sha256": "024ec3bbb05b76b3316e98bbafdac739c79c1a3c18cdde50b14967cff6749e9b",
+   "run_id": "aea08633116c731a6695f187ec6e1da5d2c9e3d2aa147a600c1f410d5cbfbd76",
    "messages": 1520,
    "bags": [
     "lab5/matrix/crossing_MPPI_3/bag"
@@ -1614,7 +1628,9 @@
     80.14800000000001,
     119.558
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_mppi_4",
@@ -1625,14 +1641,14 @@
     "scenario": "crossing",
     "controller": "MPPI",
     "run": "crossing_MPPI_4",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_mppi_4",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · MPPI MPPI_4"
    },
-   "bytes": 211925,
-   "sha256": "2c962a41ce72f3b38837fe90b8d421565484450e7d006fe7f970c9061af76609",
-   "run_id": "aa819c823422f04d67b1b57fe21fdfadb73612a8e4077bd4a3bded7d0f05ef84",
+   "bytes": 211950,
+   "sha256": "5a113cb5bd4e45a9c725b93731a09b64944d07486d7ef564a60aaca35cccdf82",
+   "run_id": "e59c7a3c190a3b54c8e8545c227bc5b74b948a3dd612810711e4e27b5a71c3f6",
    "messages": 1600,
    "bags": [
     "lab5/matrix/crossing_MPPI_4/bag"
@@ -1647,7 +1663,9 @@
     67.736,
     107.20800000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_mppi_5",
@@ -1658,14 +1676,14 @@
     "scenario": "crossing",
     "controller": "MPPI",
     "run": "crossing_MPPI_5",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_mppi_5",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · MPPI MPPI_5"
    },
-   "bytes": 206837,
-   "sha256": "fc798a38b6351ac96ea653f96b14468df4a5c66ab97fc6372e7df5df2619bb35",
-   "run_id": "08e05637d431674d4afc3863bb57e79b7c5087e3d69bbec8ec2b5b1fea46a496",
+   "bytes": 206866,
+   "sha256": "bd41a3fd80f4ee8efeae8c8d3b9bb02b7be065099dc4bf9b670484d91338075e",
+   "run_id": "db8384d23ef5e2caf83520a403c539b9356f6f7540d13530c038ed787960cbae",
    "messages": 1490,
    "bags": [
     "lab5/matrix/crossing_MPPI_5/bag"
@@ -1680,7 +1698,9 @@
     76.494,
     116.388
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_rpp_1",
@@ -1691,14 +1711,14 @@
     "scenario": "crossing",
     "controller": "RPP",
     "run": "crossing_RPP_1",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_rpp_1",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · RPP RPP_1"
    },
-   "bytes": 186959,
-   "sha256": "081cf435e1019be88dd6f533d21dcc8154ad2677a8c20b244451e3b4696f162b",
-   "run_id": "ed484c5484f38cbce97d655f958b3ec720244737111472c237440a62d37dc2cc",
+   "bytes": 186987,
+   "sha256": "dae28d2762f07c2c51ce17155d84b5758b9c97ac2e9879e333aede602c2e0973",
+   "run_id": "4b606bdee767d8df6bd3bf70e4ad666fbe19d6e0e97491aef63c81e0b1ce7d4b",
    "messages": 1446,
    "bags": [
     "lab5/matrix/crossing_RPP_1/bag"
@@ -1713,7 +1733,9 @@
     81.09,
     119.97800000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_rpp_2",
@@ -1724,14 +1746,14 @@
     "scenario": "crossing",
     "controller": "RPP",
     "run": "crossing_RPP_2",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_rpp_2",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · RPP RPP_2"
    },
-   "bytes": 187732,
-   "sha256": "e8583edf246b0b2a9b289b4562dfcb9587dc29a255c07c58b93737acb63af1b6",
-   "run_id": "334c2e4413150a7f8e9ea333f397f51dd6ee0018a218c771a0674bc4939d3235",
+   "bytes": 187740,
+   "sha256": "fcef05c1ce5a04b272c16055a5963ed9a3c5d8b948fe339b2015cdcd6b462a85",
+   "run_id": "2b551f393dd4eb4710d6cddaaf80572864df2f046b52a4926db22ee8c662b717",
    "messages": 1468,
    "bags": [
     "lab5/matrix/crossing_RPP_2/bag"
@@ -1746,7 +1768,9 @@
     74.19800000000001,
     112.85000000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_rpp_3",
@@ -1757,14 +1781,14 @@
     "scenario": "crossing",
     "controller": "RPP",
     "run": "crossing_RPP_3",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_rpp_3",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · RPP RPP_3"
    },
-   "bytes": 190577,
-   "sha256": "3426222410701fc6fd164693a239468030685150a6b971249056ef099a77324c",
-   "run_id": "c0291b3008ff6b6bb878735527a3d095d7d47da4717f1ba943cf4458e7fbfb7d",
+   "bytes": 190603,
+   "sha256": "c1f3d10a006b0ff4332220233bc5234e8057de3b5e5790555d5a38321ece5013",
+   "run_id": "684004f03ab85978fcebcb8d6c7b7adb18216028aa1d09abe881e88754996633",
    "messages": 1451,
    "bags": [
     "lab5/matrix/crossing_RPP_3/bag"
@@ -1779,7 +1803,9 @@
     79.70400000000001,
     118.536
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_rpp_4",
@@ -1790,14 +1816,14 @@
     "scenario": "crossing",
     "controller": "RPP",
     "run": "crossing_RPP_4",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_rpp_4",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · RPP RPP_4"
    },
-   "bytes": 193099,
-   "sha256": "ab54a254697efd8aba6f1ce17f523ab41228a71b5a3faa20fad51f6af67a2264",
-   "run_id": "119a4da1a6095cf85270f9a06ed562762440ad8e47d06813cfd362037daad1e0",
+   "bytes": 193120,
+   "sha256": "140f95588fc2c012f87237a5c739d839939e1f4a2aa9027b0e5a97ef1687b4fc",
+   "run_id": "445c9bfd43e967df959f54afa92ec9e78d64585da8554968448f7d4ed1b7804c",
    "messages": 1548,
    "bags": [
     "lab5/matrix/crossing_RPP_4/bag"
@@ -1812,7 +1838,9 @@
     67.962,
     106.47800000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_crossing_rpp_5",
@@ -1823,14 +1851,14 @@
     "scenario": "crossing",
     "controller": "RPP",
     "run": "crossing_RPP_5",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_crossing_rpp_5",
     "group": "lab5-move",
     "title": "Lab 5 · crossing · RPP RPP_5"
    },
-   "bytes": 184793,
-   "sha256": "2766af4ed0d7bfcebad311b38bb5da33e90a57c65d3fc4f962da0093d1a46d40",
-   "run_id": "22de20028b9030a3cf5432450c789bb36c3664dfb6275855f11b368292d9b3b1",
+   "bytes": 184829,
+   "sha256": "8cac047a075c368d69fe06b5a697cab66636014826fd18c9db17cbaa58af60ea",
+   "run_id": "732c8bdf0dd4bc89860bc57f69b20e647c12ba1681c81a63f47c448b4a00f178",
    "messages": 1413,
    "bags": [
     "lab5/matrix/crossing_RPP_5/bag"
@@ -1845,7 +1873,9 @@
     76,
     114.46400000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_mislocalised_dwb_1",
@@ -2144,14 +2174,14 @@
     "scenario": "oncoming",
     "controller": "DWB",
     "run": "oncoming_DWB_1",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_dwb_1",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · DWB DWB_1"
    },
-   "bytes": 182144,
-   "sha256": "a46f962e4ceeb2c67f2cc485f6a4c9c139e16616a1ae17f62f37990734bcdfcc",
-   "run_id": "92e24e3bd7fc8266c45376a5d30b9bb3ef9eb756f34424da318551596feb9d64",
+   "bytes": 182162,
+   "sha256": "09cdfc0997a320ac7eba4b8292ccea58f7a00d18ccce80c884d69fc17c76f865",
+   "run_id": "2790b697de30700e352f197d301e956c082b46487cd790a6aee988aa59c8e0e4",
    "messages": 1414,
    "bags": [
     "lab5/matrix/oncoming_DWB_1/bag"
@@ -2166,7 +2196,9 @@
     71.16000000000001,
     109.432
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_dwb_2",
@@ -2177,14 +2209,14 @@
     "scenario": "oncoming",
     "controller": "DWB",
     "run": "oncoming_DWB_2",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_dwb_2",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · DWB DWB_2"
    },
-   "bytes": 183260,
-   "sha256": "18b2f8073a2f0f52de14af32fa84b4032617aba4ff797eeb7de284d98d3e03fb",
-   "run_id": "2f158606f32e0e3ad67a62e81b3c6c5b83f4b0d363341fee64f8528b00431cb7",
+   "bytes": 183248,
+   "sha256": "885045072223f43addd9a018ee8bad772a7afc17efd1eefd52b6a5842657fabc",
+   "run_id": "9d97da257b5cc191b31901ebed1cd21c3b310751059fc69e6cba56b1ef3ccdd1",
    "messages": 1407,
    "bags": [
     "lab5/matrix/oncoming_DWB_2/bag"
@@ -2199,7 +2231,9 @@
     72.85000000000001,
     111.238
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_dwb_3",
@@ -2210,14 +2244,14 @@
     "scenario": "oncoming",
     "controller": "DWB",
     "run": "oncoming_DWB_3",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_dwb_3",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · DWB DWB_3"
    },
-   "bytes": 181799,
-   "sha256": "a5b3512758f2b3e696ff57de2d43d2d4c0a3f2a80b7fe6adbc981769ffad80d4",
-   "run_id": "ee7f604fbf80e4546accb8ca765bc1e37592f63d27134ab4e9ac40004a2f6779",
+   "bytes": 181860,
+   "sha256": "27a6a2efcd3b79e13dcb56498ca9142082ce5341a37ceea41ed92c5a7238b591",
+   "run_id": "00b561b0b66e47e0afead2f1a9d73ff6b0b87bfc4c340f2ab551a736c086e4c6",
    "messages": 1409,
    "bags": [
     "lab5/matrix/oncoming_DWB_3/bag"
@@ -2232,7 +2266,9 @@
     72.56400000000001,
     110.64800000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_dwb_4",
@@ -2243,14 +2279,14 @@
     "scenario": "oncoming",
     "controller": "DWB",
     "run": "oncoming_DWB_4",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_dwb_4",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · DWB DWB_4"
    },
-   "bytes": 182016,
-   "sha256": "c47cd964fe45743d865f2771f6ce6403cfa5c99265eb4361c91962f0b892de3e",
-   "run_id": "aa2f782c5982d50a07b4719f41b8b934deeb7a1bf6807776fb21c5308bcfaa7c",
+   "bytes": 182022,
+   "sha256": "eafda4d5a8e6f08d2d0a85acb2af777e8a54422cf4e5c64a487fb609ada48cc8",
+   "run_id": "631d3774eee4ab62552137b0eb8241629306cc6166e34378b8b9dcecb199ade3",
    "messages": 1412,
    "bags": [
     "lab5/matrix/oncoming_DWB_4/bag"
@@ -2265,7 +2301,9 @@
     72.828,
     111.132
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_dwb_5",
@@ -2276,14 +2314,14 @@
     "scenario": "oncoming",
     "controller": "DWB",
     "run": "oncoming_DWB_5",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_dwb_5",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · DWB DWB_5"
    },
-   "bytes": 181010,
-   "sha256": "2ac564b83bc1c078f80a02860098806fd36b09f9dff37b1ac5788c4371b3461f",
-   "run_id": "c9070d6e648968c389a7f7d4eff290822ce89540c94d9888bcfeb443e821760a",
+   "bytes": 181013,
+   "sha256": "69ed82d6aca33d65d616eb1f5d733feabbca58324693c2b50605b077a61a772b",
+   "run_id": "5f318ec8e3239058cd501236a1876e5b667b148478d3764024c3a658c5aafc31",
    "messages": 1421,
    "bags": [
     "lab5/matrix/oncoming_DWB_5/bag"
@@ -2298,7 +2336,9 @@
     72.292,
     110.85400000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_mppi_1",
@@ -2309,14 +2349,14 @@
     "scenario": "oncoming",
     "controller": "MPPI",
     "run": "oncoming_MPPI_1",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_mppi_1",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · MPPI MPPI_1"
    },
-   "bytes": 219729,
-   "sha256": "b4b72a7b5ac2b91bf50cc0566297b281ab4bf0bb766aef1067e34f1ba6ae40bf",
-   "run_id": "10ff21950ee1f196105d537758b552d0cb33aa0717edda257a0133b968cf3337",
+   "bytes": 219745,
+   "sha256": "9c449c272e35ce2ffe1b093a9865ff0be8e04c814b149b30ac337c85401f5eca",
+   "run_id": "4c0af2970b9f93897afde051d15e8db806dc5f1d1b07c068ed8c6b1f3bded760",
    "messages": 1560,
    "bags": [
     "lab5/matrix/oncoming_MPPI_1/bag"
@@ -2331,7 +2371,9 @@
     71.108,
     113.07400000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_mppi_2",
@@ -2342,14 +2384,14 @@
     "scenario": "oncoming",
     "controller": "MPPI",
     "run": "oncoming_MPPI_2",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_mppi_2",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · MPPI MPPI_2"
    },
-   "bytes": 219149,
-   "sha256": "1db55dc6785d44770fc7bd08b0e7b736dcc9bbd01833187ace03237145fbd051",
-   "run_id": "963389ebf8a740c65aaeeae12ee41ac8476278790599b6f069d987dd19f5900d",
+   "bytes": 219364,
+   "sha256": "2ebca24fc71843a0a2983446c82f9ec2b9047180a7284a04f4040e10c173ccd0",
+   "run_id": "85896907c331b924161a16da90420015c68b41d3f47a3d20cc528fa868dc5828",
    "messages": 1569,
    "bags": [
     "lab5/matrix/oncoming_MPPI_2/bag"
@@ -2364,7 +2406,9 @@
     72.558,
     114.94200000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_mppi_3",
@@ -2375,14 +2419,14 @@
     "scenario": "oncoming",
     "controller": "MPPI",
     "run": "oncoming_MPPI_3",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_mppi_3",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · MPPI MPPI_3"
    },
-   "bytes": 216285,
-   "sha256": "9e0f6c620d696adc25558d9623bf5b2b09039065627fc858f15e344f0bb48d68",
-   "run_id": "22aefbe80853547604112027fa30a1d94f60dbf5ec1236985242fb10f851befc",
+   "bytes": 216334,
+   "sha256": "b5e115eba1a084a6d020264f7b9b383f1e1746c3b24a044fde5a24ce9a09fca5",
+   "run_id": "fd012b3fb3664c89d33ef95ecf29ceb111ceff695d0a238df0703642f5bd6977",
    "messages": 1548,
    "bags": [
     "lab5/matrix/oncoming_MPPI_3/bag"
@@ -2397,7 +2441,9 @@
     72.396,
     114.37
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_mppi_4",
@@ -2408,14 +2454,14 @@
     "scenario": "oncoming",
     "controller": "MPPI",
     "run": "oncoming_MPPI_4",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_mppi_4",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · MPPI MPPI_4"
    },
-   "bytes": 221402,
-   "sha256": "6a1a15b2fd5eb69b3a1f0c8064f17218064ba1f84d95f723388a635f4dbf1afc",
-   "run_id": "b4beed48fa2c2b9ebfcd617ad1bb41ae43f6152e67facb1fb9ca92ee9014c43c",
+   "bytes": 221403,
+   "sha256": "7bed0f3e452227f64016fc4c8ce23deb3a10cf0ddfc8bf301448d0651224f87f",
+   "run_id": "e593adb1dfcf155377216e8e936475f022a6b1509bfd43132250fa4c309800ea",
    "messages": 1586,
    "bags": [
     "lab5/matrix/oncoming_MPPI_4/bag"
@@ -2430,7 +2476,9 @@
     72.05600000000001,
     114.546
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_mppi_5",
@@ -2441,14 +2489,14 @@
     "scenario": "oncoming",
     "controller": "MPPI",
     "run": "oncoming_MPPI_5",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_mppi_5",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · MPPI MPPI_5"
    },
-   "bytes": 218885,
-   "sha256": "c8a97b02108ce8d84d9f2921a1e5c00109c0776bbd730f4fde78c10aa154a2a6",
-   "run_id": "7569a2ad533fc643bad762aff227f2bbb6c02511b353f1337f7aa0f5f366815c",
+   "bytes": 218875,
+   "sha256": "5a97747e5bf5e666f79a6a60e82fa3ebda237c86eebe9abd0ce3aa8d0ae37789",
+   "run_id": "9d843d3cf606e41c58995ff226fbf522ca492b7e7915a901f2bb03953a13ba90",
    "messages": 1562,
    "bags": [
     "lab5/matrix/oncoming_MPPI_5/bag"
@@ -2463,7 +2511,9 @@
     72.354,
     114.254
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_rpp_1",
@@ -2474,14 +2524,14 @@
     "scenario": "oncoming",
     "controller": "RPP",
     "run": "oncoming_RPP_1",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_rpp_1",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · RPP RPP_1"
    },
-   "bytes": 129767,
-   "sha256": "c35b48dc6af7b21ba1953fedc94873f644f59aedeb2ac05d2a64a36814741609",
-   "run_id": "3612aed4371b7dd489e7ef340d0098a144cf1d3acc3f8b60977ad0b95d626a88",
+   "bytes": 129775,
+   "sha256": "4fb51b036e2285a498cea32cc9e3f420daa0fa693f2d0e31a748cbf077441a67",
+   "run_id": "7dbcb65bb65a999f91b22a9ef5ac66041820d3f3be5fd7ec07fac249650f229a",
    "messages": 998,
    "bags": [
     "lab5/matrix/oncoming_RPP_1/bag"
@@ -2496,7 +2546,9 @@
     72,
     100.75200000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_rpp_2",
@@ -2507,14 +2559,14 @@
     "scenario": "oncoming",
     "controller": "RPP",
     "run": "oncoming_RPP_2",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_rpp_2",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · RPP RPP_2"
    },
-   "bytes": 133046,
-   "sha256": "4feb0d3a93bec3124ada04035f20946c459131d561843772c0734992c2c134ff",
-   "run_id": "2afeb09c480b48ebafe12117fbbea6e2d9451bd74308a6c03aaa013909621304",
+   "bytes": 133038,
+   "sha256": "1a9faa00cbde269d7b449f488a015c2d800393a96bc73062a9a433454d7ea8c5",
+   "run_id": "f006c0523f03890b975041db74f809bf2b144770dbc6722d9b52939298cb64d6",
    "messages": 997,
    "bags": [
     "lab5/matrix/oncoming_RPP_2/bag"
@@ -2529,7 +2581,9 @@
     72.45400000000001,
     101.18
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_rpp_3",
@@ -2540,14 +2594,14 @@
     "scenario": "oncoming",
     "controller": "RPP",
     "run": "oncoming_RPP_3",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_rpp_3",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · RPP RPP_3"
    },
-   "bytes": 133010,
-   "sha256": "960940b68a45b74b0efffc7aadeb2f43d31cf42fed81156bf3f7f1d5691b2cf0",
-   "run_id": "868a5f0e548bfbf228909e68753809ceed51d3f4ad7583181de88c66f3666625",
+   "bytes": 133012,
+   "sha256": "d98c44b9a0936dbc89e994d3b7415853827202324b66b8a7ec075a38c450091a",
+   "run_id": "e6d5bfcf99b2c8e76d885c246294bf5501b487fd6dbc3c33a769f1a08c137901",
    "messages": 1005,
    "bags": [
     "lab5/matrix/oncoming_RPP_3/bag"
@@ -2562,7 +2616,9 @@
     73.04,
     101.87400000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_rpp_4",
@@ -2573,14 +2629,14 @@
     "scenario": "oncoming",
     "controller": "RPP",
     "run": "oncoming_RPP_4",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_rpp_4",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · RPP RPP_4"
    },
-   "bytes": 130184,
-   "sha256": "957c2521e306946e1ef5bae072fb744fda9bd170eded2c070c72b8fcb3547333",
-   "run_id": "c7958cd85250d9ec5666c6cabfddbe9dc731a7ddcf1cd559f3ae4e815139edb5",
+   "bytes": 130167,
+   "sha256": "e634c9b370e082e00f919f31d76cd3d2a054a35aed1616f2277ab97c139addd4",
+   "run_id": "ce759338ead87164b70c9308603920aac6df73bf29fcd66f47f39bc348fde6b8",
    "messages": 1013,
    "bags": [
     "lab5/matrix/oncoming_RPP_4/bag"
@@ -2595,7 +2651,9 @@
     72.492,
     101.364
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_oncoming_rpp_5",
@@ -2606,14 +2664,14 @@
     "scenario": "oncoming",
     "controller": "RPP",
     "run": "oncoming_RPP_5",
-    "actor_radius": 0.25,
+    "actor_radius": 0.15,
     "id": "lab5_oncoming_rpp_5",
     "group": "lab5-move",
     "title": "Lab 5 · oncoming · RPP RPP_5"
    },
-   "bytes": 133476,
-   "sha256": "d136e741a7400609742477ae76ee1a10744565a23bffc12052aabe25fc3cc9be",
-   "run_id": "47bd17b54c3e38d4aab6db59e75ad7a31537cee4085dc1271c5eb611059db25d",
+   "bytes": 133477,
+   "sha256": "18557707cf3e3e1767290fb711232ebce0c2b6969bd75b1d0d566effeb21f16a",
+   "run_id": "4e5aae0f29ccdaa1c9707cb22e0ff5611656bd898372cbd55e2598cb7c0c55e7",
    "messages": 1002,
    "bags": [
     "lab5/matrix/oncoming_RPP_5/bag"
@@ -2628,7 +2686,9 @@
     73.232,
     101.96000000000001
    ],
-   "log_window_ns": null
+   "log_window_ns": null,
+   "adapter": "2",
+   "built_at_commit": "3f86956ad0d62ac41ea6a9eb2d61bfd53ba41923"
   },
   {
    "id": "lab5_static_room_dwb_1",

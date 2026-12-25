@@ -29,7 +29,7 @@ frame.
 | Recorded topic | ROS type | COCO channel (message) | What is written |
 |---|---|---|---|
 | `/model/coco/odometry` | `nav_msgs/Odometry` | `coco.truth.pose.v1` (`TruthPoseBatch`) | The simulator's ground truth: the pose plus the run's `world_to_map` offset. **The only source of `truth`.** |
-| `/lab/actors` | `std_msgs/String` (JSON) | `coco.truth.actors.v1` (`ActorPoseBatch`) | Each actor's recorded pose plus `world_to_map`. The radius is the Case File spec's `actor_radius`, else NaN, because the bag does not carry it. |
+| `/lab/actors` | `std_msgs/String` (JSON) | `coco.truth.actors.v1` (`ActorPoseBatch`) | Each actor's pose as `lab_actors` publishes it, which is in `map` already (adapter 1 added `world_to_map` once more and drew the person 2 m to the side; corrected in adapter 2, 2026-12-25). The radius is the Case File spec's `actor_radius`, else NaN, because the bag does not carry it. |
 | `/amcl_pose` | `PoseWithCovarianceStamped` | `coco.estimate.pose.v1`, estimator `amcl` | The pose and the covariance entries (x x, x y, x θ, y y, y θ, θ θ) = indices 0, 1, 5, 7, 11, 35. |
 | `/amcl_pose` | same | `coco.robot.state.v1` | The pose the stack drove by (v, ω NaN), as the Lab 5 converter does. |
 | `/odometry/filtered` | `nav_msgs/Odometry` | `coco.estimate.pose.v1`, estimator `robot_localization@<frame>` | The pose and covariance. In `map` when a `map → odom` transform was recorded, else tagged `@odom`. |
