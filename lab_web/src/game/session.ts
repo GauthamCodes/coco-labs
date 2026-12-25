@@ -35,15 +35,16 @@
  * the next 10 ms pump. Pacing only, as above.
  */
 
+import { SPECS } from './files';
 import type { PlayPlanner } from './planners';
 import { ArenaClient } from '../arena/client';
-import { SPEC_FILES, type FamilyMessage, type InputRow, type SpecFile, type Tick, type World } from '../arena/protocol';
+import { type FamilyMessage, type InputRow, type SpecFile, type Tick, type World } from '../arena/protocol';
 import type { RosInfo, TFMessage } from '../ros/shapes';
 
 /** owner request 2026-10-24: 'fetch_colour' -- Fetch by colour, on its own level (the Depot plus four rods) */
 export type GameKind = 'fetch_rush' | 'fetch_colour' | 'rush_hour' | 'free';
 export type WorldId = 'depot' | 'proving' | 'depot_colours';
-export const SPEC_FOR: Record<WorldId, SpecFile> = { depot: SPEC_FILES.depot, proving: SPEC_FILES.v1, depot_colours: SPEC_FILES.depot_colours };
+export const SPEC_FOR: Record<WorldId, SpecFile> = SPECS;
 /** Fetch by colour's colours (coco_lab.games.FETCH_COLOURS; a test keeps them equal) */
 export type FetchColourId = 'red' | 'green' | 'blue' | 'yellow';
 

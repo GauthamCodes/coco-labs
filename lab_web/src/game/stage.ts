@@ -7,17 +7,17 @@
  */
 import type { EditorLevel } from '../editor/level_link';
 import { FETCH_COLOUR_RULES } from './fetch_colour';
+import { askFor, COCO, file, FIRST_SCENE, json, SPECS } from './files';
 import { giveUp, isKept, keep, take } from './kept';
 import type { PlayPlanner } from './planners';
 import { GameRenderer } from './render/GameRenderer';
 import type { Scene } from './render/camera';
 import { FETCH_RUSH_RULES, LOAD_STAGES, type FetchRushMode } from './rules_view';
-import { GameSession, SPEC_FOR, type FetchColourId, type FirstStep, type GameKind, type GameTick, type SessionEvents, type WorldId } from './session';
+import { GameSession, type FetchColourId, type FirstStep, type GameKind, type GameTick, type SessionEvents, type WorldId } from './session';
 import { ghostFor, ghostForColour, loadGhost, loadGhostIndex, type StackGhost } from './stack_ghost';
 import { describe, type Spec, type WorldLook } from './world/describe';
 import type { Tier } from './world/build3d';
 
-const BASE = import.meta.env.BASE_URL;
 export type Loaded = Spec & { start: { x: number; y: number; theta: number }; robot?: { radius?: number } };
 
 export interface DriveOf {
@@ -38,7 +38,7 @@ export interface First { tick: number; pose: [number, number, number]; lidar: { 
  */
 interface Shot extends Scene { shape: number }
 export const SHOTS: Record<'home' | 'drive', { wide: Shot; tall: Shot }> = {
-  home: { wide: { from: [26.35, 17.35, 0.46], to: [28.6, 17.5, 0.12], fov: 50, shape: 1.6 }, tall: { from: [25.95, 17.3, 0.8], to: [28.3, 17, 0.42], fov: 66, shape: 0.48 } },
+  home: { wide: { from: [26.35, 17.35, 0.46], to: [28.6, 17.5, 0.12], fov: 50, shape: 1.6 }, tall: { from: [25.85, 17.32, 0.62], to: [28.3, 17.02, 0.6], fov: 66, shape: 0.48 } },
   drive: { wide: { from: [26.35, 16.95, 0.8], to: [29.9, 16.95, 0.05], fov: 55, shape: 1.6 }, tall: { from: [26.15, 16.95, 0.95], to: [29.7, 16.95, 0.08], fov: 72, shape: 0.48 } },
 };
 export const shot = (of: 'home' | 'drive') => (aspect: number): Scene => {
@@ -82,11 +82,12 @@ export class Stage {
 
   private async build() {
     const { of, renderer: r } = this;
-    const file = async (): Promise<Loaded> => (of.custom ? of.custom.spec as unknown as Loaded : (await fetch(`${BASE}generated/arena/${SPEC_FOR[of.world]}`, { credentials: 'omit' })).json());
-    const [spec, first] = await Promise.all([file(), of.aisle ? fetch(`${BASE}scene/first.json`, { credentials: 'omit' }).then((x) => x.json() as Promise<First>) : null, r.loadRobot(`${BASE}assets3d/coco.glb`)]);
+    const robot = r.loadRobot(file(COCO));
+    const [spec, first] = await Promise.all([of.custom ? of.custom.spec as unknown as Loaded : json<Loaded>(`generated/arena/${SPECS[of.world]}`), of.aisle ? json<First>(FIRST_SCENE) : null]);
     this.spec = spec; this.first = first;
     this.look = describe(spec);
-    await r.loadWorld(this.look, null, spec.robot?.radius ?? 0.22);
+    await Promise.all([r.loadWorld(this.look, null, spec.robot?.radius ?? 0.22), robot]);
+    if (this.gone) return;
     const [dx, dy] = spec.world_to_map as unknown as [number, number];
     r.pose = first?.pose ?? [spec.start.x + dx, spec.start.y + dy, spec.start.theta];
     if (first) { r.setActors(first.actors); r.showFirst(first); }
@@ -98,8 +99,12 @@ export class Stage {
     await r.precompile();
   }
 
-  /** Start the model, if it has not started. */
-  start(): GameSession {
+  /** Start the model, if it has not started: as soon as the world's own files are there, whatever becomes of them. */
+  async start(): Promise<GameSession | null> {
+    await askFor(this.of.world, this.of.aisle);   // (asked for already; what is new is only that they are here, and the line is free)
+    return this.gone ? null : this.begin();
+  }
+  private begin(): GameSession {
     if (this.session) return this.session;
     const { of } = this, at = this.of.aisle ? FIRST : null;
     const s = this.session = new GameSession(of.world, of.game, of.seed, {

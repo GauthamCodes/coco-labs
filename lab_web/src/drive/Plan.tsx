@@ -13,7 +13,7 @@ import { useMedia } from '../design/useMedia';
 import type { GameZone } from '../game/session';
 import { clampView, levelBounds, onLevel, type MapView } from './view';
 
-const FLOOR = [22, 31, 41], WALL = [104, 130, 156], INSIDE = [40, 54, 69], UNSEEN = [5, 8, 12];   // INSIDE: of a ramp
+const FLOOR = [22, 31, 41] as const, WALL = [104, 130, 156], INSIDE = [40, 54, 69], UNSEEN = [5, 8, 12];   // INSIDE: of a ramp
 const INK = '#F1F5F8', ORANGE = '#FF7A1A', TRAFFIC = css(DARK.now), LIVE = '#05080C';
 
 /** What is drawn on the plan, in metres. */

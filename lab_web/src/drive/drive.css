@@ -33,7 +33,7 @@
 .dr-world canvas:focus-visible { outline-offset: -4px; }
 .dr p { margin: 0; }
 .dr button { font-family: inherit; color: inherit; cursor: pointer; }
-.dr kbd, .dr-stop kbd { font: 400 var(--t14)/1 var(--mono); }
+.dr kbd, .dr-stop kbd { font: 400 var(--t16)/1 var(--mono); }
 .dr-hud { position: absolute; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; }
 .dr-hud > *, .dr-notes > * { pointer-events: auto; }
 /* seen on a pale floor and on a dark rack alike */
@@ -45,21 +45,22 @@
 .dr-gauge { position: absolute; top: var(--gap); left: var(--gap); }
 .dr-map { display: block; width: var(--map); padding: 0; border: 0; background: var(--plate); }
 .dr-map canvas { display: block; width: 100%; }
+.dr-map[data-empty] { aspect-ratio: 1.48; }
 .dr-speed { margin-top: 14px !important; font-size: var(--t18); line-height: 1.3; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
 .dr-speed b { display: block; font: 600 var(--speed)/.9 var(--sign); font-variant-numeric: tabular-nums; }
+.dr-gauge .cl-scale { box-sizing: border-box; width: 100%; padding: 8px 10px 9px; background: var(--plate); font-size: var(--t16); }
+.dr-gauge .cl-scale i { height: 6px; margin: 6px 0 4px; }
 .dr-sim { display: block; color: var(--soft); }
 .dr-perf { display: block; color: var(--soft); }
 
-/* bottom centre, until the model is there: how much of it is */
-.dr-get { position: absolute; bottom: max(3vh, 14px); left: 50%; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; box-sizing: border-box; width: min(340px, 44vw); padding: 14px 18px 16px; transform: translateX(-50%); background: var(--plate); }
+/* top centre, until the model is there: how much of it is */
+.dr-get { position: absolute; top: var(--gap); left: 50%; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; box-sizing: border-box; width: min(340px, 44vw); padding: 14px 18px 16px; transform: translateX(-50%); background: var(--plate); animation: dr-late .2s .3s backwards; }   /* not for a moment only */
+@keyframes dr-late { from { opacity: 0; } }
 .dr-get > div { grid-column: 1 / -1; height: 4px; background: var(--line); overflow: hidden; }
 .dr-get > p { grid-area: 1 / 1; }
 .dr-get > span { grid-area: 1 / 2; font-variant-numeric: tabular-nums; }
 .dr-get i { display: block; height: 100%; background: var(--go); transform-origin: left; transition: transform .25s linear; }
 .dr-get button { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; }
-/* what the laser's colours mean */
-.dr-scale { position: absolute; top: calc(var(--gap) + 74px); right: var(--gap); width: 210px !important; text-shadow: 0 0 10px var(--bg), 0 0 3px var(--bg); }
-
 /* top right: what you are looking at, and pause */
 .dr-corner { position: absolute; top: var(--gap); right: var(--gap); display: flex; align-items: center; gap: 26px; }
 .dr-corner .cl-label > button { min-height: 56px; font-size: var(--t18); text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
@@ -89,6 +90,8 @@
 .dr-act { position: absolute; right: var(--side); bottom: var(--low); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: var(--stop); height: var(--goal); padding: 4px; border: 0; background: var(--go); color: var(--on-go); text-align: center; }
 .dr-act > span { font: 600 var(--t18)/1.05 var(--sans); }
 .dr-act small { font: 500 var(--t16)/1.1 var(--sans); }
+.dr .dr-act { color: var(--on-go); }
+.dr .dr-act[aria-disabled='true'] { color: var(--soft); }
 .dr-act:hover { background: var(--go-lift); }
 .dr-act:active { background: var(--go-press); }
 .dr-act[aria-disabled='true'] { background: var(--plate); color: var(--soft); cursor: default; }
@@ -299,9 +302,12 @@
   .dr-corner .cl-label > button { min-height: 48px; font-size: var(--t16); }
   .dr-pause { width: 48px; height: 48px; }
   .dr-stop span { font-size: 26px; }
-  .dr-speed { margin-top: 8px !important; font-size: var(--t16); }
+  .dr-speed { position: absolute; top: -4px; left: calc(100% + 14px); margin: 0 !important; font-size: var(--t16); white-space: nowrap; }
+  .dr-gauge .cl-scale { grid-template-columns: auto 1fr auto; padding: 7px 8px 6px; }
+  .dr-gauge .cl-scale > span:first-child { grid-area: 2 / 2; justify-self: center; }
+  .dr-gauge .cl-scale > span > span { display: none; }
+  .dr-gauge .cl-scale i { grid-row: 1; height: 5px; margin: 0 0 3px; }
   .dr-joy.is-ghost { bottom: 14px; left: 26px; }
-  .dr-scale { display: none; }
   .dw { padding-top: 16px; }
   .dw-worlds { margin-top: 10px; }
   .dw-worlds > a:nth-child(n) { grid-column: span 6; }
@@ -365,8 +371,11 @@
   .dr-pause { width: 48px; height: 48px; }
   .dr-stop span { font-size: 28px; }
   .dr-speed { margin-top: 10px !important; font-size: var(--t16); }
-  .dr-get { bottom: calc(var(--foot) + 24px); left: 24px; width: calc(100% - 48px); transform: none; }
-  .dr-scale { display: none; }
+  .dr-gauge .cl-scale { grid-template-columns: auto 1fr auto; padding: 7px 8px 6px; }
+  .dr-gauge .cl-scale > span:first-child { grid-area: 2 / 2; justify-self: center; }
+  .dr-gauge .cl-scale > span > span { display: none; }
+  .dr-gauge .cl-scale i { grid-row: 1; height: 5px; margin: 0 0 3px; }
+  .dr-get { top: calc(var(--gap) + 62px); right: var(--gap); left: auto; width: calc(100% - var(--map) - 3 * var(--gap)); padding: 10px 14px 12px; transform: none; }
   .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 76px); right: var(--gap); left: var(--gap); }
   .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 104px); }
   .dr-sheet { inset: 0 0 calc(var(--foot) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }

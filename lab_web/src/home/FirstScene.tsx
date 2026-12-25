@@ -31,28 +31,28 @@ export function FirstScene() {
     const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) run(); else rest(); }, { threshold: 0.05 });
     /** the world stands still while nobody sees it */
     const rest = () => { cancelAnimationFrame(raf); raf = 0; stage?.session?.pause(); };
-    let slow = 0, last = 0, still = false;
+    /** a device that needs this long for one picture (ms) has no graphics chip: it keeps the still one, and its strength for the model */
+    let last = 0, cost = 0;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = last ? now - last : 0;
       if (last && dt < 15) return;   // sixty a second are enough to look at
       last = now;
       stage!.renderer.frame(Math.min(0.1, dt / 1000));
-      // a device that draws this in more than 45 ms, picture after picture, has no graphics chip: it keeps the picture, and its strength for the model
-      slow = dt > 45 ? slow + 1 : 0;
-      if (slow > 12) { still = true; rest(); }
     };
+    /** Before the model is there nothing moves, so nothing is drawn again. */
     const run = () => {
-      if (!stage?.sceneReady || !stage.waiting || !seen || document.hidden || still || raf) return;
-      if (stage.session?.world) stage.session.start();
+      if (!stage?.sceneReady || !stage.waiting || !stage.session?.world || !seen || document.hidden || raf) return;
+      stage.session.start();
       last = 0;
-      if (reducedMotion()) stage.renderer.frame(0); else raf = requestAnimationFrame(frame);
+      if (cost > 50 || reducedMotion()) { const s = stage.session; window.setTimeout(() => { if (stage!.waiting) { s.pause(); stage!.renderer.frame(0); } }, 400); } else raf = requestAnimationFrame(frame);
     };
     const onHide = () => (document.hidden ? rest() : run()), onSize = () => { if (stage?.sceneReady && stage.waiting) { stage.renderer.resize(); stage.renderer.frame(0); } };
     const quiet = whenQuiet(() => void (async () => {
       const [{ depotDrive, shot, stageFor }, { pickTier }, { chosenPlanner }] = await Promise.all([import('../game/stage'), import('../game/tier'), import('../game/planners')]);
       if (gone) return;
       const s = stage = stageFor(depotDrive(pickTier(), chosenPlanner(null)));
+      (window as unknown as { __cocoStage?: Stage }).__cocoStage = s;   // for the checks
       done = s.claim(); s.wait();
       box.current!.append(s.canvas);
       s.renderer.cam.scene = shot('home'); s.renderer.cam.setMode('scene'); s.renderer.resize();
@@ -60,11 +60,12 @@ export function FirstScene() {
       if (gone || s.failed || !s.waiting) return;
       s.renderer.frame(0);
       setLive(true);
+      cost = await s.renderer.costs();
       eye.observe(box.current!);
       document.addEventListener('visibilitychange', onHide); window.addEventListener('resize', onSize);
       void import('../game/GameApp');
-      s.listen({ onWorld: () => { s.session!.start(); if (raf || !seen || document.hidden) return; s.session!.pause(); } });
-      s.start();
+      s.listen({ onWorld: run });
+      void s.start();
     })().catch(() => { /* the picture stays */ }));
     return () => { gone = true; quiet(); eye.disconnect(); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('resize', onSize); done(); };
   }, []);
@@ -75,7 +76,7 @@ export function FirstScene() {
     <div className="home-say">
       <h1 id="home-title">Drive a robot.<br />See what it sees.</h1>
       <p>COCO is a simulated warehouse robot. It runs in your browser, with nothing to install.</p>
-      <a className="cl-go" href={DEPOT} data-testid="home-drive" onClick={driveOff(DEPOT)}>Drive COCO</a>
+      <a className="cl-go" href={DEPOT} data-testid="home-drive" onClick={driveOff(DEPOT, true)}>Drive COCO</a>
     </div>
     <LaserScale />
   </section>;

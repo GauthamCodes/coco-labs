@@ -60,6 +60,30 @@ async function sha256(bytes: Uint8Array): Promise<string> {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * V10: say how much has arrived of what Python and the model start from. Every file is read beside the one who asked for it, so that the browser's own
+ * way of starting (and of keeping) a WebAssembly file stays as it is. The one large file is compressed on the line to about a third, the others are zips.
+ */
+function countArrivals() {
+  const plain = self.fetch.bind(self), all = Object.entries(__RUNTIME_BYTES__).map(([name, raw]) => ({ name, raw, weight: name.endsWith('.wasm') ? 0.37 * raw : raw, got: 0 })), whole = all.reduce((s, f) => s + f.weight, 0);
+  let told = 0;
+  self.fetch = async (what, init) => {
+    const res = await plain(what, init), f = all.find((x) => String(what instanceof Request ? what.url : what).split('?')[0].endsWith(`/${x.name}`));
+    if (!f || !res.ok || !res.body) return res;
+    const beside = res.clone().body!.getReader();
+    void (async () => {
+      for (;;) {
+        const { done, value } = await beside.read();
+        f.got = done ? f.raw : f.got + value.byteLength;
+        const share = all.reduce((s, x) => s + (x.weight * Math.min(x.got, x.raw)) / x.raw, 0) / whole;
+        if (share - told > 0.01 || share === 1) { told = share; post({ type: 'loading', share }); }
+        if (done) return;
+      }
+    })().catch(() => { /* whoever asked for the file hears of it */ });
+    return res;
+  };
+}
+
 let glue: ReturnType<Pyodide['pyimport']> | null = null;
 interface PackInfo { file: string; bytes: number; sha256: string; requires: string[]; modules: string[] }
 interface Manifest { coco_lab_zip: { sha256: string }; packs?: Record<string, PackInfo> }
@@ -135,6 +159,7 @@ async function boot(req: Extract<ToWorker, { type: 'boot' | 'warm' }>, prepared?
   // The title warms the interpreter, not an Arena. A claimed worker creates a
   // fresh Arena from this request's spec/seed/hash version using the same glue.
   if (!booted) {
+    countArrivals();
     const files = Promise.all([
       getManifest(req.assetsBase),
       readArchive(req.assetsBase, 'coco_lab.zip'),

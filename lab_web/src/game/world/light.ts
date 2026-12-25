@@ -10,9 +10,9 @@
  */
 import * as THREE from 'three';
 import type { WorldLook } from './describe';
+import { file, json, lightFiles } from '../files';
 import { lampsOf } from './lamps';
 
-const BASE = import.meta.env.BASE_URL;
 /** The lamps' white, a little cold, and what is left where none of them reaches: enough to see the floor and every edge. */
 export const LAMP = new THREE.Color(0xf2f5ff), DARK = new THREE.Color(0.05, 0.062, 0.085);
 /** How bright a thing is under a light of 1: a white one sends back 1/pi of it. */
@@ -35,8 +35,8 @@ export class HallLight {
   private constructor(readonly about: About, private readonly six: Uint8Array, readonly a: THREE.Data3DTexture, readonly b: THREE.Data3DTexture, readonly floor: THREE.Texture) {}
 
   static async load(world: string): Promise<HallLight> {
-    const get = (end: string) => fetch(`${BASE}light/${world}.${end}`, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(`${r.status} for the light of ${world}`); return r; });
-    const [about, vol, pic] = await Promise.all([get('json').then((r) => r.json() as Promise<About>), get('vol.gz').then((r) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), get('webp').then((r) => r.blob()).then((b) => createImageBitmap(b, { imageOrientation: 'flipY', colorSpaceConversion: 'none' }))]);
+    const [a, v, f] = lightFiles(world);
+    const [about, vol, pic] = await Promise.all([json<About>(a), file(v).then((b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), file(f).then((b) => createImageBitmap(new Blob([b], { type: 'image/webp' }), { imageOrientation: 'flipY', colorSpaceConversion: 'none' }))]);
     const six = new Uint8Array(vol), { nx, ny, nz } = about.volume, n = nx * ny * nz;
     const side = (from: number) => {
       const d = new Uint8Array(4 * n);
@@ -181,15 +181,21 @@ const AT_VERTEX = `
   #endif
   vHall = (modelMatrix * hallAt).xyz;`;
 type Shader = Parameters<THREE.Material['onBeforeCompile']>[0];
-/** Light a Lambert or Standard material by the hall's light where it is. `more`: a brighter or darker coat. */
-export function lightShader(sh: Shader, more = 1) {
+/** What a smooth surface shows: the light it is turned to, and the lamps themselves as small bright spots, which wander over it as it moves. */
+const GLINT = (shine: number, sharp: number) => `
+  vec3 hallEye = normalize(cameraPosition - vHall), hallBack = reflect(-hallEye, hallN);
+  vec3 glint = airLight(vHall, hallBack);
+  for (int k = 0; k < 8; k++) { vec3 d = uNear[k].xyz - vHall; glint += uLamp * (uNear[k].w * pow(max(dot(hallBack, normalize(d)), 0.0), ${sharp.toFixed(1)}) * 34.0 / (8.0 + dot(d, d))); }
+  reflectedLight.directDiffuse += glint * (0.05 + 0.95 * pow(1.0 - max(dot(hallN, hallEye), 0.0), 5.0)) * ${shine.toFixed(2)};`;
+/** Light a Lambert or Standard material by the hall's light where it is. `more`: a brighter or darker coat; `shine`: how much of the hall it shows, `sharp`: and how clearly. */
+export function lightShader(sh: Shader, more = 1, shine = 0, sharp = 24) {
   Object.assign(sh.uniforms, LIGHT);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHall;').replace('#include <project_vertex>', `#include <project_vertex>${AT_VERTEX}`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${GLSL_LIGHT}`)
-    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n  irradiance += airLight(vHall, normalize((vec4(normal, 0.0) * viewMatrix).xyz)) * PI * ${more.toFixed(2)};`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${shine ? 'uniform vec4 uNear[8];' : ''}${GLSL_LIGHT}`)
+    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n  vec3 hallN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);\n  irradiance += airLight(vHall, hallN) * PI * ${more.toFixed(2)};${shine ? GLINT(shine, sharp) : ''}`);
 }
-export function byHallLight<M extends THREE.Material>(m: M, more = 1): M {
-  m.onBeforeCompile = (sh) => lightShader(sh, more);
-  m.customProgramCacheKey = () => `v10-hall${more}`;
+export function byHallLight<M extends THREE.Material>(m: M, more = 1, shine = 0, sharp = 24): M {
+  m.onBeforeCompile = (sh) => lightShader(sh, more, shine, sharp);
+  m.customProgramCacheKey = () => `v10-hall${more}-${shine}-${sharp}`;
   return m;
 }

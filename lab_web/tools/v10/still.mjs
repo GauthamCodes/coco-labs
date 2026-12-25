@@ -14,7 +14,7 @@ import { chromium } from 'playwright';
 
 const args = process.argv.slice(2), opt = (n, d) => { const k = args.indexOf(n); return k < 0 ? d : args.splice(k, 2)[1]; };
 const gpu = opt('--gpu', 'nvidia'), site = opt('--site', 'http://127.0.0.1:5199/coco-labs/'), [list, out, ...names] = args;
-const shots = JSON.parse(readFileSync(list, 'utf-8')), env = gpu === 'nvidia' ? { ...process.env, __NV_PRIME_RENDER_OFFLOAD: '1', __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' } : process.env;
+const shots = JSON.parse(readFileSync(list, 'utf-8')), env = gpu === 'nvidia' ? { ...process.env, __NV_PRIME_RENDER_OFFLOAD: '1', __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' } : { ...process.env, __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/50_mesa.json' };
 const browser = await chromium.launch({ args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu'], env });
 mkdirSync(out, { recursive: true });
 try {
@@ -24,7 +24,7 @@ try {
   await page.goto(site + '?view=about');
   for (const [name, shot] of Object.entries(shots)) {
     if (names.length && !names.includes(name)) continue;
-    const scene = shot.scene ? JSON.parse(readFileSync(resolve(dirname(list), shot.scene), 'utf-8')) : null, t = Date.now();
+    const scene = shot.scene ? JSON.parse(readFileSync(shot.scene.startsWith('/') ? shot.scene : resolve(dirname(list), shot.scene), 'utf-8')) : null, t = Date.now();
     const draw = async () => page.evaluate(async ({ base, shot, scene }) => {
       const { GameRenderer } = await import(/* @vite-ignore */ base + 'src/game/render/GameRenderer.ts');
       const { describe } = await import(/* @vite-ignore */ base + 'src/game/world/describe.ts');

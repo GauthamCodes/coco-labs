@@ -129,7 +129,8 @@ export class GameCamera {
     if (mode === this.mode) return;
     // V9: in the day, free looking starts close, over COCO's shoulder
     if (this.day && mode === 'orbit') Object.assign(this.orbit, { yaw: this.rig.yaw + Math.PI - 0.6, pitch: 0.32, dist: 1.2 });
-    if (!this.reducedMotion) this.blend = { pos: this.camera.position.clone(), quat: this.camera.quaternion.clone(), fov: this.camera.fov, t: 0, over: this.mode === 'scene' ? FLIGHT_S : BLEND_S };
+    if (mode === 'scene') this.blend = null;   // a picture was taken from there: the world stands in it at once
+    else if (!this.reducedMotion) this.blend = { pos: this.camera.position.clone(), quat: this.camera.quaternion.clone(), fov: this.camera.fov, t: 0, over: this.mode === 'scene' ? FLIGHT_S : BLEND_S };
     this.mode = mode;
     if (mode === 'tactical') this.tactical.follow = true;
   }

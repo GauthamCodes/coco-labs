@@ -45,6 +45,12 @@ function gzipAsBytes(root: string) {
   };
 }
 
+/** V10: how large the files are that Python and the model start from, so that the page can say truly how much of them has arrived (src/arena/arena.worker.ts). */
+const runtimeBytes = Object.fromEntries(['pyodide/pyodide.asm.wasm', 'pyodide/python_stdlib.zip', 'arena/coco_lab.zip'].flatMap((f) => {
+  const file = fileURLToPath(new URL(`./public/generated/${f}`, import.meta.url));
+  return existsSync(file) ? [[f.split('/').pop(), statSync(file).size]] : [];
+}));
+
 export default defineConfig({
   base,
   plugins: [
@@ -124,6 +130,7 @@ export default defineConfig({
     __BUILD_COMMIT__: JSON.stringify(process.env.GITHUB_SHA ?? 'local'),
     __PYODIDE_VERSION__: JSON.stringify(PYODIDE_VERSION),
     __LANDING__: JSON.stringify(landing),
+    __RUNTIME_BYTES__: JSON.stringify(runtimeBytes),
   },
   build: {
     outDir: 'dist',

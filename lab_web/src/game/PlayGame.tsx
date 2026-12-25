@@ -32,7 +32,7 @@ import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseS
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
 import { RoundNote, RoundOver, roundNow, type RoundEnd } from '../drive/Round';
 import { SentNote } from '../drive/Sent';
-import { askToStart } from '../drive/start';
+import { askToStart, fromHome } from '../drive/start';
 import { Stick } from '../drive/Stick';
 import { StopButton } from '../drive/StopButton';
 import { WaitingNote, WaitingSheet } from '../drive/Waiting';
@@ -260,12 +260,14 @@ export function PlayGame(p: PlayProps) {
   }, [toast]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.title = `${worldName} · COCO Lab`; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const touches = useRef(new Map<number, { x: number; y: number; x0: number; y0: number; t0: number }>());
   // the frame loop calls the latest input handlers (they close over this render's state)
-  const live = useRef({ pollGamepad: () => {}, applyHeld: () => {}, watching: false, onSlow: (_fps: number) => {} });
+  const live = useRef({ pollGamepad: () => {}, applyHeld: () => {}, watching: false, running: false, onSlow: (_fps: number) => {} });
   // the world and the model: those Home has made ready (stage.ts), or this page's own
   const holder = useRef<HTMLDivElement>(null), stageNow = useRef<Stage | null>(null);
   /** V10: this drive begins where its picture was taken, so the picture is there first and the live world follows in the same frame */
   const pictured = p.world === 'depot' && p.game === 'free' && !p.custom && !p.activity;
+  const [picture] = useState(() => (fromHome() ? 'home' as const : 'drive' as const));
   useLayoutEffect(() => {
     const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, aisle: pictured });
     const { renderer, canvas: c } = stage, done = stage.claim();
@@ -273,23 +275,22 @@ export function PlayGame(p: PlayProps) {
     c.dataset.testid = 'arena-canvas';
     holder.current!.append(c);
     renderer.cam.reducedMotion = readPref('motion', false, isBool) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (renderer.cam.mode !== 'scene' && pictured) { renderer.cam.scene = shot('drive'); renderer.cam.setMode('scene'); }
+    if (renderer.cam.mode !== 'scene' && pictured) { renderer.cam.scene = shot(picture); renderer.cam.setMode('scene'); }
     renderer.resize();
     const onScene = () => {
       specRef.current = stage.spec; look.current = stage.look; stackGhost.current = stage.ghost;
       const pose = renderer.pose;
       shown.current = { from: pose, to: pose, at: 0, z0: 0, z1: 0 };
-      renderer.setGameCamera('chase');   // from the picture's place, or from Home's first scene: the flight to behind COCO
-      renderer.frame(0);
+      renderer.frame(0);   // the picture's own frame, or Home's, and from there the flight to behind COCO
+      renderer.setGameCamera('chase');
       setSceneReady(true);
     };
     const onWorld = (w: World & { game: GameInfo }, o: Uint8Array) => {
-      occ.current = o; setWorld(w); setModelReady(true);
+      s.current = stage.session; occ.current = o; setWorld(w); setModelReady(true);
       // R5.5: an editor level's first goal, set on the map (GO drives to it)
       const g0 = p.custom?.goals?.[0];
       if (g0) { setGoal([g0[0], g0[1]]); r.current?.setGoal([g0[0], g0[1]]); }
     };
-    const session = s.current = stage.start();
     stage.listen({
       onScene, onWorld, onLoading: setShare, onFailed: setError,
       onTick: (t, ranges) => onTickRef.current(t, ranges),
@@ -313,9 +314,10 @@ export function PlayGame(p: PlayProps) {
     setShare(stage.share);
     if (stage.failed) setError(stage.failed);
     if (stage.sceneReady) onScene();
-    if (session.world && stage.occupancy) onWorld(session.world, stage.occupancy);
+    if (stage.session?.world && stage.occupancy) onWorld(stage.session.world, stage.occupancy);
     if (stage.latest) onTickRef.current(...stage.latest);
-    let raf = 0, last = performance.now();
+    void stage.start();
+    let raf = 0, last = performance.now(), same = 0;
     // G1.13: on a phone, draw at most phoneFrameCap() frames a second (M5's 60, or 120 when chosen
     // in settings), as M5's Play does. Measured on the real Nothing Phone (1): uncapped, full-screen
     // Play drew at the display's 120 Hz. Drawing only: the model's clock never depends on it.
@@ -326,6 +328,9 @@ export function PlayGame(p: PlayProps) {
       live.current.pollGamepad();
       live.current.applyHeld();
       if (!stage.sceneReady || backlog.full(now)) return;
+      // until the model is there nothing moves by itself, and drawing the same picture again would only slow its start
+      same = live.current.running || r.current!.cam.flying || touches.current.size ? 0 : same + 1;
+      if (same > 3) { last = now; return; }
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const sh = shown.current, rr = r.current!;
@@ -341,9 +346,9 @@ export function PlayGame(p: PlayProps) {
       if (now - fp.t0 > 1000) { fp.fps = (fp.frames * 1000) / (now - fp.t0); fp.frames = 0; fp.t0 = now; if (p.showPerf) setPerfText(`${fp.fps.toFixed(0)} fps · ${rr.stats.draws} draws · ${(rr.stats.triangles / 1000).toFixed(0)}k tri · step ${(perf.snapshot().stepMsMedian ?? 0).toFixed(1)} ms`); }
     };
     raf = requestAnimationFrame(frame);
-    const resize = () => renderer.resize();
+    const resize = () => { renderer.resize(); same = 0; };
     window.addEventListener('resize', resize);
-    (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, session, get tick() { return s.current?.lastTick; },
+    (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, get session() { return s.current; }, get tick() { return s.current?.lastTick; },
       // V9: an activity that is no longer in the list of challenges, begun in this drive (its own address begins it too)
       begin: (id: ActivityId) => setAskedAct((x) => ({ id, k: x ? x.k + 1 : 0 })),
       // V6.2: the running activity (setup and state), for the browser checks
@@ -1051,10 +1056,9 @@ export function PlayGame(p: PlayProps) {
     const rec = recommendedSettings(coarse);
     if (heavier(now, rec)) setRecommend({ fps, to: rec });
   };
-  live.current = { pollGamepad, applyHeld, watching: started && !p.paused, onSlow };
+  live.current = { pollGamepad, applyHeld, watching: started && !p.paused, running: started, onSlow };
 
   // canvas: mouse drag orbits, wheel zooms, a click on the floor sets a goal (desktop); two fingers orbit and pinch
-  const touches = useRef(new Map<number, { x: number; y: number; x0: number; y0: number; t0: number }>());
   const onCanvasDown = (e: React.PointerEvent) => {
     canvas.current!.setPointerCapture(e.pointerId);
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
@@ -1141,14 +1145,15 @@ export function PlayGame(p: PlayProps) {
   const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
   return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} onPointerDown={touched}>
     <div ref={holder} className="dr-world" onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}>
-      {pictured && <Picture of="drive" />}
+      {pictured && <Picture of={picture} />}
     </div>
     <div className="dr-hud" inert={sheet || !!mapOpen} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
       <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
       <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
       <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
-        {world && occ.current && <MiniPlan world={world} occupancy={occ.current} marks={sensors ? { ...marks, hits: hits.current } : marks} />}
+        {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
+        {sensors && view === 'game' && <LaserScale />}
         <Speed v={v} live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
       </div>
@@ -1157,7 +1162,6 @@ export function PlayGame(p: PlayProps) {
       </Corner>
       {!started && !error && <Getting share={modelReady ? 1 : share} slow={slowStart} words={csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
         : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.` : null} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined} onAgain={p.onRetry} />}
-      {started && sensors && view === 'game' && !p.paused && <LaserScale />}
       <div className="dr-notes">
         {error && <Note testId="dr-error" wide><p role="alert">{started ? 'The model stopped, so COCO cannot move.' : 'It could not start.'} <small>{error}</small></p><nav><button type="button" onClick={p.onRetry}>Start again</button></nav></Note>}
         {recommend && <Note testId="g2-recommend" wide>

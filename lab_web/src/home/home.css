@@ -14,10 +14,18 @@
 .home-say h1 { font: 600 var(--hero)/.94 var(--sign); letter-spacing: -.012em; }
 .home-say p { max-width: 25em; margin: 26px 0 34px; color: var(--bright); font-size: var(--t23); line-height: 1.42; }
 .home-top .cl-scale { position: absolute; z-index: 1; right: var(--pad); bottom: clamp(40px, 8vh, 92px); }
-@media (max-height: 560px) and (orientation: landscape) { .home-top { min-height: 0; } .home-say { bottom: 24px; } .home-say h1 { font-size: 13.5vh; } .home-say p { margin: 12px 0 16px; font-size: var(--t18); } .home-say .cl-go { height: 52px; } .home-top .cl-scale { bottom: 24px; width: 220px; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .home-top { min-height: 0; }
+  .home-say { bottom: 24px; width: 48vw; }
+  .home-say h1 { font-size: clamp(40px, 15vh, 72px); }
+  .home-say p { margin: 10px 0 16px; font-size: var(--t18); line-height: 1.35; }
+  .home-say .cl-go { height: 52px; padding: 0 28px; font-size: var(--t19); }
+  .home-top .cl-scale { display: none; }
+}
 @media (orientation: portrait) {
   .home-top::after { background: linear-gradient(180deg, rgb(5 8 12 / .92), rgb(5 8 12 / .6) 30%, transparent 48%, transparent 76%, rgb(5 8 12 / .7)); }
   .home-say { inset: 84px var(--pad) 28px; display: flex; flex-direction: column; width: auto; }
+  .home-say h1 { font-size: clamp(44px, 15.4vw, 132px); }
   .home-say p { margin: 14px 0; font-size: var(--t19); }
   .home-say .cl-go { width: 100%; margin-top: auto; }
   .home-top .cl-scale { display: none; }
@@ -66,31 +74,8 @@
 .home-apart-slide input { flex: 1; -webkit-appearance: none; appearance: none; height: 44px; margin: 0; background: transparent; cursor: pointer; }
 
 @media (max-width: 760px), (max-height: 480px) {
-  .home-say p { margin-top: 10px; }
-  .home-say .home-go { margin-top: 18px; }
   .home-drive, .home-learn { padding-top: 48px; }
   .home-drive { padding-bottom: 64px; }
-}
-@media (max-width: 1239px) { .home-coco img { height: min(100%, calc(100vw / 1.9)); } }
-/* a phone on its side: the whole first screen in view, the button and the link under each other */
-@media (min-width: 560px) and (max-height: 480px) {
-  .home-top { height: calc(100svh - var(--head)); min-height: 250px; }
-  .home-say { width: min(300px, 34vw); }
-  .home-say .home-go { flex-direction: column; align-items: flex-start; gap: 4px; }
-}
-@media (min-width: 560px) and (max-width: 699px) and (max-height: 480px) { .home h1 { font-size: var(--t22); } }
-/* a phone or a tablet held upright: COCO first, then the words (the same condition as UPRIGHT in Coco.tsx) */
-@media (max-width: 559px), (max-width: 699px) and (min-height: 481px), (max-width: 960px) and (max-aspect-ratio: 7/5) {
-  .home-top { display: flex; flex-direction: column; height: auto; min-height: 0; max-height: none; padding: 0 0 48px; }
-  .home-coco { position: relative; inset: auto; height: min(80vw, 50svh); }
-  .home-coco img { top: 45%; left: 54.5%; height: min(100%, calc(100vw / 1.26)); }
-  .home-turn { right: 0; left: 0; bottom: 0; text-align: center; font-size: var(--t14); }
-  .home-say { width: auto; height: auto; padding: 20px var(--edge) 0; }
-  .home-say .home-go { flex-direction: row; align-items: center; gap: 8px 28px; }
-}
-@media (max-width: 559px) {
-  .home-coco { height: min(80vw, 44svh); }
-  .home-say .cl-btn { flex: 1 1 100%; }
 }
 @media (max-width: 699px) {
   .home-drive, .home-learn-say, .home-build { display: block; }

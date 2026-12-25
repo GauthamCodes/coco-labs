@@ -139,6 +139,7 @@ a.cl-btn { color: var(--ink); text-decoration: none; }
   .cl-over-menu[data-open] { position: absolute; inset: 100% 0 auto; display: grid; padding: 8px var(--pad) 20px; background: var(--bg); font-size: 28px; }
   .cl-over-menu a { min-height: 58px; }
 }
+@media (max-height: 560px) and (orientation: landscape) { .cl-over { height: 60px; gap: 36px; } .cl-over .cl-name { font-size: 28px; } .cl-over-nav { gap: 28px; } }
 /* the main button */
 .cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: 2px; background: var(--go); color: var(--on-go); font: 600 22px/1 var(--sans); text-decoration: none; cursor: pointer; }
 .cl-go:hover { background: var(--go-lift); }

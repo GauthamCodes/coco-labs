@@ -18,7 +18,7 @@ export function Speed({ v, live }: { v: number; live: string }) {
 
 /** What the colours of COCO's laser mean, in numbers. */
 export function LaserScale() {
-  return <p className="dr-scale cl-scale" data-testid="laser-scale"><span>What its laser measures</span><i aria-hidden="true" /><span>{FAR} m and more</span><span>right here</span></p>;
+  return <p className="cl-scale" data-testid="laser-scale"><span><span>What its </span>laser<span> measures</span></span><i aria-hidden="true" /><span>{FAR} m<span> and more</span></span><span>0 m</span></p>;
 }
 
 /** The one line while the model is not there yet: how much of it is, truly. The world is already there. */
