@@ -40,7 +40,7 @@ export function Changes({ before, now }: { before: string; now: string }) {
   lines.forEach((l, i) => {
     if (!near.has(i)) { if (!gap && out.length) out.push(<li key={`g${i}`} className="ur-gap" aria-hidden="true">⋯</li>); gap = true; return; }
     gap = false;
-    const line = l.text.trimStart(), style = { paddingLeft: `${Math.min(12, Math.max(0, steps(l.text) - shared))}ch` };
+    const line = l.text.trimStart(), style = { paddingLeft: `${2 + Math.min(12, Math.max(0, steps(l.text) - shared))}ch` };   // where it goes on below, two letters further in (studio.css)
     out.push(<li key={i} data-op={l.op === '+' ? 'new' : l.op === '-' ? 'old' : undefined}><span>{l.op === '-' ? l.a : l.b}</span><span>{l.op === '-' ? '−' : l.op}</span>{l.op === '-' ? <del style={style}>{line}</del> : l.op === '+' ? <ins style={style}>{marked(line, l.pair)}</ins> : <span style={style}>{line}</span>}</li>);
   });
   const count = (op: string) => lines.filter((l) => l.op === op).length, news = count('+'), olds = count('-');
@@ -69,8 +69,8 @@ export function ForGazebo({ robot, text, errors, missing, coco }: { robot: Robot
   }, [robot, text, errors, missing]);
   const file = `${robot?.name || 'robot'}.gazebo.urdf`;
   return <div className="ur-pane" role="tabpanel" aria-label="For Gazebo" data-testid="urdf-gazebo">
-    {errors > 0 ? <p>First put right what is wrong in the file.</p> : typeof copy === 'string' ? <p className="tl-wrong" role="alert">{copy}</p> : copy && robot && <>
-      <p>The Gazebo simulator reads the same file. This copy brings no programs of its own{copy.removed.length ? `: it leaves out ${kindsOf(copy.removed)}` : ', so nothing had to be left out'}.</p>
+    {errors > 0 ? <p>First correct what is wrong in the file.</p> : typeof copy === 'string' ? <p className="tl-wrong" role="alert">{copy}</p> : copy && robot && <>
+      <p>The Gazebo simulator reads the same file. {copy.removed.length ? <>This copy is the body alone: it leaves out {kindsOf(copy.removed)}, because those start programs on your computer. It stands in Gazebo, but it neither sees nor drives there.</> : 'It starts no programs, so this copy leaves nothing out.'}</p>
       <button type="button" className="cl-btn cl-btn--line" onClick={() => saveBytes(file, new TextEncoder().encode(copy.text), 'application/xml')} data-testid="urdf-download-gazebo">Download the copy</button>
       <p>With ROS 2 and Gazebo on your own computer, this puts it into the simulator:</p>
       <pre><code>ros2 run ros_gz_sim create -file {file}</code></pre>

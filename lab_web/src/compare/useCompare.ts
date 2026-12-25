@@ -19,8 +19,8 @@ export const METHODS: Record<CompareFamily, readonly string[]> = { global: ['ast
 const FIRST: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
 /** Another kind of question, with as many methods as before: two, or all there are (three or four). One, from an old link, becomes two. */
 export const methodsFor = (family: CompareFamily, before: number) => FIRST[family].slice(0, before > 2 ? FIRST[family].length : 2);
-/** The goal they begin with, and for how long they drive. From here every controller arrives within the 20 seconds; the filters get 6, which are slow to work out. */
-const GOAL: Record<CompareFamily, [number, number]> = { global: [2.5, 2], control: [.5, 3], localise: [2.5, 2] }, STEPS = { global: 60, control: 200, localise: 60 } as const;
+/** The goal they begin with, and for how long they drive. On the way to the controllers’ goal DWA gets stuck beside a wall, and Regulated Pure Pursuit arrives within the 20 seconds; the filters get 6, which are slow to work out. */
+const GOAL: Record<CompareFamily, [number, number]> = { global: [2.5, 2], control: [2, -3], localise: [2.5, 2] }, STEPS = { global: 60, control: 200, localise: 60 } as const;
 /** The model drives two or four at a time (coco_lab.compare_loop): of three, the first drives twice, and the fourth is not shown. */
 const evenly = (names: string[]) => (names.length === 3 ? [...names, names[0]] : names);
 export const KEYS = ['A', 'B', 'C', 'D'] as const;

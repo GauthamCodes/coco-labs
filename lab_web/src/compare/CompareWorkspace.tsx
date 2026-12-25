@@ -166,7 +166,7 @@ export function CompareWorkspace() {
   const view = kept.current;
   const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
   const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
-  return <main className="rs cmp" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
+  return <main className="rs cmp" data-tool="compare" data-bench="" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
     <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>Same floor, same start, same goal. Watch where they differ.</p></div>
     {fidelity && <p className="tl-note" data-testid="compare-fidelity" role="note">In these runs the robot was made less perfect: {fidelityText(fidelity)}. Here it is as well.</p>}
     <div className="tl-tabs" role="tablist" aria-label="What to compare" onKeyDown={alongTabs}>{(Object.keys(FAMILY) as CompareFamily[]).map((f) => <button key={f} type="button" {...tab(f === family)} disabled={locked && f !== family} data-testid={`compare-family-${f}`} onClick={() => { if (f !== family) m.chooseFamily(f); }}>{FAMILY[f]}</button>)}</div>

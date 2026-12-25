@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** V9: Help. Short answers to what people ask most; the words themselves are explained in Learn's glossary. The names of buttons are the ones on the buttons (test/v9_small_pages.test.tsx). */
 import { type ReactNode } from 'react';
-import { EVIDENCE } from '../design/EvidenceLabel';
+import { EVIDENCE, NOT_BUILT } from '../design/EvidenceLabel';
 import { NoWebGL } from './Errors';
 import './pages.css';
 
@@ -19,7 +19,7 @@ export const ANSWERS: readonly { title: string; of: readonly [asks: string, says
   ] },
   { title: 'What is real here', of: [
     ['Is there a real COCO?', <p>No. Nobody has built one. Everything on this site is a simulation. A page that shows one says which kind.</p>],
-    ['What do the words in the corner mean?', <dl className="tl-facts">{(['MODEL', 'STACK', 'LIVE'] as const).map((k) => <div key={k}><dt>{EVIDENCE[k].name}</dt><dd>{EVIDENCE[k].says}</dd></div>)}</dl>],
+    ['What do the words in the corner mean?', <dl className="tl-facts">{(['MODEL', 'STACK', 'LIVE'] as const).map((k) => <div key={k}><dt>{EVIDENCE[k].name}</dt><dd>{EVIDENCE[k].says.replace(NOT_BUILT, '')}</dd></div>)}</dl>],
     ['What is ROS 2?', <p>The software that many real robots are built with. COCO has its own programs for it. They run in the Gazebo simulator, and you can {to('?view=ros2', 'start them yourself')}.</p>],
     ['Do I have to install something?', <p>No. The model runs in your browser. Real ROS&nbsp;2 runs on a computer that GitHub lends you, or on your own if you have Docker.</p>],
   ] },

@@ -5,7 +5,7 @@
  * robots planned together; and why a plan for several needs times.
  */
 import { useState } from 'react';
-import { FLEET, PAPER } from '../design/brush';
+import { FLEET } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { lessonProgress } from '../course/progress';
 import { Band, Chapter, End, finish, Part, Parts, Shown, Told, useChapter } from './Chapter';
@@ -25,7 +25,6 @@ type Json = Omit<Aisle, 'runs'> & { runs: (Omit<Run, 'rows' | 'n'> & { rows: Pac
 export const readAisle = async (j: Json): Promise<Aisle> => ({ ...j, runs: await Promise.all(j.runs.map(async (r) => ({ ...r, rows: await numbers(r.rows), n: r.rows.rows }))) });
 const load = () => file(aisleUrl, (j) => readAisle(j as unknown as Json));
 
-const LIGHTS = [PAPER.known, PAPER.ink];
 const VIEWS: Record<'2' | '4', View> = { 2: { x: 14.2, y: 13.2, w: 11.8, h: 8.1 }, 4: { x: 13.6, y: 20.6, w: 20.8, h: 12.4 } };
 const NAMES: Record<Plan, string> = { independent: 'Each plans alone', prioritised: 'One after another', cbs: 'All together' };
 /** What this page says about the runs, and about the benchmark of 30 jobs (generated/answers/fleet-deadlocks). */
@@ -73,12 +72,12 @@ function Times() {
   const chart = (plan: Plan, says: string) => { const r = data?.runs.find((x) => x.robots === 2 && x.plan === plan); return <div key={plan}>
     <Scene page view={{ x: -0.35, y: -0.45, w: 5.1, h: 4.1 }} says={says} draw={(s) => {
       s.line([[0, 0], [0, Y(to)]], [[1, s.colours.ink]]); s.line([[0, 0], [4.65, 0]], [[1, s.colours.ink]]);
-      s.word('time', [4.65, 0], 'right', { colour: s.colours.quiet, by: [0, 13] });
+      s.word('time', [4.65, 0], 'right', { colour: s.colours.quiet, by: [0, 13] }); s.word('along the aisle', [0, Y(to)], 'left', { colour: s.colours.quiet, by: [8, 4] });
       if (!r) return;
       const w = 6, last = 124;
       for (const who of [0, 1]) {
         const path = Array.from({ length: last }, (_, k) => { const i = Math.min(r.n - 1, k); return [k * 0.2 * X, Y(r.rows[i * w + 3 * who])] as const; });
-        s.line(path, [[3, LIGHTS[who]]]);
+        s.line(path, [[6, s.colours.ink], [3, FLEET[who]]]);   // the colour it has above, with an edge, because yellow alone is faint on a pale page
       }
     }} /><p>{NAMES[plan]}</p></div>; };
   return <figure className="lesson-side judged" ref={near}>

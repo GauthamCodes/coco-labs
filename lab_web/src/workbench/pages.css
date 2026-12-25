@@ -103,9 +103,6 @@
   .rs-list .rs-tally { grid-area: 1 / 3 / 2 / 4; }
 }
 @media (min-width: 1240px) {
-  .rs[data-tool] .rs-top { display: grid; grid-template-columns: minmax(0, 632fr) minmax(0, 632fr); align-items: baseline; column-gap: 32px; }
-  .rs[data-tool] .rs-up { grid-column: 1 / -1; }
-  .rs[data-tool] .rs-top > p:last-child { margin: 0; }
   .rs-spread { display: grid; grid-template-columns: minmax(0, 300fr) minmax(0, 964fr); column-gap: 32px; }
   .rs-margin { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow-y: auto; }
   .rs-margin nav { display: block; margin-top: 22px; }

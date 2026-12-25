@@ -13,6 +13,7 @@
 .ur-load .tl-plain { min-height: 44px; }
 .ur-try { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 18px; }
 .ur-try .cl-btn { min-height: 48px; padding: 0 20px; font-size: var(--t16); }
+.ur-try [data-done]::before { content: ''; flex: none; width: 5px; height: 10px; margin-top: -3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* the robot; at its edge the floor goes over into the dark of the list beside it */
 .ur-view { position: relative; overflow: hidden; background: var(--live); color: var(--live-ink); }
@@ -93,6 +94,7 @@
 .ur-changes { font: 400 var(--t14)/1.5 var(--mono); }
 .ur-changes li { display: grid; grid-template-columns: 27px 9px minmax(0, 1fr); gap: 0 9px; padding: 2px 6px 2px 0; color: var(--quiet); overflow-wrap: anywhere; }
 .ur-changes li > span:first-child { text-align: right; }
+.ur-changes li > :nth-child(3) { text-indent: -2ch; }
 .ur-changes li[data-op='new'] { color: var(--ink); }
 .ur-changes li[data-op='new']:not(:has(mark)), .ur-changes mark { background: var(--marked); color: inherit; }
 .ur-changes li[data-op='old'] + li[data-op='new'] { margin-bottom: 6px; }

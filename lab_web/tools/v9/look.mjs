@@ -285,7 +285,7 @@ export function measure() {
     header_items: head?.dataset.testid === 'site-header' ? [...head.querySelectorAll('a, button')].filter((e) => see(e) && !labels.includes(e) && !e.closest('.cl-says, #cl-menu')).map((e) => ({ text: label(e), ...rect(e) })) : null,
     h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
-    labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
+    labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el)) && !t.el.closest('dt') /* About explains them there */).map((t) => t.says),
     main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
     // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
     // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough

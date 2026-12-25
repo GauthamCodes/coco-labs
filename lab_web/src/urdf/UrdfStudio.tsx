@@ -248,9 +248,9 @@ export function UrdfStudio() {
       {source.kind === 'coco' ? <p>One text file, its URDF, describes the whole robot. Change the file and the robot changes.</p>
         : source.kind === 'link' ? <p>The whole file came inside the link. <button type="button" className="tl-plain" onClick={() => turn(false, 'changes')}>See what is different from COCO</button>.</p>
           : <p>It stays in this tab: nothing is uploaded. Press a part to see how it is made, or change its file.</p>}
-      {/* one change after the other: the next one to try is the main action */}
-      {source.kind === 'coco' && <div className="ur-try">{([['Give it bigger wheels', () => wheels(0.075)], ['Give it a longer arm', arm], ['Add a sensor plate', mount]] as const).map(([says, go], i, all) =>
-        <button key={says} type="button" className={i === all.findIndex((_, k) => !tried.includes(k)) ? 'cl-btn' : 'cl-btn cl-btn--line'} onClick={() => { go(); setTried((t) => [...t, i]); }}>{says}</button>)}</div>}
+      {/* the first change to try is the main action. After that one looks round, so none is: an orange one would seem to be the one that was chosen */}
+      {source.kind === 'coco' && <div className="ur-try">{([['Give it bigger wheels', () => wheels(0.075)], ['Give it a longer arm', arm], ['Add a sensor plate', mount]] as const).map(([says, go], i) =>
+        <button key={says} type="button" className={i === 0 && !tried.length ? 'cl-btn' : 'cl-btn cl-btn--line'} data-done={tried.includes(i) || undefined} onClick={() => { go(); setTried((t) => [...t, i]); }}>{says}{tried.includes(i) && <span className="cl-sr"> (done)</span>}</button>)}</div>}
       <div className="ur-load">
         <label className="tl-plain studio-upload">Load your own URDF<input type="file" accept=".urdf,.xml,.zip" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" /></label>
         {(changed || source.kind !== 'coco') && <button type="button" className="tl-plain" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo every change' : 'Back to COCO'}</button>}

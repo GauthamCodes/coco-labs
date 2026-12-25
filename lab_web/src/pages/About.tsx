@@ -3,7 +3,7 @@
 /** V9: About. What COCO is, what is simulated and what is left out, what the labels mean, guides, how to cite it. */
 import { useEffect, useState } from 'react';
 import { REPO_BLOB_URL as REPO } from '../../site.config';
-import { EVIDENCE } from '../design/EvidenceLabel';
+import { EVIDENCE, NOT_BUILT } from '../design/EvidenceLabel';
 import { BIBTEX, REPRODUCE_QUERY } from '../shell/citation';
 import './pages.css';
 
@@ -42,7 +42,7 @@ export function About() {
     </div></section>
 
     <section className="rs-group" aria-labelledby="ab-labels"><h2 id="ab-labels">What the labels mean</h2><div>
-      <dl className="tl-facts">{(['MODEL', 'STACK', 'LIVE'] as const).map((k) => <div key={k}><dt>{EVIDENCE[k].name}</dt><dd>{EVIDENCE[k].says}</dd></div>)}</dl>
+      <dl className="tl-facts">{(['MODEL', 'STACK', 'LIVE'] as const).map((k) => <div key={k}><dt>{EVIDENCE[k].name}</dt><dd>{EVIDENCE[k].says.replace(NOT_BUILT, '')}</dd></div>)}</dl>
       <details className="rs-fold"><summary>The words in Research, the data and the documents</summary><dl className="tl-facts">{LABELS.map(([name, means]) => <div key={name}><dt>{name}</dt><dd>{means}</dd></div>)}</dl></details>
     </div></section>
 
@@ -54,7 +54,7 @@ export function About() {
       <p>If COCO Lab or COCO-Bench helped your work, please cite it.</p>
       <pre className="tl-code" tabIndex={0} data-testid="cite-bibtex">{BIBTEX}</pre>
       <p className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" data-testid="cite-copy" onClick={() => void copy()}>Copy the citation</button>
-        <a className="cl-link" href={`${BASE}${REPRODUCE_QUERY}`} data-testid="reproduce-paper">Repeat the paper’s experiment</a><span role="status">{said}</span></p>
+        <a className="cl-link" href={`${BASE}${REPRODUCE_QUERY}`} data-testid="reproduce-paper">Run the experiment in our paper again</a><span role="status">{said}</span></p>
     </div></section>
 
     <section className="rs-group" aria-labelledby="ab-code"><h2 id="ab-code">Behind it</h2>

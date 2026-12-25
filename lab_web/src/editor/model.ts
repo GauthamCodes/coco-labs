@@ -32,7 +32,7 @@ export const snap = (v: number) => Math.round(v / SNAP) * SNAP;
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function newLevel(): Level {
-  return { title: 'My level', w: 12, h: 9, start: { x: 1.5, y: 1.5, theta: 0 }, pieces: [], goals: [], seq: 1 };
+  return { title: 'My world', w: 12, h: 9, start: { x: 1.5, y: 1.5, theta: 0 }, pieces: [], goals: [], seq: 1 };
 }
 
 const nextId = (l: Level, kind: string) => `${kind}_${l.seq}`;
@@ -128,7 +128,7 @@ export function toSpec(l: Level, depot: { robot: unknown; arena: unknown }): Rec
       shelves: [0.3, 1.0, 1.7].filter((h) => h < p.height), aisle: 1.2, aisles: p.aisles ?? ['+y'] });
     else kit.push({ id: p.id, kind: p.kind, center: p.center, size: p.size, height: p.height });
   }
-  return { spec_version: 'coco.world_spec.v3', id: levelId(l), title: l.title.slice(0, 80) || 'My level', frame: 'world',
+  return { spec_version: 'coco.world_spec.v3', id: levelId(l), title: l.title.slice(0, 80) || 'My world', frame: 'world',
     world_to_map: [0.0, 0.0], bounds: { x_min: 0.0, x_max: l.w, y_min: 0.0, y_max: l.h }, robot: depot.robot,
     start: { ...l.start }, arena: depot.arena, kit, sources: { editor: 'COCO Lab world editor (R5.5)' } };
 }

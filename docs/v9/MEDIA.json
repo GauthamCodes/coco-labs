@@ -28,6 +28,22 @@
    "sha256": "a4a0c2589ac1036ef871740bdf8a8fb8cffe3f1a5034599fbbb6ffe436608ed1"
   },
   {
+   "path": "lab_web/public/home/nowhere.webp",
+   "shows": "COCO in an aisle of the Depot. Its path is painted on the floor and ends at a pallet of cartons, which was put there for the picture. It stands on the page for an address that leads nowhere.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1b8151d5bda26fc8a17ea7ea50ad9969c1d9824b4acdaed6d7dcaccf80887e1c"
+  },
+  {
    "path": "lab_web/public/home/depot.mp4",
    "shows": "COCO drives up to an aisle of the Depot and into it, along the path its planner found, while a forklift crosses the far end. The browser's model made every pose, wheel speed and path; the film is in real time and only the camera was placed by hand. Its last 0.8 seconds melt into the moment before its first frame.",
    "made_with": "lab_web/tools/v9/record_clips.mjs",
@@ -124,6 +140,23 @@
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "7e5f6e49380b13e58889225ea4620d633cc25e52efe585d8d917c007b4d7dd33"
+  },
+  {
+   "path": "lab_web/public/drive/rods.webp",
+   "shows": "COCO in the Depot, in front of the four coloured rods of the challenge, which stand where the round has them, a metre apart.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "worlds/coco_depot_colours_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1f7e96334a75f3d01cb685c31e9b51f576199663ad378df947e9deba6d0a934e"
   },
   {
    "path": "lab_web/public/learn/astar-vs-dijkstra.webp",
@@ -633,7 +666,7 @@
   },
   {
    "path": "lab_web/public/guide/codespace/terminal.webp",
-   "shows": "The terminal of VS Code in our first real codespace, 2026-12-15: COCO's software starts and the link to COCO Lab is printed. Link and control code are blurred. Step 2 of Run real ROS 2.",
+   "shows": "The terminal of VS Code in our first real codespace, 2026-12-15: COCO's software starts and the link to COCO Lab is printed. Link and control code are blurred; the other lines are left out or painted over. Step 2 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/guide_pictures.py",
    "sources": [
     "docs/v7/data/guide/2-ready.jpg",
@@ -641,7 +674,7 @@
    ],
    "evidence": "SCREEN",
    "licence": "Apache-2.0",
-   "sha256": "3902a83ab642d6b9ba52b9c68730d05f7fc6d99df04947717dc1525d89430051"
+   "sha256": "bdb19abfaa4c7e78cc1ed807430095c964d7c6059a85c522ea169d39b417d1cc"
   }
  ]
 }

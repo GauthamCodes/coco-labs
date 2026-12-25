@@ -86,7 +86,7 @@ export function RoundOver({ game, end, next, onAgain, onNext, onMore, onEnd }: {
 export function RodChoice({ of, race, onPick }: { of: readonly FetchColourId[]; race: boolean; onPick(c: FetchColourId): void }) {
   const BASE = import.meta.env.BASE_URL;
   return <main className="dr"><section className="dr-load" data-testid="colour-choice" aria-labelledby="dr-load-name">
-    <img src={`${BASE}home/coco.webp`} width="1500" height="1000" alt="" draggable={false} />
+    <img data-photo="" src={`${BASE}drive/rods.webp`} width="1520" height="1120" alt="COCO in the Depot, in front of a red, a green, a blue and a yellow rod." draggable={false} />
     <div><h1 id="dr-load-name">Which rod?</h1>
       <p>Four steel rods stand in the Depot, one of each colour. COCO brings you the one you choose{race ? ', and you race the recording of its real software' : ''}.</p>
       <ul className="dr-rods">{FETCH_COLOURS.filter((c) => of.includes(c.id)).map((c) => <li key={c.id}><button type="button" className="cl-btn cl-btn--line" data-testid={`choose-colour-${c.id}`} onClick={() => onPick(c.id)}><i data-rod={c.id} aria-hidden="true" />{c.label.charAt(0)}{c.label.slice(1).toLowerCase()} <small>{c.mm} mm</small></button></li>)}</ul>

@@ -203,7 +203,7 @@ export default function InspectPage() {
   useEffect(() => { document.title = `${title} · COCO Lab`; }, [title]);
   const shared = m.runParam ? sharedStatus(m.replay.status) : null;
   const Tabs = lenses.length > 1 || live ? <div className="tl-tabs" role="tablist" aria-label="What to look at" data-testid="lens-bar" onKeyDown={alongTabs}>{lenses.map((l) => <button key={l.id} type="button" {...tab(l.id === lens)} data-testid={`lens-${l.id}`} onClick={() => m.setLens(l.id)}>{l.title}</button>)}</div> : null;
-  return <main className="rs in" data-testid="arena" data-mode={m.mode}>
+  return <main className="rs in" data-tool="inside" data-bench="" data-testid="arena" data-mode={m.mode}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}${drive || search || m.recId ? '?view=research' : '?view=workbench'}`}>{drive || search || m.recId ? 'Recordings' : 'Research'}</a></p>
       <h1>{title}</h1>

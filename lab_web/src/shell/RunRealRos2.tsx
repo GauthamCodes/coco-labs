@@ -74,7 +74,7 @@ export function RunRealRos2Page() {
         <div><dt>Do you trust the authors of the files in this folder?</dt><dd>Press <b>Trust Folder &amp; Continue</b>. That lets COCO’s programs run there.</dd></div>
         <div><dt>Do you want Code to open the external website?</dt><dd>Press <b>Open</b>. It means this site.</dd></div>
       </dl><figure className="r2-shot">
-        <img className="r2-screen" src={`${SHOTS}terminal.webp`} width="757" height="192" loading="lazy" alt="The terminal in VS Code. It says that COCO’s ROS 2 stack is starting, and prints a link and a control code, both blurred." />
+        <img className="r2-screen" src={`${SHOTS}terminal.webp`} width="505" height="90" loading="lazy" alt="The terminal in VS Code. Under “Open COCO Lab, connected to this Codespace” stand a link and a control code, both blurred." />
         <figcaption>No second question? Then click the link that VS Code’s terminal prints. We blurred this one, and its code.</figcaption></figure></div>}>
         <p>When the computer is ready, GitHub shows it in an editor called VS Code. It does not know COCO Lab yet, so it asks twice.</p>
         <p>Both questions are about GitHub’s computer. Nothing runs on yours.</p>

@@ -8,7 +8,7 @@
 import { useEffect } from 'react';
 import { Lost } from '../design/Lost';
 import { evidenceHref } from '../learn/evidence';
-import { checked, Marks, runHref, Sentences, Sign, useGroups } from './parts';
+import { checked, Marks, runHref, Sentences, Sign, sourceName, useGroups } from './parts';
 import { linesOf, runsOf, SEARCHES, testOf, TESTS, type CaseGroup, type Run, type TestId } from './recordings';
 import '../workbench/tools.css';
 
@@ -76,7 +76,7 @@ function OneTest({ group, groups }: { group: CaseGroup; groups: readonly CaseGro
     <section className="rs-group" aria-labelledby="rc-each"><h2 id="rc-each">The drives</h2>
       <ul className="rs-list" data-testid="casefile-list">{runs.map((r) => <li key={r.id}><a href={runHref(r.id)}><span className="rs-q">{r.name}</span><span className="rs-says">{r.says}</span></a></li>)}</ul>
     </section>
-    <p className="rs-next" data-testid="results-links">More about it in our results: {group.results_resolved?.map((r, i) => <span key={r}>{i > 0 && ', '}<a href={evidenceHref(r)} target="_blank" rel="noreferrer">{r.split(' > ').at(-1)}</a></span>)}</p>
+    <p className="rs-next" data-testid="results-links">More about it in our results: {group.results_resolved?.map((r, i) => <span key={r}>{i > 0 && ', '}<a href={evidenceHref(r)} target="_blank" rel="noreferrer">{sourceName(r)}</a></span>)}</p>
   </>;
 }
 
@@ -84,7 +84,7 @@ export function Recordings() {
   const id = new URLSearchParams(window.location.search).get('case'), [groups, failed] = useGroups(), group = id ? groups?.find((g) => g.id === id) : undefined;
   const title = group ? testOf(group.id)?.title ?? QUESTIONS.find((q) => q.id === group.id)?.name ?? group.title : 'Recordings';
   useEffect(() => { document.title = `${title} · COCO Lab`; }, [title]);
-  return <main className="rs" data-testid={group ? 'casefile-group' : 'casefiles'} data-group={group?.id}>
+  return <main className="rs" data-tool="recordings" data-testid={group ? 'casefile-group' : 'casefiles'} data-group={group?.id}>
     {!groups ? <><div className="rs-top"><h1>Recordings</h1>{!failed && <p role="status">The list is loading.</p>}</div>{failed && <Lost>The list did not load.</Lost>}</>
       : group ? <OneTest group={group} groups={groups} /> : <>{id && <p className="tl-wrong" role="alert">There is no test with this name. Here are all of them.</p>}<Library groups={groups} /></>}
   </main>;

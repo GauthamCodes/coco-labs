@@ -50,7 +50,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
   'benchmark-a-planner': {
     exercise: 'm1-bench', family: 'planning', drawing: 'floor',
     text: <>
-      <p>This file is nearly empty. Write whatever you like, as long as it finds a way: Dijkstra, A*, or something nobody has thought of yet. As it stands, it draws a straight line to the goal, through every wall.</p>
+      <p>This file is nearly empty. Write whatever you like, as long as it finds a path: Dijkstra, A*, or something nobody has thought of yet. As it stands, it draws a straight line to the goal, through every wall.</p>
       <p>One good trip proves nothing. So your planner gets six trips that you can see, and six that you can’t. Those depend on your file: change one letter, and they are different ones. Nobody can learn them by heart.</p>
     </>,
     tests: { success_rate_min: TRIP, median_ratio_max: 'Its usual path is at most 5% longer than the one A* finds' },
@@ -78,7 +78,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
       <p>Here the zone is a rectangle: left, bottom, right, top, in metres. Before every step the planner already asks whether the square lies inside. You write the answer. As it stands, the answer is always no, and COCO drives straight through.</p>
       <p>The edge belongs to the zone.</p>
     </>,
-    tests: { zone_avoid: 'No square of the path lies in the zone', ratio_max: 'The way round is at most 5% longer than it has to be' },
+    tests: { zone_avoid: 'No square of the path lies in the zone', ratio_max: 'The path round it is at most 5% longer than it has to be' },
     hints: ['A point is inside when it is inside both ways, from left to right and from bottom to top.', <>From left to right that is <code>zone[0] &lt;= x &lt;= zone[2]</code>.</>, <><code>return zone[0] &lt;= x &lt;= zone[2] and zone[1] &lt;= y &lt;= zone[3]</code></>],
     ros2: <p>Nav2 does this without touching any planner. You paint the closed areas on a map of their own, a keepout mask, and Nav2 <Shown by="keepout-source">adds them to the costmap</Shown>. Then every planner keeps out of them.</p>,
   },

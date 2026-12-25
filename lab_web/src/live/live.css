@@ -9,6 +9,7 @@
 .lv-steps li > div > p:first-child { font-size: var(--t18); }
 .lv-steps .tl-code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lv-steps form { display: grid; align-items: end; gap: 14px 20px; max-width: 760px; }
+.lv-steps form .cl-btn { min-height: 44px; font-size: var(--t16); }
 .lv .lv-says { min-height: 1.5em; margin: 14px 0; font-size: var(--t18); }
 .lv-steps .rs-buttons + p { margin-top: 18px; }
 .lv-wrong { margin-top: 24px; }

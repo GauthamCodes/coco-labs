@@ -28,9 +28,9 @@
 .rc-whole { margin-top: 40px; }
 
 /* sentences, each with where it is from */
-.rc-said { max-width: 760px; margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
+.rc-said { margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
 .rc-said li { padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
-.rc-said p { margin: 0; text-wrap: pretty; }
+.rc-said p { max-width: 760px; margin: 0; text-wrap: pretty; }
 .rc-said p + p { margin-top: 8px; }
 .rc-said .tl-quiet { margin-top: 6px; font-size: var(--t14); overflow-wrap: anywhere; }
 

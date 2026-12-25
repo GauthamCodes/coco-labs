@@ -20,9 +20,9 @@ const PLAIN: readonly [name: string, says: string, q: string][] = [
 ];
 
 /** What happened, in one sentence, with COCO beside it, and the one thing to do now; below it whatever else can help. */
-function Page({ title, says, go, children, testId, webgl, alert = true }: { title: string; says: ReactNode; go: ReactNode; children?: ReactNode; testId: string; webgl?: boolean; alert?: boolean }) {
+function Page({ title, says, go, children, testId, webgl, alert = true, nowhere = false }: { title: string; says: ReactNode; go: ReactNode; children?: ReactNode; testId: string; webgl?: boolean; alert?: boolean; /** an address that leads nowhere */ nowhere?: boolean }) {
   return <main className="rs pg" data-testid={testId} data-webgl={webgl === undefined ? undefined : String(webgl)}>
-    <div className="pg-top"><img src={`${BASE}home/coco.webp`} width="1500" height="1000" alt="" /><div role={alert ? 'alert' : undefined}><h1>{title}</h1><p>{says}</p><p className="rs-buttons">{go}</p></div></div>
+    <div className="pg-top">{nowhere ? <img data-photo="" src={`${BASE}home/nowhere.webp`} width="1520" height="1120" alt="COCO in an aisle of the Depot. Its path ends at a pallet of cartons." /> : <img src={`${BASE}home/coco.webp`} width="1500" height="1000" alt="" />}<div role={alert ? 'alert' : undefined}><h1>{title}</h1><p>{says}</p><p className="rs-buttons">{go}</p></div></div>
     {children}
   </main>;
 }
@@ -43,9 +43,9 @@ export const NoModel = () => <Page title="This browser cannot run COCO’s model
   go={<><a className="cl-btn" href={`${BASE}?view=learn`}>Open Learn</a><a className="cl-link" href={`${BASE}?view=help`}>Help</a></>} />;
 
 /** A link whose contents are damaged, or larger than we accept. */
-export const BadLink = ({ why }: { why: string }) => <Page title="We cannot open this link" says="A part of it is missing, or was changed on the way. Copy the whole link, or ask for it again." testId="bad-link"
+export const BadLink = ({ why }: { why: string }) => <Page title="We cannot open this link" says="A part of it is missing, or was changed on the way. Copy the whole link, or ask for it again." testId="bad-link" nowhere
   go={<a className="cl-btn" href={BASE}>Go to the first page</a>}><details className="rs-fold pg-what"><summary>What is wrong with it</summary><p>{why}</p></details></Page>;
 
 /** An address on this site that leads nowhere. GitHub Pages answers each of them with 404.html, which is this app (tools/build_public_pages.mjs). */
-export const NotFound = () => <Page alert={false} title="There is no page here" says="The address may have a typing mistake, or the page has moved." testId="not-found"
+export const NotFound = () => <Page alert={false} nowhere title="There is no page here" says="The address may have a typing mistake, or the page has moved." testId="not-found"
   go={<><a className="cl-btn" href={BASE}>Go to the first page</a><a className="cl-link" href={`${BASE}?view=directory`}>Everything on this site</a></>} />;

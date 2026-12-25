@@ -67,10 +67,10 @@ function Table({ now, plain }: { now: Trip[] | undefined; plain: Trip[] | undefi
   return <table data-testid="runs">
     <caption className="cl-sr">How long each path is and how many squares were checked with this w, and the limits</caption>
     <colgroup><col /><col /><col /><col /><col /></colgroup>
-    <thead><tr><td /><th scope="col" colSpan={2}>Path and limit</th><th scope="col" colSpan={2}>Squares and limit</th></tr></thead>
+    <thead><tr><td /><th scope="col">Path</th><th scope="col">At most</th><th scope="col">Squares</th><th scope="col">At most</th></tr></thead>
     <tbody>
-      {TRIPS.map(({ id }, i) => <tr key={id}><th scope="row">Trip {i + 1}</th><td>{now && metres(now[i].metres)}</td><td>{now && most && <>of {metres(most.metres[i])}<Tick ok={now[i].metres <= most.metres[i]} /></>}</td><td>{now && N(now[i].squares)}</td><td /></tr>)}
-      <tr><th scope="row">All three</th><td /><td /><td>{now && N(total(now))}</td><td>{now && most && <>of {N(most.squares)}<Tick ok={total(now) <= most.squares} /></>}</td></tr>
+      {TRIPS.map(({ id }, i) => <tr key={id}><th scope="row">Trip {i + 1}</th><td>{now && metres(now[i].metres)}</td><td>{now && most && <>{metres(most.metres[i])}<Tick ok={now[i].metres <= most.metres[i]} /></>}</td><td>{now && N(now[i].squares)}</td><td /></tr>)}
+      <tr><th scope="row">All three</th><td /><td /><td>{now && N(total(now))}</td><td>{now && most && <>{N(most.squares)}<Tick ok={total(now) <= most.squares} /></>}</td></tr>
     </tbody>
   </table>;
 }

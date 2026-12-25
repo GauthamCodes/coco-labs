@@ -56,11 +56,11 @@ export function dense(way: readonly XY[]): XY[] {
 const nearest = (way: readonly XY[], [x, y]: XY) => way.reduce((best, p, i) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(way[best][0] - x, way[best][1] - y) ? i : best), 0);
 
 /** One value of the recording against time: the whole drive thin, what has been dragged through thick, and a line where the reader is. */
-function Strip({ name, shown, values, max, at, marks }: { name: string; shown: string; values: ArrayLike<number>; max: number; at: number; marks: readonly number[] }) {
+function Strip({ name, shown, values, max, top, at, marks }: { name: string; shown: string; values: ArrayLike<number>; max: number; top: string; at: number; marks: readonly number[] }) {
   const last = Math.max(1, values.length - 1), line = (to: number) => Array.from({ length: to + 1 }, (_, i) => `${((100 * i) / last).toFixed(2)},${(38 - (34 * values[i]) / max).toFixed(2)}`).join(' ');
-  return <div className="strip"><p>{name} <b>{shown}</b></p>
+  return <div className="strip"><p>{name} <b>{shown}</b><span>The upper line is {top}</span></p>
     <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="0" x2="100" y1="39" y2="39" />
+      <line x1="0" x2="100" y1="38" y2="38" /><line x1="0" x2="100" y1="4" y2="4" />
       {marks.map((m) => <line key={m} data-mark="" x1={(100 * m) / last} x2={(100 * m) / last} y1="0" y2="40" />)}
       {values.length > 1 && <><polyline points={line(last)} /><polyline data-done="" points={line(at)} /><line data-now="" x1={(100 * at) / last} x2={(100 * at) / last} y1="0" y2="40" /></>}
     </svg>
@@ -101,8 +101,8 @@ function Watch() {
         s.robot([now[0], now[1], now[2]]);
       }} />}
       <div className="recorder-strips">
-        <Strip name="Speed" shown={`${now[3].toFixed(2)} m/s`} values={data ? Array.from({ length: data.n }, (_, i) => row(i)[3]) : []} max={0.3} at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
-        <Strip name="Driven so far" shown={`${(data?.gone[at] ?? 0).toFixed(2)} m`} values={data?.gone ?? []} max={data?.gone[data.n - 1] ?? 1} at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
+        <Strip name="Speed" shown={`${now[3].toFixed(2)} m/s`} values={data ? Array.from({ length: data.n }, (_, i) => row(i)[3]) : []} max={0.3} top="0.30 m/s" at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
+        <Strip name="Driven so far" shown={`${(data?.gone[at] ?? 0).toFixed(2)} m`} values={data?.gone ?? []} max={data?.gone[data.n - 1] ?? 1} top={`${(data?.gone[data.n - 1] ?? 0).toFixed(2)} m`} at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
         <div className="strip"><p>Time <b>{seconds.toFixed(1)} s</b></p></div>
         <input type="range" min={0} max={data ? data.n - 1 : 1} step={1} value={at} disabled={!data} aria-label="Time" aria-valuetext={`${seconds.toFixed(1)} seconds, COCO drives ${now[3].toFixed(2)} metres a second and has come ${(data?.gone[at] ?? 0).toFixed(2)} metres`} data-testid="tick-slider"
           style={{ '--done': `${data ? (100 * at) / (data.n - 1) : 0}%` } as React.CSSProperties} onChange={(e) => { setAt(Number(e.target.value)); clear(); }} />

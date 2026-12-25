@@ -166,7 +166,7 @@ function Line() {
         s.line([[0, 1], [6 * X, 1]], [[2, DARK.path]]); s.word('the line', [6 * X, 1], 'right', { colour: DARK.ink, by: [0, 14] });
         if (data) s.line(data.line.map(([t, x]) => [t * X, x] as const), [[3, s.colours.ink]]);
       }} />}
-      <figcaption>The weight, second by second, in a small model of its own. It starts at the bottom, one metre from the line.</figcaption>
+      <figcaption>The weight, second by second, in a small model of its own. It slides, with a little drag, and starts one metre from the line.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Dial name="Push towards the line (P)" value={set.kp} min={0.2} max={8} step={0.1} shown={set.kp.toFixed(1)} onChange={(kp) => setSet({ ...set, kp })} testid="kp" />

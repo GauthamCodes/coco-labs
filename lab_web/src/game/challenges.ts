@@ -42,7 +42,7 @@ export function challenges(base: string): Challenge[] {
     { id: 'rod', title: 'Fetch a coloured rod', text: 'You choose the colour, COCO brings it.', worlds: ['depot'], live: false,
       choices: (['red', 'green', 'blue', 'yellow'] as const).map((c) => ({ id: c, name: `${c.charAt(0).toUpperCase()}${c.slice(1)}`, href: at(`game=fetch_colour&colour=${c}`) })) },
     { id: 'forklifts', href: at('game=rush_hour'), title: 'Dodge the forklifts', text: 'Take a canister across their lanes. Nobody stops for COCO.', worlds: ['depot'], live: false },
-    { id: 'nav2', href: at('game=fetch_rush&seed=1&race=nav2'), title: 'Race real ROS 2', text: 'Deliver two things beside a recording of COCO’s own software in Gazebo.', worlds: ['depot'], live: false },
+    { id: 'nav2', href: at('game=fetch_rush&seed=1&race=nav2'), title: 'Race the recording', text: 'Deliver two things against COCO’s real ROS 2 software, recorded in Gazebo.', worlds: ['depot'], live: false },
   ];
 }
 /** The first link of one that has its own round: what somebody opens who is in the other world. */

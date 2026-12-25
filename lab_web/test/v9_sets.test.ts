@@ -85,7 +85,7 @@ describe('V9: the words for each set of routes', () => {
     expect([against.length > 15, says('multi-depot-30')]).toEqual([true, expect.stringContaining('often against each other')]);
     const jobs = of('task-fetch-10');
     expect([jobs.filter((s) => s.game === 'fetch_rush').length, jobs.filter((s) => s.game === 'fetch_colour').length]).toEqual([6, 4]);
-    expect(says('task-fetch-10')).toBe('Ten rounds of finding something and delivering it: six of Fetch Rush, and the four coloured rods.');
+    expect(says('task-fetch-10')).toBe('Ten rounds of finding something and delivering it: six deliveries of two things, and the four coloured rods.');
   });
 });
 

@@ -119,7 +119,8 @@ describe('V9: the paper beside the robot', () => {
     const { removed, kept } = sanitizeForGazebo(COCO, new Set(coco.files.map((f) => f.path)));
     const count = (is: RegExp) => removed.filter((x) => is.test(x.what)).length;
     const said = words(renderToStaticMarkup(<ForGazebo robot={coco} text={COCO} errors={0} missing={[]} coco />));
-    expect(said).toContain(`it leaves out ${count(/^<sensor/)} sensors, ${count(/^<plugin/)} plugins and the motor drivers.`);
+    expect(said).toContain(`it leaves out ${count(/^<sensor/)} sensors, ${count(/^<plugin/)} plugins and the motor drivers, because those start programs on your computer.`);
+    expect(said).toContain('it neither sees nor drives there');
     expect(count(/^<sensor/) + count(/^<plugin/) + count(/^<ros2_control/)).toBe(removed.length);
     for (const x of removed) expect(said).toContain(`Line ${x.line}: ${x.why}.`);
     expect(kept).toEqual(['gz-sim-odometry-publisher-system']);

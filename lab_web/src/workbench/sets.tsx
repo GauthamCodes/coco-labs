@@ -27,7 +27,7 @@ export const SETS: Record<string, SetWords> = {
   'loc-kidnap-20': { name: 'Picked up and moved', says: '20 drives. After 12 seconds COCO is put down somewhere else, and nobody tells it.' },
   'loc-kidnap-active-20': { name: 'Picked up, then looking round', says: 'The same 20 drives, but COCO stops and turns when it notices that it is lost.' },
   'multi-depot-30': { name: 'Two to four COCOs', says: '30 times through the hall and the aisles together, often against each other.' },
-  'task-fetch-10': { name: 'The whole job', says: 'Ten rounds of finding something and delivering it: six of Fetch Rush, and the four coloured rods.' },
+  'task-fetch-10': { name: 'The whole job', says: 'Ten rounds of finding something and delivering it: six deliveries of two things, and the four coloured rods.' },
 };
 export const setName = (id: string) => SETS[id]?.name ?? id;
 /** What a kind of test is called where the sets are listed. */

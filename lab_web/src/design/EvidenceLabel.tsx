@@ -8,6 +8,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Evidence } from './evidence';
 
+/** The last sentence of each explanation. A page that lists all of them says it once itself. */
+export const NOT_BUILT = ' No physical COCO exists.';
 export const EVIDENCE: Record<Evidence, { name: string; says: string }> = {
   MODEL: {
     name: 'Browser model',

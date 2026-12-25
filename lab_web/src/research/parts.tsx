@@ -30,10 +30,12 @@ export const Marks = ({ runs }: { runs: readonly Run[] }) => <ul className="rc-m
 
 /** "SIMULATION RESULT" in the data, "Simulation result" on a page. */
 const kind = (label: string) => label.charAt(0) + label.slice(1).toLowerCase();
+/** A file, or a heading of docs/RESULTS.md without the milestone it was written in and without what it says in brackets. */
+export const sourceName = (r: string) => { const last = r.split(' > ').at(-1)!; if (last === r) return r.replace(/^docs\//, ''); const s = last.replace(/^COCO Lab Phase \w+ — /, '').replace(/ \((measured|derived)[^)]*\)$/, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 /** Checked sentences (tools/casefiles.py). Those that come from the same place stand together, with the kind of claim and the files that show it below them, once. */
 export function Sentences({ of, testId }: { of: readonly (Pick<Sentence, 'label' | 'text'> & { from: readonly string[] })[]; testId: string }) {
   const together: { label: string; from: readonly string[]; texts: string[] }[] = [];
   for (const { label, from, text } of of) { const last = together.at(-1); if (last && last.label === label && last.from.join() === from.join()) last.texts.push(text); else together.push({ label, from, texts: [text] }); }
-  return <ul className="rc-said" data-testid={testId}>{together.map((s) => <li key={s.texts[0]}>{s.texts.map((t) => <p key={t}>{t}</p>)}<p className="tl-quiet">{kind(s.label)}, from {s.from.map((r, i) => <span key={r}>{i > 0 && ', '}<a href={evidenceHref(r)} target="_blank" rel="noreferrer">{r.split(' > ').at(-1)!.replace(/^docs\//, '')}</a></span>)}</p></li>)}</ul>;
+  return <ul className="rc-said" data-testid={testId}>{together.map((s) => <li key={s.texts[0]}>{s.texts.map((t) => <p key={t}>{t}</p>)}<p className="tl-quiet">{kind(s.label)}, from {s.from.map((r, i) => <span key={r}>{i > 0 && ', '}<a href={evidenceHref(r)} target="_blank" rel="noreferrer">{sourceName(r)}</a></span>)}</p></li>)}</ul>;
 }
 export const checked = (of: readonly Sentence[]) => of.map((s) => ({ ...s, from: s.resolved }));

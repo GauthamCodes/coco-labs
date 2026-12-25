@@ -21,7 +21,7 @@
 .race-key [data-k='checked'] { background: var(--checked); }
 .race-key [data-k='now'] { background: var(--now); }
 .race-key [data-k='path'] { height: 4px; background: var(--orange); }
-.race-key [data-k='near'] { background: var(--near); }
+.race-key [data-k='near'] { box-shadow: inset 0 0 0 1px var(--live-edge); background: var(--near); }
 .race-key [data-k='blocked'] { background: var(--taken); }
 .race-key [data-k='wall'] { height: 4px; background: var(--wall); }
 

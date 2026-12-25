@@ -6,7 +6,8 @@
 create.webp and terminal.webp are cut out of the two screenshots of our first real Codespace (docs/v7/data/guide/).
 The top of GitHub's page is left out because it names the account of the person who took the picture as the one that
 pays, and a visitor's page names their own. The mouse pointer is painted over. The link and the control code were
-blurred when the pictures were taken.
+blurred when the pictures were taken. Of the terminal, the page shows the three lines a visitor needs, large enough to
+read; what stands behind the code and below it is painted over.
 
 aisle.webp and drive.webp are two screenshots by tools/v9/live_shots.mjs, made smaller:
 
@@ -33,7 +34,10 @@ def crops():
     pointer = (328, 303, 352, 332)
     form.paste(form.getpixel((320, 318)), pointer)
     save(form.crop((9, 180, 660, 478)), 'create', 88)
-    save(Image.open(FROM / '2-ready.jpg').crop((299, 479, 1056, 671)), 'terminal', 88)
+    said = Image.open(FROM / '2-ready.jpg').convert('RGB')
+    for behind in ((489, 652, 1056, 682), (299, 672, 1056, 682)):
+        said.paste(said.getpixel((820, 646)), behind)
+    save(said.crop((307, 590, 812, 680)), 'terminal', 90)
 
 
 def live(at):

@@ -160,7 +160,7 @@ export default function Where({ at }: { at?: string | null }) {
         </Part>
         <Part id="find">
           <p>Now you are the filter. Here is one scan, and a map. You don’t know where the scan was taken.</p>
-          <p><b>Your task: find the place where the scan fits.</b> Drag it over the map, and turn it.</p>
+          <p><b>Your task: find the place where the scan fits.</b></p>
           <Find />
         </Part>
         <Part id="ros2">
