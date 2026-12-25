@@ -66,7 +66,7 @@ export function RunRealRos2Page() {
     </div>
 
     <ol className="r2-steps">
-      <Step title="Start it on GitHub" picture={<img className="r2-screen" src={`${SHOTS}create.webp`} width="651" height="298" loading="lazy" alt="GitHub’s form: branch, configuration, region, machine type, and the green button Create codespace." />}>
+      <Step title="Start it on GitHub" picture={<img className="r2-screen r2-form" src={`${SHOTS}create.webp`} width="651" height="298" loading="lazy" alt="GitHub’s form: branch, configuration, region, machine type, and the green button Create codespace." />}>
         <p>Press the button above. GitHub opens in a new tab. Sign in, leave everything as it is and press <b>Create codespace</b>, GitHub’s name for the computer it lends you.</p>
         <p>GitHub writes there that your account pays. That means your free monthly hours, which are used first. Without a payment method it can’t charge you anything.</p>
       </Step>

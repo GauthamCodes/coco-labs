@@ -4,13 +4,16 @@
 import { ACTIVITY_INFO, type ActivityId, type ActivityState } from '../game/activities';
 import { challenges, type Challenge } from '../game/challenges';
 import type { WorldId } from '../game/session';
-import { readActivityBest } from './best';
+import type { PlayPlanner } from '../game/planners';
+import { readActivityBest, readRoundBest } from './best';
 import { driveOff } from './start';
 
 import { Sheet } from './Sheet';
 
 const BASE = import.meta.env.BASE_URL;
 
+/** How far off somebody was: in centimetres below a metre. */
+const off = (m: number) => (m < 1 ? `${Math.round(100 * m)} cm` : `${m} m`);
 /** What a finished challenge measured, as a sentence. Every number is the activity's own result. */
 export function resultWords(a: ActivityState): string {
   const n = (k: string) => String(a.result?.[k] ?? '?'), v = (k: string) => Number(a.result?.[k]);
@@ -21,7 +24,7 @@ export function resultWords(a: ActivityState): string {
     case 'map': return `COCO has seen ${n('floor_seen_pct')} % of the floor, in ${n('time_s')} s and ${n('driven_m')} m of driving.`;
     case 'safety': return `COCO’s laser reached all three zones in ${n('time_s')} s. ${touched}`;
     case 'find': return `Found in ${n('time_s')} s and ${n('driven_m')} m of driving. COCO knows ${n('floor_seen_pct')} % of the floor now.`;
-    case 'lost': return `You were ${v('off_m') < 1 ? `${Math.round(100 * v('off_m'))} cm` : `${n('off_m')} m`} off, after ${n('time_s')} s.`;
+    case 'lost': return `You were ${off(v('off_m'))} off, after ${n('time_s')} s.`;
     case 'race': { const by = v('ghost_time_s') - v('time_s'); return `${n('time_s')} s. COCO’s planner needs ${n('ghost_time_s')}, so ${Math.abs(by) < 0.05 ? 'you were just as fast' : by > 0 ? `you won by ${by.toFixed(1)}` : `it won by ${(-by).toFixed(1)}`}. ${touched}`; }
   }
 }
@@ -45,14 +48,22 @@ export function ChallengeNote({ a, live, best, onAgain, onEnd, onMore }: { a: Ac
   </section>;
 }
 
-export function ChallengeSheet({ world, custom, live, current, onStart, onBack, onClose }: { world: WorldId; custom: boolean; live: boolean; current: ActivityId | null; onStart(id: ActivityId, level?: string): void; onBack(): void; onClose(): void }) {
+/** The best time of a round, if everything was delivered in it. */
+const roundBest = (c: Challenge, planner: PlayPlanner): number | null => {
+  if (!c.round) return null;
+  const best = readRoundBest({ ...c.round, seed: 1, mode: 'phone', planner });
+  return best && best.net >= c.round.orders ? best.time : null;
+};
+
+export function ChallengeSheet({ world, custom, live, planner, current, onStart, onBack, onClose }: { world: WorldId; custom: boolean; live: boolean; planner: PlayPlanner; /** the one that is going on */ current: ActivityId | null; onStart(id: ActivityId, level?: string): void; onBack(): void; onClose(): void }) {
   const here = custom ? 'level' : world === 'proving' ? 'proving' : 'depot';
   const row = (c: Challenge) => {
     // one that can begin where COCO stands does. Any other opens its world, or starts the model again with its own orders
-    if (!c.activity || !c.worlds.includes(here)) return <li key={c.id}><a href={c.href} data-testid={`v6-open-${c.id}`} onClick={driveOff(c.href)}><b>{c.title}</b><span>{c.text}</span></a></li>;
-    const best = readActivityBest(custom ? null : world, c.activity, c.level);
+    const best = c.activity ? readActivityBest(custom ? null : c.worlds.includes(here) ? world : c.worlds[0], c.activity, c.level) : roundBest(c, planner);
+    const mine = best !== null && <small>Best {c.id === 'lost' ? off(best) : `${best.toFixed(c.round ? 0 : 1)} s`}</small>;
+    if (!c.activity || !c.worlds.includes(here)) return <li key={c.id}><a href={c.href} data-testid={`v6-open-${c.id}`} onClick={driveOff(c.href)}><b>{c.title}</b><span>{c.text}</span>{mine}</a></li>;
     return <li key={c.id}><button type="button" data-testid={`v6-start-${c.id}`} aria-current={current === c.activity || undefined} onClick={() => onStart(c.activity!, c.level)}>
-      <b>{c.title}</b><span>{c.text}</span>{best !== null && <small>{c.id === 'lost' ? `Best ${best.toFixed(1)} m` : `Best ${best.toFixed(1)} s`}</small>}</button></li>;
+      <b>{c.title}</b><span>{c.text}</span>{mine}</button></li>;
   };
   return <Sheet title="Challenges" main testId="v6-challenges" onBack={onBack} onClose={onClose}>
     <ul className="dr-list">{challenges(BASE).filter((c) => !live || c.live).map(row)}</ul>

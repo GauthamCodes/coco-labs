@@ -337,7 +337,9 @@
 .lesson-write li { display: grid; gap: 2px; padding: 14px 0 16px; border-bottom: 1px solid var(--rule); }
 .lesson-write a { justify-self: start; font-size: var(--t18); font-weight: 500; }
 .lesson-write span { color: var(--quiet); }
+.lesson-done { margin: 28px 0 0; font-weight: 600; }
 .lesson .lesson-next p:last-child { margin: 28px 0 0; }
+.lesson .lesson-done + p:last-child { margin-top: 14px; }
 /* one more question, on the page like the first */
 .lesson-more { max-width: 560px; margin-top: 32px; }
 .lesson-more h3 { margin-bottom: 14px; }

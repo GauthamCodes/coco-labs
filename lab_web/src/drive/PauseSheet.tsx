@@ -73,7 +73,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
   const senses = 'Dots are what COCO’s laser hits, the outlines on the floor are its map. A forklift has dots but no outline: it is not on the map.';
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
-    ['Stop', 'Space. Press R, or hold the red button, to drive again.'],
+    ['Stop', 'Space. Press R, or hold the same button for a moment, to drive again.'],
     ['Go somewhere', 'Click the floor, or press M for the map. Then press G, and COCO plans a path and drives there.'],
     ['The orange line', line],
     ['Sensors', `${senses} V turns it on and off.`],
@@ -90,6 +90,6 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
   ];
   return <Sheet title="How to drive" main testId="dr-help-sheet" onBack={onBack} onClose={onClose}>
     <dl className="dr-help">{rows.map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
-    <p><a href={`${BASE}?view=help`}>Every word we use, explained</a></p>
+    <p><a href={`${BASE}?view=help`}>More questions and answers</a></p>
   </Sheet>;
 }

@@ -200,7 +200,7 @@ describe('V9 answers: what the sentences say', () => {
   it('around corners: the times hardly differ, how often they arrive does', () => {
     const { a, b, v, two, says, w, d, places, won, spec } = answer('corner-time'), both = two.filter(([x, y]) => x.success && y.success);
     expect(d.both.p!).toBeGreaterThan(.05);
-    expect(says).toContain('Neither, when both arrive.');
+    expect(says).toContain('No clear winner, when both arrive.');
     expect(says).toContain(`On the ${both.length} drives that both finished, a typical one took ${middle(both.map(([x]) => v(x))).toFixed(1)} seconds with DWA and ${middle(both.map(([, y]) => v(y))).toFixed(1)} with Regulated Pure Pursuit.`);
     expect(says).toContain(`DWA finished ${won(a)} of ${a.length} drives and Regulated Pure Pursuit only ${won(b)}. On the others it saw no safe way to go on.`);
     expect(new Set(b.filter((r) => !r.success).map((r) => r.status))).toEqual(new Set(['no_valid_control']));

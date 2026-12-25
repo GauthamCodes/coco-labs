@@ -84,7 +84,7 @@ export function Home() {
       <div className="home-build-say">
         <h2 id="home-build-title">One text file describes COCO</h2>
         <p>It lists COCO’s 16 parts, called links, and the 15 joints between them, in a format called URDF. The names in the picture are the names in the file. Change a number in it, and the 3D model changes. You can open a robot of your own there, too.</p>
-        <a className="cl-link" href={`${BASE}?view=urdf`} data-testid="home-build">Open COCO’s file</a>
+        <a className="cl-link" href={`${BASE}?view=urdf#file`} data-testid="home-build">Open COCO’s file</a>
       </div>
       <TakeApart />
     </section>

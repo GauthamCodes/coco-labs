@@ -28,7 +28,8 @@ export interface Now { what: string; /** where the thing has to go */ where: str
 
 /** What to do now, and how the round stands. */
 export function roundNow(o: { game: GameKind; tick: GameTick | null; objects: GameInfo['objects']; zones: GameZone[]; colour?: FetchColourId }): Now {
-  const g = o.tick?.game, order = cargoOrder(o.tick), carried = !!g?.assist?.carried, zone = o.zones.find((z) => z.id === order?.[1]), to = zone?.label ?? 'its place';
+  const g = o.tick?.game, order = cargoOrder(o.tick), carried = !!g?.assist?.carried, zone = o.zones.find((z) => z.id === order?.[1]);
+  const to = !zone?.label ? 'its place' : zone.label.startsWith('Dock') ? zone.label : `the ${zone.label} dock`;
   const thing = o.game === 'fetch_colour' ? `the ${o.colour ?? 'red'} rod` : `the ${low(o.objects?.find((x) => x.id === order?.[0])?.label ?? 'thing')}`;
   const what = carried ? `Take it to ${to}` : `Fetch ${thing}`, where = carried ? '' : `for ${to}.`;
   const f = g?.fetch, touched = (n: number) => (n ? `, touched something ${n === 1 ? 'once' : `${n} times`}` : '');
@@ -43,7 +44,7 @@ export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: 
   if (game === 'rush_hour') {
     rest.push(touches(n('contacts')));
     const own = e.reference?.time;
-    if (typeof own === 'number') rest.push(`On its own COCO needs ${own.toFixed(0)}${c.delivered ? '' : ' seconds'}.`);
+    if (typeof own === 'number') rest.push(`Without a pause COCO alone needs ${own.toFixed(0)}${c.delivered ? '' : ' seconds'}.`);
     return { first: c.delivered ? `Delivered in ${n('time').toFixed(0)} seconds.` : 'Not delivered.', rest };
   }
   const orders = Number(e.reference?.deliveries ?? (Array.isArray(c.orders) ? c.orders.length : 1)), got = n('deliveries'), all = got >= orders;
@@ -51,7 +52,7 @@ export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: 
   rest.push(touches(n('contacts')));
   // how far, where it says something: a good way round is a tenth longer than the planner's, not a half
   if (all && e.route_m && e.driven_m > 1.2 * e.route_m) rest.push(`COCO drove ${e.driven_m.toFixed(0)} metres. Its planner’s route is ${e.route_m.toFixed(0)}.`);
-  if (e.reference_s) rest.push(`On its own COCO needs ${e.reference_s.toFixed(0)}${all ? '' : ` seconds${orders > 1 ? ' for all of it' : ''}`}.`);
+  if (e.reference_s) rest.push(`Without a pause COCO alone needs ${e.reference_s.toFixed(0)}${all ? '' : ` seconds${orders > 1 ? ' for all of it' : ''}`}.`);
   if (e.stack) rest.push(`The recording from Gazebo drove the same route in ${e.stack.driving_s.toFixed(0)} seconds. It picked nothing up.`);
   return { first, rest };
 }

@@ -20,9 +20,10 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
     { name: 'Choose a world', href: `${BASE}?view=play`, says: 'The two worlds, and six challenges that start at once.' },
     { name: 'Drive in the Depot', href: `${BASE}?view=play&game=free&world=depot`, says: 'A 48 by 32 metre warehouse with racks and forklifts.' },
     { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor with ramps.' },
-    ...challenges(BASE).map((c) => ({ name: c.title, says: c.text, href: c.href })), ...ALSO(BASE),
+    ...challenges(BASE).map((c) => ({ name: c.title, says: c.text, href: c.href })),
     { name: 'Run real ROS 2', href: `${BASE}?view=ros2`, says: 'COCO’s own robot software, driving it in the Gazebo simulator on a computer that GitHub lends you.' },
   ] },
+  { title: 'More to do in the two worlds', of: ALSO(BASE) },
   { title: 'Learn', of: [
     { name: 'How a robot finds its way', href: `${BASE}?view=learn`, says: 'A book in fourteen chapters. Each begins with a question and has something to try.' },
     { name: 'Write it yourself', href: `${BASE}?view=learn&page=write`, says: 'Ten pieces of a robot in Python, tested in your browser.' },
@@ -40,7 +41,7 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
     ...TABS.filter((t) => t.id !== 'editor').map((t) => ({ name: t.label, href: BASE + t.href, says: t.says })),
   ] },
   { title: 'About this site', of: [
-    { name: 'About COCO Lab', href: `${BASE}?view=about`, says: 'What COCO is, what is simulated and what is not, and how to cite it.' },
+    { name: 'About COCO Lab', href: `${BASE}?view=about`, says: 'What COCO is, that all of it is simulated, and how to cite it.' },
     { name: 'Help', href: `${BASE}?view=help`, says: 'Short answers to common questions.' },
     { name: 'Privacy', href: `${BASE}?view=privacy`, says: 'What your browser keeps, and how to clear it.' },
     { name: 'Licences', href: `${BASE}?view=licences`, says: 'You may use, change and share COCO Lab. The other people whose work is in it.' },

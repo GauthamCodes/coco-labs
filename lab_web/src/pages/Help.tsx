@@ -14,7 +14,7 @@ const to = (q: string, words: string) => <a href={BASE + q}>{words}</a>;
 export const ANSWERS: readonly { title: string; of: readonly [asks: string, says: ReactNode][] }[] = [
   { title: 'Driving', of: [
     ['How do I drive?', <p>On a keyboard, hold W, A, S and D or the arrow keys. On a phone, put your left thumb down on the left half of the screen and drag. {to('?view=play', 'Choose a world')} and try it.</p>],
-    ['How do I stop COCO, and start it again?', <p>Press the red STOP button, or Space. COCO then stands still whatever else happens. To drive again, hold the red button for a moment, or press R.</p>],
+    ['How do I stop COCO, and start it again?', <p>Press the red STOP button, or Space. COCO then stands still whatever else happens. To drive again, hold the same button for a moment, or press R.</p>],
     ['Can COCO drive by itself?', <p>Yes. Press <b>Set goal</b>, choose a place on the map, then press <b>Go</b>. COCO plans a path and follows it. You can take over at any time.</p>],
     ['What does Sensors show?', <p>What COCO knows. The dots are what its laser hits, the outlines on the floor are its map, and the orange line is the path it has planned.</p>],
     ['What can I do besides driving around?', <p>Try one of the {to('?view=play', 'six challenges')}: fetching, deliveries, parking, a race, finding out where you are. While you drive, press <b>Pause</b>, then <b>Challenges</b>.</p>],

@@ -29,10 +29,10 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 const ROUND = { note: 'round', button: 'auto' }, HERE = { note: 'v6-activity', button: 'set' };
 const TRIPS = {
-  'rod-red': { ...ROUND, q: 'game=fetch_colour&colour=red', says: /^Fetch the red rod for Dispatch\. 1:\d\d left/, brings: ['rod_red'] },
-  'rod-green': { ...ROUND, q: 'game=fetch_colour&colour=green', says: /^Fetch the green rod for Dispatch\./, brings: ['rod_green'] },
-  'rod-blue': { ...ROUND, q: 'game=fetch_colour&colour=blue', says: /^Fetch the blue rod for Dispatch\./, brings: ['rod_blue'] },
-  'rod-yellow': { ...ROUND, q: 'game=fetch_colour&colour=yellow', says: /^Fetch the yellow rod for Dispatch\./, brings: ['rod_yellow'] },
+  'rod-red': { ...ROUND, q: 'game=fetch_colour&colour=red', says: /^Fetch the red rod for the Dispatch dock\. 1:\d\d left/, brings: ['rod_red'] },
+  'rod-green': { ...ROUND, q: 'game=fetch_colour&colour=green', says: /^Fetch the green rod for the Dispatch dock\./, brings: ['rod_green'] },
+  'rod-blue': { ...ROUND, q: 'game=fetch_colour&colour=blue', says: /^Fetch the blue rod for the Dispatch dock\./, brings: ['rod_blue'] },
+  'rod-yellow': { ...ROUND, q: 'game=fetch_colour&colour=yellow', says: /^Fetch the yellow rod for the Dispatch dock\./, brings: ['rod_yellow'] },
   deliver: { ...ROUND, q: 'game=fetch_rush&seed=1', says: /^Fetch the [a-z ]+ for [A-Z][\w ]+\. 0 of 2 delivered, 5:\d\d left/, brings: 2 },
   nav2: { ...ROUND, q: 'game=fetch_rush&seed=1&race=nav2', says: /The see-through COCO is recorded/, brings: 2 },
   forklifts: { ...ROUND, q: 'game=rush_hour', says: /^Fetch the [a-z ]+ for [A-Z][\w ]+\. 0:\d\d/, button: null, brings: 1 },

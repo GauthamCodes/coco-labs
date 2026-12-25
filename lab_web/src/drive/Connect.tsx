@@ -109,6 +109,7 @@ export function ConnectSheet(p: ConnectProps) {
       <Spawn words={p.spawnWords} onSpawn={p.onSpawn} />
     </> : <>
       <p>COCO’s own ROS 2 software can drive here instead of the model. It runs in the Gazebo simulator on a computer that GitHub lends you, on your account’s free hours. Nothing to install.</p>
+      <p className="dr-touch">Start it from a computer: we have not tried it from a phone yet.</p>
       <p className="dr-start">
         <a className="cl-btn" data-testid="v7-codespace-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer" onClick={p.onCodespaceOpened}>Start it on GitHub</a>
         <a className="cl-link" href={`${BASE}?view=ros2`} data-testid="v7-codespace-guide">How it works, step by step</a>

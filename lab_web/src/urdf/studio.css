@@ -79,7 +79,7 @@
 .ur-tabs button[aria-selected='true'] { border-bottom-color: currentColor; }
 .ur-paper { display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid var(--quiet); border-radius: 0 0 var(--corner) var(--corner); background: var(--panel); }
 .ur-paper:has(.cm-focused) { outline: 3px solid var(--ink); outline-offset: 3px; }
-.ur-paper:has(.cm-focused) > .st-leave { display: block; }
+@media (any-pointer: fine) { .ur-paper:has(.cm-focused) > .st-leave { display: block; } }   /* a phone has neither key */
 .ur-lines { flex: 1; min-height: 0; }
 .ur-long-note { padding: 0 8px; border: 1px solid var(--rule); border-radius: var(--corner); background: var(--page); color: var(--quiet); font: inherit; cursor: pointer; }
 .ur-long-note:hover { border-color: var(--quiet); color: var(--ink); }

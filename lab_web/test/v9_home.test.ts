@@ -89,8 +89,8 @@ describe('V9 Home: what it says about COCO is in COCO’s own files', () => {
 describe('V9 Home: what each piece leads to, and one label', () => {
   it('COCO, the two clips, the two searches and the robot taken apart each lead to one place in the header', () => {
     const DEPOT = '?view=play&game=free&world=depot', pieces = [...home.matchAll(/<section class="(home-[a-z]+)[ "].*?<\/section>/g)].map(([part, name]) => [name, links(part)]);
-    expect(pieces).toEqual([['home-top', [DEPOT, '?view=ros2']], ['home-drive', [DEPOT, '?view=ros2', '?view=workbench&tab=gap']], ['home-learn', ['?view=learn&lesson=astar-vs-dijkstra']], ['home-build', ['?view=urdf']]]);
-    expect(links(home).map((q) => { const to = route(q, 'arena'); return 'app' in to ? to.app : to; })).toEqual(['play', 'ros2', 'play', 'ros2', 'workbench', 'learn', 'urdf']);
+    expect(pieces).toEqual([['home-top', [DEPOT, '?view=ros2']], ['home-drive', [DEPOT, '?view=ros2', '?view=workbench&tab=gap']], ['home-learn', ['?view=learn&lesson=astar-vs-dijkstra']], ['home-build', ['?view=urdf#file']]]);   // "Open COCO’s file" opens the file, on a phone too
+    expect(links(home).map((q) => { const to = route(q.split('#')[0], 'arena'); return 'app' in to ? to.app : to; })).toEqual(['play', 'ros2', 'play', 'ros2', 'workbench', 'learn', 'urdf']);
     // straight into the Depot: a world, not the page on which one is chosen
     expect(screenOf('play', new URLSearchParams(DEPOT))).toBe('drive');
     // under each clip stands what somebody who has watched it can do now
@@ -133,6 +133,9 @@ describe('V9 Home: what each piece leads to, and one label', () => {
     // the same words on every page, Research too (Gautham, 2026-12-25)
     const says = (evidence: 'MODEL' | 'STACK' | readonly ['MODEL', 'STACK']) => words(renderToStaticMarkup(h(EvidenceLabel, { evidence })).match(/<button .*?<\/button>/)![0]).trim();
     expect([says('MODEL'), says('STACK'), says(['MODEL', 'STACK'])]).toEqual(['Browser model', 'Recorded ROS 2', 'Browser model and recorded ROS 2']);
+    // the pages of Learn on which nothing runs carry no label
+    for (const page of ['glossary', 'progress', 'teacher', 'write']) expect(evidenceOf('learn', new URLSearchParams(`view=learn&page=${page}`)), page).toBeNull();
+    expect([evidenceOf('learn', new URLSearchParams('view=learn')), evidenceOf('learn', new URLSearchParams('view=learn&lesson=two-wheels'))]).toEqual(['MODEL', 'MODEL']);
     expect(EVIDENCE.MODEL.says).toMatch(/runs in your browser, not ROS 2 and not Gazebo\..*friction, contact forces and tipping/);
     expect(EVIDENCE.STACK.says).toMatch(/recorded from COCO’s full ROS 2 software running in the Gazebo simulator/);
     const { EXTERNAL, ...coco } = EVIDENCE;

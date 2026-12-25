@@ -20,9 +20,9 @@ export function screenOf(app: AppId, q: URLSearchParams): Screen {
 
 /** What the label in the header says about a page: what it runs, and, where two kinds are compared, both. */
 export function evidenceOf(screen: Screen, q: URLSearchParams): Evidence | readonly Evidence[] | null {
-  if (screen === 'site') return null;   // nothing runs there, and nothing is shown
+  if (screen === 'site' || (screen === 'learn' && q.get('page'))) return null;   // nothing runs there, and nothing is shown: words, progress, lists
   if (screen === 'ros2') return q.get('view') === 'live' ? null : 'STACK';   // two pictures of it; a page that connects says so once it is connected (evidence.ts)
-  const shows = screen === 'learn' && !q.get('page') ? chapterOf(q.get('lesson'))?.shows : undefined;
+  const shows = screen === 'learn' ? chapterOf(q.get('lesson'))?.shows : undefined;
   if (shows) return shows === 'both' ? ['MODEL', 'STACK'] : 'STACK';
   if (screen === 'research' && (['research', 'casefiles'].includes(q.get('view') ?? '') || q.has('casefile') || q.has('replay')) && !q.has('run')) return /^(?!lab(1c|5)_)./.test(q.get('replay') ?? '') ? 'MODEL' : 'STACK';   // a drive recorded from ROS 2, or a search of our own
   return screen === 'research' && ['gap', 'datasets'].includes(q.get('tab') ?? '') ? ['MODEL', 'STACK'] : 'MODEL';

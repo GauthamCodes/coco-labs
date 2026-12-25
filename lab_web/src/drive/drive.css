@@ -143,6 +143,7 @@
 .dr-sheet-body h3 { margin: 32px 0 4px; }
 .dr-sheet-body > .cl-btn--line { margin: 6px 0 12px; }
 .dr-state { padding: 2px 0 2px 14px; border-left: 4px solid var(--ink); font-weight: 500; }
+@media (min-width: 821px) and (min-height: 481px) { .dr-touch { display: none; } }
 .dr-start { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
 .dr-sheet .dr-start .cl-link { font-size: var(--t16); }
 
@@ -370,13 +371,14 @@
   .dr-plan header { top: calc(var(--gap) * 2 + 48px + env(safe-area-inset-top)); right: 20px; left: 20px; justify-content: space-between; }
   .dr-legend { top: auto; bottom: calc(var(--side) + env(safe-area-inset-bottom)); right: auto; left: 20px; flex-direction: column; align-items: flex-start; }
   .dr-hud[data-dock] .dr-gauge { display: none; }
-  .dr-hud[data-dock] .dr-notes { right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); }
-  .dr-data { top: calc(var(--gap) * 2 + 44px); right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); width: auto; }
+  /* the ROS 2 data ends above COCO, so that who reads it can still see where they drive */
+  .dr-hud[data-dock] .dr-notes { right: 0; bottom: 44%; }
+  .dr-data { top: calc(var(--gap) * 2 + 44px); right: 0; bottom: 44%; width: auto; }
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
   .dr-load img:not([data-photo]) { width: 140%; max-width: none; margin: -8% 0 -4% -20%; }
   .dr-load [data-photo] { margin-bottom: 24px; }
 }
-/* on a phone the ROS 2 data fills the screen beside the controls, so a message is its bottom line */
+/* on a phone the ROS 2 data has the screen to itself down to COCO, so a message is its bottom line */
 @media (max-width: 760px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
   .dr-hud[data-dock] .dr-notes { z-index: 10; top: auto; left: 0; display: block; }
   .dr-hud[data-dock] .dr-note { display: none; }

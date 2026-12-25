@@ -3,9 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { EVIDENCE } from '../src/design/EvidenceLabel';
 import { evidenceOf, screenOf } from '../src/design/screens';
+import { roundKey } from '../src/drive/best';
 import { ChallengeSheet } from '../src/drive/Challenges';
 import { Worlds } from '../src/drive/Worlds';
 import { ACTIVITY_IDS, ACTIVITY_INFO } from '../src/game/activities';
@@ -13,7 +14,7 @@ import { ALSO, challenges } from '../src/game/challenges';
 import { PAGES } from '../src/pages/AllPages';
 
 const none = () => undefined;
-const sheet = (o: Partial<Parameters<typeof ChallengeSheet>[0]> = {}) => renderToStaticMarkup(createElement(ChallengeSheet, { world: 'depot', custom: false, live: false, current: null, onStart: none, onBack: none, onClose: none, ...o }));
+const sheet = (o: Partial<Parameters<typeof ChallengeSheet>[0]> = {}) => renderToStaticMarkup(createElement(ChallengeSheet, { world: 'depot', custom: false, live: false, planner: 'astar', current: null, onStart: none, onBack: none, onClose: none, ...o }));
 
 /** where the links of a piece of a page go */
 const to = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&').replace(import.meta.env.BASE_URL, ''));
@@ -58,6 +59,21 @@ describe('V9: choosing a world and a challenge', () => {
       expect([...challenges(''), ...ALSO('')].filter((c) => c.href.includes(`activity=${id}`)).length, id).toBe(id === 'race' ? 3 : 1);
     }
     for (const c of challenges('').filter((x) => x.activity && x.activity !== 'race')) expect(c.worlds).toEqual(['depot', 'proving', 'level']);
+  });
+
+  it('the list shows the best of each, the rounds too, in the unit its result is told in, and marks only what is going on', () => {
+    const kept: Record<string, object> = {
+      [roundKey({ game: 'fetch_colour', seed: 1, mode: 'phone', planner: 'astar', colour: 'red' })]: { stars: 2, net: 1, time: 101.4 },
+      [roundKey({ game: 'fetch_rush', seed: 1, mode: 'phone', planner: 'astar' })]: { stars: 1, net: 1, time: 90 },   // one of two: no time to beat
+      'coco.play.best.v1.v6-activity.depot.lost': { off_m: 0.1 }, 'coco.play.best.v1.v6-activity.depot.park': { time_s: 31.1 }, 'coco.play.best.v1.v6-activity.proving.race.warm-up': { time_s: 9.2 },
+    };
+    vi.stubGlobal('window', { localStorage: { getItem: (k: string) => (k in kept ? JSON.stringify(kept[k]) : null), setItem: none, removeItem: none } });
+    const html = sheet(), best = (id: string) => new RegExp(`v6-(?:start|open)-${id}"[^]*?</li>`).exec(html)![0].match(/<small>(.*?)<\/small>/)?.[1];
+    expect(['rod', 'deliver', 'forklifts', 'lost', 'park', 'race'].map(best)).toEqual(['Best 101 s', undefined, undefined, 'Best 10 cm', 'Best 31.1 s', 'Best 9.2 s']);
+    vi.unstubAllGlobals();
+    expect(sheet({ current: 'park' }).match(/aria-current="true"/g)).toHaveLength(1);
+    // one that is over is not "doing it now"
+    expect(readFileSync('src/game/PlayGame.tsx', 'utf-8')).toContain('current={actView && !actView.done ? actView.id : null}');
   });
 
   it('while real ROS 2 is connected only what reads a robot’s own messages is offered', () => {

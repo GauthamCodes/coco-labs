@@ -40,7 +40,7 @@ export function EvidenceLabel({ evidence, children }: { evidence: Evidence | rea
   }, [open]);
   const kinds = typeof evidence === 'string' ? [evidence] : evidence;
   return <div className="cl-label" ref={box}>
-    <button ref={button} type="button" data-testid="evidence-badge" data-evidence={kinds.join('+')} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}><span>{kinds.map((k, i) => (i ? EVIDENCE[k].name.toLowerCase().replace('ros', 'ROS') : EVIDENCE[k].name)).join(' and ')}</span></button>
+    <button ref={button} type="button" data-testid="evidence-badge" data-evidence={kinds.join('+')} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{kinds.map((k, i) => <span key={k}>{i ? `and ${EVIDENCE[k].name.toLowerCase().replace('ros', 'ROS')}` : EVIDENCE[k].name}</span>)}</button>
     <div className="cl-says" id={id} hidden={!open} data-testid="evidence-says">{kinds.map((k) => <p key={k}>{EVIDENCE[k].says}</p>)}{children}</div>
   </div>;
 }
