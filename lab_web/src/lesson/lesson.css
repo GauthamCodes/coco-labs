@@ -267,7 +267,7 @@
 .talk-side > div { width: 100%; min-height: 292px; }
 .talk-side h3 { margin-bottom: 8px; }
 .lesson .talk-side p { margin: 0 0 16px; }
-.talk-message { box-sizing: border-box; overflow-x: auto; margin: 0; padding: 14px 16px; border: 1px solid var(--live-edge); color: var(--live-ink); font: 400 var(--t14)/1.6 var(--mono); }
+.talk-message { box-sizing: border-box; overflow-x: auto; margin: 0; white-space: pre-wrap; overflow-wrap: break-word; padding: 14px 16px; border: 1px solid var(--live-edge); color: var(--live-ink); font: 400 var(--t14)/1.6 var(--mono); }
 .talk-message b { font-weight: 500; font-size: var(--t16); }
 .talk-message span { color: var(--live-quiet); }
 .talk-frame { margin-top: 20px; }

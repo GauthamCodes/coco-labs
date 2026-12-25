@@ -16,7 +16,7 @@ import type { Costs } from './pane';
 
 export const METHODS: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar', 'bfs', 'dstar_lite'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
 /** What the panes begin with, two or four of them. */
-const FIRST: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
+const FIRST: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'ekf', 'mcl_augmented'] };   // COCO stands still where it is put down, and random guesses only help one that moves
 /** Another kind of question, with as many methods as before: two, or all there are (three or four). One, from an old link, becomes two. */
 export const methodsFor = (family: CompareFamily, before: number) => FIRST[family].slice(0, before > 2 ? FIRST[family].length : 2);
 /** The goal they begin with, and for how long they drive. On the way to the controllers’ goal DWA gets stuck beside a wall, and Regulated Pure Pursuit arrives within the 20 seconds; the filters get 6, which are slow to work out. */
