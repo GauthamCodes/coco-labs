@@ -237,6 +237,16 @@ export function actorLook(id: string, actor: 'forklift' | 'walker', length: numb
   return { id, actor, length, width, height, parts: p };
 }
 
+/** The aisles between rows of racks that face each other: where each begins (its x), and its middle (its y). */
+function aislesOf(rackRows: Footprint[]): { from: number; y: number }[] {
+  const racks = [...rackRows].sort((p, q) => p.min[1] - q.min[1] || p.min[0] - q.min[0]);
+  const rows = [...new Set(racks.map((r) => r.min[1].toFixed(2)))].map((y) => racks.filter((r) => r.min[1].toFixed(2) === y));
+  return rows.slice(1).flatMap((next, k) => {
+    const gap0 = Math.max(...rows[k].map((r) => r.max[1])), gap1 = Math.min(...next.map((r) => r.min[1]));
+    return gap1 - gap0 > 1.5 ? [{ from: Math.min(...rows[k].map((r) => r.min[0])), y: (gap0 + gap1) / 2 }] : [];
+  });
+}
+
 /** The Depot's look (theme 'depot'): any World Spec v3 level. */
 export function describeDepot(spec: Spec): WorldLook {
   const fps = footprints(spec);
@@ -352,12 +362,21 @@ export function describeDepot(spec: Spec): WorldLook {
       parts.push(box(`${w.id}/exit`, 'exit', 'wall', [x0, cy - 0.3, 2.7], [x0 + 0.04, cy + 0.3, 2.95], w.id));
     }
   }
-  // overhead: LED strips on a grid over the open floor and down the aisles, below a dark ceiling
-  for (let x = bounds.minX + 4; x < bounds.maxX - 2; x += 6) {
-    for (let y = bounds.minY + 3; y < bounds.maxY - 2; y += 5) {
-      fixtures.push({ x, y, z: Math.min(ceiling - 0.5, 5.5), kind: 'strip', len: 2.4, along: 'x' });
-      parts.push(box(`fix_${x.toFixed(1)}_${y.toFixed(1)}`, 'fixture', 'overhead', [x - 1.2, y - 0.07, 5.45], [x + 1.2, y + 0.07, 5.55]));
-    }
+  // overhead: LED strips below a dark ceiling: down the middle of each aisle between two racks, and further apart over the open floor (V10)
+  const high = fps.filter((f) => f.top > 4), rackRows = kit(spec, 'rack').map((r) => fp.get(r.id)!);
+  const hang = (x: number, y: number) => {
+    fixtures.push({ x, y, z: Math.min(ceiling - 0.5, 5.5), kind: 'strip', len: 1.6, along: 'x' });
+    parts.push(box(`fix_${x.toFixed(1)}_${y.toFixed(1)}`, 'fixture', 'overhead', [x - 0.8, y - 0.09, 5.45], [x + 0.8, y + 0.09, 5.55]));
+  };
+  const aisles = aislesOf(rackRows), x0 = Math.min(...rackRows.map((r) => r.min[0])), x1 = Math.max(...rackRows.map((r) => r.max[0]));
+  // (the first and the last hang beyond the racks, where what drives there crosses the aisle)
+  const from = Math.max(bounds.minX + 1.5, x0 - 1.9), to = Math.min(bounds.maxX - 1.5, x1 + 2.2);
+  for (const { y } of aisles) { const n = Math.max(1, Math.round((to - from) / 4.4)); for (let k = 0; k <= n; k++) hang(from + (k * (to - from)) / n, y); }
+  const inRacks = (x: number, y: number) => aisles.length > 0 && x > x0 - 3 && x < x1 + 3.5 && y > Math.min(...rackRows.map((r) => r.min[1])) - 1.5 && y < Math.max(...rackRows.map((r) => r.max[1])) + 1.5;
+  const wide = bounds.maxX - bounds.minX, deep = bounds.maxY - bounds.minY, across = Math.max(1, Math.round(wide / 7)), up = Math.max(1, Math.round(deep / 6.4));
+  for (let i = 0; i < across; i++) for (let j = 0; j < up; j++) {
+    const x = bounds.minX + ((i + 0.5) * wide) / across, y = bounds.minY + ((j + 0.5) * deep) / up;
+    if (!inRacks(x, y) && !high.some((f) => x > f.min[0] - 0.9 && x < f.max[0] + 0.9 && y > f.min[1] - 0.2 && y < f.max[1] + 0.2)) hang(x, y);
   }
   parts.push(box('ceiling', 'ceiling', 'overhead', [bounds.minX - 1, bounds.minY - 1, ceiling], [bounds.maxX + 1, bounds.maxY + 1, ceiling + 0.05]));
   // floor paint (decals: flat, in the floor texture)
@@ -411,17 +430,7 @@ export function describeDepot(spec: Spec): WorldLook {
     }
   }
   // aisle numbers at the ends of the high-bay aisles (between back-to-back rack pairs)
-  const racks = kit(spec, 'rack').map((r) => fp.get(r.id)!).sort((p, q) => p.min[1] - q.min[1] || p.min[0] - q.min[0]);
-  const rows = [...new Set(racks.map((r) => r.min[1].toFixed(2)))].map((y) => racks.filter((r) => r.min[1].toFixed(2) === y));
-  let aisle = 0;
-  for (let k = 0; k + 1 < rows.length; k++) {
-    const gap0 = Math.max(...rows[k].map((r) => r.max[1])), gap1 = Math.min(...rows[k + 1].map((r) => r.min[1]));
-    if (gap1 - gap0 > 1.5) {
-      aisle += 1;
-      const x0 = Math.min(...rows[k].map((r) => r.min[0]));
-      paint.push({ kind: 'label', at: [x0 - 0.9, (gap0 + gap1) / 2], text: `A${aisle}`, size: 0.9, color: 'rgba(250,204,21,0.55)', rot: -Math.PI / 2 });
-    }
-  }
+  aisles.forEach(({ from, y }, k) => paint.push({ kind: 'label', at: [from - 0.9, y], text: `A${k + 1}`, size: 0.9, color: 'rgba(250,204,21,0.55)', rot: -Math.PI / 2 }));
   const looks = actors.map((a) => actorLook(a.id, a.actor as 'forklift' | 'walker', (a.footprint as number[])[0], (a.footprint as number[])[1], a.height as number));
   return { id: spec.id, theme: 'depot', bounds, floor: { minX: bounds.minX - 0.5, maxX: bounds.maxX + 0.5, minY: bounds.minY - 0.5, maxY: bounds.maxY + 0.5 },
     ceiling, parts, footprints: fps, fixtures, paint, zones, actors: looks };

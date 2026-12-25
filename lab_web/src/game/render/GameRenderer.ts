@@ -19,7 +19,8 @@ import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.
 import type { WorldLook } from '../world/describe';
 import { buildActor, buildWorld, type BuiltWorld, type Tier } from '../world/build3d';
 import { GameCamera, type CamMode } from './camera';
-import { DAY_FOG, ground, SLATE } from '../world/day';
+import { DAY_FOG, ground, NIGHT, seenFromFar } from '../world/day';
+import { byHallLight, GLOW, HallLight, lampGlow, Mirror, nearLamps, setLight } from '../world/light';
 import { ORDER, SIGN } from '../world/flat';
 import { DayView } from './day_view';
 import { canvas as picture } from '../world/textures';
@@ -42,6 +43,8 @@ const ARM_JOINTS: [string, string][] = [['joint1', 'm_link1_Revolute-6'], ['join
   ['finger_left', 'm_link3_Revolute-8'], ['finger_right', 'm_link3_Revolute-9']];
 
 export const TIER_PIXELS: Record<Tier, number> = { low: 1, medium: 1.25, high: 2 };
+/** V10: the worlds whose light is worked out beforehand (public/light/). */
+const HALLS: Record<string, string> = { coco_depot_v1: 'depot' };
 /** V9: 'day' costs less to draw, and a phone gets that back as a sharper picture. */
 const DAY_PIXELS: Record<Tier, number> = { low: 1, medium: 1.5, high: 2 };
 export type Led = 'manual' | 'auto' | 'stop' | 'idle';
@@ -104,9 +107,9 @@ function withRim(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
  */
 function dayCoat(mesh: string, mat: THREE.MeshStandardMaterial, env: THREE.Texture): THREE.MeshStandardMaterial {
   const c = mat.clone(), tyre = /^visual.*wheel/.test(mesh);
-  c.metalness = 0; c.roughness = tyre ? 0.72 : 0.5;
-  c.envMap = env; c.envMapIntensity = mat.name !== 'coco_black' ? 0.72 : tyre ? 1.5 : 2.2;
-  return c;
+  c.metalness = 0; c.roughness = tyre ? 0.72 : 0.5; c.dithering = true;
+  c.envMap = env; c.envMapIntensity = c.userData.shine = mat.name !== 'coco_black' ? 0.34 : tyre ? 1.1 : 1.6;
+  return byHallLight(c, 1.75);
 }
 
 export class GameRenderer {
@@ -171,6 +174,9 @@ export class GameRenderer {
   private environment: THREE.Texture;
   /** V9: the 'day' look's light, path and marks (null at night), and each mesh's material in either light */
   private readonly day: DayView | null;
+  /** V10: the light of the hall on screen (null: a world without), and what its floor shows of it */
+  private hall: HallLight | null = null;
+  private mirror: Mirror | null = null;
   private readonly coats: { mesh: THREE.Mesh; night: THREE.Material; day: THREE.Material }[] = [];
 
   /** V9: `look` is the light the world is drawn in: 'day' on the new Drive screen, 'night' for the older games (unchanged) */
@@ -379,7 +385,6 @@ export class GameRenderer {
     this.robot.traverse((o) => { if ((o as THREE.Mesh).isMesh && o !== this.blob && o !== this.cone) o.castShadow = tier === 'high'; });
     this.composer?.dispose();
     this.composer = null;
-    this.day?.shadows(tier);
     if (tier === 'high' && !this.day) {
       // bloom on emissives, high tier only; its code loads only when that tier is used
       void import('./post').then(({ bloomComposer }) => {
@@ -407,12 +412,20 @@ export class GameRenderer {
     if (light) { light.colorSpace = THREE.NoColorSpace; light.flipY = true; }
     this.world?.dispose();
     if (this.world) this.scene.remove(this.world.group);
+    if (this.day) {   // the light of this hall, and the hall as its floor shows it
+      const was = [this.hall, this.mirror], name = HALLS[look.id];
+      this.hall = name ? await HallLight.load(name).catch(() => null) : null;
+      this.mirror = new Mirror(look, this.hall, seenFromFar);
+      setLight(look, this.hall, this.mirror);
+      for (const w of was) w?.dispose();
+    }
     this.world = buildWorld(look, this.tier, light, !!this.day);
+    if (this.day) this.world.group.add(lampGlow(look));
     this.scene.add(this.world.group);
     if (this.day) this.day.ground = ground(look);
     this.cam.colliders = this.world.colliders;
     this.fogDensity = this.day ? DAY_FOG[look.theme] : look.theme === 'lab' ? 0.008 : 0.014;
-    this.scene.fog = new THREE.FogExp2(this.day ? SLATE : look.theme === 'lab' ? 0x1a2230 : 0x0b1018, this.fogDensity);
+    this.scene.fog = new THREE.FogExp2(this.day ? NIGHT : look.theme === 'lab' ? 0x1a2230 : 0x0b1018, this.fogDensity);
     this.ceiling = look.ceiling;
     this.overheadMeshes = ['box:ceiling', 'box:fixture'].map((n) => this.world!.group.getObjectByName(n)).filter((m): m is THREE.Object3D => !!m);
     this.hemiGame = look.theme === 'lab' ? 1.5 : 1.15;
@@ -524,10 +537,10 @@ export class GameRenderer {
     if (!this.day) return;
     const day = this.view === 'game', r = this.renderer, pixels = Math.min(window.devicePixelRatio || 1, (day ? DAY_PIXELS : TIER_PIXELS)[this.tier]);
     if (r.getPixelRatio() !== pixels) r.setPixelRatio(pixels);
-    r.toneMapping = day ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = day ? 1 : 1.5;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = day ? 1.25 : 1.5;
     this.scene.environment = day ? null : this.environment;
-    if (day) this.scene.background = new THREE.Color(SLATE);
+    if (day) this.scene.background = new THREE.Color(NIGHT);
     this.day.group.visible = this.day.onCoco.visible = day;
     for (const o of [this.hemi, this.key, this.fill, this.ledStrip, this.ledGlow, this.activityGroup, this.modelLine, this.liveLine, ...this.actors.values()]) o.visible = !day;
     this.head.visible = !day && this.tier === 'high';
@@ -705,7 +718,7 @@ export class GameRenderer {
         this.scene.add(m);
         if (this.day) {
           const night = m.material as THREE.MeshStandardMaterial;
-          this.coats.push({ mesh: m, night, day: new THREE.MeshStandardMaterial({ color: night.color, roughness: 0.55, metalness: 0, envMap: this.environment, envMapIntensity: 0.5 }) });
+          this.coats.push({ mesh: m, night, day: byHallLight(new THREE.MeshStandardMaterial({ color: night.color, roughness: 0.55, metalness: 0, envMap: this.environment, envMapIntensity: 0.3 }), 1.3) });
           this.light();
         }
       }
@@ -957,7 +970,9 @@ export class GameRenderer {
     // G2.9: SIM draws without the high tier's post passes (RViz has none; the output pass's tone
     // mapping washed SIM's flat colours out): ACES stays on lit materials, as on every tier
     if (this.day && this.view === 'game') {
-      if (this.scanner) { this.robot.updateMatrixWorld(); this.day.senses.follow(this.scanner.getWorldPosition(this.scanAt)); }
+      if (this.scanner) { this.robot.updateMatrixWorld(); this.day.senses.follow(this.scanner.getWorldPosition(this.scanAt), this.renderer.getPixelRatio()); }
+      GLOW.value = this.canvas.height / (2 * Math.tan((this.cam.camera.fov * Math.PI) / 360));
+      if (this.mirror) nearLamps(this.mirror.look, this.cam.camera);
       this.day.frame(this.pose, z, this.cam.camera, this.canvas.clientHeight);
     }
     if (this.composer && this.view !== 'sim') this.composer.render(dt);
@@ -980,6 +995,7 @@ export class GameRenderer {
     this.sim?.dispose();
     this.composer?.dispose();
     this.day?.dispose();
+    this.hall?.dispose(); this.mirror?.dispose();
     this.renderer.dispose();
   }
 }

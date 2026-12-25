@@ -8,6 +8,7 @@
  * Presentation only (README §3 invariant 11).
  */
 import * as THREE from 'three';
+import { GLSL_LIGHT, LIGHT } from './light';
 import { canvas, texture } from './textures';
 
 export type XY = readonly [number, number];
@@ -18,7 +19,7 @@ export interface Ground { on(x: number, y: number): readonly [height: number, cl
 const PAD = 0.1, FAR = 0.3;
 /** The corner of the lettering picture that is plain white: what a piece without words shows. */
 const BLANK: XY = [0.001, 0.001];
-const SHADOW = 0x12171b;
+const SHADOW = 0x000000;
 /** In place of a soft edge: a stretch of a ribbon, whose ends are round, a ring, and a band. */
 const ROUND = -1, RING = -2, BAND = -3;
 /**
@@ -196,12 +197,18 @@ export class Flat {
  * to where along itself a band is drawn (m). `early`: drawn among the solid things, and blended all the same (ORDER).
  */
 export function flatMaterial(o: { lit?: boolean; early?: boolean; letters?: Letters | null; span?: { value: THREE.Vector2 } } = {}): THREE.Material {
-  const base = { toneMapped: false, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, alphaMap: o.letters?.map ?? null,
+  const base = { toneMapped: !!o.lit, dithering: !!o.lit, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, alphaMap: o.letters?.map ?? null,
     side: o.span ? THREE.DoubleSide : THREE.FrontSide };   // the inner side of a tight bend lies over itself
-  const m = o.lit ? new THREE.MeshLambertMaterial(base) : new THREE.MeshBasicMaterial(base);
+  const m = new THREE.MeshBasicMaterial(base);
   if (o.early) Object.assign(m, { transparent: false, blending: THREE.CustomBlending, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
   m.onBeforeCompile = (sh) => {
     if (o.span) sh.uniforms.uSpan = o.span;
+    if (o.lit) {   // lit like the floor it lies on, or like the air over it where it lies on a ramp
+      Object.assign(sh.uniforms, LIGHT);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLie;').replace('#include <project_vertex>', '#include <project_vertex>\n  vLie = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLie;${GLSL_LIGHT}`)
+        .replace('#include <opaque_fragment>', 'outgoingLight = diffuseColor.rgb * (vLie.z > 0.03 ? airLight(vLie, vec3(0.0, 0.0, 1.0)) : floorLight(vLie.xy));\n#include <opaque_fragment>');
+    }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEdge; attribute vec2 aKind; varying vec4 vEdge; varying vec2 vKind;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vEdge = aEdge; vKind = aKind;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -226,6 +233,6 @@ float within(float off, float w) { float px = max(fwidth(off), 1e-5); return cla
     diffuseColor.a *= cover.x * cover.y;
   }`);
   };
-  m.customProgramCacheKey = () => `v9-flat${o.span ? 1 : 0}`;
+  m.customProgramCacheKey = () => `v10-flat${o.span ? 1 : 0}${o.lit ? 1 : 0}`;
   return m;
 }

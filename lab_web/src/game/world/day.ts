@@ -11,11 +11,14 @@
 import * as THREE from 'three';
 import type { Mat, Part, WorldLook } from './describe';
 import { Flat, flatMaterial, lettering, ORDER, type Ground, type Letters, type XY } from './flat';
+import { GLSL_LIGHT, GLSL_MIRROR, LIGHT, lightShader } from './light';
 import { canvas, texture, tilingNoise } from './textures';
 
-/** What the light falls away to: the site's dark (design.css --live). */
-export const SLATE = 0x12171b;
-/** Exp2 fog towards SLATE: 5 m is clear, the far wall of the Depot is mostly dark. */
+/** What the light falls away to: the site's own dark (design.css --bg). */
+export const NIGHT = 0x05080c;
+/** Joints, tyre marks and what else is darker than the floor. */
+export const SLATE = 0x0a0e13;
+/** Exp2 fog towards NIGHT: 5 m is clear, the far wall of the Depot is mostly dark. */
 export const DAY_FOG = { depot: 0.03, lab: 0.026 };
 /** Paint; INK (design.css --ink) is the dark edge of a white marker. */
 export const WHITE = 0xe8eae9, YELLOW = 0xe3b41c, INK = 0x14191d;
@@ -37,15 +40,15 @@ export const DAY: Record<Mat, DayMat> = {
   panel: { color: 0xffffff, skin: 'panel' },
   office: { color: 0xb9bdbc },
   fence: { color: 0xffffff, skin: 'fence' },
-  trim: { color: 0x59646b, over: 1 },
-  column: { color: 0x7c878e, over: 2 },
+  trim: { color: 0x1c2a38, over: 1 },
+  column: { color: 0x274a78, over: 2 },
   rollup: { color: 0xffffff, skin: 'rollup', over: 3 },
   exit: { color: 0xffffff, skin: 'exit', face: true, flat: true },
-  fixture: { color: 0xf1f4f4, flat: true },
-  ceiling: { color: SLATE, flat: true },
-  upright: { color: 0xffffff, skin: 'upright', face: true, over: 1 },
-  beam: { color: 0xa9b0b4 },
-  deck: { color: 0x8d959a },
+  fixture: { color: 0xffffff, flat: true },
+  ceiling: { color: NIGHT, flat: true },
+  upright: { color: 0x1763e6, skin: 'upright', face: true, over: 1 },
+  beam: { color: 0xff6a13 },
+  deck: { color: 0x5d6b78 },
   carton: { color: 0xffffff, skin: 'carton', face: true },
   crate: { color: 0xffffff, skin: 'crate', face: true },
   wrap: { color: 0xffffff, skin: 'wrap' },
@@ -197,9 +200,9 @@ function skin(kind: Skin): THREE.Texture {
       fill('rgba(52,38,22,.6)', 0, S * 0.22, S, 5);
       break;
     case 'upright': // the post's rows of beam slots
-      fill('#5f717e');
-      fill('rgba(255,255,255,.12)', 0, 0, S * 0.12, S); fill('rgba(18,23,27,.18)', S * 0.88, 0, S * 0.12, S);
-      for (let y = 0; y < 4; y++) for (const x of [0.3, 0.58]) fill('rgba(18,23,27,.75)', S * x, (y + 0.3) * (S / 4), S * 0.12, S * 0.1);
+      fill('#e4e4e4');
+      fill('#fff', 0, 0, S * 0.12, S); fill('rgba(0,0,0,.2)', S * 0.88, 0, S * 0.12, S);
+      for (let y = 0; y < 4; y++) for (const x of [0.3, 0.58]) fill('rgba(0,0,0,.55)', S * x, (y + 0.32) * (S / 4), S * 0.1, S * 0.085);
       break;
     case 'exit':
       fill('#0b7a45'); g.fillStyle = '#f4f6f6'; g.font = `600 ${S * 0.62}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -210,9 +213,10 @@ function skin(kind: Skin): THREE.Texture {
 }
 
 // -- the shading every solid shares ----------------------------------------------------------------------------------
-/** World metres and box faces for the skins, light that falls away with height and distance, and a darker foot. */
+/** World metres and box faces for the skins, the hall's light, and a darker foot. */
 function shade(m: THREE.Material, o: { scale: number; face: 'one' | 'four' | 'slots' | null; lit: boolean }) {
   m.onBeforeCompile = (sh) => {
+    if (o.lit) lightShader(sh);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN; varying vec4 vFace; varying vec2 vPick;')
       .replace('#include <project_vertex>', `#include <project_vertex>
   vec4 wpos = vec4(transformed, 1.0); vec3 size = vec3(1.0); vPick = vec2(0.0);
@@ -237,24 +241,19 @@ function shade(m: THREE.Material, o: { scale: number; face: 'one' | 'four' | 'sl
 #ifdef USE_MAP
   diffuseColor *= texture2D(map, ${at});
 #endif
-${o.lit ? '  diffuseColor.rgb *= an.z > 0.5 ? 1.0 : mix(0.72, 1.0, smoothstep(0.0, 0.45, vW.z));' : ''}`)
-      .replace('#include <fog_fragment>', `#ifdef USE_FOG
-  float gone = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
-  gone = max(gone, ${o.lit ? '0.86 * smoothstep(1.6, 6.2, vW.z)' : '0.0'});
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, gone);
-#endif`);
+${o.lit ? '  diffuseColor.rgb *= an.z > 0.5 ? 1.0 : mix(0.6, 1.0, smoothstep(0.0, 0.35, vW.z));' : ''}`);
   };
-  m.customProgramCacheKey = () => `v9d${o.scale}${o.face}${o.lit}`;
+  m.customProgramCacheKey = () => `v10w${o.scale}${o.face}${o.lit}`;
 }
 
 const skins = new Map<Skin, THREE.Texture>();
 /** How often a skin repeats, per metre. */
 const SCALE: Partial<Record<Skin, number>> = { panel: 1, labpanel: 0.5, board: 1, fence: 1, mesh: 1, rollup: 0.5, deck: 0.5, wrap: 1 };
 
-/** Lambert on every tier: matte is what these surfaces are, and it is the cheapest a phone can draw. No tone map: that is for shine. */
+/** Lambert on every tier, and no lamp in the scene: the light is looked up (light.ts), the cheapest a phone can draw. */
 export function dayMaterial(mat: Mat): THREE.Material {
   const s = DAY[mat];
-  const m = s.flat ? new THREE.MeshBasicMaterial({ color: s.color, toneMapped: false }) : new THREE.MeshLambertMaterial({ color: s.color, toneMapped: false });
+  const m = s.flat ? new THREE.MeshBasicMaterial({ color: s.color, toneMapped: false }) : new THREE.MeshLambertMaterial({ color: s.color, dithering: true });
   if (s.skin) {
     if (!skins.has(s.skin)) skins.set(s.skin, skin(s.skin));
     m.map = skins.get(s.skin)!;
@@ -342,18 +341,32 @@ function paintRamps(f: Flat, look: WorldLook) {
   }
 }
 
-/** The floor in two draws: the concrete, and everything that lies on it; one more for a world's ramps. And the bays a load can go to, each hidden until it is the target. */
-export function dayFloor(look: WorldLook, shadows: boolean): { meshes: THREE.Mesh[]; dropZones: Map<string, THREE.Mesh>; dispose(): void } {
+/** The floor's own colour. */
+const FLOOR = 0x2a333d;
+/** How a material looks from far, for the floor to show (linear): its paint, or the mean of its skin. */
+const FAR: Partial<Record<Skin, number>> = { panel: 0x8b959a, labpanel: 0xcfd4d6, fence: 0x8d969b, mesh: 0x7f888d, rollup: 0x9aa2a6, ramp: 0xa9b0b2, deck: 0x878f94, wrap: 0xb9b5ab, carton: 0xb59876, crate: 0xa58a69, pallet: 0x8d7a60, exit: 0x0b7a45 };
+export const seenFromFar = (mat: Mat): THREE.Color | null => (mat === 'fixture' || mat === 'glass' ? null : new THREE.Color(FAR[DAY[mat].skin!] ?? DAY[mat].color));
+
+/** The floor in two draws: the concrete, and everything that lies on it; one more for a world's ramps. And the bays a load can go to, each hidden until it is the target. `fine`: a fast device, whose floor is the better mirror. */
+export function dayFloor(look: WorldLook, fine: boolean): { meshes: THREE.Mesh[]; dropZones: Map<string, THREE.Mesh>; dispose(): void } {
   const b = look.floor, map = concrete();
-  const m = new THREE.MeshLambertMaterial({ map, color: look.theme === 'lab' ? 0xc3c8c8 : 0xb4b7b5, toneMapped: false });
+  // dark and polished: a little of it is its own colour under the lamps; the lower the eye, the more of it is the hall, upside down and soft
+  const m = new THREE.MeshBasicMaterial({ map, color: FLOOR, dithering: true });
   m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, LIGHT);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vAt = (modelMatrix * vec4(position, 1.0)).xy;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt;${GLSL_LIGHT}${fine ? GLSL_MIRROR(18, 0.26) : GLSL_MIRROR(9, 0.5)}`)
       .replace('#include <map_fragment>', `
-  float tone = texture2D(map, vAt * 0.11).r - 0.5, fine = texture2D(map, vAt * 1.7).g - 0.5;
-  diffuseColor.rgb *= 1.0 + tone * 0.12 + fine * 0.16;`);
+  float tone = texture2D(map, vAt * 0.11).r - 0.5, grain = texture2D(map, vAt * 1.7).g - 0.5;
+  diffuseColor.rgb *= 1.0 + tone * 0.3 + grain * 0.22;`)
+      .replace('#include <opaque_fragment>', `
+  vec3 see = normalize(vec3(vAt, 0.0) - cameraPosition);
+  float worn = 0.86 + tone * 0.5, turned = 0.05 + 0.95 * pow(1.0 + see.z, 2.7);   // (Schlick's, a little stronger from above: a sealed floor)
+  vec2 uneven = vec2(texture2D(map, vAt * 0.37 + 0.31).r, texture2D(map, vAt * 0.37 + 0.77).r) - 0.5;
+  outgoingLight = diffuseColor.rgb * floorLight(vAt) * (1.0 - turned * worn) + mirrored(vec3(vAt, 0.0), normalize(vec3(see.xy + uneven * 0.07, -see.z)), fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))) * turned * worn;
+#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'v9-concrete';
+  m.customProgramCacheKey = () => `v10-floor${fine}`;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(b.maxX - b.minX, b.maxY - b.minY), m);
   floor.position.set((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, 0);
   floor.name = 'floor';
@@ -375,6 +388,6 @@ export function dayFloor(look: WorldLook, shadows: boolean): { meshes: THREE.Mes
     return [z.id, bay] as const;
   }));
   const meshes = [floor, paint, ...(up.x.length ? [onRamps.mesh(pm)] : [])];
-  for (const x of meshes) { x.receiveShadow = shadows; if (x !== floor) x.renderOrder = ORDER.paint; }
+  for (const x of meshes) if (x !== floor) x.renderOrder = ORDER.paint;
   return { meshes, dropZones, dispose() { for (const d of [...meshes, ...dropZones.values()].map((x) => x.geometry)) d.dispose(); for (const d of [m, map, pm, dm, letters?.map]) d?.dispose(); } };
 }

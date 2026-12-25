@@ -26,13 +26,18 @@
 
 import * as THREE from 'three';
 
-export type CamMode = 'chase' | 'tactical' | 'orbit' | 'rviz';
+/** 'scene' (V10): Home's first scene, a camera that stands still until COCO is driven (`Scene`) */
+export type CamMode = 'chase' | 'tactical' | 'orbit' | 'rviz' | 'scene';
+/** Where a camera stands and what it looks at (m, map frame), and its lens (degrees, up and down). */
+export interface Scene { from: readonly [number, number, number]; to: readonly [number, number, number]; fov: number }
 const FOV = 58;
 /** G2.9: tactical's lens (deg) and how much higher it sits, so `tactical.h` still frames the same ground */
 export const TACTICAL_FOV = 24;
 export const TACTICAL_LIFT = Math.tan((FOV * Math.PI) / 360) / Math.tan((TACTICAL_FOV * Math.PI) / 360);
 export const CAM_MODES: CamMode[] = ['chase', 'tactical', 'orbit'];
 export const BLEND_S = 0.4;
+/** V10: how long the flight from Home's first scene to behind COCO takes (s). */
+export const FLIGHT_S = 1.1;
 /**
  * Chase framing (G1.12): the boom's length and its least length (m), its resting elevation
  * (rad), the elevations it may swing up to, the camera's least height above the floor (m),
@@ -57,7 +62,7 @@ export const CHASE = {
  * a way ahead to see. `enough` is the part of the boom that must always have room: below it the rise is immediate.
  */
 export const DAY_CHASE = {
-  shape: [0.5, 1.6, 2.2], lens: [0.32, 0.95, 1], dist: [1.4, 0.8, 0.82], elev: [0.61, 0.49, 0.38], screenY: [-0.2, -0.2, -0.17], side: 0.09,
+  shape: [0.48, 1.65, 2.2], lens: [0.348, 0.87, 1.02], dist: [1.54, 1.3, 1.2], elev: [0.507, 0.481, 0.45], screenY: [-0.38, -0.54, -0.5], side: 0.03,
   headZ: 0.2, shoulder: 0.2, top: 1.5, step: 0.09, grow: 0.6, enough: 0.7, kYaw: 4.5,
 };
 
@@ -100,7 +105,11 @@ export class GameCamera {
   readonly tactical = { x: 0, y: 0, h: 14, follow: true };
   /** G2.2 SIM: RViz's Orbit view about base_link (+ a pan, m), its yaw, pitch and distance */
   readonly rviz = { yaw: -2.2, pitch: 0.75, dist: 7, px: 0, py: 0 };
-  private blend: { pos: THREE.Vector3; quat: THREE.Quaternion; t: number } | null = null;
+  private blend: { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number; t: number; over: number } | null = null;
+  /** V10: where the camera of the first scene stands, for this shape of screen */
+  scene: ((aspect: number) => Scene) | null = null;
+  /** V10: whether it is on its way from there to behind COCO */
+  get flying() { return !!this.blend && this.blend.over === FLIGHT_S; }
   private readonly ray = new THREE.Raycaster();
   /** COCO's middle, which the orbit turns about */
   private readonly about = new THREE.Vector3();
@@ -120,7 +129,7 @@ export class GameCamera {
     if (mode === this.mode) return;
     // V9: in the day, free looking starts close, over COCO's shoulder
     if (this.day && mode === 'orbit') Object.assign(this.orbit, { yaw: this.rig.yaw + Math.PI - 0.6, pitch: 0.32, dist: 1.2 });
-    if (!this.reducedMotion) this.blend = { pos: this.camera.position.clone(), quat: this.camera.quaternion.clone(), t: 0 };
+    if (!this.reducedMotion) this.blend = { pos: this.camera.position.clone(), quat: this.camera.quaternion.clone(), fov: this.camera.fov, t: 0, over: this.mode === 'scene' ? FLIGHT_S : BLEND_S };
     this.mode = mode;
     if (mode === 'tactical') this.tactical.follow = true;
   }
@@ -247,13 +256,15 @@ export class GameCamera {
   update(dt: number, pose: [number, number, number], z: number, v: number) {
     // G2.9: tactical looks nearly straight down on everything in view: a narrow lens from higher up,
     // the same ground in frame (walls no longer lean out over the maze)
-    const fov = this.mode === 'tactical' ? TACTICAL_FOV : this.day && this.mode !== 'rviz' ? this.framing().fov : FOV;
+    const still = this.mode === 'scene' ? this.scene?.(this.camera.aspect) : null;
+    const fov = still ? still.fov : this.mode === 'tactical' ? TACTICAL_FOV : this.day && this.mode !== 'rviz' ? this.framing().fov : FOV;
     if (this.camera.fov !== fov) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     const [x, y, th] = pose;
     const cam = this.camera;
     const target = new THREE.Vector3();
     this.about.set(x, y, z + 0.2);
-    if (this.mode === 'chase' && this.day) this.dayChase(dt, pose, z);
+    if (still) { cam.position.set(...still.from); cam.lookAt(...still.to); }
+    else if (this.mode === 'chase' && this.day) this.dayChase(dt, pose, z);
     else if (this.mode === 'chase') {
       const r = this.rig;
       if (!r.init) { r.x = x; r.y = y; r.z = z; r.yaw = th; r.init = true; }
@@ -321,10 +332,11 @@ export class GameCamera {
     }
     if (this.blend) {
       this.blend.t += dt;
-      const f = Math.min(1, this.blend.t / BLEND_S), e = f * f * (3 - 2 * f);
+      const f = Math.min(1, this.blend.t / this.blend.over), e = f * f * (3 - 2 * f);
       const endPos = cam.position.clone(), endQ = cam.quaternion.clone();
       cam.position.lerpVectors(this.blend.pos, endPos, e);
       cam.quaternion.slerpQuaternions(this.blend.quat, endQ, e);
+      if (this.blend.over === FLIGHT_S && f < 1) { cam.fov = this.blend.fov + (fov - this.blend.fov) * e; cam.updateProjectionMatrix(); }
       if (f >= 1) this.blend = null;
     }
   }

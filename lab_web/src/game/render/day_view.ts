@@ -11,7 +11,6 @@ import { INK, WHITE, YELLOW } from '../world/day';
 import { Flat, flatMaterial, lettering, ORDER, SIGN, type Ground, type XY } from '../world/flat';
 import { canvas } from '../world/textures';
 import { Senses } from './senses';
-import type { Tier } from '../world/build3d';
 
 /** COCO's orange (design.css --orange): its path, and nothing else in the picture but COCO itself. */
 export const ORANGE = 0xe6731a;
@@ -111,7 +110,6 @@ export class DayView {
   readonly laid = new THREE.Group();
   /** what COCO's laser hits and its map, when Sensors is on */
   readonly senses = new Senses();
-  private readonly lamp = new THREE.DirectionalLight(0xfffdf8, 1.35);
   private readonly span = { value: new THREE.Vector2() };
   private readonly ink = flatMaterial();
   private readonly dim = flatMaterial({ lit: true });
@@ -130,9 +128,7 @@ export class DayView {
   private goalAt: XY | null = null;
 
   constructor() {
-    const sky = new THREE.HemisphereLight(0xffffff, 0xd8d6d0, 1.95);
-    sky.position.set(0, 0, 1);
-    this.group.add(sky, this.lamp, this.lamp.target, this.laid);
+    this.group.add(this.laid);
     this.laid.add(this.senses.group, this.path, this.lines, this.marks, this.target, this.goal);
     // the light COCO keeps off the floor: its body, and closer in, its four tyres
     const under = new Flat(0.0035);
@@ -141,17 +137,6 @@ export class DayView {
     const shadow = under.mesh(this.dim);
     shadow.renderOrder = ORDER.shadow;
     this.onCoco.add(shadow, this.zones);
-  }
-
-  /** The high tier: one lamp casts COCO's real shadow, from a small map that moves with it. */
-  shadows(tier: Tier) {
-    const s = this.lamp.shadow, high = tier === 'high';
-    this.lamp.castShadow = high;
-    if (!high) return;
-    Object.assign(s.camera, { left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 4, far: 18 });
-    s.camera.updateProjectionMatrix();
-    s.mapSize.set(1024, 1024);
-    s.radius = 6; s.bias = -0.0006; s.normalBias = 0.004; s.intensity = 0.6;
   }
 
   /** A thing to pick up: the light it keeps off what it stands on (`at` null: COCO has it). Without that, a thin rod far away looks like a line of paint. */
@@ -298,11 +283,10 @@ export class DayView {
   }
 
   /**
-   * Every frame: the lamp stays over COCO, the path begins where COCO no longer hides it, and a far pin stays large enough to see
+   * Every frame: the path begins where COCO no longer hides it, and a far pin stays large enough to see
    * (`tall`: the picture's height in CSS pixels).
    */
   frame([x, y]: readonly number[], z: number, camera: THREE.PerspectiveCamera, tall: number) {
-    this.lamp.position.set(x - 2, y - 3.4, z + 9); this.lamp.target.position.set(x, y, z);
     if (this.route) {
       const { pts, at } = this.route, end = pts[pts.length - 1], all = at[at.length - 1], g = this.goalAt, dx = x - camera.position.x, dy = y - camera.position.y;
       along(this.route, [x, y]);

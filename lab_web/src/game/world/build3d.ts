@@ -169,7 +169,7 @@ export interface BuiltWorld {
   dispose(): void;
 }
 
-/** V9: `day` draws the same parts with the lights on (day.ts): no baked light, and only COCO casts a real shadow. */
+/** V10: `day` draws the same parts by the light of the hall's own lamps, worked out beforehand (day.ts, light.ts). */
 export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture | null, day = false): BuiltWorld {
   const group = new THREE.Group();
   group.name = `g1-world-${look.id}`;
