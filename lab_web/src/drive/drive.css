@@ -24,7 +24,7 @@
 
 /* -- driving ---------------------------------------------------------------------------------------------------------
  * The world is the screen. STOP's place and size never change, and nothing is ever drawn over it. */
-.dr, .dr-stop-layer { --stop: 106px; --goal: 88px; --side: 36px; --low: 40px; --between: 18px; --gap: 28px; color: var(--text); }
+.dr, .dr-stop-layer { --stop: 106px; --goal: 88px; --side: 36px; --low: 40px; --between: 18px; --gap: 28px; --foot: calc(var(--low) + var(--goal) + var(--between) + var(--stop)); color: var(--text); }
 .dr { --stick: 1.15; --map: 250px; --speed: 60px; --plate: rgb(5 8 12 / .75);
   position: fixed; inset: 0; overflow: hidden; background: var(--bg); font: 400 var(--t18)/1.35 var(--sans);
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -289,10 +289,19 @@
   .dw-worlds img { height: 27vw; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .dr-joyzone { top: auto; width: 180px; height: 200px; }
+  .dr-joyzone { top: auto; width: 230px; height: 250px; }
 }
 /* -- a phone on its side -------------------------------------------------------------------------------------------------------- */
 @media (max-height: 480px) and (orientation: landscape) {
+  .dr, .dr-stop-layer { --stop: 84px; --goal: 70px; --side: 20px; --low: 16px; --between: 14px; --gap: 14px; }
+  .dr { --stick: .92; --map: 150px; --speed: 38px; font-size: var(--t16); }
+  .dr-corner { gap: 12px; }
+  .dr-corner .cl-label > button { min-height: 48px; font-size: var(--t16); }
+  .dr-pause { width: 48px; height: 48px; }
+  .dr-stop span { font-size: 26px; }
+  .dr-speed { margin-top: 8px !important; font-size: var(--t16); }
+  .dr-joy.is-ghost { bottom: 14px; left: 26px; }
+  .dr-scale { display: none; }
   .dw { padding-top: 16px; }
   .dw-worlds { margin-top: 10px; }
   .dw-worlds > a:nth-child(n) { grid-column: span 6; }
@@ -327,14 +336,9 @@
 }
 @media (max-width: 640px) and (orientation: landscape) { .dw-worlds .cl-btn { padding: 0 12px; font-size: var(--t16); } }
 @media (max-height: 299px) and (orientation: landscape) { .dr-joy-hint { top: 50%; bottom: auto; left: calc(100% + 10px); transform: translateY(-50%); } }
-@media (max-height: 340px) and (orientation: landscape) {
-  /* a phone's browser with its bars: the button stands beside the map, so that the stick keeps clear of both */
-  .dr-sensors { position: absolute; top: 0; left: calc(100% + 8px); width: auto; padding: 0 12px; border: 0; background: var(--plate); }
-  .dr-notes { top: calc(var(--gap) + 52px); }
-}
 /* -- a tablet held upright: STOP is below the plan, not beside it -------------------------------------------------------------- */
 @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
-  .dr-plan canvas { --r: 24px; --b: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); }
+  .dr-plan canvas { --r: 24px; --b: calc(var(--foot) + 16px + env(safe-area-inset-bottom)); }
   .dr-legend { top: auto; bottom: calc(var(--side) + env(safe-area-inset-bottom)); right: auto; left: calc(24px + env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; }
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
   .dr-load > div { width: min(560px, 100%); }
@@ -354,11 +358,18 @@
   .dw-worlds p { margin: 2px 0 14px; font-size: var(--t16); }
   .dw-worlds .cl-btn { display: flex; }
   .dw-more { margin-top: 32px; }
-  .dr, .dr-stop-layer { --stop: 84px; }
-  .dr { --map: clamp(112px, 34vw, 148px); }
-  .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 77px); right: var(--gap); left: var(--gap); }
-  .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 111px); }
-  .dr-sheet { inset: 0 0 calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
+  .dr, .dr-stop-layer { --stop: 94px; --goal: 84px; --side: 24px; --low: 34px; --gap: 16px; }
+  .dr { --stick: 1; --map: min(38vw, 156px); --speed: 44px; font-size: var(--t16); }
+  .dr-corner { gap: 12px; }
+  .dr-corner .cl-label > button { min-height: 48px; font-size: var(--t16); }
+  .dr-pause { width: 48px; height: 48px; }
+  .dr-stop span { font-size: 28px; }
+  .dr-speed { margin-top: 10px !important; font-size: var(--t16); }
+  .dr-get { bottom: calc(var(--foot) + 24px); left: 24px; width: calc(100% - 48px); transform: none; }
+  .dr-scale { display: none; }
+  .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 76px); right: var(--gap); left: var(--gap); }
+  .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 104px); }
+  .dr-sheet { inset: 0 0 calc(var(--foot) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
   .dr-sheet header { min-height: 64px; }
   /* all of Pause on the screen of a phone */
   .dr-menu :is(button:not(.dr-camera button), a), .dr-menu .dr-camera { min-height: 53px; padding-block: 5px; }
@@ -369,7 +380,7 @@
   .dr-hud[data-covered]:not([data-map]) .dr-pause { display: none; }
   .dr-help div { grid-template-columns: 1fr; }
   .dr-corner .cl-says { position: fixed; top: calc(var(--gap) * 2 + 44px + env(safe-area-inset-top)); right: var(--gap); left: var(--gap); width: auto; }
-  .dr-plan canvas { --t: calc(var(--gap) * 2 + 108px + env(safe-area-inset-top)); --r: 12px; --b: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px + env(safe-area-inset-bottom)); --l: 12px; }
+  .dr-plan canvas { --t: calc(var(--gap) * 2 + 108px + env(safe-area-inset-top)); --r: 12px; --b: calc(var(--foot) + 16px + env(safe-area-inset-bottom)); --l: 12px; }
   .dr-plan header { top: calc(var(--gap) * 2 + 48px + env(safe-area-inset-top)); right: 20px; left: 20px; justify-content: space-between; }
   .dr-legend { top: auto; bottom: calc(var(--side) + env(safe-area-inset-bottom)); right: auto; left: 20px; flex-direction: column; align-items: flex-start; }
   .dr-hud[data-dock] .dr-gauge { display: none; }

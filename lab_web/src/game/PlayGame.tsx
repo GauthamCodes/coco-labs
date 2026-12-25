@@ -107,6 +107,14 @@ const waitWords = (av: AvoidState | undefined): string | null => {
   const person = av.actor.startsWith('walker'), who = person ? 'person' : 'forklift';
   return av.state === 'waiting' ? `COCO is waiting for the ${who}.` : `A ${who} has stopped for COCO and stands in its way. Drive round ${person ? 'them' : 'it'} yourself.`;
 };
+/** Where every third beam of a scan ends, in the map's frame. */
+const lookedAt = (ranges: Float32Array, w: World | null | undefined, [x, y, th]: readonly number[]) => {
+  if (!w) return [];
+  const { angle_min, angle_max, samples, range_max, mount } = w.lidar, out = [], step = (angle_max - angle_min) / Math.max(1, samples - 1);
+  const ox = x + mount[0] * Math.cos(th) - mount[1] * Math.sin(th), oy = y + mount[0] * Math.sin(th) + mount[1] * Math.cos(th);
+  for (let i = 0; i < ranges.length; i += 3) { const r = ranges[i], a = th + angle_min + i * step; if (Number.isFinite(r) && r < range_max) out.push({ x: ox + r * Math.cos(a), y: oy + r * Math.sin(a), r }); }
+  return out;
+};
 /** Who is nearest to COCO: a forklift or a person, by its id. */
 const nearestActor = (actors: readonly (readonly [string, number, number, ...unknown[]])[], [x, y]: readonly number[]): string | undefined =>
   actors.reduce<{ id: string; d: number } | null>((best, [id, ax, ay]) => { const d = Math.hypot(ax - x, ay - y); return !best || d < best.d ? { id, d } : best; }, null)?.id;
@@ -242,6 +250,7 @@ export function PlayGame(p: PlayProps) {
   const watch = useRef(new FpsWatch());
   const [recommend, setRecommend] = useState<{ fps: number; to: PlaySettings } | null>(null);
   const say = useCallback((text: string) => setToast({ text, key: performance.now() }), []);
+  const hits = useRef<{ x: number; y: number; r: number }[]>([]);   // what the laser met at the last tick, for the small map
   const hung = useRef(0);   // for how many ticks COCO, on its way, has pushed against something
   // V9: a message stays for as long as it takes to read
   useEffect(() => {
@@ -470,6 +479,7 @@ export function PlayGame(p: PlayProps) {
     // V5.5 audit D7: reaching a goal the visitor set was silent (COCO just went IDLE)
     if (t.arrived && !before?.arrived && planGoal.current) say('COCO is there.');
     if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) { sendNowhere(); showWay(); }
+    hits.current = lookedAt(ranges, w, t.pose);
     rr.setScan(ranges, { min: w?.lidar.angle_min ?? -2.09, max: w?.lidar.angle_max ?? 2.09, samples: w?.lidar.samples ?? ranges.length }, (w?.lidar.mount ?? [0, 0, 0]) as [number, number, number], w?.lidar.range_max ?? 12,
       { tf: t.ros?.tf ?? null, tickPose: t.pose, v: t.v, w: t.w, goal: planGoal.current });
     sound.current.motor(t.v, (w?.limits as Record<string, number> | undefined)?.teleop_linear ?? 0.5);
@@ -1138,7 +1148,7 @@ export function PlayGame(p: PlayProps) {
       <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
       <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
-        {world && occ.current && <MiniPlan world={world} occupancy={occ.current} marks={marks} keys={keys} onOpen={() => setMapOpen(true)} />}
+        {world && occ.current && <MiniPlan world={world} occupancy={occ.current} marks={sensors ? { ...marks, hits: hits.current } : marks} />}
         <Speed v={v} live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
       </div>
