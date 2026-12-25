@@ -36,9 +36,11 @@ function WithCourse({ children }: { children: (c: Course) => ReactNode }) {
 }
 
 // -- what can be written ------------------------------------------------------------------------------------------------
+/** The ten pages, in the order of their chapters. */
+const WRITING = Object.entries(WRITE).sort(([a], [b]) => numberOf(chapterWriting(a)!.id) - numberOf(chapterWriting(b)!.id));
 export function Writing() {
   return <Frame id="writing" title="Write it yourself" says="Ten pieces of a robot, written in Python in your browser. COCO runs your code, and tests tell you whether it works.">
-    <ul className="learn-write">{Object.entries(WRITE).map(([id, w]) => <li key={id}>
+    <ul className="learn-write">{WRITING.map(([id, w]) => <li key={id}>
       <h2><a href={lessonHref(id)} data-testid={`lesson-${id}`}>{w.title}</a>{lessonProgress(id).passed && <small data-mark="done">done</small>}</h2>
       <p>{w.line} <span>Chapter {numberOf(chapterWriting(id)!.id)}</span></p>
     </li>)}</ul>

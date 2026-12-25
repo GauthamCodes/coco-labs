@@ -4,6 +4,8 @@
 .pg .rs-group > div > p + p:not(.rs-buttons) { margin-top: 14px; }
 .pg .rs-group > div > * + .rs-buttons { margin: 20px 0 0; }
 .pg .rs-group > div > .tl-facts:first-child { margin-top: 0; }
+/* a button that is a word in a sentence is as high as the line */
+.pg p > .tl-plain { min-height: 0; }
 .pg .rs-group > div > .tl-facts + .rs-fold { margin-top: 24px; }
 .pg .rs-group > div > .rs-fold:first-child > summary { border-top-color: var(--quiet); }
 .pg .rs-fold > :is(p, ul) { max-width: 640px; margin: 14px 0 24px; }

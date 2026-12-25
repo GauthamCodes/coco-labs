@@ -132,7 +132,9 @@ describe('V9 Learn: one book', () => {
     // one path of fourteen; the ten pages to write on stand at the end of their chapters, and together on a page of their own
     expect([...html.matchAll(/data-testid="lesson-([\w-]+)"/g)].map((m) => m[1])).toEqual(all.map((c) => c.id));
     expect(html).toMatch(/<p id="g-write"><a href="[^"]*\?view=learn&amp;page=write">Write it yourself<\/a>/);
-    expect([...renderToStaticMarkup(h(Writing)).matchAll(/data-testid="lesson-([\w-]+)"/g)].map((m) => m[1])).toEqual(Object.keys(WRITE));
+    const written = [...renderToStaticMarkup(h(Writing)).matchAll(/data-testid="lesson-([\w-]+)"/g)].map((m) => m[1]), at = written.map((id) => numberOf(chapterWriting(id)!.id));
+    expect([...written].sort()).toEqual(Object.keys(WRITE).sort());
+    expect(at).toEqual([...at].sort((a, b) => a - b));   // in the order of the chapters
     expect(all.flatMap((c) => ('write' in c ? c.write as readonly string[] : [])).sort()).toEqual(Object.keys(WRITE).sort());
   });
 

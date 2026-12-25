@@ -15,11 +15,10 @@ try {
   page.on('pageerror', error => report.errors.push(error.message));
   await page.goto(site);
   report.build = await page.locator('meta[name=coco-build]').getAttribute('content');
-  await page.getByTestId('home-drive').tap();
-  await page.getByTestId('v6-world-depot').tap();
+  await page.getByTestId('home-drive').tap();   // straight into the Depot
   const stop = page.getByTestId('hud-stop');
   await stop.waitFor({ timeout: 120000 });
-  report.checks.push('A tap on the Depot starts the drive by itself: no second button.');
+  report.checks.push('One tap on Home starts a drive in the Depot: no second button.');
 
   const ticks = () => page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0);
   const first = await ticks();
