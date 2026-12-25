@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** V9: Privacy, with the button that clears what this browser keeps, and Licences. */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { REPO_BLOB_URL as REPO } from '../../site.config';
 import { clearPreferences } from '../prefs';
 import './pages.css';
@@ -37,7 +37,6 @@ function Clear() {
 }
 
 export function Privacy() {
-  useEffect(() => { document.title = 'Privacy · COCO Lab'; }, []);
   return <main className="rs pg" data-testid="privacy">
     <div className="rs-top"><h1>Privacy</h1><p>COCO Lab has no accounts, no cookies and no statistics about its visitors.</p></div>
     <section className="rs-group" aria-labelledby="pr-keep"><h2 id="pr-keep">What your browser keeps</h2><div>
@@ -68,7 +67,6 @@ export const OTHERS: readonly { what: string; for: string; licence: string; href
 ];
 
 export function Licences() {
-  useEffect(() => { document.title = 'Licences · COCO Lab'; }, []);
   return <main className="rs pg" data-testid="licences">
     <div className="rs-top"><h1>Licences</h1><p>You may use, change and share COCO Lab. Its code has the <a href={`${REPO}LICENSE`}>Apache&nbsp;2.0 licence</a>. COCO itself and the worlds it drives in are Gautham Anil’s own work.</p></div>
     <section className="rs-group" aria-labelledby="li-others"><h2 id="li-others">By other people</h2>

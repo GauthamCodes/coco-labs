@@ -2,13 +2,13 @@
  "id": "./",
  "name": "COCO Lab",
  "short_name": "COCO",
- "description": "Drive, compare robot computations and explore recorded runs.",
+ "description": "Drive COCO, a simulated warehouse robot, and learn how a robot finds its way.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#10171d",
- "theme_color": "#10171d",
+ "background_color": "#E9EDEF",
+ "theme_color": "#E9EDEF",
  "icons": [
   {
    "src": "icons/coco-192.png",

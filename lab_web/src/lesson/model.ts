@@ -5,6 +5,7 @@
  * request, only the newest of the later ones is kept, so a slider or a drag is never far behind.
  */
 import { useEffect, useRef, useState } from 'react';
+import { lineLost } from '../design/Lost';
 import type { FromWorker, LessonRequest } from '../arena/protocol';
 import { claimWarmWorker } from '../arena/worker_pool';
 import { pinnedBase, workerPathsReady } from '../offline/updates';
@@ -54,7 +55,7 @@ export function useModel<K extends Kind>(kind: K, asked: Scenes[K]['in'] | null)
       worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
         if (data.type !== 'lesson_done' || data.id !== id) return;
         busy = false;
-        if (data.error || !data.result) { console.warn(`Learn, ${kind}: ${data.error}`); if (sent === wanted.current) fail('COCO’s model stopped.'); }
+        if (data.error || !data.result) { console.warn(`Learn, ${kind}: ${data.error}`); if (sent === wanted.current) fail(lineLost(data.error) ? 'COCO’s model did not load. Check your connection.' : 'COCO’s model stopped.'); }
         else { setTrouble(''); setGot({ options: sent!, data: JSON.parse(data.result) as Scenes[K]['out'] }); }   // also an answer that is a little behind: it moves with the hand
         send.current?.();
       };

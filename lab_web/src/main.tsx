@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { entryRoute, publicPageFor } from './publicPages';
+import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { warmModel } from './arena/worker_pool';
 import { evidenceOf, screenOf, type Screen } from './design/screens';
+import { css, LIVE, PAPER } from './design/brush';
 import { SkipLink } from './design/SkipLink';
 import { applyMotion } from './design/motion';
 import { SiteHeader } from './design/SiteHeader';
@@ -28,9 +29,10 @@ const BASE = import.meta.env.BASE_URL;
 // the header is drawn here, outside the page, so it cannot move between pages (src/design/)
 const PLACE = { home: null, worlds: 'drive', drive: 'drive', learn: 'learn', research: 'research', build: 'build', ros2: 'ros2', site: null } as const;
 const render = (node: ReactNode, screen: Screen, footer = true) => {
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', screen === 'drive' ? LIVE : css(PAPER.free));   // the browser's own bar on a phone, dark over the world
   root.render(<StrictMode>
     <SkipLink />
-    {screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, new URLSearchParams(window.location.search))} research={screen === 'research'} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
+    {screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} research={screen === 'research'} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && <SiteFooter />}</StageBoundary></Fragment>
     <GlobalSettings />{screen !== 'drive' && <UpdateNotice />}
   </StrictMode>);
@@ -71,15 +73,11 @@ async function display(hops = 0) {
       return;
     }
     screen = screenOf(destination.app, params);
-    const titles = { title: '', directory: 'Everything on this site', help: 'Help', privacy: 'Privacy', licences: 'Licences', about: 'About', compare: 'Compare',
-      workbench: 'Research', arena: 'Look inside COCO', learn: 'Learn',
-      casefiles: 'Recordings', play: 'Drive', live: params.get('robot') === 'external' ? 'Your own robot' : 'Inside COCO’s ROS 2', ros2: 'Run real ROS 2', urdf: 'URDF Studio' };
-    const currentPage = publicPageFor(location.pathname);
-    const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
-      ? currentPage.title
-      : undefined;
-    const area = (destination.app === 'learn' ? learnTitle(params) : null) ?? staticTitle ?? titles[destination.app];
-    document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
+    // a page that has an address of its own shows it, whichever way somebody came: that is the one worth copying
+    const own = addressFor(params), view = params.get('view'), kind = own ?? (view ? addressFor(new URLSearchParams({ view })) : null), page = kind ? publicPageFor(kind) : undefined;
+    if (own && own !== window.location.pathname) window.history.replaceState(window.history.state, '', own + window.location.hash);
+    const name = destination.app === 'learn' ? learnTitle(params) : destination.app === 'live' && params.get('robot') === 'external' ? 'Your own robot' : null;
+    document.title = name ? `${name} · COCO Lab` : page ? titleOf(page) : 'COCO Lab';   // a page about one thing among many says which one itself
     switch (destination.app) {
       case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
       case 'privacy': { const { Privacy } = await import('./pages/Small'); node = <Privacy />; break; }
@@ -117,8 +115,12 @@ document.addEventListener('click', event => {
   const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
   if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
   const url = new URL(anchor.href);
-  if (url.origin !== location.origin || url.pathname !== BASE || (url.hash && url.search === location.search)) return;
-  event.preventDefault(); navigate(url.pathname + url.search + url.hash);
+  if (url.origin !== location.origin || !publicPageFor(url.pathname)) return;
+  // a place on the page that is open already: the browser goes there by itself
+  if (url.hash && url.pathname === location.pathname && url.search === location.search) return;
+  event.preventDefault();
+  if (url.hash && addressFor(entryRoute(url)) === location.pathname && !location.search) window.location.hash = url.hash;
+  else navigate(url.pathname + url.search + url.hash);
 });
 initUpdates();
 registerStaticCache();

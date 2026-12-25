@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArenaClient } from '../arena/client';
 import { ALARM, css, FIELD, OTHER, PAPER } from '../design/brush';
+import { why } from '../design/Lost';
 import { saveBytes, zipFiles } from '../workbench/exports';
 import { onPhone } from '../workbench/useExperiment';
 import { pieceName, wrongInWords, wrongPiece } from './words';
@@ -174,7 +175,7 @@ export function WorldEditor() {
       client.current = new ArenaClient({}, { hashVersion: 3 });
       await client.current.whenReady();
       setReady(true);
-    })().catch((e) => setWrong(`The editor could not start: ${String((e as Error).message ?? e)}`));
+    })().catch((e) => setWrong(`The editor could not start. ${why(e)}`));
     return () => client.current?.close();
   }, []);
 
@@ -335,7 +336,7 @@ export function WorldEditor() {
       setExp(recs.map((r) => ({ planner: r.name === 'astar' ? 'A*' : 'Dijkstra', goal: r.scenario_index + 1, status: r.status, path_m: r.metrics.path_length_m ?? null, squares: r.metrics.expansions ?? null }))
         .sort((a, b) => a.goal - b.goal));
       setStatus('');
-    } catch (e) { setStatus(`That did not work: ${String((e as Error).message ?? e)}`); }
+    } catch (e) { setStatus(`That did not work. ${why(e)}`); }
   };
 
   const verdict = wrong || (!now ? 'Checking the floor…' : !now.ok ? wrongInWords(level, now.errors) : !goals.length ? 'The start is free, so you can drive in it. Add a goal to compare two searches.'
@@ -362,7 +363,7 @@ export function WorldEditor() {
       aria-label={`The floor from above, ${w} by ${h} m, with ${pieces.length} pieces and ${goals.length} goals. Enter puts the piece you picked in the middle, the arrow keys move it, R turns it, Delete removes it, Ctrl+Z undoes. All pieces are listed further down.`} /></div>
 
     <div className="tl-run ed-run">
-      <p className="ed-verdict" role="status" data-testid="r5-check" data-ok={now ? now.ok : undefined}>{verdict}</p>
+      <p className="ed-verdict" role="status" data-testid="r5-check" data-ok={now ? now.ok : undefined}>{verdict}{wrong && <> <button type="button" className="tl-plain" onClick={() => window.location.reload()}>Try again</button></>}</p>
       <button type="button" className={`cl-btn${waits ? ' ed-waits' : ''}`} data-testid="r5-play" onClick={() => void play()} disabled={!now?.ok}>Drive in it</button>
       <p className="rs-note ed-tab">It opens in a new tab.</p>
     </div>

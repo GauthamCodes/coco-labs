@@ -6,6 +6,7 @@
  * sha256 and evidence class; and the notebook that works out a summary again from the runs (pandas + matplotlib).
  */
 import { Scroll } from '../design/Scroll';
+import { Lost } from '../design/Lost';
 import { REPO_BLOB_URL } from '../../site.config';
 import { KIND, setName, SETS, useJson } from './sets';
 import type { Family } from './spec';
@@ -35,7 +36,7 @@ function Files({ files, words }: { files: File[]; words?: boolean }) {
 export function DatasetsTab() {
   const index = useJson<{ datasets: Dataset[] }>('r1/datasets.json');
   if (index === null) return <p className="rs-note" role="status">Loading the list of files…</p>;
-  if (index === 'lost') return <p className="tl-wrong" role="alert">The list of files did not load. Reload the page to try again.</p>;
+  if (index === 'lost') return <Lost>The list of files did not load.</Lost>;
   const paired = index.datasets.filter((d) => d.kind === 'paired'), of = (d: Dataset) => /^bench-(.+)-([a-z]+)$/.exec(d.id)!;
   const place = (d: Dataset) => { const at = Object.keys(SETS).indexOf(of(d)[1]); return (at < 0 ? 99 : at) * 10 + ['planning', 'control', 'localisation', 'fulltask'].indexOf(of(d)[2]); };
   const sets = index.datasets.filter((d) => d.kind === 'benchmark').sort((a, b) => place(a) - place(b));

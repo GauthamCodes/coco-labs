@@ -14,6 +14,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { css, DARK, LIVE } from '../design/brush';
+import { Lost } from '../design/Lost';
 import { Scroll } from '../design/Scroll';
 import { reducedMotion } from '../prefs';
 import { defaultPoolSize, ExperimentPool } from '../workbench/pool';
@@ -220,7 +221,7 @@ function Compare({ pool, floor, rounds, round, pick, start, onBusy }: { pool: As
         {FLEET_ALGORITHMS.map((a) => <option key={a} value={a}>{FLEET_LABEL[a]}</option>)}</select><small>{FLEET_SAYS[algos[k]]}</small></label>)}
       <button className="cl-btn" data-testid="fleet-run" disabled={!floor || !rounds.length || !!busy}>{busy ? 'Running…' : 'Run both'}</button>
     </form>
-    {error && <p role="alert" className="tl-wrong">That did not work: {error}</p>}
+    {error && <Lost error={error}>That did not work.</Lost>}
     <Maps floor={floor} sides={sides} waiting={start} says={busy || (replays[1] ? `${RATE} times as fast as the drive itself.` : floor ? 'Every COCO is at its start. The ring in its colour is where it wants to go.' : 'Getting the Depot ready…')} />
     <Numbers sides={sides} />
   </section>;
@@ -238,7 +239,7 @@ function Linked({ pool, floor, link, onBusy }: { pool: Ask; floor: Floor | null;
   const none = useMemo(() => [], []), sides = [{ title: `Run ${link.run}`, replay }];
   return <section aria-label="One run of an experiment" className="fl-one">
     <p className="tl-note" data-testid="fleet-linked">This is run {link.run} of the experiment you came from, driven once more. Its numbers are the ones in that table. <a href={`${BASE}?view=workbench&tab=fleet`}>Compare two ways to plan instead</a></p>
-    {error && <p role="alert" className="tl-wrong">That did not work: {error}</p>}
+    {error && <Lost error={error}>That did not work.</Lost>}
     <Maps floor={floor} sides={sides} waiting={none} says={replay ? `${RATE} times as fast as the drive itself.` : error ? '' : 'Working it out…'} />
     <Numbers sides={sides} />
   </section>;
@@ -328,7 +329,7 @@ function Drive({ pool, floor, round, start, blocked }: { pool: Ask; floor: Floor
   return <section className="tl-results fl-drive" aria-labelledby="fl-drive">
     <h2 id="fl-drive">Drive one of them yourself</h2>
     <p>You drive COCO 1 in the round chosen above, {onPhone() ? 'with the arrows beside the picture' : 'with the arrow keys or W, A, S and D'}. The others follow their plan and don’t know where you are going. If you stand in their way, they stop.</p>
-    {error && <p role="alert" className="tl-wrong">That did not work: {error}</p>}
+    {error && <Lost error={error}>That did not work.</Lost>}
     <div className="fl cl-live">
       <div className="fl-bar">
         {running ? <button type="button" className="cl-btn cl-btn--line" onClick={() => { going.current = false; }}>Stop</button>
@@ -365,8 +366,7 @@ export function FleetApp() {
   const start = useMemo<Shown[]>(() => (rounds[round]?.robots ?? []).map(({ start: [x, y, theta], goal }) => ({ x, y, theta, goal })), [rounds, round]);
   const n = start.length || 4, frames = ['map', ...Array.from({ length: n }, (_, i) => ['odom', 'base_link', 'laser'].map((f) => `robot_${i + 1}/${f}`)).flat()];
   return <>
-    {error && <p role="alert" className="tl-wrong">The Depot did not load: {error}</p>}
-    {link ? <Linked pool={pool} floor={floor} link={link} onBusy={setBusy} />
+    {error ? <Lost error={error}>The Depot did not load.</Lost> : link ? <Linked pool={pool} floor={floor} link={link} onBusy={setBusy} />
       : <><Compare pool={pool} floor={floor} rounds={rounds} round={round} pick={setRound} start={start} onBusy={setBusy} />
         <Drive pool={pool} floor={floor} round={round} start={start} blocked={busy} /></>}
     <section className="fl-more" aria-label="More about it">

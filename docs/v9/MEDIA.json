@@ -542,7 +542,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "e21e6ba4f161685b753adb126a5aa84e5ecacae02469ba3e6b01f542eb2f2b01"
+   "sha256": "5c6b15fde7e5ab3d67b2272e6ddc36fbd9663a7d8bf4cf088535fa553f926b4c"
   },
   {
    "path": "lab_web/public/research/position-error-b.webp",
@@ -555,7 +555,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "eea4d23e77473db619729f52d448bf6458be8eb3ecb31401972cecd15ad22ca8"
+   "sha256": "2e4170d2aab9cde9c34db825d6857965dff5677eb28bb8298c62910568f1b25a"
   },
   {
    "path": "lab_web/public/research/fleet-deadlocks-a.webp",
@@ -568,7 +568,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "6b0f67db6f6a2fe06cc83c0dfe952c04959139dd9146d00bc705fe9e1ff82fb4"
+   "sha256": "8885ae6cd083ed9373753334454507faf4b826d7e737eac45c79aa2f00eb77bc"
   },
   {
    "path": "lab_web/public/research/fleet-deadlocks-b.webp",
@@ -581,7 +581,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "853a503db30813b92f4e8303b2514d862dc8895d2744742c739aa1794b604ec7"
+   "sha256": "bca5cfc2ca952e33d77604ad1f7ff38bdeb2468b7d804219f108d1505108ef9a"
   },
   {
    "path": "lab_web/public/guide/codespace/aisle.webp",

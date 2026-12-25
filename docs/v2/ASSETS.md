@@ -87,7 +87,7 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 | IBM Plex Mono | code, topics and measured values (V9) | 5.3.2 | OFL-1.1 | https://fontsource.org/fonts/ibm-plex-mono |
 | CodeMirror 6 | Algorithm Studio editor (R2) | @codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8 | MIT | https://codemirror.net |
 | urdf-loader | URDF Studio: builds the 3D robot from URDF (V6.3) | 0.13.1 | Apache-2.0 | https://github.com/gkjohnson/urdf-loaders |
-| COCO Lab app icon | installable app | 1.0 | Apache-2.0 | lab_web/public/icons/coco.svg (original repository artwork) |
+| COCO Lab app icon | browser tab and installable app | 2.0 | Apache-2.0 | lab_web/public/icons/coco.svg (original repository artwork; tools/v9/render_icons.mjs) |
 
 **Barlow**
 
@@ -119,7 +119,8 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 
 **COCO Lab app icon**
 
-- lab_web/public/icons/coco.svg: `cde85baf781278e56a2fa8a674b6d0bfb0eb0de5ff3ab7779013d0b2513c9c28`
-- lab_web/public/icons/coco-192.png: `9b0be49cc462676647c84948af89a7b14e9e572f4508402f14ea32f167edf051`
-- lab_web/public/icons/coco-512.png: `b06e472f6bcec3fc0c4f7134b9540b53a6fafe9f38c05476bdeff65171843087`
+- lab_web/public/icons/coco.svg: `a90c5e4721d03477de7a99ed57636952b0a1bea36507e4749947f38f34cc64bf`
+- lab_web/public/icons/favicon.svg: `faab7869d32fe29aef05978f0810e4e8afdf1f801a2a902f90c6043c974407d1`
+- lab_web/public/icons/coco-192.png: `620fad321187b5292f0fb93bc4c99b9f780276585e8d508d431cab271c846cf0`
+- lab_web/public/icons/coco-512.png: `a6718406b7ce12349cb17e12d987f57a62688e086f0d02dfe15e29a9a4d5bf28`
 - Licence checksum: `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`

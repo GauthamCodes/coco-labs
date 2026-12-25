@@ -10,6 +10,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Scroll } from '../design/Scroll';
 import { useNarrow } from '../design/useMedia';
+import { Lost } from '../design/Lost';
 import { REPO_BLOB_URL } from '../../site.config';
 import { chance, luck, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
 import { compareHrefFor } from './compare_link';
@@ -19,6 +20,7 @@ import type { PlanInfo, RunRecord } from './pool';
 import type { questionFor } from './questions';
 import { QUESTIONS } from './questions';
 import { GROUPS, questionHref } from './ResearchHome';
+import { addressFor } from '../publicPages';
 import type { Summary } from './Results';
 import { PICTURED, TwoPictures } from './TwoPictures';
 import { runCount, SUCCESS_MEANS, worldId } from './spec';
@@ -36,7 +38,7 @@ interface Stored { plan: PlanInfo; summary: Summary; records: RunRecord[] }
 interface GapPair { n: number; label: string; confusion: { both: number; model_only: number; stack_only: number } }
 const big = (word: string) => word[0].toUpperCase() + word.slice(1);
 
-const HREF = (id: string) => new URL(questionHref(id), window.location.href).href;
+const HREF = (id: string) => new URL(addressFor(new URLSearchParams({ view: 'workbench', question: id })) ?? questionHref(id), window.location.href).href;
 
 /** The other questions, in the margin of a wide screen. */
 function Margin({ id }: { id: string }) {
@@ -202,7 +204,6 @@ export function AnswerPage({ q }: { q: Question }) {
       .then((s: Stored) => { if (on) setStored(s); }).catch(() => { if (on) setLost(true); });
     return () => { on = false; };
   }, [q.id]);
-  useEffect(() => { document.title = `${q.question} · COCO Lab`; }, [q]);
   const pairs = useMemo(() => drawn(d.pairs, w.difference), [d, w]);
   const [at, setAt] = useState(() => pairs.findIndex((p) => p[0] === PICTURED[q.id].scenario));   // the one in the pictures: the middle one of those where the two differ
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
@@ -247,7 +248,7 @@ export function AnswerPage({ q }: { q: Question }) {
       <InRos2 q={q} />
       <section className="rs-part" aria-labelledby="rs-runs">
         <h2 id="rs-runs">Every run</h2>
-        {lost ? <p role="alert">The list of runs did not load. Reload the page to try again.</p>
+        {lost ? <Lost>The list of runs did not load.</Lost>
           : <details className="rs-fold"><summary>All {d.runs} runs, and everything else that was measured</summary>
             {stored && <Suspense fallback={<p role="status">Opening the runs…</p>}><Results spec={q.spec} plan={stored.plan} records={stored.records} summary={stored.summary} compareHref={(r) => compareHrefFor(q.spec, r)}
               diagnose={(r) => x.getPool().diagnose(spec, worldId(q.spec), r)} inside /></Suspense>}

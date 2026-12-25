@@ -128,6 +128,9 @@ async function browserCheck(name, engine) {
       if (route === 'learn/') await page.getByTestId('carry-on').waitFor();
       if (route === 'concepts/motion/') await page.locator('#watch [data-model][data-ready]').waitFor({ timeout: 90000 });
       if (route.includes('goal-tolerance')) await page.locator('.cm-content').waitFor({ timeout: 60000 });
+      // what a page still fetches is broken off by going on, and WebKit calls that an error of the page
+      if (route.includes('glossary')) await page.getByTestId('glossary').locator('dt').first().waitFor({ timeout: 60000 });
+      if (route.includes('teacher')) await page.getByTestId('check-class').waitFor({ timeout: 60000 });
       if (name === 'chromium') {
         const result = await page.evaluate(async () => window.axe.run({
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },

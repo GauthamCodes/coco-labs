@@ -16,6 +16,7 @@ import { closeUp, floorPixels, PlanPane, wholeFloor, type CostLayer, type Shown,
 import { KEYS, METHODS, useCompare, type CompareModel } from './useCompare';
 import '../workbench/tools.css';
 import '../design/replay.css';
+import { Lost } from '../design/Lost';
 import './compare.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -164,14 +165,13 @@ export function CompareWorkspace() {
   if (!now || !kept.current || (['x', 'y', 'w', 'h'] as const).some((k) => Math.abs(now[k] - kept.current![k]) > .01)) kept.current = now;   // the same view stays the same object, so that nothing is drawn twice
   const view = kept.current;
   const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
-  useEffect(() => { document.title = 'Compare · COCO Lab'; }, []);
   const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
   return <main className="rs cmp" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
     <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>The same floor, start and goal for each of them. Watch where they differ.</p></div>
     {fidelity && <p className="tl-note" data-testid="compare-fidelity" role="note">In these runs the robot was made less perfect: {fidelityText(fidelity)}. Here it is as well.</p>}
     <div className="tl-tabs" role="tablist" aria-label="What to compare" onKeyDown={alongTabs}>{(Object.keys(FAMILY) as CompareFamily[]).map((f) => <button key={f} type="button" {...tab(f === family)} disabled={locked && f !== family} data-testid={`compare-family-${f}`} onClick={() => { if (f !== family) m.chooseFamily(f); }}>{FAMILY[f]}</button>)}</div>
     <section className="tl-band cl-live" aria-label="Side by side">
-      {m.error && <p className="tl-wrong" role="alert">It did not work: {m.error}</p>}
+      {m.error && <Lost error={m.error}>It did not work.</Lost>}
       <div className="cmp-panes" data-n={m.names.length}>{m.names.map((_, k) => <Pane key={k} m={m} k={k} layer={layer} alone={alone && family === 'global'} view={view} onUnder={setCell} />)}</div>
       <div className="race-bar"><button type="button" className="cl-btn cl-btn--line" disabled={locked || !end} data-testid="compare-play" onClick={m.play}>{m.playing ? 'Pause' : cursor === end ? 'Play again' : 'Play'}</button>
         <input aria-label="Time" type="range" min={0} max={end || 1} value={cursor} disabled={locked} style={{ '--done': `${end ? (100 * cursor) / end : 0}%` } as CSSProperties} data-testid="compare-time" onChange={(e) => m.seek(+e.target.value)} />

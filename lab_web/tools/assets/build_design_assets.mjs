@@ -98,7 +98,7 @@ export function designManifest() {
       checksum_method: 'sha256 of sorted src/*.js paths (from lab_web) and bytes, NUL-separated', checksum_label: 'urdf-loader src JavaScript', sha256: d.digest('hex'), source_files: files.length,
       licence_path: 'lab_web/public/licenses/urdf-loader.txt', licence_sha256: sha(urdfLoaderLicence()) });
   }
-  assets.push({name:'COCO Lab app icon',kind:'original icon',role:'installable app',version:'1.0',licence:'Apache-2.0',source:'lab_web/public/icons/coco.svg (original repository artwork)',files:['coco.svg','coco-192.png','coco-512.png'].map(name=>{const b=readFileSync(join(web,'public/icons',name));return {path:'lab_web/public/icons/'+name,bytes:b.length,sha256:sha(b)}}),licence_path:'LICENSE',licence_sha256:sha(readFileSync(join(repo,'LICENSE')))});
+  assets.push({name:'COCO Lab app icon',kind:'original icon',role:'browser tab and installable app',version:'2.0',licence:'Apache-2.0',source:'lab_web/public/icons/coco.svg (original repository artwork; tools/v9/render_icons.mjs)',files:['coco.svg','favicon.svg','coco-192.png','coco-512.png'].map(name=>{const b=readFileSync(join(web,'public/icons',name));return {path:'lab_web/public/icons/'+name,bytes:b.length,sha256:sha(b)}}),licence_path:'LICENSE',licence_sha256:sha(readFileSync(join(repo,'LICENSE')))});
   return { schema: 'lab_web.design_assets', version: '1.0', hosting: 'local Vite content-hashed font assets; no font CDN or third-party script', assets };
 }
 export function designAssetDoc() {

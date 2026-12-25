@@ -1,7 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** V9: everything on this site in one list, a line for each: the four places of the header with what is in them, and the pages about the site itself. */
-import { useEffect } from 'react';
 import { REPO_BLOB_URL } from '../../site.config';
 import { TABS, TOOLS } from '../workbench/tabs';
 import './pages.css';
@@ -43,7 +42,6 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
 ];
 
 export function AllPages() {
-  useEffect(() => { document.title = 'Everything on this site · COCO Lab'; }, []);
   return <main className="rs pg" data-testid="directory">
     <div className="rs-top"><h1>Everything on this site</h1></div>
     <nav aria-label="Everything on this site">{PAGES.map((g, i) => <section key={g.title} className="rs-group" aria-labelledby={`all-${i}`}>

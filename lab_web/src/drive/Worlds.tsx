@@ -20,7 +20,7 @@ const WORLDS = [
 ] as const;
 
 export function Worlds() {
-  useEffect(() => { document.title = 'Drive · COCO Lab'; clearStart(); }, []);
+  useEffect(() => { clearStart(); }, []);
   const warm = () => { if (typeof Worker !== 'undefined') void warmModel(); };
   const go = (href: string) => (e: MouseEvent) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;

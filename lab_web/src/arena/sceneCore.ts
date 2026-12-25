@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { registerRunSaver } from '../offline/updates';
+import { BROKEN_LINK, why } from '../design/Lost';
 import { urlFieldError } from '../links/bounds.mjs';
 
 /**
@@ -266,7 +267,7 @@ export function useArenaScene() {
     } catch (e) {
       // M4.4: no WebGL 2, no view at all (three.js has no WebGL 1 path, so top-down needs it too);
       // the model and the panels still run
-      if ((e as Error).message === 'WebGL 2 is required' || /webgl/i.test((e as Error).message)) setNo3d(true); else setError(`The picture did not start (${(e as Error).message}).`);
+      if ((e as Error).message === 'WebGL 2 is required' || /webgl/i.test((e as Error).message)) setNo3d(true); else setError(`The picture did not start. ${why(e)}`);
     }
     r.current = rr;
     let worldSet = false;
@@ -281,7 +282,7 @@ export function useArenaScene() {
     let firstFrame = true;
     let firstRobotFrame = true;
     let firstComputation = true;
-    const replayRun = runParam ? (() => { try { return decodeRun(runParam); } catch (e) { setError(`We cannot read this link (${(e as Error).message}).`); return null; } })() : null;
+    const replayRun = runParam ? (() => { try { return decodeRun(runParam); } catch (e) { setError(BROKEN_LINK); return null; } })() : null;
     setReplay({ run: replayRun, status: replayRun ? 'waiting for the live model' : '' });
 
     const setWorldOnce = (w: World, occ: Uint8Array) => {
@@ -302,7 +303,7 @@ export function useArenaScene() {
             perf.mark('world3d_ready', wallMs());   // the arena drawn (the robot may still be its placeholder)
             void rr!.three?.robotReady.then(() => perf.mark('world3d_robot', wallMs()));
           })
-          .catch((e) => { setError(`3D did not start (${(e as Error).message}).`); rr!.setCameraMode('topdown'); setCamera('topdown'); });
+          .catch((e) => { setError(`3D did not start. ${why(e)}`); rr!.setCameraMode('topdown'); setCamera('topdown'); });
         return started;
       };
       if (initialCamera !== 'topdown') {
@@ -348,7 +349,7 @@ export function useArenaScene() {
           fullWheel.current = spec.robot.limits.teleop_linear / spec.robot.wheel_radius;
         } catch { /* the 3D arena then sits at the world origin, decals flat */ }
         return sha256Hex(new Uint8Array(b));
-      }).then((h) => { specSha.current = h; });
+      }).then((h) => { specSha.current = h; }).catch(() => { /* the model asks for the same file, and says that it did not come */ });
     // M4.7: the 3D scene is prepared (parsed, shaders compiled) while the recording or the model loads
     if (early3D && rr) {
       const r3 = rr;
@@ -402,12 +403,12 @@ export function useArenaScene() {
                 setLayers((l) => ({ ...l, lidar: true }));
               }
               perf.mark('scans_ready', wallMs());
-            }).catch((e) => setError(`What its laser saw did not load (${(e as Error).message}).`));
+            }).catch((e) => setError(`What its laser saw did not load. ${why(e)}`));
           }
           // a converted Lab 5 drive (M2.7) is shown through the Move lens: Nav2's own candidates
           else if (rec.headers?.some((h) => h.channel === 'coco.control.local.header.v1')) setLens('move');
         })
-        .catch((e) => setError(`The recording did not load (${(e as Error).message}).`));
+        .catch((e) => setError(/^no (Case File|recorded run) |MCAP magic/.test((e as Error).message) ? 'There is no recording with this name.' : `The recording did not load. ${why(e)}`));
     }
     // attract: the recording (not in a replay), started as the policy says (M2.0, measured)
     if (!runParam && !recordedId && specFile === SPEC_FILES.v1) {
@@ -536,7 +537,7 @@ export function useArenaScene() {
         }
       },
       // a refused amendment leaves its step running; any other failure ends the step
-      onError: (stage, message) => { if (stage !== 'amend') inFlight = false; setError(`${stage}: ${message}`); },
+      onError: (stage, message) => { if (stage !== 'amend') inFlight = false; setError(`${stage === 'boot' ? 'COCO’s model did not start.' : 'COCO’s model could not do that.'} ${why(message)}`); },
     }, { hashVersion: replayRun?.hash_version ?? (replayRun ? 1 : 3), pyodide: source, seed: replayRun?.seed ?? Number(params.get('seed') ?? 1), spec: specFile });
 
     window.__cocoArena = {

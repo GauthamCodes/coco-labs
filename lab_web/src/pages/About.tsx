@@ -29,7 +29,7 @@ const LABELS: readonly [name: string, means: string][] = [
 
 export function About() {
   const [said, setSaid] = useState('');
-  useEffect(() => { document.title = 'About · COCO Lab'; if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); }, []);
+  useEffect(() => { if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); }, []);
   const copy = () => (navigator.clipboard?.writeText(BIBTEX) ?? Promise.reject(new Error())).then(() => setSaid('Copied.'), () => setSaid('Your browser did not allow it. Select the text and copy it.'));
   return <main className="rs pg" data-testid="about">
     <div className="rs-top"><h1>About COCO Lab</h1>

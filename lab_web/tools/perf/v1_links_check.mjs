@@ -150,8 +150,8 @@ for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
       if (/may have been changed/.test(row.reproduced)) throw new Error(row.reproduced);
     } else if (want.kind === 'part') {
       await page.locator(want.part ? `#${want.part}` : '#question').waitFor({ timeout:60000 });
-      const at = new URL(page.url());
-      if (at.searchParams.get('lesson') !== want.lesson || at.hash !== (want.part ? `#${want.part}` : '')) throw new Error(`landed on ${page.url()}`);
+      const at = new URL(page.url()), lesson = at.searchParams.get('lesson') ?? at.pathname.match(/\/learn\/([\w-]+)\/$/)?.[1];   // a chapter shows the address of its own
+      if (lesson !== want.lesson || at.hash !== (want.part ? `#${want.part}` : '')) throw new Error(`landed on ${page.url()}`);
       if (want.part) await page.waitForFunction((part) => { const b = document.getElementById(part).getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }, want.part, { timeout:30000 });
     } else if (want.kind === 'driven') {
       await page.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout:120000 });

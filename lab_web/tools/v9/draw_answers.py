@@ -32,9 +32,10 @@ os.environ.setdefault('COCO_WORLDS', str(REPO / 'worlds'))
 
 from coco_lab import experiments as ex  # noqa: E402
 
-# the colours of the Studio's floor (src/studio/StudioView.tsx) and of the robots in a fleet (src/fleet)
-FREE, WALL, BEYOND, CHECKED, PATH, LIGHT, HIT, BELIEF = '#1C2329', '#C6CFD4', '#12171B', '#3F6FD1', '#E6731A', '#EEF2F4', '#EC4647', '#F2C230'
-ROBOTS = ('#59B7E3', '#E583B8', '#8FC97A', '#F2C230')
+# the colours of every plan on the site, and of the robots of a fleet (src/design/brush.ts: DARK, FLEET)
+FREE, WALL, BEYOND, CHECKED, PATH, LIGHT, HIT = '#1C2329', '#C6CFD4', '#12171B', '#3F6FD1', '#E6731A', '#EEF2F4', '#EC4647'
+BELIEF, TRAFFIC = '#7FA8F5', '#F2C230'
+ROBOTS = ('#7FA8F5', '#F2C230', '#7BD389', '#F29BBF')
 W, H, SS = 936, 624, 3     # twice the size on the page; drawn three times as large, then made smaller
 
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))  # noqa: E731
@@ -190,7 +191,7 @@ def draw(q, world, desc, result, seen, box):
     for x, y, others in seen.hits:
         for ax, ay, ar in others:
             if math.hypot(ax - x, ay - y) < 1.5:
-                f.disc(ax, ay, ar * f.k / 2 / SS, BELIEF)
+                f.disc(ax, ay, ar * f.k / 2 / SS, TRAFFIC)
     for x, y, _ in seen.hits:
         f.cross(x, y, 6, HIT)
     return f

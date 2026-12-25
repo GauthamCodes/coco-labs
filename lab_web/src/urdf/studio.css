@@ -138,7 +138,6 @@
 }
 /* only the file scrolls in its own frame there; the other sheets are as long as they need to be */
 @media (max-width: 699px), (max-height: 480px) { .ur .ur-paper:has(> .ur-lines[hidden]) { height: auto; } .ur .ur-paper:has(> .ur-lines[hidden]) .ur-found { max-height: none; } }
-@media (max-width: 699px), (max-height: 480px) { .ur-view::before { display: none; } }
 @media (max-width: 699px), (max-height: 480px), (pointer: coarse) { .ur-part { min-height: 40px; padding-block: 8px; } .ur-joint { min-height: 32px; } }
 
 @media (min-width: 700px) {

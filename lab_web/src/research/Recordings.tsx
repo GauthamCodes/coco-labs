@@ -6,6 +6,7 @@
  * what they showed, and what we still do not know.
  */
 import { useEffect } from 'react';
+import { Lost } from '../design/Lost';
 import { evidenceHref } from '../learn/evidence';
 import { checked, Marks, runHref, Sentences, Sign, useGroups } from './parts';
 import { linesOf, runsOf, SEARCHES, testOf, TESTS, type CaseGroup, type Run, type TestId } from './recordings';
@@ -84,7 +85,7 @@ export function Recordings() {
   const title = group ? testOf(group.id)?.title ?? QUESTIONS.find((q) => q.id === group.id)?.name ?? group.title : 'Recordings';
   useEffect(() => { document.title = `${title} · COCO Lab`; }, [title]);
   return <main className="rs" data-testid={group ? 'casefile-group' : 'casefiles'} data-group={group?.id}>
-    {!groups ? <><div className="rs-top"><h1>Recordings</h1>{!failed && <p role="status">The list is loading.</p>}</div>{failed && <><p className="tl-wrong" role="alert">The list did not load.</p><p className="rs-buttons"><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load the page again</button></p></>}</>
+    {!groups ? <><div className="rs-top"><h1>Recordings</h1>{!failed && <p role="status">The list is loading.</p>}</div>{failed && <Lost>The list did not load.</Lost>}</>
       : group ? <OneTest group={group} groups={groups} /> : <>{id && <p className="tl-wrong" role="alert">There is no test with this name. Here are all of them.</p>}<Library groups={groups} /></>}
   </main>;
 }

@@ -1,30 +1,29 @@
-# COCO Lab user guide
+# Guides to COCO Lab
 
-COCO Lab is a robotics lab in your browser, built around COCO: a small differential-drive robot with an arm and a
-magnet gripper. **No physical COCO exists.** What you see is one of three things, and the site always says which:
+COCO Lab is a site about one robot: COCO, a small warehouse robot with four wheels, a laser and an arm. You can drive it,
+see how it finds its way, and test your own ideas on it, in the browser: <https://gauthamcodes.github.io/coco-labs/>
 
-- **MODEL**: COCO Lab's own robot model (Python, run in your browser): planar kinematics, its LiDAR, Nav2-like
-  planners and controllers. Fast, exact and reproducible; no physics.
-- **STACK**: COCO's full ROS 2 stack (Nav2, Gazebo) recorded in simulation.
-- **LIVE**: your browser connected to that ROS 2 stack running now, in a Docker container on your machine.
+**There is no physical COCO.** What you see is one of three things, and every page says which:
 
-Live site: <https://gauthamcodes.github.io/coco-labs/>
+- **Browser model**: a model of COCO that runs in the page. It is quick, and it always gives the same result for the same input. It
+  leaves out friction, contact forces and tipping.
+- **Recorded ROS 2**: COCO's own software, written for ROS 2, driving in the Gazebo simulator, recorded.
+- **Live ROS 2**: the same software, running now, on a computer GitHub lends you or on yours.
 
-## Getting started (pick the one that sounds like you)
+In Research, in the data and in these documents they are called MODEL, STACK and LIVE.
 
-| You are… | Start here |
+| Who you are | Where to start |
 | --- | --- |
-| Curious: what is this? | [First visit](first-visit.md) |
-| Learning robotics | [Student](student.md) |
-| Comparing algorithms, publishing results | [Researcher](researcher.md) |
-| Working with ROS 2 | [ROS developer](ros-developer.md) |
+| New here | [Your first visit](first-visit.md) |
+| Learning about robots | [For students](student.md) |
+| Comparing methods, or writing a paper | [For researchers](researcher.md) |
+| Working with ROS 2 | [For ROS developers](ros-developer.md) |
 
-## Reference
+| To look something up | |
+| --- | --- |
+| [Experiments that others can repeat](experiments.md) | set one up, share it, download it |
+| [Writing an algorithm](algorithm-api.md) | what your code gets, and what it gives back |
+| [COCO's real software](docker-live.md) | on GitHub's computer or on yours |
+| [Drawing a world](world-editor.md) | draw it, drive in it, take it to ROS 2 |
 
-- [Experiments, links and exports](experiments.md): run an experiment, share it as a link that reproduces exactly,
-  export it, open the notebook.
-- [The algorithm API](algorithm-api.md): write a planner, controller or localiser in Python.
-- [Docker and Live ROS 2](docker-live.md): run COCO's ROS 2 stack and drive it from the site.
-- [The world editor](world-editor.md): draw a level, check it, take it to ROS 2.
-
-Everything here was written for COCO Lab v3; the repository's [CHANGELOG](../../CHANGELOG.md) says what changed.
+The pictures are from version 8. [What changed](../../CHANGELOG.md).

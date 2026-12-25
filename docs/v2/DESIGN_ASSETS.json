@@ -218,25 +218,30 @@
     {
       "name": "COCO Lab app icon",
       "kind": "original icon",
-      "role": "installable app",
-      "version": "1.0",
+      "role": "browser tab and installable app",
+      "version": "2.0",
       "licence": "Apache-2.0",
-      "source": "lab_web/public/icons/coco.svg (original repository artwork)",
+      "source": "lab_web/public/icons/coco.svg (original repository artwork; tools/v9/render_icons.mjs)",
       "files": [
         {
           "path": "lab_web/public/icons/coco.svg",
-          "bytes": 1105,
-          "sha256": "cde85baf781278e56a2fa8a674b6d0bfb0eb0de5ff3ab7779013d0b2513c9c28"
+          "bytes": 718,
+          "sha256": "a90c5e4721d03477de7a99ed57636952b0a1bea36507e4749947f38f34cc64bf"
+        },
+        {
+          "path": "lab_web/public/icons/favicon.svg",
+          "bytes": 781,
+          "sha256": "faab7869d32fe29aef05978f0810e4e8afdf1f801a2a902f90c6043c974407d1"
         },
         {
           "path": "lab_web/public/icons/coco-192.png",
-          "bytes": 6876,
-          "sha256": "9b0be49cc462676647c84948af89a7b14e9e572f4508402f14ea32f167edf051"
+          "bytes": 971,
+          "sha256": "620fad321187b5292f0fb93bc4c99b9f780276585e8d508d431cab271c846cf0"
         },
         {
           "path": "lab_web/public/icons/coco-512.png",
-          "bytes": 20125,
-          "sha256": "b06e472f6bcec3fc0c4f7134b9540b53a6fafe9f38c05476bdeff65171843087"
+          "bytes": 2301,
+          "sha256": "a6718406b7ce12349cb17e12d987f57a62688e086f0d02dfe15e29a9a4d5bf28"
         }
       ],
       "licence_path": "LICENSE",

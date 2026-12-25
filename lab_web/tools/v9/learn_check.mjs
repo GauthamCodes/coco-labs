@@ -144,7 +144,8 @@ tasks.push(['old links', 'desktop', async (page, result) => {
     await page.goto(site + old);
     const want = new URLSearchParams((moved(new URLSearchParams(old)) ?? old).replace(/#.*/, '')), id = want.get('lesson');
     if (id) await page.getByTestId('lesson').and(page.locator(`[data-lesson=${id}]`)).waitFor(); else await page.getByRole('heading', { level: 1, name: 'How a robot finds its way' }).waitFor();
-    const hash = new URL(page.url()).hash, part = old.includes('step=explain') ? 'why' : hash.slice(1);
+    const { hash, pathname } = new URL(page.url()), part = old.includes('step=explain') ? 'why' : hash.slice(1);
+    if (!old.includes('step=explain')) assert.ok(pathname.endsWith(id ? `/learn/${id}/` : '/learn/'), `${old} shows ${pathname}, not the address worth copying`);
     if (part) await page.waitForFunction((at) => document.activeElement?.id === `lesson-${at}`, part);
     result.done.push(`${old} → ${id ?? 'the contents'}${part ? ` #${part}` : ''}`);
   }
