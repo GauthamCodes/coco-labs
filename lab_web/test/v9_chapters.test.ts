@@ -27,7 +27,7 @@ import * as Wheels from '../src/lesson/Wheels';
 import * as Where from '../src/lesson/Where';
 import AstarLesson from '../src/lesson/AstarLesson';
 import Contents, { goOn, GROUPS } from '../src/lesson/Contents';
-import { chapterOfModule, TESTED, titleOf } from '../src/lesson/About';
+import { chapterOfModule, TESTED, titleOf, Writing } from '../src/lesson/About';
 import { STANDING } from '../src/lesson/arena';
 import { CASES, counted } from '../src/lesson/Cases';
 import { CHAPTERS, chapterOf, chapterWriting, moved, numberOf, partAsked, WRITE, type Chapter } from '../src/lesson/chapters';
@@ -129,7 +129,11 @@ describe('V9 Learn: one book', () => {
     expect([goOn([n, n, n]), goOn([d, n, n]), goOn([d, b, n]), goOn([n, d, n]), goOn([n, n, d]), goOn([d, d, d])]).toEqual([0, 1, 1, 2, 0, -1]);
     const html = renderToStaticMarkup(h(Contents));
     expect(html.match(/class="cl-btn"/g)!.length).toBe(1);
-    for (const id of [...all.map((c) => c.id), ...Object.keys(WRITE)]) expect(html).toContain(`data-testid="lesson-${id}"`);
+    // one path of fourteen; the ten pages to write on stand at the end of their chapters, and together on a page of their own
+    expect([...html.matchAll(/data-testid="lesson-([\w-]+)"/g)].map((m) => m[1])).toEqual(all.map((c) => c.id));
+    expect(html).toMatch(/<p id="g-write"><a href="[^"]*\?view=learn&amp;page=write">Write it yourself<\/a>/);
+    expect([...renderToStaticMarkup(h(Writing)).matchAll(/data-testid="lesson-([\w-]+)"/g)].map((m) => m[1])).toEqual(Object.keys(WRITE));
+    expect(all.flatMap((c) => ('write' in c ? c.write as readonly string[] : [])).sort()).toEqual(Object.keys(WRITE).sort());
   });
 
   it('no "A*’s": the font draws the star and the apostrophe over each other', () => {

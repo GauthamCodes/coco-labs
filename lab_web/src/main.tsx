@@ -17,7 +17,8 @@ import { navigate } from './ui/navigation';
 import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './design/design.css';
 import './design/page.css';
-import { registerStaticCache } from './offline/register';
+import { loadedAgain } from './offline/gone';
+import { watchInstall } from './offline/install';
 import { initUpdates } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
 import { StageBoundary } from './ui/StageBoundary';
@@ -32,7 +33,7 @@ const render = (node: ReactNode, screen: Screen, footer = true) => {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', screen === 'drive' ? LIVE : css(PAPER.free));   // the browser's own bar on a phone, dark over the world
   root.render(<StrictMode>
     <SkipLink />
-    {screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} research={screen === 'research'} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
+    {screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && <SiteFooter />}</StageBoundary></Fragment>
     <GlobalSettings />{screen !== 'drive' && <UpdateNotice />}
   </StrictMode>);
@@ -107,7 +108,7 @@ async function display(hops = 0) {
   }
   if (ownGeneration === generation) render(node, screen, footer);
 }
-const show = () => void display().catch(error => render(<PageError error={error instanceof Error ? error : new Error(String(error))} />, 'site'));
+const show = () => void display().catch(error => loadedAgain(error) || render(<PageError error={error instanceof Error ? error : new Error(String(error))} />, 'site'));
 window.addEventListener('popstate', show);
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -123,5 +124,5 @@ document.addEventListener('click', event => {
   else navigate(url.pathname + url.search + url.hash);
 });
 initUpdates();
-registerStaticCache();
+watchInstall();
 show();

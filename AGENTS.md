@@ -65,9 +65,9 @@ internship work. Check for that work before starting a heavy job.
 - The model is differential-drive planar kinematics plus terrain following:
   no strafing, excess speed, tipping, contact forces, friction or browser physics.
 - Cameras, lighting, wall display height and interpolation never alter the model.
-- Every screen says once what it shows, in the header or the HUD, with the explanation behind a tap (Gautham,
-  2026-12-24): "Browser model", "Recorded ROS 2" or "Live ROS 2" to visitors; MODEL, STACK or LIVE in Research, the
-  data and the docs. No physical robot exists.
+- Every screen says once what it shows, in the header or the HUD, with the explanation behind a tap: "Browser model",
+  "Recorded ROS 2" or "Live ROS 2", in Research too (Gautham, 2026-12-25, replacing 2026-12-24). MODEL, STACK and LIVE
+  stay in data files, downloads and docs. No physical robot exists.
   STACK means the full ROS 2 stack in Gazebo, never hardware.
 - Gripper: two fingers and a magnet; the magnet holds the object.
 - Comparisons keep map, start, goal, seed and every non-compared variable fixed.

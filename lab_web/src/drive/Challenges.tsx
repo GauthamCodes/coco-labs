@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** V9: the challenges, inside the world: the list behind Pause, and the running one's line at the top. */
 import { ACTIVITY_INFO, type ActivityId, type ActivityState } from '../game/activities';
-import { challenges, roundOf, type Challenge, type Choice } from '../game/challenges';
+import { challenges, type Challenge } from '../game/challenges';
 import type { WorldId } from '../game/session';
-import { navigate } from '../ui/navigation';
 import { readActivityBest } from './best';
-import { askToStart } from './start';
+import { driveOff } from './start';
 
 import { Sheet } from './Sheet';
 
@@ -47,23 +46,16 @@ export function ChallengeNote({ a, live, best, onAgain, onEnd, onMore }: { a: Ac
 }
 
 export function ChallengeSheet({ world, custom, live, current, onStart, onBack, onClose }: { world: WorldId; custom: boolean; live: boolean; current: ActivityId | null; onStart(id: ActivityId, level?: string): void; onBack(): void; onClose(): void }) {
-  const here = custom ? 'level' : world === 'proving' ? 'proving' : 'depot', all = challenges(BASE).filter((c) => !live || c.live);
-  const inPlace = all.filter((c) => c.activity && c.worlds.includes(here)), rounds = all.filter((c) => !c.activity), elsewhere = all.filter((c) => c.activity && !c.worlds.includes(here));
-  // a round starts the model again, and asking for it was the tap
-  const go = (href: string) => (e: React.MouseEvent) => { e.preventDefault(); askToStart(); navigate(href); };
-  const choice = (c: Challenge, x: Choice) => x.href ? <a key={x.id} href={x.href} data-testid={`v6-open-${c.id}-${x.id}`} onClick={go(x.href)}>{x.name}</a>
-    : <button key={x.id} type="button" data-testid={`v6-start-${c.id}-${x.id}`} onClick={() => onStart(c.activity!, x.level)}>{x.name}</button>;
+  const here = custom ? 'level' : world === 'proving' ? 'proving' : 'depot';
   const row = (c: Challenge) => {
-    const best = c.activity && !c.choices ? readActivityBest(custom ? null : world, c.activity) : null;
-    if (c.choices) return <li key={c.id}><div className="dr-choice"><b>{c.title}</b><span>{c.text}</span><p>{c.choices.map((x) => choice(c, x))}</p></div></li>;
-    if (c.href) return <li key={c.id}><a href={c.href} data-testid={`v6-open-${c.id}`} onClick={go(c.href)}><b>{c.title}</b><span>{c.text}</span></a></li>;
-    return <li key={c.id}><button type="button" data-testid={`v6-start-${c.id}`} aria-current={current === c.activity || undefined} onClick={() => onStart(c.activity!)}>
+    // one that can begin where COCO stands does. Any other opens its world, or starts the model again with its own orders
+    if (!c.activity || !c.worlds.includes(here)) return <li key={c.id}><a href={c.href} data-testid={`v6-open-${c.id}`} onClick={driveOff(c.href)}><b>{c.title}</b><span>{c.text}</span></a></li>;
+    const best = readActivityBest(custom ? null : world, c.activity, c.level);
+    return <li key={c.id}><button type="button" data-testid={`v6-start-${c.id}`} aria-current={current === c.activity || undefined} onClick={() => onStart(c.activity!, c.level)}>
       <b>{c.title}</b><span>{c.text}</span>{best !== null && <small>{c.id === 'lost' ? `Best ${best.toFixed(1)} m` : `Best ${best.toFixed(1)} s`}</small>}</button></li>;
   };
   return <Sheet title="Challenges" main testId="v6-challenges" onBack={onBack} onClose={onClose}>
-    <ul className="dr-list">{inPlace.map(row)}</ul>
-    {rounds.length > 0 && <><h3>{here === 'depot' ? 'With things to carry' : 'In the Depot, with things to carry'}</h3><ul className="dr-list">{rounds.map(row)}</ul></>}
-    {elsewhere.length > 0 && <><h3>On the Proving Ground</h3><ul className="dr-list">{elsewhere.map((c) => { const href = roundOf(c) ?? `${BASE}?view=play&game=free&world=proving&activity=${c.activity}`; return <li key={c.id}><a href={href} data-testid={`v6-open-${c.id}`} onClick={go(href)}><b>{c.title}</b><span>{c.text}</span></a></li>; })}</ul></>}
-    {live && <p className="dr-note-live">While real ROS 2 is connected, these are the ones it can do. The others need the model.</p>}
+    <ul className="dr-list">{challenges(BASE).filter((c) => !live || c.live).map(row)}</ul>
+    {live && <p className="dr-note-live">While real ROS 2 is connected, COCO can do this one. The others need the model.</p>}
   </Sheet>;
 }

@@ -8,10 +8,10 @@
 import PAGES from '../public_pages.json';
 const BASE = import.meta.env.BASE_URL;
 
-interface PublicPage { path: string; view: string; topic?: string; lesson?: string; question?: string; title?: string; description?: string; image?: string; at?: string }
+interface PublicPage { path: string; view: string; topic?: string; lesson?: string; question?: string; tab?: string; title?: string; description?: string; image?: string; at?: string }
 const pages: readonly PublicPage[] = PAGES;
 /** What a path says that an address with a question mark says after it. */
-const SAYS = ['view', 'topic', 'lesson', 'question'] as const;
+const SAYS = ['view', 'topic', 'lesson', 'question', 'tab'] as const;
 
 export function publicPageFor(pathname: string): PublicPage | undefined {
   if (!`${pathname}/`.startsWith(BASE)) return undefined;

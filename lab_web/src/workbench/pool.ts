@@ -80,7 +80,7 @@ export class ExperimentPool {
     // a worker that did not start, or that broke, never answers again: the next request gets a new one
     ready.catch(() => { worker.terminate(); this.slots = this.slots.filter((s) => s !== slot); });
     worker.addEventListener('error', (e) => {
-      const err = new Error(e.message || 'a worker stopped');
+      const err = new Error(e.message || 'COCO’s model did not load. Load this page again.');
       failed(err);
       this.slots = this.slots.filter((s) => s !== slot);
       for (const [id, done] of waiting) done({ type: 'experiment_done', id, error: err.message });

@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: the contents of Learn, as in a textbook: fourteen chapters in five groups, each with its number, its picture and
- * one line; what the reader can write in Python; and the few pages about them. The reader's own marks (done, begun)
- * come from the progress that is kept in this browser.
+ * one line. They are one path, with one button that goes on where the reader stopped. The reader's own marks (done, begun)
+ * come from the progress that is kept in this browser. What the reader can write in Python stands at the end of its chapter,
+ * and all ten together on a page of their own (About.tsx).
  */
 import { useMemo } from 'react';
 import { lessonProgress } from '../course/progress';
 import { lessonHref } from './Chapter';
-import { CHAPTERS, chapterOf, chapterWriting, numberOf, WRITE, type ChapterId } from './chapters';
+import { CHAPTERS, chapterOf, numberOf, type ChapterId } from './chapters';
 import './contents.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -55,17 +56,10 @@ export default function Contents() {
         </div>
       </li>; })}</ol>
     </section>)}
-    <section className="contents-group" aria-labelledby="g-write">
-      <div><h2 id="g-write">Write it yourself</h2><p>Ten pieces of a robot, written in Python in your browser. COCO runs your code, and tests tell you whether it works.</p></div>
-      <ul className="contents-write">{Object.entries(WRITE).map(([id, w]) => { const c = chapterWriting(id)!; return <li key={id}>
-        <h3><a href={lessonHref(id)} data-testid={`lesson-${id}`}>{w.title}</a>{markOf(id) === 'done' && <small data-mark="done">done</small>}</h3>
-        <p>{w.line} <span>Chapter {numberOf(c.id)}</span></p>
-      </li>; })}</ul>
-    </section>
     <nav className="contents-more" aria-label="More about this book">
-      <a href={`${BASE}?view=learn&page=glossary`}>What the words mean</a>
-      <a href={`${BASE}?view=learn&page=progress`}>Your progress</a>
-      <a href={`${BASE}?view=learn&page=teacher`}>For teachers</a>
+      <p id="g-write"><a href={`${BASE}?view=learn&page=write`}>Write it yourself</a> <span>Ten pieces of a robot, in Python. Each belongs to a chapter.</span></p>
+      <p><a href={`${BASE}?view=learn&page=glossary`}>What the words mean</a></p>
+      <p><a href={`${BASE}?view=learn&page=progress`}>Your progress</a></p>
     </nav>
   </main>;
 }

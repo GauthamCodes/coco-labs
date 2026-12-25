@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: Home as a visitor reads it (drawn to HTML, with the header above it): every number and claim comes from committed
- * evidence, each place is linked once, and MODEL is said once.
+ * evidence, each piece leads to one place in the header, and the evidence label stands there once.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,8 +13,7 @@ import { HOSTED_SESSIONS } from '../site.config';
 import { EVIDENCE, EvidenceLabel } from '../src/design/EvidenceLabel';
 import { evidenceOf, screenOf } from '../src/design/screens';
 import { SiteHeader } from '../src/design/SiteHeader';
-import agreement from '../src/home/agreement.json';
-import { Home } from '../src/home/Home';
+import { AGREED, Home } from '../src/home/Home';
 import { route } from '../src/landing';
 import { CHAPTERS, moved } from '../src/lesson/chapters';
 import { cocoForBrowser } from '../src/urdf/edit';
@@ -34,30 +33,20 @@ const said = words(home);
 describe('V9 Home: the comparison with ROS 2 is the committed one', () => {
   interface Pair { n: number; label: string; confusion: Record<'both' | 'neither' | 'model_only' | 'stack_only', number> }
   const gap: Record<'planning' | 'control', Record<string, Record<string, Pair>>> = JSON.parse(read('public/generated/r3/gap.json'));
-  // planning: the same A* file in the browser and as a ROS 2 node, over the four suites (R3_RESULTS.md: 77/80)
-  const pairs: Record<string, Pair[]> = { planning: Object.values(gap.planning).map((suite) => suite.user_compute_path_to_pose) };
-  for (const id of ['ctrl-corners-30', 'ctrl-corridor-30', 'ctrl-dynamic-30']) pairs[id] = [gap.control[id].dwb];
+  const agreed = (list: Pair[]) => [list.reduce((n, p) => n + p.confusion.both + p.confusion.neither, 0), list.reduce((n, p) => n + p.n, 0)];
 
-  it('each row counts the jobs that ended the same way: both succeeded or neither did', () => {
-    const sum = (list: Pair[], of: (p: Pair) => number) => list.reduce((n, p) => n + of(p), 0);
-    expect(agreement.rows.map(({ id, same, of }) => ({ id, same, of }))).toEqual(Object.entries(pairs).map(([id, list]) =>
-      ({ id, same: sum(list, (p) => p.confusion.both + p.confusion.neither), of: sum(list, (p) => p.n) })));
-    expect(new Set(pairs.planning.map((p) => p.label))).toEqual(new Set(['the same A* file, browser vs ROS 2 node']));
-    for (const id of Object.keys(pairs).slice(1)) expect(pairs[id][0].label).toBe('model dwa vs Nav2 DWB');
-    expect(said).toMatch(/the model steers with a method called DWA, and the real software with DWB\b/);
-  });
-
-  it('one square for each job, filled when they agree, and the sentence above says what the squares show', () => {
-    const rows = [...home.matchAll(/<tr>.*?<\/tr>/g)].map(([row]) => row);
-    expect(rows.map((row) => [row.match(/<i[ />]/g)!.length, row.match(/data-same/g)!.length])).toEqual(agreement.rows.map((r) => [r.of, r.same]));
-    expect(rows.map(words).map((row) => row.trim())).toEqual(agreement.rows.map((r) => `${r.name} ${r.same} of ${r.of}`));
-    const share = (id: string) => { const r = agreement.rows.find((row) => row.id === id)!; return r.same / r.of; };
-    const jobs = (id: string) => { const r = agreement.rows.find((row) => row.id === id)!; return `${r.same} of ${r.of}`; };
-    expect(said).toMatch(/\bWhen COCO plans a route, nearly always\. When it drives, often not\b/);
-    expect(share('planning')).toBeGreaterThan(0.9);
-    expect(said).toContain(`in narrow corridors in ${jobs('ctrl-corridor-30')} jobs, and among moving forklifts and people in only ${jobs('ctrl-dynamic-30')}.`);
-    expect(share('ctrl-corridor-30')).toBeLessThan(0.6);
-    expect(share('ctrl-dynamic-30')).toBeLessThan(0.5);
+  it('one sentence under the two clips, with the numbers of the page it leads to: jobs that ended the same way, both succeeded or neither did', () => {
+    // planning: the same A* file in the browser and as a ROS 2 node, over the four suites (R3_RESULTS.md: 77/80)
+    const routes = Object.values(gap.planning).map((suite) => suite.user_compute_path_to_pose);
+    expect(new Set(routes.map((p) => p.label))).toEqual(new Set(['the same A* file, browser vs ROS 2 node']));
+    expect(AGREED.routes).toEqual(agreed(routes));
+    // driving: three steering methods, each against Nav2's own
+    const drives = ['rpp', 'dwb', 'mppi'].map((method) => agreed(Object.values(gap.control).map((suite) => suite[method])));
+    expect(AGREED.drives).toEqual([Math.min(...drives.map(([n]) => n)), Math.max(...drives.map(([n]) => n)), drives[0][1]]);
+    expect(new Set(drives.map(([, of]) => of)).size).toBe(1);
+    expect(AGREED.routes[0] / AGREED.routes[1]).toBeGreaterThan(0.9);
+    expect(AGREED.drives[1] / AGREED.drives[2]).toBeLessThan(0.6);
+    expect(said).toContain(`The two agree on nearly every planned route (${AGREED.routes.join(' of ')}), but often not on the drive itself (${AGREED.drives[0]} to ${AGREED.drives[1]} of ${AGREED.drives[2]}, depending on how COCO steers).`);
   });
 });
 
@@ -97,18 +86,19 @@ describe('V9 Home: what it says about COCO is in COCO’s own files', () => {
   });
 });
 
-describe('V9 Home: one way to each place, and one label', () => {
-  it('each place is linked once and opens what its words say', () => {
-    const places = links(home);
-    expect(new Set(places).size).toBe(places.length);
-    expect(Object.fromEntries(places.map((q) => [q, route(q, 'arena')]))).toEqual({
-      '?view=play': { app: 'play' }, '?view=ros2': { app: 'ros2' }, '?view=learn&lesson=astar-vs-dijkstra': { app: 'learn' },
-      '?view=urdf': { app: 'urdf' }, '?view=workbench': { app: 'workbench' },
-    });
+describe('V9 Home: what each piece leads to, and one label', () => {
+  it('COCO, the two clips, the two searches and the robot taken apart each lead to one place in the header', () => {
+    const DEPOT = '?view=play&game=free&world=depot', pieces = [...home.matchAll(/<section class="(home-[a-z]+)[ "].*?<\/section>/g)].map(([part, name]) => [name, links(part)]);
+    expect(pieces).toEqual([['home-top', [DEPOT, '?view=ros2']], ['home-drive', [DEPOT, '?view=ros2', '?view=workbench&tab=gap']], ['home-learn', ['?view=learn&lesson=astar-vs-dijkstra']], ['home-build', ['?view=urdf']]]);
+    expect(links(home).map((q) => { const to = route(q, 'arena'); return 'app' in to ? to.app : to; })).toEqual(['play', 'ros2', 'play', 'ros2', 'workbench', 'learn', 'urdf']);
+    // straight into the Depot: a world, not the page on which one is chosen
+    expect(screenOf('play', new URLSearchParams(DEPOT))).toBe('drive');
+    // under each clip stands what somebody who has watched it can do now
+    expect([...home.matchAll(/<figcaption>.*?<\/figcaption>/g)].map(([part]) => words(part.match(/<a .*?<\/a>/)![0]).trim())).toEqual(['Drive the model', 'Run real ROS 2']);
     expect(screenOf('learn', new URLSearchParams('view=learn&lesson=astar-vs-dijkstra'))).toBe('learn');
     // the main action: one filled button on the page, to drive
     expect(home.match(/class="cl-btn"/g)).toHaveLength(1);
-    expect(home).toMatch(/<a class="cl-btn" href="[^"]*\?view=play"[^>]*>Drive COCO<\/a>/);
+    expect(home).toMatch(/<a class="cl-btn" href="[^"]*\?view=play&amp;game=free&amp;world=depot"[^>]*>Drive COCO<\/a>/);
   });
 
   it('the header carries the four places and Run real ROS 2, and the same list is behind Menu on a phone', () => {
@@ -140,8 +130,9 @@ describe('V9 Home: one way to each place, and one label', () => {
 
   it('the label says what each word means, and that no physical COCO exists', () => {
     expect(Object.fromEntries(Object.entries(EVIDENCE).map(([k, v]) => [k, v.name]))).toEqual({ MODEL: 'Browser model', STACK: 'Recorded ROS 2', LIVE: 'Live ROS 2', REMOTE: 'Live ROS 2', EXTERNAL: 'Live ROS 2' });
-    const says = (research: boolean) => words(renderToStaticMarkup(h(EvidenceLabel, { evidence: 'MODEL', research })));
-    expect([says(false).includes('Browser model'), says(true).includes('Browser model'), /\bMODEL\b/.test(says(true))]).toEqual([true, false, true]);
+    // the same words on every page, Research too (Gautham, 2026-12-25)
+    const says = (evidence: 'MODEL' | 'STACK' | readonly ['MODEL', 'STACK']) => words(renderToStaticMarkup(h(EvidenceLabel, { evidence })).match(/<button .*?<\/button>/)![0]).trim();
+    expect([says('MODEL'), says('STACK'), says(['MODEL', 'STACK'])]).toEqual(['Browser model', 'Recorded ROS 2', 'Browser model and recorded ROS 2']);
     expect(EVIDENCE.MODEL.says).toMatch(/runs in your browser, not ROS 2 and not Gazebo\..*friction, contact forces and tipping/);
     expect(EVIDENCE.STACK.says).toMatch(/recorded from COCO’s full ROS 2 software running in the Gazebo simulator/);
     const { EXTERNAL, ...coco } = EVIDENCE;

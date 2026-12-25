@@ -13,10 +13,17 @@
  *   - A's cache is kept while the page is open, and deleted once no page of A is;
  *   - a reload gives a consistent build B.
  *
+ * V9 (2026-12-25): a visitor who only reads has no worker and no copy. For two pages of theirs, open while a third build C
+ * is published whose files have other names (B's are gone):
+ *
+ *   - reading alone registered no worker;
+ *   - the next page they open loads, in C, at its own address;
+ *   - what starts COCO's model says that a new version is ready, and works after Reload.
+ *
  *   node tools/update_isolation_check.mjs DIST OUTDIR [--template SW_TEMPLATE.js]
  */
 import { chromium } from 'playwright';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -59,7 +66,7 @@ const server = createServer((req, res) => {
   const entry = { t: Date.now() - T0, url: req.url, sw: req.headers['service-worker'] ?? null, mode: req.headers['sec-fetch-mode'] ?? null };
   requestLog.push(entry); if (requestLog.length > 400) requestLog.shift();
   res.on('finish', () => { entry.ms = Date.now() - T0 - entry.t; entry.status = res.statusCode; });
-  const u = new URL(req.url, 'http://localhost'), path = decodeURIComponent(u.pathname.replace(/^\/coco-labs\//, '')) || 'index.html', file = resolve(root, path);
+  const u = new URL(req.url, 'http://localhost'), path = decodeURIComponent(u.pathname.replace(/^\/coco-labs\//, '')).replace(/(^|\/)$/, '$1index.html'), file = resolve(root, path);   // a folder is its index.html, as on GitHub Pages
   if (!file.startsWith(root + '/') || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }
   const mime = file.endsWith('.html') ? 'text/html' : /\.m?js$/.test(file) ? 'text/javascript' : file.endsWith('.wasm') ? 'application/wasm' : file.endsWith('.json') ? 'application/json' : file.endsWith('.css') ? 'text/css' : 'application/octet-stream';
   res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-store' }).end(readFileSync(file));
@@ -145,7 +152,33 @@ try {
   await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 240000 });
   report.pinnedRequests = pinnedRequests.slice(0, 12);
   report.pinnedWorkerBoots = pinnedRequests.some((u) => u.includes(`__b/${b.version}/generated/pyodide/`)) && pinnedRequests.some((u) => u.includes(`__b/${b.version}/generated/arena/`));
+  /* a visitor who only reads: no worker, no copy */
+  const reader = await browser.newContext(), home = await reader.newPage(), answer = await reader.newPage();
+  for (const q of [home, answer]) q.on('pageerror', (e) => report.errors.push(String(e)));
+  await home.goto(site, NAV); await home.getByTestId('title').waitFor({ timeout: 90000 });
+  await answer.goto(`${site}?view=workbench&question=depot-search`, NAV); await answer.locator('[data-testid=rs-again-start]:enabled').waitFor({ timeout: 90000 });
+  report.readerWorkers = await home.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
+  const renamed = ['Contents', 'arena.worker'].map((name) => { const f = readdirSync(join(root, 'assets')).find((x) => x.startsWith(name + '-') && x.endsWith('.js')); if (!f) throw new Error('no chunk ' + name); return [f, f.replace(/(.)\.js$/, (_, c) => (c === 'x' ? 'y' : 'x') + '.js')]; });
+  for (const [was, now] of renamed) renameSync(join(root, 'assets', was), join(root, 'assets', now));
+  for (const f of readdirSync(root, { recursive: true }).filter((x) => x.endsWith('.html') || /^assets\/.*\.js$/.test(x))) {
+    const text = readFileSync(join(root, f), 'utf8'), next = renamed.reduce((t, [was, now]) => t.replaceAll(was, now), text); if (next !== text) writeFileSync(join(root, f), next);
+  }
+  const c = buildServiceWorker(root, template), buildOf = (q) => q.evaluate(() => document.querySelector('meta[name="coco-build"]').content); report.versionC = c.version;
+  await home.evaluate(() => { window.__notReloaded = true; });
+  await home.locator('[data-testid=site-header] a:visible', { hasText: 'Learn' }).click();
+  await home.getByRole('heading', { level: 1, name: 'How a robot finds its way' }).waitFor({ timeout: 30000 });
+  report.readerHome = { build: await buildOf(home), loadedAgain: await home.evaluate(() => window.__notReloaded !== true), at: new URL(home.url()).pathname };
+  const says = answer.getByTestId('rs-again-says'), start = () => answer.getByTestId('rs-again-start').click();
+  await start(); await answer.getByTestId('update-notice').waitFor({ timeout: 30000 });
+  report.readerAnswer = { said: await says.textContent(), build: await buildOf(answer) };
+  await answer.getByTestId('update-reload').click(); await answer.locator('[data-testid=rs-again-start]:enabled').waitFor({ timeout: 90000 });
+  await start(); await answer.waitForFunction(() => /[1-9]\d* of 200 done, (all )?exactly the same/.test(document.querySelector('[data-testid=rs-again-says]')?.textContent ?? ''), null, { timeout: 120000 });
+  Object.assign(report.readerAnswer, { after: await buildOf(answer), then: await says.textContent() });
+  await reader.close();
   report.checks = {
+    reader_has_no_worker: report.readerWorkers === 0,
+    reader_next_page_in_C: report.readerHome.build === c.version && report.readerHome.loadedAgain && /\/learn\/$/.test(report.readerHome.at),
+    reader_model_after_reload: report.readerAnswer.build === b.version && report.readerAnswer.after === c.version,
     openDocumentMixed_false: report.openDocumentMixed === false && report.stableBSeen,
     page_A_reads_A: report.observations.every((x) => x.asset === 'A' && x.pinnedAsset === 'A'),
     new_version_notice: report.noticeShown && report.noticeButtons.join('|') === 'Save run|Reload',

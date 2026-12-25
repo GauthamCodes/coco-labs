@@ -55,7 +55,10 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  // an earlier install that never finished (no manifest) is abandoned: only one installs at a time
  for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==NAME&&name!==CLIENTS&&!await(await caches.open(name)).match(MANIFEST_KEY))await caches.delete(name);
  const cache=await caches.open(NAME);let i=0;
- await Promise.all(Array.from({length:4},async()=>{while(i<manifest.critical.length){const path=manifest.critical[i++];const response=await get(path);if(!response.ok)throw Error('Precache refused '+path);await remember(cache,manifest,path,response,true)}}));
+ await Promise.all(Array.from({length:4},async()=>{while(i<manifest.critical.length){const path=manifest.critical[i++];
+  // a file that has not changed is taken over from the copy of an earlier build: its key names its contents
+  const same=await caches.match(keyFor(manifest,path));if(same){await cache.put(keyFor(manifest,path),same);continue}
+  const response=await get(path);if(!response.ok)throw Error('Precache refused '+path);await remember(cache,manifest,path,response,true)}}));
  await cache.put(MANIFEST_KEY,new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));
  await self.skipWaiting();
 })()));

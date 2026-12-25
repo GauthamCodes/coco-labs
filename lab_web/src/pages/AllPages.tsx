@@ -1,24 +1,31 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-/** V9: everything on this site in one list, a line for each: the four places of the header with what is in them, and the pages about the site itself. */
+/**
+ * V9: everything on this site in one list, a line for each: the four places of the header with what is in them, and the pages
+ * about the site itself. What has left a shorter list (challenges, tools, a question) still stands here.
+ */
 import { REPO_BLOB_URL } from '../../site.config';
-import { TABS, TOOLS } from '../workbench/tabs';
+import { ALSO, challenges } from '../game/challenges';
+import { QUESTIONS } from '../workbench/questions';
+import { GROUPS } from '../workbench/ResearchHome';
+import { TABS } from '../workbench/tabs';
 import './pages.css';
 
 const BASE = import.meta.env.BASE_URL, REPO = REPO_BLOB_URL.replace(/\/blob\/main\/$/, '');
 export interface Entry { name: string; says: string; href: string }
-const editor = TABS.find((t) => t.id === 'editor')!;
+const editor = TABS.find((t) => t.id === 'editor')!, listed: readonly string[] = GROUPS.flatMap((g) => g.ids);
 
 export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
   { title: 'Drive', of: [
+    { name: 'Choose a world', href: `${BASE}?view=play`, says: 'The two worlds, and six challenges that start at once.' },
     { name: 'Drive in the Depot', href: `${BASE}?view=play&game=free&world=depot`, says: 'A 48 by 32 metre warehouse with racks and forklifts.' },
     { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor with ramps.' },
-    { name: 'Challenges', href: `${BASE}?view=play&game=free&world=depot&challenges=1`, says: 'Parking, deliveries, races and more. While you drive, they are behind Pause.' },
+    ...challenges(BASE).map((c) => ({ name: c.title, says: c.text, href: c.href })), ...ALSO(BASE),
     { name: 'Run real ROS 2', href: `${BASE}?view=ros2`, says: 'COCO’s own robot software, driving it in the Gazebo simulator on a computer that GitHub lends you.' },
   ] },
   { title: 'Learn', of: [
     { name: 'How a robot finds its way', href: `${BASE}?view=learn`, says: 'A book in fourteen chapters. Each begins with a question and has something to try.' },
-    { name: 'Write it yourself', href: `${BASE}?view=learn#g-write`, says: 'Ten pieces of a robot in Python, tested in your browser.' },
+    { name: 'Write it yourself', href: `${BASE}?view=learn&page=write`, says: 'Ten pieces of a robot in Python, tested in your browser.' },
     { name: 'What the words mean', href: `${BASE}?view=learn&page=glossary`, says: 'The robotics words on this site, each in a sentence or two.' },
     { name: 'Your progress', href: `${BASE}?view=learn&page=progress`, says: 'What you have done so far, and how to save a copy of it.' },
     { name: 'For teachers', href: `${BASE}?view=learn&page=teacher`, says: 'Put chapters together for a class, and check what students send back.' },
@@ -28,8 +35,9 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
     { name: editor.label, href: BASE + editor.href, says: editor.says },
   ] },
   { title: 'Research', of: [
-    { name: 'Eight questions about robots', href: `${BASE}?view=workbench`, says: 'Each with its answer, and every run behind it.' },
-    ...TOOLS.flatMap((g) => g.tools).filter((t) => t.id !== 'editor').map((t) => ({ name: t.label, href: BASE + t.href, says: t.says })),
+    { name: 'Seven questions about robots', href: `${BASE}?view=workbench`, says: 'Each with its answer, and every run behind it.' },
+    ...QUESTIONS.filter((q) => !listed.includes(q.id)).map((q) => ({ name: q.question, says: 'Every run behind that answer.', href: `${BASE}?view=workbench&question=${q.id}` })),
+    ...TABS.filter((t) => t.id !== 'editor').map((t) => ({ name: t.label, href: BASE + t.href, says: t.says })),
   ] },
   { title: 'About this site', of: [
     { name: 'About COCO Lab', href: `${BASE}?view=about`, says: 'What COCO is, what is simulated and what is not, and how to cite it.' },

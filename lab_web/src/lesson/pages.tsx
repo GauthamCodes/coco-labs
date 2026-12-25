@@ -22,9 +22,9 @@ const CHAPTER_PAGES: Record<ChapterId, () => Promise<Page>> = {
   'topics-and-frames': () => import('./Talk'),
 };
 
-type AboutPage = 'Glossary' | 'Progress' | 'Teacher' | 'Verify' | 'AssignmentPage';
+type AboutPage = 'Writing' | 'Glossary' | 'Progress' | 'Teacher' | 'Verify' | 'AssignmentPage';
 const PAGES: Record<string, { title: string; page: AboutPage }> = {
-  glossary: { title: 'What the words mean', page: 'Glossary' }, progress: { title: 'Your progress', page: 'Progress' }, teacher: { title: 'For teachers', page: 'Teacher' },
+  write: { title: 'Write it yourself', page: 'Writing' }, glossary: { title: 'What the words mean', page: 'Glossary' }, progress: { title: 'Your progress', page: 'Progress' }, teacher: { title: 'For teachers', page: 'Teacher' },
   verify: { title: 'What somebody has done', page: 'Verify' }, assignment: { title: 'Something to do', page: 'AssignmentPage' },
 };
 

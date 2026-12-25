@@ -49,8 +49,13 @@ describe('V9 Help, About, Privacy, Licences', () => {
   it('Help names the buttons as they are', () => {
     const drive = ['drive/action.ts', 'drive/PauseSheet.tsx', 'drive/Hud.tsx', 'drive/Challenges.tsx', 'shell/ReportProblem.tsx'].map(src).join('\n');
     const named = [...renderToStaticMarkup(<Help />).matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]);
-    expect(named).toEqual(expect.arrayContaining(['Set goal', 'Go', 'Pause', 'Challenges', 'Settings', 'Report a problem']));
+    expect(named).toEqual(expect.arrayContaining(['Set goal', 'Go', 'Pause', 'Challenges', 'Report a problem']));
     for (const n of named) expect(drive, n).toContain(n);
+    // the settings open from here, as they do behind Pause; and it says how to install the app
+    const page = renderToStaticMarkup(<Help />);
+    expect(page).toMatch(/<button type="button" class="tl-plain">Settings<\/button>/);
+    expect(words(page)).toMatch(/Can I put it on my home screen\? Yes\..*without a connection\..*choose Install or Add to Home Screen/);
+    expect(page).toContain('?view=learn&amp;page=teacher');
     expect(ANSWERS.flatMap((g) => g.of).length).toBeGreaterThan(12);
   });
   it('they say that nobody has built COCO, and what each label means', () => {
@@ -123,9 +128,17 @@ describe('V9 a page has an address of its own, and a link to it says what it is'
     expect(at(BASE, '?view=workbench&question=any-angle')).toBe(`${BASE}research/any-angle/`);
     expect([at(BASE), at(BASE, '?view=urdf'), at(BASE, '?view=research')]).toEqual([BASE, `${BASE}build/`, `${BASE}recordings/`]);
     // more than which page: a setting, a run, a world; and a page that is only one of many
-    for (const q of ['?view=learn&lesson=two-wheels&setup=1', '?view=play&game=free&world=depot', '?view=research&case=lab5-move', '?view=workbench&tab=studio', '?view=learn&lesson=write-the-heuristic']) expect(at(BASE, q), q).toBeNull();
+    for (const q of ['?view=learn&lesson=two-wheels&setup=1', '?view=play&game=free&world=depot', '?view=research&case=lab5-move', '?view=workbench&tab=gap', '?view=workbench&tab=studio&template=planner_empty', '?view=learn&lesson=write-the-heuristic']) expect(at(BASE, q), q).toBeNull();
     // the app is not answerable for the server's other addresses
     expect(publicPageFor('/another-site/')).toBeUndefined();
+  });
+  it('the words in the header and the names of the tools can be typed as addresses', () => {
+    const opens = (path: string) => { const q = entryRoute({ pathname: `${BASE}${path}/`, search: '' }), to = route(`?${q}`, 'arena'); return ['app' in to ? to.app : to.redirect, q.get('tab') ?? null, addressFor(q)]; };
+    expect(['drive', 'learn', 'build', 'research'].map((p) => opens(p)[0])).toEqual(['play', 'learn', 'urdf', 'workbench']);
+    // /play/ was Drive's address until V9 and leads to it; /urdf/ is what somebody types who knows the word
+    expect([opens('play'), opens('drive')]).toEqual([['play', null, `${BASE}drive/`], ['play', null, `${BASE}drive/`]]);
+    expect(opens('urdf')).toEqual(['urdf', null, `${BASE}build/`]);
+    for (const tab of ['leaderboard', 'experiments', 'fleet', 'studio']) expect(opens(tab), tab).toEqual(['workbench', tab, `${BASE}${tab}/`]);
   });
   it('the file on the server has it all: title, words, picture, the address to keep, and something to read without JavaScript', () => {
     const root = mkdtempSync(join(tmpdir(), 'coco-pages-')); mkdirSync(join(root, 'social'));

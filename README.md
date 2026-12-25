@@ -284,7 +284,7 @@ Each item is labelled with its evidence class (defined in section 3).
 
 The labels shown to learners map onto these: MEASURED, TESTED (a property or unit test proves it), ASSUMPTION, SIMPLIFIED MODEL, SIMULATION RESULT, REAL ROBOT RESULT, INFERENCE, UNRESOLVED.
 
-Every screen says once what it shows: "Browser model", "Recorded ROS 2" or "Live ROS 2" to visitors, MODEL, STACK or LIVE in Research (Gautham, 2026-12-24).
+Every screen says once what it shows: "Browser model", "Recorded ROS 2" or "Live ROS 2", in Research too (Gautham, 2026-12-25). MODEL, STACK and LIVE stay in the data, the downloads and the documents.
 
 ### Integrity rules
 

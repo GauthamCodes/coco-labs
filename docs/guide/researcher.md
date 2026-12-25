@@ -1,6 +1,6 @@
 # For researchers
 
-**[Research](https://gauthamcodes.github.io/coco-labs/research/)** begins with eight questions and their answers. Each answer shows what two methods did on the same routes,
+**[Research](https://gauthamcodes.github.io/coco-labs/research/)** begins with seven questions and their answers. Each answer shows what two methods did on the same routes,
 how often each one did better, how sure that is, and every run behind it. Below the questions are the tools to ask your own.
 
 ## Ask your own question

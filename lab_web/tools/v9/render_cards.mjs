@@ -23,9 +23,10 @@ const FACES = face('Barlow', 600, 'barlow/files/barlow-latin-600-normal.woff2') 
 const LEARN = { 'two-wheels': '50% 62%', laser: '50% 62%', 'chicken-and-egg': '50% 70%', 'drift-and-kidnap': '50% 52%', 'astar-vs-dijkstra': '50% 55%', 'why-paths-keep-distance': '50% 62%', 'what-controllers-optimise': '50% 55%',
   'replan-or-repair': '50% 100%', 'stop-wins': '50% 60%', 'which-bay-first': '50% 100%', grasping: '50% 50%', fleet: '50% 60%', 'read-a-recording': '50% 62%', 'topics-and-frames': '50% 78%' };
 const PICTURE = {
-  '': ['home/coco.webp', '50% 50%', 'whole'], play: ['drive/depot.webp', '92% 60%'], learn: ['learn/topics-and-frames.webp', '50% 78%'], build: ['home/apart.webp', '50% 50%', 'wide'], research: ['research/depot-search', 'pair'],
+  '': ['home/coco.webp', '50% 50%', 'whole'], drive: ['drive/depot.webp', '92% 60%'], learn: ['learn/topics-and-frames.webp', '50% 78%'], build: ['home/apart.webp', '50% 50%', 'wide'], research: ['research/depot-search', 'pair'],
   recordings: ['home/gazebo.webp', '50% 60%'], compare: ['learn/race', 'race'], ros2: ['guide/codespace/aisle.webp', '50% 70%'], about: ['home/depot.webp', '40% 70%'],
   help: ['drive/proving.webp', '30% 60%'], privacy: ['home/coco.webp', '50% 50%', 'whole'], licences: ['home/coco.webp', '50% 50%', 'whole'], tools: ['home/apart.webp', '50% 50%', 'wide'],
+  leaderboard: ['research/search-cost', 'pair'], experiments: ['research/depot-search', 'pair'], studio: ['research/any-angle', 'pair'], fleet: ['learn/fleet.webp', '50% 60%'],
 };
 const pictureOf = (page) => page.lesson ? [`learn/${page.lesson}.webp`, LEARN[page.lesson]] : page.question ? [`research/${page.question}`, 'pair'] : PICTURE[page.path];
 

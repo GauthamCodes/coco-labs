@@ -15,7 +15,6 @@
 .rs-two figcaption a { color: var(--ink); font-weight: 500; }
 
 .rs-about { max-width: 560px; margin: 8px 0 0; color: var(--quiet); }
-.rs-own { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .rs-a small { display: block; font-size: var(--t16); }
 /* who did better, one cell for each run */
 .rs-tally { display: block; width: 100%; max-width: 220px; height: 14px; margin-top: 8px; }
@@ -68,6 +67,7 @@
 .rs-figure figcaption { max-width: 560px; margin-top: 12px; color: var(--quiet); }
 .rs-part { margin-top: 64px; }
 .rs-part p { max-width: 560px; margin: 0 0 14px; font-size: var(--t18); }
+.rs-part .rs-two p { margin: 0; font-size: var(--t16); }
 .rs-part h2 { margin-bottom: 14px; }
 .rs-part .rs-note, .rs-part .rs-digest { color: var(--quiet); font-size: var(--t16); }
 .rs-buttons .rs-note { margin: 0; }

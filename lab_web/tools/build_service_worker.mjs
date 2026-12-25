@@ -20,7 +20,10 @@ export function buildServiceWorker(root, template) {
    writeFileSync(path, html);
    assets[relative(root,path).split('\\').join('/')] = hash(html);
  }
- const critical=Object.keys(assets).filter(p=>p==='index.html'||p.endsWith('/index.html')||p==='manifest.webmanifest'||p.startsWith('assets/')||p.startsWith('icons/')||p.startsWith('generated/pyodide/')||p.startsWith('generated/arena/')||p.startsWith('generated/py/')||p.startsWith('generated/g1/')||p.startsWith('assets3d/')||p.startsWith('hero/')||/^(home|drive|learn)\/.*\.webp$/.test(p)||p.startsWith('generated/v9/')||(/^generated\/.*\.json$/.test(p))||p==='generated/casefiles/world.grid.bin');
+ // V9 (2026-12-25): what driving, building and the book need without a connection. The research data (recordings, experiments, their
+ // answers and pictures) is not in it: a page that shows some fetches it, and the worker keeps what has been fetched.
+ const COPY = [/^(.+\/)?index\.html$/, /^manifest\.webmanifest$/, /^(assets|icons|assets3d)\//, /^generated\/(pyodide|arena|py|g1|levels|play|v9)\//, /^generated\/(course|glossary|studio-starter|fidelity)\.json$/, /^(home|drive|learn)\/.*\.webp$/];
+ const critical=Object.keys(assets).filter(p=>COPY.some(r=>r.test(p)));
  const manifest={version,assets,critical};
  writeFileSync(join(root,'cache-manifest.json'),JSON.stringify(manifest,null,1)+'\n');
  writeFileSync(join(root,'sw.js'),template.replace('/*__COCO_MANIFEST__*/',JSON.stringify(manifest)));

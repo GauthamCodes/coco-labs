@@ -17,8 +17,8 @@ const ITEMS: { id: Exclude<Place, null | 'ros2'>; name: string; href: string }[]
   { id: 'research', name: 'Research', href: '?view=workbench' },
 ];
 
-/** `research`: the label reads MODEL or STACK, as Research's data and the docs do. `note`: one more sentence in its explanation, for this page only. */
-export function SiteHeader({ here, evidence, research, note }: { here: Place; evidence: Evidence | readonly Evidence[] | null; research?: boolean; note?: string }) {
+/** `note`: one more sentence in the label's explanation, for this page only. */
+export function SiteHeader({ here, evidence, note }: { here: Place; evidence: Evidence | readonly Evidence[] | null; note?: string }) {
   const [open, setOpen] = useState(false), shown = useLive() ?? evidence;
   const button = useRef<HTMLButtonElement>(null), root = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -35,7 +35,7 @@ export function SiteHeader({ here, evidence, research, note }: { here: Place; ev
     <a className="cl-name" href={BASE}>COCO Lab</a>
     <nav className="cl-nav" aria-label="Main">{links}</nav>
     <div className="cl-head-end">
-      {shown && <EvidenceLabel evidence={shown} research={research}>{note && <p>{note}</p>}</EvidenceLabel>}
+      {shown && <EvidenceLabel evidence={shown}>{note && <p>{note}</p>}</EvidenceLabel>}
       {ros2}
       <button ref={button} type="button" className="cl-menu-btn" aria-expanded={open} aria-controls="cl-menu" data-testid="menu" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
     </div>

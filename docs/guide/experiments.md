@@ -5,7 +5,7 @@ the same numbers in every browser, and outside a browser too.
 
 ## Set it up and run it
 
-**Research → Set up an experiment.** Start from one of the eight questions, or choose the kind, the methods and the routes yourself. You can also let one
+**Research → Set up an experiment.** Start from one of the questions, or choose the kind, the methods and the routes yourself. You can also let one
 setting take several values: then the answer is a line, or with two settings a coloured grid.
 
 For driving and for knowing the place you can make the model less perfect: a laser that misses, wheels that slip as we measured it, commands that come late.

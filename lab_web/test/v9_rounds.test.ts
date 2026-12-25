@@ -14,7 +14,7 @@ import { keepRoundBest, readRoundBest, roundKey } from '../src/drive/best';
 import { ChallengeNote, resultWords } from '../src/drive/Challenges';
 import { roundNow, RoundOver, roundWords, type RoundEnd } from '../src/drive/Round';
 import { cellCentre, ghostAt, pointTo, sees, setupActivity, startActivity, stepActivity, toCell, type ActivityState, type GridMap, type Lidar, type RaceLevel } from '../src/game/activities';
-import { challenges, RACES } from '../src/game/challenges';
+import { ALSO, challenges, RACES } from '../src/game/challenges';
 import type { GameTick, GameZone } from '../src/game/session';
 import { route } from '../src/landing';
 import { numberOf } from '../src/lesson/chapters';
@@ -166,6 +166,7 @@ describe('V9 the rounds', () => {
     expect(over('fetch_rush', { ...end, stack: { driving_s: 70, driven_m: 40 } })).toMatch(/href="[^"]*\?view=ros2">You can run it yourself/);
   });
   it('every round the list offers has an address Drive knows', () => {
-    for (const c of challenges('/')) for (const href of [c.href, ...(c.choices ?? []).map((x) => x.href)].filter((x) => x !== undefined)) expect(screenOf('play', new URLSearchParams(href.slice(2))), href).toBe('drive');
+    for (const { href } of [...challenges('/'), ...ALSO('/')]) expect(screenOf('play', new URLSearchParams(href.slice(2))), href).toBe('drive');
+    expect(challenges('/').find((c) => c.id === 'race')!.level).toBe(RACES[0].id);
   });
 });

@@ -10,12 +10,15 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPyodide, type PyodideAPI } from 'pyodide';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { AnswerPage } from '../src/workbench/AnswerPage';
 import { chance, luck, NUMBERS, tally, WORDS, type Counted } from '../src/workbench/answers';
 import { drawn, same } from '../src/workbench/PairChart';
 import { PICTURED } from '../src/workbench/TwoPictures';
 import { QUESTIONS } from '../src/workbench/questions';
-import { GROUPS } from '../src/workbench/ResearchHome';
+import { GROUPS, ResearchHome } from '../src/workbench/ResearchHome';
 import { researchPage } from '../src/workbench/WorkbenchApp';
 import { LAB_WEB, REPO } from './helpers';
 
@@ -55,7 +58,20 @@ beforeAll(async () => {
 
 describe('V9 answers: the runs behind them', () => {
   it('every question has its answer, and the list shows each one once', () => {
-    expect([...GROUPS.flatMap((g) => g.ids)].sort()).toEqual([...ids].sort());
+    // seven in the list; the one about narrow aisles is told on the page about the whole Depot, and keeps its own page for every run behind it
+    const listed = GROUPS.flatMap((g) => g.ids) as string[], home = renderToStaticMarkup(createElement(ResearchHome));
+    expect(listed).toHaveLength(7);
+    expect([...listed, 'narrow-search'].sort()).toEqual([...ids].sort());
+    expect([...home.matchAll(/data-testid="question-([\w-]+)"/g)].map((m) => m[1])).toEqual(listed);
+    expect(home).toContain('<h1>Seven questions, answered by trying</h1>');
+    vi.stubGlobal('window', { location: { href: 'https://coco.test/coco-labs/' }, matchMedia: () => ({ matches: false }) });
+    const page = (id: string) => renderToStaticMarkup(createElement(AnswerPage, { q: QUESTIONS.find((q) => q.id === id)! })), part = page('depot-search').match(/<section [^>]*data-testid="rs-also">.*?<\/section>/)![0];
+    expect(part).toContain(`<b>${WORDS['narrow-search'].short(NUMBERS['narrow-search'])}</b>`);
+    expect(part).toMatch(/question=narrow-search" data-testid="rs-see">See all 30 routes</);
+    expect(listed.filter((id) => page(id).includes('rs-also'))).toEqual(['depot-search']);
+    // the tools that left Research's list are reached from where they belong: the fleet from its question
+    expect(listed.filter((id) => />send a fleet yourself</.test(page(id)))).toEqual(['fleet-deadlocks']);
+    vi.unstubAllGlobals();
     expect([Object.keys(NUMBERS).sort(), Object.keys(WORDS).sort()]).toEqual([[...ids].sort(), [...ids].sort()]);
     for (const id of ids) expect(researchPage(new URLSearchParams(`view=workbench&question=${id}`))).toEqual({ page: 'answer', id });
     expect(researchPage(new URLSearchParams('view=workbench&question=nothing-like-it'))).toEqual({ page: 'home' });

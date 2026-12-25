@@ -10,7 +10,7 @@ see how it finds its way, and test your own ideas on it, in the browser: <https:
 - **Recorded ROS 2**: COCO's own software, written for ROS 2, driving in the Gazebo simulator, recorded.
 - **Live ROS 2**: the same software, running now, on a computer GitHub lends you or on yours.
 
-In Research, in the data and in these documents they are called MODEL, STACK and LIVE.
+In the data, the downloads and these documents they are called MODEL, STACK and LIVE.
 
 | Who you are | Where to start |
 | --- | --- |

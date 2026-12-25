@@ -38,6 +38,8 @@ interface Stored { plan: PlanInfo; summary: Summary; records: RunRecord[] }
 interface GapPair { n: number; label: string; confusion: { both: number; model_only: number; stack_only: number } }
 const big = (word: string) => word[0].toUpperCase() + word.slice(1);
 
+/** The question that is told on another one's page, and keeps its own for every run behind it. */
+const ALSO = { id: 'narrow-search', on: 'depot-search' } as const;
 const HREF = (id: string) => new URL(addressFor(new URLSearchParams({ view: 'workbench', question: id })) ?? questionHref(id), window.location.href).href;
 
 /** The other questions, in the margin of a wide screen. */
@@ -45,7 +47,7 @@ function Margin({ id }: { id: string }) {
   return <div className="rs-margin">
     <p className="rs-up"><a href={`${BASE}?view=workbench`}>All questions</a></p>
     <nav aria-label="Questions">{GROUPS.map((g) => <div key={g.id}><b>{g.title}</b><ul>{g.ids.map((x) => <li key={x}>
-      <a href={questionHref(x)} aria-current={x === id ? 'page' : undefined}>{QUESTIONS.find((q) => q.id === x)!.question}</a></li>)}</ul></div>)}</nav>
+      <a href={questionHref(x)} aria-current={x === id ? 'page' : id === ALSO.id && x === ALSO.on ? true : undefined}>{QUESTIONS.find((q) => q.id === x)!.question}</a></li>)}</ul></div>)}</nav>
   </div>;
 }
 
@@ -195,6 +197,16 @@ function InRos2({ q }: { q: Question }) {
   </section>;
 }
 
+/** "And in narrow aisles?", under the answer about the whole Depot. */
+function Also() {
+  const w = WORDS[ALSO.id], d = NUMBERS[ALSO.id];
+  return <section className="rs-part" aria-labelledby="rs-also" data-testid="rs-also">
+    <h2 id="rs-also">And in narrow aisles?</h2>
+    <p><b>{w.short(d)}</b> {keep(w.long(d))}</p>
+    <TwoPictures id={ALSO.id} href={questionHref(ALSO.id)} link={`See all ${d.n} routes`} />
+  </section>;
+}
+
 export function AnswerPage({ q }: { q: Question }) {
   const d = NUMBERS[q.id], w = WORDS[q.id], names = w.names ?? d.names;
   const [stored, setStored] = useState<Stored | null>(null), [lost, setLost] = useState(false);
@@ -220,7 +232,7 @@ export function AnswerPage({ q }: { q: Question }) {
       `| ${w.axis} | ${names[0]} | ${names[1]} |`, '| --- | --- | --- |', ...rowsOf(q, d, stored).map((r) => `| ${r.join(' | ')} |`), ''];
     saveBytes(`coco-answer-${q.id}.md`, new TextEncoder().encode(md.join('\n')), 'text/markdown;charset=utf-8');
   };
-  const next = QUESTIONS[(QUESTIONS.findIndex((x) => x.id === q.id) + 1) % QUESTIONS.length];
+  const listed: readonly string[] = GROUPS.flatMap((g) => g.ids), next = QUESTIONS.find((x) => x.id === listed[(listed.indexOf(q.id === ALSO.id ? ALSO.on : q.id) + 1) % listed.length])!;
 
   return <main className="rs rs-spread" data-testid="workbench">
     <Margin id={q.id} />
@@ -239,11 +251,12 @@ export function AnswerPage({ q }: { q: Question }) {
           <figcaption>Each column is one {one}, {w.order}. {w.cross && `${w.cross} `}The marked one is the {one} in the pictures, until you press another.</figcaption>
         </figure>
       </div>
+      {q.id === ALSO.on && <Also />}
       <Sure q={q} d={d} names={names} stored={stored} />
       <section className="rs-part" aria-labelledby="rs-how">
         <h2 id="rs-how">How it was tested</h2>
         <p>{keep(w.tried)} Both methods got the same {one}s and the same settings, which makes {d.runs} runs.</p>
-        <p>The runs are <a href={`${REPO_BLOB_URL.replace('/blob/', '/tree/')}docs/v9/data/answers/${q.id}`}>stored with the project</a>, with everything needed to repeat them. You can also <a href={`${BASE}?view=workbench&tab=experiments&question=${q.id}`}>change something and run your own version</a>.</p>
+        <p>The runs are <a href={`${REPO_BLOB_URL.replace('/blob/', '/tree/')}docs/v9/data/answers/${q.id}`}>stored with the project</a>, with everything needed to repeat them. You can also {q.spec.family === 'multirobot' && <><a href={`${BASE}?view=workbench&tab=fleet`}>send a fleet yourself</a> or </>}<a href={`${BASE}?view=workbench&tab=experiments&question=${q.id}`}>change something and run your own version</a>.</p>
       </section>
       <InRos2 q={q} />
       <section className="rs-part" aria-labelledby="rs-runs">

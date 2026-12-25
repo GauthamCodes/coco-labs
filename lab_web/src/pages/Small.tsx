@@ -40,7 +40,7 @@ export function Privacy() {
   return <main className="rs pg" data-testid="privacy">
     <div className="rs-top"><h1>Privacy</h1><p>COCO Lab has no accounts, no cookies and no statistics about its visitors.</p></div>
     <section className="rs-group" aria-labelledby="pr-keep"><h2 id="pr-keep">What your browser keeps</h2><div>
-      <p>Your settings, your best results, your progress in the book and the code you write, and a copy of this site so that it opens without a connection. All of it stays on this device.</p>
+      <p>Your settings, your best results, your progress in the book and the code you write. Once you have driven, opened a page that runs COCO’s model, or installed the app, it also fetches a copy of this site, about 10&nbsp;MB. Driving, building and the book then open faster, and without a connection. All of it stays on this device.</p>
       <Clear />
     </div></section>
     <section className="rs-group" aria-labelledby="pr-others"><h2 id="pr-others">What others see</h2><div>
