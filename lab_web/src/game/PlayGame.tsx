@@ -19,7 +19,7 @@ import { registerRunSaver } from '../offline/updates';
 import { UpdateNotice } from '../shell/UpdateNotice';
 import { pyReason } from '../arena/py_error';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ACTIVITY_INFO, COLLISION_ZONES, ghostAt, pointTo, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState, type RaceLevel } from './activities';
+import { ACTIVITY_INFO, COLLISION_ZONES, ghostAt, pointTo, roomNear, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState, type RaceLevel } from './activities';
 import { driveAction } from '../drive/action';
 import { keepActivityBest, keepRoundBest, readActivityBest, type RoundId } from '../drive/best';
 import { ChallengeNote, ChallengeSheet } from '../drive/Challenges';
@@ -54,7 +54,7 @@ import { perf } from '../arena/perf';
 import type { CamMode } from './render/camera';
 import { describe, type Spec, type WorldLook } from './world/describe';
 import type { Tier } from './world/build3d';
-import { GameSession, SPEC_FOR, type Candidate, type FetchColourId, type GameInfo, type GameKind, type GameTick, type WorldId } from './session';
+import { GameSession, SPEC_FOR, type AvoidState, type Candidate, type FetchColourId, type GameInfo, type GameKind, type GameTick, type WorldId } from './session';
 import { GameSound, haptic } from './sound';
 import { cargoOrder, FETCH_RUSH_SHIFTS, hasCargoOrder, LOAD_STAGES, type FetchRushMode } from './rules_view';
 import { loadLevels } from '../play/levels';
@@ -101,6 +101,16 @@ export interface PlayProps {
   /** V6.2: a challenge to begin with (driving freely only; src/game/activities.ts), and its level */
   activity?: ActivityId | null; level?: string | null;
 }
+
+/** For whom COCO waits. `blocked`: they have stopped for COCO, and it finds no way round them. */
+const waitWords = (av: AvoidState | undefined): string | null => {
+  if (av?.state !== 'waiting' && av?.state !== 'blocked') return null;
+  const person = av.actor.startsWith('walker'), who = person ? 'person' : 'forklift';
+  return av.state === 'waiting' ? `COCO is waiting for the ${who}.` : `A ${who} has stopped for COCO and stands in its way. Drive round ${person ? 'them' : 'it'} yourself.`;
+};
+/** Who is nearest to COCO: a forklift or a person, by its id. */
+const nearestActor = (actors: readonly (readonly [string, number, number, ...unknown[]])[], [x, y]: readonly number[]): string | undefined =>
+  actors.reduce<{ id: string; d: number } | null>((best, [id, ax, ay]) => { const d = Math.hypot(ax - x, ay - y); return !best || d < best.d ? { id, d } : best; }, null)?.id;
 
 export function PlayGame(p: PlayProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -233,6 +243,7 @@ export function PlayGame(p: PlayProps) {
   const watch = useRef(new FpsWatch());
   const [recommend, setRecommend] = useState<{ fps: number; to: PlaySettings } | null>(null);
   const say = useCallback((text: string) => setToast({ text, key: performance.now() }), []);
+  const hung = useRef(0);   // for how many ticks COCO, on its way, has pushed against something
   // V9: a message stays for as long as it takes to read
   useEffect(() => {
     if (!toast) return;
@@ -493,7 +504,8 @@ export function PlayGame(p: PlayProps) {
     const contact = (f && bf && f.contacts > bf.contacts) || (t.blocked && !before?.blocked);
     if (contact) {
       sound.current.contact(); haptic('contact', hapticsOn);
-      say(f ? 'COCO touched something. That takes one delivery away.' : 'COCO touched something.');
+      const touched = (g?.clearance ?? 9) < 0.25 ? (nearestActor(g!.actors ?? [], t.pose)?.startsWith('walker') ? 'COCO and a person touched.' : 'COCO and a forklift touched.') : 'COCO touched something.';
+      say(f ? `${touched} That takes one delivery away.` : touched);
     }
     const a = g?.assist, ba = before?.game?.assist;
     if (a && ba && a.phase !== ba.phase) {
@@ -502,19 +514,15 @@ export function PlayGame(p: PlayProps) {
     }
     // V5.5 audit D2: the clearance is to the nearest actor, walker or forklift; name the nearest one
     if (g?.clearance !== undefined && g.clearance < 1.2 && (before?.game?.clearance ?? 9) >= 1.2) {
-      const nearest = (g.actors ?? []).reduce<{ id: string; d: number } | null>((best, [id, x, y]) => {
-        const d = Math.hypot(x - t.pose[0], y - t.pose[1]);
-        return !best || d < best.d ? { id, d } : best;
-      }, null);
-      say(nearest?.id.startsWith('walker') ? 'Someone is walking close by.' : 'A forklift is close by.');
+      say(nearestActor(g.actors ?? [], t.pose)?.startsWith('walker') ? 'Someone is walking close by.' : 'A forklift is close by.');
     }
     if (av && av.state !== bav?.state) {
-      const who = av.actor.startsWith('walker') ? 'walker' : 'forklift';
-      if (av.state === 'waiting') say(`COCO is waiting for the ${who}.`);
-      else if (av.state === 'replanned') say(`COCO found another way round the ${who}.`);
+      const who = av.actor.startsWith('walker') ? 'person' : 'forklift';
+      if (av.state === 'replanned') say(`COCO found another way round the ${who}.`);
       else if (av.state === 'go' && bav?.state === 'waiting') say(`The ${who} has stopped, so COCO goes on.`);
     }
-    if (g?.actors_held?.length && !before?.game?.actors_held?.length) say(g.actors_held[0].startsWith('walker') ? 'The walker stopped for COCO.' : 'The forklift stopped for COCO.');
+    hung.current = t.mode === 'goal' && t.blocked ? hung.current + 1 : 0;
+    if (g?.actors_held?.length && !before?.game?.actors_held?.length) say(g.actors_held[0].startsWith('walker') ? 'Somebody stopped for COCO.' : 'A forklift stopped for COCO.');
     if (stackGhost.current && f) rr.setStackGhost(ghostPoseAt(stackGhost.current.track, f.t));
     if ((f?.over && !bf?.over) || (g?.rush?.over && !before?.game?.rush?.over)) void finish();
     // G2.3: the model's events as /rosout lines; the clock's sim time and iterations
@@ -625,7 +633,7 @@ export function PlayGame(p: PlayProps) {
   useEffect(() => { if (readyToPlay && !started && startAsked()) begin(); }, [readyToPlay]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const showStop = useCallback(() => {
-    setLatched(true); setAuto(false);
+    setLatched(true); setAuto(false); setToast(null);   // whatever was said before gives way to how to drive again
     r.current?.setLed('stop');
     sound.current.stop(); haptic('stop', hapticsOn);
   }, [hapticsOn]);
@@ -664,7 +672,7 @@ export function PlayGame(p: PlayProps) {
             setLatched(L.latched); setLiveOn(true);
             if (['connect', 'waiting'].includes(pageNow.current)) closePage();
             say(!L.driving ? 'Real ROS 2 is connected. You are watching: to drive you need the control code.'
-              : L.latched ? 'Real ROS 2 is connected. Hold the red button, then drive.' : 'Real ROS 2 is connected. You are driving COCO in Gazebo now.');
+              : L.latched ? 'Real ROS 2 is connected. Hold the button for a moment, then drive.' : 'Real ROS 2 is connected. You are driving COCO in Gazebo now.');
           }
         },
         onGraph: (g) => setLiveGraph({ publishers: new Map(g.publishers), subscribers: new Map(g.subscribers) }),
@@ -822,7 +830,10 @@ export function PlayGame(p: PlayProps) {
     if (L) { L.goal(to[0], to[1]); startCompare(to); } else s.current?.goal(to[0], to[1]);
     setSent(to); setAuto(true);
   };
-  const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the red button, to drive again.' : 'COCO is stopped. Hold the red button to drive again.';
+  const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
+
+  /** Why COCO stands still although it is on its way: said for as long as that lasts. */
+  const standing = !auto || !tick ? null : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
 
   const doPrimary = () => {
     const ss = s.current;
@@ -833,7 +844,7 @@ export function PlayGame(p: PlayProps) {
     if (action.kind === 'auto') { void toggleAuto(); return; }
     if (action.can) {
       if (auto && (action.kind === 'grab' || action.kind === 'drop')) sendNowhere();   // the arm's own small drive takes the wheels: COCO is not on its way any more
-      if (action.kind === 'grab') { ss.grasp(action.target); haptic('tick', hapticsOn); return; }
+      if (action.kind === 'grab') { ss.grasp(action.target); haptic('tick', hapticsOn); say('COCO lines up with it first. It may have to turn round for that.'); return; }
       if (action.kind === 'drop') { ss.grasp(); haptic('tick', hapticsOn); return; }
       if (action.kind === 'go' && goal) { sendTo(goal); say('On its way. Drive at any time to take over.'); return; }
     }
@@ -858,17 +869,22 @@ export function PlayGame(p: PlayProps) {
     else setMapOpen(true);   // it can only drive itself to a place
   };
 
-  const setGoalAt = (x: number, y: number) => {
+  const setGoalAt = (px: number, py: number) => {
+    let [x, y] = [px, py];
     setMapOpen(false);
     if (lost && act.current) {   // the driver says where COCO is
       const a = act.current = pointTo(act.current, [x, y]);
       setActView(a); keepActivityBest(p.custom ? null : p.world, a);
       return;
     }
+    // the browser model needs a little room round a goal; Nav2 finds a place of its own
+    const place = world && occ.current && !liveNow() ? roomNear(world, occ.current, px, py) : [px, py] as const;
+    if (!place) { say('COCO can’t get there. Choose a place on the open floor.'); return; }
+    [x, y] = place;
     setGoal([x, y]);
     r.current?.setGoal([x, y]);
     if (mapOpen === 'package') { void downloadPackage([x, y]); return; }
-    say(latched ? `Goal set. ${stoppedWords}` : 'Goal set. Press Go.');
+    say(latched ? `Goal set. ${stoppedWords}` : Math.hypot(x - px, y - py) > 0.15 ? 'COCO has no room just there, so the goal is right beside it. Press Go.' : 'Goal set. Press Go.');
   };
 
   /** V9: what the rows behind Pause do */
@@ -1168,7 +1184,7 @@ export function PlayGame(p: PlayProps) {
         <SentNote />
         {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
         <div className="dr-says" role="status" data-testid="play-message">
-          {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched && <p>{stoppedWords}</p>)}
+          {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
       {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} onPress={doPrimary} />}
@@ -1183,7 +1199,7 @@ export function PlayGame(p: PlayProps) {
     {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} round={round} cam={cam} senses={view === 'sim'} waiting={!!csWait}
       onPage={(to) => (to === 'connect' ? goLive() : setPage(to))} onClose={closePage} onAgain={rows.again} onSenses={rows.senses} onData={rows.data}
       onCamera={(m) => { if (view === 'sim') setView('game'); r.current?.cam.setMode(m); setCam(m); }} />}
-    {sheet && page === 'challenges' && <ChallengeSheet world={p.world} custom={!!p.custom} live={liveOn} current={actView?.id ?? null} onBack={() => setPage('pause')} onClose={closePage}
+    {sheet && page === 'challenges' && <ChallengeSheet world={p.world} custom={!!p.custom} live={liveOn} planner={p.planner ?? 'astar'} current={actView && !actView.done ? actView.id : null} onBack={() => setPage('pause')} onClose={closePage}
       onStart={(id, level) => { if (round) { open(`game=free&world=depot&activity=${id}`); return; } closePage(); setAskedAct((x) => ({ id, level, k: x ? x.k + 1 : 0 })); }} />}
     {sheet && (page === 'connect' || (page === 'waiting' && !csWait)) && <ConnectSheet on={liveOn} watching={watching} words={liveWords} world={p.world === 'proving' ? 'proving' : 'depot'} docker={!!p.connectFirst}
       onConnect={connectLive} onDisconnect={() => disconnectLive(true)} onCodespace={(l) => { setPage('waiting'); waitCodespace(l); }} onCodespaceOpened={startCodespaceWait}

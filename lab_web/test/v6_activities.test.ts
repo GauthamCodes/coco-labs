@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  COLLISION_ZONES, PARK_HOLD_S, PARK_TOL_M, cellCentre, clearAt, reachable, scanPoints, setupActivity, startActivity,
+  COLLISION_ZONES, PARK_HOLD_S, PARK_TOL_M, cellCentre, clearAt, reachable, roomNear, scanPoints, setupActivity, startActivity,
   stepActivity, toCell, zoneEffect, zoneOf, type GridMap, type Lidar, type Sample,
 } from '../src/game/activities';
 
@@ -44,6 +44,12 @@ describe('placing targets', () => {
     const reach = reachable(m, occ, 3, 3, 0.25);
     const [c, r] = toCell(m, 0.1, 3);
     expect(reach[r * m.width + c]).toBe(0);
+  });
+  it('a goal beside something goes to the nearest place with room for COCO, and stays where it is if there is room', () => {
+    expect(roomNear(m, occ, 3, 3)).toEqual([3, 3]);
+    const p = roomNear(m, occ, 0.2, 3)!;   // against the west wall
+    expect([clearAt(m, occ, p[0], p[1], 0.3), Math.abs(p[1] - 3) < 0.1, Math.hypot(p[0] - 0.2, p[1] - 3) < 0.5]).toEqual([true, true, true]);
+    expect(roomNear(m, occ, -9, 3)).toBeNull();   // far outside the hall
   });
 
   it('a split room: targets are never placed beyond a wall the robot cannot pass', () => {

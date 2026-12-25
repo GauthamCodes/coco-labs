@@ -1,0 +1,68 @@
+{
+ "what": "How often COCO, driving itself in the Depot (coco_lab.arena, no forklifts or people), gets stuck against something: 30 ticks of contact in a row. 60 drives for each row, from random places with at least 0.5 m of room and random headings, to random goals at that distance from the nearest solid (random.Random(7)).",
+ "why": "Where the goal has no room, the planner takes the nearest free cell, but the last straight stretch of the path still ends at the goal itself, and can cut the corner of a shelf.",
+ "date": "2026-12-25",
+ "commit": "298e91db",
+ "drives": [
+  {
+   "room round the goal (m)": [
+    0.1,
+    0.2
+   ],
+   "arrived": 32,
+   "stuck": 28
+  },
+  {
+   "room round the goal (m)": [
+    0.2,
+    0.3
+   ],
+   "arrived": 60,
+   "stuck": 0
+  },
+  {
+   "room round the goal (m)": [
+    0.3,
+    0.4
+   ],
+   "arrived": 60,
+   "stuck": 0
+  },
+  {
+   "room round the goal (m)": [
+    0.4,
+    null
+   ],
+   "arrived": 59,
+   "stuck": 0,
+   "not there in time": 1
+  }
+ ],
+ "so": "Drive and \"Look inside COCO\" put a goal on the nearest place with 0.3 m of room (roomNear in lab_web/src/game/activities.ts). The model is unchanged.",
+ "the Proving Ground, the same way": [
+  {
+   "room round the goal (m)": [
+    0.1,
+    0.2
+   ],
+   "arrived": 52,
+   "stuck": 8
+  },
+  {
+   "room round the goal (m)": [
+    0.2,
+    0.3
+   ],
+   "arrived": 60,
+   "stuck": 0
+  },
+  {
+   "room round the goal (m)": [
+    0.3,
+    null
+   ],
+   "arrived": 60,
+   "stuck": 0
+  }
+ ]
+}
