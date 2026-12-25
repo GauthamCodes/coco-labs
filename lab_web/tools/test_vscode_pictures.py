@@ -4,8 +4,8 @@ import json
 import pathlib
 
 import pytest
+from PIL import Image
 
-Image = pytest.importorskip('PIL.Image', reason='Pillow is only on the computer where pictures are prepared')
 REPO = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('vscode_pictures', REPO / 'lab_web/tools/v9/vscode_pictures.py')
 tool = importlib.util.module_from_spec(spec)
