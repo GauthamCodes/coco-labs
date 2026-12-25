@@ -40,6 +40,7 @@ for (const [w, h, theme] of [[1280, 900, 'light'], [1280, 900, 'dark'], [390, 84
   await page.screenshot({ path: join(OUT, `arena_${w}_${theme}_searching.png`) });
   await sleep(2500);
   await page.screenshot({ path: join(OUT, `arena_${w}_${theme}_planned.png`) });
+  if (!await page.getByTestId('layer-heatmap').isVisible()) await page.getByTestId('more-layers').locator('summary').click();   // V9: folded
   await page.getByTestId('layer-heatmap').check();
   await sleep(300);
   await page.screenshot({ path: join(OUT, `arena_${w}_${theme}_heatmap.png`) });

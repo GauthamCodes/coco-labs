@@ -55,7 +55,7 @@ const READ = {
     ['aim', 'far ahead', (p) => p.getByTestId('slider-ahead').press('End'), /1\.5|2/], ['dwa', 'a crate', press('crate-crate'), /crate/i], ['watch', 'another method', (p) => p.getByRole('button', { name: 'Show MPPI on the left' }).click(), /MPPI/],
     ['pid', 'brake', async (p) => { await slide('kp', 8)(p); await slide('kd', 5)(p); }, /Done|s\b/]] },
   'replan-or-repair': { answer: 2, do: [
-    ['watch', 'to the end', end('watch'), /You were right/], ['block', 'a crate on the path', square('block', 32, 20, 27, 15), /times the work|squares/], ['block', 'the repair', press('search-again'), /chosen: Start again/]] },
+    ['watch', 'to the end', end('watch'), /You were right/], ['block', 'a crate on the path', square('block', 32, 20, 27, 15), /times the work|squares/], ['block', 'the repair', press('search-again'), /chosen: Search again/]] },
   'stop-wins': { answer: 2, do: [
     ['watch', 'only the forklift gives way', press('rule-forklift'), /forklift/i], ['why', 'STOP', (p) => p.getByTestId('switch').getByRole('switch').last().click(), /STOP/],
     ['touch', 'the first touch', async (p) => { await slide('tick', 80)(p); await p.locator('#touch').getByTestId('check').click(); }, /That is the moment/]] },
@@ -64,7 +64,7 @@ const READ = {
   grasping: { answer: 1, do: [
     ['watch', 'a bottle', press('item-plastic_bottle'), /magnet/], ['watch', 'too far by 4 mm', async (p) => { await press('item-canister')(p); await slide('offset', 4)(p); }, /mm/], ['watch', 'in the right place', async (p) => { await slide('offset', 0)(p); await p.locator('[data-testid=grasp-go]:not([aria-disabled])').click(); }, /Pick(ing)? it up/]] },
   fleet: { answer: 1, do: [
-    ['watch', 'to the end', end('watch'), /You were right/], ['watch', 'four robots, planned together', async (p) => { await press('robots-4')(p); await press('plan-cbs')(p); }, /Four robots/]] },
+    ['watch', 'to the end', end('watch'), /You were right/], ['watch', 'four robots, planned together', async (p) => { await press('robots-4')(p); await press('plan-cbs')(p); }, /chosen: Four\b[^]*chosen: All together/]] },
   'read-a-recording': { answer: 1, do: [
     ['watch', 'the moment', async (p) => { await p.locator('#watch').getByTestId('tick-slider').fill('113'); await p.locator('#watch').getByTestId('check').click(); }, /That is the moment/],
     ['cases', 'carried away', async (p) => { await slide('recording-time', 19)(p); await press('mark')(p); await press('reason-carried')(p); }, /had been put down/]] },

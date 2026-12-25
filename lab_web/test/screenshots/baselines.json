@@ -2,7 +2,7 @@
  "conditions": {
   "start": {
    "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07",
-   "at_utc": "2026-12-24T21:48:46.492Z",
+   "at_utc": "2026-12-25T04:02:57.166Z",
    "power_profile": "performance",
    "ac_power": true,
    "battery": {
@@ -11,9 +11,9 @@
    },
    "cpu_governor": "powersave",
    "load_average": {
-    "1m": 4.85,
-    "5m": 5.15,
-    "15m": 4.58
+    "1m": 2.29,
+    "5m": 2.65,
+    "15m": 2.08
    },
    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
    "threads": 12,
@@ -21,7 +21,7 @@
   },
   "end": {
    "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07",
-   "at_utc": "2026-12-24T21:49:29.788Z",
+   "at_utc": "2026-12-25T04:03:38.249Z",
    "power_profile": "performance",
    "ac_power": true,
    "battery": {
@@ -30,9 +30,9 @@
    },
    "cpu_governor": "powersave",
    "load_average": {
-    "1m": 11.25,
-    "5m": 6.81,
-    "15m": 5.17
+    "1m": 8.47,
+    "5m": 4.24,
+    "15m": 2.64
    },
    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
    "threads": 12,
@@ -49,16 +49,16 @@
    "bytes": 7119
   },
   "trace_costmap_astar": {
-   "bytes": 13543
+   "bytes": 13533
   },
   "stack_lab1c_astar_t400": {
-   "bytes": 14964
+   "bytes": 14954
   },
   "stack_lab1c_greedy_t300": {
-   "bytes": 13980
+   "bytes": 13974
   },
   "attract_t200": {
-   "bytes": 13003
+   "bytes": 12998
   }
  },
  "errors": [],
