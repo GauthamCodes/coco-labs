@@ -7,18 +7,20 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { evidenceOf, screenOf } from '../src/design/screens';
 import { CODESPACE_TOOK, READY_IN } from '../src/live/codespace_times';
-import { CODESPACE_TROUBLE, RunRealRos2Page } from '../src/shell/RunRealRos2';
+import { CODESPACE_TROUBLE, Questions, RunRealRos2Page, type Pictures } from '../src/shell/RunRealRos2';
 import { REPO } from './helpers';
 
 const read = (f: string) => readFileSync(join(REPO, f), 'utf8'), data = (f: string) => JSON.parse(read(f));
 const html = renderToStaticMarkup(<RunRealRos2Page />);
 const text = html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+const asked = Object.keys(data('lab_web/src/shell/vscode_pictures.json') as Pictures);
 const fact = (name: string) => html.match(new RegExp(`<dt>${name}</dt><dd>(.*?)</dd>`))![1];
 
 describe('V9 Run real ROS 2', () => {
   it('is three steps with one real picture each, and one main action, named as in Drive', () => {
     expect(html.match(/<li>/g)).toHaveLength(3);
-    for (const li of html.split('<li>').slice(1)) expect(li.split('</li>')[0].match(/<img/g)).toHaveLength(1);
+    // the second one also shows Gautham's pictures of VS Code's questions, once they are there
+    expect(html.split('<li>').slice(1).map((li) => li.split('</li>')[0].match(/<img/g)!.length)).toEqual([1, 1 + asked.length, 1]);
     const main = [...html.matchAll(/class="cl-btn"[^>]*>([^<]*)</g)].map((m) => m[1]);
     expect(main).toEqual(['Start it on GitHub']);
     expect(read('lab_web/src/drive/Connect.tsx')).toMatch(/className="cl-btn"[^>]*onClick=\{p\.onCodespaceOpened\}>Start it on GitHub<\/a>/);
@@ -85,9 +87,20 @@ describe('V9 Run real ROS 2', () => {
     expect(terminal).toContain('Not ready after 20 minutes'); expect(terminal).toContain('/tmp/coco'); expect(terminal).toContain('READY: ');
   });
 
+  it('has a place for a picture of each of VS Code’s questions, and shows nothing there until the picture exists', () => {
+    const none = renderToStaticMarkup(<Questions pictures={{}} />);
+    expect(none).not.toMatch(/<img|<figure|to come|soon/i);
+    expect(none.match(/<dd>/g)).toHaveLength(2);   // the two answers, and no empty place
+    const both = renderToStaticMarkup(<Questions pictures={{ trust: { width: 900, height: 420 }, open: { width: 1000, height: 300 } }} />);
+    const [trust, open] = both.split('<dt>').slice(1);
+    expect(trust).toMatch(/^Do you trust the authors .*<img[^>]* src="[^"]*guide\/codespace\/trust\.webp" width="900" height="420"[^>]* alt="VS Code asks whether you trust the authors/);
+    expect(open).toMatch(/^Do you want Code to open .*<img[^>]* src="[^"]*guide\/codespace\/open\.webp" width="1000" height="300"[^>]* alt="VS Code asks whether it may open this site\. [^"]*The code in the address is blacked out/);
+    for (const n of ['trust', 'open']) expect(existsSync(join(REPO, 'lab_web/public/guide/codespace', `${n}.webp`)), n).toBe(asked.includes(n));
+  });
+
   it('ships no picture that names the owner’s account as the one that pays', () => {
     const shipped = readdirSync(join(REPO, 'lab_web/public/guide/codespace')).sort();
-    expect(shipped).toEqual(['aisle.webp', 'aisle_small.webp', 'create.webp', 'drive.webp', 'terminal.webp']);
+    expect(shipped).toEqual(['aisle.webp', 'aisle_small.webp', 'create.webp', 'drive.webp', 'terminal.webp', ...asked.map((a) => `${a}.webp`)].sort());
     for (const f of shipped) expect(html).toContain(f);
     for (const f of ['1-create.jpg', '2-ready.jpg', '3-live.jpg']) expect(existsSync(join(REPO, 'docs/v7/data/guide', f)), f).toBe(true);   // the originals stay in the records
     expect(text).toContain('GitHub writes there that your account pays. That means your free monthly hours, which are used first. Without a payment method it can’t charge you anything.');
