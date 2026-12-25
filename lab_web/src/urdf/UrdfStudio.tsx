@@ -8,12 +8,11 @@
  * Everything happens in this tab. Nothing is uploaded: a share link carries the URDF in its #fragment, which browsers
  * never send to a server.
  *
- * V9: COCO stands on the dark floor with its parts beside it, large and in good light; the file is on paper. The order
- * of the pieces on the page is the order they are read in, so a phone gets its own (`phone`).
+ * V10: the robot fills the window, on a blue grid and with its true axes, and the file stands beside it. There are four things to press: bigger wheels, a longer arm,
+ * your own robot, and the download. The tree of parts opens when a part is pressed; what belongs to a change comes with the first change.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type JSX, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import COCO_URDF from '../../tools/assets/coco_robo2.urdf?raw';
-import { alongTabs, tab as asTab } from '../design/tabs';
 import { useMedia } from '../design/useMedia';
 import { saveBytes } from '../workbench/exports';
 import { addSensorMount, cocoForBrowser, decodeShare, encodeShare, extendArm, formatXml, setWheelRadius, ShareError } from './edit';
@@ -22,11 +21,8 @@ import { Changes, Findings, ForGazebo } from './Paper';
 import { Parts } from './Parts';
 import { LIMITS, readUpload, UploadError } from './upload';
 import type { Layers, MeshSource, UrdfView } from './view3d';
-import { cm, isCoco } from './words';
+import { cm, HOW, isCoco, isWheel, plainName } from './words';
 import type { XmlEditor } from './xmlEditor';
-import '../design/replay.css';
-import '../workbench/pages.css';
-import '../workbench/tools.css';
 import './studio.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -35,7 +31,7 @@ const COCO_TEXT = formatXml(COCO_SOURCE);
 const SHARE_URL_MAX = 60_000;
 
 type Source = { kind: 'coco' } | { kind: 'link' } | { kind: 'upload'; name: string; files: Map<string, Uint8Array>; urdfPath: string; skipped: string[] };
-type Tab = 'file' | 'changes' | 'gazebo';
+type Sheet = 'file' | 'changes' | 'gazebo';
 type Stage = 'loading' | 'ready' | 'unloaded' | 'no3d' | 'taken';
 
 /** What was changed here, while this tab is open: whoever goes for a drive and comes back finds their robot as they left it. */
@@ -50,24 +46,18 @@ function initial(): { text: string; source: Source; note: string | null; before?
   return kept ? { ...kept, note: null } : { text: COCO_TEXT, source: { kind: 'coco' }, note: null };
 }
 const LAYERS: [keyof Layers, string][] = [['visual', 'Shape'], ['collision', 'Collision shape'], ['inertia', 'Mass'], ['axes', 'Axes']];
-const TABS: [Tab, string][] = [['file', 'The file'], ['changes', 'Your changes'], ['gazebo', 'For Gazebo']];
-
-/** What the picture shows. On a phone it is folded, so that the parts come first. */
-function Show({ fold, hidden, children }: { fold: boolean; hidden: boolean; children: ReactNode }) {
-  const all = <div className="ur-show cl-live" role="group" aria-label="Show" hidden={hidden}>{children}</div>;
-  return fold ? <details className="ur-show-fold cl-live" hidden={hidden}><summary>What the picture shows</summary>{all}</details> : all;
-}
+const SHEETS: Record<Exclude<Sheet, 'file'>, string> = { changes: 'What you changed', gazebo: 'A copy for Gazebo' };
 
 export function UrdfStudio() {
   const init = useMemo(initial, []);
   const [text, setText] = useState(init.text), [source, setSource] = useState<Source>(init.source), [before, setBefore] = useState(init.before ?? (init.source.kind === 'link' ? COCO_TEXT : init.text));
   const [shown, setShown] = useState<Robot | null>(null);         // the robot the 3D view last built
-  const [part, setPart] = useState<string | null>(null), [layers, setLayers] = useState<Layers>({ visual: true, collision: false, inertia: false, axes: false });
-  const [tab, setTab] = useState<Tab>('file'), [onParts, setOnParts] = useState(window.location.hash !== '#file');   // on a phone the parts and the paper take turns; Home's link opens the paper
+  const [part, setPart] = useState<string | null>(null), [layers, setLayers] = useState<Layers>({ visual: true, collision: false, inertia: false, axes: true });
+  const [sheet, setSheet] = useState<Sheet>('file'), [tree, setTree] = useState(false);
   const [note, setNote] = useState<string | null>(init.note), [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1);
   const [missing, setMissing] = useState<string[]>([]), [joints, setJoints] = useState<Record<string, number>>({});
   const phone = useMedia('(max-width: 699px), (max-height: 480px)');
-  const viewHost = useRef<HTMLDivElement>(null), editorHost = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null);
+  const viewHost = useRef<HTMLDivElement>(null), editorHost = useRef<HTMLDivElement>(null);
   const view = useRef<UrdfView | null>(null), editor = useRef<XmlEditor | null>(null), cocoSource = useRef<MeshSource | null>(null);
   const typed = useRef(0), fresh = useRef(true), wheelsFrom = useRef<{ before: string; after: string } | null>(null);
   const [attempt, setAttempt] = useState(0), [tried, setTried] = useState<number[]>(init.tried ?? []);
@@ -92,7 +82,7 @@ export function UrdfStudio() {
       if (!on || !viewHost.current) return;
       cocoSource.current = { kind: 'coco', glb, origins: v3.cocoOrigins(checkUrdf(COCO_SOURCE).robot!) };
       try { view.current = new v3.UrdfView(viewHost.current); } catch { setStage('no3d'); return; }
-      view.current.onPick = (link) => { setPart(link); if (link) setOnParts(true); };
+      view.current.onPick = (link) => { setPart(link); if (link) { setTree(true); setSheet('file'); } };
       view.current.onLive = (live) => setStage(live ? 'ready' : 'taken');
       fresh.current = true;
       setStage('ready');
@@ -126,35 +116,40 @@ export function UrdfStudio() {
 
   const r = good ?? shown, coco = isCoco(r) && source.kind !== 'upload';
   useEffect(() => { view.current?.setLayers(layers); }, [layers, ready]);
-  // on a phone the switches stand under the picture, not on it; the room below is for the marks round a wheel
-  useEffect(() => { if (view.current) { view.current.margin = phone ? { x: 20, top: 66, bottom: 40 } : { x: 26, top: 72, bottom: 62 }; if (view.current.first) view.current.frame(); } }, [phone, ready]);
+  // the robot stands between the title and the buttons, wherever this screen puts them; the list of parts takes its side of the picture
+  const title = useRef<HTMLHeadingElement>(null), under = useRef<HTMLDivElement>(null), beside = useRef<HTMLElement>(null), room = useRef('');
   useEffect(() => {
-    view.current?.select(part);
-    const line = part && r?.links.find((l) => l.name === part)?.line;
-    if (line) editor.current?.goto(line);
+    const v = view.current, all = viewHost.current?.getBoundingClientRect();
+    if (!v || !all || !title.current || !under.current) return;
+    const side = phone ? 16 : 40, margin = { left: tree && !phone ? 372 + side : side, right: side, top: title.current.getBoundingClientRect().bottom - all.top + (phone ? 6 : 14), bottom: all.bottom - under.current.getBoundingClientRect().top + (phone ? 8 : 14) };
+    if (room.current === JSON.stringify(margin)) return;
+    room.current = JSON.stringify(margin); v.margin = margin;
+    if (v.first) v.frame();
+  });
+  /** The part that the file beside the robot is open at: the one that was pressed, or the one whose number is good to change first. */
+  const about = part ?? (coco ? 'wheel1' : null), link = about ? r?.links.find((l) => l.name === about) : undefined, joint = link && r?.joints.find((j) => j.child === link.name);
+  useEffect(() => { view.current?.select(part); }, [part, ready]);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { if (editor.current) setEditing(true); const t = window.setInterval(() => { if (editor.current) { setEditing(true); window.clearInterval(t); } }, 60); return () => window.clearInterval(t); }, []);
+  useEffect(() => {
+    if (link) editor.current?.goto(link.line);
     // choosing a part moves to its lines; typing in the file does not
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [part, ready]);
+  }, [about, editing]);
+  const shownAt = useRef<string | null>(null);
+  useEffect(() => {
+    const at = good && link && coco && isWheel(link.name) ? { start: link.start, end: link.end, name: 'radius' } : null;
+    editor.current?.spot(at, editing && shownAt.current !== about);
+    if (editing) shownAt.current = about;
+  }, [good, link, coco, editing, about]);
 
   const change = (t: string, why: string | null) => { window.clearTimeout(typed.current); editor.current?.setText(t); setText(t); setNote(why); };
   const move = (joint: string, v: number) => { view.current?.setJoint(joint, v); setJoints((s) => ({ ...s, [joint]: v })); };
-  /** Turn to the parts or to a sheet of the paper. On a phone what comes starts right under the strip, wherever the page stood. */
-  const turn = (toParts: boolean, sheet?: Tab, then?: () => void) => {
-    if (sheet) setTab(sheet);
-    setOnParts(toParts);
-    requestAnimationFrame(() => {
-      let next = strip.current?.nextElementSibling;
-      while (next instanceof HTMLElement && next.hidden) next = next.nextElementSibling;
-      const over = next ? strip.current!.getBoundingClientRect().bottom + parseFloat(getComputedStyle(next).marginTop) - next.getBoundingClientRect().top : 0;
-      if (over > 1) window.scrollBy(0, -over);
-      then?.();
-    });
-  };
-  const toLine = (line: number) => turn(false, 'file', () => { editor.current?.goto(line); editor.current?.view.focus(); });
+  const toLine = (line: number) => { setSheet('file'); requestAnimationFrame(() => { editor.current?.goto(line); editor.current?.view.focus(); }); };
 
   // the ready-made changes: each writes to the file, opens the part it changes, and says what happened
   const edit = (f: () => string, open: string, why: string) => {
-    try { change(f(), why); quick.current = phone; setPart(open); setTab('changes'); } catch (e) { setNote((e as Error).message); }
+    try { change(f(), why); quick.current = phone; shownAt.current = null; setPart(open); setSheet('file'); } catch (e) { setNote((e as Error).message); }
   };
   const wheels = (radius: number) => edit(() => {
     // a slider moves in many small steps: every one starts from the file as it was before the first
@@ -178,14 +173,14 @@ export function UrdfStudio() {
       const u = readUpload(file.name, new Uint8Array(await file.arrayBuffer()));
       fresh.current = true;
       setSource({ kind: 'upload', name: u.name, files: u.files, urdfPath: u.urdfPath, skipped: u.skipped });
-      setBefore(u.urdf); setPart(null); setShown(null); setTab('file'); setOnParts(true);
+      setBefore(u.urdf); setPart(null); setShown(null); setSheet('file'); setTree(true);
       change(u.urdf, null);
     } catch (e) { setNote(e instanceof UploadError ? `${e.message[0].toUpperCase()}${e.message.slice(1)}.` : `${file.name} could not be read: ${String(e)}`); }
   };
   const back = () => {
     if (window.location.hash) window.history.replaceState(null, '', `${BASE}?view=urdf`);
     fresh.current = source.kind !== 'coco' || !!view.current?.first;
-    setSource({ kind: 'coco' }); setBefore(COCO_TEXT); setPart(null); setTab('file'); setTried([]);
+    setSource({ kind: 'coco' }); setBefore(COCO_TEXT); setPart(null); setSheet('file'); setTree(false); setTried([]);
     change(COCO_TEXT, null);
   };
   const share = async () => {
@@ -212,65 +207,69 @@ export function UrdfStudio() {
     };
   });
 
-  const changed = text !== before, says = stage === 'loading' ? 'Loading the 3D view…' : stage === 'unloaded' ? 'The 3D model did not load. Check your connection.' : stage === 'no3d' ? 'This browser shows no 3D here. The parts and the file still work.'
-    : stage === 'taken' ? 'The browser took the graphics card away from this page. It usually comes back by itself in a moment.' : note ?? `Drag to turn it.${phone ? '' : ' Press a part to open it.'} Each square is ${square < 1 ? `${square * 100} cm` : `${square} m`}.`;
-  const pieces: Record<'parts' | 'view' | 'show' | 'tabs' | 'paper', JSX.Element> = {
-    parts: <section key="parts" className="ur-parts cl-live" aria-label="Parts" hidden={phone && !onParts} data-testid="urdf-tree">
+  const changed = text !== before, bare = stage === 'no3d' || stage === 'unloaded';
+  const says = stage === 'loading' ? 'Loading the 3D view…' : stage === 'unloaded' ? 'The 3D model did not load. Check your connection.' : stage === 'no3d' ? 'This browser shows no 3D here. The parts and the file still work.'
+    : stage === 'taken' ? 'The browser took the graphics card away from this page. It usually comes back by itself in a moment.' : note;
+  const name = link ? link.name : sheet === 'file' ? `${r?.name || 'This robot'}’s file` : '', plain = link ? plainName(link.name, coco) : null;
+  /** what the part is and how it moves, in one sentence */
+  const sentence = !link ? 'One text file describes the whole robot. Press a part to see its lines.' : <>{plain ? `${plain}. ` : ''}{!joint ? 'Every other part hangs from it.' : <>It {joint.type === 'fixed' ? 'is held by ' : `${HOW[joint.type]}, on `}<code>{joint.name}</code>.</>}</>;
+  /** Another sheet beside the robot. On a phone it is further down than where it was asked for. */
+  const open = (to: Sheet) => { setSheet(to); if (phone) requestAnimationFrame(() => beside.current?.scrollIntoView({ block: 'start' })); };
+  const did = (i: number, go: () => void) => () => { go(); setTried((t) => (t.includes(i) ? t : [...t, i])); };
+  const file = <input type="file" accept=".urdf,.xml,.zip" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" />;
+
+  return <main className="ur" data-testid="urdf-studio" data-tree={tree || undefined}>
+    <section className="ur-view" aria-label="The robot">
+      <div className="ur-canvas" ref={viewHost} data-testid="urdf-canvas" />
+      {stage === 'no3d' && source.kind === 'coco' && <img className="ur-still" src={`${BASE}scene/file-wide.webp`} alt="COCO on a blue grid, with the axes of its parts" />}
+      <h1 ref={title} data-testid="urdf-name">{source.kind === 'coco' ? 'COCO, part by part' : source.kind === 'link' ? 'A robot from a link' : `${r?.name || source.name}, part by part`}</h1>
+      <div className="ur-under" ref={under}>
+        {errors.length > 0 && stage === 'ready'
+          ? <p className="ur-says" data-wrong="" role="alert" data-testid="urdf-stale">There is a mistake on <button type="button" onClick={() => toLine(errors[0].line)}>line {errors[0].line}</button>.{shown && ' You see the robot as it was before.'}</p>
+          : <p className="ur-says"><span role="status" data-testid="urdf-note">{says ?? `Drag to turn it, or press a part. Each square is ${square < 1 ? `${square * 100} cm` : `${square} m`}.`}</span>
+            {stage === 'unloaded' ? <> <button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></> : !tree && r && <> <button type="button" onClick={() => setTree(true)} data-testid="urdf-parts">All {r.links.length} parts</button></>}</p>}
+        <div className="ur-do">
+          {source.kind === 'coco' && <><button type="button" className="cl-go" data-line={tried.length ? '' : undefined} onClick={did(0, () => wheels(0.075))} data-testid="urdf-try-wheels">Bigger wheels</button>
+            <button type="button" className="cl-go" data-line="" onClick={did(1, arm)} data-testid="urdf-try-arm">Longer arm</button></>}
+          <label className="cl-go" data-line="">Open your own robot{file}</label>
+        </div>
+      </div>
+    </section>
+
+    <aside className="ur-tree" aria-label="Parts" hidden={!tree} data-testid="urdf-tree">
+      <button type="button" className="ur-close" onClick={() => { setTree(false); setPart(null); }}>Close</button>
       {r ? <Parts robot={r} coco={coco} values={joints} open={part} still={quick} onOpen={(l) => { setPart(l); setNote(null); }} onJoint={move} onLine={toLine} edits={coco ? { wheels, arm, mount } : null} />
         : <><h2>Parts</h2><p>They show when the mistakes in the file are gone.</p></>}
-    </section>,
-    view: <section key="view" className="ur-view cl-live" aria-label="The robot">
-      <div className="ur-canvas" ref={viewHost} data-testid="urdf-canvas" />
-      {stage === 'no3d' && source.kind === 'coco' && <img className="ur-still" src={`${BASE}home/coco.webp`} alt="COCO, a picture" />}
-      {errors.length > 0 && stage === 'ready'
-        ? <p className="ur-says ur-stale" role="alert" data-testid="urdf-stale">There is a mistake on <button type="button" className="tl-plain" onClick={() => toLine(errors[0].line)}>line {errors[0].line}</button>.{shown && ' You see the robot as it was before.'}</p>
-        : <p className="ur-says" role="status" data-testid="urdf-note">{says}{stage === 'unloaded' && <> <button type="button" className="tl-plain" onClick={() => setAttempt((n) => n + 1)}>Try again</button></>}</p>}
-    </section>,
-    show: <Show key="show" fold={phone} hidden={(phone && !onParts) || stage === 'no3d' || stage === 'unloaded'}>
-      {LAYERS.map(([k, name]) => <label key={k} data-layer={k}><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers((s) => ({ ...s, [k]: e.target.checked }))} data-testid={`urdf-layer-${k}`} />{name}</label>)}
-      <button type="button" className="tl-plain" onClick={() => view.current?.frame()} data-testid="urdf-fit">Reset view</button>
-    </Show>,
-    tabs: <div key="tabs" className={`ur-tabs${phone ? ' cl-live' : ''}`} role="tablist" aria-label="Beside the robot" onKeyDown={alongTabs} ref={strip}>
-      {phone && <button type="button" {...asTab(onParts)} onClick={() => turn(true)} data-testid="urdf-tab-parts">Parts</button>}
-      {TABS.map(([k, name]) => <button key={k} type="button" {...asTab(tab === k && !(phone && onParts))} onClick={() => turn(false, k)} data-testid={`urdf-tab-${k === 'file' ? 'xml' : k}`}>{name}</button>)}
-    </div>,
-    paper: <section key="paper" className="ur-paper" aria-label="The robot’s file" hidden={phone && onParts}>
-      <div className="ur-lines" ref={editorHost} role="tabpanel" aria-label="The file" hidden={tab !== 'file'} data-testid="urdf-editor" />
-      {tab === 'changes' && <Changes before={before} now={text} />}
-      {tab === 'gazebo' && <ForGazebo robot={checked.robot} text={text} errors={errors.length} missing={missing} coco={coco} />}
-      {tab !== 'gazebo' && <div className="ur-foot">
-        <Findings found={checked.findings} missing={missing} left={source.kind === 'upload' ? source.skipped : []} onLine={toLine} />
-        <button type="button" className="tl-plain" disabled={errors.length > 0} onClick={() => void share()} data-testid="urdf-share">Copy a link</button>
-        <button type="button" className="tl-plain" onClick={() => saveBytes(`${r?.name || 'robot'}.urdf`, new TextEncoder().encode(text), 'application/xml')} data-testid="urdf-download">Download</button>
-      </div>}
-      <p className="st-leave" id="code-leave">Press Esc, then Tab, to leave the file.</p>
-    </section>,
-  };
-
-  return <main className="rs ur" data-testid="urdf-studio" data-pane={phone && onParts ? 'parts' : 'paper'}>
-    <header className="ur-head rs-top">
-      <h1 data-testid="urdf-name">{source.kind === 'coco' ? 'COCO, part by part' : source.kind === 'link' ? 'A robot from a link' : `${r?.name || source.name}, part by part`}</h1>
-      {source.kind === 'coco' ? <p>One text file, its URDF, describes the whole robot. Change the file and the robot changes.</p>
-        : source.kind === 'link' ? <p>The whole file came inside the link. <button type="button" className="tl-plain" onClick={() => turn(false, 'changes')}>See what is different from COCO</button>.</p>
-          : <p>It stays in this tab: nothing is uploaded. Press a part to see how it is made, or change its file.</p>}
-      {/* the first change to try is the main action. After that one looks round, so none is: an orange one would seem to be the one that was chosen */}
-      {source.kind === 'coco' && <div className="ur-try">{([['Give it bigger wheels', () => wheels(0.075)], ['Give it a longer arm', arm], ['Add a sensor plate', mount]] as const).map(([says, go], i) =>
-        <button key={says} type="button" className={i === 0 && !tried.length ? 'cl-btn' : 'cl-btn cl-btn--line'} data-done={tried.includes(i) || undefined} onClick={() => { go(); setTried((t) => [...t, i]); }}>{says}{tried.includes(i) && <span className="cl-sr"> (done)</span>}</button>)}</div>}
-      {source.kind === 'coco' && changed && <p data-testid="urdf-only-here">You see your changes on this page only. Drive keeps COCO as it is.</p>}
-      <div className="ur-load">
-        <label className="tl-plain studio-upload">Load your own URDF<input type="file" accept=".urdf,.xml,.zip" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" /></label>
-        {(changed || source.kind !== 'coco') && <button type="button" className="tl-plain" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo every change' : 'Back to COCO'}</button>}
-      </div>
-    </header>
-    {(phone ? ['view', 'tabs', 'show', 'parts', 'paper'] as const : ['parts', 'view', 'show', 'tabs', 'paper'] as const).map((k) => pieces[k])}
-    <section className="ur-read rs-group" aria-labelledby="ur-read">
-      <h2 id="ur-read">How to read the file</h2>
-      <dl>
+      <fieldset className="ur-show" hidden={bare}><legend>What the picture shows</legend>
+        {LAYERS.map(([k, says]) => <label key={k} data-layer={k}><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers((s) => ({ ...s, [k]: e.target.checked }))} data-testid={`urdf-layer-${k}`} />{says}</label>)}
+        <button type="button" onClick={() => view.current?.frame()} data-testid="urdf-fit">See all of it</button>
+      </fieldset>
+      <details className="ur-read"><summary>How to read the file</summary><dl>
         <div><dt>Link</dt><dd>One rigid part. The file gives its shape, a simpler shape for when things touch, and its mass.</dd></div>
         <div><dt>Joint</dt><dd>What holds one link to another. It is fixed, turns between two limits, turns freely like a wheel, or slides.</dd></div>
         <div><dt>Tree</dt><dd>One link comes first. Every other link hangs from exactly one before it.</dd></div>
-        <div data-testid="urdf-drive-note"><dt>Your own URDF</dt><dd>A .urdf file, or a .zip of up to {LIMITS.zip_bytes / 1e6} MB with its .stl, .dae or .obj meshes. You can look at it here and move its joints. You can’t drive it.</dd></div>
-      </dl>
+        <div data-testid="urdf-drive-note"><dt>Your own robot</dt><dd>A .urdf file, or a .zip of up to {LIMITS.zip_bytes / 1e6} MB with its .stl, .dae or .obj meshes. You can look at it here and move its joints. You can’t drive it.</dd></div>
+      </dl></details>
+      <button type="button" className="ur-quiet" onClick={() => open('gazebo')} data-testid="urdf-tab-gazebo">A copy for Gazebo</button>
+    </aside>
+
+    <section className="ur-file" aria-label="The robot’s file" ref={beside}>
+      <header>
+        <h2>{sheet === 'file' ? name : SHEETS[sheet]}</h2>
+        {sheet !== 'file' ? <button type="button" className="ur-quiet" onClick={() => open('file')} data-testid="urdf-tab-xml">Back to the file</button>
+          : <p>{sentence}{source.kind === 'upload' && ' Your robot stays in this tab: nothing is uploaded.'}{source.kind === 'coco' && changed && <span data-testid="urdf-only-here"> You see your changes on this page only. Drive keeps COCO as it is.</span>}</p>}
+      </header>
+      <div className="ur-lines" ref={editorHost} role="group" aria-label="The file" hidden={sheet !== 'file'} data-testid="urdf-editor" />
+      {sheet === 'changes' && <Changes before={before} now={text} />}
+      {sheet === 'gazebo' && <ForGazebo robot={checked.robot} text={text} errors={errors.length} missing={missing} coco={coco} />}
+      <p className="st-leave" id="code-leave">Press Esc, then Tab, to leave the file.</p>
+      {sheet !== 'gazebo' && <Findings found={checked.findings} missing={missing} left={source.kind === 'upload' ? source.skipped : []} onLine={toLine} />}
+      <footer>
+        <button type="button" className="cl-more" onClick={() => saveBytes(`${r?.name || 'robot'}.urdf`, new TextEncoder().encode(text), 'application/xml')} data-testid="urdf-download">Download the file</button>
+        {changed && sheet !== 'changes' && <button type="button" className="ur-quiet" onClick={() => open('changes')} data-testid="urdf-tab-changes">What changed</button>}
+        {(changed || source.kind !== 'coco') && <><button type="button" className="ur-quiet" disabled={errors.length > 0} onClick={() => void share()} data-testid="urdf-share">Copy a link</button>
+          <button type="button" className="ur-quiet" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo' : 'Back to COCO'}</button></>}
+      </footer>
     </section>
   </main>;
 }

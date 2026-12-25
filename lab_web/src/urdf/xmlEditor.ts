@@ -9,8 +9,8 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { xml } from '@codemirror/lang-xml';
 import { bracketMatching, codeFolding, foldEffect, foldKeymap, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
-import { EditorState } from '@codemirror/state';
-import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { EditorState, StateEffect, StateField } from '@codemirror/state';
+import { Decoration, type DecorationSet, drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 import { paperCode } from '../design/paper_code';
 
@@ -31,12 +31,22 @@ const notes = codeFolding({
   },
 });
 
+/** the number to change first, on its own ground: it stays marked while it is typed over */
+const spotted = StateEffect.define<{ from: number; to: number } | null>();
+const spots = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update: (was, tr) => { let now = was.map(tr.changes); for (const e of tr.effects) if (e.is(spotted)) now = e.value ? Decoration.set([Decoration.mark({ class: 'ur-spot', inclusive: true }).range(e.value.from, e.value.to)]) : Decoration.none; return now; },
+  provide: (f) => EditorView.decorations.from(f),
+});
+
 export interface XmlEditor {
   view: EditorView;
   text(): string;
   setText(s: string): void;
   mark(diags: { line: number; message: string; level: 'error' | 'warning' }[]): void;
   goto(line: number): void;
+  /** mark the value of `name` in this stretch of the file, or nothing; `show`: bring it into sight, with what stands before it */
+  spot(at: { start: number; end: number; name: string } | null, show?: boolean): void;
   destroy(): void;
 }
 
@@ -48,7 +58,7 @@ export function createXmlEditor(parent: HTMLElement, doc: string, onChange: (s: 
       doc,
       extensions: [
         lineNumbers(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(),
-        highlightActiveLine(), xml(), syntaxHighlighting(colours), lintGutter(), notes,
+        highlightActiveLine(), xml(), syntaxHighlighting(colours), lintGutter(), notes, spots,
         keymap.of([...foldKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorState.tabSize.of(2),
         EditorView.updateListener.of((u) => { if (u.docChanged && !silent) onChange(u.state.doc.toString()); }),
@@ -89,7 +99,17 @@ export function createXmlEditor(parent: HTMLElement, doc: string, onChange: (s: 
     },
     goto: (n) => {
       const line = view.state.doc.line(Math.min(Math.max(1, n), view.state.doc.lines));
-      view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'center' }) });
+      view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'start', yMargin: 6 }) });
+    },
+    spot: (at, show = false) => {
+      const { doc } = view.state;
+      let found: { from: number; to: number } | null = null;
+      if (at) {
+        const m = new RegExp(`\\b${at.name}\\s*=\\s*"([^"]*)"`).exec(doc.sliceString(at.start, Math.min(at.end, doc.length)));
+        if (m) { const start = at.start + m.index + m[0].length - 1 - m[1].length; found = { from: start, to: start + m[1].length }; }
+      }
+      const is = found && found.to > found.from ? found : null;
+      view.dispatch({ effects: [spotted.of(is), ...(is && show ? [EditorView.scrollIntoView(is.from, { y: 'end', yMargin: 110 })] : [])] });
     },
     destroy: () => view.destroy(),
   };

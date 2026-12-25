@@ -117,31 +117,45 @@ function standardize(root: THREE.Object3D) {
 }
 
 /** What the switches draw over the robot; the page shows the same colours beside their names. */
-export const LAYER_COLOUR = { collision: 0x5ea8f5, inertia: 0xc3a6ff, axis: 0xffd166 } as const;
-const LIVE = 0x12171b, LIVE_INK = 0xeef2f4;
+export const LAYER_COLOUR = { collision: 0x5ea8f5, inertia: 0xc3a6ff } as const;
+/** ahead, left and up, in the colours every robotics tool gives them */
+const AXES = [[0xff4b3e, [1, 0, 0]], [0x86e07a, [0, 1, 0]], [0x5aa5ff, [0, 0, 1]]] as const;
+const NIGHT = 0x05080c, LIVE_INK = 0xf1f5f8;
 /** what the chosen part gives off, so that a black tyre stands out from the other three */
-const CHOSEN = 0x3b6ea8;
+const CHOSEN = 0x1f4676;
 /** where the first look comes from: x forward, y left, z up */
-const FROM = new THREE.Vector3(0.62, -0.72, 0.36).normalize();
+const FROM = new THREE.Vector3(0.62, -0.72, 0.27).normalize();
 
-/** The floor under a robot: a pool of light with a grid, both fading into the panel's dark. */
+/**
+ * The ground a robot stands on: a blue grid to the horizon, every tenth line brighter, drawn by the graphics chip so that it stays even at any distance. Where its
+ * lines come closer together than the screen can show, it is as bright as they are on average. The robot's shadow lies on it.
+ */
 function floorFor(size: number): { group: THREE.Group; square: number } {
-  const square = size < 1.6 ? 0.1 : size < 16 ? 1 : 10, R = size * 1.15, group = new THREE.Group();
-  const fade = (r: number) => { const t = Math.max(0, 1 - (r / R) ** 2); return t * t; };
-  const disc = new THREE.RingGeometry(0, R, 72, 14), at = disc.attributes.position, rgba = new Float32Array(at.count * 4);
-  for (let i = 0; i < at.count; i++) rgba.set([1, 1, 1, fade(Math.hypot(at.getX(i), at.getY(i)))], i * 4);
-  disc.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-  const floor = new THREE.Mesh(disc, new THREE.MeshStandardMaterial({ color: 0x66757f, roughness: 1, metalness: 0, vertexColors: true, transparent: true, depthWrite: false }));
-  floor.receiveShadow = true; floor.renderOrder = -2;
-  const p: number[] = [], c: number[] = [], n = Math.floor(R / square), put = (x: number, y: number) => { p.push(x, y, size * 0.0004); c.push(1, 1, 1, 0.5 * fade(Math.hypot(x, y))); };
-  for (let i = -n; i <= n; i++) for (let k = -n; k < n; k++) { const a = i * square, b0 = k * square, b1 = b0 + square; put(a, b0); put(a, b1); put(b0, a); put(b1, a); }
-  const lines = new THREE.BufferGeometry();
-  lines.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  lines.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
-  const grid = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({ color: 0x9dabb4, vertexColors: true, transparent: true, depthWrite: false }));
-  grid.renderOrder = -1;
-  group.add(floor, grid);
+  const square = size < 1.6 ? 0.1 : size < 16 ? 1 : 10, R = square * 260, group = new THREE.Group();
+  const lines = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { uStep: { value: square }, uThin: { value: new THREE.Color(0x2a66b4) }, uBold: { value: new THREE.Color(0x4d92ee) } },
+    vertexShader: 'varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vAt; uniform float uStep; uniform vec3 uThin, uBold;
+      // how much of a line this point shows (x), and how far the grid has shrunk here (y): lines wide points of the screen wide, every metres apart
+      vec2 grid(float every, float wide) { vec2 c = vAt / every, d = max(fwidth(c), vec2(1e-5)), g = abs(fract(c - 0.5) - 0.5) / d, on = 1.0 - smoothstep(vec2(wide * 0.5 - 0.4), vec2(wide * 0.5 + 0.6), g), much = clamp(wide * d, 0.0, 1.0), l = mix(on, much, smoothstep(0.18, 0.7, d));
+        return vec2(max(l.x, l.y), max(d.x, d.y)); }
+      void main() { vec2 thin = grid(uStep, 1.1), bold = grid(uStep * 10.0, 1.7); float far = length(vAt) / (uStep * 260.0), dim = exp(-3.2 * far) * smoothstep(1.0, 0.8, far);
+        vec3 colour = mix(uThin * 0.75, uBold, bold.x); float a = max(thin.x * 0.8, bold.x) * dim; if (a < 0.004) discard; gl_FragColor = vec4(colour, a);
+        #include <colorspace_fragment>
+      }` });
+  const grid = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R), lines);
+  grid.renderOrder = -2; grid.frustumCulled = false;
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(size * 5, size * 5), new THREE.ShadowMaterial({ opacity: 0.62, depthWrite: false }));
+  shade.receiveShadow = true; shade.renderOrder = -1; shade.position.z = size * 0.0006;
+  group.add(shade, grid);
   return { group, square };
+}
+
+/** Three axes as thin rods, drawn over what stands before them, as robotics tools draw them. */
+function frameOf(long: number): THREE.Group {
+  const g = new THREE.Group(), rod = new THREE.CylinderGeometry(long * 0.02, long * 0.02, long, 10).translate(0, long / 2, 0);
+  AXES.forEach(([colour, towards], k) => { const m = new THREE.Mesh(k ? rod.clone() : rod, new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, depthTest: false, transparent: true, opacity: 0.95 })); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...towards)); m.renderOrder = 2; m.userData.layer = 'axes'; g.add(m); });
+  g.userData.layer = 'axes';
+  return g;
 }
 
 /** The corners of a box: which part is chosen, without covering it. */
@@ -157,7 +171,7 @@ function cornersOf(box: THREE.Box3): number[] {
 export class UrdfView {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(26, 1, 0.005, 100);
+  readonly camera = new THREE.PerspectiveCamera(36, 1, 0.005, 100);
   readonly controls: OrbitControls;
   robot: URDFRobot | null = null;
   /** mesh paths the last build could not resolve (shown to the visitor) */
@@ -167,7 +181,7 @@ export class UrdfView {
   /** one square of the floor, in metres */
   square = 0.1;
   /** what the page keeps free of the robot at the picture's edges, in pixels: words lie there */
-  margin = { x: 26, top: 72, bottom: 62 };
+  margin = { left: 26, right: 26, top: 72, bottom: 62 };
   private readonly rig = new THREE.Group();
   private readonly key = new THREE.DirectionalLight(0xffffff, 1.75);
   private ground: THREE.Group | null = null;
@@ -177,7 +191,7 @@ export class UrdfView {
   private selected: string | null = null;
   /** the chosen part's meshes with the material they had */
   private lit: [THREE.Mesh, THREE.Material][] = [];
-  private layers: Layers = { visual: true, collision: false, inertia: false, axes: false };
+  private layers: Layers = { visual: true, collision: false, inertia: false, axes: true };
   private raf = 0;
   private ro: ResizeObserver;
   private down: { x: number; y: number } | null = null;
@@ -197,7 +211,7 @@ export class UrdfView {
     this.renderer.toneMappingExposure = 0.74;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.setClearColor(LIVE);
+    this.renderer.setClearColor(NIGHT);
     const el = this.renderer.domElement;
     host.appendChild(el);
     el.setAttribute('role', 'img');
@@ -212,7 +226,7 @@ export class UrdfView {
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
     el.style.touchAction = 'pan-y';
     this.controls.addEventListener('change', () => this.kick());
-    this.controls.addEventListener('start', () => { this.touched = true; });
+    el.addEventListener('wheel', () => { this.touched = true; }, { passive: true });
     this.light();
     this.key.position.set(-0.5, -1.15, 1.5);
     this.key.castShadow = true;
@@ -230,7 +244,7 @@ export class UrdfView {
     this.resize();
     el.addEventListener('pointerdown', (e) => { this.down = { x: e.clientX, y: e.clientY }; });
     el.addEventListener('pointerup', (e) => {
-      if (!this.down || Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 5) { this.down = null; return; }
+      if (!this.down || Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 5) { this.down = null; this.touched = true; return; }   // turned, not pressed
       this.down = null;
       this.onPick(this.pick(e.clientX, e.clientY));
     });
@@ -251,7 +265,7 @@ export class UrdfView {
   private back = () => {
     if (this.disposed) return;
     const was = this.scene.environment;
-    this.renderer.setClearColor(LIVE);   // three.js forgets it with the old context
+    this.renderer.setClearColor(NIGHT);   // three.js forgets it with the old context
     this.light();
     this.scene.traverse((o) => { for (const m of [(o as THREE.Mesh).material].flat() as THREE.MeshStandardMaterial[]) if (m?.envMap && m.envMap === was) m.envMap = this.scene.environment; });
     this.kick();
@@ -426,17 +440,12 @@ export class UrdfView {
         box.userData.layer = 'inertia';
         link.add(box);
       }
-      const ax = new THREE.AxesHelper(0.04);
-      ax.userData.layer = 'axes';
-      (ax.material as THREE.Material).depthTest = false; ax.renderOrder = 2;
-      link.add(ax);
     }
-    for (const j of model.joints) {
-      const joint = this.robot.joints[j.name];
-      if (!joint || j.type === 'fixed') continue;
-      const arrow = new THREE.ArrowHelper(new THREE.Vector3(...j.axis).normalize(), new THREE.Vector3(), 0.07, LAYER_COLOUR.axis, 0.018, 0.01);
-      arrow.userData.layer = 'axes';
-      joint.add(arrow);
+    // the frame of each part that moves, where its joint holds it, and of the part they all hang from: red ahead, green left, blue up, as the file turns them
+    const big = this.bounds()?.getSize(new THREE.Vector3()).length() ?? 0.5, moving = model.joints.filter((j) => j.type !== 'fixed'), body = model.links.find((l) => l.name === 'base_link')?.name ?? model.root ?? '';
+    for (const [name, long] of [[body, big * 0.27], ...moving.map((j) => [j.child, big * (j.type === 'prismatic' ? 0.05 : moving.length > 12 ? 0.07 : 0.12)] as const)] as const) {
+      const link = this.robot.links[name];
+      if (link) link.add(frameOf(long));
     }
   }
 
@@ -521,13 +530,13 @@ export class UrdfView {
   /** The part of the picture that no words lie on. */
   private room() {
     const w = this.renderer.domElement.clientWidth || 1, h = this.renderer.domElement.clientHeight || 1;
-    return { X: 1 - 2 * this.margin.x / w, top: 1 - 2 * this.margin.top / h, low: -1 + 2 * this.margin.bottom / h };
+    return { left: -1 + 2 * this.margin.left / w, right: 1 - 2 * this.margin.right / w, top: 1 - 2 * this.margin.top / h, low: -1 + 2 * this.margin.bottom / h };
   }
   /** An arm that is raised, or a larger wheel, moves the view back a little, if the whole robot was in sight before. A
    *  view that the visitor chose only moves back; the first one is fitted again. */
   private keepInSight(change: () => void) {
-    const { X, top, low } = this.room(), by = 0.015;
-    const whole = (points: THREE.Vector3[]) => { const r = this.reach(points); return r.x0 > -X - by && r.x1 < X + by && r.y0 > low - by && r.y1 < top + by; };
+    const { left, right, top, low } = this.room(), by = 0.015;
+    const whole = (points: THREE.Vector3[]) => { const r = this.reach(points); return r.x0 > left - by && r.x1 < right + by && r.y0 > low - by && r.y1 < top + by; };
     const was = !!this.robot && whole(this.points());
     change();
     if (!was) return;
@@ -543,23 +552,23 @@ export class UrdfView {
     const box = this.bounds();
     if (!box || !this.robot) return;
     this.touched = false;
-    const points = this.points(), { X, top, low } = this.room(), cam = this.camera;
+    const points = this.points(), { left, right: edge, top, low } = this.room(), cam = this.camera;
     const c = box.getCenter(new THREE.Vector3()), p = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
     let d = box.getSize(p).length() * 2.4;
     for (let i = 0; i < 8; i++) {
       cam.position.copy(c).addScaledVector(FROM, d);
-      cam.near = d / 50; cam.far = d * 20; cam.updateProjectionMatrix();
+      cam.near = d / 50; cam.far = d * 60; cam.updateProjectionMatrix();
       cam.lookAt(c);
       const { x0, x1, y0, y1 } = this.reach(points);
-      const k = Math.max((x1 - x0) / (2 * X), (y1 - y0) / (top - low));
+      const k = Math.max((x1 - x0) / (edge - left), (y1 - y0) / (top - low));
       cam.matrixWorld.extractBasis(right, up, p);
       const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * d;
-      c.addScaledVector(right, (x0 + x1) / 2 * half * cam.aspect).addScaledVector(up, ((y0 + y1) / 2 - (top + low) / 2 * k) * half);
+      c.addScaledVector(right, ((x0 + x1) / 2 - (left + edge) / 2 * k) * half * cam.aspect).addScaledVector(up, ((y0 + y1) / 2 - (top + low) / 2 * k) * half);
       d *= k;
     }
     this.controls.target.copy(c);
     cam.position.copy(c).addScaledVector(FROM, d);
-    cam.near = d / 60; cam.far = d * 30; cam.updateProjectionMatrix();
+    cam.near = d / 60; cam.far = d * 60; cam.updateProjectionMatrix();
     this.controls.update();
     this.draw();
   }
