@@ -265,7 +265,7 @@ export function InsideRos2() {
   const now = connection(url, explicit, reach, conn, permission), auto = autonomousLabel(m?.search), found = searchLine(m?.search);
   // who watches has no STOP (Gautham, 2026-10-02): the driver's, and the host's, always work
   const halt = spectator ? null : <button type="button" className="cl-stop" onClick={stop} data-testid="live-stop">STOP{!touch && <kbd>Space</kbd>}</button>;
-  return <main className="rs lv" data-testid="live" data-connected={connected || undefined}>
+  return <main className="rs lv" data-tool="live" data-bench="" data-testid="live" data-connected={connected || undefined}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
       <h1>COCO’s ROS&nbsp;2, live</h1>
@@ -293,7 +293,7 @@ export function InsideRos2() {
           {overriding(tele) && <p data-testid="live-override">You drive now, and COCO’s mission waits. Let go, and it goes on.</p>}
           {spectator ? m?.active && <Mission m={m} timeline={timeline} /> : <>{panel === 'teleop' && <div className="lv-drive"><Joystick pad={pad} onMove={(dx, dy) => { if (isZero(stick.current)) startDriving(); stick.current = stickVelocity(dx, dy, limits); }} onEnd={() => { stick.current = { linear: 0, angular: 0 }; }} />
             <p>{touch ? 'Drag the stick. The further you drag it, the faster COCO goes.' : 'Drag the stick, or hold W, A, S, D or the arrows. The space bar is STOP.'}</p></div>}
-          {panel === 'nav2' && <p data-testid="live-goal">Choose a place on the map. Nav2 finds the way and drives COCO there.{goal && !latched && <> <b>{GOAL[goal.status] ?? `Nav2 says: ${goal.status}.`}</b></>}</p>}
+          {panel === 'nav2' && <p data-testid="live-goal">Choose a place on the map. Nav2 finds the path and drives COCO there.{goal && !latched && <> <b>{GOAL[goal.status] ?? `Nav2 says: ${goal.status}.`}</b></>}</p>}
           {panel === 'auto' && <Fetch m={m ?? null} colours={welcome?.limits.colours ?? []} colour={colour} timeline={timeline}
             onColour={(c) => { setColour(c); command({ type: 'select_target', colour: c }); }} onStart={() => command({ type: 'mission', action: 'start' })} onAbort={() => command({ type: 'mission', action: 'abort' })}><p className="lv-quiet" data-testid="live-autonomous-label" data-kind={auto.kind}>{auto.text}</p>{found && <p data-testid="live-search">{found}</p>}</Fetch>}</>}
           {note && <p className="lv-note" role="status">{note}</p>}

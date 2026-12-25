@@ -202,7 +202,7 @@ export function OwnRobot() {
       .catch((error: Error) => setComparison(c => c?.leg === leg ? { ...c, error: error.message } : c));
   };
   const values = comparison?.leg.values(), frames = read.frames(), ready = !!robot;
-  return <main className="rs lv" data-testid="own-robot" data-connected={connected || undefined}>
+  return <main className="rs lv" data-tool="own" data-bench="" data-testid="own-robot" data-connected={connected || undefined}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
       <h1>Connect your own robot</h1>

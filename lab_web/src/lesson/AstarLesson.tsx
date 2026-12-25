@@ -45,7 +45,7 @@ export default function AstarLesson({ at }: { at?: string | null }) {
         </Part>
 
         <Part id="hand">
-          <p>All of that is one small rule, and you can follow it yourself. Here is a room of {HAND.columns} by {HAND.rows} squares with a dead end in it, and what COCO’s own A* did there, square by square.</p>
+          <p>All of that is one small rule, and you can follow it yourself. Here is a room of {HAND.columns} by {HAND.rows} squares with a dead end in it, and what the A* of COCO’s browser model did there, square by square.</p>
           <p><b>Your task: do what A* does until you stand on the ring.</b> Always check the square with the smallest number.</p>
           <ByHand />
         </Part>

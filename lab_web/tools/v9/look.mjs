@@ -275,14 +275,15 @@ export function measure() {
 
   const orange = design.getPropertyValue('--orange').trim(), probe = Object.assign(document.createElement('i'), { style: `color:${orange}` });
   document.body.append(probe); const filled = orange && getComputedStyle(probe).color; probe.remove();
+  const onPage = (r) => ({ ...r, y: Math.round((r.y + scrollY) * 10) / 10 });   // a dialog opened at the end of a page leaves it scrolled
   const labels = shown.map((c) => c.el).filter((e) => e.dataset.testid === 'evidence-badge'), head = [...document.querySelectorAll('[data-testid=site-header],[data-testid=mode-head],header')].find(see);
   const words = texts.map((t) => t.says).join(' ');
   const found = {
     title: document.title,
     wordmark: rect([...document.querySelectorAll('header a, header .brand, [data-testid=wordmark]')].find((e) => see(e) && /^coco lab$/i.test(e.textContent.trim()))),
-    header: rect(head),
+    header: head && onPage(rect(head)),
     // what is in the header and where, but not the label, whose words change with the page
-    header_items: head?.dataset.testid === 'site-header' ? [...head.querySelectorAll('a, button')].filter((e) => see(e) && !labels.includes(e) && !e.closest('.cl-says, #cl-menu')).map((e) => ({ text: label(e), ...rect(e) })) : null,
+    header_items: head?.dataset.testid === 'site-header' ? [...head.querySelectorAll('a, button')].filter((e) => see(e) && !labels.includes(e) && !e.closest('.cl-says, #cl-menu')).map((e) => ({ text: label(e), ...onPage(rect(e)) })) : null,
     h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el)) && !t.el.closest('dt') /* About explains them there */).map((t) => t.says),
