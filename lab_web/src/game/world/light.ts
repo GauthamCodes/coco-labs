@@ -204,20 +204,22 @@ const AT_VERTEX = `
   vHall = (modelMatrix * hallAt).xyz;`;
 type Shader = Parameters<THREE.Material['onBeforeCompile']>[0];
 /** What a smooth surface shows: the light it is turned to, and the lamps themselves as small bright spots, which wander over it as it moves. */
-const GLINT = (shine: number, sharp: number) => `
+const GLINT = `
   vec3 hallEye = normalize(cameraPosition - vHall), hallBack = reflect(-hallEye, hallN);
   vec3 glint = airLight(vHall, hallBack);
-  for (int k = 0; k < 8; k++) { vec3 d = uNear[k].xyz - vHall; glint += uLamp * (uNear[k].w * pow(max(dot(hallBack, normalize(d)), 0.0), ${sharp.toFixed(1)}) * 34.0 / (8.0 + dot(d, d))); }
-  reflectedLight.directDiffuse += glint * (0.05 + 0.95 * pow(1.0 - max(dot(hallN, hallEye), 0.0), 5.0)) * ${shine.toFixed(2)};`;
-/** Light a Lambert or Standard material by the hall's light where it is. `more`: a brighter or darker coat; `shine`: how much of the hall it shows, `sharp`: and how clearly. */
-export function lightShader(sh: Shader, more = 1, shine = 0, sharp = 24) {
-  Object.assign(sh.uniforms, LIGHT);
+  for (int k = 0; k < 8; k++) { vec3 d = uNear[k].xyz - vHall; glint += uLamp * (uNear[k].w * pow(max(dot(hallBack, normalize(d)), 0.0), uCoat.z) * 34.0 / (8.0 + dot(d, d))); }
+  reflectedLight.directDiffuse += glint * (0.05 + 0.95 * pow(1.0 - max(dot(hallN, hallEye), 0.0), 5.0)) * uCoat.y;`;
+/** Light a Lambert material by the hall's light where it is. `coat`: how bright it is, how much of the hall it shows and how clearly; without one it is matt. */
+export function lightShader(sh: Shader, coat: THREE.Vector3 | null = null) {
+  Object.assign(sh.uniforms, LIGHT, coat ? { uCoat: { value: coat } } : null);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHall;').replace('#include <project_vertex>', `#include <project_vertex>${AT_VERTEX}`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${shine ? 'uniform vec4 uNear[8];' : ''}${GLSL_LIGHT}`)
-    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n  vec3 hallN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);\n  irradiance += airLight(vHall, hallN) * PI * ${more.toFixed(2)};${shine ? GLINT(shine, sharp) : ''}`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${coat ? 'uniform vec4 uNear[8]; uniform vec3 uCoat;' : ''}${GLSL_LIGHT}`)
+    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n  vec3 hallN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);\n  irradiance += airLight(vHall, hallN) * PI${coat ? ' * uCoat.x' : ''};${coat ? GLINT : ''}`);
 }
+/** `more`: brighter or darker than what is painted on it; `shine`: how much of the hall it shows, `sharp`: how clearly. All that is not a part of the hall itself shares one program. */
 export function byHallLight<M extends THREE.Material>(m: M, more = 1, shine = 0, sharp = 24): M {
-  m.onBeforeCompile = (sh) => lightShader(sh, more, shine, sharp);
-  m.customProgramCacheKey = () => `v10-hall${more}-${shine}-${sharp}`;
+  const coat = new THREE.Vector3(more, shine, sharp);
+  m.onBeforeCompile = (sh) => lightShader(sh, coat);
+  m.customProgramCacheKey = () => 'v10-coat';
   return m;
 }

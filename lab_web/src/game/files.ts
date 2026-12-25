@@ -27,6 +27,19 @@ export const SPECS = { depot: SPEC_FILES.depot, proving: SPEC_FILES.v1, depot_co
 export const HALLS: Record<string, string> = { coco_depot_v1: 'depot' };
 export const lightFiles = (hall: string) => [`light/${hall}.json`, `light/${hall}.vol.gz`, `light/${hall}.webp`];
 
+let drawn: boolean | null = null;
+/** Whether this browser draws 3D without a graphics chip. Asked once, on a canvas of one point, while the page waits for its files anyway. */
+export function withoutChip(): boolean {
+  if (drawn !== null) return drawn;
+  drawn = false;
+  try {
+    const gl = (typeof OffscreenCanvas === 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1)).getContext('webgl2') as WebGL2RenderingContext | null, name = gl?.getExtension('WEBGL_debug_renderer_info');
+    if (gl) drawn = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(name ? name.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { /* then as with one */ }
+  return drawn;
+}
+
 /** Ask for all of a world's files now. What comes back: all of them have come, or failed (whoever needs one hears of that). */
 export function askFor(world: keyof typeof SPECS, pictured: boolean): Promise<unknown> {
   const hall = HALLS[SPECS[world].replace('.json', '')];

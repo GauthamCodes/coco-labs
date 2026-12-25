@@ -213,10 +213,16 @@ function skin(kind: Skin): THREE.Texture {
 }
 
 // -- the shading every solid shares ----------------------------------------------------------------------------------
-/** World metres and box faces for the skins, the hall's light, and a darker foot. */
-function shade(m: THREE.Material, o: { scale: number; face: 'one' | 'four' | 'slots' | null; lit: boolean }) {
+/** How a skin lies on a box: in world metres, once across each face, a quarter of it (which one, the box picks), or repeated up a post. */
+const LIES = { world: 0, one: 1, four: 2, slots: 3 } as const;
+/**
+ * World metres and box faces for the skins, the hall's light, and a darker foot. One program for every solid of the hall, and one for its lamps and lit
+ * signs: what differs is a setting. (Each program takes a phone a moment to make, and the first picture waits for all of them.)
+ */
+function shade(m: THREE.Material, o: { scale: number; lies: keyof typeof LIES; lit: boolean }) {
   m.onBeforeCompile = (sh) => {
     if (o.lit) lightShader(sh);
+    Object.assign(sh.uniforms, { uLies: { value: new THREE.Vector2(LIES[o.lies], o.scale) } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN; varying vec4 vFace; varying vec2 vPick;')
       .replace('#include <project_vertex>', `#include <project_vertex>
   vec4 wpos = vec4(transformed, 1.0); vec3 size = vec3(1.0); vPick = vec2(0.0);
@@ -231,35 +237,29 @@ function shade(m: THREE.Material, o: { scale: number; face: 'one' | 'four' | 'sl
   vec3 at = position + vec3(0.5, 0.5, 0.0), an = abs(normal);
   // each face reads from left to right as seen from outside
   vFace = an.z > 0.5 ? vec4(at.xy, size.xy) : an.x > 0.5 ? vec4(normal.x > 0.0 ? at.y : 1.0 - at.y, at.z, size.yz) : vec4(normal.y < 0.0 ? at.x : 1.0 - at.x, at.z, size.xz);`);
-    const at = o.face === 'one' ? 'vFace.xy'
-      : o.face === 'four' ? '(clamp(vFace.xy, 0.01, 0.99) + vPick) * 0.5'
-        : o.face === 'slots' ? 'vec2(vFace.x, vFace.y * vFace.w / 0.3)'
-          : `(an.z > 0.5 ? vW.xy : an.x > 0.5 ? vW.yz : vW.xz) * ${o.scale.toFixed(3)}`;
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN; varying vec4 vFace; varying vec2 vPick;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN; varying vec4 vFace; varying vec2 vPick; uniform vec2 uLies;')
       .replace('#include <map_fragment>', `
   vec3 an = abs(vWN);
-#ifdef USE_MAP
-  diffuseColor *= texture2D(map, ${at});
-#endif
+  vec2 lie = uLies.x < 0.5 ? (an.z > 0.5 ? vW.xy : an.x > 0.5 ? vW.yz : vW.xz) * uLies.y : uLies.x < 1.5 ? vFace.xy : uLies.x < 2.5 ? (clamp(vFace.xy, 0.01, 0.99) + vPick) * 0.5 : vec2(vFace.x, vFace.y * vFace.w / 0.3);
+  diffuseColor *= texture2D(map, lie);
 ${o.lit ? '  diffuseColor.rgb *= an.z > 0.5 ? 1.0 : mix(0.6, 1.0, smoothstep(0.0, 0.35, vW.z));' : ''}`);
   };
-  m.customProgramCacheKey = () => `v10w${o.scale}${o.face}${o.lit}`;
+  m.customProgramCacheKey = () => `v10-solid${o.lit}`;
 }
 
-const skins = new Map<Skin, THREE.Texture>();
+const skins = new Map<Skin | 'plain', THREE.Texture>();
 /** How often a skin repeats, per metre. */
 const SCALE: Partial<Record<Skin, number>> = { panel: 1, labpanel: 0.5, board: 1, fence: 1, mesh: 1, rollup: 0.5, deck: 0.5, wrap: 1 };
+/** A part without a skin has a white one, so that all of them are the same to the graphics chip. */
+const plain = () => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
 
 /** Lambert on every tier, and no lamp in the scene: the light is looked up (light.ts), the cheapest a phone can draw. */
 export function dayMaterial(mat: Mat): THREE.Material {
-  const s = DAY[mat];
-  const m = s.flat ? new THREE.MeshBasicMaterial({ color: s.color, toneMapped: false }) : new THREE.MeshLambertMaterial({ color: s.color, dithering: true });
-  if (s.skin) {
-    if (!skins.has(s.skin)) skins.set(s.skin, skin(s.skin));
-    m.map = skins.get(s.skin)!;
-  }
+  const s = DAY[mat], key = s.skin ?? 'plain';
+  if (!skins.has(key)) skins.set(key, s.skin ? skin(s.skin) : plain());
+  const m = s.flat ? new THREE.MeshBasicMaterial({ color: s.color, map: skins.get(key)!, toneMapped: false }) : new THREE.MeshLambertMaterial({ color: s.color, map: skins.get(key)!, dithering: true });
   if (s.opacity !== undefined) { m.transparent = true; m.opacity = s.opacity; m.depthWrite = false; }
-  shade(m, { scale: (s.skin && SCALE[s.skin]) ?? 1, face: s.skin === 'carton' ? 'four' : s.skin === 'upright' ? 'slots' : s.face ? 'one' : null, lit: !s.flat });
+  shade(m, { scale: (s.skin && SCALE[s.skin]) ?? 1, lies: s.skin === 'carton' ? 'four' : s.skin === 'upright' ? 'slots' : s.face ? 'one' : 'world', lit: !s.flat });
   if (s.over) { m.polygonOffset = true; m.polygonOffsetFactor = -s.over; m.polygonOffsetUnits = -4 * s.over; }
   if (mat === 'ramp') m.side = THREE.BackSide;   // build3d.ts's wedge has its faces turned inward
   m.name = mat;
@@ -347,15 +347,15 @@ const FLOOR = 0x2b3138;
 const FAR: Partial<Record<Skin, number>> = { panel: 0x8b959a, labpanel: 0xcfd4d6, fence: 0x8d969b, mesh: 0x7f888d, rollup: 0x9aa2a6, ramp: 0xa9b0b2, deck: 0x878f94, wrap: 0xb9b5ab, carton: 0xb59876, crate: 0xa58a69, pallet: 0x8d7a60, exit: 0x0b7a45 };
 export const seenFromFar = (mat: Mat): THREE.Color | null => (mat === 'fixture' || mat === 'glass' ? null : new THREE.Color(FAR[DAY[mat].skin!] ?? DAY[mat].color));
 
-/** The floor in two draws: the concrete, and everything that lies on it; one more for a world's ramps. And the bays a load can go to, each hidden until it is the target. `fine`: a fast device, whose floor is the better mirror. */
-export function dayFloor(look: WorldLook, fine: boolean): { meshes: THREE.Mesh[]; dropZones: Map<string, THREE.Mesh>; dispose(): void } {
+/** The floor in two draws: the concrete, and everything that lies on it; one more for a world's ramps. And the bays a load can go to, each hidden until it is the target. `mirror`: how well it shows the hall: in fine steps on a computer, in coarser ones on a phone, and roughly without a graphics chip. */
+export function dayFloor(look: WorldLook, mirror: 'fine' | 'good' | 'plain'): { meshes: THREE.Mesh[]; dropZones: Map<string, THREE.Mesh>; dispose(): void } {
   const b = look.floor, map = concrete();
   // dark and polished: a little of it is its own colour under the lamps; the lower the eye, the more of it is the hall, upside down and soft
   const m = new THREE.MeshBasicMaterial({ map, color: FLOOR, dithering: true });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, LIGHT, SCAN);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vAt = (modelMatrix * vec4(position, 1.0)).xy;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt;${GLSL_LIGHT}${fine ? GLSL_MIRROR(18, 0.26) : GLSL_MIRROR(9, 0.5)}${GLSL_SHOWN}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt;${GLSL_LIGHT}${mirror === 'fine' ? GLSL_MIRROR(18, 0.26) : mirror === 'good' ? GLSL_MIRROR(9, 0.5) : GLSL_MIRROR(3, 1.4)}${GLSL_SHOWN}`)
       .replace('#include <map_fragment>', `
   float tone = texture2D(map, vAt * 0.11).r - 0.5, patches = texture2D(map, vAt * 0.43 + 0.4).r - 0.5, grain = texture2D(map, vAt * 1.7).g - 0.5;
   diffuseColor.rgb *= 1.0 + tone * 0.5 + patches * 0.35 + grain * 0.25;`)
@@ -364,10 +364,10 @@ export function dayFloor(look: WorldLook, fine: boolean): { meshes: THREE.Mesh[]
   float worn = 0.86 + tone * 0.5, turned = 0.05 + 0.95 * pow(1.0 + see.z, 2.7);   // (Schlick's, a little stronger from above: a sealed floor)
   vec2 uneven = vec2(texture2D(map, vAt * 0.37 + 0.31).r, texture2D(map, vAt * 0.37 + 0.77).r) - 0.5;
   vec3 back = normalize(vec3(see.xy + uneven * 0.07, -see.z)); float noise = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
-  outgoingLight = diffuseColor.rgb * 0.95 * floorLight(vAt) * (1.0 - turned * worn) + shown(vec3(vAt, 0.0), back, noise) * turned * worn * 0.14 + mirrored(vec3(vAt, 0.0), back, noise) * turned * worn;
+  outgoingLight = diffuseColor.rgb * 0.95 * floorLight(vAt) * (1.0 - turned * worn) ${mirror === 'plain' ? '' : '+ shown(vec3(vAt, 0.0), back, noise) * turned * worn * 0.14'} + mirrored(vec3(vAt, 0.0), back, noise) * turned * worn;
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `v10-floor${fine}`;
+  m.customProgramCacheKey = () => `v10-floor-${mirror}`;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(b.maxX - b.minX, b.maxY - b.minY), m);
   floor.position.set((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, 0);
   floor.name = 'floor';

@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
-import { askFor } from './game/files';
+import { askFor, withoutChip } from './game/files';
 import { isKept } from './game/kept';
 import { evidenceOf, screenOf, type Screen } from './design/screens';
 import { css, NIGHT, PAPER } from './design/brush';
@@ -98,7 +98,8 @@ async function display(hops = 0) {
         footer = screen === 'worlds';
         // V10: the world's files are asked for while the code that draws them loads; Python follows them (game/stage.ts)
         const world = params.get('world') === 'proving' ? 'proving' : params.get('game') === 'fetch_colour' ? 'depot_colours' : 'depot';
-        if (params.get('game') && !isKept()) askFor(world, world === 'depot' && params.get('game') === 'free' && !params.has('activity'));
+        if (params.get('game')) setTimeout(withoutChip, 0);
+        if (params.get('game') && !isKept()) void askFor(world, world === 'depot' && params.get('game') === 'free' && !params.has('activity'));
         const { GameApp } = await import('./game/GameApp');
         node = <GameApp />;
         break;

@@ -40,7 +40,7 @@ export interface First { tick: number; pose: [number, number, number]; lidar: { 
  */
 interface Shot extends Scene { shape: number }
 export const SHOTS: Record<'home' | 'drive', { wide: Shot; tall: Shot }> = {
-  home: { wide: { from: [26.35, 17.35, 0.46], to: [28.6, 17.5, 0.12], fov: 50, shape: 1.6 }, tall: { from: [25.85, 17.32, 0.62], to: [28.3, 17.02, 0.6], fov: 66, shape: 0.48 } },
+  home: { wide: { from: [26.35, 17.35, 0.46], to: [28.6, 17.5, 0.12], fov: 50, shape: 1.6 }, tall: { from: [25.85, 17.32, 0.62], to: [28.3, 17.02, 0.72], fov: 66, shape: 0.48 } },
   drive: { wide: { from: [26.35, 16.95, 0.8], to: [29.9, 16.95, 0.05], fov: 55, shape: 1.6 }, tall: { from: [26.15, 16.95, 0.95], to: [29.7, 16.95, 0.08], fov: 72, shape: 0.48 } },
 };
 export const shot = (of: 'home' | 'drive') => (aspect: number): Scene => {
@@ -77,7 +77,7 @@ export class Stage {
     this.name = nameOf(of);
     this.renderer = new GameRenderer(this.canvas, of.tier, 'day');
     this.renderer.setSensors(true);
-    this.scene = this.build().then(() => { if (this.gone) return; this.sceneReady = true; this.canvas.dataset.live = 'true'; this.ev.onScene?.(); },
+    this.scene = this.build().then(() => { if (this.gone) return; this.sceneReady = true; this.ev.onScene?.(); },
       (e) => { this.failed = `The world could not load: ${String(e)}`; this.ev.onFailed?.(this.failed); });
   }
 
@@ -101,7 +101,11 @@ export class Stage {
     }
     if (of.world === 'proving' && !of.custom) r.prepareGhost();   // for the race, which can begin at any time
     await r.precompile();
+    // the first picture, and the moment it is really there
     this.cost = await r.costs();
+    if (this.gone) return;
+    this.canvas.dataset.live = 'true';
+    if (this.cost < 4 * SLOW) { r.drawAll(); this.cost = await r.costs(); }   // (what the first one took was mostly preparation)
     r.cam.cuts = this.cost > SLOW;
   }
 

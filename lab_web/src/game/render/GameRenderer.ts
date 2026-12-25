@@ -13,7 +13,7 @@
  */
 
 import * as THREE from 'three';
-import { HALLS } from '../files';
+import { HALLS, withoutChip } from '../files';
 import { newGltfLoader } from './gltf_loader';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -116,6 +116,8 @@ export class GameRenderer {
   readonly scene = new THREE.Scene();
   readonly cam = new GameCamera();
   tier: Tier;
+  /** V10: drawn without a graphics chip */
+  readonly soft: boolean;
   world: BuiltWorld | null = null;
   private composer: EffectComposer | null = null;
   private readonly robot = new THREE.Group();
@@ -182,7 +184,8 @@ export class GameRenderer {
   /** V9: `look` is the light the world is drawn in: 'day' on the new Drive screen, 'night' for the older games (unchanged) */
   constructor(readonly canvas: HTMLCanvasElement, tier: Tier, readonly look: 'night' | 'day' = 'night') {
     this.tier = tier;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high' || look === 'day', powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    this.soft = look === 'day' && withoutChip();   // (then: plain edges, a coarser picture and a simple floor)
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: (tier === 'high' || look === 'day') && !this.soft, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     // G1.11: brighter, so floor, walls and racks separate (Gautham's look notes)
     this.renderer.toneMappingExposure = 1.5;
@@ -419,7 +422,7 @@ export class GameRenderer {
       setLight(look, this.hall, this.mirror);
       for (const w of was) w?.dispose();
     }
-    this.world = buildWorld(look, this.tier, light, !!this.day);
+    this.world = buildWorld(look, this.tier, light, !!this.day, this.soft);
     if (this.day) this.world.group.add(lampGlow(look));
     this.scene.add(this.world.group);
     if (this.day) this.day.ground = ground(look);
@@ -551,7 +554,7 @@ export class GameRenderer {
    */
   private light() {
     if (!this.day) return;
-    const day = this.view === 'game', r = this.renderer, pixels = Math.min(window.devicePixelRatio || 1, (day ? DAY_PIXELS : TIER_PIXELS)[this.tier]);
+    const day = this.view === 'game', r = this.renderer, pixels = Math.min(window.devicePixelRatio || 1, (day ? DAY_PIXELS : TIER_PIXELS)[this.tier]) * (day && this.soft ? 0.8 : 1);
     if (r.getPixelRatio() !== pixels) r.setPixelRatio(pixels);
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = day ? 1.25 : 1.5;
@@ -923,7 +926,9 @@ export class GameRenderer {
     const jobs = [this.world?.group, this.robot, this.day!.group, ...this.dayActors.values(), ...this.objects.values(), this.later].flatMap((o) => (o ? parts(o) : [])).map((o) => r.compileAsync(o, cam, this.scene));
     this.view = view; this.light();
     await Promise.all(jobs);
-    // one picture with all there is, seen or not: shapes and pictures go to the graphics chip now, and not in the moment COCO first turns towards them
+  }
+  /** V10: one picture with all there is, seen or not: shapes and pictures go to the graphics chip now, and not in the moment COCO first turns towards them. */
+  drawAll() {
     const outside: THREE.Object3D[] = [];
     this.scene.traverse((o) => { if (o.frustumCulled) { outside.push(o); o.frustumCulled = false; } });
     this.frame(0);
