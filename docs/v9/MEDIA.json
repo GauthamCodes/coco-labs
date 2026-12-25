@@ -644,15 +644,15 @@
   },
   {
    "path": "lab_web/public/guide/codespace/drive.webp",
-   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-24 (docs/v9/data/live/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-25 (docs/v9/data/live/smaller/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/live_shots.mjs",
    "sources": [
     "lab_web/tools/v9/guide_pictures.py",
-    "docs/v9/data/live/live_connected.json"
+    "docs/v9/data/live/smaller/live_connected.json"
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "6d139fc9cb23316ba50f960b5f0299993026e64e1cd7ba24f7f9fcf57d6477a9"
+   "sha256": "878adb1a495b322ced020229d4ae8aaa4b212ab3895ab65c4acba27f8455f2d1"
   },
   {
    "path": "lab_web/public/guide/codespace/create.webp",

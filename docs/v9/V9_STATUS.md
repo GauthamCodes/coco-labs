@@ -88,24 +88,35 @@ window with its tours · "Was this clear?" · the touch stick and tank sliders i
 guided tours and missions as pages of their own · the card for the scheduled public demo · the light/dark setting · 35 old
 measuring tools (at tag v7.1.0).
 
-## What the last reviewer said
+## What a fresh reader did with the smaller site
 
-Somebody who knew nothing about the project saw 58 pictures of the whole site, with nothing but the pages' names. Their verdict: Home's first
-screen, Drive's world and Build look like one designed product; Home's lower half was too technical, Drive did not say well enough what to do
-next, Learn's text had not been read aloud, and Research looked like several generations stacked. They made 31 points.
+One agent that knew nothing about the project used the finished site on a phone's screen, with nothing but its fingers and pictures of the
+screen (2026-12-25). It said what the site is, who made it and what one can do, drove, stopped and went on, fetched the red rod in 101
+seconds, finished chapter 1, changed a number of the robot, and found out how to run real ROS 2, what it costs and how long it takes. It
+reported 26 faults.
 
-- **Wrong, and fixed:** ten recorded drives counted as a success although a person had walked through COCO; they have a mark of their own now
-  and do not count · in a round the orange line and the map led home before they led to the rod · in the recordings the laser lay off the
-  walls and the person stood in the wrong place (below) · chapter 1 named the wrong wheels, and a caption something that is not in its
-  picture · the citation said version 3.0.0 · Home claimed more about the browser model than the data shows.
-- **Words, fixed:** about 280 sentences reworded and read aloud again. One thing has one name on every page. No sayings, no word-for-word English.
-  Groups of buttons show their question. Settings give their technical names.
-- **Looks, fixed:** STOP is one sign everywhere · a ramp and "checked" have one colour on every plan · "What you see" begins with what one needs,
-  and every mark has a sign of its own · a map fills a phone held upright, 1.4 times as large · tools with one large picture begin higher ·
-  code has more room, and a wrapped line hangs · charts have a scale · "Which rod?" and the 404 page have pictures of their own · Compare's
-  first drive is one on which the two methods differ · what can be pressed is underlined.
-- **Kept, and why:** *forms and lists look plain:* a picture on each would be decoration. *Comments in the file one starts from are long:* the
-  file is part of recorded hash chains. *Chapters share one build:* a book does.
+- **A real fault behind one line of it:** COCO stood still for 45 seconds without a word. Looking for that showed that a goal 10 to 20 cm from
+  a shelf leaves COCO hanging on the shelf's corner for good: 28 of 60 drives, none of 180 with 20 cm of room
+  ([`data/goals_beside_things.json`](data/goals_beside_things.json)). Such a goal goes to the nearest place where COCO fits now, and while COCO waits
+  for somebody, or is stuck, the page says so for as long as it lasts.
+- **The camera:** a shelf over COCO at the start of "Dodge the forklifts", and a post over half the picture. Fixed, with COCO's own way as a test.
+- **Build:** a changed robot was gone after a visit to another page, and a button moved the page away from the others. Both fixed; the page says
+  that Drive keeps COCO as it is.
+- **Contradictions, fixed:** chapter 1 explained the other direction than the one on the screen · a steering method decides ten times a second, not
+  twenty · "hold the red button", which is white by then · a finished challenge "(doing it now)" · 0.1 m in the list and 10 cm in the result · "neither"
+  is quicker, although one was, by luck · "Open COCO's file" opened its parts · a rod against the clock that did not say so.
+- **Covered or cut off, fixed:** the label of two kinds · the words under the search field · COCO under the ROS 2 data · GitHub's form, the Docker
+  command and the citation on a phone.
+- **Left as it is:** the large map lies on its side on an upright phone, so that it fills the screen, and the small one does not · links to GitHub
+  carry no sign · Home does not mention the book by name.
+
+## What the reviewer of the approved V9 said
+
+Somebody who knew nothing about the project saw 58 pictures of the whole site and made 31 points. Home's first screen, Drive's world and Build
+looked like one designed product to them; the rest did not yet. Wrong things were fixed (ten recorded drives counted as a success although a person
+had walked through COCO; the laser lay off the walls in the recordings; the orange line led home before it led to the rod), about 280 sentences were
+reworded, and tools, maps and charts were tidied. Kept: forms and lists look plain, because a picture on each would be decoration; the comments in
+the file one starts from are long, because the file is part of recorded hash chains; the chapters share one build, as a book's do.
 
 ## Measured
 

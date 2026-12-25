@@ -79,7 +79,7 @@ export function RunRealRos2Page() {
         <p>When the computer is ready, GitHub shows it in an editor called VS Code. It does not know COCO Lab yet, so it asks twice.</p>
         <p>Both questions are about GitHub’s computer. Nothing runs on yours.</p>
       </Step>
-      <Step title="Drive" picture={<img className="r2-screen" src={`${SHOTS}drive.webp`} width="1232" height="770" loading="lazy" alt="Drive, just connected. It says: Real ROS 2 is connected. Hold the red button, then drive." />}>
+      <Step title="Drive" picture={<img className="r2-screen" src={`${SHOTS}drive.webp`} width="1232" height="770" loading="lazy" alt="Drive, just connected. It says: Real ROS 2 is connected. Hold the button for a moment, then drive." />}>
         <p>Go back to the tab where you drive the model. It changes over by itself: the label turns from <b>Browser model</b> to <b>Live ROS&nbsp;2</b>.</p>
         <p>If it says <b>Hold</b> where STOP was, hold that for a moment. Then drive as before.</p>
         <p>Or press <b>Set goal</b>, choose a place and press <b>Go</b>. Nav2, the ROS&nbsp;2 software that plans the path and follows it, takes COCO there.</p>
