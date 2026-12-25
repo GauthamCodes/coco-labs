@@ -7,8 +7,12 @@
  *
  *   const line = await startLine({ mbit: 10, delay: 60 }); ... line.close()
  */
+import { createHash, X509Certificate } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { connect } from 'node:net';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 export function startLine({ mbit = 10, delay = 60, port = 0 } = {}) {
   const perMs = (mbit * 1e6) / 8 / 1000;
@@ -50,5 +54,14 @@ export function startLine({ mbit = 10, delay = 60, port = 0 } = {}) {
     there.on('error', () => socket.destroy()); socket.on('error', () => there.destroy());
   });
   return new Promise((ok) => server.listen(port, '127.0.0.1', () => ok({ port: server.address().port, get bytes() { return bytes; }, close: () => { server.closeAllConnections?.(); server.close(); } })));
+}
+/**
+ * For a local site with a certificate of its own (tools/v10/serve.mjs): the browser takes that one certificate as good. Only then does it keep what it
+ * has loaded, as it does for the public site: with a certificate it merely puts up with, it stores nothing, and a second visit would be measured as a first one.
+ */
+export function trust(folder = join(homedir(), 'coco_labs_ws', 'look_target', 'certificate')) {
+  if (!existsSync(folder)) return [];
+  const keys = readdirSync(folder).filter((f) => f.endsWith('.crt')).map((f) => createHash('sha256').update(new X509Certificate(readFileSync(join(folder, f))).publicKey.export({ type: 'spki', format: 'der' })).digest('base64'));
+  return keys.length ? [`--ignore-certificate-errors-spki-list=${keys.join(',')}`] : [];
 }
 export const lineArgs = (port) => [`--proxy-server=http://127.0.0.1:${port}`, '--proxy-bypass-list=<-loopback>'];

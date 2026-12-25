@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: Research as pages you read (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 
 /* the list's first screen: what is asked, and what it looks like */

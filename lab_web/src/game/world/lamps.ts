@@ -8,7 +8,7 @@
 import type { Fixture, WorldLook } from './describe';
 
 /** `texel`, `voxel`: how fine the floor's and the air's light is kept (m); `low`, `top`: the air's lowest and highest layer (m); `beam`: how far from straight down a lamp shines fully, and at most (degrees); `most`: the brightest light the air's bytes hold (right under a lamp there is more). */
-export const HALL = { texel: 0.05, voxel: 0.5, low: 0.15, top: 6.15, beam: [2, 39] as [number, number], power: 105, most: 4 };
+export const HALL = { texel: 0.05, voxel: 0.5, low: 0.15, top: 6.15, beam: [2, 33] as [number, number], power: 150, most: 4 };
 
 export interface Lamp { x: number; y: number; z: number; len: number; along: 'x' | 'y'; power: number }
 export function lampsOf(look: WorldLook): Lamp[] {

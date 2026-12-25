@@ -1,5 +1,6 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0
  * V9: Research's tools. One form, one table, one fold and one chart for all of them (values: src/design/design.css). */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer parts {
 
 /* the methods, in this order, on the page's grey: checked with the dataviz validator; each also has its own shape */

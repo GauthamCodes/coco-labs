@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the pages about the book: its words, the reader's progress, and what teachers need (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 .learn-about { padding: 24px var(--edge) 0; }
 .learn-about p { max-width: 640px; margin: 0; text-wrap: pretty; }

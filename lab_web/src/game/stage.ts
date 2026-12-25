@@ -26,6 +26,8 @@ export interface DriveOf {
   aisle: boolean;
 }
 const nameOf = (o: DriveOf) => JSON.stringify([o.world, o.game, o.seed, o.tier, o.mode, o.planner, o.colour, o.race, o.aisle, !!o.custom]);
+/** A device that needs longer than this for a picture (ms) has no graphics chip to speak of: its strength belongs to the model. */
+export const SLOW = 60;
 /** What the Depot is when nobody has asked for anything else. */
 export const depotDrive = (tier: Tier, planner: PlayPlanner = 'astar'): DriveOf => ({ world: 'depot', game: 'free', seed: 1, tier, mode: 'phone', planner, colour: 'red', race: false, aisle: true });
 
@@ -62,6 +64,8 @@ export class Stage {
   first: First | null = null;
   /** the world is drawn; what went wrong, if something did; how much of the model is there (0 to 1) */
   sceneReady = false;
+  /** how long this device needs for one picture (ms) */
+  cost = 0;
   failed: string | null = null;
   share = 0;
   private gone = false;
@@ -97,6 +101,8 @@ export class Stage {
     }
     if (of.world === 'proving' && !of.custom) r.prepareGhost();   // for the race, which can begin at any time
     await r.precompile();
+    this.cost = await r.costs();
+    r.cam.cuts = this.cost > SLOW;
   }
 
   /** Start the model, if it has not started: as soon as the world's own files are there, whatever becomes of them. */

@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-/** V9: Pause. Everything that is not needed every second lives here, as plain text you can read down. */
+/** Pause: the six things that are not needed every second (V10), and under them two that are needed once. */
 import { useState, type ButtonHTMLAttributes } from 'react';
 import type { CamMode } from '../game/render/camera';
 import { PLANNER_LABEL, PLANNER_WHAT, PLAY_PLANNERS, type PlayPlanner } from '../game/planners';
@@ -24,27 +24,27 @@ export interface PauseProps {
   watching: boolean; keys: boolean; cam: CamMode; senses: boolean; waiting: boolean;
   /** a round with things to carry */
   round: boolean;
-  onPage(p: Page): void; onClose(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void; onData(): void;
+  onPage(p: Page): void; onClose(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void;
+  /** whether what the laser measures is drawn */
+  sensors: boolean; onSensors(on: boolean): void;
 }
 
 export function PauseSheet(p: PauseProps) {
   const k = (key: string) => (p.keys ? key : undefined);
   return <Sheet title="Paused" main testId="g1-pause-menu" onClose={p.onClose}>
     {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
-    <div className="dr-menu"><ul className="dr-list">
-      <Row name="Challenges" says="Fetch, deliver, park, race" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
+    <ul className="dr-list">
+      {(p.live || p.waiting) && <Row name={p.live ? 'The connection to ROS 2' : 'Real ROS 2 is starting'} says={p.live ? 'Disconnect, or add a robot' : 'See how far it is'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting ? 'waiting' : 'connect')} />}
+      <Row name="Challenges" says="Fetch a rod, dodge the forklifts, race COCO" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
       {!p.live && <Row name="Start again" says={p.round ? 'This round, from its beginning' : 'Back to where COCO started'} k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
-      <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}</div></li>
-      <Row name={p.senses ? 'Back to the normal view' : 'The view of a robot engineer'} says={p.senses ? undefined : 'As in RViz, the viewer made for ROS 2'} k={k('X')} data-testid={p.senses ? 'g2-view-game' : 'g2-view-sim'} onClick={p.onSenses} />
-    </ul><h3>ROS 2</h3><ul className="dr-list">
-      <Row name={p.live ? 'The connection to ROS 2' : p.waiting ? 'Real ROS 2 is starting' : 'Drive real ROS 2'} says={p.live ? 'Disconnect, or add a robot' : p.waiting ? 'See how far it is' : 'COCO’s real software, in the Gazebo simulator'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting && !p.live ? 'waiting' : 'connect')} />
-      <Row name="ROS 2 data" says="What COCO’s programs tell each other, to read and to save" k={k('P')} data-testid="g2-panels-button" onClick={p.onData} />
-    </ul></div>
+      <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}
+        <button type="button" aria-pressed={p.senses} data-testid="g2-view-sim" title="As in RViz, the viewer made for ROS 2" onClick={() => { if (!p.senses) p.onSenses(); }}>Engineer</button></div></li>
+      <li><div className="dr-camera" role="group" aria-label="Sensors"><b>Sensors</b>{([[true, 'Shown'], [false, 'Hidden']] as const).map(([on, name]) => <button key={name} type="button" aria-pressed={p.sensors === on} data-testid={`dr-sensors-${on ? 'on' : 'off'}`} onClick={() => p.onSensors(on)}>{name}</button>)}</div></li>
+      <li><a href={BASE} data-testid="dr-home"><b>Home</b></a></li>
+    </ul>
     <p className="dr-foot">
       <button type="button" data-testid="dr-settings" onClick={() => p.onPage('settings')}>Settings</button>
       <button type="button" data-testid="dr-help" onClick={() => p.onPage('help')}>How to drive</button>
-      <a href={`${BASE}?view=play`} data-testid="dr-leave">Other worlds</a>
-      <a href={BASE}>Home</a>
     </p>
   </Sheet>;
 }
@@ -70,13 +70,13 @@ export function SettingsSheet({ tier, onTier, planner, onPlanner, onSound, onBac
 
 export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): void; onClose(): void }) {
   const line = 'The path COCO has found. It plans on a grid of squares, so the line has corners even where the floor is empty.';
-  const senses = 'Dots are what COCO’s laser hits, the outlines on the floor are its map. A forklift has dots but no outline: it is not on the map.';
+  const senses = 'The coloured lines are its laser, the dots what it hits: red is near, violet 6 m away or more. Pause has a switch for it.';
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
     ['Stop', 'Space. Press R, or hold the same button for a moment, to drive again.'],
     ['Go somewhere', 'Click the floor, or press M for the map. Then press G, and COCO plans a path and drives there.'],
     ['The orange line', line],
-    ['Sensors', `${senses} V turns it on and off.`],
+    ['What COCO sees', `${senses} V turns it on and off, too.`],
     ['Pick something up', 'Drive up to a can. When COCO can reach it, G grabs it.'],
     ['Look around', 'Drag to turn the camera, scroll to come closer.'],
   ] : [
@@ -84,7 +84,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['Stop', 'Press STOP. Hold it for a moment to drive again.'],
     ['Go somewhere', 'Press Set goal, tap a place on the map, then press Go. COCO plans a path and drives there.'],
     ['The orange line', line],
-    ['Sensors', senses],
+    ['What COCO sees', senses],
     ['Pick something up', 'Drive up to a can. When COCO can reach it, the button says Grab.'],
     ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer.'],
   ];

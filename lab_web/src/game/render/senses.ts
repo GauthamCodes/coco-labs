@@ -8,14 +8,14 @@
 import * as THREE from 'three';
 import { GLSL_TURBO } from '../../design/turbo';
 import { Flat, flatMaterial, ORDER, type Ground, type XY } from '../world/flat';
-import { GLOW } from '../world/light';
+import { GLOW, SCAN, SCAN_FAR } from '../world/light';
 
 /** What COCO knows: its map. */
 export const KNOWN = 0x2f7dff;
 /** How wide an outline of the map is (m). */
 const LINE = 0.04;
 /** How wide a beam is (pixels); how large a hit is (m), the least and the most it may be on the screen (CSS pixels), and how far its glow goes (times its size). */
-const WIDE = 1, DOT = 0.032, LEAST = 2.2, MOST = 7, HALO = 3.4;
+const WIDE = 0.92, DOT = 0.032, LEAST = 2.2, MOST = 7, HALO = 3.4;
 const HITS = 1024;
 
 export interface ScanShape { min: number; max: number; samples: number }
@@ -72,9 +72,9 @@ void main() { vAt = aAt; vRange = aRange; gl_Position = projectionMatrix * model
       fragmentShader: `uniform float uStrength; varying vec2 vAt; varying float vRange;${GLSL_TURBO}
 void main() {
   float u = vAt.x / max(vAt.y, 1e-4), px = fwidth(u);              // where across its slice, -1 to 1, and how much of that a pixel is
-  float line = clamp(${(WIDE / 2 + 0.5).toFixed(2)} - abs(u) / px, 0.0, 1.0), tone = min(${(WIDE / 2).toFixed(2)} * px, 0.6);
-  float a = mix(line, tone, smoothstep(0.62, 1.15, px)) * mix(0.2, 1.0, smoothstep(0.0, 0.9, vAt.y));
-  gl_FragColor = vec4(turbo(near(vRange)) * a * uStrength * 0.66, 1.0);
+  float line = clamp(${(WIDE / 2 + 0.5).toFixed(2)} - abs(u) / px, 0.0, 1.0), tone = min(${(WIDE / 2).toFixed(2)} * px, 0.4);
+  float a = mix(line, tone, smoothstep(0.75, 1.25, px)) * mix(0.24, 1.0, smoothstep(0.0, 0.9, vAt.y));
+  gl_FragColor = vec4(turbo(near(vRange)) * a * uStrength * 0.7, 1.0);
 }` }));
     // COCO is a few centimetres from where it thinks it is, so a hit can lie inside the very thing its beam met. For what hides it, it counts
     // as an eighth nearer; on the screen it stays where it is
@@ -118,12 +118,16 @@ void main() {
       for (let c = 0; c < 3; c++) { const b = a + (c - 1.5) * (c ? step : 0), l = r / Math.cos(step / 2); end.setXYZ(3 * k + c, x + l * Math.cos(b), y + l * Math.sin(b), z); far.setX(3 * k + c, r); }
       k++;
     }
+    const bytes = SCAN.uScan.value.image.data as Uint8Array;
+    for (let i = 0; i < n; i++) { const r = ranges[i], met = Number.isFinite(r) && r < most; bytes[4 * i] = met ? Math.min(255, (255 * r) / SCAN_FAR) : 0; bytes[4 * i + 1] = met ? 255 : 0; }
+    SCAN.uScan.value.needsUpdate = true;
+    SCAN.uScanTurn.value.set(heading + shape.min, 1 / step, n, 0);
     for (const q of [hit, off, end, far]) q.needsUpdate = true;
     bg.setDrawRange(0, 3 * k); dg.setDrawRange(0, k);
   }
 
   /** Every frame: the beams leave the scanner where COCO is drawn. `sharp`: pixels of the screen per CSS pixel. */
-  follow(scanner: THREE.Vector3, sharp: number) { this.from.value.copy(scanner); this.sharp.value = sharp; }
+  follow(scanner: THREE.Vector3, sharp: number) { this.from.value.copy(scanner); this.sharp.value = sharp; SCAN.uScanFrom.value.copy(scanner); SCAN.uScanTurn.value.w = this.group.visible ? this.strength.value : 0; }
 
   dispose() {
     for (const o of [this.map, this.beams, this.dots]) o.geometry.dispose();

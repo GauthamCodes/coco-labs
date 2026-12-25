@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: looking inside COCO, and every recording (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 .in > .tl-note { margin-bottom: 0; }
 

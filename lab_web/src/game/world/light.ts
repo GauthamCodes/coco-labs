@@ -10,11 +10,12 @@
  */
 import * as THREE from 'three';
 import type { WorldLook } from './describe';
+import { GLSL_TURBO } from '../../design/turbo';
 import { file, json, lightFiles } from '../files';
 import { lampsOf } from './lamps';
 
 /** The lamps' white, a little cold, and what is left where none of them reaches: enough to see the floor and every edge. */
-export const LAMP = new THREE.Color(0xf2f5ff), DARK = new THREE.Color(0.05, 0.062, 0.085);
+export const LAMP = new THREE.Color(0xf2f5ff), DARK = new THREE.Color(0.05, 0.057, 0.07);
 /** How bright a thing is under a light of 1: a white one sends back 1/pi of it. */
 const GAIN = 1 / Math.PI;
 
@@ -149,6 +150,27 @@ vec3 airLight(vec3 at, vec3 n) {
 }
 vec3 floorLight(vec2 at) { float t = texture2D(uFloor, (at - uFloorAt.xy) * uFloorAt.zw).r; return uLamp * (t * t * uFloorMost) + uDark; }`;
 
+/** The last scan, for the floor to show what is drawn over it (render/senses.ts): each beam's length and whether it met something; where the scanner is; the first beam's direction, beams per radian, how many, and how strongly they are drawn. */
+export const SCAN = { uScan: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(4 * 1024), 1024, 1); t.needsUpdate = true; return t; })() }, uScanFrom: { value: new THREE.Vector3() }, uScanTurn: { value: new THREE.Vector4(0, 1, 0, 0) } };
+/** The longest a beam's byte holds (m). */
+export const SCAN_FAR = 12;
+/** The beams of the laser as the floor shows them: from below and soft; `shown` takes what `mirrored` takes. */
+export const GLSL_SHOWN = `
+uniform sampler2D uScan; uniform vec3 uScanFrom; uniform vec4 uScanTurn;${GLSL_TURBO}
+vec3 shown(vec3 p, vec3 r, float jitter) {
+  if (uScanTurn.w <= 0.0) return vec3(0.0);
+  float up = uScanFrom.z / max(r.z, 0.04); vec2 d = p.xy + r.xy * up - uScanFrom.xy; float l = length(d), at = mod(atan(d.y, d.x) - uScanTurn.x, 6.2831853) * uScanTurn.y;
+  vec3 c = vec3(0.0);
+  // the mean of the beams about this one: nine of them, over a width that grows with the way the light has come
+  float wide = 2.0 + 3.0 * min(up, 2.0);
+  for (int k = -4; k <= 4; k++) {
+    float i = at + (float(k) + jitter - 0.5) * wide; if (i < 0.0 || i >= uScanTurn.z) continue;
+    vec2 s = texelFetch(uScan, ivec2(int(i), 0), 0).rg; float far = s.r * ${SCAN_FAR.toFixed(1)}, soft = 0.2 + 0.12 * up;
+    c += turbo(near(far)) * (s.g * (1.0 - smoothstep(far - soft, far + soft, l)));
+  }
+  return c * (uScanTurn.w * 0.11 * smoothstep(0.0, 1.2, l));
+}`;
+
 /** What a polished floor shows at \`p\` along \`r\`, the line of sight thrown back: racks and loads, softer the further, and between them the lamps, drawn out towards the eye as on any floor that is not quite a mirror. */
 export const GLSL_MIRROR = (steps: number, grow: number) => `
 uniform sampler3D uHall; uniform vec3 uHallMin, uHallScale; uniform vec4 uNear[8];
@@ -170,7 +192,7 @@ vec3 mirrored(vec3 p, vec3 r, float jitter) {
     float wide = 0.034 + (0.12 + 0.7 * abs(d.y) / l) / l;
     lamp += uNear[k].w * exp(-high * high * 60.0 - aside * aside / (wide * wide)) * min(1.0, 9.0 / l);
   }
-  return c * ${BRIGHT.toFixed(2)} + uLamp * (open * lamp * 1.5);
+  return c * ${BRIGHT.toFixed(2)} + uLamp * (open * lamp * 1.1);
 }`;
 
 /** Where a corner is in the world, for any mesh: instanced, on bones, or neither. */

@@ -1,5 +1,6 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0
  * V9: a robot and its file. Its parts and the robot stand on one dark floor; the file is on paper beside them. */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 /* The built site loads pages.css and tools.css after this file. A rule here that has to win over one of theirs therefore weighs more
  * (.ur in front); tools/v9/same_when_built.mjs finds one that does not. */

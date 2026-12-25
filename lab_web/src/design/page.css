@@ -1,6 +1,7 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0
  * V9: a page that is read (`rs`: its reading surface). One left edge, one kind of group, list, fold and list of facts for
  * all of them. It comes with every page, so that an error page has it too (values: design.css). */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer parts {
 .rs { padding: 40px var(--edge) 0; }
 .rs-top :is(h1, p) { max-width: 760px; }

@@ -1188,8 +1188,8 @@ export function PlayGame(p: PlayProps) {
     </div>
     {mapOpen && world && occ.current && <FullPlan world={world} occupancy={occ.current} marks={marks} touch={!keys} asks={lost ? 'the place where COCO is now' : mapOpen === 'package' ? 'the goal to put in the package' : 'where COCO should go'} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
     {sheet && <div className="dr-scrim" onPointerDown={keys ? closePage : undefined} />}
-    {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} round={round} cam={cam} senses={view === 'sim'} waiting={!!csWait}
-      onPage={(to) => (to === 'connect' ? goLive() : setPage(to))} onClose={closePage} onAgain={rows.again} onSenses={rows.senses} onData={rows.data}
+    {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} round={round} cam={cam} senses={view === 'sim'} waiting={!!csWait} sensors={sensors} onSensors={setSensors}
+      onPage={(to) => (to === 'connect' ? goLive() : setPage(to))} onClose={closePage} onAgain={rows.again} onSenses={rows.senses}
       onCamera={(m) => { if (view === 'sim') setView('game'); r.current?.cam.setMode(m); setCam(m); }} />}
     {sheet && page === 'challenges' && <ChallengeSheet world={p.world} custom={!!p.custom} live={liveOn} planner={p.planner ?? 'astar'} current={actView && !actView.done ? actView.id : null} onBack={() => setPage('pause')} onClose={closePage}
       onStart={(id, level) => { if (round) { open(`game=free&world=depot&activity=${id}`); return; } closePage(); setAskedAct((x) => ({ id, level, k: x ? x.k + 1 : 0 })); }} />}

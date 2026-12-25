@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: ROS 2 that runs now, COCO's or the visitor's own (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 /* what to do before anything is connected */
 .lv-steps { margin: 44px 0 0; padding: 0; list-style: none; counter-reset: step; }

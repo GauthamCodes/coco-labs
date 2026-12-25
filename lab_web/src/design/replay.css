@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: what plays: two of them side by side, and the button and the line under them (a live surface) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer parts {
 .race { color: var(--live-ink); }
 .race-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }

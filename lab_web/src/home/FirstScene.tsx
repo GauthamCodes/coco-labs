@@ -31,8 +31,7 @@ export function FirstScene() {
     const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) run(); else rest(); }, { threshold: 0.05 });
     /** the world stands still while nobody sees it */
     const rest = () => { cancelAnimationFrame(raf); raf = 0; stage?.session?.pause(); };
-    /** a device that needs this long for one picture (ms) has no graphics chip: it keeps the still one, and its strength for the model */
-    let last = 0, cost = 0;
+    let last = 0;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = last ? now - last : 0;
@@ -45,7 +44,7 @@ export function FirstScene() {
       if (!stage?.sceneReady || !stage.waiting || !stage.session?.world || !seen || document.hidden || raf) return;
       stage.session.start();
       last = 0;
-      if (cost > 50 || reducedMotion()) { const s = stage.session; window.setTimeout(() => { if (stage!.waiting) { s.pause(); stage!.renderer.frame(0); } }, 400); } else raf = requestAnimationFrame(frame);
+      if (stage.renderer.cam.cuts || reducedMotion()) { const s = stage.session; window.setTimeout(() => { if (stage!.waiting) { s.pause(); stage!.renderer.frame(0); } }, 400); } else raf = requestAnimationFrame(frame);
     };
     const onHide = () => (document.hidden ? rest() : run()), onSize = () => { if (stage?.sceneReady && stage.waiting) { stage.renderer.resize(); stage.renderer.frame(0); } };
     const quiet = whenQuiet(() => void (async () => {
@@ -60,7 +59,6 @@ export function FirstScene() {
       if (gone || s.failed || !s.waiting) return;
       s.renderer.frame(0);
       setLive(true);
-      cost = await s.renderer.costs();
       eye.observe(box.current!);
       document.addEventListener('visibilitychange', onHide); window.addEventListener('resize', onSize);
       void import('../game/GameApp');

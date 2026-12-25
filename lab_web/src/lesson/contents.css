@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the contents of Learn (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 .contents { padding: 24px var(--edge) 0; }
 .contents p { margin: 0; text-wrap: pretty; }

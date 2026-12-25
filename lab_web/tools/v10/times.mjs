@@ -6,7 +6,7 @@
  *
  *   node tools/v10/times.mjs SITE OUT.json [--times 5] [--only home,press,link,again] [--read 10] [--ignore-power]
  *
- *   home   the first scene is there: first text, and the largest picture or text (LCP)
+ *   home   the first scene is there: first text, and its picture whole and decoded (and the browser's own largest picture or text, LCP)
  *   press  on Home, after --read seconds: from the press on "Drive COCO" until COCO moves under the W key
  *   link   a link straight into a drive, first visit: until the world is on the screen, and until COCO moves
  *   again  a second visit in the same browser: pressed as soon as the button is there, until COCO moves
@@ -16,20 +16,26 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { cpus } from 'node:os';
+import { cpus, homedir } from 'node:os';
 import { chromium } from 'playwright';
-import { lineArgs, startLine } from './line.mjs';
+import { lineArgs, startLine, trust } from './line.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d), [SITE, OUT] = args, TIMES = Number(opt('--times', 5)), READ = Number(opt('--read', 10)), ONLY = opt('--only', 'home,press,link,again').split(',');
 const power = readFileSync('/sys/class/power_supply/ACAD/online', 'utf8').trim() === '1';
 if (!power && !args.includes('--ignore-power')) { console.error('on mains power only (--ignore-power: a try, not a measurement)'); process.exit(2); }
-const SOFT = ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'], PHONE = { viewport: { width: 412, height: 915 }, ignoreHTTPSErrors: true };
+const SOFT = ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'], PHONE = { viewport: { width: 412, height: 915 } };
 const middle = (l) => { const s = l.filter((x) => x !== null).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
 /** In the page from its start: its first text and its largest picture; when the world is on the screen; when COCO has moved. */
 const watch = () => {
   const w = window.v10seen = { lcp: null, what: null, world: null, moved: null, from: null };
   new PerformanceObserver((l) => { for (const e of l.getEntries()) { w.lcp = e.startTime; w.what = `${e.element?.tagName ?? ''} ${e.url?.split('/').at(-1) ?? ''}`.trim(); } }).observe({ type: 'largest-contentful-paint', buffered: true });
+  const scene = () => {   // Home's first picture, whole and decoded (a browser's own measure leaves out one that fills the screen)
+    const i = document.querySelector('main img');
+    if (!i || !i.complete || !i.naturalWidth) { requestAnimationFrame(scene); return; }
+    i.decode().then(() => requestAnimationFrame(() => { w.scene = performance.now(); }));
+  };
+  scene();
   const look = () => {
     const g = window.__cocoGame, c = document.querySelector('canvas[data-testid=arena-canvas]'), pose = g?.tick?.pose;
     // the world counts once it is drawn and nothing lies over it: until V10 a loading page did (its Drive button or its bar)
@@ -52,13 +58,13 @@ async function drive(page, most = 60000) {
   return null;
 }
 async function visit(kind) {
-  const line = await startLine({ mbit: 10, delay: 60 }), browser = await chromium.launch({ args: [...SOFT, ...lineArgs(line.port)] });
+  const line = await startLine({ mbit: 10, delay: 60 }), browser = await chromium.launch({ args: [...SOFT, ...lineArgs(line.port), ...trust()] });
   try {
     const context = await browser.newContext(PHONE), open = async (q) => { const p = await context.newPage(); await p.addInitScript(watch); await p.goto(SITE + q, { waitUntil: 'commit' }); return p; };
     const press = async (p) => { const b = p.getByTestId('home-drive'); await b.waitFor(); const at = await p.evaluate(() => performance.now()); await b.click({ noWaitAfter: true }); return at; };
     if (kind === 'home') {
       const p = await open(''); await p.waitForTimeout(6000);
-      return await p.evaluate(() => ({ text: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null, picture: window.v10seen.lcp, what: window.v10seen.what }));
+      return await p.evaluate(() => ({ text: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null, scene: window.v10seen.scene ?? null, largest: window.v10seen.lcp, what: window.v10seen.what }));
     }
     if (kind === 'press') {
       const p = await open(''); await p.getByTestId('home-drive').waitFor(); await p.waitForTimeout(Math.max(0, READ * 1000 - await p.evaluate(() => performance.now())));

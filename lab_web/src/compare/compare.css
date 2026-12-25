@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: two to four plans side by side (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 .cmp-panes { display: grid; gap: 28px 32px; }
 .cmp-panes > section { min-width: 0; }

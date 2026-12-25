@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the pages about the site, and the ones for when a page cannot be shown (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 .pg .rs-group > div > p:not(.rs-buttons) { max-width: 640px; margin: 0; font-size: var(--t18); }
 .pg .rs-group > div > p + p:not(.rs-buttons) { margin-top: 14px; }

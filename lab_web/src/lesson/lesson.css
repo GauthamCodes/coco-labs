@@ -1,5 +1,6 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: a lesson as a textbook page (values: src/design/design.css) */
 /* the plain text of a chapter; the pieces that lie in it, such as a player, keep their own */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer base { .lesson :where(p:not(.race p)) { max-width: 560px; margin: 0 0 16px; font-size: var(--t18); text-wrap: pretty; } }
 @layer pages {
 .lesson { padding: 24px var(--edge) 0; }

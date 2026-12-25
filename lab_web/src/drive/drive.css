@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: choosing a world, and driving (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 
 /* -- choosing a world: two pictures, each with its button, and three quiet links ------------------------------------ */
@@ -25,6 +26,9 @@
 /* -- driving ---------------------------------------------------------------------------------------------------------
  * The world is the screen. STOP's place and size never change, and nothing is ever drawn over it. */
 .dr, .dr-stop-layer { --stop: 106px; --goal: 88px; --side: 36px; --low: 40px; --between: 18px; --gap: 28px; --foot: calc(var(--low) + var(--goal) + var(--between) + var(--stop)); color: var(--text); }
+/* V10: the shared values in the dark; every page of the site gets them in the next step */
+.dr, .dr-stop-layer { --page: var(--board); --ink: var(--text); --quiet: var(--soft); --rule: var(--line); --faint: #53697D; --inset: var(--bg); --panel: var(--bg); --live: var(--bg); --live-ink: var(--text); --live-quiet: var(--soft); --live-rule: var(--line); --live-edge: #53697D; --orange: var(--go); --orange-lift: var(--go-lift); --orange-press: var(--go-press); --wrong: #3A1614; --wrong-ink: #FFB9B3; --blue: #7FB0FF; color-scheme: dark; }
+.dr .cl-btn:not(.cl-btn--line) { color: var(--on-go); }
 .dr { --stick: 1.15; --map: 250px; --speed: 60px; --plate: rgb(5 8 12 / .75);
   position: fixed; inset: 0; overflow: hidden; background: var(--bg); font: 400 var(--t18)/1.35 var(--sans);
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -134,7 +138,7 @@
 .dr-says p { text-wrap: balance; }
 .dr-says p { padding: 11px 16px; background: var(--plate); text-align: center; }
 
-/* -- the pages behind Pause: pale, because the model stands still ----------------------------------------------------- */
+/* -- the pages behind Pause ------------------------------------------------------------------------------------------- */
 .dr-scrim { position: absolute; z-index: 24; inset: 0; }
 .dr-sheet { position: absolute; z-index: 25; inset: 0 auto 0 0; box-sizing: border-box; width: min(520px, calc(100% - var(--stop) - 2 * var(--side) - env(safe-area-inset-right))); padding: 0 32px max(24px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)); overflow: hidden auto; overscroll-behavior: contain; background: var(--page); color: var(--ink); font-weight: 400; touch-action: pan-y; -webkit-user-select: text; user-select: text; }
 .dr-sheet:focus-visible { outline: none; }
@@ -153,14 +157,12 @@
 .dr-sheet .dr-start .cl-link { font-size: var(--t16); }
 
 .dr-list { margin: 0; padding: 0; list-style: none; }
-.dr-menu h3 { margin: 26px 0 2px; }
 .dr-list li { border-bottom: 1px solid var(--rule); }
 .dr-list :is(button:not(.dr-camera button), a) { box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 1px 16px; width: 100%; min-height: 58px; padding: 8px 0; border: 0; background: none; font: 400 var(--t16)/1.3 var(--sans); text-align: left; text-decoration: none; }
 .dr-list b { grid-column: 1; font-size: var(--t18); font-weight: 500; }
-.dr-list :is(button, a) b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }   /* as everything one can press on this site */
-.dr-list span { grid-column: 1; color: var(--quiet); font-size: var(--t14); overflow-wrap: anywhere; }
-.dr-list :is(kbd, small) { grid-column: 2; grid-row: 1 / span 2; color: var(--quiet); font: 400 var(--t14)/1 var(--mono); }
-.dr-list :is(button, a):hover b { text-decoration-thickness: 2px; }
+.dr-list span { grid-column: 1; color: var(--quiet); font-size: var(--t16); overflow-wrap: anywhere; }
+.dr-list :is(kbd, small) { grid-column: 2; grid-row: 1 / span 2; color: var(--quiet); font: 400 var(--t16)/1 var(--mono); }
+.dr-list :is(button, a):hover b { color: var(--go); }
 .dr-list [aria-current] b::after { content: ' (doing it now)'; font-weight: 400; }
 .dr-camera { display: flex; align-items: center; gap: 20px; min-height: 58px; }
 .dr-camera b { flex: 1; }
@@ -323,8 +325,6 @@
   .dr-plan header { flex-direction: column; align-items: flex-start; gap: 12px; width: 136px; }
   .dr-legend { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); right: auto; left: calc(24px + env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; width: 144px; }
   .dr-plan canvas { --t: calc(10px + env(safe-area-inset-top)); --b: calc(10px + env(safe-area-inset-bottom)); --l: calc(176px + env(safe-area-inset-left)); --r: calc(160px + env(safe-area-inset-right)); }
-  /* the two lists side by side: the second one's heading is as high as a row */
-  @container (min-width: 440px) { .dr-menu { display: grid; grid-template: auto 1fr / 1fr 1fr; column-gap: 32px; } .dr-menu > .dr-list:first-child { grid-row: span 2; } .dr-menu h3 { display: flex; align-items: end; box-sizing: border-box; height: 53px; margin: 0; padding-bottom: 8px; } }
   .dr-data { width: auto; right: calc(var(--gap) * 2 + 216px); }
   .dr-hud[data-dock] .dr-notes { right: calc(var(--gap) * 2 + 216px); bottom: 0; }
   .dr-load img { max-height: 92svh; }
@@ -376,13 +376,12 @@
   .dr-gauge .cl-scale > span > span { display: none; }
   .dr-gauge .cl-scale i { grid-row: 1; height: 5px; margin: 0 0 3px; }
   .dr-get { top: calc(var(--gap) + 62px); right: var(--gap); left: auto; width: calc(100% - var(--map) - 3 * var(--gap)); padding: 10px 14px 12px; transform: none; }
-  .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 76px); right: var(--gap); left: var(--gap); }
-  .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 104px); }
+  .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 122px); right: var(--gap); left: var(--gap); }
+  .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 148px); }
   .dr-sheet { inset: 0 0 calc(var(--foot) + 16px + env(safe-area-inset-bottom)); width: auto; padding: env(safe-area-inset-top) 20px 16px; }
   .dr-sheet header { min-height: 64px; }
   /* all of Pause on the screen of a phone */
-  .dr-menu :is(button:not(.dr-camera button), a), .dr-menu .dr-camera { min-height: 53px; padding-block: 5px; }
-  .dr-menu h3 { margin-top: 18px; }
+  .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: 53px; padding-block: 5px; }
   /* under an open page the world stays in sight, with its label and STOP */
   .dr-hud[data-covered] { visibility: hidden; }
   .dr-hud[data-covered]:not([data-map]) .dr-corner { visibility: visible; inset: auto auto var(--side) 20px; }

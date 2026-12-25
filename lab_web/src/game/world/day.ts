@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import type { Mat, Part, WorldLook } from './describe';
 import { Flat, flatMaterial, lettering, ORDER, type Ground, type Letters, type XY } from './flat';
-import { GLSL_LIGHT, GLSL_MIRROR, LIGHT, lightShader } from './light';
+import { GLSL_LIGHT, GLSL_MIRROR, GLSL_SHOWN, LIGHT, lightShader, SCAN } from './light';
 import { canvas, texture, tilingNoise } from './textures';
 
 /** What the light falls away to: the site's own dark (design.css --bg). */
@@ -202,7 +202,7 @@ function skin(kind: Skin): THREE.Texture {
     case 'upright': // the post's rows of beam slots
       fill('#e4e4e4');
       fill('#fff', 0, 0, S * 0.12, S); fill('rgba(0,0,0,.2)', S * 0.88, 0, S * 0.12, S);
-      for (let y = 0; y < 4; y++) for (const x of [0.3, 0.58]) fill('rgba(0,0,0,.55)', S * x, (y + 0.32) * (S / 4), S * 0.1, S * 0.085);
+      for (let y = 0; y < 4; y++) for (const x of [0.3, 0.58]) fill('rgba(0,0,0,.34)', S * x, (y + 0.34) * (S / 4), S * 0.09, S * 0.075);
       break;
     case 'exit':
       fill('#0b7a45'); g.fillStyle = '#f4f6f6'; g.font = `600 ${S * 0.62}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -342,7 +342,7 @@ function paintRamps(f: Flat, look: WorldLook) {
 }
 
 /** The floor's own colour. */
-const FLOOR = 0x2a333d;
+const FLOOR = 0x2b3138;
 /** How a material looks from far, for the floor to show (linear): its paint, or the mean of its skin. */
 const FAR: Partial<Record<Skin, number>> = { panel: 0x8b959a, labpanel: 0xcfd4d6, fence: 0x8d969b, mesh: 0x7f888d, rollup: 0x9aa2a6, ramp: 0xa9b0b2, deck: 0x878f94, wrap: 0xb9b5ab, carton: 0xb59876, crate: 0xa58a69, pallet: 0x8d7a60, exit: 0x0b7a45 };
 export const seenFromFar = (mat: Mat): THREE.Color | null => (mat === 'fixture' || mat === 'glass' ? null : new THREE.Color(FAR[DAY[mat].skin!] ?? DAY[mat].color));
@@ -353,17 +353,18 @@ export function dayFloor(look: WorldLook, fine: boolean): { meshes: THREE.Mesh[]
   // dark and polished: a little of it is its own colour under the lamps; the lower the eye, the more of it is the hall, upside down and soft
   const m = new THREE.MeshBasicMaterial({ map, color: FLOOR, dithering: true });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, LIGHT);
+    Object.assign(sh.uniforms, LIGHT, SCAN);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vAt = (modelMatrix * vec4(position, 1.0)).xy;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt;${GLSL_LIGHT}${fine ? GLSL_MIRROR(18, 0.26) : GLSL_MIRROR(9, 0.5)}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt;${GLSL_LIGHT}${fine ? GLSL_MIRROR(18, 0.26) : GLSL_MIRROR(9, 0.5)}${GLSL_SHOWN}`)
       .replace('#include <map_fragment>', `
-  float tone = texture2D(map, vAt * 0.11).r - 0.5, grain = texture2D(map, vAt * 1.7).g - 0.5;
-  diffuseColor.rgb *= 1.0 + tone * 0.3 + grain * 0.22;`)
+  float tone = texture2D(map, vAt * 0.11).r - 0.5, patches = texture2D(map, vAt * 0.43 + 0.4).r - 0.5, grain = texture2D(map, vAt * 1.7).g - 0.5;
+  diffuseColor.rgb *= 1.0 + tone * 0.5 + patches * 0.35 + grain * 0.25;`)
       .replace('#include <opaque_fragment>', `
   vec3 see = normalize(vec3(vAt, 0.0) - cameraPosition);
   float worn = 0.86 + tone * 0.5, turned = 0.05 + 0.95 * pow(1.0 + see.z, 2.7);   // (Schlick's, a little stronger from above: a sealed floor)
   vec2 uneven = vec2(texture2D(map, vAt * 0.37 + 0.31).r, texture2D(map, vAt * 0.37 + 0.77).r) - 0.5;
-  outgoingLight = diffuseColor.rgb * floorLight(vAt) * (1.0 - turned * worn) + mirrored(vec3(vAt, 0.0), normalize(vec3(see.xy + uneven * 0.07, -see.z)), fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))) * turned * worn;
+  vec3 back = normalize(vec3(see.xy + uneven * 0.07, -see.z)); float noise = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
+  outgoingLight = diffuseColor.rgb * 0.95 * floorLight(vAt) * (1.0 - turned * worn) + shown(vec3(vAt, 0.0), back, noise) * turned * worn * 0.14 + mirrored(vec3(vAt, 0.0), back, noise) * turned * worn;
 #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `v10-floor${fine}`;
