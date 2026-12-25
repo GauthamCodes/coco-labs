@@ -339,7 +339,7 @@ export function WorldEditor() {
     } catch (e) { setStatus(`That did not work. ${why(e)}`); }
   };
 
-  const verdict = wrong || (!now ? 'Checking the floor…' : !now.ok ? wrongInWords(level, now.errors) : !goals.length ? 'The start is free, so you can drive in it. Add a goal to compare two searches.'
+  const verdict = wrong || (!now ? 'Checking the floor…' : !now.ok ? wrongInWords(level, now.errors) : !goals.length ? 'The start is clear, so you can drive in it. Add a goal to compare two searches.'
     : `COCO can get to ${goals.length === 1 ? 'the goal' : goals.length === 2 ? 'both goals' : `all ${goals.length} goals`}.`);
   const waits = !now && !!check?.ok;   // a moment only: the button keeps its place and colour
   const chosen = sel && pieces.some((p) => p.id === sel) ? pieceName(level, sel) : null;
@@ -374,7 +374,7 @@ export function WorldEditor() {
         <Metres label="Width (m)" value={w} set={(v) => apply(resize(level, v, h))} />
         <Metres label="Depth (m)" value={h} set={(v) => apply(resize(level, w, v))} />
       </div>
-      {goals.length > 0 && <ol className="ed-list" data-testid="r5-goals" aria-label="Goals">{goals.map((g, k) => { const c = checked(g); return <li key={k}><span><b>Goal {k + 1}</b> {c ? (c.reachable ? `about ${Math.max(1, Math.round(c.path_m ?? 0))} m to drive` : 'no way there') : ''}</span>
+      {goals.length > 0 && <ol className="ed-list" data-testid="r5-goals" aria-label="Goals">{goals.map((g, k) => { const c = checked(g); return <li key={k}><span><b>Goal {k + 1}</b> {c ? (c.reachable ? `about ${Math.max(1, Math.round(c.path_m ?? 0))} m to drive` : 'can’t be reached') : ''}</span>
         <button type="button" className="tl-plain" aria-label={`Remove goal ${k + 1}`} onClick={() => apply(removeGoal(level, k))}>Remove</button></li>; })}</ol>}
       <div className="ed-do">
         <button type="button" className="cl-btn cl-btn--line" data-testid="r5-experiment" onClick={() => void experiment()} disabled={!now?.ok}>Compare A* and Dijkstra on it</button>

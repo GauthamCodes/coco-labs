@@ -210,7 +210,7 @@ describe('V9 answers: what the sentences say', () => {
     const { a, b, v, two, says, w, places } = answer('fleet-deadlocks'), stuck = two.filter(([x]) => v(x) > 0);
     expect(says).toContain(`Yes, in ${stuck.length} of ${two.length} rounds.`);
     expect(says).toContain(`${sum(a.map((r) => v(r)))} robots got stuck in those ${stuck.length} rounds`);
-    expect([sum(b.map((r) => v(r))), says]).toEqual([0, expect.stringContaining('When their ways were planned together, none did.')]);
+    expect([sum(b.map((r) => v(r))), says]).toEqual([0, expect.stringContaining('When their paths were planned together, none did.')]);
     for (const [x, y] of two) if (!stuck.some(([s]) => s === x)) for (const m of ['makespan_s', 'time_s']) if (m in x.metrics) expect(v(x, m)).toBe(v(y, m));
     expect(says).toContain(`The other ${two.length - stuck.length} rounds took exactly the same time either way.`);
     expect(new Set(places.map((p) => p.robots!.length))).toEqual(new Set([2, 3, 4]));
@@ -248,10 +248,10 @@ describe('V9 answers: the same routes in ROS 2', () => {
     for (const id of ids) { const { q, w } = answer(id); for (const [key] of w.ros2 ?? []) for (const s of told(id).suites) expect(gap[q.spec.family][s]).toHaveProperty([key]); }
   });
 
-  it('searches: Nav2 found no way exactly where the goal was blocked on its own map, and found one when the goal was moved', () => {
+  it('searches: Nav2 found no path exactly where the goal was blocked on its own map, and found one when the goal was moved', () => {
     for (const id of ['depot-search', 'narrow-search']) {
       const { rows, says, suites } = told(id), refused = rows[1].n - inRos2(rows[1]);
-      expect(says).toContain(`On ${refused} of them the goal was blocked on Nav2’s own map, so NavFn found no way.`);
+      expect(says).toContain(`On ${refused} of them the goal was blocked on Nav2’s own map, so NavFn found no path.`);
       expect(says).toContain(`it found all ${rows[1].n}.`);
       const seen = new Map<string, { given: boolean; start: number; goal: number }>();
       for (const s of readdirSync(join(REPO, 'docs/v2/r3/data/r34/sessions')).filter((x) => x.startsWith(`${suites[0]}_plan`))) for (const r of lines<{ id: string; server: string; status: string; start_snap_m?: number; goal_snap_m?: number }>(join(REPO, 'docs/v2/r3/data/r34/sessions', s, 'results.jsonl'))) {

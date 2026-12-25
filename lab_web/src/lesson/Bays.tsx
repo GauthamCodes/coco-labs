@@ -17,10 +17,10 @@ export interface Situation { id: string; prior: number[]; sees: number; costs: R
 export const LEVELS = bays.levels as unknown as Situation[];
 const WAYS = bays.ways as unknown as Record<string, XY[]>, BELIEVES = bays.believes as unknown as Record<string, number[]>;
 const NAMES: Record<string, { name: string; story: string }> = {
-  'no-idea': { name: 'No idea', story: 'Nobody has seen it. Every bay is as likely as the others.' },
+  'no-idea': { name: 'Nothing', story: 'Nobody has seen the rod. All four bays are equally likely.' },
   'far-end': { name: 'A hint', story: 'Someone thinks it was taken towards bay 4.' },
-  ends: { name: 'One of the ends', story: 'It is in bay 1 or bay 4, almost certainly.' },
-  'poor-camera': { name: 'A poor camera', story: 'A blurred picture shows it in bay 3. And today the camera misses 4 things out of 10.' },
+  ends: { name: 'It is at one of the ends', story: 'It is in bay 1 or bay 4, almost certainly.' },
+  'poor-camera': { name: 'A blurred picture', story: 'The picture seems to show it in bay 3. And today the camera misses 4 rods out of 10.' },
 };
 
 /** The map a quarter turned, so that the bays stand side by side with COCO above them. */
@@ -49,9 +49,9 @@ function Watch() {
   const says = !cost ? (order.length ? 'And then?' : 'Press the bays in the order in which COCO should look.')
     : key === s.optimal || cost - best < 0.001 ? 'No order is better than this one.' : `There is a better one. Yours is ${Math.max(1, Math.round(100 * (cost / best - 1)))}% longer.`;
   const row = (name: string, o: string) => <><dt>{name}: {spoken(o)}</dt><dd>{metres(s.costs[o])}</dd></>;
-  return <Band id="watch" lead="COCO starts at the top. At each bay it has to drive up the ramp to look. It stops as soon as it has found the thing." foot={<>
-    <Told before="How far will it have to drive, on average?">Not always the nearest, and not always the likeliest.</Told>
-    <p>What counts is how far COCO drives on average, over all the places where the thing could be. A bay that is a little farther away can be worth it first, if it is likelier, or if it lies on the way to the others.</p>
+  return <Band id="watch" lead="COCO starts at the top. At each bay it has to drive up the ramp to look. It stops as soon as it has found the rod." foot={<>
+    <Told before="How far will it have to drive, on average?">The best order weighs how likely a bay is against how far away it is.</Told>
+    <p>What counts is how far COCO drives on average, over all the places where the rod could be. A bay that is a little farther away can be worth checking first, if it is more likely, or if it is on the way to the others.</p>
   </>}>
     <div className="lesson-live bays-live">
       <div className="bays-map">
@@ -64,7 +64,7 @@ function Watch() {
           onClick={() => press(bay)}><small>Bay {bay + 1}</small>{' '}<b>{Math.round(100 * p)}%</b><span className="cl-sr"> likely{n < 0 ? '' : ', in your order number'}</span>{' '}<i>{n < 0 ? '' : n + 1}</i></button>; })}
       </div>
       <div>
-        <Pick name="What COCO knows" value={id} onPick={(v) => { setId(v); setOrder([]); }} testid="level" of={LEVELS.map((l) => ({ id: l.id, name: NAMES[l.id].name }))} />
+        <Pick name="What does COCO know beforehand?" value={id} onPick={(v) => { setId(v); setOrder([]); }} testid="level" of={LEVELS.map((l) => ({ id: l.id, name: NAMES[l.id].name }))} />
         <div className="lesson-now bays-now"><p>{NAMES[id].story}</p><p role="status" data-testid="bays-says"><b>{cost ? `${metres(cost)} on average. ` : ''}</b>{says}</p></div>
         {cost !== undefined && <><dl className="lesson-figures">{row('Nearest first', s.nearest)}{row('Likeliest first', s.most_likely)}</dl>
           <p className="bays-again"><button type="button" className="cl-btn cl-btn--line" onClick={() => setOrder([])}>Try another order</button></p></>}
@@ -102,20 +102,20 @@ export default function Bays({ at }: { at?: string | null }) {
       <Watch />
       <Parts>
         <Part id="why">
-          <p>COCO looks into a bay and sees nothing red. Is it surely not there? No. It may stand in the shade, or half behind an edge. We <Shown by="told-only-colour">assume</Shown> that COCO’s camera misses something that is there one time out of ten.</p>
-          <p>So a miss is a hint, and not a proof. The bay becomes much less likely, but not impossible, and all the others become a little likelier, because it has to be somewhere.</p>
+          <p>COCO looks into a bay and sees nothing red. Does that mean the rod is not there? Not necessarily: it may stand in the shade, or half behind an edge. We <Shown by="told-only-colour">assume</Shown> that COCO’s camera misses one rod in ten.</p>
+          <p>So a miss is a hint, not proof. The bay becomes much less likely, but not impossible, and all the others become a little more likely, because the rod has to be somewhere.</p>
           <Miss />
-          <p>There is a rule for how much, 260 years old: <Shown by="bayes">Bayes’ rule</Shown>. If COCO has looked everywhere once and found nothing, it is as wise as before, and starts from the beginning.</p>
+          <p>How much is given by a rule that is more than 260 years old: <Shown by="bayes">Bayes’ rule</Shown>. If COCO has looked everywhere once and found nothing, it knows no more than before, and starts again.</p>
           <OneMore ask={{ title: 'COCO looks into a bay and does not see the red one. What does that tell it?', answer: 1, counts: true, order: [3, 0, 2, 1], options: [
-            { says: 'Nothing', chose: 'No, it does tell it something.', why: 'If the thing were there, COCO would have seen it nine times out of ten.' },
+            { says: 'Nothing', chose: 'No, it does tell it something.', why: 'If the rod were there, COCO would have seen it nine times out of ten.' },
             { says: 'This bay is less likely now, and the others more', chose: 'Right.', why: 'It has to be somewhere. What this bay loses, the others gain.' },
             { says: 'That there is no red one', chose: 'No.', why: 'There are still three bays it has not looked into, and the camera may have missed it in this one.' },
-            { says: 'That it should look again in the same bay', chose: 'No.', why: 'It might, one day. But right now the other bays are far likelier, and a second look is not free either.' },
+            { says: 'That it should look again in the same bay', chose: 'No.', why: 'It might, one day. But right now the other bays are far more likely, and a second look is not free either.' },
           ] }} />
         </Part>
         <Part id="ros2">
-          <p>COCO’s real software does this in Gazebo: it chooses a bay, drives up, looks, thinks again, and when it has found the thing, it picks it up and brings it home. We let it run {RUNS.all} times, with the thing in different bays. <Shown by="p05-matrix">{RUNS.complete} times</Shown> it did all of it.</p>
-          <p>Once it found the thing and then could not get home. And once we had told it to stop after bay 3, where the thing wasn’t. {RUNS.all} runs are too few to say how often it works.</p>
+          <p>COCO’s real software does this in Gazebo: it chooses a bay, drives up, looks, thinks again, and when it has found the rod, it picks it up and brings it home. We let it run {RUNS.all} times, with the rod in different bays. <Shown by="p05-matrix">{RUNS.complete} times</Shown> it did all of it.</p>
+          <p>Once it found the rod and then could not get home. And once we had told it to stop after bay 3, where the rod wasn’t. {RUNS.all} runs are too few to say how often it works.</p>
           <p className="lesson-source">Without the misses, the nearest bay first would be <Shown by="counterexample">the best order</Shown> here. It is because the camera can miss that it isn’t.</p>
         </Part>
         <End />

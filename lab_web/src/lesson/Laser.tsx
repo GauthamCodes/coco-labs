@@ -54,7 +54,7 @@ function Watch({ setOn, set, setSet, scan, fresh, trouble, again }: Using) {
   return <Band id="watch" lead="Drag COCO through the room, and turn it. The lighter floor is what one scan shows." foot={<>
     <Told before="Behind everything the laser hits, the floor stays dark.">Behind a shelf, COCO sees nothing.</Told>
     <div>
-      <p><b>Your task: find a place where one scan shows {100 * ENOUGH}% of the floor.</b> There is hardly one.</p>
+      <p><b>Your task: find a place where one scan shows {100 * ENOUGH}% of the floor.</b> There are very few.</p>
       <p role="status" data-testid="laser-best">{done ? `Found: ${Math.round(100 * best)}%. No place in this room shows more than 80%, so COCO has to drive around to see it all.` : best ? `Your best so far is ${Math.round(100 * best)}%.` : ''}</p>
     </div>
   </>}>
@@ -100,7 +100,7 @@ function Numbers({ set, scan }: Using) {
         {[2, 4, 6].map((m) => <line key={m} x1={0} x2={W} y1={H - (m / top) * H} y2={H - (m / top) * H} />)}
         {scan?.got.map((v, i) => v !== null && <rect key={i} data-on={i === at ? '' : undefined} x={i * w + 0.6} width={w - 1.2} y={H - (Math.min(v, top) / top) * H} height={(Math.min(v, top) / top) * H} />)}
       </svg>
-      <figcaption>The scan you just made, as COCO gets it: one distance for each beam. A long bar is a long way.</figcaption>
+      <figcaption>The scan you just made, as COCO gets it: one distance for each beam. The longer the bar, the farther the beam went.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Dial name="Beam" value={at} min={0} max={n - 1} step={1} shown={r === null ? 'lost' : `${r.toFixed(2)} m`} says={`Beam ${at + 1}, ${Math.abs(degrees)} degrees to the ${degrees < 0 ? 'right' : 'left'}: ${r === null ? 'lost' : `${r.toFixed(2)} metres`}`} ends={['far right', 'far left']} onChange={setBeam} testid="beam" />
@@ -127,14 +127,14 @@ export default function Laser({ at }: { at?: string | null }) {
       <Watch {...scan} />
       <Parts>
         <Part id="why">
-          <p>Nobody tells COCO that this is a shelf, or that it is in a room. What it gets is a row of numbers, {LIDAR.beams} of them: how far each beam went, from its right side to its left. Ten times a second there is a new row.</p>
+          <p>Nobody tells COCO that this is a shelf, or that it is in a room. What it gets is a row of numbers, {LIDAR.beams} of them: how far each beam went, from its right side to its left. It gets a new row ten times a second.</p>
           <p>Here is every fourth one. A flat wall makes a shallow curve, because the beam that hits it straight on is the shortest. A sudden step is the edge of something.</p>
           <Numbers {...scan} />
-          <p>The fan covers {LIDAR.degrees} degrees, two thirds of a full circle. Behind COCO there is nothing at all, unless it turns around.</p>
+          <p>The fan covers {LIDAR.degrees} degrees, two thirds of a full circle. COCO sees nothing behind it unless it turns round.</p>
         </Part>
         <Part id="ros2">
           <p>In ROS 2 one such row is a message called a <code>LaserScan</code>, and COCO’s scanner sends it out under the name <code>/scan</code>. The program that finds COCO on the map reads it. So do the one that looks for obstacles and the one that stops COCO just before it touches something.</p>
-          <p>We put COCO in 237 places in Gazebo and in our browser model, and compared 111,804 beams one by one. <Shown file="docs/v2/FIDELITY_v1.md">Half of them</Shown> agreed to 2.2&nbsp;millimetres, and 87 of 100 to within 5&nbsp;centimetres. The others mostly passed close to an edge, or met the ramps, which our model takes for flat boxes.</p>
+          <p>We put COCO in 237 places in Gazebo and in our browser model, and compared 111,804 beams one by one. <Shown file="docs/v2/FIDELITY_v1.md">Half of them</Shown> agreed to 2.2&nbsp;millimetres, and 87 of 100 to within 5&nbsp;centimetres. Most of the others passed close to an edge, or hit the ramps, which our model treats as flat boxes.</p>
         </Part>
         <End />
       </Parts>

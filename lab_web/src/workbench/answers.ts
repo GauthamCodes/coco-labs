@@ -88,17 +88,17 @@ export function tally(id: string): Tally {
 
 export interface Counted { both: number; model_only: number; stack_only: number; n: number }
 
-/** Nav2's planner took a start or goal as given. Where its own map showed one as blocked, it found no way; COCO Lab moves it (docs/v2/r3/data/r34). */
+/** Nav2's planner took a start or goal as given. Where its own map showed one as blocked, it found no path; COCO Lab moves it (docs/v2/r3/data/r34). */
 const navfn = (rows: Counted[], of: (key: string) => Counted) => {
   const given = rows[1], moved = of('compute_path_to_pose@NavFn+snapped'), found = moved.both + moved.stack_only;
-  return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no way. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}.`;
+  return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no path. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}.`;
 };
 
 export const WORDS: Record<string, Words> = {
   'depot-search': {
     axis: 'Squares of the map checked',
     short: (d) => `Yes, on all ${d.less} routes.`,
-    long: (d) => `On a typical route across the Depot, COCO’s warehouse, A* checked ${N(d.median[0])} squares of the map before it reached the goal. Dijkstra checked ${N(d.median[1])}. The fewer, the sooner COCO can set off.`,
+    long: (d) => `On a typical route across the Depot, COCO’s warehouse, A* checked ${N(d.median[0])} squares of the map before it reached the goal. Dijkstra checked ${N(d.median[1])}. Fewer squares means less work for COCO’s computer.`,
     order: 'from the quickest search for Dijkstra to the longest',
     said: (v) => `${N(v!)} squares`,
     watch: 'Watch both searches',
@@ -159,7 +159,7 @@ export const WORDS: Record<string, Words> = {
     said: (v) => (v ? `touched something ${times(v)}` : 'touched nothing'),
     watch: 'Watch both drives',
     is: ['tries out many short moves and takes the best.', 'steers for a point a little way ahead.'], here: (v) => (v ? `Here it touched something ${times(v)}.` : 'Here it touched nothing.'),
-    see: 'White is the way COCO drove, orange the path it was to follow. A red cross is where it touched something, yellow a walker or a forklift.',
+    see: 'White is where COCO drove, orange the path it was given. A red cross is where it touched something, yellow a walker or a forklift.',
     ends: 'It set off from the dot on the right. At the other dot it saw no safe way on.',
     second: true, rest: (t) => `On the other ${t.none} it made no difference.`,
     rows: 'total', count: 'Contacts', won: 'Drives that arrived',
@@ -177,7 +177,7 @@ export const WORDS: Record<string, Words> = {
     said: (v) => `${v!.toFixed(1)} s`,
     watch: 'Watch both drives',
     is: ['tries out many short moves and takes the best.', 'steers for a point a little way ahead.'], here: (v) => `This drive took ${v.toFixed(1)} seconds.`,
-    see: 'White is the way COCO drove, orange the path it was to follow.',
+    see: 'White is where COCO drove, orange the path it was given.',
     bothOnly: true, rest: (t) => `DWA was quicker on ${t.first} drives, Regulated Pure Pursuit on ${t.second}.`,
     rows: 'both', count: 'Seconds', won: 'Drives that arrived',
     sure: (d) => `The small difference in time could well be luck: it would come up ${chance(d.both.p!)} if the two were really equal. How often they arrive is another matter. ${d.alone.a} drives were finished only by DWA and ${d.alone.b} only by Regulated Pure Pursuit, which would come up ${chance(d.alone.p!)} if they were equally good.`,
@@ -194,7 +194,7 @@ export const WORDS: Record<string, Words> = {
     said: (v) => `${N(100 * v!)} cm off`,
     watch: 'Watch both drives',
     is: ['keeps many guesses at once.', 'keeps one best guess.'], here: (v) => `Here it was ${N(100 * v)} cm off, on average.`,
-    see: 'White is the way COCO drove, the dashed line where it thought it was.',
+    see: 'White is where COCO drove, the dashed line where it thought it was.',
     second: true, rest: (t) => `The particle filter on the other ${t.second}.`,
     names: ['Particle filter', 'Kalman filter'], won: 'Drives that arrived, with COCO right about where it was',
     tried: '30 drives across the Depot. COCO was told where it starts and then steered by its own estimate, from a particle filter (MCL) or an extended Kalman filter (EKF), for at most two minutes.',
@@ -205,12 +205,12 @@ export const WORDS: Record<string, Words> = {
     one: 'round', cross: 'A cross is a round in which robots got stuck.',
     axis: 'Robots that got stuck',
     short: (d) => `Yes, in ${d.more} of ${d.n} rounds.`,
-    long: (d) => `When each robot planned its own way, ${d.total[0]} robots got stuck in those ${d.more} rounds, each waiting for the next one to move. When their ways were planned together, ${d.total[1] === 0 ? 'none did' : `${d.total[1]} did`}. The other ${d.n - d.more} rounds took exactly the same time either way.`,
+    long: (d) => `When each robot planned its own path, ${d.total[0]} robots got stuck in those ${d.more} rounds, each waiting for the next one to move. When their paths were planned together, ${d.total[1] === 0 ? 'none did' : `${d.total[1]} did`}. The other ${d.n - d.more} rounds took exactly the same time either way.`,
     order: 'from the rounds where nobody got stuck to those where most did',
     said: (v) => (v ? `${v} robots got stuck` : 'nobody got stuck'),
     watch: 'Watch this round',
     is: [': every robot takes its shortest way.', ': their ways are made to fit.'], here: (v) => (v ? `Here ${v} robots got stuck.` : 'Here nobody got stuck.'),
-    see: 'This is how the round ended. Each robot has its own colour, its way, and a ring where it has to go.', ends: '',
+    see: 'This is how the round ended. Each robot has its own colour, its path, and a ring where it has to go.', ends: '',
     second: true, rest: (t) => `In the other ${t.none} nobody got stuck.`,
     rows: 'total', count: 'Robots that got stuck', won: 'Rounds in which every robot arrived',
     names: ['Planning alone', 'Planning together'],

@@ -98,6 +98,8 @@ export interface Tick {
   tick: number; t_world: number; pose: [number, number, number]; v: number; w: number;
   /** Ground truth when it differs from `pose` (a recorded stack run: pose = its belief). */
   truth?: [number, number, number];
+  /** Where `ranges` were measured from, when that is not `pose`: a recorded scan is older than the tick that shows it. */
+  scan_pose?: [number, number, number];
   mode: string; blocked: boolean; arrived: boolean; hash: string; chain: string; plans: PlanInfo[];
   /** The inputs this tick applied, stamped by the model (M2.0; absent in recordings made before). */
   inputs?: InputRow[];

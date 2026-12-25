@@ -30,7 +30,8 @@ describe('V9 everything on this site', () => {
   it('has every place of the header, every tool of Research and every page about the site, each once', () => {
     const all = PAGES.flatMap((g) => g.of), hrefs = all.map((e) => e.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    for (const q of ['?view=play', '?view=learn', '?view=urdf', '?view=workbench', '?view=ros2', '?view=about', '?view=help', '?view=privacy', '?view=licences']) expect(hrefs.some((h) => h.endsWith(q)), q).toBe(true);
+    expect(hrefs.filter((h) => h.includes('?view=play&game=free&world=')).length).toBeGreaterThan(2);   // both worlds, and the challenges in them
+    for (const q of ['?view=learn', '?view=urdf', '?view=workbench', '?view=ros2', '?view=about', '?view=help', '?view=privacy', '?view=licences']) expect(hrefs.some((h) => h.endsWith(q)), q).toBe(true);
     for (const t of TABS) expect(hrefs.some((h) => h.endsWith(t.href)), t.href).toBe(true);
     expect(src('design/SiteFooter.tsx')).toMatch(/\?view=directory'\}>All pages</);
   });
@@ -136,7 +137,7 @@ describe('V9 a page has an address of its own, and a link to it says what it is'
       expect(html).toContain('<title>Steering without a steering wheel · COCO Lab</title>');
       expect(html).toContain('<link rel="canonical" href="https://gauthamcodes.github.io/coco-labs/learn/two-wheels/">');
       expect(html).toContain('/social/learn-two-wheels.jpg"');
-      expect(html).toMatch(/<noscript><h1>Steering without a steering wheel<\/h1><p>COCO’s wheels cannot turn to the side[^<]*<\/p><p>It needs JavaScript\.<\/p>/);
+      expect(html).toMatch(/<noscript><h1>Steering without a steering wheel<\/h1><p>COCO’s wheels can’t swivel[^<]*<\/p><p>It needs JavaScript\.<\/p>/);
     }
     const map = readFileSync(join(root, 'sitemap.xml'), 'utf8');
     expect(map).toContain('/coco-labs/learn/two-wheels/</loc>'); expect(map).not.toContain('/concepts/');

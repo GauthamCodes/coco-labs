@@ -21,17 +21,23 @@
 .race-key [data-k='checked'] { background: var(--checked); }
 .race-key [data-k='now'] { background: var(--now); }
 .race-key [data-k='path'] { height: 4px; background: var(--orange); }
-.race-key [data-k='near'] { background: var(--near); }
+.race-key [data-k='near'] { box-shadow: inset 0 0 0 1px var(--live-edge); background: var(--near); }
 .race-key [data-k='blocked'] { background: var(--taken); }
 .race-key [data-k='wall'] { height: 4px; background: var(--wall); }
 
 /* STOP: in a corner of the picture where a keyboard has the space bar as well; on a touch screen in a bar of its own, at the bottom of the screen wherever the page is scrolled to */
-.cl-stop { min-height: 56px; padding: 0 20px; border: 2px solid var(--live-ink); border-radius: var(--corner); background: var(--danger); color: var(--live-ink); font: 600 var(--t22)/1 var(--sign); letter-spacing: .02em; cursor: pointer; }
-.cl-stop[data-latched] { background: var(--live); font: 600 var(--t16)/1.2 var(--sans); }
-.cl-stop:disabled { border-color: var(--live-edge); background: var(--live); color: var(--live-quiet); cursor: default; }
+/* the same sign as in Drive: red, a white line round it, and its corners cut off */
+.cl-stop { position: relative; isolation: isolate; min-height: 56px; padding: 0 24px; border: 0; background: none; color: var(--live-ink); font: 600 var(--t22)/1 var(--sign); letter-spacing: .02em; cursor: pointer; }
+.cl-stop::before, .cl-stop::after { content: ''; position: absolute; z-index: -1; inset: 0; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); background: var(--live-ink); }
+.cl-stop::after { inset: 2px; background: var(--danger); }
+.cl-stop[data-latched] { font: 600 var(--t16)/1.2 var(--sans); }
+.cl-stop:disabled { color: var(--live-quiet); cursor: default; }
+.cl-stop:disabled::before { background: var(--live-edge); }
+.cl-stop:is([data-latched], :disabled)::after { background: var(--live); }
 .cl-stop kbd { margin-left: 8px; font: 500 var(--t14)/1 var(--sans); letter-spacing: 0; }
 .cl-stop-bar { position: sticky; z-index: 20; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 48px calc(-1 * var(--edge)) 0; padding: 8px var(--edge) max(8px, env(safe-area-inset-bottom)); background: var(--live); color: var(--live-ink); }
 .cl-stop-bar p { margin: 0; }
+html:has(.cl-stop-bar) { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); }   /* what the keyboard or a link goes to stops above it, not under it */
 .cl-stop-bar + .cl-foot, main:has(> .cl-stop-bar) + .cl-foot { margin-top: 0; }
 
 /* the sample of a mark, beside its name */

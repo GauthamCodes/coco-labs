@@ -74,17 +74,17 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
     const ft = META.fulltask, game = sc.kind === 'rounds' ? sc.game : 'fetch_colour';
     const all = ft.fetch_rush.modes.flatMap((mode) => ft.fetch_rush.seeds.map((seed) => ({ seed, mode })));
     return <>
-      <label className="cl-field">Game<select value={game} onChange={(e) => onChange(e.target.value === 'fetch_rush' ? { kind: 'rounds', game: 'fetch_rush' } : { kind: 'rounds', game: 'fetch_colour', colours: ft.fetch_colour.colours })}>
-        <option value="fetch_colour">Fetch by colour (rules {ft.fetch_colour.rules})</option><option value="fetch_rush">Fetch Rush (rules {ft.fetch_rush.rules})</option></select></label>
+      <label className="cl-field">Round<select value={game} onChange={(e) => onChange(e.target.value === 'fetch_rush' ? { kind: 'rounds', game: 'fetch_rush' } : { kind: 'rounds', game: 'fetch_colour', colours: ft.fetch_colour.colours })}>
+        <option value="fetch_colour">Fetch a coloured rod (rules {ft.fetch_colour.rules})</option><option value="fetch_rush">Deliver (rules {ft.fetch_rush.rules})</option></select></label>
       {game === 'fetch_colour' && sc.kind === 'rounds' && <div className="tl-checks" role="group" aria-label="Rods">{ft.fetch_colour.colours.map((c) => {
         const cur = sc.colours ?? ft.fetch_colour.colours;
         return <Check key={c} on={cur.includes(c)} set={(on) => onChange({ ...sc, colours: on ? [...cur, c] : cur.filter((x) => x !== c) })}>{c}</Check>;
       })}</div>}
       {game === 'fetch_rush' && sc.kind === 'rounds' && <div className="tl-checks" role="group" aria-label="Rounds">{all.map((r) => {
         const cur = sc.rounds ?? all;
-        return <Check key={r.mode + r.seed} on={cur.some((x) => x.seed === r.seed && x.mode === r.mode)} set={(on) => onChange({ ...sc, rounds: on ? [...cur, r] : cur.filter((x) => !(x.seed === r.seed && x.mode === r.mode)) })}>{r.mode} {r.seed}</Check>;
+        return <Check key={r.mode + r.seed} on={cur.some((x) => x.seed === r.seed && x.mode === r.mode)} set={(on) => onChange({ ...sc, rounds: on ? [...cur, r] : cur.filter((x) => !(x.seed === r.seed && x.mode === r.mode)) })}>{r.mode === 'full' ? 'Three' : 'Two'} things, {r.seed}</Check>;
       })}</div>}
-      <p className="rs-note">A whole job plays rounds that are stored with COCO Lab: Fetch Rush 1 to 6, short and full, and the four rods.</p>
+      <p className="rs-note">These rounds are stored with COCO Lab: six deliveries of two things, six of three, and the four coloured rods.</p>
     </>;
   }
   const sets = [...META.suites, ...META.suitesV1].filter((s) => s.world === spec.world && s.families.includes(spec.family));

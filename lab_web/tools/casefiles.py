@@ -254,25 +254,26 @@ def facts(entry) -> List[dict]:
             out.append('On the way home its laser did not fit the map. It turned on the spot and found its place again.')
         elif r['outcome'] != 'COMPLETE' and r['recoveries']:
             times = {1: 'once', 2: 'twice', 3: 'three times'}.get(r['recoveries'], f"{r['recoveries']} times")
-            out.append(f'For the way home it asked Nav2 {times} and got no way.')
+            out.append(f'On the way home it asked Nav2 for a path {times} and got none.')
         if r['home_error_m'] is not None:
             out.append(f"It came home and stopped {_far(r['home_error_m'])} from its place.")
     elif lab == 5:
         src, code = f"docs/data/lab5/drive/{c['scenario']}/manifest.json", r['error_code']
-        out = [f"{r['controller']} drove COCO to the goal." if r['outcome'] == 'succeeded'
-               else f"With {r['controller']}, Nav2 gave up: its error {code}, {NAV2_ERRORS.get(code, 'unknown')}."]
+        by = {'RPP': 'Regulated Pure Pursuit'}.get(r['controller'], r['controller'])
+        out = [f"{by} drove COCO to the goal." if r['outcome'] == 'succeeded'
+               else f"With {by}, Nav2 gave up: its error {code}, {NAV2_ERRORS.get(code, 'unknown')}."]
         if c['scenario'] == 'mislocalised':
             out.insert(0, 'COCO had been told that it was 3.4 metres from where it stood.')
         if (r['samples'] or 0) > 1:
-            out.append(f"COCO was {_far(r['beside_mean_m'])} beside the way on average, and {_far(r['beside_max_m'])} at most.")
+            out.append(f"COCO was {_far(r['beside_mean_m'])} off its path on average, and {_far(r['beside_max_m'])} at most.")
             out.append('The person walked through it: in Gazebo they have no body.' if r['contact']
-                       else f"The nearest it came to anything was {_far(r['nearest_m'])}.")
+                       else f"The closest it came to anything was {_far(r['nearest_m'])}.")
     elif lab == 2 and c.get('session'):
         src, (x, y, _) = CARRIED, r['to_map']
         how = 'with random guesses added' if r['arm'] == 'recovery' else 'as COCO is set up'
         out = [f"COCO was put down at x = {x:g}, y = {y:g} on its map, {how}."]
         out.append(f"After {r['recovery_s']:.1f} seconds it knew where it was again." if r['recovered']
-                   else f"After {r['duration_s']:.0f} seconds it still believed in a place {_far(r['off_m'])} away.")
+                   else f"After {r['duration_s']:.0f} seconds it still thought it was {_far(r['off_m'])} from where it stood.")
     elif lab == 1:
         src = FIRST
         out = ['COCO arrived.' if r['outcome'] == 'succeeded' else 'COCO got stuck, and Nav2 gave up.']

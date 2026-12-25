@@ -55,7 +55,7 @@ try {
   await page.getByTestId('live-code').waitFor();
   for (const id of ['live-stop', 'live-panel-teleop', 'live-joystick', 'live-start']) assert.equal(await page.getByTestId(id).count(), 0, `a visitor who only watches sees ${id}`);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: join(out, 'watching.png'), fullPage: true });
+  await page.screenshot({ path: join(out, 'watching.png') });   // the screen, not the whole page: for that Playwright turns the phone into a desktop, and STOP moves with it
   await page.getByTestId('live-code').fill(code);
   await page.getByTestId('live-claim').tap();
   await page.getByTestId('live-release').waitFor({ timeout: 15000 });
@@ -82,7 +82,7 @@ try {
   await page.getByTestId('live-latched').waitFor({ timeout: 10000 });
   await page.waitForFunction(() => Math.abs(window.__cocoLiveTele.robot.velocity?.linear ?? 1) < .02, null, { timeout: 15000 });
   step('STOP is on the screen at the end of the page, latches, and COCO stands');
-  await page.getByTestId('live-map').evaluate((map) => map.scrollIntoView());   // the screen, not the whole page: for that Playwright turns the phone into a desktop
+  await page.getByTestId('live-map').evaluate((map) => map.scrollIntoView());
   await page.screenshot({ path: join(out, 'inside.png') });
 
   assert.ok(sent.every((op) => /^(un)?subscribe(ConnectionGraph)?$/.test(op)), `the page for a visitor's robot sent ${[...new Set(sent)]}`);

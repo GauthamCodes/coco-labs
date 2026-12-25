@@ -11,7 +11,7 @@ import { LAB_WEB, REPO } from './helpers';
 
 const json = (...p: string[]) => JSON.parse(readFileSync(join(...p), 'utf-8'));
 const groups = (json(LAB_WEB, 'public', 'generated', 'casefiles', 'cases.json') as { groups: CaseGroup[] }).groups, runs = runsOf(groups);
-const tally = (test: string, row: string, of = '') => { const own = runs.filter((r) => r.test === test && r.row === row && r.id.includes(of)); return own.filter((r) => r.outcome === 'ok').length + '/' + own.filter((r) => r.outcome === 'ok' || r.outcome === 'not').length; };
+const tally = (test: string, row: string, of = '') => { const own = runs.filter((r) => r.test === test && r.row === row && r.id.includes(of)); return own.filter((r) => r.outcome === 'ok').length + '/' + own.filter((r) => ['ok', 'through', 'not'].includes(r.outcome)).length; };
 
 describe('Recordings', () => {
   it('every published recording is on the page once, with a name of its own', () => {
@@ -29,12 +29,17 @@ describe('Recordings', () => {
 
   it('the controllers: 54 drives, as docs/RESULTS.md counts them', () => {
     const [room, crossing, oncoming, mislocalised] = TESTS[0].rows;
-    expect(['dwb', 'mppi', 'rpp'].map((c) => [room, crossing, oncoming, mislocalised].map((row) => tally('lab5-move', row, `_${c}_`)))).toEqual([['0/5', '5/5', '5/5', '0/3'], ['5/5', '5/5', '5/5', '0/3'], ['5/5', '5/5', '0/5', '0/3']]);
+    expect(['dwb', 'mppi', 'rpp'].map((c) => [room, crossing, oncoming, mislocalised].map((row) => tally('lab5-move', row, `_${c}_`)))).toEqual([['0/5', '5/5', '0/5', '0/3'], ['5/5', '5/5', '0/5', '0/3'], ['5/5', '5/5', '0/5', '0/3']]);
     const own = runs.filter((r) => r.test === 'lab5-move');
     expect(own).toHaveLength(54);
     expect(linesOf('lab5-move', own.filter((r) => r.row === room)).map((l) => l.runs.length)).toEqual([5, 5, 5]);
-    // a person who walked through COCO is said wherever it happened, and only there
-    expect(own.filter((r) => /walked through it/.test(r.says)).map((r) => r.row)).toEqual(Array(10).fill(oncoming));
+    // ten drives arrived only because a person walked through COCO: they have a mark of their own, are not counted as a success, and say why.
+    // They are those that the committed measurements call a contact, no more and no fewer
+    const through = own.filter((r) => r.outcome === 'through'), measured = ['static_room', 'crossing', 'oncoming', 'mislocalised'].flatMap((s) => (json(REPO, 'docs', 'data', 'lab5', 'drive', s, 'manifest.json').runs as { id: string; outcome: string; metrics: { clearance?: { contact?: boolean } } }[])
+      .filter((r) => r.metrics.clearance?.contact && r.outcome === 'succeeded').map((r) => `lab5_${s}_${r.id}`.toLowerCase()));
+    expect(through.map((r) => r.id).sort()).toEqual(measured.sort());
+    expect(through.map((r) => r.row)).toEqual(Array(10).fill(oncoming));
+    expect(own.filter((r) => /walk through it/.test(r.says))).toEqual(through);
   });
 
   it('the fetches: 14 of 16 came home, and one try is kept but not counted', () => {

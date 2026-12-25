@@ -249,7 +249,7 @@ export function InsideRos2() {
 
   const onMapClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (panel !== 'nav2') { setNote('To send COCO there, choose “Send it” first.'); return; }
-    if (missionActive) { setNote('COCO is on a mission, and finds its own way. Stop the mission first.'); return; }
+    if (missionActive) { setNote('COCO is on a mission, and decides for itself where to go. Stop the mission first.'); return; }
     const cv = canvas.current!;
     const r = cv.getBoundingClientRect();
     if (!view.current) return;
@@ -265,11 +265,11 @@ export function InsideRos2() {
   const now = connection(url, explicit, reach, conn, permission), auto = autonomousLabel(m?.search), found = searchLine(m?.search);
   // who watches has no STOP (Gautham, 2026-10-02): the driver's, and the host's, always work
   const halt = spectator ? null : <button type="button" className="cl-stop" onClick={stop} data-testid="live-stop">STOP{!touch && <kbd>Space</kbd>}</button>;
-  return <main className="rs lv" data-testid="live" data-connected={connected || undefined}>
+  return <main className="rs lv" data-tool="live" data-bench="" data-testid="live" data-connected={connected || undefined}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
-      <h1>Inside COCO’s ROS&nbsp;2</h1>
-      <p>What COCO’s own programs know while they run in Gazebo: their map, the way they planned, and who turns the wheels. To drive it in 3D, <a data-testid="live-open-play" href={`${BASE}?view=play&game=free&world=depot&live=1`}>open Drive</a>.</p>
+      <h1>COCO’s ROS&nbsp;2, live</h1>
+      <p>What COCO’s own programs know while they run in Gazebo: their map, the path they planned, and who turns the wheels. To drive it in 3D, <a data-testid="live-open-play" href={`${BASE}?view=play&game=free&world=depot&live=1`}>open Drive</a>.</p>
     </div>
     {frameErr && <p className="tl-wrong lv-wrong" role="alert">The camera’s pictures cannot be shown ({frameErr}).</p>}
     {!connected && <Connect url={draftUrl} onUrl={setDraftUrl} now={now} onConnect={() => connectTo(draftUrl.trim())} />}
@@ -277,7 +277,7 @@ export function InsideRos2() {
       <div className="lv-map">
         <canvas ref={canvas} onClick={onMapClick} data-testid="live-map" data-goal={panel === 'nav2' || undefined} role="img" aria-label="COCO’s map from above, with COCO on it" />
         <ul className="race-key lv-key">
-          <li><Swatch shape="outline" colour="var(--known)" />Where it believes it is</li><li><Swatch shape="line" colour="var(--orange)" />The way it planned</li><li><Swatch shape="line" colour="var(--live-ink)" />What it does next</li>
+          <li><Swatch shape="outline" colour="var(--known)" />Where it believes it is</li><li><Swatch shape="line" colour="var(--orange)" />The path it planned</li><li><Swatch shape="line" colour="var(--live-ink)" />What it does next</li>
           <li><label><input type="checkbox" checked={showTruth} onChange={(e) => setShowTruth(e.target.checked)} data-testid="live-truth" />Show where it really is. Gazebo knows; COCO is never told.</label></li>
         </ul>
         {locNote && <p className="lv-quiet" data-testid="live-localised">{locNote}</p>}
@@ -289,11 +289,11 @@ export function InsideRos2() {
           : <ClaimBox driverPresent={!!ctl.driver} onClaim={(code) => send({ type: 'claim', code })} />}</div>}
         {!spectator && <div className="tl-tabs" role="tablist" aria-label="What to do with COCO" onKeyDown={alongTabs}>{PANELS.filter(([p]) => p !== 'auto' || fetches || panel === 'auto').map(([p, name]) => <button key={p} type="button" {...tab(panel === p)} data-testid={`live-panel-${p}`} onClick={(e) => { setPanel(p); if (p === 'teleop') { pickMode('teleop'); if (e.detail) requestAnimationFrame(() => pad.current?.focus()); } if (p === 'nav2') pickMode('auto'); }}>{name}</button>)}</div>}
         <div className="lv-do">
-          {latched && !spectator && <div className="lv-latched" data-testid="live-latched"><p><b>COCO is stopped.</b> Choose what to do, and it moves again.</p>{panel !== 'auto' && <button type="button" className="cl-btn cl-btn--line" data-testid="live-go-on" onClick={() => pickMode(panel === 'teleop' ? 'teleop' : 'auto')}>Let it move again</button>}</div>}
+          {latched && !spectator && <div className="lv-latched" data-testid="live-latched"><p><b>COCO is stopped.</b> Choose what to do, and it moves again.</p>{panel !== 'auto' && <button type="button" className="cl-btn cl-btn--line" data-testid="live-go-on" onClick={() => pickMode(panel === 'teleop' ? 'teleop' : 'auto')}>Let it drive again</button>}</div>}
           {overriding(tele) && <p data-testid="live-override">You drive now, and COCO’s mission waits. Let go, and it goes on.</p>}
           {spectator ? m?.active && <Mission m={m} timeline={timeline} /> : <>{panel === 'teleop' && <div className="lv-drive"><Joystick pad={pad} onMove={(dx, dy) => { if (isZero(stick.current)) startDriving(); stick.current = stickVelocity(dx, dy, limits); }} onEnd={() => { stick.current = { linear: 0, angular: 0 }; }} />
             <p>{touch ? 'Drag the stick. The further you drag it, the faster COCO goes.' : 'Drag the stick, or hold W, A, S, D or the arrows. The space bar is STOP.'}</p></div>}
-          {panel === 'nav2' && <p data-testid="live-goal">Choose a place on the map. Nav2 finds the way and drives COCO there.{goal && !latched && <> <b>{GOAL[goal.status] ?? `Nav2 says: ${goal.status}.`}</b></>}</p>}
+          {panel === 'nav2' && <p data-testid="live-goal">Choose a place on the map. Nav2 finds the path and drives COCO there.{goal && !latched && <> <b>{GOAL[goal.status] ?? `Nav2 says: ${goal.status}.`}</b></>}</p>}
           {panel === 'auto' && <Fetch m={m ?? null} colours={welcome?.limits.colours ?? []} colour={colour} timeline={timeline}
             onColour={(c) => { setColour(c); command({ type: 'select_target', colour: c }); }} onStart={() => command({ type: 'mission', action: 'start' })} onAbort={() => command({ type: 'mission', action: 'abort' })}><p className="lv-quiet" data-testid="live-autonomous-label" data-kind={auto.kind}>{auto.text}</p>{found && <p data-testid="live-search">{found}</p>}</Fetch>}</>}
           {note && <p className="lv-note" role="status">{note}</p>}

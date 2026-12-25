@@ -118,6 +118,8 @@
 .dial + .dial { margin-top: 14px; }
 /* a few ways, one of them chosen */
 .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks > span { flex: 1 0 100%; color: var(--quiet); font-size: var(--t14); }
+.cl-live .picks > span { color: var(--live-quiet); }
 .picks button { min-height: 44px; padding: 0 16px; border: 1px solid var(--quiet); border-radius: var(--corner); background: none; color: inherit; font: 500 var(--t16)/1.2 var(--sans); cursor: pointer; }
 .picks button:hover { border-color: currentColor; }
 .picks button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--page); }
@@ -225,8 +227,11 @@
 .lesson .strip p { margin: 0 0 4px; color: var(--live-quiet); font-size: var(--t16); }
 .strip b { margin-left: 8px; color: var(--live-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .strip svg { display: block; box-sizing: border-box; width: 100%; height: 48px; padding: 0 8px; overflow: visible; }
-.strip :is(line, polyline) { fill: none; stroke: var(--live-edge); vector-effect: non-scaling-stroke; }
-.strip [data-done] { stroke: var(--live-ink); stroke-width: 2.5px; }
+.lesson .strip p { max-width: none; }
+.strip p span { float: right; font-size: var(--t14); }
+.strip :is(line, polyline) { fill: none; stroke: var(--live-rule); vector-effect: non-scaling-stroke; }
+.strip polyline { stroke: var(--live-quiet); stroke-width: 2px; }
+.strip [data-done] { stroke: var(--live-ink); stroke-width: 4px; }
 .strip [data-now] { stroke: var(--live-ink); }
 .strip [data-mark] { stroke: var(--orange); stroke-width: 1.5px; }
 .recorder-strips input { width: 100%; margin-top: -14px; }
@@ -262,7 +267,7 @@
 .talk-side > div { width: 100%; min-height: 292px; }
 .talk-side h3 { margin-bottom: 8px; }
 .lesson .talk-side p { margin: 0 0 16px; }
-.talk-message { box-sizing: border-box; overflow-x: auto; margin: 0; padding: 14px 16px; border: 1px solid var(--live-edge); color: var(--live-ink); font: 400 var(--t14)/1.6 var(--mono); }
+.talk-message { box-sizing: border-box; overflow-x: auto; margin: 0; white-space: pre-wrap; overflow-wrap: break-word; padding: 14px 16px; border: 1px solid var(--live-edge); color: var(--live-ink); font: 400 var(--t14)/1.6 var(--mono); }
 .talk-message b { font-weight: 500; font-size: var(--t16); }
 .talk-message span { color: var(--live-quiet); }
 .talk-frame { margin-top: 20px; }
@@ -304,7 +309,7 @@
 .write-code .st-paper { height: min(64svh, 600px); }
 .write-code .tl-wrong { margin-top: 14px; }
 .write-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
-.write-do .cl-btn { min-width: 124px; }
+.write-do .cl-btn { min-width: 124px; min-height: 48px; }
 .lesson .write-now { min-height: 24px; margin: 12px 0 0; }
 .write-view { display: grid; align-content: start; gap: 14px; }
 .write-view > * { min-width: 0; }
@@ -324,6 +329,7 @@
 .write-help .tl-plain { display: block; text-align: left; }
 @media (min-width: 740px) { .write-top { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: start; } .write-passes { margin-top: 6px; } }
 @media (min-width: 1000px) { .write-desk { grid-template-columns: 1fr 1fr; margin-top: 48px; } }
+@media (min-width: 1160px) { .write-desk { grid-template-columns: 3fr 2fr; } }
 @media (max-width: 699px) { .write-cases-view { margin-inline: calc(-1 * var(--edge)); padding: 20px var(--edge); } }
 
 /* the end: what the reader can write, and the next chapter */

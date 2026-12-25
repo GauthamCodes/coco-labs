@@ -52,7 +52,7 @@ describe('V6.2, V9: choosing a world and a challenge, nothing removed', () => {
 
   it('only the race against the recording names ROS 2, and says that it is recorded', () => {
     for (const c of challenges('/b/')) {
-      if (c.id === 'nav2') expect(c.text).toMatch(/a recording of COCO’s own software in Gazebo/);
+      if (c.id === 'nav2') expect(`${c.title}. ${c.text}`).toMatch(/^Race the recording\. .*real ROS 2 software, recorded in Gazebo\.$/);
       else expect(`${c.title} ${c.text}`, c.id).not.toMatch(/ROS 2|Gazebo|real robot/i);
     }
   });

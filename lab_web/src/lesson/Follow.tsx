@@ -56,12 +56,12 @@ function Watch() {
     <Told before={`Now let it aim ${AHEAD.long} metres ahead.`}>It turns too early, and cuts the corner.</Told>
     <div>
       <p>This is pure pursuit. It asks one question, about twenty times a second: which curve takes me from here to that point? Then it drives that curve, until it asks again.</p>
-      <p className="lesson-source">These are ten drives of COCO’s model with the course’s own <Shown by="lookahead-measured">pure pursuit</Shown>.</p>
+      <p className="lesson-source">These are ten drives of COCO’s model, with this course’s own version of <Shown by="lookahead-measured">pure pursuit</Shown>.</p>
     </div>
   </>}>
     <div className="lesson-live" ref={near} data-model="" data-ready={data ? '' : undefined}>
       <div ref={play.root}>
-        {data === null ? <Trouble says="The drives did not load." again={again} shape="1.35" /> : <Scene view={CORNERS} says={`Part of COCO’s arena from above, with a path round two corners. ${says}`} draw={(s) => {
+        {data === null ? <Trouble says="The drives did not load." again={again} shape="1.35" /> : <Scene view={CORNERS} says={`Part of the Proving Ground from above, with a path round two corners. ${says}`} draw={(s) => {
           s.walls(STANDING);
           if (!data || !run) return;
           s.line(data.way, [[3, DARK.path]]); s.ring(data.way[data.way.length - 1]);
@@ -100,10 +100,10 @@ function Moves() {
         for (const m of data.free) s.line(m, [[1, faint(DARK.known, 0.5)]]);
         s.line(data.chosen, [[7, css(DARK.free)], [3.5, s.colours.ink]]);
       }} />}
-      <figcaption>One decision of COCO’s model. Blue: moves that are free. Grey: moves that would touch something. White: the one that COCO takes. Orange: its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Blue: moves that are free. Grey: moves that would touch something. White: the one COCO takes. Orange: its path.</figcaption>
     </figure>
     <div className="lesson-dial">
-      <Pick name="What stands on the path" value={crate} onPick={setCrate} testid="crate" of={[{ id: 'free', name: 'Nothing in the way' }, { id: 'crate', name: 'A crate on the path' }]} />
+      <Pick name="What stands on the path?" value={crate} onPick={setCrate} testid="crate" of={[{ id: 'free', name: 'Nothing' }, { id: 'crate', name: 'A crate' }]} />
       <dl className="lesson-figures lesson-tally fit">
         <dt>Moves tried</dt><dd>{data && all}</dd><dt>Would touch something</dt><dd>{data?.touching.length}</dd><dt>Still possible</dt><dd>{data?.free.length}</dd>
       </dl>
@@ -113,7 +113,7 @@ function Moves() {
 }
 
 const ROOM: View = { x: -8, y: -0.8, w: 13.2, h: 10 };
-const NAMES = { RPP: 'Aiming ahead (RPP)', MPPI: 'Averaging many moves (MPPI)', DWB: 'Trying many moves (DWB)' } as const;
+const NAMES = { RPP: 'Aiming ahead (pure pursuit)', MPPI: 'Averaging many moves (MPPI)', DWB: 'Trying many moves (DWB)' } as const;
 /** What the recording shows (docs/data/lab5/results.json): how many of five drives arrived. */
 export const ROUND = { RPP: 5, MPPI: 5, DWB: 0, of: 5 } as const;
 
@@ -122,7 +122,7 @@ function Round() {
   const play = useReplay(data ? Math.max(...data.drives.map((d) => d.rows)) - 1 : 0, 11);
   const side = (by: keyof typeof NAMES) => {
     const runs = data?.drives.filter((d) => d.by === by) ?? [], won = runs.filter((d) => d.arrived).length;
-    return { name: NAMES[by], number: data ? `${won} of ${runs.length}` : '', unit: 'drives arrived', scene: <Scene view={ROOM} says={`The end of a wall in COCO’s arena, from above, and five drives round it. ${won} of them reach the goal behind the wall.`} draw={(s) => {
+    return { name: NAMES[by], number: data ? `${won} of ${runs.length}` : '', unit: 'drives arrived', scene: <Scene view={ROOM} says={`The end of a wall on the Proving Ground, from above, and five drives round it. ${won} of them reach the goal behind the wall.`} draw={(s) => {
       s.walls(STANDING);
       if (!data) return;
       s.line(data.path, [[3, faint(DARK.path, 0.55)]]); s.ring(data.path[data.path.length - 1]);
@@ -131,9 +131,9 @@ function Round() {
     }} /> };
   };
   return <Band id="watch" lead="Out of a corridor, round the end of a wall, and back into the room behind it. Five drives each, one after another." foot={<>
-    <div className="lesson-told"><p className="lesson-same">The clever one gave up.</p><p>DWB is Nav2’s version of trying many moves. In all five drives it came as far as the end of the wall, stood still, and gave up. <b>We don’t know why.</b></p></div>
+    <div className="lesson-told"><p className="lesson-same">DWB got stuck at the end of the wall, every time.</p><p>DWB is Nav2’s version of trying many moves. In all five drives it got as far as the end of the wall, stood still, and gave up. <b>We don’t know why.</b></p></div>
     <div>
-      <p>A third method, MPPI, makes up 2,000 random moves and drives their average, in which the good ones count for more. It arrived five times out of five as well.</p>
+      <p>A third method, MPPI, makes up 2,000 random moves and drives their average, in which the good ones count for more. It, too, arrived five times out of five.</p>
       <p><button type="button" className="cl-btn cl-btn--line" onClick={() => setLeft(left === 'RPP' ? 'MPPI' : 'RPP')}>{left === 'RPP' ? 'Show MPPI on the left' : 'Show aiming ahead again'}</button></p>
       <p className="lesson-source"><Shown by="hairpin">Recorded</Shown> in the Gazebo simulator with COCO’s real software, a fresh simulator for each drive.</p>
     </div>
@@ -166,7 +166,7 @@ function Line() {
         s.line([[0, 1], [6 * X, 1]], [[2, DARK.path]]); s.word('the line', [6 * X, 1], 'right', { colour: DARK.ink, by: [0, 14] });
         if (data) s.line(data.line.map(([t, x]) => [t * X, x] as const), [[3, s.colours.ink]]);
       }} />}
-      <figcaption>The weight, second by second, in a small model of its own. It starts at the bottom, one metre from the line.</figcaption>
+      <figcaption>The weight, second by second, in a small model of its own. It slides, with a little drag, and starts one metre from the line.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Dial name="Push towards the line (P)" value={set.kp} min={0.2} max={8} step={0.1} shown={set.kp.toFixed(1)} onChange={(kp) => setSet({ ...set, kp })} testid="kp" />
@@ -182,9 +182,9 @@ function Line() {
 
 export default function Follow({ at }: { at?: string | null }) {
   return <Chapter id="what-controllers-optimise" at={at} on="Set how far ahead it aims"
-    picture={{ alt: 'COCO on a bend of a wide orange line on the floor. A thin line leads from COCO to a point on the orange line some way ahead.', caption: 'COCO never looks at the line under its wheels. It steers at a point farther along.' }}
-    ask={{ title: `COCO steers at a point on its path, 45\u00a0cm ahead. You make that ${AHEAD.long} metres. What happens at a sharp corner?`, answer: 1, counts: true, order: [1, 0, 2, 3], options: [
-      { says: 'It takes the corner more exactly', chose: 'You said that it takes the corner more exactly.', why: 'It looks further, but it sees less of the corner: the point is already behind it. So COCO heads across the inside.' },
+    picture={{ alt: 'COCO on a bend of a wide orange line on the floor. A thin line leads from COCO to a point on the orange line some way ahead.', caption: 'COCO never looks at the line under its wheels. It steers for a point farther along.' }}
+    ask={{ title: `COCO steers for a point on its path, 45\u00a0cm ahead. You change that to ${AHEAD.long} metres. What happens at a sharp corner?`, answer: 1, counts: true, order: [1, 0, 2, 3], options: [
+      { says: 'It takes the corner more precisely', chose: 'You said that it takes the corner more exactly.', why: 'It looks further, but it sees less of the corner: the point is already behind it. So COCO heads across the inside.' },
       { says: 'It turns early and cuts the corner', chose: 'You were right.', why: 'The point is already round the corner when COCO is not, and the straight way to it leads across the inside of the bend.' },
       { says: 'Nothing changes', chose: 'You said that nothing changes.', why: 'On a straight line that is true. At a corner the point is already round it, and COCO heads straight for it.' },
       { says: 'It stops before the corner', chose: 'You said that it stops.', why: 'In the end it does. But only because it has first cut the corner, and then has a wall in front of it.' },
@@ -193,7 +193,7 @@ export default function Follow({ at }: { at?: string | null }) {
       <Watch />
       <Parts>
         <Part id="dwa">
-          <p>Another way is not to aim at anything. Many times a second, COCO tries hundreds of moves in its head: a little faster, a little slower, more to the left, more to the right. Those that would touch something it throws away. The others get points for staying near the path, for keeping clear of things and for getting on, and the best one is driven.</p>
+          <p>Another way is not to aim at all. Many times a second, COCO tries hundreds of moves in its head: a little faster, a little slower, more to the left, more to the right. It discards those that would touch something. The others get points for staying near the path, for keeping clear of obstacles and for making progress, and COCO drives the best one.</p>
           <p>This is called the dynamic window approach, DWA. Unlike pure pursuit, it can leave the path to go round something that wasn’t there before.</p>
           <Moves />
           <OneMore ask={{ title: 'Which methods compare many moves before they choose one?', answer: 1, order: [2, 0, 3, 1], options: [
@@ -207,20 +207,20 @@ export default function Follow({ at }: { at?: string | null }) {
       <Round />
       <Parts>
         <Part id="pid">
-          <p>Not everything a robot does is a path. An arm has to stop at an angle, a wheel has to keep a speed. For that there is a controller that is a hundred years old, and still in nearly every machine: PID.</p>
-          <p>Its three letters are three forces. P pushes harder the farther there is to go. D brakes the faster it moves. I slowly adds force for as long as something is still missing.</p>
+          <p>Not everything a robot does is a path. An arm has to stop at an angle, and a wheel has to hold a speed. For that there is a controller that is about a hundred years old and still very common: PID.</p>
+          <p>It adds up three forces. P, for proportional, pushes harder the farther there is to go. D, for derivative, brakes harder the faster it moves. I, for integral, slowly adds force for as long as something is still missing.</p>
           <p><b>Your task: bring a weight of one kilogram to rest on the line within {LINE.seconds} seconds, without going more than {LINE.over}&nbsp;centimetres too far.</b></p>
           <Line />
         </Part>
         <Part id="ros2">
           <p>In ROS 2, Nav2 has all three as plug-ins: Regulated Pure Pursuit, DWB and MPPI. Its pure pursuit aims <Shown by="rpp-lookahead">60&nbsp;centimetres</Shown> ahead unless you change it, and slows down in tight bends and near obstacles.</p>
-          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 70 drives, in the browser and in Gazebo. They <Shown by="r3-control-gap">ended the same way</Shown> in only 25 of 70 with pure pursuit, 37 with DWA and 39 with MPPI. For paths our model is a good stand-in. For steering, trust Gazebo.</p>
-          <p>One difference you can switch on yourself: on a real robot no command arrives at once. <a href={experimentHref('late')} data-testid="in-research">Let two controllers drive with every command half a second late</a>, in Research.</p>
+          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 70 drives, in the browser and in Gazebo. They <Shown by="r3-control-gap">ended the same way</Shown> in only 25 of 70 with pure pursuit, 37 with DWA and 39 with MPPI. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
+          <p>One difference you can switch on yourself: on a real robot no command arrives instantly. <a href={experimentHref('late')} data-testid="in-research">Let two controllers drive with every command half a second late</a>, in Research.</p>
         </Part>
         <End />
       </Parts>
     </>}>
-    <p>The planner draws a line on the map. It says nothing about how fast to go, when to turn, or what to do when COCO is a hand’s breadth beside the line.</p>
-    <p>That is the job of the controller. It looks at the line, at the last scan and at where COCO is, and gives the wheels two new speeds, many times a second.</p>
+    <p>The planner draws a line on the map. It says nothing about how fast to go, when to turn, or what to do when COCO is ten centimetres off the line.</p>
+    <p>That is the job of the controller. It looks at the line, at the latest scan and at where COCO is, and gives the wheels two new speeds, many times a second.</p>
   </Chapter>;
 }

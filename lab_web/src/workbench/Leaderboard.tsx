@@ -124,7 +124,7 @@ function Row({ e, place, cols, good }: { e: Entry; place: number | null; cols: C
         <div className="tl-small"><dt>On new routes</dt><dd>{h.successes} of {h.n}</dd></div>
         {t && <div><dt>By difficulty</dt><dd data-testid="lb-tiers">{(['easy', 'medium', 'hard'] as const).map((k) => `${t[k].successes} of ${t[k].n} ${k}`).join(', ')}</dd></div>}
         {s.failures.length > 0 && <div><dt>Not on</dt><dd>{s.failures.slice(0, 50).map((f, i) => <Fragment key={f.scenario}>{i > 0 && ', '}{f.scenario} <span className="tl-quiet">({f.status.replace(/_/g, ' ')})</span></Fragment>)}</dd></div>}
-        <div><dt>Thinking time</dt><dd>{fmt(s.compute_ms.median, 2)} ms on a {e.host?.cpu?.replace(/\s+/g, ' ') ?? 'computer we did not record'}. It does not count, because it depends on the computer.</dd></div>
+        <div><dt>Thinking time</dt><dd>{fmt(s.compute_ms.median, 2)} ms, {e.host?.cpu?.replace(/\s+/g, ' ') ?? 'on a computer we did not record'}. It does not count, because it depends on the computer.</dd></div>
         {e.verification && <div><dt>How it is checked</dt><dd data-testid="lb-verification">{verificationText(e.verification)}</dd></div>}
         <div><dt>Whose it is</dt><dd>{e.entry.author}, {e.entry.licence}{e.entry.paper?.startsWith('https://') && <>, <a href={e.entry.paper} rel="noopener noreferrer">the paper</a></>}</dd></div>
       </dl>

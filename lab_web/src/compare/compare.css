@@ -38,5 +38,5 @@
   .cmp .race-bar output { flex: 1; min-width: 0; }
 }
 /* a phone on its side: both plans and the time under them on one screen */
-@media (min-width: 640px) and (max-height: 480px) { .cmp-panes canvas { width: min(100%, calc((100svh - 150px) * 1.32)); } .cmp-panes b { font-size: var(--t28); } }
+@media (min-width: 640px) and (max-height: 480px) { .cmp-panes b { font-size: var(--t28); } }
 }

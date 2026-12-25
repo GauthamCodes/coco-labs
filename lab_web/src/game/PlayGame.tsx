@@ -390,7 +390,7 @@ export function PlayGame(p: PlayProps) {
   const toggleSensors = () => {
     const on = view === 'sim' || !sensors;
     setView('game'); setSensors(on);
-    if (on) say(`Dots: what COCO’s laser hits. Outlines on the floor: its map. ${auto ? 'Orange: the way it plans.' : 'Give it a goal, and the way it plans is there too.'}`);
+    if (on) say(`Blue: COCO’s laser, and what it hits. Outlines on the floor: its map. ${auto ? 'Orange: its path.' : 'Give it a goal, and its path is there too.'}`);
   };
   // R5.2: LIVE's socket callbacks outlive a render; they call the current onTick through this ref
   const onTickRef = useRef<(t: GameTick, ranges: Float32Array) => void>(() => {});
@@ -461,7 +461,7 @@ export function PlayGame(p: PlayProps) {
     const last = t.plans.length && (!isLive || navDrives.current) ? t.plans[t.plans.length - 1] : null;
     if (last) { rr.setPlan([[t.pose[0], t.pose[1]], ...last.waypoints]); planGoal.current = last.goal; setRoute(last.waypoints); }
     // V9: say when there is no way to the goal: the model's planner found none, or Nav2 gave up on it
-    if (last && last.status !== 'found') { say('COCO can’t find a way there.'); setAuto(false); rr.setPlan([]); setRoute([]); }
+    if (last && last.status !== 'found') { say('COCO can’t find a path there.'); setAuto(false); rr.setPlan([]); setRoute([]); }
     else if (navStatus(t) === 'aborted' && navStatus(before) !== 'aborted' && isLive) { say('Nav2 gave up on that goal.'); setAuto(false); }
     // G2 rules 5: AUTO re-planned around an actor this tick (the model's own new route)
     const av = g?.avoid, bav = before?.game?.avoid;
@@ -768,6 +768,12 @@ export function PlayGame(p: PlayProps) {
     }); }, 5000);
     return () => clearInterval(t);
   }, [liveOn]);
+  // ?challenges=1 ("Challenges" on the page where a world is chosen): the world, with its list open. Once: a reload just drives
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (!started || !u.searchParams.has('challenges')) return;
+    u.searchParams.delete('challenges'); window.history.replaceState(window.history.state, '', u); openPage('challenges');
+  }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
   // ?live=hosted (the site's "Try it in real ROS 2" buttons): open the sheet and ask once
   useEffect(() => { if (started && HOSTED_SESSIONS && new URLSearchParams(location.search).get('live') === 'hosted') { openPage('connect'); void tryHosted(); } }, [started]);
   const disconnectLive = (byUser = true) => {
@@ -841,7 +847,7 @@ export function PlayGame(p: PlayProps) {
     if (auto) { (liveNow() ?? ss).manual(); setAuto(false); say('You drive.'); return; }
     if (hasCargoOrder(p.game)) {
       const to = await ss.query<{ x: number; y: number; why: string } | null>('auto_goal');
-      if (!to) { say('COCO can’t find a way from here.'); return; }
+      if (!to) { say('COCO can’t find a path from here.'); return; }
       const there: [number, number] = [to.x, to.y];
       ss.goal(to.x, to.y); setGoal(there); setSent(there); r.current?.setGoal(to.why === 'drop' ? there : null);   // what it is to fetch has a pin of its own
       setAuto(true);
@@ -1160,7 +1166,7 @@ export function PlayGame(p: PlayProps) {
         <SentNote />
         {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
         <div className="dr-says" role="status" data-testid="play-message">
-          {busy ? <p data-testid="g1-busy">COCO is working out the way. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched && <p>{stoppedWords}</p>)}
+          {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched && <p>{stoppedWords}</p>)}
         </div>
       </div>
       {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} onPress={doPrimary} />}

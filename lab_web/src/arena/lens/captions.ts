@@ -55,7 +55,7 @@ export function caption(lens: LensId, store: FamilyStore, tick: number): string 
     if (st && st !== 'ok') {
       const nc = num(c, 'n_candidates');
       return st === 'no_valid_candidate' ? `None of its ${nc} moves is safe, so COCO stops.`
-        : st === 'path_outside_window' ? 'From where COCO believes it is, there is no way to follow.'
+        : st === 'path_outside_window' ? 'From where COCO believes it is, there is no path to follow.'
           : null;   // a recording's own notes are not for a reader; they are among the numbers
     }
     return null;

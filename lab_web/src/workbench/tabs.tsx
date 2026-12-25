@@ -7,12 +7,12 @@ export interface Tool { id: Tab; label: string; href: string; says: string; star
 
 export const TOOLS: { title: string; tools: Tool[] }[] = [
   { title: 'Try things out', tools: [
-    { id: 'experiments', label: 'Set up an experiment', href: '?view=workbench&tab=experiments', says: 'Choose the methods and the routes. Your browser runs them all and says who did better, and how sure that is.' },
+    { id: 'experiments', label: 'Set up an experiment', href: '?view=workbench&tab=experiments', says: 'Choose the methods and the routes. Your browser runs them all and tells you which did better, and how certain that is.' },
     { id: 'compare', label: 'Compare', href: '?view=compare', says: 'Watch up to four methods work on the same route, side by side.' },
     { id: 'inside', label: 'Look inside COCO', href: '?view=arena', says: 'Its search, its guesses, its map and its moves, while it drives where you send it.' },
     { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.' },
     { id: 'editor', label: 'Draw a world', href: '?view=workbench&tab=editor', says: 'Put walls and shelves on a floor of your own, then plan or drive on it.', start: 'Pick a part, then draw it on the floor.' },
-    { id: 'studio', label: 'Write an algorithm', href: '?view=workbench&tab=studio', says: 'A planner or a controller in Python, tested against COCO’s own.', start: 'Run this one first. Then change a line and see the difference.' },
+    { id: 'studio', label: 'Test your own method', href: '?view=workbench&tab=studio', says: 'Write a planner or a controller in Python, and test it against COCO’s own.', start: 'Run this one first. Then change a line and see the difference.' },
   ] },
   { title: 'Look things up', tools: [
     { id: 'leaderboard', label: 'Leaderboard', href: '?view=workbench&tab=leaderboard', says: 'How every method did on the same fixed routes, and how to add one.' },

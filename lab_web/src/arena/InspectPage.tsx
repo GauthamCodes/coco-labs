@@ -40,28 +40,32 @@ const CAMERAS: readonly [CameraMode, string][] = [['topdown', 'Above'], ['follow
 /** The marks that do not belong to one lens. */
 const WORLD: readonly { id: keyof LayerVisibility; label: string; meaning: string; colour: keyof Palette; sign: Shape }[] = [
   { id: 'robot', label: 'COCO', meaning: 'Where it really is.', colour: 'robot', sign: 'square' },
-  { id: 'believed', label: 'Where it believes it is', meaning: 'Shown while that is somewhere else.', colour: 'believed', sign: 'outline' },
-  { id: 'lidar', label: 'Its laser', meaning: 'As far as it reaches, and what it hits.', colour: 'lidar', sign: 'dots' },
-  { id: 'footprint', label: 'The room it needs', meaning: 'Its planner keeps this circle clear of walls.', colour: 'footprint', sign: 'ring' },
-  { id: 'occupancy', label: 'Walls', meaning: 'As COCO’s map has them.', colour: 'occupied', sign: 'square' },
+  { id: 'believed', label: 'Where it believes it is', meaning: 'Shown when that is not where it really is.', colour: 'believed', sign: 'outline' },
+  { id: 'lidar', label: 'Its laser', meaning: 'As far as it reaches, and what it hits.', colour: 'lidar', sign: 'fan' },
+  { id: 'footprint', label: 'The space it needs', meaning: 'Its planner keeps this circle clear of walls.', colour: 'footprint', sign: 'ring' },
+  { id: 'occupancy', label: 'Walls', meaning: 'The ones on COCO’s map.', colour: 'occupied', sign: 'square' },
 ];
-const SIGN: Partial<Record<string, Shape>> = { path: 'line', given_path: 'line', chosen: 'line', candidates: 'line', rejected: 'line', slam_pose: 'line', graph: 'line', estimate: 'line', odometry: 'line', covariance: 'ring', landmarks: 'ring', local_window: 'outline', bays: 'outline', particles: 'dots', slam_particles: 'dots', detection: 'dots', lookahead: 'dots', actors: 'dots' };
+const SIGN: Partial<Record<string, Shape>> = { path: 'line', given_path: 'thin', chosen: 'line', candidates: 'thin', rejected: 'thin', heatmap: 'steps', slam_pose: 'line', graph: 'line', estimate: 'line', odometry: 'line', covariance: 'ring', landmarks: 'ring', local_window: 'outline', bays: 'outline', particles: 'dots', slam_particles: 'dots', detection: 'pair', lookahead: 'disc', actors: 'disc' };
+/** A recording's laser is drawn from the stack's belief: that is how one sees that COCO is lost. */
+const FROM_BELIEF = 'What it hits, seen from where COCO believes it is. If that does not fit the walls, COCO is lost.';
 /** What a recording must hold before a mark can be drawn at all. */
 const NEEDS: Partial<Record<string, string>> = { particles: 'localise.particles.set', estimate: 'estimate.pose', covariance: 'estimate.pose', odometry: 'estimate.pose', built_map: 'map.grid.snapshot', slam_pose: 'map.grid.snapshot', landmarks: 'map.slam.landmarks', slam_particles: 'map.slam.particles', graph: 'map.slam.nodes',
   chosen: 'control.local.candidates', candidates: 'control.local.candidates', rejected: 'control.local.candidates', local_window: 'control.local.command', lookahead: 'control.local.command', belief: 'decide.search.belief', detection: 'decide.search.observation', bays: 'decide.search.header' };
 
-/** What the marks mean. Each can be switched off. */
+/** What the marks mean. Each can be switched off. The first are what one needs to follow the picture; the rest waits below them. */
 function Key({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
   const p = PLAN, recording = m.mode === 'recording', channels = m.session?.families.channels().join(' ') ?? '', headers = [...(m.session?.headers.keys() ?? [])].join(' ');
   const has = (l: LayerDef) => !recording || (l.id === 'given_path' ? !!m.session?.givenPaths.length : l.id === 'actors' ? m.session!.history.some((t) => t.actors?.length) : !NEEDS[l.id] || `${channels} ${headers}`.includes(NEEDS[l.id]!));
   const inPlan = lens === 'plan', own = LENS_BY_ID[lens].layers.filter(has), trace = recording && m.evidence === 'MODEL';
   const row = (id: string, label: string, meaning: string, colour: keyof Palette, sign: Shape, on: boolean, flip: () => void) => <li key={id}><label title={meaning}><input type="checkbox" checked={on} onChange={flip} data-testid={`layer-${id}`} /><Swatch shape={sign} colour={p[colour] as string} /><span>{label}<small>{meaning}</small></span></label></li>;
-  return <div className="in-key"><h2>What you see</h2><ul>
-    {(trace ? WORLD.filter((w) => w.id === 'occupancy') : WORLD.slice(0, 3)).map((w) => row(w.id, w.label, w.meaning, w.colour, w.sign, m.layers[w.id], () => m.toggle(w.id)))}
-    {own.map((l) => (inPlan ? row(l.id, l.label, l.meaning, l.colour, SIGN[l.id] ?? 'square', m.layers[l.id as keyof LayerVisibility], () => m.toggle(l.id as keyof LayerVisibility))
-      : row(l.id, l.label, l.meaning, l.colour, SIGN[l.id] ?? 'square', m.lensOn[l.id] ?? false, () => m.setLensOn((o) => ({ ...o, [l.id]: !o[l.id] })))))}
-    {!trace && WORLD.slice(3).map((w) => row(w.id, w.label, w.meaning, w.colour, w.sign, m.layers[w.id], () => m.toggle(w.id)))}
-  </ul></div>;
+  const world = (w: (typeof WORLD)[number]) => row(w.id, w.label, w.id === 'lidar' && recording && !trace ? FROM_BELIEF : w.meaning, w.colour, w.sign, m.layers[w.id], () => m.toggle(w.id));
+  const layer = (l: LayerDef) => (inPlan ? row(l.id, l.label, l.meaning, l.colour, SIGN[l.id] ?? 'square', m.layers[l.id as keyof LayerVisibility], () => m.toggle(l.id as keyof LayerVisibility))
+      : row(l.id, l.label, l.meaning, l.colour, SIGN[l.id] ?? 'square', m.lensOn[l.id] ?? false, () => m.setLensOn((o) => ({ ...o, [l.id]: !o[l.id] }))));
+  const more = [...own.filter((l) => l.from !== 'watch').map(layer), ...(trace ? [] : WORLD.filter((w) => w.id === 'footprint').map(world))];
+  return <div className="in-key"><h2>What you see</h2>
+    <ul>{trace ? null : WORLD.slice(0, 3).map(world)}{own.filter((l) => l.from === 'watch').map(layer)}{WORLD.filter((w) => w.id === 'occupancy').map(world)}</ul>
+    {more.length > 0 && <details key={lens} open={m.level !== 'watch'}><summary data-testid="more-layers">More to see</summary><ul>{more}</ul></details>}
+  </div>;
 }
 
 const N = (n: number) => n.toLocaleString('en');
@@ -71,8 +75,8 @@ function searched(m: ArenaSceneModel): string | null {
   if (!p) return null;
   const name = PLANNER_LABEL[p.planner as PlayPlanner] ?? p.planner;
   const looked = N(Number(p.summary.expansions));
-  if (p.status !== 'found') return `${name} looked at ${looked} squares. There is no way there.`;
-  return `${name} looked at ${looked} squares. Its way is ${(Number(p.summary.path_length) * m.res).toFixed(1)} metres long${p.summary.path_cost != null ? ` and costs ${Number(p.summary.path_cost).toFixed(1)}` : ''}.`;
+  if (p.status !== 'found') return `${name} checked ${looked} squares. There is no path to the goal.`;
+  return `${name} checked ${looked} squares. Its path is ${(Number(p.summary.path_length) * m.res).toFixed(1)} metres long${p.summary.path_cost != null ? ` and costs ${Number(p.summary.path_cost).toFixed(1)}` : ''}.`;
 }
 
 /** The one line under the picture: what just happened, or how the shared run is going. */
@@ -80,7 +84,7 @@ function Now({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
   const tick = m.tick?.tick ?? 0, said = m.session ? lately(lens, m.session.families, tick) : null;
   if (m.picked) {
     const c = m.picked;
-    return <p data-testid="inspector"><b>The square in row {c.row}, column {c.col}</b> {c.expansion === null || c.expansion === undefined ? `is ${c.state === 'none' ? 'one the search never looked at' : c.state === 'frontier' ? 'one it would look at next' : c.state}` : <>was looked at as number <span data-testid="inspector-order">{N(c.expansion)}</span></>}.{c.g != null && <> The way there costs <span data-testid="inspector-g">{c.g.toFixed(2)}</span>; from there it guesses {(c.h ?? 0).toFixed(2)} more, {(c.f ?? 0).toFixed(2)} in all.</>}{c.parent && ` It was reached from row ${c.parent[0]}, column ${c.parent[1]}.`}</p>;
+    return <p data-testid="inspector"><b>The square in row {c.row}, column {c.col}</b> {c.expansion === null || c.expansion === undefined ? `is ${c.state === 'none' ? 'one the search never checked' : c.state === 'frontier' ? 'one it would check next' : c.state}` : <>was checked as number <span data-testid="inspector-order">{N(c.expansion)}</span></>}.{c.g != null && <> The way there costs <span data-testid="inspector-g">{c.g.toFixed(2)}</span>; from there it guesses {(c.h ?? 0).toFixed(2)} more, {(c.f ?? 0).toFixed(2)} in all.</>}{c.parent && ` It was reached from row ${c.parent[0]}, column ${c.parent[1]}.`}</p>;
   }
   return <p>{said ?? (lens === 'plan' ? searched(m) : null) ?? (m.mode === 'attract' ? 'This is a recording of the model. Choose a place on the map, and COCO goes there.' : m.showLive && m.mode === 'live' ? 'Choose a place on the map, and COCO goes there.' : '')}</p>;
 }
@@ -151,7 +155,7 @@ function Share({ m }: { m: ArenaSceneModel }) {
 const cm = (metres: unknown) => (typeof metres === 'number' ? (metres < 1 ? `${(100 * metres).toFixed(0)} cm` : `${metres.toFixed(1)} m`) : null);
 /** What Phase 1C measured of the three first drives (a bundle's own results). */
 function Measured({ m }: { m: ArenaSceneModel }) {
-  const s = m.stats, rows: [string, string | null][] = s ? [['It took', typeof s.duration_sim_s === 'number' ? `${s.duration_sim_s.toFixed(1)} seconds` : null], ['How far beside its way', s.tracking_error_m ? `${cm(s.tracking_error_m.mean)} on average, ${cm(s.tracking_error_m.p95)} or less for 95 % of the time` : null],
+  const s = m.stats, rows: [string, string | null][] = s ? [['It took', typeof s.duration_sim_s === 'number' ? `${s.duration_sim_s.toFixed(1)} seconds` : null], ['How far off its path', s.tracking_error_m ? `${cm(s.tracking_error_m.mean)} on average, ${cm(s.tracking_error_m.p95)} or less for 95 % of the time` : null],
     ['Where it stopped', cm(s.endpoint_error_m) && `${cm(s.endpoint_error_m)} from the goal`], ['How far off its belief was', cm(s.belief_gap_m?.mean) && `${cm(s.belief_gap_m?.mean)} on average`]] : [];
   const shown = rows.filter((r): r is [string, string] => !!r[1]);
   return shown.length || m.converted?.card ? <section className="rs-group" aria-labelledby="in-measured"><h2 id="in-measured">Measured</h2><div data-testid="stack-results">{shown.length ? <dl className="tl-facts">{shown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl> : <p>{m.converted!.card}</p>}</div></section> : null;
@@ -199,11 +203,11 @@ export default function InspectPage() {
   useEffect(() => { document.title = `${title} · COCO Lab`; }, [title]);
   const shared = m.runParam ? sharedStatus(m.replay.status) : null;
   const Tabs = lenses.length > 1 || live ? <div className="tl-tabs" role="tablist" aria-label="What to look at" data-testid="lens-bar" onKeyDown={alongTabs}>{lenses.map((l) => <button key={l.id} type="button" {...tab(l.id === lens)} data-testid={`lens-${l.id}`} onClick={() => m.setLens(l.id)}>{l.title}</button>)}</div> : null;
-  return <main className="rs in" data-testid="arena" data-mode={m.mode}>
+  return <main className="rs in" data-tool="inside" data-bench="" data-testid="arena" data-mode={m.mode}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}${drive || search || m.recId ? '?view=research' : '?view=workbench'}`}>{drive || search || m.recId ? 'Recordings' : 'Research'}</a></p>
       <h1>{title}</h1>
-      <p data-testid="arena-mode" data-mode={m.mode} data-status={shared?.[0]}>{shared?.[1] ?? run?.says ?? search?.says ?? (drive || m.recId ? 'Recorded from ROS 2 in Gazebo.' : 'COCO drives here while you watch what it works out. Choose what to look at, then a place for it to go.')}{m.converted && m.evidence === 'STACK' && !m.converted.pose3d && !m.caseId && <span data-testid="planar-chip"> Its height and tilt were not recorded, so COCO stays flat in 3D.</span>}</p>
+      <p data-testid="arena-mode" data-mode={m.mode} data-status={shared?.[0]}>{shared?.[1] ?? run?.says ?? search?.says ?? (drive || m.recId ? 'Recorded from ROS 2 in Gazebo.' : 'COCO drives here, and you watch what it computes. Choose what to look at, then send it somewhere.')}{m.converted && m.evidence === 'STACK' && !m.converted.pose3d && !m.caseId && <span data-testid="planar-chip"> Its height and tilt were not recorded, so COCO stays flat in 3D.</span>}</p>
     </div>
     {m.error ? <Lost error={m.error} /> : noList && <Lost error={noList}>The words about this recording did not load.</Lost>}
     {m.qualityNote && <p className="tl-note" role="status">{m.qualityNote}</p>}

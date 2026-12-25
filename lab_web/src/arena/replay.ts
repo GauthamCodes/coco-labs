@@ -40,13 +40,16 @@ export interface ConvertedRun extends Recording {
   bundle: string;
   /** M2.7: one line of what was measured in this recording, when the run's lab says it so. */
   card?: string;
-  /** A Case File's tick 1 in simulation seconds: where scans loaded after the first frame are placed (D6). */
+  /** A Case File's tick 1 in simulation seconds, and the poses it recorded: where scans loaded after the first frame are placed (D6). */
   caseT0?: number;
+  casePoses?: { truth: Series; belief: Series };
   /** M4.7: the ground truth carries height, pitch and roll (else a "planar recording": drawn flat, never lifted). */
   pose3d?: boolean;
 }
 
 type Pose = [number, number, number];
+/** Poses in the order of their times. */
+export interface Series { t: number[]; p: Pose[] }
 const DT = 0.1;
 
 export async function parseConverted(bytes: Uint8Array, caseGrid?: WorldGrid): Promise<ConvertedRun> {

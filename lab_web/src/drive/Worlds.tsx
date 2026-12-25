@@ -40,7 +40,8 @@ export function Worlds() {
     </div>
     <div className="dw-more">
       <p><a className="cl-link" href={`${BASE}?view=workbench&tab=editor`} data-testid="v6-world-levels">Build your own world</a></p>
-      <p>There are challenges in both: press Pause, then Challenges. Here you drive a model of COCO. The same two worlds also run in the Gazebo simulator with COCO’s own software: <a href={`${BASE}?view=ros2`} data-testid="v6-play-live">run real ROS 2</a>.</p>
+      <p>Both have <a href={`${BASE}?view=play&game=free&world=depot&challenges=1`} data-testid="dr-challenges-link">challenges</a>: parking, races, things to find and to fetch. While you drive, they are behind Pause.</p>
+      <p>Here you drive a model of COCO. The same two worlds also run in the Gazebo simulator with COCO’s own software: <a href={`${BASE}?view=ros2`} data-testid="v6-play-live">run real ROS 2</a>.</p>
     </div>
   </main>;
 }

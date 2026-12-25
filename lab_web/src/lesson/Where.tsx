@@ -55,8 +55,8 @@ function Watch() {
   return <Band id="watch" lead={`The white COCO is where it is, the blue outline where it thinks it is. After ${AWAY.at} seconds we pick it up and put it down somewhere else.`} foot={<>
     <Told before={carried ? 'Now it is somewhere else, and its wheels have not noticed anything.' : 'Each blue dot is a guess: COCO could be there.'}>A guess that nobody makes can’t win.</Told>
     <div>
-      <p>On the right, {AWAY.guesses} guesses follow COCO as well. But when the scans stop fitting, a few of them are thrown away and new ones scattered over the whole room. One of those landed near enough, and after {AWAY.again} seconds COCO knew where it was again.</p>
-      <p>There is a second way to keep track: one single guess, and how far off it may be. That is a Kalman filter. It is quick, and just as lost.</p>
+      <p>On the right there are {AWAY.guesses} guesses too. But when the scans stop fitting, a few of them are thrown away and new ones scattered over the whole room. One of those landed close enough, and after {AWAY.again} seconds COCO knew where it was again.</p>
+      <p>Another way to keep track is a single guess, together with how far off it may be: a Kalman filter. It is quick, and gets just as lost.</p>
       <p><button type="button" className="cl-btn cl-btn--line" aria-pressed={kalman} onClick={() => setKalman(!kalman)}>{kalman ? 'Show the guesses on the left again' : 'Show it on the left'}</button></p>
     </div>
   </>}>
@@ -137,21 +137,21 @@ function Find() {
 export default function Where({ at }: { at?: string | null }) {
   return <Chapter id="drift-and-kidnap" at={at} on="Carry COCO away"
     picture={{ alt: 'COCO in an aisle between shelves. Around it on the floor lie a few hundred small blue arrows, dense near the robot and thinner farther out.', caption: 'Every arrow is a guess: COCO could be there, facing that way.' }}
-    ask={{ title: 'COCO follows its guesses well. Then someone picks it up and carries it to another corner. What happens?', answer: 1, order: [0, 1, 3, 2], options: [
+    ask={{ title: 'COCO knows where it is. Then someone picks it up and carries it to another corner. What happens?', answer: 1, order: [0, 1, 3, 2], options: [
       { says: 'It notices at once and jumps to the new place', chose: 'You said that it notices at once.', why: 'The scans do stop fitting. But every guess is where COCO used to be, so there is none that fits better.' },
-      { says: 'It goes on believing it is where it was', chose: 'You were right.', why: 'Every guess is where COCO used to be. A filter can only choose between the guesses it has.' },
+      { says: 'It still believes it is where it was', chose: 'You were right.', why: 'Every guess is where COCO used to be. A filter can only choose between the guesses it has.' },
       { says: 'It loses all its guesses and stops', chose: 'You said that it stops.', why: 'The number of guesses stays the same. They all fit badly, but the least bad ones are kept, and COCO drives on.' },
-      { says: 'It takes the middle between both places', chose: 'You said the middle.', why: 'There is no guess at the new place that could pull it there. All of them are still where COCO used to be.' },
+      { says: 'It settles for a point halfway between', chose: 'You said the middle.', why: 'There is no guess at the new place that could pull it there. All of them are still where COCO used to be.' },
     ] }}
     rest={<>
       <Watch />
       <Parts>
         <Part id="why">
-          <p>When the wheels turn, every guess moves along with them, plus a small random error. That is what keeps them a cloud, and not one point.</p>
-          <p>Then a scan comes. COCO lays it over its map as it would look from each guess, and counts how well its dots lie on the walls. A guess that fits counts for much, one that doesn’t for little.</p>
+          <p>When the wheels turn, every guess moves along with them, plus a small random error. That keeps them a cloud instead of a single point.</p>
+          <p>Then a new scan arrives. COCO lays it over its map as it would look from each guess, and checks how well its dots lie on the walls. A guess that fits well gets a high weight, one that doesn’t gets a low one.</p>
           <Judged />
-          <p>The last step is to copy. A new set of guesses is drawn from the old one, so that those that count for much are copied often, and those that count for little disappear. After a few scans the cloud sits tightly around COCO.</p>
-          <OneMore ask={{ title: 'One of 100 guesses counts for as much as all the others together. How many of the next 100 are copies of it?', answer: 1, counts: true, order: [0, 2, 1, 3], options: [
+          <p>The last step is copying. The guesses with a high weight are copied many times, and those with a low one disappear. After a few scans the cloud sits tightly around COCO.</p>
+          <OneMore ask={{ title: 'One guess out of 100 weighs as much as all the others together. How many of the next 100 are copies of it?', answer: 1, counts: true, order: [0, 2, 1, 3], options: [
             { says: 'One', chose: 'Not one.', why: 'Then copying would change nothing. The better a guess fits, the more copies it gets.' },
             { says: 'About 50', chose: 'Right.', why: 'It carries half of the total, so it gets about half of the places. If that happens often, the cloud soon consists of copies of very few guesses.' },
             { says: 'None', chose: 'Not none.', why: 'None is what the guesses get that don’t fit at all. This one fits better than any other.' },
@@ -159,14 +159,14 @@ export default function Where({ at }: { at?: string | null }) {
           ] }} />
         </Part>
         <Part id="find">
-          <p>Now you are the filter. Here is one scan, and a map. You don’t know where it was made.</p>
-          <p><b>Your task: find the place where the scan fits.</b> Drag it over the map, and turn it.</p>
+          <p>Now you are the filter. Here is one scan, and a map. You don’t know where the scan was taken.</p>
+          <p><b>Your task: find the place where the scan fits.</b></p>
           <Find />
         </Part>
         <Part id="ros2">
           <p>In ROS 2 this program is called AMCL, and COCO runs it with 500 to 2,000 guesses. It can add random ones too, but that is <Shown by="amcl-defaults">switched off</Shown> unless you ask for it.</p>
           <p>In our browser model, random guesses brought COCO back <Shown by="kidnap">18 times out of 20</Shown>, and without them it never found itself. In Gazebo we carried it away 10 times with them, and it <Shown by="kidnap-ab">found itself twice</Shown>. Without them, 10 more times, it never did. Two out of ten is too few to say that they help.</p>
-          <p>There is a reason why it is so much harder there. Above, COCO kept to its route although it was lost, because we steered it by where it really was. A robot that steers by what it believes soon drives into a wall, and then every scan looks the same. In our model, a COCO that steered by its belief <Shown by="arena-kidnap-closed-loop">never found itself again</Shown>, in 20 tries with random guesses and 20 without.</p>
+          <p>There is a reason it is so much harder there. Above, COCO kept to its route although it was lost, because we steered it by where it really was. A robot that steers by what it believes soon drives into a wall, and then every scan looks the same. In our model, a COCO that steered by its belief <Shown by="arena-kidnap-closed-loop">never found itself again</Shown>, in 20 tries with random guesses and 20 without.</p>
         </Part>
         <End />
       </Parts>

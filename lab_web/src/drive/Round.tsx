@@ -50,17 +50,17 @@ export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: 
   const first = all ? `${orders > 1 ? `All ${COUNT[orders] ?? orders} delivered` : 'Delivered'} in ${n('time_used').toFixed(0)} seconds.` : `The time is up. ${got ? `${COUNT[got]!.charAt(0).toUpperCase()}${COUNT[got]!.slice(1)} of ${COUNT[orders] ?? orders} delivered.` : 'Nothing was delivered.'}`;
   rest.push(touches(n('contacts')));
   // how far, where it says something: a good way round is a tenth longer than the planner's, not a half
-  if (all && e.route_m && e.driven_m > 1.2 * e.route_m) rest.push(`COCO drove ${e.driven_m.toFixed(0)} metres, and its planner’s way is ${e.route_m.toFixed(0)}.`);
+  if (all && e.route_m && e.driven_m > 1.2 * e.route_m) rest.push(`COCO drove ${e.driven_m.toFixed(0)} metres. Its planner’s route is ${e.route_m.toFixed(0)}.`);
   if (e.reference_s) rest.push(`On its own COCO needs ${e.reference_s.toFixed(0)}${all ? '' : ` seconds${orders > 1 ? ' for all of it' : ''}`}.`);
-  if (e.stack) rest.push(`The recording from Gazebo drove the same way in ${e.stack.driving_s.toFixed(0)} seconds. It picked nothing up.`);
+  if (e.stack) rest.push(`The recording from Gazebo drove the same route in ${e.stack.driving_s.toFixed(0)} seconds. It picked nothing up.`);
   return { first, rest };
 }
 
 /** What there was to see in it, and the chapter of Learn that says more. */
 const MORE: Record<Exclude<GameKind, 'free'>, [says: string, chapter: string, words: string]> = {
-  fetch_rush: ['The orange way is the one COCO’s planner found.', 'astar-vs-dijkstra', 'Chapter 5 shows how it looks for one'],
+  fetch_rush: ['The orange line is the path COCO’s planner found.', 'astar-vs-dijkstra', 'Chapter 5 shows how it looks for one'],
   fetch_colour: ['COCO has to stand in just the right place before its arm can take a rod.', 'grasping', 'Chapter 11 shows how exact that is'],
-  rush_hour: ['The way can be clear when COCO plans it, and blocked when it gets there.', 'replan-or-repair', 'Chapter 8 shows what it does then'],
+  rush_hour: ['The path can be clear when COCO plans it, and blocked when it gets there.', 'replan-or-repair', 'Chapter 8 shows what it does then'],
 };
 
 export function RoundNote({ now, race, onEnd }: { now: Now; race: boolean; onEnd(): void }) {
@@ -86,7 +86,7 @@ export function RoundOver({ game, end, next, onAgain, onNext, onMore, onEnd }: {
 export function RodChoice({ of, race, onPick }: { of: readonly FetchColourId[]; race: boolean; onPick(c: FetchColourId): void }) {
   const BASE = import.meta.env.BASE_URL;
   return <main className="dr"><section className="dr-load" data-testid="colour-choice" aria-labelledby="dr-load-name">
-    <img src={`${BASE}home/coco.webp`} width="1500" height="1000" alt="" draggable={false} />
+    <img data-photo="" src={`${BASE}drive/rods.webp`} width="1520" height="1120" alt="COCO in the Depot, in front of a red, a green, a blue and a yellow rod." draggable={false} />
     <div><h1 id="dr-load-name">Which rod?</h1>
       <p>Four steel rods stand in the Depot, one of each colour. COCO brings you the one you choose{race ? ', and you race the recording of its real software' : ''}.</p>
       <ul className="dr-rods">{FETCH_COLOURS.filter((c) => of.includes(c.id)).map((c) => <li key={c.id}><button type="button" className="cl-btn cl-btn--line" data-testid={`choose-colour-${c.id}`} onClick={() => onPick(c.id)}><i data-rod={c.id} aria-hidden="true" />{c.label.charAt(0)}{c.label.slice(1).toLowerCase()} <small>{c.mm} mm</small></button></li>)}</ul>

@@ -46,6 +46,6 @@ describe('what COCO does, in words', () => {
     for (const s of [...robot, ...model]) expect(does(s, ''), s).not.toMatch(/^COCO: /);
   });
   it('and why it chose a bay, with the number the model worked out', () => {
-    expect(does('go_to_bay', 'Bay 3 (bay_3): expected 30.4 m')).toBe('COCO drives to bay 3. In this order it expects to drive 30.4 metres until it has the thing.');
+    expect(does('go_to_bay', 'Bay 3 (bay_3): expected 30.4 m')).toBe('COCO drives to bay 3. In this order it expects to drive 30.4 metres until it has the rod.');
   });
 });

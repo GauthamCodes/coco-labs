@@ -23,8 +23,8 @@ const name = (f: File) => f.path.split('/').pop()!;
 
 /** The drives that exist in both, in plain words; the index file holds the exact terms. */
 const PAIRED: Record<string, { title: string; says: string; more?: [string, string] }> = {
-  'paired-fetch-colour': { title: 'Fetch by colour, the four rods', says: 'COCO’s own driver in the browser model, and Nav2 driving the same rounds in ROS 2. ROS 2 only drives here and picks nothing up, so compare the drives, not the whole rounds.' },
-  'paired-fetch-rush-r5': { title: 'Fetch Rush, rounds 1, 2, 3 and 6', says: 'The same again, for four rounds of Fetch Rush. ROS 2 only drives here too.' },
+  'paired-fetch-colour': { title: 'Fetch a coloured rod, all four', says: 'COCO’s own driver in the browser model, and Nav2 driving the same rounds in ROS 2. ROS 2 only drives here and picks nothing up, so compare the drives, not the whole rounds.' },
+  'paired-fetch-rush-r5': { title: 'Deliver two things, rounds 1, 2, 3 and 6', says: 'The same again, for four deliveries. ROS 2 only drives here too.' },
   'paired-lab5-move': { title: 'Three ways of driving, four situations', says: '54 runs in ROS 2, and the same situations in the browser model. In Gazebo nobody could be bumped into, so read the notes before you compare the two.', more: ['The notes', 'docs/v2/M2_MOVE_COMPARISON.md'] },
 };
 const KIND_OF_FILE: Record<string, string> = { MODEL: 'browser model', STACK: 'ROS 2 in Gazebo' };

@@ -58,24 +58,24 @@ function Watch() {
   const play = useReplay(data?.repair.seen.length ?? 0, 9, { onEnd: end });
   const side = (id: 'again' | 'repair', name: string) => {
     const s = data?.[id], n = Math.min(s?.seen.length ?? 0, Math.floor(play.t));
-    return { name, number: N(n), unit: 'squares looked at', more: s && play.t >= s.seen.length ? `path cost ${data.cost}` : undefined, scene: <Looked floor={data?.after} seen={s?.seen} t={play.t} crop={ALL} columns={177}
+    return { name, number: N(n), unit: 'squares checked', more: s && play.t >= s.seen.length ? `path cost ${data.cost}` : undefined, scene: <Looked floor={data?.after} seen={s?.seen} t={play.t} crop={ALL} columns={177}
       says={`A strip of floor from above. A person stands on the straight path from COCO to its goal. ${id === 'again' ? 'A* looks at a patch around the person.' : 'D* Lite looks at a much larger patch, from the goal back to COCO.'}`} mark={(pen, done) => {
         pen.line(data!.plan, [[2, faint(DARK.path, 0.5)]], [5, 5]);
         if (done) pen.line(s!.path, [[5.5, BLUE], [2.5, DARK.path]]);
         pen.ring(data!.goal); pen.coco(data!.start, 17);
       }} /> };
   };
-  return <Band id="watch" lead="COCO is on its way along the dashed line when a person walks onto it and stops. The grey shape is what COCO’s laser made of them. Both searches start now." foot={<>
-    <Told before="A new path appears when a search has found it.">Here, starting again was less work.</Told>
+  return <Band id="watch" lead="COCO is on its way along the dashed line when a person walks onto it and stops. The grey shape is how COCO’s laser saw them. Both searches start now." foot={<>
+    <Told before="A new path appears when a search has found it.">Here, searching again was less work.</Told>
     <div>
-      <p>Both new paths cost the same, {BLOCK.cost}. But the repair looked at nearly three times as many squares. Only {BLOCK.known} of its {N(BLOCK.repair)} squares had been looked at before: the first plan was a straight line, and so there was next to nothing to reuse.</p>
-      <p className="lesson-source">We <Shown by="experiment-c">saved COCO’s own two maps</Shown> in the Gazebo simulator, just before the person stopped and just after, and let our two searches loose on them.</p>
+      <p>Both new paths cost the same, {BLOCK.cost}. But the repair checked nearly three times as many squares. Only {BLOCK.known} of its {N(BLOCK.repair)} squares had been checked before: the first plan was a straight line, so there was next to nothing to reuse.</p>
+      <p className="lesson-source">We <Shown by="experiment-c">saved COCO’s own two maps</Shown> in the Gazebo simulator, just before the person stopped and just after, and ran our two searches on them.</p>
     </div>
   </>}>
     <div className="race" ref={near} data-model="" data-ready={data ? '' : undefined}><div ref={play.root}>
-      {data === null ? <Trouble says="The two maps did not load." again={again} shape="5" /> : <Pair sides={[side('again', 'Start again (A*)'), side('repair', 'Repair the old search (D* Lite)')]} />}
-      <ReplayBar of={play} name="Squares looked at" says={(t) => `A* has looked at ${N(Math.min(Math.floor(t), data?.again.seen.length ?? 0))} squares, D* Lite at ${N(Math.floor(t))}`} />
-      <ul className="race-key"><li><i data-k="checked" />looked at</li><li><i data-k="now" />looking now</li><li><i data-k="path" />path</li><li><i data-k="near" />costs extra</li><li><i data-k="blocked" />too tight for COCO</li></ul>
+      {data === null ? <Trouble says="The two maps did not load." again={again} shape="5" /> : <Pair sides={[side('again', 'Search again (A*)'), side('repair', 'Repair the old search (D* Lite)')]} />}
+      <ReplayBar of={play} name="Squares checked" says={(t) => `A* has checked ${N(Math.min(Math.floor(t), data?.again.seen.length ?? 0))} squares, D* Lite ${N(Math.floor(t))}`} />
+      <ul className="race-key"><li><i data-k="checked" />checked</li><li><i data-k="now" />checking now</li><li><i data-k="path" />path</li><li><i data-k="near" />costs extra</li><li><i data-k="blocked" />too tight for COCO</li></ul>
     </div></div>
   </Band>;
 }
@@ -86,13 +86,13 @@ function Worlds() {
   const from = 0.2, step = 0.05, w = 8.6, x = (v: number) => ((v - from) / step) * w, bins = new Map<number, number>();
   const dots = (data?.worlds ?? []).map((v) => { const b = Math.floor((v - from) / step + 1e-9), k = bins.get(b) ?? 0; bins.set(b, k + 1); return { cx: (b + 0.5) * w, cy: 214 - 8.4 * k, dear: v >= 1 }; });
   return <figure className="lesson-side worlds" ref={near}>
-    <svg viewBox="-6 -44 372 306" role="img" aria-label={`200 dots, one for each world, by how much work the repair was compared with starting again. ${BLOCK.less} of them are left of the line: less work.`}>
+    <svg viewBox="-6 -44 372 306" role="img" aria-label={`200 dots, one for each world, by how much work the repair was compared with searching again. ${BLOCK.less} of them are left of the line: less work.`}>
       <line x1={0} x2={360} y1={220} y2={220} /><line x1={x(1)} x2={x(1)} y1={-20} y2={228} />
       {dots.map((d, i) => <circle key={i} cx={d.cx} cy={d.cy} r={3.5} data-dear={d.dear ? '' : undefined} />)}
       <text x={x(1) - 8} y={-26} textAnchor="end">less work</text><text x={x(1) + 8} y={-26}>more work</text>
       {[0.5, 1, 1.5, 2].map((v) => <text key={v} x={x(v)} y={244} textAnchor="middle" data-quiet="">{v === 1 ? 'the same' : v === 0.5 ? 'half' : v === 2 ? 'twice' : '1½ times'}</text>)}
     </svg>
-    <figcaption>{BLOCK.worlds} random worlds, a dot for each: all the work of repairing, compared with starting again every time.</figcaption>
+    <figcaption>{BLOCK.worlds} random worlds, one dot each: all the work of repairing, compared with searching again every time.</figcaption>
   </figure>;
 }
 
@@ -120,11 +120,12 @@ function Block() {
     setCrate(cells);
   };
   const says = () => {
-    if (!crate.length) return 'Press the floor to drop a crate on it.';
+    if (!data) return 'COCO is planning its path.';
+    if (!crate.length) return 'The orange line is COCO’s path. Press the floor to drop a crate on it.';
     if (!a || !r) return '';
     if (r.seen.length === 0) return 'The crate is not in the way of anything the old search counted on. There is nothing to repair.';
     if (ratio > 1) return 'Here the repair is more work. The old search had worked its way back from the goal, and a crate close to the goal spoils nearly all of it.';
-    return ratio < 0.35 ? 'Only a little has to be repaired. Now try it closer to the goal.' : 'More to repair, but still less than starting again. Go closer to the goal.';
+    return ratio < 0.35 ? 'Only a little has to be repaired. Now try it closer to the goal.' : 'More to repair, but still less than searching again. Go closer to the goal.';
   };
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
@@ -133,12 +134,12 @@ function Block() {
           if (data) pen.line((crate.length && data[view] ? data[view]!.path : data.plan).map(square), [[5.5, crate.length ? BLUE : css(DARK.free)], [2.5, DARK.path]]);
           pen.ring(square(TO)); pen.coco(square(FROM), 18);
         }} /></GridTouch>}
-      <figcaption>COCO’s model with its path, and the squares that {view === 'again' ? 'A*' : 'D* Lite'} looks at when the crate lands. Each square is one step.</figcaption>
+      <figcaption>COCO’s model with its path, and the squares that {view === 'again' ? 'A*' : 'D* Lite'} checks when the crate lands. Each square is one step.</figcaption>
     </figure>
     <div className="lesson-dial">
-      <Pick name="Which search is shown" value={view} onPick={setView} testid="search" of={[{ id: 'again', name: 'Start again' }, { id: 'repair', name: 'Repair' }]} />
+      <Pick name="Which search do you want to see?" value={view} onPick={setView} testid="search" of={[{ id: 'again', name: 'Search again' }, { id: 'repair', name: 'Repair' }]} />
       <dl className="lesson-figures lesson-tally fit">
-        <dt>Starting again looks at</dt><dd>{a ? a.seen.length : '–'}</dd><dt>The repair looks at</dt><dd>{r ? r.seen.length : '–'}</dd>
+        <dt>Searching again checks</dt><dd>{a ? a.seen.length : '–'}</dd><dt>The repair checks</dt><dd>{r ? r.seen.length : '–'}</dd>
       </dl>
       <div className="lesson-says"><p role="status" data-testid="block-says">{ratio > 1 && <b>{ratio.toFixed(1)} times the work.</b>}{says()}</p></div>
     </div>
@@ -147,10 +148,10 @@ function Block() {
 
 export default function Blocked({ at }: { at?: string | null }) {
   return <Chapter id="replan-or-repair" at={at} on="Watch both search"
-    picture={{ alt: 'COCO in an aisle. Its orange path leads straight on, but a wooden pallet with boxes stands across it, and a second path goes round it.', caption: 'The pallet was not there when COCO planned its way.' }}
-    ask={{ title: 'Something lands on COCO’s path. One method starts its search again, another repairs the old one. Which looks at fewer squares?', answer: 2, order: [0, 2, 1, 3], options: [
+    picture={{ alt: 'COCO in an aisle. Its orange path leads straight on, but a wooden pallet with boxes stands across it, and a second path goes round it.', caption: 'The pallet was not there when COCO planned its path.' }}
+    ask={{ title: 'Something lands on COCO’s path. One method starts its search again, another repairs the old one. Which checks fewer squares?', answer: 2, order: [0, 2, 1, 3], options: [
       { says: 'Always the repair', chose: 'You said always the repair.', why: 'That is what it was invented for, and most of the time it is right. But not always, and here it was three times the work.' },
-      { says: 'Always starting again', chose: 'You said always starting again.', why: 'Here it was. But on random maps the repair was less work far more often than not.' },
+      { says: 'Always searching again', chose: 'You said always searching again.', why: 'Here it was. But on random maps the repair was less work far more often than not.' },
       { says: 'It depends on what has changed, and where', chose: 'You were right: it depends.', why: 'A repair is only as good as what is left to reuse. Here that was almost nothing.' },
       { says: 'Neither can deal with a change', chose: 'You said neither can.', why: 'Both can. They find new paths that cost exactly the same, and differ only in how much of the floor they look at.' },
     ] }}
@@ -158,18 +159,18 @@ export default function Blocked({ at }: { at?: string | null }) {
       <Watch />
       <Parts>
         <Part id="why">
-          <p>A* forgets everything as soon as it has found a path. D* Lite keeps its notes: for each square it has looked at, how much it costs to get from there to the goal. It searches backwards, from the goal to COCO, because the goal stays where it is while COCO moves.</p>
+          <p>A* forgets everything as soon as it has found a path. D* Lite keeps its notes: for each square it has checked, how much it costs to get from there to the goal. It searches backwards, from the goal to COCO, because the goal stays where it is while COCO moves.</p>
           <p>When something changes, it corrects only the notes that are no longer true. If that is a small patch right in front of COCO, it is quick. If the notes were few, or the change makes most of them worthless, there is little to save.</p>
           <Worlds />
-          <p>We drove COCO’s model through {BLOCK.worlds} random worlds that it only got to know on the way. In {BLOCK.less} of them repairing was <Shown by="dstar-work">less work in total</Shown>, usually a little more than half. The new path always costs <Shown by="dstar-optimal">exactly as much</Shown> as one found from the beginning.</p>
-          <p className="lesson-source">Why it was so much more on the recorded floor above, beyond the few notes there were to reuse, we have not worked out.</p>
+          <p>We drove COCO’s model through {BLOCK.worlds} random worlds that it only discovered as it drove. In {BLOCK.less} of them repairing was <Shown by="dstar-work">less work in total</Shown>, usually a little more than half as much. The new path always costs <Shown by="dstar-optimal">exactly as much</Shown> as one found from scratch.</p>
+          <p className="lesson-source">On the recorded floor above, the repair was more work than the lack of old notes alone explains. We have not worked out why.</p>
         </Part>
         <Part id="block">
-          <p><b>Your task: find a place for the crate where the repair is more work than starting again.</b></p>
+          <p><b>Your task: find a place for the crate where the repair is more work than searching again.</b></p>
           <Block />
           <OneMore ask={{ title: 'COCO is on its way, and a forklift parks across its path. What has to happen before it can go on?', answer: 1, counts: true, order: [2, 1, 3, 0], options: [
             { says: 'Nothing. It drives through', chose: 'No.', why: 'Its safety stop would hold it, if nothing else did. The path it has is of no use any more.' },
-            { says: 'The laser puts the forklift on the map of costs, and COCO plans again or waits', chose: 'Right.', why: 'The planner only knows the map. So the forklift has to get onto it first, and then a new path goes round it, if there is one.' },
+            { says: 'The laser puts the forklift on the costmap, and COCO plans again or waits', chose: 'Right.', why: 'The planner only knows the map. So the forklift has to get onto it first, and then a new path goes round it, if there is one.' },
             { says: 'It goes back to the start', chose: 'No.', why: 'A path from where it is now is all it needs. Going back would only make it longer.' },
             { says: 'Someone has to draw a new map', chose: 'No.', why: 'The map of the building stays as it is. What moves around in it goes onto a second layer, which the laser keeps up to date.' },
           ] }} />

@@ -8,10 +8,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { World } from '../arena/protocol';
 import { css, DARK, EDGE, LIVE } from '../design/brush';
+import { useMedia } from '../design/useMedia';
 import type { GameZone } from '../game/session';
 import { clampView, levelBounds, onLevel, type MapView } from './view';
 
-const FLOOR = DARK.free, WALL = [116, 129, 138], UNKNOWN = [18, 23, 27];   // a wall stands back here: the map is small
+const FLOOR = DARK.free, WALL = [116, 129, 138], INSIDE = DARK.near, UNSEEN = [18, 23, 27];   // a wall stands back here: the map is small. INSIDE: of a ramp
 const INK = DARK.ink, ORANGE = DARK.path, TRAFFIC = css(DARK.now);
 
 /** What is drawn on the plan, in metres. */
@@ -38,7 +39,7 @@ function planImage(world: World, occ: Uint8Array, unseen?: PlanMarks['fog']): HT
   const g = c.getContext('2d')!, img = g.createImageData(world.width, world.height);
   for (let k = 0; k < occ.length; k++) {
     const dark = unseen && unseen.mask[k] && !unseen.seen[k];
-    img.data.set([...(dark ? UNKNOWN : occ[k] === 0 ? FLOOR : occ[k] === 1 ? WALL : UNKNOWN), 255], k * 4);
+    img.data.set([...(dark ? UNSEEN : occ[k] === 0 ? FLOOR : occ[k] === 1 ? WALL : INSIDE), 255], k * 4);
   }
   g.putImageData(img, 0, 0);
   return c;
@@ -54,8 +55,8 @@ function usePlanImage(world: World, occ: Uint8Array, fog: PlanMarks['fog']) {
 const cell = (world: World, x: number, y: number): [number, number] =>
   [(x - world.origin[0]) / world.resolution, world.height - (y - world.origin[1]) / world.resolution];
 
-/** `px`: one CSS pixel in grid cells, so every mark keeps its size at any zoom. */
-function drawMarks(g: CanvasRenderingContext2D, world: World, m: PlanMarks, px: number, names: boolean) {
+/** `px`: one CSS pixel in grid cells, so every mark keeps its size at any zoom. `turned`: the plan is, its words are not. */
+function drawMarks(g: CanvasRenderingContext2D, world: World, m: PlanMarks, px: number, names: boolean, turned = false) {
   const at = (x: number, y: number) => cell(world, x, y);
   const dot = (x: number, y: number, r: number, fill: string | null, line?: string) => {
     const [cx, cy] = at(x, y);
@@ -71,8 +72,13 @@ function drawMarks(g: CanvasRenderingContext2D, world: World, m: PlanMarks, px: 
       // three docks side by side: "Dock 2" above each when there is room, else its number inside
       const name = z.label ?? z.id, near = Math.min(...(m.bays ?? []).filter((o) => o !== z && Math.abs(o.center[1] - z.center[1]) < 2).map((o) => Math.abs(o.center[0] - z.center[0]) / world.resolution));
       const whole = g.measureText(name).width + 10 * px < near;
-      g.textBaseline = whole ? 'bottom' : 'middle';
-      g.fillText(whole ? name : name.split(' ').at(-1)!, x0 + w / 2, whole ? y0 - 3 * px : y0 + h / 2 + px);
+      g.save(); g.translate(x0 + w / 2, y0 + h / 2); if (turned) g.rotate(Math.PI / 2);
+      if (turned) {   // one below the other there, with room beside each: the whole name, on a plate of its own
+        const wide = g.measureText(name).width; g.fillStyle = css(FLOOR); g.fillRect(-h / 2 - wide - 9 * px, -10 * px, wide + 7 * px, 20 * px);
+        g.fillStyle = INK; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(name, -h / 2 - 5 * px, px);
+      }
+      else { g.textBaseline = whole ? 'bottom' : 'middle'; g.fillText(whole ? name : name.split(' ').at(-1)!, 0, whole ? -h / 2 - 3 * px : px); }
+      g.restore();
     }
   }
   if (m.plan.length > 1) {
@@ -81,8 +87,9 @@ function drawMarks(g: CanvasRenderingContext2D, world: World, m: PlanMarks, px: 
     g.stroke();
   }
   for (const [x, y] of m.actors) { const [cx, cy] = at(x, y), r = 3 * px; g.fillStyle = TRAFFIC; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
-  for (const t of m.targets ?? []) dot(t.xy[0], t.xy[1], t.state === 'next' ? 5 : 3, t.state === 'later' ? null : t.state === 'next' ? INK : EDGE, t.state === 'later' ? INK : undefined);
-  if (m.goal) { dot(m.goal[0], m.goal[1], 6, LIVE, INK); dot(m.goal[0], m.goal[1], 2, INK); }
+  const aim = ([x, y]: [number, number]) => { dot(x, y, 6, LIVE, INK); dot(x, y, 2, INK); };   // where COCO is to go now: the ring that lies there in the world
+  for (const t of m.targets ?? []) if (t.state === 'next') aim(t.xy); else dot(t.xy[0], t.xy[1], 3, t.state === 'later' ? null : EDGE, t.state === 'later' ? INK : undefined);
+  if (m.goal) aim(m.goal);
   if (m.pose) {
     const [cx, cy] = at(m.pose[0], m.pose[1]), r = 8 * px;
     g.save(); g.translate(cx, cy); g.rotate(-m.pose[2]);
@@ -113,31 +120,40 @@ export function MiniPlan({ world, occupancy, marks, keys, onOpen }: { world: Wor
   </button>;
 }
 
-/** The full plan: tap to set a goal, drag to move it, pinch or scroll to zoom. COCO keeps going meanwhile. */
+/**
+ * The full plan: tap to set a goal, drag to move it, pinch or scroll to zoom. COCO keeps going meanwhile. A floor that is wider than deep lies
+ * on its side on a phone held upright, a quarter turn to the left, so that it fills the screen and a finger hits the place it means.
+ */
 export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose }: { world: World; occupancy: Uint8Array; marks: PlanMarks; touch: boolean; /** what a tap on it chooses */ asks: string; onGoal(x: number, y: number): void; onClose(): void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const whole = (): MapView => { const b = levelBounds(world); return { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, mpp: Infinity }; };
-  const size = () => { const r = ref.current?.getBoundingClientRect(); return [r?.width || window.innerWidth, r?.height || window.innerHeight] as const; };
+  const upright = useMedia('(orientation: portrait) and (pointer: coarse)'), turned = upright && world.width > world.height;
+  /** the picture's width and height, along the floor's own */
+  const size = () => { const r = ref.current?.getBoundingClientRect(), w = r?.width || window.innerWidth, h = r?.height || window.innerHeight; return turned ? [h, w] as const : [w, h] as const; };
+  /** a way on the screen as a way over the picture */
+  const over = (dx: number, dy: number) => (turned ? [-dy, dx] : [dx, dy]);
   const [view, setRaw] = useState<MapView | null>(null);
   const setView = (f: (v: MapView) => MapView) => setRaw((v) => { const [w, h] = size(); return clampView(f(v ?? whole()), world, w, h); });
   const im = usePlanImage(world, occupancy, marks.fog);
   const fingers = useRef(new Map<number, { x: number; y: number; x0: number; y0: number }>());
   const pinch = useRef<{ d: number; mpp: number } | null>(null);
   const close = useRef<HTMLButtonElement>(null);
-  useEffect(() => { close.current?.focus({ preventScroll: true }); setView(whole); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { close.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { setView(whole); }, [turned]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const again = () => setView((v) => v); window.addEventListener('resize', again); return () => window.removeEventListener('resize', again); });
   useEffect(() => {
     const c = ref.current;
     if (!c || !view) return;
-    const [W, H] = size(), dpr = Math.min(3, window.devicePixelRatio || 1);
-    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    const [W, H] = size(), dpr = Math.min(3, window.devicePixelRatio || 1), [cw, ch] = (turned ? [H, W] : [W, H]).map((v) => Math.round(v * dpr));
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
     const g = c.getContext('2d')!; g.setTransform(1, 0, 0, 1, 0, 0);
     const k = (world.resolution / view.mpp) * dpr, [cx, cy] = cell(world, view.cx, view.cy);
     g.fillStyle = LIVE; g.fillRect(0, 0, c.width, c.height);
-    g.setTransform(k, 0, 0, k, c.width / 2 - cx * k, c.height / 2 - cy * k);
+    if (turned) g.setTransform(0, -k, k, 0, c.width / 2 - cy * k, c.height / 2 + cx * k);
+    else g.setTransform(k, 0, 0, k, c.width / 2 - cx * k, c.height / 2 - cy * k);
     g.imageSmoothingEnabled = k < 1; g.imageSmoothingQuality = 'high';
     g.drawImage(im, 0, 0);
-    drawMarks(g, world, marks, dpr / k, true);
+    drawMarks(g, world, marks, dpr / k, true, turned);
   });
   // a native listener that may prevent it: the wheel and a touchpad pinch zoom the plan, never the page
   useEffect(() => {
@@ -155,7 +171,7 @@ export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose
   const move = (e: React.PointerEvent) => {
     const f = fingers.current.get(e.pointerId);
     if (!f) return;
-    const dx = e.clientX - f.x, dy = e.clientY - f.y;
+    const [dx, dy] = over(e.clientX - f.x, e.clientY - f.y);
     f.x = e.clientX; f.y = e.clientY;
     if (fingers.current.size === 2 && pinch.current) {
       const [a, b] = [...fingers.current.values()], p = pinch.current;
@@ -169,16 +185,17 @@ export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose
     if (fingers.current.size === 0) pinch.current = null;
     if (!f || pinched || e.type === 'pointercancel' || Math.hypot(e.clientX - f.x0, e.clientY - f.y0) >= 8) return;
     const r = ref.current!.getBoundingClientRect();
-    const { cx, cy, mpp } = view ?? clampView(whole(), world, r.width, r.height);   // (pressed before it is drawn for the first time)
-    const x = cx + (e.clientX - r.left - r.width / 2) * mpp, y = cy - (e.clientY - r.top - r.height / 2) * mpp;
+    const { cx, cy, mpp } = view ?? clampView(whole(), world, ...size());   // (pressed before it is drawn for the first time)
+    const [dx, dy] = over(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2), x = cx + dx * mpp, y = cy - dy * mpp;
     if (onLevel(world, x, y)) onGoal(x, y);
   };
   return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label={`Map: ${touch ? 'tap' : 'click'} ${asks}`}>
     <header><h2>{touch ? 'Tap' : 'Click'} {asks}</h2><button ref={close} type="button" className="cl-btn cl-btn--line" data-testid="tactical-close" onClick={onClose}>Close</button></header>
     <ul className="dr-legend">
+      {(marks.goal || marks.targets?.some((t) => t.state === 'next')) && <li><i data-k="aim" />Where COCO is to go</li>}
       {marks.actors.length > 0 && <li><i data-k="traffic" />Forklifts and people</li>}
       {!!marks.bays?.length && <li><i data-k="bay" />Where COCO puts things down</li>}
     </ul>
-    <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Floor plan. Tap to choose a place, drag to move the plan, pinch to zoom" />
+    <canvas ref={ref} data-turned={turned || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Floor plan. Tap to choose a place, drag to move the plan, pinch to zoom" />
   </section>;
 }

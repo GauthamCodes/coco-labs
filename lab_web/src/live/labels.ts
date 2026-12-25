@@ -29,7 +29,7 @@ export const LANE_TOLD =
 
 /** Phase 5: what a mission that reports mode=discover does. */
 export const DISCOVERS =
-  'COCO is told only the colour. It looks in the bays, the one that promises the least driving first, thinks again after every look, and finds the thing with its camera.';
+  'COCO is told only the colour. It looks in the bays, the one that promises the least driving first, thinks again after every look, and finds the rod with its camera.';
 
 /** Until the running mission says which it is, no claim either way. */
 export const SEARCH_UNKNOWN = 'The mission has not said yet whether it searches or is told the bay.';

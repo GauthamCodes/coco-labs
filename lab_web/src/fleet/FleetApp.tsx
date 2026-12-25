@@ -88,7 +88,8 @@ function paint(canvas: HTMLCanvasElement | null, floor: Floor | null, robots: Sh
     const to = goal ?? route?.at(-1);
     if (to) { g.beginPath(); g.arc(t.x(to[0]), t.y(to[1]), Math.max(8.5, .4 * t.scale), 0, 2 * Math.PI); g.stroke(); }
   });
-  const r = Math.max(5.5, .22 * t.scale), taken = robots.map((p) => ({ x: t.x(p.x) - r - 1, y: t.y(p.y) - r - 1, w: 2 * r + 2, h: 2 * r + 2 }));
+  const r = Math.max(5.5, .22 * t.scale), ring = Math.max(8.5, .4 * t.scale) + 1, box = (x: number, y: number, a: number) => ({ x: t.x(x) - a, y: t.y(y) - a, w: 2 * a, h: 2 * a });
+  const taken = [...robots.map((p) => box(p.x, p.y, r + 1)), ...robots.flatMap(({ route, goal }) => { const to = goal ?? route?.at(-1); return to ? [box(to[0], to[1], ring)] : []; })];
   robots.forEach((p, i) => {
     const x = t.x(p.x), y = t.y(p.y);
     g.fillStyle = ROBOT_COLOURS[i % 4]; g.strokeStyle = LIVE; g.lineWidth = 1.5;
@@ -100,7 +101,7 @@ function paint(canvas: HTMLCanvasElement | null, floor: Floor | null, robots: Sh
   g.font = '600 15px Barlow, Arial, sans-serif'; g.textBaseline = 'middle';
   robots.forEach((p, i) => {
     const text = p.name ?? String(i + 1), tw = g.measureText(text).width + 4, th = 16, x = t.x(p.x), y = t.y(p.y), free = (b: { x: number; y: number }) => !taken.some((o) => b.x < o.x + o.w && o.x < b.x + tw && b.y < o.y + o.h && o.y < b.y + th);
-    const places = [r + 2, r + 18, r + 34].flatMap((d) => [[d, -th / 2 - r], [-d - tw, -th / 2 - r], [d, r - th / 2], [-d - tw, r - th / 2], [-tw / 2, -d - th], [-tw / 2, d]]).map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
+    const places = [r + 2, ring + 2, r + 18, r + 34].flatMap((d) => [[d, -th / 2 - r], [-d - tw, -th / 2 - r], [d, r - th / 2], [-d - tw, r - th / 2], [-tw / 2, -d - th], [-tw / 2, d]]).map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
     const onShelf = (b: { x: number; y: number }) => [0, .5, 1].some((u) => [.1, .5, .9].some((v) => shelf(b.x + u * tw, b.y + v * th)));
     const at = places.find((b) => free(b) && !onShelf(b)) ?? places.find(free) ?? places[0];
     taken.push({ ...at, w: tw, h: th });

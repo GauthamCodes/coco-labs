@@ -99,7 +99,7 @@ function Watch() {
   return <Band id="watch" lead="COCO is driving round a tight corner in Gazebo, and its laser has a new scan. Follow it to the wheels." foot={<>
     <Told before="Press the stations one after another.">{TALK.ms} milliseconds, from the laser to the wheels.</Told>
     <div>
-      <p>None of these programs knows the others. Each one says what it wants to hear, and puts out its own messages under a name: a topic. So you can listen in on every one of them, or take a program away and put your own in its place.</p>
+      <p>None of these programs knows about the others. Each one says what it wants to listen to, and publishes its own messages under a name, called a topic. So you can listen in on any of them, or take one program out and put your own in its place.</p>
       <p className="lesson-source">These are the real messages of <Shown file="docs/data/lab5/README.md">one recorded drive</Shown>, on the simulation’s clock. The next scan came {TALK.every} milliseconds after this one.</p>
     </div>
   </>}>
@@ -112,7 +112,7 @@ function Watch() {
           <p>{now.says} <a href={lessonHref(now.chapter)}>Chapter&nbsp;{numberOf(now.chapter)}</a></p>
           <pre className="talk-message" tabIndex={0} role="region" aria-label="The message"><b>{now.topic}</b>{'\n'}<span>{now.type}</span>{'\n'}{now.message}</pre>
         </div>
-        <button type="button" className={next ? 'cl-btn' : 'cl-btn cl-btn--line'} data-testid="station-next" onClick={() => go(next ? i + 1 : 0)}>{next ? `On to: ${next.name}` : 'Start again'}</button>
+        <button type="button" className={next ? 'cl-btn' : 'cl-btn cl-btn--line'} data-testid="station-next" onClick={() => go(next ? i + 1 : 0)}>{next ? `Next: ${next.name}` : 'Start again'}</button>
       </div>
     </div>
   </Band>;
@@ -121,8 +121,8 @@ function Watch() {
 type Frame = 'base_link' | 'odom' | 'map';
 const POSES: Record<Frame, Pose> = { base_link: [0, 0, 0], odom: WHEELS, map: MAP };
 const FRAMES: Record<Frame, { name: string; says: string }> = {
-  base_link: { name: 'COCO itself', says: 'This is how the laser counts: from COCO, forwards and to the left. One metre ahead is always 1, 0. But that is a different place every moment.' },
-  odom: { name: 'Its wheels', says: `They count from where COCO was switched on. That goes smoothly, but it drifts: after ${TALK.driven} seconds they were ${TALK.off} metres off, and COCO seemed to have driven through a wall.` },
+  base_link: { name: 'COCO', says: 'This is how the laser measures: from COCO, forwards and to the left. One metre ahead is always 1, 0. But that is a different place every moment.' },
+  odom: { name: 'Where it was switched on', says: `This is how the wheels count. That goes smoothly, but it drifts: after ${TALK.driven} seconds they were ${TALK.off} metres off, and COCO seemed to have driven through a wall.` },
   map: { name: 'The map', says: 'Here the path is drawn. AMCL shifts and turns the whole count of the wheels, until the dots fit the walls again, or very nearly.' },
 };
 const HALL: View = { x: -6.7, y: -1, w: 12, h: 10.4 }, AROUND: View = { x: -6, y: -5.2, w: 12, h: 10.4 };
@@ -142,7 +142,7 @@ function Frames() {
       <figcaption>The same recorded scan. The orange dot is one metre ahead of COCO.</figcaption>
     </figure>
     <div className="lesson-dial">
-      <Pick name="Who is counting" value={frame} onPick={setFrame} testid="frame" of={(Object.keys(FRAMES) as Frame[]).map((id) => ({ id, name: FRAMES[id].name }))} />
+      <Pick name="Measured from" value={frame} onPick={setFrame} testid="frame" of={(Object.keys(FRAMES) as Frame[]).map((id) => ({ id, name: FRAMES[id].name }))} />
       <dl className="lesson-figures lesson-tally talk-frame"><dt>In ROS 2 it is called</dt><dd><code>{frame}</code></dd><dt>One metre ahead</dt><dd data-testid="ahead">{say(ahead[0])}, {say(ahead[1])}</dd></dl>
       <div className="lesson-says"><p role="status">{FRAMES[frame].says}</p></div>
     </div>
@@ -154,7 +154,7 @@ export default function Talk({ at }: { at?: string | null }) {
     picture={{ alt: 'COCO’s laser on top of its mast, close up, with the wheels below it.', caption: 'From the laser on top to the wheels at the bottom, a scan takes less than a tenth of a second.' }}
     ask={{ title: 'COCO’s laser has a new scan. Several programs need it. How do they get it?', answer: 1, order: [2, 3, 0, 1], options: [
       { says: 'The laser sends it to each of them', chose: 'You said that the laser sends it to each of them.', why: 'It doesn’t even know them. It puts the scan out under a name, and its work is done.' },
-      { says: 'It is put out under a name, and whoever wants it listens', chose: 'You were right.', why: 'The name is /scan. AMCL, the costmap and the collision monitor all listen to it, and none of them had to ask.' },
+      { says: 'It is published under a name, and whoever wants it listens', chose: 'You were right.', why: 'The name is /scan. AMCL, the costmap and the collision monitor all listen to it, and none of them had to ask.' },
       { says: 'One main program collects everything and hands it out', chose: 'You said that one main program hands it out.', why: 'There is none. If there were, the whole robot would stop when it stops.' },
       { says: 'They keep asking the laser for it', chose: 'You said that they keep asking.', why: 'Then the laser would spend its time answering. It speaks ten times a second, and whoever wants to listens.' },
     ] }}

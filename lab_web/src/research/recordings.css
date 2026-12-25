@@ -1,9 +1,11 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the recorded drives (values: src/design/design.css) */
 @layer pages {
-/* one drive: a dot, a cross, a ring or a square, with room for a thumb round it */
+/* one drive: a dot, half a dot, a cross, a ring or a square, with room for a thumb round it */
 .rc-sign { display: block; fill: none; stroke: none; }
 .rc-sign[data-outcome='ok'], .rc-sign[data-outcome='plain'] { fill: var(--ink); }
 .rc-sign[data-outcome='not'] { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.rc-sign[data-outcome='through'] circle { stroke: var(--ink); stroke-width: 1.5; }
+.rc-sign[data-outcome='through'] path { fill: var(--ink); }
 .rc-sign[data-outcome='void'] { stroke: var(--quiet); stroke-width: 1.5; }
 .rc-marks { display: flex; flex-wrap: wrap; margin: 0 0 0 -10px; padding: 0; list-style: none; }
 .rc-marks a { display: grid; place-content: center; width: 36px; height: 44px; }
@@ -26,9 +28,9 @@
 .rc-whole { margin-top: 40px; }
 
 /* sentences, each with where it is from */
-.rc-said { max-width: 760px; margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
+.rc-said { margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
 .rc-said li { padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
-.rc-said p { margin: 0; text-wrap: pretty; }
+.rc-said p { max-width: 760px; margin: 0; text-wrap: pretty; }
 .rc-said p + p { margin-top: 8px; }
 .rc-said .tl-quiet { margin-top: 6px; font-size: var(--t14); overflow-wrap: anywhere; }
 

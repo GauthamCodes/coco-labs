@@ -25,7 +25,7 @@ import { PlanStore } from './render/planStore';
 
 export interface TickRecord {
   tick: number; t_world: number; pose: [number, number, number]; truth?: [number, number, number]; v: number; w: number;
-  mode: string; hash: string; ranges: Float32Array | null; plans: PlanInfo[];
+  mode: string; hash: string; ranges: Float32Array | null; scan_pose?: Tick['scan_pose']; plans: PlanInfo[];
   /** M2.5: moving bodies (x, y, radius), when the Move pack's actors are out. */
   actors?: [number, number, number][];
   /** M4.3: on the terrain, [z, pitch, roll]; the wheels' speeds; who drove; the grasp. */
@@ -75,7 +75,7 @@ export class ArenaSession {
 
   onTick(t: Tick, ranges: Float32Array) {
     this.history.push({ tick: t.tick, t_world: t.t_world, pose: t.pose, truth: t.truth, v: t.v, w: t.w, mode: t.mode, hash: t.hash,
-      ranges, plans: t.plans, actors: t.actors, tilt: t.tilt, wheels: t.wheels, source: t.source, grasp: t.grasp,
+      ranges, scan_pose: t.scan_pose, plans: t.plans, actors: t.actors, tilt: t.tilt, wheels: t.wheels, source: t.source, grasp: t.grasp,
       blocked: t.blocked, truth_tilt: t.truth_tilt });
     if (t.path) this.givenPaths.push({ tick: t.tick, xy: t.path });
     const drop = this.history.length - 1 - KEEP_RANGES;

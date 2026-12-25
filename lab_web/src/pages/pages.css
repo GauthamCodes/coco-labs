@@ -22,6 +22,7 @@
 
 /* when a page cannot be shown: COCO, what happened, and what to do now */
 .pg-top { display: grid; align-items: center; gap: 8px 32px; }
+.pg-top:has([data-photo]) { row-gap: 24px; }
 .pg-top img { display: block; width: 100%; max-width: 560px; height: auto; }
 .pg-top p { max-width: 560px; margin: 14px 0 0; font-size: var(--t18); }
 .pg-top .rs-buttons { margin-top: 24px; }

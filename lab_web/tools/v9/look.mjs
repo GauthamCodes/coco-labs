@@ -31,9 +31,10 @@ const sendTo = (ahead, left) => async (p) => {
   await p.getByTestId('hud-primary').click();
   await p.getByTestId('tactical-map').waitFor();
   const [x, y] = await p.evaluate(([ahead, left]) => {
-    const { session: { client: { world: w } }, tick: { pose: [x, y, th] } } = window.__cocoGame, c = document.querySelector('[data-testid=tactical-map] canvas').getBoundingClientRect();
-    const mpp = Math.max(w.width * w.resolution / c.width, w.height * w.resolution / c.height), gx = x + ahead * Math.cos(th) - left * Math.sin(th), gy = y + ahead * Math.sin(th) + left * Math.cos(th);
-    return [c.x + c.width / 2 + (gx - w.origin[0] - w.width * w.resolution / 2) / mpp, c.y + c.height / 2 - (gy - w.origin[1] - w.height * w.resolution / 2) / mpp];
+    const { session: { client: { world: w } }, tick: { pose: [x, y, th] } } = window.__cocoGame, canvas = document.querySelector('[data-testid=tactical-map] canvas'), c = canvas.getBoundingClientRect(), turned = canvas.hasAttribute('data-turned');
+    const [cw, ch] = turned ? [c.height, c.width] : [c.width, c.height], mpp = Math.max(w.width * w.resolution / cw, w.height * w.resolution / ch), gx = x + ahead * Math.cos(th) - left * Math.sin(th), gy = y + ahead * Math.sin(th) + left * Math.cos(th);
+    const right = (gx - w.origin[0] - w.width * w.resolution / 2) / mpp, up = (gy - w.origin[1] - w.height * w.resolution / 2) / mpp;
+    return turned ? [c.x + c.width / 2 - up, c.y + c.height / 2 - right] : [c.x + c.width / 2 + right, c.y + c.height / 2 - up];   // on an upright phone it lies on its side
   }, [ahead, left]);
   await p.mouse.click(x, y);
   await p.getByTestId('tactical-map').waitFor({ state: 'detached' });
@@ -274,17 +275,18 @@ export function measure() {
 
   const orange = design.getPropertyValue('--orange').trim(), probe = Object.assign(document.createElement('i'), { style: `color:${orange}` });
   document.body.append(probe); const filled = orange && getComputedStyle(probe).color; probe.remove();
+  const onPage = (r) => ({ ...r, y: Math.round((r.y + scrollY) * 10) / 10 });   // a dialog opened at the end of a page leaves it scrolled
   const labels = shown.map((c) => c.el).filter((e) => e.dataset.testid === 'evidence-badge'), head = [...document.querySelectorAll('[data-testid=site-header],[data-testid=mode-head],header')].find(see);
   const words = texts.map((t) => t.says).join(' ');
   const found = {
     title: document.title,
     wordmark: rect([...document.querySelectorAll('header a, header .brand, [data-testid=wordmark]')].find((e) => see(e) && /^coco lab$/i.test(e.textContent.trim()))),
-    header: rect(head),
+    header: head && onPage(rect(head)),
     // what is in the header and where, but not the label, whose words change with the page
-    header_items: head?.dataset.testid === 'site-header' ? [...head.querySelectorAll('a, button')].filter((e) => see(e) && !labels.includes(e) && !e.closest('.cl-says, #cl-menu')).map((e) => ({ text: label(e), ...rect(e) })) : null,
+    header_items: head?.dataset.testid === 'site-header' ? [...head.querySelectorAll('a, button')].filter((e) => see(e) && !labels.includes(e) && !e.closest('.cl-says, #cl-menu')).map((e) => ({ text: label(e), ...onPage(rect(e)) })) : null,
     h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
-    labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el))).map((t) => t.says),
+    labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el)) && !t.el.closest('dt') /* About explains them there */).map((t) => t.says),
     main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
     // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
     // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough

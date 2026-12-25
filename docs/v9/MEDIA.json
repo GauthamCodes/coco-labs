@@ -28,6 +28,22 @@
    "sha256": "a4a0c2589ac1036ef871740bdf8a8fb8cffe3f1a5034599fbbb6ffe436608ed1"
   },
   {
+   "path": "lab_web/public/home/nowhere.webp",
+   "shows": "COCO in an aisle of the Depot. Its path is painted on the floor and ends at a pallet of cartons, which was put there for the picture. It stands on the page for an address that leads nowhere.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1b8151d5bda26fc8a17ea7ea50ad9969c1d9824b4acdaed6d7dcaccf80887e1c"
+  },
+  {
    "path": "lab_web/public/home/depot.mp4",
    "shows": "COCO drives up to an aisle of the Depot and into it, along the path its planner found, while a forklift crosses the far end. The browser's model made every pose, wheel speed and path; the film is in real time and only the camera was placed by hand. Its last 0.8 seconds melt into the moment before its first frame.",
    "made_with": "lab_web/tools/v9/record_clips.mjs",
@@ -124,6 +140,23 @@
    "evidence": "MODEL",
    "licence": "Apache-2.0",
    "sha256": "7e5f6e49380b13e58889225ea4620d633cc25e52efe585d8d917c007b4d7dd33"
+  },
+  {
+   "path": "lab_web/public/drive/rods.webp",
+   "shows": "COCO in the Depot, in front of the four coloured rods of the challenge, which stand where the round has them, a metre apart.",
+   "made_with": "lab_web/tools/v9/render_chapters.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "worlds/coco_depot_colours_v1.json",
+    "lab_web/tools/v9/chapter_shots.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/src/game/render/day_view.ts",
+    "lab_web/src/game/world/day.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1f7e96334a75f3d01cb685c31e9b51f576199663ad378df947e9deba6d0a934e"
   },
   {
    "path": "lab_web/public/learn/astar-vs-dijkstra.webp",
@@ -386,7 +419,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "f82174a78b55266d826452fb5bff6dacbf1b1beb8087621ae4fb5842364a4d02"
+   "sha256": "768e8a16e169b9ccda4fbf1c1a22d2ed3101129d02476979cc4c32f75f7ae0ce"
   },
   {
    "path": "lab_web/public/research/depot-search-b.webp",
@@ -399,7 +432,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "be92781fc3e0826a86798ed9f78dc6a0952581bc65e6520adea1a7c5c3ee13b1"
+   "sha256": "6769a56a7e54d7fd046e0a2f6906eb437d30b04730f1df489b110a9ab789580c"
   },
   {
    "path": "lab_web/public/research/narrow-search-a.webp",
@@ -412,7 +445,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "3eb5ce9ac5b48a0298cb3f48e31c5a1cf3fd31a25340ba628f24f32bb364bf5e"
+   "sha256": "c4c3db6bebd2854229836292fe043e77a3b3659889b971557dcefb519d83d31f"
   },
   {
    "path": "lab_web/public/research/narrow-search-b.webp",
@@ -425,7 +458,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "423902a53ca282803da2942bb46d2cc6831dab1c221c8156b40ed5eb25db478a"
+   "sha256": "b894c1bba0d966411fababbcd8ff388693dc114d46a854ddab54e97b80afe8e0"
   },
   {
    "path": "lab_web/public/research/search-cost-a.webp",
@@ -438,7 +471,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "20e3b4db21292afdf698a5c2f94723cd48d47026192a9bba39dc55ef2fac9e23"
+   "sha256": "538230d4d7b6f464942ab4769ab9b5e5323bbb017d3e98f3668bac905492137d"
   },
   {
    "path": "lab_web/public/research/search-cost-b.webp",
@@ -451,7 +484,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "5194061265af74ac5c52fcd7707858e439d35b8ff92a7c5e08822f0ca99cf028"
+   "sha256": "f3c99070ad7c04657a46f5b028fc629570cff47bf1d68fbebfc6444fe4a09e7e"
   },
   {
    "path": "lab_web/public/research/any-angle-a.webp",
@@ -464,7 +497,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "ea290db05feaea1a83aae7df59e51689ea578ab112e2b68446c0d3e1d1f4cdaa"
+   "sha256": "3303026489a2298dc95114869e86c42c70d268f91a973ede40c2bcafd51a2eda"
   },
   {
    "path": "lab_web/public/research/any-angle-b.webp",
@@ -477,7 +510,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "90bf3c72e958ebd72cdc7b1c95986d24f76e40e40677370c58d028f2a69fa3f1"
+   "sha256": "5f9ca39c166790203980600fe78d2f888de52a69af36e1a2c68e2f310af46adf"
   },
   {
    "path": "lab_web/public/research/forklift-contacts-a.webp",
@@ -633,7 +666,7 @@
   },
   {
    "path": "lab_web/public/guide/codespace/terminal.webp",
-   "shows": "The terminal of VS Code in our first real codespace, 2026-12-15: COCO's software starts and the link to COCO Lab is printed. Link and control code are blurred. Step 2 of Run real ROS 2.",
+   "shows": "The terminal of VS Code in our first real codespace, 2026-12-15: COCO's software starts and the link to COCO Lab is printed. Link and control code are blurred; the other lines are left out or painted over. Step 2 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/guide_pictures.py",
    "sources": [
     "docs/v7/data/guide/2-ready.jpg",
@@ -641,7 +674,7 @@
    ],
    "evidence": "SCREEN",
    "licence": "Apache-2.0",
-   "sha256": "3902a83ab642d6b9ba52b9c68730d05f7fc6d99df04947717dc1525d89430051"
+   "sha256": "bdb19abfaa4c7e78cc1ed807430095c964d7c6059a85c522ea169d39b417d1cc"
   }
  ]
 }

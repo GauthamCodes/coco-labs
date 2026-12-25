@@ -65,7 +65,7 @@ try {
     const up = await page.locator('.rs-up a').getAttribute('href');
     await page.screenshot({ path: join(OUT, `${id}.png`) });
     const pass = badge === want && st.mode === 'recording' && st.client === null && workers === 0 && st.cursor === st.received
-      && (want === 'MODEL' ? st.ticks === 1 : st.ticks > 100 && !!st.truth && /beside its way/.test(results) && !!note)
+      && (want === 'MODEL' ? st.ticks === 1 : st.ticks > 100 && !!st.truth && /off its path/.test(results) && !!note)
       && /[?]view=research$/.test(up) && errs.length === 0;
     out.runs[id] = { pass, badge, first_shown_ms: firstMs, ...st, results, note, up, workers, errors: errs };
     out.errors.push(...errs);

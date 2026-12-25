@@ -13,7 +13,7 @@ const GEN = `${import.meta.env.BASE_URL}generated/`;
 
 export interface SetWords { name: string; says: string }
 export const SETS: Record<string, SetWords> = {
-  'depot-nav-100': { name: 'All over the Depot', says: '100 routes, shared out between the six zones they start in.' },
+  'depot-nav-100': { name: 'All over the Depot', says: '100 routes, spread evenly over the six zones they start in.' },
   'depot-long-50': { name: 'Long routes', says: '50 routes of 35 m or more, through at least three zones.' },
   'depot-narrow-30': { name: 'Tight places', says: '30 routes through the workshop’s maze and between the racks.' },
   'depot-clutter-50': { name: 'A cluttered Depot', says: '50 routes past 24 pallets that somebody left on the floor.' },
@@ -27,11 +27,11 @@ export const SETS: Record<string, SetWords> = {
   'loc-kidnap-20': { name: 'Picked up and moved', says: '20 drives. After 12 seconds COCO is put down somewhere else, and nobody tells it.' },
   'loc-kidnap-active-20': { name: 'Picked up, then looking round', says: 'The same 20 drives, but COCO stops and turns when it notices that it is lost.' },
   'multi-depot-30': { name: 'Two to four COCOs', says: '30 times through the hall and the aisles together, often against each other.' },
-  'task-fetch-10': { name: 'The whole job', says: 'Ten rounds of finding something and delivering it: six of Fetch Rush, and the four coloured rods.' },
+  'task-fetch-10': { name: 'The whole job', says: 'Ten rounds of finding something and delivering it: six deliveries of two things, and the four coloured rods.' },
 };
 export const setName = (id: string) => SETS[id]?.name ?? id;
 /** What a kind of test is called where the sets are listed. */
-export const KIND: Record<Family, string> = { planning: 'Finding a way', control: 'Driving', localisation: 'Knowing where it is', multirobot: 'Several robots', fulltask: 'The whole job' };
+export const KIND: Record<Family, string> = { planning: 'Finding a path', control: 'Driving', localisation: 'Knowing where it is', multirobot: 'Several robots', fulltask: 'The whole job' };
 export const setInfo = (id: string) => META.suitesV1.find((s) => s.id === id);
 
 export interface Choice { id: string; label: string }

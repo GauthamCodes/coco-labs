@@ -16,6 +16,9 @@
 .in-key h2 { font-size: var(--t18); }
 .in-key ul { margin: 0; padding: 0; list-style: none; }
 .in-key li { border-top: 1px solid var(--live-rule); }
+.in-key summary { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--live-rule); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; list-style: none; cursor: pointer; }
+.in-key summary::-webkit-details-marker { display: none; }
+.in-key summary:hover { text-decoration-thickness: 2px; }
 .in-key label { display: grid; grid-template-columns: 20px 20px minmax(0, 1fr); align-items: start; gap: 0 12px; padding: 9px 0; cursor: pointer; }
 .in-key input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--live-ink); }
 .in-key small { display: block; color: var(--live-quiet); font-size: var(--t14); line-height: 1.35; }
@@ -36,7 +39,7 @@
 .in-camera button:hover { color: var(--live-ink); }
 .in-now { min-height: 1.5em; margin-top: 12px; }
 .in-now p { max-width: 760px; margin: 0; }
-.in-picture > .cl-stop { position: absolute; right: 12px; bottom: 12px; }
+.in-picture > .cl-stop { position: absolute; top: 12px; right: 12px; }
 
 /* what COCO is told to do */
 .in-mission { display: grid; gap: 20px 32px; margin-top: 16px; padding-top: 20px; border-top: 1px solid var(--live-rule); }

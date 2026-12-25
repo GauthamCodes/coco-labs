@@ -72,7 +72,16 @@ try {
   await ready(c);
   await c.getByTestId('compare-family-control').click();
   await ready(c);
-  check('control: both arrive, and the drive ends there', (await Promise.all([0, 1].map((k) => c.getByTestId(`compare-status-${k}`).getAttribute('data-status')))).every((x) => x === 'succeeded'), { time: await c.locator('.race-bar output').innerText() });
+  const ends = async () => ({ statuses: await Promise.all([0, 1].map((k) => c.getByTestId(`compare-status-${k}`).getAttribute('data-status'))), time: await c.locator('.race-bar output').innerText() });
+  // V9: the drive it begins with is one on which the two differ
+  let end = await ends();
+  check('control: it begins with a drive that only one of them finishes', end.statuses.join() === 'failed_to_make_progress,succeeded', end);
+  await c.locator('details', { has: c.locator('summary', { hasText: 'Type in a goal' }) }).locator('summary').click();
+  await c.locator('input[name=x]').fill('0.5'); await c.locator('input[name=y]').fill('3'); await c.getByRole('button', { name: 'Use this goal' }).click();
+  await c.waitForFunction(() => document.querySelector('[data-testid="compare-workspace"]').dataset.ready !== 'true', null, { timeout: 5000 }).catch(() => {});
+  await ready(c);
+  end = await ends();
+  check('control: with a nearer goal both arrive, and the drive ends there', end.statuses.every((x) => x === 'succeeded') && Number.parseFloat(end.time) < 20, end);
   await c.getByTestId('compare-source').selectOption('random');
   await c.waitForFunction(() => document.querySelector('[data-testid="compare-scenario-note"]')?.textContent?.startsWith('s001'), null, { timeout: 600000 });
   await ready(c, 600000);

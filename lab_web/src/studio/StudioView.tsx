@@ -26,7 +26,7 @@ export interface Floor { size: [number, number]; origin: [number, number]; boxes
 
 const hex = (c: RGB) => `#${c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`, between = (a: RGB, b: RGB, k: number) => a.map((n, i) => n * k + b[i] * (1 - k)) as unknown as RGB;
 /** The site's own: orange is where COCO goes, blue what it knows and may do (src/design/brush.ts). */
-const LAB = { free: hex(DARK.free), wall: hex(DARK.wall), unknown: LIVE, checked: hex(DARK.checked), listed: hex(between(DARK.checked, DARK.free, .45)), path: DARK.path as string, trail: DARK.ink as string, robot: DARK.ink as string, ink: LIVE as string,
+const LAB = { free: hex(DARK.free), wall: hex(DARK.wall), unknown: hex(DARK.blocked), checked: hex(between(DARK.checked, DARK.free, .62)), listed: hex(between(DARK.checked, DARK.free, .25)), path: DARK.path as string, trail: DARK.ink as string, robot: DARK.ink as string, ink: LIVE as string,
   belief: DARK.known as string, aim: css(DARK.now), cand: faint(DARK.known, .5), bad: faint(DARK.quiet, .3), part: faint(DARK.known, .55), scan: DARK.known as string, ends: DARK.ink as string };
 /** RViz's own colours, as its default display config has them. */
 const RVIZ: typeof LAB = { free: '#CDCDCD', wall: '#000000', unknown: '#707F84', checked: '#4F8FE0', listed: '#A9C4E6', path: '#19FF00', trail: '#FF00FF', robot: '#19FF00', ink: '#303030',
@@ -126,9 +126,12 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   }
   if (run && over) line(run.pathCells.map(([r, c]) => [ox + (c + .5) * res, oy + (m.height - 1 - r + .5) * res]), pal.path, 3);
   const e = run ?? ends;
-  // a dot is where COCO starts, a ring where it has to go; their names stand beside them, on the side with more room
-  const named = (x: number, y: number, text: string) => { const left = X(x) > W * .7; g.font = '600 14px Barlow, Arial, sans-serif'; g.textAlign = left ? 'right' : 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = pal.free; g.fillStyle = pal.ends; g.lineJoin = 'round';
-    const at = X(x) + (left ? -12 : 12); g.strokeText(text, at, Y(y)); g.fillText(text, at, Y(y)); };
+  // a dot is where COCO starts, a ring where it has to go; their names stand beside them, where the floor is free
+  const named = (x: number, y: number, text: string) => { g.font = '600 14px Barlow, Arial, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = pal.free; g.fillStyle = pal.ends; g.lineJoin = 'round';
+    const w = g.measureText(text).width, px = X(x), py = Y(y), filled = (u: number, v: number) => { const c = Math.floor((u - X(ox)) / k / res), r = Math.floor((v - Y(oy + m.height * res)) / k / res); return c < 0 || r < 0 || c >= m.width || r >= m.height || m.occupancy.charCodeAt(r * m.width + c) !== 48; };
+    const beside = [[px + 12, py], [px - 12 - w, py], [px - w / 2, py - 18], [px - w / 2, py + 18]] as const;
+    const clear = ([u, v]: readonly [number, number]) => u > 2 && u + w < W - 2 && v > 9 && v < H - 9 && [0, .25, .5, .75, 1].every((s) => [-6, 0, 6].every((d) => !filled(u + s * w, v + d)));
+    const [u, v] = beside.find(clear) ?? beside[px > W * .7 ? 1 : 0]; g.strokeText(text, u, v); g.fillText(text, u, v); };
   if (e?.goal?.length) { ring(e.goal[0], e.goal[1], 6, pal.ends, 2.5); named(e.goal[0], e.goal[1], 'Goal'); }
   if (e?.start?.length) { g.fillStyle = pal.ends; g.beginPath(); g.arc(X(e.start[0]), Y(e.start[1]), 5, 0, 2 * Math.PI); g.fill(); named(e.start[0], e.start[1], 'Start'); }
   if (!run || planning || !run.frames.length) return;
@@ -161,7 +164,7 @@ const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-re
 function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
   const runs = panes.map((p) => p.run).filter((r): r is RunDraw => !!r), any = (f: (x: Frame) => unknown) => runs.some((r) => r.frames.some(f));
   if (!runs.length) return [];
-  if (runs[0].family === 'planning') return [['box', pal.checked, 'checked'], ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'on its list, not checked'] as [string, string, string]] : []), ['line', pal.path, 'its path']];
+  if (runs[0].family === 'planning') return [['box', pal.checked, 'checked'], ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ['line', pal.path, 'its path']];
   return [['line', pal.path, 'path'], ['line', pal.trail, 'driven'],
     ...(any((x) => x.candidates.length) ? [['line', pal.cand, 'moves it weighs up'], ['line', pal.bad, 'would hit something']] as [string, string, string][] : []),
     ...(any((x) => x.lookahead) ? [['ring', pal.aim, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),

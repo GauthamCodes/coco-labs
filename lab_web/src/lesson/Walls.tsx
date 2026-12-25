@@ -94,10 +94,10 @@ function Watch() {
       }} /> };
   };
   return <Band id="watch" lead="One trip through the Depot, planned twice. On the right, squares near a shelf cost extra: the lighter, the more." foot={<>
-    <Told before="Watch how close each COCO comes to the corners.">A little longer, and much safer.</Told>
+    <Told before="Watch how close each COCO comes to the corners.">With a soft edge, the path stays well clear of the corners.</Told>
     <div>
-      <p>The shortest path is {TWO.bare.metres} metres long, and in one place COCO has {TWO.bare.cm} centimetres to spare. The other one is {(TWO.soft.metres - TWO.bare.metres).toFixed(1)} metres longer, and never comes closer than {TWO.soft.cm}.</p>
-      <p className="lesson-source">COCO’s model planned both, for a robot taken as a circle 50 centimetres wide.</p>
+      <p>The shortest path is {TWO.bare.metres} metres long, but at one point COCO has only {TWO.bare.cm} centimetres to spare. The other one is {(TWO.soft.metres - TWO.bare.metres).toFixed(1)} metres longer, and never comes closer than {TWO.soft.cm} centimetres.</p>
+      <p className="lesson-source">COCO’s model planned both, treating the robot as a circle 50 centimetres across.</p>
     </div>
   </>}>
     <div className="race" ref={near} data-model="" data-ready={edges ? '' : undefined}><div ref={play.root}>
@@ -201,7 +201,7 @@ function GapFigure() {
 export default function Walls({ at }: { at?: string | null }) {
   return <Chapter id={LESSON} at={at} on="Give the walls a soft edge"
     picture={{ alt: 'COCO beside a shelf in the Depot. The floor along the shelf is blue, strongest at its foot and fading out into the aisle.', caption: 'The closer to the shelf, the more a square costs. COCO pays it only when there is no better way.' }}
-    ask={{ title: 'A planner only avoids the walls themselves. Where does its path run in a wide aisle?', answer: 1, order: [0, 2, 1, 3], options: [
+    ask={{ title: 'Suppose a planner avoids only the walls themselves. Where does its path run in a wide aisle?', answer: 1, order: [0, 2, 1, 3], options: [
       { says: 'Down the middle', chose: 'You said down the middle.', why: 'You would drive there. But the planner only wants the shortest path, and that one cuts every corner.' },
       { says: 'Close along the walls, round every corner', chose: 'You were right.', why: 'The shortest path is like a string pulled tight. It touches every corner that it goes round.' },
       { says: 'Somewhere, by chance', chose: 'You said by chance.', why: 'There is no chance in it: of all paths it takes the shortest. That one touches the corners.' },
@@ -212,31 +212,31 @@ export default function Walls({ at }: { at?: string | null }) {
       <Parts>
         <Part id="why">
           <p>Every step has a price. Normally that is its length. Near a wall the price goes up, and the planner, which always looks for the cheapest path, goes there only if everything else costs more.</p>
-          <p>Closer than 25&nbsp;centimetres COCO would touch the wall, so those squares are forbidden. From there the extra cost <Shown by="inflation-formula">falls off quickly</Shown>, and a metre away it is gone.</p>
+          <p>Closer than 25&nbsp;centimetres COCO could touch the wall, so those squares are forbidden. From there the extra cost <Shown by="inflation-formula">falls off quickly</Shown>, and a metre away it is gone.</p>
           <CostFigure />
-          <p>Such a floor full of prices is called a costmap. COCO’s computer makes a new one whenever its laser sees something new.</p>
+          <p>A map with a price on every square is called a costmap. COCO’s computer updates it whenever its laser sees something new.</p>
           <p className="lesson-source">In our model a step costs its length times <Shown by="cost-model">one plus the extra</Shown>.</p>
         </Part>
         <Part id="tune">
-          <p>Two numbers shape the edge: how quickly the extra cost falls off, and how high it starts. Too low, and nothing changes. Too high, and COCO takes long ways round for no more room.</p>
+          <p>Two numbers shape the edge: how quickly the extra cost falls off, and how high it starts. Too low, and nothing changes. Too high, and COCO takes long detours without gaining any room.</p>
           <p><b>Your task: find an edge that gives COCO at least 10% more room, with no path more than 25% longer.</b> Then test it on three trips you can’t see. If that was easy: 18% more room is possible for paths only 4% longer.</p>
           <Tune />
         </Part>
         <Part id="mud">
           <p>A square can cost more for any reason. Mud, a steep ramp, an aisle where people walk: give those squares a higher price, and the planner weighs them against the longer way round.</p>
-          <p><b>Your task: be the planner once.</b> Bring COCO to the ring as cheaply as you can.</p>
+          <p><b>Your task: be the planner once.</b> Take COCO to the ring as cheaply as you can.</p>
           <Mud />
         </Part>
         <Part id="ros2">
-          <p>In ROS 2 the soft edge is one of the layers of Nav2’s costmap. Without a setting of your own it reaches <Shown by="inflation-defaults">55&nbsp;centimetres</Shown>, and the extra cost halves every 7. Our model uses the same formula. On COCO’s real map, its paths cost <Shown by="smac-raw">exactly as much as Nav2’s</Shown> in all 36 cases that can be compared.</p>
-          <p>The numbers matter more than it seems. On one fetch in Gazebo, COCO <Shown file="docs/agents/C2-NAV.48_RESULTS.md">stood still for ten minutes</Shown> beside a pillar. Its planner thought it could pass with its middle {STUCK.planner}&nbsp;millimetres away. Its safety stop, a separate program, stops the wheels as soon as anything is within {STUCK.stop}. COCO was at {STUCK.was}.</p>
+          <p>In ROS 2 the soft edge is one of the layers of Nav2’s costmap. Unless you change it, it reaches <Shown by="inflation-defaults">55&nbsp;centimetres</Shown>, and the extra cost halves every 7. Our model uses the same formula. On COCO’s real map, its paths cost <Shown by="smac-raw">exactly as much as Nav2’s</Shown> in all 36 cases that can be compared.</p>
+          <p>These numbers matter more than you might think. On one fetch in Gazebo, COCO <Shown file="docs/agents/C2-NAV.48_RESULTS.md">stood still for ten minutes</Shown> beside a pillar. Its planner thought it could pass with its middle {STUCK.planner}&nbsp;millimetres away. Its safety stop, a separate program, stops the wheels as soon as anything is within {STUCK.stop}. COCO was at {STUCK.was}.</p>
           <GapFigure />
           <p>We made the forbidden part wider than the stop. In the {STUCK.runs} fetches since, <Shown file="docs/agents/C2-NAV.49_RESULTS.md">it has not happened again</Shown>. But none of them came that close to the pillar, so the change has not really been put to the test.</p>
         </Part>
         <End />
       </Parts>
     </>}>
-    <p>To its planner, COCO is a point. The planner knows which squares are free, and looks for the cheapest way across them.</p>
-    <p>But COCO is not a point. It is 31&nbsp;centimetres wide, it never drives exactly where it means to, and a shelf doesn’t step aside.</p>
+    <p>To its planner, COCO is a point. The planner knows which squares are free, and looks for the cheapest path across them.</p>
+    <p>But COCO is not a point. It is 31&nbsp;centimetres wide, it never drives exactly where it means to, and a shelf doesn’t move out of the way.</p>
   </Chapter>;
 }

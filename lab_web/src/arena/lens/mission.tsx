@@ -41,23 +41,23 @@ function ArmInset({ session, tick }: { session: ArenaSession; tick: number }) {
       <circle className={magnet ? 'arm-magnet on' : 'arm-magnet'} cx={X(px)} cy={Z(pz)} r={5} />
       <circle className="arm-joint" cx={X(sx)} cy={Z(sz)} r={4} />
       <circle className="arm-joint" cx={X(ex)} cy={Z(ez)} r={3} />
-    </svg><figcaption>Its arm from the side. {holding ? 'The magnet holds the thing.' : magnet ? 'The magnet is on.' : 'The magnet is off.'}</figcaption></figure>
+    </svg><figcaption>Its arm from the side. {holding ? 'The magnet holds the rod.' : magnet ? 'The magnet is on.' : 'The magnet is off.'}</figcaption></figure>
   );
 }
 
 /** What COCO does, for each step of the model's mission (coco_lab/mission_arena.py) and of the robot's (coco_mission/scripts/mission_states.py). */
 const DOES: Record<string, string> = {
-  idle: 'COCO waits.', localise: 'COCO works out where it is.', choose_bay: 'COCO chooses a bay.', go_to_bay: 'COCO drives to a bay.', detect: 'COCO looks for the thing.', grasp: 'COCO takes the thing.', return: 'COCO drives home.',
-  recover: 'COCO is stuck, so it backs up a little and asks for another way.', done: 'COCO is home with the thing.', failed: 'COCO gave up.',
-  localize: 'COCO works out where it is.', navigate_to_ramp: 'COCO drives to the ramp of a bay.', align_for_climb: 'COCO lines up with the ramp.', climb: 'COCO drives up the ramp.', verify_climb: 'COCO checks that it is up.', search_target: 'COCO looks for the thing.',
-  stow_arm: 'COCO folds its arm.', approach_target: 'COCO goes closer to the thing.', verify_grasp: 'COCO checks that it has the thing.', descend: 'COCO drives down the ramp.', return_home: 'COCO drives home.', place: 'COCO puts the thing down.', verify_placement: 'COCO checks that the thing stands there.',
+  idle: 'COCO waits.', localise: 'COCO works out where it is.', choose_bay: 'COCO chooses a bay.', go_to_bay: 'COCO drives to a bay.', detect: 'COCO looks for the rod.', grasp: 'COCO picks up the rod.', return: 'COCO drives home.',
+  recover: 'COCO is stuck, so it backs up a little and asks for another path.', done: 'COCO is home with the rod.', failed: 'COCO gave up.',
+  localize: 'COCO works out where it is.', navigate_to_ramp: 'COCO drives to the ramp of a bay.', align_for_climb: 'COCO lines up with the ramp.', climb: 'COCO drives up the ramp.', verify_climb: 'COCO checks that it is up.', search_target: 'COCO looks for the rod.',
+  stow_arm: 'COCO folds its arm.', approach_target: 'COCO goes closer to the rod.', verify_grasp: 'COCO checks that it has the rod.', descend: 'COCO drives down the ramp.', return_home: 'COCO drives home.', place: 'COCO puts the rod down.', verify_placement: 'COCO checks that the rod stands there.',
   complete: 'COCO is home. The job is done.', recovery: 'Something went wrong. COCO stops and tries again.', relocalize: 'Its laser does not fit the map. COCO turns on the spot to find out where it is.', abort: 'COCO gave up.',
   select_search_region: 'COCO chooses the next bay.', survey_region: 'COCO looks round the bay.', mark_region_searched: 'It is not here. COCO crosses this bay off.', leave_region: 'COCO leaves the bay.',
 };
 /** The step in a sentence. The model says why it chose a bay: that is worth a second one. */
 export function does(state: string, reason: string): string {
   const says = DOES[state.toLowerCase()] ?? `COCO: ${state.toLowerCase().replace(/_/g, ' ')}.`, bay = /^(.+) \(bay_\d\): expected ([\d.]+) m$/.exec(reason);
-  return bay ? `COCO drives to ${bay[1].toLowerCase()}. In this order it expects to drive ${bay[2]} metres until it has the thing.` : says;
+  return bay ? `COCO drives to ${bay[1].toLowerCase()}. In this order it expects to drive ${bay[2]} metres until it has the rod.` : says;
 }
 
 export function MissionPanel({ session, tick }: { session: ArenaSession; tick: number }) {
@@ -74,7 +74,7 @@ export function MissionPanel({ session, tick }: { session: ArenaSession; tick: n
     <div className="in-mission" data-testid="mission-panel">
       <div>
         <p data-testid="mission-state" data-state={last('to_state')}>{does(last('to_state'), last('reason'))}</p>
-        {bel && <dl data-testid="mission-belief" aria-label="How likely the thing is in each bay">{Array.from(bel.columns.probability as Num, (p, i) => <div key={ids[i] ?? i}><dt>{String(params[`${ids[i]}.label`] ?? ids[i].replace('bay_', 'Bay '))}</dt><dd><i style={{ width: `${Math.round(100 * p)}%` }} /><span>{Math.round(100 * p)} %</span></dd></div>)}</dl>}
+        {bel && <dl data-testid="mission-belief" aria-label="How likely the rod is in each bay">{Array.from(bel.columns.probability as Num, (p, i) => <div key={ids[i] ?? i}><dt>{String(params[`${ids[i]}.label`] ?? ids[i].replace('bay_', 'Bay '))}</dt><dd><i style={{ width: `${Math.round(100 * p)}%` }} /><span>{Math.round(100 * p)} %</span></dd></div>)}</dl>}
         {err !== undefined && <p data-testid="mission-loc">{err < 0.005 ? 'The model tells COCO exactly where it is.' : <>COCO is {err.toFixed(2)} metres from where it believes it is. It cannot know that{sig !== undefined && `; it reckons with ${sig.toFixed(2)}`}.</>}</p>}
       </div>
       <ArmInset session={session} tick={tick} />

@@ -45,20 +45,20 @@ export default function AstarLesson({ at }: { at?: string | null }) {
         </Part>
 
         <Part id="hand">
-          <p>All of that is one small rule, and you can follow it yourself. Here is a room of {HAND.columns} by {HAND.rows} squares with a dead end in it, and what COCO’s own A* did there, square by square.</p>
+          <p>All of that is one small rule, and you can follow it yourself. Here is a room of {HAND.columns} by {HAND.rows} squares with a dead end in it, and what the A* of COCO’s browser model did there, square by square.</p>
           <p><b>Your task: do what A* does until you stand on the ring.</b> Always check the square with the smallest number.</p>
           <ByHand />
         </Part>
 
         <Part id="bolder">
-          <p>What if A* trusted its guess more? Multiply the guess by a number <i>w</i>, and check the square with the smallest <i>g + w × h</i> next. With <i>w</i>&nbsp;=&nbsp;1 that is plain A*. A larger <i>w</i> heads for the goal harder and checks fewer squares, but its path can cost more. How much more? In <Shown by="bounds">our tests</Shown> on random maps, never over <i>w</i> times the cheapest. This is called weighted A*.</p>
+          <p>What if A* trusted its guess more? Multiply the guess by a number <i>w</i>, and check the square with the smallest <i>g + w × h</i> next. With <i>w</i>&nbsp;=&nbsp;1 that is plain A*. A larger <i>w</i> heads for the goal harder and checks fewer squares, but its path can cost more. How much more? Never over <i>w</i> times the cheapest. That is proven, and it held in <Shown by="bounds">our tests</Shown> on random maps. This is called weighted A*.</p>
           <p>Here are three trips across the Depot, COCO’s warehouse.</p>
           <p><b>Your task: find a <i>w</i> that checks at most half the squares plain A* checks, with no path more than 10% longer.</b> Then test it on four more trips that you can’t see, to make sure it was not luck.</p>
           <Bolder />
         </Part>
 
         <Part id="draw">
-          <p>A* and Dijkstra are not the only ones. Breadth-first search takes the fewest steps, and a diagonal step counts as one although it is longer. Theta* need not go from square to square: it may cut across them. RRT has no squares at all. It throws random points and grows a tree towards them, and its path is seldom the shortest.</p>
+          <p>A* and Dijkstra are not the only ones. Breadth-first search takes the fewest steps, and a diagonal step counts as one although it is longer. Theta* need not go from square to square: it may cut across them. RRT has no squares at all. It picks random points and grows a tree towards them, and its path is rarely the shortest.</p>
           <p>Build something that is hard for one and easy for another.</p>
           <DrawWalls />
           <p>One room says little. <a href={experimentHref('planners')} data-testid="in-research">Send six methods on five trips through the Depot</a>, in Research, and compare them there.</p>

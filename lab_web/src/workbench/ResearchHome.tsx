@@ -12,14 +12,14 @@ import './pages.css';
 
 const BASE = import.meta.env.BASE_URL;
 export const GROUPS = [
-  { id: 'path', title: 'Finding a way', ids: ['depot-search', 'narrow-search', 'search-cost', 'any-angle'],
-    says: 'In robotics: path planning. A*, Dijkstra and Theta* search a map of squares for a path. The fewer squares they check, the sooner COCO can set off.' },
+  { id: 'path', title: 'Finding a path', ids: ['depot-search', 'narrow-search', 'search-cost', 'any-angle'],
+    says: 'In robotics: path planning. A*, Dijkstra and Theta* search a map of squares for a path. The fewer squares they check, the less work it is for COCO’s computer.' },
   { id: 'drive', title: 'Driving', ids: ['forklift-contacts', 'corner-time'],
-    says: 'In robotics: control. A steering method turns the path into wheel speeds, ten times a second. DWA tries out many short moves and takes the best. Regulated Pure Pursuit steers for a point a little way ahead.' },
+    says: 'In robotics: control. A steering method turns the path into wheel speeds, ten times a second. DWA tries out many short moves and takes the best. Regulated Pure Pursuit steers for a point a little farther along the path.' },
   { id: 'where', title: 'Knowing where it is', ids: ['position-error'],
     says: 'In robotics: localisation. COCO works out where it is from its wheels and its laser. A Kalman filter keeps one best guess, a particle filter many.' },
   { id: 'fleet', title: 'Several robots at once', ids: ['fleet-deadlocks'],
-    says: 'In robotics: multi-robot planning. Each robot can plan its own way, or one planner can fit their ways together.' },
+    says: 'In robotics: multi-robot planning. Each robot can plan its own path, or one planner can fit their paths together.' },
 ] as const;
 export const questionHref = (id: string) => `${BASE}?view=workbench&question=${id}`;
 
@@ -28,7 +28,7 @@ export function ResearchHome() {
     <header className="rs-top rs-lead">
       <div>
         <h1>Eight questions, answered by trying</h1>
-        <p>COCO is a simulated warehouse robot. For each question its browser model did the same jobs with two methods, 30 to 100 times.</p>
+        <p>COCO is a simulated warehouse robot. To answer each question, its browser model did the same jobs with two methods, 30 to 100 times.</p>
         <p>The bars count those runs: dark where the first method did better, grey where the second did, pale where it made no difference.</p>
         <p className="rs-own"><a className="cl-link" href={`${BASE}?view=workbench&tab=experiments`} data-testid="rs-own-experiment">Set up your own experiment</a>
           <a className="cl-link" href={`${BASE}?view=workbench&tab=studio`} data-testid="rs-own-method">Test your own method</a></p>

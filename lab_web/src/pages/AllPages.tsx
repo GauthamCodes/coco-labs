@@ -13,14 +13,14 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
   { title: 'Drive', of: [
     { name: 'Drive in the Depot', href: `${BASE}?view=play&game=free&world=depot`, says: 'A 48 by 32 metre warehouse with racks and forklifts.' },
     { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor with ramps.' },
-    { name: 'Challenges', href: `${BASE}?view=play`, says: 'Parking, deliveries, races and more. They are in both worlds: press Pause, then Challenges.' },
+    { name: 'Challenges', href: `${BASE}?view=play&game=free&world=depot&challenges=1`, says: 'Parking, deliveries, races and more. While you drive, they are behind Pause.' },
     { name: 'Run real ROS 2', href: `${BASE}?view=ros2`, says: 'COCO’s own robot software, driving it in the Gazebo simulator on a computer that GitHub lends you.' },
   ] },
   { title: 'Learn', of: [
     { name: 'How a robot finds its way', href: `${BASE}?view=learn`, says: 'A book in fourteen chapters. Each begins with a question and has something to try.' },
     { name: 'Write it yourself', href: `${BASE}?view=learn#g-write`, says: 'Ten pieces of a robot in Python, tested in your browser.' },
     { name: 'What the words mean', href: `${BASE}?view=learn&page=glossary`, says: 'The robotics words on this site, each in a sentence or two.' },
-    { name: 'Your progress', href: `${BASE}?view=learn&page=progress`, says: 'What you have done so far, and a copy of it to take along.' },
+    { name: 'Your progress', href: `${BASE}?view=learn&page=progress`, says: 'What you have done so far, and how to save a copy of it.' },
     { name: 'For teachers', href: `${BASE}?view=learn&page=teacher`, says: 'Put chapters together for a class, and check what students send back.' },
   ] },
   { title: 'Build', of: [
@@ -33,7 +33,7 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
   ] },
   { title: 'About this site', of: [
     { name: 'About COCO Lab', href: `${BASE}?view=about`, says: 'What COCO is, what is simulated and what is not, and how to cite it.' },
-    { name: 'Help', href: `${BASE}?view=help`, says: 'Short answers to what people ask most.' },
+    { name: 'Help', href: `${BASE}?view=help`, says: 'Short answers to common questions.' },
     { name: 'Privacy', href: `${BASE}?view=privacy`, says: 'What your browser keeps, and how to clear it.' },
     { name: 'Licences', href: `${BASE}?view=licences`, says: 'You may use, change and share COCO Lab. The other people whose work is in it.' },
     { name: 'The first labs', href: `${BASE}v1/`, says: 'Version 1 of this site, kept just as it was.' },

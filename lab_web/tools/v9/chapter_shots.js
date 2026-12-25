@@ -180,6 +180,17 @@ export const SHOTS = {
     spec: DEPOT, coco: [9.593, 13.672, 1.533], see: [8.8, 12.35, 1.3], at: [9.84, 14.02, 0.02], fov: 52,
     draw(r) { floor(r, (f) => f.ribbon(rounded([[9.593, 13.9], ...stuck.way.slice(1, 6)], 0.12), 0.05, ORANGE), { order: ORDER.path }); },
   },
+  // not a chapter: the page for an address that leads nowhere
+  nowhere: {
+    spec: DEPOT, size: [760, 560], dir: 'home', coco: [19.4, 17.0, 0], see: [18.2, 16.32, 0.86], at: [20.05, 17.1, 0.16], fov: 40,
+    move: { pallet_stage_1: [20.86, 17.0] },
+    draw(r) { floor(r, (f) => f.ribbon([[18.2, 17.0], [20.3, 17.0]], 0.06, ORANGE), { order: ORDER.path }); },
+  },
+  // not a chapter: the page on which one chooses a rod. They stand where the round has them (coco_depot_colours_v1), a metre apart
+  rods: {
+    spec: DEPOT, size: [760, 560], dir: 'drive', coco: [20.42, 7.36, 78 * deg], see: [19.16, 6.72, 0.52], at: [20.63, 7.84, 0.06], fov: 40,
+    draw(r) { r.setObjects(new Map([['red', 0.02], ['green', 0.024], ['blue', 0.028], ['yellow', 0.032]].map(([colour, diameter]) => [colour, { id: colour, shape: 'cylinder', diameter, height: 0.158, colour }])), [['red', 20, 8, 0, 'placed'], ['green', 21, 8, 0, 'placed'], ['blue', 22, 8, 0, 'placed'], ['yellow', 23, 8, 0, 'placed']]); },
+  },
   'topics-and-frames': {
     spec: DEPOT, coco: [22, 9.5, 62 * deg], see: [22.46, 8.96, 0.42], at: [21.94, 9.53, 0.15], fov: 36,
     draw() {},

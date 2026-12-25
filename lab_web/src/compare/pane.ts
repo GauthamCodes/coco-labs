@@ -15,11 +15,14 @@ const LETHAL = 254, INSCRIBED = 253;
 const KNOWN: RGB = [127, 168, 245];
 const between = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as unknown as RGB;
 
-/** The floor under every plan: open floor, floor that costs more (the lighter, the more), floor too close to a wall, walls. Four bytes a square. */
+/**
+ * The floor under every plan: open floor, floor that costs more (the lighter, the more), floor too close to a wall, walls. What the map does not
+ * know (2), the inside of a ramp, is as closed to a planner as the floor beside a wall. Four bytes a square.
+ */
 export function floorPixels(world: World, occupancy: Uint8Array, cost?: Uint8Array): Uint8ClampedArray {
   const out = new Uint8ClampedArray(4 * world.width * world.height);
   for (let i = 0; i < occupancy.length; i++) {
-    const c = cost?.[i] ?? 0, [r, g, b] = occupancy[i] || c === LETHAL ? DARK.wall : c >= INSCRIBED ? DARK.blocked : c ? between(DARK.near, DARK.blocked, c / INSCRIBED) : DARK.free;
+    const c = cost?.[i] ?? 0, [r, g, b] = occupancy[i] === 2 ? DARK.blocked : occupancy[i] || c === LETHAL ? DARK.wall : c >= INSCRIBED ? DARK.blocked : c ? between(DARK.near, DARK.blocked, c / INSCRIBED) : DARK.free;
     out[4 * i] = r; out[4 * i + 1] = g; out[4 * i + 2] = b; out[4 * i + 3] = 255;
   }
   return out;

@@ -34,15 +34,19 @@ export function route(pts: XY[]): Route {
   let s = 0;
   return { pts, at: pts.map(([x, y], k) => (s += k ? Math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]) : 0)), k: 0, done: 0 };
 }
-/** How far along its path COCO is: the nearest point within the next 1.5 m of where it was last, never back. */
+/**
+ * How far along its path COCO is: the nearest place ahead of where it was last, on the same stretch or within the next 1.5 m, never back. A
+ * path can come back the way it went, as in a round, to the rod and home again: of two places as near, the one that comes first counts.
+ */
 export function along(r: Route, [x, y]: readonly number[]): number {
-  const from = r.done;
+  const from = r.done, first = r.k;
   let best = Infinity;
-  for (let k = r.k; k + 1 < r.pts.length && r.at[k] < from + 1.5; k++) {
-    const [ax, ay] = r.pts[k], [bx, by] = r.pts[k + 1], l = r.at[k + 1] - r.at[k];
-    const t = l ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l ** 2)) : 0;
-    const d = Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
-    if (d < best - 1e-6) { best = d; r.k = k; r.done = Math.max(from, r.at[k] + t * l); }
+  for (let k = first; k + 1 < r.pts.length && r.at[k] < from + 1.5; k++) {
+    const [ax, ay] = r.pts[k], [bx, by] = r.pts[k + 1], l = r.at[k + 1] - r.at[k] || 1;
+    const least = Math.max(0, (from - r.at[k]) / l), most = k === first ? 1 : Math.min(1, (from + 1.5 - r.at[k]) / l);
+    const t = Math.min(most, Math.max(least, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l ** 2)), s = r.at[k] + t * l;
+    const d = Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) + 0.1 * (s - from);
+    if (d < best - 1e-6) { best = d; r.k = k; r.done = Math.max(from, s); }
   }
   return r.done;
 }

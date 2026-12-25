@@ -48,12 +48,16 @@ in 3D on the pale page, in its true colours).
 ## Maps, charts and changes
 
 - On every flat map a **dot is where COCO starts, a ring is where it has to go**, with "Start" and "Goal" beside them where there is room.
+- On every plan the same colours: blue is floor that was checked, yellow what is checked now or next, **slate is where COCO does not fit or
+  what its map does not know** (the inside of a ramp), near-white a wall, orange the path.
 - Two methods are shown **on the same route, side by side**, from the stored runs. The caption says which route, and the chart below
   marks the same one.
 - Who did better how often is a bar with its names and numbers beside it, never only a colour. A chart says which way is good.
 - A change to a file reads as people who write code expect it: the old line, then the new one, and only what differs is marked.
 - A chosen part changes colour. No frames or corner marks round it.
 - Nothing in a still picture may look as if it could be pressed: hide the controls when it is taken.
+- A line drawn against time says how high it can go, and a robot keeps the colour it has in the picture beside it.
+- Code: most lines fit on one line, and one that does not goes on two letters further in.
 
 ## Drive
 
@@ -79,7 +83,8 @@ in 3D on the pale page, in its true colours).
   measured, never on it. The rest of the page is read.
 - A recording says **who recorded it and where** in one sentence, and its result in plain words before any number.
 - A comparison keeps everything the same but one thing, and says which. The panes are drawn by one hand, at one scale.
-- **STOP** is there whenever something can be stopped: beside the picture with a keyboard, in a bar of its own at the bottom of the screen
+- A tool that is one large picture begins as high on the screen as it can (`data-bench`), its introduction beside its name.
+- **STOP** is there whenever something can be stopped, always as the red sign with cut corners: beside the picture with a keyboard, in a bar of its own at the bottom of the screen
   on a touch screen (`.cl-stop-bar`). Nobody sees a STOP that would not work.
 - A page about a visitor's own robot sends nothing until they allow it, and says so.
 - Whoever only watches sees no controls, and how to get them.
@@ -97,6 +102,18 @@ links from the URDF. No stock pictures, no decorative icons, no gradients, no gl
 - Say a thing once. If the picture shows it, the text does not repeat it.
 - Name robotics things by their real names, and explain each one the first time in a few everyday words.
 - True always: a model is a model, a recording is a recording, a failure is shown. No invented numbers.
+- **One word for one thing**, on every page:
+
+| Say | For | Not |
+| --- | --- | --- |
+| path | the line a planner found, and COCO follows | way, route, plan |
+| route | a start and a goal | trip in Research, path |
+| checked · next to check | squares of a search | looked at, visited, expanded (Research may add "expansions") |
+| world, the Depot, the Proving Ground | where it drives | arena, level, map |
+| rod, object | what COCO carries | the thing |
+| Hold to drive · Let it drive again | after STOP | release, reset |
+| Deliver · Fetch a coloured rod | the rounds, in Research too | Fetch Rush, Fetch by colour |
+| Regulated Pure Pursuit, DWA, MPPI, A* | the methods, by their real names | "the steering", RPP |
 
 ## Do not use
 

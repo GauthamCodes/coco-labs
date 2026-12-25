@@ -20,9 +20,9 @@ export const PLANNER_LABEL: Record<PlayPlanner, string> = {
 
 export const PLANNER_WHAT: Record<PlayPlanner, string> = {
   astar: 'Finds the cheapest way, and looks at fewer squares, because it guesses how far each one still is from the goal.',
-  dijkstra: 'Finds a way that costs the same as A* does, but looks in every direction.',
-  greedy: 'Heads straight for the goal. It finds a way quickly, and that way can be longer.',
-  weighted_astar: 'A* that trusts its guess twice as much. It looks at fewer squares, and its way costs at most twice as much.',
+  dijkstra: 'Finds a path that costs the same as A*’s, but looks in every direction.',
+  greedy: 'Heads straight for the goal. It finds a path quickly, but the path can be longer.',
+  weighted_astar: 'A* that trusts its guess twice as much. It checks fewer squares, and its path costs at most twice as much.',
   bfs: 'Counts steps, not metres. A diagonal step is longer than a straight one, but it does not know that.',
 };
 
