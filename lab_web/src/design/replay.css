@@ -20,8 +20,9 @@
 .race-key li { display: flex; align-items: center; gap: 9px; }
 .race-key i { width: 14px; height: 14px; }
 .race-key [data-k='checked'] { background: var(--checked); }
-.race-key [data-k='now'] { background: var(--now); }
-.race-key [data-k='path'] { height: 4px; background: var(--orange); }
+.race-key [data-k='now'] { background: #E2EEFA; }
+.race-key [data-k='path'] { height: 4px; background: #FFFFFF; }
+.race .cl-scale { margin-top: 20px; }
 .race-key [data-k='near'] { box-shadow: inset 0 0 0 1px var(--live-edge); background: var(--near); }
 .race-key [data-k='blocked'] { background: var(--taken); }
 .race-key [data-k='wall'] { height: 4px; background: var(--wall); }

@@ -137,7 +137,7 @@ export const ARRIVED = 250;
 function SizeFigure() {
   const view: View = useMemo(() => ({ x: -0.32, y: -0.325, w: 0.64, h: 0.62 }), []);
   return <figure className="lesson-side">
-    <Scene page view={view} says={`Two sizes on one scale: a circle of ${ARRIVED / 10} centimetres around the goal, where Nav2 says that COCO has arrived, and a strip ${wide} millimetres wide.`} draw={(s) => {
+    <Scene view={view} says={`Two sizes on one scale: a circle of ${ARRIVED / 10} centimetres around the goal, where Nav2 says that COCO has arrived, and a strip ${wide} millimetres wide.`} draw={(s) => {
       s.dot([0, 0], (ARRIVED / 1000) * s.metre, css(s.colours.near));
       s.box([-0.00275, -0.1, 0.0055, 0.2], s.colours.ink);
       s.word('Nav2 says “arrived”', [0, 0.18], 'center', { colour: s.colours.quiet }); s.word('anywhere in here', [0, 0.18], 'center', { colour: s.colours.quiet, by: [0, 17] });
@@ -154,7 +154,6 @@ export const TESTS = { places: 60, usually: 1.4, worst: 2.4, picks: 8, fetches: 
 
 export default function Grasp({ at }: { at?: string | null }) {
   return <Chapter id="grasping" at={at} on="Try four objects"
-    picture={{ alt: 'COCO’s arm bent down over a blue can, with its two fingers open on either side of it.', caption: 'The arm comes down from above, with its fingers open. A magnet between them does the holding.' }}
     ask={{ title: 'COCO has driven up to a can. How precisely does it have to park for the arm to pick it up?', answer: 1, order: [2, 0, 1, 3], options: [
       { says: 'To within ten centimetres', chose: 'You said ten centimetres.', why: 'A human arm would make up for that. COCO’s arm has only two joints that reach, and with them it gets to the can from one place only.' },
       { says: 'To within a few millimetres', chose: 'You were right.', why: 'With only two joints to reach with, the arm gets to the can from one place only. A little nearer and it would hit COCO’s own body, a little farther and it is too short.' },

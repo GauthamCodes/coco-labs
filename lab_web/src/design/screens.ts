@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** What kind of screen an address opens: where it stands in the header, and what the label there says about it. */
 import type { AppId } from '../landing';
-import { chapterOf } from '../lesson/chapters';
+import { chapterOf, WRITE } from '../lesson/chapters';
 import type { Evidence } from './evidence';
 
 export type Screen = 'home' | 'worlds' | 'drive' | 'learn' | 'research' | 'build' | 'ros2' | 'site';
@@ -19,7 +19,7 @@ export function screenOf(app: AppId, q: URLSearchParams): Screen {
 }
 
 /** V10: the page begins with a picture that runs to the edges of the screen, and the header lies on it. */
-export const overPicture = (screen: Screen, q: URLSearchParams) => screen === 'home' || (screen === 'worlds' && q.get('view') === 'play') || (screen === 'learn' && !q.get('page') && !q.get('lesson')) || q.get('view') === 'ros2';
+export const overPicture = (screen: Screen, q: URLSearchParams) => screen === 'home' || (screen === 'worlds' && q.get('view') === 'play') || (screen === 'learn' && !q.get('page') && !Object.hasOwn(WRITE, q.get('lesson') ?? '')) || q.get('view') === 'ros2';
 
 /** What the label in the header says about a page: what it runs, and, where two kinds are compared, both. */
 export function evidenceOf(screen: Screen, q: URLSearchParams): Evidence | readonly Evidence[] | null {

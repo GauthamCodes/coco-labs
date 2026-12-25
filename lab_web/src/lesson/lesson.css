@@ -1,9 +1,14 @@
-/* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: a lesson as a textbook page (values: src/design/design.css) */
+/* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V10: a chapter: its picture across the screen, then one column (values: src/design/design.css) */
 /* the plain text of a chapter; the pieces that lie in it, such as a player, keep their own */
 @layer base, parts, pages;   /* which wins, whatever file comes first */
-@layer base { .lesson :where(p:not(.race p)) { max-width: 560px; margin: 0 0 16px; font-size: var(--t19); text-wrap: pretty; } }
+@layer base { .lesson :where(p:not(.race p)) { margin: 0 0 18px; font-size: var(--t19); text-wrap: pretty; } }
 @layer pages {
-.lesson { padding: 24px var(--edge) 0; }
+.lesson { --col: min(720px, 100vw - 2 * var(--pad)); --wide: min(1120px, 100vw - 2 * var(--pad)); overflow-x: clip; }
+/* one comfortable column; what needs more room than it goes out of it on both sides */
+.lesson :is(.lesson-first, .lesson-part) { width: var(--col); margin-inline: auto; }
+.lesson-part > .lesson-bench { width: var(--wide); margin-inline: calc((var(--col) - var(--wide)) / 2); }
+.lesson :is(.lesson-first, .lesson-part) :where(p) { color: var(--read); line-height: 1.62; }
+.lesson :is(.lesson-first, .lesson-part) :is(b, a) { color: var(--text); }
 /* the race brings its own text sizes */
 .lesson i { font-style: italic; }
 .lesson code { font: 400 var(--t16)/1 var(--mono); }
@@ -13,25 +18,28 @@
 .lesson canvas { display: block; width: 100%; }
 /* a link to a part puts the reader's place on its heading; a heading is not a control, so it gets no ring */
 .lesson h2:focus { outline: none; }
-.lesson h2 { max-width: 560px; margin-bottom: 14px; }
-.lesson-part { margin-top: 56px; scroll-margin-top: 32px; }
+.lesson h2 { margin-bottom: 18px; }
+.lesson-part { margin-top: clamp(72px, 8vw, 128px); scroll-margin-top: 40px; }
 /* what shows that a part is true: its last line, with the link in the sentence */
 .lesson .lesson-source { margin-bottom: 0; color: var(--quiet); font-size: var(--t16); }
 
-/* the margin: one line above the title on a phone, a column that stays in view on a wide screen */
-.lesson-margin nav { display: none; }
-.lesson-chapter { display: flex; gap: 6px 18px; margin: 0 0 14px; color: var(--quiet); font-size: var(--t16); }
-.lesson-chapter a { color: var(--ink); font-weight: 500; }
-
-/* the first screen: what this is about, COCO on its grid, and the question */
-.lesson-first { display: grid; gap: 28px 32px; }
-.lesson-top :last-child { margin-bottom: 0; }
-.lesson .lesson-names { margin: 6px 0 18px; color: var(--quiet); font-size: var(--t19); font-weight: 500; }
-.lesson-start { max-width: 560px; }
-.lesson-start img { display: block; width: 100%; height: auto; aspect-ratio: 372 / 290; object-fit: cover; object-position: 50% 76%; }
-.lesson-ask { max-width: 560px; }
+/* the opening: the number and the title on the picture */
+.lesson-open h1 { font-size: clamp(48px, 6.6vw, 116px); }
+.lesson-open h1 i { padding-right: .32em; color: var(--go); font-style: normal; font-variant-numeric: tabular-nums; }
+.lesson-open .lesson-names { margin: 20px 0 0; font-size: 21px; }
+/* a phone on its side: two lines at most, under what the picture shows */
+@media (max-height: 560px) and (orientation: landscape) { .lesson-open .cl-open-say { width: 62vw; } .lesson-open h1 { font-size: clamp(30px, 10.8vh, 54px); } .lesson-open .lesson-names { margin-top: 8px; font-size: var(--t19); } }
+/* these four show what stands lowest in their picture higher up, so that the title is under it */
+@media (orientation: landscape) { :is([data-lesson='laser'], [data-lesson='grasping'], [data-lesson='fleet'], [data-lesson='topics-and-frames']) .lesson-open img { object-position: 50% 92%; } }
+/* directly under the picture: what its colours mean, and what one sees there */
+.lesson-seen { display: grid; grid-template-columns: 290px 1fr; gap: 12px 44px; align-items: center; width: var(--col); margin: 22px auto 0; }
+.lesson .lesson-seen > p { margin: 0; color: var(--quiet); font-size: var(--t16); line-height: 1.5; }
+@media (max-width: 700px) { .lesson-open { height: 80svh; } .lesson-seen { grid-template-columns: 1fr; } .lesson-seen .cl-scale { width: auto; } }
+.lesson-first { padding-top: clamp(44px, 5vw, 80px); }
+.lesson-top { font-size: var(--t19); }
+.lesson-ask { margin-top: clamp(48px, 5vw, 80px); }
 /* rows you press, with a ring like any choice; an answer's mark has its own column, so no row changes when it comes */
-.lesson-options { border-top: 1px solid var(--rule); }
+.lesson-options { border-top: 1.5px solid var(--line); }
 .lesson-options button { display: grid; grid-template-columns: 20px minmax(0, 1fr) 88px; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; font: 400 var(--t19)/1.3 var(--sans); text-align: left; cursor: pointer; }
 @media (hover: hover) { .lesson-options button:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .lesson-options span { text-wrap: balance; }
@@ -45,8 +53,8 @@
 .lesson-foot { display: flex; align-items: center; min-height: 52px; margin-top: 16px; scroll-margin-bottom: 12px; }
 .lesson .lesson-foot p { margin: 0; }
 
-/* two recorded searches: a live surface, edge to edge, larger than anything else */
-.lesson-watch { margin: 56px calc(-1 * var(--edge)) 0; padding: 32px var(--edge) 48px; background: var(--live); color: var(--live-ink); }
+/* where something runs: edge to edge, larger than anything else */
+.lesson-watch { margin-top: clamp(72px, 8vw, 128px); padding: clamp(44px, 4.6vw, 76px) var(--pad); background: var(--board); color: var(--text); scroll-margin-top: 0; }
 .lesson-watch .lesson-source { color: var(--live-quiet); }
 .lesson-watch-row { display: grid; gap: 12px 32px; align-items: start; }
 .lesson-watch-row > p { margin: 0; }
@@ -57,7 +65,8 @@
 .lesson .lesson-told .lesson-same { margin-bottom: 8px; font-size: var(--h3); font-weight: 600; line-height: 1.18; text-wrap: balance; }
 
 /* the drawings on the page; what belongs to a square stands in the margin, on a line that leads to it */
-.lesson-side { max-width: 420px; margin: 24px 0 26px; }
+.lesson-side { display: grid; gap: 14px 28px; margin: 34px 0 40px; }
+.lesson-side > canvas, .lesson-side > :first-child { max-width: 440px; }
 .lesson-why > div { position: relative; padding-left: 38%; }
 .lesson-why dl { position: absolute; top: var(--y); left: 0; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr; width: 38%; margin: 0; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--ink); font-size: var(--t16); line-height: 1.4; transform: translateY(-100%); }
 .lesson-why dl[data-under] { border-width: 1px 0 0; border-top: 1px solid var(--ink); transform: none; }
@@ -72,7 +81,7 @@
 }
 
 /* the exercise: the Depot on one side, on the other what you set and what it does */
-.lesson-bench { display: grid; gap: 28px 32px; max-width: 560px; margin: 32px 0; }
+.lesson-bench { display: grid; gap: 28px 40px; margin-block: 40px; }
 .lesson-lost { display: grid; place-content: center; justify-items: center; gap: 8px; aspect-ratio: 482 / 324; padding: 0 20px; text-align: center; background: var(--live); color: var(--live-ink); }
 .lesson-dial { min-width: 0; }
 .lesson-w { display: flex; align-items: baseline; justify-content: space-between; margin: 0; font-weight: 500; }
@@ -155,10 +164,9 @@
 .laser-figures { margin-top: 18px; }
 .lesson-dial .dial + .scene { margin-top: 10px; }
 /* one square of a map, as dark as it is likely to be a wall */
-.sure-square { position: relative; isolation: isolate; display: grid; place-content: center; justify-items: center; aspect-ratio: 372 / 200; border: 1px solid var(--quiet); }
-.sure-square::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--ink); opacity: var(--sure); }
-.sure-square[data-dark] { color: var(--page); }
-.sure-square b { font: 600 var(--num)/1 var(--sign); font-variant-numeric: tabular-nums; }
+.sure-square { display: grid; place-content: center; justify-items: center; aspect-ratio: 372 / 200; color: var(--on-go); }
+.sure-square[data-dark] { color: var(--text); }
+.lesson .sure-square b { color: inherit; font: 600 var(--num)/1 var(--sign); font-variant-numeric: tabular-nums; }
 .sure svg { display: block; width: 100%; margin-top: 12px; }
 .sure line { stroke: var(--ink); }
 .sure path { fill: var(--ink); }
@@ -180,7 +188,7 @@
 .worlds [data-quiet] { fill: var(--quiet); font-weight: 400; }
 .lesson-try { display: grid; gap: 10px; margin-bottom: 18px; }
 /* three who want the wheels, a line from each, and the one that gets through */
-.switch { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: stretch; max-width: 560px; margin: 22px 0 26px; }
+.switch { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: stretch; margin: 30px 0 34px; }
 .switch ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .switch li { display: grid; grid-template-columns: minmax(0, 250px) minmax(24px, 1fr); align-items: center; }
 .switch button { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 10px 0 0; border: 0; background: none; color: inherit; font: 400 var(--t16)/1.25 var(--sans); text-align: left; cursor: pointer; }
@@ -202,9 +210,9 @@
 .bays-map { position: relative; }
 .bays-bay { position: absolute; bottom: 5%; box-sizing: border-box; display: grid; justify-items: center; align-content: end; width: 21%; height: 62%; padding: 0; border: 0; background: none; color: var(--live-ink); font: 500 var(--t16)/1.2 var(--sans); transform: translateX(-50%); cursor: pointer; }
 .bays-bay small { font-size: var(--t16); }
-.bays-bay b { font: 600 var(--h3)/1.1 var(--sign); }
+.lesson .bays-bay b { color: var(--on-go); font: 600 var(--h3)/1.1 var(--sign); }
 .bays-bay i { position: absolute; top: 34%; display: grid; place-content: center; width: 32px; height: 32px; border-radius: 50%; font: 600 var(--t19)/1 var(--sans); }
-.bays-bay[data-n] i { background: var(--orange); color: var(--ink); }
+.bays-bay[data-n] i { background: var(--orange); color: var(--on-go); }
 .bays-bay:hover small, .bays-bay:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .lesson .bays-now { min-height: 7em; margin-top: 16px; }
 .lesson .bays-again { margin: 18px 0 0; }
@@ -272,8 +280,8 @@
 .talk-message b { font-weight: 500; font-size: var(--t16); }
 .talk-message span { color: var(--live-quiet); }
 .talk-frame { margin-top: 20px; }
-.talk-type { overflow-x: auto; max-width: 560px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--quiet); font: 400 var(--t16)/1.5 var(--mono); }
-.talk-try { display: grid; gap: 2px; max-width: 560px; margin: 0; }
+.talk-type { overflow-x: auto; max-width: 720px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--quiet); font: 400 var(--t16)/1.5 var(--mono); }
+.talk-try { display: grid; gap: 2px; max-width: 720px; margin: 0; }
 .talk-try dt { margin-top: 10px; font: 400 var(--t16)/1.5 var(--mono); }
 .talk-try dd { margin: 0; color: var(--quiet); }
 /* methods to choose between, each with what it needed */
@@ -301,7 +309,7 @@
 .write-passes h2 { margin: 0 0 10px; font-size: var(--t19); line-height: 1.3; }
 .write-passes ul { margin: 0; padding: 0; list-style: none; }
 .write-passes li { padding: 10px 0; border-top: 1px solid var(--rule); }
-.write-cases { display: grid; grid-template-columns: 1fr auto; max-width: 560px; margin: 0 0 16px; border-top: 1px solid var(--quiet); }
+.write-cases { display: grid; grid-template-columns: 1fr auto; max-width: 720px; margin: 0 0 16px; border-top: 1px solid var(--quiet); }
 .write-cases :is(dt, dd) { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--rule); }
 .write-cases dd { padding-left: 20px; text-align: right; }
 .write-cases sup { font-size: var(--t16); line-height: 0; }
@@ -339,24 +347,22 @@
 .lesson-write a { justify-self: start; font-size: var(--t19); font-weight: 500; }
 .lesson-write span { color: var(--quiet); }
 .lesson-done { margin: 28px 0 0; font-weight: 600; }
-.lesson .lesson-next p:last-child { margin: 28px 0 0; }
+.lesson .lesson-next p:last-child { display: flex; flex-wrap: wrap; gap: 16px 34px; align-items: center; margin: 34px 0 0; }
+.lesson-bench .cl-scale { margin-top: 16px; }
 .lesson .lesson-done + p:last-child { margin-top: 14px; }
 /* one more question, on the page like the first */
-.lesson-more { max-width: 560px; margin-top: 32px; }
+.lesson-more { margin-top: 44px; }
 .lesson-more h3 { margin-bottom: 14px; }
 .lesson-more-says { min-height: 80px; margin-top: 14px; }
 /* one orange button at a time: where a tall screen shows both, this one waits until the exercise is done */
 @media (min-height: 1040px) { .lesson:has(.lesson-dial .cl-btn:not(.cl-btn--line)) .lesson-next p:last-child .cl-btn { background: transparent; border-color: var(--quiet); } }
 
-/* room for a second column beside the text: the pictures, and what you set */
+/* a drawing and what one sets beside each other, and a small drawing with its words */
 @media (min-width: 740px) {
-  .lesson-first { grid-template: auto 1fr / minmax(0, 560fr) minmax(0, 372fr); }
-  .lesson-start { grid-area: 1 / 2 / 3 / 3; padding-top: 6px; }
-  .lesson-start img { aspect-ratio: 372 / 480; }
-  .lesson-part { display: grid; grid-template-columns: minmax(0, 560fr) minmax(0, 372fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: 32px; align-items: start; }
-  .lesson-part > * { grid-column: 1; }
-  .lesson-part > .lesson-side { grid-column: 2; grid-row: 1 / -1; max-width: none; margin: 6px 0 0; }
-  .lesson-part > .lesson-bench { grid-column: 1 / -1; grid-template-columns: minmax(0, 560fr) minmax(0, 372fr); max-width: none; }
+  .lesson-side:has(> figcaption) { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: end; }
+  .lesson-side:has(> figcaption) > figcaption { grid-column: 2; margin: 0; }
+  .lesson-side:has(> figcaption) > :not(figcaption) { grid-column: 1; }
+  .lesson-part > .lesson-bench { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .lesson-watch-row { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 740px) {
@@ -368,25 +374,13 @@
   .talk-line { grid-area: 1 / 1 / 2 / -1; }
 }
 @media (min-width: 1100px) { .lesson-live, .recorder, .talk { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); } }
-/* a small tablet, or a phone on its side: the drawings need half of the page to hold their numbers */
-@media (min-width: 740px) and (max-width: 959px) {
-  .lesson :is(.lesson-first, .lesson-part, .lesson-bench) { grid-template-columns: 1fr 1fr; }
-}
-/* a phone on its side: the introduction and the question next to each other, the picture under the introduction */
-@media (min-width: 740px) and (max-height: 480px) {
-  .lesson { padding-top: 14px; }
-  .lesson-spread:has(.lesson-first) { display: grid; grid-template: auto auto 1fr / 1fr 1fr; column-gap: 32px; }
-  .lesson-first { display: contents; }
-  .lesson-chapter { margin-bottom: 8px; }
-  .lesson-start { grid-area: 3 / 1 / 4 / 2; padding: 28px 0 0; }
-  .lesson-start img { aspect-ratio: 372 / 290; }
-  .lesson-ask { grid-area: 1 / 2 / -1 / 3; }
-  .lesson-options button { grid-template-columns: 20px minmax(0, 1fr) 78px; min-height: 44px; font-size: var(--t16); }
-  .lesson-options small { font-size: var(--t16); }
-  .lesson-watch { padding-top: 16px; }
+/* a phone on its side */
+@media (min-width: 640px) and (max-height: 480px) {
+  .lesson-options button { min-height: 46px; }
+  .lesson-part > .lesson-bench { grid-template-columns: 1fr 1fr; }
+  .lesson-watch { padding-block: 24px 32px; }
   .lesson-watch .race { margin-top: 10px; }
   .lesson-watch .race-bar { margin-top: 10px; }
-  .lesson-part > .lesson-bench { grid-template-columns: 1fr 1fr; }
   /* the line to drag beside the place it moves through, and what the reader says about it under both */
   .recorder { grid-template: auto auto / 1fr 1fr; gap: 12px 32px; margin-top: 12px; }
   .recorder-strips { grid-area: 1 / 2 / 2 / 3; gap: 4px; align-content: start; }
@@ -401,26 +395,5 @@
   .lesson-dial .lesson-tick { top: 8px; }
   .lesson-dial .cl-btn { min-height: 48px; margin-top: 12px; }
   .lesson-says { margin-top: 10px; }
-}
-
-/* a wide screen: the chapter and the contents in the margin, beside the text above the band and again below it */
-.lesson-margin[aria-hidden] { display: none; }
-@media (min-width: 1240px) {
-  .lesson { padding-top: 48px; }
-  .lesson-spread { display: grid; grid-template-columns: minmax(0, 300fr) minmax(0, 964fr); column-gap: 32px; }
-  .lesson-first { row-gap: 40px; }
-  .lesson-part { margin-top: 88px; }
-  .lesson-watch { margin-top: 64px; }
-  .lesson-watch + .lesson-spread { margin-top: 72px; }
-  .lesson-watch + .lesson-spread .lesson-part:first-child { margin-top: 0; }
-  .lesson-spread > .lesson-margin { display: block; position: sticky; top: 40px; align-self: start; }
-  .lesson-chapter { display: grid; justify-items: start; max-width: 210px; margin: 6px 0 0; line-height: 1.4; }
-  .lesson-margin nav { display: block; margin-top: 28px; }
-  .lesson-margin ol { margin: 0; padding: 0; border-left: 1px solid var(--rule); list-style: none; }
-  .lesson-margin nav a { display: flex; align-items: center; min-height: 36px; margin-left: -1px; padding-left: 16px; color: var(--quiet); line-height: 1.3; text-decoration: none; }
-  .lesson-margin nav[data-open] a { color: var(--ink); }
-  .lesson-margin nav a:hover { color: var(--ink); text-decoration: underline; }
-  .lesson-margin [aria-current] { box-shadow: inset 3px 0 var(--ink); font-weight: 600; }
-  .lesson-margin nav a[aria-current] { color: var(--ink); }
 }
 }

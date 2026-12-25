@@ -18,9 +18,15 @@ export const turboCss = (t: number) => `rgb(${turbo(t).map((v) => Math.round(255
 export const NEAR = 1, FAR = 5;
 /** The ends of the scale that are used: its last violet and dark red are lost on a dark floor. */
 export const RED = 0.92, BLUE = 0.12;
+/** The colour of a value from 0 (blue) to 1 (red), for a drawing. */
+export const heat = (v: number) => turboCss(BLUE + (RED - BLUE) * Math.min(1, Math.max(0, v)));
+/** The same as numbers from 0 to 255. */
+export const heatRgb = (v: number) => turbo(BLUE + (RED - BLUE) * Math.min(1, Math.max(0, v))).map((c) => Math.round(255 * c)) as unknown as readonly [number, number, number];
 /** 0 at NEAR, 1 at FAR. */
 export const along = (metres: number) => Math.min(1, Math.max(0, Math.log(metres / NEAR) / Math.log(FAR / NEAR)));
 export const near = (metres: number) => RED - (RED - BLUE) * along(metres);
+/** The colour of a distance the laser measured, for a drawing. */
+export const byDistance = (metres: number) => turboCss(near(metres));
 /** The numbers a legend shows, from far to near, and where each stands on it (0 to 1). */
 export const TICKS = [5, 3, 2, 1].map((m) => ({ m, at: 1 - along(m) }));
 

@@ -7,6 +7,8 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { css, DARK, faint } from '../design/brush';
+import { Key } from '../design/Scale';
+import { byDistance, FAR, heatRgb, NEAR } from '../design/turbo';
 import { boundedGunzip } from '../bundle/gzip';
 import { useSeen } from '../home/useSeen';
 import { STANDING } from './arena';
@@ -36,7 +38,7 @@ export const WHEELS: Pose = (() => {
   return [Math.cos(a) * dx + Math.sin(a) * dy, -Math.sin(a) * dx + Math.cos(a) * dy, amcl.yaw - a];
 })();
 /** The scan as dots around COCO, in its own numbers. */
-export const DOTS: XY[] = scan.cm.flatMap((cm, i) => (cm === null ? [] : [[scan.mount[0] + (cm / 100) * Math.cos(scan.from + i * scan.step), scan.mount[1] + (cm / 100) * Math.sin(scan.from + i * scan.step)] as const]));
+export const DOTS: readonly { at: XY; metres: number }[] = scan.cm.flatMap((cm, i) => (cm === null ? [] : [{ at: [scan.mount[0] + (cm / 100) * Math.cos(scan.from + i * scan.step), scan.mount[1] + (cm / 100) * Math.sin(scan.from + i * scan.step)] as const, metres: cm / 100 }]));
 
 interface Station { id: string; name: string; chapter: ChapterId; topic: string; type: string; ms: number; says: ReactNode; message: string }
 const q = (v: number) => v.toFixed(3), command = `twist:\n  linear: {x: ${LAST.v.toFixed(2)}}\n  angular: {z: ${LAST.w.toFixed(2)}}`, ms = (topic: string) => ONE.commands.find((c) => c.topic === topic)!.ms;
@@ -66,7 +68,7 @@ function squares(s: Sight, grid: Uint8Array) {
     const cost = grid[i];
     if (!cost || cost > 100) continue;
     const x = x0 + (i % width) * r, y = y0 + Math.floor(i / width) * r;
-    s.area([at(x, y), at(x + r, y), at(x + r, y + r), at(x, y + r)], cost === 100 ? css(DARK.wall) : faint(DARK.known, 0.12 + (0.55 * cost) / 100));
+    s.area([at(x, y), at(x + r, y), at(x + r, y + r), at(x, y + r)], cost === 100 ? css(DARK.wall) : css(heatRgb(cost / 100), 0.25 + (0.6 * cost) / 100));
   }
   const w = width * r, edge = [at(x0, y0), at(x0 + w, y0), at(x0 + w, y0 + w), at(x0, y0 + w), at(x0, y0)];
   s.line(edge, [[1, faint(DARK.ink, 0.6)]]);
@@ -75,7 +77,7 @@ function squares(s: Sight, grid: Uint8Array) {
 const drive = (from: Pose, v: number, w: number, seconds: number): XY[] => Array.from({ length: 25 }, (_, i) => { const t = (seconds * i) / 24; return seen(from, [(v / w) * Math.sin(w * t), (v / w) * (1 - Math.cos(w * t))]); });
 
 function draw(s: Sight, id: string, grid: Uint8Array | null | undefined) {
-  const dots = () => { for (const d of DOTS) s.dot(seen(MAP, d), Math.max(1.6, 0.022 * s.metre), s.colours.known); };
+  const dots = () => { for (const { at, metres } of DOTS) s.dot(seen(MAP, at), Math.max(2, 0.026 * s.metre), byDistance(metres)); };
   if (id !== 'laser') s.walls(STANDING);
   if (id === 'costmap') { if (grid) squares(s, grid); } else if (id !== 'controller' && id !== 'switch') dots();
   if (id === 'controller') {
@@ -134,12 +136,13 @@ function Frames() {
       <Scene view={own ? AROUND : HALL} says={own ? 'COCO in the middle, and the laser’s dots around it.' : `The hall from above, and COCO where ${frame === 'odom' ? 'its wheels put it: inside a wall, and the dots lie nowhere near the walls' : 'AMCL puts it: the dots fit the walls, or nearly'}.`} draw={(s) => {
         if (!own) s.walls(STANDING);
         s.line([...trail, [at[0], at[1]]], [[2, faint(DARK.ink, 0.7)]]);
-        for (const d of DOTS) s.dot(seen(at, d), 1.8, s.colours.known);
+        for (const d of DOTS) s.dot(seen(at, d.at), 2.2, byDistance(d.metres));
         s.line([[at[0], at[1]], ahead], [[2, s.colours.path]]);
         s.dot(ahead, 6, s.colours.path);
         s.robot(at, { least: 26 });
       }} />
       <figcaption>The same recorded scan. The orange dot is one metre ahead of COCO.</figcaption>
+      <Key says="What the laser measured" from={`${FAR} m and more`} to={`${NEAR} m`} />
     </figure>
     <div className="lesson-dial">
       <Pick name="Measured from" value={frame} onPick={setFrame} testid="frame" of={(Object.keys(FRAMES) as Frame[]).map((id) => ({ id, name: FRAMES[id].name }))} />
@@ -151,7 +154,6 @@ function Frames() {
 
 export default function Talk({ at }: { at?: string | null }) {
   return <Chapter id="topics-and-frames" at={at} on="Follow one scan"
-    picture={{ alt: 'COCO’s laser on top of its mast, close up, with the wheels below it.', caption: 'From the laser on top to the wheels at the bottom, a scan takes less than a tenth of a second.' }}
     ask={{ title: 'COCO’s laser has a new scan. Several programs need it. How do they get it?', answer: 1, order: [2, 3, 0, 1], options: [
       { says: 'The laser sends it to each of them', chose: 'You said that the laser sends it to each of them.', why: 'It doesn’t even know them. It puts the scan out under a name, and its work is done.' },
       { says: 'It is published under a name, and whoever wants it listens', chose: 'You were right.', why: 'The name is /scan. AMCL, the costmap and the collision monitor all listen to it, and none of them had to ask.' },

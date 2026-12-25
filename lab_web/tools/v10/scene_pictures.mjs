@@ -54,7 +54,7 @@ const CHAPTERS = {
   'why-paths-keep-distance': { moment: 'cost', ...near, from: [30, 17.05, 1.6], to: [26.4, 17.3, 0], fov: 54 },
   'what-controllers-optimise': { moment: 'follow', ...near, from: [26.05, 8.32, 0.56], to: [25.27, 8.68, 0.045], fov: 42 },
   'replan-or-repair': { moment: 'blocked', ...near, from: [31, 17.15, 1.75], to: [26.9, 17.3, 0.05], fov: 48 },
-  'stop-wins': { moment: 'moving', ...near, from: [27.3, 6.9, 1.75], to: [23.4, 10.6, 0.2], fov: 50 },
+  'stop-wins': { moment: 'moving', ...near, from: [28, 6.2, 2], to: [27.2014, 6.8018, 1.636], fov: 50 },
   'which-bay-first': { moment: 'bays', ...near, bright: 1.5, from: [25.5, 5.4, 1.9], to: [24.5, 13.4, 0.55], fov: 60 },
   grasping: { moment: 'picking', ...near, from: [24.89, 8.83, 0.135], to: [24.745, 9.045, 0.05], fov: 36 },
   fleet: { moment: 'aisle', ...near, from: [18.4, 16.5, 1.15], to: [20.7, 17.3, 0.05], fov: 46 },

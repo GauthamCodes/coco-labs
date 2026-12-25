@@ -22,7 +22,7 @@
 @layer base {
 :root {
   /* the dark warehouse: what everything fades to, a surface in it, a line, text, quieter text, text on a picture; and a thin mark that is not read */
-  --bg: #05080C; --board: #10161D; --line: #263340; --text: #F1F5F8; --soft: #9FB0BF; --bright: #DFE7ED; --faint: #53697D;
+  --bg: #05080C; --board: #10161D; --line: #263340; --text: #F1F5F8; --soft: #9FB0BF; --bright: #DFE7ED; --read: #CFD9E1; --faint: #53697D;
   /* COCO's orange, which carries dark text; blue for what is known, as light as text has to be; STOP */
   --go: #FF7A1A; --go-lift: #FF9340; --go-press: #E86608; --on-go: #170A02; --blue: #7FB0FF; --blue-strong: #2F7DFF; --stop-red: #E0231C; --danger: #FF8F86;
   /* a page and what runs on it are one surface now; the names say what a thing is, and pages written before V10 use both */
@@ -30,7 +30,7 @@
   --live: var(--bg); --live-ink: var(--text); --live-quiet: var(--soft); --live-rule: var(--line); --live-edge: var(--faint);
   --orange: var(--go); --orange-lift: var(--go-lift); --orange-press: var(--go-press);
   /* plans and drawings (src/design/brush.ts draws with the same): what COCO knows, squares a search has checked and checks now, floor near a wall, floor that is taken, a wall, free floor; and the floor under a robot in 3D */
-  --known: #7FA8F5; --checked: #325291; --now: #F2C230; --near: #2B3947; --taken: #53697D; --wall: #C6CFD4; --floor: #10161D; --stage: #05080C;
+  --known: #5AA5FF; --checked: #2F7DFF; --now: #F2C230; --near: #1E2935; --taken: #3A4B5D; --wall: #7C94AA; --floor: #121921; --stage: #05080C;
   /* behind what has changed in a text */
   --marked: rgb(255 122 26 / .34);
   /* charts: a colour for each method, in this order, apart also for people who are colour-blind */

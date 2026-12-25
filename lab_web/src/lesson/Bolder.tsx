@@ -39,7 +39,7 @@ export function Bolder() {
     <figure className="lesson-depot">
       {lost ? <div className="lesson-lost cl-live" role="alert"><p>The three trips did not load.</p><button type="button" className="cl-btn cl-btn--line" onClick={load}>Load them again</button></div>
         : <DepotMap runs={runs ?? undefined} step={step} />}
-      <figcaption>The Depot from above, with COCO at the start of each trip. Its model checked the blue squares and found the orange paths.</figcaption>
+      <figcaption>The Depot from above, with COCO at the start of each trip. Its model checked the blue squares and found the white paths.</figcaption>
     </figure>
     <div className="lesson-dial">
       <p className="lesson-w"><label htmlFor="lesson-w">Your <i>w</i></label><output htmlFor="lesson-w" data-testid="value-heuristic_weight">{w.toFixed(1)}</output></p>

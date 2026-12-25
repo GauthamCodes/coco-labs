@@ -8,7 +8,7 @@ import { SearchRace } from '../design/SearchRace';
 import { Bolder } from './Bolder';
 import { ByHand, HAND } from './ByHand';
 import { Band, Chapter, End, Part, Parts, Shown, Told, useChapter } from './Chapter';
-import { ANSWER, BETTER, GUESS, LESSON, OPTIONS, PICTURE, RACE, RUNS, SQUARES } from './content';
+import { ANSWER, BETTER, GUESS, LESSON, OPTIONS, RACE, RUNS, SQUARES } from './content';
 import { DrawWalls } from './DrawWalls';
 import { NextFigure, WhyFigure } from './Floor';
 import { experimentHref } from './research';
@@ -18,7 +18,7 @@ const N = (n: number) => n.toLocaleString('en-US');
 function Watch() {
   const { end } = useChapter();
   return <Band id="watch" lead="Both searches start together and check one square per turn." foot={<>
-    <Told before="The orange path appears when a search reaches the goal.">Two different paths, the same cost.</Told>
+    <Told before="The white path appears when a search reaches the goal.">Two different paths, the same cost.</Told>
     <div>
       <p>Here A* took {RACE.seconds[0]} seconds and Dijkstra {RACE.seconds[1]}. COCO’s computer normally plans again every second while it drives, so a quick search matters.</p>
       <p className="lesson-source">Both are <Shown file={RUNS}>recorded runs</Shown> in the Gazebo simulator: COCO’s computer searched once, and COCO drove that path to the goal.</p>
@@ -29,8 +29,6 @@ function Watch() {
 export default function AstarLesson({ at }: { at?: string | null }) {
   const [, wrongWay] = SQUARES;
   return <Chapter id={LESSON} at={at} on="Watch both"
-    picture={{ alt: 'COCO on a floor divided into small squares. Those around it are blue and carry numbers, from 2 beside its wheels to 9 at the edge of the blue area.',
-      caption: <>COCO at the start. Each number is what it costs to get to that square. Dijkstra checks the lowest first, and here it has checked everything up to {PICTURE.reach}.</> }}
     ask={{ title: 'Which of the two finds the cheaper path?', text: 'A path’s cost is its length in squares, plus extra for squares close to a wall.', options: OPTIONS, answer: ANSWER }}
     rest={<>
       <Watch />

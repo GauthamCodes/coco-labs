@@ -58,10 +58,12 @@ describe('V9 Learn: one book', () => {
     expect(all.length).toBe(14);
     for (const c of all) {
       const html = whole[c.id];
-      expect(html).toContain(`<h1>${c.title.replace(/'/g, '&#x27;')}</h1>`);
+      expect(html).toContain(`<h1><i><span class="cl-sr">Chapter </span>${numberOf(c.id)}<span class="cl-sr"> of 14: </span></i>${c.title.replace(/'/g, '&#x27;')}</h1>`);
       for (const p of c.parts.slice(1)) expect(html, `${c.id}: ${p.title}`).toMatch(new RegExp(`id="lesson-${p.id}"[^>]*>${p.title.replace(/[*?.]/g, '\\$&')}</h2>`));
-      expect(words(html)).toContain(`Chapter ${numberOf(c.id)} of 14`);
-      expect(html).toMatch(/<img src="[^"]*learn\/[a-z-]+\.webp" width="1920" height="1200"[^>]* alt="[^"]{40,}"/);
+      // its picture across the whole width, what its colours mean in numbers and what one sees there directly under it, and the way back at the end
+      expect(html).toMatch(new RegExp(`<img src="[^"]*learn/${c.id}-s\\.webp" srcSet="[^"]*learn/${c.id}\\.webp 1920w" sizes="100vw" width="1920" height="1200" alt="[^"]{40,}"`));
+      expect(html).toMatch(/<\/header><div class="lesson-seen"><div class="cl-scale" role="img" aria-label="[^"]{40,}">.*?<ul><li[^>]*>[^<]*\d|<\/header><div class="lesson-seen"><div class="cl-scale" role="img" aria-label="[^"]{40,}">.*?first/);
+      expect(html).toMatch(/<a class="cl-more" href="[^"]*\?view=learn">All chapters<\/a>/);
       const file = readFileSync(join(LAB_WEB, `public/learn/${c.id}.webp`));
       const size = file.toString('latin1', 12, 16) === 'VP8X' ? [1 + file.readUIntLE(24, 3), 1 + file.readUIntLE(27, 3)] : [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff];
       expect([file.toString('latin1', 0, 4), file.toString('latin1', 8, 12), ...size], c.id).toEqual(['RIFF', 'WEBP', 1920, 1200]);
@@ -296,7 +298,7 @@ describe('V9 Learn: the numbers on the pages are those of the recordings', () =>
     const c = await Detective.readCases(data('cases')), levels = json(generated('play/levels.json')).challenges['case-file-detective'].levels as { id: string; moment: { tick: number } }[];
     expect(c.cases.map((x) => [x.id, x.moment])).toEqual(levels.map((l) => [l.id, l.moment.tick]));
     // the dots lie on the walls as long as COCO is right, and leave them at the moment
-    const near = (d: readonly [number, number]) => Math.min(...STANDING.map(([x, y, w, hh]) => Math.hypot(Math.max(x - d[0], 0, d[0] - x - w), Math.max(y - d[1], 0, d[1] - y - hh))));
+    const near = (d: readonly number[]) => Math.min(...STANDING.map(([x, y, w, hh]) => Math.hypot(Math.max(x - d[0], 0, d[0] - x - w), Math.max(y - d[1], 0, d[1] - y - hh))));
     for (const x of c.cases) { const k = x.at.indexOf(x.moment), off = (i: number) => { const d = Detective.dotsOf(x, i, c.lidar).map(near); return d.filter((v) => v > 0.3).length / d.length; }; expect([off(k - 1) < 0.12, off(k + 1) > 0.25], x.id).toEqual([true, true]); }
   });
 
@@ -307,7 +309,7 @@ describe('V9 Learn: the numbers on the pages are those of the recordings', () =>
     expect(new Set(ONE.commands.map((c) => `${c.v} ${c.w}`)).size).toBe(1);
     expect(Math.round((Math.abs(ONE.amcl.yaw - a) * 180) / Math.PI)).toBe(TALK.turned);
     expect(Math.hypot(ONE.amcl.x - x, ONE.amcl.y - y)).toBeLessThan(0.2);
-    expect(DOTS.every(([u, v]) => Math.hypot(u, v) > TALK.circle)).toBe(true);
+    expect(DOTS.every(({ at: [u, v] }) => Math.hypot(u, v) > TALK.circle)).toBe(true);
     // by its wheels alone COCO seemed to have come through a wall
     const through = ONE.trail.wheels.some(([u, v]) => STANDING.some(([l, b, w, hh]) => u > l && u < l + w && v > b && v < b + hh));
     expect([through, ONE.trail.map.some(([u, v]) => STANDING.some(([l, b, w, hh]) => u > l && u < l + w && v > b && v < b + hh))]).toEqual([true, false]);

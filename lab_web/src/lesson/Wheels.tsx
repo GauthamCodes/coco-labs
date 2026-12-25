@@ -9,6 +9,8 @@ import { css } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { Band, Chapter, End, finish, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import { Dial } from './Dial';
+import { Key } from '../design/Scale';
+import { heat } from '../design/turbo';
 import { useModel, type Scenes } from './model';
 import { between, ReplayBar, turning, useReplay } from './Replay';
 import { Scene, type Pose, type Sight, type View, type XY } from './Scene';
@@ -29,7 +31,9 @@ const at = (line: Pose[], t: number): Pose => {
 };
 const beside = ([x, y, a]: Pose, d: number): XY => [x - d * Math.sin(a), y + d * Math.cos(a)];
 
-/** The floor, a line every half metre, the two tracks COCO leaves, and where its wheels say it is. */
+/** The speed at the red end of the scale, in metres a second: as in the chapter's picture (opening.ts). */
+const FAST = 0.4;
+/** The floor, a line every half metre, the two tracks COCO leaves in the colour of how fast the wheels rolled, and where the wheels say it is. */
 function draw(s: Sight, drive: Drive | undefined, t: number, believed: boolean, mark?: XY) {
   const grid = css(s.colours.near), { x, y, w, h } = s.view;
   for (let i = Math.ceil(2 * x); i <= 2 * (x + w); i++) s.line([[i / 2, y], [i / 2, y + h]], [[1, grid]]);
@@ -37,7 +41,7 @@ function draw(s: Sight, drive: Drive | undefined, t: number, believed: boolean, 
   if (mark) s.ring(mark);
   if (!drive) { s.robot([0, 0, Math.PI / 2]); return; }
   const now = at(drive.truth, t), past = [...drive.truth.slice(0, Math.floor(t) + 1), now];
-  for (const side of [SIDE, -SIDE]) s.line(past.map((p) => beside(p, side)), [[Math.max(3, 0.045 * s.metre), css(s.colours.blocked)]]);
+  for (const [side, metres] of [[SIDE, drive.left], [-SIDE, drive.right]] as const) s.line(past.map((p) => beside(p, side)), [[Math.max(4, 0.05 * s.metre), heat(Math.abs(metres) / SECONDS / FAST)]]);
   if (believed) { const b = at(drive.says, t); s.line([...drive.says.slice(0, Math.floor(t) + 1), b].map(([x, y]) => [x, y]), [[2, s.colours.known]], [6, 5]); s.robot(b, { believed: true }); }
   s.robot(now);
 }
@@ -66,6 +70,7 @@ function Watch() {
         {trouble ? <Trouble says={trouble} again={again} shape="1.4" /> : <Scene view={VIEW} draw={(s) => draw(s, data, play.t, true)}
           says={`COCO from above, with the tracks of its wheels. ${told(set.left, set.right)}`} />}
         <ReplayBar of={play} name="Time" says={(t) => `${((SECONDS * t) / STEPS).toFixed(1)} seconds`} step={0.1} />
+        <Key says="How fast the wheels roll" from="0" to={`${100 * FAST} cm/s`} />
       </div>
       <div>
         <Dial name="Left wheels" value={set.left} min={-10} max={35} step={1} shown={`${set.left} cm/s`} onChange={(left) => setSet({ ...set, left })} testid="left" />
@@ -132,7 +137,7 @@ function TurnFigure() {
   const view: View = { x: -0.62, y: -0.62, w: 1.24, h: 1.24 }, real = 360 / TURNS.before, short = 360 - real, up = Math.PI / 2;
   const arc = (r: number, to: number): XY[] => Array.from({ length: 91 }, (_, i) => { const a = up + (i / 90) * to * (Math.PI / 180); return [r * Math.cos(a), r * Math.sin(a)]; });
   return <figure className="lesson-side">
-    <Scene page view={view} says={`COCO from above. Its wheels have counted one full turn, 360 degrees, but it has turned only ${Math.round(real)}.`} draw={(s) => {
+    <Scene view={view} says={`COCO from above. Its wheels have counted one full turn, 360 degrees, but it has turned only ${Math.round(real)}.`} draw={(s) => {
       s.line(arc(0.5, 360), [[2, s.colours.known]], [6, 5]);
       s.line(arc(0.4, real), [[3, s.colours.ink]]);
       s.robot([0, 0, up], { believed: true });
@@ -148,7 +153,6 @@ function TurnFigure() {
 export default function Wheels({ at: part }: { at?: string | null }) {
   const more = Math.round(100 * (TURNS.before - 1));
   return <Chapter id="two-wheels" at={part} on="Drive it yourself"
-    picture={{ alt: 'COCO in a bend on a grey floor, seen from behind and above, with the marks of its wheels behind it.', caption: 'The marks COCO’s wheels leave in a bend.' }}
     ask={{ title: 'The left wheels run faster than the right ones. Which way does COCO go?', answer: 1, options: [
       { says: 'To the left', chose: 'You said to the left.', why: 'The faster side does not pull COCO round to itself. It goes further in the same time, so it swings around the slower side.' },
       { says: 'To the right', chose: 'You were right.', why: 'The faster side goes further in the same time, so it swings around the slower side, like the outside of a marching column in a bend.' },
