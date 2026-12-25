@@ -1,6 +1,6 @@
 # Connect your ROS 2 robot
 
-Open **Test my own algorithm / connect my ROS 2**, then **Connect my ROS 2 robot**. This view uses a Foxglove Bridge. Start the bridge on the computer that runs your ROS 2 nodes.
+Open **Run real ROS 2** and choose **Connect my robot** near its end. This view uses a Foxglove Bridge. Start the bridge on the computer that runs your ROS 2 nodes.
 
 ```sh
 ros2 run foxglove_bridge foxglove_bridge --ros-args -p address:=127.0.0.1 -p port:=8765
@@ -28,7 +28,7 @@ Run `ros2 topic list` if a topic is missing. For each topic, the view reports wh
 
 ## Compare a drive
 
-Use **Start comparison** as the robot begins following its plan. Use **Finish recording** at the end. The browser starts a COCO MODEL run from the received pose and uses the end of the received plan as its goal. It freezes the received grid for that run and treats unknown cells as blocked. The report lists the LIVE robot's distance from that original goal when the recording ends.
+Press **Start** as the robot begins following its plan, and **Finish** at the end. The browser starts a COCO MODEL run from the received pose and uses the end of the received plan as its goal. It freezes the received grid for that run and treats unknown cells as blocked. The report lists the LIVE robot's distance from that original goal when the recording ends.
 
 The MODEL uses COCO's dimensions and motion limits. LIVE measures odometry, which can drift, and uses the robot's own clock. Compare runs that cover the same route. The example fixture used a short command to verify motion and stopped before the route goal.
 
