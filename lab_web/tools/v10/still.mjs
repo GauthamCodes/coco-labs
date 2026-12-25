@@ -48,6 +48,7 @@ try {
       await r.precompile();
       r.frame(1 / 60);
       if (scene) r.setScan(Float32Array.from(scene.ranges, (v) => v ?? Infinity), scene.lidar, scene.lidar.mount, scene.lidar.range_max, { tf: null, tickPose: scene.pose, v: 0, w: 0, goal: null });
+      if (scene?.objects) r.setObjects(new Map(scene.objects.map((o) => [o.id, o])), scene.objects.map((o) => [o.id, o.x, o.y, 0, 'placed']));
       if (shot.plan) { r.setPlan(shot.plan); r.setGoal(shot.plan[shot.plan.length - 1]); }
       if (shot.alone) { r.world.group.visible = false; r.scene.fog = null; for (const a of r.dayActors.values()) a.visible = false; r.scene.background.set(0x030508); }
       if (shot.grid || shot.frames) {

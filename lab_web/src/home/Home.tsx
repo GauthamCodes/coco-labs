@@ -36,7 +36,7 @@ export function Home() {
     </section>
 
     <section className="home-full home-ros" aria-labelledby="home-ros-title">
-      <Picture of="ros" later alt="COCO in the warehouse, driving past pallets towards its goal. Its laser measures the pallets and the floor beside it, an orange path leads ahead, and a forklift stands behind." />
+      <Picture of="recorded" later alt="COCO in the warehouse, driving past pallets towards its goal. Its laser measures the pallets and the floor beside it, an orange path leads ahead, and a forklift stands behind." />
       <div className="home-say">
         <h2 id="home-ros-title">Then run its real software</h2>
         <p>COCO’s own ROS 2 software in the Gazebo simulator, on a computer that GitHub lends you. Free within your monthly hours.</p>

@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { EVIDENCE } from '../src/design/EvidenceLabel';
-import { evidenceOf, screenOf } from '../src/design/screens';
+import { screenOf } from '../src/design/screens';
 import { roundKey } from '../src/drive/best';
 import { ChallengeSheet } from '../src/drive/Challenges';
 import { Worlds } from '../src/drive/Worlds';
@@ -22,11 +22,15 @@ const opens = (href: string) => screenOf('play', new URLSearchParams(href.slice(
 const THREE = ['Fetch a coloured rod', 'Dodge the forklifts', 'Race COCO’s planner'];   // V10: fewer choices (Gautham, 2026-12-25)
 
 describe('V9: choosing a world and a challenge', () => {
-  it('the Drive page is the two worlds, the three challenges, which start at once, and a world of your own', () => {
+  it('the Drive page is the two worlds and the three challenges, and each of them starts at once', () => {
     const html = renderToStaticMarkup(createElement(Worlds)), links = to(html);
-    expect(links).toEqual(['?view=play&game=free&world=depot', '?view=play&game=free&world=proving', ...challenges('').map((c) => c.href), '?view=workbench&tab=editor']);
-    for (const href of links.slice(0, -1)) expect(opens(href), href).toBe('drive');   // a world with COCO in it, not one more page to choose on
-    expect([...html.matchAll(/<li><a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual(THREE);
+    expect(links).toEqual(['?view=play&game=free&world=depot', '?view=play&game=free&world=proving', ...challenges('').map((c) => c.href)]);
+    for (const href of links) expect(opens(href), href).toBe('drive');   // a world with COCO in it, not one more page to choose on
+    expect([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(THREE);
+    // the whole picture is the link, and what is read out for it ends in what pressing it does
+    expect([...html.matchAll(/<a [^>]*data-testid="v6-world-\w+"[^>]*>(.*?)<\/a>/g)].map((m) => [/<img /.test(m[1]), m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()])).toEqual([[true, 'Depot A warehouse with racks, people and forklifts Drive'], [true, 'Proving Ground Ramps and tight corners Drive']]);
+    // (drawing a world of one's own left the page, not the site)
+    expect(PAGES.flatMap((g) => g.of).some((e) => e.href.endsWith('?view=workbench&tab=editor'))).toBe(true);
   });
 
   it('behind Pause stand the same three, without variants, whichever world somebody is in', () => {
@@ -88,12 +92,11 @@ describe('V9: choosing a world and a challenge', () => {
     expect(real.map((c) => `${c.name}. ${c.says}`)).toEqual(['Race the recording. Deliver two things against COCO’s real ROS 2 software, recorded in Gazebo.']);
   });
 
-  it('MODEL is said once on this page, by the header', () => {
+  it('what drives is said on the driving screen, in every view of it, and not where one only chooses', () => {
     expect(screenOf('play', new URLSearchParams('view=play'))).toBe('worlds');
-    expect(readFileSync('src/main.tsx', 'utf-8')).toMatch(/<SiteHeader here=\{PLACE\[screen\]\} evidence=\{evidenceOf\(screen, /);
-    expect(evidenceOf('worlds', new URLSearchParams('view=play'))).toBe('MODEL');
+    expect(renderToStaticMarkup(createElement(Worlds))).not.toMatch(/evidence-badge|Browser model|MODEL|STACK|LIVE/);
+    expect(readFileSync('src/game/PlayGame.tsx', 'utf-8')).toContain("<Corner evidence={liveOn ? 'LIVE' : 'MODEL'}");
     expect(EVIDENCE.MODEL.name).toBe('Browser model');
     expect(EVIDENCE.MODEL.says).toMatch(/not ROS 2 and not Gazebo/);
-    expect(renderToStaticMarkup(createElement(Worlds))).not.toMatch(/MODEL|STACK|LIVE/);
   });
 });

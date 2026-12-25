@@ -5,6 +5,7 @@
  * recorded ROS 2 run. (They were games with screens of their own.) One line at the top says what to do now and how it
  * stands; when it is over, the same place says how it went. Every number is the model's own (coco_lab.games).
  */
+import { Picture } from './Picture';
 import { cargoOrder, FETCH_COLOURS } from '../game/rules_view';
 import type { FetchColourId, GameInfo, GameKind, GameTick, GameZone } from '../game/session';
 
@@ -86,11 +87,11 @@ export function RoundOver({ game, end, next, onAgain, onNext, onMore, onEnd }: {
 /** Before the round can begin: which rod COCO is to fetch. */
 export function RodChoice({ of, race, onPick }: { of: readonly FetchColourId[]; race: boolean; onPick(c: FetchColourId): void }) {
   const BASE = import.meta.env.BASE_URL;
-  return <main className="dr"><section className="dr-load" data-testid="colour-choice" aria-labelledby="dr-load-name">
-    <img data-photo="" src={`${BASE}drive/rods.webp`} width="1520" height="1120" alt="COCO in the Depot, in front of a red, a green, a blue and a yellow rod." draggable={false} />
-    <div><h1 id="dr-load-name">Which rod?</h1>
-      <p>Four steel rods stand in the Depot, one of each colour. COCO brings you the one you choose{race ? ', and you race the recording of its real software' : ''}.</p>
-      <ul className="dr-rods">{FETCH_COLOURS.filter((c) => of.includes(c.id)).map((c) => <li key={c.id}><button type="button" className="cl-btn cl-btn--line" data-testid={`choose-colour-${c.id}`} onClick={() => onPick(c.id)}><i data-rod={c.id} aria-hidden="true" />{c.label.charAt(0)}{c.label.slice(1).toLowerCase()} <small>{c.mm} mm</small></button></li>)}</ul>
-      <nav><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav></div>
+  return <main className="dr"><section className="dr-choose" data-testid="colour-choice" aria-labelledby="dr-choose-name">
+    <Picture of="rods" alt="COCO in the warehouse, in front of a red, a green, a blue and a yellow rod." />
+    <div><h1 id="dr-choose-name">Which rod?</h1>
+      <p>Four steel rods stand in the Depot. COCO brings you the one you choose{race ? ', and you race the recording of its real software' : ''}.</p>
+      <ul className="dr-rods">{FETCH_COLOURS.filter((c) => of.includes(c.id)).map((c) => <li key={c.id}><button type="button" className="cl-go" data-line="" data-testid={`choose-colour-${c.id}`} onClick={() => onPick(c.id)}><i data-rod={c.id} aria-hidden="true" />{c.label.charAt(0)}{c.label.slice(1).toLowerCase()}</button></li>)}</ul>
+      <a className="cl-more" href={`${BASE}?view=play`}>Choose another world</a></div>
   </section></main>;
 }

@@ -43,7 +43,8 @@ import type { InputRow, World } from '../arena/protocol';
 import { readPref, isBool } from '../prefs';
 import { Backlog } from './render/backlog';
 import type { GameRenderer, Led, View } from './render/GameRenderer';
-import { shot, stageFor, type Stage, TURNED } from './stage';
+import { placeOf, shot, TURNED } from './places';
+import { stageFor, type Stage } from './stage';
 import { Rosout, type LogLine } from '../ros/rosout';
 import { SimClock, simSpeedText, strip, truthGap } from '../ros/telemetry';
 import { Recorder, TopicStats, topicsOf } from '../ros/recorder';
@@ -267,20 +268,20 @@ export function PlayGame(p: PlayProps) {
   const live = useRef({ pollGamepad: () => {}, applyHeld: () => {}, watching: false, running: false, onSlow: (_fps: number) => {} });
   // the world and the model: those Home has made ready (stage.ts), or this page's own
   const holder = useRef<HTMLDivElement>(null), stageNow = useRef<Stage | null>(null);
-  /** V10: this drive begins where its picture was taken, so the picture is there first and the live world follows in the same frame */
-  const pictured = p.world === 'depot' && p.game === 'free' && !p.custom && !p.activity;
-  // (a phone held upright shows Home's picture, which leaves room for the words that ask for it to be turned)
-  const [picture] = useState(() => (fromHome() || (isHandset() && matchMedia(UPRIGHT).matches) ? 'home' as const : 'drive' as const));
+  /** V10: where this drive begins there is a picture first, and the live world follows in the same frame */
+  const [place] = useState(() => placeOf(p));
+  // (in the Depot's aisle, whoever comes from Home begins in Home's picture; so does a phone held upright, because it leaves room for the words that ask for it to be turned)
+  const [picture] = useState(() => (place && !(place === 'aisle' && (fromHome() || (isHandset() && matchMedia(UPRIGHT).matches))) ? `at-${place}` as const : 'home' as const));
   const turn = useTurn(started);
   useLayoutEffect(() => {
-    const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, aisle: pictured });
+    const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, place });
     const { renderer, canvas: c } = stage, done = stage.claim();
     stageNow.current = stage; canvas.current = c; r.current = renderer;
     c.dataset.testid = 'arena-canvas';
     holder.current!.append(c);
     renderer.cam.hand = isHandset();
     renderer.cam.reducedMotion = readPref('motion', false, isBool) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (renderer.cam.mode !== 'scene' && pictured) { renderer.cam.scene = shot(picture); renderer.cam.setMode('scene'); }
+    if (renderer.cam.mode !== 'scene' && place) { renderer.cam.scene = shot(picture); renderer.cam.setMode('scene'); }
     renderer.resize();
     const onScene = () => {
       specRef.current = stage.spec; look.current = stage.look; stackGhost.current = stage.ghost;
@@ -1159,7 +1160,7 @@ export function PlayGame(p: PlayProps) {
   const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
   return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} data-wait={turn.wait === 'no' ? undefined : turn.wait} onPointerDown={touched}>
     <div ref={holder} className="dr-world" onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}>
-      {(pictured || turn.wait !== 'no') && <Picture of={pictured ? picture : 'home'} />}
+      {(place || turn.wait !== 'no') && <Picture of={picture} />}
     </div>
     {turn.wait === 'ask' && <TurnPhone turn={turn} />}
     <div className="dr-hud" inert={sheet || !!mapOpen || turn.wait !== 'no'} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>

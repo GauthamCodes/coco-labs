@@ -24,10 +24,13 @@ import { gzipSync } from 'node:zlib';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { describe } from '../../src/game/world/describe.ts';
 import { HALL, lampsOf } from '../../src/game/world/lamps.ts';
+import { rampParts } from '../../src/game/world/ramps.ts';
 
 const here = dirname(fileURLToPath(import.meta.url)), web = join(here, '..', '..'), repo = join(web, '..');
-export const WORLDS = { depot: 'coco_depot_v1.json' };
+export const WORLDS = { depot: 'coco_depot_v1.json', proving: 'coco_arena_v1.json' };
 const { texel, voxel, top, low } = HALL, FAR = 15;
+/** A world with all that stands in it. */
+const whole = (file) => { const look = describe(JSON.parse(readFileSync(file, 'utf-8'))); look.parts.push(...rampParts(look)); return look; };
 /** How much of the light each material throws back (its mean, linear). */
 const BACK = { panel: 0.2, office: 0.3, fence: 0.14, trim: 0.08, column: 0.08, rollup: 0.3, upright: 0.1, beam: 0.25, deck: 0.14, carton: 0.28, crate: 0.24, wrap: 0.5, wood: 0.26, cabinet: 0.1, benchtop: 0.24, railing: 0.4, mesh: 0.12, ramp: 0.12, mezz: 0.1, hazard: 0.4, ceiling: 0.01 };
 const FLOOR = 0.045;
@@ -116,7 +119,7 @@ export function grids(look) {
 const where = (look, i, j, k) => [look.bounds.minX + i * voxel, look.bounds.minY + j * voxel, low + k * voxel];
 
 if (!isMainThread) {
-  const { file, quick } = workerData, look = describe(JSON.parse(readFileSync(file, 'utf-8'))), T = tree(look.parts.filter(casts)), mats = look.parts.filter(casts).map((p) => BACK[p.mat] ?? 0.2), lamps = lampsOf(look), G = grids(look), f = look.floor;
+  const { file, quick } = workerData, look = whole(file), T = tree(look.parts.filter(casts)), mats = look.parts.filter(casts).map((p) => BACK[p.mat] ?? 0.2), lamps = lampsOf(look), G = grids(look), f = look.floor;
   parentPort.on('message', ({ job, from, to, given }) => {
     if (job === 'floor') {
       const out = new Float32Array((to - from) * G.W), one = [0];
@@ -160,7 +163,7 @@ function casts(p) { return p.cls !== 'light' && p.mat !== 'fixture' && p.mat !==
 var ROUND = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 1, 0], [-1, 1, 0], [1, -1, 0], [-1, -1, 0], [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1]];
 
 export async function bake(name, { quick = false } = {}) {
-  const file = join(repo, 'worlds', WORLDS[name]), look = describe(JSON.parse(readFileSync(file, 'utf-8'))), G = grids(look), n = G.nx * G.ny * G.nz, pool = Array.from({ length: Math.max(2, cpus().length - 2) }, () => new Worker(fileURLToPath(import.meta.url), { workerData: { file, quick } }));
+  const file = join(repo, 'worlds', WORLDS[name]), look = whole(file), G = grids(look), n = G.nx * G.ny * G.nz, pool = Array.from({ length: Math.max(2, cpus().length - 2) }, () => new Worker(fileURLToPath(import.meta.url), { workerData: { file, quick } }));
   const run = (job, count, piece, given, take) => new Promise((ok, no) => {
     let next = 0, open = 0; const give = (w) => { if (next >= count) return; const from = next, to = Math.min(count, from + piece); next = to; open++; w.postMessage({ job, from, to, given }); };
     for (const w of pool) { w.removeAllListeners('message'); w.on('error', no); w.on('message', (m) => { take(m); open--; give(w); if (!open && next >= count) ok(); }); give(w); }

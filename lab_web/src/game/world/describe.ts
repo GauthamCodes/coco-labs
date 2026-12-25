@@ -467,9 +467,10 @@ export function describeLab(spec: Spec): WorldLook {
   }
   const ceiling = 4;
   const fixtures: Fixture[] = [];
-  for (let x = bounds.minX + 2; x < bounds.maxX - 1; x += 4) for (let y = bounds.minY + 2; y < bounds.maxY - 1; y += 4) {
-    fixtures.push({ x, y, z: 3.6, kind: 'lamp', len: 1.2, along: 'y' });
-    parts.push(box(`lamp_${x.toFixed(1)}_${y.toFixed(1)}`, 'fixture', 'overhead', [x - 0.08, y - 0.6, 3.6], [x + 0.08, y + 0.6, 3.66]));
+  // over the lanes, every five metres: a pool of light under each, and it is darker between them (V10)
+  for (let x = bounds.minX + 2; x < bounds.maxX - 1; x += 5) for (let y = bounds.minY + 3; y < bounds.maxY - 1; y += 4) {
+    fixtures.push({ x, y, z: 3.6, kind: 'lamp', len: 1.2, along: 'x' });
+    parts.push(box(`lamp_${x.toFixed(1)}_${y.toFixed(1)}`, 'fixture', 'overhead', [x - 0.6, y - 0.08, 3.6], [x + 0.6, y + 0.08, 3.66]));
   }
   const paint: Paint[] = [{ kind: 'grid', step: 1, color: 'rgba(40,52,70,0.30)', width: 0.02 }];
   for (let x = Math.ceil(bounds.minX / 2) * 2; x <= bounds.maxX; x += 2)

@@ -7,11 +7,11 @@
  */
 import type { EditorLevel } from '../editor/level_link';
 import { FETCH_COLOUR_RULES } from './fetch_colour';
-import { askFor, COCO, file, FIRST_SCENE, json, SPECS } from './files';
+import { askFor, COCO, file, firstOf, json, SPECS } from './files';
 import { giveUp, isKept, keep, take } from './kept';
+import { PLACES, type Place } from './places';
 import type { PlayPlanner } from './planners';
 import { GameRenderer } from './render/GameRenderer';
-import type { Scene } from './render/camera';
 import { FETCH_RUSH_RULES, LOAD_STAGES, type FetchRushMode } from './rules_view';
 import { GameSession, type FetchColourId, type FirstStep, type GameKind, type GameTick, type SessionEvents, type WorldId } from './session';
 import { ghostFor, ghostForColour, loadGhost, loadGhostIndex, type StackGhost } from './stack_ghost';
@@ -22,35 +22,17 @@ export type Loaded = Spec & { start: { x: number; y: number; theta: number }; ro
 
 export interface DriveOf {
   world: WorldId; game: GameKind; seed: number; tier: Tier; mode: FetchRushMode; planner: PlayPlanner; colour: FetchColourId; race: boolean; custom?: EditorLevel;
-  /** COCO starts between two racks, where the pictures of Home and of the drive were taken, and not where the World Spec puts it: driving freely in the Depot, and nothing else */
-  aisle: boolean;
+  /** where it begins, if there is a picture of that place (places.ts). `aisle`: COCO starts between two racks, and not where the World Spec puts it: driving freely in the Depot, and nothing else */
+  place: Place | null;
 }
-const nameOf = (o: DriveOf) => JSON.stringify([o.world, o.game, o.seed, o.tier, o.mode, o.planner, o.colour, o.race, o.aisle, !!o.custom]);
+const nameOf = (o: DriveOf) => JSON.stringify([o.world, o.game, o.seed, o.tier, o.mode, o.planner, o.colour, o.race, o.place, !!o.custom]);
 /** A device that needs longer than this for a picture (ms) has no graphics chip to speak of: its strength belongs to the model. */
 export const SLOW = 60;
 /** What the Depot is when nobody has asked for anything else. */
-export const depotDrive = (tier: Tier, planner: PlayPlanner = 'astar'): DriveOf => ({ world: 'depot', game: 'free', seed: 1, tier, mode: 'phone', planner, colour: 'red', race: false, aisle: true });
+export const depotDrive = (tier: Tier, planner: PlayPlanner = 'astar'): DriveOf => ({ world: 'depot', game: 'free', seed: 1, tier, mode: 'phone', planner, colour: 'red', race: false, place: 'aisle' });
 
-/** What COCO's model holds when the first picture was taken (tools/v10/first_scene.py), so that its world can be drawn before the model is there. */
+/** What COCO's model holds when the first picture was taken (tools/v10/places.py), so that its world can be drawn before the model is there. */
 export interface First { tick: number; pose: [number, number, number]; lidar: { min: number; max: number; samples: number; range_max: number; mount: [number, number, number] }; ranges: (number | null)[]; actors: [string, number, number, number][] }
-
-/**
- * The cameras of the two pictures (public/scene/), each on a wide and on an upright screen: where they stand, what they look at, their lens (degrees,
- * up and down) and the shape they were taken in. The page shows a picture as large as the screen and cuts off what is over; the lens follows that.
- */
-interface Shot extends Scene { shape: number }
-/** COCO's arm as Home shows it: raised, the gripper forward */
-const UP = [-1, -0.95] as const;
-export const SHOTS: Record<'home' | 'drive', { wide: Shot; tall: Shot }> = {
-  home: { wide: { from: [26.781, 17.645, 0.35], to: [27.698, 17.246, 0.222], fov: 50, shape: 1.6, arm: UP }, tall: { from: [26.691, 17.538, 0.5], to: [27.5, 16.95, 0.29], fov: 66, shape: 0.75, arm: UP } },
-  drive: { wide: { from: [26.35, 16.95, 0.8], to: [29.9, 16.95, 0.05], fov: 55, shape: 1.6 }, tall: { from: [26.15, 16.95, 0.95], to: [29.7, 16.95, 0.08], fov: 72, shape: 0.75 } },
-};
-/** From the same place, COCO nearer the middle: where a phone that has just been turned begins its flight. No words need room beside it there, and STOP is on the right. */
-export const TURNED = (aspect: number): Scene => ({ ...shot('home')(aspect), to: [27.579, 17.043, 0.2] });
-export const shot = (of: 'home' | 'drive') => (aspect: number): Scene => {
-  const s = aspect <= 1 ? SHOTS[of].tall : SHOTS[of].wide;
-  return { ...s, fov: (2 * Math.atan(Math.tan((s.fov * Math.PI) / 360) * Math.min(1, s.shape / aspect)) * 180) / Math.PI };
-};
 
 export interface StageEvents extends SessionEvents { onScene(): void; onFailed(words: string): void; onLoading(share: number): void }
 
@@ -91,7 +73,7 @@ export class Stage {
   private async build() {
     const { of, renderer: r } = this;
     const robot = r.loadRobot(file(COCO));
-    const [spec, first] = await Promise.all([of.custom ? of.custom.spec as unknown as Loaded : json<Loaded>(`generated/arena/${SPECS[of.world]}`), of.aisle ? json<First>(FIRST_SCENE) : null]);
+    const [spec, first] = await Promise.all([of.custom ? of.custom.spec as unknown as Loaded : json<Loaded>(`generated/arena/${SPECS[of.world]}`), of.place ? json<First>(firstOf(of.place)) : null]);
     this.spec = spec; this.first = first;
     this.look = describe(spec);
     await Promise.all([r.loadWorld(this.look, null, spec.robot?.radius ?? 0.22), robot]);
@@ -115,12 +97,12 @@ export class Stage {
 
   /** Start the model, if it has not started: as soon as the world's own files are there, whatever becomes of them. */
   async start(): Promise<GameSession | null> {
-    await askFor(this.of.world, this.of.aisle);   // (asked for already; what is new is only that they are here, and the line is free)
+    await askFor(this.of.world, this.of.place);   // (asked for already; what is new is only that they are here, and the line is free)
     return this.gone ? null : this.begin();
   }
   private begin(): GameSession {
     if (this.session) return this.session;
-    const { of } = this, at = this.of.aisle ? FIRST : null;
+    const { of } = this, at = of.place === 'aisle' ? FIRST : null;
     const s = this.session = new GameSession(of.world, of.game, of.seed, {
       onWorld: (w, o) => {
         this.occupancy = o; this.tell(1);
@@ -173,7 +155,7 @@ export class Stage {
   }
 }
 
-/** Where the free drive of the Depot begins, and how long its world has been going then: the moment of the pictures (public/scene/first.json). */
-export const FIRST: FirstStep = { x: 27.5, y: 16.95, theta: 0, ticks: 19 };
+/** Where the free drive of the Depot begins, and how long its world has been going then: the moment of its picture (tools/v10/places.py). */
+export const FIRST: FirstStep = { x: PLACES.aisle[0], y: PLACES.aisle[1], theta: PLACES.aisle[2], ticks: 19 };
 /** The drive that is ready, if it is this one; else a new one. */
 export const stageFor = (of: DriveOf): Stage => take(nameOf(of)) ?? new Stage(of);

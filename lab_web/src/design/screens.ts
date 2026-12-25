@@ -18,6 +18,9 @@ export function screenOf(app: AppId, q: URLSearchParams): Screen {
   return 'site';   // about, all pages, help, privacy, licences
 }
 
+/** V10: the page begins with a picture that runs to the edges of the screen, and the header lies on it. */
+export const overPicture = (screen: Screen, q: URLSearchParams) => screen === 'home' || (screen === 'worlds' && q.get('view') === 'play');
+
 /** What the label in the header says about a page: what it runs, and, where two kinds are compared, both. */
 export function evidenceOf(screen: Screen, q: URLSearchParams): Evidence | readonly Evidence[] | null {
   if (screen === 'site' || (screen === 'learn' && q.get('page'))) return null;   // nothing runs there, and nothing is shown: words, progress, lists

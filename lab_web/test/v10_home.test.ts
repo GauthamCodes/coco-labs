@@ -119,7 +119,7 @@ describe('Home: pictures and labels', () => {
     const files = [...home.matchAll(/ (?:src|srcSet|srcset)="([^"]+)"/gi)].map((m) => m[1].replace(BASE, ''));
     expect(files.length).toBeGreaterThan(12);
     expect(files.filter((f) => !existsSync(join(LAB_WEB, 'public', f)))).toEqual([]);
-    for (const of of ['home', 'ros', 'file']) for (const shape of ['wide', 'tall']) for (const type of ['avif', 'webp']) expect(files).toContain(`scene/${of}-${shape}.${type}`);
+    for (const of of ['home', 'recorded', 'file']) for (const shape of ['wide', 'tall']) for (const type of ['avif', 'webp']) expect(files).toContain(`scene/${of}-${shape}.${type}`);
   });
   it('the header says nothing about models and recordings: the screens on which COCO drives do, in the same words everywhere', () => {
     expect(header + home).not.toContain('evidence-badge');

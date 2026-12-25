@@ -9,8 +9,9 @@
  * Orange belongs to COCO and its path (docs/v9/DESIGN.md), so nothing here is orange.
  */
 import * as THREE from 'three';
-import type { Mat, Part, WorldLook } from './describe';
+import type { Mat, WorldLook } from './describe';
 import { Flat, flatMaterial, lettering, ORDER, type Ground, type Letters, type XY } from './flat';
+import { rampParts } from './ramps';
 import { GLSL_LIGHT, GLSL_MIRROR, GLSL_SHOWN, LIGHT, lightShader, SCAN } from './light';
 import { canvas, texture, tilingNoise } from './textures';
 
@@ -57,10 +58,10 @@ export const DAY: Record<Mat, DayMat> = {
   benchtop: { color: 0xb39c7c },
   railing: { color: YELLOW, over: 2 },
   mesh: { color: 0xffffff, skin: 'mesh', over: 1 },
-  ramp: { color: 0xffffff, skin: 'ramp' },
-  mezz: { color: 0xffffff, skin: 'deck' },
+  ramp: { color: 0x6f7a86, skin: 'ramp' },
+  mezz: { color: 0x7d8894, skin: 'deck' },
   hazard: { color: YELLOW, over: 2 },
-  labpanel: { color: 0xffffff, skin: 'labpanel' },
+  labpanel: { color: 0x9da8b3, skin: 'labpanel' },
   labblock: { color: 0xc6cdd0, skin: 'board', over: 1 },
   landmark: { color: 0xffffff, over: 2 },
   labtrim: { color: 0x59646b, over: 1 },
@@ -79,22 +80,7 @@ export const DAY: Record<Mat, DayMat> = {
 const BAY: [RegExp, number][] = [[/^red/, 0xb23a34], [/^green/, 0x3f8a5a], [/^blue/, 0x3a6ea5], [/^yellow/, 0xd9b52a]];
 export const bayColour = (id: string) => BAY.find(([name]) => name.test(id))?.[1] ?? 0x59646b;
 
-/**
- * The Proving Ground's four ramps. World Spec v1 lists them beside its boxes (`ramps`) and describe() draws boxes only,
- * so the model stopped COCO at something nobody could see. These are that field's numbers in the map frame
- * (test/v9_day_look.test.ts compares them with the file): up, along the top, down.
- */
-export const RAMPS = { world: 'coco_arena_v1', foot: 3, run: 2, top: 1.2, rise: 2 * Math.tan(Math.PI / 10), width: 2.5, middles: [-6, -2, 2, 6] };
-export function rampParts(look: WorldLook): Part[] {
-  if (look.id !== RAMPS.world) return [];
-  const { foot, run, top, rise, width } = RAMPS, part = (id: string, mat: Mat, x0: number, x1: number, y: number, yaw?: number): Part =>
-    ({ id, shape: yaw === undefined ? 'box' : 'wedge', mat, cls: 'solid', footprint: id, min: [x0, y - width / 2, 0], max: [x1, y + width / 2, rise], yaw });
-  return RAMPS.middles.flatMap((y, k) => [
-    part(`ramp${k}_up`, 'ramp', foot, foot + run, y, 0),
-    part(`ramp${k}_top`, 'mezz', foot + run, foot + run + top, y),
-    part(`ramp${k}_down`, 'ramp', foot + run + top, foot + 2 * run + top, y, Math.PI)]);
-}
-
+export { RAMPS, rampParts } from './ramps';
 /** What is above the floor and can be driven on: the ramps, and the decks they lead to. */
 const raised = (look: WorldLook) => [...look.parts, ...rampParts(look)].filter((p) => p.mat === 'ramp' || p.mat === 'mezz');
 /** The surface of a world: the heights its World Spec gives, which lift COCO's wheels in the model too (coco_lab/terrain.py): the highest where two meet. */
@@ -336,7 +322,7 @@ function paintRamps(f: Flat, look: WorldLook) {
     const run = max[0] - min[0], at = (u: number) => (yaw ? max[0] - u : min[0] + u);
     for (let u = 0.1; u < run - 0.05; u += 0.1) f.line([at(u), min[1] + side], [at(u), max[1] - side], 0.01, SLATE, { alpha: 0.18 });
     // the two arms go a little past the point where they meet, so that it is sharp
-    const wide = half * 0.36, deep = wide * 0.45, w = 0.07, past = 1 + (w / 2) * (deep / wide) / Math.hypot(wide, deep);
+    const wide = half * 0.44, deep = wide * 0.42, w = 0.15, past = 1 + (w / 2) * (deep / wide) / Math.hypot(wide, deep);
     for (const u of [0.4, 0.95, 1.5]) for (const s of [-wide, wide]) f.line([at(u), y + s], [at(u + deep * past), y + s * (1 - past)], w, WHITE);
   }
 }

@@ -11,17 +11,7 @@ import { LaserScale } from '../design/Scale';
 import { Picture } from '../drive/Picture';
 import type { Stage } from '../game/stage';
 import { reducedMotion } from '../prefs';
-
-interface Line { saveData?: boolean; effectiveType?: string; downlink?: number }
-/** Somebody who saves data, or whose line would be busy for long: nothing large is fetched before it is asked for. */
-const waits = () => { const c = (navigator as Navigator & { connection?: Line }).connection; return !!c && (!!c.saveData || /2g|3g/.test(c.effectiveType ?? '') || (c.downlink ?? 10) < 1.5); };
-/** Once all that the page shows is there and nothing happens on it. */
-function whenQuiet(go: () => void): () => void {
-  let id = 0;
-  const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200)), soon = () => { id = idle(go, { timeout: 1000 }) as number; };
-  if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon, { once: true });
-  return () => { window.removeEventListener('load', soon); (window.cancelIdleCallback ?? window.clearTimeout)(id); };
-}
+import { waits, whenQuiet } from '../shell/quiet';
 
 export function FirstScene() {
   const box = useRef<HTMLDivElement>(null), [live, setLive] = useState(false);
@@ -48,7 +38,7 @@ export function FirstScene() {
     };
     const onHide = () => (document.hidden ? rest() : run()), onSize = () => { if (stage?.sceneReady && stage.waiting) { stage.renderer.resize(); stage.renderer.frame(0); } };
     const quiet = whenQuiet(() => void (async () => {
-      const [{ depotDrive, shot, stageFor }, { pickTier }, { chosenPlanner }] = await Promise.all([import('../game/stage'), import('../game/tier'), import('../game/planners')]);
+      const [{ depotDrive, stageFor }, { shot }, { pickTier }, { chosenPlanner }] = await Promise.all([import('../game/stage'), import('../game/places'), import('../game/tier'), import('../game/planners')]);
       if (gone) return;
       const s = stage = stageFor(depotDrive(pickTier(), chosenPlanner(null)));
       (window as unknown as { __cocoStage?: Stage }).__cocoStage = s;   // for the checks

@@ -142,6 +142,8 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 .cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: 2px; background: var(--go); color: var(--on-go); font: 600 22px/1 var(--sans); text-decoration: none; cursor: pointer; }
 .cl-go:hover { background: var(--go-lift); }
 .cl-go:active { background: var(--go-press); }
+.cl-go[data-line] { border: 1.5px solid var(--text); background: none; color: var(--text); }
+.cl-go[data-line]:hover { background: var(--text); color: var(--bg); }
 /* a way on, under a picture or a text: a few words on COCO's colour */
 .cl-more { display: inline-block; padding: 8px 0 5px; border-bottom: 2px solid var(--go); color: var(--text); font: 600 20px/1.25 var(--sans); text-decoration: none; }
 .cl-more:hover { color: var(--go); }

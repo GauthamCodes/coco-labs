@@ -6,10 +6,11 @@ import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { askFor, withoutChip } from './game/files';
+import { placeOf } from './game/places';
 import { isKept } from './game/kept';
 import { opensDrive } from './drive/start';
 import { enterPhonePlay, leavePhonePlay } from './play/phone';
-import { screenOf, type Screen } from './design/screens';
+import { overPicture, screenOf, type Screen } from './design/screens';
 import { SkipLink } from './design/SkipLink';
 import { applyMotion } from './design/motion';
 import { SiteHeader } from './design/SiteHeader';
@@ -34,7 +35,7 @@ const PLACE = { home: null, worlds: 'drive', drive: 'drive', learn: 'learn', res
 const render = (node: ReactNode, screen: Screen, footer = true) => {
   root.render(<StrictMode>
     <SkipLink />
-    {screen !== 'drive' && <SiteHeader over={screen === 'home'} here={PLACE[screen]} />}
+    {screen !== 'drive' && <SiteHeader over={overPicture(screen, entryRoute(window.location))} here={PLACE[screen]} />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && <SiteFooter />}</StageBoundary></Fragment>
     <GlobalSettings />{screen !== 'drive' && <UpdateNotice />}
   </StrictMode>);
@@ -100,7 +101,7 @@ async function display(hops = 0) {
         // V10: the world's files are asked for while the code that draws them loads; Python follows them (game/stage.ts)
         const world = params.get('world') === 'proving' ? 'proving' : params.get('game') === 'fetch_colour' ? 'depot_colours' : 'depot';
         if (params.get('game')) setTimeout(withoutChip, 0);
-        if (params.get('game') && !isKept()) void askFor(world, world === 'depot' && params.get('game') === 'free' && !params.has('activity'));
+        if (params.get('game') && !isKept()) void askFor(world, params.has('level') && !params.has('activity') ? null : placeOf({ world, game: params.get('game')!, seed: Number(params.get('seed') ?? 1), activity: params.get('activity') ?? undefined }));
         const { GameApp } = await import('./game/GameApp');
         node = <GameApp />;
         break;
