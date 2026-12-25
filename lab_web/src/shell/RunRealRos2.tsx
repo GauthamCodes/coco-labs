@@ -21,7 +21,7 @@ export const CODESPACE_TROUBLE: { when: string; what: string }[] = [
   { when: 'GitHub offers “Resume codespace”', what: 'You already have one for COCO Lab. Resume it, or delete it at github.com/codespaces and start again. Each one uses your free hours while it is on.' },
   { when: 'No link and no second question', what: 'If you did not press Trust, COCO still starts, but nothing opens. Open a terminal in VS Code and type coco-codespace. It prints the link.' },
   { when: 'It has been starting for more than 15 minutes', what: 'After 20 minutes the terminal says so, and where its logs are (/tmp/coco). Reload that tab, or delete the codespace at github.com/codespaces and start a new one.' },
-  { when: 'The terminal says READY, but the label still says Browser model', what: 'GitHub may have lost the way to it. In VS Code, open the Ports tab, right-click 8766 and choose Stop Forwarding Port. Press Add Port and type 8766. Then right-click it and set Port Visibility to Public.' },
+  { when: 'The terminal says READY, but the label still says Browser model', what: 'GitHub may have lost the connection to it. In VS Code, open the Ports tab, right-click 8766 and choose Stop Forwarding Port. Press Add Port and type 8766. Then right-click it and set Port Visibility to Public.' },
   { when: 'The Drive page says “Your codespace does not answer”', what: 'It has probably stopped: it does so after 30 idle minutes, and after 12 hours at most. Open it again from github.com/codespaces, wait for READY and click the new link. In the Ports tab, 8765 and 8766 must say Public.' },
   { when: 'You can watch, but not drive', what: 'The code is missing. The terminal prints it under the link. On the Drive page, open Pause, then The connection to ROS 2, disconnect, and connect again with the code.' },
   { when: 'GitHub says your free hours are used up', what: 'Without a payment method GitHub stops there and charges nothing. The hours come back next month. Until then you can run it on your own computer, as below.' },
@@ -53,7 +53,7 @@ export function RunRealRos2Page() {
         <h1>Run real ROS&nbsp;2</h1>
         <p>ROS&nbsp;2 is the software that many real robots are built with. Here it drives COCO in Gazebo, a robot simulator, instead of the model in your browser. There is no physical COCO.</p>
         <p>It runs on a computer that GitHub lends you, free within GitHub’s monthly hours. There is nothing to install.</p>
-        <p className="r2-touch">Better from a computer: we have not started it from a phone yet. On a phone you can <a href={`${BASE}?view=play`}>drive the model</a>.</p>
+        <p className="r2-touch">Start it from a computer: we have not tried it from a phone yet. On a phone you can <a href={`${BASE}?view=play`}>drive the model</a>.</p>
         <p className="r2-go"><a className="cl-btn" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer"
           onClick={() => { setTimeout(() => window.location.assign(`${BASE}${CODESPACE_WAIT_SEARCH}`), 0); }}>Start it on GitHub</a></p>
         <p className="tl-quiet">You need a GitHub account; a free one is enough. It takes {READY_IN}. Meanwhile this tab lets you drive the model, and tells you what to press on GitHub.</p>
@@ -61,14 +61,14 @@ export function RunRealRos2Page() {
       <figure className="r2-shot">
         <img src={`${SHOTS}aisle.webp`} srcSet={`${SHOTS}aisle_small.webp 956w, ${SHOTS}aisle.webp 1912w`} sizes="(min-width: 1240px) 74vw, (min-width: 700px) 56vw, 100vw" width="1912" height="1195" fetchPriority="high"
           alt="COCO between two rows of shelves, seen from behind. An orange line runs from it to a pin on the floor, and blue dots mark the shelves on both sides." />
-        <figcaption>A picture of COCO’s ROS&nbsp;2 software taking it down an aisle, made on our own computer with the same software. Orange is the way it planned, the dots are what its laser hits.</figcaption>
+        <figcaption>A picture of COCO’s ROS&nbsp;2 software taking it down an aisle, made on our own computer with the same software. Orange is the path it planned, the dots are what its laser hits.</figcaption>
       </figure>
     </div>
 
     <ol className="r2-steps">
       <Step title="Start it on GitHub" picture={<img className="r2-screen" src={`${SHOTS}create.webp`} width="651" height="298" loading="lazy" alt="GitHub’s form: branch, configuration, region, machine type, and the green button Create codespace." />}>
         <p>Press the button above. GitHub opens in a new tab. Sign in, leave everything as it is and press <b>Create codespace</b>, GitHub’s name for the computer it lends you.</p>
-        <p>GitHub says there that your account pays. It uses up your free monthly hours first.</p>
+        <p>GitHub writes there that your account pays. That means your free monthly hours, which are used first. Without a payment method it can’t charge you anything.</p>
       </Step>
       <Step title="Answer two questions" picture={<div><dl className="r2-asks">
         <div><dt>Do you trust the authors of the files in this folder?</dt><dd>Press <b>Trust Folder &amp; Continue</b>. That lets COCO’s programs run there.</dd></div>
@@ -82,7 +82,7 @@ export function RunRealRos2Page() {
       <Step title="Drive" picture={<img className="r2-screen" src={`${SHOTS}drive.webp`} width="1232" height="770" loading="lazy" alt="Drive, just connected. It says: Real ROS 2 is connected. Hold the red button, then drive." />}>
         <p>Go back to the tab where you drive the model. It changes over by itself: the label turns from <b>Browser model</b> to <b>Live ROS&nbsp;2</b>.</p>
         <p>If it says <b>Hold</b> where STOP was, hold that for a moment. Then drive as before.</p>
-        <p>Or press <b>Set goal</b>, choose a place and press <b>Go</b>. Nav2, the ROS&nbsp;2 software that finds the way, takes COCO there.</p>
+        <p>Or press <b>Set goal</b>, choose a place and press <b>Go</b>. Nav2, the ROS&nbsp;2 software that plans the path and follows it, takes COCO there.</p>
       </Step>
     </ol>
 

@@ -75,11 +75,11 @@ function Watch() {
   const seconds = (at + 1) / 10, to = data ? data.gone[data.n - 1] - data.gone[at] : 0, before = data ? data.gone[at] - data.gone[Math.max(0, at - 10)] : 0;
   const says = () => {
     if (right !== null) return right ? 'From here on COCO only creeps, and four seconds later it stands still.' : to > 0.25 ? `After this moment COCO still drove ${to < 1 ? `${Math.round(to * 100)} centimetres` : `${to.toFixed(1)} metres`}.` : `In the second before it, COCO moved ${Math.round(before * 100)} centimetres. It had been stuck for a while.`;
-    return 'Drag the line. From which moment on does COCO get no farther than 25 centimetres?';
+    return 'Drag the line. After which moment does COCO never get farther than 25 centimetres?';
   };
   const go = (tick: number) => () => { setAt(tick - 1); clear(); };
   return <Band id="watch" lead="COCO’s model was driving through the Depot. It gave up after 23 seconds. When did it really get stuck?" foot={<>
-    <Told before="The log says how it ended. The recording says how it came to that.">The message came 12 seconds late.</Told>
+    <Told before="The log says how it ended. The recording shows how it got there.">The message came 12 seconds late.</Told>
     {passed ? <div>
       <p>COCO’s controller sees only a square of three by three metres, and wants to get nearer to where the path leaves it. After 9 seconds, that point jumps round the corner. The path to it first leads farther away. Of the {DRIVE.tried} moves that were free, {DRIVE.farther} would have done that too. So COCO found nothing better than to stand still.</p>
       <ol className="moments">
@@ -110,7 +110,7 @@ function Watch() {
       <div className="recorder-side">
         <p>The last line of its log:</p>
         <p><code>Failed to make progress</code></p>
-        <button type="button" className={passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={!data || undefined} onClick={() => tell(at + 1)}>Here COCO got stuck</button>
+        <button type="button" className={passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={!data || undefined} onClick={() => tell(at + 1)}>COCO got stuck here</button>
         <div className="lesson-now"><p role="status" data-testid="verdict" data-passed={right ?? undefined}>{right !== null && <><b>{right ? 'That is the moment.' : 'Not at that moment.'}</b> </>}{says()}</p></div>
       </div>
     </div>
@@ -165,7 +165,7 @@ function Detective() {
   const c = data?.cases.find((x) => x.id === id), right = marked !== null && c !== undefined && Math.abs(marked - c.moment) <= NEAR, solved = right && said === reasonOf(id), seconds = c ? (c.at[k] - c.at[0]) / 10 : 0;
   const choose = (next: string) => { setId(next); setK(0); setMarked(null); setSaid(null); };
   const off = c && marked !== null ? (marked - c.moment) / 10 : 0;
-  const verdict = !c || marked === null ? <p>The dots are what the laser sees, drawn from where COCO believes it is. As long as it is right, they lie on the walls.</p>
+  const verdict = !c || marked === null ? <p>The dots are what the laser sees, drawn from where COCO believes it is. As long as COCO is right, they lie on the walls.</p>
     : !right ? <p><b>{Math.abs(off) < 1.05 ? 'Nearly.' : `${Math.abs(off).toFixed(0)} seconds too ${off < 0 ? 'early' : 'late'}.`}</b> Look for the moment when the dots leave the walls.</p>
     : solved ? (said === 'told' ? <p><b>Right.</b> The blue COCO jumped, and COCO itself stood still. Somebody had told it a wrong place, {c.off} metres away. In RViz, one careless click does that.</p>
       : <p><b>Right.</b> The blue COCO stayed, but the laser suddenly saw other walls. COCO, now in white, had been put down {c.off} metres away.</p>)
@@ -176,11 +176,11 @@ function Detective() {
       <figcaption>Recorded in Gazebo, with COCO’s real software. The four large blocks are ramps.</figcaption>
     </figure>
     <div className="lesson-dial">
-      <Pick name="Recordings" value={id} onPick={choose} testid="recording" of={ORDER.map((o, i) => ({ id: o as string, name: `${i + 1}` }))} />
+      <Pick name="Recording" value={id} onPick={choose} testid="recording" of={ORDER.map((o, i) => ({ id: o as string, name: `${i + 1}` }))} />
       <div className="recording-time"><Dial name="Time" value={k} min={0} max={c ? c.n - 1 : 1} step={1} shown={`${seconds.toFixed(0)} s`} onChange={(v) => { setK(v); if (!right) setMarked(null); }} testid="recording-time" /></div>
       <div className="lesson-says" role="status" data-testid="recording-says" data-solved={solved || undefined}>{verdict}</div>
       {right && !solved ? <div className="lesson-try"><button type="button" className="cl-btn cl-btn--line" data-testid="reason-carried" onClick={() => setSaid('carried')}>Someone carried it away</button><button type="button" className="cl-btn cl-btn--line" data-testid="reason-told" onClick={() => setSaid('told')}>Someone told it a wrong place</button></div>
-        : <button type="button" className="cl-btn cl-btn--line" data-testid="mark" aria-disabled={!c ? true : undefined} onClick={() => { if (!c) return; if (solved) choose(ORDER[(ORDER.indexOf(id as typeof ORDER[number]) + 1) % ORDER.length]); else setMarked(c.at[k]); }}>{solved ? 'Next recording' : 'Here it went wrong'}</button>}
+        : <button type="button" className="cl-btn cl-btn--line" data-testid="mark" aria-disabled={!c ? true : undefined} onClick={() => { if (!c) return; if (solved) choose(ORDER[(ORDER.indexOf(id as typeof ORDER[number]) + 1) % ORDER.length]); else setMarked(c.at[k]); }}>{solved ? 'Next recording' : 'It went wrong here'}</button>}
       <Sent puzzle="case-file-detective" />
     </div>
   </div>;
@@ -193,13 +193,13 @@ export default function ReadARecording({ at }: { at?: string | null }) {
       { says: 'At the very end, where the error is', chose: 'You said at the very end.', why: 'By then COCO had been waiting for a long time. The end is when it gave up, not when it got into trouble.' },
       { says: 'Where it stopped getting anywhere, some time before the end', chose: 'You were right.', why: 'The message only comes when COCO has waited long enough. What caused it is earlier.' },
       { says: 'At the very beginning', chose: 'You said at the very beginning.', why: 'At the start everything is still fine. It only shows where COCO set off.' },
-      { says: 'Anywhere, it all looks the same', chose: 'You said that it all looks the same.', why: 'It doesn’t. The speed and the way it has come change exactly where the trouble begins.' },
+      { says: 'Anywhere, it all looks the same', chose: 'You said that it all looks the same.', why: 'It doesn’t. The speed and the distance change exactly where the trouble begins.' },
     ] }}
     rest={<>
       <Watch />
       <Parts>
         <Part id="why">
-          <p>We once let COCO fetch something {RUN15.of} times in Gazebo. <Shown by="run15-original">It worked {RUN15.fetched} times.</Shown> In run 15 it found its rod, picked it up, and then couldn’t find the way home.</p>
+          <p>We once let COCO fetch something {RUN15.of} times in Gazebo. <Shown by="run15-original">It worked {RUN15.fetched} times.</Shown> In run 15 it found its rod, picked it up, and then couldn’t find its way home.</p>
           <Again />
           <p>The log blamed the controller: <code>No valid trajectories out of 819!</code> But the controller was fine. COCO was {RUN15.off} metres away from where it believed it was. It had come through a corridor that we had left out of its map, with nothing to go by but its wheels.</p>
           <p>Nobody had recorded run 15. So we told COCO the same wrong place on purpose and recorded that. <Shown by="reproduction">{RUN15.again} times out of {RUN15.again}</Shown> it gave up at once, whichever of the three controllers it had.</p>
@@ -207,7 +207,7 @@ export default function ReadARecording({ at }: { at?: string | null }) {
         </Part>
         <Part id="cases">
           <p>On a real robot nobody tells you where it truly is. But there is a trick: take what the laser sees, and draw it on the map from the place where the robot believes it is.</p>
-          <p><b>In each of these four recordings COCO loses its place. Find the moment, and what happened.</b></p>
+          <p><b>In each of these four recordings COCO loses its place. Find the moment, and say what happened.</b></p>
           <Detective />
         </Part>
         <Part id="ros2">

@@ -15,18 +15,18 @@ import '../workbench/tools.css';
 const BASE = import.meta.env.BASE_URL;
 /** "3 of 5", counting only what is counted. */
 export function tally(runs: readonly Run[]): string | null {
-  const counted = runs.filter((r) => r.outcome === 'ok' || r.outcome === 'not');
+  const counted = runs.filter((r) => r.outcome === 'ok' || r.outcome === 'not' || r.outcome === 'through');
   return counted.length ? `${counted.filter((r) => r.outcome === 'ok').length} of ${counted.length}` : null;
 }
 /** What these drives answered, although none of them was made for it. */
 const QUESTIONS: readonly { id: string; name: string; says: string }[] = [
-  { id: 'astar-myth', name: 'Does Nav2 find the same way as the textbook?', says: 'Its planner against ours, on one map of costs.' },
-  { id: 'run15', name: 'What happened in run 15?', says: 'COCO had the thing in its hand and could not come home.' },
+  { id: 'astar-myth', name: 'Does Nav2 find the same path as the textbook?', says: 'Its planner and ours, on the same costmap.' },
+  { id: 'run15', name: 'What happened in run 15?', says: 'COCO had picked up the rod and could not get home.' },
 ];
 
 /** What the marks mean, but only those that are there. */
 function Key({ runs }: { runs: readonly Run[] }) {
-  const all = [['ok', 'It did what it was to do'], ['not', 'It did not'], ['void', 'Not counted: the test itself went wrong'], ['plain', 'A drive with no goal of its own']] as const, has = all.filter(([o]) => runs.some((r) => r.outcome === o));
+  const all = [['ok', 'It worked'], ['through', 'It arrived, but a person walked through it'], ['not', 'It failed'], ['void', 'Not counted: the test itself went wrong'], ['plain', 'A drive without a goal']] as const, has = all.filter(([o]) => runs.some((r) => r.outcome === o));
   return has.length > 1 ? <ul className="rc-key">{has.map(([o, says]) => <li key={o}><Sign outcome={o} />{says}</li>)}</ul> : null;
 }
 function Rows({ test, runs }: { test: TestId; runs: readonly Run[] }) {
@@ -40,7 +40,7 @@ function Library({ groups }: { groups: readonly CaseGroup[] }) {
   const runs = runsOf(groups);
   return <>
     <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Recordings</h1>
-      <p>{runs.length} drives of COCO’s ROS&nbsp;2 software in the Gazebo simulator, the good ones and the bad ones. Each mark is one drive. Open it to watch it again.</p>
+      <p>{runs.length} drives of COCO’s ROS&nbsp;2 software in the Gazebo simulator, good and bad. Each mark is one drive. Open one to watch it again.</p>
       <Key runs={runs} />
     </div>
     {TESTS.map((t) => <section key={t.id} className="rs-group rc-test" aria-labelledby={t.id} data-testid={`test-${t.id}`}>

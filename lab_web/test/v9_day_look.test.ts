@@ -150,6 +150,19 @@ group("V9 COCO's path", () => {
     expect(along(r, [3.9, 0.1])).toBeCloseTo(3.9, 9);
     expect(along(r, [4.05, 1])).toBeCloseTo(5, 9);
   });
+  it('leads to the rod before it leads home, although both lie on one line', () => {
+    // "Fetch a coloured rod", yellow: 1.5 m ahead to where COCO can grasp it, and straight back to Dispatch behind it (the model's own points)
+    const r = route(smooth([[23.05, 6.05], [23.05, 7.55], [23.05, 1.35]]));
+    expect(along(r, [23, 6])).toBeLessThan(0.1);   // it stands at the start, 5 cm beside the line
+    for (let y = 6; y <= 7.3; y += 0.02) expect(along(r, [23.02, y])).toBeLessThan(1.35);   // driving there, all of the way home is still to come
+    along(r, [23.05, 7.5]);
+    for (let y = 7.4; y >= 3; y -= 0.02) expect(along(r, [23.02, y])).toBeGreaterThan(1.4 + 7.4 - y - 0.15);   // and driving home it goes on
+    // turned round before the end, because the arm could reach it from there: it is on its way home all the same
+    const early = route(smooth([[23.05, 6.05], [23.05, 7.55], [23.05, 1.35]]));
+    for (let y = 6; y <= 7.2; y += 0.02) along(early, [23.05, y]);
+    for (let y = 7.2; y >= 5; y -= 0.02) along(early, [23.05, y]);
+    expect(along(early, [23.05, 5])).toBeCloseTo(3.95, 1);
+  });
   // a planner's way over a grid of 5 cm squares: along x, slantwise, along y, back slantwise, and a wobble of one square
   const cells: XY[] = [];
   for (let [i, j, k] = [0, 0, 0]; k < 90; k++) { cells.push([i * 0.05, j * 0.05]); if (k < 60) i++; if (k >= 20 && k < 70) j++; if (k >= 70) i--; if (k === 40) j--; }

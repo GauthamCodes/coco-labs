@@ -52,8 +52,11 @@ describe('V9 Home: the comparison with ROS 2 is the committed one', () => {
     expect(rows.map((row) => [row.match(/<i[ />]/g)!.length, row.match(/data-same/g)!.length])).toEqual(agreement.rows.map((r) => [r.of, r.same]));
     expect(rows.map(words).map((row) => row.trim())).toEqual(agreement.rows.map((r) => `${r.name} ${r.same} of ${r.of}`));
     const share = (id: string) => { const r = agreement.rows.find((row) => row.id === id)!; return r.same / r.of; };
-    expect(said).toMatch(/\bNearly always when COCO plans a route, but mostly not when it drives among moving forklifts\b/);
+    const jobs = (id: string) => { const r = agreement.rows.find((row) => row.id === id)!; return `${r.same} of ${r.of}`; };
+    expect(said).toMatch(/\bWhen COCO plans a route, nearly always\. When it drives, often not\b/);
     expect(share('planning')).toBeGreaterThan(0.9);
+    expect(said).toContain(`in narrow corridors in ${jobs('ctrl-corridor-30')} jobs, and among moving forklifts and people in only ${jobs('ctrl-dynamic-30')}.`);
+    expect(share('ctrl-corridor-30')).toBeLessThan(0.6);
     expect(share('ctrl-dynamic-30')).toBeLessThan(0.5);
   });
 });
@@ -71,7 +74,7 @@ describe('V9 Home: what it says about COCO is in COCO’s own files', () => {
 
   it('two searches: it says what they are, asks which finds the better path, and leaves the answer to the lesson', () => {
     const part = home.match(/<section class="home-learn .*?<\/section>/)![0], asks = `${words(part.match(/<div class="home-learn-say">.*?<\/div>/)![0])} ${words(part.match(/<a class="cl-link".*?<\/a>/)![0])}`;
-    expect(asks).toMatch(/\bA\* and Dijkstra are two ways to look for one, both recorded here in the Gazebo simulator\b.*\bWhich one finds the better path\?/);
+    expect(asks).toMatch(/\bA\* and Dijkstra are two methods of finding one, both recorded with its real software in Gazebo\b.*\bWhich one finds the better path\?/);
     expect(asks).not.toMatch(/\b(costs?|cheap\w*|equal\w*|same|both find)\b/i);   // test/v9_lesson.test.ts holds the lesson's answer to the recording
     const { astar, dijkstra } = JSON.parse(read('public/generated/v9/search_race.json'));
     if (JSON.stringify(astar.path) !== JSON.stringify(dijkstra.path)) expect(said).not.toMatch(/\bsame (path|route|way)\b/i);
@@ -82,7 +85,7 @@ describe('V9 Home: what it says about COCO is in COCO’s own files', () => {
 
   it('real ROS 2 runs in the visitor’s own Codespace, and Home says so while no hosted server is configured', () => {
     expect(HOSTED_SESSIONS).toBeNull();   // V7 (2026-12-14): no paid hosting; V6.5's host is parked
-    expect(said).toMatch(/You start it on one of GitHub’s computers, on your account’s free hours, with nothing to install\b/);
+    expect(said).toMatch(/You start it on one of GitHub’s computers, within your account’s free hours, with nothing to install\b/);
   });
 
   it('every picture and recording it shows is in public/', () => {

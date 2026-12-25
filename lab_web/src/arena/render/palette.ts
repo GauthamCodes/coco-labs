@@ -10,7 +10,7 @@ import type { CameraMode } from './scene3d';
 
 export interface Palette {
   background: string; free: string; occupied: string; unknown: string;
-  /** the search: checked next, checked, and the way it found */
+  /** the search: next to check, checked, and the path it found */
   frontier: string; closed: string; closedAlpha: number; path: string;
   lidar: string; lidarAlpha: number;
   /** COCO where it really is, solid; where it believes it is, an outline */
@@ -25,7 +25,7 @@ export interface Palette {
 
 /** From above, on a dark floor. */
 export const PLAN: Palette = {
-  background: '#12171B', free: '#1C2329', occupied: '#C6CFD4', unknown: '#313C45',
+  background: '#12171B', free: '#1C2329', occupied: '#C6CFD4', unknown: '#606F79',
   frontier: '#F2C230', closed: '#3F6FD1', closedAlpha: 0.6, path: '#E6731A', lidar: '#7FA8F5', lidarAlpha: 0.5,
   robot: '#EEF2F4', believed: '#7FA8F5', footprint: '#A9B4BB', goal: '#EEF2F4', pick: '#EEF2F4',
   particles: '#7FA8F5', particlesAlpha: 0.6, estimate: '#7FA8F5', covariance: '#7FA8F5', covarianceAlpha: 0.22, odometry: '#F2C230',

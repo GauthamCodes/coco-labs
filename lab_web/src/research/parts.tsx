@@ -22,9 +22,9 @@ export function useGroups(wanted = true): [CaseGroup[] | null, string | null] {
 }
 export const runHref = (id: string) => `${BASE}?view=research&casefile=${encodeURIComponent(id)}`;
 
-/** A dot: it did what it was to do. A cross: it did not. A ring: not counted. A square: there was nothing to achieve. */
+/** A dot: it worked. Half a dot: it arrived, but through a person. A cross: it failed. A ring: not counted. A square: there was nothing to achieve. */
 export function Sign({ outcome }: { outcome: Outcome }) {
-  return <svg className="rc-sign" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" data-outcome={outcome}>{outcome === 'ok' ? <circle cx="8" cy="8" r="6" /> : outcome === 'not' ? <path d="M3 3l10 10M13 3 3 13" /> : outcome === 'void' ? <circle cx="8" cy="8" r="5.25" /> : <rect x="3" y="3" width="10" height="10" />}</svg>;
+  return <svg className="rc-sign" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" data-outcome={outcome}>{outcome === 'ok' ? <circle cx="8" cy="8" r="6" /> : outcome === 'through' ? <><circle cx="8" cy="8" r="5.25" /><path d="M8 2a6 6 0 0 0 0 12z" /></> : outcome === 'not' ? <path d="M3 3l10 10M13 3 3 13" /> : outcome === 'void' ? <circle cx="8" cy="8" r="5.25" /> : <rect x="3" y="3" width="10" height="10" />}</svg>;
 }
 export const Marks = ({ runs }: { runs: readonly Run[] }) => <ul className="rc-marks">{runs.map((r) => <li key={r.id}><a href={runHref(r.id)} title={`${r.name}. ${r.says}`} data-testid={`casefile-${r.id}`}><Sign outcome={r.outcome} /><span className="cl-sr">{r.name}. {r.says}</span></a></li>)}</ul>;
 

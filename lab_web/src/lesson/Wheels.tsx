@@ -59,7 +59,7 @@ function Watch() {
   const turned = data ? Math.round((data.turn * SECONDS * 180) / Math.PI) : 0;
   return <Band id="watch" lead="COCO drives for six seconds at the speeds you set. You see it from above." foot={<>
     <Told before="Two tracks appear while COCO drives, one for each side.">COCO turns towards its slower side.</Told>
-    <p>The blue outline is where COCO would be if its wheels were right. They are COCO’s only clue so far, and they are never quite right.</p>
+    <p>The blue outline is where COCO thinks it is, going by its wheels. They are its only clue so far, and they are never exactly right.</p>
   </>}>
     <div className="lesson-live" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
       <div ref={play.root}>
@@ -148,7 +148,7 @@ function TurnFigure() {
 export default function Wheels({ at: part }: { at?: string | null }) {
   const more = Math.round(100 * (TURNS.before - 1));
   return <Chapter id="two-wheels" at={part} on="Drive it yourself"
-    picture={{ alt: 'COCO in a bend on a grey floor, seen from behind and above, with the marks of its wheels behind it.', caption: 'The marks of COCO’s wheels in a bend. Those on the outside have gone further than those on the inside.' }}
+    picture={{ alt: 'COCO in a bend on a grey floor, seen from behind and above, with the marks of its wheels behind it.', caption: 'The marks COCO’s wheels leave in a bend.' }}
     ask={{ title: 'The left wheels run faster than the right ones. Which way does COCO go?', answer: 1, options: [
       { says: 'To the left', chose: 'You said to the left.', why: 'The faster side does not pull COCO round to itself. It goes further in the same time, so it swings around the slower side.' },
       { says: 'To the right', chose: 'You were right.', why: 'The left side goes further in the same time, so it swings around the right side, like the outside of a marching column in a bend.' },
@@ -159,25 +159,25 @@ export default function Wheels({ at: part }: { at?: string | null }) {
       <Watch />
       <Parts>
         <Part id="park">
-          <p>Now the other way round. You know where COCO has to be, and you look for the two speeds.</p>
-          <p><b>Your task: park COCO within 10&nbsp;cm of the mark.</b> It drives for six seconds and then stops. How fast both sides run decides how far it gets, and the difference between them decides how much it turns.</p>
+          <p>Now the other way round: you know where COCO should end up, and have to find the two speeds.</p>
+          <p><b>Your task: park COCO within 10&nbsp;cm of the mark.</b> It drives for six seconds and then stops. The speed of both sides decides how far it gets. The difference between them decides how much it turns.</p>
           <Park />
         </Part>
         <Part id="why">
-          <p>COCO’s computer counts how far each side has rolled and adds it up: so much forwards, so much round. Robot people call this odometry. It is smooth and always there, and it is how COCO knows where it is from one moment to the next.</p>
-          <p>But the wheels only know that they turned, not what the floor did. When COCO turns, all four of them are dragged a little sideways. In the Gazebo simulator its wheels counted <Shown file={TURN_FILES[0]}>{more}% more turning</Shown> than there was, over {TURNS.runs} drives. We corrected the setting, and the count of the next {TURNS.runs} was <Shown file={TURN_FILES[1]}>right to a fifth of a percent</Shown>.</p>
+          <p>COCO’s computer counts how far each side has rolled and adds it up: this far forward, this much of a turn. This is called odometry. It never jumps and never pauses, and it tells COCO where it is from one moment to the next.</p>
+          <p>But the wheels only know how far they rolled, not whether they slipped. When COCO turns, all four are dragged a little sideways. In the Gazebo simulator its wheels counted <Shown file={TURN_FILES[0]}>{more}% more turning</Shown> than there was, over {TURNS.runs} drives. We corrected the setting, and the count of the next {TURNS.runs} was <Shown file={TURN_FILES[1]}>right to a fifth of a percent</Shown>.</p>
           <TurnFigure />
-          <p>Even a good count never gets better by itself. Every small error stays in the sum, and a small error in the direction becomes a large one in the place. On one drive of 120 metres the wheels were <Shown file="docs/v2/FIDELITY_v1.md">{TOUR[0]} metres off</Shown> at the end. On the same drive again it was {TOUR[1]}. That was luck.</p>
+          <p>Even a good count only gets worse with time. Every small error stays in the sum, and a small error in direction grows into a large one in position. On one drive of 120 metres the wheels were <Shown file="docs/v2/FIDELITY_v1.md">{TOUR[0]} metres off</Shown> at the end. On the same drive again it was {TOUR[1]}. That was luck.</p>
           <p>So COCO needs something that looks at the world. That is the next chapter.</p>
         </Part>
         <Part id="ros2">
-          <p>In ROS 2 a program called <code>diff_drive_controller</code> does this sum. It is sent two numbers, how fast to drive and how fast to turn, and works out a speed for each side. It also counts the wheels, and many times a second it sends out where they say COCO is.</p>
-          <p>Our browser model is simpler than that. Its wheels don’t slip, and the error in their count is drawn at random. On a straight line that makes it worse than Gazebo, where the count was <Shown file="docs/v2/FIDELITY_v1.md">exact over 6.4 metres</Shown>. In turns it makes it better.</p>
+          <p>In ROS 2 a program called <code>diff_drive_controller</code> does this sum. It is given two numbers, how fast to drive and how fast to turn, and works out a speed for each side. It also counts how far the wheels turn, and reports many times a second where that puts COCO.</p>
+          <p>Our browser model is simpler than that. Its wheels don’t slip, and the error in their count is random. On a straight line that makes it worse than Gazebo, where the count was <Shown file="docs/v2/FIDELITY_v1.md">exact over 6.4 metres</Shown>. In turns it makes it better.</p>
         </Part>
         <End />
       </Parts>
     </>}>
-    <p>COCO has four wheels, and none of them can turn to the side. The two on the left always run at one speed, and the two on the right at another.</p>
+    <p>COCO has four wheels, and none of them can swivel. The two on the left always turn together, and so do the two on the right.</p>
     <p>That is all it has to steer with. Tanks, diggers and most robot vacuum cleaners steer the same way.</p>
   </Chapter>;
 }

@@ -118,6 +118,8 @@
 .dial + .dial { margin-top: 14px; }
 /* a few ways, one of them chosen */
 .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks > span { flex: 1 0 100%; color: var(--quiet); font-size: var(--t14); }
+.cl-live .picks > span { color: var(--live-quiet); }
 .picks button { min-height: 44px; padding: 0 16px; border: 1px solid var(--quiet); border-radius: var(--corner); background: none; color: inherit; font: 500 var(--t16)/1.2 var(--sans); cursor: pointer; }
 .picks button:hover { border-color: currentColor; }
 .picks button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--page); }

@@ -63,7 +63,7 @@ function Drawn({ drive, by, t, name }: { drive: Drive | null | undefined; by: 'w
     s.line(Array.from({ length: last + 1 }, (_, i) => [place[2 * i], place[2 * i + 1]] as const), [[1.5, faint(DARK.ink, 0.55)]]);
     s.robot([place[2 * last], place[2 * last + 1], heading[last]] as Pose, { least: 15 });
   };
-  return <Scene view={VIEW} draw={draw} says={`COCO’s arena from above in grey, and the map that comes out: ${name}.`} />;
+  return <Scene view={VIEW} draw={draw} says={`The Proving Ground from above in grey, and the map that comes out: ${name}.`} />;
 }
 
 const SECONDS = 14;
@@ -72,18 +72,18 @@ function Watch() {
   const [drive, again] = useLoaded(() => file(mappingUrl, (j) => readDrive(j as unknown as Json)), seen);
   const last = drive ? drive.scans - 1 : 0, play = useReplay(last, SECONDS, { onEnd: end }), i = Math.floor(play.t);
   const wrong = (t: Track | undefined) => `${(t ? t.wrong[i] : 0).toFixed(1)} m`;
-  return <Band id="watch" lead="One drive through COCO’s arena. Every blue dot is where a laser beam ended, and the grey shapes are what really stands there." foot={<>
+  return <Band id="watch" lead="One drive on the Proving Ground, COCO’s test floor. Every blue dot is where a laser beam ended, and the grey shapes are what really stands there." foot={<>
     <Told before="Look at the grey shapes: do the dots lie on their edges?">The same scans, in two different places.</Told>
     <div>
-      <p>On the left each scan is drawn where the wheels said COCO was. On the right COCO first turns and slides the new scan until it fits the ones before, and then draws it. The better its place, the better the map, and the other way round.</p>
+      <p>On the left each scan is drawn where the wheels said COCO was. On the right COCO first turns and slides each new scan until it fits the earlier ones, and only then draws it. The better it knows its place, the better the map, and the other way round.</p>
       <p className="lesson-source">We <Shown by="s1-tour">recorded this drive</Shown> in the Gazebo simulator, {DRIVE.metres} metres in {DRIVE.minutes} minutes, and our own program drew both maps from it afterwards.</p>
     </div>
   </>}>
     <div className="race" ref={near} data-model="" data-ready={drive ? '' : undefined}>
       <div ref={play.root}>
         {drive === null ? <Trouble says="The recording did not load." again={again} shape="2.6" /> : <Pair sides={[
-          { name: 'Trusting the wheels', number: wrong(drive?.wheels), unit: 'off, at most', scene: <Drawn drive={drive} by="wheels" t={i} name="most walls are drawn several times, turned and far from where they are" /> },
-          { name: 'Fitting each scan to the last', number: wrong(drive?.matched), unit: 'off, at most', scene: <Drawn drive={drive} by="matched" t={i} name="the walls lie on the real ones, or close to them" /> },
+          { name: 'Trusting the wheels', number: wrong(drive?.wheels), unit: 'off at worst', scene: <Drawn drive={drive} by="wheels" t={i} name="most walls are drawn several times, turned and far from where they are" /> },
+          { name: 'Fitting each scan to the last', number: wrong(drive?.matched), unit: 'off at worst', scene: <Drawn drive={drive} by="matched" t={i} name="the walls lie on the real ones, or close to them" /> },
         ]} />}
         <ReplayBar of={play} name="Time" says={(t) => { const s = Math.round(drive?.time[Math.floor(t)] ?? 0); return `${Math.floor(s / 60)} minutes ${s % 60} seconds`; }} />
       </div>
@@ -180,8 +180,8 @@ function MapIt() {
 export default function Mapping({ at }: { at?: string | null }) {
   return <Chapter id="chicken-and-egg" at={at} on="Watch one drive, drawn twice"
     picture={{ alt: 'COCO on a floor that is half map and half blank: close to it, walls and free floor are drawn in; farther away there is nothing yet.', caption: 'What COCO knows after its first look around. The rest of the building is still a blank sheet.' }}
-    ask={{ title: 'To draw a map, COCO must know where it is. To know where it is, it needs a map. How does it get out of this?', answer: 1, order: [2, 0, 3, 1], options: [
-      { says: 'It can’t. It needs a satellite, like a phone', chose: 'You said that it needs a satellite.', why: 'Satellites don’t reach well into a building, and they are metres off. COCO’s own laser does better.' },
+    ask={{ title: 'To draw a map, COCO must know where it is. To know where it is, it needs a map. How does it solve this?', answer: 1, order: [2, 0, 3, 1], options: [
+      { says: 'It can’t. It needs satellites, like a phone', chose: 'You said that it needs a satellite.', why: 'Satellites don’t reach well into a building, and they are metres off. COCO’s own laser does better.' },
       { says: 'It works out both at the same time', chose: 'You were right: both at the same time.', why: 'Every scan is first fitted to the map so far, which tells COCO where it is. Then it is added to the map.' },
       { says: 'It draws the whole map first, standing still', chose: 'You said that it draws the map first.', why: 'From one place it sees only what is not hidden behind something else, as in the last chapter. It has to move.' },
       { says: 'It guesses the map, and never corrects it', chose: 'You said that it guesses.', why: 'It does start with a rough guess, from its wheels. But then it corrects it with every scan.' },
@@ -191,7 +191,7 @@ export default function Mapping({ at }: { at?: string | null }) {
       <Parts>
         <Part id="why">
           <p>A single beam can be wrong: someone walked by, or it just brushed an edge. So COCO never says “this is a wall”. It keeps a number for every square of the map. If a beam ends in the square, the number goes up by <Shown by="occgrid-params">{SURE.ends}</Shown>. If a beam goes through it, it goes down by {Math.abs(SURE.passes)}. At 0, COCO has no idea.</p>
-          <p>Robot people call this number log-odds. It has one great advantage: to add a beam, you only have to add.</p>
+          <p>This number is called the log-odds. Its great advantage: to take in another beam, COCO only has to add.</p>
           <Square />
           <OneMore ask={{ title: `Why does COCO stop counting at ${SURE.most}?`, answer: 1, counts: true, order: [0, 2, 1, 3], options: [
             { says: 'To save memory', chose: 'That is not the reason.', why: 'A larger number takes no more room in the computer. Think of what happens when the world changes.' },
@@ -201,12 +201,12 @@ export default function Mapping({ at }: { at?: string | null }) {
           ] }} />
         </Part>
         <Part id="explore">
-          <p>On the drive above, someone had chosen the way. If nobody does, COCO has to choose for itself where to look next. The best places are at the edge of what it knows: free floor, with something unseen right beside it.</p>
+          <p>On the drive above, somebody had chosen the route. If nobody does, COCO has to decide for itself where to look next. The best places are at the edge of what it knows: free floor with something unseen right next to it.</p>
           <p><b>Your task: map the whole room with fewer stops than COCO’s own rule.</b> It always drives to the nearest edge, and it needs {RULE.stops} stops.</p>
           <MapIt />
         </Part>
         <Part id="ros2">
-          <p>Doing both at once has a name: SLAM, for simultaneous localisation and mapping. In ROS 2 there are ready programs for it. We gave two of them, <Shown by="slam-toolbox">slam_toolbox</Shown> and Cartographer, the drive that you just saw. slam_toolbox drew a map that scores <Shown by="s1-tour">93 out of 100</Shown>, and ours above scores 66. (100 means that every wall is within 10&nbsp;cm of the real one, and none is made up.)</p>
+          <p>Doing both at once has a name: SLAM, for simultaneous localisation and mapping. ROS 2 has ready-made programs for it. We gave two of them, <Shown by="slam-toolbox">slam_toolbox</Shown> and Cartographer, the drive that you just saw. slam_toolbox drew a map that scores <Shown by="s1-tour">93 out of 100</Shown>, and ours above scores 66. (100 means that every wall is within 10&nbsp;cm of the real one, and none is made up.)</p>
           <p>One result surprised us. When COCO comes back to a place it knows, such a program can notice and bend the whole map straight. That should help. On a second drive it <Shown by="loop-backends">made slam_toolbox’s map much worse</Shown>, 40 instead of 90, three times out of three. We don’t know why.</p>
         </Part>
         <End />

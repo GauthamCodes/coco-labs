@@ -33,7 +33,8 @@ os.environ.setdefault('COCO_WORLDS', str(REPO / 'worlds'))
 from coco_lab import experiments as ex  # noqa: E402
 
 # the colours of every plan on the site, and of the robots of a fleet (src/design/brush.ts: DARK, FLEET)
-FREE, WALL, BEYOND, CHECKED, PATH, LIGHT, HIT = '#1C2329', '#C6CFD4', '#12171B', '#3F6FD1', '#E6731A', '#EEF2F4', '#EC4647'
+# (checked floor: DARK.checked at 0.62 over the floor, as SearchRace and Compare lay it)
+FREE, WALL, BEYOND, CHECKED, PATH, LIGHT, HIT = '#1C2329', '#C6CFD4', '#12171B', '#325291', '#E6731A', '#EEF2F4', '#EC4647'
 BELIEF, TRAFFIC = '#7FA8F5', '#F2C230'
 ROBOTS = ('#7FA8F5', '#F2C230', '#7BD389', '#F29BBF')
 W, H, SS = 936, 624, 3     # twice the size on the page; drawn three times as large, then made smaller

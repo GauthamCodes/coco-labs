@@ -386,7 +386,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "f82174a78b55266d826452fb5bff6dacbf1b1beb8087621ae4fb5842364a4d02"
+   "sha256": "768e8a16e169b9ccda4fbf1c1a22d2ed3101129d02476979cc4c32f75f7ae0ce"
   },
   {
    "path": "lab_web/public/research/depot-search-b.webp",
@@ -399,7 +399,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "be92781fc3e0826a86798ed9f78dc6a0952581bc65e6520adea1a7c5c3ee13b1"
+   "sha256": "6769a56a7e54d7fd046e0a2f6906eb437d30b04730f1df489b110a9ab789580c"
   },
   {
    "path": "lab_web/public/research/narrow-search-a.webp",
@@ -412,7 +412,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "3eb5ce9ac5b48a0298cb3f48e31c5a1cf3fd31a25340ba628f24f32bb364bf5e"
+   "sha256": "c4c3db6bebd2854229836292fe043e77a3b3659889b971557dcefb519d83d31f"
   },
   {
    "path": "lab_web/public/research/narrow-search-b.webp",
@@ -425,7 +425,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "423902a53ca282803da2942bb46d2cc6831dab1c221c8156b40ed5eb25db478a"
+   "sha256": "b894c1bba0d966411fababbcd8ff388693dc114d46a854ddab54e97b80afe8e0"
   },
   {
    "path": "lab_web/public/research/search-cost-a.webp",
@@ -438,7 +438,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "20e3b4db21292afdf698a5c2f94723cd48d47026192a9bba39dc55ef2fac9e23"
+   "sha256": "538230d4d7b6f464942ab4769ab9b5e5323bbb017d3e98f3668bac905492137d"
   },
   {
    "path": "lab_web/public/research/search-cost-b.webp",
@@ -451,7 +451,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "5194061265af74ac5c52fcd7707858e439d35b8ff92a7c5e08822f0ca99cf028"
+   "sha256": "f3c99070ad7c04657a46f5b028fc629570cff47bf1d68fbebfc6444fe4a09e7e"
   },
   {
    "path": "lab_web/public/research/any-angle-a.webp",
@@ -464,7 +464,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "ea290db05feaea1a83aae7df59e51689ea578ab112e2b68446c0d3e1d1f4cdaa"
+   "sha256": "3303026489a2298dc95114869e86c42c70d268f91a973ede40c2bcafd51a2eda"
   },
   {
    "path": "lab_web/public/research/any-angle-b.webp",
@@ -477,7 +477,7 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "90bf3c72e958ebd72cdc7b1c95986d24f76e40e40677370c58d028f2a69fa3f1"
+   "sha256": "5f9ca39c166790203980600fe78d2f888de52a69af36e1a2c68e2f310af46adf"
   },
   {
    "path": "lab_web/public/research/forklift-contacts-a.webp",

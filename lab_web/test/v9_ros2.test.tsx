@@ -39,8 +39,8 @@ describe('V9 Run real ROS 2', () => {
   });
 
   it('a phone gets the warning before the button, not after it', () => {
-    expect(html.indexOf('we have not started it from a phone yet')).toBeGreaterThan(0);
-    expect(html.indexOf('we have not started it from a phone yet')).toBeLessThan(html.indexOf('Start it on GitHub</a>'));
+    expect(html.indexOf('we have not tried it from a phone yet')).toBeGreaterThan(0);
+    expect(html.indexOf('we have not tried it from a phone yet')).toBeLessThan(html.indexOf('Start it on GitHub</a>'));
   });
 
   it('gives the times of our own tests, and where GitHub keeps a ready copy', () => {
@@ -90,7 +90,7 @@ describe('V9 Run real ROS 2', () => {
     expect(shipped).toEqual(['aisle.webp', 'aisle_small.webp', 'create.webp', 'drive.webp', 'terminal.webp']);
     for (const f of shipped) expect(html).toContain(f);
     for (const f of ['1-create.jpg', '2-ready.jpg', '3-live.jpg']) expect(existsSync(join(REPO, 'docs/v7/data/guide', f)), f).toBe(true);   // the originals stay in the records
-    expect(text).toContain('GitHub says there that your account pays. It uses up your free monthly hours first.');
+    expect(text).toContain('GitHub writes there that your account pays. That means your free monthly hours, which are used first. Without a payment method it can’t charge you anything.');
   });
 
   it('the image is as large as measured', () => {

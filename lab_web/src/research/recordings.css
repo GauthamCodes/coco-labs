@@ -1,9 +1,11 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the recorded drives (values: src/design/design.css) */
 @layer pages {
-/* one drive: a dot, a cross, a ring or a square, with room for a thumb round it */
+/* one drive: a dot, half a dot, a cross, a ring or a square, with room for a thumb round it */
 .rc-sign { display: block; fill: none; stroke: none; }
 .rc-sign[data-outcome='ok'], .rc-sign[data-outcome='plain'] { fill: var(--ink); }
 .rc-sign[data-outcome='not'] { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.rc-sign[data-outcome='through'] circle { stroke: var(--ink); stroke-width: 1.5; }
+.rc-sign[data-outcome='through'] path { fill: var(--ink); }
 .rc-sign[data-outcome='void'] { stroke: var(--quiet); stroke-width: 1.5; }
 .rc-marks { display: flex; flex-wrap: wrap; margin: 0 0 0 -10px; padding: 0; list-style: none; }
 .rc-marks a { display: grid; place-content: center; width: 36px; height: 44px; }

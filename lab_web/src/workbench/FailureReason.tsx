@@ -84,7 +84,7 @@ export function FailureReason({ run, diagnose }: { run: RunRecord; diagnose: Dia
     {evidence.tick_limit !== undefined && <p>A run may take {at(evidence.tick_limit)}.</p>}
     {evidence.endpoint_cost?.cell && <p>The {evidence.endpoint_cost.endpoint === 'goal' ? 'goal' : 'start'} is on square {evidence.endpoint_cost.cell.join(', ')}. It costs {evidence.endpoint_cost.combined} in all:
       {' '}{evidence.endpoint_cost.static} for what stands there, {evidence.endpoint_cost.inflation} for the safety margin.</p>}
-    {evidence.path_without_inflation && <p>On the same map there is a way when the safety margin is taken away.</p>}
+    {evidence.path_without_inflation && <p>On the same map there is a path if the safety margin is taken away.</p>}
     {finding.cause === 'oscillation' && <p>Before it gave up, it turned the other way {evidence.steering_reversals} times and got no further than {num(evidence.progress_window_displacement_m!)} m.</p>}
     {finding.cause === 'turning_in_place' && <p>For {evidence.rotation_only_cycles} decisions in a row it found turning on the spot better than every way forward that was free. So COCO never drove ahead.</p>}
     {evidence.initial_pose_error && evidence.final_pose_error && [...evidence.initial_pose_error, ...evidence.final_pose_error].some(Boolean) && <p>

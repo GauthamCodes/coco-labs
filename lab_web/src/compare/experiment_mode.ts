@@ -21,7 +21,7 @@ export type Source = { kind: 'live' } | { kind: 'random'; seed: number } | { kin
 /** `?world=` names Compare accepts, and the World Spec each opens (G1.6 + R1.7: every shipped world). */
 export const WORLD_PARAM: Record<string, SpecFile> = { v1: SPEC_FILES.v1, v2: SPEC_FILES.v2, depot: SPEC_FILES.depot, depot_colours: SPEC_FILES.depot_colours, depot_clutter: SPEC_FILES.depot_clutter };
 export const worldIdOf = (spec: SpecFile | undefined) => (spec ?? SPEC_FILES.v1).replace(/\.json$/, '');
-export const WORLD_NAME: Record<string, string> = { coco_arena_v1: 'COCO arena (Proving Ground)', coco_arena_v2: 'Proving Ground with terrain', coco_depot_v1: 'COCO Depot', coco_depot_colours_v1: 'COCO Depot with colour rods', coco_depot_clutter_v1: 'COCO Depot, cluttered' };
+export const WORLD_NAME: Record<string, string> = { coco_arena_v1: 'the Proving Ground', coco_arena_v2: 'the Proving Ground with its ramps', coco_depot_v1: 'the Depot', coco_depot_colours_v1: 'the Depot with coloured rods', coco_depot_clutter_v1: 'the Depot, cluttered' };
 
 /** The panes' algorithms with the sliders' parameters, as experiment algorithms (ids unique per pane). */
 export function paneAlgorithms(family: CompareFamily, names: string[], p: CompareInflation) {

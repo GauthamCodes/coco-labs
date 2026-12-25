@@ -23,7 +23,7 @@ import './live.css';
 
 const BASE = import.meta.env.BASE_URL;
 const point = ([x, y, yaw]: [number, number, number]) => ({ x, y, yaw });
-const TOPIC: Record<string, string> = { '/scan': 'its laser', '/odom': 'how far its wheels say it went', '/tf': 'where its parts are', '/tf_static': 'the parts that never move', '/map': 'its map', '/plan': 'the way it plans' };
+const TOPIC: Record<string, string> = { '/scan': 'its laser', '/odom': 'how far its wheels say it went', '/tf': 'where its parts are', '/tf_static': 'the parts that never move', '/map': 'its map', '/plan': 'the path it plans' };
 /** external_read.ts's states, for a reader. */
 const ARRIVES: Record<string, string> = { Receiving: 'arrives', 'Topic not advertised': 'your robot does not offer it', 'Message type or encoding differs': 'is of another type', 'Message could not be decoded': 'arrives, but cannot be read', 'Waiting for a message': 'nothing has come yet' };
 const HOLD = [['Forward', 0.15, 0], ['Back', -0.15, 0], ['Left', 0, 0.35], ['Right', 0, -0.35]] as const;
@@ -205,8 +205,8 @@ export function OwnRobot() {
   return <main className="rs lv" data-testid="own-robot" data-connected={connected || undefined}>
     <div className="rs-top">
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
-      <h1>Your own robot</h1>
-      <p>Does your robot, or your simulator, use ROS&nbsp;2? Then see here what it sends: its map, where it is, what its laser sees and the way it plans.</p>
+      <h1>Connect your own robot</h1>
+      <p>Does your robot, or your simulator, use ROS&nbsp;2? Then you can see here what it sends: its map, where it is, what its laser sees and the path it plans.</p>
     </div>
     {!connected && <ol className="lv-steps" data-testid="ext-bridge-steps">
       <li><h2>Start the bridge</h2><div>
@@ -214,7 +214,7 @@ export function OwnRobot() {
         <pre className="tl-code" tabIndex={0}>ros2 run foxglove_bridge foxglove_bridge --ros-args -p address:=127.0.0.1 -p port:=8765</pre>
       </div></li>
       <li><h2>Bring it here</h2><div>
-        <p>Is that another computer? Then run this on yours. It needs SSH, and keeps the bridge off the network. Put your robot’s name for <code>robot-host</code>.</p>
+        <p>Is that another computer? Then run this on yours. It needs SSH, and keeps the bridge off the network. Replace <code>robot-host</code> with your robot’s name.</p>
         <pre className="tl-code" tabIndex={0}>ssh -N -L 8765:127.0.0.1:8765 robot-host</pre>
       </div></li>
       <li><h2>Connect</h2><div>
@@ -229,9 +229,9 @@ export function OwnRobot() {
     {connected && <>
       <section className="tl-band cl-live lv-band" aria-label="What your robot sends">
         <div className="lv-map">
-          <canvas ref={mapCanvas} data-testid="ext-map" data-empty={!grid || undefined} role="img" aria-label="Your robot’s map from above, with the robot, what its laser sees, and the way it plans" />
+          <canvas ref={mapCanvas} data-testid="ext-map" data-empty={!grid || undefined} role="img" aria-label="Your robot’s map from above, with the robot, what its laser sees, and the path it plans" />
           {!grid && <p className="lv-quiet">Your robot has not sent a map yet.</p>}
-          <ul className="race-key lv-key"><li><Swatch shape="square" colour="var(--live-ink)" />Your robot</li><li><Swatch shape="dots" colour="var(--known)" />What its laser sees</li><li><Swatch shape="line" colour="var(--orange)" />The way it plans</li>{comparison?.model && <li><Swatch shape="line" colour="var(--live-ink)" />The browser model’s way</li>}</ul>
+          <ul className="race-key lv-key"><li><Swatch shape="square" colour="var(--live-ink)" />Your robot</li><li><Swatch shape="dots" colour="var(--known)" />What its laser sees</li><li><Swatch shape="line" colour="var(--orange)" />The path it plans</li>{comparison?.model && <li><Swatch shape="line" colour="var(--live-ink)" />The browser model’s way</li>}</ul>
         </div>
         <div className="lv-side">
           <h2>{name}</h2>
@@ -239,7 +239,7 @@ export function OwnRobot() {
           <dl className="lv-facts" data-testid="ext-topics">{topicNames.map(topic => { const s = read.topicStatus(topic); return <div key={topic} data-topic={topic} data-state={s}><dt><code>{topic}</code> <span>{TOPIC[topic]}</span></dt><dd>{ARRIVES[s] ?? s}{s === 'Message type or encoding differs' && <>; it should be <code>{TOPIC_TYPES[topic]}</code></>}</dd></div>; })}</dl>
           {mapFrame && !robot && <p>Where the robot is on the map, it does not say: it takes <code>/odom</code>, and a transform from there to <code>{mapFrame}</code>.</p>}
           {scanFrame && !laser && <p>Nothing says where <code>{scanFrame}</code> is on the map, so its laser cannot be drawn. Publish that frame with TF.</p>}
-          {planFrame && !planInMap && <p>Nothing says where <code>{planFrame}</code> is on the map, so its way cannot be drawn.</p>}
+          {planFrame && !planInMap && <p>Nothing says where <code>{planFrame}</code> is on the map, so its path cannot be drawn.</p>}
           <details className="tl-more"><summary>Its frames</summary><p data-testid="ext-frames"><code>{frames.length ? frames.join(', ') : 'none yet'}</code></p></details>
           <p><button type="button" className="tl-plain" onClick={disconnect}>Disconnect</button></p>
         </div>

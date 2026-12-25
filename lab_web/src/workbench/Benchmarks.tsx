@@ -33,7 +33,7 @@ const IN_ROS2: Record<string, Family[]> = {
 };
 
 export const SET_GROUPS: Choices[] = [
-  { title: 'Finding a way, and driving it', items: ['depot-nav-100', 'depot-long-50', 'depot-narrow-30', 'depot-clutter-50', 'arena-nav-50'] },
+  { title: 'Finding a path, and driving it', items: ['depot-nav-100', 'depot-long-50', 'depot-narrow-30', 'depot-clutter-50', 'arena-nav-50'] },
   { title: 'Driving', items: ['ctrl-corners-30', 'ctrl-corridor-30', 'ctrl-dynamic-30'] },
   { title: 'Knowing where it is', items: ['loc-track-30', 'loc-global-20', 'loc-global-active-20', 'loc-kidnap-20', 'loc-kidnap-active-20'] },
   { title: 'More than one job', items: ['multi-depot-30', 'task-fetch-10'] },

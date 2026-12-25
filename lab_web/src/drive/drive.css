@@ -148,9 +148,10 @@
 .dr-list li { border-bottom: 1px solid var(--rule); }
 .dr-list :is(button:not(.dr-camera button), a) { box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 1px 16px; width: 100%; min-height: 58px; padding: 8px 0; border: 0; background: none; font: 400 var(--t16)/1.3 var(--sans); text-align: left; text-decoration: none; }
 .dr-list b { grid-column: 1; font-size: var(--t18); font-weight: 500; }
+.dr-list :is(button, a) b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }   /* as everything one can press on this site */
 .dr-list span { grid-column: 1; color: var(--quiet); font-size: var(--t14); overflow-wrap: anywhere; }
 .dr-list :is(kbd, small) { grid-column: 2; grid-row: 1 / span 2; color: var(--quiet); font: 400 var(--t14)/1 var(--mono); }
-.dr-list :is(button, a):hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.dr-list :is(button, a):hover b { text-decoration-thickness: 2px; }
 .dr-list [aria-current] b::after { content: ' (doing it now)'; font-weight: 400; }
 .dr-camera { display: flex; align-items: center; gap: 20px; min-height: 58px; }
 .dr-camera b { flex: 1; }
@@ -198,6 +199,8 @@
 .dr-legend { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: calc(176px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; padding: 0; color: var(--live-quiet); font-size: var(--t14); line-height: 1.3; list-style: none; }
 .dr-legend li { display: flex; align-items: center; gap: 9px; }
 .dr-legend i { box-sizing: border-box; flex: none; width: 15px; height: 11px; border: 1.5px solid var(--live-ink); }
+.dr-legend [data-k='aim'] { display: grid; place-content: center; width: 15px; height: 15px; border-radius: 50%; }
+.dr-legend [data-k='aim']::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--live-ink); }
 .dr-legend [data-k='traffic'] { width: 8px; height: 8px; margin: 0 3.5px; border: 0; background: #F2C230; }
 .dr-plan .cl-btn--line, .dr-data-close { color: var(--live-ink); border-color: var(--live-edge); }
 .dr-plan .cl-btn--line:hover { border-color: var(--live-ink); box-shadow: inset 0 0 0 1px var(--live-ink); }

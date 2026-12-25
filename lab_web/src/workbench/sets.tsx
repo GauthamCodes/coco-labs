@@ -13,7 +13,7 @@ const GEN = `${import.meta.env.BASE_URL}generated/`;
 
 export interface SetWords { name: string; says: string }
 export const SETS: Record<string, SetWords> = {
-  'depot-nav-100': { name: 'All over the Depot', says: '100 routes, shared out between the six zones they start in.' },
+  'depot-nav-100': { name: 'All over the Depot', says: '100 routes, spread evenly over the six zones they start in.' },
   'depot-long-50': { name: 'Long routes', says: '50 routes of 35 m or more, through at least three zones.' },
   'depot-narrow-30': { name: 'Tight places', says: '30 routes through the workshop’s maze and between the racks.' },
   'depot-clutter-50': { name: 'A cluttered Depot', says: '50 routes past 24 pallets that somebody left on the floor.' },
@@ -31,7 +31,7 @@ export const SETS: Record<string, SetWords> = {
 };
 export const setName = (id: string) => SETS[id]?.name ?? id;
 /** What a kind of test is called where the sets are listed. */
-export const KIND: Record<Family, string> = { planning: 'Finding a way', control: 'Driving', localisation: 'Knowing where it is', multirobot: 'Several robots', fulltask: 'The whole job' };
+export const KIND: Record<Family, string> = { planning: 'Finding a path', control: 'Driving', localisation: 'Knowing where it is', multirobot: 'Several robots', fulltask: 'The whole job' };
 export const setInfo = (id: string) => META.suitesV1.find((s) => s.id === id);
 
 export interface Choice { id: string; label: string }

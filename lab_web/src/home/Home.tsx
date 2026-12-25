@@ -58,6 +58,9 @@ function Agreement() {
   </table>;
 }
 
+/** "4 of 15": in how many jobs of a kind the model and ROS 2 ended the same way. */
+const same = (id: string) => { const r = agreement.rows.find((row) => row.id === id)!; return `${r.same} of ${r.of}`; };
+
 export function Home() {
   return <main className="home" data-testid="title" data-ready="true">
     <section className="home-top" aria-labelledby="home-title">
@@ -75,13 +78,13 @@ export function Home() {
     <section className="home-drive" aria-labelledby="home-drive-title">
       <h2 id="home-drive-title">Drive a model of COCO, or run its real software</h2>
       <Clip name="depot" width={1280} height={720} title="The model" says="COCO driving between the shelves of the Depot, seen from behind">It runs in this page. It is simpler than the real thing: its wheels never slip, and it can’t tip over.</Clip>
-      <Clip name="gazebo" width={1024} height={800} title="COCO’s real software" says="COCO picking up a red can in the Gazebo simulator">It is built with ROS 2, as many robots are, and drives COCO in Gazebo, a robot simulator. There is no physical COCO. You start it on one of GitHub’s computers, on your account’s free hours, with nothing to install. Shown twice as fast.</Clip>
+      <Clip name="gazebo" width={1024} height={800} title="COCO’s real software" says="COCO picking up a red can in the Gazebo simulator">It is built with ROS 2, the software that many real robots run on, and drives COCO in Gazebo, a robot simulator. There is no physical COCO. You start it on one of GitHub’s computers, within your account’s free hours, with nothing to install. The clip runs at twice the speed.</Clip>
     </section>
 
     <section className="home-learn cl-live" aria-labelledby="home-learn-title">
       <div className="home-learn-say">
-        <h2 id="home-learn-title">Two ways to look for a path</h2>
-        <p>COCO needs a way from start to goal that stays clear of the walls. A* and Dijkstra are two ways to look for one, both recorded here in the Gazebo simulator. Blue is the part of the floor each has checked.</p>
+        <h2 id="home-learn-title">Two methods looking for a path</h2>
+        <p>COCO needs a path from start to goal that stays clear of the walls. A* and Dijkstra are two methods of finding one, both recorded with its real software in Gazebo. Blue is the floor each has checked so far. The less a method checks, the sooner COCO can set off.</p>
       </div>
       <SearchRace />
       <a className="cl-link" href={`${BASE}?view=learn&lesson=astar-vs-dijkstra`} data-testid="home-learn">Which one finds the better path?</a>
@@ -89,8 +92,8 @@ export function Home() {
 
     <section className="home-build" aria-labelledby="home-build-title">
       <div className="home-build-say">
-        <h2 id="home-build-title">COCO is one text file</h2>
-        <p>It lists COCO’s 16 parts, called links, and the 15 joints between them, in a format called URDF. The names in the picture are the names in the file. Change a number and the 3D model changes. You can open your own robot there too.</p>
+        <h2 id="home-build-title">One text file describes COCO</h2>
+        <p>It lists COCO’s 16 parts, called links, and the 15 joints between them, in a format called URDF. The names in the picture are the names in the file. Change a number in it, and the 3D model changes. You can open a robot of your own there, too.</p>
         <a className="cl-link" href={`${BASE}?view=urdf`} data-testid="home-build">Open COCO’s file</a>
       </div>
       <TakeApart />
@@ -98,7 +101,7 @@ export function Home() {
 
     <section className="home-research" aria-labelledby="home-research-title">
       <h2 id="home-research-title">Does the browser model get the same answer as ROS 2?</h2>
-      <p>Nearly always when COCO plans a route, but mostly not when it drives among moving forklifts. That is why every page says which of the two you are looking at.</p>
+      <p>When COCO plans a route, nearly always. When it drives, often not: in narrow corridors in {same('ctrl-corridor-30')} jobs, and among moving forklifts and people in only {same('ctrl-dynamic-30')}. So wherever you see COCO at work, a label at the top says which of the two it is.</p>
       <Agreement />
       <p className="home-research-note">Each square is one job, done once in the model and once by the real software in Gazebo. It is filled when the result was the same: both managed it, or both failed. In the driving rows the model steers with a method called DWA, and the real software with DWB. Both try out many short arcs and pick the best one.</p>
       <a className="cl-link" href={`${BASE}?view=workbench`} data-testid="home-research">See the other questions</a>

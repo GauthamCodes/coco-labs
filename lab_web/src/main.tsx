@@ -76,7 +76,7 @@ async function display(hops = 0) {
     // a page that has an address of its own shows it, whichever way somebody came: that is the one worth copying
     const own = addressFor(params), view = params.get('view'), kind = own ?? (view ? addressFor(new URLSearchParams({ view })) : null), page = kind ? publicPageFor(kind) : undefined;
     if (own && own !== window.location.pathname) window.history.replaceState(window.history.state, '', own + window.location.hash);
-    const name = destination.app === 'learn' ? learnTitle(params) : destination.app === 'live' && params.get('robot') === 'external' ? 'Your own robot' : null;
+    const name = destination.app === 'learn' ? learnTitle(params) : destination.app === 'live' && params.get('robot') === 'external' ? 'Connect your own robot' : null;
     document.title = name ? `${name} · COCO Lab` : page ? titleOf(page) : 'COCO Lab';   // a page about one thing among many says which one itself
     switch (destination.app) {
       case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }

@@ -15,9 +15,9 @@ export const FLEET_LABEL: Record<FleetAlgorithm, string> = {
   independent: 'Each plans alone (A*)', prioritised: 'They plan in turn (prioritised)', cbs: 'They plan together (CBS)',
 };
 export const FLEET_SAYS: Record<FleetAlgorithm, string> = {
-  independent: 'Every COCO takes its own shortest way and does not think of the others.',
+  independent: 'Every COCO takes its own shortest path and ignores the others.',
   prioritised: 'The first one plans, the next one plans around it, and so on.',
-  cbs: 'When two plans clash, it tries both ways round, until it has the best plan for all of them.',
+  cbs: 'When two plans clash, it tries letting each of the two give way, until it has the best plan for all of them.',
 };
 /** One colour per robot, and always its number beside it: no four colours are safe for every kind of colour blindness. */
 export const ROBOT_COLOURS = FLEET;
@@ -62,7 +62,7 @@ export function mapToCanvas(m: FleetMap, w: number, h: number) {
 
 /** A round of the set, as its three kinds are described in coco_lab/fleet.py sample_fleet. */
 export interface Round { id: string; robots: { start: [number, number, number]; goal: [number, number] }[]; features?: { mode?: string } }
-export const ROUND_KINDS: [string, string][] = [['aisle', 'Meeting in one aisle'], ['swap', 'Going to where another one starts'], ['random', 'Each its own way']];
+export const ROUND_KINDS: [string, string][] = [['aisle', 'Meeting in one aisle'], ['swap', 'Going to where another one starts'], ['random', 'Each on a route of its own']];
 
 /** What a run's outcome means, in words (the record's status, never re-judged). */
 export const OUTCOME: Record<string, string> = { succeeded: 'All arrived', deadlock: 'Stuck', stalled: 'Stuck', budget: 'No plan in time', no_solution: 'No plan' };

@@ -20,16 +20,16 @@ import { Lost } from '../design/Lost';
 import './compare.css';
 
 const BASE = import.meta.env.BASE_URL;
-const FAMILY: Record<CompareFamily, string> = { global: 'Finding a way', control: 'Following the way', localise: 'Knowing where it is' };
+const FAMILY: Record<CompareFamily, string> = { global: 'Finding a path', control: 'Following the path', localise: 'Knowing where it is' };
 export const METHOD: Record<string, string> = {
   astar: 'A*', dijkstra: 'Dijkstra', greedy: 'Greedy best-first', weighted_astar: 'Weighted A*', bfs: 'Breadth-first', dstar_lite: 'D* Lite',
-  dwa: 'DWA', rpp: 'Regulated pure pursuit', mppi: 'MPPI', mcl: 'Particle filter', mcl_augmented: 'Particle filter, random guesses', ekf: 'Kalman filter',
+  dwa: 'DWA', rpp: 'Regulated Pure Pursuit', mppi: 'MPPI', mcl: 'Particle filter', mcl_augmented: 'Particle filter, random guesses', ekf: 'Kalman filter',
 };
 const named = (id: string) => METHOD[id] ?? META.labels[id as keyof typeof META.labels] ?? id;
 /** How a search, a drive or a filter ended (coco_lab's own words for it on the left). */
 const ENDED: Record<string, string> = {
-  found: 'It found a way', no_path: 'There is no way', start_blocked: 'COCO stands too close to something', goal_blocked: 'The goal is too close to something', budget_exceeded: 'It gave up: too many squares',
-  succeeded: 'It arrived', invalid_path: 'There was no way to follow', no_valid_control: 'It saw no safe way on', failed_to_make_progress: 'It got stuck', timeout: 'It ran out of time', stopped: 'It was stopped', window_incomplete: 'It was still driving', running: 'It was still driving',
+  found: 'It found a path', no_path: 'There is no path', start_blocked: 'COCO stands too close to something', goal_blocked: 'The goal is too close to something', budget_exceeded: 'It gave up: too many squares',
+  succeeded: 'It arrived', invalid_path: 'There was no path to follow', no_valid_control: 'It saw no safe move', failed_to_make_progress: 'It got stuck', timeout: 'It ran out of time', stopped: 'It was stopped', window_incomplete: 'It was still driving', running: 'It was still driving',
   localized: 'Right to half a metre', localised: 'Right to half a metre', not_localized: 'Wrong about where it is', not_localised: 'Wrong about where it is',
 };
 export const ended = (status: string) => ENDED[status] ?? status.replace(/_/g, ' ');
@@ -42,7 +42,7 @@ const metres = (s: CompareSide) => (s.summary.path_length_m != null ? Number(s.s
 /** What each plan's marks mean. */
 function Key({ family, alone, costs }: { family: CompareFamily; alone: boolean; costs: boolean }) {
   const floor: [Shape, string, string][] = [...(costs ? [['square', 'var(--near)', 'Costs more, near a wall'], ['square', 'var(--taken)', 'Too close to a wall']] as [Shape, string, string][] : []), ['square', 'var(--wall)', 'Wall']];
-  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', 'var(--checked)', 'Checked'], ['square', 'var(--now)', 'Next in line']] as [Shape, string, string][]), ['line', 'var(--orange)', 'Its way'], ...floor]
+  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', 'var(--checked)', 'Checked'], ['square', 'var(--now)', 'Next to check']] as [Shape, string, string][]), ['line', 'var(--orange)', 'Its path'], ...floor]
     : family === 'control' ? [['line', 'var(--orange)', 'Where it drove'], ['line', 'var(--live-ink)', 'The move it chose'], ...floor]
       : [['square', 'var(--live-ink)', 'Where COCO is'], ['outline', 'var(--known)', 'Where it believes it is'], ['dots', 'var(--known)', 'Its guesses'], ['line', 'var(--live-quiet)', 'Where it really drove']];
   return <ul className="race-key cmp-key">{marks.map(([shape, colour, says]) => <li key={says}><Swatch shape={shape} colour={colour} />{says}</li>)}</ul>;
@@ -88,8 +88,8 @@ function Numbers({ m }: { m: CompareModel }) {
   const side = (k: number) => m.result?.[KEYS[k]], rows: [id: string, name: string, of: (s: CompareSide) => string][] = [
     ...(m.family === 'global' ? [['expansions', 'Squares checked', (s: CompareSide) => (s.summary.expansions == null ? '–' : N(Number(s.summary.expansions)))]] as [string, string, (s: CompareSide) => string][] : []),
     ...(m.family === 'localise' ? [['wrong', 'Wrong at the end', (s: CompareSide) => num(s.summary.pose_error_m, 2, ' m')]] as [string, string, (s: CompareSide) => string][] : []),
-    ['length', m.family === 'global' ? 'Length of its way' : 'Driven', (s) => num(metres(s), 2, ' m')],
-    ...(m.family === 'global' ? [['cost', 'Cost of its way', (s: CompareSide) => (s.summary.path_cost == null ? '–' : num(Number(s.summary.path_cost), 2))]] as [string, string, (s: CompareSide) => string][] : []),
+    ['length', m.family === 'global' ? 'Length of its path' : 'Driven', (s) => num(metres(s), 2, ' m')],
+    ...(m.family === 'global' ? [['cost', 'Cost of its path', (s: CompareSide) => (s.summary.path_cost == null ? '–' : num(Number(s.summary.path_cost), 2))]] as [string, string, (s: CompareSide) => string][] : []),
     ['clearance', 'Nearest to a wall', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
     ['ms', 'Time on this device', (s) => num(s.summary.compute_ms, 1, ' ms')],
     ['status', 'How it ended', (s) => ended(s.status)],
@@ -135,15 +135,15 @@ function Change({ m, layer, setLayer, alone, setAlone }: { m: CompareModel; laye
     </div>
     {m.route && <p data-testid="compare-scenario-note" className="in-hint">{m.route.id}: from x {m.route.start[0].toFixed(2)}, y {m.route.start[1].toFixed(2)} to x {m.route.goal[0].toFixed(2)}, y {m.route.goal[1].toFixed(2)}.</p>}</fieldset>
     {family !== 'localise' && <fieldset disabled={m.locked}><legend>What driving near a wall costs</legend><div className="tl-fields">
-      <Slide says={(v) => `It costs more up to ${v.toFixed(2)} m from a wall`} value={p.inflation_radius} min={p.robot_radius} max={1.5} step={.05} take={(v) => m.chooseParam('inflation_radius', v)} />
-      <Slide says={(v) => `How quickly it gets cheaper: ${v}`} value={p.cost_scaling_factor} min={0} max={65} step={1} take={(v) => m.chooseParam('cost_scaling_factor', v)} />
-      <Slide says={(v) => `COCO is ${(2 * v).toFixed(2)} m wide`} value={p.robot_radius} min={.1} max={.5} step={.01} take={(v) => m.chooseParam('robot_radius', v)} />
+      <Slide says={(v) => `Costs extra up to ${v.toFixed(2)} m from a wall (inflation radius)`} value={p.inflation_radius} min={p.robot_radius} max={1.5} step={.05} take={(v) => m.chooseParam('inflation_radius', v)} />
+      <Slide says={(v) => `How fast that falls off: ${v} (cost scaling factor)`} value={p.cost_scaling_factor} min={0} max={65} step={1} take={(v) => m.chooseParam('cost_scaling_factor', v)} />
+      <Slide says={(v) => `COCO counts as a circle ${(2 * v).toFixed(2)} m across (robot radius)`} value={p.robot_radius} min={.1} max={.5} step={.01} take={(v) => m.chooseParam('robot_radius', v)} />
       {m.data?.costs && <label className="cl-field">Costs shown on the floor<select value={layer} data-testid="compare-layer" onChange={(e) => setLayer(e.target.value as CostLayer)}>{LAYERS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>}
     </div></fieldset>}
-    {family === 'global' && m.names.length > 1 && <label className="tl-check"><input type="checkbox" checked={alone} data-testid="compare-alone" onChange={(e) => setAlone(e.target.checked)} />Light up what only one of them checked</label>}
+    {family === 'global' && m.names.length > 1 && <label className="tl-check"><input type="checkbox" checked={alone} data-testid="compare-alone" onChange={(e) => setAlone(e.target.checked)} />Highlight what only one of them checked</label>}
     {m.source.kind === 'live' && <details className="tl-more"><summary>{family === 'localise' ? 'Type in where it is put down' : 'Type in a goal'}</summary><form className="tl-fields" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget); m.chooseGoal([Number(d.get('x')), Number(d.get('y'))]); }}>
       {(['x', 'y'] as const).map((a, i) => <label key={`${a}${m.goal[i]}`} className="cl-field">{a}, in metres<input required name={a} type="number" step="any" defaultValue={m.goal[i]} /></label>)}
-      <p className="rs-buttons"><button type="submit" className="cl-btn cl-btn--line" disabled={m.locked}>Take it</button></p></form></details>}
+      <p className="rs-buttons"><button type="submit" className="cl-btn cl-btn--line" disabled={m.locked}>Use this goal</button></p></form></details>}
   </div></section>;
 }
 
@@ -151,9 +151,9 @@ function Change({ m, layer, setLayer, alone, setAlone }: { m: CompareModel; laye
 function Same({ m }: { m: CompareModel }) {
   const { family } = m;
   return <details className="rs-fold cmp-same"><summary>What is the same for all of them</summary><div>
-    <p>The floor ({WORLD_NAME[m.worldId] ?? m.worldId}), the start, the goal and every chance (seed 1). What the squares cost is worked out once, from the map and what COCO’s laser sees at the start.</p>
+    <p>The floor ({WORLD_NAME[m.worldId] ?? m.worldId}), the start, the goal and the random numbers (seed 1). What the squares cost is worked out once, from the map and what COCO’s laser sees at the start.</p>
     {m.source.kind !== 'live' && <p>These are runs of an experiment, so the numbers are the ones in its table.</p>}
-    {family === 'control' && <p>All of them follow one way, which A* found, and each has its own laser. {m.source.kind === 'live' && `The drive ends when everybody has arrived, or after ${m.steps / 10} seconds.`}</p>}
+    {family === 'control' && <p>All of them follow the same path, which A* found, and each has its own laser. {m.source.kind === 'live' && `The drive ends when everybody has arrived, or after ${m.steps / 10} seconds.`}</p>}
     {family === 'localise' && <p>All of them drive with the same commands. {m.source.kind === 'live' && `After ${(Math.min(50, Math.max(1, Math.floor(m.steps / 3))) / 10).toFixed(1)} seconds COCO is put down at the ring, and nobody tells it. `}Each reads 12 beams of the laser, and the particle filters have 60 guesses.</p>}
     {family === 'global' && m.names.includes('dstar_lite') && <p>D* Lite searches from the goal back to COCO. This is its first plan. What it is made for is <a href={`${BASE}?view=learn&lesson=replan-or-repair`}>repairing a plan when something is in the way</a>.</p>}
   </div></details>;
@@ -167,7 +167,7 @@ export function CompareWorkspace() {
   const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
   const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
   return <main className="rs cmp" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
-    <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>The same floor, start and goal for each of them. Watch where they differ.</p></div>
+    <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>Same floor, same start, same goal. Watch where they differ.</p></div>
     {fidelity && <p className="tl-note" data-testid="compare-fidelity" role="note">In these runs the robot was made less perfect: {fidelityText(fidelity)}. Here it is as well.</p>}
     <div className="tl-tabs" role="tablist" aria-label="What to compare" onKeyDown={alongTabs}>{(Object.keys(FAMILY) as CompareFamily[]).map((f) => <button key={f} type="button" {...tab(f === family)} disabled={locked && f !== family} data-testid={`compare-family-${f}`} onClick={() => { if (f !== family) m.chooseFamily(f); }}>{FAMILY[f]}</button>)}</div>
     <section className="tl-band cl-live" aria-label="Side by side">
@@ -177,11 +177,11 @@ export function CompareWorkspace() {
         <input aria-label="Time" type="range" min={0} max={end || 1} value={cursor} disabled={locked} style={{ '--done': `${end ? (100 * cursor) / end : 0}%` } as CSSProperties} data-testid="compare-time" onChange={(e) => m.seek(+e.target.value)} />
         <output>{locked ? 'Working …' : busy ? `${(cursor / 10).toFixed(1)} s, driving …` : time}</output></div>
       <Key family={family} alone={alone && family === 'global'} costs={!!data?.costs} />
-      <p className="cmp-now" data-testid="compare-under">{cell !== null && data?.costs && family !== 'localise' ? `This square costs ${data.costs[layer][cell]}. 254 is a wall.` : m.source.kind !== 'live' ? '' : family === 'localise' ? 'Choose a place on a floor, and COCO is put down there. It hardly ever finds back in this hall: the four bays look alike.' : 'Choose a place on a floor: it becomes the goal for all of them.'}{drives && <> <button type="button" className="tl-plain" data-testid="compare-whole" onClick={() => setWhole(!whole)}>{whole ? 'Show it from closer' : 'Show the whole floor'}</button></>}</p>
+      <p className="cmp-now" data-testid="compare-under">{cell !== null && data?.costs && family !== 'localise' ? `This square costs ${data.costs[layer][cell]}. 254 is a wall.` : m.source.kind !== 'live' ? '' : family === 'localise' ? 'Choose a place on a floor, and COCO is put down there. It hardly ever finds out where it is in this hall: the four bays look alike.' : 'Choose a place on a floor: it becomes the goal for all of them.'}{drives && <> <button type="button" className="tl-plain" data-testid="compare-whole" onClick={() => setWhole(!whole)}>{whole ? 'Show it from closer' : 'Show the whole floor'}</button></>}</p>
     </section>
     <Change m={m} layer={layer} setLayer={setLayer} alone={alone} setAlone={setAlone} />
     <Numbers m={m} />
-    <section className="rs-group" aria-labelledby="cmp-more"><h2 id="cmp-more">Now on many routes</h2><div><p className="tl-says">One route says little. An experiment takes the same methods over {m.source.kind === 'suite' ? 'the whole set' : m.source.kind === 'hand' ? 'this route' : '20 routes'} and says who did better.</p>
+    <section className="rs-group" aria-labelledby="cmp-more"><h2 id="cmp-more">Now on many routes</h2><div><p className="tl-says">One route says little. An experiment runs the same methods on {m.source.kind === 'suite' ? 'the whole set' : m.source.kind === 'hand' ? 'this route' : '20 routes'} and tells you which did better.</p>
       <p className="rs-buttons cmp-go"><button type="button" className="cl-btn" onClick={toExperiment} data-testid="compare-to-experiment">Make it an experiment</button></p></div></section>
     <Same m={m} />
   </main>;

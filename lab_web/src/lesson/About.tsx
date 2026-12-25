@@ -41,7 +41,7 @@ export const chapterOfModule = (n: number): string | undefined => ['', 'astar-vs
 export function Glossary() {
   const [terms, again] = useLoaded(() => file(`${BASE}generated/glossary.json`, (j: GlossaryTerm[]) => j)), [find, setFind] = useState(() => new URLSearchParams(window.location.search).get('term') ?? '');
   const want = find.trim().toLowerCase(), shown = terms?.filter((t) => !want || t.term.toLowerCase().includes(want) || t.text.toLowerCase().includes(want));
-  return <Frame id="glossary" title="What the words mean" says="Robot people have a word for everything. These are the ones you meet on this site.">
+  return <Frame id="glossary" title="What the words mean" says="The robotics words on this site, each in a sentence or two.">
     <label className="cl-field learn-find">Find a word<input type="search" value={find} onChange={(e) => setFind(e.target.value)} /></label>
     {terms === null && <Trouble says="The words did not load." again={again} shape="4" />}
     {shown?.length === 0 && <p role="status">No word like that here. Try a shorter one.</p>}
@@ -170,14 +170,14 @@ export function Teacher() {
   const pick = (id: string, on: boolean) => { setLink(''); setChosen((c) => TESTED.filter((x) => (x === id ? on : c.includes(x)))); };
   const box = (id: string) => <label key={id} className="learn-pick"><input type="checkbox" data-testid={`pick-${id}`} checked={chosen.includes(id)} onChange={(e) => pick(id, e.target.checked)} /><span>{titleOf(id)}</span></label>;
   const make = async () => setLink(`${here()}?view=learn&page=assignment#${await assignmentFragment({ title: title.trim() || 'Robots', lessons: chosen, deadline: until.trim() || undefined, askName })}`);
-  return <Frame id="teacher" title="For teachers" says="You can set chapters and exercises with a link, and test your students’ answers. Nobody needs an account, and nothing is sent to us.">
-    <section className="learn-step" aria-labelledby="set"><h2 id="set">Set something</h2><div>
-      <label className="cl-field">What to call it<input value={title} maxLength={120} placeholder="Robots" onChange={(e) => { setTitle(e.target.value); setLink(''); }} /></label>
-      <label className="cl-field">Until when, if you like. We only show it.<input value={until} maxLength={60} onChange={(e) => { setUntil(e.target.value); setLink(''); }} /></label>
+  return <Frame id="teacher" title="For teachers" says="Set chapters and exercises with a link, and test your students’ answers. Nobody needs an account, and nothing is sent to us.">
+    <section className="learn-step" aria-labelledby="set"><h2 id="set">Set an assignment</h2><div>
+      <label className="cl-field">Name<input value={title} maxLength={120} placeholder="Robots" onChange={(e) => { setTitle(e.target.value); setLink(''); }} /></label>
+      <label className="cl-field">Due date (optional). It is only shown, nothing closes.<input value={until} maxLength={60} onChange={(e) => { setUntil(e.target.value); setLink(''); }} /></label>
       <fieldset><legend>Chapters, each with one task to solve</legend>{TESTED.filter((id) => chapterOf(id)).map(box)}</fieldset>
       <fieldset><legend>Code to write in Python</legend>{TESTED.filter((id) => WRITE[id]).map(box)}</fieldset>
       <label className="learn-pick"><input type="checkbox" checked={askName} onChange={(e) => { setAskName(e.target.checked); setLink(''); }} /><span>Ask for a name. It stays in the student’s own link.</span></label>
-      <button type="button" className="cl-btn" data-testid="make-assignment" aria-disabled={!chosen.length || undefined} onClick={() => { if (chosen.length) void make(); }}>{chosen.length ? 'Make the link' : 'Choose something first'}</button>
+      <button type="button" className="cl-btn" data-testid="make-assignment" aria-disabled={!chosen.length || undefined} onClick={() => { if (chosen.length) void make(); }}>{chosen.length ? 'Make the link' : 'Choose a chapter or an exercise first'}</button>
       {link && <Copy link={link} name="The link for your students" testid="assignment-link" />}
     </div></section>
     <section className="learn-step" aria-labelledby="class"><h2 id="class">Test their answers</h2><div><WithCourse>{(c) => <Class course={c} />}</WithCourse></div></section>

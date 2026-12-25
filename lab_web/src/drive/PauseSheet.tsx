@@ -43,7 +43,7 @@ export function PauseSheet(p: PauseProps) {
     {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
     <div className="dr-menu"><ul className="dr-list">
       <Row name="Challenges" says="Park, race, find things, fetch and carry" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
-      <Row name={p.auto ? 'Drive it myself again' : p.hasGoal && !p.round ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.round ? 'To the next thing it has to do' : p.hasGoal ? 'It plans the way there' : 'You choose a place, it finds the way'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
+      <Row name={p.auto ? 'Drive it myself again' : p.hasGoal && !p.round ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.round ? 'To the next thing it has to do' : p.hasGoal ? 'It plans a path and drives there' : 'You choose a place, it plans the path'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
       {!p.live && <Row name="Start again" says={p.round ? 'This round, from its beginning' : 'Back to where COCO started'} k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
       {p.round && <Row name="End the round" says="And go on driving in the Depot" data-testid="dr-leave-round" onClick={p.onLeave} />}
       <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}</div></li>
@@ -70,9 +70,9 @@ function Check({ name, pref, on, onChange }: { name: string; pref: Parameters<ty
 
 export function SettingsSheet({ tier, onTier, planner, onPlanner, onSound, onBack, onClose }: { tier: Tier; onTier(t: Tier): void; /** how COCO looks for its way; null in a race, whose recording used A* */ planner: PlayPlanner | null; onPlanner(p: PlayPlanner): void; onSound(on: boolean): void; onBack(): void; onClose(): void }) {
   const phone = isPhone();
-  return <Sheet title="Settings" testId="g1-settings" onBack={onBack} onClose={onClose}>
+  return <Sheet title="Settings" main testId="g1-settings" onBack={onBack} onClose={onClose}>
     <label className="cl-field">Picture quality<select value={tier} data-testid="dr-quality" onChange={(e) => onTier(e.target.value as Tier)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
-    {planner && <><label className="cl-field">How COCO looks for its way<select value={planner} data-testid="dr-planner" onChange={(e) => onPlanner(e.target.value as PlayPlanner)}>{PLAY_PLANNERS.map((id) => <option key={id} value={id}>{PLANNER_LABEL[id]}</option>)}</select></label>
+    {planner && <><label className="cl-field">How COCO looks for a path<select value={planner} data-testid="dr-planner" onChange={(e) => onPlanner(e.target.value as PlayPlanner)}>{PLAY_PLANNERS.map((id) => <option key={id} value={id}>{PLANNER_LABEL[id]}</option>)}</select></label>
       <p>{PLANNER_WHAT[planner]}</p></>}
     <p>Changing one of these starts the drive again.</p>
     <Check name="Sound" pref="sound" on={false} onChange={onSound} />
@@ -83,12 +83,12 @@ export function SettingsSheet({ tier, onTier, planner, onPlanner, onSound, onBac
 }
 
 export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): void; onClose(): void }) {
-  const line = 'The way COCO has found. It looks for it square by square, so the line has corners even where the floor is empty.';
+  const line = 'The path COCO has found. It plans on a grid of squares, so the line has corners even where the floor is empty.';
   const senses = 'Dots are what COCO’s laser hits, the outlines on the floor are its map. A forklift has dots but no outline: it is not on the map.';
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
     ['Stop', 'Space. Press R, or hold the red button, to drive again.'],
-    ['Go somewhere', 'Click the floor, or press M for the map. Then press G and COCO finds the way.'],
+    ['Go somewhere', 'Click the floor, or press M for the map. Then press G, and COCO plans a path and drives there.'],
     ['The orange line', line],
     ['Sensors', `${senses} V turns it on and off.`],
     ['Pick something up', 'Drive up to a can. When COCO can reach it, G grabs it.'],
@@ -96,13 +96,13 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
   ] : [
     ['Drive', 'Put your left thumb down anywhere on the left half and drag.'],
     ['Stop', 'Press STOP. Hold it for a moment to drive again.'],
-    ['Go somewhere', 'Press Set goal, tap a place on the map, then press Go. COCO finds the way.'],
+    ['Go somewhere', 'Press Set goal, tap a place on the map, then press Go. COCO plans a path and drives there.'],
     ['The orange line', line],
     ['Sensors', senses],
     ['Pick something up', 'Drive up to a can. When COCO can reach it, the button says Grab.'],
     ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer.'],
   ];
-  return <Sheet title="How to drive" testId="dr-help-sheet" onBack={onBack} onClose={onClose}>
+  return <Sheet title="How to drive" main testId="dr-help-sheet" onBack={onBack} onClose={onClose}>
     <dl className="dr-help">{rows.map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
     <p><a href={`${BASE}?view=help`}>Every word we use, explained</a></p>
   </Sheet>;

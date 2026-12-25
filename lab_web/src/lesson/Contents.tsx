@@ -37,7 +37,7 @@ export default function Contents() {
     <header className="contents-top">
       <div>
         <h1>How a robot finds its way</h1>
-        <p>A small book in fourteen chapters. Each one begins with a question, shows you what really happens, and then lets you try it yourself. The robot in all of them is COCO.</p>
+        <p>A short book in fourteen chapters. Each one starts with a question, shows you what really happens, and lets you try it yourself. The robot is always COCO.</p>
       </div>
       <div className="contents-go">
         {next ? <a className="cl-btn" data-testid="carry-on" href={lessonHref(next.id)}>{fresh ? 'Start with chapter 1' : `Carry on with chapter ${at + 1}`}</a> : <a className="cl-btn" data-testid="carry-on" href={`${BASE}?view=workbench`}>Test your own ideas</a>}
@@ -56,7 +56,7 @@ export default function Contents() {
       </li>; })}</ol>
     </section>)}
     <section className="contents-group" aria-labelledby="g-write">
-      <div><h2 id="g-write">Write it yourself</h2><p>Ten pieces of a robot, in Python, right in your browser. COCO runs your code, and tests tell you whether it holds.</p></div>
+      <div><h2 id="g-write">Write it yourself</h2><p>Ten pieces of a robot, written in Python in your browser. COCO runs your code, and tests tell you whether it works.</p></div>
       <ul className="contents-write">{Object.entries(WRITE).map(([id, w]) => { const c = chapterWriting(id)!; return <li key={id}>
         <h3><a href={lessonHref(id)} data-testid={`lesson-${id}`}>{w.title}</a>{markOf(id) === 'done' && <small data-mark="done">done</small>}</h3>
         <p>{w.line} <span>Chapter {numberOf(c.id)}</span></p>

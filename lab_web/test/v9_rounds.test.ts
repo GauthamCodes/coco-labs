@@ -135,11 +135,11 @@ describe('V9 the rounds', () => {
   it('how it went: every number is the card’s, and the planner is not credited with more than it planned', () => {
     const end: RoundEnd = { stars: 3, card: { deliveries: 2, contacts: 0, time_used: 180.4, orders: [['a', 'b'], ['c', 'd']] }, reference: { deliveries: 2 }, driven_m: 41.6, route_m: 40.2, reference_s: 220, stack: null, best: false };
     expect(roundWords('fetch_rush', end)).toEqual({ first: 'All two delivered in 180 seconds.', rest: ['Nothing was touched.', 'On its own COCO needs 220.'] });
-    expect(roundWords('fetch_rush', { ...end, driven_m: 61 }).rest[1]).toBe('COCO drove 61 metres, and its planner’s way is 40.');
+    expect(roundWords('fetch_rush', { ...end, driven_m: 61 }).rest[1]).toBe('COCO drove 61 metres. Its planner’s route is 40.');
     expect(roundWords('fetch_rush', { ...end, card: { deliveries: 1, contacts: 2, time_used: 330 } }).first).toBe('The time is up. One of two delivered.');
     expect(roundWords('fetch_colour', { ...end, card: { deliveries: 0, contacts: 1 }, reference: { deliveries: 1 } })).toMatchObject({ first: 'The time is up. Nothing was delivered.', rest: ['COCO touched something once.', 'On its own COCO needs 220 seconds.'] });
     expect(roundWords('rush_hour', { ...end, card: { delivered: true, contacts: 0, time: 61.2 }, reference: { time: 55 } })).toEqual({ first: 'Delivered in 61 seconds.', rest: ['Nothing was touched.', 'On its own COCO needs 55.'] });
-    expect(roundWords('fetch_rush', { ...end, stack: { driving_s: 71.3, driven_m: 40 } }).rest.at(-1)).toBe('The recording from Gazebo drove the same way in 71 seconds. It picked nothing up.');
+    expect(roundWords('fetch_rush', { ...end, stack: { driving_s: 71.3, driven_m: 40 } }).rest.at(-1)).toBe('The recording from Gazebo drove the same route in 71 seconds. It picked nothing up.');
   });
   it('bests stay under their old keys, and only a better round replaces one', () => {
     const store = new Map<string, string>();

@@ -26,7 +26,7 @@ export interface Floor { size: [number, number]; origin: [number, number]; boxes
 
 const hex = (c: RGB) => `#${c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`, between = (a: RGB, b: RGB, k: number) => a.map((n, i) => n * k + b[i] * (1 - k)) as unknown as RGB;
 /** The site's own: orange is where COCO goes, blue what it knows and may do (src/design/brush.ts). */
-const LAB = { free: hex(DARK.free), wall: hex(DARK.wall), unknown: LIVE, checked: hex(DARK.checked), listed: hex(between(DARK.checked, DARK.free, .45)), path: DARK.path as string, trail: DARK.ink as string, robot: DARK.ink as string, ink: LIVE as string,
+const LAB = { free: hex(DARK.free), wall: hex(DARK.wall), unknown: hex(DARK.blocked), checked: hex(between(DARK.checked, DARK.free, .62)), listed: hex(between(DARK.checked, DARK.free, .25)), path: DARK.path as string, trail: DARK.ink as string, robot: DARK.ink as string, ink: LIVE as string,
   belief: DARK.known as string, aim: css(DARK.now), cand: faint(DARK.known, .5), bad: faint(DARK.quiet, .3), part: faint(DARK.known, .55), scan: DARK.known as string, ends: DARK.ink as string };
 /** RViz's own colours, as its default display config has them. */
 const RVIZ: typeof LAB = { free: '#CDCDCD', wall: '#000000', unknown: '#707F84', checked: '#4F8FE0', listed: '#A9C4E6', path: '#19FF00', trail: '#FF00FF', robot: '#19FF00', ink: '#303030',

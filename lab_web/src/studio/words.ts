@@ -28,7 +28,7 @@ export const FIRST: Record<StudioFamily, [string, string][]> = {
 };
 
 export const ASKED: Record<Kind, [string, string]> = {
-  planner: ['plan()', 'finds a way. It gets a map of what each square costs, the start and the goal, and gives back a path.'],
+  planner: ['plan()', 'finds a path. It gets a map of what each square costs, the start and the goal, and returns a path.'],
   controller: ['control()', 'steers. Ten times a second it gets where COCO is, what the laser sees and the path, and gives back a speed and a turn.'],
   localiser: ['localise()', 'works out where COCO is. Ten times a second it gets how far the wheels say COCO has moved, what the laser sees and the map, and gives back a position.'],
 };

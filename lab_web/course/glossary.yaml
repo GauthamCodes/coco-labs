@@ -4,60 +4,60 @@
 # lab_web/tools/course.py refuses a term listed twice.
 schema: coco.lesson.v1
 terms:
-  - {term: "A*", module: 1, text: "A search for a path. It looks next at the square that seems cheapest altogether: what it cost to get there, plus a guess at what is still to come."}
-  - {term: "AMCL", module: 5, text: "Nav2’s program for “where am I?”. It keeps many guesses of where the robot is, and lets the laser decide between them. The letters stand for adaptive Monte Carlo localisation."}
+  - {term: "A*", module: 1, text: "A search for a path. It checks next the square that seems cheapest overall: what it cost to get there, plus a guess at the rest."}
+  - {term: "AMCL", module: 5, text: "Nav2’s program for “where am I?”. It keeps many guesses about where the robot is, and the laser decides between them. The letters stand for adaptive Monte Carlo localisation."}
   - {term: "Arbiter", module: 7, text: "COCO’s switch: the one program that may turn the wheels. STOP comes first, then your hand on the stick, then COCO’s own plans."}
   - {term: "Bag", module: 10, text: "A recording of everything that a robot’s programs said to each other. ROS 2 can play it back later."}
   - {term: "base_link", module: 10, text: "The robot itself, as a place to measure from. One metre ahead of COCO is always 1, 0 in it."}
   - {term: "Benchmark", module: 1, text: "The same jobs for everyone, so that methods can be compared fairly."}
   - {term: "Breadth-first search", module: 1, text: "A search that checks squares in the order in which it found them. It finds the path with the fewest steps."}
-  - {term: "CBS", module: 1, chapter: fleet, text: "Conflict-based search. It plans for several robots at once: each alone at first, and then it settles the places where two would clash."}
+  - {term: "CBS", module: 1, chapter: fleet, text: "Conflict-based search. It plans for several robots at once: each alone at first, and then it resolves the places where two would collide."}
   - {term: "Clearance", module: 2, text: "How much room there is between COCO’s body and the nearest thing."}
   - {term: "cmd_vel", module: 7, text: "The topic on which ROS 2 sends commands for the wheels: how fast ahead, and how fast to turn."}
   - {term: "Collision monitor", module: 7, text: "A small program between the plan and the wheels. If the laser sees something too close to COCO, it stops it, whatever the plan says."}
   - {term: "Controller", module: 4, text: "The program that turns a path into commands for the wheels, many times a second."}
-  - {term: "Costmap", module: 2, text: "A map on which every square has a price, from 0 to 255. Squares near a wall are dear, and squares that COCO doesn’t fit into are closed."}
-  - {term: "D* Lite", module: 3, text: "A search that keeps what it found and repairs it when something changes, instead of starting again."}
-  - {term: "Deadlock", module: 1, chapter: fleet, text: "Robots that wait for each other, for ever."}
-  - {term: "Dijkstra’s algorithm", module: 1, text: "A search that always checks the cheapest square next, in every direction. It surely finds the cheapest path, but it checks a lot."}
-  - {term: "DWA and DWB", module: 4, text: "A controller that tries many short moves in its head, gives each one marks, and drives the best. DWB is Nav2’s version."}
-  - {term: "Expansion", module: 1, text: "One square that a search has checked. The fewer, the sooner it is done."}
+  - {term: "Costmap", module: 2, text: "A map on which every square has a price, from 0 to 255. Squares near a wall are expensive, and squares where COCO doesn’t fit are closed."}
+  - {term: "D* Lite", module: 3, text: "A search that keeps what it found and repairs it when something changes, instead of searching again."}
+  - {term: "Deadlock", module: 1, chapter: fleet, text: "Robots that wait for each other forever."}
+  - {term: "Dijkstra’s algorithm", module: 1, text: "A search that always checks the cheapest square next, in every direction. It always finds the cheapest path, but it checks many squares."}
+  - {term: "DWA and DWB", module: 4, text: "A controller that tries many short moves in its head, scores each one, and drives the best. DWB is Nav2’s version."}
+  - {term: "Expansion", module: 1, text: "One square that a search has checked. The fewer, the less work."}
   - {term: "Frame", module: 10, text: "A place to measure from, and which way is ahead there: the map, the point where the robot was switched on, or the robot itself."}
   - {term: "Gazebo", module: 10, chapter: read-a-recording, text: "A simulator for robots, with physics. All our recordings with ROS 2 were made in it."}
   - {term: "Goal tolerance", module: 4, text: "How close is close enough. Nav2 says that a robot has arrived when it is within 25 centimetres and faces roughly the right way."}
-  - {term: "Heuristic", module: 1, text: "A quick guess at what the way to the goal will still cost. As long as it is never too high, A* finds the cheapest path."}
-  - {term: "Hybrid A*", module: 1, text: "A* for things that can’t turn on the spot, such as cars."}
+  - {term: "Heuristic", module: 1, text: "A quick guess at what the rest of the path to the goal will cost. As long as it is never too high, A* finds the cheapest path."}
+  - {term: "Hybrid A*", module: 1, text: "A* for vehicles that can’t turn on the spot, such as cars."}
   - {term: "Inflation", module: 2, text: "The soft edge around every wall on a costmap. The closer to the wall, the more a square costs."}
-  - {term: "Kalman filter", module: 5, text: "Another way to keep track of a robot: one single guess, and how far off it may be. EKF is the version that robots mostly use."}
+  - {term: "Kalman filter", module: 5, text: "Another way to keep track of a robot: a single guess, together with how far off it may be. EKF is the version robots mostly use."}
   - {term: "Keepout zone", module: 3, text: "A part of the floor that is closed, though nothing stands there."}
   - {term: "Kidnapped robot", module: 5, text: "A robot that was picked up and put down somewhere else. Its wheels have not noticed anything."}
-  - {term: "LiDAR", module: 5, chapter: laser, text: "A laser scanner. It turns round and measures how far away things are in every direction. COCO’s sends out 480 beams."}
+  - {term: "LiDAR", module: 5, chapter: laser, text: "A laser scanner. It spins and measures how far away things are. COCO’s sends out 480 beams in a wide fan."}
   - {term: "LIVE", module: 0, text: "Data that comes from ROS 2 right now, while you watch. Elsewhere on this site it is called “Live ROS 2”."}
   - {term: "Log-odds", module: 6, text: "A number for how sure COCO is about a square: 0 is no idea, more is a wall, less is free floor. New evidence is simply added."}
   - {term: "Lookahead", module: 4, text: "How far ahead on its path a robot aims. Too far, and it cuts corners. Too close, and it creeps."}
-  - {term: "Loop closure", module: 6, text: "Coming back to a place and recognising it. Then the whole map can be put right."}
+  - {term: "Loop closure", module: 6, text: "Coming back to a place and recognising it. Then the whole map can be corrected."}
   - {term: "Map frame", module: 10, text: "The building, as a place to measure from. AMCL says where the robot is in it."}
   - {term: "MCAP", module: 10, text: "The kind of file in which ROS 2 keeps its recordings."}
   - {term: "Message", module: 10, text: "What programs in ROS 2 send each other. Each kind has a fixed form, such as LaserScan for a scan."}
   - {term: "MODEL", module: 0, text: "COCO’s model in your browser. It works out how the wheels move the robot, and leaves out weight, friction and tipping. Elsewhere on this site it is called “Browser model”."}
   - {term: "MoveIt", module: 10, chapter: grasping, text: "The ROS 2 software that plans how an arm moves. What Nav2 is for wheels, MoveIt is for arms."}
-  - {term: "MPPI", module: 4, text: "A controller that makes up a great many moves by chance, gives each one marks, and drives the average of the good ones."}
-  - {term: "Nav2", module: 10, text: "The ROS 2 software that brings a robot from one place to another: it plans the path, follows it, and looks out."}
+  - {term: "MPPI", module: 4, text: "A controller that makes up a great many random moves, scores each one, and drives an average in which the good ones count for more."}
+  - {term: "Nav2", module: 10, text: "The ROS 2 software that brings a robot from one place to another: it plans the path, follows it, and watches for obstacles."}
   - {term: "Node", module: 10, text: "One running program in ROS 2."}
   - {term: "Occupancy grid", module: 6, text: "A map made of small squares. Each one is a wall, free, or not known yet."}
   - {term: "Odometry", module: 5, chapter: two-wheels, text: "Where a robot thinks it is from counting how far its wheels have turned. It never jumps, but it slowly goes wrong."}
-  - {term: "Particle filter", module: 5, text: "Many guesses of where the robot is. The ones that fit the laser are copied, the others die out."}
+  - {term: "Particle filter", module: 5, text: "Many guesses about where the robot is. Those that fit the laser are copied, the others die out."}
   - {term: "PID", module: 4, text: "A simple way to stay on a line: it looks at how far off you are now, for how long you have been off, and how quickly that changes."}
   - {term: "Planner", module: 1, text: "The program that finds a path on the map."}
-  - {term: "PRM", module: 1, text: "A way to plan with chance: scatter many points, join those that are near each other, and look for a path along the joins."}
-  - {term: "Pure pursuit", module: 4, text: "A controller that always steers at a point a little way ahead on the path. Nav2’s version is called Regulated Pure Pursuit, and slows down in bends."}
+  - {term: "PRM", module: 1, text: "A way to plan with random points: scatter many, connect those that are near each other, and look for a path along the connections."}
+  - {term: "Pure pursuit", module: 4, text: "A controller that always steers for a point a little farther along the path. Nav2’s version is called Regulated Pure Pursuit, and slows down in bends."}
   - {term: "Resampling", module: 5, text: "Copying the good guesses of a particle filter, so that the bad ones die out."}
-  - {term: "ROS 2", module: 10, text: "The software that many robots are built with. It lets their programs talk to each other, and brings many of them ready-made."}
-  - {term: "RRT", module: 1, text: "A way to plan with chance: a tree grows into the free floor until one of its branches reaches the goal. RRT* goes on afterwards and makes the path better."}
+  - {term: "ROS 2", module: 10, text: "The software that many robots are built with. It lets their programs talk to each other, and comes with many of them ready-made."}
+  - {term: "RRT", module: 1, text: "A way to plan with random points: a tree grows into the free floor until one of its branches reaches the goal. RRT* keeps going afterwards and improves the path."}
   - {term: "RViz", module: 10, text: "The window in which ROS 2 shows what a robot sees, knows and plans."}
   - {term: "SLAM", module: 6, text: "Drawing a map and finding your place on it at the same time."}
   - {term: "STACK", module: 0, text: "Data recorded from COCO’s real ROS 2 software in the Gazebo simulator. Elsewhere on this site it is called “Recorded ROS 2”."}
   - {term: "TF", module: 10, text: "The part of ROS 2 that translates between the frames: from the laser to the robot, and from there to the map."}
   - {term: "Theta*", module: 1, text: "A search like A* whose path may cut across the squares in a straight line."}
-  - {term: "Topic", module: 10, text: "The name under which a program puts out its messages, such as /scan. Whoever wants them listens."}
+  - {term: "Topic", module: 10, text: "The name under which a program publishes its messages, such as /scan. Whoever wants them listens."}
   - {term: "URDF", module: 10, text: "The file that describes a robot: its parts, how they are joined, and how each one may move."}

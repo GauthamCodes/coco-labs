@@ -36,10 +36,10 @@ const total = (rs: CheckResult[], i: 0 | 1) => rs.reduce((n, r) => n + Number(St
 export const MEASURED: Readonly<Record<string, (rs: CheckResult[]) => string>> = {
   success_all: (rs) => `${good(rs)} of ${rs.length}`,
   success_rate_min: (rs) => `${total(rs, 0)} of ${total(rs, 1)}`,
-  ratio_max: (rs) => { const q = Math.max(...numbers(rs)); return numbers(rs).length < rs.length ? 'not on every trip' : q <= 1 + 1e-6 ? 'not one' : `${percent(q)} more at worst`; },
+  ratio_max: (rs) => { const q = Math.max(...numbers(rs)); return numbers(rs).length < rs.length ? 'not on every trip' : q <= 1 + 1e-6 ? 'none' : `${percent(q)} more at worst`; },
   median_ratio_max: (rs) => { const q = Math.max(...numbers(rs)); return numbers(rs).length < rs.length ? 'nothing to compare' : q <= 1 + 1e-6 ? 'no longer' : `${percent(q)} longer`; },
   sum_ratio_max: (rs) => (numbers(rs).length < rs.length ? 'nothing to compare' : `${Math.round(100 * Math.max(...numbers(rs)))}%`),
-  zone_avoid: (rs) => { const n = numbers(rs).reduce((a, b) => a + b, 0); return n ? `${n} squares inside` : good(rs) === rs.length ? 'not one' : 'no path'; },
+  zone_avoid: (rs) => { const n = numbers(rs).reduce((a, b) => a + b, 0); return n ? `${n} squares inside` : good(rs) === rs.length ? 'none' : 'no path'; },
   metric_max: (rs) => (good(rs) === rs.length ? 'nothing' : `${rs.length - good(rs)} of ${rs.length} drives touched something`),
   metric_min: (rs) => { const least = Math.min(...numbers(rs)); return !numbers(rs).length ? 'nothing to measure' : least < 0 ? `${Math.round(-100 * least)} cm into one` : `${Math.round(100 * least)} cm left at the closest`; },
   function_cases: (rs) => (rs.some((r) => r.measured === null) ? 'it stopped' : `${total(rs, 0)} of ${total(rs, 1)}`),
@@ -156,7 +156,7 @@ function Desk({ id, e, onPass }: { id: string; e: Exercise | undefined; onPass: 
     </div>
     <div className="write-view" ref={view}>
       {runs ? <>
-        {trips.length > 1 && <Pick name="Which trip" value={String(Math.min(trip, trips.length - 1))} testid="trip" onPick={(i) => { setTrip(Number(i)); setRun(null); setSays(''); }} of={trips.map((_, i) => ({ id: String(i), name: extra && i === trips.length - 1 ? 'The one that failed' : `Trip ${i + 1}` }))} />}
+        {trips.length > 1 && <Pick name="Which trip" plain value={String(Math.min(trip, trips.length - 1))} testid="trip" onPick={(i) => { setTrip(Number(i)); setRun(null); setSays(''); }} of={trips.map((_, i) => ({ id: String(i), name: extra && i === trips.length - 1 ? 'The one that failed' : `Trip ${i + 1}` }))} />}
         <StudioView map={floor} ends={at ? { start: at.start, goal: at.goal } : null} zone={at?.zone} turn={turn} look={look} onLook={(l) => { setLook(l); writePref('view', l); }} says=""
           panes={[{ title: 'Your code', says: says || (run && !run.done ? 'It is still running.' : 'From the dot to the ring.'), run }]} />
       </> : <Cases kind={task.drawing as keyof typeof CASES} answers={answers} />}

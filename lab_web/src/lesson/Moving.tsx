@@ -76,11 +76,11 @@ function Watch() {
       }} /> };
   };
   return <Band id="watch" lead="The same forklift, the same aisle, and COCO on its way to the ring. A red spot means that they touch." foot={<>
-    <Told before={left === 'forklift' ? 'The forklift stops as soon as COCO is in front of it.' : 'Forklifts follow their lane, whatever comes.'}>{left === 'forklift' ? 'If only one gives way, nobody gets anywhere.' : 'A path is no good if something drives over it.'}</Told>
+    <Told before={left === 'forklift' ? 'The forklift stops as soon as COCO is in front of it.' : 'Forklifts keep to their lane, whatever is in it.'}>{left === 'forklift' ? 'If only one of them gives way, neither gets through.' : 'Nobody gives way, so they touch.'}</Told>
     <div>
       <p>On the right the forklift stops when COCO is in front of it. COCO stops too, looks for a way round the forklift, and takes it.</p>
-      <div className="lesson-try"><Pick name="Who gives way, on the left" value={left} onPick={setLeft} testid="rule" of={[{ id: 'nobody', name: 'Nobody' }, { id: 'forklift', name: 'Only the forklift' }]} />
-        <Pick name="Where they meet" value={place} onPick={setPlace} testid="place" of={[{ id: 'head on', name: 'Head on' }, { id: 'crossing', name: 'At a crossing' }]} /></div>
+      <div className="lesson-try"><Pick name="On the left, who gives way?" value={left} onPick={setLeft} testid="rule" of={[{ id: 'nobody', name: 'Nobody' }, { id: 'forklift', name: 'Only the forklift' }]} />
+        <Pick name="How do they meet?" value={place} onPick={setPlace} testid="place" of={[{ id: 'head on', name: 'Head on' }, { id: 'crossing', name: 'At a crossing' }]} /></div>
       <p className="lesson-source">Drives of COCO’s model. That a forklift stops for COCO is a rule we made, as a careful driver would. It is not something COCO can count on.</p>
     </div>
   </>}>
@@ -126,7 +126,7 @@ function Find() {
     <div className="lesson-dial">
       <Dial name="Time" value={at} min={0} max={t ? t.n - 1 : 1} step={1} shown={`${seconds} s`} says={`${seconds} seconds, COCO drives ${speed.toFixed(2)} metres a second`} onChange={(v) => { setAt(v); clear(); }} testid="tick" />
       <dl className="lesson-figures lesson-tally fit"><dt>COCO drives</dt><dd>{`${speed.toFixed(2)} m/s`}</dd></dl>
-      <button type="button" className={passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={!t || undefined} onClick={() => tell(at + 1)}>Here they first touch</button>
+      <button type="button" className={passed ? 'cl-btn cl-btn--line' : 'cl-btn'} data-testid="check" aria-disabled={!t || undefined} onClick={() => tell(at + 1)}>This is the first contact</button>
       <div className="lesson-says"><p role="status" data-testid="verdict" data-passed={right ?? undefined}>{right !== null && <b>{right ? 'That is the moment.' : 'Not at that moment.'}</b>}{says}</p></div>
     </div>
   </div>;
@@ -151,7 +151,7 @@ export default function Moving({ at }: { at?: string | null }) {
           <p>Several programs would like to turn COCO’s wheels: the one that follows the path, the one that grasps, and you, with the stick. If all of them could, they would fight.</p>
           <p>So only one program is <Shown by="sole-publisher">connected to the wheels</Shown>. It listens to all the others and lets one of them through. Your hand comes <Shown by="teleop-preempts">before COCO’s own plans</Shown>, and STOP comes before everything. Try it:</p>
           <Switch />
-          <p>STOP was not always like that. At first it sent a single “stand still”. The wheels stopped, and less than a second later the next command from COCO’s plan <Shown by="stop-latch">started them again</Shown>. Now STOP stays on until someone lets COCO go.</p>
+          <p>STOP did not always work like that. At first it sent a single “stand still”. The wheels stopped, and less than a second later the next command from COCO’s plan <Shown by="stop-latch">started them again</Shown>. Now STOP stays on until someone lets COCO go.</p>
         </Part>
         <Part id="touch">
           <p>Here COCO crosses the Depot while forklifts and people move along their lanes, and nobody looks out for anybody.</p>
@@ -159,14 +159,14 @@ export default function Moving({ at }: { at?: string | null }) {
           <Find />
         </Part>
         <Part id="ros2">
-          <p>In ROS 2, any program can send a command to the wheels. That is handy for trying things out and bad for safety. COCO’s switch is therefore a program of its own, and it stays the only one that the wheels listen to.</p>
+          <p>In ROS 2, any program can send a command to the wheels. That is handy for trying things out and bad for safety. So COCO has one separate program as a switch, and the wheels listen to nothing else.</p>
           <p>We tried its STOP in Gazebo, while COCO was driving. It was on after <Shown file="docs/v9/data/live/live_drive.json">0.1 to 0.2 seconds</Shown>, and COCO rolled another {STOPS.cm[0]} to {STOPS.cm[1]}&nbsp;centimetres.</p>
           <p>We also let a person walk straight at COCO, with each of the three controllers from chapter&nbsp;7. <Shown by="head-on">Nobody swerved.</Shown> Pure pursuit stopped and gave up. The other two “arrived” ten times out of ten, but only because a person in our Gazebo world is <Shown by="actor">like a ghost</Shown>: the laser sees them, and then they walk right through COCO.</p>
         </Part>
         <End />
       </Parts>
     </>}>
-    <p>A path is planned for a floor on which nothing moves. But in the Depot there are forklifts, and people, and none of them has read COCO’s plan.</p>
-    <p>So while COCO drives, it has to look out, slow down, wait or go round. And when that is not enough, there has to be one button that always works.</p>
+    <p>A path is planned for a floor on which nothing moves. But the Depot has forklifts and people, and none of them has read COCO’s plan.</p>
+    <p>So while COCO drives, it has to keep watch, slow down, wait or go round. And when that is not enough, there has to be one button that always works.</p>
   </Chapter>;
 }

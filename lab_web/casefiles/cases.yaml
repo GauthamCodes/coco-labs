@@ -29,13 +29,13 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          Each search planned once, on a copy of the map of costs that Nav2 was using. Nav2 then
-          followed that one way, and nothing planned again.
+          Each search planned once, on a copy of the costmap that Nav2 was using. Nav2 then followed
+          that one path, and nothing planned again.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"']
       - label: SIMULATION RESULT
         text: >-
-          On the ways that A* and Dijkstra found, COCO arrived. On the greedy one it got stuck after
-          1.27 of 11.25 metres, and Nav2 gave up because it made no progress.
+          On the paths that A* and Dijkstra found, COCO arrived. On the greedy one it got stuck
+          after 1.27 of 11.25 metres, and Nav2 gave up because it made no progress.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"', docs/data/lab1c/runs.json]
       - label: SIMULATION RESULT
         text: >-
@@ -44,8 +44,8 @@ groups:
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"']
     unresolved:
       - text: >-
-          Each search drove once. Whether COCO always gets stuck on the greedy way here, or always
-          arrives on the other two, we have not measured.
+          Each path was driven once. We have not measured whether COCO always gets stuck on the
+          greedy one here, or always arrives on the other two.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 1C"']
     results: ['docs/RESULTS.md "COCO Lab Phase 1C"']
 
@@ -68,13 +68,13 @@ groups:
                    docs/data/lab1c/conformance/conformance_summary.json]
       - label: MEASURED
         text: >-
-          In the other 14 of 50 pairs, Nav2’s way stopped one or two squares before the goal. As far
-          as it went, each was the cheapest there is.
+          In the other 14 of 50 pairs, Nav2’s path stopped one or two squares before the goal. As
+          far as it went, each was the cheapest there is.
         evidence: ['docs/RESULTS.md "Conformance: coco_lab vs SmacPlanner2D vs NavFn"']
       - label: TESTED
         text: >-
-          If its guess is never too high, A* finds a way that costs exactly as much as Dijkstra’s.
-          It can only look at fewer squares; it cannot find a cheaper way.
+          If its guess is never too high, A* finds a path that costs exactly as much as Dijkstra’s.
+          It can check fewer squares, but it cannot find a cheaper path.
         evidence: [coco_lab/test/test_properties.py::test_astar_cost_equals_dijkstra_with_admissible_heuristic]
       - label: SIMULATION RESULT
         text: >-
@@ -108,8 +108,9 @@ groups:
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
       - label: SIMULATION RESULT
         text: >-
-          As COCO is set up, it never found out where it was: 0 of 10. With the random guesses that
-          Nav2 suggests switched on, it did 2 times of 10, after 6.5 and 36.0 seconds.
+          As COCO is set up, it never worked out where it was: 0 times out of 10. With the random
+          guesses that Nav2 suggests switched on, it did 2 times out of 10, after 6.5 and 36.0
+          seconds.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"', docs/data/lab2/kidnap_ab.json]
       - label: SIMULATION RESULT
         text: >-
@@ -122,8 +123,8 @@ groups:
           cannot say that the random guesses help.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
       - text: >-
-          Once COCO is sure of a wrong place, it does not reliably find the right one. How to change
-          that is open.
+          Once COCO is sure of a wrong place, it does not reliably find the right one. We do not
+          know yet how to change that.
         evidence: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
     results: ['docs/RESULTS.md "The kidnap A/B on the real stack"']
 
@@ -145,9 +146,9 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          The ROS 2 package robot_localization got the counted wheels and the gyroscope of one
-          recorded drive. It ended 0.078 metres from where COCO really was. The wheels alone ended
-          17.237 metres away.
+          The ROS 2 package robot_localization got the wheel count and the gyroscope of one recorded
+          drive. It ended 0.078 metres from where COCO really was. The wheels alone ended 17.237
+          metres away.
         evidence: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"', docs/data/lab2/ekf_drift.json]
       - label: ASSUMPTION
         text: >-
@@ -155,8 +156,8 @@ groups:
         evidence: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"']
     unresolved:
       - text: >-
-          Whether this would have saved run 15 is not tested. There COCO counted only its wheels
-          through a corridor that its map had left blank, and this hall has no such stretch.
+          Whether this would have saved run 15 is not tested. There COCO had only its wheel count to
+          go by, in a corridor that was blank on its map, and this hall has no such stretch.
         evidence: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"']
     results: ['docs/RESULTS.md "robot_localization: wheel odometry and IMU"']
 
@@ -179,7 +180,7 @@ groups:
       - label: SIMULATION RESULT
         text: >-
           Each tour is part of a recorded drive. slam_toolbox and Cartographer got the same laser
-          scans and the same counted wheels, once with loop closure (they may recognise a place they
+          scans and the same wheel counts, once with loop closure (they may recognise a place they
           have seen) and once without.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"', docs/data/lab3/results.json]
       - label: SIMULATION RESULT
@@ -194,8 +195,8 @@ groups:
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"']
     unresolved:
       - text: >-
-          Why loop closure spoiled these maps we do not know. Which places the programs took for the
-          same was not recorded.
+          We do not know why loop closure spoiled these maps. Which places the programs mistook for
+          each other was not recorded.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"']
     results: ['docs/RESULTS.md "COCO Lab Phase 4"']
 
@@ -219,12 +220,12 @@ groups:
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: SIMULATION RESULT
         text: >-
-          14 of the 16 drives succeeded. In B2 COCO took the thing but could not come home. In C1 it
-          had been told to give up after one bay.
+          14 of the 16 drives succeeded. In B2 COCO picked up the rod but could not get home. In C1
+          it had been told to give up after one bay.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: SIMULATION RESULT
         text: >-
-          All of its 39 looks were right: 24 times the thing was not there, and 15 times it was.
+          All of its 39 looks were right: 24 times the rod was not there, and 15 times it was.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: TESTED
         text: >-
@@ -258,32 +259,32 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          Every controller got the same way, the same start, the same maps of costs and the same
-          safety programs, in a freshly started simulator. All 54 drives count.
+          Every controller got the same path, the same start, the same costmaps and the same safety
+          programs, in a freshly started simulator. All 54 drives count.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 6"', 'docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
-          Round the end of the wall and into the room, DWB arrived 0 times of 5: it got stuck before
-          the turn. MPPI and regulated pure pursuit arrived 5 times of 5.
+          Round the end of the wall and into the room, DWB arrived 0 times out of 5: it got stuck
+          before the turn. MPPI and Regulated Pure Pursuit arrived 5 times out of 5.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
           With a person walking towards it, DWB and MPPI arrived only because people have no body in
-          this simulator: the person walked through COCO. Regulated pure pursuit failed 5 times of
-          5. Nobody steered around the person.
+          this simulator: the person walked through COCO. Regulated Pure Pursuit failed 5 times out
+          of 5. No controller steered around the person.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
           Told that it was 3.4 metres from where it stood, COCO did not set off: with every
-          controller Nav2 gave up at once with INVALID_PATH, 9 times of 9. Run 15 failed for this
-          reason, although its log reads differently.
+          controller Nav2 gave up at once with INVALID_PATH, 9 times out of 9. Run 15 was lost by
+          the same distance, but its log reads differently, so how exactly it failed stays open.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     unresolved:
       - text: >-
-          The logs show that DWB makes no progress before the turn. Why, they do not say.
+          The logs show that DWB makes no progress before the turn. They do not say why.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - text: >-
-          Why no controller went around the person is open.
+          We do not know why no controller went around the person.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     results: ['docs/RESULTS.md "The controller matrix"']
 
@@ -299,18 +300,19 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          In run 15 of an earlier test COCO took the thing and held it, then could not be driven
-          home. It believed that it was at (7.252, -2.962) and stood at (8.747, 0.149), 3.4 metres
-          away. It had counted only its wheels through a corridor that its map had left blank.
+          In run 15 of an earlier test COCO picked up the rod and held it, and then could not be
+          driven home. It believed that it was at (7.252, -2.962), but it stood at (8.747, 0.149),
+          3.4 metres away. It had come through a corridor that was blank on its map, with only the
+          count of its wheels to go by.
         evidence: ['docs/RESULTS.md "The one failure: run 15, and it is a localisation failure"']
       - label: SIMULATION RESULT
         text: >-
-          Run 15 itself was not recorded. These nine drives do the same to COCO again: each is told
-          a place 3.4 metres from the right one.
+          Run 15 itself was not recorded. These nine drives recreate it: in each, COCO is told a
+          place 3.4 metres from the right one.
         evidence: ['docs/RESULTS.md "The controller matrix"']
       - label: SIMULATION RESULT
         text: >-
-          In all nine, Nav2 gave up at once with INVALID_PATH. The way was fine. COCO’s idea of
+          In all nine, Nav2 gave up at once with INVALID_PATH. The path was fine. COCO’s idea of
           where it stood was not.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     unresolved:

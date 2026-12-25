@@ -31,9 +31,10 @@ const sendTo = (ahead, left) => async (p) => {
   await p.getByTestId('hud-primary').click();
   await p.getByTestId('tactical-map').waitFor();
   const [x, y] = await p.evaluate(([ahead, left]) => {
-    const { session: { client: { world: w } }, tick: { pose: [x, y, th] } } = window.__cocoGame, c = document.querySelector('[data-testid=tactical-map] canvas').getBoundingClientRect();
-    const mpp = Math.max(w.width * w.resolution / c.width, w.height * w.resolution / c.height), gx = x + ahead * Math.cos(th) - left * Math.sin(th), gy = y + ahead * Math.sin(th) + left * Math.cos(th);
-    return [c.x + c.width / 2 + (gx - w.origin[0] - w.width * w.resolution / 2) / mpp, c.y + c.height / 2 - (gy - w.origin[1] - w.height * w.resolution / 2) / mpp];
+    const { session: { client: { world: w } }, tick: { pose: [x, y, th] } } = window.__cocoGame, canvas = document.querySelector('[data-testid=tactical-map] canvas'), c = canvas.getBoundingClientRect(), turned = canvas.hasAttribute('data-turned');
+    const [cw, ch] = turned ? [c.height, c.width] : [c.width, c.height], mpp = Math.max(w.width * w.resolution / cw, w.height * w.resolution / ch), gx = x + ahead * Math.cos(th) - left * Math.sin(th), gy = y + ahead * Math.sin(th) + left * Math.cos(th);
+    const right = (gx - w.origin[0] - w.width * w.resolution / 2) / mpp, up = (gy - w.origin[1] - w.height * w.resolution / 2) / mpp;
+    return turned ? [c.x + c.width / 2 - up, c.y + c.height / 2 - right] : [c.x + c.width / 2 + right, c.y + c.height / 2 - up];   // on an upright phone it lies on its side
   }, [ahead, left]);
   await p.mouse.click(x, y);
   await p.getByTestId('tactical-map').waitFor({ state: 'detached' });

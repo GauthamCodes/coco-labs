@@ -52,15 +52,15 @@ function MapControls({ send, initial }: { send: Send; initial?: Initial }) {
 function MoveControls({ send, initial }: { send: Send; initial?: Initial }) {
   const [controller, setController] = useState(str(initial, 'move.controller', 'dwa')), [scenario, setScenario] = useState(str(initial, 'move.scenario', 'none'));
   return <Box testId="move-controls" hint="These are our own controllers, written after Nav2’s. People have a body here; in the Gazebo recordings they had none.">
-    <Choice name="How it steers" value={controller} testId="move-controller" of={[['dwa', 'It tries many moves (DWA)'], ['rpp', 'It aims at a point (regulated pure pursuit)'], ['mppi', 'It tries many whole drives (MPPI)'], ['builtin', 'From corner to corner']]} onChange={(v) => { setController(v); send(`move.controller=${v}`); }} />
-    <Choice name="Where" value={scenario} testId="move-scenario" of={[['none', 'Where you send it'], ['static_room', 'Round the end of a wall, into a room'], ['crossing', 'A person crosses'], ['oncoming', 'A person walks towards it'], ['mislocalised', 'It believes it is 3.4 metres away']]} onChange={(v) => { setScenario(v); send(`move.scenario=${v}`); }} />
+    <Choice name="How it steers" value={controller} testId="move-controller" of={[['dwa', 'It tries many moves (DWA)'], ['rpp', 'It aims at a point (Regulated Pure Pursuit)'], ['mppi', 'It tries many whole drives (MPPI)'], ['builtin', 'From corner to corner']]} onChange={(v) => { setController(v); send(`move.controller=${v}`); }} />
+    <Choice name="Where" value={scenario} testId="move-scenario" of={[['none', 'Where you send it'], ['static_room', 'Round the end of a wall, into a room'], ['crossing', 'A person crosses'], ['oncoming', 'A person walks towards it'], ['mislocalised', 'It thinks it is 3.4 metres from where it is']]} onChange={(v) => { setScenario(v); send(`move.scenario=${v}`); }} />
   </Box>;
 }
 
 function DecideControls({ send, initial }: { send: Send; initial?: Initial }) {
   const [colour, setColour] = useState(str(initial, 'mission.start', 'red')), [truth, setTruth] = useState(str(initial, 'mission.truth', 'layout')), [detect, setDetect] = useState(num(initial, 'mission.detect', 0.9));
-  return <><Box testId="decide-controls" hint="COCO is told the colour, never where the thing stands. It always reckons that its camera sees it 9 times in 10.">
-    <Choice name="Fetch the thing that is" value={colour} testId="decide-colour" of={['red', 'green', 'blue', 'yellow'].map((c) => [c, c] as const)} onChange={setColour} />
+  return <><Box testId="decide-controls" hint="COCO is told the colour, never where the rod stands. It assumes that its camera sees the rod 9 times in 10.">
+    <Choice name="Fetch the rod that is" value={colour} testId="decide-colour" of={['red', 'green', 'blue', 'yellow'].map((c) => [c, c] as const)} onChange={setColour} />
     <Choice name="It really stands in" value={truth} testId="decide-truth" of={[['layout', 'the bay of its colour'], ...['1', '2', '3', '4'].map((b) => [`bay_${b}`, `bay ${b}`] as const)]} onChange={(v) => { setTruth(v); if (v !== 'layout') send(`mission.truth=${v}`); }} />
     <Slide name="The camera really sees it" value={detect} min={0.3} max={1} step={0.05} says={`${Math.round(100 * detect)} times in 100`} testId="decide-detect" onChange={setDetect} onSend={() => send(`mission.detect=${detect}`)} />
   </Box><p className="rs-buttons">
@@ -70,7 +70,7 @@ function DecideControls({ send, initial }: { send: Send; initial?: Initial }) {
     <button type="button" className="tl-plain" data-testid="decide-abort" onClick={() => send('mission.abort=1')}>Give up</button></p></>;
 }
 
-/** What can be changed in a lens. Finding a way has its own, the choice of the search (InspectPage). */
+/** What can be changed in a lens. Finding a path has its own, the choice of the search (InspectPage). */
 export function LensControls({ lens, ...p }: { lens: LensId; send: Send; initial?: Initial }) {
   switch (lens) {
     case 'localise': return <LocaliseControls {...p} />;

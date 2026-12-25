@@ -24,8 +24,9 @@ export function Dial({ name, value, min, max, step, shown, says, ends, onChange,
 }
 
 /** A few ways to choose from, one after another in a row; the chosen one is filled. */
-export function Pick<T extends string>({ name, of, value, onPick, testid }: { name: string; of: readonly { id: T; name: string }[]; value: T; onPick: (id: T) => void; testid?: string }) {
+export function Pick<T extends string>({ name, plain, of, value, onPick, testid }: { name: string; /** the buttons say it all: their question is only heard */ plain?: boolean; of: readonly { id: T; name: string }[]; value: T; onPick: (id: T) => void; testid?: string }) {
   return <div className="picks" role="group" aria-label={name}>
+    {!plain && <span aria-hidden="true">{name}</span>}
     {of.map((o) => <button key={o.id} type="button" aria-pressed={o.id === value} data-testid={testid && `${testid}-${o.id}`} onClick={() => onPick(o.id)}>{o.name}</button>)}
   </div>;
 }

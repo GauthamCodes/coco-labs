@@ -29,6 +29,14 @@ const pval = (p: number | null | undefined) => (p === null || p === undefined ? 
 const words = (status: string) => status.replaceAll('_', ' ');
 
 /** `inside`: under a heading that already says what these runs are (an answer's last fold). */
+/** The random routes that were drawn and not used, and why. */
+export function leftOut(closed: number, short: number): string {
+  const n = closed + short, why = [closed && 'no path connects its ends', short && 'it was too short'].filter(Boolean);
+  if (!n) return '';
+  if (n === 1) return ` One random route was left out, because ${why[0]}.`;
+  return why.length === 1 ? ` ${n} random routes were left out, because ${closed ? 'no path connects their ends' : 'they were too short'}.` : ` ${n} random routes were left out: ${closed} without a path between their ends, ${short} that were too short.`;
+}
+
 export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref?: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
   const family = spec.family;
   const metrics = META.metrics[family];
@@ -69,7 +77,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
   return <section className={inside ? 'tl-results tl-inside' : 'tl-results wb-results'} aria-label="Results">
     {!inside && <>
       <h2>{spec.title || 'Your experiment'} <small>{records.length} of {plan.n_runs} runs</small></h2>
-      <p>A run succeeds when {SUCCESS_MEANS[family]}.{left[0] + left[1] > 0 && ` ${left[0] + left[1]} random route${left[0] + left[1] === 1 ? ' was' : 's were'} left out: ${left[0]} with no way through, ${left[1]} too short.`}</p>
+      <p>A run succeeds when {SUCCESS_MEANS[family]}.{leftOut(left[0], left[1])}</p>
     </>}
     {spec.fidelity && <p data-testid="wb-fidelity-chip" role="note">This robot is less perfect than usual: {fidelityText(spec.fidelity)}. Don’t compare these runs with runs of the usual one.</p>}
 

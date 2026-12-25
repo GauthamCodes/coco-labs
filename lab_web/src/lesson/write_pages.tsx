@@ -27,9 +27,9 @@ export const TASKS: Readonly<Record<string, Task>> = {
   'write-the-heuristic': {
     exercise: 'm1-heuristic', family: 'planning', drawing: 'floor',
     text: <>
-      <p>A* always looks next at the square that seems cheapest altogether: what it cost to get there, plus a guess at what is still to come. That guess is yours to write.</p>
+      <p>A* always checks next the square that seems cheapest overall: what it cost to get there, plus a guess at the rest. That guess is yours to write.</p>
       <p>In the file it is 0. So A* knows nothing about the goal and checks squares in every direction, just as Dijkstra does. Run it and see.</p>
-      <p>A step straight on costs 1, a diagonal one about 1.41. If there were no walls at all, what would the way to the goal cost at the very least? Never guess more than that, or A* may miss the cheapest path.</p>
+      <p>A step straight on costs 1, a diagonal one about 1.41. If there were no walls at all, what would the path to the goal cost at the very least? Never guess more than that, or A* may miss the cheapest path.</p>
     </>,
     tests: { success_all: TRIP, ratio_max: 'No path is longer than it has to be', sum_ratio_max: 'It checks at most 70% of the squares that it checks with a guess of 0' },
     hints: ['dx and dy are how many squares it is to the goal, across and up. How would you walk there if nothing stood in the way?', 'Go diagonally as long as you can. That is min(dx, dy) steps. The rest goes straight.', <>All together: <code>max(dx, dy) + (math.sqrt(2) - 1) * min(dx, dy)</code>. It is called the octile distance.</>],

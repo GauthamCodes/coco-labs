@@ -60,7 +60,7 @@ export function ChallengeSheet({ world, custom, live, current, onStart, onBack, 
     return <li key={c.id}><button type="button" data-testid={`v6-start-${c.id}`} aria-current={current === c.activity || undefined} onClick={() => onStart(c.activity!)}>
       <b>{c.title}</b><span>{c.text}</span>{best !== null && <small>{c.id === 'lost' ? `Best ${best.toFixed(1)} m` : `Best ${best.toFixed(1)} s`}</small>}</button></li>;
   };
-  return <Sheet title="Challenges" testId="v6-challenges" onBack={onBack} onClose={onClose}>
+  return <Sheet title="Challenges" main testId="v6-challenges" onBack={onBack} onClose={onClose}>
     <ul className="dr-list">{inPlace.map(row)}</ul>
     {rounds.length > 0 && <><h3>{here === 'depot' ? 'With things to carry' : 'In the Depot, with things to carry'}</h3><ul className="dr-list">{rounds.map(row)}</ul></>}
     {elsewhere.length > 0 && <><h3>On the Proving Ground</h3><ul className="dr-list">{elsewhere.map((c) => { const href = roundOf(c) ?? `${BASE}?view=play&game=free&world=proving&activity=${c.activity}`; return <li key={c.id}><a href={href} data-testid={`v6-open-${c.id}`} onClick={go(href)}><b>{c.title}</b><span>{c.text}</span></a></li>; })}</ul></>}

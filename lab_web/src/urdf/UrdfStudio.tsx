@@ -252,7 +252,7 @@ export function UrdfStudio() {
       {source.kind === 'coco' && <div className="ur-try">{([['Give it bigger wheels', () => wheels(0.075)], ['Give it a longer arm', arm], ['Add a sensor plate', mount]] as const).map(([says, go], i, all) =>
         <button key={says} type="button" className={i === all.findIndex((_, k) => !tried.includes(k)) ? 'cl-btn' : 'cl-btn cl-btn--line'} onClick={() => { go(); setTried((t) => [...t, i]); }}>{says}</button>)}</div>}
       <div className="ur-load">
-        <label className="tl-plain studio-upload">Load your own robot<input type="file" accept=".urdf,.xml,.zip" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" /></label>
+        <label className="tl-plain studio-upload">Load your own URDF<input type="file" accept=".urdf,.xml,.zip" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" /></label>
         {(changed || source.kind !== 'coco') && <button type="button" className="tl-plain" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo every change' : 'Back to COCO'}</button>}
       </div>
     </header>
@@ -263,7 +263,7 @@ export function UrdfStudio() {
         <div><dt>Link</dt><dd>One rigid part. The file gives its shape, a simpler shape for when things touch, and its mass.</dd></div>
         <div><dt>Joint</dt><dd>What holds one link to another. It is fixed, turns between two limits, turns freely like a wheel, or slides.</dd></div>
         <div><dt>Tree</dt><dd>One link comes first. Every other link hangs from exactly one before it.</dd></div>
-        <div data-testid="urdf-drive-note"><dt>Your own robot</dt><dd>A .urdf file, or a .zip of up to {LIMITS.zip_bytes / 1e6} MB with its .stl, .dae or .obj meshes. You can look at it here and move its joints. You can’t drive it.</dd></div>
+        <div data-testid="urdf-drive-note"><dt>Your own URDF</dt><dd>A .urdf file, or a .zip of up to {LIMITS.zip_bytes / 1e6} MB with its .stl, .dae or .obj meshes. You can look at it here and move its joints. You can’t drive it.</dd></div>
       </dl>
     </section>
   </main>;
