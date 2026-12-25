@@ -28,6 +28,7 @@ const RODS = { spec: SPEC.rod, moment: 'rods', bright: 2.3, sensors: false }, RO
 Object.assign(SHOTS, {
   recorded: { wide: { ...ROS, ...round([rx, ry], back - 30, 1.33, 0.6, 18.5, -0.1), fov: 54 }, tall: { ...ROS, ...round([rx, ry], back - 26, 1.6, 0.8, -1, -0.72), fov: 68 } },
   rods: { wide: { ...RODS, from: [20.3, 5.8, 0.5], to: [21.42, 8.1, -0.12], fov: 48 }, tall: { ...RODS, from: [17.75, 6.8, 0.9], to: [21.42, 7.98, -0.7], fov: 60 } },
+  book: { wide: { moment: 'book', bright: 1.3, sensors: false, from: [26.75, 7.2, 1.5], to: [23.7, 9.3, 0.18], fov: 52 }, tall: { moment: 'book', bright: 1.3, sensors: false, from: [24.25, 6.65, 1.6], to: [25.45, 9.75, 0.72], fov: 64 } },
   file: { wide: { ...ALONE, ...round([27.5, 17.3], -32, 0.86, 0.36, -14, -0.3), fov: 42 }, tall: { ...ALONE, ...round([27.5, 17.3], -30, 1.0, 0.44, 0, -0.5), fov: 56 } },
 });
 const SIZE = { wide: [1920, 1200], tall: [1500, 2000], one: [1800, 1240] }, shots = {};
@@ -37,13 +38,38 @@ const ONE = {
   depot: { from: [26.4, 6.72, 0.78], to: [23.9, 10.6, 0.74], fov: 53, bright: 1.5 },
   proving: { spec: SPEC.proving, from: [0.2, 2.28, 0.86], to: [3.9, 1.8, 0.18], fov: 56, bright: 1.15, size: [1300, 1240] },
 };
+/** The chapters of Learn, by their address (src/lesson/chapters.ts): each its own subject as data in the world. Cut to the shape of its card, so the subject is in the middle. */
+const above = { cut: 1.6, ground: true, bright: 1.3 }, near = { bright: 1.3 };
+const CHAPTERS = {
+  'two-wheels': { moment: 'wheels', ...near, from: [28.2, 17.8, 0.36], to: [28.98, 17.52, 0.03], fov: 50 },
+  laser: { moment: 'laser', ...near, sensors: true, from: [26.95, 16.75, 1.9], to: [29.9, 17.3, 0.05], fov: 54 },
+  'chicken-and-egg': { moment: 'mapping', ...above, dark: 2, from: [41, -11, 20], to: [29.5, 11.8, 0], fov: 44 },
+  'drift-and-kidnap': { moment: 'guesses', ...near, from: [28.75, 16.75, 1.35], to: [26.6, 17.33, 0], fov: 50 },
+  'astar-vs-dijkstra': { moment: 'search', ...above, dark: 3, from: [42, -13, 21], to: [27.5, 12.4, 0], fov: 44 },
+  'why-paths-keep-distance': { moment: 'cost', ...near, from: [30, 17.05, 1.6], to: [26.4, 17.3, 0], fov: 54 },
+  'what-controllers-optimise': { moment: 'follow', ...near, from: [26.05, 8.32, 0.56], to: [25.27, 8.68, 0.045], fov: 42 },
+  'replan-or-repair': { moment: 'blocked', ...near, from: [31, 17.15, 1.75], to: [26.9, 17.3, 0.05], fov: 48 },
+  'stop-wins': { moment: 'moving', ...near, from: [27.3, 6.9, 1.75], to: [23.4, 10.6, 0.2], fov: 50 },
+  'which-bay-first': { moment: 'bays', ...near, bright: 1.5, from: [25.5, 5.4, 1.9], to: [24.5, 13.4, 0.55], fov: 60 },
+  grasping: { moment: 'picking', ...near, from: [24.89, 8.83, 0.135], to: [24.745, 9.045, 0.05], fov: 36 },
+  fleet: { moment: 'aisle', ...near, from: [18.4, 16.5, 1.15], to: [20.7, 17.3, 0.05], fov: 46 },
+  'read-a-recording': { moment: 'stuck', cut: 0.4, bright: 1.7, from: [7.5, 10.3, 2.2], to: [9.85, 12.6, 0], fov: 46 },
+  'topics-and-frames': { sceneFile: 'recorded.json', bright: 1.7, sensors: true, arm: [-0.6, -0.5], frames: { base_link: 0.3, lidar_link: 0.15 }, ...round([rx, ry], (rth * 180) / Math.PI + 43, 1.15, 0.55, 0, -0.3), fov: 46 },
+};
+const learn = join(here, '../../public/learn'), chapters = Object.keys(CHAPTERS).filter((of) => !only.length || only.includes(of) || only.includes('chapters'));
 const wanted = Object.keys(ONE).filter((of) => !only.length || only.includes(of)), root = join(here, '../../..');
-const moments = [...wanted, ...new Set(Object.entries(SHOTS).filter(([of, { wide }]) => wide.moment && (!only.length || only.includes(of))).map(([, { wide }]) => wide.moment))];
+const moments = [...wanted, ...chapters.map((of) => CHAPTERS[of].moment).filter(Boolean), ...new Set(Object.entries(SHOTS).filter(([of, { wide }]) => wide.moment && (!only.length || only.includes(of))).map(([, { wide }]) => wide.moment))];
 if (moments.length) execFileSync(process.env.COCO_PYTHON ?? 'python3', ['-P', join(here, 'moments.py'), tmp, ...moments], { stdio: 'inherit', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONPATH: ['coco_schemas', 'coco_schemas/coco_schemas/gen', 'coco_lab', 'coco_config'].map((d) => join(root, d)).join(':') } });
 for (const of of wanted) { const m = join(tmp, `${of}.json`), { size = SIZE.one, ...s } = ONE[of]; SIZE[of] = size; shots[of] = { ...s, scene: m, plan: JSON.parse(readFileSync(m, 'utf-8')).plan, size: size.map((v) => v / 2), scale: 4 }; }
 for (const [of, pair] of Object.entries(SHOTS)) for (const [shape, { sceneFile = 'at-aisle.json', moment, arm, ...s }] of Object.entries(pair)) if (!only.length || only.includes(of)) shots[`${of}-${shape}`] = { ...s, scene: moment ? join(tmp, `${moment}.json`) : join(scene, sceneFile), arm: arm && { joint1: arm[0], joint2: arm[1] }, size: SIZE[shape].map((v) => v / 2), scale: 4 };
+for (const of of chapters) { const { moment, sceneFile, arm, sensors = false, ...s } = CHAPTERS[of]; shots[`learn/${of}`.replace('/', '~')] = { ...s, sensors, arm: arm && { joint1: arm[0], joint2: arm[1] }, scene: moment ? join(tmp, `${moment}.json`) : join(scene, sceneFile), size: [960, 600], scale: 4 }; }
 writeFileSync(join(tmp, 'shots.json'), JSON.stringify(shots));
 try {
   execFileSync('node', [join(here, 'still.mjs'), join(tmp, 'shots.json'), tmp, ...process.argv.slice(2).filter((a) => !only.includes(a))], { stdio: 'inherit' });
-  await Promise.all(Object.keys(shots).map(async (name) => { const size = SIZE[name] ?? SIZE[name.split('-').at(-1)]; console.log(name, size.join(' x '), (await encode(join(tmp, `${name}.png`), join(scene, name), size)).join(' and '), 'KB (AVIF, WebP)'); }));
+  // (a few at a time: every encoder keeps several cores busy)
+  const all = Object.keys(shots), one = async () => { for (let name; (name = all.shift()); ) {
+    const png = join(tmp, `${name}.png`), chapter = name.startsWith('learn~') && name.slice(6), jobs = chapter ? [[join(learn, chapter), [1920, 1200]], [join(learn, `${chapter}-s`), [960, 600]]] : [[join(scene, name), SIZE[name] ?? SIZE[name.split('-').at(-1)]]];
+    for (const [out, size] of jobs) console.log(out.split('/').slice(-2).join('/'), size.join(' x '), (await encode(png, out, size)).join(' and '), 'KB (AVIF, WebP)');
+  } };
+  await Promise.all([one(), one(), one()]);
 } finally { rmSync(tmp, { recursive: true }); }

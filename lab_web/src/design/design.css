@@ -147,8 +147,14 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 /* a way on, under a picture or a text: a few words on COCO's colour */
 .cl-more { display: inline-block; padding: 8px 0 5px; border-bottom: 2px solid var(--go); color: var(--text); font: 600 20px/1.25 var(--sans); text-decoration: none; }
 .cl-more:hover { color: var(--go); }
+button.cl-more { border-width: 0 0 2px; border-radius: 0; background: none; cursor: pointer; }
 /* what the colours mean, in numbers, from far to near */
 .cl-scale { width: 290px; color: #CFDAE3; font: 400 var(--t16)/1.35 var(--sans); }
+.cl-key { margin: 8px 0 0; color: var(--quiet); font: 400 var(--t16)/1.4 var(--sans); }
+.cl-key span { white-space: nowrap; }
+.cl-key i { display: inline-block; width: 84px; height: 8px; margin: 0 8px; vertical-align: 1px; }
+/* a legend that lies on what it explains */
+.cl-scale[data-over] { box-sizing: border-box; padding: 12px 16px 10px; background: rgb(5 8 12 / .74); }
 .cl-scale p { margin: 0; }
 .cl-scale i { display: block; height: 8px; margin: 8px 0 6px; }
 .cl-scale ul { position: relative; height: 1.35em; margin: 0; padding: 0; list-style: none; }

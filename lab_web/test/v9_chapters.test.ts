@@ -61,10 +61,10 @@ describe('V9 Learn: one book', () => {
       expect(html).toContain(`<h1>${c.title.replace(/'/g, '&#x27;')}</h1>`);
       for (const p of c.parts.slice(1)) expect(html, `${c.id}: ${p.title}`).toMatch(new RegExp(`id="lesson-${p.id}"[^>]*>${p.title.replace(/[*?.]/g, '\\$&')}</h2>`));
       expect(words(html)).toContain(`Chapter ${numberOf(c.id)} of 14`);
-      expect(html).toMatch(/<img src="[^"]*learn\/[a-z-]+\.webp" width="1116" height="1440"[^>]* alt="[^"]{40,}"/);
+      expect(html).toMatch(/<img src="[^"]*learn\/[a-z-]+\.webp" width="1920" height="1200"[^>]* alt="[^"]{40,}"/);
       const file = readFileSync(join(LAB_WEB, `public/learn/${c.id}.webp`));
       const size = file.toString('latin1', 12, 16) === 'VP8X' ? [1 + file.readUIntLE(24, 3), 1 + file.readUIntLE(27, 3)] : [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff];
-      expect([file.toString('latin1', 0, 4), file.toString('latin1', 8, 12), ...size], c.id).toEqual(['RIFF', 'WEBP', 1116, 1440]);
+      expect([file.toString('latin1', 0, 4), file.toString('latin1', 8, 12), ...size], c.id).toEqual(['RIFF', 'WEBP', 1920, 1200]);
     }
   });
 
@@ -129,10 +129,10 @@ describe('V9 Learn: one book', () => {
     const n = null, d = 'done' as const, b = 'begun' as const;
     expect([goOn([n, n, n]), goOn([d, n, n]), goOn([d, b, n]), goOn([n, d, n]), goOn([n, n, d]), goOn([d, d, d])]).toEqual([0, 1, 1, 2, 0, -1]);
     const html = renderToStaticMarkup(h(Contents));
-    expect(html.match(/class="cl-btn"/g)!.length).toBe(1);
+    expect(html.match(/class="cl-go"/g)!.length).toBe(1);
     // one path of fourteen; the ten pages to write on stand at the end of their chapters, and together on a page of their own
     expect([...html.matchAll(/data-testid="lesson-([\w-]+)"/g)].map((m) => m[1])).toEqual(all.map((c) => c.id));
-    expect(html).toMatch(/<p id="g-write"><a href="[^"]*\?view=learn&amp;page=write">Write it yourself<\/a>/);
+    expect(html).toMatch(/<a href="[^"]*\?view=learn&amp;page=write">Write it yourself, in Python<\/a>/);
     const written = [...renderToStaticMarkup(h(Writing)).matchAll(/data-testid="lesson-([\w-]+)"/g)].map((m) => m[1]), at = written.map((id) => numberOf(chapterWriting(id)!.id));
     expect([...written].sort()).toEqual(Object.keys(WRITE).sort());
     expect(at).toEqual([...at].sort((a, b) => a - b));   // in the order of the chapters

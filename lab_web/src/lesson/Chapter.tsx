@@ -138,7 +138,7 @@ export function Chapter({ id, at: asked, children, picture, ask, on, rest }: Pro
         {children}
       </header>
       <figure className="lesson-start">
-        <img src={`${BASE}learn/${id}.webp`} width={1116} height={1440} fetchPriority="high" alt={picture.alt} />
+        <img src={`${BASE}learn/${id}.webp`} width={1920} height={1200} fetchPriority="high" alt={picture.alt} />
         <figcaption>{picture.caption}</figcaption>
       </figure>
       <section id="question" className="lesson-ask" aria-labelledby="lesson-question" data-testid="lesson-step" data-step="predict">

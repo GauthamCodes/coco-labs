@@ -8,7 +8,7 @@
 import type { Pictured } from '../game/places';
 
 const BASE = import.meta.env.BASE_URL;
-export type Shown = Pictured | 'recorded' | 'file' | 'rods';
+export type Shown = Pictured | 'recorded' | 'file' | 'rods' | 'book';
 export function Picture({ of, alt = '', later = false }: { of: Shown; alt?: string; /** it is further down the page */ later?: boolean }) {
   const at = (shape: string, type: string) => `${BASE}scene/${of}-${shape}.${type}`;
   return <picture className="cl-scene">

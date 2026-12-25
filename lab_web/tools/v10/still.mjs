@@ -7,7 +7,7 @@
  *   node tools/v10/still.mjs SHOTS.json OUTDIR [name …] [--gpu nvidia|intel] [--site URL]
  *
  * SHOTS.json: { name: { spec, scene: "first_scene.py's file", from: [x, y, z], to: [x, y, z], fov, size: [w, h], scale, tier, sensors, plan, coco: [x, y, th], bright: 1.4,
- *   alone: COCO without the hall, grid: how far apart its lines are (m), frames: { link: length of its axes (m) } } }
+ *   alone: COCO without the hall, cut: how high the hall is cut open (m), dark: how much lighter its shadows are, grid: how far apart its lines are (m), frames: { link: length of its axes (m) } } }
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -35,7 +35,11 @@ try {
       Object.defineProperty(window, 'devicePixelRatio', { value: scale, configurable: true });
       const spec = await (await fetch(`${base}generated/arena/${shot.spec ?? 'coco_depot_v1.json'}`)).json(), r = new GameRenderer(canvas, shot.tier ?? 'high', 'day');
       const t0 = performance.now();
-      await r.loadWorld(describe(spec), null, spec.robot.radius);
+      const look = describe(spec);
+      // cut open: what stands higher ends at the cut, what hangs above it is not there. And what stands there only in this picture
+      if (shot.cut) look.parts = look.parts.filter((p) => p.min[2] < shot.cut && !['ceiling', 'fixture', 'exit'].includes(p.mat)).map((p) => (p.max[2] > shot.cut ? { ...p, max: [p.max[0], p.max[1], shot.cut] } : p));
+      for (const [k, [mat, min, max]] of (scene?.props ?? []).entries()) look.parts.push({ id: `prop${k}`, shape: 'box', mat, cls: 'solid', footprint: `prop${k}`, min, max });
+      await r.loadWorld(look, null, spec.robot.radius);
       const t1 = performance.now();
       await r.loadRobot(`${base}assets3d/coco.glb`);
       r.pose = shot.coco ?? scene?.pose ?? [23, 6, 0];
@@ -44,12 +48,16 @@ try {
       const camera = r.cam.camera;
       r.cam.update = () => { camera.fov = shot.fov; camera.near = 0.05; camera.updateProjectionMatrix(); camera.position.set(...shot.from); camera.up.set(0, 0, 1); camera.lookAt(...shot.to); };
       r.setSensors(shot.sensors ?? true);
-      if (shot.arm) r.setArm(shot.arm);
+      if (shot.arm ?? scene?.arm) r.setArm(shot.arm ?? scene.arm);
       await r.precompile();
       r.frame(1 / 60);
       if (scene) r.setScan(Float32Array.from(scene.ranges, (v) => v ?? Infinity), scene.lidar, scene.lidar.mount, scene.lidar.range_max, { tf: null, tickPose: scene.pose, v: 0, w: 0, goal: null });
       if (scene?.objects) r.setObjects(new Map(scene.objects.map((o) => [o.id, o])), scene.objects.map((o) => [o.id, o.x, o.y, 0, 'placed']));
+      if (scene?.data) (await import(/* @vite-ignore */ base + 'tools/v10/data3d.js')).drawData(r, scene.data);
       if (shot.plan) { r.setPlan(shot.plan); r.setGoal(shot.plan[shot.plan.length - 1]); }
+      if (shot.cut) { r.fogDensity = 0; if (r.scene.fog) r.scene.fog.density = 0; r.scene.traverse((o) => { if (o.name === 'lamps:glow') o.visible = false; }); }
+      if (shot.dark) { const { LIGHT } = await import(/* @vite-ignore */ base + 'src/game/world/light.ts'); LIGHT.uDark.value = LIGHT.uDark.value.clone().multiplyScalar(shot.dark); }
+      if (shot.ground) { const THREE = await import(/* @vite-ignore */ base + 'node_modules/three/build/three.module.js'), g = new THREE.GridHelper(160, 80, 0x24507c, 0x16304c); g.rotation.x = Math.PI / 2; g.position.set(24, 16, -0.05); r.scene.add(g); camera.far = 300; }
       if (shot.alone) { r.world.group.visible = false; r.scene.fog = null; for (const a of r.dayActors.values()) a.visible = false; r.scene.background.set(0x030508); }
       if (shot.grid || shot.frames) {
         const THREE = await import(/* @vite-ignore */ base + 'node_modules/three/build/three.module.js'), basic = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, toneMapped: false, fog: false });
@@ -66,6 +74,7 @@ try {
         }
       }
       if (shot.bright) r.renderer.toneMappingExposure *= shot.bright;
+      if (scale > r.renderer.getPixelRatio()) { r.renderer.setPixelRatio(scale); r.resize(); }   // a device never draws finer than two points in one; a picture that is scaled down afterwards may
       for (let k = 0; k < 14; k++) r.frame(1 / 60);
       const url = canvas.toDataURL('image/png'), info = { world: Math.round(t1 - t0), draws: r.stats.draws, triangles: r.stats.triangles, px: [canvas.width, canvas.height] };
       r.dispose(); canvas.remove();

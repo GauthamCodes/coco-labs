@@ -1,0 +1,94 @@
+{
+ "aisle": {
+  "scale": [
+   1,
+   10
+  ]
+ },
+ "bays": {
+  "order": [
+   3,
+   2,
+   1,
+   0
+  ],
+  "prior": [
+   0.1,
+   0.2,
+   0.3,
+   0.4
+  ],
+  "scale": [
+   0,
+   0.4
+  ]
+ },
+ "blocked": {
+  "scale": [
+   1,
+   1159
+  ]
+ },
+ "book": {
+  "guesses": 400,
+  "scale": [
+   0.285,
+   1
+  ]
+ },
+ "cost": {
+  "scale": [
+   0,
+   252
+  ]
+ },
+ "follow": {
+  "scale": [
+   1.95,
+   1.06
+  ]
+ },
+ "guesses": {
+  "guesses": 400,
+  "scale": [
+   0.212,
+   1
+  ]
+ },
+ "mapping": {
+  "scale": [
+   0,
+   100
+  ]
+ },
+ "moving": {
+  "scale": [
+   4.0,
+   0
+  ]
+ },
+ "picking": {
+  "scale": [
+   20,
+   0
+  ]
+ },
+ "search": {
+  "scale": [
+   0,
+   32.21
+  ]
+ },
+ "stuck": {
+  "scale": [
+   0,
+   23.2
+  ]
+ },
+ "wheels": {
+  "scale": [
+   0,
+   0.4
+  ]
+ }
+}

@@ -19,7 +19,7 @@ export function screenOf(app: AppId, q: URLSearchParams): Screen {
 }
 
 /** V10: the page begins with a picture that runs to the edges of the screen, and the header lies on it. */
-export const overPicture = (screen: Screen, q: URLSearchParams) => screen === 'home' || (screen === 'worlds' && q.get('view') === 'play');
+export const overPicture = (screen: Screen, q: URLSearchParams) => screen === 'home' || (screen === 'worlds' && q.get('view') === 'play') || (screen === 'learn' && !q.get('page') && !q.get('lesson'));
 
 /** What the label in the header says about a page: what it runs, and, where two kinds are compared, both. */
 export function evidenceOf(screen: Screen, q: URLSearchParams): Evidence | readonly Evidence[] | null {
