@@ -1,0 +1,903 @@
+{
+ "what": "Home, opened with an empty cache. Times in ms from the start of the navigation; turns: COCO can be turned by hand; blocked: the parts of long tasks over 50 ms, added up; longest: the longest of them (a new browser starts its graphics process in it); shift: layout shift; kb: received over the link.",
+ "link": "170 ms, 9 Mbit/s down, 1.5 Mbit/s up (emulated)",
+ "phone": "emulated Nothing Phone (1), processor slowed 4 times",
+ "machine": {
+  "gpu_asked": "nvidia",
+  "power_profile": "balanced",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P0, 63",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-155-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "36.4 % 2.1.357 (gautham)",
+   "9.1 % Xorg (gautham)",
+   "9.1 % gnome-terminal- (gautham)",
+   "9.1 % brave (gautham)",
+   "0.0 % systemd (root)",
+   "0.0 % kthreadd (root)"
+  ],
+  "nvidia_util": "13 %, 270 MiB",
+  "nvidia_procs": [
+   "Xorg sm 10 %",
+   "gnome-shell sm 7 %",
+   "xdg-desktop-por sm - %",
+   "gnome-control-c sm - %",
+   "chrome sm - %"
+  ]
+ },
+ "builds": {
+  "old": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+  "new": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98"
+ },
+ "rounds": 9,
+ "summary": {
+  "desktop": {
+   "old": {
+    "fcp": {
+     "median": 720,
+     "least": 712,
+     "most": 736,
+     "n": 9
+    },
+    "lcp": {
+     "median": 956,
+     "least": 900,
+     "most": 988,
+     "n": 9
+    },
+    "button": {
+     "median": 702.2,
+     "least": 695.4,
+     "most": 712.3,
+     "n": 9
+    },
+    "load": {
+     "median": 586.9,
+     "least": 584.1,
+     "most": 596.1,
+     "n": 9
+    },
+    "turns": {
+     "median": 2334,
+     "least": 2315.1,
+     "most": 2348.4,
+     "n": 9
+    },
+    "blocked": {
+     "median": 148,
+     "least": 136,
+     "most": 156,
+     "n": 9
+    },
+    "longest": {
+     "median": 198,
+     "least": 186,
+     "most": 201,
+     "n": 9
+    },
+    "shift": {
+     "median": 0.001,
+     "least": 0.001,
+     "most": 0.001,
+     "n": 9
+    },
+    "kb_by_load": {
+     "median": 119.197,
+     "least": 119.197,
+     "most": 119.197,
+     "n": 9
+    },
+    "kb_by_6s": {
+     "median": 886.169,
+     "least": 886.169,
+     "most": 886.169,
+     "n": 9
+    }
+   },
+   "new": {
+    "fcp": {
+     "median": 648,
+     "least": 636,
+     "most": 664,
+     "n": 9
+    },
+    "lcp": {
+     "median": 884,
+     "least": 852,
+     "most": 936,
+     "n": 9
+    },
+    "button": {
+     "median": 628.8,
+     "least": 619.3,
+     "most": 645,
+     "n": 9
+    },
+    "load": {
+     "median": 586.6,
+     "least": 573,
+     "most": 592.1,
+     "n": 9
+    },
+    "turns": {
+     "median": 2073.1,
+     "least": 2062.4,
+     "most": 2125.5,
+     "n": 9
+    },
+    "blocked": {
+     "median": 151,
+     "least": 147,
+     "most": 197,
+     "n": 9
+    },
+    "longest": {
+     "median": 201,
+     "least": 197,
+     "most": 247,
+     "n": 9
+    },
+    "shift": {
+     "median": 0.001,
+     "least": 0.001,
+     "most": 0.001,
+     "n": 9
+    },
+    "kb_by_load": {
+     "median": 118.648,
+     "least": 118.648,
+     "most": 118.648,
+     "n": 9
+    },
+    "kb_by_6s": {
+     "median": 864.136,
+     "least": 864.136,
+     "most": 864.136,
+     "n": 9
+    }
+   }
+  },
+  "phone, upright (emulated)": {
+   "old": {
+    "fcp": {
+     "median": 776,
+     "least": 764,
+     "most": 784,
+     "n": 9
+    },
+    "lcp": {
+     "median": 944,
+     "least": 944,
+     "most": 952,
+     "n": 9
+    },
+    "button": {
+     "median": 755.6,
+     "least": 741.9,
+     "most": 762.7,
+     "n": 9
+    },
+    "load": {
+     "median": 650.7,
+     "least": 641.5,
+     "most": 652.3,
+     "n": 9
+    },
+    "turns": {
+     "median": 2446.6,
+     "least": 2430.5,
+     "most": 2470.5,
+     "n": 9
+    },
+    "blocked": {
+     "median": 232,
+     "least": 221,
+     "most": 246,
+     "n": 9
+    },
+    "longest": {
+     "median": 216,
+     "least": 211,
+     "most": 222,
+     "n": 9
+    },
+    "shift": {
+     "median": 0,
+     "least": 0,
+     "most": 0,
+     "n": 9
+    },
+    "kb_by_load": {
+     "median": 119.744,
+     "least": 119.744,
+     "most": 119.744,
+     "n": 9
+    },
+    "kb_by_6s": {
+     "median": 886.169,
+     "least": 886.169,
+     "most": 886.169,
+     "n": 9
+    }
+   },
+   "new": {
+    "fcp": {
+     "median": 744,
+     "least": 740,
+     "most": 764,
+     "n": 9
+    },
+    "lcp": {
+     "median": 928,
+     "least": 920,
+     "most": 940,
+     "n": 9
+    },
+    "button": {
+     "median": 725.5,
+     "least": 720.4,
+     "most": 747.9,
+     "n": 9
+    },
+    "load": {
+     "median": 632.9,
+     "least": 628.9,
+     "most": 640.4,
+     "n": 9
+    },
+    "turns": {
+     "median": 2261.9,
+     "least": 2249,
+     "most": 2282.5,
+     "n": 9
+    },
+    "blocked": {
+     "median": 276,
+     "least": 264,
+     "most": 290,
+     "n": 9
+    },
+    "longest": {
+     "median": 268,
+     "least": 262,
+     "most": 277,
+     "n": 9
+    },
+    "shift": {
+     "median": 0,
+     "least": 0,
+     "most": 0,
+     "n": 9
+    },
+    "kb_by_load": {
+     "median": 118.648,
+     "least": 118.648,
+     "most": 118.648,
+     "n": 9
+    },
+    "kb_by_6s": {
+     "median": 846.657,
+     "least": 846.657,
+     "most": 846.657,
+     "n": 9
+    }
+   }
+  }
+ },
+ "runs": [
+  {
+   "round": 0,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 964,
+   "shift": 0.0010301549254785021,
+   "blocked": 136,
+   "longest": 186,
+   "button": 703.7999999970198,
+   "turns": 2315.0999999940395,
+   "fcp": 724,
+   "load": 586.8999999910593,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 0,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 868,
+   "shift": 0.001045618739082326,
+   "blocked": 152,
+   "longest": 202,
+   "button": 619.2999999970198,
+   "turns": 2062.3999999910593,
+   "fcp": 636,
+   "load": 573,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 0,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 944,
+   "shift": 0,
+   "blocked": 228,
+   "longest": 216,
+   "button": 753.1000000089407,
+   "turns": 2445.7000000029802,
+   "fcp": 772,
+   "load": 644.2000000029802,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 0,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 940,
+   "shift": 0.0001384978751173766,
+   "blocked": 290,
+   "longest": 270,
+   "button": 747.9000000059605,
+   "turns": 2282.5,
+   "fcp": 764,
+   "load": 640.4000000059605,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 1,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 876,
+   "shift": 0.001045618739082326,
+   "blocked": 147,
+   "longest": 197,
+   "button": 631.6000000089407,
+   "turns": 2073.1000000089407,
+   "fcp": 652,
+   "load": 583.2999999970198,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 1,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 920,
+   "shift": 0.0010301549254785021,
+   "blocked": 147,
+   "longest": 197,
+   "button": 712.2999999970198,
+   "turns": 2335.2000000029802,
+   "fcp": 736,
+   "load": 589.2000000029802,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 1,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 928,
+   "shift": 0.0001384978751173766,
+   "blocked": 264,
+   "longest": 268,
+   "button": 720.4000000059605,
+   "turns": 2249,
+   "fcp": 740,
+   "load": 628.9000000059605,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 1,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 944,
+   "shift": 0,
+   "blocked": 223,
+   "longest": 212,
+   "button": 741.8999999910593,
+   "turns": 2430.5,
+   "fcp": 764,
+   "load": 641.5,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 2,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 988,
+   "shift": 0.0010301549254785021,
+   "blocked": 148,
+   "longest": 198,
+   "button": 698.9000000059605,
+   "turns": 2328.1000000089407,
+   "fcp": 720,
+   "load": 585.7000000029802,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 2,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 928,
+   "shift": 0.001065253070679548,
+   "blocked": 150,
+   "longest": 200,
+   "button": 627.4000000059605,
+   "turns": 2085.2000000029802,
+   "fcp": 644,
+   "load": 586.5999999940395,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 2,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 944,
+   "shift": 0,
+   "blocked": 232,
+   "longest": 213,
+   "button": 752.5999999940395,
+   "turns": 2445.199999988079,
+   "fcp": 772,
+   "load": 645.3999999910593,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 2,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 920,
+   "shift": 0.0001384978751173766,
+   "blocked": 266,
+   "longest": 264,
+   "button": 722.3999999910593,
+   "turns": 2257.7999999970198,
+   "fcp": 740,
+   "load": 631.6999999880791,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 3,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 920,
+   "shift": 0.001045618739082326,
+   "blocked": 150,
+   "longest": 200,
+   "button": 625.7000000029802,
+   "turns": 2069.7999999970198,
+   "fcp": 640,
+   "load": 582.0999999940395,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 3,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 988,
+   "shift": 0.0010301549254785021,
+   "blocked": 150,
+   "longest": 200,
+   "button": 695.4000000059605,
+   "turns": 2332.7000000029802,
+   "fcp": 712,
+   "load": 586,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 3,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 924,
+   "shift": 0.0001384978751173766,
+   "blocked": 276,
+   "longest": 262,
+   "button": 732.4000000059605,
+   "turns": 2269.2000000029802,
+   "fcp": 752,
+   "load": 637.3000000119209,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 3,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 944,
+   "shift": 0,
+   "blocked": 236,
+   "longest": 221,
+   "button": 756,
+   "turns": 2470.5,
+   "fcp": 776,
+   "load": 650.8999999910593,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 4,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 940,
+   "shift": 0.0010301549254785021,
+   "blocked": 148,
+   "longest": 198,
+   "button": 702.2000000029802,
+   "turns": 2334,
+   "fcp": 720,
+   "load": 584.1000000089407,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 4,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 936,
+   "shift": 0.001045618739082326,
+   "blocked": 153,
+   "longest": 203,
+   "button": 628.8000000119209,
+   "turns": 2071.7000000029802,
+   "fcp": 648,
+   "load": 587.4000000059605,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 4,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 952,
+   "shift": 0,
+   "blocked": 246,
+   "longest": 215,
+   "button": 762.7000000029802,
+   "turns": 2460.2999999970198,
+   "fcp": 784,
+   "load": 650.7999999970198,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 4,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 932,
+   "shift": 0.0001384978751173766,
+   "blocked": 280,
+   "longest": 264,
+   "button": 736.1000000089407,
+   "turns": 2261.9000000059605,
+   "fcp": 752,
+   "load": 638.2999999970198,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 5,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 852,
+   "shift": 0.001065253070679548,
+   "blocked": 197,
+   "longest": 247,
+   "button": 638.7999999970198,
+   "turns": 2122,
+   "fcp": 664,
+   "load": 585.8999999910593,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 5,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 972,
+   "shift": 0.0010301549254785021,
+   "blocked": 145,
+   "longest": 195,
+   "button": 700.6999999880791,
+   "turns": 2348.3999999910593,
+   "fcp": 716,
+   "load": 586.7999999970198,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 5,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 920,
+   "shift": 0.0001384978751173766,
+   "blocked": 280,
+   "longest": 272,
+   "button": 724,
+   "turns": 2272,
+   "fcp": 744,
+   "load": 632.8999999910593,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 5,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 944,
+   "shift": 0,
+   "blocked": 221,
+   "longest": 211,
+   "button": 745.8999999910593,
+   "turns": 2442.2999999970198,
+   "fcp": 764,
+   "load": 644.8999999910593,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 6,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 900,
+   "shift": 0.0010301549254785021,
+   "blocked": 150,
+   "longest": 200,
+   "button": 700.6000000089407,
+   "turns": 2328.7000000029802,
+   "fcp": 724,
+   "load": 596.1000000089407,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 6,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 880,
+   "shift": 0.001045618739082326,
+   "blocked": 193,
+   "longest": 243,
+   "button": 645,
+   "turns": 2125.5,
+   "fcp": 660,
+   "load": 592.1000000089407,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 6,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 944,
+   "shift": 0,
+   "blocked": 232,
+   "longest": 217,
+   "button": 757.5,
+   "turns": 2446.5999999940395,
+   "fcp": 776,
+   "load": 651.9000000059605,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 6,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 940,
+   "shift": 0.0001384978751173766,
+   "blocked": 289,
+   "longest": 272,
+   "button": 741.5,
+   "turns": 2280,
+   "fcp": 760,
+   "load": 634.7999999970198,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 7,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 884,
+   "shift": 0.001045618739082326,
+   "blocked": 147,
+   "longest": 197,
+   "button": 636.3999999910593,
+   "turns": 2064.7999999970198,
+   "fcp": 652,
+   "load": 588.1999999880791,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 7,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 944,
+   "shift": 0.0009578945332593879,
+   "blocked": 145,
+   "longest": 195,
+   "button": 704,
+   "turns": 2337.300000011921,
+   "fcp": 720,
+   "load": 589.5,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 7,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 932,
+   "shift": 0.0001384978751173766,
+   "blocked": 270,
+   "longest": 268,
+   "button": 725.5,
+   "turns": 2253.5999999940395,
+   "fcp": 744,
+   "load": 632.2999999970198,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 7,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 952,
+   "shift": 0,
+   "blocked": 242,
+   "longest": 222,
+   "button": 762.5,
+   "turns": 2463.300000011921,
+   "fcp": 784,
+   "load": 652.3000000119209,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 8,
+   "screen": "desktop",
+   "which": "old",
+   "lcp": 956,
+   "shift": 0.0010301549254785021,
+   "blocked": 156,
+   "longest": 201,
+   "button": 702.9000000059605,
+   "turns": 2340.7000000029802,
+   "fcp": 720,
+   "load": 588,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.197,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 8,
+   "screen": "desktop",
+   "which": "new",
+   "lcp": 928,
+   "shift": 0.000994735152633102,
+   "blocked": 151,
+   "longest": 201,
+   "button": 627,
+   "turns": 2091.2999999970198,
+   "fcp": 648,
+   "load": 587.9000000059605,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 864.136,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 8,
+   "screen": "phone, upright (emulated)",
+   "which": "old",
+   "lcp": 952,
+   "shift": 0,
+   "blocked": 238,
+   "longest": 219,
+   "button": 755.5999999940395,
+   "turns": 2469.0999999940395,
+   "fcp": 776,
+   "load": 650.7000000029802,
+   "build": "546860b29c485552f934e448a647749b14d2513b9e3dd307b19f1ff8fda25c0a",
+   "kb_by_load": 119.744,
+   "kb_by_6s": 886.169,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  },
+  {
+   "round": 8,
+   "screen": "phone, upright (emulated)",
+   "which": "new",
+   "lcp": 928,
+   "shift": 0.0001384978751173766,
+   "blocked": 272,
+   "longest": 277,
+   "button": 723.0999999940395,
+   "turns": 2258.699999988079,
+   "fcp": 740,
+   "load": 630.8999999910593,
+   "build": "b791ae211ec781c0d13566decd67ac88e82636239876b8830520c4be3f05fa98",
+   "kb_by_load": 118.648,
+   "kb_by_6s": 846.657,
+   "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+  }
+ ]
+}

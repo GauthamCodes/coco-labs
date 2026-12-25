@@ -8,7 +8,7 @@
  * With --wait-signal, a tab is opened on the live site FIRST and kept open; the script waits until
  * FILE exists (written once the deploy run has finished), asks that tab's service worker to look
  * for an update and expects "New version ready" without a reload. Then, in a fresh context:
- * Home; Drive (one tap on the Depot, then W moves COCO); Play (a Fetch Rush round starts and COCO
+ * Home; Drive (one press on Home, then W moves COCO in the Depot); Play (a Fetch Rush round starts and COCO
  * moves under AUTO); Compare (the workspace is ready); Workbench (a small experiment runs to a digest);
  * the Studio (the A* starter runs); the Leaderboard (boards render); Learn, and a chapter whose model runs.
  * Every step's result, page errors and screenshots go to OUT_DIR (smoke.json). Exit 1 on any failure.
@@ -41,7 +41,7 @@ try {
     const ctx0 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p0 = await ctx0.newPage();
     watch(p0, 'open-tab');
-    await p0.goto(new URL('?view=about', site).href);
+    await p0.goto(new URL('?view=learn&lesson=two-wheels#watch', site).href);   // COCO's model runs there: a page that is only read has no worker (V9)
     await p0.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { polling: 500, timeout: 300000 });
     const before = await p0.evaluate(() => ({ controlled: !!navigator.serviceWorker?.controller, build: document.querySelector('meta[name="coco-build"]')?.getAttribute('content') ?? null }));
     report.open_tab_before = before;

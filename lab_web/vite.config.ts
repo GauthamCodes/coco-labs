@@ -139,7 +139,13 @@ export default defineConfig({
         // V3: post-processing (bloom, GTAO) and its shaders load lazily with ./post, so they stay
         // out of the title-critical engine chunk (they were ~10 kB gzip of it); so do the GLTF loader and
         // meshopt decoder (src/game/render/gltf_loader.ts, ~21 kB).
-        codeSplitting: { groups: [{ name: 'three', test: /node_modules[\/]three[\/](?!examples[\/]jsm[\/](?:postprocessing[\/]|shaders[\/]|loaders[\/]GLTFLoader|libs[\/]meshopt))(?!.*fflate\.module\.js$)/ }] },
+        // V9: what Home needs before it can paint comes in few files, because each one can cost a round trip: the crumbs (under
+        // 1 kB each) that several pages share, and the two searches.
+        codeSplitting: { groups: [
+          { name: 'three', test: /node_modules[\/]three[\/](?!examples[\/]jsm[\/](?:postprocessing[\/]|shaders[\/]|loaders[\/]GLTFLoader|libs[\/]meshopt))(?!.*fflate\.module\.js$)/ },
+          { name: 'shared', test: /lab_web[\/](?:site\.config\.ts|src[\/](?:drive[\/]start|play[\/]phone|home[\/]useSeen|bundle[\/](?:gzip|sha256))\.ts)$/ },
+          { name: 'search_race', test: /lab_web[\/]src[\/]design[\/](?:SearchRace\.tsx|search_race\.ts)$/ },
+        ] },
       },
     },
   },
