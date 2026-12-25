@@ -9,6 +9,9 @@
  * (`pinnedBase()`: `<base>__b/<build>/`), because a worker's requests carry no page.
  * When a newer build is ready the page shows "New version ready" with Save run and
  * Reload, and never reloads by itself: a run in progress is the player's.
+ *
+ * V9 (2026-12-25): a page whose visitor only reads has no service worker and no copy (register.ts). It asks the server
+ * which build it has (`lookForUpdate`) when somebody comes back to the tab, and when a worker's file is gone.
  */
 const BASE = import.meta.env.BASE_URL;
 const BUILD = /^[0-9a-f]{64}$/;
@@ -55,6 +58,13 @@ function saw(version: unknown) {
   listeners.forEach((f) => f());
 }
 
+/** A page without a service worker: is there another build on the server now? Its own files may then be gone. */
+export async function lookForUpdate(): Promise<void> {
+  if (!documentBuild() || (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller)) return;
+  const page = await fetch(BASE, { cache: 'no-store', credentials: 'omit' }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+  saw(/name="coco-build" content="([^"]+)"/.exec(page)?.[1]);
+}
+
 async function hello(worker: ServiceWorker | null) {
   const build = documentBuild();
   if (!worker || !build) return;
@@ -68,17 +78,19 @@ async function hello(worker: ServiceWorker | null) {
 
 /** Start: say which build this page is, listen for newer ones, look for one when the page comes back. */
 export function initUpdates(): void {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  const sw = navigator.serviceWorker;
-  if (sw.controller) initialHello = hello(sw.controller).catch(() => {});
-  sw.addEventListener('controllerchange', () => { void hello(sw.controller).catch(() => {}); });
-  sw.addEventListener('message', (e) => { if (e.data?.type === 'coco-build') saw(e.data.version); });
+  if (!import.meta.env.PROD) return;
   let last = Date.now();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || Date.now() - last < 5 * 60_000) return;
     last = Date.now();
-    void sw.getRegistration().then((r) => r?.update()).catch(() => {});
+    if (navigator.serviceWorker?.controller) void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => {});
+    else void lookForUpdate();
   });
+  if (!('serviceWorker' in navigator)) return;
+  const sw = navigator.serviceWorker;
+  if (sw.controller) initialHello = hello(sw.controller).catch(() => {});
+  sw.addEventListener('controllerchange', () => { void hello(sw.controller).catch(() => {}); });
+  sw.addEventListener('message', (e) => { if (e.data?.type === 'coco-build') saw(e.data.version); });
 }
 
 /** The view with a run in progress says how to save it (the game: its record; the Arena: its input log). */

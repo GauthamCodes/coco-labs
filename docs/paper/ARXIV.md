@@ -1,7 +1,7 @@
 # The arXiv source bundle — prepared, never submitted here
 
 **Submitting (arXiv or any venue) is Gautham's call** (R3 prompt §0.5). This file says how to make the
-bundle and what to check first. Author: "Gautham", no affiliation (Gautham, 2026-11-07).
+bundle and what to check first. Author: "Gautham Anil" (Gautham, 2026-12-25), no affiliation (Gautham, 2026-11-07).
 
 ## Making the PDF and the bundle
 

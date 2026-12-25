@@ -20,15 +20,17 @@ function JointSlider({ joint: j, name, value, onJoint, testid }: { joint: Joint;
 
 export interface PartsProps {
   robot: Robot; coco: boolean; values: Record<string, number>; open: string | null;
+  /** set when a part opens and the page must not move for it */
+  still: { current: boolean };
   onOpen: (link: string | null) => void; onJoint: (joint: string, v: number) => void; onLine: (line: number) => void;
   /** COCO only: the changes that belong to a part */
   edits: { wheels: (radius: number) => void; arm: () => void; mount: () => void } | null;
 }
 
-export function Parts({ robot, coco, values, open, onOpen, onJoint, onLine, edits }: PartsProps) {
+export function Parts({ robot, coco, values, open, still, onOpen, onJoint, onLine, edits }: PartsProps) {
   const [joints, setJoints] = useState(false), kids = useMemo(() => treeOf(robot), [robot]), moving = movable(robot), list = useRef<HTMLUListElement>(null);
   // a part that was pressed on the robot comes into sight here
-  useEffect(() => { if (open) list.current?.querySelector('[aria-expanded=true]')?.parentElement?.scrollIntoView({ block: 'nearest' }); }, [open]);
+  useEffect(() => { if (open && !still.current) list.current?.querySelector('[aria-expanded=true]')?.parentElement?.scrollIntoView({ block: 'nearest' }); still.current = false; }, [open, still]);
   const row = (link: Link, joint: Joint | null, deep: number): JSX.Element => {
     const plain = plainName(link.name, coco), on = open === link.name, below = kids.get(link.name) ?? [];
     return <li key={link.name}>

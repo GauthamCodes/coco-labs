@@ -4,8 +4,10 @@
  * V9: the ROS 2 data behind Pause: what each topic carries, the nodes, a plot and the log (G2.4). It shows a running
  * thing, so it is dark, COCO keeps driving beside it, and it never reaches STOP. One sentence says whose data it is.
  */
+import { useState } from 'react';
 import { DisplaysPanel, EchoPanel, GraphPanel, LiveGraphPanel, PlotPanel, type PanelsProps } from '../game/panels/Panels';
 import { LEARN, type PanelId } from '../game/panels/learn';
+import { saveBag } from '../ros/bag_saver';
 import { formatLine, type LogLine } from '../ros/rosout';
 import { stripText, truthGapText, type Strip } from '../ros/telemetry';
 
@@ -16,6 +18,17 @@ const LOG = 'In ROS 2 every program writes what it is doing to one shared log, t
 export interface DataProps extends Omit<PanelsProps, 'tab' | 'onTab'> {
   tab: DataTab; onTab(t: DataTab): void;
   lines: LogLine[]; strip: Strip | null; gap: number | null;
+  /** this world and the goal on its map, as a ROS 2 package */
+  onPackage(): void;
+}
+
+function SaveRun() {
+  const [says, setSays] = useState('A recording that ROS 2 tools can open');
+  return <li><button type="button" data-testid="g2-save-bag" onClick={async () => {
+    setSays('Saving');
+    const r = await saveBag();
+    setSays(r.ok ? `Saved as ${r.name}, ${(r.bytes / 1e6).toFixed(1)} MB` : `Not saved: ${r.why}`);
+  }}>Save this run</button><span role="status" data-testid="g2-save-bag-status">{says}</span></li>;
 }
 
 export function Data(p: DataProps) {
@@ -36,6 +49,10 @@ export function Data(p: DataProps) {
         <p className="dr-mono" data-testid="g2-telemetry">{p.strip ? stripText(p.strip) + (live ? truthGapText(p.gap) : '') : 'No data yet'}</p>
         <div role="log" data-testid="g2-rosout"><ol className="dr-log">{p.lines.length ? p.lines.slice(-60).reverse().map((l, k) => <li key={`${l.tick}-${k}`} data-level={l.level}>{formatLine(l)}</li>) : <li>Nothing has happened yet. Drive a little.</li>}</ol></div>
       </>}
+      <ul className="dr-take">
+        {!live && <SaveRun />}
+        <li><button type="button" data-testid="r5-menu-package" onClick={p.onPackage}>Download this world</button><span>With your goal, for a computer that has ROS 2</span></li>
+      </ul>
       <details key={tab}><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : LEARN[tab].text}</p></details>
     </div>
   </aside>;

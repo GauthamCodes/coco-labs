@@ -1,5 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+import { roomNear } from '../game/activities';
 import { registerRunSaver } from '../offline/updates';
 import { BROKEN_LINK, why } from '../design/Lost';
 import { urlFieldError } from '../links/bounds.mjs';
@@ -239,8 +240,11 @@ export function useArenaScene() {
   const moveOn = useRef(cfgLines.length > 0);
   const cfgSent = useRef(false);
 
-  const goal = useCallback((x: number, y: number) => {
-    if (!Number.isFinite(x) || !Number.isFinite(y) || latchedRef.current) return;   // STOP is latched: R releases it (M4.5)
+  const goal = useCallback((px: number, py: number) => {
+    if (!Number.isFinite(px) || !Number.isFinite(py) || latchedRef.current) return;   // STOP is latched: R releases it (M4.5)
+    const w = client.current?.world, place = w && occupancy.current ? roomNear(w, occupancy.current, px, py) : [px, py] as const;   // where COCO fits
+    if (!place) return;
+    const [x, y] = place;
     takeOver();
     perf.goalSent(wallMs(), live.current?.shownSearch?.searchId ?? null);
     r.current?.setGoal([x, y]);

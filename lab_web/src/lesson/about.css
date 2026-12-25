@@ -7,6 +7,13 @@
 .learn-about .learn-says { margin-top: 12px; }
 .learn-about h2 { margin: 48px 0 14px; }
 .learn-find { max-width: 420px; margin-top: 28px; }
+.learn-find + p { margin-top: 20px; }   /* clear of the frame round the field */
+.learn-write { max-width: 1000px; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
+.learn-write li { padding: 14px 0 16px; border-bottom: 1px solid var(--rule); }
+.learn-write h2 { margin: 0; font-size: var(--t18); }
+.learn-write h2 small { margin-left: 10px; color: var(--quiet); font-weight: 500; font-size: var(--t14); }
+.learn-write p { margin: 4px 0 0; }
+.learn-write span { color: var(--quiet); white-space: nowrap; }
 .learn-words { max-width: 1000px; margin: 28px 0 0; border-top: 1px solid var(--quiet); }
 .learn-words > div { display: grid; gap: 4px 32px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .learn-words dt { font-weight: 600; }

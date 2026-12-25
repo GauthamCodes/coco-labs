@@ -19,8 +19,12 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(site);
-  await page.getByTestId('home-research').click();
-  await page.getByTestId(`question-${QUESTION}`).click();
+  // V9 (2026-12-25): Research is in the header, and the narrow aisles are a part of the page about the whole Depot
+  if (await page.getByTestId('menu').isVisible()) await page.getByTestId('menu').click();
+  await page.locator('[data-testid=site-header] a:visible', { hasText: 'Research' }).click();
+  await page.getByTestId('question-depot-search').click();
+  await page.getByTestId('rs-also').getByRole('link', { name: 'See all 30 routes' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Does A* check fewer squares in narrow aisles?' }).waitFor();
 
   const answer = page.getByTestId('research-answer');
   const finding = await answer.getByTestId('research-finding').innerText();

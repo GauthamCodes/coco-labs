@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { decodeScore, encodeScore, hasSharedScore, LIMITS, type SharedScore } from '../src/play/share';
+import { decodeScore, encodeScore, LIMITS, type SharedScore } from '../src/play/share';
 // @ts-expect-error -- a Node tool, plain JavaScript
 import { decodeLink } from '../tools/verify.mjs';
 import { REPO } from './helpers';
@@ -31,9 +31,6 @@ describe('challenge links', () => {
 
   it('the page sees a submission in a z= link as in an s= link, and none without either (M4.10)', () => {
     // the Play page tested s= alone and ignored every z= link (measured: a race link sat on the level's intro, 300 s)
-    expect(hasSharedScore(params(encodeScore(shared)))).toBe(true);
-    expect(hasSharedScore(params('?view=play&c=next-node&l=a&s=e30'))).toBe(true);
-    expect(hasSharedScore(params('?view=play&c=next-node&l=a'))).toBe(false);
     // V9: what opens such a link now, a chapter of Learn or a challenge in Drive, looks for both forms
     for (const page of ['lesson/Sent.tsx', 'drive/Sent.tsx']) expect(readFileSync(join(REPO, 'lab_web', 'src', page), 'utf-8'), page).toMatch(/q\.has\('z'\) \|\| q\.has\('s'\)/);
   });

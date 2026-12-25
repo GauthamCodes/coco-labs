@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-/** Settings, from the footer of every page (Drive has its own behind Pause; both write the same few values, src/prefs.ts). */
+/** Settings, as Help opens them (Drive has its own behind Pause; both write the same few values, src/prefs.ts). */
 import { useEffect, useState } from 'react';
 import { ACTIONS, keyLabel, loadBindings, rebind, resetBindings, type Action } from '../arena/controls';
 import { TIER_CHOICES, type TierChoice } from '../arena/render/quality';

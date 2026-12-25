@@ -153,8 +153,7 @@ try {
     try {
       await p.goto(site, { waitUntil: 'domcontentloaded' });
       r.build = await p.locator('meta[name=coco-build]').getAttribute('content');
-      await test('home-drive').tap();
-      await test('v6-world-depot').tap();
+      await test('home-drive').tap();   // straight into the Depot
       await test('hud-stop').waitFor({ timeout: 120000 });
       await test('g1-pause').tap();
       await test('r5-menu-live').tap();

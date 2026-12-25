@@ -1,6 +1,6 @@
 # Drawing a world
 
-**Research → Draw a world.** Put walls, racks, boxes, a start and goals on a floor, on a grid of half a metre. **Undo** takes back anything.
+**Drive → Draw a world of your own.** Put walls, racks, boxes, a start and goals on a floor, on a grid of half a metre. **Undo** takes back anything.
 
 The page checks the floor while you draw: that COCO fits where it starts, and that it can get to every goal.
 

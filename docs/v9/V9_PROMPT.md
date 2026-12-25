@@ -129,3 +129,100 @@ Now finish everything that is left without stopping page by page: Learn as one c
 - No page of the old design may remain. Have CI fail if one does.
 
 Stop once more before anything is public: give me the whole site on localhost, pictures of every page at the three sizes, a fresh reviewer's list, and what is not verified. Merging v9/site into main and tagging v8.0.0 both need my yes.
+
+---
+
+# Gautham's approval of V9, and the last round (2026-12-25, word for word)
+
+COCO Lab: ship V9, then cut it down to what a stranger needs
+
+V9 is approved. Good work. From here nothing new gets built. This is the last round: publish what is finished, remove what is too much, fix the few faults below, publish again, stop.
+
+The site has to be finished and public before the year ends. Dates:
+
+By    What
+26 Dec    Step 1: V9 as it stands is public
+28 Dec    Steps 2 to 4: the smaller site is public
+29 Dec    I check it on my phone and in a real Codespace
+30 Dec    v8.0.0, after I write "release"
+
+If something in steps 2 to 4 is not finished and tested on 28 Dec, leave it out and tell me. A smaller finished site is better than a late one.
+
+Your questions, answered
+Merge v9/site into main and deploy: yes.
+v8.0.0: not yet. Tag and release only when I write "release".
+Corrected recordings (#135, branch v9/recordings-data): yes. You may change the one golden file of the converter that this needs, and no other. Say in the PR what changed and why.
+Citation: "Gautham Anil", everywhere a citation is shown or stored, with given name and family name filled in properly.
+Theta* first on the leaderboard: fine as it is. It is labelled as mine.
+The two VS Code pictures: I will send them on 29 Dec. Step 2 of Run real ROS 2 must read well without them. No empty frames, no "picture to come".
+
+What this message allows: merging #135; merging v9/site into main; merging your own PRs for steps 2 to 4 into main once CI is green; two deploys, one after step 1 and one after step 4. A third deploy only to repair something broken on the public site. Nothing else changes from the standing rules: no force-push, no git reset --hard, no git clean, nothing in the COCO robot repo, its worktrees or ~/ros2_ws(personal), no evidence deleted, no Codespace runs, nothing that costs money, no heavy jobs while my FR3 or Isaac work is running.
+
+Step 1. Publish V9 now
+
+Merge #135, then v9/site into main, then deploy. The public site still has faults you have already fixed, such as three exercises that can never finish and a page that stands still for 13 to 19 seconds, so this should not wait for the cuts.
+
+Then open the public address, not the local build, and check: Home, one drive in the Depot, one chapter, one exercise that used to hang, Build, one research question, Run real ROS 2 up to the button. Tell me it is up in two lines and go on. Don't wait for me.
+
+Step 2. Cut
+
+The test for everything: a stranger from LinkedIn opens the site on a phone. Within ten seconds they should know what it is and what to press. The site now offers too many things side by side. The content is good; there are too many doors to it.
+
+Two rules. Every old address keeps working. Nothing recorded is deleted: when a page leaves a list, the page and its data stay, and "All pages" still lists it.
+
+Home
+
+"Drive COCO" goes straight into the Depot. Choosing a world stays under Drive in the header.
+Remove the section "Does the browser model get the same answer as ROS 2?". It is the most technical part of the page and it already has its own page. Put one sentence under the two clips instead, with the true numbers and a link to that page. For example: "The two agree on nearly every planned route, but often not on the drive itself."
+The two clips only have "Pause". Give each one its action: "Drive the model" and "Run real ROS 2".
+What remains is COCO, the two clips, the two searches, the robot taken apart. Each leads to one place in the header. Nothing takes the place of what you removed.
+
+Drive
+
+The list of challenges has eleven names plus variants, hidden behind Pause. Keep six: Fetch a coloured rod, Deliver, Dodge the forklifts, Where is COCO?, Park precisely, Race COCO's planner. The others leave the list; their links still open.
+Show those six on the Drive page, under the two worlds, as plain links that start at once. They replace the two paragraphs of text there. Keep them under Pause too. Add nothing to the driving screen itself.
+Pause has too many entries. Keep: Challenges, Start again, Camera, The view of a robot engineer, Drive real ROS 2, ROS 2 data, Settings, How to drive, Other worlds, Home. "Save this run" and "Download this world" move into ROS 2 data. "Let COCO drive to the goal" goes if Set goal already does the same; if it does something else, tell me what.
+
+Learn
+
+The 14 chapters stay. They are one path, not 14 choices.
+The ten Python pages leave this list. Each is linked from its chapter, and one line at the end of the page, "Write it yourself", opens the list of ten.
+"For teachers" moves to All pages and Help. "What the words mean" and "Your progress" stay.
+
+Research
+
+The page has eight questions, two links at the top, and eleven tools, and the two links repeat two of the tools. Remove the two links.
+Put "narrow aisles" on the page of "Does A* check fewer squares than Dijkstra?". That leaves seven questions. Correct the heading and every place that says eight. The stored titles and records stay untouched.
+Eleven tools become seven. Try things out: Look inside COCO, Compare, Set up an experiment, Test your own method. Look things up: Recordings, Leaderboard, The browser model against ROS 2.
+Where the other four go: Benchmarks is reached from the Leaderboard, which already links to the routes. A fleet of COCOs is reached from chapter 12 and from its question. Draw a world is reached from Drive, which already links to it. Datasets becomes one line at the end of Research: "Download the data".
+MODEL, STACK and LIVE on the pages become "Browser model", "Recorded ROS 2" and "Live ROS 2", as everywhere else. The short words stay in data files, downloads and docs. This replaces my earlier decision.
+
+Footer
+
+Nine entries become six: About, Help, All pages, Privacy, GitHub, Report a problem. Version and Licences go into About. Install app goes into Help. Settings stays under Pause, and Help links to it.
+
+Afterwards delete code, styles and tests that nothing uses any more, but only where you are certain.
+
+Step 3. Repair
+/coco-labs/drive/ says "There is no page here". Drive is the first word in the header, so people will type it and share it. Make /drive/ the address of that page and let /play/ lead to it. Let /urdf/, /leaderboard/, /experiments/, /fleet/ and /studio/ open their pages too; they fail today.
+Every first visit downloads about 12 MB in the background. Fifteen seconds after someone opens Home, the offline copy fetches 358 files, including all of Python and the research data, even if they only read one page on mobile data. I measured 13 MB in all on a phone-sized screen. Someone who only reads Home should download less than 1.5 MB in all. Fetch the offline copy once somebody drives, opens a page that needs Python, or installs the app, and leave the research data out of it. Correct Privacy and Help so they stay true. An open page must still survive a deploy (update_isolation_check.mjs). If this can't be made safe by 28 Dec, only leave out the research data and tell me.
+The Depot once drew all its textures black, and once stood still for 0.23 s. Spend one short session on the black textures. If the cause does not show, write down what you tried and move on. Leave the 0.23 s alone.
+
+Don't look for further things to improve. If you find a real fault, something wrong, broken or unreadable, fix it. If you find something that could be nicer, leave it.
+
+Step 4. Check, then publish
+All CI checks, the one-design check and the look check on the smaller site. Update them where a page was removed on purpose; never loosen one to make it pass.
+Every address from before still opens the right page, including the shared links.
+Home, first paint: no slower than now (704 ms on the computer, 780 ms on the emulated phone).
+Give the finished site to one reviewer agent that knows nothing about the project, on a phone-sized screen, with real clicks. Ask it only: What is this? Who made it? What can you do here? Then let it drive, do one challenge, finish chapter 1, change one number of the robot, and find out how to run real ROS 2. Fix whatever it gets wrong or can't find. One round, not three.
+Deploy, and repeat the checks of step 1 on the public address.
+
+Then stop, and send me:
+
+The address, and what is public now.
+A short table: page, number of choices before, number after.
+What you left out, and what is not verified. Plainly.
+Pictures of Home, Drive, Learn and Research on the phone and on the computer.
+A checklist of at most eight lines for my own test on 29 Dec, on the Nothing Phone and in a fresh Codespace. It must say when to take the two VS Code pictures, that the access code has to be covered, and how to delete the Codespace afterwards.
+
+When I write "release": put my two pictures in, set the version to 8.0.0 everywhere it is shown, tag it, publish the release and deploy. After that COCO Lab is finished, and only real faults get touched.

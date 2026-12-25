@@ -66,7 +66,7 @@ export function RunRealRos2Page() {
     </div>
 
     <ol className="r2-steps">
-      <Step title="Start it on GitHub" picture={<img className="r2-screen" src={`${SHOTS}create.webp`} width="651" height="298" loading="lazy" alt="GitHub’s form: branch, configuration, region, machine type, and the green button Create codespace." />}>
+      <Step title="Start it on GitHub" picture={<img className="r2-screen r2-form" src={`${SHOTS}create.webp`} width="651" height="298" loading="lazy" alt="GitHub’s form: branch, configuration, region, machine type, and the green button Create codespace." />}>
         <p>Press the button above. GitHub opens in a new tab. Sign in, leave everything as it is and press <b>Create codespace</b>, GitHub’s name for the computer it lends you.</p>
         <p>GitHub writes there that your account pays. That means your free monthly hours, which are used first. Without a payment method it can’t charge you anything.</p>
       </Step>
@@ -79,7 +79,7 @@ export function RunRealRos2Page() {
         <p>When the computer is ready, GitHub shows it in an editor called VS Code. It does not know COCO Lab yet, so it asks twice.</p>
         <p>Both questions are about GitHub’s computer. Nothing runs on yours.</p>
       </Step>
-      <Step title="Drive" picture={<img className="r2-screen" src={`${SHOTS}drive.webp`} width="1232" height="770" loading="lazy" alt="Drive, just connected. It says: Real ROS 2 is connected. Hold the red button, then drive." />}>
+      <Step title="Drive" picture={<img className="r2-screen" src={`${SHOTS}drive.webp`} width="1232" height="770" loading="lazy" alt="Drive, just connected. It says: Real ROS 2 is connected. Hold the button for a moment, then drive." />}>
         <p>Go back to the tab where you drive the model. It changes over by itself: the label turns from <b>Browser model</b> to <b>Live ROS&nbsp;2</b>.</p>
         <p>If it says <b>Hold</b> where STOP was, hold that for a moment. Then drive as before.</p>
         <p>Or press <b>Set goal</b>, choose a place and press <b>Go</b>. Nav2, the ROS&nbsp;2 software that plans the path and follows it, takes COCO there.</p>

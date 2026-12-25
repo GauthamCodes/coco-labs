@@ -7,7 +7,6 @@ import { PLANNER_LABEL, PLANNER_WHAT, PLAY_PLANNERS, type PlayPlanner } from '..
 import type { Tier } from '../game/world/build3d';
 import { isPhone } from '../play/phone';
 import { isBool, readPref, writePref } from '../prefs';
-import { saveBag } from '../ros/bag_saver';
 import { Sheet } from './Sheet';
 
 const BASE = import.meta.env.BASE_URL;
@@ -17,24 +16,15 @@ function Row({ name, says, k, ...b }: { name: string; says?: string; k?: string 
   return <li><button type="button" {...b}><b>{name}</b>{says && <span>{says}</span>}{k && <kbd>{k}</kbd>}</button></li>;
 }
 
-function SaveRun() {
-  const [says, setSays] = useState('A recording that ROS 2 tools can open');
-  return <Row name="Save this run" says={says} data-testid="g2-save-bag" onClick={async () => {
-    setSays('Saving');
-    const r = await saveBag();
-    setSays(r.ok ? `Saved as ${r.name}, ${(r.bytes / 1e6).toFixed(1)} MB` : `Not saved: ${r.why}`);
-  }} />;
-}
-
 const CAMERAS: [CamMode, string][] = [['chase', 'Behind'], ['tactical', 'Above'], ['orbit', 'Free']];
 
 export interface PauseProps {
   live: boolean;
   /** LIVE without the control code: someone else, or nobody, drives */
-  watching: boolean; keys: boolean; auto: boolean; hasGoal: boolean; cam: CamMode; senses: boolean; waiting: boolean;
-  /** a round with things to carry: COCO knows where to go by itself */
-  round: boolean; onLeave(): void;
-  onPage(p: Page): void; onClose(): void; onAuto(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void; onData(): void; onPackage(): void;
+  watching: boolean; keys: boolean; cam: CamMode; senses: boolean; waiting: boolean;
+  /** a round with things to carry */
+  round: boolean;
+  onPage(p: Page): void; onClose(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void; onData(): void;
 }
 
 export function PauseSheet(p: PauseProps) {
@@ -42,17 +32,13 @@ export function PauseSheet(p: PauseProps) {
   return <Sheet title="Paused" main testId="g1-pause-menu" onClose={p.onClose}>
     {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
     <div className="dr-menu"><ul className="dr-list">
-      <Row name="Challenges" says="Park, race, find things, fetch and carry" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
-      <Row name={p.auto ? 'Drive it myself again' : p.hasGoal && !p.round ? 'Let COCO drive to the goal' : 'Let COCO drive itself'} says={p.auto ? undefined : p.round ? 'To the next thing it has to do' : p.hasGoal ? 'It plans a path and drives there' : 'You choose a place, it plans the path'} k={k('F')} data-testid="hud-autonomy" onClick={p.onAuto} />
+      <Row name="Challenges" says="Fetch, deliver, park, race" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
       {!p.live && <Row name="Start again" says={p.round ? 'This round, from its beginning' : 'Back to where COCO started'} k={k('N')} data-testid="dr-again" onClick={p.onAgain} />}
-      {p.round && <Row name="End the round" says="And go on driving in the Depot" data-testid="dr-leave-round" onClick={p.onLeave} />}
       <li><div className="dr-camera" role="group" aria-label="Camera"><b>Camera</b>{CAMERAS.map(([id, name]) => <button key={id} type="button" aria-pressed={!p.senses && p.cam === id} data-testid={`dr-cam-${id}`} onClick={() => p.onCamera(id)}>{name}</button>)}</div></li>
       <Row name={p.senses ? 'Back to the normal view' : 'The view of a robot engineer'} says={p.senses ? undefined : 'As in RViz, the viewer made for ROS 2'} k={k('X')} data-testid={p.senses ? 'g2-view-game' : 'g2-view-sim'} onClick={p.onSenses} />
     </ul><h3>ROS 2</h3><ul className="dr-list">
       <Row name={p.live ? 'The connection to ROS 2' : p.waiting ? 'Real ROS 2 is starting' : 'Drive real ROS 2'} says={p.live ? 'Disconnect, or add a robot' : p.waiting ? 'See how far it is' : 'COCO’s real software, in the Gazebo simulator'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting && !p.live ? 'waiting' : 'connect')} />
-      <Row name="ROS 2 data" says="What COCO’s programs tell each other" k={k('P')} data-testid="g2-panels-button" onClick={p.onData} />
-      {!p.live && <SaveRun />}
-      <Row name="Download this world" says="With your goal, for a computer that has ROS 2" data-testid="r5-menu-package" onClick={p.onPackage} />
+      <Row name="ROS 2 data" says="What COCO’s programs tell each other, to read and to save" k={k('P')} data-testid="g2-panels-button" onClick={p.onData} />
     </ul></div>
     <p className="dr-foot">
       <button type="button" data-testid="dr-settings" onClick={() => p.onPage('settings')}>Settings</button>
@@ -87,7 +73,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
   const senses = 'Dots are what COCO’s laser hits, the outlines on the floor are its map. A forklift has dots but no outline: it is not on the map.';
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
-    ['Stop', 'Space. Press R, or hold the red button, to drive again.'],
+    ['Stop', 'Space. Press R, or hold the same button for a moment, to drive again.'],
     ['Go somewhere', 'Click the floor, or press M for the map. Then press G, and COCO plans a path and drives there.'],
     ['The orange line', line],
     ['Sensors', `${senses} V turns it on and off.`],
@@ -104,6 +90,6 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
   ];
   return <Sheet title="How to drive" main testId="dr-help-sheet" onBack={onBack} onClose={onClose}>
     <dl className="dr-help">{rows.map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
-    <p><a href={`${BASE}?view=help`}>Every word we use, explained</a></p>
+    <p><a href={`${BASE}?view=help`}>More questions and answers</a></p>
   </Sheet>;
 }

@@ -38,13 +38,16 @@ type Source = { kind: 'coco' } | { kind: 'link' } | { kind: 'upload'; name: stri
 type Tab = 'file' | 'changes' | 'gazebo';
 type Stage = 'loading' | 'ready' | 'unloaded' | 'no3d' | 'taken';
 
-function initial(): { text: string; source: Source; note: string | null } {
+/** What was changed here, while this tab is open: whoever goes for a drive and comes back finds their robot as they left it. */
+let kept: { text: string; source: Source; before: string; tried: number[] } | null = null;
+
+function initial(): { text: string; source: Source; note: string | null; before?: string; tried?: number[] } {
   const m = /[#&]urdf=([A-Za-z0-9_.-]+)/.exec(window.location.hash);
   if (m) {
     try { return { text: decodeShare(m[1]), source: { kind: 'link' }, note: null }; }
     catch (e) { return { text: COCO_TEXT, source: { kind: 'coco' }, note: `${e instanceof ShareError ? `This link does not work here: ${e.message}` : 'This link is not complete'}, so here is COCO.` }; }
   }
-  return { text: COCO_TEXT, source: { kind: 'coco' }, note: null };
+  return kept ? { ...kept, note: null } : { text: COCO_TEXT, source: { kind: 'coco' }, note: null };
 }
 const LAYERS: [keyof Layers, string][] = [['visual', 'Shape'], ['collision', 'Collision shape'], ['inertia', 'Mass'], ['axes', 'Axes']];
 const TABS: [Tab, string][] = [['file', 'The file'], ['changes', 'Your changes'], ['gazebo', 'For Gazebo']];
@@ -57,17 +60,19 @@ function Show({ fold, hidden, children }: { fold: boolean; hidden: boolean; chil
 
 export function UrdfStudio() {
   const init = useMemo(initial, []);
-  const [text, setText] = useState(init.text), [source, setSource] = useState<Source>(init.source), [before, setBefore] = useState(init.source.kind === 'link' ? COCO_TEXT : init.text);
+  const [text, setText] = useState(init.text), [source, setSource] = useState<Source>(init.source), [before, setBefore] = useState(init.before ?? (init.source.kind === 'link' ? COCO_TEXT : init.text));
   const [shown, setShown] = useState<Robot | null>(null);         // the robot the 3D view last built
   const [part, setPart] = useState<string | null>(null), [layers, setLayers] = useState<Layers>({ visual: true, collision: false, inertia: false, axes: false });
-  const [tab, setTab] = useState<Tab>('file'), [onParts, setOnParts] = useState(true);   // on a phone the parts and the paper take turns
+  const [tab, setTab] = useState<Tab>('file'), [onParts, setOnParts] = useState(window.location.hash !== '#file');   // on a phone the parts and the paper take turns; Home's link opens the paper
   const [note, setNote] = useState<string | null>(init.note), [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1);
   const [missing, setMissing] = useState<string[]>([]), [joints, setJoints] = useState<Record<string, number>>({});
   const phone = useMedia('(max-width: 699px), (max-height: 480px)');
   const viewHost = useRef<HTMLDivElement>(null), editorHost = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null);
   const view = useRef<UrdfView | null>(null), editor = useRef<XmlEditor | null>(null), cocoSource = useRef<MeshSource | null>(null);
   const typed = useRef(0), fresh = useRef(true), wheelsFrom = useRef<{ before: string; after: string } | null>(null);
-  const [attempt, setAttempt] = useState(0), [tried, setTried] = useState<number[]>([]);
+  const [attempt, setAttempt] = useState(0), [tried, setTried] = useState<number[]>(init.tried ?? []);
+  const quick = useRef(false);   // a ready-made change opens its part too, but on a phone the page stays where its button was pressed
+  useEffect(() => { kept = text === COCO_TEXT && source.kind === 'coco' ? null : { text, source, before, tried }; }, [text, source, before, tried]);
 
   // the 3D view and the editor load on first open (three.js, urdf-loader and CodeMirror are their own chunks)
   useEffect(() => {
@@ -149,7 +154,7 @@ export function UrdfStudio() {
 
   // the ready-made changes: each writes to the file, opens the part it changes, and says what happened
   const edit = (f: () => string, open: string, why: string) => {
-    try { change(f(), why); setPart(open); setTab('changes'); } catch (e) { setNote((e as Error).message); }
+    try { change(f(), why); quick.current = phone; setPart(open); setTab('changes'); } catch (e) { setNote((e as Error).message); }
   };
   const wheels = (radius: number) => edit(() => {
     // a slider moves in many small steps: every one starts from the file as it was before the first
@@ -159,7 +164,7 @@ export function UrdfStudio() {
     wheelsFrom.current = { before: from, after };
     return after;
   }, part && /^wheel/.test(part) ? part : 'wheel1', `All four wheels have a radius of ${cm(radius)} cm. The body moved with them, so they still stand on the floor.`);
-  const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', 'The elbow is 5 cm further out. A plain orange piece fills the gap.');
+  const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', 'The elbow is 5 cm further out. A plain piece fills the gap.');
   const mount = () => {
     if (r?.links.some((l) => l.name === 'sensor_mount')) { setPart('sensor_mount'); setNote('COCO has one already: this plate.'); return; }
     edit(() => addSensorMount(text), 'sensor_mount', 'A small plate on COCO’s right, on a joint that does not move. A sensor would go there.');
@@ -211,14 +216,14 @@ export function UrdfStudio() {
     : stage === 'taken' ? 'The browser took the graphics card away from this page. It usually comes back by itself in a moment.' : note ?? `Drag to turn it.${phone ? '' : ' Press a part to open it.'} Each square is ${square < 1 ? `${square * 100} cm` : `${square} m`}.`;
   const pieces: Record<'parts' | 'view' | 'show' | 'tabs' | 'paper', JSX.Element> = {
     parts: <section key="parts" className="ur-parts cl-live" aria-label="Parts" hidden={phone && !onParts} data-testid="urdf-tree">
-      {r ? <Parts robot={r} coco={coco} values={joints} open={part} onOpen={(l) => { setPart(l); setNote(null); }} onJoint={move} onLine={toLine} edits={coco ? { wheels, arm, mount } : null} />
+      {r ? <Parts robot={r} coco={coco} values={joints} open={part} still={quick} onOpen={(l) => { setPart(l); setNote(null); }} onJoint={move} onLine={toLine} edits={coco ? { wheels, arm, mount } : null} />
         : <><h2>Parts</h2><p>They show when the mistakes in the file are gone.</p></>}
     </section>,
     view: <section key="view" className="ur-view cl-live" aria-label="The robot">
       <div className="ur-canvas" ref={viewHost} data-testid="urdf-canvas" />
       {stage === 'no3d' && source.kind === 'coco' && <img className="ur-still" src={`${BASE}home/coco.webp`} alt="COCO, a picture" />}
       {errors.length > 0 && stage === 'ready'
-        ? <p className="ur-says ur-stale" role="alert" data-testid="urdf-stale">Mistake on <button type="button" className="tl-plain" onClick={() => toLine(errors[0].line)}>line {errors[0].line}</button>.{shown && ' This is the robot before it.'}</p>
+        ? <p className="ur-says ur-stale" role="alert" data-testid="urdf-stale">There is a mistake on <button type="button" className="tl-plain" onClick={() => toLine(errors[0].line)}>line {errors[0].line}</button>.{shown && ' You see the robot as it was before.'}</p>
         : <p className="ur-says" role="status" data-testid="urdf-note">{says}{stage === 'unloaded' && <> <button type="button" className="tl-plain" onClick={() => setAttempt((n) => n + 1)}>Try again</button></>}</p>}
     </section>,
     show: <Show key="show" fold={phone} hidden={(phone && !onParts) || stage === 'no3d' || stage === 'unloaded'}>
@@ -251,6 +256,7 @@ export function UrdfStudio() {
       {/* the first change to try is the main action. After that one looks round, so none is: an orange one would seem to be the one that was chosen */}
       {source.kind === 'coco' && <div className="ur-try">{([['Give it bigger wheels', () => wheels(0.075)], ['Give it a longer arm', arm], ['Add a sensor plate', mount]] as const).map(([says, go], i) =>
         <button key={says} type="button" className={i === 0 && !tried.length ? 'cl-btn' : 'cl-btn cl-btn--line'} data-done={tried.includes(i) || undefined} onClick={() => { go(); setTried((t) => [...t, i]); }}>{says}{tried.includes(i) && <span className="cl-sr"> (done)</span>}</button>)}</div>}
+      {source.kind === 'coco' && changed && <p data-testid="urdf-only-here">You see your changes on this page only. Drive keeps COCO as it is.</p>}
       <div className="ur-load">
         <label className="tl-plain studio-upload">Load your own URDF<input type="file" accept=".urdf,.xml,.zip" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" /></label>
         {(changed || source.kind !== 'coco') && <button type="button" className="tl-plain" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo every change' : 'Back to COCO'}</button>}

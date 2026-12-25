@@ -6,7 +6,7 @@
  * same thing in ROS 2. What is on the page, in which order and under which name is in chapters.ts.
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { lessonProgress, updateLesson } from '../course/progress';
+import { lessonProgress, onProgress, updateLesson } from '../course/progress';
 import { evidenceHref } from '../learn/evidence';
 import { reducedMotion } from '../prefs';
 import { CHAPTERS, chapterOf, numberOf, partAsked, WRITE, type ChapterId, type Chapter as Info } from './chapters';
@@ -190,9 +190,12 @@ export function Part({ id, children }: { id: string; children: ReactNode }) {
 /** The end of a chapter: what the reader can write themselves, and the next chapter. */
 export function End({ children }: { children?: ReactNode }) {
   const { info } = useChapter(), next = CHAPTERS[numberOf(info.id)] as Info | undefined, write = info.write ?? [];
+  const [done, setDone] = useState(() => lessonProgress(info.id).passed);
+  useEffect(() => onProgress(() => setDone(lessonProgress(info.id).passed)), [info.id]);
   return <section className="lesson-part lesson-next" aria-labelledby={write.length ? 'lesson-next' : undefined}>
     {children ?? (write.length > 0 && <h2 id="lesson-next">Write it yourself</h2>)}
     {write.length > 0 && <ul className="lesson-write">{write.map((id) => <li key={id}><a href={lessonHref(id)} data-testid={`write-${id}`}>{WRITE[id].title}</a><span>{WRITE[id].line}</span></li>)}</ul>}
+    {done && <p className="lesson-done" role="status" data-testid="chapter-done">You have finished chapter {numberOf(info.id)}.</p>}
     <p>{next ? <a className="cl-btn" data-testid="next" href={lessonHref(next.id)}>Next: {next.title}</a> : <a className="cl-btn" data-testid="next" href={`${BASE}?view=ros2`}>Run real ROS 2</a>}</p>
   </section>;
 }

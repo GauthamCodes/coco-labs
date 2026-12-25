@@ -53,7 +53,7 @@ export function modelWorld(grid: OccupancyGridIn, start: Planar, robot: unknown,
 
 export async function compareModel(grid: OccupancyGridIn, start: Planar, goal: GroundPoint): Promise<Side | null> {
   const response = await fetch(`${base}generated/arena/coco_depot_v1.json`);
-  if (!response.ok) throw new Error('Could not load the MODEL robot.');
+  if (!response.ok) throw new Error('COCO’s model could not be loaded.');
   const config = await response.json() as { robot: unknown; arena: Record<string, unknown> };
   const world = modelWorld(grid, start, config.robot, config.arena);
   const id = world.id as string;

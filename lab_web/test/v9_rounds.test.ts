@@ -14,7 +14,7 @@ import { keepRoundBest, readRoundBest, roundKey } from '../src/drive/best';
 import { ChallengeNote, resultWords } from '../src/drive/Challenges';
 import { roundNow, RoundOver, roundWords, type RoundEnd } from '../src/drive/Round';
 import { cellCentre, ghostAt, pointTo, sees, setupActivity, startActivity, stepActivity, toCell, type ActivityState, type GridMap, type Lidar, type RaceLevel } from '../src/game/activities';
-import { challenges, RACES } from '../src/game/challenges';
+import { ALSO, challenges, RACES } from '../src/game/challenges';
 import type { GameTick, GameZone } from '../src/game/session';
 import { route } from '../src/landing';
 import { numberOf } from '../src/lesson/chapters';
@@ -118,8 +118,9 @@ describe('V9 the rounds', () => {
   const ask = (t: GameTick, more: Partial<Parameters<typeof driveAction>[0]> = {}) => driveAction({ game: 'fetch_rush', tick: t, cands: [], zones, goal: null, sent: null, auto: false, latched: false, ...more });
 
   it('the line at the top says what to do now and how it stands', () => {
-    expect(roundNow({ game: 'fetch_rush', tick: tick({}), objects, zones })).toEqual({ what: 'Fetch the small can', where: 'for Dispatch.', status: '1\u00a0of\u00a02 delivered, 2:00 left', done: 0.5 });
-    expect(roundNow({ game: 'fetch_rush', tick: tick({ assist: { phase: 'carry', carried: 'can' } }), objects, zones })).toMatchObject({ what: 'Take it to Dispatch', where: '', done: 0.75 });
+    expect(roundNow({ game: 'fetch_rush', tick: tick({}), objects, zones })).toEqual({ what: 'Fetch the small can', where: 'for the Dispatch dock.', status: '1\u00a0of\u00a02 delivered, 2:00 left', done: 0.5 });
+    expect(roundNow({ game: 'fetch_rush', tick: tick({ assist: { phase: 'carry', carried: 'can' } }), objects, zones })).toMatchObject({ what: 'Take it to the Dispatch dock', where: '', done: 0.75 });
+    expect(roundNow({ game: 'fetch_rush', tick: tick({ fetch: { t: 30, seconds: 150, k: 0, orders: 2, deliveries: 1, contacts: 0, order: ['can', 'a'], over: false } }), objects, zones }).where).toBe('for Dock 1.');
     expect(roundNow({ game: 'fetch_colour', colour: 'blue', tick: tick({}), objects, zones }).what).toBe('Fetch the blue rod');
     expect(roundNow({ game: 'rush_hour', tick: tick({ fetch: undefined, rush: { over: false, order: ['can', 'b'], contacts: 2, elapsed_s: 65 } }), objects, zones }).status).toBe('1:05, touched something 2 times');
   });
@@ -134,11 +135,11 @@ describe('V9 the rounds', () => {
   });
   it('how it went: every number is the card’s, and the planner is not credited with more than it planned', () => {
     const end: RoundEnd = { stars: 3, card: { deliveries: 2, contacts: 0, time_used: 180.4, orders: [['a', 'b'], ['c', 'd']] }, reference: { deliveries: 2 }, driven_m: 41.6, route_m: 40.2, reference_s: 220, stack: null, best: false };
-    expect(roundWords('fetch_rush', end)).toEqual({ first: 'All two delivered in 180 seconds.', rest: ['Nothing was touched.', 'On its own COCO needs 220.'] });
+    expect(roundWords('fetch_rush', end)).toEqual({ first: 'All two delivered in 180 seconds.', rest: ['Nothing was touched.', 'Without a pause COCO alone needs 220.'] });
     expect(roundWords('fetch_rush', { ...end, driven_m: 61 }).rest[1]).toBe('COCO drove 61 metres. Its planner’s route is 40.');
     expect(roundWords('fetch_rush', { ...end, card: { deliveries: 1, contacts: 2, time_used: 330 } }).first).toBe('The time is up. One of two delivered.');
-    expect(roundWords('fetch_colour', { ...end, card: { deliveries: 0, contacts: 1 }, reference: { deliveries: 1 } })).toMatchObject({ first: 'The time is up. Nothing was delivered.', rest: ['COCO touched something once.', 'On its own COCO needs 220 seconds.'] });
-    expect(roundWords('rush_hour', { ...end, card: { delivered: true, contacts: 0, time: 61.2 }, reference: { time: 55 } })).toEqual({ first: 'Delivered in 61 seconds.', rest: ['Nothing was touched.', 'On its own COCO needs 55.'] });
+    expect(roundWords('fetch_colour', { ...end, card: { deliveries: 0, contacts: 1 }, reference: { deliveries: 1 } })).toMatchObject({ first: 'The time is up. Nothing was delivered.', rest: ['COCO touched something once.', 'Without a pause COCO alone needs 220 seconds.'] });
+    expect(roundWords('rush_hour', { ...end, card: { delivered: true, contacts: 0, time: 61.2 }, reference: { time: 55 } })).toEqual({ first: 'Delivered in 61 seconds.', rest: ['Nothing was touched.', 'Without a pause COCO alone needs 55.'] });
     expect(roundWords('fetch_rush', { ...end, stack: { driving_s: 71.3, driven_m: 40 } }).rest.at(-1)).toBe('The recording from Gazebo drove the same route in 71 seconds. It picked nothing up.');
   });
   it('bests stay under their old keys, and only a better round replaces one', () => {
@@ -166,6 +167,7 @@ describe('V9 the rounds', () => {
     expect(over('fetch_rush', { ...end, stack: { driving_s: 70, driven_m: 40 } })).toMatch(/href="[^"]*\?view=ros2">You can run it yourself/);
   });
   it('every round the list offers has an address Drive knows', () => {
-    for (const c of challenges('/')) for (const href of [c.href, ...(c.choices ?? []).map((x) => x.href)].filter((x) => x !== undefined)) expect(screenOf('play', new URLSearchParams(href.slice(2))), href).toBe('drive');
+    for (const { href } of [...challenges('/'), ...ALSO('/')]) expect(screenOf('play', new URLSearchParams(href.slice(2))), href).toBe('drive');
+    expect(challenges('/').find((c) => c.id === 'race')!.level).toBe(RACES[0].id);
   });
 });

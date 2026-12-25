@@ -294,6 +294,11 @@ const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, 
     await id('v6-activity-status').waitFor();
     await none(name);
   }
+  for (const other of ['waypoints', 'map', 'safety', 'find']) {   // not in the list any more, but at their own addresses
+    await p.evaluate((a) => window.__cocoGame.begin(a), other);
+    await p.waitForFunction((a) => window.__cocoGame.activity?.id === a, other, { timeout: 60000 });
+    await none(other);
+  }
   pass('Every shader is made before the drive starts: none for a goal, for Sensors, for the view as in RViz or for any challenge.');
 });
 

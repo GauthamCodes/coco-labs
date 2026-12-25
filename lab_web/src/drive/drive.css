@@ -3,7 +3,7 @@
 
 /* -- choosing a world: two pictures, each with its button, and three quiet links ------------------------------------ */
 .dw { padding: 40px var(--edge) 0; }
-.dw-worlds, .dw-more { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; }
+.dw-worlds { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; }
 .dw-worlds { margin-top: 28px; }
 .dw-worlds > a { grid-column: 1 / span 7; text-decoration: none; }
 .dw-worlds > a + a { grid-column: 8 / -1; }
@@ -14,10 +14,13 @@
 .dw-worlds a:hover .cl-btn { background: var(--orange-lift); }
 .dw-worlds a:hover .cl-btn--line { background: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .dw-worlds .cl-btn--line { min-height: 52px; padding: 0 26px; font-size: var(--t18); }
-.dw-more { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.dw-more p { grid-column: 1 / span 7; margin: 0; }
-.dw-more p + p { grid-column: 8 / -1; padding-top: 9px; color: var(--quiet); }
-.dw-more .cl-link { margin-right: 32px; }
+.dw-more { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.dw-more h2 { font-size: var(--t22); }
+.dw-more ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 32px; margin: 12px 0 0; padding: 0; list-style: none; }
+.dw-more li > a { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: var(--t18); }
+.dw-more li > a:hover { text-decoration-thickness: 2px; }
+.dw-more li > span { display: block; max-width: 40ch; color: var(--quiet); }
+.dw-more p { margin: 22px 0 0; }
 
 /* -- driving ---------------------------------------------------------------------------------------------------------
  * The world is the screen. STOP's place and size never change, and nothing is ever drawn over it. */
@@ -140,6 +143,7 @@
 .dr-sheet-body h3 { margin: 32px 0 4px; }
 .dr-sheet-body > .cl-btn--line { margin: 6px 0 12px; }
 .dr-state { padding: 2px 0 2px 14px; border-left: 4px solid var(--ink); font-weight: 500; }
+@media (min-width: 821px) and (min-height: 481px) { .dr-touch { display: none; } }
 .dr-start { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
 .dr-sheet .dr-start .cl-link { font-size: var(--t16); }
 
@@ -217,6 +221,11 @@
 .dr-data .dr-data-close { align-self: center; padding: 0 12px; }
 .dr-data-body { flex: 1; min-height: 0; padding: 14px 20px 20px; overflow: auto; overscroll-behavior: contain; font-weight: 400; }
 .dr-data-body > p { margin-bottom: 14px; color: var(--live-quiet); }
+.dr-take { display: grid; gap: 4px 20px; margin: 18px 0 0; padding: 10px 0 0; border-top: 1px solid var(--live-rule); list-style: none; }
+.dr-take li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.dr-take button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--live-ink); font: 500 var(--t16)/1 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.dr-take button:hover { text-decoration-thickness: 2px; }
+.dr-take span { color: var(--live-quiet); font-size: var(--t14); }
 .dr-data details { margin-top: 16px; border-top: 1px solid var(--live-rule); }
 .dr-data summary { font-size: var(--t16); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .dr-data .dr-mono { font: 400 var(--t14)/1.5 var(--mono); color: var(--live-ink); }
@@ -333,7 +342,8 @@
 /* -- a phone held upright --------------------------------------------------------------------------------------------------------- */
 @media (max-width: 760px) and (orientation: portrait) {
   .dw { padding-top: 24px; }
-  .dw-worlds, .dw-more { display: block; }
+  .dw-worlds { display: block; }
+  .dw-more ul { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .dw-worlds { margin-top: 16px; }
   .dw-worlds > a { display: block; }
   .dw-worlds > a + a { margin-top: 32px; }
@@ -342,7 +352,6 @@
   .dw-worlds p { margin: 2px 0 14px; font-size: var(--t16); }
   .dw-worlds .cl-btn { display: flex; }
   .dw-more { margin-top: 32px; }
-  .dw-more .cl-link { display: flex; }
   .dr, .dr-stop-layer { --stop: 84px; }
   .dr { --map: clamp(112px, 34vw, 148px); }
   .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .75 + 77px); right: var(--gap); left: var(--gap); }
@@ -362,13 +371,14 @@
   .dr-plan header { top: calc(var(--gap) * 2 + 48px + env(safe-area-inset-top)); right: 20px; left: 20px; justify-content: space-between; }
   .dr-legend { top: auto; bottom: calc(var(--side) + env(safe-area-inset-bottom)); right: auto; left: 20px; flex-direction: column; align-items: flex-start; }
   .dr-hud[data-dock] .dr-gauge { display: none; }
-  .dr-hud[data-dock] .dr-notes { right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); }
-  .dr-data { top: calc(var(--gap) * 2 + 44px); right: 0; bottom: calc(var(--side) + 2 * var(--stop) + var(--between) + 16px); width: auto; }
+  /* the ROS 2 data ends above COCO, so that who reads it can still see where they drive */
+  .dr-hud[data-dock] .dr-notes { right: 0; bottom: 44%; }
+  .dr-data { top: calc(var(--gap) * 2 + 44px); right: 0; bottom: 44%; width: auto; }
   .dr-load { grid-template-columns: 1fr; align-content: center; gap: 0; }
   .dr-load img:not([data-photo]) { width: 140%; max-width: none; margin: -8% 0 -4% -20%; }
   .dr-load [data-photo] { margin-bottom: 24px; }
 }
-/* on a phone the ROS 2 data fills the screen beside the controls, so a message is its bottom line */
+/* on a phone the ROS 2 data has the screen to itself down to COCO, so a message is its bottom line */
 @media (max-width: 760px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
   .dr-hud[data-dock] .dr-notes { z-index: 10; top: auto; left: 0; display: block; }
   .dr-hud[data-dock] .dr-note { display: none; }
@@ -388,9 +398,6 @@
 @media (prefers-reduced-motion: reduce) { .dr-line i { transition: none; } }
 
 /* -- a round, and the challenges that come in several kinds ----------------------------------------------------------- */
-.dr-choice { display: grid; gap: 1px; padding: 10px 0 12px; }
-.dr-choice p { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; }
-.dr-list .dr-choice p > :is(a, button) { display: block; width: auto; min-height: 36px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--t16)/2.25 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .dr-note p + p a, .dr-note p a { color: var(--live-ink); }
 .dr-rods { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .dr-rods .cl-btn { width: 100%; justify-content: flex-start; gap: 12px; }

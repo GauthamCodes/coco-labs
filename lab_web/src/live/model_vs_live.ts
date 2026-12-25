@@ -90,9 +90,3 @@ export function modelSide(record: { status: string; metrics: Record<string, numb
   return { label: 'MODEL · RPP, kinematic', length_m: record.metrics.path_length_m ?? null, time_s: record.metrics.time_s ?? null, status: record.status, path };
 }
 
-const n = (x: number | null, unit: string, d = 2) => (x === null ? '—' : `${x.toFixed(d)} ${unit}`);
-/** One line per side, for the card. */
-export function sideWords(s: Side | null, pending: string): string {
-  if (!s) return pending;
-  return `${s.label}: ${n(s.length_m, 'm')} driven, ${n(s.time_s, 's', 1)} (sim), ${s.status}`;
-}

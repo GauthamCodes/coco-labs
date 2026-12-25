@@ -48,8 +48,13 @@ export function loadProgress(): Progress {
   return memory;
 }
 
+const watchers = new Set<() => void>();
+/** Told after every change; an exercise can be finished while a page is being drawn, so not at once. */
+export const onProgress = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
+
 function save(p: Progress): void {
   memory = p;
+  queueMicrotask(() => watchers.forEach((f) => f()));
   writePref('course', p);   // fails quietly without storage: the page still works this session
 }
 

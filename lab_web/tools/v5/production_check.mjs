@@ -53,11 +53,18 @@ async function runOffline(browser) {
   const page = await context.newPage();
   try {
     await page.goto(site);
-    await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 120000 });
+    await page.getByTestId('title').waitFor();
     const cdp = await context.newCDPSession(page);
     const install = await cdp.send('Page.getInstallabilityErrors');
     assert.deepEqual(install.installabilityErrors, []);
+    // V9: whoever only reads gets no copy of the site; it is fetched once somebody drives
+    assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
+    await page.goto(site + '?view=play&game=free&world=proving&tier=low');
+    await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
+    await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 120000 });
     await context.setOffline(true);
+    await page.goto(site);
+    await page.getByTestId('title').waitFor();
     await turnRight(page);
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra');
     assert.match(await answerLesson(page, /Neither/i), /You were right/);
@@ -65,7 +72,9 @@ async function runOffline(browser) {
     await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
     await page.getByTestId('objective').waitFor();
     await page.waitForFunction(() => window.__cocoGame?.tick?.pose);
-    record('Installable in Chromium, and Drive and Learn work offline after one visit');
+    await page.goto(site + 'build/');
+    await page.waitForFunction(() => window.__cocoUrdf?.ready && window.__cocoUrdf.links.length === 16, null, { timeout: 60000 });
+    record('Installable in Chromium. A reader gets no copy of the site; after a drive, Home, Drive, Learn and Build work offline');
   } finally {
     await context.close();
   }

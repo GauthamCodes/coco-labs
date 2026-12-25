@@ -41,7 +41,7 @@ Red is for STOP.
 ## Pieces
 
 `SiteHeader` (drawn by `main.tsx`, outside the page) · `SiteFooter` · `EvidenceLabel` (the only place that says
-"Browser model", "Recorded ROS 2" or "Live ROS 2", once per screen, explained behind a tap; in Research MODEL, STACK, LIVE) · `.cl-btn` (the main action) · `.cl-btn--line` (outlined) ·
+"Browser model", "Recorded ROS 2" or "Live ROS 2", once per screen, explained behind a tap; MODEL, STACK and LIVE only in data, downloads and docs) · `.cl-btn` (the main action) · `.cl-btn--line` (outlined) ·
 `.cl-link` (a plain underlined link with room for a thumb) · `SearchRace` (two recorded searches) · `CocoStage` (COCO
 in 3D on the pale page, in its true colours).
 

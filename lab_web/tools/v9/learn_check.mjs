@@ -111,7 +111,7 @@ const chapter = (info) => async (page, result) => {
   await page.getByRole('heading', { level: 1, name: info.title }).waitFor();
   assert.equal(await page.getByTestId('lesson-step').count(), 1, 'the question comes first, and the rest after it');
   const label = { recorded: /^Recorded ROS 2$/, both: /^Browser model and recorded ROS 2$/ }[info.shows] ?? /^Browser model$/;
-  assert.match(await page.getByTestId('evidence-badge').innerText(), label);
+  assert.match((await page.getByTestId('evidence-badge').innerText()).replace(/\s+/g, ' '), label);
   if (choose) assert.match(await answerLesson(page, choose), /You were right/);
   else {
     await page.getByTestId('option-' + answer).click();

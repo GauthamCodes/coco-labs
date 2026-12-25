@@ -44,7 +44,7 @@ export function odometryEstimators(c: DrawContext): string[] {
 function estimatorName(who: string): string {
   if (who === 'odometry') return 'dead reckoning';
   if (MODEL_FILTERS.includes(who)) return who.toUpperCase();
-  return `${who.replace(/@map$/, '')} (recorded, STACK)`;
+  return `${who.replace(/@map$/, '')} (recorded)`;
 }
 
 function drawLocalise(c: DrawContext) {

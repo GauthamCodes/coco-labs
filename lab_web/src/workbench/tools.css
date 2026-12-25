@@ -334,7 +334,7 @@ p.st-toggles { display: flex; gap: 24px; margin: 0; }
 .tl-results > .rs-fold { margin-top: 40px; }
 .tl-results > .rs-fold + .rs-fold, .tl-results > .tl-failed + .rs-fold { margin-top: 0; }
 .tl-results > .tl-failed { margin: 28px 0 14px; }
-:is(.tl-results, .tl-in, .tl-board) .rs-table { max-width: none; margin: 0; }
+:is(.tl-results, .tl-in) .rs-table { max-width: none; margin: 0; }
 .rs-table small { display: block; color: var(--quiet); font-size: var(--t14); }
 .rs-table tbody th { font-weight: 500; }
 .tl-key { display: inline-block; margin-right: 8px; vertical-align: -1px; }

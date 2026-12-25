@@ -48,6 +48,8 @@ function crosses(a: number[], b: number[], p: Part): boolean {
   return true;
 }
 
+/** Points of COCO that must be in sight: how far behind its middle, how far to its left, how high (m). */
+const SEEN = [-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15].flatMap((left) => [[0, left, 0.2], [0.14, left, 0.06]]);
 // beside walls and racks, into corners, backwards into them, and turning on the spot next to them
 const PATHS: [keyof typeof WORLDS, string, Pose, [number, number, number][]][] = [
   ['depot', 'along the south wall, west', [30, 0.6, Math.PI], [[0.5, 0, 6]]],
@@ -58,6 +60,9 @@ const PATHS: [keyof typeof WORLDS, string, Pose, [number, number, number][]][] =
   ['depot', 'down the first aisle', [16.5, 17.3, 0], [[0.5, 0, 8]]],
   ['depot', 'out of the second aisle', [31, 21.9, Math.PI], [[0.5, 0, 6], [0.3, -0.6, 2]]],
   ['depot', 'close along a rack', [18, 16.4, 0], [[0.4, 0, 6]]],
+  // two spots of "Dodge the forklifts" where a shelf and a rack's post hid COCO on an upright phone (2026-12-25)
+  ['depot', 'its back close to a shelf, then off slowly', [20, 16.5, Math.PI / 2], [[0, 0, 2], [0.03, 0, 4], [0.2, 0, 1.5]]],
+  ['depot', 'past the end post of a rack, in a small bend', [23.27, 15.44, -1.6], [[0.3, 0, 1.6], [0.26, -0.72, 0.95], [0.26, 0.66, 1.05], [0.3, 0, 2.5]]],
   ['depot', 'turning on the spot in an aisle', [20, 17.3, 0], [[0, 1.2, 5.3]]],
   ['depot', 'into the maze', [15.2, 3, Math.PI], [[0.5, 0, 3], [0.2, 0.9, 2]]],
   ['depot', 'turning on the spot in the maze', [11, 1, 0], [[0, 1.0, 6.3]]],
@@ -79,7 +84,7 @@ group("V9 'day' chase camera: beside walls, racks and corners", () => {
       cam.day = true; cam.colliders = colliders; cam.setAspect(w, h);
       let jump = 0, was: THREE.Vector3 | null = null;
       for (const [k, pose] of drive(start, legs).entries()) {
-        const [x, y, th] = pose, sx = -Math.sin(th) * 0.17, sy = Math.cos(th) * 0.17;
+        const [x, y, th] = pose;
         expect(look.footprints.some((f) => f.kind === 'box' && x > f.min[0] - 0.2 && x < f.max[0] + 0.2 && y > f.min[1] - 0.2 && y < f.max[1] + 0.2), 'the path itself is not free').toBe(false);
         cam.update(1 / 60, pose, 0, 0);
         if (k < 60) continue;
@@ -87,7 +92,8 @@ group("V9 'day' chase camera: beside walls, racks and corners", () => {
         if (c[2] < 0.2) faults.push(`frame ${k}: the camera is at the floor (${c[2].toFixed(2)} m)`);
         for (const p of solids) {
           if (c.every((v, a) => v > p.min[a] - 0.02 && v < p.max[a] + 0.02)) faults.push(`frame ${k}: the camera is in ${p.id}`);
-          else if ([[x, y, 0.2], [x + sx, y + sy, 0.2], [x - sx, y - sy, 0.2]].some((q) => crosses(c, q, p))) faults.push(`frame ${k}: ${p.id} hides COCO`);
+          // COCO's top, and the back of its floor: a rack's post is 9 cm wide, and its first shelf only 25 cm high
+          else if (SEEN.some(([back, left, up]) => crosses(c, [x - back * Math.cos(th) - left * Math.sin(th), y - back * Math.sin(th) + left * Math.cos(th), up], p))) faults.push(`frame ${k}: ${p.id} hides COCO`);
         }
         if (was) jump = Math.max(jump, was.distanceTo(cam.camera.position));
         was = cam.camera.position.clone();
@@ -225,6 +231,16 @@ group("V9 'day' world", () => {
   });
 });
 
+group('V9 pictures that the page paints itself', () => {
+  // one that lives on the graphics chip is blank after the chip was lost, and three.js then draws the world with black walls (tools/v9/lost_chip_check.mjs)
+  it('those that become textures, or are painted once and drawn again and again, stay in ordinary memory', () => {
+    const made = ['game/world/textures.ts', 'game/render/simview.ts', 'drive/Plan.tsx', 'fleet/FleetApp.tsx', 'lesson/Mapping.tsx', 'live/mapdraw.ts', 'design/search_race.ts'];
+    const read = (f: string) => readFileSync(join(REPO, 'lab_web/src', f), 'utf-8');
+    for (const f of made) expect(read(f), f).toContain("getContext('2d', { willReadFrequently: true })");
+    for (const f of ['game/world/textures.ts', 'game/render/simview.ts', 'game/render/GameRenderer.ts', 'game/render/day_view.ts', 'game/render/senses.ts', 'game/world/day.ts', 'game/world/flat.ts', 'game/world/build3d.ts']) expect(read(f), f).not.toMatch(/getContext\('2d'\)/);
+  });
+});
+
 group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
   const list = join(REPO, 'docs/v9/MEDIA.json');
   it('names every shipped file, with its hash, its class and how it was made', () => {
@@ -241,8 +257,9 @@ group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
   });
   it('stays small enough for a phone', () => {
     const size = (f: string) => statSync(join(REPO, 'lab_web/public', f)).size;
-    expect(size('home/depot.mp4')).toBeLessThanOrEqual(2.5e6);
-    expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(1e6);
+    // reading Home takes less than 1.5 MB in all (Gautham, 2026-12-25; tools/v9/first_visit.mjs measures the visit)
+    expect(size('home/depot.mp4')).toBeLessThanOrEqual(0.37e6);
+    expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(0.09e6);
     for (const f of ['drive/depot.webp', 'drive/proving.webp', 'learn/astar-vs-dijkstra.webp', 'guide/codespace/aisle.webp']) expect(size(f)).toBeLessThan(180e3);
   });
 });

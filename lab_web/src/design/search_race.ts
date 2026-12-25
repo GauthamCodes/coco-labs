@@ -77,7 +77,7 @@ export class FloorPainter {
     const { width, height, kinds } = floor;
     const layer = () => Object.assign(document.createElement('canvas'), { width, height });
     this.walls = layer();
-    const over = this.walls.getContext('2d')!, walls = over.createImageData(width, height);
+    const over = this.walls.getContext('2d', { willReadFrequently: true })!, walls = over.createImageData(width, height);
     this.squares = layer(); this.squares2d = this.squares.getContext('2d')!;
     this.pixels = this.squares2d.createImageData(width, height);
     kinds.forEach((kind, i) => { if (kind === 3) walls.data.set([...colours.wall, 255], 4 * i); this.paint(i, null); });

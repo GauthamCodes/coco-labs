@@ -12,19 +12,6 @@ export async function enterPhonePlay({landscape=true}:{landscape?:boolean}={}) {
  if(!landscape)return;
  try { await (screen.orientation as ScreenOrientation & {lock?:(mode:string)=>Promise<void>}).lock?.('landscape'); } catch { /* rotate card remains */ }
 }
-export function phoneHaptic(kind:'grasp'|'contact'|'delivery') {
- if(!isPhone()||!readPref('haptics',true,isBool))return;
- try { navigator.vibrate?.(kind==='delivery'?[12,35,18]:kind==='contact'?15:8); } catch { /* unsupported */ }
-}
-
-/** Dead zone preserves the full range outside it; no command before thumb travel. */
-export function thumbTravel(dx:number,dy:number,deadZone=0.14):[number,number] {
- const length=Math.hypot(dx,dy);
- if(length<=deadZone)return [0,0];
- const gain=(Math.min(1,length)-deadZone)/(1-deadZone)/length;
- return [dx*gain,dy*gain];
-}
-
 /** Rendering only: the model's dt and hash clock are never rescaled. */
 export class FrameGate {
  private next=0;

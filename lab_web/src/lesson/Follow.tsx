@@ -55,7 +55,7 @@ function Watch() {
   return <Band id="aim" lead="The orange line is the path. COCO always steers at the point on it that is this far ahead." foot={<>
     <Told before={`Now let it aim ${AHEAD.long} metres ahead.`}>It turns too early, and cuts the corner.</Told>
     <div>
-      <p>This is pure pursuit. It asks one question, about twenty times a second: which curve takes me from here to that point? Then it drives that curve, until it asks again.</p>
+      <p>This is pure pursuit. It asks one question, ten times a second: which curve takes me from here to that point? Then it drives that curve, until it asks again.</p>
       <p className="lesson-source">These are ten drives of COCO’s model, with this course’s own version of <Shown by="lookahead-measured">pure pursuit</Shown>.</p>
     </div>
   </>}>

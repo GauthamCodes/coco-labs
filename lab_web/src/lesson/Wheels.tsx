@@ -70,13 +70,13 @@ function Watch() {
       <div>
         <Dial name="Left wheels" value={set.left} min={-10} max={35} step={1} shown={`${set.left} cm/s`} onChange={(left) => setSet({ ...set, left })} testid="left" />
         <Dial name="Right wheels" value={set.right} min={-10} max={35} step={1} shown={`${set.right} cm/s`} onChange={(right) => setSet({ ...set, right })} testid="right" />
-        <Dial name="Error in the count" value={set.noise} min={0} max={10} step={1} shown={`${set.noise}%`} onChange={(noise) => setSet({ ...set, noise })} testid="noise" />
+        <Dial name="Error in its wheel count" value={set.noise} min={0} max={10} step={1} shown={`${set.noise}%`} onChange={(noise) => setSet({ ...set, noise })} testid="noise" />
         <div className="lesson-now"><p role="status">{told(set.left, set.right)}</p></div>
         <dl className="lesson-figures">
           <dt>The left wheels roll</dt><dd>{data && `${data.left.toFixed(2)} m`}</dd>
           <dt>The right wheels roll</dt><dd>{data && `${data.right.toFixed(2)} m`}</dd>
           <dt>COCO turns</dt><dd>{data && (turned ? `${Math.abs(turned)}° ${turned < 0 ? 'right' : 'left'}` : 'not at all')}</dd>
-          <dt>The count is off by</dt><dd>{data && `${Math.round(100 * data.off)} cm`}</dd>
+          <dt>Its wheel count is off by</dt><dd>{data && `${Math.round(100 * data.off)} cm`}</dd>
         </dl>
       </div>
     </div>
@@ -151,7 +151,7 @@ export default function Wheels({ at: part }: { at?: string | null }) {
     picture={{ alt: 'COCO in a bend on a grey floor, seen from behind and above, with the marks of its wheels behind it.', caption: 'The marks COCO’s wheels leave in a bend.' }}
     ask={{ title: 'The left wheels run faster than the right ones. Which way does COCO go?', answer: 1, options: [
       { says: 'To the left', chose: 'You said to the left.', why: 'The faster side does not pull COCO round to itself. It goes further in the same time, so it swings around the slower side.' },
-      { says: 'To the right', chose: 'You were right.', why: 'The left side goes further in the same time, so it swings around the right side, like the outside of a marching column in a bend.' },
+      { says: 'To the right', chose: 'You were right.', why: 'The faster side goes further in the same time, so it swings around the slower side, like the outside of a marching column in a bend.' },
       { says: 'Straight on, at the speed in between', chose: 'You said straight on.', why: 'Its middle does move at the speed in between. But one side goes further than the other, and a stiff body can only follow that by turning.' },
       { says: 'Sideways', chose: 'You said sideways.', why: 'COCO’s wheels only roll forwards and backwards. To get to something beside it, it has to turn first.' },
     ] }}

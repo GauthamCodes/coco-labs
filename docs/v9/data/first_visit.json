@@ -1,0 +1,120 @@
+{
+ "what": "Everything that somebody downloads who opens Home for the first time and reads it to its end (tools/v9/first_visit.mjs), from a server on this laptop that compresses as GitHub Pages does. A phone here is emulated.",
+ "date": "2026-12-25",
+ "before": {
+  "page": "Home",
+  "most": 1.5,
+  "pass": false,
+  "visits": [
+   {
+    "size": "portrait",
+    "megabytes": 15.466,
+    "files": 392,
+    "seconds": 34,
+    "workers": 1,
+    "kinds": {
+     "code": 330153,
+     "pictures": 185546,
+     "type": 104887,
+     "robot": 660272,
+     "clips": 2387688,
+     "data": 51609,
+     "background": 11746272
+    },
+    "largest": [
+     "3601 kB pyodide/pyodide.asm.wasm (background)",
+     "2051 kB home/depot.mp4",
+     "784 kB pyodide/python_stdlib.zip (background)",
+     "665 kB arena/attract.mcap (background)",
+     "660 kB assets3d/coco.glb",
+     "635 kB py/coco_lab-0.2.0-py3-none-any.whl (background)",
+     "606 kB r2/leaderboard.json (background)",
+     "432 kB assets3d/robot_high.glb (background)"
+    ]
+   },
+   {
+    "size": "desktop",
+    "megabytes": 15.466,
+    "files": 392,
+    "seconds": 34,
+    "workers": 1,
+    "kinds": {
+     "code": 330153,
+     "pictures": 185546,
+     "type": 104887,
+     "robot": 660272,
+     "clips": 2387688,
+     "data": 51609,
+     "background": 11746272
+    },
+    "largest": [
+     "3601 kB pyodide/pyodide.asm.wasm (background)",
+     "2051 kB home/depot.mp4",
+     "784 kB pyodide/python_stdlib.zip (background)",
+     "665 kB arena/attract.mcap (background)",
+     "660 kB assets3d/coco.glb",
+     "635 kB py/coco_lab-0.2.0-py3-none-any.whl (background)",
+     "606 kB r2/leaderboard.json (background)",
+     "432 kB assets3d/robot_high.glb (background)"
+    ]
+   }
+  ]
+ },
+ "after": {
+  "page": "Home",
+  "most": 1.5,
+  "pass": true,
+  "visits": [
+   {
+    "size": "portrait",
+    "megabytes": 1.423,
+    "files": 35,
+    "seconds": 30,
+    "workers": 0,
+    "kinds": {
+     "code": 331274,
+     "pictures": 164470,
+     "type": 104887,
+     "robot": 330136,
+     "clips": 440702,
+     "data": 51609
+    },
+    "largest": [
+     "357 kB home/depot.mp4",
+     "330 kB assets3d/coco.glb",
+     "184 kB assets/three-CJgQAbLb.js",
+     "97 kB assets/index-DrU1oE4Z.js",
+     "84 kB home/gazebo.mp4",
+     "65 kB home/apart.webp",
+     "52 kB home/coco.webp",
+     "50 kB v9/search_race.bin.gz"
+    ]
+   },
+   {
+    "size": "desktop",
+    "megabytes": 1.423,
+    "files": 35,
+    "seconds": 30,
+    "workers": 0,
+    "kinds": {
+     "code": 331274,
+     "pictures": 164470,
+     "type": 104887,
+     "robot": 330136,
+     "clips": 440702,
+     "data": 51609
+    },
+    "largest": [
+     "357 kB home/depot.mp4",
+     "330 kB assets3d/coco.glb",
+     "184 kB assets/three-CJgQAbLb.js",
+     "97 kB assets/index-DrU1oE4Z.js",
+     "84 kB home/gazebo.mp4",
+     "65 kB home/apart.webp",
+     "52 kB home/coco.webp",
+     "50 kB v9/search_race.bin.gz"
+    ]
+   }
+  ]
+ }
+}

@@ -61,6 +61,15 @@ export const DAY_CHASE = {
   headZ: 0.2, shoulder: 0.2, top: 1.5, step: 0.09, grow: 0.6, enough: 0.7, kYaw: 4.5,
 };
 
+/**
+ * Where the day chase's lines of sight begin, besides COCO's head: how far to its left, behind its middle, and up (m). They lie
+ * closer together than a rack's post is wide (9 cm), and some begin low at COCO's back, which a shelf 25 cm above the floor can hide.
+ */
+const SIGHT: readonly (readonly [number, number, number])[] = [
+  ...[-1, -2 / 3, -1 / 3, 1 / 3, 2 / 3, 1].map((k) => [k * DAY_CHASE.shoulder, 0, DAY_CHASE.headZ] as const),
+  ...[-1, -0.5, 0, 0.5, 1].map((k) => [k * 0.16, 0.16, 0.06] as const),
+];
+
 const approach = (dt: number, k: number) => 1 - Math.exp(-k * dt);
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -167,8 +176,9 @@ export class GameCamera {
     const D = DAY_CHASE, r = this.rig, f = this.framing(), cam = this.camera;
     if (!r.init) Object.assign(r, { yaw: th, elev: f.elev, back: f.dist, init: true });
     r.yaw += wrap(th - r.yaw) * (this.reducedMotion ? 1 : approach(dt, D.kYaw));
-    const look = r.yaw + D.side, head = new THREE.Vector3(x, y, z + D.headZ), side = new THREE.Vector3(-Math.sin(look), Math.cos(look), 0).multiplyScalar(D.shoulder);
-    const heads = [head, head.clone().add(side), head.clone().sub(side)];
+    const look = r.yaw + D.side, fx = Math.cos(look), fy = Math.sin(look);
+    const at = ([left, back, up]: readonly [number, number, number]) => new THREE.Vector3(x - back * fx - left * fy, y - back * fy + left * fx, z + up);
+    const head = new THREE.Vector3(x, y, z + D.headZ), heads = [head, ...SIGHT.map(at)];
     const dirAt = (e: number, yaw = look) => new THREE.Vector3(-Math.cos(e) * Math.cos(yaw), -Math.cos(e) * Math.sin(yaw), Math.sin(e));
     const reach = (e: number) => f.dist * (1 + (D.grow * (e - f.elev)) / (D.top - f.elev));
     const close = this.solids().filter((b) => b.distanceToPoint(head) < f.dist * (1 + D.grow) + 0.6);

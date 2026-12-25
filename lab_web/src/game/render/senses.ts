@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { Flat, flatMaterial, ORDER, type Ground, type XY } from '../world/flat';
+import { canvas } from '../world/textures';
 
 /** What COCO knows. The recorded searches use blue for the same: the floor its computer has looked at. */
 export const KNOWN = 0x1467d8;
@@ -115,8 +116,7 @@ export class Senses {
 
 /** A blue dot with a white edge: it shows on pale concrete and on a dark forklift. */
 function disc(): THREE.Texture {
-  const c = document.createElement('canvas'), g = c.getContext('2d')!;
-  c.width = c.height = 64;
+  const [c, g] = canvas(64, 64);
   g.beginPath(); g.arc(32, 32, 30, 0, 2 * Math.PI); g.fillStyle = '#fff'; g.fill();
   g.beginPath(); g.arc(32, 32, 20, 0, 2 * Math.PI); g.fillStyle = `#${KNOWN.toString(16).padStart(6, '0')}`; g.fill();
   const t = new THREE.CanvasTexture(c);

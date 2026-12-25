@@ -1,32 +1,28 @@
-# COCO Lab · COCO-Bench
+# COCO Lab
 
-**Understand, compare and test robot navigation in your browser.** Drive COCO, try a research question,
-or connect a ROS 2 stack. COCO Lab checks its browser model against recorded ROS 2 and Gazebo runs.
+**COCO is a simulated warehouse robot you can drive in your browser.** You can also learn how a robot finds its way, and
+test your own ideas on it. There is nothing to install.
 
-[Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [Watch the demo](docs/launch/video/coco_lab_v5_demo.mp4) ·
-[User guide](docs/guide/README.md) · [v5.0.0 changelog](CHANGELOG.md)
+[Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [User guide](docs/guide/README.md) · [Changelog](CHANGELOG.md)
 
-| Drive COCO | Explore a concept | Answer a research question |
-| --- | --- | --- |
-| ![Driving COCO, then the SIM view of the same moment](docs/launch/gifs/v5-play.gif) | ![Slowing one wheel bends the robot's path in the motion playground](docs/launch/gifs/v5-concepts.gif) | ![A research question and its computed answer](docs/launch/gifs/v5-research.gif) |
+| Drive | Learn |
+| --- | --- |
+| ![COCO on its way through the Depot, with what its laser sees and the path it has planned](docs/guide/img/drive.jpg) | ![A chapter of the book: two searches for a path on the same map](docs/guide/img/chapter.jpg) |
 
-- **Play**: drive COCO through warehouse rounds, then switch to **SIM** to see what it computes, the way RViz
-  draws it.
-- **Learn**: a free 10-module course. Predict, watch, try, and get checked exactly.
-- **Compare**: two algorithms on the same map, start, goal and seed.
-- **Workbench**: experiments with honest statistics, shared as links that reproduce exactly. Every tick is
-  hashed, and the same run gives the same hashes in every browser and natively. COCO-Bench v1 has frozen
-  suites ([`docs/bench/v1/`](docs/bench/v1/README.md)), a leaderboard, multi-robot fleets and the
-  model-vs-ROS 2 gap.
-- **Algorithm Studio**: write a planner, controller or localiser in Python against ROS 2-shaped messages and
-  watch it think. Submit it ([`leaderboard/CONTRIBUTING.md`](leaderboard/CONTRIBUTING.md)), or export it as a
-  ROS 2 node.
-- **Connect to ROS 2**: one Docker image runs COCO's ROS 2 stack (Nav2 in Gazebo), and the site drives it LIVE.
-  Use [Connect my ROS 2 robot](docs/v4/ROS2.md) to view your own robot through Foxglove Bridge.
+- **[Drive](https://gauthamcodes.github.io/coco-labs/drive/)**: two worlds and six challenges. **Sensors** shows what COCO's laser hits and the
+  path it has planned.
+- **[Learn](https://gauthamcodes.github.io/coco-labs/learn/)**: a small book of fourteen chapters. Each starts with a question and has something to
+  try. On ten more pages you write a piece of a robot in Python.
+- **[Build](https://gauthamcodes.github.io/coco-labs/build/)**: COCO part by part, and the file that describes it (URDF). Change a number and the robot
+  changes. Or load a robot of your own.
+- **[Research](https://gauthamcodes.github.io/coco-labs/research/)**: seven questions, each answered by many runs that your browser can repeat exactly. Set
+  up an experiment of your own, test your own method, and see how often the browser model and ROS 2 agree. The fixed sets of routes behind the
+  leaderboard are [COCO-Bench v1](docs/bench/v1/README.md); [sending in a method](leaderboard/CONTRIBUTING.md) is open to everyone.
+- **[Run real ROS 2](https://gauthamcodes.github.io/coco-labs/ros2/)**: COCO's own software, ROS 2 and Nav2, drives it in the Gazebo simulator, on a
+  computer that GitHub lends you or on yours. [Your own robot](docs/v4/ROS2.md) can show what it sends, too.
 
-Every result is labelled **MODEL** ("Browser model", kinematic), **STACK** ("Recorded ROS 2": the full ROS 2 stack in
-Gazebo, a simulation) or **LIVE** ("Live ROS 2": a connected stack running now). COCO Lab’s reference robot runs in simulation.
-The external connection shows the topics a visitor’s robot publishes. Failures stay visible.
+Every page says what it shows: the **browser model** (the data calls it MODEL), **recorded ROS 2** (STACK: the full software in Gazebo) or
+**live ROS 2** (LIVE: the same, running now). Nobody has built COCO: everything here is a simulation. Failures stay visible.
 
 ## Quick starts
 
@@ -47,23 +43,23 @@ COCO_WORLDS=$PWD/worlds .venv/bin/python -m coco_lab.experiments run \
 hardware):
 
 ```bash
-docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2:3.0.0 --level depot
+docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level depot
 # levels: depot, depot_colours, depot_clutter, arena;  docker exec <id> coco-ros2 check
 ```
 
-Then in Play choose **Connect to ROS 2** and enter the code the container prints. Port 8766 is the control
+Then open **Drive → Depot**, press **Pause → Drive real ROS 2** and enter the code the container prints. Port 8766 is the control
 gateway (`coco.v1` intents only). Port 8765 is a read-only foxglove_bridge. Your browser asks before a website
 reaches localhost: choose **Allow**.
 - **Size:** the image is an 894 MB download and 2.68 GB unpacked
   ([record](docs/v2/r6/data/a_image_run_46113778162/size.json)). Docker's containerd store reports more,
   because it also keeps the compressed layers.
 - **Checked before every push:** CI builds the image, measures it, tests it, and drives a world package and a
-  Studio package inside it ([workflow](.github/workflows/coco-ros2-image.yml)). Details:
+  planner package inside it ([workflow](.github/workflows/coco-ros2-image.yml)). Details:
   [`docs/DOCKER.md`](docs/DOCKER.md).
 
 ## Cite and licence
 
-Cite COCO Lab and COCO-Bench with [`CITATION.cff`](CITATION.cff) (on the site: About → Cite). The paper's source,
+Cite COCO Lab and COCO-Bench with [`CITATION.cff`](CITATION.cff) (on the site: About → Cite it). The paper's source,
 with every number generated from committed data, is in [`docs/paper/`](docs/paper/). COCO Lab is
 [Apache-2.0](LICENSE); asset sources and checksums are in [`docs/v2/ASSETS.md`](docs/v2/ASSETS.md).
 
@@ -284,7 +280,7 @@ Each item is labelled with its evidence class (defined in section 3).
 
 The labels shown to learners map onto these: MEASURED, TESTED (a property or unit test proves it), ASSUMPTION, SIMPLIFIED MODEL, SIMULATION RESULT, REAL ROBOT RESULT, INFERENCE, UNRESOLVED.
 
-Every screen says once what it shows: "Browser model", "Recorded ROS 2" or "Live ROS 2" to visitors, MODEL, STACK or LIVE in Research (Gautham, 2026-12-24).
+Every screen says once what it shows: "Browser model", "Recorded ROS 2" or "Live ROS 2", in Research too (Gautham, 2026-12-25). MODEL, STACK and LIVE stay in the data, the downloads and the documents.
 
 ### Integrity rules
 

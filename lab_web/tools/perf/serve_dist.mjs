@@ -13,6 +13,7 @@
  * a Pages-hosted 325 KB .wasm: `content-encoding: gzip`, docs/v2/COLDSTART.md).
  * This server gzips at level 6 when the browser accepts it, for html, js,
  * mjs, css, json, svg, wasm and txt, and sends .zip/.gz/.png as they are.
+ * It also gzips .glb, .bin, .mcap and .whl, as Pages does (its headers, read 2026-12-25).
  * Nothing else is emulated: no CDN edge, no HTTP/2.
  */
 
@@ -34,9 +35,9 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm',
   '.txt': 'text/plain', '.zip': 'application/zip', '.gz': 'application/gzip', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.xml': 'application/xml',
-  '.whl': 'application/zip', '.bin': 'application/octet-stream',
+  '.whl': 'application/octet-stream', '.bin': 'application/octet-stream', '.mcap': 'application/octet-stream', '.glb': 'model/gltf-binary',
 };
-const COMPRESS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.txt']);
+const COMPRESS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.txt', '.glb', '.bin', '.mcap', '.whl']);
 const cache = new Map();
 /**
  * --pages 1 (M4.7): cache like GitHub Pages does (measured on the live site, 2026-10-12:

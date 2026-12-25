@@ -25,9 +25,9 @@ interface Gap { about: string; planning: Of; control: Of; localisation?: Of; not
 /** Each pair in plain words: what ran in the browser, what ran in ROS 2, and what a reader has to know about the two. */
 const PAIRS: Record<string, [string, string, string?]> = {
   compute_path_to_pose: ['A*', 'Nav2’s Smac 2D', 'Nav2 finds no path when the start or the goal is blocked on its own map.'],
-  'compute_path_to_pose+snapped': ['A*', 'Nav2’s Smac 2D, allowed to move the ends', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
+  'compute_path_to_pose+snapped': ['A*', 'Nav2’s Smac 2D, blocked ends moved', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
   'compute_path_to_pose@NavFn': ['Dijkstra', 'Nav2’s NavFn', 'Nav2 finds no path when the start or the goal is blocked on its own map.'],
-  'compute_path_to_pose@NavFn+snapped': ['Dijkstra', 'Nav2’s NavFn, allowed to move the ends', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
+  'compute_path_to_pose@NavFn+snapped': ['Dijkstra', 'Nav2’s NavFn, blocked ends moved', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
   'compute_path_to_pose@SmacHybrid+snapped': ['A*', 'Nav2’s Smac Hybrid-A*', 'COCO Lab has no Hybrid-A* of its own, so this one is only for reference.'],
   user_compute_path_to_pose: ['The A* starter', 'the same file as a ROS 2 node'],
   dwb: ['DWA', 'Nav2’s DWB'], rpp: ['Regulated Pure Pursuit', 'Nav2’s Regulated Pure Pursuit'], mppi: ['MPPI', 'Nav2’s MPPI'],
@@ -45,7 +45,7 @@ function Findings({ gap }: { gap: Gap }) {
   const drove = ['dwb', 'mppi', 'rpp'].map((k) => sum(gap.control, same(k))), drives = sum(gap.control, of('dwb'));
   const missed = sum(gap.planning, (p) => p.confusion.stack_only), loc = gap.localisation ?? {};
   return <dl className="tl-found">
-    <div><dt>Finding a path</dt><dd><b>Close.</b> The same A* file agreed with itself in ROS 2 on {sum(gap.planning, same('user_compute_path_to_pose'))} of {sum(gap.planning, of('user_compute_path_to_pose'))} routes. ROS 2 {missed === 0 ? 'never found' : `${missed} times found`} a way that the browser model missed.</dd></div>
+    <div><dt>Finding a path</dt><dd><b>Close.</b> The same A* program, run here and in ROS 2, came to the same result on {sum(gap.planning, same('user_compute_path_to_pose'))} of {sum(gap.planning, of('user_compute_path_to_pose'))} routes. ROS 2 {missed === 0 ? 'never found' : `${missed} times found`} a way that the browser model missed.</dd></div>
     <div><dt>Driving</dt><dd><b>Not close.</b> The two agreed on whether COCO arrives in only {Math.min(...drove)} to {Math.max(...drove)} of {drives} drives, depending on the method.</dd></div>
     {Object.keys(loc).length > 0 && <div><dt>Knowing where it is</dt><dd><b>In between.</b> They agreed in {sum(loc, same('amcl:mcl'))} of {sum(loc, of('amcl:mcl'))} drives.</dd></div>}
   </dl>;

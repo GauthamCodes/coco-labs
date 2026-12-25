@@ -1,14 +1,13 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: choosing a world (?view=play). Two real pictures; tapping one, or its button, drives there. Challenges are inside the world,
- * behind Pause.
+ * V9: choosing a world (/drive/). Two real pictures; tapping one, or its button, drives there. Below them the six challenges, each
+ * of which starts at once. While somebody drives, they are behind Pause.
  */
-import { useEffect, type MouseEvent } from 'react';
+import { useEffect, type PointerEvent } from 'react';
 import { warmModel } from '../arena/worker_pool';
-import { enterPhonePlay } from '../play/phone';
-import { navigate } from '../ui/navigation';
-import { askToStart, clearStart } from './start';
+import { challenges } from '../game/challenges';
+import { clearStart, driveOff } from './start';
 import './drive.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -21,27 +20,20 @@ const WORLDS = [
 
 export function Worlds() {
   useEffect(() => { clearStart(); }, []);
-  const warm = () => { if (typeof Worker !== 'undefined') void warmModel(); };
-  const go = (href: string) => (e: MouseEvent) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    e.preventDefault();
-    askToStart();
-    void enterPhonePlay({ landscape: false });   // this tap is the gesture a phone needs for full screen
-    navigate(href);
-  };
+  const warm = (e: PointerEvent) => { if (typeof Worker !== 'undefined' && e.pointerType === 'mouse') void warmModel(); };   // not for a thumb that scrolls past
   return <main className="dw" data-testid="play" data-ready="true">
     <h1>Choose a world</h1>
     <div className="dw-worlds">
-      {WORLDS.map((w, i) => { const href = `${BASE}?view=play&game=free&world=${w.id}`; return <a key={w.id} href={href} data-testid={`v6-world-${w.id}`} onClick={go(href)} onPointerEnter={warm} onFocus={warm}>
+      {WORLDS.map((w, i) => { const href = `${BASE}?view=play&game=free&world=${w.id}`; return <a key={w.id} href={href} data-testid={`v6-world-${w.id}`} onClick={driveOff(href)} onPointerEnter={warm}>
         <img src={`${BASE}drive/${w.id}.webp`} width="1600" height="1000" alt={w.alt} />
         <h2>{w.name}</h2><p>{w.says}</p>
         <span className={i ? 'cl-btn cl-btn--line' : 'cl-btn'}>{w.go}</span>
       </a>; })}
     </div>
-    <div className="dw-more">
-      <p><a className="cl-link" href={`${BASE}?view=workbench&tab=editor`} data-testid="v6-world-levels">Build your own world</a></p>
-      <p>Both have <a href={`${BASE}?view=play&game=free&world=depot&challenges=1`} data-testid="dr-challenges-link">challenges</a>: parking, races, things to find and to fetch. While you drive, they are behind Pause.</p>
-      <p>Here you drive a model of COCO. The same two worlds also run in the Gazebo simulator with COCO’s own software: <a href={`${BASE}?view=ros2`} data-testid="v6-play-live">run real ROS 2</a>.</p>
-    </div>
+    <section className="dw-more" aria-labelledby="dw-challenges">
+      <h2 id="dw-challenges">Or start with a challenge</h2>
+      <ul>{challenges(BASE).map((c) => <li key={c.id}><a href={c.href} data-testid={`dw-${c.id}`} onClick={driveOff(c.href)}>{c.title}</a><span>{c.text}</span></li>)}</ul>
+      <p><a className="cl-link" href={`${BASE}?view=workbench&tab=editor`} data-testid="v6-world-levels">Draw a world of your own</a></p>
+    </section>
   </main>;
 }

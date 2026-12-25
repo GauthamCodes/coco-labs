@@ -43,7 +43,7 @@ export function About() {
 
     <section className="rs-group" aria-labelledby="ab-labels"><h2 id="ab-labels">What the labels mean</h2><div>
       <dl className="tl-facts">{(['MODEL', 'STACK', 'LIVE'] as const).map((k) => <div key={k}><dt>{EVIDENCE[k].name}</dt><dd>{EVIDENCE[k].says.replace(NOT_BUILT, '')}</dd></div>)}</dl>
-      <details className="rs-fold"><summary>The words in Research, the data and the documents</summary><dl className="tl-facts">{LABELS.map(([name, means]) => <div key={name}><dt>{name}</dt><dd>{means}</dd></div>)}</dl></details>
+      <details className="rs-fold"><summary>The words in the data and the documents</summary><dl className="tl-facts">{LABELS.map(([name, means]) => <div key={name}><dt>{name}</dt><dd>{means}</dd></div>)}</dl></details>
     </div></section>
 
     <section className="rs-group" aria-labelledby="guide"><h2 id="guide">Guides</h2>
@@ -61,7 +61,8 @@ export function About() {
       <ul className="rs-list">
         <li><a href={`${REPO}README.md`}><span className="rs-q">The code</span><span className="rs-says">All of it, on GitHub, under the Apache&nbsp;2.0 licence.</span></a></li>
         <li><a href={`${REPO}docs/RESULTS.md`}><span className="rs-q">Every result</span><span className="rs-says">What we measured, when and how, including what went wrong.</span></a></li>
-        <li><a href={`${REPO}CHANGELOG.md`}><span className="rs-q">What changed</span><span className="rs-says">Version by version.</span></a></li>
+        <li><a href={`${REPO}CHANGELOG.md`}><span className="rs-q">Version {__LAB_VERSION__}</span><span className="rs-says">What changed, version by version.</span></a></li>
+        <li><a href={`${BASE}?view=licences`}><span className="rs-q">Licences</span><span className="rs-says">You may use, change and share COCO Lab. The other people whose work is in it.</span></a></li>
         <li><a href={`${BASE}v1/`} data-testid="v1-labs-link"><span className="rs-q">The first labs</span><span className="rs-says">Version 1 of this site, kept just as it was.</span></a></li>
       </ul>
     </section>

@@ -29,13 +29,13 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 const ROUND = { note: 'round', button: 'auto' }, HERE = { note: 'v6-activity', button: 'set' };
 const TRIPS = {
-  'rod-red': { ...ROUND, q: 'game=fetch_colour&colour=red', says: /^Fetch the red rod for Dispatch\. 1:\d\d left/, brings: ['rod_red'] },
-  'rod-green': { ...ROUND, q: 'game=fetch_colour&colour=green', says: /^Fetch the green rod for Dispatch\./, brings: ['rod_green'] },
-  'rod-blue': { ...ROUND, q: 'game=fetch_colour&colour=blue', says: /^Fetch the blue rod for Dispatch\./, brings: ['rod_blue'] },
-  'rod-yellow': { ...ROUND, q: 'game=fetch_colour&colour=yellow', says: /^Fetch the yellow rod for Dispatch\./, brings: ['rod_yellow'] },
-  deliver: { ...ROUND, q: 'game=fetch_rush&seed=1', says: /^Fetch the [a-z ]+ for [A-Z][\w ]+\. 0 of 2 delivered, 5:\d\d left/, brings: 2 },
+  'rod-red': { ...ROUND, q: 'game=fetch_colour&colour=red', says: /^Fetch the red rod for the Dispatch dock\. 1:\d\d left/, brings: ['rod_red'] },
+  'rod-green': { ...ROUND, q: 'game=fetch_colour&colour=green', says: /^Fetch the green rod for the Dispatch dock\./, brings: ['rod_green'] },
+  'rod-blue': { ...ROUND, q: 'game=fetch_colour&colour=blue', says: /^Fetch the blue rod for the Dispatch dock\./, brings: ['rod_blue'] },
+  'rod-yellow': { ...ROUND, q: 'game=fetch_colour&colour=yellow', says: /^Fetch the yellow rod for the Dispatch dock\./, brings: ['rod_yellow'] },
+  deliver: { ...ROUND, q: 'game=fetch_rush&seed=1', says: /^Fetch the [a-z ]+ for (?:Dock \d|the [A-Z][a-z]+ dock)\. 0 of 2 delivered, 5:\d\d left/, brings: 2 },
   nav2: { ...ROUND, q: 'game=fetch_rush&seed=1&race=nav2', says: /The see-through COCO is recorded/, brings: 2 },
-  forklifts: { ...ROUND, q: 'game=rush_hour', says: /^Fetch the [a-z ]+ for [A-Z][\w ]+\. 0:\d\d/, button: null, brings: 1 },
+  forklifts: { ...ROUND, q: 'game=rush_hour', says: /^Fetch the [a-z ]+ for (?:Dock \d|the [A-Z][a-z]+ dock)\. 0:\d\d/, button: null, brings: 1 },
   find: { ...HERE, q: 'game=free&world=proving&activity=find', says: /^Find the marker Not seen yet\. COCO knows \d+ % of the floor\./, ends: /^Found in / },
   lost: { ...HERE, q: 'game=free&world=proving&activity=lost', says: /^Where is COCO\? /, button: 'point', ends: /^You were [\d.]+ c?m off, / },
   race: { ...HERE, q: 'game=free&world=proving&activity=race', says: /^Race COCO’s planner The clock starts when you move/, button: null, ends: /^[\d.]+ s\. COCO’s planner needs [\d.]+, so / },

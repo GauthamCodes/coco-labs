@@ -1,0 +1,114 @@
+{
+ "schema": "coco_lab.v9_live_shots",
+ "part": "drive",
+ "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
+ "site": "http://127.0.0.1:4180/coco-labs/",
+ "started": "2026-12-25T10:49:59.446Z",
+ "steps": [
+  {
+   "name": "connected",
+   "live": true,
+   "ms": 425,
+   "stop_on": true,
+   "says": "Real ROS 2 is connected. Hold the button for a moment, then drive."
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "held W for 2 s",
+   "drove_m": 0.628
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    16,
+    13.43
+   ],
+   "status": "succeeded",
+   "seconds": 7.3,
+   "from_the_goal_m": 0.181,
+   "belief_off_m": 0.173,
+   "says": "COCO is there."
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    15.77,
+    17.83
+   ],
+   "status": "succeeded",
+   "seconds": 33.4,
+   "from_the_goal_m": 0.287,
+   "belief_off_m": 0.092,
+   "says": "COCO is there."
+  },
+  {
+   "name": "pictures",
+   "files": "aisle_1.png to aisle_4.png, 2 s apart",
+   "says": ""
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    22.71,
+    17.39
+   ],
+   "status": "succeeded",
+   "seconds": 25.1,
+   "from_the_goal_m": 0.363,
+   "belief_off_m": 0.129,
+   "says": "COCO is there."
+  },
+  {
+   "name": "STOP with the space bar while Nav2 drives",
+   "ms": 207,
+   "rolled_on_m": 0.039,
+   "moved_after_m": 0
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "STOP while Nav2 drives and Pause is open",
+   "ms": 103,
+   "rolled_on_m": 0.06,
+   "moved_after_m": 0
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "took over by hand from Nav2",
+   "then_moved_m": 0,
+   "says": "ROS 2 in Gazebo drove 0.08 m in 0.9 s until someone took over"
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    22.47,
+    17.34
+   ],
+   "status": "succeeded",
+   "seconds": 3.3,
+   "from_the_goal_m": 0.314,
+   "belief_off_m": 0.065,
+   "says": "COCO is there."
+  },
+  {
+   "name": "a cart in Gazebo",
+   "says": "The cart is in Gazebo. After 3 seconds it stands upright."
+  },
+  {
+   "name": "disconnected",
+   "model": true,
+   "says": "Disconnected. You are driving the model again."
+  }
+ ]
+}

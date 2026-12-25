@@ -15,18 +15,18 @@ it('static allowlist/content version change together, never include old archive 
 
 const SITE='https://coco.test/lab/',web=new URL('../',import.meta.url),TEMPLATE=readFileSync(new URL('src/offline/sw.template.js',web),'utf8');
 /** The real worker of the site in `root`, after a first visit. Its network can be cut. */
-async function visited(root:string){
- const on:Record<string,(event:object)=>void>={},stores=new Map<string,Map<string,Response>>();let online=true;
+async function visited(root:string,stores=new Map<string,Map<string,Response>>()){
+ const on:Record<string,(event:object)=>void>={},asked:string[]=[];let online=true;
  const key=(r:string|URL|Request)=>new URL(r instanceof Request?r.url:r,SITE).href;
- const caches={keys:async()=>[...stores.keys()],has:async(name:string)=>stores.has(name),delete:async(name:string)=>stores.delete(name),open:async(name:string)=>{
+ const caches={keys:async()=>[...stores.keys()],has:async(name:string)=>stores.has(name),match:async(k:string)=>{for(const saved of stores.values()){const r=saved.get(key(k));if(r)return r.clone()}return undefined},delete:async(name:string)=>stores.delete(name),open:async(name:string)=>{
   const saved=stores.get(name)??new Map<string,Response>();stores.set(name,saved);
   return{put:async(k:string,r:Response)=>void saved.set(key(k),r),match:async(k:string)=>saved.get(key(k))?.clone(),keys:async()=>[...saved.keys()].map(k=>new Request(k)),delete:async(k:string)=>saved.delete(key(k))}}};
- const net=async(asked:string|URL|Request)=>{if(!online)throw TypeError('no connection');const file=join(root,key(asked).slice(SITE.length));return existsSync(file)?new Response(readFileSync(file)):new Response(null,{status:404})};
+ const net=async(url:string|URL|Request)=>{if(!online)throw TypeError('no connection');const path=key(url).slice(SITE.length),file=join(root,path);asked.push(path);return existsSync(file)?new Response(readFileSync(file)):new Response(null,{status:404})};
  const self={location:{href:SITE+'sw.js'},addEventListener:(type:string,f:(event:object)=>void)=>{on[type]=f},clients:{matchAll:async()=>[],claim:async()=>{}},skipWaiting:async()=>{}};
  new Function('self','caches','fetch',readFileSync(join(root,'sw.js'),'utf8'))(self,caches,net);
  const send=(type:string,event={})=>new Promise<Response>((done,failed)=>{const answer=(p:Promise<Response>)=>void p.then(done,failed);on[type]({...event,waitUntil:answer,respondWith:answer})});
  await send('install');await send('activate');
- return{cut:()=>{online=false},ask:(path:string,range?:string)=>send('fetch',{clientId:'page',request:new Request(SITE+path,{headers:range?{range}:{}})})};
+ return{asked,stores,cut:()=>{online=false},ask:(path:string,range?:string)=>send('fetch',{clientId:'page',request:new Request(SITE+path,{headers:range?{range}:{}})})};
 }
 it('Home and Drive keep their pictures without a connection, and a recording is sent in the parts a browser asks for',async()=>{
  const shown=['home','drive'].filter(folder=>existsSync(new URL('public/'+folder,web))).flatMap(folder=>readdirSync(new URL('public/'+folder,web)).map(file=>`${folder}/${file}`));
@@ -42,4 +42,24 @@ it('Home and Drive keep their pictures without a connection, and a recording is 
  page.cut();
  for(const path of pictures)expect(await page.ask(path).then(r=>r.text(),()=>'not saved'),path).toBe('bytes of '+path);
  expect(await(await page.ask('home/depot.mp4','bytes=9-')).text()).toBe('home/depot.mp4');
+});
+it('the copy holds what driving, building and the book need, and no research data; an update takes over every file that has not changed',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'coco-copy-test-')),write=(path:string,text:string)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),text)};
+ const page='<html><head></head></html>';for(const path of ['index.html','learn/index.html','research/index.html'])write(path,page);
+ const kept=['assets/app-a.js','icons/favicon.svg','manifest.webmanifest','generated/pyodide/pyodide.asm.wasm','generated/arena/coco_depot_v1.json','generated/py/coco_lab.zip','generated/g1/references.json','generated/course.json','generated/play/levels.json','generated/v9/search_race.json','assets3d/coco.glb','learn/laser.webp','drive/depot.webp'];
+ const research=['generated/r1/meta.json','generated/r2/leaderboard.json','generated/r3/gap.json','generated/answers/depot-search/answer.json','generated/catalog.json','generated/casefiles/world.grid.bin','generated/casefiles/cases.json','research/depot-search-a.webp','casefiles/lab5_crossing_dwb_1.mcap','home/gazebo.mp4'];
+ for(const path of [...kept,...research])write(path,'one '+path);
+ const first=buildServiceWorker(root,TEMPLATE);
+ expect([...first.critical].sort()).toEqual([...kept,'index.html','learn/index.html','research/index.html'].sort());
+ const before=await visited(root);
+ expect([...before.asked].sort()).toEqual([...first.critical].sort());
+ // the next version changes one file: only that one is fetched, and the pages, which name their version
+ write('assets/app-a.js','two');const second=buildServiceWorker(root,TEMPLATE);expect(second.version).not.toBe(first.version);
+ const after=await visited(root,before.stores);
+ expect([...after.asked].sort()).toEqual(['assets/app-a.js','index.html','learn/index.html','research/index.html']);
+ after.cut();
+ expect(await(await after.ask('generated/pyodide/pyodide.asm.wasm')).text()).toBe('one generated/pyodide/pyodide.asm.wasm');
+ expect(await(await after.ask('assets/app-a.js')).text()).toBe('two');
+ // research data is kept once a page has asked for it
+ expect(await after.ask('generated/r3/gap.json').then(r=>r.status,()=>'not saved')).toBe('not saved');
 });

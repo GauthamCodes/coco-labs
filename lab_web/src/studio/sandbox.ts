@@ -13,7 +13,8 @@
  *   ended by terminating the worker; the next request boots a fresh one.
  */
 import sandboxWorkerUrl from './sandbox.worker.ts?worker&url';
-import { pinnedBase } from '../offline/updates';
+import { keepOfflineCopy } from '../offline/register';
+import { lookForUpdate, pinnedBase } from '../offline/updates';
 
 export type Family = 'planning' | 'control' | 'localisation';
 
@@ -40,10 +41,12 @@ interface Pending { family: Family; onChunk?: (c: Chunk) => void; done: (e: Ende
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export function createSandboxWorker(): Worker {
+  keepOfflineCopy();
   const url = new URL(sandboxWorkerUrl, globalThis.location.href).href;
   const blob = new Blob([`import ${JSON.stringify(url)};\n`], { type: 'text/javascript' });
   const blobUrl = URL.createObjectURL(blob);
   const w = new Worker(blobUrl, { type: 'module', name: 'coco-algorithm-sandbox' });
+  w.addEventListener('error', () => void lookForUpdate());
   setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
   return w;
 }

@@ -29,7 +29,7 @@ export const ACTIVITY_INFO: Record<ActivityId, { title: string; concept: string;
   park: {
     title: 'Park precisely', concept: 'Pose and tolerance',
     goal: 'Stop inside the bay, facing the arrow.',
-    learn: 'A robot’s pose is where it is and which way it faces. Nav2 calls a goal reached only when both are close enough: here 15 cm and 15°.',
+    learn: 'A robot’s pose is where it is and which way it faces. COCO’s real software calls a goal reached only when both are close enough: here 15 cm and 15°.',
   },
   waypoints: {
     title: 'Follow the waypoints', concept: 'Waypoint following',
@@ -88,6 +88,22 @@ export function clearAt(m: GridMap, occ: ArrayLike<number>, x: number, y: number
     if (at(m, occ, c0 + dc, r0 + dr) !== FREE) return false;
   }
   return true;
+}
+
+/**
+ * The nearest place to (x, y) with room for COCO: (x, y) itself, if nothing is within `radius` of it, or the middle of a cell at most `far`
+ * away; null if there is none. A goal right beside a shelf leads the model across the shelf's corner, where it hangs: 28 of 60 such drives,
+ * and none of 180 to places with 20 cm of room (docs/v9/data/goals_beside_things.json).
+ */
+export function roomNear(m: GridMap, occ: ArrayLike<number>, x: number, y: number, radius = 0.3, far = 2): [number, number] | null {
+  if (clearAt(m, occ, x, y, radius)) return [x, y];
+  const [c0, r0] = toCell(m, x, y), k = Math.ceil(far / m.resolution);
+  let best: [number, number] | null = null, least = far;
+  for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) {
+    const p = cellCentre(m, c0 + dc, r0 + dr), d = Math.hypot(p[0] - x, p[1] - y);
+    if (d < least && clearAt(m, occ, p[0], p[1], radius)) { best = p; least = d; }
+  }
+  return best;
 }
 
 /** The cells the robot's centre can reach from (x, y) with `radius` clearance (breadth first, 4-connected). */

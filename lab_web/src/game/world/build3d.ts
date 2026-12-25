@@ -139,8 +139,8 @@ function partMatrix(p: Part): THREE.Matrix4 {
   return m4.compose(pv, q, sv);
 }
 
-/** Whether a part blocks the chase camera's boom (solids and wall fixtures taller than its lowest swing). */
-export const blocksView = (p: Part) => (p.cls === 'solid' || p.cls === 'wall') && p.max[2] > 0.3;
+/** Whether a part blocks the chase camera's boom: solids and wall fixtures that reach higher than COCO's body, a rack's first shelf (0.25 m) among them. */
+export const blocksView = (p: Part) => (p.cls === 'solid' || p.cls === 'wall') && p.max[2] > 0.2;
 
 /**
  * The chase camera's ray-cast set without drawing anything: the same unit geometry and instance

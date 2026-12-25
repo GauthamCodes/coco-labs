@@ -65,7 +65,7 @@ export function axesMesh(width = 0.04): THREE.Mesh {
 /** A frame's name, drawn at a constant size on screen (as RViz's TF display labels frames). */
 export function label(text: string, colour = '#ffffff'): THREE.Sprite {
   const c = document.createElement('canvas');
-  const px = 32, g = c.getContext('2d')!;
+  const px = 32, g = c.getContext('2d', { willReadFrequently: true })!;   // in ordinary memory: see textures.ts
   g.font = `600 ${px}px ui-monospace, monospace`;
   c.width = Math.ceil(g.measureText(text).width) + 12; c.height = px + 12;
   g.font = `600 ${px}px ui-monospace, monospace`;

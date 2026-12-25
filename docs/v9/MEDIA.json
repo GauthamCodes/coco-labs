@@ -45,7 +45,7 @@
   },
   {
    "path": "lab_web/public/home/depot.mp4",
-   "shows": "COCO drives up to an aisle of the Depot and into it, along the path its planner found, while a forklift crosses the far end. The browser's model made every pose, wheel speed and path; the film is in real time and only the camera was placed by hand. Its last 0.8 seconds melt into the moment before its first frame.",
+   "shows": "COCO drives up to an aisle of the Depot and into it, along the path its planner found, while a forklift crosses the far end. The browser's model made every pose, wheel speed and path; the film is in real time and only the camera was placed by hand. Its last 0.8 seconds melt into the moment before its first frame. Shown at 960 by 540 pixels, 30 a second. Made smaller on 2026-12-25 from the full film of commit 727923dd with lab_web/tools/v9/small_clip.sh, which says how.",
    "made_with": "lab_web/tools/v9/record_clips.mjs",
    "sources": [
     "worlds/coco_depot_v1.json",
@@ -54,15 +54,16 @@
     "lab_web/src/game/render/GameRenderer.ts",
     "lab_web/src/game/render/day_view.ts",
     "lab_web/src/game/world/day.ts",
-    "lab_web/public/assets3d/coco.glb"
+    "lab_web/public/assets3d/coco.glb",
+    "lab_web/tools/v9/small_clip.sh"
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "9758d0bb68370fcf9c8f3627f7a0606e7e89466aaf3e7cca0b479e8e0e8adb8a"
+   "sha256": "5e2d84eb82bfce54d0e4233dcefa08d093b780464d3c6c23a63b89346bca104d"
   },
   {
    "path": "lab_web/public/home/depot.webp",
-   "shows": "The first frame of depot.mp4, shown until the clip plays.",
+   "shows": "The first frame of depot.mp4, shown until the clip plays. Scaled to the clip's size on 2026-12-25.",
    "made_with": "lab_web/tools/v9/record_clips.mjs",
    "sources": [
     "worlds/coco_depot_v1.json",
@@ -75,11 +76,11 @@
    ],
    "evidence": "MODEL",
    "licence": "Apache-2.0",
-   "sha256": "77c8aa656c104f3ccd0e7a3745042103f44d11728c96af89db3c88640138db89"
+   "sha256": "2e65716f84872fc1b8f95f5f27f91165df388ae2ed390fbdb093aaae41cb6be0"
   },
   {
    "path": "lab_web/public/home/gazebo.mp4",
-   "shows": "COCO's own ROS 2 software picks up a red can in the Gazebo simulator: the arm comes down, the two fingers close, the magnet holds the can, and the arm lifts it and holds it up. An uncut part of one run, recorded on 2026-12-23 in Gazebo Sim 8.11.0: 17.1 seconds on the simulator's clock, shown at twice that speed. Nothing is recoloured or retouched. A camera was added to the world, the simulator ran at half pace, and the script, which puts the can back at once, was paused at the top, so that the can stays up for the last second.",
+   "shows": "COCO's own ROS 2 software picks up a red can in the Gazebo simulator: the arm comes down, the two fingers close, the magnet holds the can, and the arm lifts it and holds it up. An uncut part of one run, recorded on 2026-12-23 in Gazebo Sim 8.11.0: 17.1 seconds on the simulator's clock, shown at twice that speed. Nothing is recoloured or retouched. A camera was added to the world, the simulator ran at half pace, and the script, which puts the can back at once, was paused at the top, so that the can stays up for the last second. Shown at 768 by 600 pixels, 30 a second. Made smaller on 2026-12-25 from the full film of commit 727923dd with lab_web/tools/v9/small_clip.sh, which says how.",
    "made_with": "lab_web/tools/v9/film_gazebo.sh",
    "sources": [
     "coco_moveit_config/scripts/pick_place.py",
@@ -88,15 +89,16 @@
     "gazebo_models/launch/full_world_robo.launch.py",
     "gazebo_models/worlds/coco_navigation.world",
     "gazebo_models/urdf/coco_robo2.xacro",
-    "lab_web/tools/v9/film_gazebo.py"
+    "lab_web/tools/v9/film_gazebo.py",
+    "lab_web/tools/v9/small_clip.sh"
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "75752340fdc54bef2a967a38337f6837db5f168c6d15131983d0aceee8b1f849"
+   "sha256": "9eb589c64159a69fb768805160167b0eafc98cbfc401eb5b0c4ee65882ec7016"
   },
   {
    "path": "lab_web/public/home/gazebo.webp",
-   "shows": "The first frame of gazebo.mp4, shown until the clip plays: the arm on its way down to the can.",
+   "shows": "The first frame of gazebo.mp4, shown until the clip plays: the arm on its way down to the can. Scaled to the clip's size on 2026-12-25.",
    "made_with": "lab_web/tools/v9/film_gazebo.sh",
    "sources": [
     "coco_moveit_config/scripts/pick_place.py",
@@ -109,7 +111,7 @@
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "0355e8faa66b8e936777e11bb4774f1155f006d5b185f04d1dec065ff87024d0"
+   "sha256": "68cdb69cfb5aac51e7964c6f4aa44a6bb89a1ff714c4bb9e2995abeff45eaaef"
   },
   {
    "path": "lab_web/public/drive/depot.webp",
@@ -642,15 +644,15 @@
   },
   {
    "path": "lab_web/public/guide/codespace/drive.webp",
-   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-24 (docs/v9/data/live/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-25 (docs/v9/data/live/smaller/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/live_shots.mjs",
    "sources": [
     "lab_web/tools/v9/guide_pictures.py",
-    "docs/v9/data/live/live_connected.json"
+    "docs/v9/data/live/smaller/live_connected.json"
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "6d139fc9cb23316ba50f960b5f0299993026e64e1cd7ba24f7f9fcf57d6477a9"
+   "sha256": "878adb1a495b322ced020229d4ae8aaa4b212ab3895ab65c4acba27f8455f2d1"
   },
   {
    "path": "lab_web/public/guide/codespace/create.webp",

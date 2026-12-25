@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { newGltfLoader } from '../game/render/gltf_loader';
+import { loadOnce } from '../game/render/gltf_loader';
 import type { Seen } from '../home/names';
 import { cocoFinish } from './coco_finish';
 
@@ -106,7 +106,7 @@ export class CocoStage {
 
   /** In steps, so that the page answers in between: in one go they held an (emulated) phone for 0.45 s. */
   async load(url: string): Promise<void> {
-    const file = newGltfLoader().then((l) => l.loadAsync(url));
+    const file = loadOnce(url);
     file.catch(() => {});   // (thrown below)
     await rest();
     if (this.dead) return;

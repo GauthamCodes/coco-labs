@@ -76,7 +76,7 @@ async function stops(p, name, press) {
   log(name, { ms, rolled_on_m: apart(a, c), moved_after_m: apart(c, await truth(p)) });
 }
 
-/** Turn by hand until the place is in the picture, click the floor there and press Go. */
+/** Turn by hand until the place is in the picture, click the floor there, or the map if it is too far away, and press Go. */
 async function send(p, x, y, heading) {
   const off = async () => { const q = await truth(p), d = (heading ?? Math.atan2(y - q[1], x - q[0])) - q[2]; return Math.atan2(Math.sin(d), Math.cos(d)); };
   for (let k = 0; k < 4 && Math.abs(await off()) > (heading === undefined ? 0.25 : 0.08); k++) {
@@ -93,8 +93,15 @@ async function send(p, x, y, heading) {
     }
     return best;
   }, [x, y]);
-  if (at[2] > 0.8) throw new Error(`(${x}, ${y}) is not in the picture`);
-  await p.mouse.click(at[0], at[1]); await p.waitForTimeout(400);
+  if (at[2] > 0.8) {   // too far away for the picture: on the map
+    await p.keyboard.press('KeyM'); await p.getByTestId('tactical-map').waitFor(); await p.waitForTimeout(300);
+    const [mx, my] = await p.evaluate(([wx, wy]) => {
+      const w = window.__cocoGame.session.client.world, c = document.querySelector('[data-testid=tactical-map] canvas').getBoundingClientRect(), mpp = Math.max(w.width * w.resolution / c.width, w.height * w.resolution / c.height);
+      return [c.x + c.width / 2 + (wx - w.origin[0] - w.width * w.resolution / 2) / mpp, c.y + c.height / 2 - (wy - w.origin[1] - w.height * w.resolution / 2) / mpp];
+    }, [x, y]);
+    await p.mouse.click(mx, my); await p.getByTestId('tactical-map').waitFor({ state: 'detached' });
+  } else await p.mouse.click(at[0], at[1]);
+  await p.waitForTimeout(400);
   await p.getByTestId('hud-primary').click();
   await until(p, async () => await goal(p) === 'executing', 8000);
 }

@@ -65,6 +65,7 @@
 /* code and numbers a machine wrote */
 .rs code { font-family: var(--mono); font-size: inherit; }
 .tl-code { box-sizing: border-box; max-width: 760px; margin: 18px 0; padding: 14px 16px; overflow-x: auto; background: var(--inset); font: 400 var(--t14)/1.5 var(--mono); }
+@media (max-width: 699px) { .tl-code { white-space: pre-wrap; overflow-wrap: anywhere; } }   /* a phone does not show that there is more to the right */
 .rs-next { margin: 72px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); font-size: var(--t18); }
 
 @media (min-width: 700px) {

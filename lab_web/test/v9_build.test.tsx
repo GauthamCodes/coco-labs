@@ -158,7 +158,7 @@ describe('V9: the changes, as a reader of files expects them', () => {
 });
 
 describe('V9: a part, opened', () => {
-  const open = (r: Robot, name: string | null, isIt = true) => words(renderToStaticMarkup(<Parts robot={r} coco={isIt} values={Object.fromEntries(movable(r).map((j) => [j.name, 0]))} open={name} onOpen={() => undefined} onJoint={() => undefined} onLine={() => undefined} edits={isIt ? { wheels: () => undefined, arm: () => undefined, mount: () => undefined } : null} />));
+  const open = (r: Robot, name: string | null, isIt = true) => words(renderToStaticMarkup(<Parts robot={r} coco={isIt} values={Object.fromEntries(movable(r).map((j) => [j.name, 0]))} open={name} still={{ current: false }} onOpen={() => undefined} onJoint={() => undefined} onLine={() => undefined} edits={isIt ? { wheels: () => undefined, arm: () => undefined, mount: () => undefined } : null} />));
 
   it('says how it moves, what it weighs and where it is in the file', () => {
     const w = link(coco, 'wheel1'), j = coco.joints.find((x) => x.child === 'wheel1')!, said = open(coco, 'wheel1');
