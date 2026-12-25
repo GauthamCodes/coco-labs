@@ -45,6 +45,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, '..', '..'))
 CASES = os.path.join(REPO, 'lab_web', 'casefiles', 'cases.yaml')
+#: the person in Lab 5's runs is a cylinder of this radius (m; coco_lab_ros/actors.py RADIUS)
+ACTOR_RADIUS = 0.15
 #: seconds of recording kept before and after a Lab 5 run's recorded window (its FollowPath
 #: request to its end): the approach and the stop, as context
 LAB5_CONTEXT_S = 5.0
@@ -161,7 +163,7 @@ def enumerate_cases(doc, runs):
                                 'title': f"Lab 5 · {scenario} · {r['controller']} {r['id']}",
                                 'bags': [f"{src['root']}/{run}/bag"],
                                 'case': {'lab': 5, 'scenario': scenario, 'controller': r['controller'],
-                                         'run': run, 'actor_radius': 0.25 if r.get('actors') else None},
+                                         'run': run, 'actor_radius': ACTOR_RADIUS if r.get('actors') else None},
                                 # the run's recorded window, widened by LAB5_CONTEXT_S each side: a
                                 # mislocalised run aborts within 8 ms, so its window alone is empty
                                 'window': [r['window'][0] - LAB5_CONTEXT_S, r['window'][1] + LAB5_CONTEXT_S],

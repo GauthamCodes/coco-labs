@@ -4,7 +4,10 @@
 /**
  * Pack the converted Case Files for the site (M3.3; ADR 0005):
  *
- *   node tools/pack_casefiles.mjs RAW_DIR      (from lab_web; RAW_DIR = build_casefiles.py's output)
+ *   node tools/pack_casefiles.mjs RAW_DIR [--into]     (from lab_web; RAW_DIR = build_casefiles.py's output)
+ *
+ * --into: RAW_DIR holds some of them (build_casefiles.py --only). They take the place of the same recordings in
+ * lab_web/casefiles/, each with the adapter and the commit that made it; all others stay as they are, byte for byte.
  *
  * Repacks each uncompressed run file with zstd chunks and an index, its scans
  * after everything else (src/schemas/mcap.ts orderCase; ADR 0005, amendment
@@ -27,8 +30,8 @@ export const TOTAL_BUDGET = 150_000_000;
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(WEB, 'casefiles');
-const RAW = process.argv[2];
-if (!RAW) throw new Error('usage: node tools/pack_casefiles.mjs RAW_DIR');
+const RAW = process.argv[2], INTO = process.argv.includes('--into');
+if (!RAW) throw new Error('usage: node tools/pack_casefiles.mjs RAW_DIR [--into]');
 
 const server = await createServer({ root: WEB, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { orderCase, readRun, readRawStream, contentDigest } = await server.ssrLoadModule('/src/schemas/mcap.ts');
@@ -36,7 +39,8 @@ const sha = (b) => createHash('sha256').update(b).digest('hex');
 const build = JSON.parse(readFileSync(join(RAW, 'build.json'), 'utf-8'));
 mkdirSync(OUT, { recursive: true });
 const keep = new Set(build.cases.map((c) => `${c.id}.mcap`));
-for (const f of readdirSync(OUT)) if (f.endsWith('.mcap') && !keep.has(f)) unlinkSync(join(OUT, f));
+const before = INTO ? JSON.parse(readFileSync(join(OUT, 'index.json'), 'utf-8')) : null;
+if (!before) for (const f of readdirSync(OUT)) if (f.endsWith('.mcap') && !keep.has(f)) unlinkSync(join(OUT, f));
 
 const entries = [];
 let total = 0;
@@ -60,14 +64,18 @@ for (const c of build.cases) {
     id: c.id, group: c.group, title: c.title, case: c.case, bytes: packed.byteLength,
     sha256: createHash('sha256').update(packed).digest('hex'), run_id: c.run_id, messages: after.length,
     bags: c.bags, checksum: c.checksum, window: c.window, log_window_ns: c.log_window_ns,
+    ...(before && { adapter: build.adapter, built_at_commit: build.git_sha }),
   });
   console.log(`${c.id}: ${raw.byteLength} -> ${packed.byteLength} B`);
 }
+const all = before ? before.casefiles.map((was) => entries.find((e) => e.id === was.id) ?? was) : entries;
+if (before && all.filter((e) => entries.includes(e)).length !== entries.length) throw new Error('--into replaces recordings, it adds none');
+if (before) total = all.reduce((sum, e) => sum + e.bytes, 0);
 if (total > TOTAL_BUDGET) throw new Error(`the Case Files total ${total} B, over the ${TOTAL_BUDGET} B budget (ADR 0005)`);
 writeFileSync(join(OUT, 'index.json'), JSON.stringify({
-  schema: 'lab_web.casefiles', version: '1.1', layout: 'ordered', adapter: build.adapter, detail: build.detail,
-  built_at_commit: build.git_sha, total_bytes: total, budget: { per_file: PER_FILE_BUDGET, total: TOTAL_BUDGET },
-  casefiles: entries,
+  schema: 'lab_web.casefiles', version: '1.1', layout: 'ordered', adapter: (before ?? build).adapter, detail: build.detail,
+  built_at_commit: before?.built_at_commit ?? build.git_sha, total_bytes: total, budget: { per_file: PER_FILE_BUDGET, total: TOTAL_BUDGET },
+  casefiles: all,
 }, null, 1) + '\n');
 console.log(JSON.stringify({ casefiles: entries.length, total_bytes: total }));
 await server.close();
