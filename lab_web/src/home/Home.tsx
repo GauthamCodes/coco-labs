@@ -1,82 +1,48 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Home. V10: the first screen is the live warehouse. Below it, one scroll of real pieces: two recordings, two searches replayed,
- * the robot taken apart. Each leads to one of the places in the header.
+ * Home (V10): four scenes, to the edges of the screen. COCO in the warehouse, live; two searches running over its floor; COCO's file; and a recorded drive of its real
+ * software. Each leads to one place: driving, Learn, Build, real ROS 2.
  */
-import { useEffect, useRef, useState } from 'react';
-import { warmModel } from '../arena/worker_pool';
-import { reducedMotion } from '../prefs';
-import { SearchRace } from '../design/SearchRace';
-import { DEPOT, driveOff } from '../drive/start';
+import { Scale } from '../design/Scale';
+import { SearchHall, WAY_M } from '../design/SearchHall';
+import { Picture } from '../drive/Picture';
 import { FirstScene } from './FirstScene';
-import { TakeApart } from './TakeApart';
-import { savesData, useSeen } from './useSeen';
 import './home.css';
 
 const BASE = import.meta.env.BASE_URL;
-/** The model is fetched when a mouse comes near the button, not when a thumb that scrolls passes over it. */
-const warm = (e: { pointerType?: string }) => { if (typeof Worker !== 'undefined' && e.pointerType === 'mouse' && !savesData()) void warmModel(); };
-/** On how many jobs the browser model and ROS 2 ended the same way (docs/v2/r3; test/v9_home.test.ts holds them to the results): planned routes, and drives, by steering method. */
-export const AGREED = { routes: [77, 80], drives: [25, 39, 70] } as const;
-
-/** A silent recording that plays while it is on screen, with its own pause (WCAG 2.2.2), and what it is, right under it. */
-function Clip({ name, width, height, says, title, go, children }: { name: string; width: number; height: number; says: string; title: string; /** what somebody who has watched it can do now */ go: React.ReactNode; children: React.ReactNode }) {
-  const [box, near] = useSeen<HTMLElement>('300px 0px');
-  const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const paused = useRef(reducedMotion() || savesData());
-  useEffect(() => {
-    const v = video.current;
-    if (!near || !v) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !paused.current) void v.play().catch(() => {});
-      else if (!e.isIntersecting) v.pause();
-    }, { threshold: 0.35 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, [near]);
-  return <figure ref={box} className="home-clip">
-    <video ref={video} muted playsInline loop preload="none" width={width} height={height} poster={near ? `${BASE}home/${name}.webp` : undefined} aria-label={says}
-      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
-      <source src={`${BASE}home/${name}.mp4`} type="video/mp4" />
-    </video>
-    <figcaption><h3>{title}</h3><p>{children}</p>{go}
-      <button type="button" aria-label={`${playing ? 'Pause' : 'Play'}: ${says}`} onClick={() => {
-        const v = video.current!;
-        paused.current = playing;
-        if (playing) v.pause(); else void v.play().catch(() => {});
-      }}>{playing ? 'Pause' : 'Play'}</button></figcaption>
-  </figure>;
-}
 
 export function Home() {
   return <main className="home" data-testid="title" data-ready="true">
     <FirstScene />
 
-    <section className="home-drive" aria-labelledby="home-drive-title">
-      <h2 id="home-drive-title">Drive a model of COCO, or run its real software</h2>
-      <Clip name="depot" width={960} height={540} title="The model" says="COCO driving between the shelves of the Depot, seen from behind" go={<a className="cl-link" href={DEPOT} data-testid="home-drive-model" onClick={driveOff(DEPOT)} onPointerEnter={warm}>Drive the model</a>}>It runs in this page. It is simpler than the real thing: its wheels never slip, and it can’t tip over.</Clip>
-      <Clip name="gazebo" width={768} height={600} title="COCO’s real software" says="COCO picking up a red can in the Gazebo simulator" go={<a className="cl-link" href={`${BASE}?view=ros2`} data-testid="home-run-ros2">Run real ROS 2</a>}>It is built with ROS 2, the software that many real robots run on, and drives COCO in Gazebo, a robot simulator. There is no physical COCO. You start it on one of GitHub’s computers, within your account’s free hours, with nothing to install. The clip runs at twice the speed.</Clip>
-      <p className="home-agree">The two agree on nearly every planned route ({AGREED.routes[0]} of {AGREED.routes[1]}), but often not on the drive itself ({AGREED.drives[0]} to {AGREED.drives[1]} of {AGREED.drives[2]}, depending on how COCO steers). <a href={`${BASE}?view=workbench&tab=gap`} data-testid="home-gap">See how they compare</a></p>
+    <section className="home-search" aria-labelledby="home-search-title">
+      <header><h2 id="home-search-title">Watch it search for a way</h2>
+        <p>Two methods, one warehouse, the same start and goal. Each square is 10 cm of the floor, and its colour is how far it is from the start. The fewer squares a method checks, the sooner COCO sets off.</p></header>
+      <SearchHall />
+      <div className="home-search-end">
+        <a className="cl-more" href={`${BASE}?view=learn`} data-testid="home-learn">Learn how a robot finds its way</a>
+        <Scale title="How far a square is from the start" says={`The colours of the squares: blue is near the start, green about ${WAY_M / 2} metres away, red ${WAY_M} metres.`} ticks={[0, 10, 20, WAY_M].map((m) => ({ name: `${m} m`, at: m / WAY_M }))} />
+      </div>
     </section>
 
-    <section className="home-learn cl-live" aria-labelledby="home-learn-title">
-      <div className="home-learn-say">
-        <h2 id="home-learn-title">Two methods looking for a path</h2>
-        <p>COCO needs a path from start to goal that stays clear of the walls. A* and Dijkstra are two methods of finding one, both recorded with its real software in Gazebo. Blue is the floor each has checked so far. The less a method checks, the sooner COCO can set off.</p>
+    <section className="home-full home-file" aria-labelledby="home-file-title">
+      <Picture of="file" later alt="COCO on a blue grid. Red, green and blue lines show the axes of its body, its wheels and its arm, as its file gives them." />
+      <div className="home-say">
+        <h2 id="home-file-title">Change a number, change the robot</h2>
+        <pre>{'<link name="wheel1">\n  …\n  <cylinder length="0.04"\n            radius="'}<em>0.0585</em>{'"/>\n</link>'}</pre>
+        <a className="cl-more" href={`${BASE}?view=urdf`} data-testid="home-build">Open COCO’s file</a>
       </div>
-      <SearchRace />
-      <a className="cl-link" href={`${BASE}?view=learn&lesson=astar-vs-dijkstra`} data-testid="home-learn">Which one finds the better path?</a>
     </section>
 
-    <section className="home-build" aria-labelledby="home-build-title">
-      <div className="home-build-say">
-        <h2 id="home-build-title">One text file describes COCO</h2>
-        <p>It lists COCO’s 16 parts, called links, and the 15 joints between them, in a format called URDF. The names in the picture are the names in the file. Change a number in it, and the 3D model changes. You can open a robot of your own there, too.</p>
-        <a className="cl-link" href={`${BASE}?view=urdf#file`} data-testid="home-build">Open COCO’s file</a>
+    <section className="home-full home-ros" aria-labelledby="home-ros-title">
+      <Picture of="ros" later alt="COCO in the warehouse, driving past pallets towards its goal. Its laser measures the pallets and the floor beside it, an orange path leads ahead, and a forklift stands behind." />
+      <div className="home-say">
+        <h2 id="home-ros-title">Then run its real software</h2>
+        <p>COCO’s own ROS 2 software in the Gazebo simulator, on a computer that GitHub lends you. Free within your monthly hours.</p>
+        <a className="cl-go" href={`${BASE}?view=ros2`} data-testid="home-run-ros2">Start real ROS 2</a>
+        <p className="home-recorded">Recorded ROS 2: COCO’s place, laser and path in this picture come from a drive of that software in Gazebo, on 27 October 2026.</p>
       </div>
-      <TakeApart />
     </section>
   </main>;
 }

@@ -18,7 +18,7 @@
 .rc-test > div:first-child p { max-width: 300px; margin: 8px 0 0; }
 .rc-rows { border-top: 1px solid var(--quiet); }
 .rc-row { padding: 14px 0; border-bottom: 1px solid var(--rule); }
-.rc-row h3 { font-size: var(--t18); }
+.rc-row h3 { font-size: var(--t19); }
 .rc-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 24px; min-height: 44px; }
 .rc-line > b { font-weight: 500; }
 .rc-line > span { color: var(--quiet); font-variant-numeric: tabular-nums; }
@@ -33,7 +33,7 @@
 .rc-said li { padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
 .rc-said p { max-width: 760px; margin: 0; text-wrap: pretty; }
 .rc-said p + p { margin-top: 8px; }
-.rc-said .tl-quiet { margin-top: 6px; font-size: var(--t14); overflow-wrap: anywhere; }
+.rc-said .tl-quiet { margin-top: 6px; font-size: var(--t16); overflow-wrap: anywhere; }
 
 @media (min-width: 700px) {
   .rc-line { grid-template-columns: 240px minmax(0, 1fr) auto; }

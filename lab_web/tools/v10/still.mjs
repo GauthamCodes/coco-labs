@@ -6,7 +6,8 @@
  *
  *   node tools/v10/still.mjs SHOTS.json OUTDIR [name …] [--gpu nvidia|intel] [--site URL]
  *
- * SHOTS.json: { name: { spec, scene: "first_scene.py's file", from: [x, y, z], to: [x, y, z], fov, size: [w, h], scale, tier, sensors, plan, coco: [x, y, th] } }
+ * SHOTS.json: { name: { spec, scene: "first_scene.py's file", from: [x, y, z], to: [x, y, z], fov, size: [w, h], scale, tier, sensors, plan, coco: [x, y, th], bright: 1.4,
+ *   alone: COCO without the hall, grid: how far apart its lines are (m), frames: { link: length of its axes (m) } } }
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -48,6 +49,22 @@ try {
       r.frame(1 / 60);
       if (scene) r.setScan(Float32Array.from(scene.ranges, (v) => v ?? Infinity), scene.lidar, scene.lidar.mount, scene.lidar.range_max, { tf: null, tickPose: scene.pose, v: 0, w: 0, goal: null });
       if (shot.plan) { r.setPlan(shot.plan); r.setGoal(shot.plan[shot.plan.length - 1]); }
+      if (shot.alone) { r.world.group.visible = false; r.scene.fog = null; for (const a of r.dayActors.values()) a.visible = false; r.scene.background.set(0x030508); }
+      if (shot.grid || shot.frames) {
+        const THREE = await import(/* @vite-ignore */ base + 'node_modules/three/build/three.module.js'), basic = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, toneMapped: false, fog: false });
+        if (shot.grid) {   // thin quads instead of lines, so that they stay thin and even; every tenth is brighter
+          const [x, y] = r.pose, half = 24, n = Math.round(half / shot.grid), fade = (m) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\n  vW = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <opaque_fragment>', `#include <opaque_fragment>\n  gl_FragColor.a *= exp(-0.1 * distance(vW.xy, vec2(${x.toFixed(3)}, ${y.toFixed(3)})));`); }; return m; };
+          const many = [[], []]; for (let k = -n; k <= n; k++) for (const along of [0, 1]) many[k % 10 ? 0 : 1].push([k * shot.grid, along]);
+          many.forEach((list, big) => { const w = big ? 0.0032 : 0.0018, q = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), fade(basic(big ? 0x4d92ee : 0x2f6cb8, big ? 0.95 : 0.85)), list.length), at = new THREE.Matrix4(); list.forEach(([d, along], i) => { at.makeScale(along ? 2 * half : w, along ? w : 2 * half, 1).setPosition(along ? 0 : d, along ? d : 0, 0); q.setMatrixAt(i, at); }); q.position.set(x, y, big ? 0.0004 : 0.0002); q.frustumCulled = false; r.scene.add(q); });
+        }
+        for (const [link, long] of Object.entries(shot.frames ?? {})) {
+          r.robot.updateMatrixWorld(true); let node = null; r.robot.traverse((o) => { if (o.name === `link:${link}` || o.name === `link${link}`) node = o; });
+          if (!node) throw new Error(`no link ${link}`);
+          const g = new THREE.Group(); [[0xff4b3e, [1, 0, 0]], [0x86e07a, [0, 1, 0]], [0x5aa5ff, [0, 0, 1]]].forEach(([colour, d]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(long * 0.016 + 0.0012, long * 0.016 + 0.0012, long, 12), basic(colour)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...d)); m.position.set(...d).multiplyScalar(long / 2); m.material.depthTest = false; m.renderOrder = 60; g.add(m); });
+          node.matrixWorld.decompose(g.position, g.quaternion, new THREE.Vector3()); r.scene.add(g);
+        }
+      }
+      if (shot.bright) r.renderer.toneMappingExposure *= shot.bright;
       for (let k = 0; k < 14; k++) r.frame(1 / 60);
       const url = canvas.toDataURL('image/png'), info = { world: Math.round(t1 - t0), draws: r.stats.draws, triangles: r.stats.triangles, px: [canvas.width, canvas.height] };
       r.dispose(); canvas.remove();

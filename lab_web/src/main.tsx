@@ -9,8 +9,7 @@ import { askFor, withoutChip } from './game/files';
 import { isKept } from './game/kept';
 import { opensDrive } from './drive/start';
 import { enterPhonePlay, leavePhonePlay } from './play/phone';
-import { evidenceOf, screenOf, type Screen } from './design/screens';
-import { css, NIGHT, PAPER } from './design/brush';
+import { screenOf, type Screen } from './design/screens';
 import { SkipLink } from './design/SkipLink';
 import { applyMotion } from './design/motion';
 import { SiteHeader } from './design/SiteHeader';
@@ -33,10 +32,9 @@ const BASE = import.meta.env.BASE_URL;
 // the header is drawn here, outside the page, so it cannot move between pages (src/design/)
 const PLACE = { home: null, worlds: 'drive', drive: 'drive', learn: 'learn', research: 'research', build: 'build', ros2: 'ros2', site: null } as const;
 const render = (node: ReactNode, screen: Screen, footer = true) => {
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', screen === 'drive' || screen === 'home' ? NIGHT : css(PAPER.free));   // the browser's own bar on a phone, dark over the world
   root.render(<StrictMode>
     <SkipLink />
-    {screen !== 'drive' && <SiteHeader over={screen === 'home'} here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
+    {screen !== 'drive' && <SiteHeader over={screen === 'home'} here={PLACE[screen]} />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && <SiteFooter />}</StageBoundary></Fragment>
     <GlobalSettings />{screen !== 'drive' && <UpdateNotice />}
   </StrictMode>);

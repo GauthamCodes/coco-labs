@@ -11,8 +11,8 @@
 .learn-find + p { margin-top: 20px; }   /* clear of the frame round the field */
 .learn-write { max-width: 1000px; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
 .learn-write li { padding: 14px 0 16px; border-bottom: 1px solid var(--rule); }
-.learn-write h2 { margin: 0; font-size: var(--t18); }
-.learn-write h2 small { margin-left: 10px; color: var(--quiet); font-weight: 500; font-size: var(--t14); }
+.learn-write h2 { margin: 0; font-size: var(--t19); }
+.learn-write h2 small { margin-left: 10px; color: var(--quiet); font-weight: 500; font-size: var(--t16); }
 .learn-write p { margin: 4px 0 0; }
 .learn-write span { color: var(--quiet); white-space: nowrap; }
 .learn-words { max-width: 1000px; margin: 28px 0 0; border-top: 1px solid var(--quiet); }
@@ -29,7 +29,7 @@
 .learn-about .learn-says + .learn-rows { margin-top: 28px; }
 .learn-rows { max-width: 800px; margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
 .learn-rows li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 0 14px; min-height: 48px; border-bottom: 1px solid var(--rule); }
-.learn-rows span { font: 600 var(--t22)/1 var(--sign); }
+.learn-rows span { font: 600 var(--t23)/1 var(--sign); }
 .learn-rows span i { color: var(--quiet); font-style: normal; font-weight: 500; }
 .learn-rows a { padding: 10px 0; color: var(--ink); font-weight: 500; text-underline-offset: 5px; }
 .learn-rows small { color: var(--quiet); font-size: var(--t16); text-align: right; }

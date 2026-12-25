@@ -8,18 +8,11 @@
 import type { ReactNode } from 'react';
 import type { Evidence } from '../design/evidence';
 import { EvidenceLabel } from '../design/EvidenceLabel';
-import { FAR, NEAR, SCALE_CSS, TICKS } from '../design/turbo';
 import type { Action } from './action';
 
 export function Speed({ v, live }: { v: number; live: string }) {
   return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span><span className="dr-unit">metres a second{v < -0.002 && ', back'}</span><abbr title="metres a second">m/s</abbr></span>
     {live && <span className="dr-sim" data-testid="v8-sim-speed">{live}</span>}</p>;
-}
-
-/** What the colours of COCO's laser mean, in numbers. Equal steps on it are equal ratios (design/turbo.ts). */
-export function LaserScale() {
-  return <div className="cl-scale" data-testid="laser-scale" role="img" aria-label={`The colours of the laser: red is ${NEAR} metre and less, green 2 to 3 metres, blue ${FAR} metres and more.`}>
-    <p>What its laser measures</p><i style={{ background: SCALE_CSS }} /><ul>{TICKS.map(({ m, at }) => <li key={m} style={{ left: `${100 * at}%` }}>{m} m</li>)}</ul></div>;
 }
 
 /** The one line while the model is not there yet: how much of it is, truly. The world is already there. */

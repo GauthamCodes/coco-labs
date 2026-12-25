@@ -1,0 +1,76 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * V10: A* and Dijkstra look for a way through the Depot, side by side and square by square, over the floor of the cut-open hall (search_hall.ts). Both check as many
+ * squares in a second, so the one that needs fewer is ready sooner, as COCO would be. It runs when it comes into sight, for less than five seconds.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { reducedMotion } from '../prefs';
+import { HallPainter, loadSearch, type Method } from './search_hall';
+import './search_hall.css';
+
+/** Read from the record (public/scene/search.json); test/v10_search.test.ts holds them to it. */
+export const CHECKED: Record<Method, number> = { astar: 13103, dijkstra: 69250 };
+export const WAY_M = 32;
+const N = (n: number) => n.toLocaleString('en-US');
+const SIDES = [
+  { id: 'astar', name: 'A*', says: 'which looks toward the goal first', shows: 'The Depot from above, its walls cut open. A* has checked a narrow patch of the floor between the start by the docks and the goal in an aisle.' },
+  { id: 'dijkstra', name: 'Dijkstra', says: 'which looks in every direction', shows: 'The same hall. Dijkstra has checked nearly all of the free floor, most of it away from the goal. It found a way of the same length.' },
+] as const;
+const BASE = import.meta.env.BASE_URL;
+/** How long both take together, and then the way that was found (s). */
+const SECONDS = 4.2, WAY = 0.5;
+
+export function SearchHall() {
+  const root = useRef<HTMLDivElement>(null), [ready, setReady] = useState(false);
+  useEffect(() => {
+    const el = root.current!, sides = SIDES.map(({ id }, i) => { const box = el.children[i] as HTMLElement, [floor, way] = box.querySelectorAll('canvas'); return { id, box, floor, way, number: box.querySelector('b')!, marks: box.querySelectorAll<HTMLElement>('.hall-at') }; });
+    let first = false, gone = false, raf = 0, painters: HallPainter[] | null = null, at = reducedMotion() ? Infinity : 0, inSight = false;
+    /** Both searches after `s` seconds. */
+    const show = (s: number) => painters?.forEach((p, i) => {
+      const { way, number, box } = sides[i], n = Math.min(p.checked, Math.round((s / SECONDS) * CHECKED.dijkstra)), found = (p.checked / CHECKED.dijkstra) * SECONDS;
+      p.show(n); number.textContent = N(n);
+      const part = Math.min(1, Math.max(0, (s - found) / WAY));
+      p.path(way, part); box.toggleAttribute('data-found', part >= 1);
+    });
+    const end = SECONDS + WAY;
+    const run = () => {
+      cancelAnimationFrame(raf);
+      let last = 0;
+      const step = (now: number) => {
+        if (last) at = Math.min(end, at + Math.min(0.05, (now - last) / 1000));
+        last = now; show(at);
+        if (at < end) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const fit = () => {
+      if (!painters) return;
+      painters.forEach((p, i) => { if (i && !first) { first = true; requestAnimationFrame(fit); return; } if (!p.fit()) return; const { marks } = sides[i], f = p.search.floor; [f.start_m, f.goal_m].forEach((m, k) => { const [x, y] = p.place(m); marks[k].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }); });
+      show(at);
+    };
+    const load = () => void loadSearch().then((search) => { if (gone) return; painters = sides.map(({ id, floor }) => new HallPainter(floor, search, id)); fit(); setReady(true); if (inSight && at < end) run(); }, () => { /* the numbers and the hall stay */ });
+    const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '700px 0px' });
+    // half of a side in sight begins it; when all of it was out of sight, it begins again
+    const eye = new IntersectionObserver((es) => {
+      for (const e of es) (e.target as HTMLElement).dataset.sight = e.intersectionRatio >= 0.5 ? 'yes' : e.isIntersecting ? 'part' : 'no';
+      const now = sides.map(({ box }) => (box.firstElementChild as HTMLElement).dataset.sight), was = inSight;
+      inSight = now.includes('yes');
+      if (inSight && !was && painters && at < end) run();
+      if (now.every((s) => s === 'no') && !reducedMotion()) { cancelAnimationFrame(raf); at = 0; show(0); }
+    }, { threshold: [0, 0.5] });
+    near.observe(el); for (const { box } of sides) eye.observe(box.firstElementChild!);
+    const size = new ResizeObserver(fit); size.observe(sides[0].floor);
+    return () => { gone = true; cancelAnimationFrame(raf); near.disconnect(); eye.disconnect(); size.disconnect(); };
+  }, []);
+  return <div className="hall" ref={root} data-testid="search-hall" data-ready={ready || undefined}>
+    {SIDES.map(({ id, name, says, shows }) => <figure key={id}>
+      <div className="hall-pic" role="img" aria-label={shows}>
+        <picture><source type="image/avif" srcSet={`${BASE}scene/hall.avif`} /><img src={`${BASE}scene/hall.webp`} alt="" loading="lazy" draggable={false} /></picture>
+        <canvas /><canvas />
+        <span className="hall-at" data-at="start">Start</span><span className="hall-at" data-at="goal">Goal</span>
+      </div>
+      <figcaption><b aria-hidden="true">{N(CHECKED[id])}</b><p><span className="cl-sr">{N(CHECKED[id])} </span>squares checked by {name}, {says}</p></figcaption>
+    </figure>)}
+  </div>;
+}

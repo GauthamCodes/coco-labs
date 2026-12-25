@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { DEPOT, driveOff } from '../drive/start';
-import { LaserScale } from '../drive/Hud';
+import { LaserScale } from '../design/Scale';
 import { Picture } from '../drive/Picture';
 import type { Stage } from '../game/stage';
 import { reducedMotion } from '../prefs';

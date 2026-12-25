@@ -16,7 +16,8 @@ export const turboCss = (t: number) => `rgb(${turbo(t).map((v) => Math.round(255
  * walls are 1 to 2 m away, and a scale in equal metres would show nearly all of them in one orange.
  */
 export const NEAR = 1, FAR = 5;
-const RED = 0.92, BLUE = 0.12;
+/** The ends of the scale that are used: its last violet and dark red are lost on a dark floor. */
+export const RED = 0.92, BLUE = 0.12;
 /** 0 at NEAR, 1 at FAR. */
 export const along = (metres: number) => Math.min(1, Math.max(0, Math.log(metres / NEAR) / Math.log(FAR / NEAR)));
 export const near = (metres: number) => RED - (RED - BLUE) * along(metres);

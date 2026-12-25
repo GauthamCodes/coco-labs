@@ -3,7 +3,7 @@
 @layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 .r2-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 32px; }
-.r2-say > p, .r2-do p, .r2-p { max-width: 560px; margin: 14px 0 0; font-size: var(--t18); }
+.r2-say > p, .r2-do p, .r2-p { max-width: 560px; margin: 14px 0 0; font-size: var(--t19); }
 .r2-say .r2-go { margin: 26px 0 0; }
 .r2-say .tl-quiet { font-size: var(--t16); }
 @media (min-width: 821px) and (min-height: 481px) { .r2-touch { display: none; } }
@@ -14,15 +14,15 @@
 .r2-steps { margin: 64px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .r2-steps > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 32px; padding: 24px 0 44px; border-top: 1px solid var(--quiet); counter-increment: step; }
 .r2-steps h2 { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; }
-.r2-steps h2::before { content: counter(step); font: 600 var(--t64)/.8 var(--sign); }
+.r2-steps h2::before { content: counter(step); font: 600 var(--num)/.8 var(--sign); }
 .r2-do p:first-child { margin-top: 0; }
 /* the two questions, as large as the pictures beside them */
 .r2-asks { margin: 0 0 24px; border-top: 1px solid var(--quiet); }
 .r2-asks > div { padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
-.r2-asks dt { font-size: var(--t18); font-weight: 600; }
+.r2-asks dt { font-size: var(--t19); font-weight: 600; }
 .r2-asks dt::before { content: '“'; }
 .r2-asks dt::after { content: '”'; }
-.r2-asks dd { margin: 2px 0 0; font-size: var(--t18); }
+.r2-asks dd { margin: 2px 0 0; font-size: var(--t19); }
 .r2 .r2-screen { max-width: 651px; }
 /* a picture of the question itself, never larger than it was taken */
 .r2 .r2-asked { width: auto; max-width: min(100%, 651px); margin: 10px 0 4px; }
