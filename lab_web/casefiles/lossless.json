@@ -2806,12 +2806,12 @@
    }
   },
   "lab5_crossing_dwb_1": {
-   "sha256": "c1a20f0ac4b648959dc3306058ee93aaee99ea2f1db7b14a88f2081f450caca9",
+   "sha256": "36db358aa57a864af72458a15691f370077324f15fa42aa60cff04c785442dc7",
    "bytes": 330238,
    "digest": {
     "profile": "coco",
     "messages": 1415,
-    "metadata_sha256": "e502eec5c800f91902a00d5e42591d9b53cf47b7cbfa8e370c9d66f61594ab5b",
+    "metadata_sha256": "05fbfce07cd6ca7a1f0b9615892a8d4e9eac590bf5600b02a8451fb21ed4655c",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 83,
@@ -2847,7 +2847,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "bfbaed55280061e1168c5d7fcb7e792daea3d107a0d82986d3583ae10fa0cf3a",
+      "sha256": "c408bbce84d43031aa552849bef24b7391f49e8205a8a1a7ff423e683e7b0a29",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -2895,7 +2895,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 331,
-      "sha256": "447e9685b825bdb91ff9ce19a82042c5b0a8df39467145ce5c7d00f3f0a9b85e",
+      "sha256": "f968f345086019599eb2dee344f52eba922a4ab736ee6ed81ea19454f2331904",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -2913,12 +2913,12 @@
    }
   },
   "lab5_crossing_dwb_2": {
-   "sha256": "3f825d370041609696ef4f01bf6fddc7d374a193245729b7b94d9a72be8c825d",
+   "sha256": "5cb7ed955c5b159c59b7742675f1ec5e782ccf95b2af31abce056dedd338e755",
    "bytes": 327302,
    "digest": {
     "profile": "coco",
     "messages": 1390,
-    "metadata_sha256": "ea69f431738bf5aa8969f4eff04eeadf9d7b3568b6c71dfe9535e43e787ae9d3",
+    "metadata_sha256": "24ffb159593d613146d8c4291f7204621a6be023c915f06849497c630414d03b",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 77,
@@ -2954,7 +2954,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "ff3dc9b9d308cb36683674d63da1eca01ea8bc2f14ac8cb9653f35b93907d9ac",
+      "sha256": "0ca5090ea51559c6b871f6ad386e8210a5ca2196c608687e3cf07bdb3a641c0a",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3002,7 +3002,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 334,
-      "sha256": "04437f2bc4af46d8d4eb7d82850297df0ba3b09fe25584ef291c9fcf2a830a94",
+      "sha256": "31ef4be61720f04aefdbe2f55847dfaf6521e8cbfb2e6ed393f330a5c1eb79f5",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3020,12 +3020,12 @@
    }
   },
   "lab5_crossing_dwb_3": {
-   "sha256": "b2db7951e3d740cb3b22f026c0ba518f5545ac6b260dc2af3cce9541535ac268",
+   "sha256": "39ba64bcf712d5e53fd9d4a914a7e5fd64acc43d2f70752e8e2e8c56a4bfbe5a",
    "bytes": 327957,
    "digest": {
     "profile": "coco",
     "messages": 1397,
-    "metadata_sha256": "393edd89c3d26ec9f1f47e1d06682502a6a4c959877b9cc0607115f9b36895ab",
+    "metadata_sha256": "8d8f28556e6a7b2ebad4afadd0d299417128646864392661c12d93e879d5b29a",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 75,
@@ -3061,7 +3061,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "b3e9573faa2b12ede2e03c9af04cd5d55142dfa7c4ec8fdd3a303b5bf3e9c12b",
+      "sha256": "d2f253f6234b9d7c8e81fc930558b02954789e7459284a8612272326f19a9fec",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3109,7 +3109,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 334,
-      "sha256": "0151e3b6863aa46f676c5c37c6cc2b789b46dc80471862441d41eb234f96674b",
+      "sha256": "a55f76923beafd3646af18a4b238b8f40e171f5d29d270d354153d0bed29ba66",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3127,12 +3127,12 @@
    }
   },
   "lab5_crossing_dwb_4": {
-   "sha256": "98b289a5b486f27f757d24cc6f98e8c9783a36eba9999854a264b9bea4fec7b9",
+   "sha256": "de4960e03b5a6a0024c33b256efc6054b4effb5f443c9622948dc6f34ba27970",
    "bytes": 329013,
    "digest": {
     "profile": "coco",
     "messages": 1410,
-    "metadata_sha256": "10b0fc1800fe99780f990691374b76ffb64eb052ad6728565b185d0bf2f9c243",
+    "metadata_sha256": "7b29f181ca0d73a5d93067509f3eeab2f59c05ecab0a7eb6e579b57d4d34f308",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 77,
@@ -3168,7 +3168,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "c471e72dacf65b91f2e3e55a1a53cb7c5e320192cee4ac4489a6d8be632ef657",
+      "sha256": "dc8589db06fe3d394ebdb1e8972897bf2b625762a5bf09cd3f04d0cdb6b323bf",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3216,7 +3216,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 342,
-      "sha256": "974910db06609ac68479ecd95ce29bc42fd646c216f3cc6fb08e6f42c20ea383",
+      "sha256": "77f166c2080f675f6d3ac627645c88a28b9581ebde618b9671e61881d4bdc7f1",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3234,12 +3234,12 @@
    }
   },
   "lab5_crossing_dwb_5": {
-   "sha256": "265b39930d1a5d39d3d62fdcea16f6af9322ed84c2562574aa04a9f4f7ab8d79",
+   "sha256": "0f228c30c1402e64226204beaf7ea7289f2fa2f8bb49aa9747804c985c068544",
    "bytes": 316081,
    "digest": {
     "profile": "coco",
     "messages": 1318,
-    "metadata_sha256": "8bb41ceec102bd09125b38425a2379cc3acb00448c5d4b227e93fcf222a124c8",
+    "metadata_sha256": "b0bcf42ea0140a072a8ee483e07e6f69bdc3c1ea3a9bb6d627899dc7199994a5",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 52,
@@ -3275,7 +3275,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "500b73bb36d6da70451e9907e9a7fb95a19befc8a022196c19f24ef5bd0a1565",
+      "sha256": "52bbd30d2ab861c0c90f5c62333d41d8488c8732d42d6d7c72ec313d7609e1cc",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3323,7 +3323,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 336,
-      "sha256": "f10a3f1a756cd1535617d0aa60ddb5636fc8f04caa14b58b2143bc175c97ce43",
+      "sha256": "8258fb33ec2df1f292118c6aaa0a4502403f6f233855ae25eb58d9209cc64a2c",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3341,12 +3341,12 @@
    }
   },
   "lab5_crossing_mppi_1": {
-   "sha256": "5e78b4df38105c9ea304ba33bc3daaf82749de04e45898a2542614e73854aee3",
+   "sha256": "c74477653505b6d53789a0ead74d656516322ccc462ba9e0b015f9a09b49fb0f",
    "bytes": 363019,
    "digest": {
     "profile": "coco",
     "messages": 1539,
-    "metadata_sha256": "74af7aa97cad5fb95ee4847b81dd7346feba772a02a4f23812ba7b124b6a0e35",
+    "metadata_sha256": "36d856b7a91abf31b1e4e196a7bdedfb5946892a379bbc288aeb5af3d82ef6a8",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 94,
@@ -3382,7 +3382,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "de3c29dc95508e00c6a0dde97164f0a3cf11e8a580dab1adc026cd0d8236a518",
+      "sha256": "27921c22f018ec2e097fe14be95dbb094817a2101e0cc37120489460aa65f19f",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3430,7 +3430,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 355,
-      "sha256": "ecf73fd31070057696d7d4592091cb084f34ffabd0ab5d5fde1cbf18ad42afe3",
+      "sha256": "9c3d323c0f5555dbfbb990a4b4729a734d39c6ac124282c35ef8d818a1c8441d",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3448,12 +3448,12 @@
    }
   },
   "lab5_crossing_mppi_2": {
-   "sha256": "7d6f5af799f2dea964508a5c8e3fa7aa2b140462b0fcb2854a4365d331912bde",
+   "sha256": "a81bed5801be87589ae658f34214ee63d700b0641b06040203e17d1cb6b4f656",
    "bytes": 362958,
    "digest": {
     "profile": "coco",
     "messages": 1521,
-    "metadata_sha256": "bac09434cd8e51be94e154254b35b7adf8e119b766feae027a4412da127eb97d",
+    "metadata_sha256": "c7d5815ea953a7606b8f78fc779c8c5a32cd6d909defbd493e930c4f231b6598",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 84,
@@ -3489,7 +3489,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "ba8d5000be75138a3419d09be153f0f80421cdb3f573637bd900f28a69c2a0eb",
+      "sha256": "ee2de14a78f050944713e95b7b96ae1b086c5c7a4e45d505c14955077b4494d9",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3537,7 +3537,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 362,
-      "sha256": "437236d05feaf2fd13ca4b95db02b1b1f52d90074f7f53063a3dbc9a6a9ef7bb",
+      "sha256": "15c7d8466c5b374492a00ba5f01456bfdeb29a1022601a39d6a7fc26a54b2b56",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3555,12 +3555,12 @@
    }
   },
   "lab5_crossing_mppi_3": {
-   "sha256": "8203e4309bce2e2ed148290c59694624f64fa7cf01e5296be5f19744613f15dd",
+   "sha256": "9f3a27387ccac12e763f93664e93f7be1e08f91f764cfb3ba1b8e36247989be3",
    "bytes": 360149,
    "digest": {
     "profile": "coco",
     "messages": 1520,
-    "metadata_sha256": "d79b041cbed2610a0e0669854cd9608dea90059239fcb04f083e975eb3360b77",
+    "metadata_sha256": "6eb828bb8f340386e94035893da6c391e9bb041dba225a2f340c0361e5c8a0e4",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 83,
@@ -3596,7 +3596,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "80ef2136b935dfc26a48271cdf8bb2467a1eafe27b36d5e1aa7fef3cd524ce48",
+      "sha256": "0cf0506549db0f95dca1b44058a340aee9ba25d490c703f620cb0918c7212530",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3644,7 +3644,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 362,
-      "sha256": "d4472c48751b3b0eba950a148b52e3c7ed6091073a89f0c2649f4e1a3d320bb6",
+      "sha256": "cfb5a51be70170f6e9b106896dafcc33edc77461335f164134c7754e0d9f7cf9",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3662,12 +3662,12 @@
    }
   },
   "lab5_crossing_mppi_4": {
-   "sha256": "520e4f99030d95ed237184813f28848df5fd92fc5f1363a7d0a0218edf2b0d71",
+   "sha256": "e8216036cd454d0f511133940fead771f913d6a36275353ff4658b52f87f4f89",
    "bytes": 371640,
    "digest": {
     "profile": "coco",
     "messages": 1600,
-    "metadata_sha256": "4c0442ed91f8eebd737910a78018f4e677155ba08cfad86ae60fa75e407385c0",
+    "metadata_sha256": "e80ec1bf20b09698bf1f9faeacfb125e86b05b4c5734586b16925cd0a2e0b496",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 110,
@@ -3703,7 +3703,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "433c4e348daf0e23392dac45ec4031962994d62cd144d690cca71589fc3a1b81",
+      "sha256": "01acf8829d8e0e8f668ce59808eee7cff59f1d79b19837b94b2f15347d238c20",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3751,7 +3751,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 361,
-      "sha256": "a976aad38c1a94a0fe747c085cc8a925a57d37654ef68f3851ae7ea0aeacbc04",
+      "sha256": "a4300133b6fc6c1bb64cf567afabda1d4ca26c4f9e50e0ef955eeb616972cda0",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3769,12 +3769,12 @@
    }
   },
   "lab5_crossing_mppi_5": {
-   "sha256": "d190623247a7b06f65f3fcca8bc9d741437b3f514a4b0af7dae16c8007c4fb8b",
+   "sha256": "c98fe9b52c824ab73bbaae5aca5a9c5991fc69706ceed2d2efbfc5baac747cbb",
    "bytes": 357567,
    "digest": {
     "profile": "coco",
     "messages": 1490,
-    "metadata_sha256": "866983da04610f103a7dfcb24173cd9c6fe1c10b28935fa2a14b8a1539bbde14",
+    "metadata_sha256": "a9860212621cf41e436f7da3961900700249e76c3c4c4cc73597f969942adda0",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 65,
@@ -3810,7 +3810,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "f6d9d6a2174150447b27267c410afe4def8af7e14bf0e2992db999a59cb16d1d",
+      "sha256": "4f1b5461cfaa4f86cb152f755ecdc473ae58d35b5d48c1515d994fe36778c67e",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3858,7 +3858,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 378,
-      "sha256": "835dcaeac952713478e805bc10ba4afa4f932f7f2afe07bb9959dc9a6a46067f",
+      "sha256": "e8efd65282925e96e2f0474f5fb3eb4202deed9663c6094565b09d87d78106e5",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3876,12 +3876,12 @@
    }
   },
   "lab5_crossing_rpp_1": {
-   "sha256": "d159769f10f84daf96bc05b196ea1f877d6d09adf5bee18eb617b367f45aac5e",
+   "sha256": "7928e797a362fac0ee78d156121578b0e78ea2f0ba217b8d9d2248c0aa7adbfe",
    "bytes": 348246,
    "digest": {
     "profile": "coco",
     "messages": 1446,
-    "metadata_sha256": "06d2c87b0fd3fde6e41af5e9bd431522beafcbf152d5e5525527dc2e12aff64f",
+    "metadata_sha256": "46cabb4e3045660030ab2e3e9b042f4612ca0d63cce4ce4efeca30bc77208207",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 75,
@@ -3909,7 +3909,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "46ae833f53fa4e1d56b4a42d8ca8dfaf597c3e0bbdfb61f378ac8fd5c3322928",
+      "sha256": "819acc006a4a1b5aead64b48cc51aa85e8b49f1a91478a47be631d9ef67244f3",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -3957,7 +3957,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 356,
-      "sha256": "9dfce36df2225b7a18d648f79259288c92c010220c9cab4a375b6be4be00c325",
+      "sha256": "62f441a1cb2332aa3e44c83d3a9978d3330f08920faa8e994b952fed65c95979",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -3975,12 +3975,12 @@
    }
   },
   "lab5_crossing_rpp_2": {
-   "sha256": "5dc9105fe805e8d15ec1b99e9ebaa11c9d7663d9dd65309566b98160d7a4c6a1",
+   "sha256": "6c91f5416beb4e054535779f76051313edcb0e1204627bc4dc71876281077c78",
    "bytes": 351361,
    "digest": {
     "profile": "coco",
     "messages": 1468,
-    "metadata_sha256": "f63bab8fe60b631ea39ee91b53f9f07eed912720ddc30d527950d4ae20efa9b3",
+    "metadata_sha256": "d07d294b8d1564ece0bf0ae5d2c3c53bc98107b0815360712630869c12d9d53f",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 78,
@@ -4008,7 +4008,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "04479bbcccb004d028d6da46c17362f6108d9aa65b9803ff5ab30548e586396c",
+      "sha256": "6f2c0328e50f605ab01bc68845575563233a3a756b6c7894bc136280d6ab5f0b",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -4056,7 +4056,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 356,
-      "sha256": "8283c0893e4a83197739d2259df98db24bbcdfb789baf34b47ed5300fcfb02bd",
+      "sha256": "e3e181aa771a8703893c47a7f26e957e81a6eef24deb782364126734c9ccaebc",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -4074,12 +4074,12 @@
    }
   },
   "lab5_crossing_rpp_3": {
-   "sha256": "771c1709d530df783f1036d6e8b4b1704822e2c8d46bc4b25b54f8c08c6fe024",
+   "sha256": "4da77e0d1c3017acbc0c140a2c127e22d7fdc3a5ce77c686f9356a2f154453e5",
    "bytes": 348657,
    "digest": {
     "profile": "coco",
     "messages": 1451,
-    "metadata_sha256": "97f6ef79afb98d588e86918c4e384008fc66cbf62d934524bb12129017a92d60",
+    "metadata_sha256": "a4774f06c624041f9b7acee961341019e7cd4403d11ca89b570808679878ccb9",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 71,
@@ -4107,7 +4107,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "fb90cb9bd60101a952c21b2e444d41b08de28d75940fdb866479cbe4de94a1fb",
+      "sha256": "b2522bb732605901c5fc9271554728f4635265912c55ec773ff6a0880a6c9210",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -4155,7 +4155,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 357,
-      "sha256": "2650706a480652c5e3d6057ba9c1a3febffcc9ce703d2203157a9fbb240bbf6a",
+      "sha256": "103d9b8fa3db9a2f0c116b53f792d7ad30dc8995c9d1fdbb51921a535ce8de6d",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -4173,12 +4173,12 @@
    }
   },
   "lab5_crossing_rpp_4": {
-   "sha256": "358dcb07d16b745327e84688767adf6fbad02b5a9106fd3f61524ab59141a9a9",
+   "sha256": "ccb6ed0d8e69b252977a88ab0fab0e75bced4d70667b7ee8e8a9b9dcc103ed1a",
    "bytes": 360551,
    "digest": {
     "profile": "coco",
     "messages": 1548,
-    "metadata_sha256": "dbed4263b9ef4e43f477cd539296010fbb78c49aa2364f7557ae3728919e8825",
+    "metadata_sha256": "74f78376eb771739af370185d286306208227a6dee0cc43f25f39be0e9eb8cc6",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 108,
@@ -4206,7 +4206,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "ecb2e25734078ca58d91232a0681263e33a7608763bfa5224dab23f6b0aafaa1",
+      "sha256": "ffcede31a437b801bb3c3ef90a640307bf967f7d9359593ad9a4c9b8ab9be606",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -4254,7 +4254,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 351,
-      "sha256": "35292c1db14fd55369fedea0b97422a69023d3e6688c400646af1d605c855046",
+      "sha256": "f1c2220236416618287cad85061c13ef8e1cbd5d6238962ce7dc36c003d014f6",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -4272,12 +4272,12 @@
    }
   },
   "lab5_crossing_rpp_5": {
-   "sha256": "83cbb33a66e96cdf4a0d57b649482265ab35cd0f06a51ac4167b1d47d851069e",
+   "sha256": "d3f5f32f74a9d6f4cfb8fac9ee3900f340248dc1f0a76e01e28f3886a4556895",
    "bytes": 341816,
    "digest": {
     "profile": "coco",
     "messages": 1413,
-    "metadata_sha256": "7f15efb0a91a14cc3494d4164c127a69d21ba4691f17151c1643643a3b0c8a02",
+    "metadata_sha256": "7d39547c45e2f8db03287b5d4af603604d390b22b5e8229c0c3aedeab9f21f47",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 73,
@@ -4305,7 +4305,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "d74ffc327b20ec985848837e14db2a374bba510838fdbfe29db64a48813aa77b",
+      "sha256": "151e94374687e10c1bbaff96a3113c674cdbdf6e1fa8e7141e21ea4d88def20b",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -4353,7 +4353,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 354,
-      "sha256": "93dff747ca2c3a91214e70b331f1bd297a64f0a7482411c2376d02bb09a36946",
+      "sha256": "d443d59abfa15d37e11ca3950575e3253d7bd5cbe92f48aded2144bc809fa032",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5190,12 +5190,12 @@
    }
   },
   "lab5_oncoming_dwb_1": {
-   "sha256": "f20950ed4878001ef07330ae46b10c17c9d9b1e3883b0934e2def00ee62dfa67",
+   "sha256": "c30075d4edae058add28e75db5407de7d225877582c2669be99729b3edb8d133",
    "bytes": 336092,
    "digest": {
     "profile": "coco",
     "messages": 1414,
-    "metadata_sha256": "6afb739a1984e9e6b18a1e7a6612d9c776736b48095e0abfc05a209194b6ad95",
+    "metadata_sha256": "d64f74d4283c9d86f54e477bea4dc54ea92b815a029b6310dc0a3947d79de6bc",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 62,
@@ -5231,7 +5231,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "57cdcfbeeb539e193cbd796748cd7014823fc9b446a873401ab98e387926aab0",
+      "sha256": "eb4703bbfd173394172f0531db71e1ff7636154e7d158ffc9cf38445f8fb366c",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -5279,7 +5279,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 358,
-      "sha256": "0ee5613a747ef9de6a142ed5c3df84c668d606f98b9dedd4041107ecc149eb61",
+      "sha256": "8c5ede9ed37d9563d0ffa8a0835fc2274e796a62d816c07f4d8f1ae14dcb9982",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5297,12 +5297,12 @@
    }
   },
   "lab5_oncoming_dwb_2": {
-   "sha256": "0dae7948362aab8ed1af1ef06484aa078ff79fd33c058b9860eabf9917ec3a6f",
+   "sha256": "c9b980cb63a326bd554944f1044a5e4ca1da7639b157084404eee83f67f41b00",
    "bytes": 334206,
    "digest": {
     "profile": "coco",
     "messages": 1407,
-    "metadata_sha256": "23cc4aab809f8d3d0908e875b6155d9ed10a9e10fa3fc2f239deeb105579d374",
+    "metadata_sha256": "976838d56ea59081bbfdadb7a012310427d4bd701c274bcb25f2f52a9bcfd133",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 56,
@@ -5338,7 +5338,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "111dde8f4756b424c4a6626d98c5a87269504243a27ead843f742e37d5d25b45",
+      "sha256": "386f797210dc5eb0182de2c6c0f910e4df2d4bd05fe57193d29b0837922d3973",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -5386,7 +5386,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 366,
-      "sha256": "39a440235c13ba5b82dd2fa012a93998640d7ecc9d5baea64e59ef4d6b9b5878",
+      "sha256": "56fc032cc2a439ef42e9539f17dd24957ec24cd06be23ab42db954a094bb636d",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5404,12 +5404,12 @@
    }
   },
   "lab5_oncoming_dwb_3": {
-   "sha256": "b4e2320fad0506b1ab4db9347e04145294f9e7362870472980664f92695d940a",
+   "sha256": "9c28766bec99bfdcd3ca4afb23c8ac61b09d9a857ee076355826695ec5eba19b",
    "bytes": 335886,
    "digest": {
     "profile": "coco",
     "messages": 1409,
-    "metadata_sha256": "a8bb7f8a3107dda8b67a55feda937fc90a37c3cd97f20328aacd06f4e20b7603",
+    "metadata_sha256": "fc5ec8e1145cfe3740fe9f0970de98c40781080f5cc970d434e90ebe77007bf3",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 64,
@@ -5445,7 +5445,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "7b7125b058adbd96e1af26140896aa81eb15268f365982d04c0d740f0488f12d",
+      "sha256": "e388ba39f7a3ead6962e46e41113e3ebfc95f81df473236d3959a68ef6a86834",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -5493,7 +5493,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 363,
-      "sha256": "1efadb61106059c146fb383a610fbe1852ca6fa13ad7d2d50e3278fa9200814e",
+      "sha256": "da3797d77301f5c4a7e919ea5ce52482d64c4e1c45822054ea740562886eca46",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5511,12 +5511,12 @@
    }
   },
   "lab5_oncoming_dwb_4": {
-   "sha256": "bfc60cf813c06f4fad21ebfff029b22947d55f51727c983ff196a1183cf6cbd3",
+   "sha256": "9f43359d90510113244646eb8f3414d04a06a5b375cce99588690f97c8a595b9",
    "bytes": 335014,
    "digest": {
     "profile": "coco",
     "messages": 1412,
-    "metadata_sha256": "f4f2213083904e6f3cb3657334e7dab69dc7c12d350b31c874d880e832c7e96e",
+    "metadata_sha256": "ebd2ea157e461d6c68fb2984e5c921d402627e458194d51bff1014a68fe3685e",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 67,
@@ -5552,7 +5552,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "f1098f18950b6c2c83e21d75e113634ce5ce7a1d25039068aa686718dc33a53e",
+      "sha256": "38e0a528fe17abd416099ed78786e52e807b03fa5bf86028407bbbcff67c1679",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -5600,7 +5600,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 361,
-      "sha256": "32ce5ecb667ff3de2cd57fda9b3c8b17d1b96386bc3200b8e2dad6226c21b8b8",
+      "sha256": "0362d6b6d728e63030ee9100e886c12728b09fd699421eb2ec787b4cbc71dfc0",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5618,12 +5618,12 @@
    }
   },
   "lab5_oncoming_dwb_5": {
-   "sha256": "9ab9a86a44587460323576d452e6d956f80250d5983060c23dd20581a249bc4b",
+   "sha256": "e9a09bf49b5b44797f7b2ad3af30e01bb7950859ec02c727f5a98ad1124d427e",
    "bytes": 338223,
    "digest": {
     "profile": "coco",
     "messages": 1421,
-    "metadata_sha256": "4e0c4db5909859f6bb55c3e3b2ee571afa0a92b54eade42061bc6bb5ab4a48ad",
+    "metadata_sha256": "bfffb0310f496458ed1940964e3b576f09b6bcf1aff6a82f48bf05fc57c8b2f1",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 66,
@@ -5659,7 +5659,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "8af9ac0f26655b56cfaf46565e5d00bcb00a2ce81091fc7f2530195360a9130f",
+      "sha256": "490c7b782f0c917ec456347db80583f8c1fd483da2a520d387ea3abc63ff19ab",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -5707,7 +5707,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 362,
-      "sha256": "dfdfa878fa8a48d17ca8293911609e23629dfbfe22f575591652295ff3c4a3e8",
+      "sha256": "1219b7177de49df9270279d29e79f89364ef1efc8cae696ee260b91878135c9c",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5725,12 +5725,12 @@
    }
   },
   "lab5_oncoming_mppi_1": {
-   "sha256": "24e09e78c13855359b39399ca1d71489614bff2b0d6a64299559b1c8eccd4222",
+   "sha256": "a08e3b7faa1efae2badeb0e61041de57654a80a436c4702387afca77d30a8c2c",
    "bytes": 373440,
    "digest": {
     "profile": "coco",
     "messages": 1560,
-    "metadata_sha256": "ccade2b51a24dfe43052ede5b852b7ae8c6f45de378f171302098108902012bc",
+    "metadata_sha256": "3f4811631d44792fc7657118a33cf7dd38e0b2d07c9dd75b7fda767cea0ad940",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 60,
@@ -5766,7 +5766,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "e5e080f6fe509e8a386bd480f1d11598a62d3b6c6b5370a0b2ee288d526c3f51",
+      "sha256": "8bf84788bb11ecd3ae8c67b152580373db68a2ecc13d575fbe7397de0a0f1b5e",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -5814,7 +5814,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 405,
-      "sha256": "219590d889c22e24acbf21422e8d90ae066a6e5a3a483ef83eed99a7f06a1176",
+      "sha256": "9bffbee868c0afad8c9006f8eb40e4b826478fce57ae20a459a0d1e65335cd74",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5832,12 +5832,12 @@
    }
   },
   "lab5_oncoming_mppi_2": {
-   "sha256": "fab81c86db66b755ae4054edbe9623040747336f6ae8bbd2fbaeb80ca5b95ac6",
+   "sha256": "c68265e7294c14b5fd935e746db00203dab4199fc2581e4eb8d0318d00864f1a",
    "bytes": 376597,
    "digest": {
     "profile": "coco",
     "messages": 1569,
-    "metadata_sha256": "86dc716efddb70292e7747830b689c75eb2a7445336f6fe733417f9de2a10bd1",
+    "metadata_sha256": "b17a2396b6505673c0a0af2d81291ab2ed7b7c962903c51b7a4f4b063ad7c77b",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 61,
@@ -5873,7 +5873,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "3fda710bce53f65b55d826ede2d68117cfda962488f1be7ecc85791967b7cbda",
+      "sha256": "05600aa96189f41fc4976fbc92af79cd3970006702adb0633f7e24f1f3b52918",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -5921,7 +5921,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 400,
-      "sha256": "a6029a29de8f50bed893966e7b4aa7bcba952a0bd4bbd1dca1ebacbc7affba6c",
+      "sha256": "67268e0fe3ead7a967126217b3ac5fac590f3a16b00099bfd917514616030f87",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -5939,12 +5939,12 @@
    }
   },
   "lab5_oncoming_mppi_3": {
-   "sha256": "d774e39fb3627678f77b73d10eaec027ee7d7a3cf87acf9724928f414a2f5c52",
+   "sha256": "c505d5d5ed6bdd4904fd0f2c8dc2c6ac9dd22fea55935c5ac5f1b7898beb639f",
    "bytes": 372348,
    "digest": {
     "profile": "coco",
     "messages": 1548,
-    "metadata_sha256": "84b34af2a71814be4f79134ad02ad3d83a2625da7b747e95f9c6c7bd65b710dd",
+    "metadata_sha256": "9cb04f55fab5bafc914b6ab993b10a8441626303869ebeeb9c3bb3a36eba0a02",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 63,
@@ -5980,7 +5980,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "3ffb3ef5efec599bfb9a81bab604a2660cf2d0e0a269adf481396ba3da2ed94f",
+      "sha256": "95d82cfbb19377f752532fad4e201ce22257e10d0b089f7f641c5633dd5f1959",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6028,7 +6028,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 391,
-      "sha256": "6c6ba5214bd54eeb84e31495a701eebbc3fbd0329977b1b453c1236b7fd6cba9",
+      "sha256": "5c3526b1fec547839b3033afc65a89b77ddfbf0e93a4e986cd2dba05315d5513",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -6046,12 +6046,12 @@
    }
   },
   "lab5_oncoming_mppi_4": {
-   "sha256": "1db5919d702ba6b13c353f920f407a1a7d5b97c44d16da74ef0cf3b9b4c518dd",
+   "sha256": "8bd089494509feeb0ff62e3b1308796b96a69edb4ad8cc4809ba5b48d784388f",
    "bytes": 380076,
    "digest": {
     "profile": "coco",
     "messages": 1586,
-    "metadata_sha256": "2c932817f9e7062036235a4ec8aa850d2837461b59b1659a3915d2117cc02bdf",
+    "metadata_sha256": "84ad3a8a60f941556d154a6ee16ce10e3c14a28821f5c7d3b65bb2b8bcd481cf",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 65,
@@ -6087,7 +6087,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "2f66644f8bebc9e5e5d3dc691c110e2d1e185238a84dbafb2279acfc45efcd4d",
+      "sha256": "259714bc92ecd149a8651bc8201acfe47d641e2749a4e65325e56174fd5e6221",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6135,7 +6135,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 402,
-      "sha256": "d65de0472f7be50fd645f39df156dd4a756f6d6ea240a4445c6cc9bbad131375",
+      "sha256": "340c6bb2e3e36634ac29555963e13eaeb585adfb4ec96972daffcda5e6341c59",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -6153,12 +6153,12 @@
    }
   },
   "lab5_oncoming_mppi_5": {
-   "sha256": "29cc42c4694a281c09f45da2a310845b13034f6750c3f0a314827a60bf822df0",
+   "sha256": "f7a3679b57e2ed4732dd5d8966df072e6f878137c6421b3d7d31c4a72a2c526b",
    "bytes": 375711,
    "digest": {
     "profile": "coco",
     "messages": 1562,
-    "metadata_sha256": "fef7201d3b183c1e172a8fa99998a4ed52429478fa5c50c70e12d72421a4fdb6",
+    "metadata_sha256": "c18995b49d7dfedd738f7328db2cbd8d855588058f8c1dc6b268c886d5bc4668",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 70,
@@ -6194,7 +6194,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "faa5b4c70d47a520225bb07a1433cde6f5b34ee05091ad62198b1d2263c154d0",
+      "sha256": "430811216eeb246e290e5ad3a2c881f2d93ba8ce416cdaa941096648d2c33b36",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6242,7 +6242,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 391,
-      "sha256": "ff4c41be975b697622e6cf0576a14447ef0f55c2953e957d17b8ad637245ccb5",
+      "sha256": "6a699f9397b1a9ac8675d323146c79147d217c3dd59e894f25be71a71ac6a0d2",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -6260,12 +6260,12 @@
    }
   },
   "lab5_oncoming_rpp_1": {
-   "sha256": "e4164bc0ccb0413f257f7291b6cf17f76cd92af86314b575029a9e4f4a9ce401",
+   "sha256": "6476d46d17303cdcfb89bbc6da10d76a73dcb31d779531dc3713ba082b058d35",
    "bytes": 251620,
    "digest": {
     "profile": "coco",
     "messages": 998,
-    "metadata_sha256": "995db61c6cee8f089eafd74d9d16c4455c1b2892002dfcc67247815c0e6a5bd1",
+    "metadata_sha256": "379803b7d6ce6d0171c4d3461fde80df1b532dede079dd34f5842ec1dd507b6d",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 43,
@@ -6293,7 +6293,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "1f5d27f6a866ef3de54fdfa359b84b38ce4e1f51f598e0bd54b37cc2056e99e6",
+      "sha256": "500be713484cd21fd5a01a7bac93c8d089b4562cabd33b74a6903925baff83a5",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6341,7 +6341,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 274,
-      "sha256": "dc208c1271535f498fe3409aedb84ebb0896a6fa2c429c1fd58eec1789e67bf6",
+      "sha256": "c1ce476d5e4c41657de3c2c88e555850051e841cab05640f966563acc72d1894",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -6359,12 +6359,12 @@
    }
   },
   "lab5_oncoming_rpp_2": {
-   "sha256": "9280de8cecf6f8b38097450f6d70758215744982ca08c7654c063bb34127e786",
+   "sha256": "4ef4fe501c5fad132ff63aaded3788b839d5c7c5245c8485fb8db0521b4e830c",
    "bytes": 251852,
    "digest": {
     "profile": "coco",
     "messages": 997,
-    "metadata_sha256": "365abd06535905ab43912ab41238c68d11bae27cf6d0f00409008215dc62523b",
+    "metadata_sha256": "aba570a506d8df066087311b123544e3a55cfc8d2bdf7f57406d83ec98a43d60",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 47,
@@ -6392,7 +6392,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "7b36b18ee730ef4c07583ee0b842d7feb78963384a9dfd3ccae50c9c30fbf960",
+      "sha256": "56914013e900442bd8d7174ea18f1702a6be8a3c4e2f9494fc9a686f8c13406f",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6440,7 +6440,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 270,
-      "sha256": "3540c36d389c0f2a38bf1fe392a52b246614bc62ae483480bf1ffaa8e9c84d67",
+      "sha256": "7a5b0d3ecd1e98f91f1ed19edce2dcc6fd573a431d6d22ebd407101225acc8a4",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -6458,12 +6458,12 @@
    }
   },
   "lab5_oncoming_rpp_3": {
-   "sha256": "9116564dd8ac64284e62d45bef4c9c38f8453581c7b49c3d5897a4ce3509f655",
+   "sha256": "3eebce43c7896cbed8dbe6ef16de753932ab3b36233550cbf8363a4b29ce1935",
    "bytes": 252682,
    "digest": {
     "profile": "coco",
     "messages": 1005,
-    "metadata_sha256": "87409fecec100f9651cd8fbd1ba4b8f268b31ef83081dfeaf29fcb9f54814e57",
+    "metadata_sha256": "33a6ea1ba8ccd5b37efea2cbb11002deddc1ca2082ee0bc863d0c649311d4f3b",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 47,
@@ -6491,7 +6491,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "6897cc7fcbf990479e4d5e0d4d38a3152b3fbc02fb0457f011412579ae472229",
+      "sha256": "e5278d30c05e6a370f41e27b19be7eda5dd567f5d83e6839cc325e5debcc6178",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6539,7 +6539,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 273,
-      "sha256": "c390f2c4e940137b8269d88966f1740aadacb7d422c3517f3720cf7d15bfbaf3",
+      "sha256": "45f5beb6782bc89dc75ca14b2133563ccbafc3f04cec8ba4d08f572aef54f5ce",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -6557,12 +6557,12 @@
    }
   },
   "lab5_oncoming_rpp_4": {
-   "sha256": "94a2c7d52e02454ce5e6331152629f16e7d8dd1d9dfe2f269a9e0d08a21eb7eb",
+   "sha256": "70dfdcb6ceda3571fe763690f3801546c97d18b37246558b2dc2e5f7dbd52668",
    "bytes": 253509,
    "digest": {
     "profile": "coco",
     "messages": 1013,
-    "metadata_sha256": "f2360e117f3af2d7d3e3e5b4dd8fd94fc209736bf40784f065583d141fc9f759",
+    "metadata_sha256": "07e44148f086bc4800b20e12b730c55732726757b2671eab5ac86d5fb270da72",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 49,
@@ -6590,7 +6590,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "beae9a037f956d3c0de0666fbccb76b748716fcca7dbeb1c12274bf10d874eef",
+      "sha256": "248b9d635b8a4eea646e86d8cf948d013a02a03fc2fa65f23826d15acafe25b2",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6638,7 +6638,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 279,
-      "sha256": "c58fbb9c867e63223913020b2500bca48405b409f7cd3b2af28d16898149a146",
+      "sha256": "c9706b5bafcd7baa1fd83ac8fb77abce353b73af565d19993a9254861c148863",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
@@ -6656,12 +6656,12 @@
    }
   },
   "lab5_oncoming_rpp_5": {
-   "sha256": "29fdede60944a27a88d53f93ac64ddf65aeec80ab6e162ed8da05dc1f2e742d9",
+   "sha256": "bdd46f61a08a123aaef8a9d708a9e972e041a1f32aedd87573d33f397490b345",
    "bytes": 252642,
    "digest": {
     "profile": "coco",
     "messages": 1002,
-    "metadata_sha256": "dfcfb854195607692ad20b7ac9cfe677b3b40a7fc5a5088163aaf5ae1f28df2e",
+    "metadata_sha256": "54014574cf344f675c411195055718107c2c805834d5b85f74a924ccb778f37c",
     "channels": {
      "coco.annotation.text.v1": {
       "messages": 50,
@@ -6689,7 +6689,7 @@
      },
      "coco.envelope.manifest.v1": {
       "messages": 1,
-      "sha256": "1a2ec749a5779c751bd785623922b8f6f90e0c276cd235939701699d61cc08b5",
+      "sha256": "06eb24030825c66c0e9d4af16d6b1608fb5851cf4b77648e5ba4f8020a982c08",
       "encoding": "protobuf",
       "schema": "coco.envelope.v1.Manifest",
       "schema_encoding": "protobuf",
@@ -6737,7 +6737,7 @@
      },
      "coco.truth.actors.v1": {
       "messages": 267,
-      "sha256": "9b69e3ca4deee0a787c7908693888e47d4d7158d5963776a8f824c15131faf0b",
+      "sha256": "b88ebac4ce6944426e70d15384f342d2c67fd7cbf05bba46459b0a7623e1bf53",
       "encoding": "protobuf",
       "schema": "coco.truth.v1.ActorPoseBatch",
       "schema_encoding": "protobuf",
