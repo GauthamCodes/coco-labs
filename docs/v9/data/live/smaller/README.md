@@ -6,3 +6,7 @@ Evidence class: LIVE. The same stack as in [the folder above](../README.md), sta
 
 An upright phone: a finger on the stick for 2.2 s drove COCO 0.62 m; a second finger on STOP took hold after 0.10 s, COCO rolled on 0.085 m and then
 did not move, although the first finger still pushed the stick.
+
+With the keys (`live_drive.json`): Nav2 reached all four goals, 0.18 to 0.36 m from the place asked for. STOP while Nav2 drove: 0.21 s after
+the space bar, 0.10 s with Pause open; COCO rolled on 4 and 6 cm and then stood still. Taking over by hand ended Nav2's goal and the page said so.
+A cart was put into Gazebo and stood upright. After disconnecting, the page was back on the browser model.

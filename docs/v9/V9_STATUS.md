@@ -1,6 +1,6 @@
 # COCO Lab V9 · status
 
-[Prompt](V9_PROMPT.md) (word for word, with Gautham's two later answers at its end) · [plan](V9_PLAN.md) · [design rules](DESIGN.md) ·
+[Prompt](V9_PROMPT.md) (word for word, with Gautham's later answers at its end) · [plan](V9_PLAN.md) · [design rules](DESIGN.md) ·
 started 2026-12-23 from main d23498d6. Work happens in `~/coco_labs_ws/worktrees/v6` on `v9/*` branches.
 
 **Now (2026-12-25): V9 is approved and public (#136), and this is the smaller site that follows it**, as Gautham ordered in his message of
@@ -130,10 +130,10 @@ and kept one processor core busy.
 | Reading Home to its end, everything that arrives | 15.5 → **1.42 MB**, on both screens | [`data/first_visit.json`](data/first_visit.json) |
 | Driving for a minute | median 60 pictures a second on both graphics chips and both screens; lowest second 59 on the computer, 57 on the phone. The same in a round, but once, on the NVIDIA chip, the picture stood still for 0.23 s; not explained | [`data/frame_rate.json`](data/frame_rate.json), and after the changes to the textures [`data/frame_rate_smaller.json`](data/frame_rate_smaller.json) |
 | An experiment of 400 runs | 49.4 s, the same digest as in November (54.3 s) | [`data/speed/`](data/speed/) |
-| STOP on the real ROS 2 stack | on 0.1 to 0.2 s after it is pressed; COCO rolls on 5 to 9 cm, then stands still. Nav2 reached all four goals | [`data/live/`](data/live/) |
+| STOP on the real ROS 2 stack | on 0.1 to 0.2 s after it is pressed; COCO rolls on 4 to 9 cm, then stands still. Nav2 reached all four goals. Measured on the approved V9 and again on the smaller site | [`data/live/`](data/live/), [`smaller/`](data/live/smaller/) |
 | The look check, with axe (WCAG 2.2 A, AA) | 559 states of all pages of the smaller site at the three sizes: nothing overlaps, touches or is cut off, 0 faults | `tools/v9/look.mjs` |
 | One design (in CI) | every page and every public address: typefaces, sizes, colours, corners, header, one label, one orange button, handles of all sliders | `tools/v9/one_design.mjs` |
-| Tests | 1,149 unit tests, 331 of the site's Python tools, the 18 browser checks of CI on the built site | |
+| Tests | 1,158 unit tests, 331 of the site's Python tools, the 18 browser checks of CI on the built site | |
 
 ## Older faults found and fixed on the way
 
@@ -159,7 +159,7 @@ These were on the public site until V9 replaced it:
 - **A real phone:** none was connected. Every phone picture, speed and loading time is emulated.
 - **Safari by hand.** CI runs its WebKit checks (Playwright), which is not the same browser.
 - **The commands of chapter 14** were not typed in a real Codespace.
-- **A usability test with people.** Two reviewers without history looked at pictures; nobody new has used the site.
+- **A usability test with people.** All three reviewers were agents without history: two looked at pictures, one used the site on an emulated phone.
 
 ## Checkpoints
 
@@ -176,7 +176,7 @@ These were on the public site until V9 replaced it:
 | The last stop | approved on 2026-12-25 | [`data/final/`](data/final/) |
 | Corrected recordings | merged | #135 |
 | V9 public | merged into main and deployed | #136 |
-| The smaller site | this page | `v9/smaller` |
+| The smaller site | this page; the last comment on the pull request has the deploy and what was checked on the public address | #138 |
 | Release v8.0.0 | when Gautham writes "release" | |
 
 ## For whoever works on this next
