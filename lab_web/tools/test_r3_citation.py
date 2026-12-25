@@ -16,7 +16,12 @@ def test_cite_text_matches_citation_cff():
     url = re.search(r"REPO_BLOB_URL = '([^']+)'", cfg).group(1).removesuffix('/blob/main/')
     assert 'CITATION_URL = REPO_BLOB_URL' in ts
     assert title == cff['title']
-    assert author == cff['authors'][0]['given-names']
+    # the full name, given and family name apart where the format has both (Gautham, 2026-12-25)
+    for who in cff['authors'] + cff['preferred-citation']['authors']:
+        assert (who['given-names'], who['family-names']) == ('Gautham', 'Anil')
+    assert author == 'Gautham Anil'
+    assert 'author = {${CITATION_AUTHOR}}' in ts
+    assert r'\IEEEauthorblockN{Gautham Anil}' in (REPO / 'docs/paper/main.tex').read_text()
     assert url == cff['repository-code']
     assert cff['license'] == 'Apache-2.0'
 

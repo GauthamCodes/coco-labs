@@ -5,8 +5,9 @@ type: software
 version: "7.1.0"
 date-released: "2026-12-17"
 authors:
-  # no affiliation (Gautham, 2026-11-07)
+  # no affiliation (Gautham, 2026-11-07); the full name (Gautham, 2026-12-25)
   - given-names: Gautham
+    family-names: Anil
 repository-code: "https://github.com/GauthamCodes/coco-labs"
 url: "https://gauthamcodes.github.io/coco-labs/"
 license: Apache-2.0
@@ -24,5 +25,6 @@ preferred-citation:
   title: "COCO-Bench: Reproducible, Browser-Based Benchmarking of Mobile-Robot Navigation, Validated Against ROS 2 and Gazebo"
   authors:
     - given-names: Gautham
+      family-names: Anil
   url: "https://github.com/GauthamCodes/coco-labs/tree/main/docs/paper"
   notes: "Manuscript in preparation; the paper's source and every number in it are in docs/paper."

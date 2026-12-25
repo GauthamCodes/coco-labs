@@ -8,7 +8,7 @@ import { DEFAULT_BASE, REPO_BLOB_URL } from '../../site.config';
 
 export const CITATION_TITLE =
   'COCO Lab and COCO-Bench: reproducible, browser-based benchmarking of mobile-robot navigation, validated against ROS 2 and Gazebo';
-export const CITATION_AUTHOR = 'Gautham';
+export const CITATION_AUTHOR = 'Gautham Anil';
 /** the repository, from site.config (the repository name is defined once) */
 export const CITATION_URL = REPO_BLOB_URL.replace(/\/blob\/main\/$/, '');
 export const SITE_URL = `https://gauthamcodes.github.io${DEFAULT_BASE}`;
