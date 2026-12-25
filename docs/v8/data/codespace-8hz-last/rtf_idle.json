@@ -1,0 +1,56 @@
+{
+ "schema": "coco_ros2.rtf_remote",
+ "version": 1,
+ "url_host": "scaling-spork-5g9jp5qwg46pf4jq6-8765.app.github.dev",
+ "window_s": 5,
+ "started_utc": "2026-12-24T00:23:10.949Z",
+ "clock_msgs": 2537,
+ "windows": [
+  {
+   "end_utc": "2026-12-24T00:23:21.738Z",
+   "wall_s": 5.005,
+   "sim_s": 2.76,
+   "rtf": 0.551
+  },
+  {
+   "end_utc": "2026-12-24T00:23:26.739Z",
+   "wall_s": 4.995,
+   "sim_s": 3.28,
+   "rtf": 0.657
+  },
+  {
+   "end_utc": "2026-12-24T00:23:31.739Z",
+   "wall_s": 5.009,
+   "sim_s": 3.368,
+   "rtf": 0.672
+  },
+  {
+   "end_utc": "2026-12-24T00:23:36.740Z",
+   "wall_s": 4.999,
+   "sim_s": 3.248,
+   "rtf": 0.65
+  },
+  {
+   "end_utc": "2026-12-24T00:23:41.740Z",
+   "wall_s": 4.998,
+   "sim_s": 3.44,
+   "rtf": 0.688
+  },
+  {
+   "end_utc": "2026-12-24T00:23:46.741Z",
+   "wall_s": 4.997,
+   "sim_s": 3.296,
+   "rtf": 0.66
+  }
+ ],
+ "rtf": [
+  0.551,
+  0.657,
+  0.672,
+  0.65,
+  0.688,
+  0.66
+ ],
+ "errors": [],
+ "protocol": "foxglove.sdk.v1"
+}

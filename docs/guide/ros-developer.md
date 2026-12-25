@@ -1,17 +1,20 @@
-# ROS developer
+# For ROS developers
 
-Choose **Test my own algorithm / connect my ROS 2** on the home page. You can run the Python starter in Studio or follow **Connect to ROS 2 instead** to open the connection page.
+There are four ways between this site and ROS 2.
 
-1. **Your algorithm as a ROS 2 package.** Write a planner in the **Algorithm Studio** (Workbench → Algorithm
-   Studio), press **Export as ROS 2 package**: a `coco_user_<name>` package that runs the same file as a Nav2 node.
-   See [The algorithm API](algorithm-api.md).
-2. **Drive COCO's full ROS 2 stack (Nav2 in Gazebo, a simulation) from the site (LIVE).** Run the `coco-ros2` Docker image and press
-   **Connect to ROS 2** in Play. See [Docker and Live ROS 2](docker-live.md).
-3. **Your level as a ROS 2 package.** Draw it in the **World editor** and download it as a package with a Gazebo
-   world, the Nav2 map and parameters, and a goal runner. See [The world editor](world-editor.md).
+1. **Your planner in Nav2.** Write it in **Write an algorithm**, test it on 50 routes in the browser, then press **Get it as a ROS 2 package**.
+   You get `coco_user_<name>`, which runs the same file, unchanged, as a ROS 2 node. [What your code gets and gives](algorithm-api.md)
+2. **Your world in Gazebo.** Draw it in **Draw a world** and press **Download it for ROS 2**: a Gazebo world, the Nav2 map and settings, and a program that
+   sends COCO to your goals. [More](world-editor.md)
+3. **COCO's whole software, driven from the site.** Nav2, Gazebo and COCO's own nodes, on [a computer GitHub lends you](https://gauthamcodes.github.io/coco-labs/ros2/) or
+   [on yours](docker-live.md).
+4. **Your own robot on the page.** With `foxglove_bridge` running, [Your own robot](https://gauthamcodes.github.io/coco-labs/?view=live&robot=external) shows its map, laser, frames and plan,
+   and lets the browser model drive the same route beside it. It only listens, until you allow it to drive.
 
-The exported packages build and run inside the `coco-ros2` image with `colcon` (their READMEs give the commands);
-COCO Lab's CI builds a world package and a Studio package there and drives them on every image build.
+The packages build with `colcon` in the `coco-ros2` image; their READMEs have the commands. Our CI builds one of each there with every new image, and
+drives them.
 
-**Safety, in every path:** `cmd_vel_arbiter` is the only publisher to the wheels; STOP wins over teleop, which wins
-over autonomy. A connected browser speaks only `coco.v1` intents to COCO's gateway; it never publishes a ROS topic.
+**Who may turn the wheels.** In COCO's software one node does, `cmd_vel_arbiter`. STOP comes before a person's hand, and a person's hand before the robot's
+own plans. The site speaks to COCO's gateway (`coco.v1`) and never publishes a topic.
+
+![What COCO's programs tell each other](img/nodes.jpg)

@@ -231,16 +231,6 @@ def test_an_unquoted_heading_with_a_colon_is_caught():
     _broken(lambda m: m['claims'][0]['evidence'].append({'docs/RESULTS.md "The one failure': 'run 15"'}))
 
 
-def test_the_site_json_carries_each_resolved_reference():
-    s = missions.site_json(MS)
-    assert s['schema'] == 'lab_web.missions'
-    for m in s['missions']:
-        for c in m['claims']:
-            assert len(c['resolved']) == len(c['evidence'])
-
-
-# -- M4.8: every beat that opens the Arena names its camera ------------------------
-
 def test_every_arena_beat_names_a_camera_and_inspect_is_top_down():
     for m in MS:
         for b in m['beats']:

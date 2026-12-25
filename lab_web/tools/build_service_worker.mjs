@@ -20,7 +20,7 @@ export function buildServiceWorker(root, template) {
    writeFileSync(path, html);
    assets[relative(root,path).split('\\').join('/')] = hash(html);
  }
- const critical=Object.keys(assets).filter(p=>p==='index.html'||p.endsWith('/index.html')||p==='manifest.webmanifest'||p.startsWith('assets/')||p.startsWith('icons/')||p.startsWith('generated/pyodide/')||p.startsWith('generated/arena/')||p.startsWith('generated/py/')||p.startsWith('generated/g1/')||p.startsWith('assets3d/')||p.startsWith('hero/')||(/^generated\/.*\.json$/.test(p))||p==='generated/casefiles/world.grid.bin');
+ const critical=Object.keys(assets).filter(p=>p==='index.html'||p.endsWith('/index.html')||p==='manifest.webmanifest'||p.startsWith('assets/')||p.startsWith('icons/')||p.startsWith('generated/pyodide/')||p.startsWith('generated/arena/')||p.startsWith('generated/py/')||p.startsWith('generated/g1/')||p.startsWith('assets3d/')||p.startsWith('hero/')||/^(home|drive|learn)\/.*\.webp$/.test(p)||p.startsWith('generated/v9/')||(/^generated\/.*\.json$/.test(p))||p==='generated/casefiles/world.grid.bin');
  const manifest={version,assets,critical};
  writeFileSync(join(root,'cache-manifest.json'),JSON.stringify(manifest,null,1)+'\n');
  writeFileSync(join(root,'sw.js'),template.replace('/*__COCO_MANIFEST__*/',JSON.stringify(manifest)));

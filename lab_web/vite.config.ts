@@ -7,7 +7,6 @@ import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
-import { TOKEN_CSS } from './src/ui/tokens.ts';
 import { defineConfig } from 'vitest/config';
 
 import { DEFAULT_BASE, DEFAULT_LANDING, counterConnectSrc, liveConnectSrc, PYODIDE_INDEX_URL, PYODIDE_VERSION } from './site.config.ts';
@@ -50,7 +49,6 @@ export default defineConfig({
   base,
   plugins: [
     react(),
-    { name: 'coco-night-shift-tokens', transformIndexHtml: () => [{ tag: 'style', attrs: { id: 'coco-design-tokens' }, children: TOKEN_CSS, injectTo: 'head-prepend' }] },
     {
       name: 'coco-lab-gzip-as-bytes',
       configureServer: (server) => {
@@ -61,8 +59,8 @@ export default defineConfig({
       },
     },
     {
-      // V5.5: the home renders only after a second wave of lazy chunks (TitleScreen and the nav, glossary and
-      // icon chunks it imports), which could start only once the entry had run. Preloading them from the root
+      // V5.5: the home renders only after a second wave of lazy chunks (the home and the chunks it
+      // imports), which could start only once the entry had run. Preloading them from the root
       // index.html overlaps that wave with the entry. Local A/B at 170 ms latency: a clickable home took 1.47 s
       // and now 0.97 s on desktop, and 1.52 s and now 1.02 s on the emulated phone (docs/v5/V5_STATUS.md). The links are
       // marked so build_public_pages.mjs leaves them out of every page but the home.
@@ -72,8 +70,8 @@ export default defineConfig({
         handler(html, ctx) {
           if (!ctx.bundle || !ctx.chunk || ctx.path !== '/index.html') return html;
           const bundle = ctx.bundle;
-          const home = Object.values(bundle).find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith('/src/shell/TitleScreen.tsx'));
-          if (!home || home.type !== 'chunk') throw new Error('coco-lab-home-preload: no TitleScreen chunk in the bundle');
+          const home = Object.values(bundle).find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith('/src/home/Home.tsx'));
+          if (!home || home.type !== 'chunk') throw new Error('coco-lab-home-preload: no Home chunk in the bundle');
           const loaded = new Set([ctx.chunk.fileName, ...ctx.chunk.imports]);
           const entryCss = new Set([ctx.chunk, ...ctx.chunk.imports.map(f => bundle[f])]
             .flatMap(c => (c?.type === 'chunk' ? [...(c.viteMetadata?.importedCss ?? [])] : [])));

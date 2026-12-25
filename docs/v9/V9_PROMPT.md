@@ -91,3 +91,41 @@ Labels. Say MODEL, STACK or LIVE once per screen, in one fixed place in the head
 ## 7. Report
 
 Before and after screenshots per page, the list in section 2 with each item fixed or not, what the subagent still disliked, measurements, what is not verified, PRs and deploys, questions for Gautham.
+
+---
+
+# Gautham's answer to V9.1 (2026-12-24, word for word)
+
+Yes, this is the right direction. Give every other page the same design, with nothing public until all are done. Merge PR #123 into v9/site once CI is green.
+
+Change these first:
+1. Drive: add one always-visible button, "Sensors", that shows COCO's laser, map and planned path in the world (key V on a desktop). Drive must visibly be a robot simulator, not only a game. Nothing else is added to the screen.
+2. Home: under the headline, add one plain sentence saying you can also learn how a robot finds its way and test your own ideas.
+3. Label: show "Browser model", "Recorded ROS 2" or "Live ROS 2" to visitors, once per screen, with the explanation behind a tap. Keep MODEL, STACK and LIVE in Research, the data and the docs. Update AGENTS.md.
+4. Pause: "Keep driving" instead of "Close".
+
+8 Hz LiDAR: yes, one last Codespace run, at most 0.93 core-hours, deleted afterwards. First prove the script records data on a CI container. If this run also fails, keep 10 Hz and close the subject.
+
+Next, build Research, URDF Studio and Run real ROS 2 before the simpler pages. They hold the most tools and are the hardest to keep clean. Show me those three at the three screen sizes and wait for my yes, then finish the rest. v8.0.0 still needs my yes before the tag.
+
+---
+
+# Gautham's answer to Research, URDF Studio and Run real ROS 2 (2026-12-24, evening, word for word)
+
+Yes, I approve the three pages. Merge pull requests 124, 125 and 126 into v9/site, in that order, once CI is green on each. Nothing becomes public.
+
+Fix these on the way:
+1. Research: near the title, add one plain link to set up your own experiment and one to test your own method.
+2. The experiment titled "Is A* always faster than Dijkstra?" compares squares checked. Make the title say what is measured. Check the other presets for the same fault.
+3. Leaderboard: say what path length is relative to, or show metres.
+4. Run real ROS 2: replace "nothing to pay" with "free within GitHub's monthly hours", and check the cost row says the same.
+
+Footer: "COCO Lab, by Gautham Anil", linked to https://gauthamcodes.github.io/.
+I will send the two VS Code screenshots, with any access code covered.
+
+Now finish everything that is left without stopping page by page: Learn as one contents page, every concept and lesson, the algorithms path, the older games, All tools, Help, About, Privacy, Licences, 404. Then V9.2 and V9.4.
+- The older games become challenges inside the two worlds, not separate games with their own look. Old links keep working.
+- Every lesson gets the same care as "Two ways to find a path". If a lesson has nothing worth showing, merge it into another.
+- No page of the old design may remain. Have CI fail if one does.
+
+Stop once more before anything is public: give me the whole site on localhost, pictures of every page at the three sizes, a fresh reviewer's list, and what is not verified. Merging v9/site into main and tagging v8.0.0 both need my yes.

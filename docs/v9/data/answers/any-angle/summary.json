@@ -1,0 +1,528 @@
+{
+ "alpha": 0.05,
+ "complete": true,
+ "digest": "4d38a79ade57603b7af7a13f294216ae372957358e75c26bdf41962ec488919e",
+ "experiment": "441162dbf9645f90",
+ "family": "planning",
+ "groups": [
+  {
+   "algorithm": "theta_star",
+   "metrics": {
+    "compute_ms": {
+     "iqr": 1780.80568724954,
+     "max": 8800.078764000318,
+     "median": 1101.0529395002777,
+     "min": 8.228970999880403,
+     "n": 30,
+     "q1": 638.8163252502181,
+     "q3": 2419.622012499758,
+     "timing": true
+    },
+    "expansions": {
+     "iqr": 20944.25,
+     "max": 59631,
+     "median": 15812.5,
+     "min": 103,
+     "n": 30,
+     "q1": 7568.25,
+     "q3": 28512.5,
+     "timing": false
+    },
+    "goal_snap_m": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "heading_change_rad": {
+     "iqr": 3.9365724125517154,
+     "max": 17.32404495146953,
+     "median": 6.383919606583813,
+     "min": 0,
+     "n": 30,
+     "q1": 4.7697068099888895,
+     "q3": 8.706279222540605,
+     "timing": false
+    },
+    "mean_clearance_m": {
+     "iqr": 0.6775927967173793,
+     "max": 2.6579769167866147,
+     "median": 0.7955747042992178,
+     "min": 0.31082948939509464,
+     "n": 30,
+     "q1": 0.4953328203472639,
+     "q3": 1.1729256170646432,
+     "timing": false
+    },
+    "min_clearance_m": {
+     "iqr": 0.017157287525380982,
+     "max": 0.55,
+     "median": 0.03284271247461906,
+     "min": 0.03284271247461906,
+     "n": 30,
+     "q1": 0.03284271247461906,
+     "q3": 0.050000000000000044,
+     "timing": false
+    },
+    "path_cost": {
+     "iqr": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "q1": null,
+     "q3": null,
+     "timing": false
+    },
+    "path_length_m": {
+     "iqr": 16.074671663614247,
+     "max": 48.4727162546789,
+     "median": 36.625416254744685,
+     "min": 10.201960595885481,
+     "n": 30,
+     "q1": 27.88494546874729,
+     "q3": 43.95961713236154,
+     "timing": false
+    },
+    "path_steps": {
+     "iqr": 6,
+     "max": 57,
+     "median": 11,
+     "min": 1,
+     "n": 30,
+     "q1": 8,
+     "q3": 14,
+     "timing": false
+    },
+    "pushes": {
+     "iqr": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "q1": null,
+     "q3": null,
+     "timing": false
+    },
+    "start_snap_m": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    }
+   },
+   "n": 30,
+   "status": {
+    "found": 30
+   },
+   "success": {
+    "high": 1,
+    "low": 0.8864866068260312,
+    "rate": 1
+   },
+   "successes": 30,
+   "sweep": {},
+   "sweep_index": 0
+  },
+  {
+   "algorithm": "astar",
+   "metrics": {
+    "compute_ms": {
+     "iqr": 395.27628975042717,
+     "max": 2164.47440400043,
+     "median": 380.7890809998753,
+     "min": 6.177448000016739,
+     "n": 30,
+     "q1": 271.69499424940113,
+     "q3": 666.9712839998283,
+     "timing": true
+    },
+    "expansions": {
+     "iqr": 9829.75,
+     "max": 45847,
+     "median": 9523.5,
+     "min": 103,
+     "n": 30,
+     "q1": 6034.25,
+     "q3": 15864,
+     "timing": false
+    },
+    "goal_snap_m": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    },
+    "heading_change_rad": {
+     "iqr": 9.62112750161983,
+     "max": 32.20132469929648,
+     "median": 16.886060513045916,
+     "min": 0.7853981633974572,
+     "n": 30,
+     "q1": 12.566370614360144,
+     "q3": 22.187498115979974,
+     "timing": false
+    },
+    "mean_clearance_m": {
+     "iqr": 0.5035837628721597,
+     "max": 3.420141222427132,
+     "median": 0.7278768865027085,
+     "min": 0.4254336879797034,
+     "n": 30,
+     "q1": 0.5031133711136871,
+     "q3": 1.0066971339858468,
+     "timing": false
+    },
+    "min_clearance_m": {
+     "iqr": 0.09999999999999998,
+     "max": 0.55,
+     "median": 0.25,
+     "min": 0.15000000000000002,
+     "n": 30,
+     "q1": 0.15000000000000002,
+     "q3": 0.25,
+     "timing": false
+    },
+    "path_cost": {
+     "iqr": 153.67856616929993,
+     "max": 514.0690313625933,
+     "median": 387.16771067285123,
+     "min": 102.82842712474618,
+     "n": 30,
+     "q1": 294.6159373446744,
+     "q3": 448.29450351397435,
+     "timing": false
+    },
+    "path_length_m": {
+     "iqr": 15.246372644586032,
+     "max": 51.02914139223991,
+     "median": 38.43650070512059,
+     "min": 10.282842712474618,
+     "n": 30,
+     "q1": 29.11751442127222,
+     "q3": 44.36388706585825,
+     "timing": false
+    },
+    "path_steps": {
+     "iqr": 142.25,
+     "max": 461,
+     "median": 335.5,
+     "min": 102,
+     "n": 30,
+     "q1": 270,
+     "q3": 412.25,
+     "timing": false
+    },
+    "pushes": {
+     "iqr": 9875.25,
+     "max": 46811,
+     "median": 10475,
+     "min": 316,
+     "n": 30,
+     "q1": 6822.5,
+     "q3": 16697.75,
+     "timing": false
+    },
+    "start_snap_m": {
+     "iqr": 0,
+     "max": 0,
+     "median": 0,
+     "min": 0,
+     "n": 30,
+     "q1": 0,
+     "q3": 0,
+     "timing": false
+    }
+   },
+   "n": 30,
+   "status": {
+    "found": 30
+   },
+   "success": {
+    "high": 1,
+    "low": 0.8864866068260312,
+    "rate": 1
+   },
+   "successes": 30,
+   "sweep": {},
+   "sweep_index": 0
+  }
+ ],
+ "metrics": [
+  {
+   "better": "lower",
+   "id": "expansions",
+   "label": "Expansions",
+   "test": true,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "pushes",
+   "label": "Pushes",
+   "test": false,
+   "timing": false,
+   "unit": "count"
+  },
+  {
+   "better": "lower",
+   "id": "path_length_m",
+   "label": "Path length",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "path_cost",
+   "label": "Path cost",
+   "test": true,
+   "timing": false,
+   "unit": "cost"
+  },
+  {
+   "better": "lower",
+   "id": "path_steps",
+   "label": "Path steps",
+   "test": false,
+   "timing": false,
+   "unit": "cells"
+  },
+  {
+   "better": "higher",
+   "id": "min_clearance_m",
+   "label": "Minimum clearance",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "higher",
+   "id": "mean_clearance_m",
+   "label": "Mean clearance",
+   "test": true,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "heading_change_rad",
+   "label": "Total heading change",
+   "test": true,
+   "timing": false,
+   "unit": "rad"
+  },
+  {
+   "better": "lower",
+   "id": "start_snap_m",
+   "label": "Start snap",
+   "test": false,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "goal_snap_m",
+   "label": "Goal snap",
+   "test": false,
+   "timing": false,
+   "unit": "m"
+  },
+  {
+   "better": "lower",
+   "id": "compute_ms",
+   "label": "Compute time",
+   "test": true,
+   "timing": true,
+   "unit": "ms"
+  }
+ ],
+ "n_planned": 60,
+ "n_runs": 60,
+ "notes": [
+  "Counts are model outputs and need no device; compute_ms is wall time on the device named in the manifest.",
+  "Success rates: Wilson 95% intervals. Metrics: median and IQR (type-7 quantiles) over the runs where the metric is defined.",
+  "Paired tests on shared scenarios: Wilcoxon signed-rank (exact up to 50 non-zero pairs) with rank-biserial r and Hodges-Lehmann shift; McNemar exact for success; Holm-adjusted across algorithm pairs."
+ ],
+ "paired": [
+  {
+   "a": "theta_star",
+   "b": "astar",
+   "metrics": {
+    "compute_ms": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 963.0998550001095,
+     "median_diff": 649.2212160001145,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 1.862645149230957e-09,
+     "p_holm": 1.862645149230957e-09,
+     "rank_biserial": 1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": true,
+     "verdict": "significant difference",
+     "w_minus": 0,
+     "w_plus": 465
+    },
+    "expansions": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 5257.5,
+     "median_diff": 4063.5,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 29,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 1,
+     "p": 4.697591066360474e-06,
+     "p_holm": 4.697591066360474e-06,
+     "rank_biserial": 0.8758620689655172,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 27,
+     "w_plus": 408
+    },
+    "heading_change_rad": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": -9.799313611820912,
+     "median_diff": -9.264018724020506,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 1.862645149230957e-09,
+     "p_holm": 1.862645149230957e-09,
+     "rank_biserial": -1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 465,
+     "w_plus": 0
+    },
+    "mean_clearance_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": 0.009416741032347964,
+     "median_diff": -0.014970850792099866,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 0.7151329666376114,
+     "p_holm": 0.7151329666376114,
+     "rank_biserial": 0.07956989247311828,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no significant difference",
+     "w_minus": 214,
+     "w_plus": 251
+    },
+    "min_clearance_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": -0.16715728752538095,
+     "median_diff": -0.19999999999999996,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 29,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 1,
+     "p": 3.725290298461914e-09,
+     "p_holm": 3.725290298461914e-09,
+     "rank_biserial": -1,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 435,
+     "w_plus": 0
+    },
+    "path_cost": {
+     "hl_method": null,
+     "hodges_lehmann": null,
+     "median_diff": null,
+     "method": null,
+     "n_excluded": 30,
+     "n_nonzero": 0,
+     "n_pairs": 0,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": null,
+     "p_holm": null,
+     "rank_biserial": null,
+     "reason": "no pairs",
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "no test",
+     "w_minus": null,
+     "w_plus": null
+    },
+    "path_length_m": {
+     "hl_method": "walsh_averages",
+     "hodges_lehmann": -1.292718974984254,
+     "median_diff": -1.2603317850182023,
+     "method": "exact",
+     "n_excluded": 0,
+     "n_nonzero": 30,
+     "n_pairs": 30,
+     "n_rounding_ties": 0,
+     "n_zero": 0,
+     "p": 5.587935447692871e-09,
+     "p_holm": 5.587935447692871e-09,
+     "rank_biserial": -0.9913978494623656,
+     "reason": null,
+     "test": "wilcoxon_signed_rank",
+     "timing": false,
+     "verdict": "significant difference",
+     "w_minus": 463,
+     "w_plus": 2
+    }
+   },
+   "n_shared": 30,
+   "success": {
+    "a_only": 0,
+    "b_only": 0,
+    "n_excluded": 0,
+    "n_pairs": 30,
+    "p": null,
+    "p_holm": null,
+    "reason": "no discordant pairs: identical outcomes, test undefined",
+    "risk_difference": 0,
+    "test": "mcnemar_exact",
+    "verdict": "no test"
+   },
+   "sweep_index": 0
+  }
+ ],
+ "scenario_info": {
+  "kind": "suite",
+  "suite": "depot-narrow-30",
+  "suite_version": 1
+ },
+ "schema": "coco.experiment.summary.v1"
+}

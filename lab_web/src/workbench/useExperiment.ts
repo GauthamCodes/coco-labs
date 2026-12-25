@@ -1,0 +1,83 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * One experiment in this browser: plan it, run it on the worker pool, pause, resume or stop it, and its statistics.
+ * The builder and the answer pages share this. Nothing here computes a result: coco_lab does, in the workers.
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { DiagnoseRun } from './FailureReason';
+import { defaultPoolSize, ExperimentPool, type PlanInfo, type Progress, type RunRecord } from './pool';
+import type { Summary } from './Results';
+import { runCount, worldId, type ExperimentSpec } from './spec';
+
+/** A phone gets fewer workers and shorter suggestions. */
+export const onPhone = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+
+/** What a run must repeat exactly: its outcome, its hash chain and every number but the time it took. */
+export const sameRun = (a: RunRecord, b: RunRecord) => {
+  const numbers = (r: RunRecord) => JSON.stringify(Object.entries(r.metrics).filter(([k]) => k !== 'compute_ms').sort());
+  return a.chain === b.chain && a.status === b.status && numbers(a) === numbers(b);
+};
+
+export function useExperiment() {
+  const [plan, setPlan] = useState<PlanInfo | null>(null);
+  const [records, setRecords] = useState<RunRecord[]>([]);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const pool = useRef<ExperimentPool | null>(null);
+  const handle = useRef<ReturnType<ExperimentPool['run']> | null>(null);
+  const [ran, setRan] = useState('');   // the spec these records belong to, as text
+  const getPool = () => (pool.current ??= new ExperimentPool(defaultPoolSize(navigator as Navigator & { deviceMemory?: number }, onPhone())));
+  useEffect(() => () => pool.current?.close(), []);
+
+  const clear = () => { setPlan(null); setRecords([]); setSummary(null); setError(''); };
+
+  /** Run the whole spec, in the given order if there is one. Resolves with the statistics, or null when it stopped early or failed. */
+  const run = async (spec: ExperimentSpec, { onPlan, order }: { onPlan?: () => void; order?: number[] } = {}): Promise<Summary | null> => {
+    clear();
+    const text = JSON.stringify(spec), world = worldId(spec);
+    try {
+      setBusy('Starting COCO’s model…');
+      const p = await getPool().plan(text, world, order?.length ?? runCount(spec));
+      setRan(text); setPlan(p); setBusy(''); onPlan?.();
+      const got: RunRecord[] = [];
+      const h = getPool().run(text, world, order ?? [...Array(p.n_runs).keys()], {
+        onRecord: (r) => { got.push(r); if (got.length === 1 || got.length % 4 === 0 || got.length === p.n_runs) setRecords([...got]); },
+        onProgress: setProgress,
+      });
+      handle.current = h;
+      const all = await h.done;
+      handle.current = null; setRecords(all); setProgress(null);
+      if (all.length < p.n_runs) return null;   // stop() works out the rest
+      setBusy('Working out the statistics…');
+      const sum = await getPool().summary(text, world, all) as unknown as Summary;
+      setSummary(sum); setBusy('');
+      return sum;
+    } catch (e) { handle.current = null; setProgress(null); setBusy(''); setError(String((e as Error).message)); return null; }
+  };
+
+  /** Stop now and keep every finished run. */
+  const stop = async (spec: ExperimentSpec) => {
+    const h = handle.current; if (!h) return;
+    h.cancel(); handle.current = null;
+    const partial = await h.done; setRecords(partial); setProgress(null);
+    if (!partial.length) return;
+    try { setSummary(await getPool().summary(JSON.stringify(spec), worldId(spec), partial) as unknown as Summary); } catch (e) { setError(String((e as Error).message)); }
+  };
+
+  const specRan = () => JSON.parse(ran) as ExperimentSpec;
+  const diagnose: DiagnoseRun | undefined = summary && ran ? (record) => getPool().diagnose(ran, worldId(specRan()), record) : undefined;
+  return {
+    plan, records, summary, progress, busy, error, ran, diagnose, getPool, clear, run, stop, setBusy, setError,
+    running: progress !== null || busy !== '',
+    pause: () => handle.current?.pause(), resume: () => handle.current?.resume(),
+  };
+}
+
+export function hostInfo(workers: number) {
+  const nav = navigator as Navigator & { deviceMemory?: number; userAgentData?: { platform?: string } };
+  return { runner: 'pyodide', user_agent: nav.userAgent, platform: nav.userAgentData?.platform ?? nav.platform,
+    cores: nav.hardwareConcurrency ?? null, device_memory_gb: nav.deviceMemory ?? null, workers, page: window.location.origin };
+}

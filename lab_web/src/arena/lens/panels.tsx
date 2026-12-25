@@ -2,41 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * The lens UI (M2.2): the lens bar (one tab per lens, the disclosure level,
- * Focus), the Inspect-level inspector templates per family, the event log
- * and metric charts. Charts appear only at Inspect, or when a mission asks
- * for one (`forceCharts`). Everything shown is a value the model emitted.
+ * Every number a lens has at the shown moment (M2.2): what the model or the recording sent, one group for each channel,
+ * what came just before it, and how its measures went. Everything shown is a value that was emitted.
  */
 
-import { LENSES, LEVEL_TITLES, LEVELS, type Lens, type LensId, type Level } from './registry';
+import { type Lens } from './registry';
 import { familyOf, type FamilyBatch, type FamilyStore, type MetricPoint } from './store';
-
-export function LensBar({ lens, level, focus, available, onLens, onLevel, onFocus }: {
-  lens: LensId; level: Level; focus: boolean; available: Set<LensId>;
-  onLens: (l: LensId) => void; onLevel: (l: Level) => void; onFocus: (f: boolean) => void;
-}) {
-  return (
-    <div className="lens-bar" role="toolbar" aria-label="Lenses" data-testid="lens-bar">
-      <div className="arena-row" role="tablist" aria-label="Lens">
-        {LENSES.map((l) => (
-          <button key={l.id} type="button" role="tab" aria-selected={l.id === lens}
-            className={l.id === lens ? 'seg-btn active' : 'seg-btn'} data-testid={`lens-${l.id}`}
-            title={available.has(l.id) ? l.question : `${l.question} (arrives in ${l.since})`}
-            onClick={() => onLens(l.id)}>{l.title}</button>
-        ))}
-      </div>
-      <div className="arena-row" role="group" aria-label="Detail">
-        {LEVELS.map((v) => (
-          <button key={v} type="button" className={v === level ? 'seg-btn active' : 'seg-btn'} aria-pressed={v === level}
-            data-testid={`level-${v}`} onClick={() => onLevel(v)}>{LEVEL_TITLES[v]}</button>
-        ))}
-        <label className="layer-toggle" title="Dim everything outside this lens">
-          <input type="checkbox" checked={focus} onChange={(e) => onFocus(e.target.checked)} data-testid="focus-toggle" />Focus
-        </label>
-      </div>
-    </div>
-  );
-}
 
 const fmt = (v: unknown, d = 3) => (typeof v === 'number' ? (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(d))
   : typeof v === 'bigint' ? v.toString() : v === undefined || v === null ? '—' : String(v));
@@ -116,6 +87,9 @@ function rows(family: string, b: FamilyBatch): [string, string][] {
   }
 }
 
+/** A channel's name without what they all have in common. */
+const short = (channel: string) => channel.replace(/^coco\./, '').replace(/\.v\d+$/, '');
+
 export function LensInspector({ lens, store, tick }: { lens: Lens; store: FamilyStore; tick: number }) {
   const shown: FamilyBatch[] = [];
   for (const c of store.channels().filter((x) => lens.families.includes(familyOf(x)))) {
@@ -124,15 +98,13 @@ export function LensInspector({ lens, store, tick }: { lens: Lens; store: Family
     // several estimators share a channel: every one emitted at that tick
     if (c === 'coco.estimate.pose.v1') shown.push(...store.at(c, b.tick)); else shown.push(b);
   }
-  if (!shown.length) return <p className="lens-empty" data-testid="lens-inspector-empty">Nothing from the {lens.title} lens yet{lens.since !== 'M1' ? ` (its live computation arrives in ${lens.since})` : ''}.</p>;
+  if (!shown.length) return <p data-testid="lens-inspector-empty">Nothing yet.</p>;
   return (
-    <div className="lens-inspector" data-testid="lens-inspector">
+    <div className="in-numbers" data-testid="lens-inspector">
       {shown.map((b, i) => (
-        <section key={`${b.channel}-${i}`} className="inspector-group" data-channel={b.channel}>
-          <h4>{b.channel.replace(/^coco\./, '').replace(/\.v\d+$/, '')} <span className="tick">tick {b.tick}</span></h4>
-          <dl className="inspector">
-            {rows(familyOf(b.channel), b).flatMap(([k, v]) => [<dt key={`${k}-k`}>{k}</dt>, <dd key={`${k}-v`}>{v}</dd>])}
-          </dl>
+        <section key={`${b.channel}-${i}`} data-channel={b.channel}>
+          <h3>{short(b.channel)} <small>step {b.tick}</small></h3>
+          <dl>{rows(familyOf(b.channel), b).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </section>
       ))}
     </div>
@@ -143,38 +115,35 @@ export function EventLog({ lens, store, tick }: { lens: Lens; store: FamilyStore
   const chans = store.channels().filter((c) => lens.families.includes(familyOf(c)));
   const recent = store.recent(chans, tick, 12);
   return (
-    <ol className="event-log" data-testid="event-log" aria-label={`${lens.title} events`}>
+    <ol className="in-log" data-testid="event-log" aria-label="What came just before">
       {recent.map((b, i) => (
-        <li key={`${b.channel}-${b.tick}-${i}`}><span className="tick">t{b.tick}</span> {b.channel.replace(/^coco\./, '').replace(/\.v\d+$/, '')}
-          {' · '}{(b.columns.seq as ArrayLike<unknown> | undefined)?.length ?? 0} rows
-          {col(b, 'status') ? ` · ${col(b, 'status')}` : ''}{col(b, 'reason') ? ` · ${col(b, 'reason')}` : ''}</li>
+        <li key={`${b.channel}-${b.tick}-${i}`}><b>{b.tick}</b> {short(b.channel)}, {(b.columns.seq as ArrayLike<unknown> | undefined)?.length ?? 0} rows{col(b, 'status') ? `, ${col(b, 'status')}` : ''}{col(b, 'reason') ? `, ${col(b, 'reason')}` : ''}</li>
       ))}
     </ol>
   );
 }
 
 /** A metric's series as an SVG line, with its range labelled. */
-export function MetricChart({ name, points, unit = '' }: { name: string; points: MetricPoint[]; unit?: string }) {
+export function MetricChart({ name, points }: { name: string; points: MetricPoint[] }) {
   const W = 260; const H = 72;
-  if (points.length < 2) return <figure className="metric-chart" data-testid={`chart-${name}`}><figcaption>{name}: not enough values yet</figcaption></figure>;
+  if (points.length < 2) return null;
   const t0 = points[0].tick; const t1 = points.at(-1)!.tick || 1;
   let lo = Infinity; let hi = -Infinity;
   for (const p of points) { if (Number.isFinite(p.value)) { lo = Math.min(lo, p.value); hi = Math.max(hi, p.value); } }
   if (!(hi > lo)) { hi = lo + 1; }
   const d = points.filter((p) => Number.isFinite(p.value)).map((p, i) => `${i ? 'L' : 'M'}${((p.tick - t0) / Math.max(1, t1 - t0)) * W},${H - ((p.value - lo) / (hi - lo)) * H}`).join(' ');
   return (
-    <figure className="metric-chart" data-testid={`chart-${name}`}>
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${name} over time`}><path d={d} fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
-      <figcaption>{name}{unit ? ` (${unit})` : ''}: {lo.toFixed(3)} – {hi.toFixed(3)}, latest {points.at(-1)!.value.toFixed(3)}</figcaption>
+    <figure data-testid={`chart-${name}`}>
+      <svg viewBox={`-1 -2 ${W + 2} ${H + 4}`} role="img" aria-label={`${name} so far`}><path d={d} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>
+      <figcaption><b>{name}</b> now {points.at(-1)!.value.toFixed(3)}, between {lo.toFixed(3)} and {hi.toFixed(3)}</figcaption>
     </figure>
   );
 }
 
-export function LensCharts({ lens, store, tick, force }: { lens: Lens; store: FamilyStore; tick: number; force?: string[] }) {
-  const names = force ?? lens.charts;
+export function LensCharts({ lens, store, tick }: { lens: Lens; store: FamilyStore; tick: number }) {
   return (
-    <div className="lens-charts" data-testid="lens-charts">
-      {names.map((n) => <MetricChart key={n} name={n} points={store.series(n, tick)} />)}
+    <div className="in-charts" data-testid="lens-charts">
+      {lens.charts.map((n) => <MetricChart key={n} name={n} points={store.series(n, tick)} />)}
     </div>
   );
 }

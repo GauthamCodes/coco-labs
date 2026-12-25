@@ -6,8 +6,8 @@
  *
  *   node tools/v8/wait_check.mjs BASE_URL OUT.json [--browser chromium|firefox] [--shots DIR]
  *
- * Tab A opens Play as the guide's "Open a Codespace" leaves it (?live=codespace-wait): the card says GitHub is
- * creating the Codespace and the browser model plays, labelled MODEL. Tab B opens the link a Codespace's
+ * Tab A opens Play as the guide's "Open a Codespace" leaves it (?live=codespace-wait): the line at the top says GitHub
+ * is creating the Codespace and the browser model plays, labelled MODEL. Tab B opens the link a Codespace's
  * terminal prints; it hands the Codespace to tab A (BroadcastChannel) and says so. The stand-in gateway is
  * first down (connection closed), then says {"type":"starting","stage":"gazebo"}, then "nav2", then welcome.
  * Checks: the handoff; stages in order; MODEL stays labelled and keeps moving while waiting; the probe sends
@@ -16,6 +16,7 @@
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { chromium, firefox } from 'playwright';
+import { label, stageOf } from '../v9/live_page.mjs';
 
 const [base, out, ...rest] = process.argv.slice(2);
 const arg = (k, d = null) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
@@ -52,12 +53,7 @@ await ctx.routeWebSocket(/app\.github\.dev/, (ws) => {
   });
 });
 
-const stageOf = (page) => page.evaluate(() => {
-  const now = document.querySelector('[data-testid="v8-wait"] [data-state="now"]');
-  return now ? now.getAttribute('data-testid').replace('v8-stage-', '') : null;
-});
-const chip = (page) => page.evaluate(() => document.querySelector('[data-testid="r5-evidence-chip"]')?.textContent?.trim() ?? null);
-const speed = (page) => page.evaluate(() => parseFloat(document.querySelector('.v.num')?.textContent ?? 'NaN'));
+const speed = (page) => page.evaluate(() => parseFloat(document.querySelector('[data-testid="speed"] .v')?.textContent ?? 'NaN'));
 
 try {
   const A = await ctx.newPage();
@@ -66,11 +62,11 @@ try {
   rec.checks.title_screen_says_waiting = true;
   await A.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
   await A.click('[data-testid="g1-play"]');
-  await A.waitForSelector('[data-testid="v8-wait"]', { timeout: 30000 });
+  await A.waitForSelector('[data-testid="v8-wait-note"]', { timeout: 30000 });
   await sleep(1500);
   rec.stages_a.push({ at_ms: Date.now() - t0, stage: await stageOf(A) });
   rec.checks.creating_first = (await stageOf(A)) === 'creating';
-  rec.checks.model_labelled_while_waiting = (await chip(A))?.includes('MODEL') ?? false;
+  rec.checks.model_labelled_while_waiting = (await label(A)).includes('MODEL');
   // drive the model while waiting: W for 1.5 s, and see the HUD's speed or position change
   await A.mouse.click(640, 400);             // focus the game (a floor tap only places a goal pin)
   await A.keyboard.down('w'); await sleep(1500);

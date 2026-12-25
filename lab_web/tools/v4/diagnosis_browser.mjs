@@ -20,7 +20,7 @@ try {
   await answer.waitFor({ timeout: 90000 });
   strict.equal(await answer.getAttribute('data-cause'), diagnosis.cause);
   const text = await answer.innerText();
-  strict.match(text, /same map has a route when the safety margin is removed/);
+  strict.match(text, /On the same map there is a way when the safety margin is taken away/);
   strict.deepEqual(errors, []);
   writeFileSync(out, JSON.stringify({ site, spec, expected: diagnosis.cause, text, errors }, null, 2) + '\n');
 } finally { await browser.close(); }

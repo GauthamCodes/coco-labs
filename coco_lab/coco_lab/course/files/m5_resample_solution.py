@@ -1,14 +1,13 @@
 """
-Builder exercise: write particle-filter resampling. (Reference solution: low variance.)
+Copy the good guesses, with a single random number.
 
-Step through the cumulative weights at r, r + 1/N, r + 2/N, ... with r = rng.random() / N
-(exactly coco_lab.localise.low_variance_resample):
-one random number, and each particle gets floor(N w) or ceil(N w) copies.
+Lay the weights end to end, and walk along them in n steps of the same length. Each step
+copies the guess it lands on.
 """
 
 
 def resample(particles, weights, rng):
-    """Return len(particles) copies chosen in proportion to weights."""
+    """As many copies as there were guesses, each about as often as its weight says."""
     n = len(particles)
     step = 1.0 / n
     target = rng.random() * step      # one random point in [0, 1/N)

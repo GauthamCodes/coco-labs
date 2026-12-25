@@ -16,6 +16,7 @@
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 import { launchOptions } from '../g1/gpu.mjs';
+import { label, openConnection } from '../v9/live_page.mjs';
 
 const [site, out, brokerArg] = process.argv.slice(2);
 const brokerHost = brokerArg ? new URL(brokerArg).host : null;
@@ -41,7 +42,7 @@ await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 30
 await p.click('[data-testid="g1-play"]');
 let last = '';
 const deadline = Date.now() + (brokerHost ? 300000 : 120000);
-const chip = () => p.evaluate(() => document.querySelector('[data-testid="r5-evidence-chip"]')?.textContent ?? '');
+const chip = () => label(p);
 while (Date.now() < deadline) {
   const words = await p.evaluate(() => [document.querySelector('[data-testid="v6-hosted-phase"]')?.textContent, document.querySelector('[data-testid="r5-live-status"]')?.textContent].filter(Boolean).join(' | '));
   if (words && words !== last) { rep.phases.push({ s: +((Date.now() - t0) / 1000).toFixed(1), words }); last = words; }
@@ -57,6 +58,8 @@ if (brokerHost && /LIVE/.test(rep.chip)) {
   const pose = async () => stackPose && { ...stackPose };
   await p.waitForTimeout(3000);
   await p.locator('canvas').first().click({ position: { x: 300, y: 300 } }).catch(() => {});   // focus Play
+  // the gateway may hold STOP for a new driver: release it (R), as a visitor does
+  if (await p.getByTestId('hud-release').isVisible()) { await p.keyboard.press('KeyR'); await p.waitForTimeout(2000); }
   const p0 = await pose();
   await p.keyboard.down('KeyW'); await p.waitForTimeout(2000); await p.keyboard.up('KeyW'); await p.waitForTimeout(1500);
   const p1 = await pose();
@@ -74,8 +77,8 @@ await q.waitForFunction(() => /browser model/.test(document.querySelector('[data
 rep.second = await q.evaluate(() => document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? null);
 await q.screenshot({ path: out.replace(/\.json$/, '-2.png'), timeout: 60000 }).catch(() => {});
 // the first visitor leaves: the session ends at the broker
-// LIVE closes its sheet when it connects: open it again to reach Disconnect
-if (await p.locator('[data-testid="r5-live-disconnect"]').count() === 0) await p.locator('[data-testid="r5-live-button"]').click().catch(() => {});
+// LIVE closes its page when it connects: open it again to reach Disconnect
+await openConnection(p).catch(() => {});
 await p.waitForTimeout(500);
 const close = p.locator('[data-testid="r5-live-disconnect"]');
 if (await close.count()) await close.click();

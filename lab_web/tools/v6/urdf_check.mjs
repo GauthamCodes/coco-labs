@@ -10,10 +10,12 @@
  *   by ROS's xacro), rrbot.urdf (dummy_robot_bringup), hostile.zip (written by this check).
  *
  * COCO: all 16 links drawn from the bundled model, no mesh missing; layers; sliders; tree and 3D picking;
- * the three guided edits (each must stay a valid URDF and show in Changes); a broken edit (the error is
- * named with its line, the 3D keeps the last good robot); a share link that reopens the same text; the
- * download equals the editor. Uploads: the three public robots and a hostile zip. Every request the page
- * makes is logged: a request to anything but the site itself fails the check.
+ * the three ready-made changes, each on the part it changes (each must stay a valid URDF and show under Your
+ * changes; the wheels' slider moved back to where it was gives the first text again, byte for byte); a broken
+ * edit (the error is named with its line, the 3D keeps the last good robot); a share link that reopens the same
+ * text; the download equals the editor. Uploads: the three public robots and a hostile zip; a robot whose shape
+ * files are all missing shows its collision shapes and says so. Every request the page makes is logged: a
+ * request to anything but the site itself fails the check.
  */
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -51,7 +53,9 @@ const setRange = (p, testid, v) => p.getByTestId(testid).first().evaluate((el, v
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(val));
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }, v);
-const pane = async (p, which) => { if (PHONE) await p.getByRole('button', { name: which, exact: true }).click(); };
+// on a phone the parts and the paper take turns under the picture
+const parts = async (p) => { if (PHONE) await p.getByTestId('urdf-tab-parts').click(); };
+const open = async (p, link) => { await parts(p); const row = p.getByTestId(`urdf-link-${link}`); if (await row.getAttribute('aria-expanded') !== 'true') await row.click(); };
 
 const { p } = await newPage();
 await p.goto(`${site}?view=urdf`, { waitUntil: 'domcontentloaded' });
@@ -61,46 +65,55 @@ report.coco = { links: s?.links, joints: s?.joints, shown: s?.shown, missing: s?
 await sleep(800);
 await snap(p, 'coco');
 
-// layers
+// layers (folded on a phone)
+if (PHONE) await p.getByText('What the picture shows').click();
 for (const k of ['collision', 'inertia', 'axes']) await p.getByTestId(`urdf-layer-${k}`).check();
 await p.getByTestId('urdf-layer-visual').uncheck();
 await sleep(400); await snap(p, 'layers-collision-inertia-axes');
 await p.getByTestId('urdf-layer-visual').check();
 for (const k of ['collision', 'inertia']) await p.getByTestId(`urdf-layer-${k}`).uncheck();
 
-// sliders (through the range inputs)
+// sliders (through the range inputs): all of them in the one fold, and each again in its own part
 const arm = { 'm_link1_Revolute-6': -1.2, 'm_link2_Revolute-7': 0.9, 'm_link3_Revolute-8': 0.6 };
-for (const [n, v] of Object.entries(arm)) await setRange(p, `urdf-slider-${n}`, v);
-report.coco.sliders = await p.evaluate((names) => names.map((n) => document.querySelector(`[data-testid="urdf-slider-${n}"]`)?.value), Object.keys(arm));
+await p.getByTestId('urdf-sliders').locator('summary').click();
+for (const [n, v] of Object.entries(arm)) await setRange(p, `urdf-all-${n}`, v);
+report.coco.sliders = await p.evaluate((names) => names.map((n) => document.querySelector(`[data-testid="urdf-all-${n}"]`)?.value), Object.keys(arm));
 await sleep(300); await snap(p, 'sliders-arm');
+await p.getByTestId('urdf-sliders').locator('summary').click();
+await open(p, 'm_link2');
+report.coco.slider_in_part = await p.getByTestId('urdf-inspect').locator('input[type=range]').first().inputValue();
 
 // tree and picking
-await pane(p, 'Parts');
-await p.getByTestId('urdf-link-wheel1').click();
+await open(p, 'wheel1');
 report.coco.inspector = (await p.getByTestId('urdf-inspect').innerText()).split('\n').slice(0, 6);
-await pane(p, 'Robot');
 const box = await p.getByTestId('urdf-canvas').boundingBox();
 await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 await sleep(200);
-await pane(p, 'Parts');
-report.coco.picked_at_centre = await p.locator('.urdf-tree-list button.on').first().innerText().catch(() => null);
-await pane(p, 'Robot');
+report.coco.picked_at_centre = await p.locator('.ur-part[aria-expanded="true"]').first().innerText().catch(() => null);
 
-// guided edits
-const edit = async (id, name, prep) => {
-  if (prep) await prep();
-  await p.getByTestId(id).click();
+// the ready-made changes, each on the part it changes
+const edit = async (link, name, how) => {
+  await open(p, link);
+  await how();
   const x = await until(p, (q) => q.ready, 5000);
   await sleep(500);
-  await pane(p, 'XML');
+  await p.getByTestId('urdf-tab-changes').click();
   const diff = await p.getByTestId('urdf-diff').innerText();
-  report.edits[name] = { errors: x.errors.length, links: x.links, shown: x.shown, diff_head: diff.split('\n')[0] };
+  report.edits[name] = { errors: x.errors.length, links: x.links, shown: x.shown, diff_head: diff.split('\n')[0], says: PHONE ? null : await p.getByTestId('urdf-note').innerText().catch(() => null) };
   await snap(p, `edit-${name}`);
-  await pane(p, 'Robot');
 };
-await edit('urdf-apply-wheel', 'wheel-8cm', () => setRange(p, 'urdf-wheel', 0.08));
-await edit('urdf-add-mount', 'sensor-mount');
-await edit('urdf-extend-arm', 'arm-plus-5cm');
+const first = (await st(p)).text;
+await open(p, 'wheel1');
+const as_was = await p.getByTestId('urdf-wheel').inputValue();
+for (const v of [0.05, 0.0625, 0.09]) await setRange(p, 'urdf-wheel', v);
+await sleep(300);
+const between = (await st(p)).text;
+await setRange(p, 'urdf-wheel', as_was);
+await sleep(300);
+report.coco.wheels_back = between !== first && (await st(p)).text === first;
+await edit('wheel1', 'wheel-8cm', () => setRange(p, 'urdf-wheel', 0.08));
+await edit('chassis_link', 'sensor-mount', () => p.getByTestId('urdf-add-mount').click());
+await edit('m_link2', 'arm-plus-5cm', () => p.getByTestId('urdf-extend-arm').click());
 await sleep(300); await snap(p, 'edited-robot');
 const edited = (await st(p)).text;
 
@@ -151,7 +164,6 @@ if (FIX) {
     // wait for THIS robot: the text must change first (the previous robot already satisfies shown === links)
     const x = await until(p, (q) => q.ready && q.text !== prevText && (q.errors.length > 0 || (q.shown > 0 && q.shown === q.links)), 60000);
     await sleep(800);
-    await pane(p, 'XML');
     await p.getByTestId('urdf-tab-gazebo').click();
     const gz = await p.getByTestId('urdf-gazebo').innerText();
     const zipBtn = p.getByTestId('urdf-download-gazebo');
@@ -163,24 +175,32 @@ if (FIX) {
       gazeboCopy = { bytes: t.length, plugins: [...t.matchAll(/<plugin[^>]*filename="([^"]+)"/g)].map((m) => m[1]), has_url: /https?:|file:|passwd|\.so"/.test(t), has_texture: /<texture/.test(t) };
     }
     await p.getByTestId('urdf-tab-xml').click();
-    await pane(p, 'Robot');
     report.uploads[name] = { name: await p.getByTestId('urdf-name').innerText(), links: x?.links, joints: x?.joints, shown: x?.shown, errors: x?.errors.map((e) => `line ${e.line}: ${e.message}`), warnings: x?.warnings,
-      missing: x?.missing, note: await p.getByTestId('urdf-note').innerText().catch(() => null), gazebo_pane: gz.split('\n').slice(0, 12), gazebo_copy: gazeboCopy, foreign_requests: report.foreign_requests.length - before };
-    await p.getByRole('button', { name: 'Fit' }).click().catch(() => {});
+      missing: x?.missing, note: await p.getByTestId('urdf-note').innerText().catch(() => null), collision_shown: await p.getByTestId('urdf-layer-collision').isChecked(), gazebo_pane: gz.split('\n').slice(0, 12), gazebo_copy: gazeboCopy, foreign_requests: report.foreign_requests.length - before };
+    await parts(p);
+    await p.getByTestId('urdf-fit').click();
     await sleep(500);
     await snap(p, `upload-${name}`);
   }
 }
 
-if (PHONE) { for (const which of ['Parts', 'XML', 'Robot']) { await pane(p, which); await sleep(300); await snap(p, `pane-${which.toLowerCase()}`); } }
+if (PHONE) {   // whatever comes under the strip starts right there, also from far down the page
+  report.starts = {};
+  for (const which of ['parts', 'xml', 'changes', 'gazebo']) {
+    await p.evaluate(() => window.scrollBy(0, 1200));
+    await p.getByTestId(`urdf-tab-${which}`).click(); await sleep(300); await snap(p, `pane-${which}`);
+    report.starts[which] = await p.evaluate(() => { const strip = document.querySelector('.ur-tabs'); let next = strip.nextElementSibling; while (next.hidden) next = next.nextElementSibling; return Math.round(next.getBoundingClientRect().top - strip.getBoundingClientRect().bottom); });
+  }
+}
 
-const ok = report.coco.shown === 16 && report.coco.missing?.length === 0 && Object.values(report.edits).every((e) => e.errors === 0) && report.edits['sensor-mount']?.links === 17
+const ok = report.coco.shown === 16 && report.coco.missing?.length === 0 && report.coco.wheels_back && !!report.coco.picked_at_centre && Object.values(report.edits).every((e) => e.errors === 0) && report.edits['sensor-mount']?.links === 17
   && report.broken?.errors.length > 0 && report.broken.shown_kept === 17 && report.share?.same_text && report.download?.same_text
-  && report.foreign_requests.length === 0 && report.errors.length === 0
+  && report.foreign_requests.length === 0 && report.errors.length === 0 && (!PHONE || Object.values(report.starts).every((d) => d >= 0 && d <= 24))
   && (!FIX || (['tb3_waffle', 'tb4', 'rrbot', 'hostile'].every((k) => report.uploads[k]?.shown > 0 && report.uploads[k].gazebo_copy && !report.uploads[k].gazebo_copy.has_url && !report.uploads[k].gazebo_copy.has_texture)
+    && report.uploads.tb3_waffle.missing.length === 4 && report.uploads.tb3_waffle.collision_shown && /collision shapes/.test(report.uploads.tb3_waffle.note) && report.uploads.tb4.missing.length === 0
     && report.uploads.hostile.gazebo_copy.plugins.join() === 'gz-sim-joint-state-publisher-system'));
 report.pass = !!ok;
 writeFileSync(`${out}/${profile}.json`, JSON.stringify(report, null, 1));
-console.log(JSON.stringify({ pass: report.pass, coco: report.coco.shown, edits: report.edits, broken: report.broken?.errors, share: report.share, uploads: Object.fromEntries(Object.entries(report.uploads).map(([k, v]) => [k, { shown: v.shown, links: v.links, missing: v.missing.length, errors: v.errors.length, gz: v.gazebo_copy?.plugins }])), foreign: report.foreign_requests, errors: report.errors.slice(0, 5) }, null, 1));
+console.log(JSON.stringify({ pass: report.pass, coco: report.coco, edits: report.edits, broken: report.broken?.errors, share: report.share, uploads: Object.fromEntries(Object.entries(report.uploads).map(([k, v]) => [k, { shown: v.shown, links: v.links, missing: v.missing.length, errors: v.errors.length, gz: v.gazebo_copy?.plugins }])), starts: report.starts, foreign: report.foreign_requests, errors: report.errors.slice(0, 5) }, null, 1));
 await b.close();
 process.exit(report.pass ? 0 : 1);

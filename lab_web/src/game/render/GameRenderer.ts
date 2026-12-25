@@ -19,7 +19,10 @@ import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.
 import type { WorldLook } from '../world/describe';
 import { buildActor, buildWorld, type BuiltWorld, type Tier } from '../world/build3d';
 import { GameCamera, type CamMode } from './camera';
-import { axesMesh, label, SIM_BACKGROUND, SimView } from './simview';
+import { DAY_FOG, ground, SLATE } from '../world/day';
+import { ORDER, SIGN } from '../world/flat';
+import { DayView } from './day_view';
+import { axesMesh, nothing, SIM_BACKGROUND, SimView } from './simview';
 import type { Displays } from '../../ros/displays';
 import type { RosInfo, TFMessage } from '../../ros/shapes';
 
@@ -38,6 +41,8 @@ const ARM_JOINTS: [string, string][] = [['joint1', 'm_link1_Revolute-6'], ['join
   ['finger_left', 'm_link3_Revolute-8'], ['finger_right', 'm_link3_Revolute-9']];
 
 export const TIER_PIXELS: Record<Tier, number> = { low: 1, medium: 1.25, high: 2 };
+/** V9: 'day' costs less to draw, and a phone gets that back as a sharper picture. */
+const DAY_PIXELS: Record<Tier, number> = { low: 1, medium: 1.5, high: 2 };
 export type Led = 'manual' | 'auto' | 'stop' | 'idle';
 /** G2.2: two views of the same moment -- G1's game look, or RViz-style SIM */
 export type View = 'game' | 'sim';
@@ -92,6 +97,18 @@ function withRim(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
   return c;
 }
 
+/**
+ * V9: COCO in its own colours, with the finish it has on Home (design/coco_stage.ts): matt rubber tyres, everything else satin,
+ * and more of the room's light panels in what is black, which shows its shape only by what it reflects. Its reflections come
+ * from its own `envMap`: in the day the scene has none, so a phone does not pay for one on every wall.
+ */
+function dayCoat(mesh: string, mat: THREE.MeshStandardMaterial, env: THREE.Texture): THREE.MeshStandardMaterial {
+  const c = mat.clone(), tyre = /^visual.*wheel/.test(mesh);
+  c.metalness = 0; c.roughness = tyre ? 0.72 : 0.5;
+  c.envMap = env; c.envMapIntensity = mat.name !== 'coco_black' ? 0.72 : tyre ? 1.5 : 2.2;
+  return c;
+}
+
 export class GameRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -101,6 +118,7 @@ export class GameRenderer {
   private composer: EffectComposer | null = null;
   private readonly robot = new THREE.Group();
   private readonly led: THREE.MeshStandardMaterial;
+  private readonly ledStrip: THREE.Mesh;
   private readonly ledGlow: THREE.Sprite;
   private readonly head: THREE.SpotLight;
   private readonly cone: THREE.Mesh;
@@ -111,6 +129,7 @@ export class GameRenderer {
   private wheels: { name: string; side: 0 | 1; sign: number }[] = [];
   private wheelAngle: [number, number] = [0, 0];
   private actors = new Map<string, THREE.Group>();
+  private readonly dayActors = new Map<string, THREE.Group>();
   private objects = new Map<string, THREE.Mesh>();
   private readonly marker: THREE.Mesh;
   private readonly ring: THREE.Mesh;
@@ -148,38 +167,43 @@ export class GameRenderer {
   private ceiling = 99;
   private overheadMeshes: THREE.Object3D[] = [];
   private fogDensity = 0.02;
+  private readonly fill: THREE.DirectionalLight;
+  private environment: THREE.Texture;
+  /** V9: the 'day' look's light, path and marks (null at night), and each mesh's material in either light */
+  private readonly day: DayView | null;
+  private readonly coats: { mesh: THREE.Mesh; night: THREE.Material; day: THREE.Material }[] = [];
 
-  constructor(readonly canvas: HTMLCanvasElement, tier: Tier) {
+  /** V9: `look` is the light the world is drawn in: 'day' on the new Drive screen, 'night' for the older games (unchanged) */
+  constructor(readonly canvas: HTMLCanvasElement, tier: Tier, readonly look: 'night' | 'day' = 'night') {
     this.tier = tier;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high', powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high' || look === 'day', powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     // G1.11: brighter, so floor, walls and racks separate (Gautham's look notes)
     this.renderer.toneMappingExposure = 1.5;
     this.renderer.info.autoReset = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lostContext = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lostContext = false; });
+    canvas.addEventListener('webglcontextrestored', () => { this.lostContext = false; this.restore(); });
     this.scene.background = new THREE.Color(0x0e1116);
     // G2.7: a baked environment for reflections (Isaac Sim-inspired lighting): three.js's procedural
     // RoomEnvironment, prefiltered once at load (no image asset), kept dim for the Night Shift look.
     // Physically based materials reflect it: COCO on every tier, the world on high (build3d.ts).
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.environment = this.room();
+    this.scene.environment = this.environment;
     this.scene.environmentIntensity = 0.25;
-    pmrem.dispose();
     this.hemi = new THREE.HemisphereLight(0xb4c2de, 0x2c333d, 1.4);
     this.hemi.position.set(0, 0, 1);
     this.key = new THREE.DirectionalLight(0xffe2bd, 1.9);
     this.key.position.set(-5, -8, 14);
     // a cool fill from the other side: vertical faces (rack uprights, walls) read against the floor
-    const fill = new THREE.DirectionalLight(0x9fc4ff, 0.75);
-    fill.position.set(9, 12, 6);
-    this.scene.add(this.hemi, this.key, this.key.target, fill);
+    this.fill = new THREE.DirectionalLight(0x9fc4ff, 0.75);
+    this.fill.position.set(9, 12, 6);
+    this.scene.add(this.hemi, this.key, this.key.target, this.fill);
     // COCO: its model loads into `robot`; the LED strip, headlight and shadow are ours
     this.led = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: LED_COLOUR.idle, emissiveIntensity: 3 });
-    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.02), this.led);
-    ledStrip.position.set(-0.15, 0, 0.12);
-    this.robot.add(ledStrip);
+    this.ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.02), this.led);
+    this.ledStrip.position.set(-0.15, 0, 0.12);
+    this.robot.add(this.ledStrip);
     // G1.11: the status LED as a glow the chase camera always sees (a light, never a solid)
     const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     this.ledGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: LED_COLOUR.idle, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -213,9 +237,9 @@ export class GameRenderer {
     for (const m of [this.marker, this.ring, this.ringFill, this.beam]) { m.visible = false; this.scene.add(m); }
     // G2.2: the robotics cues GAME view always shows, faintly: LiDAR rays and hit points (the
     // model's /scan), COCO's footprint (its radius), its base_link axes; the plan as a thin line
-    this.rays = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.05, depthWrite: false }));
+    this.rays = new THREE.LineSegments(nothing(), new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.05, depthWrite: false }));
     this.rays.frustumCulled = false;
-    this.hits = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xa5f8ff, size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.hits = new THREE.Points(nothing(), new THREE.PointsMaterial({ color: 0xa5f8ff, size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.hits.frustumCulled = false;
     this.footprintRing = new THREE.Mesh(new THREE.RingGeometry(0.21, 0.225, 48), new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0.35, depthWrite: false }));
     this.footprintRing.position.z = 0.006;
@@ -227,9 +251,9 @@ export class GameRenderer {
     (tfAxes.material as THREE.MeshBasicMaterial).opacity = 0.55;
     this.robot.add(tfAxes);
     this.cues.add(this.rays, this.hits);
-    this.planLine = new THREE.Mesh(new THREE.BufferGeometry(), fadeNear(new THREE.MeshBasicMaterial({ color: 0xf43f8e, transparent: true, opacity: 0.85, depthWrite: false }), this.routeNear));
+    this.planLine = new THREE.Mesh(nothing(), fadeNear(new THREE.MeshBasicMaterial({ color: 0xf43f8e, transparent: true, opacity: 0.85, depthWrite: false }), this.routeNear));
     // G1.11: the ghost route as a thin glowing line with small chevrons along it
-    this.ghostLine = new THREE.Mesh(new THREE.BufferGeometry(), fadeNear(new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38, depthWrite: false }), this.routeNear));
+    this.ghostLine = new THREE.Mesh(nothing(), fadeNear(new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38, depthWrite: false }), this.routeNear));
     const chev = new THREE.BufferGeometry();
     chev.setAttribute('position', new THREE.Float32BufferAttribute([0.04, 0, 0, -0.035, 0.045, 0, -0.02, 0, 0, 0.04, 0, 0, -0.02, 0, 0, -0.035, -0.045, 0], 3));
     this.ghostChevrons = new THREE.InstancedMesh(chev, fadeNear(new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }), this.routeNear), 400);
@@ -242,13 +266,15 @@ export class GameRenderer {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8).translate(0, 0, 0.34), new THREE.MeshBasicMaterial({ color: 0xf43f8e }));
     this.goalPin.add(pin, head);
     this.goalPin.visible = false;
-    this.modelLine = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.9, depthWrite: false }));
-    this.liveLine = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.9, depthWrite: false }));
+    this.modelLine = new THREE.Mesh(nothing(), new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.9, depthWrite: false }));
+    this.liveLine = new THREE.Mesh(nothing(), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.9, depthWrite: false }));
     this.scene.add(this.cues, this.planLine, this.ghostLine, this.goalPin, this.modelLine, this.liveLine);
     // V6.2: an activity's targets (map frame) and COCO's collision-monitor zones (robot frame)
     this.scene.add(this.activityGroup);
     this.zoneGroup.visible = false;
     this.robot.add(this.zoneGroup);
+    this.day = look === 'day' ? new DayView() : null;
+    if (this.day) { this.cam.day = true; this.cam.tactical.h = 8; this.scene.add(this.day.group); this.robot.add(this.day.onCoco); }
     this.applyTier(tier);
   }
 
@@ -265,6 +291,7 @@ export class GameRenderer {
    */
   setActivity(a: { bay?: { x: number; y: number; heading: number; length: number; width: number }; points?: [number, number][]; next?: number;
     zones?: { stop: number; slow: number; limit: number }; zone?: string; done?: boolean } | null) {
+    this.day?.setActivity(a, this.pose);
     const key = JSON.stringify(a ? { b: a.bay, p: a.points, n: a.next, z: !!a.zones, d: a.done } : null);
     if (key !== this.activityKey) {
       this.activityKey = key;
@@ -314,12 +341,25 @@ export class GameRenderer {
           this.zoneGroup.add(fill);
         }
       }
-      this.zoneGroup.visible = !!a?.zones;
+      this.zoneGroup.visible = !!a?.zones && !(this.day && this.view === 'game');
     }
     for (const [id, m] of Object.entries(this.zoneFills)) m.visible = a?.zone === id;
   }
 
   get contextLost() { return this.lostContext; }
+
+  /** The light of a room, for reflections: a picture that is made on the graphics chip. */
+  private room(): THREE.Texture {
+    const pmrem = new THREE.PMREMGenerator(this.renderer), light = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    return light;
+  }
+  /** V9: the browser took the chip away and gave it back, as phones do between two apps. three.js sends shapes and pictures again; what was made on the chip is made again here. */
+  private restore() {
+    const was = this.environment, now = this.environment = this.room();
+    if (this.scene.environment === was) this.scene.environment = now;
+    for (const c of this.coats) for (const m of [c.night, c.day] as THREE.MeshStandardMaterial[]) if (m.envMap === was) m.envMap = now;
+  }
 
   applyTier(tier: Tier) {
     this.tier = tier;
@@ -339,7 +379,8 @@ export class GameRenderer {
     this.robot.traverse((o) => { if ((o as THREE.Mesh).isMesh && o !== this.blob && o !== this.cone) o.castShadow = tier === 'high'; });
     this.composer?.dispose();
     this.composer = null;
-    if (tier === 'high') {
+    this.day?.shadows(tier);
+    if (tier === 'high' && !this.day) {
       // bloom on emissives, high tier only; its code loads only when that tier is used
       void import('./post').then(({ bloomComposer }) => {
         if (this.tier !== 'high' || this.composer) return;
@@ -347,6 +388,7 @@ export class GameRenderer {
         this.resize();
       });
     }
+    this.light();
     this.resize();
   }
 
@@ -360,15 +402,17 @@ export class GameRenderer {
   /** Build the level's look; `lightUrl` is its baked floor light map; `radius` COCO's (the spec's robot.radius). */
   async loadWorld(look: WorldLook, lightUrl: string | null, radius = 0.22) {
     this.radius = radius;
-    const light = lightUrl ? await new THREE.TextureLoader().loadAsync(lightUrl).catch(() => null) : null;
+    if (this.day) await document.fonts.load(SIGN).catch(() => []);   // the words painted on the floor
+    const light = lightUrl && !this.day ? await new THREE.TextureLoader().loadAsync(lightUrl).catch(() => null) : null;
     if (light) { light.colorSpace = THREE.NoColorSpace; light.flipY = true; }
     this.world?.dispose();
     if (this.world) this.scene.remove(this.world.group);
-    this.world = buildWorld(look, this.tier, light);
+    this.world = buildWorld(look, this.tier, light, !!this.day);
     this.scene.add(this.world.group);
+    if (this.day) this.day.ground = ground(look);
     this.cam.colliders = this.world.colliders;
-    this.fogDensity = look.theme === 'lab' ? 0.008 : 0.014;
-    this.scene.fog = new THREE.FogExp2(look.theme === 'lab' ? 0x1a2230 : 0x0b1018, this.fogDensity);
+    this.fogDensity = this.day ? DAY_FOG[look.theme] : look.theme === 'lab' ? 0.008 : 0.014;
+    this.scene.fog = new THREE.FogExp2(this.day ? SLATE : look.theme === 'lab' ? 0x1a2230 : 0x0b1018, this.fogDensity);
     this.ceiling = look.ceiling;
     this.overheadMeshes = ['box:ceiling', 'box:fixture'].map((n) => this.world!.group.getObjectByName(n)).filter((m): m is THREE.Object3D => !!m);
     this.hemiGame = look.theme === 'lab' ? 1.5 : 1.15;
@@ -378,6 +422,11 @@ export class GameRenderer {
       const g = buildActor(a);
       this.actors.set(a.id, g);
       this.scene.add(g);
+      if (!this.day) continue;
+      const d = buildActor(a, true), box = new THREE.Box3(new THREE.Vector3(-a.length / 2, -a.width / 2, 0), new THREE.Vector3(a.length / 2, a.width / 2, a.height));
+      this.dayActors.set(a.id, d);
+      this.scene.add(d);
+      d.traverse((o) => { if (!o.castShadow) return; const body = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; body.material.alphaHash = true; this.bodies.push({ of: d, body, box }); });
     }
     // G2.2: SIM view, built now so its materials compile behind the loading screen
     this.sim?.dispose();
@@ -405,7 +454,16 @@ export class GameRenderer {
   setRos(info: RosInfo, map: { width: number; height: number; resolution: number; origin: [number, number] }, occ: Uint8Array) {
     if (!this.sim) { this.pendingRos = { info, map, occ }; return; }
     this.sim.setInfo(info, map, occ);
+    if (this.day) this.day.senses.setMap(map, occ, this.day.ground);
   }
+
+  /** V9: what COCO senses and knows, over the world in the day's GAME view (senses.ts). */
+  setSensors(on: boolean) { if (this.day) this.day.senses.group.visible = on; }
+  /** how far the see-through COCO is from this one (m): standing in it, it would only hide it */
+  private beside(p: readonly number[]) { return Math.hypot(p[0] - this.pose[0], p[1] - this.pose[1]) > 0.3; }
+  /** COCO's scanner as it is drawn, in COCO's frame: the middle of its head, where the scan leaves it */
+  private scanner: THREE.Object3D | null = null;
+  private readonly scanAt = new THREE.Vector3();
 
   setDisplays(d: Displays) {
     this.sim?.apply(d);
@@ -455,6 +513,28 @@ export class GameRenderer {
     for (const m of this.world?.dropZones.values() ?? []) if (sim) m.visible = false;
     this.candRings.visible = sim;
     if (this.body) this.body.visible = true;
+    this.light();
+  }
+
+  /**
+   * V9: the light and the materials of the view on screen. 'day' is the GAME view's: SIM looks the same in both looks, so
+   * it gets the older light, marks and materials back. Both sets are compiled before play (precompile).
+   */
+  private light() {
+    if (!this.day) return;
+    const day = this.view === 'game', r = this.renderer, pixels = Math.min(window.devicePixelRatio || 1, (day ? DAY_PIXELS : TIER_PIXELS)[this.tier]);
+    if (r.getPixelRatio() !== pixels) r.setPixelRatio(pixels);
+    r.toneMapping = day ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = day ? 1 : 1.5;
+    this.scene.environment = day ? null : this.environment;
+    if (day) this.scene.background = new THREE.Color(SLATE);
+    this.day.group.visible = this.day.onCoco.visible = day;
+    for (const o of [this.hemi, this.key, this.fill, this.ledStrip, this.ledGlow, this.activityGroup, this.modelLine, this.liveLine, ...this.actors.values()]) o.visible = !day;
+    this.head.visible = !day && this.tier === 'high';
+    if (day) for (const o of [this.cues, this.footprintRing, this.cone, this.blob, this.planLine, this.goalPin, this.zoneGroup, this.robot.getObjectByName('cue:base_link')]) if (o) o.visible = false;
+    if (!day) this.zoneGroup.visible = this.zoneGroup.children.length > 0;
+    for (const o of this.dayActors.values()) o.visible = day;
+    for (const c of this.coats) c.mesh.material = day ? c.day : c.night;
   }
 
   /** COCO's drawn model (the GLB), for its screen box */
@@ -482,6 +562,8 @@ export class GameRenderer {
   }
 
   async loadRobot(url: string) {
+    // V9: the 'day' camera is near enough to see how coarse the older files' tyres are: every tier draws COCO as its CAD drew it
+    if (this.day) url = url.replace(/robot_\w+/, 'coco');
     const g = await (await newGltfLoader()).loadAsync(url);
     const up = new THREE.Group();
     this.body = up;
@@ -508,6 +590,7 @@ export class GameRenderer {
             : /^(lidar|camera)/.test(part) ? [0, 0.35] : shell ? [0, 0.42] : [0.45, 0.45];
           c.metalness = metal; c.roughness = rough;
           m.material = c;
+          if (this.day) { this.coats.push({ mesh: m, night: c, day: m.material = dayCoat(m.name, mat, this.environment) }); m.renderOrder = ORDER.coco; }
         }
       }
       const ex = o.userData as { joint?: string; axis?: number[] };
@@ -521,6 +604,7 @@ export class GameRenderer {
       const ax = j.axis.clone().transformDirection(new THREE.Matrix4().extractRotation(j.q.matrixWorld)).applyMatrix4(new THREE.Matrix4().extractRotation(inv));
       this.wheels.push({ name, side: p.z < 0 ? 0 : 1, sign: ax.z < 0 ? 1 : -1 });
     }
+    if (this.day) { this.light(); this.body.traverse((o) => { if ([o.name, (o.userData as { name?: string }).name].includes('link:lidar_link')) this.scanner = o; }); }   // (the meshes hold their day materials here)
     this.attachArm();
     this.countStats();
   }
@@ -537,31 +621,29 @@ export class GameRenderer {
   }
 
   /**
-   * G2.6: Race Nav2 -- a see-through copy of COCO driven by a recorded Gazebo + Nav2 run (STACK),
-   * labelled so. Built before play (prepareStackGhost, so its shader compiles behind the loading
-   * screen); posed every tick from the recording (presentation only: it is not in the model).
+   * G2.6: a race -- a see-through copy of COCO, driven by a recording: of COCO's ROS 2 software in Gazebo, or (V9) of its
+   * planner in this model. The line at the top of the screen says which. Built before play (prepareGhost, so its shader compiles behind the
+   * loading screen); posed every tick from the recording (presentation only: it is not in the model).
    */
   private stackGhost: THREE.Group | null = null;
   private ghostFrom: [number, number, number] = [0, 0, 0];
   private ghostTo: [number, number, number] = [0, 0, 0];
   private ghostAt = 0;
-  prepareStackGhost() {
+  prepareGhost() {
     if (this.stackGhost || !this.body) return;
     const g = new THREE.Group();
-    const copy = this.body.clone(true);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.38, depthWrite: false });
-    copy.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = mat; });
-    const tag = label('Nav2 in Gazebo · STACK', '#7dd3fc');
-    tag.position.set(0, 0, 0.62);
-    g.add(copy, tag);
+    // drawn twice: first only where it is, then in one even blue, so that its insides do not show through
+    const drawn = (m: THREE.MeshBasicMaterial, order: number) => { const copy = this.body!.clone(true); copy.traverse((o) => { if ((o as THREE.Mesh).isMesh) Object.assign(o, { material: m, renderOrder: order, castShadow: false }); }); return copy; };
+    const first = drawn(new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true }), 18), copy = drawn(new THREE.MeshBasicMaterial({ color: 0x2a5fcb, transparent: true, opacity: 0.45, depthWrite: false }), 19);
+    g.add(first, copy);
     g.visible = false;
-    g.name = 'race:stack-ghost';
+    g.name = 'race:ghost';
     this.stackGhost = g;
     this.scene.add(g);
   }
   setStackGhost(pose: [number, number, number] | null) {
     if (!this.stackGhost) return;
-    this.stackGhost.visible = !!pose;
+    this.stackGhost.visible = !!pose && this.beside(pose);
     if (!pose) return;
     this.ghostFrom = this.stackGhost.visible && this.ghostAt ? [this.stackGhost.position.x, this.stackGhost.position.y, this.stackGhost.rotation.z] : pose;
     this.ghostTo = pose;
@@ -585,24 +667,26 @@ export class GameRenderer {
    */
   setCandidates(rows: { object_id: string; reason: string }[]) {
     if (!this.candRings.parent) this.scene.add(this.candRings);
-    for (const c of [...this.candRings.children]) { this.candRings.remove(c); (c as THREE.Mesh).geometry?.dispose(); }
+    for (const c of [...this.candRings.children]) { this.candRings.remove(c); c.traverse((o) => { const m = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; m.geometry?.dispose(); m.material?.dispose(); }); }
     if (this.view !== 'sim') return;
     for (const r of rows) {
       const m = this.objects.get(r.object_id);
       if (!m) continue;
-      const ok = !r.reason;
-      const g = new THREE.Group();
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.135, 32), new THREE.MeshBasicMaterial({ color: ok ? 0x34d399 : 0xef4444, transparent: true, opacity: 0.9, depthWrite: false }));
-      g.add(ring);
-      const mark = new THREE.Group();
-      const bar = (w: number, h: number, x: number, y: number, rot: number) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: ok ? 0x34d399 : 0xef4444, depthWrite: false, side: THREE.DoubleSide })); b.position.set(x, y, 0); b.rotation.z = rot; mark.add(b); };
-      if (ok) { bar(0.05, 0.014, -0.012, -0.004, -Math.PI / 4); bar(0.09, 0.014, 0.018, 0.008, Math.PI / 4); }
-      else { bar(0.09, 0.014, 0, 0, Math.PI / 4); bar(0.09, 0.014, 0, 0, -Math.PI / 4); }
-      mark.position.set(0.19, 0, 0.003);
-      g.add(mark);
+      const g = this.verdict(!r.reason);
       g.position.set(m.position.x, m.position.y, m.position.z + 0.006);
       this.candRings.add(g);
     }
+  }
+  private verdict(ok: boolean) {
+    const g = new THREE.Group(), color = ok ? 0x34d399 : 0xef4444;
+    g.add(new THREE.Mesh(new THREE.RingGeometry(0.11, 0.135, 32), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false })));
+    const mark = new THREE.Group();
+    const bar = (w: number, h: number, x: number, y: number, rot: number) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, depthWrite: false, side: THREE.DoubleSide })); b.position.set(x, y, 0); b.rotation.z = rot; mark.add(b); };
+    if (ok) { bar(0.05, 0.014, -0.012, -0.004, -Math.PI / 4); bar(0.09, 0.014, 0.018, 0.008, Math.PI / 4); }
+    else { bar(0.09, 0.014, 0, 0, Math.PI / 4); bar(0.09, 0.014, 0, 0, -Math.PI / 4); }
+    mark.position.set(0.19, 0, 0.003);
+    g.add(mark);
+    return g;
   }
 
   /** The catalog objects (placed or carried) where Grasp Assist says they are. */
@@ -619,15 +703,26 @@ export class GameRenderer {
         m.name = `object:${id}`;
         this.objects.set(id, m);
         this.scene.add(m);
+        if (this.day) {
+          const night = m.material as THREE.MeshStandardMaterial;
+          this.coats.push({ mesh: m, night, day: new THREE.MeshStandardMaterial({ color: night.color, roughness: 0.55, metalness: 0, envMap: this.environment, envMapIntensity: 0.5 }) });
+          this.light();
+        }
       }
       // a carried object is drawn under the gripper (the model carries it in x, y; presentation height)
       m.position.set(x, y, status === 'carried' ? z + 0.04 : z);
+      this.day?.stand(id, it.shape === 'cylinder' ? [it.diameter! / 2, it.diameter! / 2] : [it.size![0] / 2, it.size![1] / 2], status === 'carried' ? null : m.position);
     }
   }
 
   /** Highlight the object GRAB would take, and how far along the approach is (0..1; null hides the ring). */
   setTarget(id: string | null, progress: number | null) {
     const m = id ? this.objects.get(id) : undefined;
+    if (this.day) {
+      if (m) m.geometry.computeBoundingBox();
+      this.day.setTarget(m ? m.position : null, m ? m.geometry.boundingBox!.max.z : 0, progress);
+      return;
+    }
     for (const x of [this.marker, this.ring, this.ringFill, this.beam]) x.visible = !!m && this.view === 'game';
     if (!m || this.view !== 'game') return;
     const p = m.position;
@@ -660,13 +755,35 @@ export class GameRenderer {
       g.rotation.set(0, 0, yaw);
       const b = g.getObjectByName('beacon') as THREE.Mesh | undefined;
       if (b) (b.material as THREE.MeshStandardMaterial).emissiveIntensity = Math.sin(this.clock * 9 + x) > 0 ? 3 : 0.3;
+      const d = this.dayActors.get(id);
+      if (!d) continue;
+      const { x: px, y: py } = d.position, jump = Math.hypot(x - px, y - py) > 1;   // its first place, or a restart
+      d.userData = { from: jump ? [x, y, yaw] : [px, py, d.rotation.z], to: [x, y, yaw], at: this.clock };
     }
+  }
+  /** V9: what is drawn of each forklift and person besides its shadow, and the box it fills in its own frame */
+  private readonly bodies: { of: THREE.Object3D; body: THREE.Mesh<THREE.BufferGeometry, THREE.Material>; box: THREE.Box3 }[] = [];
+  /** V9: one that comes to the camera, or between it and COCO, thins out to nothing, so it never fills the picture. Its shadow stays on the floor. */
+  private thin() {
+    for (const { of, body, box } of this.bodies) {
+      const off = box.distanceToPoint(this.cam.camera.position.clone().sub(of.position).applyAxisAngle(of.up.set(0, 0, 1), -of.rotation.z));
+      body.material.opacity = THREE.MathUtils.smoothstep(off, 0.25, 0.6);
+      body.visible = off > 0.25;
+    }
+  }
+  /** V9: a forklift or a person moves from the last tick's place to this one's over one tick (0.1 s), as COCO is drawn. */
+  private glide(d: THREE.Object3D) {
+    const { from, to, at } = d.userData as { from?: number[]; to: number[]; at: number };
+    if (!from) return;
+    const f = Math.min(1, (this.clock - at) / 0.1);
+    d.position.set(from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f, 0);
+    d.rotation.z = from[2] + Math.atan2(Math.sin(to[2] - from[2]), Math.cos(to[2] - from[2])) * f;
   }
 
   /** A flat ribbon along a polyline, just above the floor. */
   private ribbon(mesh: THREE.Mesh, pts: [number, number][], width: number, z: number) {
     mesh.geometry.dispose();
-    if (pts.length < 2) { mesh.geometry = new THREE.BufferGeometry(); return; }
+    if (pts.length < 2) { mesh.geometry = nothing(); return; }
     const pos: number[] = [];
     for (let k = 0; k + 1 < pts.length; k++) {
       const [a, b] = [pts[k], pts[k + 1]];
@@ -681,10 +798,11 @@ export class GameRenderer {
   // G2.2: a thin line (the prompt: "the global plan as a thin line"), G1's colour
   /** R5.3: draw (or clear) the Model vs LIVE paths */
   setCompare(model: [number, number][] | null, live: [number, number][] | null) {
+    this.day?.setCompare(model, live);
     this.ribbon(this.modelLine, model ?? [], 0.03, 0.02);
     this.ribbon(this.liveLine, live ?? [], 0.03, 0.025);
   }
-  setPlan(pts: [number, number][]) { this.planPts = pts; this.ribbon(this.planLine, pts, 0.035, 0.012); }
+  setPlan(pts: [number, number][]) { this.planPts = pts; if (this.day) this.day.setPlan(pts); else this.ribbon(this.planLine, pts, 0.035, 0.012); }
   private planPts: [number, number][] = [];
   private ghostOn = false;
   private goalAt: [number, number] | null = null;
@@ -707,7 +825,7 @@ export class GameRenderer {
     this.ghostChevrons.count = n;
     this.ghostChevrons.instanceMatrix.needsUpdate = true;
   }
-  setGoal(xy: [number, number] | null) { this.goalAt = xy; this.goalPin.visible = !!xy && this.view === 'game'; if (xy) this.goalPin.position.set(xy[0], xy[1], 0); }
+  setGoal(xy: [number, number] | null) { this.goalAt = xy; this.day?.setGoal(xy); this.goalPin.visible = !!xy && this.view === 'game' && !this.day; if (xy) this.goalPin.position.set(xy[0], xy[1], 0); }
 
   /** The model's costmap cells (coco_lab.costmap), for SIM's Global and Local Costmap displays. */
   costmapCells(rows: ArrayLike<number>, cols: ArrayLike<number>, costs: ArrayLike<number>) {
@@ -726,6 +844,7 @@ export class GameRenderer {
     }
     const [x, y, th] = ros?.tickPose ?? this.pose;
     const ox = x + mount[0] * Math.cos(th) - mount[1] * Math.sin(th), oy = y + mount[0] * Math.sin(th) + mount[1] * Math.cos(th);
+    if (this.day) { this.day.senses.scan(ranges, angles, [ox, oy, this.scanAt.z], th, rangeMax); return; }
     const z = this.z + 0.02;
     const n = ranges.length, step = (angles.max - angles.min) / Math.max(1, angles.samples - 1);
     const rays: number[] = [], hits: number[] = [];
@@ -748,6 +867,7 @@ export class GameRenderer {
    * in that frame (measured: one 467 ms frame when AUTO first showed the plan).
    */
   async precompile() {
+    if (this.day && this.sim) { await this.precompileDay(this.sim); return; }
     const hidden: THREE.Object3D[] = [];
     this.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
     try {
@@ -759,19 +879,50 @@ export class GameRenderer {
     }
   }
 
+  /** V9: one of each mark that is made only when it is needed: kept, so that its shader stays */
+  private later: { sim: THREE.Object3D; game: THREE.Object3D } | null = null;
+  /**
+   * V9: the same for 'day', which has two sets of light: SIM's own materials in SIM's light, the rest in the day's.
+   * (Hidden objects' materials are compiled too; hidden lights are not counted, as they are not when a frame is drawn. But the lights
+   * inside what is compiled are counted a second time, so anything with a light in it is handed over part by part.)
+   */
+  private async precompileDay(sim: SimView) {
+    const view = this.view, r = this.renderer, cam = this.cam.camera;
+    const parts = (o: THREE.Object3D): THREE.Object3D[] => { let lit = false; o.traverse((c) => { lit ||= c !== o && (c as THREE.Light).isLight; }); return lit ? o.children.flatMap(parts) : [o]; };
+    const inLight = (v: View, what: (THREE.Object3D | undefined)[]) => { this.view = v; this.light(); return what.flatMap((o) => (o ? parts(o) : [])).map((o) => r.compileAsync(o, cam, this.scene)); };
+    this.later ??= { sim: this.verdict(true), game: this.day!.samples() };
+    const jobs = inLight('sim', [sim.group, this.robot, ...this.actors.values(), ...this.objects.values(), this.later.sim]);
+    jobs.push(...inLight('game', [this.world?.group, this.robot, this.day!.group, ...this.dayActors.values(), ...this.objects.values(), this.later.game]));
+    this.view = view; this.light();
+    await Promise.all(jobs);
+  }
+
+  /**
+   * How high COCO stands and how it leans (z, pitch, roll): the model's own numbers. V9: World Spec v1 has ramps but gives them no
+   * height, so there the model sends none and COCO would be drawn inside a ramp it has driven on to: it takes them from the
+   * ramp in the picture, at its wheels, as the model does where it has them (coco_lab/terrain.py: 0.18 m by 0.274 m).
+   */
+  private standing(): [number, number, number] {
+    const [x, y, th] = this.pose, c = Math.cos(th), s = Math.sin(th), on = (ahead: number, left: number) => this.day!.ground.on(x + ahead * c - left * s, y + ahead * s + left * c)[0];
+    if (!this.day || this.view === 'sim' || this.z || this.tilt[0] || this.tilt[1]) return [this.z, ...this.tilt];
+    return [on(0, 0), Math.atan2(on(-0.09, 0) - on(0.09, 0), 0.18), Math.atan2(on(0, 0.137) - on(0, -0.137), 0.274)];
+  }
+
   /** Draw one frame; `dt` in seconds. */
   frame(dt: number) {
     this.clock += dt;
     const [x, y, th] = this.pose;
-    for (const m of this.world?.dropZones.values() ?? []) if (m.visible) (m.material as THREE.MeshBasicMaterial).opacity = this.dropStrong ? 0.32 + 0.18 * Math.sin(this.clock * 4) : 0.14;
+    if (!this.day) for (const m of this.world?.dropZones.values() ?? []) if (m.visible) (m.material as THREE.MeshBasicMaterial).opacity = this.dropStrong ? 0.32 + 0.18 * Math.sin(this.clock * 4) : 0.14;
     if (this.view === 'sim') this.sim?.follow(this.pose, this.z);
-    this.robot.position.set(x, y, this.z);
+    const [z, pitch, roll] = this.standing();
+    this.robot.position.set(x, y, z);
+    for (const d of this.dayActors.values()) this.glide(d);
     if (this.stackGhost?.visible) {
       const f = Math.min(1, (this.clock - this.ghostAt) / 0.1), a = this.ghostFrom, b = this.ghostTo;
       this.stackGhost.position.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 0);
       this.stackGhost.rotation.set(0, 0, a[2] + Math.atan2(Math.sin(b[2] - a[2]), Math.cos(b[2] - a[2])) * f);
     }
-    this.robot.rotation.set(this.tilt[1], this.tilt[0], th, 'ZYX');
+    this.robot.rotation.set(roll, pitch, th, 'ZYX');
     // wheels turn at the model's own wheel speed
     for (const w of this.wheels) {
       this.wheelAngle[w.side] += this.wheelSpeed[w.side] * dt;
@@ -779,12 +930,14 @@ export class GameRenderer {
       if (j) j.q.quaternion.setFromAxisAngle(j.axis, w.sign * this.wheelAngle[w.side]);
     }
     if (this.tier === 'high') { this.key.position.set(x - 5, y - 8, 14); this.key.target.position.set(x, y, 0); }
-    this.cam.update(dt, this.pose, this.z, this.speed);
+    this.cam.update(dt, this.pose, z, this.speed);
+    this.thin();
     // G2.9: tactical is a cut-away (Gautham's review: tall fences hid the maze): the world drawn at
     // TACTICAL_CUT of its height, and no headlight beam (from above it read as haze). Presentation only.
     const cut = this.cam.mode === 'tactical' && this.view === 'game';
     if (this.world) this.world.group.scale.z = cut ? TACTICAL_CUT : 1;
-    this.cone.visible = this.view !== 'sim' && !cut;
+    if (this.day) this.day.laid.scale.z = cut ? TACTICAL_CUT : 1;
+    this.cone.visible = this.view !== 'sim' && !cut && !this.day;
     // G2.9 (Gautham's review: the plan ran through the gauge): with the camera behind COCO, the routes
     // are drawn only from COCO's depth on, so the part between the camera and COCO never crosses the HUD
     const behind = this.view === 'game' && (this.cam.mode === 'chase' || this.cam.mode === 'orbit');
@@ -803,6 +956,10 @@ export class GameRenderer {
     this.renderer.info.reset();
     // G2.9: SIM draws without the high tier's post passes (RViz has none; the output pass's tone
     // mapping washed SIM's flat colours out): ACES stays on lit materials, as on every tier
+    if (this.day && this.view === 'game') {
+      if (this.scanner) { this.robot.updateMatrixWorld(); this.day.senses.follow(this.scanner.getWorldPosition(this.scanAt)); }
+      this.day.frame(this.pose, z, this.cam.camera, this.canvas.clientHeight);
+    }
     if (this.composer && this.view !== 'sim') this.composer.render(dt);
     else this.renderer.render(this.scene, this.cam.camera);
     this.stats.draws = this.renderer.info.render.calls;
@@ -822,6 +979,7 @@ export class GameRenderer {
     this.world?.dispose();
     this.sim?.dispose();
     this.composer?.dispose();
+    this.day?.dispose();
     this.renderer.dispose();
   }
 }

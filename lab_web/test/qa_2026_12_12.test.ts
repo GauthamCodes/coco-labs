@@ -3,7 +3,7 @@
 // QA 2026-12-12: Play's floating joystick keeps its base where the thumb landed (it used to slide after the thumb).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { JOY, stickVector } from '../src/game/hud/FloatJoystick';
+import { JOY, stickVector } from '../src/drive/Stick';
 
 describe('QA 2026-12-12 Play joystick', () => {
   it('clamps the knob to the ring instead of moving the base', () => {
@@ -22,7 +22,7 @@ describe('QA 2026-12-12 Play joystick', () => {
   });
   it('scales with the drawn ring (HUD scale --g1-s) and the component no longer nudges the base', () => {
     expect(stickVector(0, -90, 90).forward).toBeCloseTo(1, 9);
-    const src = readFileSync('src/game/hud/FloatJoystick.tsx', 'utf-8');
+    const src = readFileSync('src/drive/Stick.tsx', 'utf-8');
     expect(src).not.toMatch(/bx \+=|by \+=/);
     expect(src).toMatch(/onLostPointerCapture/);
     expect(src).toMatch(/visibilitychange/);
@@ -30,10 +30,9 @@ describe('QA 2026-12-12 Play joystick', () => {
 });
 
 describe('QA 2026-12-12 LIVE entry points', () => {
-  it('the Play menu offers ROS 2 + Gazebo and &live=1 opens the Connect sheet', () => {
-    const app = readFileSync('src/game/GameApp.tsx', 'utf-8');
-    expect(app).toMatch(/data-testid="mode-live-depot"[^>]*live=1/);
-    expect(app).toMatch(/get\('live'\) === '1'/);
-    expect(readFileSync('src/live/ConnectChecklist.tsx', 'utf-8')).toMatch(/live-open-play/);
+  it('&live=1 opens the page that connects as the drive starts, and a round, which is the model’s own, leads there too', () => {
+    expect(readFileSync('src/game/GameApp.tsx', 'utf-8')).toMatch(/get\('live'\) === '1'/);
+    expect(readFileSync('src/game/PlayGame.tsx', 'utf-8')).toMatch(/if \(round\) open\('game=free&world=depot&live=1'\)/);
+    expect(readFileSync('src/live/InsideRos2.tsx', 'utf-8')).toMatch(/live-open-play/);
   });
 });

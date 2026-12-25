@@ -106,6 +106,6 @@ self.addEventListener('fetch',event=>{
  }
  // Even an allowlisted file with a visitor's query is never stored.
  if(url.search)return;
- if(path==='hero/robot.mp4'&&request.headers.has('range')){event.respondWith(serveClip(event,path));return}
+ if(path.endsWith('.mp4')&&request.headers.has('range')){event.respondWith(serveClip(event,path));return}
  event.respondWith((async()=>serve(await buildFor(event,path),path,request))());
 });

@@ -55,7 +55,7 @@ function drawDecide(c: DrawContext) {
   const act = c.session.families.latest('coco.decide.search.action.v1', c.tick);
   if (act) {
     const i = (act.columns.region as Num)[0];
-    L.segments('chosen_bay', outline([bs[i].rect]), 'chosen', 1);
+    L.segments('chosen_bay', outline([bs[i].rect]), 'chosen', 1, undefined, 3);
   } else L.remove('chosen_bay');
   const looks = c.session.families.before('coco.decide.search.observation.v1', c.tick);
   if (looks.length) {

@@ -63,6 +63,7 @@ export class LiveSource {
   welcome: Welcome | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private k = 0;
+  private waited = 0;
   lastTick: GameTick | null = null;
   latched = false;
   /** the stick as last set: coco_web zeroes a driver whose drive frames stop (its dead-man), so it is re-sent at 10 Hz */
@@ -121,6 +122,9 @@ export class LiveSource {
     if (this.held[0] || this.held[1]) this.control.send({ type: 'drive', linear: this.held[0], angular: this.held[1] });
     const t = buildTick(this.state, this.k);
     if (!t) return;
+    // V9: whether STOP is on, and who drives, comes from the gateway, not from the bridge's topics. The page says both the moment it
+    // is LIVE, so the first tick waits for a report in which this page's code has been taken, for a second at most.
+    if (this.k === 0 && !(this.state.telemetry && (!this.code || this.driving)) && this.waited++ < 10) return;
     const g = this.state.telemetry?.nav.goal ?? null;
     const a = arrivalOnce(t.arrived, g ? String(g.sent_at) : null, this.arrivedFor, this.k === 0);
     t.arrived = a.arrived; this.arrivedFor = a.seen;
@@ -151,6 +155,15 @@ export class LiveSource {
     return true;
   }
   stop() { this.held = [0, 0]; this.control.send({ type: 'stop' }); }
+  /**
+   * V9: may this page drive and STOP? The gateway names its one driver by connection; everyone else watches. Before it
+   * has said so (and with a gateway too old to say), a control code means this page asked to drive.
+   */
+  get driving(): boolean {
+    const c = this.state.telemetry?.platform?.control;
+    if (!c) return !!this.code;
+    return c.access === 'open' || (!!c.driver_id && c.driver_id === this.welcome?.you);
+  }
   /** Picking a mode is what releases a latched STOP (coco_web stop_latch). */
   manual() { this.control.send({ type: 'set_mode', mode: 'teleop' }); }
   goal(x: number, y: number) { this.control.send({ type: 'set_mode', mode: 'auto' }); this.control.send({ type: 'nav_goal', x, y }); }

@@ -1,27 +1,31 @@
-# Researcher: experiments, benchmarks, the leaderboard
+# For researchers
 
-The **Workbench** runs experiments in your browser (MODEL), on COCO-Bench's frozen suites or on scenarios you
-draw, and reports honest statistics: success rates with Wilson 95 % intervals, medians with interquartile ranges,
-every failure listed.
+**[Research](https://gauthamcodes.github.io/coco-labs/research/)** begins with eight questions and their answers. Each answer shows what two methods did on the same routes,
+how often each one did better, how sure that is, and every run behind it. Below the questions are the tools to ask your own.
 
-## A first experiment on depot-nav-100
+## Ask your own question
 
-1. Choose **Answer a research question** on the home page. Select a question. Its template sets the methods and routes. Choose **Build your own experiment** to set up a different test.
-2. Press **Run this experiment**. Progress updates as runs finish. Afterwards, the Answer report shows the finding, two figures, and links to replay any failed runs.
-3. **Reproduce this experiment.** The link carries the whole experiment. Anyone who opens it runs it again and sees
-   *Reproduced exactly* when every count matches (a hash over every run).
-4. **Download Markdown** for the report. **Export results (zip)** includes the spec, every run, a CSV, the summary and a manifest.
-5. **The notebook** (Workbench → Datasets) recomputes the summary from the CSV and checks it against the export.
+1. Open **Set up an experiment**. Choose the kind (finding a route, following it, knowing where COCO is, the whole job, a fleet), the methods and
+   the routes.
+2. Press **Run it**. Your browser does all the runs, on several of its processors at once.
+3. Read the answer: how often each method succeeded with a 95 % interval, the median and the middle half, and whether the difference is more
+   than luck. Every run is listed, the failed ones too, and **Replay** shows any of them.
+4. **Copy link**. Whoever opens it runs the same experiment and is told whether every number is the same.
 
-Details: [Experiments, links and exports](experiments.md).
+![An experiment's answer](img/experiment.jpg)
 
-![An experiment's results](img/workbench-results.png)
+[More about experiments](experiments.md)
 
-## Benchmarks and the leaderboard
+## The fixed sets of routes, and the leaderboard
 
-- **Benchmarks**: COCO-Bench v1, 12 frozen suites with difficulty tiers and a datasheet each.
-- **Leaderboard**: verified entries per suite. Each entry says how it is re-verified: fully on each change, or
-  "sample-verified (k of n runs)" on each change and every run weekly.
-- **Model vs ROS 2**: the same scenarios run on COCO's full ROS 2 stack in Gazebo (STACK) beside the model.
-- To submit an algorithm, write it in the [Algorithm Studio](algorithm-api.md) and follow the leaderboard's
-  CONTRIBUTING guide in the repository.
+- **Benchmarks** shows the fixed sets of routes on the floor. Each has a datasheet: how hard it is, what it is for, where it comes from. A set never
+  changes. More routes like them are drawn afresh when somebody sends in a method, so that nobody can practise on them.
+- **Leaderboard** shows how every method did on them. An entry says how it is checked again: every run with each change, or some of them
+  with each change and all of them every week.
+- **The browser model against ROS 2** puts the same routes side by side, in the model and in Gazebo.
+- To send in a method, [write it](algorithm-api.md) and follow [CONTRIBUTING](../../leaderboard/CONTRIBUTING.md).
+
+## Use the data
+
+**Datasets** has every result and recording as a file, with a notebook that computes the summary again from the runs. How to cite COCO Lab is
+[on the About page](https://gauthamcodes.github.io/coco-labs/about/#cite).

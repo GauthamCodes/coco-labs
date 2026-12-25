@@ -9,14 +9,14 @@
 import * as THREE from 'three';
 import { variety, type Paint, type WorldLook } from './describe';
 
-const canvas = (w: number, h: number) => {
+export const canvas = (w: number, h: number) => {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   return [c, c.getContext('2d')!] as const;
 };
 
 /** Value noise, tiling, in [0, 1]: `octaves` layers on a `size` square. */
-function tilingNoise(size: number, seed: number, octaves = 4): Float32Array {
+export function tilingNoise(size: number, seed: number, octaves = 4): Float32Array {
   const rnd = variety(seed);
   const out = new Float32Array(size * size);
   let amp = 1, total = 0;
@@ -37,7 +37,7 @@ function tilingNoise(size: number, seed: number, octaves = 4): Float32Array {
   return out;
 }
 
-const texture = (c: HTMLCanvasElement, srgb = true, repeat = true) => {
+export const texture = (c: HTMLCanvasElement, srgb = true, repeat = true) => {
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -144,7 +144,7 @@ export function surface(kind: 'panel' | 'fence' | 'office' | 'rollup' | 'mesh' |
       break;
     case 'exit':
       g.fillStyle = '#0b2a1c'; g.fillRect(0, 0, size, size);
-      g.fillStyle = '#7dffbf'; g.font = `bold ${size * 0.42}px "Chakra Petch", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#7dffbf'; g.font = `600 ${size * 0.5}px "Barlow Condensed", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('EXIT', size / 2, size / 2);
       break;
   }
@@ -207,7 +207,7 @@ export function floorTexture(look: WorldLook, pxPerM: number): THREE.Texture {
       }
       case 'label':
         g.save(); g.translate(X(p.at[0]), Y(p.at[1])); if (p.rot) g.rotate(p.rot);
-        g.fillStyle = p.color; g.font = `700 ${p.size * sy}px "Chakra Petch", sans-serif`; g.textAlign = p.align ?? 'center'; g.textBaseline = 'middle';
+        g.fillStyle = p.color; g.font = `600 ${p.size * sy}px "Barlow Condensed", sans-serif`; g.textAlign = p.align ?? 'center'; g.textBaseline = 'middle';
         g.fillText(p.text, 0, 0); g.restore();
         break;
       case 'cal': {

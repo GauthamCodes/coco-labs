@@ -62,6 +62,7 @@ export async function build(outDir) {
       item('arena.glb', 'world', s.arena.triangles, srcs.arena, 'always'),
       item('robot_high.glb', 'robot', s.levels.high.triangles, srcs.robot, 'desktop'),
       item('robot_low.glb', 'robot', s.levels.low.triangles, srcs.robot, 'phone (coarse pointer)'),
+      item('coco.glb', 'robot', s.levels.near.triangles, srcs.robot, 'V9: Home and Drive'),
     ];
     const bytes = (f) => assets.find((a) => a.file === f).bytes;
     const manifest = {

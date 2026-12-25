@@ -16,8 +16,6 @@ export function registerBagSource(fn: () => Promise<BagFile>): () => void {
   return () => { if (source === fn) source = null; };
 }
 
-export const hasBagSource = () => source !== null;
-
 /** Write and download the run's bag; returns its name and size, or why it could not. */
 export async function saveBag(): Promise<{ ok: true; name: string; bytes: number } | { ok: false; why: string }> {
   if (!source) return { ok: false, why: 'no run to save' };

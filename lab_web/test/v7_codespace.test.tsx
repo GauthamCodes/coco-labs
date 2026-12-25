@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { codespaceNewUrl, codespaceUrls, parseCodespaceInput, parseCodespaceLink } from '../src/live/codespace';
 import { SAMPLE_CART, spawnWords } from '../src/live/sample_cart';
 import { CODESPACE_TROUBLE, RunRealRos2Page } from '../src/shell/RunRealRos2';
-import { RUN_REAL_ROS2_HREF } from '../src/shell/ModelLine';
+import { SiteHeader } from '../src/design/SiteHeader';
 import { route } from '../src/landing';
 
 const NAME = 'fuzzy-space-train-x7g9q4w5';
@@ -41,10 +41,10 @@ describe('V7.2 Run real ROS 2 in a free GitHub Codespace', () => {
   });
 
   it('every Run real ROS 2 tap leads to the guide, which has the steps, the facts and the error states', () => {
-    expect(RUN_REAL_ROS2_HREF).toMatch(/\?view=ros2$/);
+    expect(renderToStaticMarkup(<SiteHeader here={null} evidence={null} />)).toMatch(/href="[^"]*\?view=ros2"[^>]*>Run real ROS 2</);
     expect(route('?view=ros2', 'arena', null)).toEqual({ app: 'ros2' });
     const html = renderToStaticMarkup(<RunRealRos2Page />);
-    expect(html).toContain('Open a Codespace');
+    expect(html).toMatch(/<a class="cl-btn"[^>]*href="https:\/\/codespaces\.new\/GauthamCodes\/coco-labs\?quickstart=1"[^>]*>Start it on GitHub<\/a>/);
     expect(html).toContain('60 hours on the 2-core machine');
     expect(html).toContain('at most');
     expect(CODESPACE_TROUBLE.length).toBeGreaterThanOrEqual(5);
@@ -58,11 +58,15 @@ describe('V7.2 Run real ROS 2 in a free GitHub Codespace', () => {
   it('the sample cart is primitive shapes only and the result is said plainly', () => {
     expect(SAMPLE_CART).not.toMatch(/mesh|plugin|gazebo|filename|:\/\//);
     expect(spawnWords({ ok: true, name: 'visitor_cart', verdict: 'upright', tilt_deg: 1.2, settle_s: 3 }))
-      .toBe('visitor_cart is in Gazebo and stands upright, tilted 1.2° after 3 s of physics (LIVE).');
+      .toBe('The cart is in Gazebo. After 3 seconds it stands upright, tilted by 1.2°.');
+    expect(spawnWords({ ok: true, name: 'visitor_my_robot', verdict: 'leaning', tilt_deg: 21, settle_s: 3 })).toBe('“my_robot” is in Gazebo. After 3 seconds it leans by 21°.');
+    expect(spawnWords({ ok: true, name: 'visitor_cart_2', verdict: 'upright', tilt_deg: 0, settle_s: 3 })).toBe('The cart is in Gazebo. After 3 seconds it stands upright.');
+    expect(spawnWords({ ok: true, name: 'visitor_cart', verdict: 'tipped', tilt_deg: 90, settle_s: 3 })).toMatch(/has tipped over\.$/);
+    expect(spawnWords({ ok: true, name: 'visitor_cart', verdict: 'unknown', tilt_deg: null, settle_s: 3 })).toMatch(/did not say how it stands/);
     expect(spawnWords({ ok: false, name: 'visitor_x', detail: 'URDF refused: meshes cannot be spawned here' })).toMatch(/not created: URDF refused/);
   });
   it('a spawn the gateway refuses is said in the spawn box, not left at "Spawning…"', () => {
     const src = readFileSync(new URL('../src/game/PlayGame.tsx', import.meta.url), 'utf8');
-    expect(src).toMatch(/onControl: \(words\) => \{[^}]*if \(\/URDF refused\|spawn\/i\.test\(words\)\) setSpawnWords\(words\)/);
+    expect(src).toMatch(/onControl: \(raw\) => \{[^}]*if \(\/URDF refused\|spawn\/i\.test\(raw\)\) setSpawnWords\(words\)/);
   });
 });

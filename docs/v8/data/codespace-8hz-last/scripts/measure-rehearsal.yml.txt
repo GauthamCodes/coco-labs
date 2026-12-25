@@ -1,0 +1,63 @@
+# MEASUREMENT BRANCH ONLY, never merged. Rehearses docs/v8/data/codespace-8hz/scripts/measure_8hz.sh against a container
+# on the runner, built as Codespaces builds it, so the script is known to record data before the one real Codespace run
+# (Gautham, 2026-12-24: "First prove the script records data on a CI container"). `gh` is gh_stand_in.sh here.
+name: measure-rehearsal
+on:
+  push:
+    branches: [v9/measure-8hz]
+permissions:
+  contents: read
+concurrency:
+  group: measure-rehearsal
+  cancel-in-progress: true
+jobs:
+  rehearsal:
+    name: The measuring script against a container (${{ matrix.way }})
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [public, tunnel]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: lab_web/.nvmrc
+      - name: Build the devcontainer as Codespaces would
+        run: |
+          mkdir -p out
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          npx --yes @devcontainers/cli@0.92.0 build --workspace-folder . --image-name coco-codespace:ci > out/build.log 2>&1 || { tail -n 40 out/build.log; exit 1; }
+      - name: Run the measuring script, with a stand-in for gh
+        env:
+          REHEARSAL_WAY: ${{ matrix.way }}
+          MEASURE_BRIDGE: ws://127.0.0.1:8765
+          MEASURE_GATEWAY: ws://127.0.0.1:8766/ws
+        run: |
+          S="$PWD/docs/v8/data/codespace-8hz/scripts"
+          export REHEARSAL_DIR="$RUNNER_TEMP/stand-in" REHEARSAL_FORWARD="$S/tcp_forward.mjs"
+          mkdir -p "$RUNNER_TEMP/bin" && ln -s "$S/gh_stand_in.sh" "$RUNNER_TEMP/bin/gh" && export PATH="$RUNNER_TEMP/bin:$PATH"
+          "$S/measure_8hz.sh" v9/measure-8hz out/measured
+      - name: It recorded everything the rule needs, by the way it should have taken, and left nothing running
+        env:
+          WAY: ${{ matrix.way }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          s = json.load(open('out/measured/summary.json')); r = s['rule']
+          print(json.dumps(s, indent=1))
+          assert s['way_in'] == os.environ['WAY'], s['way_in']
+          assert not r['missing'] and r['adopt_8hz'] in (True, False), r
+          assert s['nav_legs'] == '4/4' and s['teleop_path_m'] > 1, (s['nav_legs'], s['teleop_path_m'])
+          assert len(s['nav']['windows_used']) >= 5 and len(s['teleop']['windows_used']) >= 5
+          assert not subprocess.run(['docker', 'ps', '-q', '-f', 'name=^coco$'], capture_output=True, text=True).stdout.strip()
+          PY
+          test -s "$RUNNER_TEMP/stand-in/code"
+          if grep -rlF "$(tr -d '[:space:]' < "$RUNNER_TEMP/stand-in/code")" out/measured; then echo "the control code was written"; exit 1; fi
+          cat out/measured/timeline.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: measure-rehearsal-${{ matrix.way }}
+          path: out/

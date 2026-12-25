@@ -57,7 +57,9 @@ CMD_NAV, CMD_WHEELS, CMD_TELEOP = (RECORDED_COMMANDS['nav'], RECORDED_COMMANDS['
                                    RECORDED_COMMANDS['teleop'])
 
 ADAPTER = 'coco_lab_ros.adapter'
-ADAPTER_VERSION = '1'
+#: 2 (V9): ``/lab/actors`` is in ``map`` already; version 1 moved it by ``world_to_map``
+#: once more, 2 m to the side
+ADAPTER_VERSION = '2'
 TICK = 0.1
 SPEC_FORMAT = 'coco_lab_ros.case_spec.v1+json'
 EVIDENCE_STACK = 2
@@ -472,8 +474,8 @@ def convert(bag, case: dict, detail: str = 'summary',
             for aid, pose in sorted((d.get('poses') or {}).items()):
                 if pose is None:
                     continue
-                x, y = to_map(pose[0], pose[1])
-                put('actors', t, {'actor_id': aid, 'x': x, 'y': y, 'theta': pose[2],
+                # lab_actors publishes map-frame poses (actor_node.py): no offset here
+                put('actors', t, {'actor_id': aid, 'x': pose[0], 'y': pose[1], 'theta': pose[2],
                                   'radius': float(case.get('actor_radius', math.nan))})
         elif topic in ANNOTATED:
             if not thin.keep_text(topic, t, m.data):

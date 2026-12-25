@@ -186,64 +186,100 @@ def inventory_problems(doc, index) -> List[str]:
 
 # -- per-run facts, from committed data ------------------------------------------------
 
-def _num(v, unit='', nd=3):
-    return '—' if v is None else f'{v:.{nd}f}{unit}'
+SEARCHED = 'docs/data/lab4/replay/p05_matrix/manifest.json'
+CARRIED = 'docs/data/lab2/kidnap_ab.json'
+FIRST = 'docs/data/lab1c/runs.json'
+#: Nav2's own names for the errors of FollowPath (nav2_msgs/action/FollowPath)
+NAV2_ERRORS = {103: 'INVALID_PATH', 104: 'PATIENCE_EXCEEDED', 105: 'FAILED_TO_MAKE_PROGRESS'}
 
 
-def facts(doc, entry) -> List[dict]:
-    """Sentences about one recording, generated from the committed data that holds them."""
+def result(entry) -> dict:
+    """What was measured of one recording, from the committed data: numbers and names, for the page's own words."""
     c = entry['case']
     lab = c.get('lab')
-    if lab == 4 and not c.get('void'):
-        src = 'docs/data/lab4/replay/p05_matrix/manifest.json'
-        r = next(x for x in _data(src)['runs'] if x['id'] == c['run'])
+    if c.get('void'):
+        return {}
+    if lab == 4:
+        r = next(x for x in _data(SEARCHED)['runs'] if x['id'] == c['run'])
         rec, s = r['record'], r['summary']
-        out = [f"Told to fetch the {rec['colour']} target; it looked in {', '.join(s['order'][:s['surveys']])}."]
-        found = s.get('discovered')
-        out.append(f"Found it in {found} (look {s['discovered_at']})." if found else 'It did not find the target.')
-        tail = f"Mission {rec['outcome']}" + (f" ({rec['reason']})" if rec.get('reason') else '')
-        if rec.get('home_error_m') is not None:
-            tail += f"; home error {rec['home_error_m']:.3f} m"
-        tail += f"; {rec['relocalisations']} relocalisation(s), {rec['recoveries']} recover(ies)."
-        out.append(tail)
-        return [{'label': 'SIMULATION RESULT', 'text': t, 'evidence': [src]} for t in out]
-    if lab == 4 and c.get('void'):
-        return [{'label': 'SIMULATION RESULT', 'text': 'VOID: not counted. The harness could not join its DDS '
-                 'domain (earlier recorders had outlived their runs); the run was repeated.',
-                 'evidence': ['docs/RESULTS.md "The searching mission in Gazebo"']}]
+        return {'colour': rec['colour'], 'looked': s['order'][:s['surveys']], 'found': s.get('discovered'),
+                'outcome': rec['outcome'], 'reason': rec.get('reason'), 'home_error_m': rec.get('home_error_m'),
+                'relocalisations': rec['relocalisations'], 'recoveries': rec['recoveries']}
     if lab == 5:
-        src = f"docs/data/lab5/drive/{c['scenario']}/manifest.json"
-        r = next(x for x in _data(src)['runs'] if x['record']['run'] == c['run'])
+        r = next(x for x in _data(f"docs/data/lab5/drive/{c['scenario']}/manifest.json")['runs']
+                 if x['record']['run'] == c['run'])
         m = r.get('metrics') or {}
-        code = r['record'].get('error_code')
-        out = [f"{r['controller']} on {c['scenario']}: {r['outcome']}" + (f' (error code {code})' if code else '') + '.']
-        tr = (m.get('tracking_m') or {})
-        cl = (m.get('clearance') or {})
-        if tr:
-            out.append(f"Tracking error from the frozen path: mean {_num(tr.get('mean'), ' m')}, max {_num(tr.get('max'), ' m')}.")
-        if cl:
-            out.append(f"Minimum clearance {_num(cl.get('min_m'), ' m')}" + (' (contact)' if cl.get('contact') else '') + '.')
-        return [{'label': 'SIMULATION RESULT', 'text': t, 'evidence': [src]} for t in out]
+        tr, cl = m.get('tracking_m') or {}, m.get('clearance') or {}
+        return {'controller': r['controller'], 'outcome': r['outcome'], 'error_code': r['record'].get('error_code'),
+                'beside_mean_m': tr.get('mean'), 'beside_max_m': tr.get('max'), 'samples': tr.get('n'),
+                'nearest_m': cl.get('min_m'), 'contact': bool(cl.get('contact'))}
     if lab == 2 and c.get('session'):
-        src = 'docs/data/lab2/kidnap_ab.json'
-        trials = [t for t in _data(src)['trials'] if t['session'] == c['session']]
-        if c.get('void') or not trials:
-            why = trials[0]['void'] if trials and trials[0].get('void') else 'see the kidnap record'
-            return [{'label': 'SIMULATION RESULT', 'text': f'VOID: not counted ({why}).',
-                     'evidence': ['docs/RESULTS.md "The kidnap A/B on the real stack"']}]
-        t = trials[0]
-        arm = 'injection on' if t['arm'] == 'recovery' else 'as shipped (no injection)'
-        out = [f"Arm: {arm}; kidnapped to {t['target']} {tuple(t['to_map'])}."]
-        out.append(f"Recovered after {t['recovery_s']:.1f} s." if t['recovered']
-                   else f"Not recovered in {t['duration_s']:.0f} s; ended {t['err_xy'][-1]:.1f} m from the truth.")
-        return [{'label': 'SIMULATION RESULT', 'text': x, 'evidence': [src]} for x in out]
+        t = next(t for t in _data(CARRIED)['trials'] if t['session'] == c['session'] and not t.get('void'))
+        return {'arm': t['arm'], 'target': t['target'], 'to_map': t['to_map'], 'recovered': t['recovered'],
+                'recovery_s': t['recovery_s'], 'duration_s': t['duration_s'], 'off_m': t['err_xy'][-1]}
     if lab == 1:
-        src = 'docs/data/lab1c/runs.json'
-        r = next(x for x in _data(src)['runs'] if os.path.basename(x['dir']) == c['run'])
-        phase = (r.get('live_checks') or {}).get('end', {}).get('lab_phase', '?')
-        return [{'label': 'SIMULATION RESULT', 'text': f"{c['run'][4:]}: the lab's final phase was {phase}.",
-                 'evidence': [src]}]
-    return []
+        r = next(x for x in _data(FIRST)['runs'] if os.path.basename(x['dir']) == c['run'])
+        return {'outcome': (r.get('live_checks') or {}).get('end', {}).get('lab_phase')}
+    return {}
+
+
+def _far(metres: float) -> str:
+    """A distance as one says it: centimetres below a metre."""
+    return f'{100 * metres:.1f} cm' if metres < 1 else f'{metres:.1f} metres'
+
+
+def _bays(names) -> str:
+    n = [x.rsplit('_', 1)[1] for x in names]
+    return f'bay {n[0]}' if len(n) == 1 else f"bays {', '.join(n[:-1])} and {n[-1]}"
+
+
+def facts(entry) -> List[dict]:
+    """Sentences about one recording, made from result() and citing the file it is from."""
+    c, r = entry['case'], result(entry)
+    lab = c.get('lab')
+    if c.get('void'):
+        if lab == 4:
+            return [{'label': 'SIMULATION RESULT', 'text': 'Not counted. Recorders of earlier drives were still running and '
+                     'blocked this one, so the drive was repeated.',
+                     'evidence': ['docs/RESULTS.md "The searching mission in Gazebo"']}]
+        why = next((t['void'] for t in _data(CARRIED)['trials'] if t['session'] == c['session'] and t.get('void')), None)
+        return [{'label': 'SIMULATION RESULT', 'text': 'Not counted: the test itself went wrong' + (f' (its log says “{why}”)' if why else '')
+                 + '. The try was repeated.', 'evidence': ['docs/RESULTS.md "The kidnap A/B on the real stack"']}]
+    if lab == 4:
+        looked, src, one = _bays(r['looked']), SEARCHED, len(r['looked']) == 1
+        assert not r['found'] or r['found'] == r['looked'][-1]
+        out = [f"COCO was told to fetch the {r['colour']} one. It looked in {looked}"
+               + ((' and saw it there.' if one else ', and saw it in the last one.') if r['found'] else ', did not see it, and had been told to stop there.')]
+        if r['relocalisations']:
+            out.append('On the way home its laser did not fit the map. It turned on the spot and found its place again.')
+        elif r['outcome'] != 'COMPLETE' and r['recoveries']:
+            times = {1: 'once', 2: 'twice', 3: 'three times'}.get(r['recoveries'], f"{r['recoveries']} times")
+            out.append(f'On the way home it asked Nav2 for a path {times} and got none.')
+        if r['home_error_m'] is not None:
+            out.append(f"It came home and stopped {_far(r['home_error_m'])} from its place.")
+    elif lab == 5:
+        src, code = f"docs/data/lab5/drive/{c['scenario']}/manifest.json", r['error_code']
+        by = {'RPP': 'Regulated Pure Pursuit'}.get(r['controller'], r['controller'])
+        out = [f"{by} drove COCO to the goal." if r['outcome'] == 'succeeded'
+               else f"With {by}, Nav2 gave up: its error {code}, {NAV2_ERRORS.get(code, 'unknown')}."]
+        if c['scenario'] == 'mislocalised':
+            out.insert(0, 'COCO had been told that it was 3.4 metres from where it stood.')
+        if (r['samples'] or 0) > 1:
+            out.append(f"COCO was {_far(r['beside_mean_m'])} off its path on average, and {_far(r['beside_max_m'])} at most.")
+            out.append('The person walked through it: in Gazebo they have no body.' if r['contact']
+                       else f"The closest it came to anything was {_far(r['nearest_m'])}.")
+    elif lab == 2 and c.get('session'):
+        src, (x, y, _) = CARRIED, r['to_map']
+        how = 'with random guesses added' if r['arm'] == 'recovery' else 'as COCO is set up'
+        out = [f"COCO was put down at x = {x:g}, y = {y:g} on its map, {how}."]
+        out.append(f"After {r['recovery_s']:.1f} seconds it knew where it was again." if r['recovered']
+                   else f"After {r['duration_s']:.0f} seconds it still thought it was {_far(r['off_m'])} from where it stood.")
+    elif lab == 1:
+        src = FIRST
+        out = ['COCO arrived.' if r['outcome'] == 'succeeded' else 'COCO got stuck, and Nav2 gave up.']
+    else:
+        return []
+    return [{'label': 'SIMULATION RESULT', 'text': t, 'evidence': [src]} for t in out]
 
 
 def compare_url(group, entry) -> str:
@@ -312,7 +348,7 @@ def site_json(doc, index) -> Dict[str, object]:
                     'id': e['id'], 'title': e['title'], 'file': f"generated/casefiles/{e['id']}.mcap",
                     'bytes': e['bytes'], 'sha256': e['sha256'], 'run_id': e['run_id'], 'bags': e['bags'],
                     'checksum': e['checksum'], 'void': bool(e['case'].get('void')),
-                    'facts': facts(doc, e), 'metadata': e['case'], 'compare': compare_url(g, e)})
+                    'facts': facts(e), 'result': result(e), 'metadata': e['case'], 'compare': compare_url(g, e)})
         if g.get('backends'):
             gg['backends'] = backends(g['backends'])
         groups.append(gg)

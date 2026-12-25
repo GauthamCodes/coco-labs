@@ -1,0 +1,19 @@
+2026-12-24T00:08:48Z create request (branch v9/measure-8hz)
+2026-12-24T00:08:49Z created ci-container
+2026-12-24T00:08:49Z state Available
+2026-12-24T00:09:29Z stack READY
+2026-12-24T00:09:29Z public ports, try 1: error updating port visibility: port not found
+2026-12-24T00:09:37Z public ports, try 2: error updating port visibility: port not found
+2026-12-24T00:09:45Z public ports, try 3: error updating port visibility: port not found
+2026-12-24T00:09:53Z public ports, try 4: error updating port visibility: port not found
+2026-12-24T00:10:02Z public ports, try 5: error updating port visibility: port not found
+2026-12-24T00:10:10Z public ports, try 6: error updating port visibility: port not found
+2026-12-24T00:10:36Z connected from outside (tunnel)
+2026-12-24T00:10:36Z idle
+2026-12-24T00:11:16Z Nav2 round from the start pose
+2026-12-24T00:12:36Z teleop
+2026-12-24T00:13:32Z measured
+2026-12-24T00:13:32Z rule: {"nav_speed": 1.0, "teleop_speed": 1.0, "stops": 0, "missing": [], "adopt_8hz": true}
+2026-12-24T00:13:32Z deleted ci-container
+2026-12-24T00:13:37Z codespaces total after: 0
+2026-12-24T00:13:37Z core-hours upper bound: 0.161

@@ -1,0 +1,921 @@
+{
+ "what": "tools/v9/look.mjs --axe on the built site: what it measured on each state, and axe (WCAG 2.0 to 2.2, A and AA, best practice). undecided: left to a person, all checked by hand",
+ "taken_utc": "2026-12-23T23:53:14.197Z",
+ "phone": "emulated Nothing Phone (1)",
+ "states": {
+  "drive": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 35,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive in the Depot"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 35,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive in the Depot"
+    ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 35,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive in the Depot"
+    ]
+   }
+  },
+  "home": {
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   },
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   }
+  },
+  "home-label": {
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   },
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   }
+  },
+  "home-clips": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   }
+  },
+  "home-menu": {
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Drive COCO"
+    ]
+   }
+  },
+  "lesson": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 41,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 39,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 39,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  },
+  "home-race": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   }
+  },
+  "lesson-answered": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Watch both"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   }
+  },
+  "home-apart": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   }
+  },
+  "lesson-watched": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   }
+  },
+  "home-same": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 50,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)",
+     "video-caption (critical)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   }
+  },
+  "lesson-tried": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     40
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 54,
+    "axe_faults": [],
+    "axe_undecided": [
+     "label-content-name-mismatch (serious)"
+    ],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": [
+     "Watch both"
+    ]
+   }
+  },
+  "loading": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 35,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     40
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 35,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 36,
+    "axe_faults": [],
+    "axe_undecided": [],
+    "h1": [
+     28
+    ],
+    "labels": [],
+    "main_actions": []
+   }
+  },
+  "game": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  },
+  "game-going": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  },
+  "game-sensors": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  },
+  "game-stopped": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 33,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  },
+  "game-pause": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Keep driving"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Keep driving"
+    ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Keep driving"
+    ]
+   }
+  },
+  "game-connect": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Start it on GitHub"
+    ]
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Start it on GitHub"
+    ]
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": [
+     "Start it on GitHub"
+    ]
+   }
+  },
+  "game-data": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 44,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 44,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 44,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  },
+  "game-map": {
+   "desktop": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "landscape": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   },
+   "portrait": {
+    "findings": [],
+    "axe_rules_passed": 37,
+    "axe_faults": [],
+    "axe_undecided": [
+     "color-contrast (serious)"
+    ],
+    "h1": [],
+    "labels": [
+     "Browser model"
+    ],
+    "main_actions": []
+   }
+  }
+ }
+}

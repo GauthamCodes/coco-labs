@@ -11,7 +11,7 @@ on:
   push:
     branches: [ lab1, main ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'v9/**' ]   # V9's pages collect on v9/site and go public together
   workflow_dispatch:
     inputs:
       confirmation:
@@ -27,23 +27,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  coco-lab-venv:
-    name: coco_lab in a plain venv (no ROS)
+  # The suite took 46 to 86 minutes in one job and was close to its limit (run 51570953395, 2026-12-24: 1517 passed in 85:41),
+  # so it runs in three parts. `rest` is every file the other two do not name: a new file is never left out.
+  coco-lab-parts:
+    name: coco_lab in a plain venv, ${{ matrix.part }}
     runs-on: ubuntu-24.04
-    # Slowest GREEN run of this job, measured 2026-10-02 over every
-    # successful run on coco-labs and coco-robot-jazzy-2.0: 1.4 min
-    # (median 1.1-1.2). The limit is generous so a slow mirror is not
-    # killed, and finite so a hang is: two runs on 2026-10-01 sat in
-    # 'Setup ROS 2 Jazzy' for ~2 h until cancelled by hand.
-    # G1 (2026-10-22): the game replays made the green run 16 min (run
-    # 39635640420); G1.12's rounds tests were cut off at 20, so 30.
-    # G2.9 (2026-10-28): Fetch Rush rules 4 and 5 (full-shift reference bots,
-    # ~30-40 s each; ~830 s of the suite's 1526 s on the laptop) made the green
-    # run 26-28 min (runs 40570746811, 40535829211) and cut it off at 30
-    # (run 40706374455), so 60. R3 (2026-11-09): COCO-Bench v1's suite and
-    # experiment tests made it 1317 passed in 59:38 and the 60-minute limit
-    # cancelled it as it finished (run 42546497882), so 90.
-    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rounds, course, rest]
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -62,23 +55,51 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install setuptools==84.0.0 "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
       - name: Test (the three ament linters need ament; the colcon route runs them)
         working-directory: coco_lab
+        env:
+          PART: ${{ matrix.part }}
         run: |
+          rounds=(test/test_fetch_*.py)
+          course=(test/test_course.py test/test_depot.py test/test_exp*.py test/test_bench_v1.py)
+          mapfile -t rest < <(comm -23 <(printf '%s\n' test/test_*.py | sort) \
+            <(printf '%s\n' "${rounds[@]}" "${course[@]}" test/test_copyright.py test/test_flake8.py test/test_pep257.py | sort))
+          case "$PART" in rounds) files=("${rounds[@]}");; course) files=("${course[@]}");; *) files=("${rest[@]}");; esac
           # G1.11 (Gautham, 2026-10-21): tests marked gz need the gz CLI, which this job does
           # not have; they run on the laptop. Deselected, so the no-skip guard below holds.
-          "$RUNNER_TEMP/venv/bin/python" -P -m pytest -q -p no:cacheprovider -m "not gz" \
-            --ignore=test/test_copyright.py --ignore=test/test_flake8.py --ignore=test/test_pep257.py \
-            --junitxml="$RUNNER_TEMP/coco_lab.xml"
+          "$RUNNER_TEMP/venv/bin/python" -P -m pytest -q -p no:cacheprovider -m "not gz" --durations=8 \
+            --junitxml="$RUNNER_TEMP/coco_lab_$PART.xml" "${files[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coco-lab-${{ matrix.part }}
+          path: ${{ runner.temp }}/coco_lab_${{ matrix.part }}.xml
+          if-no-files-found: error
+
+  coco-lab-venv:
+    name: coco_lab in a plain venv (no ROS)
+    needs: [coco-lab-parts]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: coco-lab-*
+          path: parts
+          merge-multiple: true
       - name: Fail if tests vanished or were skipped
         run: |
-          python - "$RUNNER_TEMP/coco_lab.xml" <<'PY'
+          python3 - parts/*.xml <<'PY'
           import sys, xml.etree.ElementTree as ET
-          r = ET.parse(sys.argv[1]).getroot()
-          s = r if r.tag == 'testsuite' else next(r.iter('testsuite'))
-          total, skipped = int(s.get('tests')), int(s.get('skipped', 0))
-          bad = int(s.get('failures', 0)) + int(s.get('errors', 0))
+          total = skipped = bad = 0
+          for path in sys.argv[1:]:
+              r = ET.parse(path).getroot()
+              s = r if r.tag == 'testsuite' else next(r.iter('testsuite'))
+              n = int(s.get('tests'))
+              print(f'{path}: {n}')
+              total += n
+              skipped += int(s.get('skipped', 0))
+              bad += int(s.get('failures', 0)) + int(s.get('errors', 0))
           print(f'coco_lab: {total} collected, {skipped} skipped, {bad} failed/errored')
-          # 333 = the pip-route count measured at 1D-0 (docs/SESSION_LOG.md)
-          sys.exit(1 if total < 333 or skipped or bad else 0)
+          # 1517 = what the one job ran before it was split (run 51570953395)
+          sys.exit(1 if len(sys.argv) != 4 or total < 1517 or skipped or bad else 0)
           PY
 
   lab-web:
@@ -278,6 +299,11 @@ jobs:
       - name: Screenshot tests (the Arena's fixed scenes, canvas only)
         working-directory: lab_web
         run: node tools/perf/screenshots.mjs check --out "$RUNNER_TEMP/shots"
+      # V9.2: no page of an older design may remain. Every page at three sizes, and every public address: typefaces, sizes,
+      # colours, corners and shadows are design.css's, one header that does not move, one label, one filled main button
+      - name: Every page is in the one design (V9)
+        working-directory: lab_web
+        run: node tools/v9/one_design.mjs http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v9-one-design.json"
       # G1.12: the chase camera never puts COCO under the HUD: COCO's projected box against every
       # HUD element's rectangle, 20 scripted poses, phone landscape (emulated) and desktop
       - name: Chase camera keeps COCO clear of the HUD (20 poses, phone landscape and desktop)
@@ -287,6 +313,10 @@ jobs:
       - name: Portrait phone HUD has no overlaps (V6.6)
         working-directory: lab_web
         run: node tools/v6/portrait_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/portrait_hud.json"
+      # V9: the older games are challenges on Drive's one screen; each is opened by its own address at three sizes
+      - name: Every round and challenge starts, says what to do and fits the screen (V9)
+        working-directory: lab_web
+        run: node tools/v9/rounds_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-rounds.json" --quick --jobs 2
       - name: Every v1 URL form resolves, 0 console errors (M2.10)
         working-directory: lab_web
         run: node tools/perf/v1_links_check.mjs --site http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v1links"
@@ -310,21 +340,18 @@ jobs:
       - name: Home, glossary and remembered tours on desktop and phone (V5)
         working-directory: lab_web
         run: node tools/v5/home_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v5-home.json"
-      - name: Learn prediction works before the course download (V5)
+      - name: Every chapter of Learn on desktop and phone, code that passes, old links (V9)
         working-directory: lab_web
-        run: node tools/v5/learn_preview_check.mjs http://127.0.0.1:4174/coco-labs/
-      - name: Concepts playgrounds on desktop and landscape (V5)
-        working-directory: lab_web
-        run: node tools/v5/concepts_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v5-concepts.json"
-      - name: Applied robotics playgrounds on desktop and landscape (V5)
-        working-directory: lab_web
-        run: node tools/v5/applied_concepts_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v5-applied-concepts.json"
+        run: node tools/v9/learn_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-learn.json"
       - name: Studio starter downloads the same ROS 2 package as the sandbox (V4)
         working-directory: lab_web
         run: node tools/v4/studio_starter.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-studio-starter.json"
-      - name: Portrait Play reports the STOP latch and clears the telemetry (V4)
+      - name: Drive held upright, from Home; STOP latches, a hold releases it (V4, V9)
         working-directory: lab_web
         run: node tools/v4/play_stop_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-play-stop.json"
+      - name: V9 Drive, STOP with every page open, the keyboard, a goal on the map
+        working-directory: lab_web
+        run: node tools/v9/drive_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-drive.json"
       - name: STOP's hold-to-release survives a blocked main thread (V8 close)
         working-directory: lab_web
         run: node tools/v8/stop_hold_blocked.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v8-stop-hold.json"
@@ -335,7 +362,7 @@ jobs:
         working-directory: lab_web
         run: node tools/r1/compare_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_compare.json"
 
-      - name: Rush Hour recovers from a stalled model on phone landscape (V4)
+      - name: Dodge the forklifts recovers from a stalled model on phone landscape (V4)
         working-directory: lab_web
         run: node tools/v4/rush_reference_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-rush" --startup-only
       - name: Phone Quick experiment shows its answer and reproduces it (V4)
@@ -366,8 +393,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           tar -xf "$RUNNER_TEMP/site-artifact/artifact.tar" -C "$RUNNER_TEMP/site"
           node lab_web/tools/perf/serve_dist.mjs --root "$RUNNER_TEMP/site" > "$RUNNER_TEMP/site.log" 2>&1 &
-          docker run -d --name v4-live-wizard -p 127.0.0.1:8766:8766 "$STACK_IMAGE" --level depot
-      - name: Verify Docker, real gateway health and browser connection
+          docker run -d --name v4-live-wizard -p 127.0.0.1:8765:8765 -p 127.0.0.1:8766:8766 "$STACK_IMAGE" --level depot
+      - name: Both live pages against the running stack (V4, V9)
         working-directory: lab_web
         run: |
           npm ci
@@ -377,8 +404,12 @@ jobs:
             sleep 2
           done
           test -s "$RUNNER_TEMP/live-health.json"
-          node tools/v4/live_wizard_probe.mjs http://127.0.0.1:4174/coco-labs/ \
-            ws://localhost:8766/ws "$(docker info --format '{{.ServerVersion}}')" "$RUNNER_TEMP/live-wizard"
+          # the gateway is up before Nav2 is; the code to drive is there when all of it is
+          timeout 300 bash -c 'until docker exec v4-live-wizard test -s /tmp/coco/control_code; do sleep 3; done'
+          COCO_CONTROL_CODE="$(docker exec v4-live-wizard cat /tmp/coco/control_code)"
+          echo "::add-mask::$COCO_CONTROL_CODE"
+          export COCO_CONTROL_CODE
+          node tools/v9/live_pages_probe.mjs http://127.0.0.1:4174/coco-labs/ ws://localhost:8766/ws ws://localhost:8765 "$RUNNER_TEMP/live-wizard"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

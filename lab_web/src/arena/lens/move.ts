@@ -63,13 +63,13 @@ function drawMove(c: DrawContext) {
     }
     if (ok.length) L.segments('candidates', trajSegments(cols, ok), 'candidate', L.alpha('candidateAlpha'), shade); else L.remove('candidates');
     if (bad.length) L.segments('rejected', trajSegments(cols, bad), 'rejected', L.alpha('rejectedAlpha')); else L.remove('rejected');
-    if (chosen >= 0 && chosen < valid.length && !stackChosen) L.segments('chosen', trajSegments(cols, [chosen]), 'chosen', 1);
+    if (chosen >= 0 && chosen < valid.length && !stackChosen) L.segments('chosen', trajSegments(cols, [chosen]), 'chosen', 1, undefined, 4);
     else if (!stackChosen) L.remove('chosen');
   } else { L.remove('candidates'); L.remove('rejected'); if (!stackChosen) L.remove('chosen'); }
-  if (stackChosen) L.segments('chosen', trajSegments(stackChosen.columns, [0]), 'chosen', 1);
+  if (stackChosen) L.segments('chosen', trajSegments(stackChosen.columns, [0]), 'chosen', 1, undefined, 4);
   if (cmd) {
     const lx = (cmd.columns.lookahead_x as Num)[0]; const ly = (cmd.columns.lookahead_y as Num)[0];
-    if (Number.isFinite(lx)) L.points('lookahead', [lx], [ly], 'lookahead', 1, 0.06); else L.remove('lookahead');
+    if (Number.isFinite(lx)) L.points('lookahead', [lx], [ly], 'lookahead', 1, 0.11); else L.remove('lookahead');
   } else L.remove('lookahead');
   if (rec && c.session.headers.get('coco.control.local.header.v1')) {
     const [bx, by] = rec.pose;
@@ -85,7 +85,7 @@ function drawMove(c: DrawContext) {
   if (given) {
     const xy = given.xy; const seg: number[] = [];
     for (let i = 2; i < xy.length; i += 2) seg.push(xy[i - 2], xy[i - 1], xy[i], xy[i + 1]);
-    L.segments('given_path', seg, 'path', 0.9);
+    L.segments('given_path', seg, 'path', 0.9, undefined, 3);
   } else L.remove('given_path');
   for (const id of ['candidates', 'rejected', 'chosen', 'lookahead', 'local_window', 'actors', 'given_path']) L.setVisible(id, c.on(id));
 }

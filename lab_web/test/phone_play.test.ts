@@ -55,4 +55,6 @@ it('leaving installed Play allows portrait elsewhere without undoing another gam
  await leavePhonePlay();expect(lock).toHaveBeenCalledWith('any');
  location.search='?view=arena&play=race-the-ghost&lens=plan';await leavePhonePlay();
  expect(lock).toHaveBeenCalledTimes(1);expect(unlock).not.toHaveBeenCalled();
+ location.search='?view=play&game=free&world=depot';await leavePhonePlay();expect(lock).toHaveBeenCalledTimes(1);
+ location.search='?view=play';await leavePhonePlay();expect(lock).toHaveBeenCalledTimes(2);   // V9: choosing a world is a page to read
 });

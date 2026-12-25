@@ -1,0 +1,45 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/** V9: a robot's file in plain words. The file's own names always stand beside them. */
+import type { Geometry, Joint, JointType, Robot, Shape } from './model';
+
+/** COCO's parts (test/v9_build.test.ts holds these names to where the file puts each part and to its sensors). */
+const PLAIN: Record<string, string> = {
+  base_footprint: 'Floor point', base_link: 'Middle of COCO', camera_optical_frame: 'Camera’s view',
+  chassis_link: 'Body', wheel1: 'Front right wheel', wheel2: 'Rear right wheel', wheel3: 'Front left wheel', wheel4: 'Rear left wheel',
+  m_link1: 'Arm base', m_link2: 'Upper arm', m_link3: 'Forearm', grip1: 'Right finger', grip2: 'Left finger',
+  lidar_link: 'Laser scanner', camera_link: 'Depth camera', imu_link: 'Motion sensor', sensor_mount: 'Sensor plate',
+};
+export const isWheel = (link: string) => /^wheel[1-4]$/.test(link);
+/** COCO, changed or not: the only robot whose parts have plain names and edits of their own. */
+export const isCoco = (r: Robot | null) => !!r && r.links.some((l) => l.name === 'm_link2') && r.joints.some((j) => j.name === 'm_link2_Revolute-7');
+export const plainName = (link: string, coco: boolean): string | null => (coco ? PLAIN[link] ?? null : null);
+
+export const HOW: Record<JointType, string> = {
+  fixed: 'does not move', revolute: 'turns between two limits', continuous: 'turns freely', prismatic: 'slides between two limits', floating: 'moves freely', planar: 'moves in a plane',
+};
+
+const n = (v: number, digits = 1) => String(+v.toFixed(digits));
+export const cm = (metres: number) => n(metres * 100, 2);
+export const mass = (kg: number) => (kg < 1 ? `${+(kg * 1000).toPrecision(3)} g` : `${+kg.toPrecision(3)} kg`);
+export const degrees = (rad: number) => `${n((rad * 180) / Math.PI, 0).replace('-', '−')}°`;
+/** where a joint stands: an angle, or a length for one that slides */
+export const place = (j: Joint, v: number) => (j.type === 'prismatic' ? `${n(v * 100)} cm` : degrees(v));
+
+const shape = (g: Geometry | null) => {
+  if (!g) return 'not given';
+  if (g.kind === 'mesh') return g.filename.split('/').pop() || g.filename;
+  if (g.kind === 'box') return `a box, ${g.size.map((s) => n(s * 100)).join(' × ')} cm`;
+  if (g.kind === 'sphere') return `a ball, ${n(g.radius * 200)} cm across`;
+  return `a cylinder, ${n(g.radius * 200)} cm across and ${n(g.length * 100)} cm long`;
+};
+const MANY: Record<Geometry['kind'], string> = { mesh: 'meshes', box: 'boxes', sphere: 'balls', cylinder: 'cylinders' };
+/** A part's shapes: described when there is one, counted when there are more. */
+export function shapes(list: Shape[]): string {
+  if (list.length < 2) return list.length ? shape(list[0].geometry) : 'none';
+  const count = new Map<string, number>();
+  for (const s of list) { const k = s.geometry?.kind ?? 'mesh'; count.set(k, (count.get(k) ?? 0) + 1); }
+  return [...count].map(([k, c]) => (c === 1 ? shape(list.find((s) => (s.geometry?.kind ?? 'mesh') === k)!.geometry) : `${c} ${MANY[k as Geometry['kind']]}`)).join(', ');
+}
+export const vector = (v: number[]) => v.map((x) => +x.toFixed(4)).join('  ');
+export const many = (c: number, one: string, more = `${one}s`) => `${c.toLocaleString('en')} ${c === 1 ? one : more}`;

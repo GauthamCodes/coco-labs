@@ -3,8 +3,11 @@
 // The AUTO planner choice (owner request 2026-10-24): A* keeps every key it had; only real
 // coco_lab planners are accepted; another planner's bests are kept apart.
 import { describe, expect, it } from 'vitest';
-import { chosenPlanner, isPlayPlanner, PLANNER_LABEL, PLAY_PLANNERS } from '../src/game/planners';
-import { bestKey } from '../src/game/GameApp';
+import { chosenPlanner, isPlayPlanner, PLANNER_LABEL, PLAY_PLANNERS, type PlayPlanner } from '../src/game/planners';
+import { roundKey } from '../src/drive/best';
+import type { FetchRushMode } from '../src/game/rules_view';
+
+const bestKey = (seed: number, mode: FetchRushMode, planner: PlayPlanner = 'astar') => roundKey({ game: 'fetch_rush', seed, mode, planner });
 
 describe('AUTO planner choice', () => {
   it('offers exactly coco_lab.arena.PLANNERS, A* first', () => {

@@ -53,7 +53,7 @@ export interface PlayRequest { type: 'play'; id: number; request: string }
 /** G1: a game query (preview, auto_goal, record, stars); read-only, queued behind any step. */
 export interface GameRequest { type: 'game'; id: number; op: string; arg: string | null }
 export type WarmRequest = Omit<BootRequest, 'type'> & { type: 'warm' };
-export interface LoopCompareRequest { type: 'compare_loop'; family: 'control' | 'localise'; names: string[]; goal: [number, number]; inflation: CompareInflation; steps: number; hash_version?: 2 | 3 }
+export interface LoopCompareRequest { type: 'compare_loop'; family: 'control' | 'localise'; names: string[]; goal: [number, number]; inflation: CompareInflation; steps: number; hash_version?: 2 | 3; /** echoed in its batches; a newer one ends it */ id?: number }
 export interface LoopFrame { pose: [number, number, number]; truth: [number, number, number]; particles: number[][] | null; chosen: number[][] | null; hash: string; tick: number; summary: Record<string, number | boolean | null>; status: string }
 /**
  * R1: an experiment request (coco_lab.experiments through arena_glue.experiment), queued
@@ -64,11 +64,12 @@ export interface ExperimentRequest { type: 'experiment'; id: number; op: 'plan' 
   worldSpec?: string }
 /** R1.7: one tick of a replayed experiment run (Compare), the frame a Compare loop pane draws. */
 export interface ReplayFrame { pose: [number, number, number]; truth: [number, number, number]; hash: string; tick: number }
-export interface ConceptRequest {
-  type: 'concept'; id: number; kind: import('../concepts/model').Concept;
+/** V9: a scene of a chapter in Learn (src/lesson/model.py). */
+export interface LessonRequest {
+  type: 'lesson'; id: number; kind: import('../lesson/model').Kind;
   options: string; assetsBase: string; pyodideBase: string;
 }
-export type ToWorker = { type: 'costmap_view'; delta?: boolean } | LoopCompareRequest | BootRequest | WarmRequest | StepRequest | AmendRequest | CompareRequest | LoadPackRequest | PlayRequest | GameRequest | ExperimentRequest | ConceptRequest;
+export type ToWorker = { type: 'costmap_view'; delta?: boolean } | LoopCompareRequest | BootRequest | WarmRequest | StepRequest | AmendRequest | CompareRequest | LoadPackRequest | PlayRequest | GameRequest | ExperimentRequest | LessonRequest;
 
 export interface CompareSide { planner: string; status: string; summary: Record<string, number | string | null>; resolution: number }
 export interface CompareResult { A: CompareSide; B: CompareSide; C?: CompareSide; D?: CompareSide }
@@ -97,6 +98,8 @@ export interface Tick {
   tick: number; t_world: number; pose: [number, number, number]; v: number; w: number;
   /** Ground truth when it differs from `pose` (a recorded stack run: pose = its belief). */
   truth?: [number, number, number];
+  /** Where `ranges` were measured from, when that is not `pose`: a recorded scan is older than the tick that shows it. */
+  scan_pose?: [number, number, number];
   mode: string; blocked: boolean; arrived: boolean; hash: string; chain: string; plans: PlanInfo[];
   /** The inputs this tick applied, stamped by the model (M2.0; absent in recordings made before). */
   inputs?: InputRow[];
@@ -138,7 +141,7 @@ export interface FamilyMessage {
 }
 
 export type FromWorker =
-  | { type: 'compare_loop_batch'; frames: LoopFrame[][]; done: boolean }
+  | { type: 'compare_loop_batch'; id: number; frames: LoopFrame[][]; done: boolean }
   | FamilyMessage
   | { type: 'pack_ready'; pack: string; ms: number }
   | { type: 'mark'; name: string; at: number }
@@ -150,7 +153,7 @@ export type FromWorker =
   | { type: 'tick'; tick: Tick; ranges: Float32Array; stepMs: number; at: number }
   | { type: 'compare_done'; result: CompareResult }
   | { type: 'play_done'; id: number; result?: string; error?: string }
-  | { type: 'concept_done'; id: number; result?: string; error?: string }
+  | { type: 'lesson_done'; id: number; result?: string; error?: string }
   | { type: 'game_done'; id: number; result?: string; error?: string }
   | { type: 'experiment_done'; id: number; result?: string; error?: string; ms?: number }
   | { type: 'experiment_frames'; id: number; side: 'A' | 'B' | 'C' | 'D'; frames: ReplayFrame[] }

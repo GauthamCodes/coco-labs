@@ -1,17 +1,18 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V6.2: Play's one screen and its in-world activities, in a real browser through the page's own controls.
+ * V6.2 (V9: the new Drive): choosing a world and its in-world activities, in a real browser through the page's own controls.
  *
  *   G1_GPU=nvidia node tools/v6/play_check.mjs SITE OUTDIR [--world depot|proving] [--activities park,waypoints,map,safety] [--phone]
  *
- * 1. ?view=play: the world picker, DRIVE and the world's challenge cards; every old game is still linked
- *    (its card, or "More ways to play" = ?view=play&menu=all, which still shows the old menu).
- * 2. For each activity: its challenge card opens Free Drive with &activity=; PLAY; the activity card shows;
+ * 1. ?view=play: the two worlds; every old game is still linked ("Other games" = ?view=play&menu=all, which still
+ *    shows the old menu).
+ * 2. For each activity: a tap on the world drives there; Pause -> Challenges -> the activity; its line shows at the top;
  *    then the robot is driven with the keyboard (W/A/D, a closed loop on window.__cocoGame's pose: the
  *    way a person steers, not a model shortcut) until the activity reports done, or a time limit.
  *    Records the activity's own setup, status, result and the pose stream; screenshots each.
- * 3. The in-world challenge sheet opens from the flag button and starts another activity in place.
+ * 3. (once) From there the same list starts another activity in place, and the link the page then shows (&activity=)
+ *    opens that activity again in a fresh browser.
  * Fails on any page error. Driving is MODEL (the browser model); nothing here touches ROS 2.
  */
 import { chromium } from 'playwright';
@@ -48,18 +49,11 @@ async function newPage(landscape = true) {
   for (const landscape of PHONE ? [false, true] : [true]) {
     const { ctx, p } = await newPage(landscape);
     await p.goto(`${site}?view=play`, { waitUntil: 'domcontentloaded' });
-    await p.waitForSelector('[data-g1="play-home"]', { timeout: 60000 });
-    if (WORLD === 'proving') await p.getByTestId('v6-world-proving').click();
-    const cards = await p.locator('[data-testid^="v6-challenge-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid').replace('v6-challenge-', '')));
-    const drive = await p.getByTestId('v6-drive').getAttribute('href');
-    const fits = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, vw: innerWidth }));
-    report.home[landscape ? 'landscape' : 'portrait'] = { cards, drive, horizontal_overflow: fits.w > fits.vw + 1 };
+    await p.waitForSelector('[data-testid=play][data-ready=true]', { timeout: 60000 });
+    const drive = await p.getByTestId(`v6-world-${WORLD}`).getAttribute('href');
+    const fits = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth }));   // not innerWidth: an emulated phone's grows with a page that is too wide
+    report.home[landscape ? 'landscape' : 'portrait'] = { drive, horizontal_overflow: fits.w > fits.vw + 1 };
     await snap(p, `home-${landscape ? 'landscape' : 'portrait'}`);
-    if (!PHONE || landscape) {
-      await p.getByTestId('v6-more').click();
-      await p.waitForSelector('[data-g1="modes"]', { timeout: 30000 });
-      report.home.more_menu_ids = await p.locator('[data-testid^="mode-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
-    }
     await ctx.close();
   }
 }
@@ -107,26 +101,27 @@ async function waitDone(p, limitS) {
   return false;
 }
 
+/** Pause, then the list of challenges: the same way for every activity. */
+const challenges = async (p) => { await p.getByTestId('g1-pause').click(); await p.getByTestId('v6-challenges-button').click(); await p.waitForSelector('[data-testid="v6-challenges"]'); };
 for (const id of ACTS) {
   const { ctx, p } = await newPage(true);
-  const rec = { opened_from: 'challenge card', ok: false };
+  const rec = { opened_from: 'Pause, Challenges', ok: false };
   report.activities[id] = rec;
   try {
-    await p.goto(`${site}?view=play${WORLD === 'proving' ? '&world=proving' : ''}`, { waitUntil: 'domcontentloaded' });
-    await p.getByTestId(`v6-challenge-${id}`).click();
-    await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 240000 });
-    rec.url = p.url();
-    await p.click('[data-testid="g1-play"]');
+    await p.goto(`${site}?view=play`, { waitUntil: 'domcontentloaded' });
+    await p.getByTestId(`v6-world-${WORLD}`).click();   // the drive starts by itself
+    await p.waitForFunction(() => !!window.__cocoGame?.tick, null, { timeout: 240000 });
     if (!report.renderer) report.renderer = await renderer(p).catch(() => null);
+    await challenges(p);
+    await p.getByTestId(`v6-start-${id}`).click();
     await p.waitForSelector('[data-testid="v6-activity"]', { timeout: 60000 });
+    rec.url = p.url();
     let s0 = await st(p);
     for (let k = 0; k < 100 && !s0?.a; k++) { await sleep(100); s0 = await st(p); }   // the first tick carries the activity
     rec.setup = s0?.a?.setup ?? null;
     rec.start_status = s0?.a?.status ?? null;
     await sleep(800);
     await snap(p, `${id}-start`);
-    await p.locator('[data-testid="v6-activity"] nav button').first().click();   // "Why?"
-    rec.why_shown = await p.getByTestId('v6-activity-why').isVisible();
     if (id === 'park' && rec.setup?.bay) {
       const bay = rec.setup.bay;
       rec.drive = await driveTo(p, [bay.x, bay.y], 0.06);
@@ -175,11 +170,11 @@ for (const id of ACTS) {
     const s1 = await st(p);
     rec.end = { done: s1?.a?.done ?? false, status: s1?.a?.status ?? null, progress: s1?.a?.progress ?? null, result: s1?.a?.result ?? null, zones_seen: s1?.a?.zonesSeen ?? null };
     rec.result_shown = await p.getByTestId('v6-activity-result').isVisible().catch(() => false);
+    rec.why_shown = await p.getByTestId('v6-activity-why').isVisible().catch(() => false);   // V9: what it teaches comes with the result
     await snap(p, `${id}-end`);
-    // 3. (once) the in-world sheet: open it and start another activity in place
+    // 3. (once) start another activity in place, then open its link afresh
     if (!report.sheet) {
-      await p.getByTestId('v6-challenges-button').click();
-      await p.waitForSelector('[data-testid="v6-challenges"]');
+      await challenges(p);
       await snap(p, 'sheet');
       const other = id === 'park' ? 'waypoints' : 'park';
       const listed = await p.locator('[data-testid^="v6-start-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
@@ -188,12 +183,19 @@ for (const id of ACTS) {
       await sleep(600);
       const s2 = await st(p);
       report.sheet = { listed, games, started_in_place: s2?.a?.id === other, url_after: p.url() };
+      await p.goto('about:blank');   // one 3D page at a time
+      const fresh = await newPage(true);
+      await fresh.p.goto(report.sheet.url_after, { waitUntil: 'domcontentloaded' });
+      await fresh.p.getByTestId('g1-play').click({ timeout: 240000 });
+      report.sheet.link_starts_it = await fresh.p.waitForFunction((want) => window.__cocoGame?.activity?.id === want, other, { timeout: 60000 }).then(() => true, () => false);
+      await fresh.ctx.close();
     }
   } catch (e) { rec.error = String(e).slice(0, 400); await snap(p, `${id}-error`).catch(() => {}); }
   await ctx.close();
 }
 await b.close();
-const pass = Object.values(report.activities).every((r) => r.ok && r.result_shown) && report.errors.length === 0 && !!report.sheet?.started_in_place;
+const pass = Object.values(report.activities).every((r) => r.ok && r.result_shown && r.why_shown) && report.errors.length === 0 && !!report.sheet?.started_in_place && report.sheet.link_starts_it
+  && Object.values(report.home).every((h) => !h.horizontal_overflow);
 report.pass = pass;
 writeFileSync(`${out}/${profile}.json`, JSON.stringify(report, null, 1));
 console.log(JSON.stringify({ profile, pass, activities: Object.fromEntries(Object.entries(report.activities).map(([k, v]) => [k, { ok: v.ok, end: v.end?.status, result: v.end?.result, error: v.error }])), sheet: report.sheet, errors: report.errors.slice(0, 5) }, null, 1));

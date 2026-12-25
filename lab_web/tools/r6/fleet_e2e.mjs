@@ -5,9 +5,9 @@
  *
  * Compare: multi-depot-30 m003 (4 COCOs crossing a rack aisle head on), Independent A* against
  * CBS, run in the browser; each pane's status and chain must equal CPython's record of the same
- * run (NATIVE: the JSON tools/r6/fleet_native.py printed for those run indices). A Workbench
- * row's link (#xexp=..&xrun=i) opens that run. Free Drive: robot_1 driven by the arrow key for a
- * few seconds moves; the others' frames are namespaced. Screenshots: desktop, and the emulated
+ * run (NATIVE: the JSON tools/r6/fleet_native.py printed for those run indices). The link of a row in
+ * an experiment's table (#xexp=..&xrun=i) opens that run. Then robot_1 is driven by the arrow key for a
+ * few seconds and moves; the others' frames are namespaced. Screenshots: desktop, and the emulated
  * Nothing Phone (1) both ways (viewport only; not a real phone).
  *
  *   node tools/r6/fleet_e2e.mjs SITE OUT_DIR NATIVE_JSON [chromium|firefox]
@@ -15,6 +15,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, firefox } from 'playwright';
+import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 
 const [site, out, nativePath, which = 'chromium'] = process.argv.slice(2);
@@ -24,8 +25,7 @@ const SPEC = { schema: 'coco.experiment.v1', title: 'Fleet: planners compared', 
   algorithms: [{ name: 'independent' }, { name: 'prioritised' }, { name: 'cbs' }], scenarios: { kind: 'suite', id: 'multi-depot-30', version: 1 },
   limits: { max_ticks: 6000 } };
 const b64 = (s) => Buffer.from(s, 'utf-8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const b = await (which === 'firefox' ? firefox : chromium).launch({ headless: true,
-  ...(which === 'chromium' ? { args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] } : {}) });
+const b = await (which === 'firefox' ? firefox.launch() : chromium.launch(launchOptions()));
 const rec = { browser: which, steps: {}, page_errors: [] };
 const shots = [];
 try {
@@ -39,10 +39,10 @@ try {
   await page.waitForFunction(() => !document.querySelector('[data-testid=fleet-run]')?.disabled, null, { timeout: 180000 });
   await page.getByTestId('fleet-run').click();
   await page.waitForFunction(() => document.querySelectorAll('[data-testid=fleet-status]').length === 2, null, { timeout: 1500000 });
-  const panes = await page.locator('.fleet-pane').evaluateAll((els) => els.map((el) => ({
-    status: el.querySelector('[data-testid=fleet-status]')?.textContent, chain: el.querySelector('code')?.textContent })));
+  const cells = () => page.getByTestId('fleet-status').evaluateAll((els) => els.map((e) => ({ status: e.dataset.status, chain: e.dataset.chain })));
+  const panes = await cells();
   rec.steps.compare = { seconds: (Date.now() - t0) / 1000, panes,
-    native: [2, 62].map((i) => ({ status: native[i].status, chain: native[i].chain.slice(0, 12) })) };
+    native: [2, 62].map((i) => ({ status: native[i].status, chain: native[i].chain })) };
   rec.steps.compare.match = panes.every((p, k) => p.status === rec.steps.compare.native[k].status && p.chain === rec.steps.compare.native[k].chain);
   await page.locator('.fleet-scrub input').fill('120');
   await page.screenshot({ path: join(out, `${which}_compare_desktop.png`) }); shots.push(`${which}_compare_desktop.png`);
@@ -50,26 +50,22 @@ try {
   await page.goto(`${site}?view=fleet&xrun=32#xexp=${b64(JSON.stringify(SPEC))}`);
   await page.getByTestId('fleet-linked').waitFor({ timeout: 120000 });
   await page.locator('[data-testid=fleet-status]').waitFor({ timeout: 1500000 });
-  const linked = { status: await page.getByTestId('fleet-status').textContent(), chain: await page.locator('.fleet-pane code').first().textContent() };
-  rec.steps.linked = { ...linked, native: { status: native[32].status, chain: native[32].chain.slice(0, 12) } };
-  rec.steps.linked.match = linked.status === native[32].status && linked.chain === native[32].chain.slice(0, 12);
-  // 3. Free Drive on m003: drive robot_1 forward for 4 s
+  const [linked] = await cells();
+  rec.steps.linked = { ...linked, native: { status: native[32].status, chain: native[32].chain } };
+  rec.steps.linked.match = linked.status === native[32].status && linked.chain === native[32].chain;
+  // 3. m003 again: drive robot_1 forward for 4 s
   await page.goto(`${site}?view=fleet`);
-  await page.getByRole('button', { name: 'Free Drive' }).click();
   await page.getByTestId('fleet-free-start').waitFor({ timeout: 180000 });
   await page.waitForFunction(() => !document.querySelector('[data-testid=fleet-free-start]')?.disabled, null, { timeout: 180000 });
   await page.getByTestId('fleet-free-start').click();
   await page.getByTestId('fleet-free-status').waitFor({ timeout: 180000 });
-  const before = await page.getByTestId('fleet-free-status').textContent();
+  const where = () => page.getByTestId('fleet-free-status').evaluate((e) => ({ x: Number(e.dataset.x), y: Number(e.dataset.y), t: Number(e.dataset.t), rate: Number(e.dataset.rate), robots: Number(e.dataset.robots) }));
+  const before = await where();
   await page.keyboard.down('ArrowUp'); await page.waitForTimeout(4000); await page.keyboard.up('ArrowUp');
   await page.waitForTimeout(1500);
-  const after = await page.getByTestId('fleet-free-status').textContent();
-  const pos = (s) => /robot_1 at \(([-\d.]+), ([-\d.]+)\)/.exec(s)?.slice(1).map(Number);
-  const [p0, p1] = [pos(before), pos(after)];
+  const after = await where();
   const frames = await page.getByTestId('fleet-frames').textContent();
-  rec.steps.free = { before: before.replace(/\s+/g, ' ').slice(0, 220), after: after.replace(/\s+/g, ' ').slice(0, 300),
-    moved_m: p0 && p1 ? Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) : null, namespaced: /robot_2\/base_link/.test(frames) && /robot_1\/odom/.test(frames),
-    rate: /running at ([\d.]+)×/.exec(after)?.[1] ?? null };
+  rec.steps.free = { before, after, moved_m: Math.hypot(after.x - before.x, after.y - before.y), namespaced: /robot_2\/base_link/.test(frames) && /robot_1\/odom/.test(frames), rate: after.rate };
   await page.screenshot({ path: join(out, `${which}_free_desktop.png`) }); shots.push(`${which}_free_desktop.png`);
   await page.getByRole('button', { name: 'Stop' }).click().catch(() => {});
   await ctx.close();

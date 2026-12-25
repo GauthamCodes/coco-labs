@@ -44,10 +44,10 @@ export interface Checked { robot: Robot | null; findings: Finding[] }
  * path. Everything else is stripped before Gazebo ever sees the file (sanitizeForGazebo).
  */
 export const PLUGIN_ALLOWLIST: Record<string, string> = {
-  'gz-sim-joint-state-publisher-system': 'publishes joint angles (read only)',
-  'gz-sim-joint-position-controller-system': 'moves one joint to a commanded angle (the joint sliders)',
-  'gz-sim-diff-drive-system': 'drives two wheels (only for a robot matching the differential-drive template)',
-  'gz-sim-odometry-publisher-system': 'publishes the base pose (read only)',
+  'gz-sim-joint-state-publisher-system': 'it tells the joints’ angles',
+  'gz-sim-joint-position-controller-system': 'it moves one joint',
+  'gz-sim-diff-drive-system': 'it drives two wheels',
+  'gz-sim-odometry-publisher-system': 'it tells where the robot is',
 };
 
 const num = (s: string | undefined, d = 0) => { if (s === undefined || s.trim() === '') return d; const v = Number(s); return v; };
@@ -105,7 +105,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
   }
   if (root.tag !== 'robot') {
     const xacro = /xmlns:xacro|<xacro:/.test(text);
-    return { robot: null, findings: [{ level: 'error', line: root.line, message: xacro ? 'this looks like xacro; the Studio reads plain URDF (run `xacro file.xacro > file.urdf` first)' : `the root element is <${root.tag}>, not <robot>` }] };
+    return { robot: null, findings: [{ level: 'error', line: root.line, message: xacro ? 'this looks like xacro; this page reads plain URDF (run `xacro file.xacro > file.urdf` first)' : `the root element is <${root.tag}>, not <robot>` }] };
   }
   // leftover xacro: an <xacro:...> element, or ${...} / $(...) in an attribute (text inside a plugin's
   // <parameters> may legitimately hold $(find ...), which the plugin substitutes at run time)
@@ -116,7 +116,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     n.children.forEach(findXacro);
   };
   findXacro(root);
-  if (xacroLine) push({ level: 'error', line: xacroLine, message: 'this file still contains xacro (${...}, $(...) or <xacro:...>): the Studio reads plain URDF. Expand it with `xacro file.xacro > file.urdf` first.' });
+  if (xacroLine) push({ level: 'error', line: xacroLine, message: 'this file still contains xacro (${...}, $(...) or <xacro:...>): this page reads plain URDF. Expand it with `xacro file.xacro > file.urdf` first.' });
 
   const links: Link[] = [];
   const seen = new Map<string, number>();
@@ -208,7 +208,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     if (n.tag === 'plugin') {
       // a Gazebo plugin names its library in `filename`; a ros2_control hardware plugin names it in its text
       const filename = n.attrs.filename ?? n.text.trim(), allowed = !!n.attrs.filename && filename in PLUGIN_ALLOWLIST;
-      plugins.push({ filename, name: n.attrs.name ?? '', line: n.line, allowed, why: allowed ? PLUGIN_ALLOWLIST[filename] : 'not on the allowlist: removed before a hosted Gazebo spawn' });
+      plugins.push({ filename, name: n.attrs.name ?? '', line: n.line, allowed, why: allowed ? PLUGIN_ALLOWLIST[filename] : 'a plugin is a program, and this one is unknown here' });
     }
     if (n.tag === 'sensor') sensors.push({ name: n.attrs.name ?? '', type: n.attrs.type ?? '', line: n.line });
     n.children.forEach(walkG);

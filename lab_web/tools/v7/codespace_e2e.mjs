@@ -8,7 +8,7 @@
  *
  * The link is the one `coco-codespace` prints. Steps, each recorded with what the stack itself reported back over
  * the forwarded port (the gateway's telemetry and replies, never the page's drawing):
- *   1. LIVE: the evidence chip turns LIVE; every WebSocket's URL (must be wss:// to *.app.github.dev).
+ *   1. LIVE: the label turns LIVE; every WebSocket's URL (must be wss:// to *.app.github.dev).
  *   2. drive: W held 2 s; the stack's pose moves.
  *   3. Nav2 goal: a tap on the floor sends nav_goal; the gateway accepts it and the stack's pose moves toward it.
  *   4. STOP: the STOP button; the gateway confirms the latch and the pose stops changing.
@@ -18,6 +18,7 @@
 import { chromium, firefox } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { floorAhead, label, message, openConnection } from '../v9/live_page.mjs';
 
 const args = process.argv.slice(2);
 const [link, out] = args;
@@ -51,8 +52,9 @@ p.on('websocket', (ws) => {
   });
 });
 const shot = async (name) => { if (shots) await p.screenshot({ path: join(shots, name), timeout: 60000 }).catch((e) => rep.errors.push(`shot ${name}: ${e.message.split('\n')[0]}`)); };
-const chip = () => p.evaluate(() => document.querySelector('[data-testid="r5-evidence-chip"]')?.textContent ?? '');
+const chip = () => label(p);
 const text = (id) => p.evaluate((t) => document.querySelector(`[data-testid="${t}"]`)?.textContent ?? '', id);
+const stopButton = () => p.evaluate(() => document.querySelector('[data-testid="hud-stop"], [data-testid="hud-release"]')?.textContent ?? null);
 const dist = (a, c) => (a && c ? +Math.hypot(c.x - a.x, c.y - a.y).toFixed(3) : null);
 
 try {
@@ -62,15 +64,15 @@ try {
   await p.click('[data-testid="g1-play"]');
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline && !/LIVE/.test(await chip())) await p.waitForTimeout(250);
-  rep.steps.live = { chip: await chip(), at_s: s(), status: await text('r5-live-status') };
+  rep.steps.live = { chip: await chip(), at_s: s(), status: await message(p) };
   rep.link_forgotten = !(await p.evaluate(() => location.hash.includes('code=') || location.search.includes('cs=')));
   await p.waitForTimeout(3000);
   await shot('live.jpg');
   if (/LIVE/.test(rep.steps.live.chip)) {
     // (not Escape: in Play that is Pause.) The gateway latches STOP when a driver connects: release it (R), as a
     // visitor does, before driving.
-    for (let i = 0; i < 20 && !/HOLD/.test(await p.locator('button.g1-stop').first().textContent().catch(() => '') ?? ''); i++) await p.waitForTimeout(250);
-    rep.steps.release = { button_before: await p.locator('button.g1-stop').first().textContent().catch(() => null), latched_before: latched };
+    await p.getByTestId('hud-release').waitFor({ timeout: 5000 }).catch(() => {});
+    rep.steps.release = { button_before: await stopButton(), latched_before: latched };
     await p.keyboard.press('KeyR'); await p.waitForTimeout(2000);
     rep.steps.release.latched_after = latched; rep.steps.release.sent = sent.slice(-4);
     // 2. drive
@@ -78,26 +80,26 @@ try {
     rep.steps.drive = { before: d0, after: pose, moved_m: dist(d0, pose), drive_frames: sent.filter((f) => f.type === 'drive').length };
     // 3. Nav2 goal: tap the floor ahead
     const g0 = pose; const gotBefore = got.length;
-    await p.mouse.click(640, 190);   // the floor ahead of COCO (1280x720, chase camera): places the goal
+    await p.mouse.click(640, await floorAhead(p, [g0.x, g0.y], 2.5));   // the floor ahead of COCO: places the goal
     await p.waitForTimeout(800);
     await p.keyboard.press('KeyF');  // AUTO: sends it to Nav2
     await p.waitForTimeout(12000);
-    rep.steps.goal = { sent_nav_goal: sent.some((f) => f.type === 'nav_goal'), replies: got.slice(gotBefore).slice(0, 6), before: g0, after: pose, moved_m: dist(g0, pose), status: await text('r5-live-status') };
+    rep.steps.goal = { sent_nav_goal: sent.some((f) => f.type === 'nav_goal'), replies: got.slice(gotBefore).slice(0, 6), before: g0, after: pose, moved_m: dist(g0, pose), status: await message(p) };
     await shot('goal.jpg');
     // 4. STOP
-    await p.keyboard.press('Space');   // STOP (two STOP buttons exist, one per layout; the key is the desktop one)
+    await p.keyboard.press('Space');   // STOP
     await p.waitForTimeout(1500);
     const st0 = pose; await p.waitForTimeout(3000);
-    rep.steps.stop = { sent_stop: sent.some((f) => f.type === 'stop'), latched, held_m: dist(st0, pose), button: await p.locator('button.g1-stop:visible').first().textContent().catch(() => null) };
+    rep.steps.stop = { sent_stop: sent.some((f) => f.type === 'stop'), latched, held_m: dist(st0, pose), button: await stopButton() };
     await shot('stop.jpg');
     // release the latch (R) so spawning has a known pose; spawning does not need motion
     await p.keyboard.press('KeyR').catch(() => {});
-    // 5. spawn: open the LIVE sheet
-    await p.locator('[data-testid="r5-live-button"]').click();
+    // 5. spawn: on the connection's page
+    await openConnection(p);
     await p.waitForSelector('[data-testid="v7-spawn-cart"]', { timeout: 15000 });
     const sp0 = got.length;
     await p.click('[data-testid="v7-spawn-cart"]');
-    await p.waitForFunction(() => /in Gazebo and|not created/.test(document.querySelector('[data-testid="v7-spawn-words"]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
+    await p.waitForFunction(() => /is in Gazebo|not created/.test(document.querySelector('[data-testid="v7-spawn-words"]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
     rep.steps.spawn_safe = { words: await text('v7-spawn-words'), result: got.slice(sp0).find((m) => m.type === 'spawn_result') ?? null };
     await shot('spawn.jpg');
     const un0 = got.length;

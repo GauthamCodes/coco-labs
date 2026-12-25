@@ -1,20 +1,21 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * R2.6: the COCO-Bench leaderboard (generated/r2/leaderboard.json: ranked by tools/r2/leaderboard.py
- * from leaderboard/results/ at every build).
- * One table per suite and family; deterministic metrics only rank; compute time is shown per
- * device and never ranks. Every entry: its code, a reproduce link (the Studio opens the file and
- * waits for "Run this code"), the replay of its worst run, its failures, public beside held-out,
- * and -- where it has run as a real ROS 2 node -- MODEL beside STACK.
+ * R2.6: the COCO-Bench leaderboard (generated/r2/leaderboard.json: ranked by tools/r2/leaderboard.py from
+ * leaderboard/results/ at every build). One table per set of routes and kind of job; only deterministic measures rank;
+ * compute time is per device and never ranks. V9: one table at a time, chosen in the margin; each method's row opens to
+ * the rest: how it did by difficulty, which routes it failed, how it was checked, its code, and its runs in ROS 2.
  */
-import { useEffect, useState } from 'react';
-import { fmt } from './charts';
+import { Fragment, useRef, useState } from 'react';
 import { REPO_BLOB_URL } from '../../site.config';
-import '../studio/studio.css';
+import { inWords } from '../design/EvidenceLabel';
+import { useNarrow } from '../design/useMedia';
+import { Lost } from '../design/Lost';
+import { fmt } from './charts';
+import { KIND, SETS, SetPages, setName, useChoice, useJson, type Choices } from './sets';
+import type { Family } from './spec';
 
 const BASE = import.meta.env.BASE_URL;
-const GITHUB = REPO_BLOB_URL;
 
 interface Q { n: number; median: number | null; q1: number | null; q3: number | null }
 interface Score {
@@ -33,17 +34,6 @@ interface Entry {
 }
 interface Index { boards: Record<string, Entry[]>; verifier: number }
 
-const pct = (s: Score) => (s.n ? `${s.successes}/${s.n}` : '—');
-const ci = (s: Score) => (s.wilson95 ? ` [${(s.wilson95[0] * 100).toFixed(0)}–${(s.wilson95[1] * 100).toFixed(0)}%]` : '');
-const med = (q?: Q) => (q && q.median !== null ? fmt(q.median) : '—');
-
-function headline(fam: string): { key: keyof Score; label: string }[] {
-  if (fam === 'planning') return [{ key: 'path_ratio', label: 'Path ÷ grid-optimal (median)' }, { key: 'min_clearance_m', label: 'Min clearance (m, median)' }, { key: 'expansions', label: 'Expansions (median, self-reported)' }];
-  // R3.2: contacts beside success -- a driver that pushes through actors can still arrive
-  if (fam === 'control') return [{ key: 'time_s', label: 'Time to goal (s, median)' }, { key: 'min_clearance_m', label: 'Min clearance (m, median)' }, { key: 'contacts', label: 'Contacts (all runs, total)' }];
-  return [{ key: 'final_err_xy_m', label: 'Final error (m, median)' }, { key: 'mean_err_xy_m', label: 'Mean error (m, median)' }];
-}
-
 /** V3 (Gautham, 2026-12-01): how much of an entry each change re-verifies, and the weekly full run. */
 export interface Verification { per_change: 'full' | 'sample'; checked: number | null; total: number | null; weekly_full: boolean }
 export function verificationText(v: Verification): string {
@@ -52,73 +42,99 @@ export function verificationText(v: Verification): string {
   return `fully re-verified${v.total ? ` (${v.total} runs)` : ''} on each change${weekly}`;
 }
 
+type Column = { key: keyof Score; label: string; says?: string; digits: number };
+const COLUMNS: Record<string, Column[]> = {
+  planning: [{ key: 'path_ratio', label: 'Path length', says: 'against the shortest from square to square', digits: 3 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
+  // R3.2: contacts beside success -- a driver that pushes through others can still arrive
+  control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'contacts', label: 'Touched something', says: 'times in all, less is better', digits: 0 }],
+  localisation: [{ key: 'final_err_xy_m', label: 'Off at the end', says: 'm, less is better', digits: 2 }, { key: 'mean_err_xy_m', label: 'Off on the way', says: 'm, less is better', digits: 2 }],
+};
+/** What decides the place: tools/r2/leaderboard.py ranks, this says it. */
+export const RULE: Record<string, string> = {
+  planning: 'The method that found a path on the most routes comes first. If that is equal, the shorter path counts, then the wider gap, then fewer squares checked.',
+  control: 'The method that arrived most often comes first. If that is equal, the shorter time counts, then the wider gap.',
+  localisation: 'The method that arrived most often, and knew where it was, comes first. If that is equal, the smaller error at the end counts.',
+};
+const MAKER = 'Gautham Anil';
+const GOOD: Record<string, string> = { planning: 'found a path', control: 'arrived', localisation: 'arrived and knew where it was' };
+/** A path against the shortest one from square to square, in words: 0.978 is "2.2% shorter". */
+export const against = (ratio: number) => { const p = 100 * Math.abs(ratio - 1); return p < .05 ? 'the same' : `${p.toFixed(1)}% ${ratio < 1 ? 'shorter' : 'longer'}`; };
+const value = (s: Score, c: Column) => {
+  const v = typeof s[c.key] === 'number' ? s[c.key] as number : (s[c.key] as Q | undefined)?.median ?? null;
+  return v === null ? '–' : c.key === 'path_ratio' ? against(v) : v.toLocaleString('en-US', { minimumFractionDigits: c.digits, maximumFractionDigits: c.digits });
+};
+const range = (s: Score) => (s.wilson95 ? `${(s.wilson95[0] * 100).toFixed(0)} to ${(s.wilson95[1] * 100).toFixed(0)}%` : '');
+
+const choices = (idx: Index): Choices[] => (['planning', 'control', 'localisation'] as Family[]).map((fam) => ({ title: KIND[fam],
+  items: Object.keys(SETS).filter((s) => idx.boards[`${s}:${fam}`]).map((s) => ({ id: `board-${s}-${fam}`, label: setName(s) })) })).filter((g) => g.items.length);
+
 export function LeaderboardTab() {
-  const [idx, setIdx] = useState<Index | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    void fetch(`${BASE}generated/r2/leaderboard.json`).then((r) => (r.ok ? r.json() : { boards: {}, verifier: 1 }))
-      .then(setIdx).catch((e: Error) => setError(e.message));
-  }, []);
-  if (error) return <section className="wb-board"><p className="wb-error" role="alert">The leaderboard could not load: {error}</p></section>;
-  if (!idx) return <section className="wb-board"><p className="wb-muted" role="status">Loading the leaderboard…</p></section>;
-  if (!Object.keys(idx.boards).length) return <section className="wb-board"><p className="wb-note">No verified entries yet. <a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>How to submit</a></p></section>;
-  return <section className="wb-board" data-testid="leaderboard">
-    <details className="wb-submit" data-testid="lb-submit"><summary>Submit your algorithm</summary>
-      <ol>
-        <li>Write a planner, controller or localiser against <code>coco_lab.api</code> (the <a href="?view=workbench&amp;tab=studio">Algorithm Studio</a> has starters).</li>
-        <li>Pick a board below: a COCO-Bench v1 suite and your file's family.</li>
-        <li>Open a pull request adding <code>leaderboard/submissions/&lt;suite&gt;/&lt;name&gt;/</code> with <code>algorithm.py</code>, <code>meta.yaml</code> and <code>summary.json</code> (your claim, made by the verifier's own command).</li>
-        <li>The verifier re-runs it in a sandbox (no network) on the public scenarios and on held-out ones drawn for your pull request; a maintainer merges a verified entry.</li>
-      </ol>
-      <p><a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>The full guide (CONTRIBUTING)</a> · <a href={`${REPO_BLOB_URL}docs/bench/v1/README.md`}>Suite datasheets</a></p>
-    </details>
-    <p className="wb-note">Every entry was re-run by the verifier (verifier {idx.verifier}) on the suite’s public scenarios and on held-out ones, each run twice for determinism. Ranked by deterministic metrics only; compute time is per device and never ranks. MODEL evidence (COCO Lab’s kinematic model); STACK results (ROS 2 with Nav2 in Gazebo, a simulation) appear where an entry has them. <a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>How to submit</a></p>
-    {Object.entries(idx.boards).map(([board, entries]) => {
-      const [suite, fam] = board.split(':');
-      const cols = headline(fam);
-      return <article key={board} className="wb-bench" id={`board-${suite}-${fam}`}>
-        <h2>{suite} · {fam}</h2>
-        <p className="wb-scroll-hint" data-testid="lb-scroll-hint">This table is wider than the screen: scroll it sideways →</p>
-        <div className="wb-scroll"><table className="wb-table" data-testid={`board-${suite}-${fam}`}>
-          <thead><tr><th scope="col">#</th><th scope="col">Algorithm</th><th scope="col">Success, public (Wilson 95%)</th>
-            {cols.map((c) => <th key={c.key} scope="col">{c.label}</th>)}
-            <th scope="col">Held-out success</th><th scope="col">Compute (ms, median; device)</th><th scope="col">Links</th></tr></thead>
-          <tbody>{(() => { let n = 0; return entries.map((e) => <EntryRow key={e.entry.name} e={e} rank={e.entry.reference ? null : ++n} cols={cols} />); })()}</tbody>
-        </table></div>
-      </article>;
-    })}
-  </section>;
+  const idx = useJson<Index>('r2/leaderboard.json');
+  if (idx === null) return <p className="rs-note" role="status">Loading the results…</p>;
+  if (idx === 'lost') return <Lost>The results did not load.</Lost>;
+  if (!Object.keys(idx.boards).length) return <p className="rs-note">Nobody has sent in a method yet. <a href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>How to add yours</a></p>;
+  return <div data-testid="leaderboard"><Boards idx={idx} /></div>;
 }
 
-function EntryRow({ e, rank, cols }: { e: Entry; rank: number | null; cols: { key: keyof Score; label: string }[] }) {
-  const s = e.public.score, h = e.held_out.score;
-  const sub = e.entry.kind === 'submission';
-  const studio = `${BASE}?view=workbench&tab=studio&entry=${encodeURIComponent(`${e.entry.suite}/${e.entry.name}`)}`;
-  const worst = e.public.worst;
+function Boards({ idx }: { idx: Index }) {
+  const groups = choices(idx), at = useChoice(groups), [, suite, fam] = /^board-(.+)-([a-z]+)$/.exec(at)!;
+  const entries = idx.boards[`${suite}:${fam}`], cols = COLUMNS[fam], n = entries[0].public.score.n;
+  const add = useRef<HTMLDetailsElement>(null);
+  let place = 0;
+  return <SetPages groups={groups} at={at} what="Sets of routes">
+    <section key={at} aria-labelledby="set-name">
+      <h2 id="set-name">{KIND[fam as Family]}: {setName(suite).replace(/^(All|Long|Tight|A|The|Many|Forklifts|From|Unknown|Picked) /, (w) => w.toLowerCase())}</h2>
+      <p className="tl-says">{SETS[suite]?.says} <a href={`${BASE}?view=workbench&tab=benchmarks#${suite}`}>See the routes on the map</a></p>
+      <p className="rs-note">{RULE[fam]}</p>
+      <p className="rs-buttons"><button type="button" className="tl-plain" onClick={() => { const d = add.current!; d.open = true; d.scrollIntoView({ block: 'start' }); }}>Add your own method</button></p>
+      <table className="rs-table tl-ranking" data-testid={at}>
+        <thead><tr><th scope="col"><span className="cl-sr">Place</span></th><th scope="col">Method</th><th scope="col">{GOOD[fam][0].toUpperCase() + GOOD[fam].slice(1)}<small>of {n}</small></th>
+          {cols.map((c, i) => <th key={c.key} scope="col" className={i ? 'tl-side' : undefined}>{c.label}{c.says && <small>{c.says}</small>}</th>)}
+          <th scope="col" className="tl-side">On new routes<small>it had not seen</small></th><th scope="col"><span className="cl-sr">More</span></th></tr></thead>
+        <tbody>{entries.map((e) => <Row key={e.entry.name} e={e} place={e.entry.reference ? null : ++place} cols={cols} good={GOOD[fam]} />)}</tbody>
+      </table>
+      <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'planning' && ' On each route the path is measured against the shortest one that goes from square to square. A method that cuts across the squares can be shorter still.'} COCO’s browser model did all of these runs.</p>
+      <details className="rs-fold" data-testid="lb-submit" ref={add}><summary>Add your own method</summary><div className="tl-in"><ol className="tl-steps">
+        <li>Write a planner, a controller or a localiser. <a href={`${BASE}?view=workbench&tab=studio`}>The editor</a> has a starter for each.</li>
+        <li>Choose the set of routes it is for, from the list on this page.</li>
+        <li>Open a pull request that adds <code>leaderboard/submissions/{suite}/&lt;name&gt;/</code> with <code>algorithm.py</code>, <code>meta.yaml</code> and <code>summary.json</code>.</li>
+        <li>The project runs it again, twice and without a network, on these routes and on new ones drawn for your pull request. When the numbers agree, a maintainer merges it.</li>
+      </ol><p><a className="cl-link" href={`${REPO_BLOB_URL}leaderboard/CONTRIBUTING.md`}>Read the full guide</a></p></div></details>
+    </section>
+  </SetPages>;
+}
+
+function Row({ e, place, cols, good }: { e: Entry; place: number | null; cols: Column[]; good: string }) {
+  const [open, setOpen] = useState(false), narrow = useNarrow();
+  const s = e.public.score, h = e.held_out.score, sub = e.entry.kind === 'submission', worst = e.public.worst, t = e.public.tiers;
+  const studio = `${BASE}?view=workbench&tab=studio&entry=${encodeURIComponent(`${e.entry.suite}/${e.entry.name}`)}`, id = `more-${e.entry.name}`;
   return <>
-    <tr data-testid={`entry-${e.entry.name}`} className={rank === null ? 'wb-ref' : undefined}>
-      <td>{rank ?? <span title="A reference row: never ranked">ref</span>}</td>
-      <th scope="row"><b>{e.entry.display_name}</b>{sub ? '' : rank === null ? ' (reference, unranked)' : ' (built-in)'}
-        {e.entry.reference && <div className="wb-ref-note" data-testid="lb-reference-note">{e.entry.reference}</div>}
-        {e.verification && <div className="wb-muted" data-testid="lb-verification">{verificationText(e.verification)}</div>}<div className="wb-muted">{e.entry.author} · {e.entry.licence}{e.entry.paper?.startsWith('https://') ? <> · <a href={e.entry.paper} rel="noopener noreferrer">paper</a></> : null}</div></th>
-      <td>{pct(s)}{ci(s)}</td>
-      {cols.map((c) => <td key={c.key}>{typeof s[c.key] === 'number' ? String(s[c.key]) : med(s[c.key] as Q | undefined)}</td>)}
-      <td>{pct(h)}{ci(h)}{h.path_ratio ? ` · ratio ${med(h.path_ratio)}` : ''}</td>
-      <td>{med(s.compute_ms)}<div className="wb-muted">{e.host?.cpu ?? '?'}</div></td>
-      <td className="wb-links">
-        <a href={`${GITHUB}${e.entry.code_path}`}>code</a>
-        {sub && <> · <a href={studio}>reproduce in the Studio</a></>}
-        {sub && worst && <> · <a href={`${studio}&scenario=${worst.scenario_index}`}>worst run ({worst.scenario}: {worst.why})</a></>}
-      </td>
+    <tr data-testid={`entry-${e.entry.name}`} className={place === null ? 'tl-aside' : undefined}>
+      <td className="tl-place">{place ?? '–'}</td>
+      <th scope="row">{e.entry.display_name}<small>{sub ? `sent in by ${e.entry.author}${e.entry.author === MAKER ? ', who made COCO Lab' : ''}` : place === null ? 'for comparison, not placed' : 'built into COCO Lab'}</small></th>
+      <td>{s.successes}<small>{range(s)}</small></td>
+      {cols.map((c, i) => <td key={c.key} className={i ? 'tl-side' : undefined}>{value(s, c)}</td>)}
+      <td className="tl-side">{h.successes} of {h.n}</td>
+      <td className="tl-act"><button type="button" className="tl-plain" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? 'Less' : 'More'}<span className="cl-sr"> about {e.entry.display_name}</span></button></td>
     </tr>
-    {(s.failures.length > 0 || e.stack || e.public.tiers) && <tr className="wb-sub"><td /><td colSpan={cols.length + 5}>
-      {e.public.tiers && <p className="wb-muted" data-testid="lb-tiers">By tier (public): {(['easy', 'medium', 'hard'] as const).map((t) => `${t} ${e.public.tiers![t].successes}/${e.public.tiers![t].n}`).join(' · ')}</p>}
-      {s.failures.length > 0 && <details><summary>{s.failures.length} failed scenario{s.failures.length === 1 ? '' : 's'}</summary>
-        <ul>{s.failures.slice(0, 50).map((f) => <li key={f.scenario}>{f.scenario}: {f.status}</li>)}</ul></details>}
-      {e.stack && <details open><summary>Browser vs ROS 2: {e.stack.label}</summary>
-        <table className="wb-table"><thead><tr><th scope="col">Metric</th><th scope="col">MODEL (browser)</th><th scope="col">STACK (Gazebo + Nav2)</th><th scope="col">Gap</th></tr></thead>
-          <tbody>{e.stack.rows.map((r) => <tr key={r.metric}><th scope="row">{r.metric}</th><td>{r.model}</td><td>{r.stack}</td><td>{r.gap}</td></tr>)}</tbody></table>
-        <p className="wb-muted">{e.stack.source}</p></details>}
-    </td></tr>}
+    <tr id={id} className="tl-opened" hidden={!open}><td /><td colSpan={narrow ? 4 : cols.length + 4}>
+      {e.entry.reference && <p data-testid="lb-reference-note">{e.entry.reference}</p>}
+      <dl className="tl-facts">
+        {cols.slice(1).map((c) => <div key={c.key} className="tl-small"><dt>{c.label}{c.says && ` (${c.says})`}</dt><dd>{value(s, c)}</dd></div>)}
+        <div className="tl-small"><dt>On new routes</dt><dd>{h.successes} of {h.n}</dd></div>
+        {t && <div><dt>By difficulty</dt><dd data-testid="lb-tiers">{(['easy', 'medium', 'hard'] as const).map((k) => `${t[k].successes} of ${t[k].n} ${k}`).join(', ')}</dd></div>}
+        {s.failures.length > 0 && <div><dt>Not on</dt><dd>{s.failures.slice(0, 50).map((f, i) => <Fragment key={f.scenario}>{i > 0 && ', '}{f.scenario} <span className="tl-quiet">({f.status.replace(/_/g, ' ')})</span></Fragment>)}</dd></div>}
+        <div><dt>Thinking time</dt><dd>{fmt(s.compute_ms.median, 2)} ms, {e.host?.cpu?.replace(/\s+/g, ' ') ?? 'on a computer we did not record'}. It does not count, because it depends on the computer.</dd></div>
+        {e.verification && <div><dt>How it is checked</dt><dd data-testid="lb-verification">{verificationText(e.verification)}</dd></div>}
+        <div><dt>Whose it is</dt><dd>{e.entry.author}, {e.entry.licence}{e.entry.paper?.startsWith('https://') && <>, <a href={e.entry.paper} rel="noopener noreferrer">the paper</a></>}</dd></div>
+      </dl>
+      <p className="rs-buttons"><a className="cl-link" href={`${REPO_BLOB_URL}${e.entry.code_path}`}>Read its code</a>
+        {sub && <a className="cl-link" href={studio}>Run it yourself</a>}
+        {sub && worst && <a className="cl-link" href={`${studio}&scenario=${worst.scenario_index}`}>See its worst run<span className="cl-sr">: {worst.scenario}, {worst.why}</span></a>}</p>
+      {e.stack && <><h3>The same file as a ROS 2 node</h3><p>{e.stack.label}.</p>
+        <dl className="tl-facts">{e.stack.rows.map((r) => <div key={r.metric}><dt>{r.metric}</dt><dd>{[['Browser model', r.model], ['ROS 2', r.stack], ['Difference', r.gap]].filter((x) => x[1] !== '—').map(([k, v]) => <span key={k} className="tl-of"><span className="tl-quiet">{k}</span> {v}</span>)}</dd></div>)}</dl>
+        <p className="rs-note">{inWords(e.stack.source)}</p></>}
+      <p className="cl-sr">{s.successes} of {s.n} {good}.</p>
+    </td></tr>
   </>;
 }

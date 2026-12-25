@@ -1,11 +1,12 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { registerRunSaver } from '../offline/updates';
-import { raceInputs } from './race_integrity';
+import { BROKEN_LINK, why } from '../design/Lost';
 import { urlFieldError } from '../links/bounds.mjs';
 
 /**
- * `?view=arena`: the Glass-box Arena (M1).
+ * The engine under "Look inside COCO" and every recording (`?view=arena`; M1, the Glass-box Arena). The page around it is
+ * InspectPage.tsx.
  *
  * Opening the page plays a build-time recording at once (attract mode,
  * attract.ts) while the worker boots Pyodide; the first goal, key, joystick
@@ -21,10 +22,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ATTRACT_POLICIES, AttractPlayer, DEFAULT_ATTRACT_POLICY, parseRecording, type AttractPolicy, type Recording } from './attract';
 import { ArenaClient, type PyodideSource } from './client';
-import { type CompareState } from './Compare';
 import { perf } from './perf';
 import { SPEC_FILES, specFileFor, wallMs, type InputRow, type PlanInfo, type Tick, type World } from './protocol';
-import { currentTheme, PALETTES } from './render/palette';
+import { paletteFor } from './render/palette';
 import { PlanStore, type CellInfo } from './render/planStore';
 import { parseConverted, type ConvertedRun } from './replay';
 import { attachScans, caseLens } from './replay_case';
@@ -43,12 +43,11 @@ function parseXY(v: string | null, n: 2 | 3): number[] | null {
 import { ArenaRenderer, DEFAULT_LAYERS, type LayerVisibility } from './render/Renderer';
 import { CAMERA_MODES, type CameraMode } from './render/scene3d';
 import type { Elevation } from './render/drape';
-import { TIER_CHOICES, type Tier, type TierChoice } from './render/quality';
+import { TIER_CHOICES, type TierChoice } from './render/quality';
 import { actionFor, HOLD_TO_RESET_MS, loadBindings, type Action, type Bindings } from './controls';
-import { type Settings } from './Help';
 import { MotorSound } from './motor';
 import { isBool, readPref, reducedMotion, writePref } from '../prefs';
-import { PREFERENCES_CHANGED } from '../shell/settings_events';
+import { openSettings, PREFERENCES_CHANGED } from '../shell/settings_events';
 import { PHONE_DEFAULT_CAMERA } from '../../site.config';
 import { ArenaSession } from './session';
 import { decodeRun, shareUrl, type SharedRun } from './share';
@@ -61,7 +60,7 @@ import { defaultLayers, LENS_BY_ID, LENSES, LEVELS, packForConfig, type LensId, 
 import { LensLayers } from './render/lensLayers';
 import { sha256Hex } from '../bundle/sha256';
 import { useGaps } from '../learn/gaps';
-import { cfgFromParams, missionBackLink } from '../learn/links';
+import { cfgFromParams } from '../learn/links';
 import { startLensStress } from './stress';
 
 declare global {
@@ -76,9 +75,8 @@ declare global {
 }
 
 type Mode = 'attract' | 'live' | 'replay' | 'recording';
-interface RunEntry { id: string; title: string; group: string; evidence: string }
 
-export function useArenaScene(playHud = false) {
+export function useArenaScene() {
   const params = new URLSearchParams(window.location.search);
   /**
    * M4.3: ?world=v2 is the terrain (World Spec v2); v1 stays the default for every existing link.
@@ -104,16 +102,6 @@ export function useArenaScene(playHud = false) {
   // a Learn mission's beat (M2.8): its settings, sent once the live model is up, in place of the lens's defaults
   const cfgLines = cfgFromParams(params);
   const allLayers = params.get('layers') === 'all';
-  const missionBack = missionBackLink(params);
-  // M3.5: a Play challenge played here (map the arena; the Case File detective)
-  const playParam = params.get('play');
-  const playLevel = params.get('pl');
-  const playOn = (playParam === 'map-the-arena' || playParam === 'case-file-detective' || playParam === 'race-the-ghost')
-    && !!playLevel && /^[a-z0-9-]{1,64}$/.test(playLevel);
-  /** M4.8: a race takes only teleop and STOP (coco_lab.race): goals, grasps, hand-backs and resets are off */
-  const raceOn = playOn && playParam === 'race-the-ghost';
-  const [raceNotice, setRaceNotice] = useState('');
-  useEffect(() => { if (!raceOn) return; setRaceNotice('Race controls are locked: drive with teleop and STOP only.'); const t = setTimeout(() => setRaceNotice(''), 5000); return () => clearTimeout(t); }, [raceOn]);
   const gaps = useGaps(import.meta.env.BASE_URL);
   const cfgInitial = Object.fromEntries(cfgLines.map((c) => [c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]));
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -122,32 +110,26 @@ export function useArenaScene(playHud = false) {
   const [mode, setModeState] = useState<Mode>(runParam ? 'replay' : recordedId ? 'recording' : specFile === SPEC_FILES.v2 ? 'live' : 'attract');
   const [session, setSession] = useState<ArenaSession | null>(null);
   const [error, setError] = useState<string | null>(linkFieldError);
+  /** the browser gives no 3D: there is no picture, and everything beside it still works */
+  const [no3d, setNo3d] = useState(false);
   const [inspect, setInspect] = useState(false);
   const [picked, setPicked] = useState<CellInfo | null>(null);
-  const [layers, setLayers] = useState<LayerVisibility>(playHud ? { ...DEFAULT_LAYERS, lidar:false, closed:false, heatmap:false, frontier:false, path:false, footprint:false, truth:false } : DEFAULT_LAYERS);
-  // M2.2 lenses: which one, how much detail, Focus, and the lens layers' toggles
+  const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
+  // M2.2 lenses: which one, how much detail, and the lens layers' toggles
   const [lens, setLens] = useState<LensId>(LENSES.some((l) => l.id === params.get('lens')) ? params.get('lens') as LensId : 'plan');
   // a recorded run opens at Explain: its search (closed set included) is what it is there to show
-  const [level, setLevel] = useState<Level>(LEVELS.includes(params.get('level') as Level) ? params.get('level') as Level
+  const [level] = useState<Level>(LEVELS.includes(params.get('level') as Level) ? params.get('level') as Level
     : replayParam ? 'explain' : 'watch');
-  const [focus, setFocus] = useState(params.has('focus'));
   const [lensOn, setLensOn] = useState<Record<string, boolean>>({});
   const [packs, setPacks] = useState<Set<string>>(new Set(['core']));
   const [hover, setHover] = useState<{ text: string; x: number; y: number } | null>(null);
-  const levelRef = useRef<Level>(level);
-  levelRef.current = level;
   const lensRef = useRef<LensId>(lens);
   lensRef.current = lens;
   const [planner, setPlanner] = useState('astar');
-  const [cmpPick, setCmpPick] = useState(false);
-  const [cmpA, setCmpA] = useState('astar');
-  const [cmpB, setCmpB] = useState('dijkstra');
-  const [compare, setCompare] = useState<CompareState | null>(null);
   const [runCard, setRunCard] = useState<PlanInfo | null>(null);
   const [share, setShare] = useState<string | null>(null);
   const [replay, setReplay] = useState<{ run: SharedRun | null; status: string }>({ run: null, status: '' });
   const [converted, setConverted] = useState<ConvertedRun | null>(null);
-  const [runs, setRuns] = useState<RunEntry[]>([]);
   const [, setFrame] = useState(0);
 
   const r = useRef<ArenaRenderer | null>(null);
@@ -161,7 +143,6 @@ export function useArenaScene(playHud = false) {
   const queue = useRef<Omit<InputRow, 'tick'>[]>([]);
   const log = useRef<InputRow[]>([]);
   const occupancy = useRef<Uint8Array | null>(null);
-  const outline = useRef<[number, number][]>([[0.12, 0], [-0.12, 0.137], [-0.12, -0.137]]);
   const lastTick = useRef<Tick | null>(null);
   const worldRef = useRef<World | null>(null);
   worldRef.current = world;
@@ -174,7 +155,6 @@ export function useArenaScene(playHud = false) {
   const [qualityNote, setQualityNote] = useState<string | null>(null);
   /** M4.4: the tier override (settings; ?quality= for harnesses) and the tier drawing now. M4.5 persists the choice. */
   const [tierChoice, setTierChoice] = useState<TierChoice>(TIER_CHOICES.find((t) => t === params.get('quality')) ?? readPref('quality', 'auto', (v): v is TierChoice => TIER_CHOICES.includes(v as TierChoice)));
-  const [tierNow, setTierNow] = useState<Tier | null>(null);
   // M4.1: `?camera=follow|orbit|robot_eye` opens a perspective camera; top-down otherwise (until M4.5)
   /**
    * M4.5 (D1): 3D is the default experience on the plain Arena; a page opened for a mission, a challenge,
@@ -183,15 +163,12 @@ export function useArenaScene(playHud = false) {
    * camera the person last chose (the preferences module).
    */
   const coarse = (() => { try { return window.matchMedia?.('(pointer: coarse)').matches ?? false; } catch { return false; } })();
-  const plainArena = !runParam && !replayParam && !recordedId && !playParam && !params.get('mission');
+  const plainArena = !runParam && !replayParam && !recordedId && !params.get('mission');
   const storedCamera = readPref<CameraMode | null>('camera', null, (v): v is CameraMode | null => v === null || CAMERA_MODES.includes(v as CameraMode));
-  // M4.6: precision tasks open in top-down: the Inspect level (cell by cell, value by value)
-  const precision = params.get('level') === 'inspect';
-  // M4.7: a Case File opens in 3D too (its recording carries Gazebo's 3D truth), as does its MODEL pane
-  const threeD = (plainArena || !!caseId || playOn) && !precision && !(coarse && PHONE_DEFAULT_CAMERA === 'topdown');
-  const defaultCamera: CameraMode = threeD ? 'follow' : 'topdown';
+  // V9: every page opens as a plan, seen from above, where all that is computed can be read; 3D is one press away, and
+  // a recording's body then has the height and the tilt that Gazebo recorded. ?camera= wins, then the reader's last choice
   const initialCamera: CameraMode = CAMERA_MODES.find((m) => m === params.get('camera'))
-    ?? (plainArena && !precision ? storedCamera : null) ?? defaultCamera;
+    ?? (plainArena && !(coarse && PHONE_DEFAULT_CAMERA === 'topdown') ? storedCamera : null) ?? 'topdown';
   const [camera, setCamera] = useState<CameraMode>(initialCamera);
   /** the robot's level of detail: low on a touch screen, else high; ?lod= overrides (harnesses) */
   const robotLod: 'low' | 'high' = params.get('lod') === 'low' || params.get('lod') === 'high'
@@ -205,14 +182,10 @@ export function useArenaScene(playHud = false) {
   /** M4.5: STOP is latched until R releases it; holding R resets the robot home */
   const [latched, setLatched] = useState(false);
   const latchedRef = useRef(false);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [bindings, setBindings] = useState<Bindings>(() => loadBindings());
   const bindingsRef = useRef(bindings);
   bindingsRef.current = bindings;
-  const [settings, setSettings] = useState<Settings>(() => ({
-    motion: reducedMotion(), sound: readPref('sound', false, isBool), // off by default; starts only on a gesture
-    bars: readPref('bars', false, isBool), tank: readPref('tank', false, isBool),
-  }));
+  const [settings, setSettings] = useState(() => ({ motion: reducedMotion(), sound: readPref('sound', false, isBool) }));   // sound: off by default, and only after a gesture
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const motor = useRef(new MotorSound());
@@ -226,11 +199,7 @@ export function useArenaScene(playHud = false) {
   const lensRedraw = useRef(false);
   const pendingTakeover = useRef(false);
   const inspectRef = useRef(false);
-  const cmpPickRef = useRef(false);
-  const cmpRef = useRef<[string, string]>(['astar', 'dijkstra']);
   inspectRef.current = inspect;
-  cmpPickRef.current = cmpPick;
-  cmpRef.current = [cmpA, cmpB]; // read at click time, not from the first render
 
   const setMode = useCallback((m: Mode) => { modeRef.current = m; setModeState(m); }, []);
   const recorded = () => modeRef.current === 'attract' || modeRef.current === 'recording';
@@ -271,7 +240,7 @@ export function useArenaScene(playHud = false) {
   const cfgSent = useRef(false);
 
   const goal = useCallback((x: number, y: number) => {
-    if (!Number.isFinite(x) || !Number.isFinite(y) || latchedRef.current || raceOn) return;   // STOP is latched: R releases it (M4.5); no goals in a race (M4.8)
+    if (!Number.isFinite(x) || !Number.isFinite(y) || latchedRef.current) return;   // STOP is latched: R releases it (M4.5)
     takeOver();
     perf.goalSent(wallMs(), live.current?.shownSearch?.searchId ?? null);
     r.current?.setGoal([x, y]);
@@ -284,24 +253,21 @@ export function useArenaScene(playHud = false) {
     const cv = canvas.current!;
     let rr: ArenaRenderer | null = null;
     try {
-      rr = new ArenaRenderer(cv, currentTheme());
+      rr = new ArenaRenderer(cv, paletteFor(initialCamera));
       rr.setLayers(layers);
-      ll.current = new LensLayers(rr.scene, PALETTES[currentTheme()]);
+      ll.current = new LensLayers(rr.scene, paletteFor(initialCamera));
       ll.current.onDecal = (m) => rr?.registerDecal(m);
       // M4.6: in 3D every lens mark stands on the walkable surface, and beliefs are columns
       ll.current.lift = (x, y) => rr?.liftAt(x, y) ?? 0;
-      rr.onViewChange = (on) => { if (ll.current) ll.current.columns = on; lensRedraw.current = true; };
+      rr.onViewChange = (on) => { if (ll.current) { ll.current.columns = on; ll.current.setPalette(paletteFor(on ? 'follow' : 'topdown')); } rr!.setPalette(paletteFor(on ? 'follow' : 'topdown')); lensRedraw.current = true; };
       rr.onQuality = (e) => {
-        if (e.kind === 'tier') setTierNow(e.tier);
-        if (e.kind === 'fallback') setQualityNote(`3D is too slow on this device (${e.reason}), so this is the top-down view.`);
+        if (e.kind === 'fallback') setQualityNote('3D is too slow on this device, so you see it from above.');
         perf.mark(e.kind === 'fallback' ? 'quality_fallback' : `quality_${e.tier}`, wallMs());
       };
     } catch (e) {
       // M4.4: no WebGL 2, no view at all (three.js has no WebGL 1 path, so top-down needs it too);
       // the model and the panels still run
-      setError((e as Error).message === 'WebGL 2 is required'
-        ? 'This browser has no WebGL 2, so the arena cannot be drawn here. The panels still run.'
-        : `renderer: ${(e as Error).message}`);
+      if ((e as Error).message === 'WebGL 2 is required' || /webgl/i.test((e as Error).message)) setNo3d(true); else setError(`The picture did not start. ${why(e)}`);
     }
     r.current = rr;
     let worldSet = false;
@@ -316,14 +282,14 @@ export function useArenaScene(playHud = false) {
     let firstFrame = true;
     let firstRobotFrame = true;
     let firstComputation = true;
-    const replayRun = runParam ? (() => { try { return decodeRun(runParam); } catch (e) { setError(`share link: ${(e as Error).message}`); return null; } })() : null;
+    const replayRun = runParam ? (() => { try { return decodeRun(runParam); } catch (e) { setError(BROKEN_LINK); return null; } })() : null;
     setReplay({ run: replayRun, status: replayRun ? 'waiting for the live model' : '' });
 
     const setWorldOnce = (w: World, occ: Uint8Array) => {
       if (worldSet || !rr) return;
       worldSet = true;
       occupancy.current = occ;
-      rr.setWorld(w, occ, outline.current);
+      rr.setWorld(w, occ);
       setWorld(w);
       // the 3D arena (M4.1): loaded once, when a 3D camera is first wanted (D1: at once on the plain Arena)
       let started: Promise<void> | null = null;
@@ -333,12 +299,11 @@ export function useArenaScene(playHud = false) {
         started = specP.then(() => rr!.enable3D(assets3d(lod),
           worldToMap.current, w.targets, elevation.current, tierChoice))
           .then(() => {
-            if (rr!.three) rr!.three.lowWalls = readPref('walls', !params.has('lens') && !recordedId && !runParam, isBool);
-            setTierNow(rr!.quality?.tier ?? null);
+            if (rr!.three) rr!.three.lowWalls = readPref('walls', true, isBool);   // V9: half as high, so that COCO is not hidden behind them
             perf.mark('world3d_ready', wallMs());   // the arena drawn (the robot may still be its placeholder)
             void rr!.three?.robotReady.then(() => perf.mark('world3d_robot', wallMs()));
           })
-          .catch((e) => { setError(`3D arena: ${(e as Error).message}`); rr!.setCameraMode('topdown'); setCamera('topdown'); });
+          .catch((e) => { setError(`3D did not start. ${why(e)}`); rr!.setCameraMode('topdown'); setCamera('topdown'); });
         return started;
       };
       if (initialCamera !== 'topdown') {
@@ -358,7 +323,7 @@ export function useArenaScene(playHud = false) {
         queue.current.push(...replayRun.inputs.filter((x) => x.tick === c.tick));
       }
       inFlight = true;
-      c.step(raceInputs(queue.current.splice(0), raceOn)); // the log is what the model reports it applied (onTick)
+      c.step(queue.current.splice(0)); // the log is what the model reports it applied (onTick)
     };
 
     // M4.7: a page that opens in 3D starts its 3D assets at once, beside the recording or the model, so the
@@ -375,8 +340,6 @@ export function useArenaScene(playHud = false) {
     if (early3D) void Promise.all([early3D.arena, early3D.robot]).then(() => perf.mark('world3d_assets', wallMs())).catch(() => {});
     const assets3d = (lod: string) => ({ arena: `${import.meta.env.BASE_URL}assets3d/arena.glb`,
       robot: `${import.meta.env.BASE_URL}assets3d/robot_${lod}.glb`, buffers: early3D ?? undefined });
-    const outlineP = fetch(`${import.meta.env.BASE_URL}generated/arena/robot_outline.json`, { credentials: 'omit' })
-      .then((x) => x.json()).then((j) => { outline.current = j.polygon; }).catch(() => {});
     const specP = fetch(`${import.meta.env.BASE_URL}generated/arena/${specFile}`, { credentials: 'omit' })
       .then((x) => x.arrayBuffer()).then((b) => {
         try {
@@ -386,20 +349,15 @@ export function useArenaScene(playHud = false) {
           fullWheel.current = spec.robot.limits.teleop_linear / spec.robot.wheel_radius;
         } catch { /* the 3D arena then sits at the world origin, decals flat */ }
         return sha256Hex(new Uint8Array(b));
-      }).then((h) => { specSha.current = h; });
+      }).then((h) => { specSha.current = h; }).catch(() => { /* the model asks for the same file, and says that it did not come */ });
     // M4.7: the 3D scene is prepared (parsed, shaders compiled) while the recording or the model loads
     if (early3D && rr) {
       const r3 = rr;
       void specP.then(() => r3.prepare3D(assets3d(recordedId || landingLight ? 'low' : robotLod), worldToMap.current, tierChoice)).catch(() => {});
     }
 
-    // the runs list is for the nav: on a Case File's page it waits for the first frame (M4.7, 4G).
-    // Only a Case File marks recording_ready: gating a replay on it hid the list (M4.10, replay_check)
-    void (caseId ? perf.when('recording_ready') : Promise.resolve(0))
-      .then(() => fetch(`${import.meta.env.BASE_URL}generated/v2/index.json`, { credentials: 'omit' }))
-      .then((x) => (x.ok ? x.json() : { runs: [] })).then((j) => setRuns(j.runs ?? [])).catch(() => {});
-    if (replayParam && !recId) setError(`no recorded run "${replayParam}"`);
-    if (caseParam && !caseId) setError(`no Case File "${caseParam}"`);
+    if (replayParam && !recId) setError('There is no recording with this name.');
+    if (caseParam && !caseId) setError('There is no recording with this name.');
     // a converted Lab 1 run, or a Case File: played, never simulated
     if (recordedId) {
       const base = import.meta.env.BASE_URL;
@@ -414,7 +372,6 @@ export function useArenaScene(playHud = false) {
         : fetchBytes(`${base}generated/v2/${recId}.mcap`, `no recorded run "${recId}"`).then((b) => parseConverted(b));
       void loaded
         .then(async (rec) => {
-          await outlineP;
           const s = new ArenaSession(rec.world.width, rec.world.height, rec.world.dt);
           attract.current = { rec, session: s, player: new AttractPlayer(rec, s) };
           setWorldOnce(rec.world, rec.occupancy);
@@ -422,7 +379,7 @@ export function useArenaScene(playHud = false) {
           setConverted(rec);
           // a Case File's LiDAR is the stack's recorded scans: shown when it has them
           setLayers((l) => ({ ...l, lidar: !!caseId && rec.world.lidar.samples > 0, footprint: false,
-            ...(rec.evidence === 'MODEL' ? { robot: false, truth: false } : {}) }));
+            ...(rec.evidence === 'MODEL' ? { robot: false, believed: false } : {}) }));
           if (caseId) {
             setLens(caseLens(rec));
             // a Case File is loaded whole, then played from its start: every moment is a seek away
@@ -446,12 +403,12 @@ export function useArenaScene(playHud = false) {
                 setLayers((l) => ({ ...l, lidar: true }));
               }
               perf.mark('scans_ready', wallMs());
-            }).catch((e) => setError(`Case File: ${(e as Error).message}`));
+            }).catch((e) => setError(`What its laser saw did not load. ${why(e)}`));
           }
           // a converted Lab 5 drive (M2.7) is shown through the Move lens: Nav2's own candidates
           else if (rec.headers?.some((h) => h.channel === 'coco.control.local.header.v1')) setLens('move');
         })
-        .catch((e) => setError(`${caseId ? 'Case File' : 'recorded run'}: ${(e as Error).message}`));
+        .catch((e) => setError(/^no (Case File|recorded run) |MCAP magic/.test((e as Error).message) ? 'There is no recording with this name.' : `The recording did not load. ${why(e)}`));
     }
     // attract: the recording (not in a replay), started as the policy says (M2.0, measured)
     if (!runParam && !recordedId && specFile === SPEC_FILES.v1) {
@@ -462,13 +419,12 @@ export function useArenaScene(playHud = false) {
           { credentials: 'omit', priority: attractPolicy === 'low' ? 'low' : 'auto' }))
         .then((x) => x.arrayBuffer()).then((b) => parseRecording(new Uint8Array(b)))
         .then(async (rec) => {
-          await outlineP;
           perf.mark('attract_ready', wallMs());
           const s = new ArenaSession(rec.world.width, rec.world.height, rec.world.dt);
           attract.current = { rec, session: s, player: new AttractPlayer(rec, s) };
           if (modeRef.current === 'attract') { setWorldOnce(rec.world, rec.occupancy); setSession(s); }
         })
-        .catch((e) => setError(`attract: ${(e as Error).message}`));
+        .catch(() => { /* no recording to begin with: the model itself comes a moment later */ });
     }
 
     if (rr) {
@@ -494,7 +450,7 @@ export function useArenaScene(playHud = false) {
           if (queue.current.length) owed = Math.max(owed, 1); // an input is applied at once
           if (owed > 0 && !inFlight) { owed -= 1; stepLive(); }
           // M2.0: an input made while a step is planning joins that step (its search is cancelled), not the next one
-          else if (inFlight && queue.current.length && modeRef.current !== 'replay') client.current?.amend(raceInputs(queue.current.splice(0), raceOn));
+          else if (inFlight && queue.current.length && modeRef.current !== 'replay') client.current?.amend(queue.current.splice(0));
         }
         const s = active();
         if (!s) return;
@@ -514,7 +470,7 @@ export function useArenaScene(playHud = false) {
           rr!.setWheels(t.wheels ?? [0, 0]);
           motor.current.update(t.wheels ?? [0, 0], fullWheel.current);
           if (t.grasp) rr!.setGrasp(t.grasp);
-          if (t.ranges) rr!.setScan(t.pose, t.ranges);
+          if (t.ranges) rr!.setScan(t.scan_pose ?? t.pose, t.ranges);
         }
       };
       rr.onAfterRender = () => {
@@ -523,8 +479,7 @@ export function useArenaScene(playHud = false) {
         if (firstRobotFrame && recordedId && rr!.is3D && rr!.three?.ready && active()?.shownTick) { firstRobotFrame = false; perf.mark('first_robot_frame', wallMs()); }
         perf.drawnPose(rr!.drawnPose);
         const st = active()?.shownSearch;
-        const rotate = cv.closest('.coco-play')?.querySelector('.night-rotate');
-        const visible = !document.hidden && (!rotate || getComputedStyle(rotate).display === 'none') && cv.getBoundingClientRect().width > 0 && (rr.hasVisibleComputation() || ll.current?.hasVisibleData());
+        const visible = !document.hidden && cv.getBoundingClientRect().width > 0 && (rr.hasVisibleComputation() || ll.current?.hasVisibleData());
         if (firstComputation && visible) { firstComputation = false; perf.mark('first_computation_shown', wallMs()); }
         if (st && st.cursor > 0 && visible) {
           // goal timing is the LIVE model's: a recording's search ids are its own
@@ -538,14 +493,14 @@ export function useArenaScene(playHud = false) {
       onWorld: (w, occ) => {
         const s = new ArenaSession(w.width, w.height, w.dt);
         live.current = s;
-        void outlineP.then(() => setWorldOnce(w, occ));
+        setWorldOnce(w, occ);
         setLiveReady(true);
         if (modeRef.current !== 'attract') setSession(s);
         else if (pendingTakeover.current) { setMode('live'); setSession(s); }
         if (replayRun) {
           void specP.then(() => {
             if (specSha.current !== replayRun.spec) {
-              setError('This link was made with a different World Spec; it cannot be reproduced here.');
+              setError('This link was made with an older version of the hall. It cannot be driven again here.');
               s.playing = false;
             } else setReplay({ run: replayRun, status: `replaying ${replayRun.inputs.length} inputs over ${replayRun.ticks} ticks` });
           });
@@ -563,17 +518,6 @@ export function useArenaScene(playHud = false) {
         for (const choice of go) queue.current.push({ kind: 'config', choice });
         setPacks((p) => new Set([...p, pack]));
       },
-      onCompareBatch: (meta, cols) => {
-        setCompare((c) => {
-          if (!c || (meta.compare !== 'A' && meta.compare !== 'B')) return c;
-          const st = c.stores[meta.compare];
-          if (st.searchId !== meta.search_id) st.begin(meta.search_id, meta.planner);
-          st.append(cols, meta.final);
-          if (st.cursor === 0) st.advance(1);
-          return c;
-        });
-      },
-      onCompareDone: (result) => setCompare((c) => (c ? { ...c, result } : c)),
       onTick: (t, ranges) => {
         inFlight = false;
         if (t.inputs) log.current.push(...t.inputs);
@@ -593,7 +537,7 @@ export function useArenaScene(playHud = false) {
         }
       },
       // a refused amendment leaves its step running; any other failure ends the step
-      onError: (stage, message) => { if (stage !== 'amend') inFlight = false; setError(`${stage}: ${message}`); },
+      onError: (stage, message) => { if (stage !== 'amend') inFlight = false; setError(`${stage === 'boot' ? 'COCO’s model did not start.' : 'COCO’s model could not do that.'} ${why(message)}`); },
     }, { hashVersion: replayRun?.hash_version ?? (replayRun ? 1 : 3), pyodide: source, seed: replayRun?.seed ?? Number(params.get('seed') ?? 1), spec: specFile });
 
     window.__cocoArena = {
@@ -647,23 +591,15 @@ export function useArenaScene(playHud = false) {
         rr.showPick(cell);
         const st = active()?.shownSearch ?? null;
         setPicked(cell && st ? st.info(cell[0], cell[1]) : null);
-      } else if (cell && cmpPickRef.current) {
-        setCmpPick(false);
-        if (!takeOver() || !client.current?.world || !live.current) { setError('compare needs the live model: try again in a moment'); return; }
-        const w = client.current.world;
-        const start = live.current.shownTick?.pose ?? w.start;
-        const mk = () => new PlanStore(w.width, w.height);
-        setCompare({ goal: [x, y], start, stores: { A: mk(), B: mk() }, result: null });
-        client.current.compare(cmpRef.current[0], cmpRef.current[1], x, y);
       } else if (cell && !['replay', 'recording'].includes(modeRef.current)) {
         goal(x, y);
       }
     };
     cv.addEventListener('pointerdown', onDown);
     cv.addEventListener('pointerup', onUp);
-    // Explain and Inspect: a value label under the mouse (M2.2), read from what the model emitted
+    // a value label under the mouse (M2.2), read from what the model emitted
     const onMove = (e: PointerEvent) => {
-      if (levelRef.current === 'watch' || e.pointerType !== 'mouse' || !rr || !worldSet) { setHover(null); return; }
+      if (e.pointerType !== 'mouse' || !rr || !worldSet) { setHover(null); return; }
       const [x, y] = rr.toWorld(e.clientX, e.clientY);
       const s = active();
       let text: string | null = null;
@@ -716,8 +652,7 @@ export function useArenaScene(playHud = false) {
       const onPage = document.activeElement === document.body || document.activeElement === cv;
       // Tab keeps walking the controls unless the page itself has focus
       if (a === 'autonomy' && (e.shiftKey || !onPage || (e.code === 'Tab' && document.activeElement !== cv))) return;
-      if (a === 'help') { e.preventDefault(); if (!e.repeat) setHelpOpen((o) => !o); return; }
-      if (a === 'robot_vision') { e.preventDefault(); if (!e.repeat) window.dispatchEvent(new Event('coco:robot-vision')); return; }
+      if (a === 'help') { e.preventDefault(); if (!e.repeat) openSettings(); return; }
       if (a === 'camera_next' || a === 'camera_follow') {
         e.preventDefault();
         if (!e.repeat) chooseCameraRef.current(a === 'camera_follow' ? 'follow' : 'next');
@@ -744,12 +679,11 @@ export function useArenaScene(playHud = false) {
         if (e.repeat) return;
         latchedRef.current = false; setLatched(false);
         clearTimeout(resetTimer);
-        if (!raceOn) resetTimer = window.setTimeout(() => { takeOver(); queue.current.push({ kind: 'reset' }); }, HOLD_TO_RESET_MS);
+        resetTimer = window.setTimeout(() => { takeOver(); queue.current.push({ kind: 'reset' }); }, HOLD_TO_RESET_MS);
         return;
       }
       if (a === 'context' || a === 'autonomy') {
         if (e.code !== 'Tab') e.preventDefault();
-        if (raceOn) { setRaceNotice('Race controls are locked: drive with teleop and STOP only.'); return; }
         if (e.repeat || latchedRef.current) return;
         held.clear(); takeOver();
         queue.current.push({ kind: a === 'context' ? 'grasp' : 'autonomy' });
@@ -788,20 +722,19 @@ export function useArenaScene(playHud = false) {
 
   useEffect(() => { r.current?.setLayers(layers); }, [layers]);
   useEffect(() => {
-    const compareInspect=level==='inspect'&&!playParam&&!recordedId&&!runParam&&!replayParam&&(params.has('lens')||params.has('compare')||params.has('mission'));
-    r.current?.setScanArea(!compareInspect);
+    r.current?.setScanArea(level !== 'inspect' || !!recordedId || !!runParam || !(params.has('lens') || params.has('mission')));
   },[level]);
   // a lens and a level choose the default layers (Watch: at most two computation layers)
   useEffect(() => {
     const plan = new Set(defaultLayers(LENS_BY_ID.plan, lens === 'plan' ? level : 'watch'));
-    if (!playHud) setLayers((l) => ({ ...l, frontier: lens === 'plan' && plan.has('frontier'), path: plan.has('path'),
+    setLayers((l) => ({ ...l, frontier: lens === 'plan' && plan.has('frontier'), path: plan.has('path'),
       closed: lens === 'plan' && plan.has('closed'), heatmap: lens === 'plan' && plan.has('heatmap') }));
     const on: Record<string, boolean> = {};
     for (const L of LENSES) if (L.id !== 'plan') for (const x of L.layers) on[x.id] = false;
     if (lens !== 'plan') for (const id of defaultLayers(LENS_BY_ID[lens], level)) on[id] = true;
     // ?layers=all (the M2 laptop budget): every lens's default layers at once
     if (allLayers) for (const L of LENSES) if (L.id !== 'plan') for (const id of defaultLayers(L, level)) on[id] = true;
-    if (!playHud) setLensOn(on);
+    setLensOn(on);
     client.current?.loadPack(LENS_BY_ID[lens].pack);
   }, [lens, level]);
   useEffect(() => {
@@ -841,27 +774,8 @@ export function useArenaScene(playHud = false) {
     if (urlKidnap) queue.current.push({ kind: 'kidnap', x: urlKidnap[0], y: urlKidnap[1], theta: urlKidnap[2], has_theta: true });
     if (urlGoal) goal(urlGoal[0], urlGoal[1]);
   }, [liveReady, mode, goal]); // eslint-disable-line react-hooks/exhaustive-deps -- the URL's, fixed
-  // Focus: everything outside the lens dims (the robot and truth never do)
-  useEffect(() => {
-    r.current?.setFocusDim(!focus || lens === 'plan' ? 1 : 0.25, focus ? 0.5 : 1);
-    for (const L of LENSES) for (const x of L.layers) ll.current?.setDim(x.id, !focus || L.id === lens ? 1 : 0.25);
-  }, [focus, lens]);
-
   const toggle = (k: keyof LayerVisibility) => setLayers((l) => ({ ...l, [k]: !l[k] }));
-  const choosePlanner = (p: string) => { if (raceOn) { setRaceNotice('Race controls are locked: drive with teleop and STOP only.'); return; } setPlanner(p); takeOver(); queue.current.push({ kind: 'planner', choice: p }); };
-  const lastJoy = useRef<[number, number]>([0, 0]);
-  const onJoystick = (dx: number, dy: number, at?: number) => {
-    const lim = client.current?.world?.limits;
-    if (!lim || ['replay', 'recording'].includes(modeRef.current) || latchedRef.current) return;
-    const lin = Math.round(dy * 10) / 10;
-    const ang = Math.round(-dx * 10) / 10;
-    if (lin === lastJoy.current[0] && ang === lastJoy.current[1]) return;
-    if ((lin !== 0 || ang !== 0) && lastJoy.current[0] === 0 && lastJoy.current[1] === 0) perf.driveInput(at);
-    else if (lin === 0 && ang === 0) perf.driveRelease();
-    lastJoy.current = [lin, ang];
-    takeOver();
-    queue.current.push({ kind: 'teleop', linear: lin * lim.teleop_linear, angular: ang * lim.teleop_angular });
-  };
+  const choosePlanner = (p: string) => { setPlanner(p); takeOver(); queue.current.push({ kind: 'planner', choice: p }); };
   /** M4.5: a camera by name, 'next' (C: follow, orbit, robot-eye, top-down, around) or back to follow (V). */
   const chooseCamera = (want: CameraMode | 'next') => {
     const order: CameraMode[] = ['follow', 'orbit', 'robot_eye', 'topdown'];
@@ -876,20 +790,6 @@ export function useArenaScene(playHud = false) {
   };
   const chooseCameraRef = useRef(chooseCamera);
   chooseCameraRef.current = chooseCamera;
-  /** M4.5: tank mode: a slider per side, as wheel speeds; the command is the (v, w) they make */
-  const onTank = (left: number, right: number) => {
-    const lim = client.current?.world?.limits;
-    if (!lim || latchedRef.current || ['replay', 'recording'].includes(modeRef.current)) return;
-    const v = ((left + right) / 2) * lim.teleop_linear;
-    const w = ((right - left) / 2) * lim.teleop_angular;
-    takeOver();
-    queue.current.push({ kind: 'teleop', linear: v, angular: w });
-  };
-  const changeSetting = (k: keyof Settings, v: boolean) => {
-    setSettings((o) => ({ ...o, [k]: v }));
-    writePref(k, v);
-    if (k === 'sound') { if (v) motor.current.start(); else motor.current.stop(); }
-  };
   useEffect(() => {
     const apply = () => {
       setBindings(loadBindings());
@@ -897,8 +797,7 @@ export function useArenaScene(playHud = false) {
       if (readPref('sound', false, isBool)) motor.current.start(); else motor.current.stop();
       const quality = readPref('quality', 'auto', (v): v is TierChoice => TIER_CHOICES.includes(v as TierChoice));
       setTierChoice(quality); r.current?.setTier(quality);
-      if (r.current?.three) r.current.three.lowWalls = readPref('walls', !params.has('lens') && !recordedId && !runParam, isBool);
-      r.current?.setTheme(currentTheme()); ll.current?.setPalette(PALETTES[currentTheme()]); lensRedraw.current = true;
+      if (r.current?.three) r.current.three.lowWalls = readPref('walls', true, isBool);
     };
     window.addEventListener(PREFERENCES_CHANGED, apply);
     return () => window.removeEventListener(PREFERENCES_CHANGED, apply);
@@ -926,24 +825,13 @@ export function useArenaScene(playHud = false) {
   const evidence = converted?.evidence ?? 'MODEL';
   const note = converted && tick ? converted.notes.filter((n) => n.tick <= tick.tick).at(-1)?.text ?? null : null;
   const stats = converted?.results as Record<string, any> | null | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
-  const m2 = (v: unknown) => (typeof v === 'number' ? `${v.toFixed(3)} m` : '—');
   const showLive = mode !== 'recording';
 
   return {
-
-    params, showPerf, recId, missionBack, playParam, playLevel, playOn,
-    raceOn, raceNotice, gaps, cfgInitial, canvas, world, liveReady,
-    mode, session, error, inspect, setInspect, picked, layers, setLayers,
-    lens, setLens, level, setLevel, focus, setFocus, lensOn,
-    setLensOn, hover, planner, cmpPick, setCmpPick, cmpA, setCmpA,
-    cmpB, setCmpB, compare, setCompare, runCard, setRunCard, share,
-    replay, converted, runs, r, client, queue, log,
-    occupancy, outline, lastTick, qualityNote, tierChoice, setTierChoice, tierNow,
-    setTierNow, coarse, camera, latched, setLatched, latchedRef, helpOpen,
-    setHelpOpen, bindings, setBindings, settings, fullWheel, takeOver, sendConfig,
-    toggle, choosePlanner, onJoystick, chooseCamera, onTank, changeSetting, makeShare,
-    tick, lensesAvailable, plan, res, evidence, note, stats,
-    m2, showLive, goal,
+    params, showPerf, recId, caseId, runParam, gaps, cfgInitial, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
+    layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, share, replay, converted, r, client, queue, log, occupancy, lastTick,
+    qualityNote, coarse, camera, latched, setLatched, latchedRef, bindings, takeOver, sendConfig, toggle, choosePlanner, chooseCamera, makeShare,
+    tick, lensesAvailable, plan, res, evidence, note, stats, showLive, goal,
   };
 }
 

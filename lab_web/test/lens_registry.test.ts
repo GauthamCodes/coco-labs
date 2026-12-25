@@ -6,10 +6,10 @@
  * - one lens per family of computation: Plan, Localise, Map, Move, Decide,
  *   each reading only channel families coco_schemas defines;
  * - Watch shows at most TWO computation layers by default;
- * - every layer's colour is a palette key in both themes; layer ids unique;
+ * - every layer's colour is in the palette, from above and in 3D; layer ids unique;
  * - uncertainty layers are translucent (their palette alpha < 1, and the
  *   ellipse primitive refuses an opaque one); no layer is drawn in the
- *   truth colour (truth is the M1 renderer's dashed outline only);
+ *   colour of COCO itself, which is where it really is;
  * - every lens's Python pack exists in tools/arena_packs.json.
  * Also: the ellipse axes the Localise/Map lenses draw, and the family store.
  */
@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultLayers, GAP_IDS, LENSES, LEVELS } from '../src/arena/lens/registry';
 import { familyOf, FamilyStore } from '../src/arena/lens/store';
 import { ellipseAxes, LensLayers } from '../src/arena/render/lensLayers';
-import { PALETTES, type Palette } from '../src/arena/render/palette';
+import { PLAN, STAGE, type Palette } from '../src/arena/render/palette';
 import { REPO } from './helpers';
 
 const channelsPy = readFileSync(join(REPO, 'coco_schemas', 'coco_schemas', 'channels.py'), 'utf-8');
@@ -49,15 +49,14 @@ describe('the lens registry', () => {
     }
   });
 
-  it('colours every layer from the palette, never in the truth colour', () => {
+  it('colours every layer from the palette, never as COCO itself', () => {
     const ids = new Set<string>();
     for (const l of LENSES) {
       for (const x of l.layers) {
         expect(ids.has(x.id), x.id).toBe(false);
         ids.add(x.id);
-        expect(x.colour).not.toBe('truth');
-        expect(x.role).not.toBe('truth');
-        for (const t of ['light', 'dark'] as const) expect(typeof PALETTES[t][x.colour], `${x.id} ${t}`).toBe('string');
+        expect(x.colour).not.toBe('robot');
+        for (const [name, p] of Object.entries({ PLAN, STAGE })) expect(typeof p[x.colour], `${x.id} ${name}`).toBe('string');
       }
     }
   });
@@ -65,14 +64,14 @@ describe('the lens registry', () => {
   it('draws uncertainty translucent', () => {
     for (const l of LENSES) {
       for (const x of l.layers.filter((y) => y.role === 'uncertainty')) {
-        for (const t of ['light', 'dark'] as const) {
-          const a = PALETTES[t][`${x.colour}Alpha` as keyof Palette] as unknown as number;
+        for (const p of [PLAN, STAGE]) {
+          const a = p[`${x.colour}Alpha` as keyof Palette] as unknown as number;
           expect(a, `${x.id} needs ${x.colour}Alpha`).toBeLessThan(1);
           expect(a).toBeGreaterThan(0);
         }
       }
     }
-    const ll = new LensLayers(new THREE.Scene(), PALETTES.light);
+    const ll = new LensLayers(new THREE.Scene(), PLAN);
     expect(() => ll.ellipses('e', [{ x: 0, y: 0, cxx: 1, cxy: 0, cyy: 1 }], 'covariance', 1)).toThrow(/translucent/);
     ll.ellipses('e', [{ x: 0, y: 0, cxx: 1, cxy: 0, cyy: 1 }], 'covariance', 0.3);
     expect(ll.has('e')).toBe(true);

@@ -606,5 +606,25 @@ open"), so there is no speed and no stop count while driving. The likely cause i
 yet; the script had thrown that command's output away, so this is not confirmed. `measure_8hz.sh` now keeps it and
 needs a real `/clock` message from outside before it times anything (checked for syntax only, not run).
 
-To try once more: `variant.py costrates,lidar8` in `.devcontainer/Dockerfile` on a branch, then the script. It needs a
-new yes, because the approval was for one run. No other speed tuning is planned.
+Gautham approved one last run on 2026-12-24; the next section has its result.
+
+## The last 8 Hz run: 10 Hz stays, and the subject is closed (2026-12-24)
+
+This run measured everything, and 8 Hz missed the speed it needed. **The shipped image keeps 10 Hz with 0.2 s.** By
+Gautham's order there are no more LiDAR or speed trials.
+
+| | 8 Hz / 0.25 s | 10 Hz / 0.2 s, shipped (2026-12-22) | needed |
+|---|---|---|---|
+| speed, Nav2 round (sim seconds per real second) | **0.543** | 0.540 | at least 0.60 |
+| speed, driving by hand | **0.543** | 0.523 | at least 0.60 |
+| collision-monitor stops | 68 | 84 | fewer than 84 |
+| leg-3 aborts in CI | 0 / 50 | 2 / 50 | 0 / 50 |
+
+- Both Codespaces had the same processor (AMD EPYC 7763, 2 cores) and were full: about 2 % idle while driving. Fewer
+  scans did not make it faster, and the stops did not go away. All four Nav2 legs succeeded.
+- One run of each. Two Codespaces with the same settings have measured up to about 0.1 apart, so 68 against 84 stops
+  may be chance.
+- **The script was proved first**, against a container in CI and both ways in: through public ports, and through a
+  tunnel (run 51469419183, 4/4 legs each). In the Codespace the public ports worked on the first try.
+- Created 00:14:47 UTC, deleted 00:26:12 UTC, none left; at most 0.387 of the approved 0.93 core-hours.
+  [Data and scripts](data/codespace-8hz-last/).

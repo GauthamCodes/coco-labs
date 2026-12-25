@@ -1,0 +1,45 @@
+/* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: the recorded drives (values: src/design/design.css) */
+@layer pages {
+/* one drive: a dot, half a dot, a cross, a ring or a square, with room for a thumb round it */
+.rc-sign { display: block; fill: none; stroke: none; }
+.rc-sign[data-outcome='ok'], .rc-sign[data-outcome='plain'] { fill: var(--ink); }
+.rc-sign[data-outcome='not'] { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.rc-sign[data-outcome='through'] circle { stroke: var(--ink); stroke-width: 1.5; }
+.rc-sign[data-outcome='through'] path { fill: var(--ink); }
+.rc-sign[data-outcome='void'] { stroke: var(--quiet); stroke-width: 1.5; }
+.rc-marks { display: flex; flex-wrap: wrap; margin: 0 0 0 -10px; padding: 0; list-style: none; }
+.rc-marks a { display: grid; place-content: center; width: 36px; height: 44px; }
+.rc-marks a:hover { box-shadow: inset 0 -3px var(--ink); }
+.rc-key { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 22px 0 0; padding: 0; list-style: none; color: var(--quiet); }
+.rc-key li { display: flex; align-items: center; gap: 9px; }
+
+/* a test: what was asked, and its drives, a line for each way of doing it */
+.rc-test > div:first-child p { max-width: 300px; margin: 8px 0 0; }
+.rc-rows { border-top: 1px solid var(--quiet); }
+.rc-row { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.rc-row h3 { font-size: var(--t18); }
+.rc-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 24px; min-height: 44px; }
+.rc-line > b { font-weight: 500; }
+.rc-line > span { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.rc-line > span { grid-area: 1 / 2; }
+.rc-line > .rc-marks { grid-area: 2 / 1 / 3 / -1; }
+.rc-row[data-lone] .rc-line > .rc-marks { grid-area: 1 / 1; }
+
+.rc-whole { margin-top: 40px; }
+
+/* sentences, each with where it is from */
+.rc-said { margin: 0; padding: 0; border-top: 1px solid var(--quiet); list-style: none; }
+.rc-said li { padding: 12px 0 14px; border-bottom: 1px solid var(--rule); }
+.rc-said p { max-width: 760px; margin: 0; text-wrap: pretty; }
+.rc-said p + p { margin-top: 8px; }
+.rc-said .tl-quiet { margin-top: 6px; font-size: var(--t14); overflow-wrap: anywhere; }
+
+@media (min-width: 700px) {
+  .rc-line { grid-template-columns: 240px minmax(0, 1fr) auto; }
+  .rc-line > .rc-marks { grid-area: 1 / 2; }
+  .rc-line > span { grid-area: 1 / 3; }
+  .rc-row[data-lone] { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; }
+  .rc-row[data-lone] .rc-line { grid-template-columns: minmax(0, 1fr) auto; }
+  .rc-row[data-lone] .rc-line > span { grid-area: 1 / 2; }
+}
+}

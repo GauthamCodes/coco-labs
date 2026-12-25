@@ -20,9 +20,8 @@ const page = await ctx.newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 const rec = { browser: which, steps: {}, page_errors: errors };
 try {
-  await page.goto(`${site}?view=learn`);
-  await page.getByTestId('learn-planners').waitFor({ timeout: 60000 });
-  const href = await page.getByTestId('learn-planners-experiment').getAttribute('href');
+  await page.goto(`${site}?view=learn&lesson=astar-vs-dijkstra#draw`);
+  const href = await page.getByTestId('in-research').getAttribute('href', { timeout: 60000 });
   await page.goto(new URL(href, site).toString());
   await page.waitForSelector('.wb-runbar', { timeout: 120000 });
   const runBtn = page.locator('.wb-runbar button[type=submit]');

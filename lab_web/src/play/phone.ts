@@ -5,10 +5,11 @@ import {isBool,readPref} from '../prefs';
 export const isPhone = () => navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches;
 export const phoneFrameCap = () => readPref('phone120',false,isBool) ? 120 : 60;
 
-/** Call directly from a game-start gesture; denied APIs leave the rotate card usable. */
-export async function enterPhonePlay() {
+/** Call directly from a game-start gesture; denied APIs leave the rotate card usable. V9's Drive works upright too: no lock. */
+export async function enterPhonePlay({landscape=true}:{landscape?:boolean}={}) {
  if(!isPhone())return;
  try { if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch { /* browser may refuse */ }
+ if(!landscape)return;
  try { await (screen.orientation as ScreenOrientation & {lock?:(mode:string)=>Promise<void>}).lock?.('landscape'); } catch { /* rotate card remains */ }
 }
 export function phoneHaptic(kind:'grasp'|'contact'|'delivery') {
@@ -37,12 +38,15 @@ export class FrameGate {
  }
 }
 
-/** Installed Play starts landscape; other purposes must be able to rotate again. */
+/** Installed Play starts landscape; other purposes must be able to rotate again, and a page to read is not full screen. */
 export async function leavePhonePlay(){
  if(!isPhone())return;
  const q=new URLSearchParams(window.location.search),view=q.get('view');
- const anotherPlay=view==='play'||view==='arena'&&(q.has('play')||!['run','replay','casefile','lens','mission','compare'].some(key=>q.has(key)));
+ // V9: ?view=play by itself is the page where you choose a world, not a game
+ const choosing=view==='play'&&![...q.keys()].some(key=>!['view','intent','theme'].includes(key));
+ const anotherPlay=view==='play'&&!choosing||view==='arena'&&(q.has('play')||!['run','replay','casefile','lens','mission','compare'].some(key=>q.has(key)));
  if(anotherPlay)return;
+ if(typeof document!=='undefined'&&document.fullscreenElement)try{await document.exitFullscreen();}catch{/* already out */}
  const orientation=screen.orientation as ScreenOrientation & {lock?:(mode:string)=>Promise<void>};
  try{if(orientation?.lock)await orientation.lock('any');else orientation?.unlock();}
  catch{try{orientation?.unlock();}catch{/* unsupported */}}

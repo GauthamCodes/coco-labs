@@ -56,7 +56,7 @@ describe('the Fleet view helpers', () => {
   });
 
   it("say the record's outcome in words, without re-judging it", () => {
-    expect(outcomeText('deadlock', { deadlocked_robots: 4 })).toMatch(/4 robot\(s\) each waiting/);
+    expect(outcomeText('deadlock', { deadlocked_robots: 4 })).toMatch(/^4 COCOs are stuck\. Each waits for another/);
     expect(outcomeText('succeeded', { makespan_s: 65.8, sum_of_times_s: 239.9 })).toMatch(/65\.8 s/);
   });
 

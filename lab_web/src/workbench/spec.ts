@@ -51,18 +51,27 @@ export const KEY_METRICS: Record<Family, string[]> = {
 };
 
 export const FAMILY_LABEL: Record<Family, string> = {
-  planning: 'Global planning', control: 'Local control', localisation: 'Localisation', fulltask: 'Full task (Fetch)',
-  multirobot: 'Multi-robot (fleet)',
+  planning: 'finding a route (planning)', control: 'following a route (control)', localisation: 'knowing where COCO is (localisation)',
+  fulltask: 'the whole job (fetch and deliver)', multirobot: 'several robots at once (fleet)',
 };
 
 /** What a run's success means, per family (shown beside every success rate). */
 export const SUCCESS_MEANS: Record<Family, string> = {
-  planning: 'a path was found',
-  control: 'FollowPath succeeded (within 0.25 m and 0.25 rad)',
-  localisation: 'reached the goal with the estimate within 0.5 m and 0.3 rad',
-  fulltask: 'every order delivered before the timer',
-  multirobot: 'every robot reached its goal (no deadlock, no stall)',
+  planning: 'it finds a path',
+  control: 'COCO arrives within 0.25 m and 0.25 rad of the goal',
+  localisation: 'COCO arrives and knows where it is to within 0.5 m and 0.3 rad',
+  fulltask: 'every order is delivered before the time is up',
+  multirobot: 'every robot reaches its goal, with no deadlock and nobody stuck',
 };
+
+/** The measures whose own names only a planner's author would know. */
+const PLAIN: Record<string, string> = {
+  expansions: 'Squares checked (expansions)', min_clearance_m: 'Tightest gap', makespan_s: 'Time until the last one arrives',
+  makespan_steps: 'Steps until the last one arrives, as planned', soc_steps: 'Steps of all plans together',
+};
+/** A measure's name for a reader, and its unit when it has one ("count" and "ratio" are not units). */
+export const measure = (m: MetricDef) => PLAIN[m.id] ?? m.label;
+export const unitOf = (m: MetricDef) => (['', '-', 'count', 'ratio', 'cost'].includes(m.unit) ? '' : ` (${m.unit})`);
 
 export const label = (name: string) => META.labels[name] ?? name;
 export const worldOf = (id: string | undefined) => META.worlds.find((w) => w.id === id);
@@ -85,19 +94,25 @@ export const COMMON_PARAMS: Record<Family, string[]> = {
   multirobot: [],
 };
 
-/** A small, fast starting experiment for each family (the form opens on one). */
+/** What a comparison of methods measures first, in words: a set of routes takes its title from it. */
+export const MEASURED: Record<Family, string> = {
+  planning: 'squares each method checks', control: 'time each method takes', localisation: 'how far off each method is',
+  fulltask: 'time each method takes', multirobot: 'time until the last one arrives',
+};
+
+/** A small, fast starting experiment for each family (the form opens on one). Its title says what is measured. */
 export function defaultSpec(family: Family = 'planning'): ExperimentSpec {
   const base = { schema: 'coco.experiment.v1' as const, seed: 1 };
-  if (family === 'planning') return { ...base, title: 'Is A* always faster than Dijkstra?', world: 'coco_depot_v1', family,
+  if (family === 'planning') return { ...base, title: 'How many squares do A* and Dijkstra check?', world: 'coco_depot_v1', family,
     algorithms: [{ name: 'astar' }, { name: 'dijkstra' }], scenarios: { kind: 'sampled', n: 20, seed: 1, min_separation_m: 5 } };
-  if (family === 'control') return { ...base, title: 'Local controllers on the Proving Ground', world: 'coco_arena_v1', family,
+  if (family === 'control') return { ...base, title: 'How long do DWA and Regulated Pure Pursuit take to arrive?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'dwa' }, { name: 'rpp' }], scenarios: { kind: 'sampled', n: 10, seed: 1, min_separation_m: 3 }, limits: { max_ticks: 1500 } };
-  if (family === 'localisation') return { ...base, title: 'MCL against the EKF', world: 'coco_arena_v1', family,
+  if (family === 'localisation') return { ...base, title: 'How far off are a particle filter and a Kalman filter?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'mcl', params: { 'mcl.particles': 60, 'mcl.beams': 12 } }, { name: 'ekf', params: { 'ekf.beams': 12 } }],
     scenarios: { kind: 'sampled', n: 6, seed: 1, min_separation_m: 3 }, limits: { max_ticks: 1200 } };
-  if (family === 'multirobot') return { ...base, title: 'Does coordination pay? Three fleet planners', world: 'coco_depot_v1', family,
+  if (family === 'multirobot') return { ...base, title: 'How long until the last robot arrives, planned alone or together?', world: 'coco_depot_v1', family,
     algorithms: [{ name: 'independent' }, { name: 'prioritised' }, { name: 'cbs' }], scenarios: { kind: 'sampled', n: 3, seed: 1 }, limits: { max_ticks: 6000 } };
-  return { ...base, title: 'Fetch by colour with two planners', family, algorithms: [{ name: 'astar' }, { name: 'greedy' }],
+  return { ...base, title: 'How long does fetching a coloured rod take, with two planners?', family, algorithms: [{ name: 'astar' }, { name: 'greedy' }],
     scenarios: { kind: 'rounds', game: 'fetch_colour', colours: ['red', 'green', 'blue', 'yellow'] } };
 }
 
@@ -143,5 +158,5 @@ export function heavy(spec: ExperimentSpec, phone: boolean): { runs: number; war
   const weight = { planning: 1, control: 20, localisation: 60, fulltask: 40, multirobot: 120 }[spec.family];
   const budget = phone ? 120 : 2400;
   const warn = runs * weight > budget;
-  return { runs, warn, reason: warn ? `${runs} runs of ${FAMILY_LABEL[spec.family].toLowerCase()} may take a long time${phone ? ' on a phone' : ''}; try fewer scenarios first.` : '' };
+  return { runs, warn, reason: warn ? `This many can take a long time${phone ? ' on a phone' : ''}. Try fewer routes first.` : '' };
 }

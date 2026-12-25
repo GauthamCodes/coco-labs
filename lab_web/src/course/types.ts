@@ -8,16 +8,8 @@
 import type { ArenaLink } from '../learn/links';
 
 export type Track = 'explorer' | 'builder' | 'researcher';
-export const TRACKS: { id: Track; title: string; blurb: string; phone: string }[] = [
-  { id: 'explorer', title: 'Explorer', blurb: 'No code. Predict, watch, tune parameters and find where a run went wrong.', phone: 'Fully playable on a phone.' },
-  { id: 'builder', title: 'Builder', blurb: 'Fill in one function -- a heuristic, a resampler, a goal check -- and the page checks it exactly.', phone: 'Readable on a phone; coding is easier on a laptop.' },
-  { id: 'researcher', title: 'Researcher', blurb: 'Write a whole algorithm, benchmark it, submit it to the leaderboard and run it in ROS 2.', phone: 'Readable on a phone; coding is easier on a laptop.' },
-];
 export const STEPS = ['predict', 'observe', 'explain', 'try', 'check', 'ros2'] as const;
 export type Step = typeof STEPS[number];
-export const STEP_TITLE: Record<Step, string> = {
-  predict: 'Predict', observe: 'Observe', explain: 'Explain', try: 'Try', check: 'Check', ros2: 'In ROS 2',
-};
 
 export interface Claim { id: string; label: string; text: string; evidence?: string[]; resolved: string[] }
 export interface Observe {
@@ -53,7 +45,7 @@ export interface Exercise {
   timeline?: { columns: string[]; series: number[][]; status: string; ticks: number };
   max_ticks?: number;
 }
-export interface GlossaryTerm { term: string; module: number; text: string }
+export interface GlossaryTerm { term: string; module: number; text: string; /** the chapter of Learn, when it is not the one of its module */ chapter?: string }
 export interface Course {
   schema: 'coco.lesson.v1'; version: number; modules: Module[];
   exercises: Record<string, Exercise>; glossary: GlossaryTerm[]; max_explain_words: number;

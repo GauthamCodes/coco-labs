@@ -20,7 +20,7 @@ function files(dir: string): string[] {
 }
 const ALL = files(SRC).map((p) => ({ p: p.slice(REPO.length + 1), text: readFileSync(p, 'utf-8') }));
 /** what is shown or saved: string literals and JSX text, not comments */
-const shown = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+const shown = (t: string) => t.replace(/&nbsp;/g, ' ').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
 describe('the browser never claims to run ROS 2', () => {
   it('no shipped text says the browser runs ROS 2', () => {
@@ -31,20 +31,17 @@ describe('the browser never claims to run ROS 2', () => {
 
   it('the ROS-looking surfaces say MODEL', () => {
     const must: [string, RegExp][] = [
-      ['lab_web/src/game/panels/Panels.tsx', /ROS 2 graph \(model of COCO's stack\)/],
-      ['lab_web/src/game/panels/Panels.tsx', /<b>MODEL<\/b>/],
-      ['lab_web/src/game/PlayGame.tsx', /SIM · RViz-style view of the browser model <b>MODEL<\/b>/],
-      ['lab_web/src/game/hud/RosHud.tsx', /\/rosout \(model events\)/],
-      ['lab_web/src/game/hud/RosHud.tsx', /Telemetry \(model\)/],
-      // V7.1: visible, not only in aria-labels
-      ['lab_web/src/game/hud/RosHud.tsx', /live \? 'LIVE' : 'MODEL'/],
-      ['lab_web/src/game/hud/RosHud.tsx', /<b>MODEL clock<\/b> \(not Gazebo\)/],
-      ['lab_web/src/game/hud/RosHud.tsx', /'MODEL · '/],
-      ['lab_web/src/game/panels/Panels.tsx', /drawn by the model — not ROS 2 running/],
-      ['lab_web/src/game/hud/PlannerInset.tsx', /<b>MODEL<\/b>/],
+      // V9: everything driven is on Drive's one screen. Its label stands in the corner in every view of it, the RViz-style
+      // one too, and the ROS 2 data behind Pause says in words whose messages they are
+      ['lab_web/src/game/PlayGame.tsx', /<Corner evidence=\{liveOn \? 'LIVE' : 'MODEL'\}/],
+      ['lab_web/src/drive/Data.tsx', /'These are the model’s own messages, in the same format as in ROS 2\. ROS 2 is not running\.'/],
+      ['lab_web/src/drive/Round.tsx', /The see-through COCO is recorded: its real software, ROS 2 and Nav2, driving in Gazebo\./],
       ['lab_web/src/ros/bag.ts', /\['evidence', 'MODEL'\]/],
-      ['lab_web/src/game/GameApp.tsx', /· MODEL/],
-      ['lab_web/src/shell/TitleScreen.tsx', /<b>MODEL<\/b> · COCO driving in the Depot/],
+      // V9: one label for a screen, in the header; Home's recording of the model says so in words
+      // Gautham, 2026-12-24: visitors read it in words, Research in the project's own
+      ['lab_web/src/design/EvidenceLabel.tsx', /MODEL: \{\s*name: 'Browser model'/],
+      ['lab_web/src/design/EvidenceLabel.tsx', /research \? k : i \? EVIDENCE\[k\]\.name/],
+      ['lab_web/src/home/Home.tsx', /<Clip name="depot"[^>]* title="The model"[^>]*>It runs in this page\./],
     ];
     for (const [p, re] of must) expect(re.test(ALL.find((f) => f.p === p)!.text), `${p} ${re}`).toBe(true);
   });
@@ -60,7 +57,8 @@ describe('the browser never claims to run ROS 2', () => {
     for (const brand of ['ros-logo', 'ros_logo', 'gazebo', 'rviz', 'nav2', 'moveit', 'nvidia', 'isaac']) expect(names, brand).not.toContain(brand);
     const pub = join(REPO, 'lab_web', 'public');
     const shipped = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? shipped(join(d, f)) : [f.toLowerCase()]));
-    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|ico)$/.test(f));
+    // V9: home/gazebo.webp is no logo: it is the first picture of Home's recording from the Gazebo simulator
+    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|ico)$/.test(f) && f !== 'gazebo.webp');
     expect(imgs.filter((f) => /ros|gazebo|rviz|nav2|moveit|nvidia|isaac/.test(f))).toEqual([]);
   });
 });

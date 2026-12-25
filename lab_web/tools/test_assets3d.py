@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import struct
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -72,6 +73,31 @@ def test_every_asset_is_meshopt_compressed_and_the_robot_keeps_its_joints():
             assert moving == ['continuous'] * 4 + ['revolute'] * 4  # 4 wheels; 2 arm joints + 2 fingers
             names = {n['name'] for n in j['nodes']}
             assert {'link:camera_link', 'link:lidar_link', 'link:grip1', 'link:grip2'} <= names
+
+
+def test_coco_is_drawn_in_the_colours_its_urdf_writes():
+    # a URDF's colour is what a screen shows; glTF keeps linear light, so the arm's orange came out pale before V9.2
+    text = open(os.path.join(REPO, 'lab_web', 'tools', 'assets', 'coco_robo2.urdf')).read()
+    urdf = ET.fromstring(text.split('\n', 1)[1])  # its first line says which xacro it is from
+    written = {m.get('name'): [float(c) for c in m.find('color').get('rgba').split()] for m in urdf.iter('material') if m.find('color') is not None}
+    for file in ('coco.glb', 'robot_high.glb', 'robot_low.glb'):
+        shown = {m['name']: m['pbrMetallicRoughness']['baseColorFactor'] for m in glb(os.path.join(ASSETS, file))['materials']}
+        assert set(shown) == {'coco_orange', 'coco_dark_grey', 'coco_black', 'coco_light_grey'}
+        for name, factor in shown.items():
+            screen = [12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055 for c in factor[:3]]
+            assert all(abs(a - b) < 0.001 for a, b in zip(screen, written[name])), (file, name)
+
+
+def test_v9s_coco_stores_its_wheel_once_and_every_part_still_says_what_it_is():
+    j = glb(os.path.join(ASSETS, 'coco.glb'))
+    parts = {n['name']: n for n in j['nodes'] if 'mesh' in n}
+    assert {n['name'] for n in glb(os.path.join(ASSETS, 'robot_high.glb'))['nodes'] if 'mesh' in n} == set(parts)
+    assert all(n['extras']['link'] == name.split(':')[1] for name, n in parts.items())
+    assert len({parts[f'visual:wheel{k}:0']['mesh'] for k in (1, 2, 3, 4)}) == 1
+    near = MANIFEST['levels']['near']
+    wheel = [m['tris'] for m in near['meshes'] if m['mesh'] == 'wheel1:0']
+    assert wheel == [15878] and near['triangles'] <= 22000 and near['drawn_triangles'] == 69184
+    assert os.path.getsize(os.path.join(ASSETS, 'coco.glb')) < os.path.getsize(os.path.join(ASSETS, 'robot_high.glb'))
 
 
 def test_the_levels_of_detail_meet_their_triangle_budgets():

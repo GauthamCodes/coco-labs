@@ -1,25 +1,35 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V6.3: the URDF Studio's XML editor: CodeMirror 6 with @codemirror/lang-xml (MIT), the same look as the
- * Algorithm Studio's editor. Findings from checkUrdf appear as markers on their lines.
+ * V6.3: the URDF Studio's XML editor: CodeMirror 6 with @codemirror/lang-xml (MIT). Findings from checkUrdf appear as
+ * markers on their lines. V9: on paper, like the Algorithm Studio's; a long note in the file shows how long it is, and
+ * opens when pressed.
  */
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { xml } from '@codemirror/lang-xml';
-import { bracketMatching, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
+import { bracketMatching, codeFolding, foldEffect, foldKeymap, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { EditorState } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
+import { paperCode } from '../design/paper_code';
 
-const night = HighlightStyle.define([
-  { tag: [t.tagName, t.angleBracket], color: 'var(--code-fn, #7cc7ff)' },
-  { tag: t.attributeName, color: 'var(--accent, #ffb547)' },
-  { tag: t.attributeValue, color: 'var(--code-str, #9ad7a0)' },
-  { tag: t.comment, color: 'var(--muted, #8a97a6)', fontStyle: 'italic' },
-  { tag: t.processingInstruction, color: 'var(--muted, #8a97a6)' },
-  { tag: t.content, color: 'var(--fg, #e8eef5)' },
+const colours = HighlightStyle.define([
+  { tag: [t.tagName, t.angleBracket], color: 'var(--code-fn)' },
+  { tag: t.attributeValue, color: 'var(--code-str)' },
+  { tag: [t.comment, t.processingInstruction], color: 'var(--quiet)' },
 ]);
+
+/** a note of this many lines or more is folded, and so is one before anything else: it is about how the file was made */
+const LONG_NOTE = 5;
+const notes = codeFolding({
+  preparePlaceholder: (state, { from, to }) => state.doc.lineAt(to).number - state.doc.lineAt(from).number + 1,
+  placeholderDOM: (_view, open, lines: number) => {
+    const b = document.createElement('button');
+    Object.assign(b, { type: 'button', className: 'ur-long-note', textContent: lines === 1 ? 'a note' : `a note, ${lines} lines`, onclick: open });
+    return b;
+  },
+});
 
 export interface XmlEditor {
   view: EditorView;
@@ -38,38 +48,48 @@ export function createXmlEditor(parent: HTMLElement, doc: string, onChange: (s: 
       doc,
       extensions: [
         lineNumbers(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(),
-        highlightActiveLine(), xml(), syntaxHighlighting(night), lintGutter(),
-        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+        highlightActiveLine(), xml(), syntaxHighlighting(colours), lintGutter(), notes,
+        keymap.of([...foldKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorState.tabSize.of(2),
         EditorView.updateListener.of((u) => { if (u.docChanged && !silent) onChange(u.state.doc.toString()); }),
-        EditorView.contentAttributes.of({ 'aria-label': 'The robot description (URDF XML)', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
-        EditorView.theme({
-          '&': { height: '100%', fontSize: '12.5px', background: 'var(--panel, #121a22)', color: 'var(--fg, #e8eef5)' },
-          '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: '1.5' },
-          '.cm-gutters': { background: 'var(--panel, #121a22)', zIndex: '2', color: 'var(--muted, #8a97a6)', border: 'none' },
-          '.cm-activeLine': { background: 'rgba(255,255,255,0.04)' }, '.cm-activeLineGutter': { background: 'rgba(255,255,255,0.06)' },
-          '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--accent, #ffb547)' },
-          '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { background: 'rgba(124,199,255,0.25)' },
-        }, { dark: true }),
+        EditorView.contentAttributes.of({ 'aria-label': 'The robot’s file (URDF, in XML)', 'aria-describedby': 'code-leave', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', tabindex: '0' }),
+        paperCode,
       ],
     }),
   });
+  /** fold the long notes that touch from..to */
+  const fold = (from: number, to: number) => {
+    const effects = [...view.state.doc.toString().matchAll(/<!--([\s\S]*?)-->/g)].filter((m) => m.index <= to && m.index + m[0].length >= from && (m.index === 0 || m[1].split('\n').length >= LONG_NOTE))
+      .map((m) => foldEffect.of({ from: m.index + 4, to: m.index + m[0].length - 3 }));
+    if (effects.length) view.dispatch({ effects });
+  };
+  fold(0, doc.length);
   return {
     view,
     text: () => view.state.doc.toString(),
-    setText: (s) => { silent = true; view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: s } }); silent = false; },
+    // only what differs is replaced: the place, the opened notes and "undo" stay
+    setText: (s) => {
+      const old = view.state.doc.toString();
+      if (old === s) return;
+      let a = 0, z = 0;
+      while (a < old.length && a < s.length && old[a] === s[a]) a++;
+      while (z < old.length - a && z < s.length - a && old[old.length - 1 - z] === s[s.length - 1 - z]) z++;
+      silent = true;
+      view.dispatch({ changes: { from: a, to: old.length - z, insert: s.slice(a, s.length - z) } });
+      silent = false;
+      fold(a, s.length - z);
+    },
     mark: (diags) => {
       const out: Diagnostic[] = [];
       for (const d of diags) {
-        const n = Math.min(Math.max(1, d.line || 1), view.state.doc.lines);
-        const line = view.state.doc.line(n);
+        const line = view.state.doc.line(Math.min(Math.max(1, d.line || 1), view.state.doc.lines));
         out.push({ from: line.from, to: line.to, severity: d.level, message: d.message });
       }
       view.dispatch(setDiagnostics(view.state, out));
     },
     goto: (n) => {
       const line = view.state.doc.line(Math.min(Math.max(1, n), view.state.doc.lines));
-      view.dispatch({ selection: { anchor: line.from, head: line.to }, scrollIntoView: true });
+      view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'center' }) });
     },
     destroy: () => view.destroy(),
   };

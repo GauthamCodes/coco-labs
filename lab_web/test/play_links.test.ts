@@ -34,8 +34,8 @@ describe('challenge links', () => {
     expect(hasSharedScore(params(encodeScore(shared)))).toBe(true);
     expect(hasSharedScore(params('?view=play&c=next-node&l=a&s=e30'))).toBe(true);
     expect(hasSharedScore(params('?view=play&c=next-node&l=a'))).toBe(false);
-    const page = readFileSync(join(REPO, 'lab_web', 'src', 'play', 'PlayApp.tsx'), 'utf-8');
-    expect(page).not.toMatch(/params\.has\('[sz]'\)/);
+    // V9: what opens such a link now, a chapter of Learn or a challenge in Drive, looks for both forms
+    for (const page of ['lesson/Sent.tsx', 'drive/Sent.tsx']) expect(readFileSync(join(REPO, 'lab_web', 'src', page), 'utf-8'), page).toMatch(/q\.has\('z'\) \|\| q\.has\('s'\)/);
   });
 
   it("an M3 link (s=, the plain JSON) still decodes", () => {

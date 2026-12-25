@@ -1,0 +1,132 @@
+/* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: Research as pages you read (values: src/design/design.css) */
+@layer pages {
+
+/* the list's first screen: what is asked, and what it looks like */
+.rs-lead { display: grid; gap: 28px 32px; }
+.rs-lead > div > p { max-width: 560px; margin: 14px 0 0; font-size: var(--t18); }
+
+/* two methods on the same route, seen from above */
+.rs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; min-width: 0; margin: 0; }
+.rs-two-maps { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.rs-two img { display: block; width: 100%; height: auto; }
+.rs-two p { margin: 0; line-height: 1.4; }
+.rs-two b { font-weight: 600; }
+.rs-two figcaption { grid-column: 1 / -1; max-width: 720px; color: var(--quiet); }
+.rs-two figcaption a { color: var(--ink); font-weight: 500; }
+
+.rs-about { max-width: 560px; margin: 8px 0 0; color: var(--quiet); }
+.rs-own { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.rs-a small { display: block; font-size: var(--t16); }
+/* who did better, one cell for each run */
+.rs-tally { display: block; width: 100%; max-width: 220px; height: 14px; margin-top: 8px; }
+.ty-first { fill: var(--ink); }
+.ty-second { fill: var(--live-edge); }
+.ty-none { fill: var(--rule); }
+
+/* two methods on the same routes: blue and the page's grey, each with its own shape */
+.pc { display: block; overflow: visible; }
+.pc-a { fill: var(--s1); }
+.pc-b { fill: var(--quiet); }
+.pc-ring { fill: var(--page); stroke: var(--quiet); stroke-width: 2; }
+.pc-cross { fill: none; stroke-width: 2; stroke-linecap: round; }
+.pc-a.pc-cross { stroke: var(--s1); }
+.pc-b.pc-cross { stroke: var(--quiet); }
+.pc-stem { stroke: var(--faint); stroke-width: 1; }
+.pc-grid { stroke: var(--rule); stroke-width: 1; }
+.pc-zero { stroke: var(--quiet); stroke-width: 1; }
+.pc text { fill: var(--quiet); font: 400 var(--t14)/1 var(--sans); font-variant-numeric: tabular-nums; }
+.pc text.pc-axis { fill: var(--ink); font-size: var(--t16); font-weight: 500; }
+.pc-at { fill: rgb(20 25 29 / .1); }
+.pc-done { fill: var(--ink); }
+.pc-todo { fill: var(--rule); }
+.pc-box { cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+
+/* an answer: the question, the answer, every run */
+.rs-margin nav { display: none; }
+.rs-answer { min-width: 0; }
+.rs-first { display: grid; gap: 16px 32px; }
+.rs-short { margin: 0; font-size: var(--t28); font-weight: 600; line-height: 1.18; }
+.rs-said > p:last-child { max-width: 560px; margin: 8px 0 0; font-size: var(--t18); }
+.rs-figure { min-width: 0; margin: 14px 0 0; }
+@media (max-width: 699px) {
+  .rs-short { font-size: var(--t22); }
+  .rs-first > .rs-two { order: 1; }
+  .rs-first > .rs-again { order: 2; }
+  .rs-first > .rs-figure { order: 3; }
+}
+.rs-reading { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 0 28px; min-height: 52px; margin-top: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--quiet); font-size: var(--t18); font-variant-numeric: tabular-nums; }
+.rs-reading p { display: grid; gap: 4px; grid-row: 2; grid-column: 1 / -1; margin: 0; }
+.rs-route { display: flex; align-items: center; margin-left: -14px; }
+.rs-route b { min-width: 86px; font-weight: 600; text-align: center; }
+.rs-step { display: grid; place-content: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.rs-step path { fill: none; stroke: currentColor; stroke-width: 2; }
+.rs-step:disabled { color: var(--rule); cursor: default; }
+.rs-read { display: grid; grid-template-columns: 16px auto; gap: 0 7px; }
+.rs-read svg { margin-top: 5px; }
+.rs-reading .cl-link { justify-self: end; white-space: nowrap; }
+.rs-read b { font-weight: 600; }
+.rs-figure figcaption { max-width: 560px; margin-top: 12px; color: var(--quiet); }
+.rs-part { margin-top: 64px; }
+.rs-part p { max-width: 560px; margin: 0 0 14px; font-size: var(--t18); }
+.rs-part h2 { margin-bottom: 14px; }
+.rs-part .rs-note, .rs-part .rs-digest { color: var(--quiet); font-size: var(--t16); }
+.rs-buttons .rs-note { margin: 0; }
+.rs-bar { height: 6px; margin: 4px 0 12px; background: var(--rule); }
+.rs-bar span { display: block; height: 100%; background: var(--ink); }
+/* the main action beside the answer, and what became of it, in the same place */
+.rs-again { align-self: end; max-width: 560px; }
+.rs-again p { margin: 12px 0 0; }
+.rs-again .rs-bar + p { margin: 0 0 14px; }
+.rs-note, .rs-again .rs-note { color: var(--quiet); }
+.rs-note code { font-family: var(--mono); font-size: var(--t14); }
+.rs sup { font-size: var(--t14); line-height: 0; }
+.rs-take { margin-top: 24px; }
+
+@media (min-width: 700px) {
+  .rs-reading { grid-template-columns: auto 1fr auto; padding: 6px 0; }
+  .rs-reading p { display: flex; flex-wrap: wrap; gap: 2px 28px; grid-area: 1 / 2; }
+  .rs-reading .cl-link { grid-area: 1 / 3; }
+  .rs-first { grid-template-columns: minmax(0, 560fr) minmax(0, 372fr); }
+  .rs-first > :is(h1, .rs-two, .rs-figure) { grid-column: 1 / -1; }
+  .rs-first > .rs-two { grid-row: 3; }
+  .rs-figure { grid-row: 4; }
+  .rs-list a:has(.rs-tally) { grid-template-columns: minmax(0, 1fr) 220px; column-gap: 32px; }
+  .rs-list a:has(.rs-tally) > :is(.rs-q, .rs-a) { grid-column: 1; }
+  .rs-list .rs-tally { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+}
+/* the question, its answer, and every run behind it, side by side */
+@media (min-width: 1160px) {
+  .rs-lead { grid-template-columns: minmax(0, 632fr) minmax(0, 632fr); }
+  .rs-list a:has(.rs-tally) { grid-template-columns: minmax(0, 396fr) minmax(0, 284fr) 220px; }
+  .rs-list a:has(.rs-tally) > .rs-a { grid-column: 2; color: var(--ink); font-size: var(--t18); }
+  .rs-a small { color: var(--quiet); }
+  .rs-list .rs-tally { grid-area: 1 / 3 / 2 / 4; }
+}
+@media (min-width: 1240px) {
+  .rs-spread { display: grid; grid-template-columns: minmax(0, 300fr) minmax(0, 964fr); column-gap: 32px; }
+  .rs-margin { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow-y: auto; }
+  .rs-margin nav { display: block; margin-top: 22px; }
+  .tl-sets .rs-margin nav { margin-top: -18px; }   /* its first word stands on the first heading's line */
+  .rs-margin b { display: block; margin: 18px 0 2px; color: var(--quiet); font-weight: 500; font-size: var(--t14); }
+  .rs-margin ul { margin: 0; padding: 0; border-left: 1px solid var(--rule); list-style: none; }
+  .rs-margin nav a { display: block; margin-left: -1px; padding: 6px 12px 6px 16px; line-height: 1.3; text-decoration: none; }
+  .rs-margin nav a:hover { text-decoration: underline; }
+  .rs-margin nav a[aria-current] { box-shadow: inset 3px 0 var(--ink); font-weight: 600; }
+}
+
+/* a phone on its side */
+@media (min-width: 700px) and (max-height: 480px) {
+  .rs-first { row-gap: 12px; }
+  .rs-part { margin-top: 44px; }
+}
+
+/* on paper: the answer and what is behind it, without the site around it */
+@media print {
+  :is(.cl-head, .cl-foot, .rs-margin, .rs-again, .rs-take, .rs-next, .rs-step, .rs-watch, .update-notice), .rs-reading .cl-link { display: none; }
+  :root, body { --page: #fff; background: #fff; }
+  .rs { padding: 0; }
+  .rs-spread { display: block; }
+  .rs-part, .rs-figure { break-inside: avoid; }
+  .rs svg { print-color-adjust: exact; }
+}
+}

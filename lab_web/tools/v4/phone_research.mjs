@@ -1,12 +1,16 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 // node tools/v4/phone_research.mjs SITE OUT_JSON
+//
+// Research on a phone, from Home: open a question, read a route off its chart, repeat every run in this browser and get
+// the stored digest, keep the runs; then change the experiment, copy its link and have a second phone reproduce it.
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 
-const [site, output] = process.argv.slice(2);
+const [site, output] = process.argv.slice(2), QUESTION = 'narrow-search';
+const stored = JSON.parse(await readFile(new URL(`../../../docs/v9/data/answers/${QUESTION}/summary.json`, import.meta.url), 'utf8'));
 const browser = await chromium.launch();
 try {
   const phone = nothingPhone1(true);
@@ -15,36 +19,47 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(site);
-  await page.getByTestId('intent-research').click();
-  const quick = page.getByRole('button', { name: 'Quick · 20 runs' });
-  assert.equal(await quick.getAttribute('aria-pressed'), 'true');
-  await page.getByRole('button', { name: 'Recorded benchmark · 200 runs' }).click();
-  assert.equal(await quick.getAttribute('aria-pressed'), 'false');
-  await quick.click();
-  await page.getByRole('button', { name: 'Run this experiment' }).click();
-  const partial = await page.getByTestId('answer-so-far').innerText({ timeout: 90000 });
-  assert.match(partial, /[1-9]\d* of 20 runs received/);
+  await page.getByTestId('home-research').click();
+  await page.getByTestId(`question-${QUESTION}`).click();
+
   const answer = page.getByTestId('research-answer');
-  await answer.waitFor({ timeout: 90000 });
-  assert.match(await answer.innerText(), /MODEL · 20 runs/);
-  assert.equal(await page.getByTestId('answer-so-far').count(), 0);
+  const finding = await answer.getByTestId('research-finding').innerText();
+  // a finger on the chart chooses a route
+  const chart = page.getByTestId('pair-chart');
+  await chart.scrollIntoViewIfNeeded();
+  const before = await chart.getAttribute('aria-valuetext'), box = await chart.boundingBox();
+  await page.touchscreen.tap(box.x + box.width * .9, box.y + box.height / 2);
+  const after = await chart.getAttribute('aria-valuetext');
+  assert.notEqual(after, before);
+
+  await page.getByTestId('rs-again-start').click();
+  const says = page.getByTestId('rs-again-says');
+  const partial = await says.filter({ hasText: /[1-9]\d* of 60 done/ }).innerText({ timeout: 90000 });
+  assert.match(partial, /all exactly the same|1 of 60 done, exactly the same/);
+  await says.filter({ hasText: `All ${stored.n_runs} came out exactly the same.` }).waitFor({ timeout: 240000 });
   const digest = await page.getByTestId('wb-digest').innerText();
-  const finding = await page.getByTestId('research-finding').innerText();
+  assert.equal(digest, `${stored.digest.slice(0, 16)}…`);
   const zip = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export results (zip)' }).click();
+  await page.getByRole('button', { name: 'Download your runs' }).click();
   assert.equal(await (await zip).failure(), null);
-  const href = await answer.getByRole('link', { name: 'Reproduce this experiment' }).getAttribute('href');
+
+  // the same question as an experiment to change: a quick one, and its link on another phone
+  await answer.getByRole('link', { name: 'change something and run your own version' }).click();
+  await page.getByLabel('Start from').selectOption('quick');
+  await page.locator('.wb-runbar button[type=submit]').click();
+  const quick = await page.getByTestId('wb-digest').innerText({ timeout: 120000 });
+  assert.match(await page.locator('.wb-results h2').innerText(), /20 of 20 runs/);
+  await page.getByRole('button', { name: 'Copy link' }).click();
+  const href = await page.getByTestId('wb-link').inputValue();
   const fresh = await browser.newContext(phone);
   const replay = await fresh.newPage();
   replay.on('pageerror', error => errors.push(error.message));
   await replay.goto(href);
-  await replay.getByTestId('wb-link-check').filter({ hasText: /Reproduced exactly/ }).waitFor({ timeout: 90000 });
-  assert.equal(await replay.getByTestId('wb-digest').innerText(), digest);
-  assert.match(await replay.getByTestId('research-answer').innerText(), /MODEL · 20 runs/);
-  assert.equal(await replay.getByTestId('research-finding').innerText(), finding);
+  await replay.getByTestId('wb-link-check').filter({ hasText: /Reproduced exactly/ }).waitFor({ timeout: 120000 });
+  assert.equal(await replay.getByTestId('wb-digest').innerText(), quick);
   assert.deepEqual(errors, []);
-  await writeFile(output, JSON.stringify({ site, partial, digest, fullBenchmarkAvailable: true,
-    reproducedExactly: true, sameAnswer: true, export: 'ZIP', errors }, null, 2) + '\n');
+  await writeFile(output, JSON.stringify({ site, question: QUESTION, finding, chart: { before, after }, partial, digest, sameAsStored: true,
+    quickDigest: quick, reproducedExactly: true, export: 'ZIP', errors }, null, 2) + '\n');
 } finally {
   await browser.close();
 }

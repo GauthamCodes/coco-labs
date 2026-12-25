@@ -1,17 +1,19 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * R4.7 / R4.8: the course on a real site, in Chromium.
- *  1. the home page: tracks, modules, the privacy statement; the glossary
- *  2. a predict step: a wrong pick shows its misconception note
+ * R4.7 / R4.8: the course on a real site, in Chromium (V9: on the pages of the book).
+ *  1. the contents: every chapter and every exercise in Python; the glossary; what the progress page promises
+ *  2. a chapter's question: a wrong pick is told why it is wrong
  *  3. browser/native agreement: each case of NATIVE.json (tools/r4/native_grades.py) is entered on the
  *     site -- a file pasted into the editor, or slider keys -- and the grade's digest must equal native
- *  4. a completion link from the passed lessons, opened on the verify page, re-verifies them
+ *  4. a link with the reader's answers, opened on its page, tests them again; a teacher's link; a class of three links
  *
  *   node tools/r4/course_check.mjs SITE NATIVE.json OUT.json [--only CASE ...]
  */
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { answerLesson } from '../v9/answer_lesson.mjs';
+import { CHAPTERS, WRITE } from '../../src/lesson/chapters.ts';
 
 const [site, nativeFile, out, ...rest] = process.argv.slice(2);
 const only = rest.includes('--only') ? rest.slice(rest.indexOf('--only') + 1) : null;
@@ -26,17 +28,17 @@ page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
 try {
   if (!only) {
     await page.goto(site + '?view=learn', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('[data-testid="course-modules"]', { timeout: 60000 });
-    const mods = await page.$$eval('[data-testid="course-modules"] > li', (l) => l.length);
-    const tracks = await page.$$('[data-testid^="track-"]');
-    const privacy = await page.textContent('[data-testid="course-privacy"]');
-    step('home: 10 modules, 3 tracks, the privacy statement', mods === 10 && tracks.length === 3 && /No account, no analytics, no tracking/.test(privacy ?? ''), { mods, tracks: tracks.length });
+    await page.getByTestId('carry-on').waitFor({ timeout: 60000 });
+    const links = await page.$$eval('[data-testid^="lesson-"]', (l) => new Set(l.map((e) => e.dataset.testid)).size);
+    step('contents: every chapter and every exercise', links === CHAPTERS.length + Object.keys(WRITE).length, { links });
+    await page.goto(site + '?view=learn&page=progress', { waitUntil: 'domcontentloaded' });
+    step('progress: it says where it is kept', /kept in this browser and nowhere else/.test(await page.getByTestId('progress').innerText({ timeout: 60000 })));
     await page.goto(site + '?view=learn&page=glossary', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-testid="glossary"] dt', { timeout: 60000 });
     const terms = await page.$$eval('[data-testid="glossary"] dt', (d) => d.length);
     step('glossary renders every term', terms >= 50, { terms });
-    await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra&step=predict', { waitUntil: 'domcontentloaded' });
-    await page.click('[data-testid="option-0"]', { timeout: 60000 });
+    await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra', { waitUntil: 'domcontentloaded' });
+    await answerLesson(page, /^A\*/);
     const note = await page.textContent('[data-testid="misconception"]');
     step('predict: a wrong pick explains the misconception', (note ?? '').length > 40, { note: note?.slice(0, 80) });
   }
@@ -46,6 +48,7 @@ try {
     await page.goto(`${site}?view=learn&lesson=${c.lesson}&step=try`, { waitUntil: 'domcontentloaded' });
     if (c.answer.code !== undefined) {
       await page.waitForSelector('.cm-content', { timeout: 60000 });
+      if (await page.evaluate(() => localStorage.getItem('coco.prefs.v1.writing'))) { await page.evaluate(() => localStorage.removeItem('coco.prefs.v1.writing')); await page.reload(); await page.waitForSelector('.cm-content', { timeout: 60000 }); }
       await page.click('.cm-content');
       await page.keyboard.press('Control+A');
       await page.keyboard.press('Delete');
@@ -71,13 +74,13 @@ try {
     step(`agreement ${k}: browser ${passed ? 'pass' : 'fail'} = native ${c.passed ? 'pass' : 'fail'}, digest equal`, same, report.cases[k]);
   }
   if (!only) {
-    await page.goto(site + '?view=learn&module=find-a-path', { waitUntil: 'domcontentloaded' });
+    await page.goto(site + '?view=learn&page=progress', { waitUntil: 'domcontentloaded' });
     await page.click('[data-testid="make-completion"]', { timeout: 60000 });
     const link = await page.getAttribute('[data-testid="completion-link"]', 'href', { timeout: 30000 });
     await page.goto(link, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => /Re-verified/.test(document.querySelector('[data-testid="verify-status"]')?.textContent ?? ''), null, { timeout: 10 * 60000 });
+    await page.waitForFunction(() => /answers are right/.test(document.querySelector('[data-testid="verify-status"]')?.textContent ?? ''), null, { timeout: 10 * 60000 });
     const status = await page.textContent('[data-testid="verify-status"]');
-    const m = /Re-verified: (\d+) of (\d+)/.exec(status ?? '');
+    const m = /(\d+) of (\d+) answers are right/.exec(status ?? '');
     step('a completion link re-verifies its passed answers', m && m[1] === m[2] && Number(m[2]) >= 1, { status });
     // the class dashboard: two real completion links and one damaged; re-verify; CSV
     await page.goto(site + '?view=learn&page=teacher', { waitUntil: 'domcontentloaded' });
@@ -90,8 +93,8 @@ try {
     await page.click('[data-testid="check-class"]');
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="class-row"]').length === 3, null, { timeout: 10 * 60000 });
     const rows = await page.$$eval('[data-testid="class-row"]', (r) => r.map((x) => x.textContent ?? ''));
-    const good = rows.filter((r) => /✓ pass/.test(r) && !/✗ fail/.test(r)).length;
-    const bad = rows.filter((r) => /could not be read/.test(r)).length;
+    const good = rows.filter((r) => /Right/.test(r) && !/Wrong/.test(r)).length;
+    const bad = rows.filter((r) => /can’t be read/.test(r)).length;
     step('class dashboard: 2 links re-verified, the damaged one reported', good === 2 && bad === 1, { good, bad, rows: rows.map((r) => r.slice(0, 160)) });
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-testid="class-csv"]')]);
     const csv = readFileSync(await dl.path(), 'utf-8');

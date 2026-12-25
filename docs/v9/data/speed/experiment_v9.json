@@ -1,0 +1,104 @@
+{
+ "site": "http://127.0.0.1:4299/coco-labs/",
+ "case": "laptop",
+ "device": "laptop",
+ "gpu": "intel",
+ "machine": {
+  "gpu_asked": "intel",
+  "power_profile": "balanced",
+  "ac": "on AC",
+  "nvidia": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07, P4, 67",
+  "mesa": "25.2.8-0ubuntu0.24.04.2",
+  "kernel": "6.8.0-155-generic",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "top_cpu_now": [
+   "9.1 % Xorg (gautham)",
+   "9.1 % gnome-shell (gautham)",
+   "9.1 % code (gautham)",
+   "9.1 % 2.1.357 (gautham)",
+   "9.1 % 2.1.357 (gautham)",
+   "9.1 % top (gautham)"
+  ],
+  "nvidia_util": "7 %, 211 MiB",
+  "nvidia_procs": [
+   "Xorg sm 5 %",
+   "gnome-shell sm 7 %",
+   "gnome-control-c sm - %"
+  ]
+ },
+ "conditions": {
+  "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07",
+  "at_utc": "2026-12-24T09:20:46.956Z",
+  "power_profile": "balanced",
+  "ac_power": true,
+  "battery": {
+   "status": "Full",
+   "capacity_pct": 100
+  },
+  "cpu_governor": "powersave",
+  "load_average": {
+   "1m": 1.63,
+   "5m": 2.16,
+   "15m": 4.13
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "threads": 12,
+  "standard": true
+ },
+ "when": "2026-12-24T09:20:46.957Z",
+ "spec": {
+  "schema": "coco.experiment.v1",
+  "title": "R1.8: four planners on depot-nav-100",
+  "world": "coco_depot_v1",
+  "family": "planning",
+  "seed": 1,
+  "algorithms": [
+   {
+    "name": "astar"
+   },
+   {
+    "name": "dijkstra"
+   },
+   {
+    "name": "greedy"
+   },
+   {
+    "name": "weighted_astar"
+   }
+  ],
+  "scenarios": {
+   "kind": "suite",
+   "id": "depot-nav-100"
+  }
+ },
+ "renderer": "ANGLE (Intel, Vulkan 1.4.318 (Intel(R) Graphics (RPL-P) (0x0000A7A8)), Intel open-source Mesa driver)",
+ "page": {
+  "cores": 12,
+  "memory_gb": 16,
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+ },
+ "wall_s": 49.401,
+ "digest_prefix": "6060a0d2bf3896a9…",
+ "workers": 8,
+ "runs": 400,
+ "errors": [],
+ "conditions_end": {
+  "gpu_driver": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.196.07",
+  "at_utc": "2026-12-24T09:21:36.779Z",
+  "power_profile": "balanced",
+  "ac_power": true,
+  "battery": {
+   "status": "Full",
+   "capacity_pct": 100
+  },
+  "cpu_governor": "powersave",
+  "load_average": {
+   "1m": 5.13,
+   "5m": 3.01,
+   "15m": 4.33
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+  "threads": 12,
+  "standard": true
+ }
+}

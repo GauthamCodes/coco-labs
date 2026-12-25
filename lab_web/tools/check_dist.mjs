@@ -4,7 +4,7 @@
 /**
  * Static checks on a production build (`dist/`), for CI and for 1D-8.
  *
- *   node tools/check_dist.mjs [--base /coco-labs/] [--expect-hash HEX]
+ *   node tools/check_dist.mjs [--base /coco-labs/] [--expect-hash HEX] [--dist DIR]
  *
  * 1. Every src/href in dist/index.html is under the base path (or data:).
  * 2. The CSP names exactly the pinned Pyodide CDN directory.
@@ -23,9 +23,9 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const here = new URL('..', import.meta.url).pathname;
-const dist = join(here, 'dist');
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const dist = resolve(opt('--dist') ?? join(here, 'dist'));
 
 const siteConfig = readFileSync(join(here, 'site.config.ts'), 'utf-8');
 const base = opt('--base') ?? process.env.LAB_BASE ??
@@ -43,10 +43,9 @@ const NOT_FETCHED = [
   /^http:\/\/www\.w3\.org\/(2000\/svg|1999\/xlink|1998\/Math\/MathML|XML\/1998\/namespace|1999\/xhtml)$/,
   /^https:\/\/react\.dev\/errors\/$/, // React builds an error message with this link text
   /^http:\/\/www\.apache\.org\/licenses\/LICENSE-2\.0$/, // the licence header of the embedded recompute.py
-  // Phase 2 Part C: a hyperlink a visitor may follow from the Live tab when
-  // no session is live (site.config DOCKER_QUICKSTART_URL). Navigation, not
-  // a request the page makes.
-  /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/docs\/DOCKER\.md$/,
+  // two of our documents that a visitor may open: the Docker quickstart, and the bridge for their own robot. Navigation,
+  // not a request the page makes.
+  /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/docs\/(DOCKER|v4\/ROS2)\.md$/,
   // M2.8: the prefix of Learn's evidence hyperlinks (a claim's committed
   // file); followed by a visitor, never requested by the page
   /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/$/,
@@ -59,6 +58,8 @@ const NOT_FETCHED = [
   // R2.2: the user-code worker's lockdown probe proves a dynamic import() of a remote module is
   // blocked (the CSP refuses it); .invalid never resolves (RFC 2606)
   /^https:\/\/example\.invalid\/x\.mjs$/,
+  // V9: the author's own page, a link in the footer (Gautham, 2026-12-24); followed by a visitor, never requested
+  /^https:\/\/gauthamcodes\.github\.io\/$/,
   // V7.2: "Run real ROS 2 in a free GitHub Codespace": hyperlinks a visitor follows (create a Codespace from this
   // repository, manage or stop it, GitHub's billing docs); navigation, never requested by the page
   /^https:\/\/codespaces\.new\/\$\{/,
@@ -66,15 +67,16 @@ const NOT_FETCHED = [
   // V8.4: the guide's "How did it go?" link (a link the visitor opens, never fetched)
   /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/issues\/new\?template=first-visit\.yml$/,
   /^https:\/\/github\.com\/settings\/codespaces$/,
-  /^https:\/\/docs\.github\.com\/en\/[\w/-]+$/,
+  /^https:\/\/docs\.github\.com\/en\/[\w/-]+(#[\w-]+)?$/,
+  // V9: the licences of what the site is made with, links on the page of licences
+  /^https:\/\/github\.com\/(pyodide\/pyodide\/blob\/main|mrdoob\/three\.js\/blob\/dev|facebook\/react\/blob\/main)\/LICENSE$/,
 ];
 
 // Local licence texts contain credit URLs; they never trigger a network request.
 const LICENCE_CREDITS = [
   /^https?:\/\/scripts\.sil\.org\/OFL$/,
   /^https?:\/\/openfontlicense\.org\/?$/,
-  /^https:\/\/github\.com\/(Outfitio\/Outfit-Fonts|sharanda\/manrope|m4rc1e\/Chakra-Petch\.git|rsms\/inter|lucide-icons\/lucide|colebemis\/feather)(\/.*)?$/,
-  /^https:\/\/feathericons\.com\/?$/,
+  /^https:\/\/github\.com\/jpt\/barlow(\/.*)?$/,
   // V6.3: urdf-loader's credit line and the Apache-2.0 text it is licensed under (text in a licence file, never fetched)
   /^https:\/\/github\.com\/gkjohnson\/urdf-loaders$/,
   /^http:\/\/www\.apache\.org\/licenses\/(LICENSE-2\.0)?$/,
@@ -162,6 +164,7 @@ try {
   }
 } catch { /* no leaderboard in this build */ }
 const found = new Map();
+const isPage = (f) => /\/(index|404)\.html$/.test(f);   // V9: 404.html is the app as well, for an address that leads nowhere
 for (const f of files) {
   if (!/\.(html|js|css|json|txt|map)$/.test(f)) continue;
   const text = readFileSync(f, 'utf-8');
@@ -171,14 +174,14 @@ for (const f of files) {
       NOT_FETCHED.some((re) => re.test(url)) || (f.includes('/licenses/') && LICENCE_CREDITS.some((re) => re.test(url))) || url.startsWith('https://cdn.jsdelivr.net/pyodide/v${') ||
       // R3.7: About's "Cite" BibTeX names the project's own site (citation text in a <pre>, copied
       // by a visitor, never requested): its origin, joined to the base path at run time; About only
-      (f.includes('AboutPage-') && /^https:\/\/gauthamcodes\.github\.io(\$\{\w+\})?$/.test(url)) ||
+      (/\/About-[\w-]+\.js$/.test(f) && /^https:\/\/gauthamcodes\.github\.io(\$\{\w+\})?$/.test(url)) ||
       // the configured remote session's probe origin, named in the CSP
-      (f.endsWith('index.html') && publicMetadata.has(url)) ||
-      (remoteHttps !== null && f.endsWith('index.html') && url.replace(/;$/, '') === remoteHttps) ||
+      (isPage(f) && publicMetadata.has(url)) ||
+      (remoteHttps !== null && isPage(f) && url.replace(/;$/, '') === remoteHttps) ||
       // V6.5: the hosted broker's origin, in the CSP and as site.config's HOSTED_DEPLOYED base
-      (hostedHttps !== null && (f.endsWith('index.html') || /site\.config-[\w-]+\.js$/.test(f)) && url.replace(/;$/, '') === hostedHttps) ||
+      (hostedHttps !== null && (isPage(f) || /site\.config-[\w-]+\.js$/.test(f)) && url.replace(/;$/, '') === hostedHttps) ||
       // a local stack's /healthz origin, named in the CSP (checked above)
-      (f.endsWith('index.html') && localHttp.includes(url.replace(/;$/, ''))) ||
+      (isPage(f) && localHttp.includes(url.replace(/;$/, ''))) ||
       // R1.6: the Datasets tab's hyperlinks to each dataset's committed files; followed by a
       // visitor, never requested by the page (only in that one generated file)
       (f.endsWith(join('generated', 'r1', 'datasets.json')) && /^https:\/\/github\.com\/GauthamCodes\/coco-labs\/blob\/main\/[\w./-]+$/.test(url)) ||
@@ -207,24 +210,34 @@ const appAssets = files.filter((f) => /assets\/[^/]+\.js$/.test(f) && !f.include
 if (appAssets.filter((f) => /\/three-[\w-]+\.js$/.test(f)).length !== 1) {
   failures.push('expected one content-hashed Three.js engine chunk');
 }
-for (const shell of ['PlayScene', 'CompareScene', 'ResearchScene']) {
-  if (!appAssets.some((f) => new RegExp('/' + shell + '-[\\w-]+\\.js$').test(f))) {
-    failures.push(`missing lazy ${shell} chunk`);
-  }
+// every place is a part of its own, loaded when it is opened
+for (const page of ['GameApp', 'Contents', 'Chapter', 'UrdfStudio', 'WorkbenchApp', 'ArenaApp', 'Recordings', 'CompareWorkspace', 'InsideRos2', 'OwnRobot']) {
+  if (!appAssets.some((f) => new RegExp('/' + page + '-[\\w-]+\\.js$').test(f))) failures.push(`missing lazy ${page} chunk`);
 }
 
 // M5.11: the title app (including its worker) must fit 350 kB gzip.
 // Interpreter glue warms separately; report that additional payload explicitly.
-const titleScripts = new Set();
-function titleDependencies(file) {
-  if (titleScripts.has(file)) return;
-  titleScripts.add(file);
+// V9: so does COCO in 3D on Home (design/coco_stage.ts and the engine): a still picture is painted first.
+/** Add a chunk and everything it imports before it can run. */
+function withImports(file, scripts) {
+  if (scripts.has(file)) return;
+  scripts.add(file);
   const source = readFileSync(file, 'utf8');
   const imports = /\b(?:import|export)\s*(?:\{[^}]*\}|\*\s*(?:as\s+\w+)?|[\w$]+(?:\s*,\s*\{[^}]*\})?)?\s*(?:from\s*)?["'](\.[^"']+\.js)["']/g;
-  for (const match of source.matchAll(imports)) titleDependencies(resolve(dirname(file), match[1]));
+  for (const match of source.matchAll(imports)) withImports(resolve(dirname(file), match[1]), scripts);
 }
-for (const file of appAssets.filter(file => /\/(?:index|TitleScreen|arena\.worker)-[\w-]+\.js$/.test(file))) titleDependencies(file);
-const titleGzipBytes = [...titleScripts].reduce((sum, file) => sum + gzipSync(readFileSync(file)).length, 0);
+/** Every chunk is named here: one that is renamed or folded into another must fail, not leave the sum smaller. */
+function chunk(name, scripts) {
+  const found = appAssets.filter((file) => new RegExp(`/${name}-[\\w-]+\\.js$`).test(file));
+  if (!found.length) failures.push(`the build has no ${name} chunk: the title app cannot be measured`);
+  for (const file of found) withImports(file, scripts);
+}
+const gzipBytes = (scripts) => [...scripts].reduce((sum, file) => sum + gzipSync(readFileSync(file)).length, 0);
+const titleScripts = new Set();
+for (const name of ['index', 'Home', 'arena\\.worker']) chunk(name, titleScripts);
+const titleGzipBytes = gzipBytes(titleScripts);
+const with3d = new Set(titleScripts);
+chunk('coco_stage', with3d);
 const interpreterJavaScriptGzipBytes = ['pyodide.mjs', 'pyodide.asm.mjs'].reduce((sum, name) => sum + gzipSync(readFileSync(join(dist, 'generated/pyodide', name))).length, 0);
 if (!titleScripts.size || titleGzipBytes > 350000) failures.push(`title app JavaScript ${titleGzipBytes} gzip bytes exceeds 350000`);
 
@@ -252,7 +265,7 @@ const expect = opt('--expect-hash');
 if (expect && expect !== tree) failures.push(`dist tree ${tree} != expected ${expect}`);
 
 console.log(JSON.stringify({
-  base, pyodide, title_app_gzip_bytes: titleGzipBytes, background_interpreter_js_gzip_bytes: interpreterJavaScriptGzipBytes, title_app_scripts: [...titleScripts].map(file => relative(dist, file)).sort(), files: files.length, bytes: files.reduce((s, f) => s + statSync(f).size, 0),
+  base, pyodide, title_app_gzip_bytes: titleGzipBytes, background_interpreter_js_gzip_bytes: interpreterJavaScriptGzipBytes, background_coco_3d_js_gzip_bytes: gzipBytes(with3d) - titleGzipBytes, title_app_scripts: [...titleScripts].map(file => relative(dist, file)).sort(), files: files.length, bytes: files.reduce((s, f) => s + statSync(f).size, 0),
   urls: Object.fromEntries(found), tree_sha256: tree, failures,
 }, null, 1));
 process.exit(failures.length ? 1 : 0);

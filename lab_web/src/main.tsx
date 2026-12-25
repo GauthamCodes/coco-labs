@@ -2,43 +2,52 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { entryRoute, publicPageFor } from './publicPages';
+import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
 import { needsRunIds, route } from './landing';
+import { learnPage, learnTitle } from './lesson/pages';
 import { warmModel } from './arena/worker_pool';
-import { startLessonPreview } from './course/early';
-import { AccessibleEntry } from './shell/AccessibleEntry';
-import { AppFooter } from './shell/AppFooter';
-import { GlobalHelp } from './shell/help';
+import { evidenceOf, screenOf, type Screen } from './design/screens';
+import { css, LIVE, PAPER } from './design/brush';
+import { SkipLink } from './design/SkipLink';
+import { applyMotion } from './design/motion';
+import { SiteHeader } from './design/SiteHeader';
+import { SiteFooter } from './design/SiteFooter';
 import { GlobalSettings } from './shell/GlobalSettings';
 import { navigate } from './ui/navigation';
-import { applyTheme, isTheme } from './ui/theme';
 import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
-import './ui/style.css';
+import './design/design.css';
+import './design/page.css';
 import { registerStaticCache } from './offline/register';
 import { initUpdates } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
-import { BrowserModelFallback, PageError, StageBoundary } from './ui/StageBoundary';
-import '@fontsource-variable/outfit';
-import '@fontsource-variable/manrope';
-applyTheme();
+import { StageBoundary } from './ui/StageBoundary';
+import { BadLink, NoModel, NotFound, PageError } from './pages/Errors';
+applyMotion();
 const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page
-const render = (node: ReactNode, footer = true) => root.render(<StrictMode><Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <PageError error={error} />}><AccessibleEntry />{node}{footer && <AppFooter />}</StageBoundary></Fragment><GlobalSettings /><GlobalHelp /><UpdateNotice /></StrictMode>);
+// the header is drawn here, outside the page, so it cannot move between pages (src/design/)
+const PLACE = { home: null, worlds: 'drive', drive: 'drive', learn: 'learn', research: 'research', build: 'build', ros2: 'ros2', site: null } as const;
+const render = (node: ReactNode, screen: Screen, footer = true) => {
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', screen === 'drive' ? LIVE : css(PAPER.free));   // the browser's own bar on a phone, dark over the world
+  root.render(<StrictMode>
+    <SkipLink />
+    {screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} research={screen === 'research'} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
+    <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && <SiteFooter />}</StageBoundary></Fragment>
+    <GlobalSettings />{screen !== 'drive' && <UpdateNotice />}
+  </StrictMode>);
+};
 let generation = 0;
-async function display() {
+async function display(hops = 0) {
   const ownGeneration = ++generation;
   const params = entryRoute(window.location);
   const search = params.size ? '?' + params.toString() : '';
-  const requestedTheme = params.get('theme');
-  if (isTheme(requestedTheme)) applyTheme(requestedTheme);
-  const reference = params.get('reference');
+  // GitHub Pages answers an address that leads nowhere with 404.html, which is this app (tools/build_public_pages.mjs)
+  if (!publicPageFor(window.location.pathname)) { document.title = 'There is no page here · COCO Lab'; render(<NotFound />, 'site'); return; }
   let node: ReactNode;
   let footer = true;
-  if (['title', 'play', 'compare'].includes(reference ?? '') && !['run', 'replay', 'casefile', 'play', 'c', 'l', 's', 'z'].some(key => params.has(key))) {
-    footer = false;
-    const { ReferenceScreens } = await import('./ui/reference/ReferenceScreens'); node = <ReferenceScreens />;
-  } else {
+  let screen: Screen = 'site';
+  {
     let ids: Set<string> | null = null;
     if (needsRunIds(search)) {
       try { const response = await fetch(`${BASE}generated/v2/index.json`, { credentials: 'omit' });
@@ -50,68 +59,55 @@ async function display() {
     if ('redirect' in destination) {
       const target = new URL(BASE + destination.redirect, window.location.href);
       if (target.pathname !== BASE) { window.location.replace(target.href); return; }
-      window.history.replaceState(null, '', target); await display(); return;
+      window.history.replaceState(null, '', target);
+      if (hops > 3) throw new Error('This address leads back to itself.');
+      await display(hops + 1); return;
     }
     let linkError = urlFieldError(params);
     if (!linkError && (params.has('s') || params.has('z'))) {
       try { decodeChallenge(params); } catch (error) { linkError = String((error as Error).message); }
     }
     if (linkError) {
-      if (ownGeneration === generation) render(<main><p role="alert">Share link refused: {linkError}</p></main>);
+      document.title = 'We cannot open this link · COCO Lab';
+      if (ownGeneration === generation) render(<BadLink why={linkError} />, 'site');
       return;
     }
-    const titles = { title: '', directory: 'All tools', concepts: 'Explore robotics concepts', help: 'Help and glossary', privacy: 'Privacy', licences: 'Licences and credits', about: 'About', compare: 'Compare',
-      workbench: 'Workbench', learnhome: 'Learn', arena: 'Inspect the robot', learn: 'Learn',
-      casefiles: 'Recordings', play: 'Play', live: 'Live Stack', status: 'Real ROS 2 sessions: status', ros2: 'Run real ROS 2', urdf: 'URDF Studio', algorithms: 'How algorithms move the robot' };
-    const currentPage = publicPageFor(location.pathname);
-    const staticTitle = currentPage?.view === params.get('view') && (!currentPage?.topic || currentPage.topic === params.get('topic'))
-      ? currentPage.title
-      : undefined;
-    const area = staticTitle ?? titles[destination.app];
-    document.title = area ? area + ' · COCO Lab' : 'COCO Lab';
+    screen = screenOf(destination.app, params);
+    // a page that has an address of its own shows it, whichever way somebody came: that is the one worth copying
+    const own = addressFor(params), view = params.get('view'), kind = own ?? (view ? addressFor(new URLSearchParams({ view })) : null), page = kind ? publicPageFor(kind) : undefined;
+    if (own && own !== window.location.pathname) window.history.replaceState(window.history.state, '', own + window.location.hash);
+    const name = destination.app === 'learn' ? learnTitle(params) : destination.app === 'live' && params.get('robot') === 'external' ? 'Connect your own robot' : null;
+    document.title = name ? `${name} · COCO Lab` : page ? titleOf(page) : 'COCO Lab';   // a page about one thing among many says which one itself
     switch (destination.app) {
-      case 'title': { const { TitleScreen } = await import('./shell/TitleScreen'); node = <TitleScreen />; break; }
-      case 'privacy': { const { PrivacyPage } = await import('./shell/TrustPages'); node = <PrivacyPage />; break; }
-      case 'licences': { const { LicencesPage } = await import('./shell/TrustPages'); node = <LicencesPage />; break; }
-      case 'help': { const { HelpPage } = await import('./shell/HelpPage'); node = <HelpPage />; break; }
-      case 'concepts': { const { ConceptsApp } = await import('./concepts/ConceptsApp'); node = <ConceptsApp />; break; }
-      case 'directory': { const { Directory } = await import('./shell/Directory'); node = <Directory />; break; }
-      case 'about': { const { AboutPage } = await import('./shell/AboutPage'); node = <AboutPage />; break; }
+      case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
+      case 'privacy': { const { Privacy } = await import('./pages/Small'); node = <Privacy />; break; }
+      case 'licences': { const { Licences } = await import('./pages/Small'); node = <Licences />; break; }
+      case 'help': { const { Help } = await import('./pages/Help'); node = <Help />; break; }
+      case 'directory': { const { AllPages } = await import('./pages/AllPages'); node = <AllPages />; break; }
+      case 'about': { const { About } = await import('./pages/About'); node = <About />; break; }
       case 'compare': { const { CompareWorkspace } = await import('./compare/CompareWorkspace'); node = <CompareWorkspace />; break; }
       case 'workbench': { const { WorkbenchApp } = await import('./workbench/WorkbenchApp'); node = <WorkbenchApp />; break; }
       // R4: the bare Learn door opens the course (the seven tours stay at ?view=compare&tour=)
-      case 'learnhome': {
-        startLessonPreview(window.location.search);
-        const { CourseApp } = await import('./course/CourseApp');
-        node = <CourseApp />;
-        break;
-      }
+      case 'learn': node = await learnPage(params); break;
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
-      case 'learn': { startLessonPreview(window.location.search); const { LearnApp } = await import('./learn/LearnApp'); node = <LearnApp />; break; }
-      case 'casefiles': { const { CaseFilesApp } = await import('./casefiles/CaseFilesApp'); node = <CaseFilesApp />; break; }
+      case 'casefiles': { const { Recordings } = await import('./research/Recordings'); node = <Recordings />; break; }
       case 'play': {
-        if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <BrowserModelFallback />; break; }
-        footer = false;
-        // G1: the game shell owns ?view=play; every M5 challenge link (c, l, s, z, list) keeps M5's Play
-        if (['c', 'l', 's', 'z', 'list'].some((key) => params.has(key))) { const { PlayApp } = await import('./play/PlayApp'); node = <PlayApp />; }
-        else {
-          // Start the interpreter while this game's drawing code loads.
-          const warmed = params.get('game') && typeof Worker !== 'undefined' ? warmModel() : undefined;
-          const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
-          node = <GameApp />;
-        }
+        if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; screen = 'site'; break; }
+        footer = screen === 'worlds';
+        // Start the interpreter while the drawing code loads.
+        const warmed = params.get('game') ? warmModel() : undefined;
+        const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
+        node = <GameApp />;
         break;
       }
-      case 'live': { const { LiveApp } = await import('./ui/LiveApp'); node = <LiveApp />; break; }
+      case 'live': node = params.get('robot') === 'external' ? await import('./live/OwnRobot').then(({ OwnRobot }) => <OwnRobot />) : await import('./live/InsideRos2').then(({ InsideRos2 }) => <InsideRos2 />); break;
       case 'ros2': { const { RunRealRos2Page } = await import('./shell/RunRealRos2'); node = <RunRealRos2Page />; break; }
-      case 'status': { const { HostedStatusPage } = await import('./shell/HostedStatus'); node = <HostedStatusPage />; break; }
-      case 'algorithms': { const { AlgorithmsPath } = await import('./learn/AlgorithmsPath'); node = <AlgorithmsPath />; break; }
       case 'urdf': { const { UrdfStudio } = await import('./urdf/UrdfStudio'); node = <UrdfStudio />; break; }
     }
   }
-  if (ownGeneration === generation) render(node, footer);
+  if (ownGeneration === generation) render(node, screen, footer);
 }
-const show = () => void display().catch(error => render(<PageError error={error instanceof Error ? error : new Error(String(error))} />));
+const show = () => void display().catch(error => render(<PageError error={error instanceof Error ? error : new Error(String(error))} />, 'site'));
 window.addEventListener('popstate', show);
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -119,8 +115,12 @@ document.addEventListener('click', event => {
   const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
   if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
   const url = new URL(anchor.href);
-  if (url.origin !== location.origin || url.pathname !== BASE || (url.hash && url.search === location.search)) return;
-  event.preventDefault(); navigate(url.pathname + url.search + url.hash);
+  if (url.origin !== location.origin || !publicPageFor(url.pathname)) return;
+  // a place on the page that is open already: the browser goes there by itself
+  if (url.hash && url.pathname === location.pathname && url.search === location.search) return;
+  event.preventDefault();
+  if (url.hash && addressFor(entryRoute(url)) === location.pathname && !location.search) window.location.hash = url.hash;
+  else navigate(url.pathname + url.search + url.hash);
 });
 initUpdates();
 registerStaticCache();

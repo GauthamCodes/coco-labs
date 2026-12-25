@@ -25,14 +25,15 @@ new PerformanceObserver(list => {
   }
 }).observe({ type: 'longtask', buffered: true });`;
 
-async function clickThenEscape(page, locator) {
+async function clickThenEscape(page, locator, shown = page.getByRole('dialog')) {
   await locator.click();
-  await page.getByRole('dialog').waitFor();
+  await shown.waitFor();
   await page.keyboard.press('Escape');
 }
 const journeys = {
-  home: { path: '', ready: page => page.getByTestId('intent-concepts'), action: page =>
-    clickThenEscape(page, page.getByRole('button', { name: 'Help with COCO Lab' })) },
+  // V9: Home's one popup in the first screen is the label's explanation (its Help button is now a link in the footer)
+  home: { path: '', ready: page => page.getByTestId('home-drive'), action: page =>
+    clickThenEscape(page, page.getByTestId('evidence-badge'), page.getByTestId('evidence-says')) },
   play: { path: '?view=play&game=free&world=depot&tier=medium', ready: page => page.locator('[data-testid=g1-play]:enabled'),
     action: async page => {
       await page.locator('[data-testid=g1-play]:enabled').click();
@@ -41,8 +42,8 @@ const journeys = {
       await page.waitForTimeout(600);
       await page.keyboard.up('KeyW');
     } },
-  concepts: { path: 'concepts/motion/', ready: page => page.locator('[data-model-ready=true]'), action: page =>
-    page.getByRole('slider', { name: 'Right wheel speed' }).press('Home') },
+  concepts: { path: 'concepts/motion/', ready: page => page.locator('#watch [data-model][data-ready]'), action: page =>
+    page.locator('#watch').getByRole('slider', { name: 'Right wheels' }).press('Home') },
   learn: { path: 'learn/?lesson=astar-vs-dijkstra', ready: page => page.getByRole('radio', { name: /Neither/i }),
     action: page => page.getByRole('radio', { name: /Neither/i }).click() },
   // V5.5: selectOption sets the value from script, which records no Event Timing entry, so INP

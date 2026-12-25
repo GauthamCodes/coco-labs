@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-// Replay the committed M6 reference inputs in the browser's Rush Hour game.
+// Replay the committed M6 reference inputs in the browser's "Dodge the forklifts" (Rush Hour until V9).
+// --startup-only: a model that does not start offers Start again, and then the drive begins by itself.
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -33,16 +34,13 @@ try {
   });
   await page.goto(`${site}?view=play&game=rush_hour&tier=low`);
   if (startup) {
-    const retry = page.getByRole('button', { name: 'Try again' });
+    const retry = page.getByRole('button', { name: 'Start again' });
     await retry.waitFor({ timeout: 30000 });
     await page.evaluate(() => window.dispatchEvent(new Event('release-test-boot')));
     await retry.click();
   }
-  const play = page.locator('[data-testid=g1-play]:not([disabled])');
-  await play.waitFor({ timeout: 120000 });
   if (startup) {
-    await play.click();
-    await page.waitForFunction(() => window.__cocoGame?.tick?.game?.rush?.order?.length === 2);
+    await page.waitForFunction(() => window.__cocoGame?.tick?.game?.rush?.order?.length === 2, null, { timeout: 120000 });
     assert.deepEqual(errors, []);
     await writeFile(join(out, 'rush-startup.json'), JSON.stringify({ site, recoveredFromStall: true, errors }, null, 2) + '\n');
   } else {
@@ -54,6 +52,7 @@ try {
 
 async function verifyReference() {
   const play = page.locator('[data-testid=g1-play]:not([disabled])');
+  await play.waitFor({ timeout: 120000 });
   await page.evaluate(inputs => {
     const session = window.__cocoGame.session;
     session.presentHook = tick => {
@@ -62,15 +61,15 @@ async function verifyReference() {
     };
   }, reference.record.inputs);
   await play.click();
-  await page.getByRole('heading', { name: 'What you just saw' }).waitFor({ timeout: 420000 });
-  const words = await page.getByText(/You delivered the cargo/).innerText();
+  const over = page.getByTestId('round-over');
+  await over.waitFor({ timeout: 420000 });
+  const words = await over.getByRole('status').innerText();
   const card = reference.result.scorecard;
-  assert.ok(words.includes(`${card.contacts} recorded contacts`));
-  assert.ok(words.includes(`${card.time.toFixed(1)} simulated seconds`));
+  assert.ok(words.includes(`Delivered in ${card.time.toFixed(0)} seconds.`), words);
+  assert.ok(words.includes(card.contacts === 0 ? 'Nothing was touched.' : `COCO touched something ${card.contacts === 1 ? 'once' : card.contacts === 2 ? 'twice' : `${card.contacts} times`}.`), words);
   assert.deepEqual(errors, []);
-  const links = await page.locator('.game-debrief a').evaluateAll(elements => elements.map(a => a.getAttribute('href')));
+  const links = await over.locator('a').evaluateAll(elements => elements.map(a => a.getAttribute('href')));
   assert.ok(links.some(url => url.includes('lesson=replan-or-repair')));
-  assert.ok(links.some(url => url.includes('question=forklift-contacts')));
   await page.screenshot({ path: join(out, 'rush-complete.jpg') });
   await writeFile(join(out, 'rush-complete.json'), `${JSON.stringify({ words, links, errors, reference: card }, null, 2)}\n`);
 }

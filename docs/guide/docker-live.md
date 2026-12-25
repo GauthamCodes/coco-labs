@@ -1,35 +1,34 @@
-# Docker and Live ROS 2
+# COCO's real software
 
-COCO's ROS 2 stack (Nav2, Gazebo, `cmd_vel_arbiter`) runs headless in one Docker image. The site connects to it
-and shows **LIVE** data: a Gazebo simulation running now on your machine, never hardware.
+COCO's own programs are written for ROS 2: Nav2, `cmd_vel_arbiter` and the rest, in the Gazebo simulator. They run in one container, without a screen. The
+site connects to it and says **Live ROS 2**. It is a simulation that runs now, never a physical robot.
 
-## 1. Start the stack
+**The easy way needs nothing on your computer:** press **[Run real ROS 2](https://gauthamcodes.github.io/coco-labs/ros2/)** on the site, and GitHub lends you a computer for it, free within its
+monthly hours. The rest of this page is for your own computer, with Docker.
+
+## Start it
 
 ```bash
 docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level depot
 ```
 
-The first pull downloads about 0.9 GB (about 2.7 GB unpacked; Docker with the containerd image store may report
-more, because it keeps the download too). Wait for **READY** in the log (about 35–40 s on a laptop). The log also
-prints a **CONTROL CODE**.
+The first time it downloads about 900 MB. Wait until it says **READY**, about 40 seconds on a laptop. It also prints a **CONTROL CODE**.
 
-## 2. Connect
+## Connect
 
-In **Play → Free Drive** (the same level as the container: `--level depot` is the Depot), press the plug button,
-**Connect to ROS 2**, and enter the control code.
+Open **Drive COCO → Depot**, then **Pause → Drive real ROS 2**, and enter the code. The Depot is the world you started with `--level depot`.
 
-**Your browser will ask** whether this website may reach devices on your local network. Choose **Allow**: the site
-(on github.io) is reaching your own machine (`localhost`). Chromium asks with a permission prompt; Firefox holds the
-connection until you answer. Without Allow, LIVE cannot connect.
+**Your browser will ask** whether this site may reach devices on your network: allow it. The site has to reach your own computer (`localhost`). Chromium
+asks in a small window; Firefox waits until you answer.
 
-![The Connect to ROS 2 sheet](img/live-connect.png)
+## Drive
 
-## 3. Drive, set a goal, STOP
+Everything works as with the model. **STOP** stops COCO at once and stays on, until you hold it or **R** for a moment. With **Set goal** Nav2 finds the way, and you can
+let the browser model drive the same way beside it.
 
-- Drive with the stick or **W A S D**: commands go to COCO's gateway, which hands them to `cmd_vel_arbiter`.
-- Click or tap the floor for a goal, then **GO**: Nav2 plans and drives. The *MODEL vs LIVE* card runs the same goal
-  in the browser model and shows both, side by side.
-- **STOP** (or SPACE) at any time: STOP latches; **R** (or holding STOP) releases it.
+![COCO's real software taking it down an aisle](img/live.jpg)
 
-Ports: **8765** carries the ROS topics (read-only); **8766** is COCO's control gateway. Details and how the image
-is built and checked: [`docs/DOCKER.md`](../DOCKER.md).
+To see what its programs know, their map, their plan and who turns the wheels, open **[Inside COCO's ROS 2](https://gauthamcodes.github.io/coco-labs/?view=live&setup=docker)**.
+
+Port **8765** carries the ROS topics, to read only. Port **8766** is COCO's gateway, which takes your commands. [How the image is built and
+checked](../DOCKER.md)

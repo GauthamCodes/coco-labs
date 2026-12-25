@@ -13,15 +13,17 @@ await page.goto(`${site}?view=workbench&tab=studio`);
 await page.locator('[data-testid=studio-editor] .cm-content').waitFor({ timeout: 120000 });
 await page.locator('.studio-upload input').setInputFiles({ name: basename(file), mimeType: 'text/x-python', buffer: readFileSync(file) });
 await page.waitForTimeout(300);
-await page.locator(process.argv.includes('--compare') ? '[data-testid=studio-compare]' : '[data-testid=studio-run]').click();
+if (process.argv.includes('--compare')) await page.locator('[data-testid=studio-rival]').selectOption({ index: 1 });
+await page.locator('[data-testid=studio-run]').click();
 for (let i = 0; i < 1200; i++) {
   await page.waitForTimeout(500);
-  const busy = await page.locator('.studio-right [role=status]').count();
-  const st = await page.locator('[data-testid=studio-status-0]').count() ? await page.locator('[data-testid=studio-status-0]').innerText() : '';
-  if (await page.locator('[data-testid=studio-guard]').count() || (st && st !== 'running…' && !busy)) break;
+  const all = await page.locator('[data-testid^=studio-status-]').evaluateAll((cells) => cells.map((c) => c.dataset.status));
+  if (all.length ? !all.includes('running') : await page.locator('[data-testid=studio-guard]').count()) break;
 }
-for (const tab of ['Results', 'Validation', 'Console']) {
-  if (await page.getByRole('tab', { name: tab }).count()) { await page.getByRole('tab', { name: tab }).click(); const sel = tab === 'Results' ? '[data-testid=studio-results]' : tab === 'Validation' ? '.studio-validation, .studio-right > p.studio-muted' : '[data-testid=studio-console]'; console.log(`--- ${tab}\n${(await page.locator(sel).first().innerText().catch(() => '?')).slice(0, 3000)}`); }
+for (const id of ['studio-says-0', 'studio-results', 'studio-validation', 'studio-console', 'studio-guard']) {
+  const part = page.getByTestId(id).first();
+  if (!await part.count()) continue;
+  await part.evaluate((el) => { const fold = el.closest('details'); if (fold) fold.open = true; });
+  console.log(`--- ${id}\n${(await part.innerText()).slice(0, 3000)}`);
 }
-if (await page.locator('[data-testid=studio-guard]').count()) console.log('GUARD', await page.locator('[data-testid=studio-guard]').innerText());
 await browser.close();
