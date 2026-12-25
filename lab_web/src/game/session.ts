@@ -77,6 +77,9 @@ export interface SessionEvents {
   onFamily?(msg: FamilyMessage): void;
 }
 
+/** V10: where COCO is set down before the first tick, and how many ticks have gone by when somebody first sees the world (stage.ts) */
+export interface FirstStep { x: number; y: number; theta: number; ticks: number }
+
 const STEP_MS = 100;
 /** the lead never exceeds this (ms): a step slower than it is simply shown late */
 const MAX_LEAD_MS = 80;
@@ -112,7 +115,7 @@ export class GameSession {
   constructor(world: WorldId, readonly game: GameKind, readonly seed: number, ev: SessionEvents,
     readonly mode: 'phone' | 'full' = 'phone', readonly planner: PlayPlanner = 'astar', readonly colour: FetchColourId = 'red',
     /** R5.5: a world-editor level (its World Spec as JSON) instead of `world`'s shipped file */
-    specJson?: string) {
+    specJson?: string, private readonly from: FirstStep | null = null) {
     this.ev = ev;
     this.client = new ArenaClient({
       onWorld: (w, occ) => { this.world = w as World & { game: GameInfo }; ev.onWorld(this.world, occ); },
@@ -123,11 +126,17 @@ export class GameSession {
   }
 
   whenReady() { return this.client.whenReady(); }
+  /** V10: who hears of it from here on: a drive that Home has made ready is handed to the page that drives */
+  listen(ev: SessionEvents) { this.ev = ev; }
+  /** V10: ticks still to go by unseen, one straight after the other */
+  private unseen = 0;
 
   /** Start ticking (the setup inputs go on the first tick). */
   start() {
     if (!this.world) return;
     if (this.ticks === 0 && this.queue.length === 0) {
+      const f = this.from;
+      if (f) { this.queue.push({ kind: 'kidnap', x: f.x, y: f.y, theta: f.theta, has_theta: true } as Omit<InputRow, 'tick'>); this.unseen = f.ticks - 1; }
       this.queue.push(...this.world.game.setup);
       // the AUTO planner (src/game/planners.ts): A* is the model's own default and sends nothing,
       // so an A* session is byte-identical to before; another is the run's first input, on record
@@ -176,6 +185,7 @@ export class GameSession {
   private arrived(t: GameTick, ranges: Float32Array) {
     const now = performance.now();
     this.inFlight = false;
+    if (this.unseen > 0) { this.unseen -= 1; this.lastTick = t; this.ticks += 1; this.sendStep(now, true); return; }
     this.latencies.push(now - this.sentAt);
     if (this.latencies.length > 32) this.latencies.shift();
     if (this.immediate || now >= this.due || this.paused) this.present(t, ranges, now);

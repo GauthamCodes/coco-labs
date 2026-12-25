@@ -145,6 +145,8 @@ export type FromWorker =
   | FamilyMessage
   | { type: 'pack_ready'; pack: string; ms: number }
   | { type: 'mark'; name: string; at: number }
+  /** V10: how much of Python and the model has arrived, as a share of its size on the line */
+  | { type: 'loading'; share: number }
   | { type: 'world'; world: World; occupancy: Uint8Array; at: number }
   | { type: 'plan_batch'; meta: { search_id: number; planner: string; tick: number; final: boolean; compare?: 'A' | 'B' | 'C' | 'D';
     /** M2.0: the search was cancelled by an input that joined its tick; drop what was shown of it. */

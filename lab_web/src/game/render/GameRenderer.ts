@@ -467,10 +467,16 @@ export class GameRenderer {
   setRos(info: RosInfo, map: { width: number; height: number; resolution: number; origin: [number, number] }, occ: Uint8Array) {
     if (!this.sim) { this.pendingRos = { info, map, occ }; return; }
     this.sim.setInfo(info, map, occ);
-    if (this.day) this.day.senses.setMap(map, occ, this.day.ground);
   }
 
-  /** V9: what COCO senses and knows, over the world in the day's GAME view (senses.ts). */
+  /** V10: the scan of the first picture, until the model has one of its own (stage.ts). */
+  showFirst(f: { ranges: (number | null)[]; lidar: { min: number; max: number; samples: number; range_max: number; mount: [number, number, number] }; pose: [number, number, number] }) {
+    this.robot.position.set(f.pose[0], f.pose[1], this.z); this.robot.rotation.set(0, 0, f.pose[2], 'ZYX'); this.robot.updateMatrixWorld(true);
+    this.scanner?.getWorldPosition(this.scanAt);
+    this.setScan(Float32Array.from(f.ranges, (r) => r ?? Infinity), f.lidar, f.lidar.mount, f.lidar.range_max, { tf: null, tickPose: f.pose, v: 0, w: 0, goal: null });
+  }
+
+  /** V9: what COCO senses, over the world in the day's GAME view (senses.ts). */
   setSensors(on: boolean) { if (this.day) this.day.senses.group.visible = on; }
   /** how far the see-through COCO is from this one (m): standing in it, it would only hide it */
   private beside(p: readonly number[]) { return Math.hypot(p[0] - this.pose[0], p[1] - this.pose[1]) > 0.3; }

@@ -1,23 +1,35 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: what stays on the world while driving: the map with the speed and Sensors under it, pause with the label, the
- * stick, one action button, and STOP. Everything else is behind Pause or comes only when it is needed.
+ * V10: what stays on the world while driving: the map with the speed under it, the label with Pause, the stick, one action
+ * button, and STOP. Everything else is behind Pause or comes only when it is needed.
  * A button is called what is written on it, for voice control and screen readers too.
  */
 import type { ReactNode } from 'react';
 import type { Evidence } from '../design/evidence';
 import { EvidenceLabel } from '../design/EvidenceLabel';
+import { FAR } from '../design/turbo';
 import type { Action } from './action';
 
 export function Speed({ v, live }: { v: number; live: string }) {
-  return <p className="dr-speed" data-testid="speed"><span className="v">{Math.abs(v).toFixed(2)}</span> m/s{v < -0.002 && ' back'}
+  return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span>metres a second{v < -0.002 && ', back'}</span>
     {live && <span className="dr-sim" data-testid="v8-sim-speed">{live}</span>}</p>;
 }
 
-/** What COCO's laser hits, its map and its way, over the world: on or off. */
-export function Sensors({ on, keys, onPress }: { on: boolean; keys: boolean; onPress(): void }) {
-  return <button type="button" className="dr-sensors" data-testid="dr-sensors" aria-pressed={on} onClick={onPress}><i aria-hidden="true" />Sensors{keys && <>{' '}<kbd>V</kbd></>}</button>;
+/** What the colours of COCO's laser mean, in numbers. */
+export function LaserScale() {
+  return <p className="dr-scale cl-scale" data-testid="laser-scale"><span>What its laser measures</span><i aria-hidden="true" /><span>{FAR} m and more</span><span>right here</span></p>;
+}
+
+/** The one line while the model is not there yet: how much of it is, truly. The world is already there. */
+export function Getting({ share, slow, words, testId, onAgain }: { share: number; slow: boolean; words: string | null; testId?: string; onAgain(): void }) {
+  const n = Math.round(100 * share);
+  return <section className="dr-get" data-testid="g1-loading">
+    <p role="status" data-testid={testId ?? 'dr-load-message'}>{words ?? (slow ? 'This is taking longer than usual.' : 'COCO is getting ready')}</p>
+    <div role="progressbar" aria-label="How much of COCO’s model is there" aria-valuemin={0} aria-valuemax={100} aria-valuenow={n}><i style={{ transform: `scaleX(${share})` }} /></div>
+    <span aria-hidden="true">{n} %</span>
+    {slow && <button type="button" onClick={onAgain}>Start again</button>}
+  </section>;
 }
 
 export function Corner({ evidence, keys, onPause, children }: { evidence: Evidence | readonly Evidence[]; keys: boolean; onPause(): void; children?: ReactNode }) {
