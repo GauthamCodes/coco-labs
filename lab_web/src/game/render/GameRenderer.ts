@@ -78,7 +78,6 @@ const OBJECT_COLOURS: Record<string, number> = {
 
 interface Joint { q: THREE.Object3D; axis: THREE.Vector3 }
 export interface ObjectView { id: string; shape: 'cylinder' | 'box'; diameter?: number; height: number; size?: number[]; colour: string }
-export interface VisionFrame { ranges: Float32Array | null; angles: { min: number; max: number; samples: number }; mount: [number, number, number]; beamZ: number; plan: [number, number][]; local: [number, number][] }
 
 /**
  * G1.11: COCO's material with a rim light -- a fresnel glow on the edges facing away from

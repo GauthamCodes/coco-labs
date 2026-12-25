@@ -26,7 +26,7 @@ python -m coco_lab.experiments run spec.json --out results/
 python -m coco_lab.experiments verify results/
 ```
 
-A notebook on **Datasets** loads such a download, checks it, computes the summary again from the runs and draws the main figures.
+A notebook under **Download the data**, at the end of Research, loads such a download, checks it, computes the summary again from the runs and draws the main figures.
 
 ## Look at one run
 

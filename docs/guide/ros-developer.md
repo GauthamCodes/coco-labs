@@ -2,7 +2,7 @@
 
 There are four ways between this site and ROS 2.
 
-1. **Your planner in Nav2.** Write it in **Write an algorithm**, test it on 50 routes in the browser, then press **Get it as a ROS 2 package**.
+1. **Your planner in Nav2.** Write it in **Test your own method**, test it on 50 routes in the browser, then press **Get it as a ROS 2 package**.
    You get `coco_user_<name>`, which runs the same file, unchanged, as a ROS 2 node. [What your code gets and gives](algorithm-api.md)
 2. **Your world in Gazebo.** Draw it in **Draw a world** and press **Download it for ROS 2**: a Gazebo world, the Nav2 map and settings, and a program that
    sends COCO to your goals. [More](world-editor.md)

@@ -18,7 +18,7 @@ export const TABS: readonly Tool[] = [
   { id: 'benchmarks', label: 'Benchmarks', href: '?view=workbench&tab=benchmarks', says: 'The fixed sets of routes behind the leaderboard, drawn on the floor.', start: 'The fixed sets of routes that every method is measured on.', up: { name: 'Leaderboard', href: '?view=workbench&tab=leaderboard' } },
   { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.', up: { name: 'Research', href: '?view=workbench#rs-fleet' } },
   { id: 'editor', label: 'Draw a world', href: '?view=workbench&tab=editor', says: 'Put walls and shelves on a floor of your own, then plan or drive on it.', start: 'Pick a part, then draw it on the floor.', up: { name: 'Drive', href: '?view=play' } },
-  { id: 'datasets', label: 'Datasets', href: '?view=workbench&tab=datasets', says: 'The results and the recordings as files you can download.' },
+  { id: 'datasets', label: 'Download the data', href: '?view=workbench&tab=datasets', says: 'The results and the recordings, as files.' },
 ];
 const tool = (id: Tab) => TABS.find((t) => t.id === id)!;
 /** The seven that Research lists. */

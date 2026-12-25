@@ -12,8 +12,6 @@
  * for the intents this tab sends.
  */
 
-export const PROTOCOL = 'coco.v1';
-
 export type UiMode = 'teleop' | 'auto' | 'stop';
 
 export interface Pose2D { x: number; y: number; yaw: number; z?: number }

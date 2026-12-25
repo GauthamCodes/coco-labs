@@ -11,7 +11,7 @@
 
 ![COCO on its way through the Depot, with its laser, its map and its plan](img/drive.jpg)
 
-Everything else is behind **Pause** (or **Esc**): challenges, other cameras, the view of a robot engineer, what COCO's programs tell each
-other, saving your drive.
+Everything else is behind **Pause** (or **Esc**): six challenges, other cameras, the view of a robot engineer, and what COCO's programs tell
+each other. You can save your drive there, too.
 
 **Then?** [How a robot finds its way](https://gauthamcodes.github.io/coco-labs/learn/) explains, in fourteen short chapters, what you just saw.

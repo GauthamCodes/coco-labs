@@ -27,7 +27,7 @@ refused before the file runs, and the page says why. [Every detail](../v2/r2/API
 
 ## On the site
 
-**Research → Write an algorithm.**
+**Research → Test your own method.**
 
 1. Start from a working one: A\*, greedy, pure pursuit, a particle filter, or an empty file.
 2. **Run it** on one route. The page draws what your code does and checks what it gives back: a path must be free, a speed must be one COCO can drive.

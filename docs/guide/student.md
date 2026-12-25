@@ -15,7 +15,7 @@ Every chapter goes the same way:
 ## Write code
 
 Ten pages let you write a piece of a real algorithm in Python: a guess for A\*, the whole of Dijkstra, the cost of a square near a wall.
-You find them at the end of their chapters. Press **Test it**: your code runs on cases you have not seen, in your browser. The first test
+You find them at the end of their chapters, and all ten under **Write it yourself** at the end of Learn. Press **Test it**: your code runs on cases you have not seen, in your browser. The first test
 takes a few seconds, because Python has to start.
 
 ## Your progress, and your class

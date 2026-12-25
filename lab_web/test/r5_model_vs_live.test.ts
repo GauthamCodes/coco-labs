@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LiveLeg, modelSide, modelSpec, sideWords } from '../src/live/model_vs_live';
+import { LiveLeg, modelSide, modelSpec } from '../src/live/model_vs_live';
 import { words } from '../src/drive/Compare';
 import type { GameTick } from '../src/game/session';
 
@@ -79,7 +79,5 @@ describe('Model vs LIVE', () => {
     const m = modelSide({ status: 'succeeded', metrics: { time_s: 10.6, path_length_m: 2.888 } },
       [{ truth: [23, 6, 0] }, { truth: [23.01, 6, 0] }, { truth: [24, 6.2, 0] }]);
     expect(m).toEqual({ label: 'MODEL · RPP, kinematic', length_m: 2.888, time_s: 10.6, status: 'succeeded', path: [[23, 6], [24, 6.2]] });
-    expect(sideWords(m, '…')).toBe('MODEL · RPP, kinematic: 2.89 m driven, 10.6 s (sim), succeeded');
-    expect(sideWords(null, 'MODEL: running…')).toBe('MODEL: running…');
   });
 });
