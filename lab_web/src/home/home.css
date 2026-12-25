@@ -12,7 +12,7 @@
 .home-scene[data-live] canvas { opacity: 1; transition: opacity .2s; }
 .home-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(72deg, rgb(5 8 12 / .86), rgb(5 8 12 / .38) 40%, transparent 60%); pointer-events: none; }
 .home-say { position: absolute; z-index: 1; bottom: clamp(40px, 8vh, 92px); left: var(--pad); width: min(780px, 56vw); }
-.home-say h1 { font: 600 var(--hero)/.94 var(--sign); letter-spacing: -.012em; }
+.home-say h1 { font: 600 var(--hero)/.94 var(--sign); letter-spacing: -.012em; white-space: nowrap; }
 .home-say p { max-width: 25em; margin: 26px 0 34px; color: var(--bright); font-size: var(--t23); line-height: 1.42; }
 .home-top .cl-scale { position: absolute; z-index: 1; right: var(--pad); bottom: clamp(40px, 8vh, 92px); }
 @media (max-height: 560px) and (orientation: landscape) {
@@ -26,9 +26,15 @@
 @media (orientation: portrait) {
   .home-top::after { background: linear-gradient(180deg, rgb(5 8 12 / .92), rgb(5 8 12 / .6) 30%, transparent 48%, transparent 76%, rgb(5 8 12 / .7)); }
   .home-say { inset: 84px var(--pad) 28px; display: flex; flex-direction: column; width: auto; }
-  .home-say h1 { font-size: clamp(44px, 15.4vw, 132px); }
+  .home-say h1 { font-size: clamp(40px, 15vw, 132px); }
   .home-say p { margin: 14px 0; font-size: var(--t19); }
   .home-say .cl-go { width: 100%; margin-top: auto; }
+  .home-top .cl-scale { right: var(--pad); bottom: 114px; left: var(--pad); width: auto; }
+}
+@media (orientation: portrait) and (max-height: 680px) {
+  .home-say { top: 72px; }
+  .home-say h1 { font-size: 13vw; }
+  .home-say p { margin: 10px 0; font-size: 17px; line-height: 1.32; }
   .home-top .cl-scale { display: none; }
 }
 

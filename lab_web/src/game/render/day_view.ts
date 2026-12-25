@@ -52,20 +52,6 @@ export function along(r: Route, [x, y]: readonly number[]): number {
 }
 
 /**
- * How far along its path the drawn line begins (m): where the camera, `back` behind COCO's middle and `over` above its top, sees the
- * floor past COCO: beside its wheels at once, straight ahead only beyond the arm that stands before it. `look`: which way it looks.
- */
-export function begins(r: Route, [x, y]: readonly number[], look: number, back: number, over: number): number {
-  const c = Math.cos(look), s = Math.sin(look), past = 0.17 + Math.min(0.5, Math.max(0.12, (0.2 * (back + 0.17)) / over));
-  for (let d = r.done, k = r.k; ; d += 0.005) {
-    while (k + 2 < r.pts.length && r.at[k + 1] < d) k++;
-    const t = (d - r.at[k]) / (r.at[k + 1] - r.at[k] || 1), dx = r.pts[k][0] + (r.pts[k + 1][0] - r.pts[k][0]) * t - x, dy = r.pts[k][1] + (r.pts[k + 1][1] - r.pts[k][1]) * t - y;
-    const ahead = dx * c + dy * s, across = Math.abs(dy * c - dx * s);
-    if (d > r.done + 0.9 || (Math.hypot(dx, dy) > 0.26 && (across > 0.21 || ahead > past || ahead < 0))) return d;
-  }
-}
-
-/**
  * The planner's points as a line a person would draw: its steps of a cell or two left out and every bend rounded. No part of it is
  * more than OFF (m) off the planner's own line, much less than COCO keeps from everything on its way, so it is as free as that is.
  */
@@ -283,14 +269,14 @@ export class DayView {
   }
 
   /**
-   * Every frame: the path begins where COCO no longer hides it, and a far pin stays large enough to see
+   * Every frame: the path begins under COCO, which stands on it and hides that end, and a far pin stays large enough to see
    * (`tall`: the picture's height in CSS pixels).
    */
-  frame([x, y]: readonly number[], z: number, camera: THREE.PerspectiveCamera, tall: number) {
+  frame([x, y]: readonly number[], camera: THREE.PerspectiveCamera, tall: number) {
     if (this.route) {
-      const { pts, at } = this.route, end = pts[pts.length - 1], all = at[at.length - 1], g = this.goalAt, dx = x - camera.position.x, dy = y - camera.position.y;
+      const { pts, at } = this.route, end = pts[pts.length - 1], all = at[at.length - 1], g = this.goalAt;
       along(this.route, [x, y]);
-      this.span.value.set(begins(this.route, [x, y], Math.atan2(dy, dx), Math.hypot(dx, dy), Math.max(0.1, camera.position.z - z - 0.2)), all - (g && Math.hypot(end[0] - g[0], end[1] - g[1]) < GOAL ? GOAL : 0));
+      this.span.value.set(this.route.done, all - (g && Math.hypot(end[0] - g[0], end[1] - g[1]) < GOAL ? GOAL : 0));
     }
     this.path.visible = !!this.route && this.span.value.x < this.span.value.y;
     const world = new THREE.Vector3(), k = Math.tan((camera.fov * Math.PI) / 360), least = Math.max(0.05, 38 / tall) * 2 * k;

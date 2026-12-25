@@ -169,7 +169,7 @@ export function PlayGame(p: PlayProps) {
     say('Making the ROS 2 package');
     try {
       // as text: JSON.parse + stringify would turn 0.0 into 0, and ROS 2 refuses an integer for a double parameter
-      const templatesJson = await (await fetch(`${BASE}generated/levels/templates.json`, { credentials: 'omit' })).text();
+      const templatesJson = await (await fetch(`${BASE}generated/levels/templates.json`)).text();
       const res = await ss.client.game<Record<string, string> | { error: string }>('level_package', { spec, goals: [to], scenario: 'play_goal', templates_json: templatesJson });
       if ('error' in res && typeof res.error === 'string') { say(`The package could not be made: ${res.error.slice(0, 120)}`); return; }
       const files = Object.fromEntries(Object.entries(res as Record<string, string>).map(([k, v]) => [k, Uint8Array.from(atob(v), (c) => c.charCodeAt(0))]));
@@ -904,7 +904,7 @@ export function PlayGame(p: PlayProps) {
   const finish = async () => {
     const ss = s.current!, w = ss.world, ghost = stackGhost.current;
     ss.pause();
-    const refs = await fetch(`${BASE}generated/g1/references.json`, { credentials: 'omit' }).then((x) => x.json()).catch(() => null) as { fetch_rush?: Record<string, unknown> } | null;
+    const refs = await fetch(`${BASE}generated/g1/references.json`).then((x) => x.json()).catch(() => null) as { fetch_rush?: Record<string, unknown> } | null;
     const got = await ss.query<{ card: Record<string, unknown>; stars: number | null; reference: Record<string, unknown> | null }>('stars', p.game === 'fetch_rush' ? refs?.fetch_rush?.[String(p.seed)] ?? null : null);
     const f = recorder.current.frames, card = got?.card ?? null, stars = got?.stars ?? null;
     const best = !!card && !!stars && keepRoundBest(me, { stars, net: Number(card.net_deliveries ?? 0), time: Number(card.time_used ?? 0) });

@@ -362,7 +362,7 @@ export function describeDepot(spec: Spec): WorldLook {
       parts.push(box(`${w.id}/exit`, 'exit', 'wall', [x0, cy - 0.3, 2.7], [x0 + 0.04, cy + 0.3, 2.95], w.id));
     }
   }
-  // overhead: LED strips below a dark ceiling: down the middle of each aisle between two racks, and further apart over the open floor (V10)
+  // overhead: LED strips below a dark ceiling: down the middle of each aisle between two racks, and further apart over the open floor, where none of those is near (V10)
   const high = fps.filter((f) => f.top > 4), rackRows = kit(spec, 'rack').map((r) => fp.get(r.id)!);
   const hang = (x: number, y: number) => {
     fixtures.push({ x, y, z: Math.min(ceiling - 0.5, 5.5), kind: 'strip', len: 1.6, along: 'x' });
@@ -372,11 +372,12 @@ export function describeDepot(spec: Spec): WorldLook {
   // (the first and the last hang beyond the racks, where what drives there crosses the aisle)
   const from = Math.max(bounds.minX + 1.5, x0 - 1.9), to = Math.min(bounds.maxX - 1.5, x1 + 2.2);
   for (const { y } of aisles) { const n = Math.max(1, Math.round((to - from) / 4.4)); for (let k = 0; k <= n; k++) hang(from + (k * (to - from)) / n, y); }
+  const lit = fixtures.map((f) => [f.x, f.y]);
   const inRacks = (x: number, y: number) => aisles.length > 0 && x > x0 - 3 && x < x1 + 3.5 && y > Math.min(...rackRows.map((r) => r.min[1])) - 1.5 && y < Math.max(...rackRows.map((r) => r.max[1])) + 1.5;
   const wide = bounds.maxX - bounds.minX, deep = bounds.maxY - bounds.minY, across = Math.max(1, Math.round(wide / 7)), up = Math.max(1, Math.round(deep / 6.4));
   for (let i = 0; i < across; i++) for (let j = 0; j < up; j++) {
     const x = bounds.minX + ((i + 0.5) * wide) / across, y = bounds.minY + ((j + 0.5) * deep) / up;
-    if (!inRacks(x, y) && !high.some((f) => x > f.min[0] - 0.9 && x < f.max[0] + 0.9 && y > f.min[1] - 0.2 && y < f.max[1] + 0.2)) hang(x, y);
+    if (!inRacks(x, y) && !lit.some(([p, q]) => Math.hypot(p - x, q - y) < 5) && !high.some((f) => x > f.min[0] - 0.9 && x < f.max[0] + 0.9 && y > f.min[1] - 0.2 && y < f.max[1] + 0.2)) hang(x, y);
   }
   parts.push(box('ceiling', 'ceiling', 'overhead', [bounds.minX - 1, bounds.minY - 1, ceiling], [bounds.maxX + 1, bounds.maxY + 1, ceiling + 0.05]));
   // floor paint (decals: flat, in the floor texture)

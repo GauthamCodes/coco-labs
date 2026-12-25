@@ -21,14 +21,14 @@ const GAIN = 1 / Math.PI;
 
 interface About { floor: { w: number; h: number; most: number }; volume: { nx: number; ny: number; nz: number; step: number; low: number; most: number; min: [number, number] } }
 
-const one = (v: number, a = 255) => { const t = new THREE.Data3DTexture(new Uint8Array([v, v, v, a]), 1, 1, 1); t.format = THREE.RGBAFormat; t.needsUpdate = true; return t; };
-const grey = (v: number) => { const t = new THREE.DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); t.needsUpdate = true; return t; };
+const one = (v: number, a = 255, levels = false) => { const t = new THREE.Data3DTexture(new Uint8Array([v, v, v, a]), 1, 1, 1); Object.assign(t, { format: THREE.RGBAFormat, minFilter: levels ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: levels, needsUpdate: true }); return t; };
+const grey = (v: number) => { const t = new THREE.DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); Object.assign(t, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, needsUpdate: true }); return t; };
 /** What the materials read. One world is drawn at a time, so they share it; `setLight` puts another world's in. */
 export const LIGHT = {
   uAirA: { value: one(110) as THREE.Data3DTexture }, uAirB: { value: one(80) as THREE.Data3DTexture }, uAirMin: { value: new THREE.Vector3() }, uAirScale: { value: new THREE.Vector3(1, 1, 1) }, uAirMost: { value: 4 * GAIN },
   uFloor: { value: grey(128) as THREE.Texture }, uFloorAt: { value: new THREE.Vector4(0, 0, 1, 1) }, uFloorMost: { value: 4 * GAIN },
   uLamp: { value: LAMP }, uDark: { value: DARK },
-  uHall: { value: one(0, 0) as THREE.Data3DTexture }, uHallMin: { value: new THREE.Vector3() }, uHallScale: { value: new THREE.Vector3(1, 1, 1) }, uNear: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) },
+  uHall: { value: one(0, 0, true) as THREE.Data3DTexture }, uHallMin: { value: new THREE.Vector3() }, uHallScale: { value: new THREE.Vector3(1, 1, 1) }, uNear: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) },
 };
 const defaults = Object.fromEntries(Object.entries(LIGHT).map(([k, u]) => [k, u.value instanceof THREE.Vector3 || u.value instanceof THREE.Vector4 ? u.value.clone() : u.value]));
 
@@ -125,9 +125,10 @@ export function nearLamps(look: WorldLook, camera: THREE.Camera) {
   LIGHT.uNear.value.forEach((v, k) => { const n = list[k]; if (n) v.set(n.l.x, n.l.y, n.l.z, Math.min(1, (last - n.off) / 1.5)); else v.set(0, 0, 5, 0); });
 }
 
-/** This world's light from here on, or an even one for a world without. */
-export function setLight(look: WorldLook, l: HallLight | null, mirror: Mirror) {
+/** This world's light from here on, or an even one for a world without, or while it is on its way. */
+export function setLight(look: WorldLook, l: HallLight | null, mirror: Mirror | null) {
   for (const [k, u] of Object.entries(LIGHT)) { const d = defaults[k]; if (u.value instanceof THREE.Vector3) u.value.copy(d as THREE.Vector3); else if (u.value instanceof THREE.Vector4) u.value.copy(d as THREE.Vector4); else if (!Array.isArray(u.value)) u.value = d as never; }
+  if (!mirror) return;
   const b = look.bounds, f = look.floor, h = mirror.hall.image;
   LIGHT.uHall.value = mirror.hall; LIGHT.uHallMin.value.set(b.minX, b.minY, 0); LIGHT.uHallScale.value.set(1 / (h.width * CELL), 1 / (h.height * CELL), 1 / (h.depth * CELL));
   if (!l) return;
@@ -155,20 +156,21 @@ export const SCAN = { uScan: { value: (() => { const t = new THREE.DataTexture(n
 /** The longest a beam's byte holds (m). */
 export const SCAN_FAR = 12;
 /** The beams of the laser as the floor shows them: from below and soft; `shown` takes what `mirrored` takes. */
-export const GLSL_SHOWN = `
+export const GLSL_SHOWN = (each: 4 | 1) => `
 uniform sampler2D uScan; uniform vec3 uScanFrom; uniform vec4 uScanTurn;${GLSL_TURBO}
 vec3 shown(vec3 p, vec3 r, float jitter) {
   if (uScanTurn.w <= 0.0) return vec3(0.0);
   float up = uScanFrom.z / max(r.z, 0.04); vec2 d = p.xy + r.xy * up - uScanFrom.xy; float l = length(d), at = mod(atan(d.y, d.x) - uScanTurn.x, 6.2831853) * uScanTurn.y;
   vec3 c = vec3(0.0);
-  // the mean of the beams about this one: nine of them, over a width that grows with the way the light has come
-  float wide = 2.0 + 3.0 * min(up, 2.0);
-  for (int k = -4; k <= 4; k++) {
-    float i = at + (float(k) + jitter - 0.5) * wide; if (i < 0.0 || i >= uScanTurn.z) continue;
+  // the mean of the beams about this one: nine of them (three on a device without a graphics chip), over a width that grows with the way the light has come
+  float wide = 1.0 + 1.6 * min(up, 2.0);
+  for (int k = -${each}; k <= ${each}; k++) {
+    float i = at + (float(k) + jitter - 0.5) * ${(4.5 / (each + 0.5)).toFixed(1)} * wide; if (i < 0.0 || i >= uScanTurn.z) continue;
     vec2 s = texelFetch(uScan, ivec2(int(i), 0), 0).rg; float far = s.r * ${SCAN_FAR.toFixed(1)}, soft = 0.2 + 0.12 * up;
     c += turbo(near(far)) * (s.g * (1.0 - smoothstep(far - soft, far + soft, l)));
   }
-  return c * (uScanTurn.w * 0.11 * smoothstep(0.0, 1.2, l));
+  c = max(vec3(0.0), mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 1.5));
+  return c * (uScanTurn.w * ${(1 / (2 * each + 1)).toFixed(3)} * smoothstep(0.0, 1.2, l));
 }`;
 
 /** What a polished floor shows at \`p\` along \`r\`, the line of sight thrown back: racks and loads, softer the further, and between them the lamps, drawn out towards the eye as on any floor that is not quite a mirror. */
@@ -203,17 +205,20 @@ const AT_VERTEX = `
   #endif
   vHall = (modelMatrix * hallAt).xyz;`;
 type Shader = Parameters<THREE.Material['onBeforeCompile']>[0];
+/** Where the surface itself says how open it is to the light (tools/v10/bake_coco.mjs), the light is as much less. */
+const OPEN = { vertex: '\n#ifdef USE_OPEN\nattribute float aOpen; varying float vOpen;\n#endif', set: '\n#ifdef USE_OPEN\n  vOpen = aOpen;\n#endif', fragment: '\n#ifdef USE_OPEN\nvarying float vOpen;\n#endif', light: '\n#ifdef USE_OPEN\n  irradiance *= vOpen; glint *= smoothstep(0.12, 0.55, vOpen);\n#endif' };
 /** What a smooth surface shows: the light it is turned to, and the lamps themselves as small bright spots, which wander over it as it moves. */
 const GLINT = `
   vec3 hallEye = normalize(cameraPosition - vHall), hallBack = reflect(-hallEye, hallN);
   vec3 glint = airLight(vHall, hallBack);
-  for (int k = 0; k < 8; k++) { vec3 d = uNear[k].xyz - vHall; glint += uLamp * (uNear[k].w * pow(max(dot(hallBack, normalize(d)), 0.0), uCoat.z) * 34.0 / (8.0 + dot(d, d))); }
-  reflectedLight.directDiffuse += glint * (0.05 + 0.95 * pow(1.0 - max(dot(hallN, hallEye), 0.0), 5.0)) * uCoat.y;`;
+  for (int k = 0; k < 8; k++) { vec3 d = uNear[k].xyz - vHall; glint += uLamp * (uNear[k].w * pow(max(dot(hallBack, normalize(d)), 0.0), uCoat.z) * 34.0 / (8.0 + dot(d, d))); }${OPEN.light}
+  // (the rougher it is, the less it shines when one looks along it: rubber hardly does)
+  reflectedLight.directDiffuse += min(glint, vec3(6.0)) * (0.05 + min(1.0, uCoat.z / 26.0) * 0.95 * pow(1.0 - max(dot(hallN, hallEye), 0.0), 5.0)) * uCoat.y;`;
 /** Light a Lambert material by the hall's light where it is. `coat`: how bright it is, how much of the hall it shows and how clearly; without one it is matt. */
 export function lightShader(sh: Shader, coat: THREE.Vector3 | null = null) {
   Object.assign(sh.uniforms, LIGHT, coat ? { uCoat: { value: coat } } : null);
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHall;').replace('#include <project_vertex>', `#include <project_vertex>${AT_VERTEX}`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${coat ? 'uniform vec4 uNear[8]; uniform vec3 uCoat;' : ''}${GLSL_LIGHT}`)
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${coat ? OPEN.vertex : ''}`).replace('#include <project_vertex>', `#include <project_vertex>${AT_VERTEX}${coat ? OPEN.set : ''}`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${coat ? `uniform vec4 uNear[8]; uniform vec3 uCoat;${OPEN.fragment}` : ''}${GLSL_LIGHT}`)
     .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n  vec3 hallN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);\n  irradiance += airLight(vHall, hallN) * PI${coat ? ' * uCoat.x' : ''};${coat ? GLINT : ''}`);
 }
 /** `more`: brighter or darker than what is painted on it; `shine`: how much of the hall it shows, `sharp`: how clearly. All that is not a part of the hall itself shares one program. */

@@ -122,3 +122,54 @@ If time gets short, cut in this order: the mirrored floor, the memory snapshot, 
 The standing rules stay: the model and its results do not change, no golden file changed, no evidence deleted, no force-push, no git reset --hard, no git clean, nothing in the COCO robot repo or ~/ros2_ws(personal), no Codespace runs, nothing that costs money, no heavy jobs while my FR3 or Isaac work runs. Don't use the names, logos or interface of Gazebo, RViz or Isaac Sim as if this site were theirs: the likeness is in the grid, the axes and the colours of the data.
 
 [His note under it:] coco lab look is inside the downloads folder
+
+---
+
+## 26 December 2026: "Go on", after the first stop (his words)
+
+Go on. The first stop is approved: the light, the racks, the flight, Pause and the times are what I wanted. The forklift that really crosses is better than my target. The new start for the free drive, the greyer floor and looking east are fine.
+
+FIRST, repair these in the first scene and in driving. Put each beside the target again.
+
+1. Laser colour. On the floor it turns into a brown-grey haze; in the target it is a clear rainbow. In an aisle most distances are 1 to 2 m, so nearly everything lands in orange and brown. Choose the range of the scale so that one view in an aisle shows the whole scale from blue to red, change the legend to match, and draw the beams stronger and more saturated. Single beams should be visible further in towards COCO, as far as they don't flicker. Racks and people must stay readable through them. When the live scene replaces the picture, the colours must not get duller, also not on the low setting.
+2. COCO on Home. It shows its back and its arm is hidden. Show it more from the side, larger, with the arm raised and turned so that you see the whole orange arm in profile, as in the target. COCO itself keeps facing down the aisle. During the flight the arm folds into its driving pose. The flight may take up to 1.4 s.
+3. Tyres and base. The tyres are black, with soft highlights and no white specks. The open box at the back must not shine white.
+4. Home on a phone. COCO larger and nearer the middle. No lamp behind the headline or the text.
+5. The path on the floor begins at COCO, not beside its arm. Its course stays exactly the planner's.
+
+DECIDED
+- Direct link, first visit: about 7 s until driving is accepted. Keep the world visible within 2.5 s.
+- Second visit: 3.0 s is accepted. No memory snapshot. Don't spend time on it.
+- The 13 tests that hold the old look: change them to the new rules. Don't delete any without a replacement, and don't weaken one that checks behaviour.
+
+THEN everything else from the prompt: the other pages, the Proving Ground's light, fewer choices, the README with PLAN.md, the staging job. In this order, because the first ones matter most: the rest of Home, Drive, Learn with its chapter pictures, Build, Research, Real ROS 2, chapter pages, all remaining pages.
+
+Dark on every page and strong colour from the data, as in the target. The two searches on Home and in Research are the second most important picture of the site: the whole cut-open hall from above, the squares spreading live over its floor in full colour, from the planner's real records and with the true numbers.
+
+Push to v10/look after each page that is done, with its picture beside the target in docs/v10/, so I can look in between. Don't wait for me there. If I send remarks, take them in.
+
+The second stop on 29 December stays as described. Nothing is merged into main and nothing is deployed until I write "release".
+
+---
+
+## 26 December 2026, 01:50: one more repair, before the other pages (his message, word for word)
+
+One more repair, before the other pages: on a phone, driving is sideways again, as it was in v7.1.0. Upright it looks wrong: the view is narrow, COCO is small and the buttons sit on top of the world.
+
+1. "Drive COCO", and every other button that starts a drive or a challenge, goes to full screen and locks the screen sideways, in the same tap. enterPhonePlay() in lab_web/src/play/phone.ts still does this; V9 calls it with { landscape: false } in drive/start.ts and game/PlayGame.tsx. The same for driving the live ROS 2.
+
+2. The flight. Home is upright, so the screen turns first and then the camera flies in behind COCO, in the wide view. No stretched picture, no jump, no black flash while it turns. Preparing the world on Home stays as it is, and so do the times.
+
+3. The sideways view is now the main one on a phone. Design it for 915 x 412 and for the Nothing Phone in a Chrome tab, 710 x 269.
+   - COCO at least as large as on the public site today (about 195 px wide at 915 x 412; now it is about 130), whole, with floor visible below it.
+   - The stick under the left thumb, STOP and Set goal under the right one. Nothing covers COCO or the way ahead of it.
+   - The small map, the scale and the speed stay in the top left corner and take less room than now.
+   - Pause, the goal map, challenges and their results fit without scrolling where that is possible.
+
+4. If the browser refuses to turn the screen, as on an iPhone, or somebody opens a link straight into a drive: the picture of the place, "Turn your phone sideways", and one button that tries again. Below it a small link, "Drive upright". When the phone is turned, driving starts by itself.
+
+5. Home, Pause > Home and the back button release the lock and leave full screen, so that every page to read can be held upright again. Going back must never leave the phone stuck sideways.
+
+6. Tablets and computers stay as they are.
+
+Test it at 915 x 412, 710 x 269 and 412 x 915: from Home into a drive, out again, a challenge, Pause, the goal map, a direct link. An emulator can't prove the screen lock, so tell me in one line what I have to try on my own phone. Push it to v10/look with pictures, then go on with the rest.

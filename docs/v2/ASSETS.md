@@ -12,7 +12,7 @@ First scene now: desktop 567.8 kB (arena + high robot), phone 171.6 kB (arena + 
 | `arena.glb` | world | 27,640 | `36d5fe220794…` | 964 | always | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
 | `robot_high.glb` | robot | 540,176 | `3b623b7cfb26…` | 20,000 | desktop | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
 | `robot_low.glb` | robot | 143,916 | `552baba199d8…` | 4,412 | phone (coarse pointer) | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
-| `coco.glb` | robot | 400,672 | `47c4c841e21b…` | 21,246 | V9: Home and Drive | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
+| `coco.glb` | robot | 202,376 | `02d2e85e5cf7…` | 21,246 | V9: Home and Drive | Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence |
 
 ## Sources
 

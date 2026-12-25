@@ -6,5 +6,9 @@
  */
 const BASE = import.meta.env.BASE_URL;
 export function Picture({ of, onLoad }: { of: 'home' | 'drive'; onLoad?(): void }) {
-  return <picture className="cl-scene"><source media="(orientation: portrait)" srcSet={`${BASE}scene/${of}-tall.webp`} /><img src={`${BASE}scene/${of}-wide.webp`} alt="" draggable={false} fetchPriority={of === 'home' ? 'high' : 'auto'} onLoad={onLoad} /></picture>;
+  const at = (shape: string, type: string) => `${BASE}scene/${of}-${shape}.${type}`;
+  return <picture className="cl-scene">
+    <source media="(orientation: portrait)" type="image/avif" srcSet={at('tall', 'avif')} /><source media="(orientation: portrait)" srcSet={at('tall', 'webp')} /><source type="image/avif" srcSet={at('wide', 'avif')} />
+    <img src={at('wide', 'webp')} alt="" draggable={false} fetchPriority={of === 'home' ? 'high' : 'auto'} onLoad={onLoad} />
+  </picture>;
 }

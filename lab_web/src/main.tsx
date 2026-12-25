@@ -52,7 +52,7 @@ async function display(hops = 0) {
   {
     let ids: Set<string> | null = null;
     if (needsRunIds(search)) {
-      try { const response = await fetch(`${BASE}generated/v2/index.json`, { credentials: 'omit' });
+      try { const response = await fetch(`${BASE}generated/v2/index.json`);
         const data = await response.json() as { runs?: { id: string }[] }; ids = new Set((data.runs ?? []).map(run => run.id));
       } catch { /* no index: route to the frozen archive rather than guess */ }
     }

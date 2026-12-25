@@ -94,7 +94,7 @@ const packsLoaded = new Map<string, Promise<number>>();
 function getManifest(base: string): Promise<Manifest> {
   const existing = manifests.get(base);
   if (existing) return existing;
-  const pending = fetch(`${base}arena/manifest.json`, { credentials: 'omit' })
+  const pending = fetch(`${base}arena/manifest.json`)
     .then((response): Promise<Manifest> => response.json());
   manifests.set(base, pending);
   void pending.catch(() => manifests.delete(base));
@@ -102,7 +102,7 @@ function getManifest(base: string): Promise<Manifest> {
 }
 
 async function readArchive(base: string, file: string): Promise<ArrayBuffer> {
-  return (await fetch(`${base}arena/${file}`, { credentials: 'omit' })).arrayBuffer();
+  return (await fetch(`${base}arena/${file}`)).arrayBuffer();
 }
 
 /**
@@ -145,7 +145,7 @@ function column(cols: PyProxy, name: string): ArrayBufferView {
 /** Fetch boot data while any queued warm request starts the interpreter. */
 async function prepareBoot(req: BootRequest) {
   const file = Object.values(SPEC_FILES).find((name) => name === req.spec) ?? SPEC_FILES.v1;
-  const spec = req.specJson || fetch(`${req.assetsBase}arena/${file}`, { credentials: 'omit' }).then((response) => response.text());
+  const spec = req.specJson || fetch(`${req.assetsBase}arena/${file}`).then((response) => response.text());
   const game = req.game && getManifest(req.assetsBase).then((manifest) => {
     const pack = manifest.packs?.game;
     if (!pack) throw new Error('no pack game in the manifest');
@@ -313,7 +313,7 @@ async function experiment(req: Extract<ToWorker, { type: 'experiment' }>) {
     } else if (!experimentWorlds.has(req.world)) {
       const file = Object.values(SPEC_FILES).find((f) => f === `${req.world}.json`);
       if (!file) throw new Error(`${req.world} is not a world this site ships`);
-      glue.experiment_world(req.world, await (await fetch(`${booted.assetsBase}arena/${file}`, { credentials: 'omit' })).text());
+      glue.experiment_world(req.world, await (await fetch(`${booted.assetsBase}arena/${file}`)).text());
       experimentWorlds.add(req.world);
     }
     const t0 = performance.now();
@@ -347,7 +347,7 @@ async function runScene(req: LessonRequest) {
     const pack = SCENE_PACKS[req.kind], file = SCENE_SPECS[req.kind];
     if (pack) await loadPack(pack);
     if (file && !specTexts.has(file)) {
-      const response = await fetch(`${req.assetsBase}arena/${file}`, { credentials: 'omit' });
+      const response = await fetch(`${req.assetsBase}arena/${file}`);
       if (!response.ok) throw new Error(`COCO’s measurements did not load (HTTP ${response.status})`);
       specTexts.set(file, await response.text());
     }

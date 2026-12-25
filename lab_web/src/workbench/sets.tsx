@@ -64,7 +64,7 @@ export function useJson<T>(path: string): T | null | 'lost' {
   const [data, setData] = useState<T | null | 'lost'>(null);
   useEffect(() => {
     let on = true;
-    fetch(GEN + path, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    fetch(GEN + path).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((d: T) => { if (on) setData(d); }).catch(() => { if (on) setData('lost'); });
     return () => { on = false; };
   }, [path]);

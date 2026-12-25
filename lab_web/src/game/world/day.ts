@@ -166,12 +166,12 @@ function skin(kind: Skin): THREE.Texture {
       fill('rgba(18,23,27,.25)', 0, 0, S, 2);
       break;
     case 'wrap': // a pallet load of boxes under stretch film
-      fill('#b7aa95');
-      g.strokeStyle = 'rgba(74,62,44,.45)'; g.lineWidth = 3;
+      fill('#9d8d74');
+      g.strokeStyle = 'rgba(52,42,28,.55)'; g.lineWidth = 3;
       for (let r = 0; r < 3; r++) { const y = (r * S) / 3; g.beginPath(); g.moveTo(0, y); g.lineTo(S, y); g.stroke();
         for (let k = 0; k < 2; k++) { const x = ((k + (r % 2) / 2) * S) / 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + S / 3); g.stroke(); } }
-      fill('rgba(214,222,226,.42)');
-      for (let y = 0; y < S; y += 32) fill('rgba(255,255,255,.16)', 0, y, S, 9);
+      fill('rgba(196,206,212,.36)');
+      for (let y = 0; y < S; y += 32) fill('rgba(255,255,255,.13)', 0, y, S, 9);
       break;
     case 'carton': { // four cartons (a box picks one): tape, print, a label, a hand hole
       const kraft = ['#c0a17d', '#b59570', '#c9ab88', '#ad8d69'];
@@ -344,7 +344,7 @@ function paintRamps(f: Flat, look: WorldLook) {
 /** The floor's own colour. */
 const FLOOR = 0x2b3138;
 /** How a material looks from far, for the floor to show (linear): its paint, or the mean of its skin. */
-const FAR: Partial<Record<Skin, number>> = { panel: 0x8b959a, labpanel: 0xcfd4d6, fence: 0x8d969b, mesh: 0x7f888d, rollup: 0x9aa2a6, ramp: 0xa9b0b2, deck: 0x878f94, wrap: 0xb9b5ab, carton: 0xb59876, crate: 0xa58a69, pallet: 0x8d7a60, exit: 0x0b7a45 };
+const FAR: Partial<Record<Skin, number>> = { panel: 0x8b959a, labpanel: 0xcfd4d6, fence: 0x8d969b, mesh: 0x7f888d, rollup: 0x9aa2a6, ramp: 0xa9b0b2, deck: 0x878f94, wrap: 0x9c9a90, carton: 0xb59876, crate: 0xa58a69, pallet: 0x8d7a60, exit: 0x0b7a45 };
 export const seenFromFar = (mat: Mat): THREE.Color | null => (mat === 'fixture' || mat === 'glass' ? null : new THREE.Color(FAR[DAY[mat].skin!] ?? DAY[mat].color));
 
 /** The floor in two draws: the concrete, and everything that lies on it; one more for a world's ramps. And the bays a load can go to, each hidden until it is the target. `mirror`: how well it shows the hall: in fine steps on a computer, in coarser ones on a phone, and roughly without a graphics chip. */
@@ -355,7 +355,7 @@ export function dayFloor(look: WorldLook, mirror: 'fine' | 'good' | 'plain'): { 
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, LIGHT, SCAN);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vAt = (modelMatrix * vec4(position, 1.0)).xy;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt;${GLSL_LIGHT}${mirror === 'fine' ? GLSL_MIRROR(18, 0.26) : mirror === 'good' ? GLSL_MIRROR(9, 0.5) : GLSL_MIRROR(3, 1.4)}${GLSL_SHOWN}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vAt;${GLSL_LIGHT}${mirror === 'fine' ? GLSL_MIRROR(18, 0.26) : mirror === 'good' ? GLSL_MIRROR(9, 0.5) : GLSL_MIRROR(3, 1.4)}${GLSL_SHOWN(mirror === 'plain' ? 1 : 4)}`)
       .replace('#include <map_fragment>', `
   float tone = texture2D(map, vAt * 0.11).r - 0.5, patches = texture2D(map, vAt * 0.43 + 0.4).r - 0.5, grain = texture2D(map, vAt * 1.7).g - 0.5;
   diffuseColor.rgb *= 1.0 + tone * 0.5 + patches * 0.35 + grain * 0.25;`)
@@ -364,7 +364,7 @@ export function dayFloor(look: WorldLook, mirror: 'fine' | 'good' | 'plain'): { 
   float worn = 0.86 + tone * 0.5, turned = 0.05 + 0.95 * pow(1.0 + see.z, 2.7);   // (Schlick's, a little stronger from above: a sealed floor)
   vec2 uneven = vec2(texture2D(map, vAt * 0.37 + 0.31).r, texture2D(map, vAt * 0.37 + 0.77).r) - 0.5;
   vec3 back = normalize(vec3(see.xy + uneven * 0.07, -see.z)); float noise = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
-  outgoingLight = diffuseColor.rgb * 0.95 * floorLight(vAt) * (1.0 - turned * worn) ${mirror === 'plain' ? '' : '+ shown(vec3(vAt, 0.0), back, noise) * turned * worn * 0.14'} + mirrored(vec3(vAt, 0.0), back, noise) * turned * worn;
+  outgoingLight = diffuseColor.rgb * 0.95 * floorLight(vAt) * (1.0 - turned * worn) + shown(vec3(vAt, 0.0), back, noise) * turned * worn * 0.14 + mirrored(vec3(vAt, 0.0), back, noise) * turned * worn;
 #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `v10-floor-${mirror}`;

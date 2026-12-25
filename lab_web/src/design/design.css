@@ -132,7 +132,7 @@ a.cl-btn { color: var(--ink); text-decoration: none; }
 .cl-over-btn { display: none; min-height: 48px; margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .cl-over-menu { display: none; }
 .cl-over :focus-visible { outline-color: var(--text); }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 480px) {
   .cl-over { height: 68px; }
   .cl-over-nav { display: none; }
   .cl-over-btn { display: block; }
@@ -144,11 +144,14 @@ a.cl-btn { color: var(--ink); text-decoration: none; }
 .cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: 2px; background: var(--go); color: var(--on-go); font: 600 22px/1 var(--sans); text-decoration: none; cursor: pointer; }
 .cl-go:hover { background: var(--go-lift); }
 .cl-go:active { background: var(--go-press); }
-/* what the colours mean, in numbers: near is red, so the scale runs from far to near */
-.cl-scale { display: grid; grid-template-columns: auto auto; width: 290px; margin: 0; color: #CFDAE3; font: 400 var(--t16)/1.35 var(--sans); }
-.cl-scale > span:first-child { grid-column: 1 / -1; }
-.cl-scale i { grid-column: 1 / -1; height: 8px; margin: 8px 0 6px; background: var(--turbo); }
-.cl-scale > span:last-child { text-align: right; }
+/* what the colours mean, in numbers, from far to near */
+.cl-scale { width: 290px; color: #CFDAE3; font: 400 var(--t16)/1.35 var(--sans); }
+.cl-scale p { margin: 0; }
+.cl-scale i { display: block; height: 8px; margin: 8px 0 6px; }
+.cl-scale ul { position: relative; height: 1.35em; margin: 0; padding: 0; list-style: none; }
+.cl-scale li { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.cl-scale li:first-child { transform: none; }
+.cl-scale li:last-child { transform: translateX(-100%); }
 
 /* -- the header: the same place, height and width on every page ---------------------------------------------------- */
 .cl-head { position: relative; z-index: 30; display: flex; align-items: center; gap: 32px; box-sizing: border-box; height: var(--head); padding: 0 var(--edge); border-bottom: 1px solid var(--rule); background: var(--page); }

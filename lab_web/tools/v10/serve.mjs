@@ -8,9 +8,9 @@
  *   node tools/v10/serve.mjs DIR [--port 4443] [--lan]
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createSecureServer } from 'node:http2';
-import { networkInterfaces, homedir } from 'node:os';
+import { networkInterfaces, homedir, tmpdir } from 'node:os';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -23,7 +23,7 @@ const addresses = Object.values(networkInterfaces()).flat().filter((a) => a.fami
 const keep = join(homedir(), 'coco_labs_ws', 'look_target', 'certificate'); mkdirSync(keep, { recursive: true, mode: 0o700 });
 const names = ['DNS:localhost', 'IP:127.0.0.1', ...addresses.map((a) => `IP:${a}`)].join(','), key = join(keep, `${addresses.join('_') || 'local'}.key`), cert = key.replace(/key$/, 'crt');
 if (!existsSync(cert)) execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '30', '-subj', '/CN=COCO Lab preview', '-addext', `subjectAltName=${names}`, '-keyout', key, '-out', cert], { stdio: 'ignore' });
-const cache = new Map();
+const cache = new Map(), small = mkdtempSync(join(tmpdir(), 'coco-serve-'));
 createSecureServer({ key: readFileSync(key), cert: readFileSync(cert), allowHTTP1: true }, (req, res) => {
   const url = decodeURIComponent((req.url ?? '/').split('?')[0]);
   if (!url.startsWith(BASE)) { res.writeHead(302, { Location: BASE }); res.end(); return; }
@@ -39,5 +39,12 @@ createSecureServer({ key: readFileSync(key), cert: readFileSync(cert), allowHTTP
   if (body.gz) head['content-encoding'] = 'gzip';
   const part = !body.gz && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
   if (part) { const from = Number(part[1]), to = part[2] ? Math.min(Number(part[2]), body.length - 1) : body.length - 1; res.writeHead(206, { ...head, 'content-range': `bytes ${from}-${to}/${body.length}`, 'content-length': to - from + 1 }); res.end(body.subarray(from, to + 1)); return; }
+  // from a file, so that its last piece says it is the last, as GitHub's server does it. What is ended from memory says so in a piece of its own, which waits behind all
+  // the other files on the line: a small file then counts as loaded only when the largest is
+  if (res.stream && req.method !== 'HEAD') {
+    if (!body.kept) { body.kept = join(small, `${etag.replace(/"/g, '')}-${cache.size}${ext}`); writeFileSync(body.kept, body); }
+    res.stream.respondWithFile(body.kept, { ':status': found ? 200 : 404, ...head, 'content-length': body.length }); return;
+  }
   res.writeHead(found ? 200 : 404, { ...head, 'content-length': body.length }); res.end(req.method === 'HEAD' ? undefined : body);
 }).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => { for (const a of LAN ? addresses : ['localhost']) console.log(`https://${a}:${PORT}${BASE}`); });
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { rmSync(small, { recursive: true, force: true }); process.exit(0); });

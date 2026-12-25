@@ -18,7 +18,7 @@ import type { ConvertedRun } from './replay';
 export async function loadCase(base: string, id: string, grid: Promise<WorldGrid>):
   Promise<{ rec: ConvertedRun; scans: Promise<ReadMessage[]> }> {
   const missing = `no Case File "${id}"`;
-  const res = await fetch(`${base}generated/casefiles/${id}.mcap`, { credentials: 'omit' });
+  const res = await fetch(`${base}generated/casefiles/${id}.mcap`);
   if (!res.ok || !res.body) throw new Error(missing);
   return new Promise((resolve, reject) => {
     const scans = streamCase(res.body!, (run) => {

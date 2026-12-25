@@ -176,7 +176,7 @@ function InRos2({ q }: { q: Question }) {
   useEffect(() => {
     if (!pairs) return;
     let on = true;
-    void fetch(`${BASE}generated/r3/gap.json`, { credentials: 'omit' }).then((r) => (r.ok ? r.json() : null)).then((gap) => {
+    void fetch(`${BASE}generated/r3/gap.json`).then((r) => (r.ok ? r.json() : null)).then((gap) => {
       const sets = [suite, w.ros2Too].map((id) => id && gap?.[q.spec.family]?.[id] as Record<string, GapPair> | undefined).filter((x) => !!x);
       const add = (key: string, of: (p: GapPair) => number) => sets.reduce((t, set) => t + (set[key] ? of(set[key]) : 0), 0);
       const of = (key: string): Counted => ({ n: add(key, (p) => p.n), both: add(key, (p) => p.confusion.both), model_only: add(key, (p) => p.confusion.model_only), stack_only: add(key, (p) => p.confusion.stack_only) });
@@ -212,7 +212,7 @@ export function AnswerPage({ q }: { q: Question }) {
   const [stored, setStored] = useState<Stored | null>(null), [lost, setLost] = useState(false);
   useEffect(() => {
     let on = true;
-    fetch(`${BASE}generated/answers/${q.id}/answer.json`, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    fetch(`${BASE}generated/answers/${q.id}/answer.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((s: Stored) => { if (on) setStored(s); }).catch(() => { if (on) setLost(true); });
     return () => { on = false; };
   }, [q.id]);

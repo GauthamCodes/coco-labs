@@ -15,7 +15,9 @@ export const KNOWN = 0x2f7dff;
 /** How wide an outline of the map is (m). */
 const LINE = 0.04;
 /** How wide a beam is (pixels); how large a hit is (m), the least and the most it may be on the screen (CSS pixels), and how far its glow goes (times its size). */
-const WIDE = 0.92, DOT = 0.032, LEAST = 2.2, MOST = 7, HALO = 3.4;
+const WIDE = 0.95, DOT = 0.032, LEAST = 2.2, MOST = 7, HALO = 3.4;
+/** How close two drawn beams may come on the screen (CSS pixels). */
+const APART = 3;
 const HITS = 1024;
 
 export interface ScanShape { min: number; max: number; samples: number }
@@ -60,21 +62,27 @@ export class Senses {
     this.group.visible = false;
     const list = (n: number, each: number, name: string, g = new THREE.BufferGeometry()) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(n * each), each).setUsage(THREE.DynamicDrawUsage));
     const glow = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false };
-    // Each beam is a slice from the scanner to its hit, as wide as the angle to the next beam, with the beam as a line down its middle. A line
-    // thinner than the pixels between two of them becomes an even tone, so near the scanner, where hundreds meet, nothing flickers
+    // Each beam is a slice from the scanner to its hit with the beam as a line down its middle. Towards the scanner the beams come closer together than a
+    // screen can show, and lines that close flicker. So there every second one fades, then every second one of those left, and so on: the lines one
+    // sees keep their distance all the way in, each of them a real beam, and a faint tone stands for the others. A beam that stays longer has a wider slice,
+    // so that its line has room
     const slice = new THREE.BufferGeometry(), n = 3 * HITS;
-    list(n, 3, 'position', slice); list(n, 1, 'aRange', slice);
+    list(n, 3, 'position', slice); list(n, 2, 'aBeam', slice);
     slice.setAttribute('aAt', new THREE.BufferAttribute(new Float32Array(2 * n).map((_, i) => { const corner = (i >> 1) % 3; return i % 2 ? (corner ? 1 : 0) : [0, -1, 1][corner]; }), 2));
     slice.setDrawRange(0, 0);
-    this.beams = new THREE.Mesh(slice, new THREE.ShaderMaterial({ ...glow, side: THREE.DoubleSide, uniforms: { uFrom: this.from, uStrength: this.strength },
-      vertexShader: `uniform vec3 uFrom; attribute float aRange; attribute vec2 aAt; varying vec2 vAt; varying float vRange;
-void main() { vAt = aAt; vRange = aRange; gl_Position = projectionMatrix * modelViewMatrix * vec4(aAt.y > 0.5 ? position : uFrom, 1.0); }`,
-      fragmentShader: `uniform float uStrength; varying vec2 vAt; varying float vRange;${GLSL_TURBO}
+    // (not only added to what is behind it but also a little in front of it: on a grey floor, adding alone turns every colour to brown)
+    const over = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, toneMapped: false, fog: false } as const;
+    this.beams = new THREE.Mesh(slice, new THREE.ShaderMaterial({ ...over, side: THREE.DoubleSide, uniforms: { uFrom: this.from, uStrength: this.strength, uSharp: this.sharp },
+      vertexShader: `uniform vec3 uFrom; attribute vec2 aBeam, aAt; varying vec3 vAt; varying vec2 vBeam;
+void main() { vec3 at = aAt.y > 0.5 ? position : uFrom; vAt = vec3(aAt, distance(at.xy, uFrom.xy)); vBeam = aBeam; gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.0); }`,
+      fragmentShader: `uniform float uStrength, uSharp; varying vec3 vAt; varying vec2 vBeam;${GLSL_TURBO}
 void main() {
-  float u = vAt.x / max(vAt.y, 1e-4), px = fwidth(u);              // where across its slice, -1 to 1, and how much of that a pixel is
-  float line = clamp(${(WIDE / 2 + 0.5).toFixed(2)} - abs(u) / px, 0.0, 1.0), tone = min(${(WIDE / 2).toFixed(2)} * px, 0.4);
-  float a = mix(line, tone, smoothstep(0.75, 1.25, px)) * mix(0.24, 1.0, smoothstep(0.0, 0.9, vAt.y));
-  gl_FragColor = vec4(turbo(near(vRange)) * a * uStrength * 0.7, 1.0);
+  float q = vAt.x / max(vAt.y, 1e-4) * vBeam.y, px = fwidth(q), apart = 2.0 / px;   // where across its own share of the circle (-1 to 1 is its own), and how many pixels two beams are apart here
+  float half_ = ${(WIDE / 2).toFixed(2)} * uSharp, line = clamp(half_ + 0.5 - abs(q) / px, 0.0, 1.0) * smoothstep(${(APART * 0.7).toFixed(2)}, ${(APART * 1.3).toFixed(2)}, apart * vBeam.y / uSharp);
+  float tone = step(abs(q), 1.0) * 0.2 * (1.0 - smoothstep(${APART.toFixed(1)}, ${(APART * 3).toFixed(1)}, apart / uSharp));
+  // vAt.z: how far from the scanner (m). Over COCO itself there is no tone, and the lines are faint
+  float a = max(line * mix(0.16, 1.0, smoothstep(0.2, 0.42, vAt.z)), tone * smoothstep(0.25, 0.6, vAt.z)) * uStrength;
+  gl_FragColor = vec4(turbo(near(vBeam.x)) * a * 1.12, a * 0.62);
 }` }));
     // COCO is a few centimetres from where it thinks it is, so a hit can lie inside the very thing its beam met. For what hides it, it counts
     // as an eighth nearer; on the screen it stays where it is
@@ -107,22 +115,22 @@ void main() {
 
   /** One scan, every beam of it: where COCO's scanner was, how high, and which way COCO faced. A beam that came back from nothing is not drawn. */
   scan(ranges: ArrayLike<number>, shape: ScanShape, [x, y, z]: readonly number[], heading: number, most: number) {
-    const [bg, dg] = [this.beams.geometry, this.dots.geometry], end = bg.getAttribute('position') as THREE.BufferAttribute, far = bg.getAttribute('aRange') as THREE.BufferAttribute, hit = dg.getAttribute('position') as THREE.BufferAttribute, off = dg.getAttribute('aRange') as THREE.BufferAttribute;
-    const n = Math.min(ranges.length, HITS), step = (shape.max - shape.min) / Math.max(1, shape.samples - 1);
+    const [bg, dg] = [this.beams.geometry, this.dots.geometry], end = bg.getAttribute('position') as THREE.BufferAttribute, beam = bg.getAttribute('aBeam') as THREE.BufferAttribute, hit = dg.getAttribute('position') as THREE.BufferAttribute, off = dg.getAttribute('aRange') as THREE.BufferAttribute;
+    const n = Math.min(ranges.length, HITS), step = (shape.max - shape.min) / Math.max(1, shape.samples - 1), bytes = SCAN.uScan.value.image.data as Uint8Array;
     let k = 0;
     for (let i = 0; i < n; i++) {
-      const r = ranges[i];
-      if (!(Number.isFinite(r) && r < most)) continue;
-      const a = heading + shape.min + i * step;
+      const r = ranges[i], met = Number.isFinite(r) && r < most;
+      bytes[4 * i] = met ? Math.min(255, (255 * r) / SCAN_FAR) : 0; bytes[4 * i + 1] = met ? 255 : 0;
+      if (!met) continue;
+      // how long it stays on the way in: every 32nd to the end, every 16th half as long, and so on
+      const a = heading + shape.min + i * step, stays = i % 32 === 0 ? 32 : i & -i, half = (step / 2) * stays;
       hit.setXYZ(k, x + r * Math.cos(a), y + r * Math.sin(a), z); off.setX(k, r);
-      for (let c = 0; c < 3; c++) { const b = a + (c - 1.5) * (c ? step : 0), l = r / Math.cos(step / 2); end.setXYZ(3 * k + c, x + l * Math.cos(b), y + l * Math.sin(b), z); far.setX(3 * k + c, r); }
+      for (let c = 0; c < 3; c++) { const b = a + (c === 0 ? 0 : c === 1 ? -half : half), l = r / Math.cos(half); end.setXYZ(3 * k + c, x + l * Math.cos(b), y + l * Math.sin(b), z); beam.setXY(3 * k + c, r, stays); }
       k++;
     }
-    const bytes = SCAN.uScan.value.image.data as Uint8Array;
-    for (let i = 0; i < n; i++) { const r = ranges[i], met = Number.isFinite(r) && r < most; bytes[4 * i] = met ? Math.min(255, (255 * r) / SCAN_FAR) : 0; bytes[4 * i + 1] = met ? 255 : 0; }
     SCAN.uScan.value.needsUpdate = true;
     SCAN.uScanTurn.value.set(heading + shape.min, 1 / step, n, 0);
-    for (const q of [hit, off, end, far]) q.needsUpdate = true;
+    for (const q of [hit, off, end, beam]) q.needsUpdate = true;
     bg.setDrawRange(0, 3 * k); dg.setDrawRange(0, k);
   }
 

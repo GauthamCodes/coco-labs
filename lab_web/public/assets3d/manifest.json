@@ -189,7 +189,7 @@
   },
   "near": {
    "file": "coco.glb",
-   "bytes": 400672,
+   "bytes": 202376,
    "triangles": 21246,
    "drawn_triangles": 69184,
    "budget": 16000,
@@ -400,8 +400,8 @@
   {
    "file": "coco.glb",
    "kind": "robot",
-   "bytes": 400672,
-   "sha256": "47c4c841e21b70c0cb8a778c600c68b26d25f9339d5c28e12c8b6822453cd712",
+   "bytes": 202376,
+   "sha256": "02d2e85e5cf7d1b85bfd15a805e5ddf6db0aec1433b9825de46c0641cb4735c8",
    "triangles": 21246,
    "first_scene": "V9: Home and Drive",
    "licence": "Gautham Anil's own work (COCO's CAD, Fusion 360, and its Gazebo world); Apache-2.0, the repository's licence",

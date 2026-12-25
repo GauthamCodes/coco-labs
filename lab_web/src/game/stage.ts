@@ -39,9 +39,11 @@ export interface First { tick: number; pose: [number, number, number]; lidar: { 
  * up and down) and the shape they were taken in. The page shows a picture as large as the screen and cuts off what is over; the lens follows that.
  */
 interface Shot extends Scene { shape: number }
+/** COCO's arm as Home shows it: raised, the gripper forward */
+const UP = [-1, -0.95] as const;
 export const SHOTS: Record<'home' | 'drive', { wide: Shot; tall: Shot }> = {
-  home: { wide: { from: [26.35, 17.35, 0.46], to: [28.6, 17.5, 0.12], fov: 50, shape: 1.6 }, tall: { from: [25.85, 17.32, 0.62], to: [28.3, 17.02, 0.767], fov: 66, shape: 0.48 } },
-  drive: { wide: { from: [26.35, 16.95, 0.8], to: [29.9, 16.95, 0.05], fov: 55, shape: 1.6 }, tall: { from: [26.15, 16.95, 0.95], to: [29.7, 16.95, 0.08], fov: 72, shape: 0.48 } },
+  home: { wide: { from: [26.781, 17.645, 0.35], to: [27.698, 17.246, 0.222], fov: 50, shape: 1.6, arm: UP }, tall: { from: [26.691, 17.538, 0.5], to: [27.5, 16.95, 0.29], fov: 66, shape: 0.75, arm: UP } },
+  drive: { wide: { from: [26.35, 16.95, 0.8], to: [29.9, 16.95, 0.05], fov: 55, shape: 1.6 }, tall: { from: [26.15, 16.95, 0.95], to: [29.7, 16.95, 0.08], fov: 72, shape: 0.75 } },
 };
 export const shot = (of: 'home' | 'drive') => (aspect: number): Scene => {
   const s = aspect <= 1 ? SHOTS[of].tall : SHOTS[of].wide;

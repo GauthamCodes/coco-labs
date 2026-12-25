@@ -32,7 +32,7 @@ export function arraysFileName(compression: 'none' | 'gzip'): string {
 async function fetchCapped(url: string, cap: number): Promise<Uint8Array> {
   let res: Response;
   try {
-    res = await fetch(url, { credentials: 'omit', cache: 'no-cache' });
+    res = await fetch(url, { cache: 'no-cache' });
   } catch (exc) {
     return fail('fetch', `cannot fetch ${url}: ${(exc as Error).message}`);
   }

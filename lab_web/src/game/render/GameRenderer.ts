@@ -13,7 +13,7 @@
  */
 
 import * as THREE from 'three';
-import { HALLS, withoutChip } from '../files';
+import { file, HALLS, OPEN, withoutChip } from '../files';
 import { newGltfLoader } from './gltf_loader';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -105,7 +105,9 @@ function withRim(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
  */
 function dayCoat(mesh: string, mat: THREE.MeshStandardMaterial): THREE.Material {
   const tyre = /^visual.*wheel/.test(mesh), black = mat.name === 'coco_black';
-  return byHallLight(new THREE.MeshLambertMaterial({ name: mat.name, color: mat.color, map: mat.map, dithering: true }), 1.75, tyre ? 1.25 : black ? 2.4 : 0.85, tyre ? 7 : 26);
+  const coat = new THREE.MeshLambertMaterial({ name: mat.name, color: mat.color, map: mat.map, dithering: true });
+  coat.defines = { USE_OPEN: '' };
+  return byHallLight(coat, 3, tyre ? 1.1 : black ? 2 : 0.7, tyre ? 3 : 26);
 }
 
 /** What a thing that COCO can pick up is painted with. */
@@ -415,13 +417,9 @@ export class GameRenderer {
     if (light) { light.colorSpace = THREE.NoColorSpace; light.flipY = true; }
     this.world?.dispose();
     if (this.world) this.scene.remove(this.world.group);
-    if (this.day) {   // the light of this hall, and the hall as its floor shows it
-      const was = [this.hall, this.mirror], name = HALLS[look.id];
-      this.hall = name ? await HallLight.load(name).catch(() => null) : null;
-      this.mirror = new Mirror(look, this.hall, seenFromFar);
-      setLight(look, this.hall, this.mirror);
-      for (const w of was) w?.dispose();
-    }
+    // (the hall is built while its light is still on the line. Drawing it once, tiny, to have the programs early as well was slower: 0.27 s, 2026-12-26)
+    const name = this.day && HALLS[look.id], coming = name ? HallLight.load(name).catch(() => null) : null;
+    if (this.day) setLight(look, null, null);
     this.world = buildWorld(look, this.tier, light, !!this.day, this.soft);
     if (this.day) this.world.group.add(lampGlow(look));
     this.scene.add(this.world.group);
@@ -447,6 +445,12 @@ export class GameRenderer {
     this.sim = null;
     if (!this.day || this.view === 'sim') this.makeSim();
     this.setView(this.view);   // a new world and SIM are built visible: show the current view's only
+    if (!this.day) return;
+    const was = [this.hall, this.mirror];
+    this.hall = await coming;
+    this.mirror = new Mirror(look, this.hall, seenFromFar);   // the hall as its floor shows it
+    setLight(look, this.hall, this.mirror);
+    for (const w of was) w?.dispose();
   }
 
   private simOf: WorldLook | null = null;
@@ -597,7 +601,9 @@ export class GameRenderer {
   async loadRobot(from: string | Promise<ArrayBuffer>) {
     // V9: the 'day' camera is near enough to see how coarse the older files' tyres are: every tier draws COCO as its CAD drew it
     if (this.day && typeof from === 'string') from = from.replace(/robot_\w+/, 'coco');
-    const loader = await newGltfLoader(), g = typeof from === 'string' ? await loader.loadAsync(from) : await loader.parseAsync(await from, '');
+    const [loader, open] = await Promise.all([newGltfLoader(), this.day ? file(OPEN).then((b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then((b) => new Uint8Array(b)) : null]);
+    const g = typeof from === 'string' ? await loader.loadAsync(from) : await loader.parseAsync(await from, '');
+    let point = 0;
     const up = new THREE.Group();
     this.body = up;
     up.rotation.x = Math.PI / 2;
@@ -607,6 +613,7 @@ export class GameRenderer {
       const m = o as THREE.Mesh;
       if (m.isMesh) {
         m.castShadow = this.tier === 'high';
+        if (open && !m.geometry.hasAttribute('aOpen')) { const n = m.geometry.attributes.position.count; m.geometry.setAttribute('aOpen', new THREE.BufferAttribute(open.subarray(point, point + n), 1, true)); point += n; }
         // orange accents on the robot's own light-coloured shells (presentation)
         const mat = m.material as THREE.MeshStandardMaterial;
         if (mat?.color) {
@@ -686,7 +693,18 @@ export class GameRenderer {
   setLed(led: Led) { this.led.emissive.set(LED_COLOUR[led]); this.ledGlow.material.color.set(LED_COLOUR[led]); }
 
   /** The arm where Grasp Assist's script puts it (URDF joint angles from coco_lab.arm). */
-  setArm(row: Record<string, number>) {
+  setArm(row: Record<string, number>) { this.arm = row; this.bend(row); }
+  private arm: Record<string, number> = {};
+  /** V10: Home's picture shows COCO with its arm raised; it folds while the camera flies in behind it. Presentation only. */
+  private raised: readonly [number, number] | null = null;
+  private fold() {
+    const { cam } = this, up = cam.mode === 'scene' ? cam.scene?.(cam.camera.aspect).arm ?? null : this.raised;
+    if (!up && !this.raised) return;
+    const [joint1, joint2] = [this.arm.joint1 ?? 0, this.arm.joint2 ?? 0].map((rest, i) => (up ? up[i] + (rest - up[i]) * cam.flown : rest));
+    this.raised = cam.flown < 1 ? up : null;
+    this.bend({ joint1, joint2 });
+  }
+  private bend(row: Record<string, number>) {
     for (const [k, joint] of ARM_JOINTS) {
       const j = this.joints.get(joint);
       if (j && typeof row[k] === 'number') j.q.quaternion.setFromAxisAngle(j.axis, row[k]);
@@ -969,6 +987,7 @@ export class GameRenderer {
     }
     if (this.tier === 'high') { this.key.position.set(x - 5, y - 8, 14); this.key.target.position.set(x, y, 0); }
     this.cam.update(dt, this.pose, z, this.speed);
+    this.fold();
     this.thin();
     // G2.9: tactical is a cut-away (Gautham's review: tall fences hid the maze): the world drawn at
     // TACTICAL_CUT of its height, and no headlight beam (from above it read as haze). Presentation only.
@@ -998,7 +1017,7 @@ export class GameRenderer {
       if (this.scanner) { this.robot.updateMatrixWorld(); this.day.senses.follow(this.scanner.getWorldPosition(this.scanAt), this.renderer.getPixelRatio()); }
       GLOW.value = this.canvas.height / (2 * Math.tan((this.cam.camera.fov * Math.PI) / 360));
       if (this.mirror) nearLamps(this.mirror.look, this.cam.camera);
-      this.day.frame(this.pose, z, this.cam.camera, this.canvas.clientHeight);
+      this.day.frame(this.pose, this.cam.camera, this.canvas.clientHeight);
     }
     if (this.composer && this.view !== 'sim') this.composer.render(dt);
     else this.renderer.render(this.scene, this.cam.camera);

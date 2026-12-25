@@ -25,7 +25,7 @@ export interface StackGhost {
 
 export async function loadGhostIndex(): Promise<GhostIndex | null> {
   try {
-    const r = await fetch(`${BASE}stack/ghosts/index.json`, { credentials: 'omit' });
+    const r = await fetch(`${BASE}stack/ghosts/index.json`);
     return r.ok ? (await r.json() as GhostIndex) : null;
   } catch { return null; }
 }
@@ -40,7 +40,7 @@ export function ghostForColour(index: GhostIndex | null, rules: number, colour: 
 }
 
 export async function loadGhost(entry: GhostIndexEntry): Promise<StackGhost> {
-  const r = await fetch(`${BASE}stack/ghosts/${entry.file}`, { credentials: 'omit' });
+  const r = await fetch(`${BASE}stack/ghosts/${entry.file}`);
   if (!r.ok) throw new Error(`ghost ${entry.file}: ${r.status}`);
   return await r.json() as StackGhost;
 }

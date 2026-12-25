@@ -344,7 +344,7 @@ export function useArenaScene() {
     if (early3D) void Promise.all([early3D.arena, early3D.robot]).then(() => perf.mark('world3d_assets', wallMs())).catch(() => {});
     const assets3d = (lod: string) => ({ arena: `${import.meta.env.BASE_URL}assets3d/arena.glb`,
       robot: `${import.meta.env.BASE_URL}assets3d/robot_${lod}.glb`, buffers: early3D ?? undefined });
-    const specP = fetch(`${import.meta.env.BASE_URL}generated/arena/${specFile}`, { credentials: 'omit' })
+    const specP = fetch(`${import.meta.env.BASE_URL}generated/arena/${specFile}`)
       .then((x) => x.arrayBuffer()).then((b) => {
         try {
           const spec = JSON.parse(new TextDecoder().decode(b));
@@ -365,7 +365,7 @@ export function useArenaScene() {
     // a converted Lab 1 run, or a Case File: played, never simulated
     if (recordedId) {
       const base = import.meta.env.BASE_URL;
-      const fetchBytes = (url: string, what: string) => fetch(url, { credentials: 'omit' })
+      const fetchBytes = (url: string, what: string) => fetch(url)
         .then((x) => { if (!x.ok) throw new Error(what); return x.arrayBuffer(); }).then((b) => new Uint8Array(b));
       if (caseId) perf.mark('casefile_fetch_start', wallMs());
       // a Case File's first frame needs everything but its scans; the scans follow (D6)
@@ -420,7 +420,7 @@ export function useArenaScene() {
         : attractPolicy === 'after_pyodide' ? perf.when('pyodide_ready') : Promise.resolve(0);
       void startAttract
         .then(() => fetch(`${import.meta.env.BASE_URL}generated/arena/attract.mcap`,
-          { credentials: 'omit', priority: attractPolicy === 'low' ? 'low' : 'auto' }))
+          { priority: attractPolicy === 'low' ? 'low' : 'auto' }))
         .then((x) => x.arrayBuffer()).then((b) => parseRecording(new Uint8Array(b)))
         .then(async (rec) => {
           perf.mark('attract_ready', wallMs());

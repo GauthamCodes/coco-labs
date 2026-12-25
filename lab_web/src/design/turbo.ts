@@ -11,12 +11,23 @@ const poly = (k: number[], t: number) => Math.min(1, Math.max(0, k.reduceRight((
 export const turbo = (t: number): [number, number, number] => { const x = Math.min(1, Math.max(0, t)); return [poly(R, x), poly(G, x), poly(B, x)]; };
 export const turboCss = (t: number) => `rgb(${turbo(t).map((v) => Math.round(255 * v)).join(' ')})`;
 
-/** How far a laser's hit is, on the scale: near is red, far is violet; from FAR metres on it stays violet. */
-export const FAR = 6;
-export const near = (metres: number) => 0.98 - 0.92 * Math.min(1, metres / FAR);
+/**
+ * How far a laser's hit is, on the scale: 1 m and less is red, 5 m and more blue. Equal steps of colour are equal ratios: between two racks most
+ * walls are 1 to 2 m away, and a scale in equal metres would show nearly all of them in one orange.
+ */
+export const NEAR = 1, FAR = 5;
+const RED = 0.92, BLUE = 0.12;
+/** 0 at NEAR, 1 at FAR. */
+export const along = (metres: number) => Math.min(1, Math.max(0, Math.log(metres / NEAR) / Math.log(FAR / NEAR)));
+export const near = (metres: number) => RED - (RED - BLUE) * along(metres);
+/** The numbers a legend shows, from far to near, and where each stands on it (0 to 1). */
+export const TICKS = [5, 3, 2, 1].map((m) => ({ m, at: 1 - along(m) }));
+
+/** The scale as a bar, from far to near. */
+export const SCALE_CSS = `linear-gradient(90deg, ${Array.from({ length: 11 }, (_, k) => turboCss(BLUE + ((RED - BLUE) * k) / 10)).join(', ')})`;
 
 const glsl = (k: number[]) => k.map((c) => c.toFixed(8)).reduceRight((s, c) => (s ? `(${s}) * x + ${c}` : c), '');
 /** The same in a shader: \`turbo(t)\`, and \`near(metres)\`. */
 export const GLSL_TURBO = `
 vec3 turbo(float t) { float x = clamp(t, 0.0, 1.0); return clamp(vec3(${glsl(R)}, ${glsl(G)}, ${glsl(B)}), 0.0, 1.0); }
-float near(float metres) { return 0.98 - 0.92 * min(1.0, metres / ${FAR.toFixed(1)}); }`;
+float near(float metres) { return ${RED.toFixed(2)} - ${(RED - BLUE).toFixed(2)} * clamp(log(metres / ${NEAR.toFixed(1)}) / ${Math.log(FAR / NEAR).toFixed(5)}, 0.0, 1.0); }`;
