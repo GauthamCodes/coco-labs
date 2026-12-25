@@ -62,6 +62,7 @@ export async function unseen(p, reader) {
   const names = [];
   for (const slider of await p.locator('input[type=range]:enabled:visible').elementHandles()) {   // the elements themselves: one more can appear meanwhile
     const { width, name } = await slider.evaluate((e) => ({ width: e.getBoundingClientRect().width, name: e.getAttribute('aria-label') ?? e.closest('label, .dial, div')?.innerText.split('\n')[0] ?? '' }));
+    await slider.evaluate((e) => e.scrollIntoView({ block: 'center' }));   // not under the bar with STOP
     const png = (await slider.screenshot({ timeout: 60000, animations: 'disabled' })).toString('base64');
     const seen = await reader.evaluate(async ({ png, width }) => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob()), c = new OffscreenCanvas(picture.width, picture.height).getContext('2d'); c.drawImage(picture, 0, 0);
