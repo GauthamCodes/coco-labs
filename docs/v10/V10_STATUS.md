@@ -129,6 +129,15 @@ The last row: both of this laptop's chips at 1440 x 900, and a window like a sid
 
 A real phone: the lock of the screen, the look in daylight, the heat of a long drive. Safari by hand. The times on the public address, which only a deploy can show. Somebody who is new to the site.
 
+## When Gautham writes "release"
+
+Nothing of this happens before. PR #140 is `v10/look` into `v9/release`, PR #139 is `v9/release` into main.
+
+1. The real day in `CHANGELOG.md` and `CITATION.cff` (both say 2026-12-30), and whatever his own test changes in "Still not good".
+2. Merge #140, then #139 when its checks are green on the new head. Merge commits, branches stay.
+3. Deploy (`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`) and check the public address: Home, one drive with STOP, one challenge, one chapter, Build, one research question, Real ROS 2 up to the button; and the times there.
+4. Then the tag v8.0.0, the release with [these notes](RELEASE_NOTES.md), and the repository's description, link and topics. If the check fails: no tag, repair, deploy once more, tell him.
+
 ## To look at it
 
     node lab_web/tools/v10/serve.mjs ~/coco_labs_ws/look_target/preview --lan --port 4443
