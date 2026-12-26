@@ -766,7 +766,7 @@
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "7d8439a332c5296ee4b233eb8367435fd8b6ab91bc9432c9c83e28fba7becc0f"
+   "sha256": "eaf0423aa28fecf50f80b515438c32980f4fee512dfca15fa162dfff2051be99"
   },
   {
    "path": "lab_web/public/scene/recorded-wide.webp",
@@ -779,7 +779,7 @@
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "7cb00ff02beab01e6803a6b23f49edf3c92a86a1360b3e87cdd68f41d66460b8"
+   "sha256": "d9f9308b09956fa47434aea7f7337a98851af57d51be8e84606b3c1b5a7d8612"
   },
   {
    "path": "lab_web/public/scene/recorded.json",
@@ -885,7 +885,7 @@
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "240ea8c9adcfe35bd18dd79a5e358f7f2cdcb7d0c0d70fd4c0dd74adeb83123a"
+   "sha256": "39f786a037c7b2f325f60740dc288038af331a0ca7ed44f8e87ce4493f5085fc"
   },
   {
    "path": "lab_web/public/scene/ros2-wide.webp",
@@ -898,7 +898,7 @@
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "8e385edc5e0cbe78c408a091d977ed36aef67dd5193af5c6ff7e04240075a5cb"
+   "sha256": "8f50b56f95f6b5d003fb12abb75991551ecd43fe7dca9f4598fc38b6ee37fb6b"
   },
   {
    "path": "lab_web/public/scene/search.bin.gz",

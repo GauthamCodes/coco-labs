@@ -77,7 +77,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['Go somewhere', 'Click the floor, or press M for the map. Then press G, and COCO plans a path and drives there.'],
     ['The orange line', line],
     ['What COCO sees', `${senses} V turns it on and off, too.`],
-    ['Pick something up', 'Drive up to a can. When COCO can reach it, G grabs it.'],
+    ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, G grabs it.'],
     ['Look around', 'Drag to turn the camera, scroll to come closer.'],
   ] : [
     ['Drive', 'Put your left thumb down anywhere on the left half and drag.'],
@@ -85,7 +85,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['Go somewhere', 'Press Set goal, tap a place on the map, then press Go. COCO plans a path and drives there.'],
     ['The orange line', line],
     ['What COCO sees', senses],
-    ['Pick something up', 'Drive up to a can. When COCO can reach it, the button says Grab.'],
+    ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, the button says Grab.'],
     ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer.'],
   ];
   return <Sheet title="How to drive" main testId="dr-help-sheet" onBack={onBack} onClose={onClose}>

@@ -136,7 +136,9 @@ async function browserCheck(name, engine) {
     await context.addInitScript({ content: axe.source });
     const page = await context.newPage();
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    // WebKit calls it an error of the page when going on breaks a request off ("… due to access control checks"); to the page's own address nothing else can cause that
+    const brokenOff = new RegExp(`${new URL(site).host.replace(/[.]/g, '\\.')}\\S* due to access control checks\\.$`);
+    page.on('pageerror', error => { if (name !== 'webkit' || !brokenOff.test(error.message)) errors.push(error.message); });
     const routes = ['', 'play/', 'concepts/motion/', 'learn/', '?view=learn&lesson=goal-tolerance', '?view=learn&page=glossary', '?view=learn&page=teacher', 'research/', 'connect/', 'help/', 'about/', 'privacy/', 'licences/'];
     for (const route of routes) {
       await page.goto(new URL(route, site).href);

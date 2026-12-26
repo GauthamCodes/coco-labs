@@ -32,9 +32,10 @@ const second = JSON.parse(readFileSync(join(here, 'recorded_ros2.json'), 'utf-8'
 /** `far` behind that COCO, `beside` it to the right and `high` (m), turned `left` of its heading (rad), and `down` (m, over one metre). */
 const behindIt = (far, beside, high, left, down) => { const [x, y, th] = second.pose, c = Math.cos(th), s = Math.sin(th), from = [x - far * c + beside * s, y - far * s - beside * c, high]; return { from, to: [from[0] + Math.cos(th + left), from[1] + Math.sin(th + left), high + down] }; };
 Object.assign(SHOTS, {
-  recorded: { wide: { ...ROS, ...round([rx, ry], back - 30, 1.33, 0.6, 18.5, -0.1), fov: 54 }, tall: { ...ROS, ...round([rx, ry], back - 26, 1.6, 0.8, -1, -0.72), fov: 68 } },
+  // (its goal lies where the words stand)
+  recorded: { wide: { ...ROS, goal: false, ...round([rx, ry], back - 30, 1.33, 0.6, 18.5, -0.1), fov: 54 }, tall: { ...ROS, ...round([rx, ry], back - 26, 1.6, 0.8, -1, -0.72), fov: 68 } },
   // the page of real ROS 2: another moment of those recordings, from behind COCO, where its laser leaves the view free
-  ros2: { wide: { ...LIVE, ...behindIt(1.35, 0.35, 0.72, 0.42, -0.12), fov: 54 }, tall: { ...LIVE, ...behindIt(2.05, -0.1, 1.02, -0.08, -0.062), fov: 66 } },
+  ros2: { wide: { ...LIVE, ...behindIt(1.4, 0.1, 0.74, 0.27, -0.155), fov: 54 }, tall: { ...LIVE, ...behindIt(2.05, -0.1, 1.02, -0.08, -0.062), fov: 66 } },
   // an address that leads nowhere: COCO before a pallet that somebody left in its aisle
   nowhere: { wide: { ...LOST, from: [29.5, 17.75, 0.55], to: [27.7, 16.55, 0.27], fov: 46 }, tall: { ...LOST, from: [30.2, 17.45, 1], to: [27.8, 16.95, 0.62], fov: 60 } },
   rods: { wide: { ...RODS, from: [20.3, 5.8, 0.5], to: [21.42, 8.1, -0.12], fov: 48 }, tall: { ...RODS, from: [17.75, 6.8, 0.9], to: [21.42, 7.98, -0.7], fov: 60 } },

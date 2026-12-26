@@ -14,7 +14,8 @@ the recorded data did not change; there are no new features.
 
 **Light.** `lab_web/tools/v10/bake_light.mjs` follows the light of the hall's lamps through the same boxes the page draws, once: a map of the floor (5 cm) and what falls on a surface
 anywhere in the air (every 50 cm, six directions). Depot and Proving Ground have one each (`lab_web/public/light/`, at most 500 KB). No lamp and no shadow map is left in the page: every material
-looks its light up (`src/game/world/light.ts`), COCO, people and forklifts too. A dark base light keeps the darkest place readable.
+looks its light up (`src/game/world/light.ts`), COCO, people and forklifts too. Half of the Depot's floor gets no lamp's light at all, so every surface has a least light (`LEAST`), the floor most.
+Under a lamp it changes nothing.
 
 **Floor.** No second rendering of the hall. The floor's shader follows the line of sight, thrown back, through a coarse copy of racks and loads and up to the lamps, and it shows the drawn beams
 from below. The same on a phone, with fewer steps.
@@ -40,6 +41,7 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
 - Home looks east, not west: nobody walks in that aisle in the model, but a forklift crosses its end every few seconds, and its driver and the laser on it are real.
 - The arm that COCO raises on Home is a pose for the picture; it folds during the flight, before anybody can drive.
 - The floor is a little greyer than #2a333d, because the lamps' cold white made it blue.
+- The raised deck in the Depot's corner is a dark floor with a yellow line round it. In the target it is yellow all over, which is the colour of squares in the middle of the scale.
 - Learn keeps three quiet links at its end (Write it yourself, What the words mean, Your progress).
 
 ## Faults that the checks found, and that are repaired
@@ -53,6 +55,29 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
   the first pictures, so nothing opened without a connection; now Home, Drive, Learn and Build do.
 - Without 3D, Drive gave advice that never helps. It says again what to try, and what works without it.
 - Light text on the orange button at the end of every chapter and on the green squares of chapter 3, and pale line numbers beside code: axe finds nothing on 92 pages now.
+
+## Somebody without history
+
+On 26 December an agent that knew nothing of this project used the site for 39 minutes on an emulated phone, by touch. After ten seconds it wrote: "A page where I drive a pretend (simulated) warehouse robot
+called COCO, in my phone's browser, and see the world the way its laser sees it. Nothing to install", and that it would press "the big orange button Drive COCO". It drove, stopped, set a goal, won two
+challenges and finished chapter 1. To a friend it would say: "It's a little warehouse robot you drive in your phone's browser, you see its laser in colour and it finds its own way, and behind it are
+surprisingly clear lessons; just skip the bits about ROS 2." What it objected to:
+
+| It said | Now |
+|---|---|
+| A forklift beside COCO dissolved into dots and vanished, while the laser showed it | Whoever stands beside COCO is seen. What comes between it and the camera is seen through |
+| Away from the lamps the hall was nearly black, and so were COCO and the red rod | A least light everywhere. All pictures were taken again in it |
+| A thumb that scrolled past a slider changed its number | It goes back to where it was |
+| The clock of a round ran while one still read | A round, its clock and its forklifts begin with the driver, as the race always did |
+| Messages covered what COCO was driving to | On a phone one line at a time, and COCO stands lower in the picture when the camera is above it |
+| A goal vanished without a word; a shelf in the way was not mentioned; "Grab, not magnetic" took the place of Set goal | It says all three, and Set goal stays |
+| "Nothing was touched", "a large can" that is a thin rod, "Chapter 11", "Hold a moment", "free within your monthly hours" | "COCO did not bump into anything", "the yellow rod", "Chapter 11 of Learn", "Hold to drive", "free for 60 hours a month" |
+| The two searches were over before one had read about them | They begin when both can be seen, and again when one comes back |
+| Upright, chapter 1's picture lost half of COCO; on Learn the legend lay on it | Every chapter has a picture of its own for an upright screen; the legend stands under the picture |
+| ROS 2 is never explained; what are the coloured sticks on the robot? | One sentence each, on Home and in chapter 1 |
+
+Left as it is: red is near for the laser and far for the searches, as in the target. The laser meets a forklift as the round shape that the model gives it, not as the drawn one. When COCO drove itself in "Dodge the
+forklifts", it bumped into something twice: nobody stops for it there, and choosing the moment is the driver's part.
 
 ## Choices
 

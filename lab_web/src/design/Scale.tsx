@@ -3,8 +3,8 @@
 /** V10: what the colours of a picture mean, in numbers. One scale of colours for all that COCO measures and computes (turbo.ts); this says what it stands for here. */
 import { FAR, NEAR, SCALE_CSS, TICKS } from './turbo';
 
-export function Scale({ title, says, ticks, testId, over = false }: { title: string; /** the same in words, for who cannot see it */ says: string; /** what stands below it, and where (0 to 1) */ ticks: readonly { name: string; at: number }[]; testId?: string; /** it lies on what it explains, and brings its own ground */ over?: boolean }) {
-  return <div className="cl-scale" data-testid={testId} data-over={over || undefined} role="img" aria-label={says}>
+export function Scale({ title, says, ticks, testId }: { title: string; /** the same in words, for who cannot see it */ says: string; /** what stands below it, and where (0 to 1) */ ticks: readonly { name: string; at: number }[]; testId?: string }) {
+  return <div className="cl-scale" data-testid={testId} role="img" aria-label={says}>
     <p>{title}</p><i style={{ background: SCALE_CSS }} /><ul>{ticks.map(({ name, at }) => <li key={at} style={{ left: `${100 * at}%` }}>{name}</li>)}</ul></div>;
 }
 

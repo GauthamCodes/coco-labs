@@ -319,7 +319,9 @@ const company = () => run('company', { viewport: { width: 1280, height: 720 } },
   assert.equal(await tick(), first, 'the round went on without its driver');
   await p.keyboard.down('KeyW'); await p.waitForFunction((t) => window.__cocoGame.tick.tick > t + 5, first, { timeout: 20000 }); await p.keyboard.up('KeyW');
   assert.match(await id('round-status').innerText(), /left/);
-  pass('A round, its clock and its forklifts begin when somebody drives.');
+  await id('hud-primary').click(); await p.waitForFunction(() => window.__cocoGame.tick.source === 'planner' && window.__cocoGame.tick.v > 0.05, null, { timeout: 30000 });
+  await p.keyboard.down('KeyW'); await says('You drive now.'); await p.keyboard.up('KeyW');
+  pass('A round, its clock and its forklifts begin when somebody drives; and it says when COCO has given the wheel back.');
 });
 
 const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, async ({ p, id, pass }) => {

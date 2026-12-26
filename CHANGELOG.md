@@ -30,6 +30,7 @@ A simulator that you step into. What was checked, and how: [V10 status](docs/v10
 - COCO got stuck for good when its goal was right beside a shelf ([28 of 60 drives](docs/v9/data/goals_beside_things.json)). Now it stops where it fits.
 - On a busy page a short tap could release STOP, and a long hold could be refused ([record](docs/v8/data/flaky/)).
 - In a private window an experiment could wait for ever for its first result, because two parts of the page asked for the same file at the same moment.
+- A round's clock ran while one was still reading what to do. Now it begins with the driver. And a thumb that scrolls past a slider in a chapter no longer moves it.
 - Three exercises never finished their test, the Depot could turn black, and without a fast graphics chip the page stood still for 13 to 19 s.
 - In recordings the laser lay 10 cm off the walls on average (now 2), and ten drives in which a person walked through COCO counted as a success.
 

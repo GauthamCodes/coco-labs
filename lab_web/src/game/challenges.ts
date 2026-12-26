@@ -34,8 +34,8 @@ const at = (base: string) => (q: string) => `${base}?view=play&${q}`;
 export function challenges(base: string): Challenge[] {
   const to = at(base);
   return [
-    { id: 'rod', title: 'Fetch a coloured rod', text: 'Pick up the red rod and bring it back, against the clock.', href: to('game=fetch_colour&colour=red'), round: { game: 'fetch_colour', colour: 'red', orders: 1 }, worlds: [], live: false },
-    { id: 'forklifts', title: 'Dodge the forklifts', text: 'Take a can across their lanes. Nobody stops for COCO.', href: to('game=rush_hour'), worlds: [], live: false },
+    { id: 'rod', title: 'Fetch a coloured rod', text: 'Pick it up and bring it back, against the clock.', href: to('game=fetch_colour&colour=red'), round: { game: 'fetch_colour', colour: 'red', orders: 1 }, worlds: [], live: false },
+    { id: 'forklifts', title: 'Dodge the forklifts', text: 'Cross their lanes. Nobody stops for COCO.', href: to('game=rush_hour'), worlds: [], live: false },
     { id: 'race', title: 'Race COCO’s planner', text: 'To the ring, against the path that A* found.', href: to(`game=free&world=proving&activity=race&level=${RACES[0].id}`), activity: 'race', level: RACES[0].id, worlds: ['proving'], live: false },
   ];
 }

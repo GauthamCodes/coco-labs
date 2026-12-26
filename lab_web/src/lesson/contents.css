@@ -1,6 +1,8 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V10: the contents of Learn (values: src/design/design.css) */
 @layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
+.book-key { position: relative; }
+.book-key .cl-scale { position: absolute; top: 26px; right: var(--pad); }
 .book-part { padding: clamp(64px, 6.4vw, 110px) var(--pad) 0; }
 .book-part h2 { margin-bottom: 34px; font-size: clamp(40px, 4vw, 70px); }
 .book-part ol { display: grid; grid-template-columns: 1fr .62fr 1fr; gap: clamp(44px, 4vw, 68px) clamp(14px, 1.8vw, 30px); margin: 0; padding: 0; list-style: none; }
@@ -26,6 +28,8 @@
 .book-more a:hover { color: var(--go); }
 
 @media (max-width: 760px), (orientation: portrait) and (max-width: 900px) {
+  .book-key { padding: 22px var(--pad) 0; }
+  .book-key .cl-scale { position: static; width: auto; }
   .book-part ol { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .book-part li:nth-child(n), .book-part [data-first='narrow'] li:nth-child(n) { grid-column: 1 / -1; }
   .book-part .cl-scene, .book-part li:last-child:nth-child(odd) .cl-scene { width: 100vw; height: 64vw; margin: 0 calc(-1 * var(--pad)); }

@@ -16,6 +16,8 @@
 .home-say h1 { font: 600 var(--hero)/.94 var(--sign); letter-spacing: -.012em; white-space: nowrap; }
 .home-top .home-say p { margin: 26px 0 34px; font-size: var(--t23); }
 .home-top .cl-scale { position: absolute; z-index: 1; right: var(--pad); bottom: clamp(40px, 8vh, 92px); }
+/* a low window: COCO stands in that corner, so what the colours mean stands above, on the loads */
+@media (min-height: 561px) and (max-height: 740px) and (orientation: landscape) { .home-top .cl-scale { top: 92px; bottom: auto; } }
 @media (max-height: 560px) and (orientation: landscape) {
   .home-top { min-height: 0; }
   .home-top .home-say { bottom: 24px; width: 48vw; }
@@ -50,7 +52,7 @@
 .home-full { height: 100vh; min-height: 640px; overflow: hidden; background: var(--bg); }
 .home-full::after { content: ''; position: absolute; inset: 0; background: linear-gradient(80deg, rgb(5 8 12 / .9), rgb(5 8 12 / .42) 45%, transparent 65%); pointer-events: none; }
 .home-file::after { background: linear-gradient(270deg, rgb(5 8 12 / .8), transparent 52%); }
-.home-file .home-say { top: 50%; right: var(--pad); bottom: auto; left: auto; display: grid; justify-items: start; gap: 28px; width: min(560px, 42vw); transform: translateY(-50%); }
+.home-file .home-say { top: 50%; right: var(--pad); bottom: auto; left: auto; display: grid; justify-items: start; gap: 28px; width: min(700px, 42vw); transform: translateY(-50%); }
 .home-file pre { margin: 0; color: var(--soft); font: 400 var(--t16)/1.75 var(--mono); white-space: pre-wrap; }
 .home-file em { background: var(--marked); box-shadow: 0 0 0 4px var(--marked); color: var(--text); font-style: normal; }
 .home-ros .home-say { width: min(560px, 46vw); }
@@ -65,6 +67,8 @@
   .home-full .home-say .home-recorded { font-size: var(--t16); }
   .home-full .cl-go { width: 100%; }
 }
+/* the words of these two take 430 px on a phone; COCO stands in the upper half of the picture, so it has to be this high for them to lie under it */
+@media (orientation: portrait) and (max-width: 600px) { .home-full { min-height: 900px; } }
 @media (max-height: 560px) and (orientation: landscape) {
   .home-full { min-height: 380px; }
   .home-full h2 { font-size: clamp(34px, 11vh, 60px); }

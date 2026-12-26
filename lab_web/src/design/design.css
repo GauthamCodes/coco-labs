@@ -122,7 +122,7 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 .cl-scene, .cl-scene img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 /* the one header: the same words in the same place on every page. Where a picture opens the page it lies on the picture (`over`) */
 .cl-head { position: relative; z-index: 30; display: flex; align-items: center; gap: 54px; box-sizing: border-box; height: var(--head); padding: 0 var(--pad); color: var(--text); font: 500 var(--t19)/1 var(--sans); }
-.cl-head[data-over] { position: absolute; inset: 0 0 auto; }
+.cl-head[data-over] { position: absolute; inset: 0 0 auto; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
 .cl-head[data-over]::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -40px; background: linear-gradient(rgb(5 8 12 / .82), transparent); pointer-events: none; }
 .cl-head a { display: flex; align-items: center; min-height: 48px; text-decoration: none; }
 .cl-head a:hover, .cl-head nav a[aria-current] { color: var(--go); }
@@ -148,7 +148,6 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 .cl-open-say h1 { font-size: clamp(56px, 7.4vw, 128px); line-height: .94; letter-spacing: -.012em; }
 .cl-open-say p { max-width: 27em; margin: 22px 0 30px; color: var(--bright); font-size: var(--t21); line-height: 1.42; }
 .cl-open-say .cl-open-note { margin: 16px 0 0; font-size: var(--t19); }
-.cl-open .cl-scale { position: absolute; z-index: 1; right: var(--pad); bottom: 64px; }
 @media (orientation: portrait) {
   .cl-open { height: 88svh; }
   .cl-open::after { background: linear-gradient(180deg, rgb(5 8 12 / .9), rgb(5 8 12 / .62) 36%, transparent 54%, transparent 74%, rgb(5 8 12 / .72)); }
@@ -157,7 +156,6 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
   .cl-open-say p { margin: 14px 0; font-size: var(--t19); }
   .cl-open-say .cl-go { order: 1; width: 100%; margin-top: auto; }
   .cl-open-say .cl-open-note { margin: 0; }
-  .cl-open .cl-scale { right: var(--pad); bottom: 116px; left: var(--pad); width: auto; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .cl-open { height: 100svh; min-height: 0; }
@@ -165,7 +163,7 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
   .cl-open-say h1 { font-size: clamp(34px, 13vh, 60px); }
   .cl-open-say p { margin: 8px 0 14px; font-size: var(--t19); line-height: 1.35; }
   .cl-open-say .cl-go { height: 52px; padding: 0 28px; font-size: var(--t19); }
-  .cl-open-say .cl-open-note, .cl-open .cl-scale { display: none; }
+  .cl-open-say .cl-open-note { display: none; }
 }
 .cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: var(--corner); background: var(--go); color: var(--on-go); font: 600 var(--t21)/1 var(--sans); text-decoration: none; cursor: pointer; }
 .cl-go:hover { background: var(--go-lift); }
@@ -182,7 +180,6 @@ button.cl-more { border-width: 0 0 2px; border-radius: 0; background: none; curs
 .cl-key span { white-space: nowrap; }
 .cl-key i { display: inline-block; width: 84px; height: 8px; margin: 0 8px; vertical-align: 1px; }
 /* a legend that lies on what it explains */
-.cl-scale[data-over] { box-sizing: border-box; padding: 12px 16px 10px; background: rgb(5 8 12 / .74); }
 .cl-scale p { margin: 0; }
 .cl-scale i { display: block; height: 8px; margin: 8px 0 6px; }
 .cl-scale ul { position: relative; height: 1.35em; margin: 0; padding: 0; list-style: none; }

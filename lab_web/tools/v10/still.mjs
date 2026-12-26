@@ -6,7 +6,7 @@
  *
  *   node tools/v10/still.mjs SHOTS.json OUTDIR [name …] [--gpu nvidia|intel] [--site URL]
  *
- * SHOTS.json: { name: { spec, scene: "first_scene.py's file", from: [x, y, z], to: [x, y, z], fov, size: [w, h], scale, tier, sensors, plan, coco: [x, y, th], bright: 1.4,
+ * SHOTS.json: { name: { spec, scene: "first_scene.py's file", from: [x, y, z], to: [x, y, z], fov, size: [w, h], scale, tier, sensors, plan, goal: false for no pin at its end, coco: [x, y, th], bright: 1.4,
  *   alone: COCO without the hall, bare: without the data of its scene, cut: how high the hall is cut open (m), dark: how much lighter its shadows are, grid: how far apart its lines are (m), frames: { link: length of its axes (m) } } }
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,7 +54,7 @@ try {
       if (scene) r.setScan(Float32Array.from(scene.ranges, (v) => v ?? Infinity), scene.lidar, scene.lidar.mount, scene.lidar.range_max, { tf: null, tickPose: scene.pose, v: 0, w: 0, goal: null });
       if (scene?.objects) r.setObjects(new Map(scene.objects.map((o) => [o.id, o])), scene.objects.map((o) => [o.id, o.x, o.y, 0, 'placed']));
       if (scene?.data && !shot.bare) (await import(/* @vite-ignore */ base + 'tools/v10/data3d.js')).drawData(r, scene.data);
-      if (shot.plan) { r.setPlan(shot.plan); r.setGoal(shot.plan[shot.plan.length - 1]); }
+      if (shot.plan) { r.setPlan(shot.plan); if (shot.goal !== false) r.setGoal(shot.plan[shot.plan.length - 1]); }
       if (shot.cut) { r.fogDensity = 0; if (r.scene.fog) r.scene.fog.density = 0; r.scene.traverse((o) => { if (o.name === 'lamps:glow') o.visible = false; }); }
       if (shot.dark) { const { LIGHT } = await import(/* @vite-ignore */ base + 'src/game/world/light.ts'); LIGHT.uDark.value = LIGHT.uDark.value.clone().multiplyScalar(shot.dark); }
       if (shot.ground) { const THREE = await import(/* @vite-ignore */ base + 'node_modules/three/build/three.module.js'), g = new THREE.GridHelper(160, 80, 0x24507c, 0x16304c); g.rotation.x = Math.PI / 2; g.position.set(24, 16, -0.05); r.scene.add(g); camera.far = 300; }

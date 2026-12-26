@@ -46,8 +46,9 @@ export default function Contents() {
         {next ? <a className="cl-go" data-testid="carry-on" href={lessonHref(next.id)}>{fresh ? 'Start with chapter 1' : `Carry on with chapter ${at + 1}`}</a> : <a className="cl-go" data-testid="carry-on" href={`${BASE}?view=workbench&tab=studio`}>Write your own algorithm</a>}
         {!fresh && <p className="cl-open-note">{done === CHAPTERS.length ? 'You have done all fourteen.' : `${done === 0 ? 'None' : done} of 14 done so far.`}</p>}
       </div>
-      <Scale over title="How well a guess fits, the best being 1" says="The colours of the arrows: red fits best what COCO’s laser sees, green less, blue worst: 0.3 of the best." ticks={[{ name: '0.3', at: 0 }, { name: '0.6', at: 0.44 }, { name: '1', at: 1 }]} />
     </header>
+    {/* under the picture: on it, it would lie on the guesses it explains */}
+    <div className="book-key"><Scale title="How well a guess fits, the best being 1" says="The colours of the arrows: red fits best what COCO’s laser sees, green less, blue worst: 0.3 of the best." ticks={[{ name: '0.3', at: 0 }, { name: '0.6', at: 0.44 }, { name: '1', at: 1 }]} /></div>
     {GROUPS.map((g, k) => <section key={g.title} className="book-part" aria-labelledby={`g-${g.of[0]}`}>
       <h2 id={`g-${g.of[0]}`}>{g.title}</h2>
       {/* pairs of uneven width, the wide one now left, now right; what is left over stands alone */}

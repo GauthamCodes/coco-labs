@@ -499,7 +499,7 @@ export function PlayGame(p: PlayProps) {
     // (not when its arm has driven it the last few centimetres to a thing)
     if (t.arrived && !before?.arrived && planGoal.current && auto) say('COCO is there.');
     if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) {
-      if (!t.arrived && (auto || (goal && !round))) say(round ? 'You drive now.' : 'You drive now, and the goal is gone.');
+      if (!t.arrived && goal) say(round ? 'You drive now.' : 'You drive now, and the goal is gone.');
       sendNowhere(); showWay();
     }
     hits.current = lookedAt(ranges, w, t.pose);
@@ -869,7 +869,7 @@ export function PlayGame(p: PlayProps) {
   const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
 
   /** Why COCO stands still although it is on its way, or somebody pushes it: said for as long as that lasts. */
-  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? 'Something is in the way. Drive back, or turn.' : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
+  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? 'Something is in the way. Drive the other way, or turn.' : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
 
   const doPrimary = () => {
     const ss = s.current;
@@ -893,7 +893,7 @@ export function PlayGame(p: PlayProps) {
     if (!ss || over) return;
     if (latched) { say(stoppedWords); return; }
     if (racing) { say('This is a race: you drive.'); return; }
-    if (auto) { (liveNow() ?? ss).manual(); setAuto(false); return; }   // (onTick says so)
+    if (auto) { const L = liveNow(); (L ?? ss).manual(); setAuto(false); if (L) say('You drive.'); return; }   // (the model's next tick says so)
     if (hasCargoOrder(p.game)) {
       const to = await ss.query<{ x: number; y: number; why: string } | null>('auto_goal');
       if (!to) { say('COCO can’t find a path from here.'); return; }

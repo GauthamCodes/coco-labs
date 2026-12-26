@@ -46,7 +46,7 @@ const sendTo = (ahead, left) => async (p) => {
 const start = async (p) => {
   await p.locator('[data-testid=turn-phone], .dr-hud').first().waitFor({ timeout: 60000 });
   if (await p.getByTestId('turn-phone').isVisible()) await p.getByTestId('drive-upright').click();
-  await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 120000 });
+  await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8 || window.__cocoGame?.session?.waits, null, { timeout: 120000 });
 };
 /** A recording, stopped at one of its ticks. */
 const at = (tick) => async (p) => { await p.waitForFunction((t) => (window.__cocoArena?.session()?.head ?? 0) >= t, tick, { timeout: 90000 }); await p.evaluate((t) => { const s = window.__cocoArena.session(); s.playing = false; s.seekTick(s.history[0].tick + t); }, tick); };
