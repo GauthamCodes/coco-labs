@@ -51,7 +51,7 @@ export function WorkbenchApp() {
   const drives = useLive();
   if (at.page === 'home') return <ResearchHome />;
   if (at.page === 'answer') return <AnswerPage q={QUESTIONS.find((q) => q.id === at.id)!} />;
-  const up = tool!.up ?? { name: 'Research', href: '?view=workbench#tools' };
+  const up = tool!.up ?? { name: 'Research', href: '?view=workbench' };
   return <main className="rs" data-testid="workbench" data-tool={at.tab}>
     <header className="rs-top">
       <Runs evidence={drives} />

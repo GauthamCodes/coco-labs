@@ -69,8 +69,7 @@ export async function unseen(p, reader) {
   for (const slider of await p.locator('input[type=range]:enabled:visible').elementHandles()) {   // the elements themselves: one more can appear meanwhile
     const { width, name } = await slider.evaluate((e) => ({ width: e.getBoundingClientRect().width, name: e.getAttribute('aria-label') ?? e.closest('label, .dial, div')?.innerText.split('\n')[0] ?? '' }));
     await slider.evaluate((e) => e.scrollIntoView({ block: 'center' }));   // not under the bar with STOP
-    const png = (await slider.screenshot({ timeout: 60000, animations: 'disabled' })).toString('base64');
-    const seen = await reader.evaluate(async ({ png, width }) => {
+    const look = async () => reader.evaluate(async ({ png, width }) => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob()), c = new OffscreenCanvas(picture.width, picture.height).getContext('2d'); c.drawImage(picture, 0, 0);
       const k = picture.width / width, light = (r, g, b) => { const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
       const behind = light(...c.getImageData(Math.round(picture.width / 2), 1, 1, 1).data), h = Math.round(20 * k), band = c.getImageData(0, Math.round(picture.height / 2 - h / 2), picture.width, h).data;
@@ -80,7 +79,10 @@ export async function unseen(p, reader) {
         run = out >= 0.8 * h ? run + 1 : 0; if (run >= 10 * k) return true;
       }
       return false;
-    }, { png, width });
+    }, { png: (await slider.screenshot({ timeout: 60000, animations: 'disabled' })).toString('base64'), width });
+    // what runs is drawn while the picture is taken: a handle that is there is on one of three
+    let seen = await look();
+    for (let k = 0; k < 2 && !seen; k++) { await p.waitForTimeout(400); seen = await look(); }
     if (!seen) names.push(name.trim());
   }
   return names;

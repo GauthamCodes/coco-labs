@@ -15,10 +15,10 @@ const SRC = new URL('../src/', import.meta.url), src = (p: string) => readFileSy
 
 describe('V7.1 honest labels', () => {
   it('the header is the same on every page, has no label, and leads to the real thing', () => {
-    for (const here of ['drive', 'learn', 'build', 'research', 'ros2', 'site'] as const) {
+    for (const here of ['drive', 'learn', 'build', 'research', 'ros2', null] as const) {
       const header = renderToStaticMarkup(<SiteHeader here={here} />);
-      expect(header, here).not.toMatch(/evidence|Browser model|Recorded|Live/);
-      expect(header, here).toMatch(/href="[^"]*\?view=ros2"[^>]*>Real ROS 2</);
+      expect(header, String(here)).not.toMatch(/evidence|Browser model|Recorded|Live/);
+      expect(header, String(here)).toMatch(/href="[^"]*\?view=ros2"[^>]*>Real ROS 2</);
     }
   });
 

@@ -1,5 +1,6 @@
 // R5.2 diagnosis: main-thread frame and timer gaps in Play (Free drive), headless, this machine
 import { chromium, firefox } from 'playwright';
+import { begin } from '../v10/begin.mjs';
 const [site, which = 'chromium', gpu = ''] = process.argv.slice(2);
 const B = which === 'firefox' ? firefox : chromium;
 const browser = await B.launch({ headless: true, ...(gpu && which === 'chromium' ? { args: ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'] } : {}) });
@@ -7,8 +8,7 @@ const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } })
 await ctx.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch {} });
 const page = await ctx.newPage();
 await page.goto(`${site}?view=play&game=free`);
-await page.waitForFunction(() => !document.querySelector('[data-testid="g1-play"]')?.hasAttribute('disabled'), null, { timeout: 180000 });
-await page.getByTestId('g1-play').click();
+await begin(page);
 await page.waitForTimeout(2000);
 const r = await page.evaluate(() => new Promise((res) => {
   const raf = [], tim = []; let a = performance.now(), b = a;

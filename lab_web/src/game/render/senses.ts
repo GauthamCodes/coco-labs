@@ -1,19 +1,15 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V10: what COCO senses and knows, drawn over the world it is in. Every beam of its laser and every hit, in the colour of the distance it
- * measured (design/turbo.ts; the page shows the scale), and the outlines of its map on the floor. A forklift has hits and no outline,
- * because it is not on the map. The scan and the map are the model's, or LIVE, COCO's own; nothing here is worked out anew.
+ * V10: what COCO senses, drawn over the world it is in: every beam of its laser and every hit, in the colour of the distance it
+ * measured (design/turbo.ts; the page shows the scale). The scan is the model's, or LIVE, COCO's own; nothing here is worked out anew.
+ * (Until V10 the outlines of COCO's map lay on the floor as well. In the light of the hall the racks and walls say it themselves.)
  */
 import * as THREE from 'three';
 import { GLSL_TURBO } from '../../design/turbo';
-import { Flat, flatMaterial, ORDER, type Ground, type XY } from '../world/flat';
+import { ORDER } from '../world/flat';
 import { GLOW, SCAN, SCAN_FAR } from '../world/light';
 
-/** What COCO knows: its map. */
-export const KNOWN = 0x2f7dff;
-/** How wide an outline of the map is (m). */
-const LINE = 0.04;
 /** How wide a beam is (pixels); how large a hit is (m), the least and the most it may be on the screen (CSS pixels), and how far its glow goes (times its size). */
 const WIDE = 0.95, DOT = 0.032, LEAST = 2.2, MOST = 7, HALO = 3.4;
 /** How close two drawn beams may come on the screen (CSS pixels). */
@@ -21,37 +17,12 @@ const APART = 3;
 const HITS = 1024;
 
 export interface ScanShape { min: number; max: number; samples: number }
-export interface Grid { width: number; height: number; resolution: number; origin: [number, number] }
-
-/**
- * The outlines of a map: where an occupied square (1) meets a free one (0), as straight lines just outside it. The lines
- * of a wall one after another are one line.
- */
-export function outlines(map: Grid, occ: ArrayLike<number>, out = LINE / 2): [XY, XY][] {
-  const { width: W, height: H, resolution: r, origin: [ox, oy] } = map, lines: [XY, XY][] = [];
-  const at = (row: number, col: number) => (row < 0 || col < 0 || row >= H || col >= W ? -1 : occ[row * W + col]);
-  /** `n` rows of `len` squares: `full` says whether the square at (row, i) is occupied and its neighbour on that side free */
-  const run = (n: number, len: number, full: (row: number, i: number) => boolean, line: (row: number, from: number, to: number) => [XY, XY]) => {
-    for (let row = 0; row < n; row++) for (let i = 0, from = -1; i <= len; i++) {
-      const on = i < len && full(row, i);
-      if (on && from < 0) from = i;
-      if (!on && from >= 0) { lines.push(line(row, from, i)); from = -1; }
-    }
-  };
-  for (const s of [-1, 1]) {   // row 0 is the map's top: a square's far side is one row up
-    run(H, W, (row, c) => at(row, c) === 1 && at(row + s, c) === 0, (row, a, b) => { const y = oy + (H - row - (s > 0 ? 1 : 0)) * r - s * out; return [[ox + a * r - out, y], [ox + b * r + out, y]]; });
-    run(W, H, (col, row) => at(row, col) === 1 && at(row, col + s) === 0, (col, a, b) => { const x = ox + (col + (s > 0 ? 1 : 0)) * r + s * out; return [[x, oy + (H - a) * r + out], [x, oy + (H - b) * r - out]]; });
-  }
-  return lines;
-}
 
 export class Senses {
   /** in the map's frame */
   readonly group = new THREE.Group();
   private readonly beams: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly dots: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  private readonly ink = flatMaterial();
-  private readonly map: THREE.Mesh;
   /** where the beams start: the scanner on COCO as it is drawn, which moves between two scans */
   private readonly from = { value: new THREE.Vector3() };
   /** how strongly it is drawn, 0 to 1 */
@@ -100,17 +71,8 @@ void main() {
   float r = 2.0 * length(gl_PointCoord - 0.5) * ${HALO.toFixed(1)}, core = clamp((1.0 - r) * 4.0 + 0.5, 0.0, 1.0), halo = pow(max(0.0, 1.0 - r / ${HALO.toFixed(1)}), 2.5) * 0.36;
   vec3 c = turbo(near(vRange)); gl_FragColor = vec4((mix(c, vec3(1.0), 0.28) * core + c * halo) * uStrength, 1.0);
 }` }));
-    this.map = new Flat(0).mesh(this.ink);
-    this.map.renderOrder = ORDER.lines; this.beams.renderOrder = ORDER.marks; this.dots.renderOrder = ORDER.pin;
-    for (const o of [this.map, this.beams, this.dots]) { o.frustumCulled = false; this.group.add(o); }
-  }
-
-  /** COCO's map, as outlines on whatever it lies on. */
-  setMap(map: Grid, occ: ArrayLike<number>, ground: Ground) {
-    const f = new Flat(0.006, ground);
-    for (const [a, b] of outlines(map, occ)) f.line(a, b, LINE, KNOWN);
-    this.map.geometry.dispose();
-    this.map.geometry = f.mesh(this.ink).geometry;
+    this.beams.renderOrder = ORDER.marks; this.dots.renderOrder = ORDER.pin;
+    for (const o of [this.beams, this.dots]) { o.frustumCulled = false; this.group.add(o); }
   }
 
   /** One scan, every beam of it: where COCO's scanner was, how high, and which way COCO faced. A beam that came back from nothing is not drawn. */
@@ -138,7 +100,6 @@ void main() {
   follow(scanner: THREE.Vector3, sharp: number) { this.from.value.copy(scanner); this.sharp.value = sharp; SCAN.uScanFrom.value.copy(scanner); SCAN.uScanTurn.value.w = this.group.visible ? this.strength.value : 0; }
 
   dispose() {
-    for (const o of [this.map, this.beams, this.dots]) o.geometry.dispose();
-    for (const m of [this.ink, this.beams.material, this.dots.material]) m.dispose();
+    for (const o of [this.beams, this.dots]) { o.geometry.dispose(); o.material.dispose(); }
   }
 }

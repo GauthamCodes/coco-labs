@@ -1,43 +1,44 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
+/**
+ * What Sensors draws is the scan and nothing else: every beam that came back, from the scanner to its hit, with the distance it measured, which is its colour.
+ * (V9 drew the outlines of COCO's map on the floor as well, and this file held them to the map. V10 does not draw them any more.)
+ */
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { outlines, type Grid } from '../src/game/render/senses';
+import { near, RED, BLUE } from '../src/design/turbo';
+import { Senses } from '../src/game/render/senses';
 
-/** A map from a drawing: # occupied, . free, ? unknown; its first line is the map's top. */
-function map(...rows: string[]): [Grid, number[]] {
-  return [{ width: rows[0].length, height: rows.length, resolution: 0.5, origin: [10, 20] }, rows.join('').split('').map((c) => '.#?'.indexOf(c))];
-}
-const round = (n: number) => Math.round(n * 1000) / 1000;
-/** the lines on the squares' own edges (nothing added at their ends or beside them), in no order */
-const edges = (...rows: string[]) => outlines(...map(...rows), 0).map(([a, b]) => [a, b].map((p) => p.map(round).join(' ')).sort().join(' to ')).sort();
+const SHAPE = { min: -2.0944, max: 2.0944, samples: 480 }, STEP = (SHAPE.max - SHAPE.min) / (SHAPE.samples - 1), FAR = 12;
+const read = (s: Senses) => {
+  const [beams, dots] = s.group.children as [THREE.Mesh, THREE.Points], a = (o: THREE.Mesh | THREE.Points, name: string) => o.geometry.getAttribute(name) as THREE.BufferAttribute;
+  return { beams: beams.geometry.drawRange.count / 3, dots: dots.geometry.drawRange.count, hit: (k: number) => new THREE.Vector3().fromBufferAttribute(a(dots, 'position'), k), range: (k: number) => a(dots, 'aRange').getX(k),
+    /** a beam's slice: its two far corners, and what it measured */
+    slice: (k: number) => ({ ends: [1, 2].map((c) => new THREE.Vector3().fromBufferAttribute(a(beams, 'position'), 3 * k + c)), measured: a(beams, 'aBeam').getX(3 * k + 1) }) };
+};
 
-describe('V9 Sensors: the outlines of COCO’s map', () => {
-  it('one square has four sides, where it is on the map', () => {
-    // the second row from the top of three, the second column: x 10.5 to 11, y 20.5 to 21
-    expect(edges('...', '.#.', '...')).toEqual(['10.5 20.5 to 10.5 21', '10.5 20.5 to 11 20.5', '10.5 21 to 11 21', '11 20.5 to 11 21']);
+describe('V10 Sensors: the scan as it was measured', () => {
+  it('every beam that came back is drawn at the distance it measured, and one that met nothing is not', () => {
+    const s = new Senses(), ranges = Array.from({ length: SHAPE.samples }, (_, i) => (i % 7 === 0 ? Infinity : i % 11 === 0 ? FAR : 0.5 + (i % 50) / 10)), at = [3, 4, 0.2], heading = 0.6;
+    s.scan(ranges, SHAPE, at, heading, FAR);
+    const shown = read(s), back = ranges.map((r, i) => [r, i] as const).filter(([r]) => r < FAR);
+    expect([shown.beams, shown.dots]).toEqual([back.length, back.length]);
+    back.forEach(([r, i], k) => {
+      const a = heading + SHAPE.min + i * STEP, hit = shown.hit(k), { ends, measured } = shown.slice(k);
+      expect(hit.x).toBeCloseTo(3 + r * Math.cos(a), 4); expect(hit.y).toBeCloseTo(4 + r * Math.sin(a), 4); expect(hit.z).toBeCloseTo(0.2, 5);
+      expect(shown.range(k)).toBeCloseTo(r, 4); expect(measured).toBeCloseTo(r, 4);
+      // the beam lies in the middle of its slice, which ends where the hit is
+      const middle = ends[0].clone().add(ends[1]).multiplyScalar(0.5);
+      expect(middle.distanceTo(hit)).toBeLessThan(1e-3 * r + 1e-3);
+    });
   });
-  it('a wall is four lines, however long it is', () => {
-    expect(edges('......', '.####.', '......')).toHaveLength(4);
+  it('a new scan replaces the one before, whole', () => {
+    const s = new Senses();
+    s.scan(new Array(SHAPE.samples).fill(2), SHAPE, [0, 0, 0.2], 0, FAR); expect(read(s).dots).toBe(480);
+    s.scan(new Array(SHAPE.samples).fill(Infinity), SHAPE, [0, 0, 0.2], 0, FAR); expect([read(s).dots, read(s).beams]).toEqual([0, 0]);
   });
-  it('nothing is drawn towards what COCO does not know, or at the edge of the map', () => {
-    expect(edges('?#?', '?#?')).toEqual([]);
-    expect(edges('#.')).toEqual(['10.5 20 to 10.5 20.5']);
-  });
-  it('on any map they are as long as the sides between occupied and free squares, and lie on the free side', () => {
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let k = 0; k < 30; k++) {
-      const W = 12, H = 9, occ = Array.from({ length: W * H }, () => (rnd() < 0.4 ? 1 : rnd() < 0.1 ? 2 : 0)), grid: Grid = { width: W, height: H, resolution: 0.1, origin: [0, 0] };
-      let sides = 0;
-      for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
-        const [y, x] = [r + dr, c + dc];
-        if (occ[r * W + c] === 1 && y >= 0 && x >= 0 && y < H && x < W && occ[y * W + x] === 0) sides++;
-      }
-      expect(outlines(grid, occ, 0).reduce((s, [a, b]) => s + Math.hypot(a[0] - b[0], a[1] - b[1]), 0)).toBeCloseTo(sides * 0.1, 6);
-      for (const [a, b] of outlines(grid, occ, 0.03)) {   // 3 cm off the occupied square
-        const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
-        expect(occ[(H - 1 - Math.floor(y / 0.1)) * W + Math.floor(x / 0.1)]).toBe(0);
-      }
-    }
+  it('near is red and far is blue, one metre and less at one end, five and more at the other', () => {
+    expect([near(0.3), near(1)]).toEqual([RED, RED]); expect([near(5), near(11)].map((v) => +v.toFixed(6))).toEqual([BLUE, BLUE]);
+    for (let r = 1; r < 4.85; r += 0.1) expect(near(r + 0.1)).toBeLessThan(near(r));
   });
 });

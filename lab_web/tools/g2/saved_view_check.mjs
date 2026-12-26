@@ -11,6 +11,7 @@
  */
 import { chromium, devices } from 'playwright';
 import { writeFileSync } from 'node:fs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
@@ -23,9 +24,9 @@ for (const [name, ctxOpts] of [['desktop', { viewport: { width: 1440, height: 90
   p.on('pageerror', (e) => errors.push(String(e)));
   await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); localStorage.setItem('coco.prefs.v1.view', '"sim"'); } catch { /* none */ } });
   await p.goto(`${site}?view=play&game=fetch_rush&seed=1`);
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
+  await begin(p);
   const beforePlay = await p.evaluate(state);
-  await p.click('[data-testid="g1-play"]');
+  await begin(p);
   await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 5, null, { timeout: 120000 });
   await p.waitForTimeout(1000);
   const playing = await p.evaluate(state);

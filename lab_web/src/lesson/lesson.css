@@ -8,7 +8,7 @@
 .lesson :is(.lesson-first, .lesson-part) { width: var(--col); margin-inline: auto; }
 .lesson-part > .lesson-bench { width: var(--wide); margin-inline: calc((var(--col) - var(--wide)) / 2); }
 .lesson :is(.lesson-first, .lesson-part) :where(p) { color: var(--read); line-height: 1.62; }
-.lesson :is(.lesson-first, .lesson-part) :is(b, a) { color: var(--text); }
+.lesson :where(.lesson-first, .lesson-part) :is(b, a:not(.cl-btn)) { color: var(--text); }   /* (weak on purpose: a part that gives its own a colour has a reason) */
 /* the race brings its own text sizes */
 .lesson i { font-style: italic; }
 .lesson code { font: 400 var(--t16)/1 var(--mono); }
@@ -62,7 +62,7 @@
 .lesson-watch .race { margin: 20px 0; }
 /* the answer comes when both have arrived; its place is kept until then */
 .lesson-told { min-height: 98px; }
-.lesson .lesson-told .lesson-same { margin-bottom: 8px; font-size: var(--h3); font-weight: 600; line-height: 1.18; text-wrap: balance; }
+.lesson .lesson-told .lesson-same { margin-bottom: 8px; font-family: var(--sign); font-size: var(--h3); font-weight: 600; line-height: 1.18; text-wrap: balance; }
 
 /* the drawings on the page; what belongs to a square stands in the margin, on a line that leads to it */
 .lesson-side { display: grid; gap: 14px 28px; margin: 34px 0 40px; }

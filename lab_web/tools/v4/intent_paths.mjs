@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { checkedRenderer, launchAudit, machine } from '../v5/audit_browser.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, version = 'v4', sizeFilter, intentFilter, expectedDigest, researchMode = 'benchmark'] = process.argv.slice(2);
 assert(['v3', 'v4'].includes(version));
@@ -61,8 +62,7 @@ try {
           await p.getByRole('navigation').getByText(/You are here/).first().waitFor();
         }
         if (intent === 'play') {
-          await p.locator('[data-testid="g1-play"]:not([disabled])').waitFor({ timeout: 120000 });
-          await click(p.getByTestId(size === 'portrait' ? 'g1-rotate-portrait' : 'g1-play'), 'Start driving');
+          await begin(p);
           await p.getByTestId('objective').waitFor();
           record.goal = 'Free Drive started, HUD visible';
         } else if (intent === 'learn') {

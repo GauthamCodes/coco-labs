@@ -28,6 +28,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { buildServiceWorker } from './build_service_worker.mjs';
+import { begin } from './v10/begin.mjs';
 
 const [dist, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -149,7 +150,7 @@ try {
   p.on('request', (r) => { if (r.url().includes('/__b/')) pinnedRequests.push(r.url().replace(site, '')); });
   await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
   await p.goto(`${site}?view=play&game=free&world=proving&tier=low`);
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 240000 });
+  await begin(p);
   report.pinnedRequests = pinnedRequests.slice(0, 12);
   report.pinnedWorkerBoots = pinnedRequests.some((u) => u.includes(`__b/${b.version}/generated/pyodide/`)) && pinnedRequests.some((u) => u.includes(`__b/${b.version}/generated/arena/`));
   /* a visitor who only reads: no worker, no copy */

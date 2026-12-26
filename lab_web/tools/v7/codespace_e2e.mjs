@@ -19,6 +19,7 @@ import { chromium, firefox } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { floorAhead, label, message, openConnection } from '../v9/live_page.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const args = process.argv.slice(2);
 const [link, out] = args;
@@ -60,8 +61,7 @@ const dist = (a, c) => (a && c ? +Math.hypot(c.x - a.x, c.y - a.y).toFixed(3) : 
 try {
   await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
   await p.goto(link);
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-  await p.click('[data-testid="g1-play"]');
+  await begin(p);
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline && !/LIVE/.test(await chip())) await p.waitForTimeout(250);
   rep.steps.live = { chip: await chip(), at_s: s(), status: await message(p) };

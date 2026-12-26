@@ -268,6 +268,8 @@ export function PlayGame(p: PlayProps) {
   const live = useRef({ pollGamepad: () => {}, applyHeld: () => {}, watching: false, running: false, onSlow: (_fps: number) => {} });
   // the world and the model: those Home has made ready (stage.ts), or this page's own
   const holder = useRef<HTMLDivElement>(null), stageNow = useRef<Stage | null>(null);
+  /** a new start is a new model: one that got stuck while it loaded must not be handed on to it */
+  const startAgain = () => { if (stageNow.current) stageNow.current.driven = true; p.onRetry(); };
   /** V10: where this drive begins there is a picture first, and the live world follows in the same frame */
   const [place] = useState(() => placeOf(p));
   // (in the Depot's aisle, whoever comes from Home begins in Home's picture; so does a phone held upright, because it leaves room for the words that ask for it to be turned)
@@ -397,7 +399,12 @@ export function PlayGame(p: PlayProps) {
   }), [p.game, p.mode, p.seed, p.world, p.colour]);
   useEffect(() => { const now = performance.now(); if (started && !p.paused) clock.current.resume(now); else clock.current.pause(now); }, [p.paused, started]);
   // G2.2: the view and the displays (presentation only: the model is never told)
-  useEffect(() => { r.current?.setView(view); writePref('view', view); }, [view, sceneReady]);
+  useEffect(() => {
+    const rr = r.current; let asked = true;
+    writePref('view', view);
+    if (view === 'sim') void rr?.prepareSim().catch(() => {}).then(() => { if (asked) rr.setView('sim'); }); else rr?.setView(view);
+    return () => { asked = false; };
+  }, [view, sceneReady]);
   useEffect(() => { r.current?.setDisplays(displays); }, [displays, sceneReady, modelReady]);
   const changeDisplays = useCallback((d: Displays) => { setDisplays(d); writePref('displays', d); }, []);
   useEffect(() => { r.current?.setCandidates(view === 'sim' ? cands : []); }, [view, cands]);
@@ -907,7 +914,7 @@ export function PlayGame(p: PlayProps) {
   /** V9: what the rows behind Pause do */
   const rows = {
     auto: () => { closePage(); void toggleAuto(); },
-    again: () => p.onRetry(),
+    again: () => startAgain(),
     senses: () => { closePage(); toggleView(); },
     data: () => { closePage(); setPanels(true); },
   };
@@ -972,10 +979,12 @@ export function PlayGame(p: PlayProps) {
         if (row) { e.preventDefault(); row(); }
         return;
       }
+      // V10: the controls are there before the model is. What is held then drives as soon as COCO can (applyHeld, at every picture)
+      if (!started && keyMap[e.code]) { held.current.add(keyMap[e.code]); return; }
       if (!started || p.paused || (over && e.code !== 'KeyN')) return;
       if (keyMap[e.code]) { e.preventDefault(); if (!e.repeat && !held.current.size) perf.driveInput(e.timeStamp); held.current.add(keyMap[e.code]); live.current.applyHeld(); sound.current.unlock(); return; }
       if (e.repeat) return;
-      if (e.code === 'KeyN' && !liveOn) p.onRetry();
+      if (e.code === 'KeyN' && !liveOn) startAgain();
       else if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
       else if (e.code === 'KeyF') void toggleAuto();
       else if (e.code === 'KeyC') { if (view === 'game') cycleCam(); }
@@ -1008,9 +1017,12 @@ export function PlayGame(p: PlayProps) {
   const steer = (f: number, t: number) => {
     if ((f || t) && !stick.current[0] && !stick.current[1]) perf.driveInput(); else if (!f && !t) perf.driveRelease();
     stick.current = [f, t];
+    if (!started) { early.current = !!(f || t); return; }
     if (f || t) setAuto(false);
     driveCmd(f, t);
   };
+  /** a thumb was on the stick before the model was there */
+  const early = useRef(false);
   // V9: a page, the map or the data over the controls: let go of whatever is held, so COCO never drives on under it
   useEffect(() => {
     if (!(p.paused || mapOpen || panels || over)) return;
@@ -1033,6 +1045,7 @@ export function PlayGame(p: PlayProps) {
   const applyHeld = () => {
     const h = held.current, ss = s.current;
     if (!ss || !started) return;
+    if (early.current) { early.current = false; if (stick.current[0] || stick.current[1]) { setAuto(false); driveCmd(...stick.current); return; } }
     const k = [...h].sort().join('');
     if (k === lastKeys.current && stick.current[0] === 0 && stick.current[1] === 0) return;
     if (stick.current[0] !== 0 || stick.current[1] !== 0) return;
@@ -1177,9 +1190,9 @@ export function PlayGame(p: PlayProps) {
         {!liveOn && <button type="button" data-testid="r5-live-button" onClick={goLive}>Drive real ROS 2</button>}
       </Corner>
       {!started && !error && <Getting share={modelReady ? 1 : share} slow={slowStart} words={csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
-        : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.` : null} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined} onAgain={p.onRetry} />}
+        : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.` : null} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined} onAgain={startAgain} />}
       <div className="dr-notes">
-        {error && <Note testId="dr-error" wide><p role="alert">{started ? 'The model stopped, so COCO cannot move.' : 'It could not start.'} <small>{error}</small></p><nav><button type="button" onClick={p.onRetry}>Start again</button></nav></Note>}
+        {error && <Note testId="dr-error" wide><p role="alert">{started ? 'The model stopped, so COCO cannot move.' : 'It could not start.'} <small>{error}</small></p><nav><button type="button" onClick={startAgain}>Start again</button></nav></Note>}
         {recommend && <Note testId="g2-recommend" wide>
           <p role="status">This phone draws {recommend.fps.toFixed(0)} pictures a second with your settings. Simpler pictures run smoother.</p>
           <nav><button type="button" onClick={() => { const to = recommend.to; setRecommend(null); p.onRecommended?.(to); }}>Use them and start again</button><button type="button" onClick={() => setRecommend(null)}>Keep mine</button></nav></Note>}
@@ -1188,7 +1201,7 @@ export function PlayGame(p: PlayProps) {
         {cmp && <CompareNote c={cmp} onClose={endCompare} />}
         {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
         {round && !over && <RoundNote now={roundNow({ game: p.game, tick, objects: world?.game.objects, zones, colour: p.colour })} race={!!stackGhost.current} onEnd={leaveRound} />}
-        {over && <RoundOver game={p.game} end={over} next={next?.name ?? null} onNext={() => next?.go()} onAgain={p.onRetry} onMore={() => openPage('challenges')} onEnd={leaveRound} />}
+        {over && <RoundOver game={p.game} end={over} next={next?.name ?? null} onNext={() => next?.go()} onAgain={startAgain} onMore={() => openPage('challenges')} onEnd={leaveRound} />}
         <SentNote />
         {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
         <div className="dr-says" role="status" data-testid="play-message">

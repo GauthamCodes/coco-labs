@@ -22,6 +22,7 @@ import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { answerLesson } from './answer_lesson.mjs';
 import { CHAPTERS } from '../../src/lesson/chapters.ts';   // plain types only: Node reads it as it is
+import { begin } from '../v10/begin.mjs';
 
 const press = (id) => (p) => p.getByTestId(id).click();
 const go = (p, css) => p.locator(css).evaluate((e) => e.scrollIntoView({ block: 'start' }));
@@ -158,7 +159,7 @@ export const PAGES = {
     point: press('hud-primary'),
     over: async (p) => { const c = p.getByTestId('tactical-map').locator('canvas'), b = await c.boundingBox(); await c.click({ position: { x: b.width * .6, y: b.height * .45 } }); await p.locator('[data-testid=v6-activity][data-done=true]').waitFor(); await p.waitForTimeout(500); } } },
   waiting: { q: '?view=play&game=free&world=depot&live=codespace-wait', game: true, wait: 900, then: {   // the tab it leaves behind
-    driving: async (p) => { await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1500); },
+    driving: async (p) => { await begin(p); await p.waitForTimeout(1500); },
     stages: (p) => p.getByTestId('v8-wait-note').getByRole('button').click() } },
 };
 export const SIZES = {
@@ -280,6 +281,7 @@ export function measure() {
   const onPage = (r) => ({ ...r, y: Math.round((r.y + scrollY) * 10) / 10 });   // a dialog opened at the end of a page leaves it scrolled
   const labels = shown.map((c) => c.el).filter((e) => e.dataset.testid === 'evidence-badge'), head = [...document.querySelectorAll('[data-testid=site-header],[data-testid=mode-head],header')].find(see);
   const words = texts.map((t) => t.says).join(' ');
+  const there = (e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
   const found = {
     title: document.title,
     wordmark: rect([...document.querySelectorAll('header a, header .brand, [data-testid=wordmark]')].find((e) => see(e) && /^coco lab$/i.test(e.textContent.trim()))),
@@ -289,7 +291,7 @@ export function measure() {
     h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el)) && !t.el.closest('dt') /* About explains them there */).map((t) => t.says),
-    main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
+    main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled && there(e) > 0.5).map(label),   // (behind a page the driving screen's own is dimmed)
     // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
     // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough
     // and one that says one thing speaks for its whole page

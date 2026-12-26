@@ -143,4 +143,31 @@ describe('G1.13 tick pacing', () => {
     expect(Math.max(...after)).toBeLessThanOrEqual(110);
     s.close();
   });
+
+  it('V10: what is asked for while the first ticks go by unseen counts from the first tick that is shown', () => {
+    stepMs = () => 20;
+    const shown: number[] = [], s = new GameSession('depot', 'free', 1, { onWorld() {}, onTick(t) { shown.push(t.tick); }, onError() {} }, 'phone', 'astar', 'red', undefined, { x: 17, y: 17, theta: 0, ticks: 19 });
+    (s as unknown as { world: unknown }).world = { game: { setup: [{ kind: 'config', choice: 'x' }] }, limits: { teleop_linear: 0.3, teleop_angular: 1 } };
+    s.goal(20, 20);   // before the model is there
+    s.start(); s.start();
+    vi.advanceTimersByTime(100);
+    expect(shown).toEqual([]);
+    s.drive(1, 0); s.stop();   // while the ticks go by
+    vi.advanceTimersByTime(1000);
+    const kinds = sent.map((x) => (x.inputs as { kind: string }[]).map((r) => r.kind).join(' '));
+    expect(kinds[0]).toBe('kidnap config');   // once, although it was started twice
+    expect(kinds.slice(1, 18).join('')).toBe('');
+    expect(kinds[18]).toBe('goal teleop stop');
+    expect(shown[0]).toBe(18);   // and that one is the first to be shown
+    s.close();
+  });
+  it('V10: what is pressed before a drive without unseen ticks starts does not cost it its setup', () => {
+    stepMs = () => 20;
+    const { s } = session();
+    (s as unknown as { world: { game: { setup: unknown[] } } }).world.game.setup = [{ kind: 'config', choice: 'x' }];
+    s.stop(); s.start();
+    vi.advanceTimersByTime(300);
+    expect((sent[0].inputs as { kind: string }[]).map((r) => r.kind)).toEqual(['config', 'stop']);
+    s.close();
+  });
 });

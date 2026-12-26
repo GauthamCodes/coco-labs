@@ -30,7 +30,7 @@
   --live: var(--bg); --live-ink: var(--text); --live-quiet: var(--soft); --live-rule: var(--line); --live-edge: var(--faint);
   --orange: var(--go); --orange-lift: var(--go-lift); --orange-press: var(--go-press);
   /* plans and drawings (src/design/brush.ts draws with the same): what COCO knows, squares a search has checked and checks now, floor near a wall, floor that is taken, a wall, free floor; and the floor under a robot in 3D */
-  --known: #5AA5FF; --checked: #2F7DFF; --now: #F2C230; --near: #1E2935; --taken: #3A4B5D; --wall: #7C94AA; --floor: #121921; --stage: #05080C;
+  --known: #5AA5FF; --checked: #2F7DFF; --now: #F2C230; --next: #E2EEFA; --over: #FFFFFF; --near: #1E2935; --taken: #3A4B5D; --wall: #7C94AA; --floor: #121921; --stage: #05080C;
   /* behind what has changed in a text */
   --marked: rgb(255 122 26 / .34);
   /* charts: a colour for each method, in this order, apart also for people who are colour-blind */

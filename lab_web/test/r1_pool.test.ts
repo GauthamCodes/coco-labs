@@ -1,8 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** R1.2: the Workbench's worker pool -- order-independent records, pause, cancel, ETA. */
-import { describe, expect, it } from 'vitest';
-import { defaultPoolSize, etaMs, ExperimentPool, type RunRecord } from '../src/workbench/pool';
+import { describe, expect, it, vi } from 'vitest';
+import { defaultPoolSize, etaMs, ExperimentPool, QUIET_MS, type RunRecord } from '../src/workbench/pool';
 
 type Listener = (ev: { data: unknown }) => void;
 /** A worker that warms at once and answers each run after a delay that depends on the run. */
@@ -50,6 +50,26 @@ describe('the Workbench worker pool', () => {
     h.resume();
     expect((await h.done).length).toBe(10);
     pool.close();
+  });
+
+  it('V10: a worker that never says anything is given up, however long ago it began, and one that still loads is not', async () => {
+    vi.useFakeTimers();
+    try {
+      let kind: 'dead' | 'slow' | 'well' = 'dead';
+      class Quiet extends FakeWorker { override postMessage(m: Parameters<FakeWorker['postMessage']>[0]) {
+        if (m.type !== 'warm' || kind === 'well') { super.postMessage(m); return; }
+        if (kind === 'slow') for (let k = 1; k <= 5; k++) setTimeout(() => this.emit(k < 5 ? { type: 'loading', share: k / 5 } : { type: 'mark', name: 'model_warm', at: 0 }), k * (QUIET_MS - 1000));
+      } }
+      const pool = new ExperimentPool(1, () => new Quiet(() => 0) as unknown as Worker, '/');
+      const said = pool.plan('{}', 'w').then(() => 'planned', (e: Error) => e.message);
+      await vi.advanceTimersByTimeAsync(QUIET_MS + 10);
+      expect(await said).toMatch(/did not load/);
+      kind = 'slow';
+      const slow = pool.plan('{}', 'w').then((p) => p.n_runs, (e: Error) => e.message);
+      await vi.advanceTimersByTimeAsync(5 * QUIET_MS);
+      expect(await slow).toBe(20);
+      pool.close();
+    } finally { vi.useRealTimers(); }
   });
 
   it('a start that failed does not spoil the next one: the broken worker is replaced', async () => {

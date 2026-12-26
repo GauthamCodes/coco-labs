@@ -23,7 +23,6 @@ export const OPTIONS = [
 export const RACE = { astar: 7100, dijkstra: 33374, cost: 160.04, seconds: [0.15, 0.47], start: [189, 130], goal: [69, 180] } as const;
 /** Two squares of that map: one on the way, which A* checked, and one 40 squares the wrong way, which it never did. `g`: what it costs to get there. `h`: the straight line from there to the goal. */
 export const SQUARES = [{ at: [123, 138], g: 69.3, h: 68.4 }, { at: [229, 130], g: 40, h: 167.6 }] as const;
-/** The first picture (tools/v9/render_lesson.mjs): Dijkstra's search when it has checked every square that costs at most `reach`. */
 /** The race's trip with the better guess of the next lesson (runs.json, `octile`). */
 export const BETTER = 6118;
 

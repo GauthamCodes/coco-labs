@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { hudGeometry } from './hud.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 && !!args.splice(i, 1); };
@@ -51,7 +52,7 @@ async function check(name, size, play) {
   const layout = async (at) => { const g = await hudGeometry(p); if (g.clashes.length || g.cut.length) fault(`${at}: ${[...g.clashes, ...g.cut.map((c) => `${c} is cut off`)].join(', ')}`); };
   try {
     await p.goto(`${site}?view=play&${want.q}${play ? '' : '&tier=low'}`);
-    await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 240000 });
+    await begin(p);
     await p.getByTestId(want.note).waitFor({ timeout: 60000 });
     await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 60000 });
     row.says = await line(want.note);

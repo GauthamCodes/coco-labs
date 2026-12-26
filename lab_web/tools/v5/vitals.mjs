@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
 import { checkedRenderer, launchAudit } from './audit_browser.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, file] = process.argv.slice(2);
 assert.equal(new URL(site).origin, 'https://gauthamcodes.github.io');
@@ -34,9 +35,9 @@ const journeys = {
   // V9: Home's one popup in the first screen is the label's explanation (its Help button is now a link in the footer)
   home: { path: '', ready: page => page.getByTestId('home-drive'), action: page =>
     clickThenEscape(page, page.getByTestId('evidence-badge'), page.getByTestId('evidence-says')) },
-  play: { path: '?view=play&game=free&world=depot&tier=medium', ready: page => page.locator('[data-testid=g1-play]:enabled'),
+  play: { path: '?view=play&game=free&world=depot&tier=medium', ready: page => page.locator('main[data-ready=true]'),
     action: async page => {
-      await page.locator('[data-testid=g1-play]:enabled').click();
+      await begin(page);
       await page.waitForFunction(() => window.__cocoGame?.tick?.pose, null, { timeout: 90000 });
       await page.keyboard.down('KeyW');
       await page.waitForTimeout(600);

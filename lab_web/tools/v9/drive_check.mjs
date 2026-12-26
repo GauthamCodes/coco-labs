@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
+ * V9, and V10's screen: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
  *
  *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]     (G1_GPU: g1/gpu.mjs)
  *
@@ -16,12 +16,13 @@ import { chromium } from 'playwright';
 import { GPU, launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { hudGeometry } from './hud.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]');
 const only = rest[rest.indexOf('--only') + 1] ?? '';
 const PAGES = [   // every page behind Pause, and how to get to it from there
-  ['Pause', []], ['Challenges', ['v6-challenges-button']], ['Real ROS 2', ['r5-menu-live']], ['Settings', ['dr-settings']], ['How to drive', ['dr-help']],
+  ['Pause', []], ['Challenges', ['v6-challenges-button']], ['Settings', ['dr-settings']], ['How to drive', ['dr-help']],
 ];
 
 async function run(name, options, test) {
@@ -58,7 +59,7 @@ async function run(name, options, test) {
   return r;
 }
 
-const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } }, async ({ p, id, until, stopOnTop, pass }) => {
+const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } }, async ({ p, id, state, until, stopOnTop, pass }) => {
   // `noFrames(true)`: no frame is drawn until `noFrames(false)`
   await p.addInitScript(() => {
     const raf = window.requestAnimationFrame.bind(window), late = [];
@@ -67,9 +68,15 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
     window.noFrames = (on) => { none = on; if (!on) for (const f of late.splice(0)) raf(f); };
   });
   await p.goto(`${site}?view=play&game=free&world=proving`, { waitUntil: 'domcontentloaded' });
-  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
-  await id('g1-play').click();
+  // V10: the controls stand there while COCO's model still loads, and what is held then drives as soon as it can
   await id('hud-stop').waitFor();
+  assert.equal((await state()).tick, 0, 'the model was there before its controls');
+  await p.keyboard.down('KeyW');
+  await until('W held from before the model was there', (s) => s.mode === 'manual' && s.v > 0.05, 120000);
+  await p.keyboard.up('KeyW');
+  await until('COCO stands still when W is let go', (s) => Math.abs(s.v) < 0.005);
+  pass('W that is held while COCO gets ready drives as soon as it is.');
+  await begin(p);
   const free = async () => { await p.keyboard.press('KeyR'); await id('hud-stop').waitFor(); };
 
   await p.keyboard.down('KeyW');
@@ -122,17 +129,23 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
   await p.keyboard.up('KeyW');
   pass('When the window loses the focus, a held key is let go and COCO stops.');
 
-  // Sensors: always there; V and the button do the same; the dots lie where the model's laser hits, and the choice is kept
-  const senses = () => p.evaluate(() => { const s = window.__cocoGame.renderer.day.senses; return { on: s.group.visible, dots: s.dots.geometry.drawRange.count, outline: s.map.geometry.index.count }; });
-  assert.equal((await senses()).on, false);
-  await p.keyboard.press('KeyV');
-  await p.waitForFunction(() => window.__cocoGame.renderer.day.senses.group.visible);
-  assert.equal(await id('dr-sensors').getAttribute('aria-pressed'), 'true');
+  // the laser is on from the start (V10); V and the switch under Pause do the same; the dots lie where the model's laser hits
+  const senses = () => p.evaluate(() => { const s = window.__cocoGame.renderer.day.senses; return { on: s.group.visible, dots: s.dots.geometry.drawRange.count }; });
   const seen = await senses();
-  assert.ok(seen.dots > 20 && seen.outline > 100, JSON.stringify(seen));
-  await id('dr-sensors').click();
+  assert.ok(seen.on && seen.dots > 20, JSON.stringify(seen));
+  await id('laser-scale').waitFor();
+  await p.keyboard.press('KeyV');
   await p.waitForFunction(() => !window.__cocoGame.renderer.day.senses.group.visible);
-  pass('Sensors shows what the laser hits and the map, with V and with its button.');
+  await id('laser-scale').waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  const shown = p.getByRole('group', { name: 'Sensors' }).getByRole('button', { name: 'Shown' });
+  assert.equal(await shown.getAttribute('aria-pressed'), 'false');
+  await shown.click();
+  await p.keyboard.press('Escape');
+  await p.getByRole('dialog').waitFor({ state: 'detached' });
+  await p.waitForFunction(() => window.__cocoGame.renderer.day.senses.group.visible);
+  await id('laser-scale').waitFor();
+  pass('What the laser hits is shown from the start, with its scale of colours; V and the switch under Pause turn both off and on.');
 
   for (const [name, way] of PAGES) {
     await p.keyboard.press('Escape');
@@ -200,7 +213,7 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
   // whole, on the screen, and apart
   const g = await hudGeometry(p);
   assert.deepEqual(g.clashes, [], 'overlaps'); assert.deepEqual(g.cut, [], 'cut off');
-  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'sensors', 'stick'], 'what is on the world');
+  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'stick'], 'what is on the world');
   for (const x of g.parts) if (x.name === 'STOP' || x.name === 'action') assert.ok(x.right - x.left >= 64 && x.bottom - x.top >= 64, `${x.name} is small`);
   pass('The map, the label with Pause, the stick, the action button and STOP are whole and apart.');
 
@@ -262,10 +275,10 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
 });
 
 // A picture with something new on it waits for the shader that draws it (0.3 s on one of the laptop's chips), so all of them are made
-// behind the loading page. A small window: what is counted does not depend on its size
+// before COCO can be driven, while the picture of the place still stands there. A small window: what is counted does not depend on its size
 const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, async ({ p, id, pass }) => {
   await p.goto(`${site}?view=play&game=free&world=depot&tier=high`, { waitUntil: 'domcontentloaded' });
-  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
+  await begin(p);
   const made = () => p.evaluate(() => window.__cocoGame.renderer.renderer.info.programs.map((x) => x.cacheKey));
   const before = new Set(await made());
   const none = async (what) => {
@@ -274,32 +287,23 @@ const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, 
     const late = (await made()).filter((k) => !before.has(k));
     assert.deepEqual(late, [], `${what}: made while driving`);
   };
-  await id('g1-play').click();
   await id('hud-stop').waitFor();
   await none('the first pictures');
   await p.evaluate(() => { const g = window.__cocoGame, [x, y] = g.tick.pose; g.session.goal(x, y + 4); });
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.05, null, { timeout: 60000 });
   await none('a goal and the way there');
-  await p.keyboard.press('KeyV'); await none('Sensors');
-  await p.keyboard.press('KeyX'); await none('the view as in RViz');
+  await p.keyboard.press('KeyV'); await none('without Sensors'); await p.keyboard.press('KeyV'); await none('and with them again');
+  // V10: the engineer's view is made beside the drive when somebody asks for it, and shown when all of it is there
+  await p.keyboard.press('KeyX'); await p.waitForFunction(() => window.__cocoGame.renderer.view === 'sim', null, { timeout: 60000 });
+  for (const k of await made()) before.add(k);
+  await none('the engineer’s view');
   await p.keyboard.press('KeyX'); await none('and back');
-  const challenges = p.locator('[data-testid^="v6-start-"]');
-  for (let k = 0, n = 1; k < n; k++) {
-    await p.keyboard.press('Escape');
-    await id('v6-challenges-button').click();
-    await challenges.first().waitFor();
-    n = await challenges.count();
-    const name = (await challenges.nth(k).innerText()).split('\n')[0];
-    await challenges.nth(k).click();
-    await id('v6-activity-status').waitFor();
-    await none(name);
-  }
-  for (const other of ['waypoints', 'map', 'safety', 'find']) {   // not in the list any more, but at their own addresses
+  for (const other of ['park', 'lost', 'waypoints', 'map', 'safety', 'find']) {   // the Depot's (most are not in the list any more, but at their own addresses)
     await p.evaluate((a) => window.__cocoGame.begin(a), other);
     await p.waitForFunction((a) => window.__cocoGame.activity?.id === a, other, { timeout: 60000 });
     await none(other);
   }
-  pass('Every shader is made before the drive starts: none for a goal, for Sensors, for the view as in RViz or for any challenge.');
+  pass('Every shader is made before the drive starts, or for the engineer’s view before that is shown: none for a goal, for Sensors or for any challenge.');
 });
 
 const parts = { desktop, phone, shaders }, chosen = Object.keys(parts).filter((k) => !only || k === only);

@@ -378,7 +378,7 @@ export class GameRenderer {
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, TIER_PIXELS[tier]));
     r.shadowMap.enabled = tier === 'high';
     r.shadowMap.type = THREE.PCFShadowMap;
-    this.key.castShadow = tier === 'high';
+    this.key.castShadow = tier === 'high' && !this.day;   // (V10: the day's shadows are in its light; the engineer's view, which is all this lamp still lights there, has none)
     if (tier === 'high') {
       const sc = this.key.shadow.camera;
       sc.left = -5; sc.right = 5; sc.top = 5; sc.bottom = -5; sc.near = 1; sc.far = 40;
@@ -929,6 +929,7 @@ export class GameRenderer {
     }
   }
 
+  private static readonly parts = (o: THREE.Object3D): THREE.Object3D[] => { let lit = false; o.traverse((c) => { lit ||= c !== o && (c as THREE.Light).isLight; }); return lit ? o.children.flatMap(GameRenderer.parts) : [o]; };
   /** V9: one of each mark that is made only when it is needed: kept, so that its shader stays */
   private later: THREE.Object3D | null = null;
   /**
@@ -937,13 +938,28 @@ export class GameRenderer {
    * inside what is compiled are counted a second time, so anything with a light in it is handed over part by part.)
    */
   private async precompileDay() {
-    const view = this.view, r = this.renderer, cam = this.cam.camera;
-    const parts = (o: THREE.Object3D): THREE.Object3D[] => { let lit = false; o.traverse((c) => { lit ||= c !== o && (c as THREE.Light).isLight; }); return lit ? o.children.flatMap(parts) : [o]; };
+    const view = this.view, r = this.renderer, cam = this.cam.camera, { parts } = GameRenderer;
     this.later ??= new THREE.Group().add(this.day!.samples(), new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), thingCoat(0xffffff)));   // (the things come with the model's first tick)
     this.view = 'game'; this.light();
     const jobs = [this.world?.group, this.robot, this.day!.group, ...this.dayActors.values(), ...this.objects.values(), this.later].flatMap((o) => (o ? parts(o) : [])).map((o) => r.compileAsync(o, cam, this.scene));
     this.view = view; this.light();
     await Promise.all(jobs);
+  }
+  /**
+   * V10: the engineer's view, made when somebody asks for it and beside the drive: its shapes, and the programs that draw them. Whoever asked changes the
+   * view when they are there. (Until V9 they were made before every drive, and the world waited for them.)
+   */
+  private engineer: Promise<unknown> | null = null;
+  prepareSim(): Promise<unknown> {
+    if (!this.day) return Promise.resolve();
+    return (this.engineer ??= (() => {
+      this.makeSim();
+      const view = this.view, r = this.renderer, cam = this.cam.camera;
+      this.view = 'sim'; this.light();
+      const jobs = [this.sim?.group, this.robot, this.candRings, this.modelLine, this.liveLine, ...this.actors.values(), ...this.objects.values()].flatMap((o) => (o ? GameRenderer.parts(o) : [])).map((o) => r.compileAsync(o, cam, this.scene));
+      this.view = view; this.light();
+      return Promise.all(jobs);
+    })());
   }
   /** V10: one picture with all there is, seen or not: shapes and pictures go to the graphics chip now, and not in the moment COCO first turns towards them. */
   drawAll() {

@@ -18,6 +18,7 @@
  */
 
 import glueSource from './arena_glue.py?raw';
+import { inTurn } from './in_turn';
 import { SPEC_FILES, wallMs, type BootRequest, type FromWorker, type InputRow, type LessonRequest, type SearchColumns, type ToWorker } from './protocol';
 
 interface PyBuf { data: ArrayBufferView & ArrayLike<number | bigint>; release(): void }
@@ -166,7 +167,7 @@ async function boot(req: Extract<ToWorker, { type: 'boot' | 'warm' }>, prepared?
     ]);
     const runtime = import(/* @vite-ignore */ `${req.pyodideBase}pyodide.mjs`).then(async (mod) => {
       mark('pyodide_module');
-      const py: Pyodide = await mod.loadPyodide({ indexURL: req.pyodideBase });
+      const py: Pyodide = await inTurn(() => mod.loadPyodide({ indexURL: req.pyodideBase }));
       mark('pyodide_ready');
       return py;
     });

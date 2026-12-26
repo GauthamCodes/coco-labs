@@ -10,6 +10,7 @@
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 import { launchOptions } from '../g1/gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, secs = '45'] = process.argv.slice(2);
 const b = await chromium.launch(launchOptions());
@@ -19,8 +20,7 @@ const errors = [];
 p.on('pageerror', (e) => errors.push(String(e)));
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await p.goto(`${site}?view=play&game=fetch_rush&seed=1`);
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-await p.click('[data-testid="g1-play"]');
+await begin(p);
 await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 5, null, { timeout: 120000 });
 await p.keyboard.down('KeyW'); await p.waitForTimeout(3000); await p.keyboard.up('KeyW');
 await p.keyboard.press('KeyF');   // COCO drives itself

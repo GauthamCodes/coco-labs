@@ -4,7 +4,7 @@
  * V9: Run real ROS 2, where every "Run real ROS 2" leads. Three steps with a computer that GitHub lends, one real
  * picture each; then what it costs, what can go wrong, and the two other ways. Nothing runs on this page.
  * GitHub's terms are quoted, with sources, in docs/v7/CODESPACES.md. test/v9_ros2.test.tsx holds the times and speeds
- * to what we measured, and docs/v9/MEDIA.json says where each picture is from.
+ * to what we measured, and docs/v10/MEDIA.json says where each picture is from.
  */
 import { useState, type ReactNode } from 'react';
 import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../live/codespace';

@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, mode] = process.argv.slice(2);
 const startup = mode === '--startup-only';
@@ -51,8 +52,7 @@ try {
 }
 
 async function verifyReference() {
-  const play = page.locator('[data-testid=g1-play]:not([disabled])');
-  await play.waitFor({ timeout: 120000 });
+  await page.waitForFunction(() => !!window.__cocoGame?.session, null, { timeout: 120000 });   // before its first tick: the drive begins by itself
   await page.evaluate(inputs => {
     const session = window.__cocoGame.session;
     session.presentHook = tick => {
@@ -60,7 +60,7 @@ async function verifyReference() {
       if (next.length) session.send(next);
     };
   }, reference.record.inputs);
-  await play.click();
+  await begin(page);
   const over = page.getByTestId('round-over');
   await over.waitFor({ timeout: 420000 });
   const words = await over.getByRole('status').innerText();

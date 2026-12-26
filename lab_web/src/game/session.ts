@@ -131,17 +131,22 @@ export class GameSession {
   listen(ev: SessionEvents) { this.ev = ev; }
   /** V10: ticks still to go by unseen, one straight after the other */
   private unseen = 0;
+  /** what somebody asked for while those went by: it joins the first tick that is shown, so that its answer (a path, a STOP) is seen */
+  private early: Omit<InputRow, 'tick'>[] = [];
+  private begun = false;
 
   /** Start ticking (the setup inputs go on the first tick). */
   start() {
     if (!this.world) return;
-    if (this.ticks === 0 && this.queue.length === 0) {
-      const f = this.from;
+    if (!this.begun) {
+      this.begun = true;
+      const asked = this.queue.splice(0), f = this.from;   // (what was pressed before the model was there comes after its setup)
       if (f) { this.queue.push({ kind: 'kidnap', x: f.x, y: f.y, theta: f.theta, has_theta: true } as Omit<InputRow, 'tick'>); this.unseen = f.ticks - 1; }
       this.queue.push(...this.world.game.setup);
       // the AUTO planner (src/game/planners.ts): A* is the model's own default and sends nothing,
       // so an A* session is byte-identical to before; another is the run's first input, on record
       if (this.planner !== 'astar') this.queue.push({ kind: 'planner', choice: this.planner });
+      (this.unseen > 0 ? this.early : this.queue).push(...asked);
     }
     this.paused = false;
     this.last = performance.now();
@@ -186,7 +191,12 @@ export class GameSession {
   private arrived(t: GameTick, ranges: Float32Array) {
     const now = performance.now();
     this.inFlight = false;
-    if (this.unseen > 0) { this.unseen -= 1; this.lastTick = t; this.ticks += 1; this.sendStep(now, true); return; }
+    if (this.unseen > 0) {
+      this.unseen -= 1; this.lastTick = t; this.ticks += 1;
+      if (!this.unseen) this.queue.push(...this.early.splice(0));
+      this.sendStep(now, true);
+      return;
+    }
     this.latencies.push(now - this.sentAt);
     if (this.latencies.length > 32) this.latencies.shift();
     if (this.immediate || now >= this.due || this.paused) this.present(t, ranges, now);
@@ -224,6 +234,7 @@ export class GameSession {
   /** Send inputs now (they join the tick in flight, or start the next one). */
   send(rows: Omit<InputRow, 'tick'>[]) {
     if (!rows.length) return;
+    if (this.unseen > 0) { this.early.push(...rows); return; }
     if (this.inFlight) { this.client.amend(rows); this.kick = true; }
     else { this.queue.push(...rows); this.pump(); }
   }

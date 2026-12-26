@@ -14,6 +14,7 @@
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { assertGpu, launchOptions, renderer } from '../g1/gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const args = process.argv.slice(2), at = args.indexOf('--shots'), shots = at < 0 ? null : args.splice(at, 2)[1], [site, out] = args;
 const browser = await chromium.launch(launchOptions()), root = await browser.newBrowserCDPSession();
@@ -42,7 +43,7 @@ const read = () => p.evaluate(() => {
 const shot = (name) => (shots ? p.screenshot({ path: `${shots}/${name}.png` }) : null);
 
 await p.goto(`${site}?view=play&game=free&world=depot&seed=1`);
-await p.locator('[data-testid=g1-play]:not([disabled])').click({ timeout: 90000 }); await p.waitForTimeout(1500);
+await begin(p); await p.waitForTimeout(1500);
 const chip = await renderer(p); assertGpu(chip);
 const before = await read(); await shot('before');
 await p.evaluate(() => { window.__lost = 0; document.querySelector('canvas').addEventListener('webglcontextrestored', () => { window.__lost++; }); });

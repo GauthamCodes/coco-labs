@@ -7,6 +7,7 @@ import axe from 'axe-core';
 import { chromium, firefox, webkit } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { answerLesson } from '../v9/answer_lesson.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, output, only] = process.argv.slice(2);
 const pages = JSON.parse(readFileSync(new URL('../../public_pages.json', import.meta.url), 'utf8'));
@@ -60,7 +61,7 @@ async function runOffline(browser) {
     // V9: whoever only reads gets no copy of the site; it is fetched once somebody drives
     assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
     await page.goto(site + '?view=play&game=free&world=proving&tier=low');
-    await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
+    await begin(page);
     await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 120000 });
     await context.setOffline(true);
     await page.goto(site);
@@ -69,7 +70,7 @@ async function runOffline(browser) {
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra');
     assert.match(await answerLesson(page, /Neither/i), /You were right/);
     await page.goto(site + '?view=play&game=free&world=depot&tier=low');
-    await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
+    await begin(page);
     await page.getByTestId('objective').waitFor();
     await page.waitForFunction(() => window.__cocoGame?.tick?.pose);
     await page.goto(site + 'build/');
@@ -115,7 +116,9 @@ async function recovery(browser) {
     await page.goto(site + '?view=play&game=free&world=depot');
     const error = page.getByTestId('page-error');
     await error.getByTestId('no-webgl-links').getByRole('link', { name: /^Learn/ }).waitFor({ timeout: 90000 });
-    await page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).waitFor();
+    // V10: reporting is on Help, and Help is at the end of every page
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Help' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Report a problem' }).waitFor();
     record('Without 3D, Drive says what to try and what works without it, and a problem can be reported');
   } finally {
     await no3d.close();
@@ -149,8 +152,9 @@ async function browserCheck(name, engine) {
       }
     }
     await turnRight(page);
+    await page.goto(new URL('help/', site).href);
     await page.keyboard.press('Tab');
-    await page.getByRole('button', { name: 'Report a problem' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Report a problem' }).click();
     const modal = page.getByRole('dialog', { name: 'Report a problem' });
     await modal.getByRole('textbox').fill('Example edited message');
     assert.equal(new URL(await modal.getByRole('link', { name: 'Go on to GitHub' }).getAttribute('href')).searchParams.get('body'),

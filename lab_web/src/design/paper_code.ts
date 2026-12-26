@@ -27,7 +27,7 @@ export const paperCode = [EditorView.lineWrapping, goesOn, EditorView.theme({
   '&': { height: '100%', fontSize: '16px', background: 'var(--panel)', color: 'var(--ink)' },
   '&.cm-focused': { outline: 'none' },   // the box around it shows the focus
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.65' },
-  '.cm-gutters': { background: 'var(--panel)', zIndex: '2', color: 'var(--faint)', border: 'none' },
+  '.cm-gutters': { background: 'var(--panel)', zIndex: '2', color: 'var(--quiet)', border: 'none' },
   '.cm-activeLine, .cm-activeLineGutter': { background: 'rgb(241 245 248 / .05)' },
   '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--ink)' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { background: 'var(--marked)' },
