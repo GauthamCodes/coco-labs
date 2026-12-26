@@ -4,12 +4,14 @@
  * V9: Run real ROS 2, where every "Run real ROS 2" leads. Three steps with a computer that GitHub lends, one real
  * picture each; then what it costs, what can go wrong, and the two other ways. Nothing runs on this page.
  * GitHub's terms are quoted, with sources, in docs/v7/CODESPACES.md. test/v9_ros2.test.tsx holds the times and speeds
- * to what we measured, and docs/v9/MEDIA.json says where each picture is from.
+ * to what we measured, and docs/v10/MEDIA.json says where each picture is from.
  */
 import { useState, type ReactNode } from 'react';
 import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../live/codespace';
 import { READY_IN } from '../live/codespace_times';
 import VSCODE_PICTURES from './vscode_pictures.json';
+import { Picture } from '../drive/Picture';
+import { AGREED } from './agreed';
 import { DOCKER_COMMAND } from '../live/container';
 import { REPO_BLOB_URL } from '../../site.config';
 import '../workbench/tools.css';
@@ -63,22 +65,22 @@ function Docker() {
 }
 
 export function RunRealRos2Page() {
-  return <main className="rs r2" data-testid="v7-ros2-guide">
-    <div className="r2-top">
-      <div className="r2-say">
+  return <main className="r2" data-testid="v7-ros2-guide">
+    <header className="cl-open">
+      <Picture of="ros2" alt="COCO in the warehouse, seen from behind. An orange path leads to a pin on the floor. Its laser measures the racks, a person at a crossing and a forklift that is passing." />
+      <div className="cl-open-say">
         <h1>Run real ROS&nbsp;2</h1>
-        <p>ROS&nbsp;2 is the software that many real robots are built with. Here it drives COCO in Gazebo, a robot simulator, instead of the model in your browser. There is no physical COCO.</p>
-        <p>It runs on a computer that GitHub lends you, free within GitHub’s monthly hours. There is nothing to install.</p>
-        <p className="r2-touch">Start it from a computer: we have not tried it from a phone yet. On a phone you can <a href={`${BASE}?view=play`}>drive the model</a>.</p>
-        <p className="r2-go"><a className="cl-btn" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer"
-          onClick={() => { setTimeout(() => window.location.assign(`${BASE}${CODESPACE_WAIT_SEARCH}`), 0); }}>Start it on GitHub</a></p>
-        <p className="tl-quiet">You need a GitHub account; a free one is enough. It takes {READY_IN}. Meanwhile this tab lets you drive the model, and tells you what to press on GitHub.</p>
+        <p>ROS&nbsp;2 is the software that many real robots are built with. Here it drives COCO in the Gazebo simulator, on a computer that GitHub lends you, free within GitHub’s monthly hours.</p>
+        <p className="r2-touch">Start it from a computer: we have not tried it from a phone yet.</p>
+        <a className="cl-go" data-testid="v7-guide-open" href={codespaceNewUrl()} target="_blank" rel="noopener noreferrer"
+          onClick={() => { setTimeout(() => window.location.assign(`${BASE}${CODESPACE_WAIT_SEARCH}`), 0); }}>Start it on GitHub</a>
       </div>
-      <figure className="r2-shot">
-        <img src={`${SHOTS}aisle.webp`} srcSet={`${SHOTS}aisle_small.webp 956w, ${SHOTS}aisle.webp 1912w`} sizes="(min-width: 1240px) 74vw, (min-width: 700px) 56vw, 100vw" width="1912" height="1195" fetchPriority="high"
-          alt="COCO between two rows of shelves, seen from behind. An orange line runs from it to a pin on the floor, and blue dots mark the shelves on both sides." />
-        <figcaption>A picture of COCO’s ROS&nbsp;2 software taking it down an aisle, made on our own computer with the same software. Orange is the path it planned, the dots are what its laser hits.</figcaption>
-      </figure>
+    </header>
+
+    <div className="rs">
+    <div className="r2-first">
+      <p>There is nothing to install. You need a GitHub account; a free one is enough. It takes {READY_IN}. Meanwhile this tab lets you drive the model, and tells you what to press on GitHub.</p>
+      <p>There is no physical COCO. <span data-testid="r2-recorded">Recorded ROS&nbsp;2: COCO’s place, laser and path in the picture above come from a drive of this software in Gazebo, on 27 October 2026.</span></p>
     </div>
 
     <ol className="r2-steps">
@@ -92,7 +94,7 @@ export function RunRealRos2Page() {
         <p>When the computer is ready, GitHub shows it in an editor called VS Code. It does not know COCO Lab yet, so it asks twice.</p>
         <p>Both questions are about GitHub’s computer. Nothing runs on yours.</p>
       </Step>
-      <Step title="Drive" picture={<img className="r2-screen" src={`${SHOTS}drive.webp`} width="1232" height="770" loading="lazy" alt="Drive, just connected. It says: Real ROS 2 is connected. Hold the button for a moment, then drive." />}>
+      <Step title="Drive" picture={<picture><source type="image/avif" srcSet={`${SHOTS}drive.avif`} /><img className="r2-screen" src={`${SHOTS}drive.webp`} width="1232" height="770" loading="lazy" alt="Drive, just connected. It says: Real ROS 2 is connected. Hold the button for a moment, then drive." /></picture>}>
         <p>Go back to the tab where you drive the model. It changes over by itself: the label turns from <b>Browser model</b> to <b>Live ROS&nbsp;2</b>.</p>
         <p>If it says <b>Hold</b> where STOP was, hold that for a moment. Then drive as before.</p>
         <p>Or press <b>Set goal</b>, choose a place and press <b>Go</b>. Nav2, the ROS&nbsp;2 software that plans the path and follows it, takes COCO there.</p>
@@ -119,6 +121,14 @@ export function RunRealRos2Page() {
       <div>{CODESPACE_TROUBLE.map((t) => <details key={t.when} className="rs-fold"><summary>{t.when}</summary><p>{t.what}</p></details>)}</div>
     </section>
 
+    <section className="rs-group" aria-labelledby="r2-close">
+      <h2 id="r2-close">How close is the browser model to it?</h2>
+      <div>
+        <p className="r2-p">The two agree on nearly every planned route ({AGREED.routes.join(' of ')}), but often not on the drive itself ({AGREED.drives[0]} to {AGREED.drives[1]} of {AGREED.drives[2]}, depending on how COCO steers).</p>
+        <p><a className="cl-link" href={`${BASE}?view=workbench&tab=gap`} data-testid="r2-gap">See every comparison</a></p>
+      </div>
+    </section>
+
     <section className="rs-group" aria-labelledby="r2-own">
       <h2 id="r2-own">On your own computer</h2>
       <div>
@@ -136,5 +146,6 @@ export function RunRealRos2Page() {
     </section>
 
     <p className="rs-next">Did it work? <a href={firstVisitIssueUrl()} target="_blank" rel="noopener noreferrer" data-testid="v8-how-did-it-go">Tell us in a short form on GitHub.</a> Please leave out your link and your code.</p>
+    </div>
   </main>;
 }

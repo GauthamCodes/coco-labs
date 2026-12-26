@@ -1,16 +1,17 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: ROS 2 that runs now, COCO's or the visitor's own (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer pages {
 /* what to do before anything is connected */
 .lv-steps { margin: 44px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .lv-steps > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 32px; padding: 24px 0 36px; border-top: 1px solid var(--quiet); counter-increment: step; }
 .lv-steps h2 { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; }
-.lv-steps h2::before { content: counter(step); font: 600 var(--t64)/.8 var(--sign); }
+.lv-steps h2::before { content: counter(step); font: 600 var(--num)/.8 var(--sign); }
 .lv-steps p { max-width: 640px; margin: 0; }
-.lv-steps li > div > p:first-child { font-size: var(--t18); }
+.lv-steps li > div > p:first-child { font-size: var(--t19); }
 .lv-steps .tl-code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lv-steps form { display: grid; align-items: end; gap: 14px 20px; max-width: 760px; }
 .lv-steps form .cl-btn { min-height: 44px; font-size: var(--t16); }
-.lv .lv-says { min-height: 1.5em; margin: 14px 0; font-size: var(--t18); }
+.lv .lv-says { min-height: 1.5em; margin: 14px 0; font-size: var(--t19); }
 .lv-steps .rs-buttons + p { margin-top: 18px; }
 .lv-wrong { margin-top: 24px; }
 
@@ -51,13 +52,13 @@
 .lv-code { font-family: var(--mono); }
 .lv-camera { align-self: start; max-width: 420px; margin: 0; }
 .lv-camera canvas { display: block; width: 100%; height: auto; background: var(--near); }
-.lv-camera figcaption { margin-top: 8px; color: var(--live-quiet); font-size: var(--t14); }
+.lv-camera figcaption { margin-top: 8px; color: var(--live-quiet); font-size: var(--t16); }
 .lv-under { margin: 18px 0 0; color: var(--quiet); }
 .lv .rs-group .tl-says { margin: 0; }
 .lv .rs-group .tl-says + .tl-quiet { max-width: 560px; margin: 8px 0 18px; }
 .lv .rs-group .tl-says + .lv-allow { max-width: 560px; margin: 20px 0 8px; }
 .lv-hold { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 20px 0 12px; }
-.lv-hold button { min-height: 60px; border: 1px solid var(--quiet); border-radius: var(--corner); background: none; color: inherit; font: 500 var(--t18)/1 var(--sans); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.lv-hold button { min-height: 60px; border: 1px solid var(--quiet); border-radius: var(--corner); background: none; color: inherit; font: 500 var(--t19)/1 var(--sans); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .lv-hold button:active { background: var(--ink); color: var(--page); }
 .lv-hold .cl-stop { grid-column: 1 / -1; }
 

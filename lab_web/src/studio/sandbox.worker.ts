@@ -14,6 +14,7 @@
  * (the page's watchdog terminates this worker when a call is silent past its time limit) and
  * `chunk`s of thinking and frames while the run goes. Nothing here computes a result.
  */
+import { inTurn } from '../arena/in_turn';
 import glueSource from './sandbox_glue.py?raw';
 import { capMemory, lockdown, probe } from './lockdown';
 
@@ -79,7 +80,7 @@ async function boot(pyodideBase: string, assetsBase: string): Promise<void> {
   };
   const runtime = import(/* @vite-ignore */ `${pyodideBase}pyodide.mjs`).then(mod =>
     // PYTHONHASHSEED=0 keeps set iteration deterministic across browser and native checks.
-    mod.loadPyodide({ indexURL: pyodideBase, env: { PYTHONHASHSEED: '0', HOME: '/home/pyodide' } }) as Promise<Py>);
+    inTurn(() => mod.loadPyodide({ indexURL: pyodideBase, env: { PYTHONHASHSEED: '0', HOME: '/home/pyodide' } }) as Promise<Py>));
   const [interpreter, { packs, archives, worlds }] = await Promise.all([runtime, loadModel()]);
   py = interpreter;
   for (const bytes of archives) py.unpackArchive(bytes, 'zip', { extractDir: '/home/pyodide' });

@@ -22,7 +22,7 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 OUT, SIZES = 'lab_web/public/guide/codespace', 'lab_web/src/shell/vscode_pictures.json'
-MEDIA, WIDEST, INK = 'docs/v9/MEDIA.json', 651, (0x14, 0x19, 0x1D)
+MEDIA, WIDEST, INK = 'docs/v10/MEDIA.json', 651, (0x05, 0x08, 0x0C)
 ASKS = {'trust': 'Do you trust the authors of the files in this folder?', 'open': 'Do you want Code to open the external website?'}
 
 

@@ -13,6 +13,7 @@ import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const N = Number(rest.includes('--n') ? rest[rest.indexOf('--n') + 1] : 40);
@@ -22,8 +23,7 @@ const p = await ctx.newPage();
 const cdp = await ctx.newCDPSession(p);
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await p.goto(`${site}?view=play&game=free&world=depot`);
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-await p.click('[data-testid="g1-play"]');
+await begin(p);
 await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 5, null, { timeout: 120000 });
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 await p.waitForTimeout(3000);

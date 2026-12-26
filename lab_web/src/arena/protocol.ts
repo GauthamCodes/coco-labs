@@ -34,7 +34,8 @@ export type SpecFile = (typeof SPEC_FILES)[keyof typeof SPEC_FILES];
 /** `?world=v2` picks World Spec v2; anything else (or nothing) is v1. */
 export const specFileFor = (world: string | null): SpecFile => (world === 'v2' ? SPEC_FILES.v2 : SPEC_FILES.v1);
 
-export interface StepRequest { type: 'step'; inputs: InputRow[] }
+/** One tick; with `ticks`, that many, one straight after the other: `inputs` go into the first, and only the last is reported (V10). */
+export interface StepRequest { type: 'step'; inputs: InputRow[]; ticks?: number }
 /**
  * Inputs sent while a step is in flight (M2.0). The worker handles them at
  * once, not behind the step: if that step is still planning they join its
@@ -145,6 +146,8 @@ export type FromWorker =
   | FamilyMessage
   | { type: 'pack_ready'; pack: string; ms: number }
   | { type: 'mark'; name: string; at: number }
+  /** V10: how much of Python and the model has arrived, as a share of its size on the line */
+  | { type: 'loading'; share: number }
   | { type: 'world'; world: World; occupancy: Uint8Array; at: number }
   | { type: 'plan_batch'; meta: { search_id: number; planner: string; tick: number; final: boolean; compare?: 'A' | 'B' | 'C' | 'D';
     /** M2.0: the search was cancelled by an input that joined its tick; drop what was shown of it. */

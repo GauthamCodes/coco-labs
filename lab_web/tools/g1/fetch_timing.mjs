@@ -19,6 +19,7 @@ import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
 import { GPU, launchOptions, renderer, assertGpu, machine } from './gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
@@ -56,10 +57,10 @@ await p.addInitScript(() => {
 });
 if (profile === 'phone') await throttlePhone(ctx, p);
 await p.goto(`${site}?view=play&game=fetch_rush&seed=${opt('--seed', '1')}&tier=low${opt('--mode', '') ? `&mode=${opt('--mode', '')}` : ''}`);
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
+await begin(p);
 const rendererString = await renderer(p);
 assertGpu(rendererString);
-await p.click('[data-testid="g1-play"]');
+await begin(p);
 const state = () => p.evaluate(() => { const t = window.__cocoGame.tick; const pr = document.querySelector('[data-testid="hud-primary"]'); return t ? { tick: t.tick, mode: t.mode, source: t.source, a: t.game?.assist, f: t.game?.fetch, primary: pr?.getAttribute('aria-label'), enabled: pr?.getAttribute('aria-disabled') === 'false' } : null; });
 const until = async (fn, label, ms = 900000) => { const t0 = Date.now(); for (;;) { const s = await state(); if (s && fn(s)) { log.push([label, s.tick]); return s; } if (Date.now() - t0 > ms) { log.push([label + ' TIMEOUT', s?.tick]); return s; } await p.waitForTimeout(250); } };
 await until((s) => s.tick > 2, 'started');

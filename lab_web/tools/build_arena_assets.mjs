@@ -23,7 +23,7 @@
 
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
@@ -94,7 +94,7 @@ export function trimmedStdlib(fullZip, keepList) {
   const n = buf.readUInt16LE(eocd + 10);
   let p = buf.readUInt32LE(eocd + 16);
   const keep = keepList.map((k) => k.trim()).filter((k) => k && !k.startsWith('#'));
-  const wanted = (name) => keep.some((k) => (k.endsWith('/') ? name.startsWith(k) : name === k));
+  const wanted = (name) => keep.some((k) => k === '/' || (k.endsWith('/') ? name.startsWith(k) : name === k));
   const entries = [];
   for (let i = 0; i < n; i += 1) {
     const method = buf.readUInt16LE(p + 10);
@@ -112,7 +112,7 @@ export function trimmedStdlib(fullZip, keepList) {
     entries.push([name, method === 8 ? inflateRawSync(data) : Buffer.from(data)]);
   }
   entries.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-  return { zip: zip(entries), files: entries.length };
+  return { zip: zip(entries), files: entries.length, entries };
 }
 
 /**
@@ -368,4 +368,5 @@ function main() {
     `(${stdFiles} entries, full ${fullStd.length} B), pyodide ${pyodideVersion}`);
 }
 
-main();
+// (its parts are used by other tools and by the tests, which must not build anything)
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();

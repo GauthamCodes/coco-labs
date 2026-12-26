@@ -11,7 +11,6 @@ import { INK, WHITE, YELLOW } from '../world/day';
 import { Flat, flatMaterial, lettering, ORDER, SIGN, type Ground, type XY } from '../world/flat';
 import { canvas } from '../world/textures';
 import { Senses } from './senses';
-import type { Tier } from '../world/build3d';
 
 /** COCO's orange (design.css --orange): its path, and nothing else in the picture but COCO itself. */
 export const ORANGE = 0xe6731a;
@@ -50,20 +49,6 @@ export function along(r: Route, [x, y]: readonly number[]): number {
     if (d < best - 1e-6) { best = d; r.k = k; r.done = Math.max(from, s); }
   }
   return r.done;
-}
-
-/**
- * How far along its path the drawn line begins (m): where the camera, `back` behind COCO's middle and `over` above its top, sees the
- * floor past COCO: beside its wheels at once, straight ahead only beyond the arm that stands before it. `look`: which way it looks.
- */
-export function begins(r: Route, [x, y]: readonly number[], look: number, back: number, over: number): number {
-  const c = Math.cos(look), s = Math.sin(look), past = 0.17 + Math.min(0.5, Math.max(0.12, (0.2 * (back + 0.17)) / over));
-  for (let d = r.done, k = r.k; ; d += 0.005) {
-    while (k + 2 < r.pts.length && r.at[k + 1] < d) k++;
-    const t = (d - r.at[k]) / (r.at[k + 1] - r.at[k] || 1), dx = r.pts[k][0] + (r.pts[k + 1][0] - r.pts[k][0]) * t - x, dy = r.pts[k][1] + (r.pts[k + 1][1] - r.pts[k][1]) * t - y;
-    const ahead = dx * c + dy * s, across = Math.abs(dy * c - dx * s);
-    if (d > r.done + 0.9 || (Math.hypot(dx, dy) > 0.26 && (across > 0.21 || ahead > past || ahead < 0))) return d;
-  }
 }
 
 /**
@@ -111,7 +96,6 @@ export class DayView {
   readonly laid = new THREE.Group();
   /** what COCO's laser hits and its map, when Sensors is on */
   readonly senses = new Senses();
-  private readonly lamp = new THREE.DirectionalLight(0xfffdf8, 1.35);
   private readonly span = { value: new THREE.Vector2() };
   private readonly ink = flatMaterial();
   private readonly dim = flatMaterial({ lit: true });
@@ -130,9 +114,7 @@ export class DayView {
   private goalAt: XY | null = null;
 
   constructor() {
-    const sky = new THREE.HemisphereLight(0xffffff, 0xd8d6d0, 1.95);
-    sky.position.set(0, 0, 1);
-    this.group.add(sky, this.lamp, this.lamp.target, this.laid);
+    this.group.add(this.laid);
     this.laid.add(this.senses.group, this.path, this.lines, this.marks, this.target, this.goal);
     // the light COCO keeps off the floor: its body, and closer in, its four tyres
     const under = new Flat(0.0035);
@@ -141,17 +123,6 @@ export class DayView {
     const shadow = under.mesh(this.dim);
     shadow.renderOrder = ORDER.shadow;
     this.onCoco.add(shadow, this.zones);
-  }
-
-  /** The high tier: one lamp casts COCO's real shadow, from a small map that moves with it. */
-  shadows(tier: Tier) {
-    const s = this.lamp.shadow, high = tier === 'high';
-    this.lamp.castShadow = high;
-    if (!high) return;
-    Object.assign(s.camera, { left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 4, far: 18 });
-    s.camera.updateProjectionMatrix();
-    s.mapSize.set(1024, 1024);
-    s.radius = 6; s.bias = -0.0006; s.normalBias = 0.004; s.intensity = 0.6;
   }
 
   /** A thing to pick up: the light it keeps off what it stands on (`at` null: COCO has it). Without that, a thin rod far away looks like a line of paint. */
@@ -298,15 +269,14 @@ export class DayView {
   }
 
   /**
-   * Every frame: the lamp stays over COCO, the path begins where COCO no longer hides it, and a far pin stays large enough to see
+   * Every frame: the path begins under COCO, which stands on it and hides that end, and a far pin stays large enough to see
    * (`tall`: the picture's height in CSS pixels).
    */
-  frame([x, y]: readonly number[], z: number, camera: THREE.PerspectiveCamera, tall: number) {
-    this.lamp.position.set(x - 2, y - 3.4, z + 9); this.lamp.target.position.set(x, y, z);
+  frame([x, y]: readonly number[], camera: THREE.PerspectiveCamera, tall: number) {
     if (this.route) {
-      const { pts, at } = this.route, end = pts[pts.length - 1], all = at[at.length - 1], g = this.goalAt, dx = x - camera.position.x, dy = y - camera.position.y;
+      const { pts, at } = this.route, end = pts[pts.length - 1], all = at[at.length - 1], g = this.goalAt;
       along(this.route, [x, y]);
-      this.span.value.set(begins(this.route, [x, y], Math.atan2(dy, dx), Math.hypot(dx, dy), Math.max(0.1, camera.position.z - z - 0.2)), all - (g && Math.hypot(end[0] - g[0], end[1] - g[1]) < GOAL ? GOAL : 0));
+      this.span.value.set(this.route.done, all - (g && Math.hypot(end[0] - g[0], end[1] - g[1]) < GOAL ? GOAL : 0));
     }
     this.path.visible = !!this.route && this.span.value.x < this.span.value.y;
     const world = new THREE.Vector3(), k = Math.tan((camera.fov * Math.PI) / 360), least = Math.max(0.05, 38 / tall) * 2 * k;

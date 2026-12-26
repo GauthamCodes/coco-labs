@@ -20,7 +20,7 @@ let cached: Promise<Gaps> | null = null;
 
 /** The chips' text, fetched once per page. */
 export function loadGaps(base: string): Promise<Gaps> {
-  cached ??= fetch(`${base}generated/fidelity.json`, { credentials: 'omit' })
+  cached ??= fetch(`${base}generated/fidelity.json`)
     .then((r) => (r.ok ? r.json() : { gaps: {} })).then((j) => j.gaps as Gaps).catch(() => ({}));
   return cached;
 }

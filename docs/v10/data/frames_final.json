@@ -1,0 +1,76 @@
+{
+ "schema": "coco_lab.v10_frames",
+ "when": "2026-12-26, 14:47, the build in its final light",
+ "how": "tools/v10/frames.mjs: 12 s of driving in the Depot, W held and some turning; phone: 915 x 412, touch, the processor slowed to a quarter, the laptop's own graphics chip (emulated, no phone)",
+ "runs": [
+  {
+   "gpu": "intel",
+   "phone": false,
+   "mains": true,
+   "profile": "performance",
+   "fps": 60,
+   "middle": 16.7,
+   "slowest1in100": 16.8,
+   "longest": 16.8,
+   "pictures": 721,
+   "pauses": [],
+   "draws": 51,
+   "px": [
+    1440,
+    900
+   ],
+   "chip": "ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL ES 3.2)",
+   "pose": [
+    29.75,
+    17.51,
+    -0.12
+   ]
+  },
+  {
+   "gpu": "nvidia",
+   "phone": false,
+   "mains": true,
+   "profile": "performance",
+   "fps": 60,
+   "middle": 16.7,
+   "slowest1in100": 16.8,
+   "longest": 16.8,
+   "pictures": 722,
+   "pauses": [],
+   "draws": 51,
+   "px": [
+    1440,
+    900
+   ],
+   "chip": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE",
+   "pose": [
+    29.75,
+    17.51,
+    -0.12
+   ]
+  },
+  {
+   "gpu": "intel",
+   "phone": true,
+   "mains": true,
+   "profile": "performance",
+   "fps": 60,
+   "middle": 16.7,
+   "slowest1in100": 16.8,
+   "longest": 16.8,
+   "pictures": 723,
+   "pauses": [],
+   "draws": 51,
+   "px": [
+    1372,
+    618
+   ],
+   "chip": "ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL ES 3.2)",
+   "pose": [
+    29.77,
+    17.51,
+    -0.12
+   ]
+  }
+ ]
+}

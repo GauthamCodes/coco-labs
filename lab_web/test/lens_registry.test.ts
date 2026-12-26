@@ -6,7 +6,7 @@
  * - one lens per family of computation: Plan, Localise, Map, Move, Decide,
  *   each reading only channel families coco_schemas defines;
  * - Watch shows at most TWO computation layers by default;
- * - every layer's colour is in the palette, from above and in 3D; layer ids unique;
+ * - every layer's colour is in the palette, or it has the scale of colours and says what its two ends mean; layer ids unique;
  * - uncertainty layers are translucent (their palette alpha < 1, and the
  *   ellipse primitive refuses an opaque one); no layer is drawn in the
  *   colour of COCO itself, which is where it really is;
@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultLayers, GAP_IDS, LENSES, LEVELS } from '../src/arena/lens/registry';
 import { familyOf, FamilyStore } from '../src/arena/lens/store';
 import { ellipseAxes, LensLayers } from '../src/arena/render/lensLayers';
-import { PLAN, STAGE, type Palette } from '../src/arena/render/palette';
+import { PLAN, scaled, SCALED, type Palette } from '../src/arena/render/palette';
 import { REPO } from './helpers';
 
 const channelsPy = readFileSync(join(REPO, 'coco_schemas', 'coco_schemas', 'channels.py'), 'utf-8');
@@ -49,26 +49,32 @@ describe('the lens registry', () => {
     }
   });
 
-  it('colours every layer from the palette, never as COCO itself', () => {
+  it('colours every layer from the palette or on the one scale, with what its ends mean, never as COCO itself', () => {
     const ids = new Set<string>();
     for (const l of LENSES) {
       for (const x of l.layers) {
         expect(ids.has(x.id), x.id).toBe(false);
         ids.add(x.id);
         expect(x.colour).not.toBe('robot');
-        for (const [name, p] of Object.entries({ PLAN, STAGE })) expect(typeof p[x.colour], `${x.id} ${name}`).toBe('string');
+        if (!scaled(x.colour)) { expect(typeof PLAN[x.colour], x.id).toBe('string'); expect(x.scale, x.id).toBeUndefined(); continue; }
+        // what COCO measures or computes: blue is `from`, red `to` (null: the costliest square, which only the search knows)
+        expect(x.scale?.[0].length, `${x.id} says what blue is`).toBeGreaterThan(0);
+        expect(x.scale![1] === null ? x.id : x.scale![1].length > 0, `${x.id} says what red is`).toEqual(x.scale![1] === null ? 'closed' : true);
       }
     }
+  });
+
+  it('gives the scale of colours to the squares, the laser, guesses, tried moves, the map and the belief, and to nothing else', () => {
+    expect([...SCALED].sort()).toEqual(['belief', 'candidate', 'closed', 'heatmap', 'lidar', 'mapOccupied', 'particles']);
+    expect(Object.keys(PLAN).filter((k) => (SCALED as readonly string[]).includes(k))).toEqual([]);
   });
 
   it('draws uncertainty translucent', () => {
     for (const l of LENSES) {
       for (const x of l.layers.filter((y) => y.role === 'uncertainty')) {
-        for (const p of [PLAN, STAGE]) {
-          const a = p[`${x.colour}Alpha` as keyof Palette] as unknown as number;
-          expect(a, `${x.id} needs ${x.colour}Alpha`).toBeLessThan(1);
-          expect(a).toBeGreaterThan(0);
-        }
+        const a = PLAN[`${x.colour}Alpha` as keyof Palette] as unknown as number;
+        expect(a, `${x.id} needs ${x.colour}Alpha`).toBeLessThan(1);
+        expect(a).toBeGreaterThan(0);
       }
     }
     const ll = new LensLayers(new THREE.Scene(), PLAN);

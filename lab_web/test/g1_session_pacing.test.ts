@@ -12,7 +12,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const sent: { at: number; inputs: unknown[] }[] = [];
+const sent: { at: number; inputs: unknown[]; ticks: number }[] = [];
 let deliver: ((t: unknown, r: Float32Array) => void) | null = null;
 let stepMs: (k: number) => number = () => 20;
 
@@ -20,9 +20,9 @@ vi.mock('../src/arena/client', () => ({
   ArenaClient: class {
     worker = { addEventListener() {} };
     constructor(ev: { onTick: (t: unknown, r: Float32Array) => void }) { deliver = ev.onTick; }
-    step(inputs: unknown[] = []) {
-      const k = sent.length;
-      sent.push({ at: performance.now(), inputs });
+    step(inputs: unknown[] = [], ticks = 1) {
+      const k = sent.reduce((n, x) => n + x.ticks, 0) + ticks - 1;   // the last of them is the one it reports
+      sent.push({ at: performance.now(), inputs, ticks });
       setTimeout(() => deliver?.({ tick: k, mode: 'idle' }, new Float32Array(0)), stepMs(k));
       return [];
     }
@@ -141,6 +141,56 @@ describe('G1.13 tick pacing', () => {
     expect(shown[i].at - shown[i - 1].at).toBeGreaterThan(200); // late, as measured
     const after = shown.slice(i + 2, i + 20).map((x, j) => x.at - shown[i + 1 + j].at);
     expect(Math.max(...after)).toBeLessThanOrEqual(110);
+    s.close();
+  });
+
+  it('V10: what is asked for while the first ticks go by unseen counts from the first tick that is shown', () => {
+    stepMs = () => 20;
+    const shown: number[] = [], s = new GameSession('depot', 'free', 1, { onWorld() {}, onTick(t) { shown.push(t.tick); }, onError() {} }, 'phone', 'astar', 'red', undefined, { x: 17, y: 17, theta: 0, ticks: 19 });
+    (s as unknown as { world: unknown }).world = { game: { setup: [{ kind: 'config', choice: 'x' }] }, limits: { teleop_linear: 0.3, teleop_angular: 1 } };
+    s.goal(20, 20);   // before the model is there
+    s.start(); s.start();
+    vi.advanceTimersByTime(15);
+    expect(shown).toEqual([]);
+    s.drive(1, 0); s.stop();   // while the ticks go by
+    vi.advanceTimersByTime(1000);
+    const kinds = sent.map((x) => (x.inputs as { kind: string }[]).map((r) => r.kind).join(' '));
+    expect(kinds[0]).toBe('kidnap config');   // once, although it was started twice
+    expect(sent.slice(0, 3).map((x) => x.ticks)).toEqual([18, 1, 1]);   // eighteen of them in one request
+    expect(kinds[1]).toBe('goal teleop stop');
+    expect(shown[0]).toBe(18);   // and that one is the first to be shown
+    s.close();
+  });
+  it('V10: a round stands still after its first picture until its driver does something; STOP is no start, and a free drive waits for nobody', () => {
+    stepMs = () => 20;
+    const round = () => { const shown: number[] = [], s = new GameSession('depot', 'fetch_colour', 1, { onWorld() {}, onTick(t) { shown.push(t.tick); }, onError() {} }); (s as unknown as { world: unknown }).world = { game: { setup: [] }, limits: { teleop_linear: 0.3, teleop_angular: 1 } }; return { s, shown }; };
+    const { s, shown } = round();
+    s.start();
+    vi.advanceTimersByTime(3000);
+    expect([shown, s.waits]).toEqual([[0], true]);
+    s.stop();
+    vi.advanceTimersByTime(1000);
+    expect([shown, s.waits]).toEqual([[0, 1], true]);   // STOP is seen, and then it waits again
+    s.pause(); s.resume(); s.release();
+    vi.advanceTimersByTime(1000);
+    expect(shown).toEqual([0, 1]);
+    s.drive(1, 0);
+    vi.advanceTimersByTime(1000);
+    expect(s.waits).toBe(false);
+    expect(shown.length).toBeGreaterThan(10);
+    expect(shown).toEqual(shown.map((_, i) => i));   // and none is left out
+    s.close();
+    const free = session();
+    expect(free.s.waits).toBe(false);
+    free.s.close();
+  });
+  it('V10: what is pressed before a drive without unseen ticks starts does not cost it its setup', () => {
+    stepMs = () => 20;
+    const { s } = session();
+    (s as unknown as { world: { game: { setup: unknown[] } } }).world.game.setup = [{ kind: 'config', choice: 'x' }];
+    s.stop(); s.start();
+    vi.advanceTimersByTime(300);
+    expect((sent[0].inputs as { kind: string }[]).map((r) => r.kind)).toEqual(['config', 'stop']);
     s.close();
   });
 });

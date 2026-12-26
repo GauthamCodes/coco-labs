@@ -28,6 +28,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { buildServiceWorker } from './build_service_worker.mjs';
+import { begin } from './v10/begin.mjs';
 
 const [dist, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -142,14 +143,17 @@ try {
   report.afterReload = await snapshot();
   report.hardReloadConsistent = report.afterReload.documentBuild === b.version && report.afterReload.asset === 'B' && report.afterReload.pinnedAsset === 'B';
   report.cachesAfterReload = await cachesOf();
-  report.aCacheDeletedOnceClosed = !report.cachesAfterReload.some((n) => n.endsWith('-' + a.version));
+  // Chrome itself makes a deleted copy again, empty, when it stores what it has compiled of a script that came from there (found 2026-12-26 in 5 of 20 crowded runs). So what counts is
+  // that nothing is left in it; the next page clears the empty one away (sw.template.js, `drop`; test/service_worker.test.ts)
+  report.leftInA = await p.evaluate(async (v) => { const name = (await caches.keys()).find((n) => n.endsWith('-' + v)); return name ? (await (await caches.open(name)).keys()).length : 0; }, a.version);
+  report.aCacheDeletedOnceClosed = report.leftInA === 0;
   report.controllerAfterReload = await controllerVersion();
   // the game's model worker boots through the build-pinned path (Pyodide, the packs) under B
   const pinnedRequests = [];
   p.on('request', (r) => { if (r.url().includes('/__b/')) pinnedRequests.push(r.url().replace(site, '')); });
   await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
   await p.goto(`${site}?view=play&game=free&world=proving&tier=low`);
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 240000 });
+  await begin(p);
   report.pinnedRequests = pinnedRequests.slice(0, 12);
   report.pinnedWorkerBoots = pinnedRequests.some((u) => u.includes(`__b/${b.version}/generated/pyodide/`)) && pinnedRequests.some((u) => u.includes(`__b/${b.version}/generated/arena/`));
   /* a visitor who only reads: no worker, no copy */

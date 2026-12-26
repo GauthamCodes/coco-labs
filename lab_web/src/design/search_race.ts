@@ -2,17 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V9: two recorded searches over COCO's costmap (tools/v9/build_search_race.mjs), the canvas that replays them, and the
- * one way every floor plan on Home and in the lesson is drawn, dark for a replay and light on the page.
+ * one way every floor plan of squares is drawn. A square's colour is what it cost to get there (turbo.ts).
  * It draws what was recorded: which square was checked on which turn. It never searches.
  * The two paths cost exactly the same (160.0416) but they are not the same path: 50 of their 154 squares are shared.
  */
 import { boundedGunzip } from '../bundle/gzip';
-import { Brush, DARK, sized, type Colours, type RGB } from './brush';
+import { Brush, DARK, PATH_OVER, sized, type Colours, type RGB } from './brush';
+import { heatRgb } from './turbo';
 
 export interface Search { checked: number; path_cost: number; path: [number, number][]; bundle: string; order: Uint16Array; /** cell index by turn, from turn 1 */ seq: Uint32Array }
 /** A floor as its planner sees it, one number per square, the north row first: 0 open, 1 open but near a wall, which costs extra, 2 too tight for COCO, 3 a wall. */
 export interface Floor { width: number; height: number; kinds: Uint8Array }
-export interface Race extends Floor { resolution: number; start: [number, number]; goal: [number, number]; occupancy: Uint8Array; cost: Uint8Array; astar: Search; dijkstra: Search }
+export interface Race extends Floor { resolution: number; start: [number, number]; goal: [number, number]; /** what the costliest square cost of each equal part of Dijkstra's search, in steps */ costs: number[]; occupancy: Uint8Array; cost: Uint8Array; astar: Search; dijkstra: Search }
 
 /** Nav2's cost for a square with an obstacle in it. */
 const LETHAL = 254;
@@ -83,10 +84,10 @@ export class FloorPainter {
     kinds.forEach((kind, i) => { if (kind === 3) walls.data.set([...colours.wall, 255], 4 * i); this.paint(i, null); });
     over.putImageData(walls, 0, 0);
   }
-  /** Colour a square; null gives it back its floor. A floor's first row is its north edge (coco_lab.grid), as a picture's is its top. */
-  paint(cell: number, colour: RGB | null) {
+  /** Colour a square; null gives it back its floor. A floor's first row is its north edge (coco_lab.grid), as a picture's is its top. What lies under the colour stays to be seen: `a` is how much of it is the colour's. */
+  paint(cell: number, colour: RGB | null, a = 0.84) {
     const { free, near, blocked } = this.colours, d = this.pixels.data, k = 4 * cell;
-    const base = [free, near, blocked, blocked][this.floor.kinds[cell]], a = colour === DARK.checked ? 0.62 : 1;
+    const base = [free, near, blocked, blocked][this.floor.kinds[cell]];
     for (let j = 0; j < 3; j++) d[k + j] = colour ? base[j] + (colour[j] - base[j]) * a : base[j];
     d[k + 3] = 255;
   }
@@ -105,23 +106,31 @@ export class FloorPainter {
   }
 }
 
-/** The squares checked in the last little while are yellow: the search is here now. */
+/** The squares checked in the last little while are nearly white: the search is here now. */
 const NOW = 260;
-/** Blue on both sides of the path: every square under it was checked, and near the goal A* checked little else. */
-export const BLUE = 'rgb(50, 82, 145)', PATH = [[5.5, BLUE], [2.5, DARK.path]] as const;
+export const FRESH: RGB = [226, 238, 250];
+/** The colour of each square, by what it cost to get there from the start: Dijkstra checked every square that costs no more than the path. */
+export function byCost(race: Race): (cell: number) => RGB {
+  const most = race.costs[race.costs.length - 1], { order, checked } = race.dijkstra, parts = race.costs.length;
+  const colours = race.costs.map((c) => heatRgb(c / most));
+  return (cell) => colours[order[cell] ? Math.ceil((order[cell] * parts) / checked) - 1 : parts - 1];
+}
+/** The numbers below that scale. */
+export const COSTS = [0, 40, 80, 120, 160] as const;
 
 export class SearchPainter extends FloorPainter {
   private at = 0;
-  constructor(canvas: HTMLCanvasElement, readonly race: Race, readonly search: Search) { super(canvas, race); }
+  private readonly colour: (cell: number) => RGB;
+  constructor(canvas: HTMLCanvasElement, readonly race: Race, readonly search: Search) { super(canvas, race); this.colour = byCost(race); }
   /** Show the search after `turn` squares. */
   show(turn: number) {
     const { seq, checked, path } = this.search, done = turn >= checked, t = Math.min(checked, Math.max(0, Math.round(turn)));
     for (let i = this.at; i > t; i--) this.paint(seq[i], null);
-    for (let i = Math.max(1, Math.min(this.at, t) - NOW); i <= t; i++) this.paint(seq[i], !done && i > t - NOW ? DARK.now : DARK.checked);
+    for (let i = Math.max(1, Math.min(this.at, t) - NOW); i <= t; i++) { if (!done && i > t - NOW) this.paint(seq[i], FRESH, 1); else this.paint(seq[i], this.colour(seq[i])); }
     this.at = t;
     const pen = this.draw(WHOLE);
     if (!pen) return;
-    if (done) pen.line(path, PATH);
+    if (done) pen.line(path, PATH_OVER);
     pen.coco(this.race.start); pen.ring(this.race.goal);
     // on a small map the words still keep their distance from what they name
     const away = (squares: number, least: number) => Math.min(0, squares * pen.step - least), { start, goal } = this.race;

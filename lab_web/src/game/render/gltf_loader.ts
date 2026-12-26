@@ -21,7 +21,7 @@ const files = new Map<string, Promise<ArrayBuffer>>();
 export async function loadOnce(url: string): Promise<GLTF> {
   let file = files.get(url);
   if (!file) {
-    file = fetch(url, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); });
+    file = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); });
     files.set(url, file);
     file.catch(() => files.delete(url));   // the next view asks again
   }

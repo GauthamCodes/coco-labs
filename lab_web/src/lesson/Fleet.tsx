@@ -51,7 +51,7 @@ function Watch() {
       for (let i = 0; i < r.robots; i++) { const p = at(r, t, i); s.coco([p[0], p[1]], Math.max(22, 0.35 * s.metre), { heading: p[2], colour: FLEET[i] }); }
     }} /> };
   };
-  return <Band id="watch" lead="Each robot wants to get to the ring of its own colour. On the left each one has planned the shortest path for itself." foot={<>
+  return <Band id="watch" runs="MODEL" lead="Each robot wants to get to the ring of its own colour. On the left each one has planned the shortest path for itself." foot={<>
     <Told before="The aisle is wide enough for two robots to pass.">They meet, and each waits for the other to move.</Told>
     <div>
       <p>No robot has done anything wrong: each keeps to its path, and stops because another one is standing on it. This is called a deadlock. On the right, one robot moves over in time.</p>
@@ -70,14 +70,14 @@ function Watch() {
 function Times() {
   const [near, seen] = useSeen<HTMLElement>('500px 0px'), [data] = useLoaded(load, seen), X = 0.17, from = 16.6, to = 23.6, Y = (v: number) => 0.5 * (v - from);
   const chart = (plan: Plan, says: string) => { const r = data?.runs.find((x) => x.robots === 2 && x.plan === plan); return <div key={plan}>
-    <Scene page view={{ x: -0.35, y: -0.45, w: 5.1, h: 4.1 }} says={says} draw={(s) => {
+    <Scene view={{ x: -0.35, y: -0.45, w: 5.1, h: 4.1 }} says={says} draw={(s) => {
       s.line([[0, 0], [0, Y(to)]], [[1, s.colours.ink]]); s.line([[0, 0], [4.65, 0]], [[1, s.colours.ink]]);
       s.word('time', [4.65, 0], 'right', { colour: s.colours.quiet, by: [0, 13] }); s.word('along the aisle', [0, Y(to)], 'left', { colour: s.colours.quiet, by: [8, 4] });
       if (!r) return;
       const w = 6, last = 124;
       for (const who of [0, 1]) {
         const path = Array.from({ length: last }, (_, k) => { const i = Math.min(r.n - 1, k); return [k * 0.2 * X, Y(r.rows[i * w + 3 * who])] as const; });
-        s.line(path, [[6, s.colours.ink], [3, FLEET[who]]]);   // the colour it has above, with an edge, because yellow alone is faint on a pale page
+        s.line(path, [[3, FLEET[who]]]);   // the colour it has above
       }
     }} /><p>{NAMES[plan]}</p></div>; };
   return <figure className="lesson-side judged" ref={near}>
@@ -89,7 +89,6 @@ function Times() {
 
 export default function Fleet({ at: part }: { at?: string | null }) {
   return <Chapter id="fleet" at={part} on="Watch them meet"
-    picture={{ alt: 'Two COCOs nose to nose in an aisle between tall shelves.', caption: 'Each of them has a perfect plan. Neither plan has the other robot in it.' }}
     ask={{ title: 'Two COCOs want to change places. Each has planned its shortest path, along the same aisle. What happens?', answer: 1, order: [2, 0, 3, 1], options: [
       { says: 'They slip past each other', chose: 'You said that they slip past each other.', why: 'There is room for that. But each keeps to its path, and both paths run down the middle.' },
       { says: 'They meet and stand there for ever', chose: 'You were right.', why: 'Each stops because something is on its path, and waits for it to go away. The other one does exactly the same.' },

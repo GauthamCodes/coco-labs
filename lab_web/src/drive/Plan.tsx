@@ -7,13 +7,14 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { World } from '../arena/protocol';
-import { css, DARK, EDGE, LIVE } from '../design/brush';
+import { css, DARK, EDGE, NIGHT } from '../design/brush';
+import { near, turboCss } from '../design/turbo';
 import { useMedia } from '../design/useMedia';
 import type { GameZone } from '../game/session';
 import { clampView, levelBounds, onLevel, type MapView } from './view';
 
-const FLOOR = DARK.free, WALL = [116, 129, 138], INSIDE = DARK.near, UNSEEN = [18, 23, 27];   // a wall stands back here: the map is small. INSIDE: of a ramp
-const INK = DARK.ink, ORANGE = DARK.path, TRAFFIC = css(DARK.now);
+const FLOOR = [22, 31, 41] as const, WALL = [104, 130, 156], INSIDE = [40, 54, 69], UNSEEN = [5, 8, 12];   // INSIDE: of a ramp
+const INK = DARK.ink, ORANGE = DARK.path, TRAFFIC = css(DARK.now), LIVE = NIGHT;
 
 /** What is drawn on the plan, in metres. */
 export interface PlanMarks {
@@ -30,6 +31,8 @@ export interface PlanMarks {
   fog?: { mask: Uint8Array; seen: Uint8Array; version: number };
   /** the bays where COCO can put things down */
   bays?: GameZone[];
+  /** what COCO's laser hits: where, and how far off (m) */
+  hits?: { x: number; y: number; r: number }[];
 }
 
 /** One pixel per grid cell; row 0 is the map's top (coco_lab.maps: FREE 0, OCCUPIED 1, UNKNOWN 2). In ordinary memory: see game/world/textures.ts. */
@@ -81,6 +84,7 @@ function drawMarks(g: CanvasRenderingContext2D, world: World, m: PlanMarks, px: 
       g.restore();
     }
   }
+  for (const { x, y, r } of m.hits ?? []) { const [cx, cy] = at(x, y); g.fillStyle = turboCss(near(r)); g.fillRect(cx - px, cy - px, 2 * px, 2 * px); }
   if (m.plan.length > 1) {
     g.strokeStyle = ORANGE; g.lineWidth = 3 * px; g.lineJoin = g.lineCap = 'round'; g.beginPath();
     m.plan.forEach(([x, y], k) => { const [cx, cy] = at(x, y); if (k) g.lineTo(cx, cy); else g.moveTo(cx, cy); });
@@ -94,13 +98,13 @@ function drawMarks(g: CanvasRenderingContext2D, world: World, m: PlanMarks, px: 
     const [cx, cy] = at(m.pose[0], m.pose[1]), r = 8 * px;
     g.save(); g.translate(cx, cy); g.rotate(-m.pose[2]);
     g.beginPath(); g.moveTo(r, 0); g.lineTo(-r * 0.75, r * 0.7); g.lineTo(-r * 0.35, 0); g.lineTo(-r * 0.75, -r * 0.7); g.closePath();
-    g.strokeStyle = LIVE; g.lineWidth = 3 * px; g.lineJoin = 'round'; g.stroke(); g.fillStyle = INK; g.fill();
+    g.strokeStyle = LIVE; g.lineWidth = 3 * px; g.lineJoin = 'round'; g.stroke(); g.fillStyle = ORANGE; g.fill();
     g.restore();
   }
 }
 
-/** The whole world in the corner. A tap opens the full plan. */
-export function MiniPlan({ world, occupancy, marks, keys, onOpen }: { world: World; occupancy: Uint8Array; marks: PlanMarks; keys: boolean; onOpen(): void }) {
+/** The whole world in the corner, to look at: "Set goal" and M open the full plan. */
+export function MiniPlan({ world, occupancy, marks }: { world: World; occupancy: Uint8Array; marks: PlanMarks }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const im = usePlanImage(world, occupancy, marks.fog);
   useEffect(() => {
@@ -115,9 +119,9 @@ export function MiniPlan({ world, occupancy, marks, keys, onOpen }: { world: Wor
     g.drawImage(im, 0, 0);
     drawMarks(g, world, marks, dpr / k, false);
   });
-  return <button type="button" className="dr-map" data-testid="minimap" aria-label={`Map${keys ? ' (M)' : ''}: open it to choose where COCO goes`} onClick={onOpen}>
+  return <div className="dr-map" data-testid="minimap" role="img" aria-label="Map: where COCO is, and what its laser hits">
     <canvas ref={ref} style={{ aspectRatio: `${world.width} / ${world.height}` }} />
-  </button>;
+  </div>;
 }
 
 /**

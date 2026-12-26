@@ -64,7 +64,7 @@ export function useJson<T>(path: string): T | null | 'lost' {
   const [data, setData] = useState<T | null | 'lost'>(null);
   useEffect(() => {
     let on = true;
-    fetch(GEN + path, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    fetch(GEN + path).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((d: T) => { if (on) setData(d); }).catch(() => { if (on) setData('lost'); });
     return () => { on = false; };
   }, [path]);
@@ -75,7 +75,7 @@ interface Floor { size: [number, number]; origin: [number, number]; boxes: [numb
 export interface SetRoutes { world: string; routes: number[][][]; put_down?: number[][] }
 interface Maps { floors: Record<string, Floor>; sets: Record<string, SetRoutes> }
 
-/** Every route of a set, on its floor. Where routes lie on top of each other the line gets darker. */
+/** Every route of a set, on its floor. Where routes lie on top of each other the line gets brighter. */
 export function SetMap({ id }: { id: string }) {
   const maps = useJson<Maps>('r1/sets.json');
   const set = maps && maps !== 'lost' ? maps.sets[id] : undefined, floor = maps && maps !== 'lost' && set ? maps.floors[set.world] : undefined;
@@ -98,7 +98,7 @@ export function SetMap({ id }: { id: string }) {
       <span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle className="tl-from" r="4.5" /></svg>start</span>
       <span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle className="tl-to" r="5" /></svg>goal</span>
       {set.put_down && <span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><path className="tl-put" d="M-4.500-4.500l9 9m0-9l-9 9" /></svg>put down here</span>}
-      {id === 'task-fetch-10' ? 'The routes the rounds were measured with, from the start to each thing and on to where it goes.' : 'Each line is the route A* finds. The darker the line, the more routes use it.'}
+      {id === 'task-fetch-10' ? 'The routes the rounds were measured with, from the start to each thing and on to where it goes.' : 'Each line is the route A* finds. The brighter the line, the more routes use it.'}
     </figcaption>
   </figure>;
 }

@@ -21,6 +21,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchOptions, renderer } from '../g1/gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, seed = '2', label = 'run'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -36,8 +37,7 @@ const errors = [];
 p.on('pageerror', (e) => errors.push(String(e)));
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await p.goto(`${site}?view=play&game=fetch_rush&mode=full&seed=${seed}`);   // the Full shift: its timer outlasts the legs
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 600000 });
-await p.click('[data-testid="g1-play"]');
+await begin(p);
 await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 3, null, { timeout: 300000 });
 const gpu = await renderer(p);
 // log every tick the page shows

@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 
-/** STOP in Drive, on a phone held upright, from Home as a visitor gets there. Evidence class: MODEL (browser model; no ROS 2). */
+/** STOP in Drive, on a phone held upright whose browser does not turn the screen (V10: then the page asks, and offers to go on upright), from Home as a visitor gets there. Evidence class: MODEL (browser model; no ROS 2). */
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -17,22 +17,27 @@ try {
   report.build = await page.locator('meta[name=coco-build]').getAttribute('content');
   await page.getByTestId('home-drive').tap();   // straight into the Depot
   const stop = page.getByTestId('hud-stop');
+  await page.getByTestId('turn-phone').or(stop).first().waitFor({ timeout: 120000 });
+  if (await page.getByTestId('turn-phone').isVisible()) {
+    await page.getByRole('heading', { name: 'Turn your phone sideways' }).waitFor();
+    assert.equal(await page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0), 0, 'nothing drives while the page asks');
+    await page.getByTestId('drive-upright').tap();
+  }
   await stop.waitFor({ timeout: 120000 });
-  report.checks.push('One tap on Home starts a drive in the Depot: no second button.');
+  report.checks.push('One tap on Home leads into the Depot. Where the screen does not turn, the page asks for it, and one can go on upright.');
 
   const ticks = () => page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0);
   const first = await ticks();
   await page.getByText('Drag to drive', { exact: true }).waitFor();
   // (drawn in software a picture holds the page for 0.2 s, and the model steps in between: these limits are for a model that stands still)
-  await page.waitForFunction(at => window.__cocoGame.tick.tick >= at + 20, first, { timeout: 60000 });
+  await page.waitForFunction(at => window.__cocoGame?.tick?.tick >= at + 20, first, { timeout: 60000 });
   assert.equal(await page.getByTestId('mode-chip').getAttribute('data-mode'), 'idle');
   report.checks.push('The model keeps ticking, and COCO stands still, while the first hint shows.');
 
   await stop.tap();
   const release = page.getByTestId('hud-release');
   await release.waitFor();
-  await page.getByTestId('g1-pause').tap();
-  await page.getByTestId('g2-panels-button').tap();
+  await page.keyboard.press('KeyP');   // (the ROS 2 data has left Pause in V10; its key is still there)
   await page.getByTestId('g2-tab-log').tap();
   const log = page.getByTestId('g2-rosout');
   await log.getByText('STOP latched: zero to the wheels', { exact: false }).waitFor();

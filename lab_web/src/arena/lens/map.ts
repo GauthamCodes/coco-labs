@@ -53,7 +53,10 @@ function drawMap(c: DrawContext) {
     L.ellipses('landmarks', items, 'landmark', L.alpha('landmarkAlpha'));
   } else L.remove('landmarks');
   const sp = c.session.families.latest('coco.map.slam.particles.v1', c.tick);
-  if (sp) L.points('slam_particles', sp.columns.x as Num, sp.columns.y as Num, 'particles', L.alpha('particlesAlpha'), 0.04);
+  if (sp) {
+    const w = sp.columns.weight as Num, best = Math.max(1e-12, ...Array.from(w));
+    L.points('slam_particles', sp.columns.x as Num, sp.columns.y as Num, 'particles', L.alpha('particlesAlpha'), 0.05, undefined, Array.from(w, (v) => v / best));
+  }
   else L.remove('slam_particles');
   const nodes = c.session.families.latest('coco.map.slam.nodes.v1', c.tick);
   const edges = c.session.families.latest('coco.map.slam.edges.v1', c.tick);

@@ -13,6 +13,7 @@
 import { mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, code] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -40,9 +41,8 @@ try {
   // 2 · Play: Free Drive in the Depot
   shot('Play: Free Drive in the Depot');
   await p.goto(`${site}?view=play&game=free&world=depot`);
-  await p.getByTestId('g1-play').waitFor({ timeout: 120000 });
-  await p.waitForFunction(() => !document.querySelector('[data-testid=g1-play]')?.disabled, null, { timeout: 180000 });
-  await p.getByTestId('g1-play').click();
+  await begin(p);
+  await begin(p);
   mark('play');
   await hold(800);
   await p.getByRole('button', { name: 'SKIP' }).click({ timeout: 1500 }).catch(() => {});   // only on a first round
@@ -82,8 +82,7 @@ try {
   // 6 · Connect to ROS 2: COCO's full ROS 2 stack (Nav2 in Gazebo, a simulation), LIVE
   shot('Connect to ROS 2 (LIVE)');
   await p.goto(`${site}?view=play&game=free&world=depot`);
-  await p.waitForFunction(() => !document.querySelector('[data-testid=g1-play]')?.disabled, null, { timeout: 180000 });
-  await p.getByTestId('g1-play').click();
+  await begin(p);
   await p.getByRole('button', { name: 'SKIP' }).click({ timeout: 1500 }).catch(() => {});   // only on a first round
   await p.getByTestId('r5-live-button').click();
   mark('live');

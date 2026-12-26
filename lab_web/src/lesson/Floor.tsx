@@ -5,18 +5,18 @@
  * and the exercise's three trips across the Depot. All of them are drawn the way the race is (search_race.ts).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DARK, PAPER } from '../design/brush';
-import { BLUE, FloorPainter, loadRace, type Crop, type Floor, type Pen, type Race } from '../design/search_race';
+import { DARK, PATH_OVER } from '../design/brush';
+import { byCost, FloorPainter, loadRace, type Crop, type Floor, type Pen, type Race } from '../design/search_race';
 import { loadRuns, type Runs } from './bench';
 import { BETTER, RACE, SQUARES } from './content';
 
 /** A floor plan that is drawn again when its size or its contents change. `paint` colours squares, `mark` draws over them. */
-function Plan({ floor, crop, columns, page, paint, mark, says }: { floor: Floor | undefined; crop: Crop; columns: number; page?: boolean; paint?: (p: FloorPainter) => void; mark: (pen: Pen) => void; says: string }) {
+function Plan({ floor, crop, columns, paint, mark, says }: { floor: Floor | undefined; crop: Crop; columns: number; paint?: (p: FloorPainter) => void; mark: (pen: Pen) => void; says: string }) {
   const canvas = useRef<HTMLCanvasElement>(null), painter = useRef<FloorPainter | null>(null);
   useEffect(() => {
     const c = canvas.current;
     if (!floor || !c) return;
-    if (painter.current?.floor !== floor) painter.current = new FloorPainter(c, floor, page ? PAPER : DARK);
+    if (painter.current?.floor !== floor) painter.current = new FloorPainter(c, floor, DARK);
     const p = painter.current;
     paint?.(p);
     const draw = () => { const pen = p.draw(crop); if (pen) mark(pen); };
@@ -25,7 +25,7 @@ function Plan({ floor, crop, columns, page, paint, mark, says }: { floor: Floor 
     const size = new ResizeObserver(draw);
     size.observe(c);
     return () => size.disconnect();
-  }, [floor, crop, page, paint, mark]);
+  }, [floor, crop, paint, mark]);
   return <canvas ref={canvas} role="img" aria-label={says} style={{ aspectRatio: `${columns} / ${crop.rows}` }} />;
 }
 
@@ -46,12 +46,12 @@ const WHY: Crop = { top: 48, left: 92, rows: 196 }, WHY_COLUMNS = 112;
 export function WhyFigure() {
   const [race, again] = useLoaded(loadRace);
   const draw = useMemo(() => race && {
-    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { if (turn) p.paint(i, DARK.checked); }); },
+    paint: (p: FloorPainter) => { const colour = byCost(race); race.astar.order.forEach((turn, i) => { if (turn) p.paint(i, colour(i)); }); },
     mark: (pen: Pen) => {
-      pen.line(race.astar.path, [[3, DARK.path]]);
+      pen.line(race.astar.path, PATH_OVER);
       for (const { at } of SQUARES) {
-        pen.line([at, GOAL], [[2, PAPER.ink]], [6, 5]);
-        pen.line([[at[0], WHY.left - 1], at], [[1, PAPER.ink]]);   // from its numbers in the margin
+        pen.line([at, GOAL], [[2, DARK.ink]], [6, 5]);
+        pen.line([[at[0], WHY.left - 1], at], [[1, DARK.ink]]);   // from its numbers in the margin
         pen.square(at);
       }
       ends(pen);
@@ -63,28 +63,28 @@ export function WhyFigure() {
     <div>
       {SQUARES.map(({ at, g, h }, i) => <dl key={g} data-under={i ? undefined : ''} style={{ '--y': y(at[0]) } as React.CSSProperties}>
         <dt><i>g</i></dt><dd>{g}</dd><dt><i>h</i></dt><dd>{h}</dd><dt><i>g + h</i></dt><dd>{(g + h).toFixed(1)}</dd></dl>)}
-      <Plan page floor={race} crop={WHY} columns={WHY_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
+      <Plan floor={race} crop={WHY} columns={WHY_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
         says={`Part of the same map. One square is on the path, with ${ON.g} behind it and a straight line of ${ON.h} to the goal. The other is on the far side of the start: ${OFF.g} to get there, and a straight line of ${OFF.h} to the goal. A* checked the first and never came near the second.`} />
     </div>
-    <figcaption>The recorded A* run again, with the squares it checked in blue. <i>g</i> is what it cost to get to a square, <i>h</i> is the dashed line from there to the goal.</figcaption>
+    <figcaption>The recorded A* run again, with the squares it checked in the colour of their <i>g</i>. <i>g</i> is what it cost to get to a square, <i>h</i> is the dashed line from there to the goal.</figcaption>
   </figure>;
 }
 
 const NEXT: Crop = { top: 48, left: 66, rows: 152 }, NEXT_COLUMNS = 186;
-/** Blue, half gone: checked with the straight line only. */
-const PALE = [168, 187, 226] as const;
+/** Checked with the straight line only. */
+const PALE = [96, 111, 127] as const;
 /** What the next lesson's guess saves, on the race's trip. */
 export function NextFigure() {
   const [race] = useLoaded(loadRace), [runs] = useLoaded(loadRuns);
   const draw = useMemo(() => race && runs && {
-    paint: (p: FloorPainter) => { race.astar.order.forEach((turn, i) => { const still = runs.better.checked[i >> 3] & (128 >> (i & 7)); if (turn || still) p.paint(i, still ? DARK.checked : PALE); }); },
+    paint: (p: FloorPainter) => { const colour = byCost(race); race.astar.order.forEach((turn, i) => { const still = runs.better.checked[i >> 3] & (128 >> (i & 7)); if (turn || still) p.paint(i, still ? colour(i) : PALE); }); },
     mark: ends,
   }, [race, runs]);
   if (race === null || runs === null) return null;   // the text says it all without it
   return <figure className="lesson-side">
-    <Plan page floor={draw ? (race as Race) : undefined} crop={NEXT} columns={NEXT_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
-      says={`The same trip. With a better guess A* checks ${BETTER.toLocaleString('en-US')} squares; the squares it no longer needs lie along the edge of the blue area.`} />
-    <figcaption>With a better guess, COCO’s model leaves out the pale squares.</figcaption>
+    <Plan floor={draw ? (race as Race) : undefined} crop={NEXT} columns={NEXT_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}
+      says={`The same trip. With a better guess A* checks ${BETTER.toLocaleString('en-US')} squares; the squares it no longer needs lie along the edge of the others.`} />
+    <figcaption>With a better guess, COCO’s model leaves out the grey squares.</figcaption>
   </figure>;
 }
 
@@ -100,12 +100,12 @@ export function DepotMap({ runs, step }: { runs: Runs | undefined; step: number 
       const before = shown.current;
       at.checked.forEach((now, i) => {
         const was = before?.[i] ?? 0;
-        if (now !== was) for (let k = 0; k < 8; k++) if ((now ^ was) & (128 >> k)) p.paint(8 * i + k, now & (128 >> k) ? DARK.checked : null);
+        if (now !== was) for (let k = 0; k < 8; k++) if ((now ^ was) & (128 >> k)) p.paint(8 * i + k, now & (128 >> k) ? DARK.checked : null, 0.55);
       });
       shown.current = at.checked;
     },
     mark: (pen: Pen) => {
-      for (const { path } of at.trips) pen.line(path, [[5, BLUE], [2.5, DARK.path]]);
+      for (const { path } of at.trips) pen.line(path, PATH_OVER);
       at.trips.forEach(({ path }, i) => { const s = path[0]; pen.ring(path[path.length - 1]); pen.coco(s, 15); pen.word(String(i + 1), s, 'center', { by: NUMBER[i] }); pen.word(String(i + 1), path[path.length - 1], 'center', { by: AT_GOAL[i] }); });
     } }, [at]);
   return <Plan floor={runs?.floor} crop={DEPOT} columns={DEPOT_COLUMNS} paint={draw?.paint} mark={draw?.mark ?? (() => {})}

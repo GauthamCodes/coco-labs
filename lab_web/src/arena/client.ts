@@ -37,11 +37,11 @@ export class ArenaClient {
   tick = 0;
   private readonly ready: Promise<World>;
 
-  constructor(ev: ArenaEvents, opts: { hashVersion?: 1 | 2 | 3; seed?: number; planner?: string; pyodide?: PyodideSource; spec?: SpecFile; specJson?: string; game?: BootRequest['game'] } = {}) {
+  constructor(ev: ArenaEvents, opts: { hashVersion?: 1 | 2 | 3; seed?: number; planner?: string; pyodide?: PyodideSource; spec?: SpecFile; specJson?: string; game?: BootRequest['game']; ahead?: boolean } = {}) {
     // G1.8: the worker loads its runtime and data pinned to this page's build
     const pinned = pinnedBase();
     perf.mark('worker_create', wallMs());
-    this.worker = claimWarmWorker(opts.pyodide !== 'cdn');
+    this.worker = claimWarmWorker(opts.pyodide !== 'cdn', opts.ahead);
     this.ready = new Promise((resolve, reject) => {
       this.worker.onerror = (event) => {
         const message = event.message || 'The model worker could not load';
@@ -117,10 +117,11 @@ export class ArenaClient {
   /**
    * Advance one tick, applying `inputs` at its start (each row gets this
    * tick). Returns the stamped rows: the run's input log (share links).
+   * `ticks`: that many at once, of which only the last is reported.
    */
-  step(inputs: Omit<InputRow, 'tick'>[] = []): InputRow[] {
+  step(inputs: Omit<InputRow, 'tick'>[] = [], ticks = 1): InputRow[] {
     const rows = inputs.map((i) => ({ ...i, tick: this.tick }) as InputRow);
-    this.worker.postMessage({ type: 'step', inputs: rows });
+    this.worker.postMessage({ type: 'step', inputs: rows, ...(ticks > 1 ? { ticks } : {}) });
     return rows;
   }
 

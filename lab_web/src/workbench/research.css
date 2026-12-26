@@ -1,0 +1,30 @@
+/* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V10: the first page of Research (values: src/design/design.css) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
+@layer pages {
+.ask { padding-top: clamp(40px, 6vh, 84px); overflow: clip; }
+.ask header { padding: 0 var(--pad); }
+.ask h1 { max-width: 11em; font-size: clamp(46px, 7.6vw, 132px); line-height: .96; letter-spacing: -.012em; text-wrap: balance; }
+.ask header p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 28px; margin: 32px 0 clamp(36px, 3.6vw, 52px); }
+.ask header b { color: var(--go); font: 600 clamp(32px, 3.2vw, 46px)/1.05 var(--sign); }
+.ask-key { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; padding: 32px var(--pad) 0; }
+.ask-key p { max-width: 30em; margin: 0; color: var(--quiet); }
+.ask > section { padding: clamp(64px, 7vw, 110px) var(--pad) clamp(60px, 6vw, 90px); }
+.ask-blocks { max-width: none; margin: 0 0 22px; color: var(--quiet); font-size: var(--t16); }
+.ask-blocks i { display: inline-block; width: 11px; height: 14px; margin: 0 4px 0 8px; vertical-align: -2px; }
+.ask-blocks .ty-first { background: var(--go); }
+.ask-blocks .ty-second { background: var(--blue-strong); }
+.ask-blocks .ty-none { background: var(--line); }
+.ask section ul { margin: 0; padding: 0; border-bottom: 1.5px solid var(--line); list-style: none; }
+.ask li > a { display: grid; grid-template-columns: 1.5fr 1fr 320px; align-items: center; gap: 12px 4vw; padding: 32px 0; border-top: 1.5px solid var(--line); color: inherit; text-decoration: none; }
+.ask li h3 { max-width: 15em; text-wrap: balance; }
+.ask li p { margin: 0; color: var(--quiet); }
+.ask li a:hover h3 { color: var(--go); }
+.ask li .rs-tally { width: 100%; max-width: none; height: 20px; margin: 0; }
+.ask nav { display: flex; flex-wrap: wrap; gap: 14px; margin-top: clamp(40px, 4vw, 60px); }
+@media (max-width: 860px) {
+  .ask li > a { grid-template-columns: minmax(0, 1fr); padding: 24px 0 26px; }
+  .ask li h3 { max-width: none; }
+  .ask li .rs-tally { margin-top: 6px; }
+}
+@media (max-width: 480px) { .ask nav .cl-go { width: 100%; } }
+}

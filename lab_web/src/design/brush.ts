@@ -1,16 +1,20 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: the one way every plan is drawn, on Home and in Learn, dark where something runs and light on the page. Orange is
- * where COCO goes, blue is what it knows, and COCO itself, walls and words have the colour of the text.
+ * V9: the one way every plan is drawn. Orange is where COCO goes, blue is what it knows, and COCO itself, walls and words have the colour of the text.
  */
 export type RGB = readonly [number, number, number];
-/** What each colour means, on a live surface and on the page (the values are design.css's, or lie between two of them). */
-export const DARK = { free: [28, 35, 41], near: [49, 60, 69], blocked: [96, 111, 121], wall: [198, 207, 212], checked: [63, 111, 209], now: [242, 194, 48], path: '#E6731A', ink: '#EEF2F4', quiet: '#A9B4BB', known: '#7FA8F5' } as const;
-export const PAPER = { free: [233, 237, 239], near: [217, 223, 227], blocked: [195, 203, 208], wall: [74, 85, 93], path: DARK.path, ink: '#14191D', quiet: '#4A555D', known: '#2A5FCB' } as const;
-export type Colours = typeof DARK | typeof PAPER;
+/** What each colour means on a plan (V10: dark everywhere). What COCO measures or computes has the site's one scale of colours besides (turbo.ts). */
+export const DARK = { free: [18, 25, 33], near: [30, 41, 53], blocked: [58, 75, 93], wall: [124, 148, 170], checked: [47, 125, 255], now: [242, 194, 48], path: '#FF7A1A', ink: '#F1F5F8', quiet: '#9FB0BF', known: '#5AA5FF' } as const;
+export type Colours = typeof DARK;
+/** What everything fades to (design.css --bg). */
+export const NIGHT = '#05080C';
 /** A dark surface, and an edge on it; a page where one writes. */
-export const LIVE = '#12171B', EDGE = '#74818A', FIELD = '#F4F6F7';
+export const LIVE = '#10161D', EDGE = '#74818A', FIELD = '#0B1016';
+/** The squares a search checks now, or could check next: nearly white, because those it has checked have the scale of colours; and a path that lies on such squares. */
+export const NEXT = '#E2EEFA', OVER = '#FFFFFF';
+/** A forklift that waits: paler than one that drives (which is yellow, as they are). */
+export const WAITS = '#F8E3A2';
 /** An alarm, whoever moves besides COCO, and robots of a fleet, which are all COCOs. */
 export const ALARM = '#C8201F', OTHER = '#8D9AA3', FLEET = [DARK.known, css(DARK.now), '#7BD389', '#F29BBF'] as const;
 /** The same colour, seen through. */
@@ -23,6 +27,8 @@ export const COCO = [[-0.12, -0.105, 0.24, 0.21], ...[-1, 1].flatMap((x) => [-1,
 export const ARM = [[0.12, -0.02, 0.09, 0.04], [0.2, -0.05, 0.03, 0.1]] as const;
 
 export type Stroke = readonly [width: number, colour: string];
+/** A path: orange on the floor; white with a dark edge over squares that have colours of their own. */
+export const PATH: readonly Stroke[] = [[6, css(DARK.free)], [3, DARK.path]], PATH_OVER: readonly Stroke[] = [[7, 'rgb(5 8 12 / .6)'], [3, OVER]];
 
 /** Draws on a plan. A place (`P`) is a square or a point in metres; every size is in the page's own pixels, so that a phone's plan is as easy to read. */
 export class Brush<P> {

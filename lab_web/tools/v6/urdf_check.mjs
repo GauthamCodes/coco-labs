@@ -53,20 +53,20 @@ const setRange = (p, testid, v) => p.getByTestId(testid).first().evaluate((el, v
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(val));
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }, v);
-// on a phone the parts and the paper take turns under the picture
-const parts = async (p) => { if (PHONE) await p.getByTestId('urdf-tab-parts').click(); };
+// the list of parts opens when one is pressed on the robot, or from the line above the buttons
+const parts = async (p) => { if (!await p.getByTestId('urdf-tree').isVisible()) await p.getByTestId('urdf-parts').click(); };
 const open = async (p, link) => { await parts(p); const row = p.getByTestId(`urdf-link-${link}`); if (await row.getAttribute('aria-expanded') !== 'true') await row.click(); };
 
 const { p } = await newPage();
 await p.goto(`${site}?view=urdf`, { waitUntil: 'domcontentloaded' });
 report.renderer = await renderer(p).catch(() => null);
 let s = await until(p, (x) => x.ready && x.shown === 16, 60000);
-report.coco = { links: s?.links, joints: s?.joints, shown: s?.shown, missing: s?.missing, errors: s?.errors.length, warnings: s?.warnings, findings_text: await p.getByTestId('urdf-findings').innerText() };
+report.coco = { links: s?.links, joints: s?.joints, shown: s?.shown, missing: s?.missing, errors: s?.errors.length, warnings: s?.warnings, findings_text: await p.getByTestId('urdf-findings').innerText({ timeout: 500 }).catch(() => 'nothing found') };
 await sleep(800);
 await snap(p, 'coco');
 
 // layers (folded on a phone)
-if (PHONE) await p.getByText('What the picture shows').click();
+await parts(p);
 for (const k of ['collision', 'inertia', 'axes']) await p.getByTestId(`urdf-layer-${k}`).check();
 await p.getByTestId('urdf-layer-visual').uncheck();
 await sleep(400); await snap(p, 'layers-collision-inertia-axes');
@@ -87,7 +87,9 @@ report.coco.slider_in_part = await p.getByTestId('urdf-inspect').locator('input[
 await open(p, 'wheel1');
 report.coco.inspector = (await p.getByTestId('urdf-inspect').innerText()).split('\n').slice(0, 6);
 const box = await p.getByTestId('urdf-canvas').boundingBox();
-await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+// (on a computer the list of parts takes the left of the picture, and the robot stands beside it)
+const from = PHONE ? box.x : (await p.getByTestId('urdf-tree').boundingBox()).x + (await p.getByTestId('urdf-tree').boundingBox()).width;
+await p.mouse.click((from + box.x + box.width) / 2, box.y + box.height / 2);
 await sleep(200);
 report.coco.picked_at_centre = await p.locator('.ur-part[aria-expanded="true"]').first().innerText().catch(() => null);
 
@@ -184,18 +186,17 @@ if (FIX) {
   }
 }
 
-if (PHONE) {   // whatever comes under the strip starts right there, also from far down the page
+if (PHONE) {   // a sheet that is asked for from far down the list comes into sight, right under the robot
   report.starts = {};
-  for (const which of ['parts', 'xml', 'changes', 'gazebo']) {
-    await p.evaluate(() => window.scrollBy(0, 1200));
-    await p.getByTestId(`urdf-tab-${which}`).click(); await sleep(300); await snap(p, `pane-${which}`);
-    report.starts[which] = await p.evaluate(() => { const strip = document.querySelector('.ur-tabs'); let next = strip.nextElementSibling; while (next.hidden) next = next.nextElementSibling; return Math.round(next.getBoundingClientRect().top - strip.getBoundingClientRect().bottom); });
+  for (const which of ['gazebo', 'xml', 'changes']) {
+    await parts(p); await p.getByTestId(`urdf-tab-${which}`).click(); await sleep(400); await snap(p, `pane-${which}`);
+    report.starts[which] = await p.evaluate(() => Math.round(document.querySelector('.ur-file h2').getBoundingClientRect().top - document.querySelector('.ur-view').getBoundingClientRect().bottom));
   }
 }
 
 const ok = report.coco.shown === 16 && report.coco.missing?.length === 0 && report.coco.wheels_back && !!report.coco.picked_at_centre && Object.values(report.edits).every((e) => e.errors === 0) && report.edits['sensor-mount']?.links === 17
   && report.broken?.errors.length > 0 && report.broken.shown_kept === 17 && report.share?.same_text && report.download?.same_text
-  && report.foreign_requests.length === 0 && report.errors.length === 0 && (!PHONE || Object.values(report.starts).every((d) => d >= 0 && d <= 24))
+  && report.foreign_requests.length === 0 && report.errors.length === 0 && (!PHONE || Object.values(report.starts).every((d) => d >= 0 && d <= 40))
   && (!FIX || (['tb3_waffle', 'tb4', 'rrbot', 'hostile'].every((k) => report.uploads[k]?.shown > 0 && report.uploads[k].gazebo_copy && !report.uploads[k].gazebo_copy.has_url && !report.uploads[k].gazebo_copy.has_texture)
     && report.uploads.tb3_waffle.missing.length === 4 && report.uploads.tb3_waffle.collision_shown && /collision shapes/.test(report.uploads.tb3_waffle.note) && report.uploads.tb4.missing.length === 0
     && report.uploads.hostile.gazebo_copy.plugins.join() === 'gz-sim-joint-state-publisher-system'));

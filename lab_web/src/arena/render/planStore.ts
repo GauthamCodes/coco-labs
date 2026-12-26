@@ -62,6 +62,8 @@ export class PlanStore {
   readonly last: Int32Array;
   expansions = 0;
   frontier = 0;
+  /** What the costliest square cost that this search checks, up to its end: the red end of the scale of colours. */
+  most = 0;
   pathCells: number[] = [];
   /** Set when the state changed; the renderer clears it after uploading. */
   dirty = true;
@@ -80,6 +82,7 @@ export class PlanStore {
     this.received = 0;
     this.final = false;
     this.keys = [];
+    this.most = 0;
     this.reset();
   }
 
@@ -109,6 +112,7 @@ export class PlanStore {
     this.kind.set(c.kind, at); this.row.set(c.row, at); this.col.set(c.col, at);
     this.g.set(c.g, at); this.h.set(c.h, at); this.f.set(c.f, at);
     this.prow.set(c.parent_row, at); this.pcol.set(c.parent_col, at);
+    for (let i = at; i < n; i += 1) if (this.kind[i] === EXPAND && this.g[i] > this.most && Number.isFinite(this.g[i])) this.most = this.g[i];
     this.received = n;
     if (final) this.final = true;
   }
@@ -181,6 +185,9 @@ export class PlanStore {
     }
     this.advance(t);
   }
+
+  /** What it cost to get to a square that has been checked, as a part of `most` (0 to 1). */
+  cost(cell: number, most = this.most): number { const i = this.last[cell]; return i >= 0 && most > 0 && Number.isFinite(this.g[i]) ? Math.min(1, this.g[i] / most) : 0; }
 
   info(row: number, col: number): CellInfo | null {
     if (row < 0 || col < 0 || row >= this.height || col >= this.width) return null;

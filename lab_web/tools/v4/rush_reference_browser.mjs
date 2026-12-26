@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, mode] = process.argv.slice(2);
 const startup = mode === '--startup-only';
@@ -51,22 +52,22 @@ try {
 }
 
 async function verifyReference() {
-  const play = page.locator('[data-testid=g1-play]:not([disabled])');
-  await play.waitFor({ timeout: 120000 });
+  await page.waitForFunction(() => !!window.__cocoGame?.session, null, { timeout: 120000 });   // before its first tick: the drive begins by itself
   await page.evaluate(inputs => {
     const session = window.__cocoGame.session;
+    session.waits = false;   // (a round waits for its driver; the reference's first input comes at a tick of its own)
     session.presentHook = tick => {
       const next = inputs.filter(row => row.tick === tick.tick).map(({ tick: _, ...row }) => row);
       if (next.length) session.send(next);
     };
   }, reference.record.inputs);
-  await play.click();
+  await begin(page);
   const over = page.getByTestId('round-over');
   await over.waitFor({ timeout: 420000 });
   const words = await over.getByRole('status').innerText();
   const card = reference.result.scorecard;
   assert.ok(words.includes(`Delivered in ${card.time.toFixed(0)} seconds.`), words);
-  assert.ok(words.includes(card.contacts === 0 ? 'Nothing was touched.' : `COCO touched something ${card.contacts === 1 ? 'once' : card.contacts === 2 ? 'twice' : `${card.contacts} times`}.`), words);
+  assert.ok(words.includes(card.contacts === 0 ? 'COCO did not bump into anything.' : `COCO bumped into something ${card.contacts === 1 ? 'once' : card.contacts === 2 ? 'twice' : `${card.contacts} times`}.`), words);
   assert.deepEqual(errors, []);
   const links = await over.locator('a').evaluateAll(elements => elements.map(a => a.getAttribute('href')));
   assert.ok(links.some(url => url.includes('lesson=replan-or-repair')));

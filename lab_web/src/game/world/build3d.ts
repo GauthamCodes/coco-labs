@@ -169,8 +169,8 @@ export interface BuiltWorld {
   dispose(): void;
 }
 
-/** V9: `day` draws the same parts with the lights on (day.ts): no baked light, and only COCO casts a real shadow. */
-export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture | null, day = false): BuiltWorld {
+/** V10: `day` draws the same parts by the light of the hall's own lamps, worked out beforehand (day.ts, light.ts). */
+export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture | null, day = false, soft = false): BuiltWorld {
   const group = new THREE.Group();
   group.name = `g1-world-${look.id}`;
   const colliders: THREE.Object3D[] = [];
@@ -206,7 +206,7 @@ export function buildWorld(look: WorldLook, tier: Tier, lightMap: THREE.Texture 
   }
   const dispose = () => { for (const d of disposables) d.dispose(); };
   if (day) {
-    const d = dayFloor(look, tier === 'high');
+    const d = dayFloor(look, soft ? 'plain' : tier === 'high' ? 'fine' : 'good');
     group.add(...d.meshes, ...d.dropZones.values());
     disposables.push(d);
     return { group, colliders, dropZones: d.dropZones, triangles, draws: draws + d.meshes.length, dispose };

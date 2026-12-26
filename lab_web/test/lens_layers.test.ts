@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { LensLayers } from '../src/arena/render/lensLayers';
-import { PLAN, STAGE } from '../src/arena/render/palette';
+import { PLAN } from '../src/arena/render/palette';
+import { heatRgb } from '../src/design/turbo';
 
 const mat = (s: THREE.Scene) => {
   const out: THREE.Material[] = [];
@@ -34,11 +35,27 @@ describe('LensLayers.mapTexture', () => {
 
   it('veils unknown cells with the palette colour when asked', () => {
     const s = new THREE.Scene();
-    const L = new LensLayers(s, STAGE);
+    const L = new LensLayers(s, PLAN);
     L.mapTexture('m', 2, 1, 0.1, [0, 0], [0, -2], true, 0.7);
     const px = pixels(s);
-    const unk = new THREE.Color(STAGE.unknown);
-    expect([px[0], px[1], px[2], px[3]]).toEqual([Math.round(unk.r * 255), Math.round(unk.g * 255), Math.round(unk.b * 255), Math.round(0.7 * 255)]);
+    const unk = PLAN.unknown.match(/\d+/g)!.map(Number);   // rgb(r, g, b)
+    expect([px[0], px[1], px[2], px[3]]).toEqual([...unk, Math.round(0.7 * 255)]);
+  });
+
+  it('colours a square of the map by how sure COCO is of a wall: blue is surely free, red surely a wall', () => {
+    const s = new THREE.Scene();
+    new LensLayers(s, PLAN).mapTexture('m', 2, 1, 0.1, [0, 0], [-8, 8], true);
+    const px = pixels(s);
+    expect([...px.slice(0, 3)]).toEqual([...heatRgb(1 / (1 + Math.exp(8)))]);
+    expect([...px.slice(4, 7)]).toEqual([...heatRgb(1 / (1 + Math.exp(-8)))]);
+  });
+
+  it('gives each guess the colour of its weight', () => {
+    const s = new THREE.Scene();
+    new LensLayers(s, PLAN).points('g', [0, 1], [0, 1], 'particles', 0.9, 0.03, undefined, [0, 1]);
+    const mesh = s.children[0] as THREE.InstancedMesh, first = new THREE.Color(), last = new THREE.Color(); mesh.getColorAt(0, first); mesh.getColorAt(1, last);
+    expect(first.b).toBeGreaterThan(first.r); expect(last.r).toBeGreaterThan(last.b);
+    expect((mesh.material as THREE.MeshBasicMaterial).color.getHexString()).toBe('ffffff');
   });
 
   it('an opaque line layer is not made transparent', () => {

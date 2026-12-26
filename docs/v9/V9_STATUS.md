@@ -183,11 +183,11 @@ These were on the public site until V9 replaced it:
 - Look at the **built** site, not at development: the order of stylesheets differs. `src/design/design.css` has every value, and the layers
   `base, parts, pages` decide what wins. `test/v9_design.test.ts` and `tools/v9/one_design.mjs` (CI) fail on anything outside it.
 - `tools/v9/look.mjs SITE OUT --axe` is the look check. `learn_check`, `rounds_check` and `drive_check` read the site as a visitor does.
-- A page with an address of its own is one entry in `lab_web/public_pages.json`; its card for shared links comes from `tools/v9/render_cards.mjs`.
+- A page with an address of its own is one entry in `lab_web/public_pages.json`; its card for shared links comes from `tools/v10/cards.mjs`.
 - New fonts or icons: run `tools/assets/build_design_assets.mjs`, then `build_assets.mjs`, and commit the lists; CI's build checks them.
 - An experiment's title is part of every run's hash chain. A question can be worded better, its stored title must stay
   (`src/workbench/questions.ts`).
-- Every shipped picture is in [MEDIA.json](MEDIA.json) with its hash and how it was made. The film from Gazebo is unretouched.
+- Every shipped picture is in [MEDIA.json](../v10/MEDIA.json) with its hash and how it was made. The film from Gazebo is unretouched.
 - Step 2 of Run real ROS 2 has a place for a picture of each question that VS Code asks. `tools/v9/vscode_pictures.py` puts one in and paints over
   what must not be read (the access code). Without a picture nothing is shown there.
 - COCO's stack starts without Docker from `docker/coco-ros2/entrypoint.sh --level depot` with this laptop's paths, a ROS domain of its own

@@ -25,6 +25,7 @@ import { chromium } from 'playwright';
 import { GPU, launchOptions, renderer as rendererOf, machine } from './gpu.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const TRIALS = rest.includes('--latency-trials') ? Number(rest[rest.indexOf('--latency-trials') + 1]) : 10;
@@ -57,7 +58,7 @@ const tick = (p) => p.evaluate(() => { const t = window.__cocoGame?.tick; return
 const until = async (p, fn, ms = 15000) => { const t0 = Date.now(); for (;;) { const t = await tick(p); if (t && fn(t)) return t; if (Date.now() - t0 > ms) return t; await p.waitForTimeout(100); } };
 const touch = (cdp, type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id]) => ({ x, y, id, radiusX: 10, radiusY: 10 })) });
 const centre = async (p, sel) => { const b = await p.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-async function startGame(p) { await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 180000 }); await p.tap('[data-testid="g1-play"]').catch(() => p.click('[data-testid="g1-play"]')); await until(p, (t) => t.tick > 3); }
+async function startGame(p) { await begin(p); await until(p, (t) => t.tick > 3); }
 const record = (name, ok, detail) => { report.cases.push({ name, ok, ...detail }); console.log(ok ? 'ok  ' : 'FAIL', name, JSON.stringify(detail)); };
 
 try {
@@ -128,10 +129,8 @@ try {
   // 6: keyboard only
   if (!ONLY_LATENCY) {
     const { ctx, p, errors } = await open('desktop');
-    await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 180000 });
-    let focused = '';
-    for (let k = 0; k < 20 && focused !== 'g1-play'; k++) { await p.keyboard.press('Tab'); focused = await p.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? ''); }
-    await p.keyboard.press('Enter');
+    await begin(p);
+    // (V10: the drive begins by itself, so nothing has to be pressed for it)
     await until(p, (t) => t.tick > 3);
     await p.keyboard.down('KeyW');
     const drove = await until(p, (t) => t.source === 'teleop' && t.v > 0.2);
@@ -146,8 +145,8 @@ try {
     await p.keyboard.press('Enter');
     await p.waitForTimeout(300);
     const resumed = !(await p.locator('[data-testid="g1-pause-menu"]').count());
-    record('6 keyboard-only playthrough', focused === 'g1-play' && drove?.source === 'teleop' && !!latched && !!released && !!paused && resumed && !errors.length,
-      { tabbed_to_play: focused === 'g1-play', drove, stopped, latched: !!latched, released: !!released, paused: !!paused, resumed, errors });
+    record('6 keyboard-only playthrough', drove?.source === 'teleop' && !!latched && !!released && !!paused && resumed && !errors.length,
+      { drove, stopped, latched: !!latched, released: !!released, paused: !!paused, resumed, errors });
     await ctx.close();
   }
   // 7: touch-to-motion latency, G1 vs M5, same definition and profile

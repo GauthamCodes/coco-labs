@@ -5,9 +5,12 @@ import { createRoot } from 'react-dom/client';
 import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
-import { warmModel } from './arena/worker_pool';
-import { evidenceOf, screenOf, type Screen } from './design/screens';
-import { css, LIVE, PAPER } from './design/brush';
+import { askFor, withoutChip } from './game/files';
+import { placeOf } from './game/places';
+import { isKept } from './game/kept';
+import { opensDrive } from './drive/start';
+import { enterPhonePlay, leavePhonePlay } from './play/phone';
+import { overPicture, screenOf, type Screen } from './design/screens';
 import { SkipLink } from './design/SkipLink';
 import { applyMotion } from './design/motion';
 import { SiteHeader } from './design/SiteHeader';
@@ -17,6 +20,7 @@ import { navigate } from './ui/navigation';
 import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './design/design.css';
 import './design/page.css';
+import { holdSliders } from './design/sliders';
 import { loadedAgain } from './offline/gone';
 import { watchInstall } from './offline/install';
 import { initUpdates } from './offline/updates';
@@ -24,16 +28,16 @@ import { UpdateNotice } from './shell/UpdateNotice';
 import { StageBoundary } from './ui/StageBoundary';
 import { BadLink, NoModel, NotFound, PageError } from './pages/Errors';
 applyMotion();
+holdSliders();
 const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page
 // the header is drawn here, outside the page, so it cannot move between pages (src/design/)
 const PLACE = { home: null, worlds: 'drive', drive: 'drive', learn: 'learn', research: 'research', build: 'build', ros2: 'ros2', site: null } as const;
 const render = (node: ReactNode, screen: Screen, footer = true) => {
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', screen === 'drive' ? LIVE : css(PAPER.free));   // the browser's own bar on a phone, dark over the world
   root.render(<StrictMode>
     <SkipLink />
-    {screen !== 'drive' && <SiteHeader here={PLACE[screen]} evidence={evidenceOf(screen, entryRoute(window.location))} note={screen === 'build' ? 'On this page nothing is simulated: the joints go where you set them.' : undefined} />}
+    {screen !== 'drive' && <SiteHeader over={overPicture(screen, entryRoute(window.location))} here={PLACE[screen]} />}
     <Fragment key={window.location.pathname + window.location.search}><StageBoundary fallback={(error) => <><PageError error={error} /><SiteFooter /></>}>{node}{footer && <SiteFooter />}</StageBoundary></Fragment>
     <GlobalSettings />{screen !== 'drive' && <UpdateNotice />}
   </StrictMode>);
@@ -43,6 +47,7 @@ async function display(hops = 0) {
   const ownGeneration = ++generation;
   const params = entryRoute(window.location);
   const search = params.size ? '?' + params.toString() : '';
+  if (!opensDrive(params)) void leavePhonePlay();   // V10: a phone is held as one likes again, whichever way this page was reached
   // GitHub Pages answers an address that leads nowhere with 404.html, which is this app (tools/build_public_pages.mjs)
   if (!publicPageFor(window.location.pathname)) { document.title = 'There is no page here · COCO Lab'; render(<NotFound />, 'site'); return; }
   let node: ReactNode;
@@ -51,7 +56,7 @@ async function display(hops = 0) {
   {
     let ids: Set<string> | null = null;
     if (needsRunIds(search)) {
-      try { const response = await fetch(`${BASE}generated/v2/index.json`, { credentials: 'omit' });
+      try { const response = await fetch(`${BASE}generated/v2/index.json`);
         const data = await response.json() as { runs?: { id: string }[] }; ids = new Set((data.runs ?? []).map(run => run.id));
       } catch { /* no index: route to the frozen archive rather than guess */ }
     }
@@ -95,9 +100,11 @@ async function display(hops = 0) {
       case 'play': {
         if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; screen = 'site'; break; }
         footer = screen === 'worlds';
-        // Start the interpreter while the drawing code loads.
-        const warmed = params.get('game') ? warmModel() : undefined;
-        const [{ GameApp }] = await Promise.all([import('./game/GameApp'), warmed]);
+        // V10: the world's files are asked for while the code that draws them loads; Python follows them (game/stage.ts)
+        const world = params.get('world') === 'proving' ? 'proving' : params.get('game') === 'fetch_colour' ? 'depot_colours' : 'depot';
+        if (params.get('game')) setTimeout(withoutChip, 0);
+        if (params.get('game') && !isKept()) void askFor(world, params.has('level') && !params.has('activity') ? null : placeOf({ world, game: params.get('game')!, seed: Number(params.get('seed') ?? 1), activity: params.get('activity') ?? undefined }));
+        const { GameApp } = await import('./game/GameApp');
         node = <GameApp />;
         break;
       }
@@ -120,6 +127,7 @@ document.addEventListener('click', event => {
   // a place on the page that is open already: the browser goes there by itself
   if (url.hash && url.pathname === location.pathname && url.search === location.search) return;
   event.preventDefault();
+  if (opensDrive(entryRoute(url))) void enterPhonePlay();   // V10: on a phone this tap is the one that may take the whole screen and turn it
   if (url.hash && addressFor(entryRoute(url)) === location.pathname && !location.search) window.location.hash = url.hash;
   else navigate(url.pathname + url.search + url.hash);
 });

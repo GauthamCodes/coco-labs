@@ -1,17 +1,20 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9.2: is every page of the site in the one design? Evidence class: SCREEN. CI runs it on the built site.
+ * V9.2, and V10's rules since 2026-12-26 (docs/v10/DESIGN.md): is every page of the site in the one design? Evidence class: SCREEN. CI runs it on the built site.
  *
  *   node tools/v9/one_design.mjs SITE [--pages home,learn] [--sizes desktop,landscape,portrait] [--jobs 4] [--out FILE]
  *
  * It opens every page of look.mjs at the three sizes, every chapter with all its parts, and every public address
  * (public_pages.json) once, and reads what the browser really draws: typeface, size and weight of every text, every
  * colour, every corner, every shadow. Anything that is not a value of src/design/design.css fails, and so does a page
- * without the one header, with a header that moved, with two labels, or with two filled main buttons on one screen. A
- * page of the old design has none of these.
+ * without the one header, with a header that moved, with two labels, with two filled main buttons on one screen, or with
+ * anything light that is larger than a button: there is no light page. Text has the four sizes; only a heading, which is
+ * in Barlow Condensed, may grow with the window (28 to 156 px). A gradient may only darken a picture under its words, or be
+ * the one scale of colours; a soft shadow may only be the dark of the page round words that lie on a moving picture.
+ * A page of the old design has none of these.
  * A slider's handle has no style that can be read, so a picture of it is: it has to stand out from what is behind it.
- * What is drawn on a canvas is not read; test/v9_design.test.ts holds the source of those colours.
+ * What is drawn on a canvas is not read; test/v10_design.test.ts holds the source of those colours.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -26,6 +29,7 @@ export const DESIGN = {
   sizes: Object.entries(values).filter(([n]) => /^--t\d\d$/.test(n)).map(([, v]) => parseFloat(v)),
   faces: ['--sans', '--sign', '--mono'].map((n) => values[n].split(',')[0].replaceAll("'", '')),
   weights: ['400', '500', '600'], corner: parseFloat(values['--corner']),
+  sign: values['--sign'].split(',')[0].replaceAll("'", ''), night: [1, 3, 5].map((i) => parseInt(values['--bg'].slice(i, i + 2), 16)).join(','),
 };
 
 /** Runs in the page: every element that is drawn, against the values. */
@@ -42,16 +46,18 @@ export function strangers(d) {
       const face = s.fontFamily.split(',')[0].replaceAll(/["']/g, ''), size = parseFloat(s.fontSize);
       if (!faces.has(face)) add(`typeface ${face}`, e);
       if (!weights.has(s.fontWeight)) add(`weight ${s.fontWeight}`, e);
-      if (!svg && !sizes.has(size)) add(`text of ${size} px`, e);
+      if (!svg && !sizes.has(size) && !(face === d.sign && size >= 25 && size <= 156)) add(`text of ${size} px`, e);
       const c = rgb(svg ? s.fill : s.color); if (c.seen && c.is !== 'none' && !colours.has(c.is)) add(`text colour ${c.is}`, e);
     }
     if (svg || swatch) continue;
     const bg = rgb(s.backgroundColor); if (bg.seen && !colours.has(bg.is)) add(`background ${bg.is}`, e);
-    if (/gradient/.test(s.backgroundImage)) add('a gradient', e);
+    // what is light and larger than a button is a light page, or a piece of one
+    const box = e.getBoundingClientRect(), [r, g, b] = bg.is.split(',').map(Number); if (bg.seen && 0.2126 * r + 0.7152 * g + 0.0722 * b > 110 && box.width * box.height > 60000) add(`a light surface ${bg.is}`, e);
+    if (/gradient/.test(s.backgroundImage) && !e.closest('.cl-scale, .cl-key, .in-ends, .in-heat') && !s.backgroundImage.match(/rgba?\([^)]*\)/g)?.every((c) => c.replace(/^rgba?\(|\)$/g, '').split(', ').slice(0, 3).join(',') === d.night || /, 0\)$/.test(c))) add('a gradient', e);
     if (/^(INPUT)$/.test(e.tagName) && /^(checkbox|radio|color)$/.test(e.type)) continue;   // the browser draws them
     for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(s[`border${side}Width`]) && s[`border${side}Style`] !== 'none') { const c = rgb(s[`border${side}Color`]); if (c.seen && !colours.has(c.is)) { add(`border ${c.is}`, e); break; } }
     for (const corner of ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft']) { const r = s[`border${corner}Radius`]; if (!(r === '0px' || r === '50%' || parseFloat(r) === d.corner)) { add(`corner ${r}`, e); break; } }
-    for (const shadow of [s.boxShadow, s.textShadow]) if (shadow !== 'none') { const blur = shadow.match(/-?[\d.]+px -?[\d.]+px (-?[\d.]+)px/); if (blur && parseFloat(blur[1]) > 0) add('a soft shadow', e); }
+    for (const shadow of [s.boxShadow, s.textShadow]) if (shadow !== 'none') { const blur = shadow.match(/-?[\d.]+px -?[\d.]+px (-?[\d.]+)px/); if (blur && parseFloat(blur[1]) > 0 && !shadow.startsWith(`rgb(${d.night.replaceAll(',', ', ')})`)) add('a soft shadow', e); }
   }
   return [...found].map(([k, n]) => (n > 1 ? `${k} (${n} times)` : k));
 }
@@ -63,8 +69,7 @@ export async function unseen(p, reader) {
   for (const slider of await p.locator('input[type=range]:enabled:visible').elementHandles()) {   // the elements themselves: one more can appear meanwhile
     const { width, name } = await slider.evaluate((e) => ({ width: e.getBoundingClientRect().width, name: e.getAttribute('aria-label') ?? e.closest('label, .dial, div')?.innerText.split('\n')[0] ?? '' }));
     await slider.evaluate((e) => e.scrollIntoView({ block: 'center' }));   // not under the bar with STOP
-    const png = (await slider.screenshot({ timeout: 60000, animations: 'disabled' })).toString('base64');
-    const seen = await reader.evaluate(async ({ png, width }) => {
+    const look = async () => reader.evaluate(async ({ png, width }) => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob()), c = new OffscreenCanvas(picture.width, picture.height).getContext('2d'); c.drawImage(picture, 0, 0);
       const k = picture.width / width, light = (r, g, b) => { const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
       const behind = light(...c.getImageData(Math.round(picture.width / 2), 1, 1, 1).data), h = Math.round(20 * k), band = c.getImageData(0, Math.round(picture.height / 2 - h / 2), picture.width, h).data;
@@ -74,7 +79,10 @@ export async function unseen(p, reader) {
         run = out >= 0.8 * h ? run + 1 : 0; if (run >= 10 * k) return true;
       }
       return false;
-    }, { png, width });
+    }, { png: (await slider.screenshot({ timeout: 60000, animations: 'disabled' })).toString('base64'), width });
+    // what runs is drawn while the picture is taken: a handle that is there is on one of three
+    let seen = await look();
+    for (let k = 0; k < 2 && !seen; k++) { await p.waitForTimeout(400); seen = await look(); }
     if (!seen) names.push(name.trim());
   }
   return names;

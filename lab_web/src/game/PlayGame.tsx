@@ -16,9 +16,10 @@ import { initialWait, listenForLink, offerLink, STAGE_WORDS, waitForCodespace, t
 import { spawnWords as spawnResultWords } from '../live/sample_cart';
 import type { PlayPlanner } from './planners';
 import { registerRunSaver } from '../offline/updates';
+import { keepOfflineCopy } from '../offline/register';
 import { UpdateNotice } from '../shell/UpdateNotice';
 import { pyReason } from '../arena/py_error';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ACTIVITY_INFO, COLLISION_ZONES, ghostAt, pointTo, roomNear, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState, type RaceLevel } from './activities';
 import { driveAction } from '../drive/action';
 import { keepActivityBest, keepRoundBest, readActivityBest, type RoundId } from '../drive/best';
@@ -26,13 +27,15 @@ import { ChallengeNote, ChallengeSheet } from '../drive/Challenges';
 import { CompareNote, type Comparison } from '../drive/Compare';
 import { ConnectSheet } from '../drive/Connect';
 import { Data, type DataTab } from '../drive/Data';
-import { ActionButton, Corner, Note, Sensors, Speed } from '../drive/Hud';
-import { Loading } from '../drive/Loading';
+import { LaserScale } from '../design/Scale';
+import { ActionButton, Corner, Getting, Note, Speed } from '../drive/Hud';
+import { Picture } from '../drive/Picture';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
 import { RoundNote, RoundOver, roundNow, type RoundEnd } from '../drive/Round';
 import { SentNote } from '../drive/Sent';
-import { askToStart, clearStart, startAsked } from '../drive/start';
+import { askToStart, fromHome, opensDrive } from '../drive/start';
+import { TurnPhone, useTurn } from '../drive/Turn';
 import { Stick } from '../drive/Stick';
 import { StopButton } from '../drive/StopButton';
 import { WaitingNote, WaitingSheet } from '../drive/Waiting';
@@ -40,25 +43,25 @@ import '../drive/drive.css';
 import type { InputRow, World } from '../arena/protocol';
 import { readPref, isBool } from '../prefs';
 import { Backlog } from './render/backlog';
-import { GameRenderer, type Led, type View } from './render/GameRenderer';
+import type { GameRenderer, Led, View } from './render/GameRenderer';
+import { placeOf, shot, TURNED } from './places';
+import { stageFor, type Stage } from './stage';
 import { Rosout, type LogLine } from '../ros/rosout';
 import { SimClock, simSpeedText, strip, truthGap } from '../ros/telemetry';
 import { Recorder, TopicStats, topicsOf } from '../ros/recorder';
 import { bagName, registerBagSource } from '../ros/bag_saver';
-import { ghostFor, ghostForColour, ghostPoseAt, loadGhost, loadGhostIndex, type StackGhost } from './stack_ghost';
-import { FETCH_COLOUR_RULES } from './fetch_colour';
-import { FETCH_RUSH_RULES } from './rules_view';
+import { ghostPoseAt, type StackGhost } from './stack_ghost';
 import { parseDisplays, type Displays } from '../ros/displays';
 import { writePref } from '../prefs';
 import { perf } from '../arena/perf';
 import type { CamMode } from './render/camera';
-import { describe, type Spec, type WorldLook } from './world/describe';
+import type { WorldLook } from './world/describe';
 import type { Tier } from './world/build3d';
-import { GameSession, SPEC_FOR, type AvoidState, type Candidate, type FetchColourId, type GameInfo, type GameKind, type GameTick, type WorldId } from './session';
+import type { GameSession, AvoidState, Candidate, FetchColourId, GameInfo, GameKind, GameTick, WorldId } from './session';
 import { GameSound, haptic } from './sound';
-import { cargoOrder, FETCH_RUSH_SHIFTS, hasCargoOrder, LOAD_STAGES, type FetchRushMode } from './rules_view';
+import { cargoOrder, FETCH_RUSH_SHIFTS, hasCargoOrder, type FetchRushMode } from './rules_view';
 import { loadLevels } from '../play/levels';
-import { enterPhonePlay, FrameGate, isPhone, leavePhonePlay, phoneFrameCap } from '../play/phone';
+import { enterPhonePlay, FrameGate, isHandset, isPhone, phoneFrameCap, UPRIGHT } from '../play/phone';
 import { FpsWatch, heavier, recommendedSettings, type PlaySettings } from './fps_watch';
 import { LiveSource } from '../live/live_source';
 import { failureWords, type LiveGraph } from '../ros/foxglove';
@@ -108,6 +111,16 @@ const waitWords = (av: AvoidState | undefined): string | null => {
   const person = av.actor.startsWith('walker'), who = person ? 'person' : 'forklift';
   return av.state === 'waiting' ? `COCO is waiting for the ${who}.` : `A ${who} has stopped for COCO and stands in its way. Drive round ${person ? 'them' : 'it'} yourself.`;
 };
+/** Where every third beam of a scan ends, in the map's frame. */
+const lookedAt = (ranges: Float32Array, w: World | null | undefined, [x, y, th]: readonly number[]) => {
+  if (!w) return [];
+  const { angle_min, angle_max, samples, range_max, mount } = w.lidar, out = [], step = (angle_max - angle_min) / Math.max(1, samples - 1);
+  const ox = x + mount[0] * Math.cos(th) - mount[1] * Math.sin(th), oy = y + mount[0] * Math.sin(th) + mount[1] * Math.cos(th);
+  for (let i = 0; i < ranges.length; i += 3) { const r = ranges[i], a = th + angle_min + i * step; if (Number.isFinite(r) && r < range_max) out.push({ x: ox + r * Math.cos(a), y: oy + r * Math.sin(a), r }); }
+  return out;
+};
+/** What COCO's arm cannot take, and why (Grasp Assist's own reasons: they are about the thing, not about where COCO stands). */
+const CANNOT: Record<string, string> = { too_wide: 'COCO can’t take that: it is too wide for its gripper.', out_of_reach: 'COCO can’t take that: its arm does not reach it.', not_magnetic: 'COCO can’t take that: its gripper holds with a magnet, and that is not magnetic.' };
 /** Who is nearest to COCO: a forklift or a person, by its id. */
 const nearestActor = (actors: readonly (readonly [string, number, number, ...unknown[]])[], [x, y]: readonly number[]): string | undefined =>
   actors.reduce<{ id: string; d: number } | null>((best, [id, ax, ay]) => { const d = Math.hypot(ax - x, ay - y); return !best || d < best.d ? { id, d } : best; }, null)?.id;
@@ -127,7 +140,7 @@ export function PlayGame(p: PlayProps) {
   const paused = useRef(p.paused); paused.current = p.paused;
   const pageNow = useRef(page); pageNow.current = page;
   const openPage = (to: Page) => { setPage(to); p.onPaused(true); };
-  const closePage = () => p.onPaused(false);
+  const closePage = () => { p.onPaused(false); if (isHandset()) void enterPhonePlay(); };
   useEffect(() => { if (!p.paused) setPage('pause'); }, [p.paused]);
   // R5.2: LIVE -- COCO's ROS 2 stack in the coco-ros2 container; while connected, the model is paused
   const liveSrc = useRef<LiveSource | null>(null);
@@ -162,7 +175,7 @@ export function PlayGame(p: PlayProps) {
     say('Making the ROS 2 package');
     try {
       // as text: JSON.parse + stringify would turn 0.0 into 0, and ROS 2 refuses an integer for a double parameter
-      const templatesJson = await (await fetch(`${BASE}generated/levels/templates.json`, { credentials: 'omit' })).text();
+      const templatesJson = await (await fetch(`${BASE}generated/levels/templates.json`)).text();
       const res = await ss.client.game<Record<string, string> | { error: string }>('level_package', { spec, goals: [to], scenario: 'play_goal', templates_json: templatesJson });
       if ('error' in res && typeof res.error === 'string') { say(`The package could not be made: ${res.error.slice(0, 120)}`); return; }
       const files = Object.fromEntries(Object.entries(res as Record<string, string>).map(([k, v]) => [k, Uint8Array.from(atob(v), (c) => c.charCodeAt(0))]));
@@ -180,7 +193,7 @@ export function PlayGame(p: PlayProps) {
   const [cmp, setCmp] = useState<Comparison | null>(null);
   const sound = useRef(new GameSound(readPref('sound', false, isBool)));
   const hapticsOn = readPref('haptics', true, isBool);
-  const [stage, setStage] = useState<string>('worker');
+  const [share, setShare] = useState(0);   // how much of Python and the model is there
   const [sceneReady, setSceneReady] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [slowStart, setSlowStart] = useState(false);
@@ -243,6 +256,7 @@ export function PlayGame(p: PlayProps) {
   const watch = useRef(new FpsWatch());
   const [recommend, setRecommend] = useState<{ fps: number; to: PlaySettings } | null>(null);
   const say = useCallback((text: string) => setToast({ text, key: performance.now() }), []);
+  const hits = useRef<{ x: number; y: number; r: number }[]>([]);   // what the laser met at the last tick, for the small map
   const hung = useRef(0);   // for how many ticks COCO, on its way, has pushed against something
   // V9: a message stays for as long as it takes to read
   useEffect(() => {
@@ -252,51 +266,44 @@ export function PlayGame(p: PlayProps) {
   }, [toast]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.title = `${worldName} · COCO Lab`; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const touches = useRef(new Map<number, { x: number; y: number; x0: number; y0: number; t0: number }>());
   // the frame loop calls the latest input handlers (they close over this render's state)
-  const live = useRef({ pollGamepad: () => {}, applyHeld: () => {}, watching: false, covered: false, onSlow: (_fps: number) => {} });
-  // the world (renders at once) and the model (loads behind it)
-  useEffect(() => {
-    const c = canvas.current!;
-    const renderer = new GameRenderer(c, p.tier, 'day');
-    r.current = renderer;
+  const live = useRef({ pollGamepad: () => {}, applyHeld: () => {}, watching: false, running: false, onSlow: (_fps: number) => {} });
+  // the world and the model: those Home has made ready (stage.ts), or this page's own
+  const holder = useRef<HTMLDivElement>(null), stageNow = useRef<Stage | null>(null);
+  /** a new start is a new model: one that got stuck while it loaded must not be handed on to it */
+  const startAgain = () => { if (stageNow.current) stageNow.current.driven = true; p.onRetry(); };
+  /** V10: where this drive begins there is a picture first, and the live world follows in the same frame */
+  const [place] = useState(() => placeOf(p));
+  // (in the Depot's aisle, whoever comes from Home begins in Home's picture; so does a phone held upright, because it leaves room for the words that ask for it to be turned)
+  const [picture] = useState(() => (place && !(place === 'aisle' && (fromHome() || (isHandset() && matchMedia(UPRIGHT).matches))) ? `at-${place}` as const : 'home' as const));
+  const turn = useTurn(started);
+  useLayoutEffect(() => {
+    const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, place });
+    const { renderer, canvas: c } = stage, done = stage.claim();
+    stageNow.current = stage; canvas.current = c; r.current = renderer;
+    c.dataset.testid = 'arena-canvas';
+    holder.current!.append(c);
+    renderer.cam.hand = isHandset();
     renderer.cam.reducedMotion = readPref('motion', false, isBool) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    renderer.cam.setMode('orbit');
-    let alive = true;
-    const specUrl = `${BASE}generated/arena/${SPEC_FOR[p.world]}`;
-    void (async () => {
-      try {
-        const spec = (p.custom ? p.custom.spec : await (await fetch(specUrl, { credentials: 'omit' })).json()) as Spec & { start: { x: number; y: number; theta: number } };
-        specRef.current = spec;
-        const lk = describe(spec);
-        look.current = lk;
-        await renderer.loadWorld(lk, null, (spec as unknown as { robot?: { radius?: number } }).robot?.radius ?? 0.22);
-        const st = spec.start as unknown as { x: number; y: number; theta: number };
-        const pose: [number, number, number] = [st.x + spec.world_to_map[0], st.y + spec.world_to_map[1], st.theta];
-        renderer.pose = pose;
-        shown.current = { from: pose, to: pose, at: 0, z0: 0, z1: 0 };
-        await renderer.loadRobot(`${BASE}assets3d/robot_${p.tier === 'high' ? 'high' : 'low'}.glb`);
-        // G2.6: Race Nav2 -- the recorded run, loaded with the world; its ghost compiles with the rest
-        if (p.race && (p.game === 'fetch_rush' || p.game === 'fetch_colour')) {
-          const index = await loadGhostIndex();
-          const entry = p.game === 'fetch_colour' ? ghostForColour(index, FETCH_COLOUR_RULES, p.colour ?? 'red') : ghostFor(index, FETCH_RUSH_RULES, p.mode ?? 'phone', p.seed);
-          if (entry) { stackGhost.current = await loadGhost(entry); renderer.prepareGhost(); }
-        }
-        if (p.world === 'proving' && !p.custom) renderer.prepareGhost();   // for the race, which can begin at any time
-        // G1.11: every shader now, behind the loading screen, not on first use in play
-        await renderer.precompile();
-        if (alive) setSceneReady(true);
-      } catch (e) { if (alive) setError(`The world could not load: ${String(e)}`); }
-    })();
-    const session = new GameSession(p.world, p.game, p.seed, {
-      onWorld: (w, o) => {
-        occ.current = o; setWorld(w); setModelReady(true); setStage('ready');
-        // R5.5: an editor level's first goal, set on the map (GO drives to it)
-        const g0 = p.custom?.goals?.[0];
-        if (g0) { setGoal([g0[0], g0[1]]); r.current?.setGoal([g0[0], g0[1]]); }
-        // G2.2: SIM view's map, frames and scan constants; their materials compile now, behind the loading screen
-        if (w.game.ros) { renderer.setRos(w.game.ros, { width: w.width, height: w.height, resolution: w.resolution, origin: w.origin }, o); void renderer.precompile(); }
-      },
-      onTick: (t, ranges) => onTick(t, ranges),
+    if (renderer.cam.mode !== 'scene' && place) { renderer.cam.scene = shot(picture); renderer.cam.setMode('scene'); }
+    renderer.resize();
+    const onScene = () => {
+      specRef.current = stage.spec; look.current = stage.look; stackGhost.current = stage.ghost;
+      const pose = renderer.pose;
+      shown.current = { from: pose, to: pose, at: 0, z0: 0, z1: 0 };
+      renderer.frame(0);   // the picture's own frame, or Home's
+      setSceneReady(true);
+    };
+    const onWorld = (w: World & { game: GameInfo }, o: Uint8Array) => {
+      s.current = stage.session; occ.current = o; setWorld(w); setModelReady(true);
+      // R5.5: an editor level's first goal, set on the map (GO drives to it)
+      const g0 = p.custom?.goals?.[0];
+      if (g0) { setGoal([g0[0], g0[1]]); r.current?.setGoal([g0[0], g0[1]]); }
+    };
+    stage.listen({
+      onScene, onWorld, onLoading: setShare, onFailed: setError,
+      onTick: (t, ranges) => onTickRef.current(t, ranges),
       // a traceback in words: its last line (the reader's own reason); the frames go to the console
       onError: (stg, m) => { if (m !== pyReason(m)) console.warn(m); setError(`${stg}: ${pyReason(m)}`); },
       onFamily: (msg) => {
@@ -312,16 +319,15 @@ export function PlayGame(p: PlayProps) {
           if (n) { const row = Object.fromEntries(['joint1', 'joint2', 'finger_left', 'finger_right'].map((k) => [k, Number(cols[k]?.[n - 1])])); r.current?.setArm(row); recorder.current.setArm(row); }
         }
       },
-    }, p.mode ?? 'phone', p.race ? 'astar' : p.planner ?? 'astar', p.colour ?? 'red', p.custom ? JSON.stringify(p.custom.spec) : undefined);
-    s.current = session;
-    session.client.worker.addEventListener('message', (m: MessageEvent) => {
-      const d = m.data as { type: string; name?: string };
-      if (d.type === 'mark' && d.name) {
-        const k = LOAD_STAGES.findIndex((x) => (x.marks as readonly string[]).includes(d.name!));
-        if (k >= 0) setStage(LOAD_STAGES[k + 1]?.id ?? 'ready'); // that stage is done: the next one is under way
-      }
     });
-    let raf = 0, last = performance.now(), warm = 0;
+    // what had happened before this page came
+    setShare(stage.share);
+    if (stage.failed) setError(stage.failed);
+    if (stage.sceneReady) onScene();
+    if (stage.session?.world && stage.occupancy) onWorld(stage.session.world, stage.occupancy);
+    if (stage.latest) onTickRef.current(...stage.latest);
+    void stage.start();
+    let raf = 0, last = performance.now(), same = 0;
     // G1.13: on a phone, draw at most phoneFrameCap() frames a second (M5's 60, or 120 when chosen
     // in settings), as M5's Play does. Measured on the real Nothing Phone (1): uncapped, full-screen
     // Play drew at the display's 120 Hz. Drawing only: the model's clock never depends on it.
@@ -331,7 +337,10 @@ export function PlayGame(p: PlayProps) {
       if (phone && !gate.due(now, phoneFrameCap())) return;
       live.current.pollGamepad();
       live.current.applyHeld();
-      if (backlog.full(now)) return;
+      if (!stage.sceneReady || backlog.full(now)) return;
+      // until the model is there nothing moves by itself, and drawing the same picture again would only slow its start
+      same = live.current.running || r.current!.cam.flying || touches.current.size ? 0 : same + 1;
+      if (same > 3) { last = now; return; }
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const sh = shown.current, rr = r.current!;
@@ -339,36 +348,38 @@ export function PlayGame(p: PlayProps) {
       const lerpA = (a: number, b: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f;
       rr.pose = [sh.from[0] + (sh.to[0] - sh.from[0]) * f, sh.from[1] + (sh.to[1] - sh.from[1]) * f, lerpA(sh.from[2], sh.to[2])];
       rr.z = sh.z0 + (sh.z1 - sh.z0) * f;
-      // V9: Drive's loading page covers the world, so it is drawn only a few times, once it is there, to reach the GPU
-      if (!document.hidden && (!live.current.covered || (canvas.current?.dataset.sceneReady === 'true' && warm++ < 4))) { rr.frame(dt); backlog.drew(now); perf.drawnPose(rr.pose); }
+      if (!document.hidden) { rr.frame(dt); backlog.drew(now); perf.drawnPose(rr.pose); }
       if (live.current.watching && !document.hidden) { if (watch.current.frame(now)) live.current.onSlow(watch.current.last); }
       else watch.current.reset();
       const fp = fps.current;
       fp.frames += 1;
-      if (now - fp.t0 > 1000) { fp.fps = (fp.frames * 1000) / (now - fp.t0); fp.frames = 0; fp.t0 = now; if (p.showPerf) setPerfText(`${fp.fps.toFixed(0)} fps · ${rr.stats.draws} draws · ${(rr.stats.triangles / 1000).toFixed(0)}k tris · ${p.tier}`); }
+      if (now - fp.t0 > 1000) { fp.fps = (fp.frames * 1000) / (now - fp.t0); fp.frames = 0; fp.t0 = now; if (p.showPerf) setPerfText(`${fp.fps.toFixed(0)} fps · ${rr.stats.draws} draws · ${(rr.stats.triangles / 1000).toFixed(0)}k tri · step ${(perf.snapshot().stepMsMedian ?? 0).toFixed(1)} ms`); }
     };
     raf = requestAnimationFrame(frame);
-    const resize = () => renderer.resize();
+    // (a canvas whose size changes is empty until it is drawn again: so in the same moment)
+    const resize = () => { renderer.resize(); if (stage.sceneReady) renderer.frame(0); same = 0; };
     window.addEventListener('resize', resize);
-    (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, session, get tick() { return s.current?.lastTick; },
+    (window as unknown as { __cocoGame?: unknown }).__cocoGame = { renderer, get session() { return s.current; }, get tick() { return s.current?.lastTick; },
       // V9: an activity that is no longer in the list of challenges, begun in this drive (its own address begins it too)
       begin: (id: ActivityId) => setAskedAct((x) => ({ id, k: x ? x.k + 1 : 0 })),
       // V6.2: the running activity (setup and state), for the browser checks
       get activity() { const a = act.current; return a ? { id: a.id, setup: { bay: a.setup.bay, points: a.setup.points, room: a.setup.room, marker: a.setup.marker, goal: a.setup.race?.goal }, done: a.done, progress: a.progress, status: a.status, next: a.next, zone: a.zone, zonesSeen: a.zonesSeen, result: a.result } : null; } };
     return () => {
-      alive = false;
       cancelAnimationFrame(raf);
-      // G1.13: leaving Play releases the landscape lock (M5's leavePhonePlay; it keeps the lock
-      // when the next view is Play again). Seen on the real phone: the lock outlived the game.
-      void leavePhonePlay();
       window.removeEventListener('resize', resize);
-      session.close();
-      renderer.dispose();
+      done();
       sound.current.dispose();
     };
   }, [p.restartKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { if (modelReady && sceneReady) (canvas.current!.parentElement as HTMLElement).dataset.ready = 'true'; }, [modelReady, sceneReady]);
+  useEffect(() => { if (modelReady && sceneReady) (canvas.current!.closest('main') as HTMLElement).dataset.ready = 'true'; }, [modelReady, sceneReady]);
+  // (the canvas is the stage's, not React's)
+  useEffect(() => {
+    const c = canvas.current;
+    if (!c) return;   // no 3D here: the page for that (pages/Errors) stands instead, and it needs the first error, not this one
+    c.dataset.sceneReady = String(sceneReady); c.tabIndex = started && !p.paused ? 0 : -1;
+    c.setAttribute('aria-label', desktop ? `The ${worldName}. Drive with W, A, S and D. Click the floor to choose a goal.` : `The ${worldName}. Tap the floor to choose a goal.`);
+  });
   // G1.8: "Save run" on the New version notice downloads this session's record (spec, seed, input log)
   useEffect(() => registerRunSaver(async () => {
     const g = s.current;
@@ -392,18 +403,23 @@ export function PlayGame(p: PlayProps) {
   }), [p.game, p.mode, p.seed, p.world, p.colour]);
   useEffect(() => { const now = performance.now(); if (started && !p.paused) clock.current.resume(now); else clock.current.pause(now); }, [p.paused, started]);
   // G2.2: the view and the displays (presentation only: the model is never told)
-  useEffect(() => { r.current?.setView(view); writePref('view', view); }, [view, sceneReady]);
+  useEffect(() => {
+    const rr = r.current; let asked = true;
+    writePref('view', view);
+    if (view === 'sim') void rr?.prepareSim().catch(() => {}).then(() => { if (asked) rr.setView('sim'); }); else rr?.setView(view);
+    return () => { asked = false; };
+  }, [view, sceneReady]);
   useEffect(() => { r.current?.setDisplays(displays); }, [displays, sceneReady, modelReady]);
   const changeDisplays = useCallback((d: Displays) => { setDisplays(d); writePref('displays', d); }, []);
   useEffect(() => { r.current?.setCandidates(view === 'sim' ? cands : []); }, [view, cands]);
   const toggleView = useCallback(() => setView((v) => (v === 'game' ? 'sim' : 'game')), []);
-  // V9: Sensors, over the world. In the RViz-style view, which shows the same its own way, it leads back here with them on
-  const [sensors, setSensors] = useState(() => readPref('sensors', false, isBool));
-  useEffect(() => { r.current?.setSensors(sensors); writePref('sensors', sensors); }, [sensors, sceneReady]);
+  // V10: the laser is on from the start. In the RViz-style view, which shows the same its own way, V leads back here with it on
+  const [sensors, setSensors] = useState(true);
+  useEffect(() => { r.current?.setSensors(sensors); }, [sensors, sceneReady]);
   const toggleSensors = () => {
     const on = view === 'sim' || !sensors;
     setView('game'); setSensors(on);
-    if (on) say(`Blue: COCO’s laser, and what it hits. Outlines on the floor: its map. ${auto ? 'Orange: its path.' : 'Give it a goal, and its path is there too.'}`);
+    say(on ? 'COCO’s laser is shown.' : 'COCO’s laser is hidden. It goes on measuring.');
   };
   // R5.2: LIVE's socket callbacks outlive a render; they call the current onTick through this ref
   const onTickRef = useRef<(t: GameTick, ranges: Float32Array) => void>(() => {});
@@ -480,8 +496,13 @@ export function PlayGame(p: PlayProps) {
     const av = g?.avoid, bav = before?.game?.avoid;
     if (av?.waypoints) rr.setPlan([[t.pose[0], t.pose[1]], ...av.waypoints]);
     // V5.5 audit D7: reaching a goal the visitor set was silent (COCO just went IDLE)
-    if (t.arrived && !before?.arrived && planGoal.current) say('COCO is there.');
-    if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) { sendNowhere(); showWay(); }
+    // (not when its arm has driven it the last few centimetres to a thing)
+    if (t.arrived && !before?.arrived && planGoal.current && auto) say('COCO is there.');
+    if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) {
+      if (!t.arrived && goal) say(round ? 'You drive now.' : 'You drive now, and the goal is gone.');
+      sendNowhere(); showWay();
+    }
+    hits.current = lookedAt(ranges, w, t.pose);
     rr.setScan(ranges, { min: w?.lidar.angle_min ?? -2.09, max: w?.lidar.angle_max ?? 2.09, samples: w?.lidar.samples ?? ranges.length }, (w?.lidar.mount ?? [0, 0, 0]) as [number, number, number], w?.lidar.range_max ?? 12,
       { tf: t.ros?.tf ?? null, tickPose: t.pose, v: t.v, w: t.w, goal: planGoal.current });
     sound.current.motor(t.v, (w?.limits as Record<string, number> | undefined)?.teleop_linear ?? 0.5);
@@ -585,6 +606,7 @@ export function PlayGame(p: PlayProps) {
   }, [started]);
 
   // GRAB's preview: Grasp Assist's own candidates near COCO, asked twice a second while idle
+  const refused = useRef(new Set<string>());
   useEffect(() => {
     if (!started || !world?.game.v3) return;
     let alive = true;
@@ -598,6 +620,8 @@ export function PlayGame(p: PlayProps) {
         const was = cands.some((c) => !c.reason);
         setCands(res.rows);
         if (!was && res.rows.some((c) => !c.reason && (!hasCargoOrder(p.game) || c.object_id === cargoOrder(lt)?.[0]))) say('COCO can reach it. Press Grab.');
+        const no = hasCargoOrder(p.game) ? null : res.rows.find((c) => c.rank === 0 && c.reason && CANNOT[c.reason]);
+        if (no && !refused.current.has(no.object_id)) { refused.current.add(no.object_id); say(CANNOT[no.reason!]!); }
       }
     }, 500);
     return () => { alive = false; clearInterval(t); };
@@ -620,17 +644,29 @@ export function PlayGame(p: PlayProps) {
 
   const begin = () => {
     if (!modelReady || !sceneReady) return;
-    void enterPhonePlay({ landscape: false });   // this tap is the gesture a phone needs for full screen; COCO can be driven upright too
-    clearStart();
-    sound.current.unlock();
-    r.current!.setGameCamera('chase');
+    stageNow.current!.driven = true;
+    keepOfflineCopy();   // somebody uses the site: their browser keeps a copy of it
     setCam('chase');
     s.current!.start();
     setStarted(true);
     if (p.connectFirst) openPage('connect');
   };
-  // V9: a tap on the world's picture, or on Start again, already meant "drive": no second button (src/drive/start.ts)
-  useEffect(() => { if (readyToPlay && !started && startAsked()) begin(); }, [readyToPlay]); // eslint-disable-line react-hooks/exhaustive-deps
+  // V10: whoever is here has asked to drive: it begins as soon as it can. A phone gives the whole screen only to a finger: the first one on the world
+  useEffect(() => { if (readyToPlay && !started && turn.wait === 'no') begin(); }, [readyToPlay, turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
+  // from the picture's place the camera flies in behind COCO: on a phone once the screen has turned, so that it flies in the picture one drives in
+  useEffect(() => {
+    if (!sceneReady || turn.wait !== 'no') return;
+    const rr = r.current!;
+    if (rr.cam.hand && picture === 'home') rr.cam.scene = TURNED;
+    rr.resize(); rr.frame(0);
+    rr.setGameCamera('chase');
+  }, [sceneReady, turn.wait]);
+  const wholeScreen = useRef(false);
+  const touched = (e: React.PointerEvent) => { sound.current.unlock(); if (e.pointerType === 'mouse' || wholeScreen.current || turn.wait !== 'no' || p.paused) return; wholeScreen.current = true; void enterPhonePlay(); };
+  // a phone's way back leaves the whole screen first. Then COCO stands still behind Pause, and the next one leads out of the drive
+  const outside = useRef(() => {});
+  outside.current = () => { if (started && !over && !p.paused && isHandset() && !document.fullscreenElement && opensDrive(new URLSearchParams(window.location.search))) openPage('pause'); };
+  useEffect(() => { const on = () => outside.current(); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on); }, []);
 
   const showStop = useCallback(() => {
     setLatched(true); setAuto(false); setToast(null);   // whatever was said before gives way to how to drive again
@@ -832,8 +868,8 @@ export function PlayGame(p: PlayProps) {
   };
   const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
 
-  /** Why COCO stands still although it is on its way: said for as long as that lasts. */
-  const standing = !auto || !tick ? null : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
+  /** Why COCO stands still although it is on its way, or somebody pushes it: said for as long as that lasts. */
+  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? 'Something is in the way. Drive the other way, or turn.' : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
 
   const doPrimary = () => {
     const ss = s.current;
@@ -857,7 +893,7 @@ export function PlayGame(p: PlayProps) {
     if (!ss || over) return;
     if (latched) { say(stoppedWords); return; }
     if (racing) { say('This is a race: you drive.'); return; }
-    if (auto) { (liveNow() ?? ss).manual(); setAuto(false); say('You drive.'); return; }
+    if (auto) { const L = liveNow(); (L ?? ss).manual(); setAuto(false); if (L) say('You drive.'); return; }   // (the model's next tick says so)
     if (hasCargoOrder(p.game)) {
       const to = await ss.query<{ x: number; y: number; why: string } | null>('auto_goal');
       if (!to) { say('COCO can’t find a path from here.'); return; }
@@ -890,7 +926,7 @@ export function PlayGame(p: PlayProps) {
   /** V9: what the rows behind Pause do */
   const rows = {
     auto: () => { closePage(); void toggleAuto(); },
-    again: () => p.onRetry(),
+    again: () => startAgain(),
     senses: () => { closePage(); toggleView(); },
     data: () => { closePage(); setPanels(true); },
   };
@@ -902,7 +938,7 @@ export function PlayGame(p: PlayProps) {
   const finish = async () => {
     const ss = s.current!, w = ss.world, ghost = stackGhost.current;
     ss.pause();
-    const refs = await fetch(`${BASE}generated/g1/references.json`, { credentials: 'omit' }).then((x) => x.json()).catch(() => null) as { fetch_rush?: Record<string, unknown> } | null;
+    const refs = await fetch(`${BASE}generated/g1/references.json`).then((x) => x.json()).catch(() => null) as { fetch_rush?: Record<string, unknown> } | null;
     const got = await ss.query<{ card: Record<string, unknown>; stars: number | null; reference: Record<string, unknown> | null }>('stars', p.game === 'fetch_rush' ? refs?.fetch_rush?.[String(p.seed)] ?? null : null);
     const f = recorder.current.frames, card = got?.card ?? null, stars = got?.stars ?? null;
     const best = !!card && !!stars && keepRoundBest(me, { stars, net: Number(card.net_deliveries ?? 0), time: Number(card.time_used ?? 0) });
@@ -955,10 +991,12 @@ export function PlayGame(p: PlayProps) {
         if (row) { e.preventDefault(); row(); }
         return;
       }
+      // V10: the controls are there before the model is. What is held then drives as soon as COCO can (applyHeld, at every picture)
+      if (!started && keyMap[e.code]) { held.current.add(keyMap[e.code]); return; }
       if (!started || p.paused || (over && e.code !== 'KeyN')) return;
       if (keyMap[e.code]) { e.preventDefault(); if (!e.repeat && !held.current.size) perf.driveInput(e.timeStamp); held.current.add(keyMap[e.code]); live.current.applyHeld(); sound.current.unlock(); return; }
       if (e.repeat) return;
-      if (e.code === 'KeyN' && !liveOn) p.onRetry();
+      if (e.code === 'KeyN' && !liveOn) startAgain();
       else if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
       else if (e.code === 'KeyF') void toggleAuto();
       else if (e.code === 'KeyC') { if (view === 'game') cycleCam(); }
@@ -991,9 +1029,12 @@ export function PlayGame(p: PlayProps) {
   const steer = (f: number, t: number) => {
     if ((f || t) && !stick.current[0] && !stick.current[1]) perf.driveInput(); else if (!f && !t) perf.driveRelease();
     stick.current = [f, t];
+    if (!started) { early.current = !!(f || t); return; }
     if (f || t) setAuto(false);
     driveCmd(f, t);
   };
+  /** a thumb was on the stick before the model was there */
+  const early = useRef(false);
   // V9: a page, the map or the data over the controls: let go of whatever is held, so COCO never drives on under it
   useEffect(() => {
     if (!(p.paused || mapOpen || panels || over)) return;
@@ -1016,6 +1057,7 @@ export function PlayGame(p: PlayProps) {
   const applyHeld = () => {
     const h = held.current, ss = s.current;
     if (!ss || !started) return;
+    if (early.current) { early.current = false; if (stick.current[0] || stick.current[1]) { setAuto(false); driveCmd(...stick.current); return; } }
     const k = [...h].sort().join('');
     if (k === lastKeys.current && stick.current[0] === 0 && stick.current[1] === 0) return;
     if (stick.current[0] !== 0 || stick.current[1] !== 0) return;
@@ -1054,10 +1096,9 @@ export function PlayGame(p: PlayProps) {
     const rec = recommendedSettings(coarse);
     if (heavier(now, rec)) setRecommend({ fps, to: rec });
   };
-  live.current = { pollGamepad, applyHeld, watching: started && !p.paused, covered: !started, onSlow };
+  live.current = { pollGamepad, applyHeld, watching: started && !p.paused, running: started, onSlow };
 
   // canvas: mouse drag orbits, wheel zooms, a click on the floor sets a goal (desktop); two fingers orbit and pinch
-  const touches = useRef(new Map<number, { x: number; y: number; x0: number; y0: number; t0: number }>());
   const onCanvasDown = (e: React.PointerEvent) => {
     canvas.current!.setPointerCapture(e.pointerId);
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
@@ -1137,50 +1178,43 @@ export function PlayGame(p: PlayProps) {
     bays: zones.filter((z) => z.role === 'drop' && (!round || z.id === dock)),
     fog: actView?.setup.roomMask && actView.seen ? { mask: actView.setup.roomMask, seen: actView.seen, version: Math.floor((actView.seenCount ?? 0) / 150) } : undefined,
   };
-  const loadIndex = Math.max(0, LOAD_STAGES.findIndex((x) => x.id === stage));
 
   const best = useMemo(() => (actView?.done && !liveOn ? readActivityBest(p.custom ? null : p.world, actView.id, actView.setup.race?.id) : null), [actView?.id, actView?.done, liveOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // V9: the world is the screen: the map and speed, the label and Pause, the stick, one action button, STOP
   const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
-  const getting = [`Starting the model`, 'Loading Python', 'Loading COCO', `Building the ${worldName}`][loadIndex];
-  const says = error ? `It could not start. ${error}`
-    : csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
-      : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.`
-        : readyToPlay ? (keys ? 'Drive with W, A, S and D. Space is STOP.' : 'Drag on the left half of the screen to drive. STOP is on the right.')
-          : slowStart ? 'This is taking longer than usual. You can wait, or start again.'
-            : modelReady ? `Drawing the ${worldName}` : getting;
-  return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined}>
-    <canvas ref={canvas} data-testid="arena-canvas" data-scene-ready={sceneReady ? 'true' : 'false'} tabIndex={started && !sheet ? 0 : -1}
-      onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}
-      aria-label={keys ? `The ${worldName}. Drive with W, A, S and D. Click the floor to choose a goal.` : `The ${worldName}. Tap the floor to choose a goal.`} />
-    {!started && <Loading name={worldName} message={says} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined}
-      done={((modelReady ? LOAD_STAGES.length : loadIndex) + (sceneReady ? 1 : 0)) / (LOAD_STAGES.length + 1)}
-      ready={readyToPlay && !startAsked()} stuck={slowStart || !!error} failed={!!error} onDrive={begin} onAgain={p.onRetry} />}
-    {started && <div className="dr-hud" inert={sheet || !!mapOpen} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
+  return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} data-wait={turn.wait === 'no' ? undefined : turn.wait} onPointerDown={touched}>
+    <div ref={holder} className="dr-world" onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}>
+      {(place || turn.wait !== 'no') && <Picture of={picture} />}
+    </div>
+    {turn.wait === 'ask' && <TurnPhone turn={turn} />}
+    <div className="dr-hud" inert={sheet || !!mapOpen || turn.wait !== 'no'} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
       <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
       <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
       <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
-        {world && occ.current && <MiniPlan world={world} occupancy={occ.current} marks={marks} keys={keys} onOpen={() => setMapOpen(true)} />}
+        {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
+        {sensors && view === 'game' && <LaserScale />}
         <Speed v={v} live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
-        <Sensors on={sensors && view === 'game'} keys={keys} onPress={toggleSensors} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
       </div>
       <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} onPause={() => openPage('pause')}>
         {!liveOn && <button type="button" data-testid="r5-live-button" onClick={goLive}>Drive real ROS 2</button>}
       </Corner>
+      {!started && !error && <Getting share={modelReady ? 1 : share} slow={slowStart} words={csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
+        : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.` : null} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined} onAgain={startAgain} />}
       <div className="dr-notes">
-        {error && <Note testId="dr-error" wide><p role="alert">The model stopped, so COCO cannot move. <small>{error}</small></p><nav><button type="button" onClick={p.onRetry}>Start again</button></nav></Note>}
+        {error && <Note testId="dr-error" wide><p role="alert">{started ? 'The model stopped, so COCO cannot move.' : 'It could not start.'} <small>{error}</small></p><nav><button type="button" onClick={startAgain}>Start again</button></nav></Note>}
         {recommend && <Note testId="g2-recommend" wide>
           <p role="status">This phone draws {recommend.fps.toFixed(0)} pictures a second with your settings. Simpler pictures run smoother.</p>
           <nav><button type="button" onClick={() => { const to = recommend.to; setRecommend(null); p.onRecommended?.(to); }}>Use them and start again</button><button type="button" onClick={() => setRecommend(null)}>Keep mine</button></nav></Note>}
         <UpdateNotice drive />
-        {csWait && !liveOn && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
+        {/* (until COCO can be driven, the line about what still loads says it) */}
+        {csWait && !liveOn && started && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
         {cmp && <CompareNote c={cmp} onClose={endCompare} />}
         {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
-        {round && !over && <RoundNote now={roundNow({ game: p.game, tick, objects: world?.game.objects, zones, colour: p.colour })} race={!!stackGhost.current} onEnd={leaveRound} />}
-        {over && <RoundOver game={p.game} end={over} next={next?.name ?? null} onNext={() => next?.go()} onAgain={p.onRetry} onMore={() => openPage('challenges')} onEnd={leaveRound} />}
+        {round && !over && tick && <RoundNote now={roundNow({ game: p.game, tick, objects: world?.game.objects, zones, colour: p.colour, waits: s.current?.waits })} race={!!stackGhost.current} onEnd={leaveRound} />}
+        {over && <RoundOver game={p.game} end={over} next={next?.name ?? null} onNext={() => next?.go()} onAgain={startAgain} onMore={() => openPage('challenges')} onEnd={leaveRound} />}
         <SentNote />
         {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
         <div className="dr-says" role="status" data-testid="play-message">
@@ -1193,11 +1227,11 @@ export function PlayGame(p: PlayProps) {
         map={world ? { width: world.width, height: world.height, resolution: world.resolution, origin: world.origin } : null} occupancy={occ.current} goal={planGoal.current}
         echo={echo} onEcho={(topic) => { setEcho(topic); setPanelTab('echo'); }} live={liveOn ? { graph: liveGraph } : null}
         onPackage={() => void downloadPackage()} lines={log} strip={tick ? strip(tick) : null} gap={liveOn ? truthGap(liveSrc.current?.welcome?.config?.truth_frame, tick?.truth, tick?.pose) : null} />}
-    </div>}
+    </div>
     {mapOpen && world && occ.current && <FullPlan world={world} occupancy={occ.current} marks={marks} touch={!keys} asks={lost ? 'the place where COCO is now' : mapOpen === 'package' ? 'the goal to put in the package' : 'where COCO should go'} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
     {sheet && <div className="dr-scrim" onPointerDown={keys ? closePage : undefined} />}
-    {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} round={round} cam={cam} senses={view === 'sim'} waiting={!!csWait}
-      onPage={(to) => (to === 'connect' ? goLive() : setPage(to))} onClose={closePage} onAgain={rows.again} onSenses={rows.senses} onData={rows.data}
+    {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} round={round} cam={cam} senses={view === 'sim'} waiting={!!csWait} sensors={sensors} onSensors={setSensors}
+      onPage={(to) => (to === 'connect' ? goLive() : setPage(to))} onClose={closePage} onAgain={rows.again} onSenses={rows.senses}
       onCamera={(m) => { if (view === 'sim') setView('game'); r.current?.cam.setMode(m); setCam(m); }} />}
     {sheet && page === 'challenges' && <ChallengeSheet world={p.world} custom={!!p.custom} live={liveOn} planner={p.planner ?? 'astar'} current={actView && !actView.done ? actView.id : null} onBack={() => setPage('pause')} onClose={closePage}
       onStart={(id, level) => { if (round) { open(`game=free&world=depot&activity=${id}`); return; } closePage(); setAskedAct((x) => ({ id, level, k: x ? x.k + 1 : 0 })); }} />}
@@ -1213,7 +1247,7 @@ export function PlayGame(p: PlayProps) {
       <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>
       <nav><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load it again</button><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav>
     </section>}
-    {started && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
+    {turn.wait === 'no' && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
   </main>;
 }
 

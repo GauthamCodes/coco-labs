@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { evidenceOf, screenOf } from '../src/design/screens';
+import { screenOf } from '../src/design/screens';
 import { CODESPACE_TOOK, READY_IN } from '../src/live/codespace_times';
 import { CODESPACE_TROUBLE, Questions, RunRealRos2Page, type Pictures } from '../src/shell/RunRealRos2';
 import { REPO } from './helpers';
@@ -21,20 +21,22 @@ describe('V9 Run real ROS 2', () => {
     expect(html.match(/<li>/g)).toHaveLength(3);
     // the second one also shows Gautham's pictures of VS Code's questions, once they are there
     expect(html.split('<li>').slice(1).map((li) => li.split('</li>')[0].match(/<img/g)!.length)).toEqual([1, 1 + asked.length, 1]);
-    const main = [...html.matchAll(/class="cl-btn"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    const main = [...html.matchAll(/class="cl-(?:btn|go)"[^>]*>([^<]*)</g)].map((m) => m[1]);
     expect(main).toEqual(['Start it on GitHub']);
     expect(read('lab_web/src/drive/Connect.tsx')).toMatch(/className="cl-btn"[^>]*onClick=\{p\.onCodespaceOpened\}>Start it on GitHub<\/a>/);
   });
 
-  it('shows two pictures of the real software, so its one label says recorded; the words are for visitors', () => {
-    const q = new URLSearchParams('view=ros2');
-    expect(screenOf('ros2', q)).toBe('ros2');
-    expect(evidenceOf('ros2', q)).toBe('STACK');
+  it('opens with a recorded moment of the real software, and says that it is recorded, where and when; the words are for visitors', () => {
+    expect(screenOf('ros2', new URLSearchParams('view=ros2'))).toBe('ros2');
+    const moment = data('lab_web/tools/v10/recorded_ros2.json') as { evidence: string; wall: string; bag_sha256: string; plan_age_s: number };
+    expect(moment.evidence).toBe('STACK'); expect(moment.bag_sha256).toMatch(/^[0-9a-f]{64}$/); expect(moment.plan_age_s).toBeLessThan(1);
+    expect(text.replace(/\u00a0/g, ' ')).toContain(`Recorded ROS 2: COCO’s place, laser and path in the picture above come from a drive of this software in Gazebo, on ${new Date(moment.wall).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`);
     expect(text).not.toMatch(/\b(MODEL|STACK|LIVE)\b/);
   });
 
   it('says what ROS 2 is before anything else, and what really runs there', () => {
-    expect(html.match(/<h1>.*?<\/h1><p>(.*?)<\/p>/)![1].replace(/\u00a0/g, ' ')).toMatch(/^ROS 2 is the software that many real robots are built with\. .* There is no physical COCO\.$/);
+    expect(html.match(/<h1>.*?<\/h1><p>(.*?)<\/p>/)![1].replace(/\u00a0/g, ' ')).toMatch(/^ROS 2 is the software that many real robots are built with\. Here it drives COCO in the Gazebo simulator, /);
+    expect(html.match(/<\/header>.*?<ol/s)![0]).toContain('There is no physical COCO.');
     const image = read('docker/coco-ros2/Dockerfile'), runs = fact('What runs there').replace(/\u00a0/g, ' ');
     expect(runs).toMatch(/^ROS 2 Jazzy, Nav2 and Gazebo Harmonic/);
     expect(image).toMatch(/jazzy/); expect(image).toMatch(/nav2/i); expect(image).toMatch(/harmonic|ros-gz|ros_gz/i);
@@ -68,7 +70,7 @@ describe('V9 Run real ROS 2', () => {
     for (const quote of ['120 hrs compute', 'usage is blocked once you use up your quota', 'By default this period is 30 minutes', 'maximum lifetime of 12 hours', 'anyone who knows the URL and port number can view']) expect(terms).toContain(quote);
     expect(fact('Cost')).toContain('120 core hours a month, which is 60 hours on the 2-core machine');
     // the page promises no more than the terms do, at the top and in the row
-    expect(html.match(/<h1>[\s\S]*?<a class="cl-btn/)![0]).toContain('free within GitHub’s monthly hours');
+    expect(html.match(/<h1>[\s\S]*?<a class="cl-go/)![0]).toContain('free within GitHub’s monthly hours');
     expect(fact('Cost')).toMatch(/^Free within GitHub’s monthly hours\. /);
     expect(text).not.toMatch(/nothing to pay|not money/i);
     expect(fact('How long it stays')).toMatch(/30 minutes, and after 12 hours at most/);
@@ -100,7 +102,7 @@ describe('V9 Run real ROS 2', () => {
 
   it('ships no picture that names the owner’s account as the one that pays', () => {
     const shipped = readdirSync(join(REPO, 'lab_web/public/guide/codespace')).sort();
-    expect(shipped).toEqual(['aisle.webp', 'aisle_small.webp', 'create.webp', 'drive.webp', 'terminal.webp', ...asked.map((a) => `${a}.webp`)].sort());
+    expect(shipped).toEqual(['create.webp', 'drive.avif', 'drive.webp', 'terminal.webp', ...asked.map((a) => `${a}.webp`)].sort());
     for (const f of shipped) expect(html).toContain(f);
     for (const f of ['1-create.jpg', '2-ready.jpg', '3-live.jpg']) expect(existsSync(join(REPO, 'docs/v7/data/guide', f)), f).toBe(true);   // the originals stay in the records
     expect(text).toContain('GitHub writes there that your account pays. That means your free monthly hours, which are used first. Without a payment method it can’t charge you anything.');

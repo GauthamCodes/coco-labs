@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { conditions } from './conditions.mjs';
 import { launchOptions } from '../g1/gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 const CONDITIONS_AT_START = conditions();
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -143,7 +144,7 @@ for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
     } else if (want.kind === 'play') {
       await page.waitForSelector('[data-testid="play"]', { timeout:60000 });
     } else if (want.kind === 'shared') {
-      if (/[?&]c=(race|map)-/.test(form)) await page.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout:120000 });
+      if (/[?&]c=(race|map)-/.test(form)) await begin(page);
       // somebody's answer in an old puzzle link: the chapter scores it again, and says if it is not what the link claims
       await page.waitForFunction(() => /^Somebody sent you their answer\. (?!We are)/.test(document.querySelector('[data-testid="sent"]')?.textContent ?? ''), null, { timeout:120000 });
       row.reproduced = await page.getByTestId('sent').textContent();
@@ -154,7 +155,7 @@ for (const [form, want] of FORMS.filter(([f]) => !only || only.test(f))) {
       if (lesson !== want.lesson || at.hash !== (want.part ? `#${want.part}` : '')) throw new Error(`landed on ${page.url()}`);
       if (want.part) await page.waitForFunction((part) => { const b = document.getElementById(part).getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }, want.part, { timeout:30000 });
     } else if (want.kind === 'driven') {
-      await page.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout:120000 });
+      await begin(page);
       await page.locator(want.activity ? `[data-testid="v6-activity"][data-activity="${want.activity}"]` : '[data-testid="round"]').waitFor({ timeout:60000 });
     } else if (want.kind === 'library') {
       await page.waitForSelector('[data-testid="casefiles"]', { timeout:60000 });

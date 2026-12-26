@@ -23,6 +23,7 @@
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
@@ -125,7 +126,7 @@ try {
   await p.reload();
   const card = GAME !== 'free';
   if (card) await p.waitForSelector('[data-testid="g1-rotate-play"]', { state: 'visible', timeout: 120000 });
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { state: 'attached', timeout: 300000 });
+  await begin(p);
   report.before = await p.evaluate(() => ({ iw: innerWidth, ih: innerHeight, dpr: devicePixelRatio, o: screen.orientation.type }));
   await browser.close();
   run('forward', '--remove-all');

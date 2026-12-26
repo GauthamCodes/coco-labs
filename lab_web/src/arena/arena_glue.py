@@ -500,8 +500,8 @@ def game_init(spec_json, game, arg, seed, post_batch, batch_size=2048,
         info['setup'] = []
     info['ros'] = _ros_info()
     world['game'] = info
-    if v3_level:
-        _costmap_static()   # G1.13: Robot vision's static costmap, built while the page loads
+    # (V10: the static costmap is built when somebody first looks at it, in the engineer's view:
+    # it took a third of the time from the page's opening to the first tick)
     return json.dumps(world), out[1]
 
 

@@ -7,6 +7,7 @@
  */
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 const [url, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
 const has = (k) => rest.includes(k);
@@ -20,7 +21,7 @@ p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 if (!has('--tutorial')) await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await p.goto(url);
 await p.waitForSelector(opt('--ready', 'body'), { timeout: 180000 }).catch((e) => errors.push('ready: ' + e.message.split('\n')[0]));
-if (has('--play')) { await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 180000 }); await p.click('[data-testid="g1-play"]'); await p.waitForTimeout(800); }
+if (has('--play')) { await begin(p); await p.waitForTimeout(800); }
 const drive = Number(opt('--drive', 0));
 if (drive) { await p.keyboard.down('KeyW'); await p.waitForTimeout(drive); await p.keyboard.up('KeyW'); }
 if (opt('--eval', '')) await p.evaluate(opt('--eval', ''));

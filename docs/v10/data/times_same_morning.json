@@ -1,0 +1,47 @@
+{
+ "what": "The build of the first stop (b40ed248) and the one before the unseen steps went into one request, measured in turns on the same morning, twice each per turn. In the first stop's build COCO drives during the steps nobody sees, and so has moved when its first picture comes; since then what is pressed waits for the first step that is shown.",
+ "first_stop": [
+  {
+   "link": {
+    "world": 2538.4,
+    "drive": 8254.3,
+    "mb": 6.38
+   },
+   "again": {
+    "drive": 3282.3
+   }
+  },
+  {
+   "link": {
+    "world": 2466.6,
+    "drive": 7873.2,
+    "mb": 6.38
+   },
+   "again": {
+    "drive": 3249
+   }
+  }
+ ],
+ "later": [
+  {
+   "link": {
+    "world": 2543.8,
+    "drive": 8484.8,
+    "mb": 6.19
+   },
+   "again": {
+    "drive": 4009.9
+   }
+  },
+  {
+   "link": {
+    "world": 2565.1,
+    "drive": 8242.9,
+    "mb": 6.19
+   },
+   "again": {
+    "drive": 4095.8
+   }
+  }
+ ]
+}

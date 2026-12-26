@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // node tools/v5/home_check.mjs SITE OUTPUT      (G1_GPU=nvidia or intel draws on this laptop: tools/g1/gpu.mjs)
 /**
- * Home on a desktop and on the emulated phone, both ways round, by someone who asked for less motion. One way to each
- * place, and it opens; nothing wider than the screen; every control in reach of the keyboard, in order, with a visible
- * focus; recordings that wait to be asked; popups that close with Escape and give the focus back; settings that are
- * still there after a reload; Help and its list of words; and the first answer in the lesson.
+ * Home on a desktop and on the emulated phone, both ways round, by someone who asked for less motion. Four things to press (V10),
+ * one way to each place, and it opens; nothing wider than the screen; every control in reach of the keyboard, in order, with a
+ * visible focus; the two searches, which show their end at once; menus and dialogs that close with Escape and give the focus back;
+ * settings that are still there after a reload; Help, its list of words and its way to everything else; and the first answer in the lesson.
+ * And once, on a line that breaks off the styles of the driving page while Home prepares it: the page that one drives on has them all the same.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -62,58 +63,43 @@ try {
     const home = async () => { await page.goto(site); await page.locator('[data-testid=title][data-ready=true]').waitFor(); };
     try {
       await home();
-      for (const way of ['drive', 'ros2', 'drive-model', 'run-ros2', 'gap', 'learn', 'build']) assert.equal(await test('home-' + way).count(), 1, way);
-      assert.equal(await test('evidence-badge').count(), 1);
-      assert.equal(await test('evidence-badge').innerText(), 'Browser model');
+      for (const way of ['drive', 'learn', 'build', 'run-ros2']) assert.equal(await test('home-' + way).count(), 1, way);
+      assert.equal(await page.locator('main :is(a, button, input, [tabindex="0"])').count(), 4, 'four things to press on Home');
+      assert.equal(await test('evidence-badge').count(), 0, 'nobody drives on Home');
       // not innerWidth: on a phone it grows with a page that is too wide
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'wider than the screen');
-      done.push('each way on once, one label');
+      done.push('four things to press, each way on once');
 
-      // the recordings below load as they come near: walk down to them once
-      await test('search-race').scrollIntoViewIfNeeded();
-      await page.locator('[data-testid=search-race][data-ready=true]').waitFor();
-      await test('home-apart').scrollIntoViewIfNeeded();
-      await page.locator('[data-testid=home-apart][data-ready=true]').waitFor();
+      // the pictures and the searches below load as they come near: walk down to them once
+      await test('search-hall').first().scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=search-hall]')].every((e) => e.hasAttribute('data-ready')), null, { timeout: 60000 });
+      for (const part of ['.home-file', '.home-ros']) await page.locator(part).scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
       done.push(`${await keyboard(page)} controls by keyboard`);
 
-      const clips = await page.locator('.home-clip').all();
-      assert.equal(clips.length, 2);
-      const recordings = [];
-      for (const clip of clips) {
-        await clip.scrollIntoViewIfNeeded();
-        await page.waitForTimeout(600);   // long enough for a recording that starts by itself to have started
-        const video = clip.locator('video');
-        assert.equal(await video.evaluate(v => v.paused && v.currentTime === 0), true, 'a recording started by itself');
-        await clip.getByRole('button', { name: /^Play/ }).click();
-        await page.waitForFunction(v => v.currentTime > .1, await video.elementHandle());
-        const { seconds, shape } = await video.evaluate(v => ({ seconds: v.duration, shape: v.videoWidth / v.videoHeight - v.width / v.height }));
-        assert.ok(seconds > 1 && Math.abs(shape) < .02, `the recording is ${seconds} s long and fills its frame (${shape})`);
-        await clip.getByRole('button', { name: /^Pause/ }).click();
-        assert.equal(await video.evaluate(v => v.paused), true);
-        recordings.push(+seconds.toFixed(1));
-      }
-      // the two searches show their end at once instead of moving, and can still be played
-      const counts = () => test('search-race').locator('b').allInnerTexts();
-      assert.deepEqual(await counts(), ['7,100', '33,374']);
-      await test('search-race').getByRole('button', { name: 'Play again' }).click();
-      await page.waitForFunction(() => document.querySelectorAll('[data-testid=search-race] b')[1].textContent !== '33,374');
-      await test('search-race').getByRole('button', { name: 'Pause' }).click();
-      done.push('recordings wait to be asked');
+      // the two searches show their end at once instead of moving, with the numbers of the record
+      assert.deepEqual(await test('search-hall').locator('b').allInnerTexts(), ['13,103', '69,250']);
+      done.push('the searches stand still at their end');
 
       await page.evaluate(() => window.scrollTo(0, 0));
-      await escapeCloses(page, test('evidence-badge'), test('evidence-says'));
       if (await test('menu').isVisible()) {
         await escapeCloses(page, test('menu'), page.getByRole('navigation', { name: 'Menu' }));
         await test('menu').click();
       }
       await page.getByRole('navigation').getByRole('link', { name: 'Learn', exact: true }).and(page.locator(':visible')).click();
       await test('carry-on').waitFor();
-      done.push('labels and menus close with Escape');
+      done.push('the menu closes with Escape');
 
       await home();
-      await escapeCloses(page, page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }), test('report'));
+      assert.deepEqual(await page.getByRole('contentinfo').getByRole('link').allInnerTexts(), ['COCO Lab, by Gautham Anil', 'About', 'Help', 'GitHub']);
       await page.getByRole('contentinfo').getByRole('link', { name: 'Help' }).click();
       await page.getByRole('heading', { level: 1, name: 'Help' }).waitFor();
+      await escapeCloses(page, page.getByRole('main').getByRole('button', { name: 'Report a problem' }), test('report'));
+      for (const [name, there] of [['All pages', 'Everything on this site'], ['Privacy', 'Privacy']]) {   // each row is one link: its name, and what it is
+        await page.getByRole('main').getByRole('link', { name: new RegExp('^' + name) }).last().click();
+        await page.getByRole('heading', { level: 1, name: there }).waitFor();
+        await page.goBack(); await page.getByRole('heading', { level: 1, name: 'Help' }).waitFor();
+      }
       // the settings are behind Pause, and Help opens them too
       const settings = page.getByRole('main').getByRole('button', { name: 'Settings' });
       const sound = test('settings').getByRole('checkbox', { name: 'Sound while driving' });
@@ -138,9 +124,9 @@ try {
       await page.locator('[data-testid=title][data-ready=true]').waitFor();
       done.push('Help and its list of words');
 
-      // both ways to drive go straight into the Depot; choosing a world stays under Drive in the header
-      const inDepot = test('g1-loading').or(page.locator('.dr-hud')).first();
-      for (const [way, there] of [['drive', inDepot], ['drive-model', inDepot], ['ros2', test('v7-ros2-guide')], ['run-ros2', test('v7-ros2-guide')], ['gap', test('workbench')], ['build', test('urdf-studio')]]) {
+      // the button goes straight into the Depot (a phone held upright is asked to turn); choosing a world is under Drive in the header
+      const inDepot = test('turn-phone').or(page.locator('.dr-hud')).first();
+      for (const [way, there] of [['drive', inDepot], ['learn', test('carry-on')], ['build', test('urdf-studio')], ['run-ros2', test('v7-ros2-guide')]]) {
         await test('home-' + way).click();
         await there.waitFor({ timeout: 90000 });
         if (there === inDepot) assert.match(page.url(), /view=play&game=free&world=depot$/);
@@ -148,11 +134,11 @@ try {
         await page.locator('[data-testid=title][data-ready=true]').waitFor();
         done.push('Home opens ' + way);
       }
-      await test('home-learn').click();
+      await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra');
       assert.match(await answerLesson(page, /Neither/i), /You were right/);
-      done.push('Home opens the lesson, and its first answer');
+      done.push('the first answer in the lesson');
       assert.deepEqual(errors, []);
-      report.results.push({ device, pass: true, done, recordings });
+      report.results.push({ device, pass: true, done });
     } catch (error) {
       report.results.push({ device, pass: false, done, errors: [...errors, String(error)] });
       console.error(device, 'after:', done.at(-1) ?? 'opening Home', '\n', error);
@@ -160,6 +146,25 @@ try {
       await context.close();
       writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
     }
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' }), page = await context.newPage(), errors = [], done = []; let asked = 0;
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/assets/GameApp-*.css', (route) => (asked++ ? route.continue() : route.abort()));
+    try {
+      await page.goto(site);
+      await page.waitForFunction(() => window.__cocoStage?.session?.world, null, { timeout: 120000 });   // Home has prepared the drive
+      assert.ok(asked > 0, 'Home did not ask for the driving page’s styles');
+      await page.getByTestId('home-drive').click();
+      await page.getByTestId('hud-stop').waitFor({ timeout: 90000 });
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-testid=hud-stop]')).position === 'absolute', null, { timeout: 15000 });
+      assert.deepEqual(errors, []);
+      done.push('styles that broke off once are there when somebody drives');
+      report.results.push({ device: 'a line that breaks', pass: true, done });
+    } catch (error) {
+      report.results.push({ device: 'a line that breaks', pass: false, done, errors: [...errors, String(error)] });
+      console.error('a line that breaks\n', error);
+    } finally { await context.close(); writeFileSync(output, JSON.stringify(report, null, 2) + '\n'); }
   }
 } finally {
   await browser.close();

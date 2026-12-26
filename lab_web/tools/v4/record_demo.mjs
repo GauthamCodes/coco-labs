@@ -4,6 +4,7 @@
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, bridge] = process.argv.slice(2);
 await mkdir(out, { recursive: true });
@@ -41,9 +42,7 @@ try {
   await section('title', 6500);
 
   await page.getByTestId('intent-play').click();
-  const ready = page.locator('[data-testid=g1-play]:not([disabled])');
-  await ready.waitFor({ timeout: modelDeadline });
-  await ready.click();
+  await begin(page, { timeout: modelDeadline });
   await page.getByTestId('objective').waitFor();
   await section('play', 1700, async () => { await drive('KeyW', 2800); await drive('KeyA', 650); await drive('KeyW', 1800); });
   await page.getByTestId('g2-view-sim').click();

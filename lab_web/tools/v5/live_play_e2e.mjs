@@ -15,6 +15,7 @@ import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { launchOptions, renderer } from '../g1/gpu.mjs';
 import { connectOwn, label, message, waitForLabel } from '../v9/live_page.mjs';
+import { begin } from '../v10/begin.mjs';
 const [site, code, outDir, sizeName] = process.argv.slice(2);
 const gz = () => { const o = execFileSync('bash', ['-c', 'source /opt/ros/jazzy/setup.bash; timeout 10 ros2 topic echo /model/coco/odometry --once --field pose.pose.position'], { env: process.env, encoding: 'utf-8' }); return o.match(/-?[\d.e-]+/g).slice(0, 2).map(Number); };
 const phone = sizeName === 'phone';
@@ -25,7 +26,7 @@ page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0
 await page.goto(site + '?view=play&menu=all', { waitUntil: 'networkidle' });
 await page.getByTestId('mode-live-depot').click();
 await page.waitForURL(/live=1/);
-await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 180000 });
+await begin(page);
 // (V9: the model stands still behind an open page, so there is no tick to wait for yet)
 const sheetOpen = await page.getByTestId('r5-live-sheet').waitFor({ timeout: 10000 }).then(() => true, () => false);
 await page.screenshot({ path: `${outDir}/live-sheet-${sizeName}.png` });

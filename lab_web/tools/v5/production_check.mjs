@@ -7,6 +7,7 @@ import axe from 'axe-core';
 import { chromium, firefox, webkit } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { answerLesson } from '../v9/answer_lesson.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, output, only] = process.argv.slice(2);
 const pages = JSON.parse(readFileSync(new URL('../../public_pages.json', import.meta.url), 'utf8'));
@@ -60,8 +61,11 @@ async function runOffline(browser) {
     // V9: whoever only reads gets no copy of the site; it is fetched once somebody drives
     assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
     await page.goto(site + '?view=play&game=free&world=proving&tier=low');
-    await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
+    await begin(page);
     await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 120000 });
+    // V10: and nothing these pages ask for is missing in the copy
+    const missing = [];
+    page.on('requestfailed', (r) => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') missing.push(r.url().replace(site, '')); });
     await context.setOffline(true);
     await page.goto(site);
     await page.getByTestId('title').waitFor();
@@ -69,11 +73,12 @@ async function runOffline(browser) {
     await page.goto(site + '?view=learn&lesson=astar-vs-dijkstra');
     assert.match(await answerLesson(page, /Neither/i), /You were right/);
     await page.goto(site + '?view=play&game=free&world=depot&tier=low');
-    await page.locator('[data-testid=g1-play]:enabled').click({ timeout: 90000 });
+    await begin(page);
     await page.getByTestId('objective').waitFor();
     await page.waitForFunction(() => window.__cocoGame?.tick?.pose);
     await page.goto(site + 'build/');
     await page.waitForFunction(() => window.__cocoUrdf?.ready && window.__cocoUrdf.links.length === 16, null, { timeout: 60000 });
+    assert.deepEqual([...new Set(missing)], [], 'asked for offline, and not in the copy');
     record('Installable in Chromium. A reader gets no copy of the site; after a drive, Home, Drive, Learn and Build work offline');
   } finally {
     await context.close();
@@ -115,7 +120,9 @@ async function recovery(browser) {
     await page.goto(site + '?view=play&game=free&world=depot');
     const error = page.getByTestId('page-error');
     await error.getByTestId('no-webgl-links').getByRole('link', { name: /^Learn/ }).waitFor({ timeout: 90000 });
-    await page.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).waitFor();
+    // V10: reporting is on Help, and Help is at the end of every page
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Help' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Report a problem' }).waitFor();
     record('Without 3D, Drive says what to try and what works without it, and a problem can be reported');
   } finally {
     await no3d.close();
@@ -129,15 +136,18 @@ async function browserCheck(name, engine) {
     await context.addInitScript({ content: axe.source });
     const page = await context.newPage();
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    // WebKit calls it an error of the page when going on breaks a request off ("… due to access control checks"); to the page's own address nothing else can cause that
+    const brokenOff = new RegExp(`${new URL(site).host.replace(/[.]/g, '\\.')}\\S* due to access control checks\\.$`);
+    page.on('pageerror', error => { if (name !== 'webkit' || !brokenOff.test(error.message)) errors.push(error.message); });
     const routes = ['', 'play/', 'concepts/motion/', 'learn/', '?view=learn&lesson=goal-tolerance', '?view=learn&page=glossary', '?view=learn&page=teacher', 'research/', 'connect/', 'help/', 'about/', 'privacy/', 'licences/'];
     for (const route of routes) {
       await page.goto(new URL(route, site).href);
       await page.getByRole('heading', { level: 1 }).first().waitFor({ timeout: 60000 });
       if (route === 'learn/') await page.getByTestId('carry-on').waitFor();
+      // what a page still fetches is broken off by going on, and WebKit calls that an error of the page
+      if (route === '' || route === 'research/') await page.locator('[data-testid=search-hall][data-ready]').waitFor({ timeout: 60000 });
       if (route === 'concepts/motion/') await page.locator('#watch [data-model][data-ready]').waitFor({ timeout: 90000 });
       if (route.includes('goal-tolerance')) await page.locator('.cm-content').waitFor({ timeout: 60000 });
-      // what a page still fetches is broken off by going on, and WebKit calls that an error of the page
       if (route.includes('glossary')) await page.getByTestId('glossary').locator('dt').first().waitFor({ timeout: 60000 });
       if (route.includes('teacher')) await page.getByTestId('check-class').waitFor({ timeout: 60000 });
       if (name === 'chromium') {
@@ -149,8 +159,9 @@ async function browserCheck(name, engine) {
       }
     }
     await turnRight(page);
+    await page.goto(new URL('help/', site).href);
     await page.keyboard.press('Tab');
-    await page.getByRole('button', { name: 'Report a problem' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Report a problem' }).click();
     const modal = page.getByRole('dialog', { name: 'Report a problem' });
     await modal.getByRole('textbox').fill('Example edited message');
     assert.equal(new URL(await modal.getByRole('link', { name: 'Go on to GitHub' }).getAttribute('href')).searchParams.get('body'),

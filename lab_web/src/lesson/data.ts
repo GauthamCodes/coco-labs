@@ -23,7 +23,7 @@ const kept = new Map<string, Promise<unknown>>();
 export function file<T>(url: string, read: (json: never) => T | Promise<T>): Promise<T> {
   let got = kept.get(url);
   if (!got) {
-    got = fetch(url, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error('The recording did not load.'); return r.json(); });
+    got = fetch(url).then((r) => { if (!r.ok) throw new Error('The recording did not load.'); return r.json(); });
     got.catch(() => kept.delete(url));
     kept.set(url, got);
   }

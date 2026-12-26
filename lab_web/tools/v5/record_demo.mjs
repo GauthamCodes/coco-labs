@@ -6,6 +6,7 @@ import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { launchAudit } from './audit_browser.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out] = process.argv.slice(2);
 assert.equal(site, 'https://gauthamcodes.github.io/coco-labs/');
@@ -37,7 +38,7 @@ try {
   assert.ok(report.build);
   await chapter('home', () => page.waitForTimeout(6500));
   await page.getByTestId('intent-play').click();
-  await page.locator('[data-testid=g1-play]:enabled').click({ timeout: deadline });
+  await begin(page);
   await page.waitForFunction(() => window.__cocoGame?.tick?.truth, null, { timeout: deadline });
   await chapter('play', async () => {
     const before = await page.evaluate(() => window.__cocoGame.tick.truth);

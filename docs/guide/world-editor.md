@@ -1,6 +1,6 @@
 # Drawing a world
 
-**Drive → Draw a world of your own.** Put walls, racks, boxes, a start and goals on a floor, on a grid of half a metre. **Undo** takes back anything.
+**[Draw a world](https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=editor)** (under **Help → All pages**). Put walls, racks, boxes, a start and goals on a floor, on a grid of half a metre. **Undo** takes back anything.
 
 The page checks the floor while you draw: that COCO fits where it starts, and that it can get to every goal.
 

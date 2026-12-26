@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -18,10 +19,10 @@ const check = (name, ok, detail) => { rec.checks[name] = { ok: !!ok, detail }; }
 const overlap = (a, c) => a && c && a.x < c.x + c.width && c.x < a.x + a.width && a.y < c.y + c.height && c.y < a.y + a.height;
 const startPlay = async (p, portrait = false) => {
   await p.goto(`${site}?view=play&game=free&world=depot`);
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 240000 });
+  await begin(p);
   // in portrait, "Play in portrait" is the visitor's choice and starts the round itself
   if (portrait) await p.getByTestId('g1-rotate-portrait').click({ timeout: 30000 });
-  else await p.getByTestId('g1-play').click();
+  else await begin(p);
 };
 try {
   // R-P0-1 + R-P1-3: portrait, chosen by the visitor

@@ -1,0 +1,130 @@
+{
+ "schema": "coco_lab.v10_times",
+ "site": "https://127.0.0.1:4446/coco-labs/",
+ "when": "2026-12-26T09:28:20.610Z",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), pressed after 10 s of reading",
+ "mains": true,
+ "profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "times": 5,
+ "summary": {
+  "home": {
+   "text": 404,
+   "scene": 484.9,
+   "largest": 500
+  },
+  "press": {
+   "drive": 6750.2,
+   "mb": 6.02
+  },
+  "link": {
+   "world": 7373.6,
+   "drive": 7436.8,
+   "mb": 5.92
+  },
+  "again": {
+   "drive": 5703.1
+  }
+ },
+ "runs": {
+  "home": [
+   {
+    "text": 440,
+    "scene": 517.7000000001863,
+    "largest": 532,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 408,
+    "scene": 475.89999999990687,
+    "largest": 492,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 400,
+    "scene": 484.89999999990687,
+    "largest": 500,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 404,
+    "scene": 478.5,
+    "largest": 496,
+    "what": "IMG coco.webp"
+   },
+   {
+    "text": 404,
+    "scene": 488.89999999990687,
+    "largest": 508,
+    "what": "IMG coco.webp"
+   }
+  ],
+  "press": [
+   {
+    "drive": 6995.799999999814,
+    "mb": 6.016274
+   },
+   {
+    "drive": 6830.800000000279,
+    "mb": 6.016318
+   },
+   {
+    "drive": 6750.199999999721,
+    "mb": 6.016539
+   },
+   {
+    "drive": 6700.399999999907,
+    "mb": 6.01647
+   },
+   {
+    "drive": 6742.800000000279,
+    "mb": 6.016383
+   }
+  ],
+  "link": [
+   {
+    "world": 7299.300000000279,
+    "drive": 7380.200000000186,
+    "mb": 5.916721
+   },
+   {
+    "world": 7402.100000000093,
+    "drive": 7466.700000000186,
+    "mb": 5.916524
+   },
+   {
+    "world": 7390.100000000093,
+    "drive": 7454.100000000093,
+    "mb": 5.9165
+   },
+   {
+    "world": 7373.600000000093,
+    "drive": 7436.799999999814,
+    "mb": 5.916521
+   },
+   {
+    "world": 7324,
+    "drive": 7385.899999999907,
+    "mb": 5.916436
+   }
+  ],
+  "again": [
+   {
+    "drive": 5708.0999999996275
+   },
+   {
+    "drive": 5396.5
+   },
+   {
+    "drive": 5749.899999999907
+   },
+   {
+    "drive": 5484.600000000093
+   },
+   {
+    "drive": 5703.100000000093
+   }
+  ]
+ },
+ "note": "build of v9/release (118a70de), measured right after the V10 build (times_final.json), 14:53 to 14:58, in the same way"
+}
