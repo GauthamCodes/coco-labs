@@ -6,7 +6,7 @@
  *
  *   node tools/v10/frames.mjs SITE [--gpu intel|nvidia] [--phone] [--seconds 12]
  *
- * --phone: a window of 412 x 915 at 2.625 pixels each, touch, and a processor four times slower: a rough stand-in for a mid-range phone, never the
+ * --phone: a window of 915 x 412 (a phone is driven sideways) at 2.625 pixels each, touch, and a processor four times slower: a rough stand-in for a mid-range phone, never the
  * real thing. The graphics chip stays this laptop's.
  */
 import { execFileSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[arg
 const env = gpu === 'nvidia' ? { ...process.env, __NV_PRIME_RENDER_OFFLOAD: '1', __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' } : { ...process.env, __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/50_mesa.json' };
 const browser = await chromium.launch({ env, args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu'] });
 try {
-  const context = await browser.newContext({ ignoreHTTPSErrors: true, ...(phone ? { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } }) }), page = await context.newPage();
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, ...(phone ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2.625, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } }) }), page = await context.newPage();
   await page.addInitScript(() => { window.v10long = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.v10long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); });
   if (phone) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.goto(`${site}?view=play&game=free&world=depot`);

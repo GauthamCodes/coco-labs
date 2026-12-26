@@ -117,10 +117,11 @@ export class ArenaClient {
   /**
    * Advance one tick, applying `inputs` at its start (each row gets this
    * tick). Returns the stamped rows: the run's input log (share links).
+   * `ticks`: that many at once, of which only the last is reported.
    */
-  step(inputs: Omit<InputRow, 'tick'>[] = []): InputRow[] {
+  step(inputs: Omit<InputRow, 'tick'>[] = [], ticks = 1): InputRow[] {
     const rows = inputs.map((i) => ({ ...i, tick: this.tick }) as InputRow);
-    this.worker.postMessage({ type: 'step', inputs: rows });
+    this.worker.postMessage({ type: 'step', inputs: rows, ...(ticks > 1 ? { ticks } : {}) });
     return rows;
   }
 

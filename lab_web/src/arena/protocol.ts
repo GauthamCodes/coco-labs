@@ -34,7 +34,8 @@ export type SpecFile = (typeof SPEC_FILES)[keyof typeof SPEC_FILES];
 /** `?world=v2` picks World Spec v2; anything else (or nothing) is v1. */
 export const specFileFor = (world: string | null): SpecFile => (world === 'v2' ? SPEC_FILES.v2 : SPEC_FILES.v1);
 
-export interface StepRequest { type: 'step'; inputs: InputRow[] }
+/** One tick; with `ticks`, that many, one straight after the other: `inputs` go into the first, and only the last is reported (V10). */
+export interface StepRequest { type: 'step'; inputs: InputRow[]; ticks?: number }
 /**
  * Inputs sent while a step is in flight (M2.0). The worker handles them at
  * once, not behind the step: if that step is still planning they join its

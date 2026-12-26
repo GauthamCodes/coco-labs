@@ -64,16 +64,20 @@ in Gazebo, back to the model. Not run again: a phone held upright, live. No Code
 Measured with `lab_web/tools/v10/times.mjs`: a window of 412 x 915, 10 Mbit/s with 60 ms for the whole browser, no graphics chip, on mains, five times, middle value. Both builds from the same
 local server (`tools/v10/serve.mjs`: HTTP/2, gzip and ten minutes of caching, as GitHub Pages). Files: `docs/v10/data/`.
 
-| | Before (V9) | First stop | Target |
-|---|---|---|---|
-| Home, the first scene is complete | 0.56 s | 0.50 s | 1.2 s |
-| Press on Home after 10 s of reading, until COCO moves | 8.3 s | 0.23 s | 1.5 s |
-| Direct link, first visit: the world is on the screen | 8.7 s | 2.3 s | 2.5 s |
-| Direct link, first visit: COCO moves | 8.9 s | **7.7 s** | 6 s; about 7 s accepted |
-| Second visit, pressed at once, until COCO moves | 7.8 s | **3.0 s** | 2.5 s; 3.0 s accepted |
-| While driving (`tools/v10/frames.mjs`) | 60 pictures a second | 60, the longest step 17 ms | 60, no pause over 50 ms |
+| | Before (V9) | First stop | Now | Target |
+|---|---|---|---|---|
+| Home, the first scene is complete | 0.56 s | 0.50 s | 0.55 s | 1.2 s |
+| Press on Home after 10 s of reading, until COCO moves | 8.3 s | 0.23 s | 0.29 s | 1.5 s |
+| Direct link, first visit: the world is on the screen | 8.7 s | 2.3 s | 2.5 s | 2.5 s |
+| Direct link, first visit: COCO moves | 8.9 s | 7.7 s | **8.1 s** | 6 s; about 7 s accepted |
+| Second visit, pressed at once, until COCO moves | 7.8 s | 3.0 s | **3.7 s** | 2.5 s; 3.0 s accepted |
+| While driving (`tools/v10/frames.mjs`) | 60 pictures a second | 60, the longest step 17 ms | 60, the longest step 17 ms | 60, no pause over 50 ms |
 
-The last row: this laptop's Intel chip at 1440 x 900, and a window like a phone's with the processor slowed to a quarter; its graphics chip is still the laptop's, so it is no phone.
+The laptop was slower on the morning of the last column: the first stop's build, measured in turns with the new one, then took 7.9 to 8.3 s for the direct link and 3.3 s for the second visit
+([data](data/times_same_morning.json)). So the direct link is as it was, and the second visit takes 0.4 s longer. The reason is a repair: until then COCO already drove during the first 19 steps, which nobody sees,
+and had jumped ahead when its first picture came. Now what somebody presses waits for the first step that is shown.
+
+The last row: both of this laptop's chips at 1440 x 900, and a window like a sideways phone's with the processor slowed to a quarter; its graphics chip is still the laptop's, so it is no phone.
 What holds the direct link back: on this line the model's 4.7 MB alone take 3.8 s, after 1.2 s for the world's own files; then Python needs about two seconds to begin and to build the model.
 
 ## Not verified

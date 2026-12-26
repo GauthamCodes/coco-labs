@@ -129,7 +129,7 @@ export class GameSession {
   whenReady() { return this.client.whenReady(); }
   /** V10: who hears of it from here on: a drive that Home has made ready is handed to the page that drives */
   listen(ev: SessionEvents) { this.ev = ev; }
-  /** V10: ticks still to go by unseen, one straight after the other */
+  /** V10: ticks still to go by unseen: the worker runs them one straight after the other, in one request */
   private unseen = 0;
   /** what somebody asked for while those went by: it joins the first tick that is shown, so that its answer (a path, a STOP) is seen */
   private early: Omit<InputRow, 'tick'>[] = [];
@@ -178,7 +178,7 @@ export class GameSession {
     this.kick = false;
     this.immediate = immediate;
     this.sentAt = now;
-    this.client.step(this.queue.splice(0));
+    this.client.step(this.queue.splice(0), this.unseen || 1);
   }
 
   /** The send lead (ms): the 90th percentile of the last 32 send-to-arrival times, plus 5 ms. */
@@ -192,8 +192,8 @@ export class GameSession {
     const now = performance.now();
     this.inFlight = false;
     if (this.unseen > 0) {
-      this.unseen -= 1; this.lastTick = t; this.ticks += 1;
-      if (!this.unseen) this.queue.push(...this.early.splice(0));
+      this.lastTick = t; this.ticks += this.unseen; this.unseen = 0;
+      this.queue.push(...this.early.splice(0));
       this.sendStep(now, true);
       return;
     }

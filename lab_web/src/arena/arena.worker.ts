@@ -239,10 +239,10 @@ const yieldNow = () => new Promise<void>((resolve) => { yielded.push(resolve); y
 /** Inputs that arrived by `amend`: they join the tick in flight, or open the next one. */
 const amends: InputRow[] = [];
 
-async function step(req: Extract<ToWorker, { type: 'step' }>) {
+/** One tick of the model, from its inputs to what it reports. */
+async function oneTick(inputs: InputRow[]): Promise<PyProxy> {
   if (!glue) throw new Error('step before boot');
-  const t0 = performance.now();
-  glue.begin(JSON.stringify([...amends.splice(0), ...req.inputs]));
+  glue.begin(JSON.stringify([...amends.splice(0), ...inputs]));
   for (;;) {
     if (!glue.advance(SLICE_EVENTS)) { await yieldNow(); }
     else {
@@ -259,7 +259,13 @@ async function step(req: Extract<ToWorker, { type: 'step' }>) {
       }
     }
   }
-  const out = glue.finish();
+  return glue.finish();
+}
+
+async function step(req: Extract<ToWorker, { type: 'step' }>) {
+  const t0 = performance.now();
+  let out = await oneTick(req.inputs);
+  for (let k = 1; k < (req.ticks ?? 1); k++) { out.destroy(); out = await oneTick([]); }   // the same ticks as one by one, without the way to the page and back
   const tick = JSON.parse(out.get(0) as unknown as string);
   const r = out.get(1);
   const b = r.getBuffer('f32');

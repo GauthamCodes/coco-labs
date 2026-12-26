@@ -12,7 +12,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const sent: { at: number; inputs: unknown[] }[] = [];
+const sent: { at: number; inputs: unknown[]; ticks: number }[] = [];
 let deliver: ((t: unknown, r: Float32Array) => void) | null = null;
 let stepMs: (k: number) => number = () => 20;
 
@@ -20,9 +20,9 @@ vi.mock('../src/arena/client', () => ({
   ArenaClient: class {
     worker = { addEventListener() {} };
     constructor(ev: { onTick: (t: unknown, r: Float32Array) => void }) { deliver = ev.onTick; }
-    step(inputs: unknown[] = []) {
-      const k = sent.length;
-      sent.push({ at: performance.now(), inputs });
+    step(inputs: unknown[] = [], ticks = 1) {
+      const k = sent.reduce((n, x) => n + x.ticks, 0) + ticks - 1;   // the last of them is the one it reports
+      sent.push({ at: performance.now(), inputs, ticks });
       setTimeout(() => deliver?.({ tick: k, mode: 'idle' }, new Float32Array(0)), stepMs(k));
       return [];
     }
@@ -150,14 +150,14 @@ describe('G1.13 tick pacing', () => {
     (s as unknown as { world: unknown }).world = { game: { setup: [{ kind: 'config', choice: 'x' }] }, limits: { teleop_linear: 0.3, teleop_angular: 1 } };
     s.goal(20, 20);   // before the model is there
     s.start(); s.start();
-    vi.advanceTimersByTime(100);
+    vi.advanceTimersByTime(15);
     expect(shown).toEqual([]);
     s.drive(1, 0); s.stop();   // while the ticks go by
     vi.advanceTimersByTime(1000);
     const kinds = sent.map((x) => (x.inputs as { kind: string }[]).map((r) => r.kind).join(' '));
     expect(kinds[0]).toBe('kidnap config');   // once, although it was started twice
-    expect(kinds.slice(1, 18).join('')).toBe('');
-    expect(kinds[18]).toBe('goal teleop stop');
+    expect(sent.slice(0, 3).map((x) => x.ticks)).toEqual([18, 1, 1]);   // eighteen of them in one request
+    expect(kinds[1]).toBe('goal teleop stop');
     expect(shown[0]).toBe(18);   // and that one is the first to be shown
     s.close();
   });
