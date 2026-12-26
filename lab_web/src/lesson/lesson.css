@@ -57,7 +57,7 @@
 .lesson-watch { margin-top: clamp(72px, 8vw, 128px); padding: clamp(44px, 4.6vw, 76px) var(--pad); background: var(--board); color: var(--text); scroll-margin-top: 0; }
 .lesson-watch .lesson-source { color: var(--live-quiet); }
 .lesson-watch-row { display: grid; gap: 12px 32px; align-items: start; }
-.lesson-watch-row > p { margin: 0; }
+.lesson-watch-row > p, .lesson-lead > p { margin: 0; }
 .lesson-watch h2 { margin: 0; }
 .lesson-watch .race { margin: 20px 0; }
 /* the answer comes when both have arrived; its place is kept until then */
@@ -384,6 +384,7 @@
   .lesson-options button { min-height: 46px; }
   .lesson-part > .lesson-bench { grid-template-columns: 1fr 1fr; }
   .lesson-watch { padding-block: 24px 32px; }
+  .lesson-lead > .cl-runs { position: relative; inset: auto; float: right; margin: 0 0 0 20px; }   /* no room above: the text flows round it */
   .lesson-watch .race { margin-top: 10px; }
   .lesson-watch .race-bar { margin-top: 10px; }
   /* the line to drag beside the place it moves through, and what the reader says about it under both */

@@ -140,10 +140,9 @@ const stepOf = (info: Info, id: string) => info.parts.find((p) => p.id === id)?.
 export function Band({ id, lead, runs = null, children, foot }: { id: string; lead: ReactNode; /** what drives COCO here */ runs?: Evidence | null; children: ReactNode; foot?: ReactNode }) {
   const { info } = useChapter();
   return <section id={id} className="lesson-watch cl-live" aria-labelledby={`lesson-${id}`} data-testid="lesson-step" data-step={stepOf(info, id)}>
-    <Runs evidence={runs} />
     <div className="lesson-watch-row">
       <h2 id={`lesson-${id}`} tabIndex={-1}>{info.parts.find((p) => p.id === id)!.title}</h2>
-      <p>{lead}</p>
+      <div className="lesson-lead"><Runs evidence={runs} /><p>{lead}</p></div>
     </div>
     {children}
     {foot && <div className="lesson-watch-row">{foot}</div>}
