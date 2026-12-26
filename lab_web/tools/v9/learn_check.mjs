@@ -183,6 +183,49 @@ tasks.push(['contents', 'landscape', async (page, result) => {
   result.done.push('the glossary');
 }]);
 
+/** V10: the model does not load. The words about that stand where the floor was, and the methods beside them can still be pressed. */
+tasks.push(['no model', 'desktop', async (page, result) => {
+  await page.route(/pyodide/, (route) => route.abort());
+  await page.goto(`${site}learn/astar-vs-dijkstra/#draw`);
+  await page.getByTestId('own-walls').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => { const f = document.querySelector('[data-testid=own-walls]').parentElement.querySelector('figure'); return f && !f.querySelector('canvas'); }, null, { timeout: 60000 });
+  await page.getByTestId('method-dijkstra').click();
+  await page.waitForTimeout(500);
+  await page.getByRole('heading', { level: 1, name: 'Two ways to find a path' }).waitFor({ timeout: 3000 });
+  result.done.push('another method can be chosen while the model is not there');
+}]);
+
+/** V10: a second link in the same tab, which a browser does not load again: it differs only behind the # */
+tasks.push(['two links', 'desktop', async (page, result) => {
+  const link = async (name) => {
+    await page.goto(`${site}?view=learn&page=teacher`);
+    await page.locator('input[placeholder=Robots]').fill(name);
+    await page.locator('[data-testid^=pick-]').first().check();
+    await page.getByTestId('make-assignment').click();
+    return page.waitForFunction(() => [...document.querySelectorAll('input, textarea, a, code')].map((e) => e.value ?? e.href ?? e.textContent).find((t) => /#assign=/.test(t ?? ''))).then((h) => h.jsonValue());
+  };
+  const [monday, friday] = [await link('Monday class'), await link('Friday class')];
+  await page.goto(site + monday.slice(monday.indexOf('?')));
+  await page.getByRole('heading', { level: 1, name: 'Monday class' }).waitFor();
+  await page.evaluate((hash) => { window.location.hash = hash; }, friday.slice(friday.indexOf('#')));
+  await page.getByRole('heading', { level: 1, name: 'Friday class' }).waitFor({ timeout: 5000 });
+  result.done.push('the second assignment shows itself');
+}]);
+
+/** V10: in the tool for one's own method every checked square has the colour its legend gives it, also when the second method took longer than the first */
+tasks.push(['colours of a run', 'desktop', async (page, result) => {
+  await page.goto(`${site}?view=workbench&tab=studio`);
+  await page.getByTestId('studio-run').waitFor({ timeout: 60000 });
+  const rival = page.getByTestId('studio-rival'); if (await rival.inputValue().catch(() => '') !== 'dijkstra') await rival.selectOption('dijkstra');
+  await page.getByTestId('studio-run').click();
+  await page.waitForFunction(() => document.querySelectorAll('.st-view canvas').length > 1 && document.querySelector('.st-view .race-bar button')?.textContent === 'Play again', null, { timeout: 120000 });
+  await page.waitForTimeout(700);
+  const floors = () => page.evaluate(() => [...document.querySelectorAll('.st-view canvas')].map((c) => c.toDataURL())), end = await floors();
+  await page.locator('.st-view input[type=range]').focus(); await page.keyboard.press('Home'); await page.waitForTimeout(250); await page.keyboard.press('End'); await page.waitForTimeout(500);
+  assert.deepEqual((await floors()).map((c, i) => c === end[i]), end.map(() => true), 'the same moment, drawn anew, has other colours');
+  result.done.push('both methods are on the scale of the legend');
+}]);
+
 /** One exercise in Python: the file it starts with does not pass, the course's own answer does, and both are kept. */
 tasks.push(['write', 'desktop', async (page, result) => {
   const id = 'goal-tolerance', course = await (await fetch(new URL('generated/course.json', site))).json();

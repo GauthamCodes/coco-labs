@@ -68,6 +68,9 @@ Gautham saw the raised arm, the dark deck and the red that means near for the la
   - **STOP before the start:** it was ignored while COCO got ready, and a key that was still held then drove off. Now the drive begins with STOP on.
   - A thumb that was on the stick when the page went away (another app, a call) drove COCO on: the stick stands there before the drive begins now, and its listeners remembered "not begun". The automatic review of
     #139 found it (`src/drive/Stick.tsx`).
+  - A drive opened from a link on a phone never got the whole screen: it was asked for when the finger came down, and a browser gives it when one is lifted (`src/game/PlayGame.tsx`).
+  - Chapter 5 turned into an error page when somebody chose another method while the model had not loaded; a second assignment or results link in the same tab still showed the first; and in "Test your own method" squares
+    kept the colours of an earlier, shorter scale, against the legend.
   - Home stood still, and the flight was a cut, in every browser that had just been started: its first picture takes 250 ms even on a fast laptop, and that was taken for a slow device. A device with a graphics chip is
     judged by more than one picture now (`pictureCost` in `src/game/stage.ts`). A rehearsal of the check of the public address found it.
   - Home that got ready in a tab nobody saw stood still afterwards, and the flight became a cut: a browser answers the timers of such a tab once a second, and that was taken for a slow device.

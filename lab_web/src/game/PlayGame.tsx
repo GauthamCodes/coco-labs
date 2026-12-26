@@ -664,7 +664,8 @@ export function PlayGame(p: PlayProps) {
     rr.setGameCamera('chase');
   }, [sceneReady, turn.wait]);
   const wholeScreen = useRef(false);
-  const touched = (e: React.PointerEvent) => { sound.current.unlock(); if (e.pointerType === 'mouse' || wholeScreen.current || turn.wait !== 'no' || p.paused) return; wholeScreen.current = true; void enterPhonePlay(); };
+  /** (a browser gives a page its whole screen when a finger is lifted, and refuses it on the way down: a drive that began from a link kept the browser's bar until 2026-12-27) */
+  const lifted = (e: React.PointerEvent) => { if (e.pointerType === 'mouse' || wholeScreen.current || turn.wait !== 'no' || p.paused) return; wholeScreen.current = true; void enterPhonePlay(); };
   // a phone's way back leaves the whole screen first. Then COCO stands still behind Pause, and the next one leads out of the drive
   const outside = useRef(() => {});
   outside.current = () => { if (started && !over && !p.paused && isHandset() && !document.fullscreenElement && opensDrive(new URLSearchParams(window.location.search))) openPage('pause'); };
@@ -1155,6 +1156,7 @@ export function PlayGame(p: PlayProps) {
   };
   // the finger came up: release if it was down long enough, by the input's own times (the only place a hold releases)
   const stopUp = (e: React.PointerEvent) => {
+    e.stopPropagation();
     if (heldLongEnough(holdDownTs.current, e.timeStamp)) { release(); return; }
     holdDownTs.current = null;
     setHoldStart(null);
@@ -1190,7 +1192,7 @@ export function PlayGame(p: PlayProps) {
 
   // V9: the world is the screen: the map and speed, the label and Pause, the stick, one action button, STOP
   const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
-  return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} data-wait={turn.wait === 'no' ? undefined : turn.wait} onPointerDown={touched}>
+  return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} data-wait={turn.wait === 'no' ? undefined : turn.wait} onPointerDown={() => sound.current.unlock()} onPointerUp={lifted}>
     <div ref={holder} className="dr-world" onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}>
       {(place || turn.wait !== 'no') && <Picture of={picture} />}
     </div>

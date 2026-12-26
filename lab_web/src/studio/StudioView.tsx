@@ -76,12 +76,16 @@ class Ink {
       d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2];
     }
   }
+  private scale: number | null = null;
   /** `last`: the turn at the red end of the scale of colours; none for RViz's own colours, where every checked square is the same. */
   to(run: RunDraw, checked: number, listed: number, last: number | null) {
     const seen = last ? (i: number) => heatRgb(i / last) : this.checkedRgb;
     if (checked < this.checked || listed < this.listed) { this.img.data.set(this.base); this.checked = this.listed = 0; }
-    if (checked === this.checked && listed === this.listed) return;
-    if (listed > this.listed) { this.put(run.push, this.listed, listed, this.listedRgb); this.put(run.expand, 0, this.checked, seen); }
+    const rescaled = last !== this.scale;   // (it grows while a run comes in, and with the second method's run: the squares that are there already take the new colours, as the legend does)
+    this.scale = last;
+    if (checked === this.checked && listed === this.listed && !rescaled) return;
+    if (listed > this.listed) this.put(run.push, this.listed, listed, this.listedRgb);
+    if (listed > this.listed || rescaled) this.put(run.expand, 0, this.checked, seen);
     this.put(run.expand, this.checked, checked, seen);
     this.checked = checked; this.listed = listed;
     this.g.putImageData(this.img, 0, 0);

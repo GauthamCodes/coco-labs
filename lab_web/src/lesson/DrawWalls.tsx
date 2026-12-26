@@ -60,7 +60,9 @@ export function DrawWalls() {
     return { width: COLUMNS, height: ROWS, kinds };
   }, [room.walls]);
   useEffect(() => {
-    const c = canvas.current!, painter = new FloorPainter(c, floor), on = ([x, y]: readonly [number, number]) => [ROWS - y - 0.5, x - 0.5] as const;
+    const c = canvas.current;
+    if (!c) return;   // the words about a model that did not load stand in its place
+    const painter = new FloorPainter(c, floor), on = ([x, y]: readonly [number, number]) => [ROWS - y - 0.5, x - 0.5] as const;
     const draw = () => {
       if (method !== 'rrt') found?.seen.slice(0, shown).forEach(([x, y], i) => painter.paint((ROWS - 1 - Math.floor(y)) * COLUMNS + Math.floor(x), heatRgb(i / total)));
       const pen: Pen | null = painter.draw({ top: 0, left: 0, rows: ROWS });
@@ -77,7 +79,7 @@ export function DrawWalls() {
     const size = new ResizeObserver(draw);
     size.observe(c);
     return () => size.disconnect();
-  }, [floor, found, method, shown, total, room.goal]);
+  }, [floor, found, method, shown, total, room.goal, trouble]);
   // the first square decides whether this stroke builds or takes away; one that starts on the goal moves it
   const stroke = useRef<'build' | 'clear' | 'goal'>('build');
   const onCell = (at: Cell, first: boolean) => setRoom((now) => {

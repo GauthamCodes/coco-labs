@@ -307,6 +307,20 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
   await id('hud-stop').tap();
   await until('STOP wins over a goal', (s) => s.latched && Math.abs(s.v) < 0.005);
   pass('Set goal opens the map, a tap sets the goal, Go drives there, Pause only holds it, and STOP wins.');
+
+  // V10: a drive that begins from a link, the phone held sideways already. A browser gives the whole screen when the first finger is lifted, and refuses it on the way down.
+  // (What Playwright evaluates counts as a press for five seconds, and what is asked over the protocol does not.)
+  const linked = await context.newPage();
+  await linked.addInitScript(() => { window.__asked = []; const ask = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function (...a) { const on = window.event?.type ?? '', given = ask.apply(this, a); given.then(() => window.__asked.push([on, 'given']), () => window.__asked.push([on, 'refused'])); return given; }; });
+  await linked.goto(`${site}?view=play&game=free&world=proving`, { waitUntil: 'commit' });
+  const finger = await context.newCDPSession(linked), send = (type, touchPoints) => finger.send('Input.dispatchTouchEvent', { type, touchPoints });
+  for (let k = 0; k < 240; k++) { if ((await finger.send('Runtime.evaluate', { expression: `document.querySelector('main')?.dataset.ready === 'true' && (window.__cocoGame?.tick?.tick ?? 0) > 3`, returnByValue: true })).result.value) break; await linked.waitForTimeout(500); }
+  await send('touchStart', [{ x: s0.x, y: s0.y }]); await send('touchMove', [{ x: s0.x, y: s0.y - 40 }]); await linked.waitForTimeout(400); await send('touchEnd', []);
+  await linked.waitForTimeout(900);
+  const asked = await linked.evaluate(() => [window.__asked, document.querySelector('main')?.dataset.ready, !!document.fullscreenElement]);
+  assert.deepEqual(asked, [[['pointerup', 'given']], 'true', true], 'the whole screen for a drive from a link');
+  await linked.close();
+  pass('A drive that begins from a link gets the whole screen with the first finger that is lifted.');
 });
 
 // A picture with something new on it waits for the shader that draws it (0.3 s on one of the laptop's chips), so all of them are made
