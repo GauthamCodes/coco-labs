@@ -14,15 +14,15 @@ docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level
 ```
 
 1. Wait for **READY** in its log (about 35-40 s on a laptop); the log also prints a **CONTROL CODE**.
-2. On the website: **Play → Free Drive → Connect to ROS 2**, enter the control code. Your browser will ask
+2. On the website: **Drive COCO**, then **Pause → Drive real ROS 2 → Run it on my own computer**, and enter the control code. Your browser will ask
    whether this website may reach devices on your local network (Chromium) or hold the connection on a prompt
-   (Firefox): choose **Allow**, or LIVE cannot connect.
-3. Drive with the stick or WASD, tap or click the floor for a goal and press **GO** (Nav2 drives), and **STOP**
+   (Firefox): choose **Allow**, or the page cannot connect.
+3. Drive with the stick or WASD, or press **Set goal**, choose a place and press **Go** (Nav2 drives), and **STOP**
    at any time: STOP goes through `cmd_vel_arbiter`, the only publisher to the wheels.
 
 Ports: **8765** is foxglove_bridge (the topics, read-only); **8766** is COCO's control gateway
-(`ws://localhost:8766/ws`, coco.v1). Play's LIVE uses both: the topics from 8765, driving, goals and STOP through
-the gateway with the control code. The older "Live Stack" page talks to the gateway only. Other levels:
+(`ws://localhost:8766/ws`, coco.v1). Drive uses both: the topics from 8765, driving, goals and STOP through
+the gateway with the control code. The page [COCO's ROS 2, live](https://gauthamcodes.github.io/coco-labs/?view=live&setup=docker) talks to the gateway only. Other levels:
 `docker run --rm ghcr.io/gauthamcodes/coco-ros2 levels`. Check a running stack:
 `docker exec <container> coco-ros2 check`.
 
@@ -30,8 +30,8 @@ the gateway with the control code. The older "Live Stack" page talks to the gate
 for the build of 2026-11-30); the download is about 0.9 GB compressed. Docker with the containerd image store
 reports more (about 3.7 GB here): it keeps the compressed download beside the unpacked files.
 
-**Packages from the website.** A world package (world editor) and a Studio package (the Algorithm Studio's
-"Export as ROS 2 package") build and run inside this image with `colcon` (their READMEs give the command); CI
+**Packages from the website.** A world package (from **Draw a world**) and a package with your own method (**Test your
+own method → Get it as a ROS 2 package**) build and run inside this image with `colcon` (their READMEs give the command); CI
 checks that on every build (`docker/coco-ros2/packages_round.sh`).
 
 ## coco-ros2: how it is built and checked

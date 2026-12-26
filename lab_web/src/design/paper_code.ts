@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-/** V9: code on paper, the one look of the site's editors (Python in the Algorithm Studio, a robot's file on Build). Its colours are design.css's. */
+/** V10: code on a panel, the one look of the site's editors (Python in the Algorithm Studio, a robot's file on Build). Its colours are design.css's. */
 import { RangeSetBuilder } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 
@@ -24,11 +24,11 @@ const goesOn = ViewPlugin.fromClass(class {
 
 /** Long lines go on below: a sentence in the file can be read without scrolling sideways. */
 export const paperCode = [EditorView.lineWrapping, goesOn, EditorView.theme({
-  '&': { height: '100%', fontSize: '14px', background: 'var(--panel)', color: 'var(--ink)' },
+  '&': { height: '100%', fontSize: '16px', background: 'var(--panel)', color: 'var(--ink)' },
   '&.cm-focused': { outline: 'none' },   // the box around it shows the focus
-  '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.5' },
+  '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.65' },
   '.cm-gutters': { background: 'var(--panel)', zIndex: '2', color: 'var(--quiet)', border: 'none' },
-  '.cm-activeLine, .cm-activeLineGutter': { background: 'rgb(20 25 29 / .05)' },
+  '.cm-activeLine, .cm-activeLineGutter': { background: 'rgb(241 245 248 / .05)' },
   '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--ink)' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { background: 'var(--marked)' },
   '.cm-tooltip': { background: 'var(--page)', border: '1px solid var(--quiet)' },

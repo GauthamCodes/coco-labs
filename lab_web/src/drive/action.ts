@@ -31,7 +31,8 @@ export function driveAction(o: { game?: GameKind; /** COCO is lost, and the driv
   if (p.enabled) return { kind: p.kind as 'grab' | 'drop', label: p.kind === 'drop' ? 'Drop' : 'Grab', can: true, target: p.target };
   if (o.goal && !(o.auto && o.sent === o.goal)) return { kind: 'go', label: 'Go', can: true };
   if (order && !o.auto) return { kind: 'auto', label: 'Go there', can: true, why: 'COCO drives' };
-  if (p.kind === 'grab') return { kind: 'grab', label: 'Grab', can: false, why: p.why, target: p.target };
+  // (driving freely, what COCO cannot take is no reason to lose the button for the goal: PlayGame says why it can't)
+  if (p.kind === 'grab' && order) return { kind: 'grab', label: 'Grab', can: false, why: p.why, target: p.target };
   if (p.kind === 'drop') {
     const to = cargoOrder(o.tick)?.[1], bay = o.zones.find((z) => z.role === 'drop' && (!order || z.id === to));
     return { kind: 'set', label: 'Set goal', can: true, why: bay ? `Take it to ${bay.label ?? bay.id}` : undefined };

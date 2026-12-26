@@ -7,6 +7,7 @@ import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { launchAudit } from '../v5/audit_browser.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, samples = '3'] = process.argv.slice(2);
 assert.ok(site && out && Number(samples) > 0);
@@ -42,9 +43,8 @@ try {
         await choice.click();
         row.selected_ms = elapsed();
         if (intent === 'play') {
-          await page.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
+          await begin(page);
           row.ready_ms = elapsed();
-          await page.getByTestId(profile === 'portrait' ? 'g1-rotate-portrait' : 'g1-play').click();
           await page.getByTestId('objective').waitFor();
           row.goal_ms = elapsed();
           row.model_marks = await page.evaluate(() => window.__cocoPerf?.marks ?? null);

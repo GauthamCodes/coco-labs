@@ -81,6 +81,7 @@ try {
       } else if (type === 'stop') {
         if (gateways.get(socket)) {
           sim.latched = true;
+          sim.says = Date.now() + (sim.late ?? 0);   // (what it reports comes later than what it does)
           history.push({ type: 'fixture-accepted-stop' });
           reply(socket, { type: 'ack', id: message.id });
         } else {
@@ -96,9 +97,9 @@ try {
   });
   const pulse = () => {
     if (!sim) return;
-    const speed = sim.latched ? 0 : 0.35;
+    const speed = sim.latched ? 0 : 0.35, latched = sim.latched && Date.now() >= (sim.says ?? 0);
     sim.x += speed / 10;
-    for (const [socket, subscriptions] of observers) {
+    for (const [socket, subscriptions] of sim.quiet ? [] : observers) {
       for (const { id, channelId } of subscriptions) {
         const cdr = new Cdr();
         if (channelId === 1) {
@@ -116,7 +117,7 @@ try {
     }
     for (const socket of gateways.keys()) reply(socket, { type: 'telemetry',
       robot: { truth: { x: sim.x, y: 6, yaw: 0 } },
-      platform: { arbiter: { mode: sim.latched ? 'stop' : 'teleop', active: sim.latched ? 'stop' : 'teleop' }, stop: { latched: sim.latched } },
+      platform: { arbiter: { mode: latched ? 'stop' : sim.mode ?? 'teleop', active: latched ? 'stop' : sim.mode ?? 'teleop' }, stop: { latched } },
       nav: { goal: null },
     });
   };
@@ -151,13 +152,12 @@ try {
     }));
     p.on('pageerror', error => r.errors.push(String(error)));
     try {
-      await p.goto(site, { waitUntil: 'domcontentloaded' });
+      // V10: the page that connects opens with the drive (Pause no longer leads there); a phone held upright goes on upright
+      await p.goto(new URL('?view=play&game=free&world=depot&live=1', site).href, { waitUntil: 'domcontentloaded' });
       r.build = await p.locator('meta[name=coco-build]').getAttribute('content');
-      await test('home-drive').tap();   // straight into the Depot
-      await test('hud-stop').waitFor({ timeout: 120000 });
-      await test('g1-pause').tap();
-      await test('r5-menu-live').tap();
-      await test('r5-live-docker').tap();
+      await test('drive-upright').tap({ timeout: 60000 });
+      await test('r5-live-sheet').waitFor({ timeout: 120000 });
+      assert.equal(await test('r5-live-docker').evaluate((e) => e.closest('details').open), true, 'the part for one’s own computer is open');
       await test('r5-live-url').fill('ws://' + host + ':' + bridgePort);
       if (role === 'driver') await test('r5-live-code').fill('AUIFAKE0');
       await test('r5-live-connect').click();
@@ -208,6 +208,25 @@ try {
         r.afterGatewayConfirms = { page: await snapshot(), gateway: { ...sim } };
         assert.equal(await test('hud-stop').isVisible(), true, 'STOP is back once the gateway confirms');
         await p.screenshot({ path: out + 'driver-gateway-released.jpg', quality: 78 });
+        // V10: the thumb stays on the stick and moves on while STOP is on its way. Choosing a mode is what releases STOP at the gateway, so nothing may be sent until its report is there
+        sim.mode = 'auto'; sim.late = 700;
+        const pad = await p.evaluate(() => { const b = document.querySelector('.dr-stick, [data-testid=g1-stick], [data-testid=hud-stick]')?.getBoundingClientRect(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }) ?? { x: 100, y: 330 };
+        const octagon = await test('hud-stop').boundingBox(), other = { x: octagon.x + octagon.width / 2, y: octagon.y + octagon.height / 2, id: 2 }, thumb = (dy) => ({ x: pad.x, y: pad.y - dy, id: 1 });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [thumb(0)] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [thumb(45)] });
+        const drives = Date.now() + 5000; while (!history.some((e, k) => k > history.length - 6 && e.type === 'drive') && Date.now() < drives) await p.waitForTimeout(50);
+        assert.ok(history.at(-1).type === 'drive' || history.at(-2)?.type === 'drive', 'the thumb drives');
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [thumb(45), other] });
+        const stopped = Date.now() + 5000; while (!sim.latched && Date.now() < stopped) await p.waitForTimeout(20);
+        assert.equal(sim.latched, true, 'a second finger on STOP');
+        const upTo = history.findLastIndex((e) => e.type === 'stop');
+        for (const dy of [38, 52, 30, 48, 35, 50, 41, 55]) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [thumb(dy), other] }); await p.waitForTimeout(60); }
+        r.whileStopIsOnItsWay = history.slice(upTo + 1).filter((e) => e.type === 'set_mode' || e.type === 'drive');
+        assert.deepEqual(r.whileStopIsOnItsWay, [], 'a thumb that stays on the stick must not undo STOP');
+        await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.dataset.mode === 'stopped', null, { timeout: 8000 });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        sim.latched = false; sim.late = 0; sim.mode = 'teleop'; history.splice(upTo, 1);
+        await p.waitForFunction(() => document.querySelector('[data-testid=mode-chip]')?.dataset.mode === 'manual');
         // V9: Gazebo has no pause, so COCO keeps moving behind Pause: the page says so, and STOP still works beside it
         await test('g1-pause').tap();
         const pause = test('g1-pause-menu');
@@ -224,6 +243,21 @@ try {
         assert.equal(sim.latched, true, 'STOP beside an open Pause stopped COCO');
         assert.equal(history.filter(e => e.type === 'stop').length, 2, 'one STOP each time');
         await p.screenshot({ path: out + 'driver-stop-beside-pause.jpg', quality: 78 });
+        // V10: the browser model stands still while ROS 2 drives. The key that was held when that began must not drive it on when it comes back
+        const model = () => p.evaluate(() => { const s = window.__cocoGame.session, t = s.lastTick; return { v: t?.v ?? 0, tick: t?.tick ?? 0 }; });
+        const leave = async () => { await test('r5-menu-live').tap(); await test('r5-live-disconnect').tap(); await test('r5-live-connect').waitFor(); };
+        sim.latched = false; await leave();
+        sim.quiet = true;   // (the connection takes its time: the visitor closes the page and drives the model meanwhile)
+        await test('r5-live-url').fill('ws://' + host + ':' + bridgePort); await test('r5-live-code').fill('AUIFAKE0'); await test('r5-live-connect').tap(); await p.waitForTimeout(400);
+        await p.keyboard.press('Escape'); await p.keyboard.down('KeyW');
+        await p.waitForFunction(() => (window.__cocoGame.session.lastTick?.v ?? 0) > 0.1, null, { timeout: 15000 });
+        sim.quiet = false;
+        await p.waitForFunction(() => document.querySelector('[data-testid=evidence-badge]')?.textContent.includes('Live ROS 2'), null, { timeout: 15000 });
+        await p.keyboard.up('KeyW');
+        await test('g1-pause').tap(); await leave(); await p.keyboard.press('Escape');
+        const back = await model(); await p.waitForFunction((n) => (window.__cocoGame.session.lastTick?.tick ?? 0) > n + 8, back.tick, { timeout: 15000 });
+        r.modelAfterwards = await model();
+        assert.ok(Math.abs(r.modelAfterwards.v) < 0.005, `the model drives on with a key that was let go long ago (${r.modelAfterwards.v} m/s)`);
       }
       r.pass = true;
     } catch (error) {

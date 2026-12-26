@@ -1,0 +1,48 @@
+{
+ "what": "STOP while Nav2 drives COCO, with W held from the same moment (lab_web, live, on COCO's real ROS 2 software in Gazebo on this laptop). Before the repair the page chose the mode 'teleop' for the key, and choosing a mode is what releases STOP at the gateway, whose word that STOP is on comes up to 0.2 s later. Now nothing is sent until that word is there (src/live/live_source.ts). Distances are Gazebo's own, over 1.5 s from 0.7 s after STOP. The same is a step of tools/v9/live_shots.mjs (drive).",
+ "date": "2026-12-27",
+ "evidence class": "LIVE",
+ "before": {
+  "build": "021f002a with the repair of the shared light",
+  "tries": [
+   {
+    "stop": "off",
+    "moved_m": 0.49
+   },
+   {
+    "stop": "off",
+    "moved_m": 0.55
+   },
+   {
+    "stop": "off",
+    "moved_m": 0.48
+   },
+   {
+    "stop": "off",
+    "moved_m": 0.52
+   }
+  ],
+  "what the page sent in the first": "0 ms stop, 3 ms set_mode teleop, 3 ms drive; the gateway said 'STOP off, mode teleop' after 185 ms"
+ },
+ "now": {
+  "tries": [
+   {
+    "stop": "on",
+    "moved_m": 0.0
+   },
+   {
+    "stop": "on",
+    "moved_m": 0.0
+   },
+   {
+    "stop": "on",
+    "moved_m": 0.0
+   },
+   {
+    "stop": "on",
+    "moved_m": 0.0
+   }
+  ],
+  "what the page sent in the first": "0 ms stop, and nothing else; the gateway said 'STOP on' after 152 ms"
+ }
+}

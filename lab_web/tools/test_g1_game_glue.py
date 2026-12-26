@@ -144,7 +144,7 @@ def test_robot_vision_costmap_delta_views_rebuild_the_full_costmap():
     world, _occ = glue.game_init(_depot(), 'fetch_rush', 1, 1, lambda *_: None, hash_version=3,
                                  post_family=lambda num, meta: got.append((num, json.loads(meta))))
     info = json.loads(world)['game']
-    assert glue._costmap['static'] is not None, 'the static costmap is built while the page loads'
+    assert glue._costmap['static'] is None, 'nobody has looked at the costmap yet (V10: it is built when somebody does)'
     _step(glue, info['setup'])
     a = glue._arena
     grid = bytearray(a.lab_map.width * a.lab_map.height)

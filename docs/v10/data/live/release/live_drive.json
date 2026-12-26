@@ -1,0 +1,125 @@
+{
+ "schema": "coco_lab.v9_live_shots",
+ "part": "drive",
+ "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
+ "site": "http://127.0.0.1:4184/coco-labs/",
+ "started": "2026-12-26T18:58:53.194Z",
+ "steps": [
+  {
+   "name": "connected",
+   "live": true,
+   "ms": 320,
+   "stop_on": true,
+   "says": "Real ROS 2 is connected. Hold the button for a moment, then drive."
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "held W for 2 s",
+   "drove_m": 0.507
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    15.98,
+    13.36
+   ],
+   "status": "succeeded",
+   "seconds": 29.3,
+   "from_the_goal_m": 0.243,
+   "belief_off_m": 0.131,
+   "says": "COCO is there."
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    15.8,
+    17.57
+   ],
+   "status": "succeeded",
+   "seconds": 29.6,
+   "from_the_goal_m": 0.283,
+   "belief_off_m": 0.064,
+   "says": "COCO is there."
+  },
+  {
+   "name": "pictures",
+   "files": "aisle_1.png to aisle_4.png, 2 s apart",
+   "says": ""
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    22.79,
+    17.48
+   ],
+   "status": "succeeded",
+   "seconds": 29.2,
+   "from_the_goal_m": 0.289,
+   "belief_off_m": 0.059,
+   "says": "COCO is there."
+  },
+  {
+   "name": "STOP with the space bar while Nav2 drives",
+   "ms": 209,
+   "rolled_on_m": 0.03,
+   "moved_after_m": 0
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "STOP with the space bar while Nav2 drives, and W held from the same moment",
+   "ms": 209,
+   "rolled_on_m": 0.03,
+   "moved_after_m": 0
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "STOP while Nav2 drives and Pause is open",
+   "ms": 207,
+   "rolled_on_m": 0.06,
+   "moved_after_m": 0
+  },
+  {
+   "name": "let go by holding the button",
+   "stop_on": false,
+   "then_moved_m": 0
+  },
+  {
+   "name": "took over by hand from Nav2",
+   "then_moved_m": 0,
+   "says": "ROS 2 in Gazebo drove 0.07 m in 0.7 s until someone took over"
+  },
+  {
+   "name": "Nav2",
+   "to": [
+    22.5,
+    17.35
+   ],
+   "status": "succeeded",
+   "seconds": 2.6,
+   "from_the_goal_m": 0.356,
+   "belief_off_m": 0.088,
+   "says": "COCO is there."
+  },
+  {
+   "name": "a cart in Gazebo",
+   "says": "The cart is in Gazebo. After 3 seconds it stands upright."
+  },
+  {
+   "name": "disconnected",
+   "model": true,
+   "says": "Disconnected. You are driving the model again."
+  }
+ ]
+}

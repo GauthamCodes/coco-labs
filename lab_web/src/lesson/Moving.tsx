@@ -5,7 +5,7 @@
  * reader can work; and a recorded drive in which the reader looks for the first touch (the course's m7-failure-contact).
  */
 import { useState } from 'react';
-import { ALARM, css, DARK, faint, OTHER } from '../design/brush';
+import { ALARM, css, DARK, faint, OTHER, WAITS } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { Band, Chapter, End, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import { file, numbers, useLoaded, type Packed } from './data';
@@ -45,9 +45,9 @@ const pose = (rows: Float32Array, columns: number, t: number, who: number): Pose
   const n = rows.length / columns, i = Math.min(n - 1, Math.floor(t)), m = Math.min(n - 1, i + 1), f = t - Math.floor(t), at = (r: number, k: number) => rows[r * columns + 3 * who + k];
   return [between(at(i, 0), at(m, 0), f), between(at(i, 1), at(m, 1), f), turning(at(i, 2), at(m, 2), f)];
 };
-/** A forklift from above, its forks ahead of it. One that waits is lighter. */
+/** A forklift from above, yellow as they are, its forks ahead of it. One that waits is paler. */
 function forklift(s: Sight, [x, y, a]: Pose, [l, w]: XY, waits: boolean) {
-  const c = Math.cos(a), n = Math.sin(a), at = (u: number, v: number): XY => [x + u * c - v * n, y + u * n + v * c], ink = waits ? css(s.colours.wall) : OTHER;
+  const c = Math.cos(a), n = Math.sin(a), at = (u: number, v: number): XY => [x + u * c - v * n, y + u * n + v * c], ink = waits ? WAITS : css(s.colours.now);
   s.area([at(-l / 2, -w / 2), at(l * 0.1, -w / 2), at(l * 0.1, w / 2), at(-l / 2, w / 2)], ink);
   for (const v of [-w / 4, w / 4]) s.line([at(l * 0.1, v), at(l / 2, v)], [[Math.max(2, 0.1 * s.metre), ink]]);
 }
@@ -75,7 +75,7 @@ function Watch() {
         s.robot(me);
       }} /> };
   };
-  return <Band id="watch" lead="The same forklift, the same aisle, and COCO on its way to the ring. A red spot means that they touch." foot={<>
+  return <Band id="watch" runs="MODEL" lead="The same forklift, the same aisle, and COCO on its way to the ring. A red spot means that they touch." foot={<>
     <Told before={left === 'forklift' ? 'The forklift stops as soon as COCO is in front of it.' : 'Forklifts keep to their lane, whatever is in it.'}>{left === 'forklift' ? 'If only one of them gives way, neither gets through.' : 'Nobody gives way, so they touch.'}</Told>
     <div>
       <p>On the right the forklift stops when COCO is in front of it. COCO stops too, looks for a way round the forklift, and takes it.</p>
@@ -137,7 +137,6 @@ export const STOPS = { ms: [105, 208], cm: [5, 9] } as const;
 
 export default function Moving({ at }: { at?: string | null }) {
   return <Chapter id={LESSON} at={at} on="Meet a forklift"
-    picture={{ alt: 'COCO in an aisle of the Depot. A yellow forklift is coming towards it, its forks a hand’s width above the floor.', caption: 'The forklift was somewhere else when COCO planned its path.' }}
     ask={{ title: 'COCO is driving itself. You push the stick the other way. Someone presses STOP. Who gets the wheels?', answer: 2, order: [0, 1, 3, 2], options: [
       { says: 'COCO’s own plan: it was there first', chose: 'You said COCO’s own plan.', why: 'It has the wheels only as long as nobody else wants them. A hand on the stick takes them away from it.' },
       { says: 'Your hand: people come first', chose: 'You said your hand.', why: 'You do come before COCO’s own plan. But STOP comes before everyone, you included.' },
@@ -153,7 +152,7 @@ export default function Moving({ at }: { at?: string | null }) {
           <Switch />
           <p>STOP did not always work like that. At first it sent a single “stand still”. The wheels stopped, and less than a second later the next command from COCO’s plan <Shown by="stop-latch">started them again</Shown>. Now STOP stays on until someone lets COCO go.</p>
         </Part>
-        <Part id="touch">
+        <Part id="touch" runs="MODEL">
           <p>Here COCO crosses the Depot while forklifts and people move along their lanes, and nobody looks out for anybody.</p>
           <p><b>Your task: find the moment when COCO is first touched.</b> A second too early or too late is close enough.</p>
           <Find />

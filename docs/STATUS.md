@@ -2,7 +2,9 @@
 
 ## Position
 
-**V9 is active (2026-12-23):** [prompt](v9/V9_PROMPT.md) · [plan](v9/V9_PLAN.md) · [status](v9/V9_STATUS.md). One designed product, no new features. Approved and public (#136, 2026-12-25), then cut down to what a stranger needs. Nothing new gets built any more, only real faults get touched. v8.0.0 waits for Gautham's word "release". V7 and [V8](v8/V8_STATUS.md) are released.
+**v8.0.0 is released (2026-12-27) and is what is public.** V10 is its look and its speed: [prompt](v10/V10_PROMPT.md) · [status](v10/V10_STATUS.md) · [DESIGN](v10/DESIGN.md): dark on every page, the colour comes from what the robot measures and computes, few choices, much faster until one drives. CI fails on a page outside that design. The model, its results and the recorded data did not change.
+
+**V9 made it one product:** [prompt](v9/V9_PROMPT.md) · [plan](v9/V9_PLAN.md) · [status](v9/V9_STATUS.md). Its [DESIGN](v9/DESIGN.md) is a record now. **COCO Lab is finished (Gautham, 2026-12-25): no new features, no redesign, no more cuts. Only real faults get touched.** V7 and [V8](v8/V8_STATUS.md) are released before it.
 
 **V6 remains the base.** [Owner prompt](v6/V6_PROMPT.md) · [Checkpoint and evidence](v6/V6_STATUS.md). Gautham's direction of 2026-12-12: the original goal is now the only goal: anyone can play with real ROS 2 and a real simulator from the website, with nothing to install (no Ubuntu, no ROS 2, no Docker), on a beautiful site for two kinds of people: Players ("I just want to drive a robot in a real simulator and see what ROS 2 is") and Learners ("I want to see exactly how algorithms change the way a robot moves, and learn by trying"), plus a URDF Studio. Everything else is simplified behind More or Advanced; nothing is deleted. New reserved item (2026-12-12): anything that creates cloud resources or spends money or credit needs Gautham's explicit "yes" first; prepare it fully, then stop and ask. V5 (released as v5.0.0) is history: [V5 status](v5/V5_STATUS.md). Gautham lifted the V4 feature freeze on 2026-12-08 and retained the authority and boundaries below.
 
@@ -49,7 +51,7 @@ internship work. Check for that work before starting a heavy job.
 - Merged implementation `d353e36`: typecheck, 493 web tests/62 files and 5 focused deploy/verifier tests pass ([logs](v2/data/m5/closure-20261020/)). This is not the full requested measurement rerun.
 - **Not ready:** open-tab version mixing and native parity remain unresolved. Main merging no longer deploys; real-phone and owner usability gates remain open. PR #25 unmerged; no release/deployment performed.
 - Master plan revision 3 sha256 `b6289ef9882cb864387fe6d1815fe17beec1cd49931c238748c5ca6f3c6fc663`.
-- Authority/rules: [README](../README.md), [AGENTS](../AGENTS.md), [M5 prompt](v2/M5_PROMPT.md), [owner amendments](v2/M5_CONTINUATION.md).
+- Authority/rules: [the plan](../PLAN.md) (a record since 2026-12-26; it stood in the README), [AGENTS](../AGENTS.md), [M5 prompt](v2/M5_PROMPT.md), [owner amendments](v2/M5_CONTINUATION.md).
 - [Acceptance matrix](v2/M5_RESULTS.md), [closure evidence/report](v2/data/m5/close/REPORT.md), [full history](v2/STATUS_HISTORY.md).
 
 ## Checkpoints and evidence
@@ -145,7 +147,7 @@ Plug in the Nothing Phone (1) with USB debugging on when convenient; the agent m
 | 2026-10-20 | Split sceneCore.ts (941 lines) and Renderer.ts (957) as the first task of M6's UI phase; portrait Compare horizontal result scroller accepted. | Keep decomposition outside M5. Recorded in README M6; no M6 worktree edits. | Gautham |
 | 2026-10-20 | Final closure requires fresh 30-minute Play soaks on both GPUs at recorded final SHA, all review checks rerun, retained/superseded earlier evidence, push and green PR #25 CI; real phone measured if ADB sees it. | Exact-head evidence; phone absent today. Deferred at explicit non-tie report stop. | Gautham |
 
-The owner approved E1–E8 by issuing the M5 prompt. Decision wording and rationale follow README §8 and its referenced architecture; M6+ items are recorded only, never implemented in M5.
+The owner approved E1–E8 by issuing the M5 prompt. Decision wording and rationale follow PLAN.md §8 and its referenced architecture; M6+ items are recorded only, never implemented in M5.
 
 | Date | Change | Reason | By |
 | --- | --- | --- | --- |

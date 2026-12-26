@@ -5,8 +5,7 @@
  * compares it with the cheapest there is (model.py, mud). (The old puzzle "Beat the planner", on the same three floors.)
  */
 import { useState } from 'react';
-import { css, DARK, faint, type RGB } from '../design/brush';
-import { BLUE } from '../design/search_race';
+import { css, DARK, faint, PATH, type RGB } from '../design/brush';
 import { useSeen } from '../home/useSeen';
 import { GridTouch } from './GridTouch';
 import { Pick } from './Dial';
@@ -63,7 +62,7 @@ export function Mud() {
           for (let r = 1; r < ROWS; r++) s.line([[0, r], [COLUMNS, r]], [[1, css(DARK.near)]]);
           if (show && data) s.line(middle(data.best), [[2.5, faint(DARK.ink, 0.75)]], [6, 5]);
           s.ring([floor.goal[0] + 0.5, floor.goal[1] + 0.5]);
-          s.line(middle(way), [[7, BLUE], [3.5, DARK.path]]);
+          s.line(middle(way), PATH);
           s.coco([floor.start[0] + 0.5, floor.start[1] + 0.5], 22);
         }} /></GridTouch>}
       <figcaption>{show ? 'Your way, and the cheapest one in dashes.' : 'Dry floor, and mud. The browner it is, the harder it is to get through.'}</figcaption>

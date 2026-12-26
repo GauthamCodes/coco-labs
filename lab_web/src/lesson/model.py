@@ -274,7 +274,7 @@ def moves(options):
     window = LocalWindow(pose, room.scan(pose, lidar), lidar.angles(), lidar.mount, path, WindowParams(size=4))
     cycle = DWA().compute(pose, 0.16, 0, window, path, 0.1)
     return {'pose': pose, 'path': path, 'chosen': cycle.candidates[cycle.chosen].traj if cycle.chosen >= 0 else [],
-            'free': [c.traj for c in cycle.candidates if c.valid], 'touching': [c.traj for c in cycle.candidates if not c.valid]}
+            'free': [c.traj for c in cycle.candidates if c.valid], 'costs': [c.cost for c in cycle.candidates if c.valid], 'touching': [c.traj for c in cycle.candidates if not c.valid]}
 
 
 def push(options):

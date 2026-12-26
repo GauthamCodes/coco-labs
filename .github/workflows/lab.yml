@@ -119,11 +119,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
-      - name: Python environment (coco_lab, pytest; no ROS)
+      # Pillow (Ubuntu 24.04's version) is for one test: what tools/v9/vscode_pictures.py paints over is gone from the picture
+      - name: Python environment (coco_lab, pytest, Pillow; no ROS)
         run: |
           python -m venv "$RUNNER_TEMP/venv"
           cp -r coco_lab "$RUNNER_TEMP/coco_lab_src"
-          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt pillow==10.2.0
       - name: Python half of the cross-language tests
         run: |
           "$RUNNER_TEMP/venv/bin/python" -P -m pytest -q -p no:cacheprovider lab_web/tools \
@@ -305,7 +306,7 @@ jobs:
         working-directory: lab_web
         run: node tools/v9/one_design.mjs http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v9-one-design.json"
       # V9 (Gautham, 2026-12-25): somebody who only reads Home downloads less than 1.5 MB in all, and nothing in the background
-      - name: A first visit that only reads Home stays light (V9)
+      - name: A first visit that only reads Home, and with data saving switched on (V9, V10)
         working-directory: lab_web
         run: node tools/v9/first_visit.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-first-visit.json"
       # G1.12: the chase camera never puts COCO under the HUD: COCO's projected box against every

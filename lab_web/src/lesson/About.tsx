@@ -140,16 +140,26 @@ function Tested({ rows }: { rows: readonly Row[] }) {
   return <div className="learn-table"><table data-testid="verify-table"><thead><tr><th scope="col">What</th><th scope="col">Tested now</th><th scope="col">Help, as they say</th></tr></thead>
     <tbody>{rows.map((r) => <tr key={r.lesson} data-ok={r.passed || undefined}><th scope="row">{r.title}</th><td><b>{r.passed ? 'Right' : 'Wrong'}</b><small>{r.message}</small></td><td>{r.solution ? 'looked at our way' : r.hints ? (r.hints === 1 ? 'one hint' : `${r.hints} hints`) : 'none'}</td></tr>)}</tbody></table></div>;
 }
-function Verified({ course: c }: { course: Course }) {
+/** What stands behind the # of a link, and of the next one that is opened in the same tab: a browser does not load the page again for that. */
+function useBehind(kind: 'assign' | 'done'): string {
+  const [hash, setHash] = useState(() => (typeof window === 'undefined' ? '' : window.location.hash));
+  useEffect(() => {
+    const on = () => { if (window.location.hash.startsWith(`#${kind}=`)) setHash(window.location.hash); };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, [kind]);
+  return hash;
+}
+function Verified({ course: c, hash }: { course: Course; hash: string }) {
   const [done, setDone] = useState<Completion | null>(null), [rows, setRows] = useState<Row[]>([]), [over, setOver] = useState(false), [wrong, setWrong] = useState('');
   useEffect(() => {
     let mine = true;
-    readCompletion(window.location.hash).then(async (x) => {
+    readCompletion(hash).then(async (x) => {
       if (!mine) return;
       setDone(x); await testAgain(c, x, (r) => { if (mine) setRows((rs) => [...rs, r]); }); if (mine) setOver(true);
     }).catch(() => { if (mine) setWrong('There is nothing in this link that we can read. Perhaps a part of it is missing.'); });
     return () => { mine = false; };
-  }, [c]);
+  }, [c, hash]);
   if (wrong) return <p role="alert">{wrong}</p>;
   if (!done) return null;
   return <>
@@ -159,15 +169,17 @@ function Verified({ course: c }: { course: Course }) {
   </>;
 }
 export function Verify() {
+  const hash = useBehind('done');
   return <Frame id="verify" title="What somebody has done" says="Every answer in this link is being tested again, right now, on your computer. That shows that the answers are right. It doesn’t show who found them. The name and the help are what they say themselves.">
-    <WithCourse>{(c) => <Verified course={c} />}</WithCourse>
+    <WithCourse>{(c) => <Verified key={hash} course={c} hash={hash} />}</WithCourse>
   </Frame>;
 }
 
 // -- for teachers, and what they set -------------------------------------------------------------------------------------
-export function AssignmentPage() {
+export function AssignmentPage() { const hash = useBehind('assign'); return <Assigned key={hash} hash={hash} />; }
+function Assigned({ hash }: { hash: string }) {
   const [a, setA] = useState<Assignment | null>(null), [wrong, setWrong] = useState('');
-  useEffect(() => { readAssignment(window.location.hash).then(setA).catch(() => setWrong('There is no assignment in this link that we can read. Ask for a new one.')); }, []);
+  useEffect(() => { readAssignment(hash).then(setA).catch(() => setWrong('There is no assignment in this link that we can read. Ask for a new one.')); }, [hash]);
   const ids = a?.lessons.filter((id) => TESTED.includes(id)) ?? [];
   return <Frame id="assignment" title={a?.title || 'Something to do'} says={a?.deadline ? <>Until {a.deadline}.</> : undefined}>
     {wrong && <p role="alert">{wrong}</p>}

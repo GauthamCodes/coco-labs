@@ -24,7 +24,7 @@ export interface Scenes {
     out: { frames: { stop: Cell; way: Cell[]; map: string; open: Cell[]; edges: Cell[]; floor: number; done: boolean }[] } };
   mud: { in: { field: Field; path: Cell[] }; /** `step`: how many times as much a step into each kind of mud costs */ out: { cost: number; cheapest: number; best: Cell[]; step: Record<string, number> } };
   paths: { in: { goal: Cell; walls: Cell[] }; out: Record<Method, Search> };
-  moves: { in: { crate: boolean }; out: { pose: Pose; path: XY[]; chosen: XY[]; free: XY[][]; touching: XY[][] } };
+  moves: { in: { crate: boolean }; out: { pose: Pose; path: XY[]; chosen: XY[]; free: XY[][]; /** what the controller charges for each free one: the less, the better */ costs: number[]; touching: XY[][] } };
   push: { in: { kp: number; ki: number; kd: number }; out: { line: XY[]; over: number; settled: number | null } };
   repair: { in: { crate: Cell[] }; out: { plan: Cell[]; first: number; again?: { seen: Cell[]; path: Cell[]; cost: number | null }; repair?: { seen: Cell[]; path: Cell[]; cost: number | null } } };
   pick: { in: { item: 'canister' | 'paint_tin' | 'low_tin' | 'plastic_bottle'; offset: number; height: number }; /** `frames`: ten a second, shoulder, elbow, both fingers and the magnet */ out: { ahead: number; width: number; tall: number; near: number; far: number; reasons: string[]; frames: [number, number, number, number, number][] } };

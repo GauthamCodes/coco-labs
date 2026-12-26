@@ -45,6 +45,12 @@ function gzipAsBytes(root: string) {
   };
 }
 
+/** V10: how large the files are that Python and the model start from, so that the page can say truly how much of them has arrived (src/arena/arena.worker.ts). */
+const runtimeBytes = Object.fromEntries(['pyodide/pyodide.asm.wasm', 'pyodide/python_stdlib.zip', 'arena/coco_lab.zip'].flatMap((f) => {
+  const file = fileURLToPath(new URL(`./public/generated/${f}`, import.meta.url));
+  return existsSync(file) ? [[f.split('/').pop(), statSync(file).size]] : [];
+}));
+
 export default defineConfig({
   base,
   plugins: [
@@ -94,6 +100,20 @@ export default defineConfig({
       },
     },
     {
+      // V10: the lettering of headings and signs is asked for with the page itself. The first picture shows a heading, and the words painted on the
+      // warehouse's floor wait for it (src/game/world/flat.ts, lettering).
+      name: 'coco-lab-sign-preload',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+          if (!ctx.bundle) return html;
+          const font = Object.keys(ctx.bundle).find(f => /barlow-condensed-latin-600-normal-.*\.woff2$/.test(f));
+          if (!font) throw new Error('coco-lab-sign-preload: no such font in the bundle');
+          return html.replace('<link rel="stylesheet"', `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${font}">\n    <link rel="stylesheet"`);
+        },
+      },
+    },
+    {
       // index.html's CSP names the pinned Pyodide directory; fill it from
       // site.config.ts so the two can never disagree.
       name: 'coco-lab-csp',
@@ -124,6 +144,7 @@ export default defineConfig({
     __BUILD_COMMIT__: JSON.stringify(process.env.GITHUB_SHA ?? 'local'),
     __PYODIDE_VERSION__: JSON.stringify(PYODIDE_VERSION),
     __LANDING__: JSON.stringify(landing),
+    __RUNTIME_BYTES__: JSON.stringify(runtimeBytes),
   },
   build: {
     outDir: 'dist',

@@ -34,7 +34,7 @@ const ROOT = args.root ? resolve(args.root) : resolve(dirname(fileURLToPath(impo
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm',
-  '.txt': 'text/plain', '.zip': 'application/zip', '.gz': 'application/gzip', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.xml': 'application/xml',
+  '.txt': 'text/plain', '.zip': 'application/zip', '.gz': 'application/gzip', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.avif': 'image/avif', '.xml': 'application/xml',
   '.whl': 'application/octet-stream', '.bin': 'application/octet-stream', '.mcap': 'application/octet-stream', '.glb': 'model/gltf-binary',
 };
 const COMPRESS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.txt', '.glb', '.bin', '.mcap', '.whl']);

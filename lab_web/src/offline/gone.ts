@@ -17,3 +17,14 @@ export function loadedAgain(error: unknown, w: Pick<Window, 'history' | 'navigat
   w.location.reload();
   return true;
 }
+
+/**
+ * V10: fetch a page's program before anybody asks for it. Leaving in that moment, or a line that fails, breaks it off, and that is no error: the press fetches it then.
+ * Only its styles are asked for once more here, because Vite asks for a file of styles only once, and the page would open without them.
+ */
+export function ahead(load: () => Promise<unknown>, doc: Pick<Document, 'createElement' | 'head'> = document): void {
+  load().catch((e: unknown) => {
+    const styles = /unable to preload css for (\S+)/i.exec(String((e as Error)?.message ?? e))?.[1];
+    if (styles) doc.head.append(Object.assign(doc.createElement('link'), { rel: 'stylesheet', href: styles }));
+  });
+}

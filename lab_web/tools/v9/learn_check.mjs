@@ -32,6 +32,21 @@ const square = (part, columns, rows, column, row) => async (p) => {
   await plan.click({ position: { x: (box.width * (column + 0.5)) / columns, y: (box.height * (rows - row - 0.5)) / rows } });
 };
 
+/**
+ * V10: a thumb that scrolls the page and happens to land on a slider moves the page, not the slider. With a real touch, which only Chromium's own protocol can make:
+ * a browser moves the slider at once, and takes it back only because the page asks for that (src/design/sliders.ts).
+ */
+const past = (id) => async (p) => {
+  const slider = p.getByTestId('slider-' + id), at = () => slider.evaluate((e) => ({ value: e.value, top: Math.round(e.getBoundingClientRect().top) })), cdp = await p.context().newCDPSession(p);
+  await slider.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  const box = await slider.boundingBox(), x = box.x + box.width * 0.2, y = box.y + box.height / 2, before = await at(), touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await touch('touchStart', [{ x, y }]);
+  for (let k = 1; k <= 12; k++) { await touch('touchMove', [{ x: x + k / 4, y: y - k * 10 }]); await p.waitForTimeout(16); }
+  await touch('touchEnd', []);
+  await p.waitForFunction(([id, top]) => Math.abs(document.querySelector(`[data-testid=slider-${id}]`).getBoundingClientRect().top - top) > 40, [id, before.top], { timeout: 5000 });
+  assert.equal((await at()).value, before.value, `scrolling past the slider ${id} moved it`);
+};
+
 /** For each chapter: the right answer to its question, and what to do in which part, with what the page then says. */
 const READ = {
   'two-wheels': { answer: 1, do: [
@@ -110,8 +125,6 @@ const chapter = (info) => async (page, result) => {
   await page.goto(`${site}?view=learn&lesson=${info.id}`);
   await page.getByRole('heading', { level: 1, name: info.title }).waitFor();
   assert.equal(await page.getByTestId('lesson-step').count(), 1, 'the question comes first, and the rest after it');
-  const label = { recorded: /^Recorded ROS 2$/, both: /^Browser model and recorded ROS 2$/ }[info.shows] ?? /^Browser model$/;
-  assert.match((await page.getByTestId('evidence-badge').innerText()).replace(/\s+/g, ' '), label);
   if (choose) assert.match(await answerLesson(page, choose), /You were right/);
   else {
     await page.getByTestId('option-' + answer).click();
@@ -132,6 +145,7 @@ const chapter = (info) => async (page, result) => {
       .catch(async () => { throw new Error(`${part}, ${what}: ${says} is not in “${(await said(page, part)).replace(/\s+/g, ' ').slice(0, 700)}”`); });
     result.done.push(rest.includes('--say') ? { what, says: (await said(page, part)).replace(/\s+/g, ' ') } : what);
   }
+  if (info.id === 'two-wheels' && result.size !== 'desktop') { await past('right')(page); result.done.push('a thumb scrolls past a slider'); }
   assert.equal(result.course, undefined, 'a chapter does not wait for the course’s download');
 };
 
@@ -167,6 +181,49 @@ tasks.push(['contents', 'landscape', async (page, result) => {
   await page.goto(`${site}?view=learn&page=glossary`);
   assert.ok(await page.locator('[data-testid=glossary] dt').count() || await page.locator('[data-testid=glossary] dt').first().waitFor().then(() => true));
   result.done.push('the glossary');
+}]);
+
+/** V10: the model does not load. The words about that stand where the floor was, and the methods beside them can still be pressed. */
+tasks.push(['no model', 'desktop', async (page, result) => {
+  await page.route(/pyodide/, (route) => route.abort());
+  await page.goto(`${site}learn/astar-vs-dijkstra/#draw`);
+  await page.getByTestId('own-walls').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => { const f = document.querySelector('[data-testid=own-walls]').parentElement.querySelector('figure'); return f && !f.querySelector('canvas'); }, null, { timeout: 60000 });
+  await page.getByTestId('method-dijkstra').click();
+  await page.waitForTimeout(500);
+  await page.getByRole('heading', { level: 1, name: 'Two ways to find a path' }).waitFor({ timeout: 3000 });
+  result.done.push('another method can be chosen while the model is not there');
+}]);
+
+/** V10: a second link in the same tab, which a browser does not load again: it differs only behind the # */
+tasks.push(['two links', 'desktop', async (page, result) => {
+  const link = async (name) => {
+    await page.goto(`${site}?view=learn&page=teacher`);
+    await page.locator('input[placeholder=Robots]').fill(name);
+    await page.locator('[data-testid^=pick-]').first().check();
+    await page.getByTestId('make-assignment').click();
+    return page.waitForFunction(() => [...document.querySelectorAll('input, textarea, a, code')].map((e) => e.value ?? e.href ?? e.textContent).find((t) => /#assign=/.test(t ?? ''))).then((h) => h.jsonValue());
+  };
+  const [monday, friday] = [await link('Monday class'), await link('Friday class')];
+  await page.goto(site + monday.slice(monday.indexOf('?')));
+  await page.getByRole('heading', { level: 1, name: 'Monday class' }).waitFor();
+  await page.evaluate((hash) => { window.location.hash = hash; }, friday.slice(friday.indexOf('#')));
+  await page.getByRole('heading', { level: 1, name: 'Friday class' }).waitFor({ timeout: 5000 });
+  result.done.push('the second assignment shows itself');
+}]);
+
+/** V10: in the tool for one's own method every checked square has the colour its legend gives it, also when the second method took longer than the first */
+tasks.push(['colours of a run', 'desktop', async (page, result) => {
+  await page.goto(`${site}?view=workbench&tab=studio`);
+  await page.getByTestId('studio-run').waitFor({ timeout: 60000 });
+  const rival = page.getByTestId('studio-rival'); if (await rival.inputValue().catch(() => '') !== 'dijkstra') await rival.selectOption('dijkstra');
+  await page.getByTestId('studio-run').click();
+  await page.waitForFunction(() => document.querySelectorAll('.st-view canvas').length > 1 && document.querySelector('.st-view .race-bar button')?.textContent === 'Play again', null, { timeout: 120000 });
+  await page.waitForTimeout(700);
+  const floors = () => page.evaluate(() => [...document.querySelectorAll('.st-view canvas')].map((c) => c.toDataURL())), end = await floors();
+  await page.locator('.st-view input[type=range]').focus(); await page.keyboard.press('Home'); await page.waitForTimeout(250); await page.keyboard.press('End'); await page.waitForTimeout(500);
+  assert.deepEqual((await floors()).map((c, i) => c === end[i]), end.map(() => true), 'the same moment, drawn anew, has other colours');
+  result.done.push('both methods are on the scale of the legend');
 }]);
 
 /** One exercise in Python: the file it starts with does not pass, the course's own answer does, and both are kept. */

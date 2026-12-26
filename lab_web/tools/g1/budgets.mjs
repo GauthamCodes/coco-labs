@@ -21,6 +21,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -38,8 +39,7 @@ for (const [world, w] of Object.entries(WORLDS)) {
     const p = await ctx.newPage();
     await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
     await p.goto(`${site}?view=play&game=free&${w.query}&tier=${tier}`);
-    await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 180000 });
-    await p.click('[data-testid="g1-play"]');
+    await begin(p);
     await p.waitForTimeout(1500);
     const views = {};
     for (const [name, set] of [['chase', null], ['orbit-wide', (r) => { r.cam.setMode('orbit'); r.cam.orbit.dist = 14; r.cam.orbit.pitch = 0.55; }], ['tactical', (r) => { r.cam.setMode('tactical'); r.cam.tactical.h = 30; }]]) {

@@ -1,0 +1,49 @@
+{
+ "schema": "coco_lab.v10_times",
+ "site": "https://127.0.0.1:4444/coco-labs/",
+ "when": "2026-12-26T13:01:56.178Z",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), pressed after 10 s of reading",
+ "mains": true,
+ "profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "times": 10,
+ "summary": {
+  "again": {
+   "drive": 3038.5
+  }
+ },
+ "runs": {
+  "again": [
+   {
+    "drive": 2463.5
+   },
+   {
+    "drive": 3298.60000000149
+   },
+   {
+    "drive": 2890
+   },
+   {
+    "drive": 2944.7999999988824
+   },
+   {
+    "drive": 2892.7000000011176
+   },
+   {
+    "drive": 3100
+   },
+   {
+    "drive": 3038.5
+   },
+   {
+    "drive": 3071
+   },
+   {
+    "drive": 3205.5999999996275
+   },
+   {
+    "drive": 2868.2000000011176
+   }
+  ]
+ }
+}

@@ -12,7 +12,8 @@ import { About } from '../src/pages/About';
 import { PAGES } from '../src/pages/AllPages';
 import { BadLink, NoModel, NotFound, PageError } from '../src/pages/Errors';
 import { ANSWERS, Help } from '../src/pages/Help';
-import { Licences, Privacy } from '../src/pages/Small';
+import { loadProgress, updateLesson } from '../src/course/progress';
+import { forgetPerson, Licences, Privacy } from '../src/pages/Small';
 import { addressFor, entryRoute, publicPageFor, titleOf } from '../src/publicPages';
 import { CHAPTERS } from '../src/lesson/chapters';
 import { QUESTIONS } from '../src/workbench/questions';
@@ -26,6 +27,23 @@ const BASE = import.meta.env.BASE_URL;
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '’').replace(/\s+/g, ' ');
 
+describe('V10 "Clear it now"', () => {
+  it('forgets what this page remembers as well: the next answer does not write the old progress back', () => {
+    const kept = new Map<string, string>(), had = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const localStorage = { get length() { return kept.size; }, key: (i: number) => [...kept.keys()][i] ?? null, getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } };
+    Object.defineProperty(globalThis, 'window', { value: { localStorage }, configurable: true });
+    try {
+      updateLesson('two-wheels', (l) => ({ ...l, passed: true }));
+      expect([...kept.values()].join()).toContain('two-wheels');
+      expect(forgetPerson()).toBe(true);
+      expect(kept.size).toBe(0);
+      expect(loadProgress().lessons).toEqual({});
+      updateLesson('laser', (l) => ({ ...l, attempts: 1 }));
+      expect([...kept.values()].join()).not.toContain('two-wheels');
+    } finally { if (had) Object.defineProperty(globalThis, 'window', had); else Reflect.deleteProperty(globalThis, 'window'); }
+  });
+});
+
 describe('V9 everything on this site', () => {
   it('has every place of the header, every tool of Research and every page about the site, each once', () => {
     const all = PAGES.flatMap((g) => g.of), hrefs = all.map((e) => e.href);
@@ -33,7 +51,8 @@ describe('V9 everything on this site', () => {
     expect(hrefs.filter((h) => h.includes('?view=play&game=free&world=')).length).toBeGreaterThan(2);   // both worlds, and the challenges in them
     for (const q of ['?view=learn', '?view=urdf', '?view=workbench', '?view=ros2', '?view=about', '?view=help', '?view=privacy', '?view=licences']) expect(hrefs.some((h) => h.endsWith(q)), q).toBe(true);
     for (const t of TABS) expect(hrefs.some((h) => h.endsWith(t.href)), t.href).toBe(true);
-    expect(src('design/SiteFooter.tsx')).toMatch(/\?view=directory'\}>All pages</);
+    expect(src('pages/Help.tsx')).toMatch(/\['All pages', '[^']+', '\?view=directory'\]/);   // V10: the footer has About, Help and GitHub, and Help leads here
+    expect([...src('design/SiteFooter.tsx').matchAll(/>(About|Help|GitHub|[A-Z][a-z]+ [a-z]+)<\/a>/g)].map((m) => m[1])).toEqual(['About', 'Help', 'GitHub']);
   });
   it('and every address in it opens a page of the new design or the kept first version', () => {
     for (const { href } of PAGES.flatMap((g) => g.of)) {
@@ -49,13 +68,16 @@ describe('V9 Help, About, Privacy, Licences', () => {
   it('Help names the buttons as they are', () => {
     const drive = ['drive/action.ts', 'drive/PauseSheet.tsx', 'drive/Hud.tsx', 'drive/Challenges.tsx', 'shell/ReportProblem.tsx'].map(src).join('\n');
     const named = [...renderToStaticMarkup(<Help />).matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]);
-    expect(named).toEqual(expect.arrayContaining(['Set goal', 'Go', 'Pause', 'Challenges', 'Report a problem']));
+    expect(named).toEqual(expect.arrayContaining(['Set goal', 'Go', 'Pause', 'Challenges']));
     for (const n of named) expect(drive, n).toContain(n);
     // the settings open from here, as they do behind Pause; and it says how to install the app
     const page = renderToStaticMarkup(<Help />);
     expect(page).toMatch(/<button type="button" class="tl-plain">Settings<\/button>/);
     expect(words(page)).toMatch(/Can I put it on my home screen\? Yes\..*without a connection\..*choose Install or Add to Home Screen/);
     expect(page).toContain('?view=learn&amp;page=teacher');
+    // V10: it is where a problem is reported, and where everything that stands in no shorter list is found
+    expect(page).toMatch(/<button type="button" class="[^"]*pg-report">Report a problem<\/button>/);
+    for (const q of ['?view=directory', '?view=privacy', '?view=licences']) expect(page, q).toContain(q);
     expect(ANSWERS.flatMap((g) => g.of).length).toBeGreaterThan(12);
   });
   it('they say that nobody has built COCO, and what each label means', () => {
@@ -85,7 +107,8 @@ describe('V9 when a page cannot be shown', () => {
     for (const page of [<PageError error={new Error('boom')} />, <PageError error={new Error('Error creating WebGL context.')} />, <NoModel />, <BadLink why="too long" />, <NotFound />]) {
       const html = renderToStaticMarkup(page);
       expect(html).toMatch(/<h1>[^<]+<\/h1><p>/);
-      expect(html.match(/class="cl-btn"/g)).toHaveLength(1);
+      expect(html.match(/class="cl-go"/g)).toHaveLength(1);
+      expect(html).toMatch(/scene\/(nowhere|file)-wide\.webp/);
       expect(html).toMatch(/<a [^>]*href=/);
     }
     expect(renderToStaticMarkup(<PageError error={new Error('Error creating WebGL context.')} />)).toMatch(/data-webgl="false"[\s\S]*hardware accelerat|graphics acceleration/i);

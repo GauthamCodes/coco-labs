@@ -8,6 +8,8 @@ Repeats the run of each method that the page shows first (the middle one of thos
 coco_lab.experiments, checks that its hash chain is the stored run's (docs/v9/data/answers/<question>/runs.jsonl), and
 draws the floor, the search, the path and the drive into lab_web/public/research/<question>-a.webp and -b.webp.
 MODEL evidence: COCO's kinematic model, no ROS 2. src/workbench/answer_pictures.json says which route it was.
+V10: a square that was checked has the colour of what it cost to get there (src/design/turbo.ts), on one scale for both
+methods; its red end is `most` in that file.
 
     python lab_web/tools/v9/draw_answers.py [--only QUESTION ...] [--workers 4]
 """
@@ -33,13 +35,22 @@ os.environ.setdefault('COCO_WORLDS', str(REPO / 'worlds'))
 from coco_lab import experiments as ex  # noqa: E402
 
 # the colours of every plan on the site, and of the robots of a fleet (src/design/brush.ts: DARK, FLEET)
-# (checked floor: DARK.checked at 0.62 over the floor, as SearchRace and Compare lay it)
-FREE, WALL, BEYOND, CHECKED, PATH, LIGHT, HIT = '#1C2329', '#C6CFD4', '#12171B', '#325291', '#E6731A', '#EEF2F4', '#EC4647'
-BELIEF, TRAFFIC = '#7FA8F5', '#F2C230'
-ROBOTS = ('#7FA8F5', '#F2C230', '#7BD389', '#F29BBF')
+FREE, WALL, BEYOND, PATH, LIGHT, HIT = '#121921', '#7C94AA', '#0B1016', '#FF7A1A', '#F1F5F8', '#FF5A4D'
+BELIEF, TRAFFIC = '#5AA5FF', '#F2C230'
+ROBOTS = ('#5AA5FF', '#F2C230', '#7BD389', '#F29BBF')
+# Turbo (Anton Mikhailov, Google, Apache-2.0; as polynomials by Ruofei Du), from .12 to .92 of it, laid at .84 over the floor: src/design/turbo.ts, search_race.ts
+TURBO = ((0.13572138, 4.6153926, -42.66032258, 132.13108234, -152.94239396, 59.28637943), (0.09140261, 2.19418839, 4.84296658, -14.18503333, 4.27729857, 2.82956604),
+         (0.1066733, 12.64194608, -60.58204836, 110.36276771, -89.90310912, 27.34824973))
 W, H, SS = 936, 624, 3     # twice the size on the page; drawn three times as large, then made smaller
 
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))  # noqa: E731
+
+
+def heat(v):
+    """The colour of a value from 0 (blue) to 1 (red), over the floor."""
+    t = .12 + .8 * min(1, max(0, v))
+    over = lambda k, f: round(.84 * 255 * min(1, max(0, sum(c * t ** i for i, c in enumerate(k)))) + .16 * f)  # noqa: E731
+    return tuple(over(k, f) for k, f in zip(TURBO, rgb(FREE)))
 
 
 def chosen(pairs, difference):
@@ -92,11 +103,11 @@ class Floor:
     def at(self, x, y):
         return (x - self.x0) * self.k, (self.y1 - y) * self.k
 
-    def search(self, rows):
+    def search(self, rows, most):
         px = self.cells.load()
         for r in rows:
-            if r[0] == 1:
-                px[r[2], r[1]] = rgb(CHECKED)
+            if r[0] == 1:   # expanded: row, column, and what it had cost to get there
+                px[r[2], r[1]] = heat(r[4] / most)
 
     def lay(self):
         """Put the floor under everything drawn after it."""
@@ -158,11 +169,11 @@ class Floor:
         self.im.resize((W, H), Image.LANCZOS).save(path, quality=82, method=6)
 
 
-def draw(q, world, desc, result, seen, box):
+def draw(q, world, desc, result, seen, box, most):
     """One method's run. A dot is where COCO starts or is; a ring is where it has to go."""
     f = Floor(world, box, least=0 if desc['family'] == 'planning' else 15)
     if desc['family'] == 'planning':
-        f.search(seen.rows)
+        f.search(seen.rows, most)
     f.lay()
     m = world.lab_map
     if desc['family'] == 'multirobot':
@@ -177,7 +188,10 @@ def draw(q, world, desc, result, seen, box):
         return f
     centre = lambda r, c: (m.origin[0] + (c + .5) * m.resolution, m.origin[1] + (m.height - 1 - r + .5) * m.resolution)  # noqa: E731
     way = [centre(r[1], r[2]) for r in seen.rows if r[0] == 3] if desc['family'] == 'planning' else seen.way
-    if q['id'] != 'position-error':
+    if desc['family'] == 'planning':   # it lies on squares that have colours of their own
+        f.line(way, BEYOND, 7)
+        f.line(way, LIGHT, 3)
+    elif q['id'] != 'position-error':
         f.line(way, PATH, 3)
     if seen.truth:
         f.line(seen.truth, LIGHT, 2)
@@ -223,9 +237,10 @@ def one(q):
         results.append((desc, result))
     world = ex.world(results[0][0]['world'])
     box = points(results[0][0]['family'], world, pair)
+    most = max((r[4] for s in pair for r in s.rows if r[0] == 1), default=0)
     for side, seen, (desc, result) in zip('ab', pair, results):
-        draw(q, world, desc, result, seen, box).save(OUT / f"{q['id']}-{side}.webp")
-    return q['id'], {'scenario': route, 'chains': [r['chain'][:16] for _, r in results], 'ended': [r['status'] for _, r in results]}
+        draw(q, world, desc, result, seen, box, most).save(OUT / f"{q['id']}-{side}.webp")
+    return q['id'], {'scenario': route, 'chains': [r['chain'][:16] for _, r in results], 'ended': [r['status'] for _, r in results], **({'most': round(most)} if most else {})}
 
 
 def main():

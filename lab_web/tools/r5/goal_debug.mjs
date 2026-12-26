@@ -1,5 +1,6 @@
 // R5.3 debug: what a click + G does while LIVE (primary label, status, card, gateway goal)
 import { chromium } from 'playwright';
+import { begin } from '../v10/begin.mjs';
 const [site, code] = process.argv.slice(2);
 let last = null; const obs = new WebSocket('ws://localhost:8766/ws');
 await new Promise((r) => (obs.onopen = r));
@@ -11,8 +12,7 @@ await ctx.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutori
 const page = await ctx.newPage();
 const S = async (tag) => console.log(tag, JSON.stringify({ primary: await page.getByTestId('hud-primary').getAttribute('aria-label'), rosout: (await page.getByTestId('g2-rosout').textContent()).slice(-90), card: await page.getByTestId('r5-compare').count(), latched: last?.platform?.stop?.latched, gw_goal: last?.nav?.goal, mode: last?.platform?.arbiter?.mode }));
 await page.goto(`${site}?view=play&game=free`);
-await page.waitForFunction(() => !document.querySelector('[data-testid="g1-play"]')?.hasAttribute('disabled'), null, { timeout: 180000 });
-await page.getByTestId('g1-play').click();
+await begin(page);
 await page.getByTestId('r5-live-button').click();
 await page.getByTestId('r5-live-url').fill('ws://localhost:8765'); await page.getByTestId('r5-live-code').fill(code);
 await page.getByTestId('r5-live-connect').click();

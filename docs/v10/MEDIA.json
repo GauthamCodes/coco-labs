@@ -1,0 +1,3033 @@
+{
+ "about": "Every picture that lab_web/public ships, and every file of light and of a scene that they and the live world are made from. A file made again needs its new sha256 here: node lab_web/tools/v10/media.mjs writes them, and lab_web/test/v9_day_look.test.ts compares them. MODEL: COCO's kinematic model, or its 3D model file. STACK: a recording of COCO's ROS 2 software in the Gazebo simulator, or that software live. SCREEN: a window of GitHub or VS Code, shown to explain how to use it; the interface belongs to its owner. No physical COCO exists.",
+ "files": [
+  {
+   "path": "lab_web/public/scene/at-aisle-tall.avif",
+   "shows": "COCO in the first aisle of the Depot, before a passing forklift, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "36b6e9e91d46eb02dafcd486a1a9b0b035a5d11599cf7099aa3976368e081299"
+  },
+  {
+   "path": "lab_web/public/scene/at-aisle-tall.webp",
+   "shows": "COCO in the first aisle of the Depot, before a passing forklift, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4797a6a140c78dd2b26d9873eff0b1baecf9485f607316bf999ee7587138937f"
+  },
+  {
+   "path": "lab_web/public/scene/at-aisle-wide.avif",
+   "shows": "COCO in the first aisle of the Depot, before a passing forklift, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "cc48cc45a4bdc201542e8aea4ab53c0c1ddc1843873f9c0d3e7b074adb352b0b"
+  },
+  {
+   "path": "lab_web/public/scene/at-aisle-wide.webp",
+   "shows": "COCO in the first aisle of the Depot, before a passing forklift, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "48109de75147e22b1a79b1259b4dbf78334c2bcd4c946d2f5bcaf2f5797c57c8"
+  },
+  {
+   "path": "lab_web/public/scene/at-aisle.json",
+   "shows": "The model's first moment in the first aisle of the Depot, before a passing forklift: where COCO, the forklifts and the people are, and COCO's first scan.",
+   "made_with": "lab_web/tools/v10/places.py",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/places.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1127628ced4de2e782b8a17d84d8ddf9fde7023d679beb2997edd58cb5c88314"
+  },
+  {
+   "path": "lab_web/public/scene/at-deliver-tall.avif",
+   "shows": "COCO in the Depot, where a delivery begins, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-deliver.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "b689da099f2746e994e38fe765bcd1e80b5118e1daf44ec9a430fccc2a23d72a"
+  },
+  {
+   "path": "lab_web/public/scene/at-deliver-tall.webp",
+   "shows": "COCO in the Depot, where a delivery begins, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-deliver.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "28eac312b7d431dd3dcae57a458b2e40546d11b79091ee7271c7b1b3ccd28a3e"
+  },
+  {
+   "path": "lab_web/public/scene/at-deliver-wide.avif",
+   "shows": "COCO in the Depot, where a delivery begins, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-deliver.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "beef6c924d2065722a0e5ed69806b41087a0b1b322f2c0695378676154a6aeff"
+  },
+  {
+   "path": "lab_web/public/scene/at-deliver-wide.webp",
+   "shows": "COCO in the Depot, where a delivery begins, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-deliver.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "e20d5380523a839b98157f9f9be772ab550dfd76aefbd5c55b6facac21995970"
+  },
+  {
+   "path": "lab_web/public/scene/at-deliver.json",
+   "shows": "The model's first moment in the Depot, where a delivery begins: where COCO, the forklifts and the people are, and COCO's first scan.",
+   "made_with": "lab_web/tools/v10/places.py",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/places.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "e96cd2e803bff5bcd0e87d96b8081f91789268c7b514ffc965587cec7c925ce2"
+  },
+  {
+   "path": "lab_web/public/scene/at-forklifts-tall.avif",
+   "shows": "COCO in an aisle of the Depot, where \"Dodge the forklifts\" begins, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-forklifts.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "b92366fffd0456ddc715d20766e409a7353409db8f2e07ecf36f308dd3fc8050"
+  },
+  {
+   "path": "lab_web/public/scene/at-forklifts-tall.webp",
+   "shows": "COCO in an aisle of the Depot, where \"Dodge the forklifts\" begins, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-forklifts.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "a1aa75d0e3f4b2a2b8ad9d525ff51896ed251f0c1993daa8b455264e0c6caede"
+  },
+  {
+   "path": "lab_web/public/scene/at-forklifts-wide.avif",
+   "shows": "COCO in an aisle of the Depot, where \"Dodge the forklifts\" begins, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-forklifts.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "159a88f734f2b3d6612dfdba71a8e60a29257ae8809229d0874e4729fdb034e7"
+  },
+  {
+   "path": "lab_web/public/scene/at-forklifts-wide.webp",
+   "shows": "COCO in an aisle of the Depot, where \"Dodge the forklifts\" begins, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-forklifts.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ecb46091dd7607597cbbf7ffaab2ed0efc8bad3302e4c7a01716e992bfe0c658"
+  },
+  {
+   "path": "lab_web/public/scene/at-forklifts.json",
+   "shows": "The model's first moment in an aisle of the Depot, where \"Dodge the forklifts\" begins: where COCO, the forklifts and the people are, and COCO's first scan.",
+   "made_with": "lab_web/tools/v10/places.py",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/places.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "33af84f0f4aca1ea74f2eabc9c8317ad84e66b4b3edc388cfc00eb4716fec03f"
+  },
+  {
+   "path": "lab_web/public/scene/at-hall-tall.avif",
+   "shows": "COCO in the open part of the Depot, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-hall.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c98eec1ac5c668491f98519d2cda01e0ae2a00c066908f2127b35f5efd40c229"
+  },
+  {
+   "path": "lab_web/public/scene/at-hall-tall.webp",
+   "shows": "COCO in the open part of the Depot, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-hall.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "34db18a2bbc2d719dd0a6025e589760f610b366ae46c54836fde27521305db88"
+  },
+  {
+   "path": "lab_web/public/scene/at-hall-wide.avif",
+   "shows": "COCO in the open part of the Depot, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-hall.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "8c9ba732155182570004348a15167ff5208ddbd9e27d183a51d886210e723e76"
+  },
+  {
+   "path": "lab_web/public/scene/at-hall-wide.webp",
+   "shows": "COCO in the open part of the Depot, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-hall.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c9630a12fe297447f4abafaad94c95e1565eaabc7005af28591871da1d9dfc18"
+  },
+  {
+   "path": "lab_web/public/scene/at-hall.json",
+   "shows": "The model's first moment in the open part of the Depot: where COCO, the forklifts and the people are, and COCO's first scan.",
+   "made_with": "lab_web/tools/v10/places.py",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/places.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "44f7bf587294daa17ae87638e33721aa8bd9b697da5110769db0f2b2d4b42d48"
+  },
+  {
+   "path": "lab_web/public/scene/at-proving-tall.avif",
+   "shows": "COCO on the Proving Ground, before the ramps, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-proving.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "83e2978b1fb94c70f02dba5bc57d47aa2e57a1cd7f522019fdbce1cc4ccdf5b6"
+  },
+  {
+   "path": "lab_web/public/scene/at-proving-tall.webp",
+   "shows": "COCO on the Proving Ground, before the ramps, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-proving.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "666fd03807ad9eabf3fd9018f9f23ae688372a2a999ebdd1440490e38d900c47"
+  },
+  {
+   "path": "lab_web/public/scene/at-proving-wide.avif",
+   "shows": "COCO on the Proving Ground, before the ramps, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-proving.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "6891e1808ff0df713502d470bda9e0344da69825d1eb5ac1895792649a8b293f"
+  },
+  {
+   "path": "lab_web/public/scene/at-proving-wide.webp",
+   "shows": "COCO on the Proving Ground, before the ramps, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-proving.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ab4d4147555e7f5ef3b0151926c2d0898db5d7d2f8671b8ff024df5d9e97b95a"
+  },
+  {
+   "path": "lab_web/public/scene/at-proving.json",
+   "shows": "The model's first moment on the Proving Ground, before the ramps: where COCO, the forklifts and the people are, and COCO's first scan.",
+   "made_with": "lab_web/tools/v10/places.py",
+   "sources": [
+    "worlds/coco_arena_v1.json",
+    "lab_web/src/game/places.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "89fabd32cffbe354a163d862c5aadbb90478e1f86b901b013e442a3538d3d65b"
+  },
+  {
+   "path": "lab_web/public/scene/at-rod-tall.avif",
+   "shows": "COCO in the Depot with the four coloured rods, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-rod.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0b53a8bf114d4d24d4c29b33636894904ac19c9dbc472f6177baa2a07409a8a8"
+  },
+  {
+   "path": "lab_web/public/scene/at-rod-tall.webp",
+   "shows": "COCO in the Depot with the four coloured rods, for a screen held upright, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-rod.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "bc9aad0143b3cd2bee048620295b98f0b2a0f3820386412cef89e6904a3367ab"
+  },
+  {
+   "path": "lab_web/public/scene/at-rod-wide.avif",
+   "shows": "COCO in the Depot with the four coloured rods, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-rod.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4920f8d8e395cbd8c396d0813babd73d93eeb45aeb199febd4e24a32d303c314"
+  },
+  {
+   "path": "lab_web/public/scene/at-rod-wide.webp",
+   "shows": "COCO in the Depot with the four coloured rods, for a wide screen, as the site itself draws it, with the scan COCO's model takes there. A drive begins with it, and the live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/at-rod.json",
+    "lab_web/src/game/places.ts",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "a0e583ee0f5fb68579dec7e56988babddbbe8d4dc1bf1027ba3465afa7393fd8"
+  },
+  {
+   "path": "lab_web/public/scene/at-rod.json",
+   "shows": "The model's first moment in the Depot with the four coloured rods: where COCO, the forklifts and the people are, and COCO's first scan.",
+   "made_with": "lab_web/tools/v10/places.py",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/places.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "de60d2ea44ad75539173f39b0bb5b45c310f304e239b7e19440a17a1e71799f4"
+  },
+  {
+   "path": "lab_web/public/scene/book-tall.avif",
+   "shows": "The top of Learn: COCO in the Depot with 400 guesses of its particle filter around it, in the colour of how well each fits, for a screen held upright, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "7b0dcaaade3a0eea5bdd2096f2cdcf25880c17276980fe9daccce6f230a26954"
+  },
+  {
+   "path": "lab_web/public/scene/book-tall.webp",
+   "shows": "The top of Learn: COCO in the Depot with 400 guesses of its particle filter around it, in the colour of how well each fits, for a screen held upright, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "bb0de59183561170215874f2ce33e0423cd055fc00c3b7f31e8c02515ad3e1ee"
+  },
+  {
+   "path": "lab_web/public/scene/book-wide.avif",
+   "shows": "The top of Learn: COCO in the Depot with 400 guesses of its particle filter around it, in the colour of how well each fits, for a wide screen, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "2873b55eeded2bd6cec1ef35ea40e8b030a6c42d8b21d18eda4679e2c3d35114"
+  },
+  {
+   "path": "lab_web/public/scene/book-wide.webp",
+   "shows": "The top of Learn: COCO in the Depot with 400 guesses of its particle filter around it, in the colour of how well each fits, for a wide screen, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4a68b6f73bc2b8353d583f24fec7ed8d5b6a204c062095834bdba8831bbd5d90"
+  },
+  {
+   "path": "lab_web/public/scene/depot.avif",
+   "shows": "The Depot on the page where one chooses a world, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "89b8fc3bac91030d7f7ecdda030528fce840f57f637d8991497836750b5256b2"
+  },
+  {
+   "path": "lab_web/public/scene/depot.webp",
+   "shows": "The Depot on the page where one chooses a world, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "15158f4bc2a344f6e36528dd71fce6288d171d659dc85f719698899664a76836"
+  },
+  {
+   "path": "lab_web/public/scene/file-tall.avif",
+   "shows": "COCO alone on a grid of 10 cm, with the frames that its file gives its parts, for a screen held upright.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/assets3d/coco.glb",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "989529f0e043b23340207f93abeefdc500749dd5cb4884aaf1f20bc11a1b5999"
+  },
+  {
+   "path": "lab_web/public/scene/file-tall.webp",
+   "shows": "COCO alone on a grid of 10 cm, with the frames that its file gives its parts, for a screen held upright.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/assets3d/coco.glb",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0a92b1d780f7d57413747766a093bf3e79d6bc8f58aa390788a2f4ba4df458b8"
+  },
+  {
+   "path": "lab_web/public/scene/file-wide.avif",
+   "shows": "COCO alone on a grid of 10 cm, with the frames that its file gives its parts, for a wide screen.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/assets3d/coco.glb",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "e0c558a6e1e2fc6d90c27ace279b4c964ddf55b528e30116d251b395a6f76012"
+  },
+  {
+   "path": "lab_web/public/scene/file-wide.webp",
+   "shows": "COCO alone on a grid of 10 cm, with the frames that its file gives its parts, for a wide screen.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/assets3d/coco.glb",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "8357f0f543a8d6f14e6d543f5ea981f3b2e20bdb439fd0feb88796ae7dd2b509"
+  },
+  {
+   "path": "lab_web/public/scene/hall-floor.webp",
+   "shows": "Where the floor can be seen in the picture of the cut-open hall: white is floor.",
+   "made_with": "lab_web/tools/v10/hall_picture.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "311f79c59ebe5b71b7718d518a2c1e9245bd85f6292010cea3c5846b07f37876"
+  },
+  {
+   "path": "lab_web/public/scene/hall.avif",
+   "shows": "The whole Depot from above with its walls cut open, and how a place on its floor becomes a place in the picture. The two searches are drawn over its floor.",
+   "made_with": "lab_web/tools/v10/hall_picture.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "aa7e001e119f3e944ea1d90d7e1fbe953990ec68efddcb5c7addf5b322be3a33"
+  },
+  {
+   "path": "lab_web/public/scene/hall.json",
+   "shows": "The whole Depot from above with its walls cut open, and how a place on its floor becomes a place in the picture. The two searches are drawn over its floor.",
+   "made_with": "lab_web/tools/v10/hall_picture.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "376a9976499ff62bbf7b7c47a66c6230a69d9a70eb9042363f60c970203e917d"
+  },
+  {
+   "path": "lab_web/public/scene/hall.webp",
+   "shows": "The whole Depot from above with its walls cut open, and how a place on its floor becomes a place in the picture. The two searches are drawn over its floor.",
+   "made_with": "lab_web/tools/v10/hall_picture.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/render/GameRenderer.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "a5c0f6daf3e8847f6ee4c03de4914c2fdc3ab32ffc2d312be84b25005fda9ec8"
+  },
+  {
+   "path": "lab_web/public/scene/home-tall.avif",
+   "shows": "Home's first scene, for a screen held upright: COCO in the first aisle of the Depot, a forklift passing ahead, as the site itself draws it, with the scan COCO's model takes there. The live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c97be82ec85a01a29ccc05297959d008486b67929fdfdbe29d8e914a9233d59b"
+  },
+  {
+   "path": "lab_web/public/scene/home-tall.webp",
+   "shows": "Home's first scene, for a screen held upright: COCO in the first aisle of the Depot, a forklift passing ahead, as the site itself draws it, with the scan COCO's model takes there. The live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "fa5ad0f5f8c08ba13e61a32161bcfd41285a397d1c44e9a1ae880a4e7fa9307d"
+  },
+  {
+   "path": "lab_web/public/scene/home-wide.avif",
+   "shows": "Home's first scene, for a wide screen: COCO in the first aisle of the Depot, a forklift passing ahead, as the site itself draws it, with the scan COCO's model takes there. The live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3f0ebc039ebd044a128328ae8588f7041fbfff1a7555307e238dd0da2a9d9fa5"
+  },
+  {
+   "path": "lab_web/public/scene/home-wide.webp",
+   "shows": "Home's first scene, for a wide screen: COCO in the first aisle of the Depot, a forklift passing ahead, as the site itself draws it, with the scan COCO's model takes there. The live world takes its place.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/public/scene/at-aisle.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "276c0721474d9371738d5b3c08bdb6aff7191b10aeb03cf36b670a60c45869d4"
+  },
+  {
+   "path": "lab_web/public/scene/nowhere-tall.avif",
+   "shows": "COCO in an aisle of the Depot before a pallet of cartons, which was put there for the picture, for a screen held upright. For an address that leads nowhere.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "7f71f951edf16aab9496f5fd184ea4e740c460d375f70919427ddc9be3b63f62"
+  },
+  {
+   "path": "lab_web/public/scene/nowhere-tall.webp",
+   "shows": "COCO in an aisle of the Depot before a pallet of cartons, which was put there for the picture, for a screen held upright. For an address that leads nowhere.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1d6b00f469b72eb1fb23b800b69503a90525e72c12bfa5e25d3381aee170d45d"
+  },
+  {
+   "path": "lab_web/public/scene/nowhere-wide.avif",
+   "shows": "COCO in an aisle of the Depot before a pallet of cartons, which was put there for the picture, for a wide screen. For an address that leads nowhere.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3ddfc5548544baf90489cac0b2a1fcf87cf75d1c4efd3351e17d9f097f7ca40a"
+  },
+  {
+   "path": "lab_web/public/scene/nowhere-wide.webp",
+   "shows": "COCO in an aisle of the Depot before a pallet of cartons, which was put there for the picture, for a wide screen. For an address that leads nowhere.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "9bc132bb3dd13331928d699140a77ebf379c978adedda375c445c3b50e04c4c0"
+  },
+  {
+   "path": "lab_web/public/scene/proving.avif",
+   "shows": "The Proving Ground on the page where one chooses a world, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_arena_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "9fda006fec5d3347174e8f50dcc11c1bd27651fc2be46b0ca4ac5f4ca3a29f16"
+  },
+  {
+   "path": "lab_web/public/scene/proving.webp",
+   "shows": "The Proving Ground on the page where one chooses a world, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_arena_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "8213c4ba7760a1b85f0271ebe0d355509cf42d71be7cc3e7a29398c17806c7d4"
+  },
+  {
+   "path": "lab_web/public/scene/recorded-tall.avif",
+   "shows": "That moment of a recorded drive, drawn by the site, for a screen held upright: COCO's place, scan and path are the recording's.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "83e956014a3bd16a44e4413bb05aa8b2abc4fc8c3852a873c4a612a8bc37f611"
+  },
+  {
+   "path": "lab_web/public/scene/recorded-tall.webp",
+   "shows": "That moment of a recorded drive, drawn by the site, for a screen held upright: COCO's place, scan and path are the recording's.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "6c7eb8ef0bcec45cbc4f1bcd576cc25e349f921509772f7c524db4eb2bbb1ca9"
+  },
+  {
+   "path": "lab_web/public/scene/recorded-wide.avif",
+   "shows": "That moment of a recorded drive, drawn by the site, for a wide screen: COCO's place, scan and path are the recording's.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "eaf0423aa28fecf50f80b515438c32980f4fee512dfca15fa162dfff2051be99"
+  },
+  {
+   "path": "lab_web/public/scene/recorded-wide.webp",
+   "shows": "That moment of a recorded drive, drawn by the site, for a wide screen: COCO's place, scan and path are the recording's.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "d9f9308b09956fa47434aea7f7337a98851af57d51be8e84606b3c1b5a7d8612"
+  },
+  {
+   "path": "lab_web/public/scene/recorded.json",
+   "shows": "One moment of a drive that was recorded with COCO's ROS 2 software in the Gazebo simulator: where COCO was, its scan and its path.",
+   "made_with": "lab_web/tools/v10/recorded_moment.py",
+   "sources": [
+    "worlds/coco_depot_v1.json"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "0413d889922ebe4606a24d37eb777c41e7f402ba670943543ea6457a940deffc"
+  },
+  {
+   "path": "lab_web/public/scene/rods-tall.avif",
+   "shows": "The four coloured rods in their places in the Depot, for a screen held upright, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "6142f57cc5133916d2333edd4ed1a0ed3407c8806c62afb366b74e6d6b6fa05c"
+  },
+  {
+   "path": "lab_web/public/scene/rods-tall.webp",
+   "shows": "The four coloured rods in their places in the Depot, for a screen held upright, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "13b846e11a72a224701d86afc0faf47fef054d5722acad810ff450143f9725b2"
+  },
+  {
+   "path": "lab_web/public/scene/rods-wide.avif",
+   "shows": "The four coloured rods in their places in the Depot, for a wide screen, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "2fa136dc64e90fd457ec9c1312c4d6b20548a90392af9bebb3b3c300bd47b74a"
+  },
+  {
+   "path": "lab_web/public/scene/rods-wide.webp",
+   "shows": "The four coloured rods in their places in the Depot, for a wide screen, from a moment of COCO's model.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d1797a61199f893d686852e1bc60190901588de11d62d7bf0ec961af46e85cbe"
+  },
+  {
+   "path": "lab_web/public/scene/ros2-tall.avif",
+   "shows": "Another moment of a drive recorded with COCO's ROS 2 software in Gazebo, drawn by the site, for a screen held upright: COCO's place, scan and path are the recording's. The page of real ROS 2.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/tools/v10/recorded_ros2.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "ffb56c30fffe234aa4ae8833b04162d8edf453c7f8e22c1ae7f772a56107f0cb"
+  },
+  {
+   "path": "lab_web/public/scene/ros2-tall.webp",
+   "shows": "Another moment of a drive recorded with COCO's ROS 2 software in Gazebo, drawn by the site, for a screen held upright: COCO's place, scan and path are the recording's. The page of real ROS 2.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/tools/v10/recorded_ros2.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "6e5fa9c3bb57d5bf7f9f378f6f1e2ba1872a3661d26ca89539b863d1deeb38f5"
+  },
+  {
+   "path": "lab_web/public/scene/ros2-wide.avif",
+   "shows": "Another moment of a drive recorded with COCO's ROS 2 software in Gazebo, drawn by the site, for a wide screen: COCO's place, scan and path are the recording's. The page of real ROS 2.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/tools/v10/recorded_ros2.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "39f786a037c7b2f325f60740dc288038af331a0ca7ed44f8e87ce4493f5085fc"
+  },
+  {
+   "path": "lab_web/public/scene/ros2-wide.webp",
+   "shows": "Another moment of a drive recorded with COCO's ROS 2 software in Gazebo, drawn by the site, for a wide screen: COCO's place, scan and path are the recording's. The page of real ROS 2.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/tools/v10/recorded_ros2.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "8f50b56f95f6b5d003fb12abb75991551ecd43fe7dca9f4598fc38b6ee37fb6b"
+  },
+  {
+   "path": "lab_web/public/scene/search.bin.gz",
+   "shows": "Two searches across the Depot, by COCO's planner: which square A* and Dijkstra checked when, how far each is from the start, and the paths.",
+   "made_with": "lab_web/tools/v10/search_floor.py",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "coco_lab/coco_lab/search.py",
+    "coco_lab/coco_lab/arena.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "a1bf2a902b042cf2bd273daed13f571ffdb78712a84d97189f0ba14636d3a0d3"
+  },
+  {
+   "path": "lab_web/public/scene/search.json",
+   "shows": "Two searches across the Depot, by COCO's planner: which square A* and Dijkstra checked when, how far each is from the start, and the paths.",
+   "made_with": "lab_web/tools/v10/search_floor.py",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "coco_lab/coco_lab/search.py",
+    "coco_lab/coco_lab/arena.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "b34e536a1b7d355ee92d7e7deaf8b1e6b6f1f732978dac997123c1b03162d592"
+  },
+  {
+   "path": "lab_web/public/light/coco.open.gz",
+   "shows": "How open to the light each point of COCO's 3D model is, worked out once.",
+   "made_with": "lab_web/tools/v10/bake_coco.mjs",
+   "sources": [
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4b44f879d50e7c02b6af16ca6c3f614448d50492fa24c39c9e2ad5ed34e71916"
+  },
+  {
+   "path": "lab_web/public/light/depot.json",
+   "shows": "The light of the Depot's lamps, worked out once: on the floor, and in the air for everything that moves.",
+   "made_with": "lab_web/tools/v10/bake_light.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/world/describe.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "580e9c366b4329a256100b3bd63b6f93abc28632d527d14ecaadabf3c28e6f04"
+  },
+  {
+   "path": "lab_web/public/light/depot.vol.gz",
+   "shows": "The light of the Depot's lamps, worked out once: on the floor, and in the air for everything that moves.",
+   "made_with": "lab_web/tools/v10/bake_light.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/world/describe.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "9e6d625cd5ee344282785b7196af3f9665e8696e780894de840cf1f32c9149ea"
+  },
+  {
+   "path": "lab_web/public/light/depot.webp",
+   "shows": "The light of the Depot's lamps, worked out once: on the floor, and in the air for everything that moves.",
+   "made_with": "lab_web/tools/v10/bake_light.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/src/game/world/describe.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "07a7b3accae4324c397e384b418b5e944a40e10d2bcac3683594e63387338355"
+  },
+  {
+   "path": "lab_web/public/light/proving.json",
+   "shows": "The light of the Proving Ground's lamps, worked out once: on the floor, and in the air for everything that moves.",
+   "made_with": "lab_web/tools/v10/bake_light.mjs",
+   "sources": [
+    "worlds/coco_arena_v1.json",
+    "lab_web/src/game/world/describe.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "27db421de8963dbf3f014d5579979f3a06c21c288cb8f689bf430ff9d7c96d51"
+  },
+  {
+   "path": "lab_web/public/light/proving.vol.gz",
+   "shows": "The light of the Proving Ground's lamps, worked out once: on the floor, and in the air for everything that moves.",
+   "made_with": "lab_web/tools/v10/bake_light.mjs",
+   "sources": [
+    "worlds/coco_arena_v1.json",
+    "lab_web/src/game/world/describe.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ec721621a0a69502001e1a07a246f726150824806d2a429e2f23dbab2a2cd0b8"
+  },
+  {
+   "path": "lab_web/public/light/proving.webp",
+   "shows": "The light of the Proving Ground's lamps, worked out once: on the floor, and in the air for everything that moves.",
+   "made_with": "lab_web/tools/v10/bake_light.mjs",
+   "sources": [
+    "worlds/coco_arena_v1.json",
+    "lab_web/src/game/world/describe.ts"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4effaad9550e96b609328af71de432d6fa848572abc7154b135057d2db8820d1"
+  },
+  {
+   "path": "lab_web/public/learn/astar-vs-dijkstra-s.avif",
+   "shows": "Chapter 5, small: The warehouse from above, its walls cut open. Nearly the whole floor is covered with squares, blue at the start and red far away, and a white path leads into the racks.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "407f871b0bb47228a9bcba3d02ee5696de4bdbe69da7fe9afb1b65ffacc7535e"
+  },
+  {
+   "path": "lab_web/public/learn/astar-vs-dijkstra-s.webp",
+   "shows": "Chapter 5, small: The warehouse from above, its walls cut open. Nearly the whole floor is covered with squares, blue at the start and red far away, and a white path leads into the racks.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "6159bda7697b87c2d0d16bee9c914fc51568ab7ce016fbf1a4ba532f2ac8b202"
+  },
+  {
+   "path": "lab_web/public/learn/astar-vs-dijkstra-tall.avif",
+   "shows": "Chapter 5, for a screen held upright: The warehouse from above, its walls cut open. Nearly the whole floor is covered with squares, blue at the start and red far away, and a white path leads into the racks.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "471e29e33afb777268bba5609264a97a8c9957205ae290e0ab93349b7fb94c41"
+  },
+  {
+   "path": "lab_web/public/learn/astar-vs-dijkstra-tall.webp",
+   "shows": "Chapter 5, for a screen held upright: The warehouse from above, its walls cut open. Nearly the whole floor is covered with squares, blue at the start and red far away, and a white path leads into the racks.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ebe400f21fb4b37f30ba87be7defad174cd9590a62883b6c168f581946fd8d3f"
+  },
+  {
+   "path": "lab_web/public/learn/astar-vs-dijkstra.avif",
+   "shows": "Chapter 5: The warehouse from above, its walls cut open. Nearly the whole floor is covered with squares, blue at the start and red far away, and a white path leads into the racks.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "43567b3431422ac6290c8a2b67af9e86d8101cd9a1dadb13f55a7355ebb8955b"
+  },
+  {
+   "path": "lab_web/public/learn/astar-vs-dijkstra.webp",
+   "shows": "Chapter 5: The warehouse from above, its walls cut open. Nearly the whole floor is covered with squares, blue at the start and red far away, and a white path leads into the racks.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "74d0097dde8a48b9aedc801b29a8988a8c7d2e039d40b13a030102dc203eb357"
+  },
+  {
+   "path": "lab_web/public/learn/chicken-and-egg-s.avif",
+   "shows": "Chapter 3, small: The warehouse from above, its walls cut open. The part of the floor that COCO has seen is covered with blue squares, with red ones where it met something.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "7c416cf25b1315c34f7bd8fe08a553b44f881d4614a28e34057569da141264f0"
+  },
+  {
+   "path": "lab_web/public/learn/chicken-and-egg-s.webp",
+   "shows": "Chapter 3, small: The warehouse from above, its walls cut open. The part of the floor that COCO has seen is covered with blue squares, with red ones where it met something.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "576e8fa65b8d117aa9c57ef9146d05a2d3f3efbd1e5d1b5883b2fe1ccfac3705"
+  },
+  {
+   "path": "lab_web/public/learn/chicken-and-egg-tall.avif",
+   "shows": "Chapter 3, for a screen held upright: The warehouse from above, its walls cut open. The part of the floor that COCO has seen is covered with blue squares, with red ones where it met something.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c750b3e4042b253cab92c168faee6c64189b824111a6bcc925062f81a42d12dd"
+  },
+  {
+   "path": "lab_web/public/learn/chicken-and-egg-tall.webp",
+   "shows": "Chapter 3, for a screen held upright: The warehouse from above, its walls cut open. The part of the floor that COCO has seen is covered with blue squares, with red ones where it met something.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "bb6e2f01c92409114faf452445ceeea98ffddf70975e80228039a77d24398ab2"
+  },
+  {
+   "path": "lab_web/public/learn/chicken-and-egg.avif",
+   "shows": "Chapter 3: The warehouse from above, its walls cut open. The part of the floor that COCO has seen is covered with blue squares, with red ones where it met something.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "5592b7652f67c0d26e13bda4487c9a658a8e309ecf509e2a4bb6a14010357ead"
+  },
+  {
+   "path": "lab_web/public/learn/chicken-and-egg.webp",
+   "shows": "Chapter 3: The warehouse from above, its walls cut open. The part of the floor that COCO has seen is covered with blue squares, with red ones where it met something.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c3f2b35b3e45dbdb22642ac7e4ed21be7a6f5cec038863ce85dd055fefdcbb95"
+  },
+  {
+   "path": "lab_web/public/learn/drift-and-kidnap-s.avif",
+   "shows": "Chapter 4, small: COCO between two racks. Four hundred small arrows lie on the floor around it, red where they fit what its laser sees, green where they fit badly.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "059a887cbf9445a6ac362b60d795a05e5eb5b3f99fa90b3ba7a79de8a74bce0e"
+  },
+  {
+   "path": "lab_web/public/learn/drift-and-kidnap-s.webp",
+   "shows": "Chapter 4, small: COCO between two racks. Four hundred small arrows lie on the floor around it, red where they fit what its laser sees, green where they fit badly.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d0ad01f6b8a77d724c0e3961674e6840d6b4e75955d17f32ccffc8d93d12c273"
+  },
+  {
+   "path": "lab_web/public/learn/drift-and-kidnap-tall.avif",
+   "shows": "Chapter 4, for a screen held upright: COCO between two racks. Four hundred small arrows lie on the floor around it, red where they fit what its laser sees, green where they fit badly.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "30e3546b47fdba45b635431e76b06aad5fa6febc1cabc0043afe813761fde091"
+  },
+  {
+   "path": "lab_web/public/learn/drift-and-kidnap-tall.webp",
+   "shows": "Chapter 4, for a screen held upright: COCO between two racks. Four hundred small arrows lie on the floor around it, red where they fit what its laser sees, green where they fit badly.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "e78ab72735d8b2e67a5ca8be6a8ddb50fbf7f98425e70d9cddb93febad7c9eef"
+  },
+  {
+   "path": "lab_web/public/learn/drift-and-kidnap.avif",
+   "shows": "Chapter 4: COCO between two racks. Four hundred small arrows lie on the floor around it, red where they fit what its laser sees, green where they fit badly.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1b25da92fa90de2ab8772e3a585d139dad2f38a8bb6385dcabc2e7d671283e96"
+  },
+  {
+   "path": "lab_web/public/learn/drift-and-kidnap.webp",
+   "shows": "Chapter 4: COCO between two racks. Four hundred small arrows lie on the floor around it, red where they fit what its laser sees, green where they fit badly.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "b6905bb469a4553c1a2107f82a29393b06054999bc4c0dd59c37d3dfc5167d5e"
+  },
+  {
+   "path": "lab_web/public/learn/fleet-s.avif",
+   "shows": "Chapter 12, small: Two COCOs nose to nose in an aisle. Their two planned paths run side by side, and where the robots stand both have the same green.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ccc8debaa8a823c8172ae0d4d06716e7c22bd5afda0777b5cabbe1b9fb7e32b9"
+  },
+  {
+   "path": "lab_web/public/learn/fleet-s.webp",
+   "shows": "Chapter 12, small: Two COCOs nose to nose in an aisle. Their two planned paths run side by side, and where the robots stand both have the same green.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3db74aeacdc66579677ff0cc1cb804197770df7ea6bb98947a5f8564c50f77ef"
+  },
+  {
+   "path": "lab_web/public/learn/fleet-tall.avif",
+   "shows": "Chapter 12, for a screen held upright: Two COCOs nose to nose in an aisle. Their two planned paths run side by side, and where the robots stand both have the same green.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3c8831298aad8015aa70ac26f048b2b9d4fdff14157118eeedab6068fa784c70"
+  },
+  {
+   "path": "lab_web/public/learn/fleet-tall.webp",
+   "shows": "Chapter 12, for a screen held upright: Two COCOs nose to nose in an aisle. Their two planned paths run side by side, and where the robots stand both have the same green.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "33705d3e411f73f3bf4c89aa10ed3807eb4de7deea4585067cc767c202db20c9"
+  },
+  {
+   "path": "lab_web/public/learn/fleet.avif",
+   "shows": "Chapter 12: Two COCOs nose to nose in an aisle. Their two planned paths run side by side, and where the robots stand both have the same green.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "dfa7fcead2f6a36ba702283ac4722cfba5a5c82bdcb12667930258c335b4691c"
+  },
+  {
+   "path": "lab_web/public/learn/fleet.webp",
+   "shows": "Chapter 12: Two COCOs nose to nose in an aisle. Their two planned paths run side by side, and where the robots stand both have the same green.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "cf0e4d0e90cb2d1c2355e2f6c28e9ec7d7b273c3c9b9a681d6ff9ff625d15fa3"
+  },
+  {
+   "path": "lab_web/public/learn/grasping-s.avif",
+   "shows": "Chapter 11, small: COCO’s open gripper from close by. On the floor below it lies a small patch of coloured squares, red in the middle. A blue can stands a little further on.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "de2c3d2a61317446476ddfffb26c164c617165442adafa4e00e97983d0c24328"
+  },
+  {
+   "path": "lab_web/public/learn/grasping-s.webp",
+   "shows": "Chapter 11, small: COCO’s open gripper from close by. On the floor below it lies a small patch of coloured squares, red in the middle. A blue can stands a little further on.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "6d9e55b786ac09ef276641412594d5af7647dfd5fb1209b8726049d23872645c"
+  },
+  {
+   "path": "lab_web/public/learn/grasping-tall.avif",
+   "shows": "Chapter 11, for a screen held upright: COCO’s open gripper from close by. On the floor below it lies a small patch of coloured squares, red in the middle. A blue can stands a little further on.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ab289122e1a24354c996f4edbe05d0694dd15269cd49732ac7388fdc46cc393f"
+  },
+  {
+   "path": "lab_web/public/learn/grasping-tall.webp",
+   "shows": "Chapter 11, for a screen held upright: COCO’s open gripper from close by. On the floor below it lies a small patch of coloured squares, red in the middle. A blue can stands a little further on.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4d46a7679a2a03d95747c2a652f25e7404cfb30ed741bb0a7004c7782a0ad45a"
+  },
+  {
+   "path": "lab_web/public/learn/grasping.avif",
+   "shows": "Chapter 11: COCO’s open gripper from close by. On the floor below it lies a small patch of coloured squares, red in the middle. A blue can stands a little further on.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0076acfb6042a1e4d377be604dc2a11c4b9978311a6231c9eaa0baa26a990a19"
+  },
+  {
+   "path": "lab_web/public/learn/grasping.webp",
+   "shows": "Chapter 11: COCO’s open gripper from close by. On the floor below it lies a small patch of coloured squares, red in the middle. A blue can stands a little further on.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "fa5c93269e605149d644eb80110041b20b13ceca983f309b3e44733dffa6b4d7"
+  },
+  {
+   "path": "lab_web/public/learn/laser-s.avif",
+   "shows": "Chapter 2, small: COCO between two racks from above. The beams of its laser end at the racks beside it and at a forklift ahead.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "f03e73d6512d7b236e8292d1078df353e6e9f8ad71e031c8b526a946d0ebeb35"
+  },
+  {
+   "path": "lab_web/public/learn/laser-s.webp",
+   "shows": "Chapter 2, small: COCO between two racks from above. The beams of its laser end at the racks beside it and at a forklift ahead.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3a5142b6ec816af64460d096481e0f55f81f8c16caa4d5e4b3a8810ab502723a"
+  },
+  {
+   "path": "lab_web/public/learn/laser-tall.avif",
+   "shows": "Chapter 2, for a screen held upright: COCO between two racks from above. The beams of its laser end at the racks beside it and at a forklift ahead.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "874c3035fc1491974b59f9bbd717364368b8fb1db94a32a7875ac18f26a2ff3c"
+  },
+  {
+   "path": "lab_web/public/learn/laser-tall.webp",
+   "shows": "Chapter 2, for a screen held upright: COCO between two racks from above. The beams of its laser end at the racks beside it and at a forklift ahead.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "a4fdfe8d6d4c69aded10f9150d99eb700fcaa0a0bc4b3642f78d3ca24a2b9107"
+  },
+  {
+   "path": "lab_web/public/learn/laser.avif",
+   "shows": "Chapter 2: COCO between two racks from above. The beams of its laser end at the racks beside it and at a forklift ahead.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "23cfed6084671d9e4da9a57986da3796cd1d9f2dd1c456e249cd6e367b1e8576"
+  },
+  {
+   "path": "lab_web/public/learn/laser.webp",
+   "shows": "Chapter 2: COCO between two racks from above. The beams of its laser end at the racks beside it and at a forklift ahead.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d062b6f9cd19a503c059b9c79e152956cdd963f16a6403987cc6c847c500b61f"
+  },
+  {
+   "path": "lab_web/public/learn/race_astar.webp",
+   "shows": "How the recorded A* search ends: its squares in the colour of what it cost to get there, and its path, on the map COCO's ROS 2 software had made in Gazebo. Chapter 5 shows it when the recording does not load.",
+   "made_with": "lab_web/tools/v10/race_stills.mjs",
+   "sources": [
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "95651ab26f94d126f09ee612bd648a612c8be56b54b3dc52e28b429fd222e257"
+  },
+  {
+   "path": "lab_web/public/learn/race_astar_phone.webp",
+   "shows": "How the recorded A* search ends, at the size it has on a phone: its squares in the colour of what it cost to get there, and its path, on the map COCO's ROS 2 software had made in Gazebo. Chapter 5 shows it when the recording does not load.",
+   "made_with": "lab_web/tools/v10/race_stills.mjs",
+   "sources": [
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "980cd4d479c4190aab155b90b1eac45b076c413aa56bb01ee6f49117d3a5b061"
+  },
+  {
+   "path": "lab_web/public/learn/race_dijkstra.webp",
+   "shows": "How the recorded Dijkstra search ends: its squares in the colour of what it cost to get there, and its path, on the map COCO's ROS 2 software had made in Gazebo. Chapter 5 shows it when the recording does not load.",
+   "made_with": "lab_web/tools/v10/race_stills.mjs",
+   "sources": [
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "cacb3a1c8ef7ae11a4f361c689fdc651ac22b6655b1cf2fafe3774609096b29a"
+  },
+  {
+   "path": "lab_web/public/learn/race_dijkstra_phone.webp",
+   "shows": "How the recorded Dijkstra search ends, at the size it has on a phone: its squares in the colour of what it cost to get there, and its path, on the map COCO's ROS 2 software had made in Gazebo. Chapter 5 shows it when the recording does not load.",
+   "made_with": "lab_web/tools/v10/race_stills.mjs",
+   "sources": [
+    "lab_web/tools/v9/build_search_race.mjs",
+    "lab_web/src/design/search_race.ts"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "8e5ecdf3fc53fcdb7a97c8601491b806a93927498cda0ba295fe19fb84af154d"
+  },
+  {
+   "path": "lab_web/public/learn/read-a-recording-s.avif",
+   "shows": "Chapter 13, small: COCO stands still at the end of a wall. Its track behind it runs from blue to green, and the ring around it is red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ee7f6b2fe9efc86efbf678c615676f19a261f6ce7dc9c53c2cd47eb444cac06e"
+  },
+  {
+   "path": "lab_web/public/learn/read-a-recording-s.webp",
+   "shows": "Chapter 13, small: COCO stands still at the end of a wall. Its track behind it runs from blue to green, and the ring around it is red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "743fdfd3d5f0814846ff2d91d42bdec19f96a9deaceb1613c7561832ee07d4f9"
+  },
+  {
+   "path": "lab_web/public/learn/read-a-recording-tall.avif",
+   "shows": "Chapter 13, for a screen held upright: COCO stands still at the end of a wall. Its track behind it runs from blue to green, and the ring around it is red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "2048e53983fc6c378c7afdc7d1cf8df084389a6f347b44b4a937fc6b9ba7d040"
+  },
+  {
+   "path": "lab_web/public/learn/read-a-recording-tall.webp",
+   "shows": "Chapter 13, for a screen held upright: COCO stands still at the end of a wall. Its track behind it runs from blue to green, and the ring around it is red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1c7af157262a56cc19110997450607dba4c27f84e0373d58a1ffdaee4eeaabb5"
+  },
+  {
+   "path": "lab_web/public/learn/read-a-recording.avif",
+   "shows": "Chapter 13: COCO stands still at the end of a wall. Its track behind it runs from blue to green, and the ring around it is red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "64f6d14d7b5240cf6551cdaf318b948ccfc429bd92a0c648b31906c5ce818c17"
+  },
+  {
+   "path": "lab_web/public/learn/read-a-recording.webp",
+   "shows": "Chapter 13: COCO stands still at the end of a wall. Its track behind it runs from blue to green, and the ring around it is red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0b3bb54386eeadc15c2f9281825d5a0e2a2245bd1d9edd08e03a5b451cc85b64"
+  },
+  {
+   "path": "lab_web/public/learn/replan-or-repair-s.avif",
+   "shows": "Chapter 8, small: A pallet stands across the aisle. The old path runs into it. Coloured squares lie along the old and the new path, and the new one leads round the pallet.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "906312eeb9e076adef31b2c7996d9f6944b546ae5bdf5674287f1c340e7ad79c"
+  },
+  {
+   "path": "lab_web/public/learn/replan-or-repair-s.webp",
+   "shows": "Chapter 8, small: A pallet stands across the aisle. The old path runs into it. Coloured squares lie along the old and the new path, and the new one leads round the pallet.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "77b88a7a7099a2c336617ca376ffde3996911d12d2a95a1c8b9fde45132a6626"
+  },
+  {
+   "path": "lab_web/public/learn/replan-or-repair-tall.avif",
+   "shows": "Chapter 8, for a screen held upright: A pallet stands across the aisle. The old path runs into it. Coloured squares lie along the old and the new path, and the new one leads round the pallet.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "9b580e2cc11416c436614c7135f5c4223b86265888b907064615cdc24306a37e"
+  },
+  {
+   "path": "lab_web/public/learn/replan-or-repair-tall.webp",
+   "shows": "Chapter 8, for a screen held upright: A pallet stands across the aisle. The old path runs into it. Coloured squares lie along the old and the new path, and the new one leads round the pallet.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3409650a7072e63d769534b61d70ba0d8591a05b9974498b28a60a3705d41ead"
+  },
+  {
+   "path": "lab_web/public/learn/replan-or-repair.avif",
+   "shows": "Chapter 8: A pallet stands across the aisle. The old path runs into it. Coloured squares lie along the old and the new path, and the new one leads round the pallet.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "5dd4aeceac7c22bbb8652e67a18677358d0dc96011d85ff1831d4c94d4207ea1"
+  },
+  {
+   "path": "lab_web/public/learn/replan-or-repair.webp",
+   "shows": "Chapter 8: A pallet stands across the aisle. The old path runs into it. Coloured squares lie along the old and the new path, and the new one leads round the pallet.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0328000d6f74689c0ba1e8229f3fff41f39e3bc5cbfc24a95f314498e7366b73"
+  },
+  {
+   "path": "lab_web/public/learn/stop-wins-s.avif",
+   "shows": "Chapter 9, small: COCO waits before a forklift lane, beside a person. Outlines on the floor show where the forklift will be next, across the crossing.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "796648d44e828c19dee4dfb4d59053b91b0c9ad0b2f35b13456afab1459f3110"
+  },
+  {
+   "path": "lab_web/public/learn/stop-wins-s.webp",
+   "shows": "Chapter 9, small: COCO waits before a forklift lane, beside a person. Outlines on the floor show where the forklift will be next, across the crossing.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d6290bf22504d0f50ce9c99ec377695e683f2c21be9700231d92d95872c03aea"
+  },
+  {
+   "path": "lab_web/public/learn/stop-wins-tall.avif",
+   "shows": "Chapter 9, for a screen held upright: COCO waits before a forklift lane, beside a person. Outlines on the floor show where the forklift will be next, across the crossing.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "17b559f04915a6b54c7fe58413f4cab9276c3617729d6e182343520ba445bf51"
+  },
+  {
+   "path": "lab_web/public/learn/stop-wins-tall.webp",
+   "shows": "Chapter 9, for a screen held upright: COCO waits before a forklift lane, beside a person. Outlines on the floor show where the forklift will be next, across the crossing.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1cf967f91f3933a38040d3325338eb96b24bd5c5058b9e6a128fee442fc4f1ca"
+  },
+  {
+   "path": "lab_web/public/learn/stop-wins.avif",
+   "shows": "Chapter 9: COCO waits before a forklift lane, beside a person. Outlines on the floor show where the forklift will be next, across the crossing.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d168ddc78002cbee61524b42a015953f64ea76cf4ec01b297a6b95cef6536f5e"
+  },
+  {
+   "path": "lab_web/public/learn/stop-wins.webp",
+   "shows": "Chapter 9: COCO waits before a forklift lane, beside a person. Outlines on the floor show where the forklift will be next, across the crossing.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "371c5101d12b4ea0be3c9ef88dec04b49ea6c8628978f970a97214302fd51e2c"
+  },
+  {
+   "path": "lab_web/public/learn/topics-and-frames-s.avif",
+   "shows": "Chapter 14, small: COCO with red, green and blue axes on its body and on its laser. The laser’s beams run out to pallets and walls.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "283011ea08abfd4a4090c09d6b1bfe41bd11c0b0c220b4b182241187f0d9bb11"
+  },
+  {
+   "path": "lab_web/public/learn/topics-and-frames-s.webp",
+   "shows": "Chapter 14, small: COCO with red, green and blue axes on its body and on its laser. The laser’s beams run out to pallets and walls.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "31e3d899c61f38fb003a8d74386fc2d82dba8d3f243892c9f4f9165dd5759489"
+  },
+  {
+   "path": "lab_web/public/learn/topics-and-frames-tall.avif",
+   "shows": "Chapter 14, for a screen held upright: COCO with red, green and blue axes on its body and on its laser. The laser’s beams run out to pallets and walls.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "0a8b13de884cf48f26a801b790cafb096bf135f96a2a5b81ce05da4e4dd5b25f"
+  },
+  {
+   "path": "lab_web/public/learn/topics-and-frames-tall.webp",
+   "shows": "Chapter 14, for a screen held upright: COCO with red, green and blue axes on its body and on its laser. The laser’s beams run out to pallets and walls.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "3da21f67283875cd950a40700516ac9f0d184d7961d0143abf9b172763b9d552"
+  },
+  {
+   "path": "lab_web/public/learn/topics-and-frames.avif",
+   "shows": "Chapter 14: COCO with red, green and blue axes on its body and on its laser. The laser’s beams run out to pallets and walls.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "eaa0893774fd83630a088abe1fbc685222a8af1545da63c67a589c8bc78cfb75"
+  },
+  {
+   "path": "lab_web/public/learn/topics-and-frames.webp",
+   "shows": "Chapter 14: COCO with red, green and blue axes on its body and on its laser. The laser’s beams run out to pallets and walls.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "lab_web/public/scene/recorded.json",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "5c5c841b707baa4a2e756d1c12f3b1f7009594e3f3dc32de283721e5226f57a2"
+  },
+  {
+   "path": "lab_web/public/learn/two-wheels-s.avif",
+   "shows": "Chapter 1, small: COCO from behind, after an S-shaped drive. The tracks of its left and its right wheels lie on the floor, and in each bend the inner track is green and the outer one red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "b280a9eabf4da0122e576e32580582b6a1e201aa02951488f35ca78122b77b32"
+  },
+  {
+   "path": "lab_web/public/learn/two-wheels-s.webp",
+   "shows": "Chapter 1, small: COCO from behind, after an S-shaped drive. The tracks of its left and its right wheels lie on the floor, and in each bend the inner track is green and the outer one red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0df5c907dd9ddb2880446af9693cf1b5dda3d65967f0ed13bf545f0eec2a5c05"
+  },
+  {
+   "path": "lab_web/public/learn/two-wheels-tall.avif",
+   "shows": "Chapter 1, for a screen held upright: COCO from behind, after an S-shaped drive. The tracks of its left and its right wheels lie on the floor, and in each bend the inner track is green and the outer one red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d0a7da955ec273097bb61295cba2a2cb70dd27f1192736e06413bf0873e116da"
+  },
+  {
+   "path": "lab_web/public/learn/two-wheels-tall.webp",
+   "shows": "Chapter 1, for a screen held upright: COCO from behind, after an S-shaped drive. The tracks of its left and its right wheels lie on the floor, and in each bend the inner track is green and the outer one red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "43da8d71f20ddb04d07bb7589fcf766c9d33db0cd568d5b7fd378fc81baf4179"
+  },
+  {
+   "path": "lab_web/public/learn/two-wheels.avif",
+   "shows": "Chapter 1: COCO from behind, after an S-shaped drive. The tracks of its left and its right wheels lie on the floor, and in each bend the inner track is green and the outer one red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c2891cc6935fff2aefeeec099565e7947af72e973326ef8da424a380a77c1c74"
+  },
+  {
+   "path": "lab_web/public/learn/two-wheels.webp",
+   "shows": "Chapter 1: COCO from behind, after an S-shaped drive. The tracks of its left and its right wheels lie on the floor, and in each bend the inner track is green and the outer one red.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "241726b7d0ae47298db9795333cc51521186653d434633751d3f75032014fe46"
+  },
+  {
+   "path": "lab_web/public/learn/what-controllers-optimise-s.avif",
+   "shows": "Chapter 7, small: COCO from the front. More than a hundred short ways fan out ahead of it, from blue to red, and one of them is white.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d906ba5469e677a81fc63950efab9a3f05ad936a1209fbc63af81facfa880023"
+  },
+  {
+   "path": "lab_web/public/learn/what-controllers-optimise-s.webp",
+   "shows": "Chapter 7, small: COCO from the front. More than a hundred short ways fan out ahead of it, from blue to red, and one of them is white.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "e5633c2be6566685a899cdc741e62f39667ff4409965463c3269e52b2d394b89"
+  },
+  {
+   "path": "lab_web/public/learn/what-controllers-optimise-tall.avif",
+   "shows": "Chapter 7, for a screen held upright: COCO from the front. More than a hundred short ways fan out ahead of it, from blue to red, and one of them is white.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "a014008e61b2ceb04b8dbc81cdc15d467037488ee56f1900cfd6c54d71d06df4"
+  },
+  {
+   "path": "lab_web/public/learn/what-controllers-optimise-tall.webp",
+   "shows": "Chapter 7, for a screen held upright: COCO from the front. More than a hundred short ways fan out ahead of it, from blue to red, and one of them is white.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "fe923f896db63bd280989add70fe9e76468b2f2af9b286cc0a7f54605130fcd5"
+  },
+  {
+   "path": "lab_web/public/learn/what-controllers-optimise.avif",
+   "shows": "Chapter 7: COCO from the front. More than a hundred short ways fan out ahead of it, from blue to red, and one of them is white.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "28620a28b22b9821dc9479a0c544f7072ac40da08501c3a4972b7f1ec9cdda19"
+  },
+  {
+   "path": "lab_web/public/learn/what-controllers-optimise.webp",
+   "shows": "Chapter 7: COCO from the front. More than a hundred short ways fan out ahead of it, from blue to red, and one of them is white.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "b3a77bae37a2955af6a77b811ca34ed7e578c2394dc118116f337c7652b3ef76"
+  },
+  {
+   "path": "lab_web/public/learn/which-bay-first-s.avif",
+   "shows": "Chapter 10, small: Four blocks of light stand in front of the racks, the more likely the rod is there, the higher and redder. COCO’s orange path leads to the highest first.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "8d5784106329da2007021fd9ee3f012e9f032cabdd368bc8c621b7531feb322c"
+  },
+  {
+   "path": "lab_web/public/learn/which-bay-first-s.webp",
+   "shows": "Chapter 10, small: Four blocks of light stand in front of the racks, the more likely the rod is there, the higher and redder. COCO’s orange path leads to the highest first.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "3c03a9d072ad5f6638a8830a41e9c69f38ded2129b250d61b7c0076fa4491a4c"
+  },
+  {
+   "path": "lab_web/public/learn/which-bay-first-tall.avif",
+   "shows": "Chapter 10, for a screen held upright: Four blocks of light stand in front of the racks, the more likely the rod is there, the higher and redder. COCO’s orange path leads to the highest first.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1a5db901de4c9a31b0a667a472831d20aeb07cd345e9dce1ab6bfd59d3bed5fd"
+  },
+  {
+   "path": "lab_web/public/learn/which-bay-first-tall.webp",
+   "shows": "Chapter 10, for a screen held upright: Four blocks of light stand in front of the racks, the more likely the rod is there, the higher and redder. COCO’s orange path leads to the highest first.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "6a73e1cbf0d2fe3bda08db7bcad05c2ed677bef048a790b26a1b747c5f80489d"
+  },
+  {
+   "path": "lab_web/public/learn/which-bay-first.avif",
+   "shows": "Chapter 10: Four blocks of light stand in front of the racks, the more likely the rod is there, the higher and redder. COCO’s orange path leads to the highest first.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "bcdfa52f4770883c9b2be1e43ac03068f8e387c9d7da659159b66a7f132c0b1c"
+  },
+  {
+   "path": "lab_web/public/learn/which-bay-first.webp",
+   "shows": "Chapter 10: Four blocks of light stand in front of the racks, the more likely the rod is there, the higher and redder. COCO’s orange path leads to the highest first.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "62e88076e8369a69a10074c442e4edf7e5d0b935955a414938d91e71093ac29a"
+  },
+  {
+   "path": "lab_web/public/learn/why-paths-keep-distance-s.avif",
+   "shows": "Chapter 6, small: COCO in an aisle. Along the foot of both racks lie rows of squares, red next to the rack, then yellow, green and blue.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4559fc9237729da2e721fbeaf124b4434bd907d410653a438736f785ba1a77cb"
+  },
+  {
+   "path": "lab_web/public/learn/why-paths-keep-distance-s.webp",
+   "shows": "Chapter 6, small: COCO in an aisle. Along the foot of both racks lie rows of squares, red next to the rack, then yellow, green and blue.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "936a22a55844ecd320dc714defbe122197cc89d77b9c39606a18f94e0a42b49f"
+  },
+  {
+   "path": "lab_web/public/learn/why-paths-keep-distance-tall.avif",
+   "shows": "Chapter 6, for a screen held upright: COCO in an aisle. Along the foot of both racks lie rows of squares, red next to the rack, then yellow, green and blue.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0f45dac6dbe78b845793e724fa3317b28a2b2192455b5f2ae3574c32ad2783cc"
+  },
+  {
+   "path": "lab_web/public/learn/why-paths-keep-distance-tall.webp",
+   "shows": "Chapter 6, for a screen held upright: COCO in an aisle. Along the foot of both racks lie rows of squares, red next to the rack, then yellow, green and blue.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1ea61b2d5e698526a5f1add48515d07e615974bcb14ff58131411decef5143d8"
+  },
+  {
+   "path": "lab_web/public/learn/why-paths-keep-distance.avif",
+   "shows": "Chapter 6: COCO in an aisle. Along the foot of both racks lie rows of squares, red next to the rack, then yellow, green and blue.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "74be4ef9a7fc05cd9d3dd73594f30429112e9c9351efa864dc9cbc74d3f8cb55"
+  },
+  {
+   "path": "lab_web/public/learn/why-paths-keep-distance.webp",
+   "shows": "Chapter 6: COCO in an aisle. Along the foot of both racks lie rows of squares, red next to the rack, then yellow, green and blue.",
+   "made_with": "lab_web/tools/v10/scene_pictures.mjs",
+   "sources": [
+    "worlds/coco_depot_v1.json",
+    "lab_web/tools/v10/moments.py",
+    "lab_web/tools/v10/data3d.js",
+    "lab_web/src/game/render/GameRenderer.ts",
+    "lab_web/public/assets3d/coco.glb"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d3f28a382c4e22640e252c87806be4444c9ac4f0ae53f2047cb38efc9da8af60"
+  },
+  {
+   "path": "lab_web/public/research/any-angle-a.webp",
+   "shows": "What the first method did on route 10 of the question any-angle: COCO's floor from above, drawn from the run whose hash chain begins with 503da56b15feee14.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/any-angle/spec.json",
+    "docs/v9/data/answers/any-angle/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "926da90cc1592d36daff1f70b7ebe391b4adc3fe2097287cab727c86fc23afcf"
+  },
+  {
+   "path": "lab_web/public/research/any-angle-b.webp",
+   "shows": "What the second method did on route 10 of the question any-angle: COCO's floor from above, drawn from the run whose hash chain begins with 8cb2a1af32289b10.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/any-angle/spec.json",
+    "docs/v9/data/answers/any-angle/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "66210b35c5096fc5126e5dbed273ad1c8d4aa062fb3ce49f78c815bcc46ddd11"
+  },
+  {
+   "path": "lab_web/public/research/corner-time-a.webp",
+   "shows": "What the first method did on route 2 of the question corner-time: COCO's floor from above, drawn from the run whose hash chain begins with f5221be613660cd0.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/corner-time/spec.json",
+    "docs/v9/data/answers/corner-time/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "599a52cb713af23c5c1785da113a8ea0a66c2050a04ec053161c3e476177e4fa"
+  },
+  {
+   "path": "lab_web/public/research/corner-time-b.webp",
+   "shows": "What the second method did on route 2 of the question corner-time: COCO's floor from above, drawn from the run whose hash chain begins with 262d099825970ec4.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/corner-time/spec.json",
+    "docs/v9/data/answers/corner-time/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c85c4134ad70c5833d858df34cfa16276a3c34150186ddc415a93684e9951a63"
+  },
+  {
+   "path": "lab_web/public/research/depot-search-a.webp",
+   "shows": "What the first method did on route 11 of the question depot-search: COCO's floor from above, drawn from the run whose hash chain begins with 74d2c7ef23662a10.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/depot-search/spec.json",
+    "docs/v9/data/answers/depot-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4ed14247a8c70eab6bc2d7290f7d9c4dfde76f11bf3678481afee4482bba1c66"
+  },
+  {
+   "path": "lab_web/public/research/depot-search-b.webp",
+   "shows": "What the second method did on route 11 of the question depot-search: COCO's floor from above, drawn from the run whose hash chain begins with 311a34272261ce12.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/depot-search/spec.json",
+    "docs/v9/data/answers/depot-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "55bd3856f7b0fa83eb815297cda8a4b405b6f528e28c4381a891aa0c3a9b3d84"
+  },
+  {
+   "path": "lab_web/public/research/fleet-deadlocks-a.webp",
+   "shows": "What the first method did on route 3 of the question fleet-deadlocks: COCO's floor from above, drawn from the run whose hash chain begins with 7a1e0ea54a217f2a.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/fleet-deadlocks/spec.json",
+    "docs/v9/data/answers/fleet-deadlocks/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "cca101242bc5278b16ec2003b285f59970663afe9a0f65fd1aa1831331669370"
+  },
+  {
+   "path": "lab_web/public/research/fleet-deadlocks-b.webp",
+   "shows": "What the second method did on route 3 of the question fleet-deadlocks: COCO's floor from above, drawn from the run whose hash chain begins with bbf4ec442c8866b2.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/fleet-deadlocks/spec.json",
+    "docs/v9/data/answers/fleet-deadlocks/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "db837efb935ec84da2eb8d192f1baee6ed7aed862e25b012c6cc39d5535c19cf"
+  },
+  {
+   "path": "lab_web/public/research/forklift-contacts-a.webp",
+   "shows": "What the first method did on route 18 of the question forklift-contacts: COCO's floor from above, drawn from the run whose hash chain begins with 1a6c79e98f3d78ce.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/forklift-contacts/spec.json",
+    "docs/v9/data/answers/forklift-contacts/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "b49002717ac296a663e7b15e6a8ca7d2508c0d351031fd71f7f3d920680061f9"
+  },
+  {
+   "path": "lab_web/public/research/forklift-contacts-b.webp",
+   "shows": "What the second method did on route 18 of the question forklift-contacts: COCO's floor from above, drawn from the run whose hash chain begins with 3d9619537f82e602.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/forklift-contacts/spec.json",
+    "docs/v9/data/answers/forklift-contacts/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "9b226c8468569eabc0936b1ff6b41f661b7de435c494f769ed78cbc572a1e7be"
+  },
+  {
+   "path": "lab_web/public/research/narrow-search-a.webp",
+   "shows": "What the first method did on route 9 of the question narrow-search: COCO's floor from above, drawn from the run whose hash chain begins with 5dd17e44538be66f.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/narrow-search/spec.json",
+    "docs/v9/data/answers/narrow-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "047a61553f1312dd5c7d207c05c1f99a355c0790d9a875d66e8976d041c5cbe6"
+  },
+  {
+   "path": "lab_web/public/research/narrow-search-b.webp",
+   "shows": "What the second method did on route 9 of the question narrow-search: COCO's floor from above, drawn from the run whose hash chain begins with afe03b59f8edf5bc.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/narrow-search/spec.json",
+    "docs/v9/data/answers/narrow-search/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "bf46c0697ce85f012b464bcc8a3765e0573f9b4cf947dc058ab7f91a5dc350fd"
+  },
+  {
+   "path": "lab_web/public/research/position-error-a.webp",
+   "shows": "What the first method did on route 29 of the question position-error: COCO's floor from above, drawn from the run whose hash chain begins with b11992326ab1d962.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/position-error/spec.json",
+    "docs/v9/data/answers/position-error/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "cca75d16df8875a18485b5b50fb56c75d79fcc4416153f08afe1c2eb3509e635"
+  },
+  {
+   "path": "lab_web/public/research/position-error-b.webp",
+   "shows": "What the second method did on route 29 of the question position-error: COCO's floor from above, drawn from the run whose hash chain begins with 4062a790f96b2ccc.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/position-error/spec.json",
+    "docs/v9/data/answers/position-error/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "684950e8c05f7fc6b78290c5163917ed4260e2db198bb1effe10d9df152bfeb8"
+  },
+  {
+   "path": "lab_web/public/research/search-cost-a.webp",
+   "shows": "What the first method did on route 44 of the question search-cost: COCO's floor from above, drawn from the run whose hash chain begins with 6b796604b7b51efa.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/search-cost/spec.json",
+    "docs/v9/data/answers/search-cost/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "69ad7568cac7418a8fecced2740608c5729c26c8d9adfbd82a49ef93fa21006f"
+  },
+  {
+   "path": "lab_web/public/research/search-cost-b.webp",
+   "shows": "What the second method did on route 44 of the question search-cost: COCO's floor from above, drawn from the run whose hash chain begins with e067e3471e773ae7.",
+   "made_with": "lab_web/tools/v9/draw_answers.py",
+   "sources": [
+    "docs/v9/data/answers/search-cost/spec.json",
+    "docs/v9/data/answers/search-cost/runs.jsonl",
+    "coco_lab/coco_lab/experiments.py"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "397d43a15f02e6f36820f59bd9c50a33a51fab0426ffee352130fed64f3d3a1f"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/create.webp",
+   "shows": "The lower part of GitHub's page that creates a codespace from this repository. The part above it, which names the account that pays, is left out, and the mouse pointer is painted over. Step 1 of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/guide_pictures.py",
+   "sources": [
+    "docs/v7/data/guide/1-create.jpg",
+    "docs/v7/data/guide/README.md"
+   ],
+   "evidence": "SCREEN",
+   "licence": "Apache-2.0",
+   "sha256": "e5ece0c77cb2b19a4588431b92788e4071165b2c68f4de473dbdb050145b2e2c"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/drive.avif",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-26 (docs/v10/data/live/final_light/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/live_shots.mjs",
+   "sources": [
+    "lab_web/tools/v9/guide_pictures.py",
+    "docs/v10/data/live/final_light/live_connected.json"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "ed38aa107e42759905a5c72a7dbe7719ca085cb7a81793aa7463b5f838cee42f"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/drive.webp",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-26 (docs/v10/data/live/final_light/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/live_shots.mjs",
+   "sources": [
+    "lab_web/tools/v9/guide_pictures.py",
+    "docs/v10/data/live/final_light/live_connected.json"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "69cf764d41e21cb316079f78b693ed18bf7a61a8ea1cd867f6be0f929ed4612d"
+  },
+  {
+   "path": "lab_web/public/guide/codespace/terminal.webp",
+   "shows": "The terminal of VS Code in our first real codespace, 2026-12-15: COCO's software starts and the link to COCO Lab is printed. Link and control code are blurred; the other lines are left out or painted over. Step 2 of Run real ROS 2.",
+   "made_with": "lab_web/tools/v9/guide_pictures.py",
+   "sources": [
+    "docs/v7/data/guide/2-ready.jpg",
+    "docs/v7/data/guide/README.md"
+   ],
+   "evidence": "SCREEN",
+   "licence": "Apache-2.0",
+   "sha256": "bdb19abfaa4c7e78cc1ed807430095c964d7c6059a85c522ea169d39b417d1cc"
+  },
+  {
+   "path": "lab_web/public/social/about.jpg",
+   "shows": "What a shared link to the page \"about\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "aaf1f01a28e085b7fb71566c0185c8fea7bfeb2556a7bf549fa028d83278d247"
+  },
+  {
+   "path": "lab_web/public/social/build.jpg",
+   "shows": "What a shared link to the page \"build\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "79a147d4341c0d81a85818b67bae5eb00049a2b7190ad4fde0b011223cb9d663"
+  },
+  {
+   "path": "lab_web/public/social/compare.jpg",
+   "shows": "What a shared link to the page \"compare\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "9adce2bdfef19f73ebd26d559ef70496eebb7b66b81dc085127f6f750779d533"
+  },
+  {
+   "path": "lab_web/public/social/experiments.jpg",
+   "shows": "What a shared link to the page \"experiments\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "8bd43925d7e51b485e16d177ffc30e1ef717be6870b45ce26a219a47d9b11f99"
+  },
+  {
+   "path": "lab_web/public/social/fleet.jpg",
+   "shows": "What a shared link to the page \"fleet\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "84c90c6a84f6aae2a73d8d818698e4864d0dc25071a72df22c7f5efc49ffefed"
+  },
+  {
+   "path": "lab_web/public/social/help.jpg",
+   "shows": "What a shared link to the page \"help\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "2ee8f0f6a46f3e5435ebd46da9e7dc6f65660f3ae07bfbf07c46f054133e667b"
+  },
+  {
+   "path": "lab_web/public/social/home.jpg",
+   "shows": "What a shared link to the page \"home\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ff239a68f2b97736bb7e5dd132bc1679d68adf454d790b2efc0251c21c3e1ac3"
+  },
+  {
+   "path": "lab_web/public/social/leaderboard.jpg",
+   "shows": "What a shared link to the page \"leaderboard\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0458a1dc51f0e6efbcb7a334edff4cffca29be5904ff432060f55980dfcf9f8d"
+  },
+  {
+   "path": "lab_web/public/social/learn-astar-vs-dijkstra.jpg",
+   "shows": "What a shared link to the page \"learn-astar-vs-dijkstra\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "328f884f5607a7778386a3bae9385d5e153028510ccfc9fe11ccf47e43f66a4a"
+  },
+  {
+   "path": "lab_web/public/social/learn-chicken-and-egg.jpg",
+   "shows": "What a shared link to the page \"learn-chicken-and-egg\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "67b27fb9c4eadad8d9478e6d44d3a089da9e10b9addfbed0252e666def657656"
+  },
+  {
+   "path": "lab_web/public/social/learn-drift-and-kidnap.jpg",
+   "shows": "What a shared link to the page \"learn-drift-and-kidnap\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "c3bba6322870c30e78463bedb722f43a91a6430f8cb6352dda2c1bd249f74abb"
+  },
+  {
+   "path": "lab_web/public/social/learn-fleet.jpg",
+   "shows": "What a shared link to the page \"learn-fleet\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "5915aae16c31c252f0f6061b97c5fdd25c044917734bfc4082d8308504f7ebc7"
+  },
+  {
+   "path": "lab_web/public/social/learn-grasping.jpg",
+   "shows": "What a shared link to the page \"learn-grasping\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "abe03f4ed9135b546e11a779e7af5f98023e2d36dacf8ec37403e568c50e8e0f"
+  },
+  {
+   "path": "lab_web/public/social/learn-laser.jpg",
+   "shows": "What a shared link to the page \"learn-laser\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "af470c51a314098038cca73485f157619e6b70e4eee89747ef752556c8a20205"
+  },
+  {
+   "path": "lab_web/public/social/learn-read-a-recording.jpg",
+   "shows": "What a shared link to the page \"learn-read-a-recording\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ded79a3da139d51fd5b1beb9364c9a0a9502b74af6f20e01b19ad12f7f3fed9f"
+  },
+  {
+   "path": "lab_web/public/social/learn-replan-or-repair.jpg",
+   "shows": "What a shared link to the page \"learn-replan-or-repair\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "21b785340a17eeef309c7b652c23aedd9bd38fbef91ee2cac12b59cf38789ea2"
+  },
+  {
+   "path": "lab_web/public/social/learn-stop-wins.jpg",
+   "shows": "What a shared link to the page \"learn-stop-wins\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "494129fb63632ca01dfff59fc56be70d7d3bd5b1c909058d42ffdf4e306c3275"
+  },
+  {
+   "path": "lab_web/public/social/learn-topics-and-frames.jpg",
+   "shows": "What a shared link to the page \"learn-topics-and-frames\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "da7971240a729b16e46519a9bad7496c1c2726b45a5e456523edc2f6782b7169"
+  },
+  {
+   "path": "lab_web/public/social/learn-two-wheels.jpg",
+   "shows": "What a shared link to the page \"learn-two-wheels\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "1dd7646ffb510fb3724f62d8a43fe369e65f4197286c7eb16cfff02a8b865f94"
+  },
+  {
+   "path": "lab_web/public/social/learn-what-controllers-optimise.jpg",
+   "shows": "What a shared link to the page \"learn-what-controllers-optimise\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4fe35ec0d3bf6790056074fd31e85bfdb174ee4513248d58f3b07dfab426fb42"
+  },
+  {
+   "path": "lab_web/public/social/learn-which-bay-first.jpg",
+   "shows": "What a shared link to the page \"learn-which-bay-first\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "156361669b261e5ee564691100e7cdc79c49cdd3ab8b96e3c37a535b6c490cd6"
+  },
+  {
+   "path": "lab_web/public/social/learn-why-paths-keep-distance.jpg",
+   "shows": "What a shared link to the page \"learn-why-paths-keep-distance\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "fa999d27faa0bae780ee4da06d83fb2ce8e0d568416631042ace8613f499c30b"
+  },
+  {
+   "path": "lab_web/public/social/learn.jpg",
+   "shows": "What a shared link to the page \"learn\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "33dd6472d50473a6b7a9baf6ed9797fb8e67f2444a56bb858af124abb0219ce3"
+  },
+  {
+   "path": "lab_web/public/social/licences.jpg",
+   "shows": "What a shared link to the page \"licences\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "89e747fedf0a8fe2f9167cdbee0f900db53032cb295239d053107937adc71151"
+  },
+  {
+   "path": "lab_web/public/social/play.jpg",
+   "shows": "What a shared link to the page \"play\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ae8983c611ad7c269b7b668188dff4fd9a9b88b5260ff23f951f47c2f0b70fc9"
+  },
+  {
+   "path": "lab_web/public/social/privacy.jpg",
+   "shows": "What a shared link to the page \"privacy\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0f9e78742ee30798136ff4b03c1a5a95c1ef4823cba12549ff02ceda24615d27"
+  },
+  {
+   "path": "lab_web/public/social/recordings.jpg",
+   "shows": "What a shared link to the page \"recordings\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "a915d192aae0bd5e4946a7d8b3936de5e50eb31b7f802f445d6b06c79bf10fdd"
+  },
+  {
+   "path": "lab_web/public/social/research-any-angle.jpg",
+   "shows": "What a shared link to the page \"research-any-angle\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "492ccca70107defaf1fafb3abb8ea37c5a716b54a8853c7b5ae46b70f8913820"
+  },
+  {
+   "path": "lab_web/public/social/research-corner-time.jpg",
+   "shows": "What a shared link to the page \"research-corner-time\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "d64391e92ba227362eb6e17b9101a9580cf86234f9ea0ef95b75e198f7db4074"
+  },
+  {
+   "path": "lab_web/public/social/research-depot-search.jpg",
+   "shows": "What a shared link to the page \"research-depot-search\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "87ff3b27aac57bc6b5292d8de6a9cc03c246978d3df5203f6d048ad3d44ec19a"
+  },
+  {
+   "path": "lab_web/public/social/research-fleet-deadlocks.jpg",
+   "shows": "What a shared link to the page \"research-fleet-deadlocks\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "90eeb17892a02e90f80c9bc196e97435303700278ea9436271d2a66380f48445"
+  },
+  {
+   "path": "lab_web/public/social/research-forklift-contacts.jpg",
+   "shows": "What a shared link to the page \"research-forklift-contacts\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "dd22ca29f3010a31ad47b64feb14b3a61e0594aa498b67da1f288b66f7f3fabe"
+  },
+  {
+   "path": "lab_web/public/social/research-narrow-search.jpg",
+   "shows": "What a shared link to the page \"research-narrow-search\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "ef33ad0a2cac680b36e693429947da93bb363cdef1042db0d01f28f65c27b1a7"
+  },
+  {
+   "path": "lab_web/public/social/research-position-error.jpg",
+   "shows": "What a shared link to the page \"research-position-error\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "501d200db561849dd5478ce597b5185c1c827bcdb5b13650a8ea6bff7403a27a"
+  },
+  {
+   "path": "lab_web/public/social/research-search-cost.jpg",
+   "shows": "What a shared link to the page \"research-search-cost\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "4ae949a5eb3549d15bf7a1d91290742d1956e440cbd3ae51c9ed0874196a0ea8"
+  },
+  {
+   "path": "lab_web/public/social/research.jpg",
+   "shows": "What a shared link to the page \"research\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "eb51e0fc56e9d6d0d170a54767b75384a72f6593656f85dc33fbf50108f84d14"
+  },
+  {
+   "path": "lab_web/public/social/studio.jpg",
+   "shows": "What a shared link to the page \"studio\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "0823f81fabf53e77552b3a7a4e5a0f16fa8776a782e54cfb632d94df9a7af4d2"
+  },
+  {
+   "path": "lab_web/public/social/the-real-software.jpg",
+   "shows": "What a shared link to the page \"the-real-software\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "STACK",
+   "licence": "Apache-2.0",
+   "sha256": "6db8b09caf054e30695ffdd8fcb0e3d376e371d985d046cc1d23e72f94b76422"
+  },
+  {
+   "path": "lab_web/public/social/tools.jpg",
+   "shows": "What a shared link to the page \"tools\" shows: the page's name on its own picture.",
+   "made_with": "lab_web/tools/v10/cards.mjs",
+   "sources": [
+    "lab_web/public_pages.json",
+    "lab_web/src/design/design.css"
+   ],
+   "evidence": "MODEL",
+   "licence": "Apache-2.0",
+   "sha256": "7a7c513af2508937692192b61194bd58972a8cf1bcd9e4b2adae7abc6fdbc9e6"
+  }
+ ]
+}

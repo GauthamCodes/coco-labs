@@ -7,7 +7,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../prefs';
-import { END, loadRace, SearchPainter, type Race } from './search_race';
+import { Scale } from './Scale';
+import { COSTS, END, loadRace, SearchPainter, type Race } from './search_race';
 import './replay.css';
 import './search_race.css';
 
@@ -128,8 +129,9 @@ export function SearchRace({ seconds = 7, autoplay = true, start = 0, costs, onE
       <input ref={slider} type="range" min={0} max={END.dijkstra} step={1} defaultValue={0} disabled={!race} aria-label="Squares checked so far"
         onChange={(e) => { setPlaying(false); show(Number(e.target.value)); }} />
     </div>}
+    <Scale title="What it cost to get to a square, in steps" says={`The colours of the squares: blue cost little to get to, green about ${COSTS[2]} steps, red ${COSTS[4]}.`} ticks={COSTS.map((c) => ({ name: String(c), at: c / COSTS[4] }))} />
     <ul className="race-key">
-      <li><i data-k="checked" />checked</li><li><i data-k="now" />checking now</li><li><i data-k="path" />path found</li>
+      <li><i data-k="now" />checking now</li><li><i data-k="path" />path found</li>
       <li><i data-k="near" />costs extra</li><li><i data-k="blocked" />too tight for COCO</li><li><i data-k="wall" />wall</li>
     </ul>
   </div>;

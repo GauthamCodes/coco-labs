@@ -217,7 +217,7 @@ for (const page of ['GameApp', 'Contents', 'Chapter', 'UrdfStudio', 'WorkbenchAp
 
 // M5.11: the title app (including its worker) must fit 350 kB gzip.
 // Interpreter glue warms separately; report that additional payload explicitly.
-// V9: so does COCO in 3D on Home (design/coco_stage.ts and the engine): a still picture is painted first.
+// V10: so does the drive that Home gets ready while somebody reads (game/stage.ts and the engine): a still picture is painted first.
 /** Add a chunk and everything it imports before it can run. */
 function withImports(file, scripts) {
   if (scripts.has(file)) return;
@@ -237,9 +237,15 @@ const titleScripts = new Set();
 for (const name of ['index', 'Home', 'arena\\.worker']) chunk(name, titleScripts);
 const titleGzipBytes = gzipBytes(titleScripts);
 const with3d = new Set(titleScripts);
-chunk('coco_stage', with3d);
+chunk('stage', with3d);
 const interpreterJavaScriptGzipBytes = ['pyodide.mjs', 'pyodide.asm.mjs'].reduce((sum, name) => sum + gzipSync(readFileSync(join(dist, 'generated/pyodide', name))).length, 0);
 if (!titleScripts.size || titleGzipBytes > 350000) failures.push(`title app JavaScript ${titleGzipBytes} gzip bytes exceeds 350000`);
+
+// V10 (Gautham, 2026-12-25): a world's baked light, at most 500 KB
+for (const world of ['depot', 'proving']) {
+  const light = files.filter((f) => new RegExp(`/light/${world}\\.[\\w.]+$`).test(f)), bytes = light.reduce((sum, f) => sum + statSync(f).size, 0);
+  if (!light.length || bytes > 500000) failures.push(`the light of ${world}: ${light.length} files, ${bytes} bytes, at most 500000`);
+}
 
 // No cookie, no session storage, no IndexedDB. ONE localStorage write is allowed:
 // the preferences module's (lab_web/src/prefs.ts; M4.5 generalised M3.5's personal
@@ -265,7 +271,7 @@ const expect = opt('--expect-hash');
 if (expect && expect !== tree) failures.push(`dist tree ${tree} != expected ${expect}`);
 
 console.log(JSON.stringify({
-  base, pyodide, title_app_gzip_bytes: titleGzipBytes, background_interpreter_js_gzip_bytes: interpreterJavaScriptGzipBytes, background_coco_3d_js_gzip_bytes: gzipBytes(with3d) - titleGzipBytes, title_app_scripts: [...titleScripts].map(file => relative(dist, file)).sort(), files: files.length, bytes: files.reduce((s, f) => s + statSync(f).size, 0),
+  base, pyodide, title_app_gzip_bytes: titleGzipBytes, background_interpreter_js_gzip_bytes: interpreterJavaScriptGzipBytes, background_drive_js_gzip_bytes: gzipBytes(with3d) - titleGzipBytes, title_app_scripts: [...titleScripts].map(file => relative(dist, file)).sort(), files: files.length, bytes: files.reduce((s, f) => s + statSync(f).size, 0),
   urls: Object.fromEntries(found), tree_sha256: tree, failures,
 }, null, 1));
 process.exit(failures.length ? 1 : 0);

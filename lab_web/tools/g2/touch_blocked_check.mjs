@@ -12,14 +12,14 @@
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 import { launchOptions } from '../g1/gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 const [site, out] = process.argv.slice(2);
 const b = await chromium.launch(launchOptions());
 const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
 const p = await ctx.newPage();
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch {} });
 await p.goto(`${site}?view=play&game=free`);
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-await p.click('[data-testid="g1-play"]');
+await begin(p);
 await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 5, null, { timeout: 120000 });
 const pose = () => p.evaluate(() => [...window.__cocoGame.renderer.pose].map((v) => +v.toFixed(3)));
 const itm = () => p.evaluate(() => [...window.__cocoPerf.inputToMotion].map((v) => Math.round(v)));

@@ -1,6 +1,8 @@
 # COCO Lab — overview
 
-## Current release · v4.0.0
+The current release is **v8.0.0**: [what changed](../CHANGELOG.md), [what the site is](../README.md), [guides](guide/README.md). This page is a record of the earlier ones.
+
+## v4.0.0, December 2026
 
 COCO Lab helps you understand, compare and test robot navigation in the browser. Start by choosing Play, Learn, a research question, or a path for testing your algorithm and connecting ROS 2. [Open COCO Lab](https://gauthamcodes.github.io/coco-labs/) · [v4.0.0 release](https://github.com/GauthamCodes/coco-labs/releases/tag/v4.0.0)
 

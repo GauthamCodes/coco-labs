@@ -45,7 +45,7 @@ export function Parts({ robot, coco, values, open, still, onOpen, onJoint, onLin
   return <>
     <h2><span>Parts</span> <small>{many(robot.links.length, 'part')}, {many(robot.joints.length, 'joint')}</small></h2>
     {root && <ul className="ur-list" ref={list}>{row(root, null, 0)}</ul>}
-    {robot.joints.length > 0 && <button type="button" className="tl-plain" aria-pressed={joints} onClick={() => setJoints(!joints)}>{joints ? 'Hide the joints’ names' : 'Show the joints’ names'}</button>}
+    {robot.joints.length > 0 && <button type="button" className="ur-quiet ur-names" aria-pressed={joints} onClick={() => setJoints(!joints)}>{joints ? 'Hide the joints’ names' : 'Show the joints’ names'}</button>}
     {moving.length > 0 && <details className="ur-all" data-testid="urdf-sliders"><summary>Move {moving.length === 1 ? 'the joint that can move' : `the ${moving.length} joints that can move`}</summary>
       {moving.map((j) => <JointSlider key={j.name} joint={j} name={plainName(j.child, coco) ?? j.name} value={values[j.name] ?? 0} onJoint={onJoint} testid={`urdf-all-${j.name}`} />)}
     </details>}

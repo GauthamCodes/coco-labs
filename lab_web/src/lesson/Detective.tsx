@@ -7,6 +7,8 @@
  */
 import { useEffect, useState } from 'react';
 import { DARK, faint } from '../design/brush';
+import { Key } from '../design/Scale';
+import { byDistance, FAR, heat, NEAR as NEAREST } from '../design/turbo';
 import { useSeen } from '../home/useSeen';
 import { STANDING } from './arena';
 import { Band, Chapter, End, Part, Parts, Shown, Told, useChapter } from './Chapter';
@@ -78,7 +80,7 @@ function Watch() {
     return 'Drag the line. After which moment does COCO never get farther than 25 centimetres?';
   };
   const go = (tick: number) => () => { setAt(tick - 1); clear(); };
-  return <Band id="watch" lead="COCO’s model was driving through the Depot. It gave up after 23 seconds. When did it really get stuck?" foot={<>
+  return <Band id="watch" runs="MODEL" lead="COCO’s model was driving through the Depot. It gave up after 23 seconds. When did it really get stuck?" foot={<>
     <Told before="The log says how it ended. The recording shows how it got there.">The message came 12 seconds late.</Told>
     {passed ? <div>
       <p>COCO’s controller sees only a square of three by three metres, and wants to get nearer to where the path leaves it. After 9 seconds, that point jumps round the corner. The path to it first leads farther away. Of the {DRIVE.tried} moves that were free, {DRIVE.farther} would have done that too. So COCO found nothing better than to stand still.</p>
@@ -90,7 +92,7 @@ function Watch() {
     </div> : <p>A recording keeps more than where COCO was. It also keeps what its programs were looking at: here a square of three by three metres, and the piece of path inside it.</p>}
   </>}>
     <div className="recorder" ref={near} data-model="" data-ready={data ? '' : undefined}>
-      {data === null ? <Trouble says="The recording did not load." again={again} shape="1.7" /> : <Scene view={VIEW} says={`The fences of the Depot’s workshop from above, with COCO on its path after ${seconds.toFixed(1)} seconds.`} draw={(s) => {
+      <div>{data === null ? <Trouble says="The recording did not load." again={again} shape="1.7" /> : <Scene view={VIEW} says={`The fences of the Depot’s workshop from above, with COCO on its path after ${seconds.toFixed(1)} seconds.`} draw={(s) => {
         s.walls(data?.boxes ?? []);
         if (!data) return;
         const half = DRIVE.square / 2, me: XY = [now[0], now[1]];
@@ -98,8 +100,10 @@ function Watch() {
         s.line(way.slice(nearest(way, me), nearest(way, [now[4], now[5]]) + 1), [[5, s.colours.path]]);
         s.box([me[0] - half, me[1] - half, 2 * half, 2 * half], null, faint(DARK.ink, 0.55));
         s.dot([now[4], now[5]], 7, s.colours.path);
+        // where COCO has been, in the colour of when, as in the chapter's picture
+        for (let i = 0; i < at; i += 2) { const a = row(i), b = row(Math.min(at, i + 2)); s.line([[a[0], a[1]], [b[0], b[1]]], [[4, heat(i / data.n)]]); }
         s.robot([now[0], now[1], now[2]]);
-      }} />}
+      }} />}<Key says="When COCO was there" from="0 s" to={`${DRIVE.message} s`} /></div>
       <div className="recorder-strips">
         <Strip name="Speed" shown={`${now[3].toFixed(2)} m/s`} values={data ? Array.from({ length: data.n }, (_, i) => row(i)[3]) : []} max={0.3} top="0.30 m/s" at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
         <Strip name="Driven so far" shown={`${(data?.gone[at] ?? 0).toFixed(2)} m`} values={data?.gone ?? []} max={data?.gone[data.n - 1] ?? 1} top={`${(data?.gone[data.n - 1] ?? 0).toFixed(2)} m`} at={at} marks={passed && data ? [data.corner - 1, data.stuck - 1] : []} />
@@ -122,7 +126,7 @@ function Again() {
   const [near, seen] = useSeen<HTMLElement>('400px 0px'), [data] = useLoaded(loadCases, seen), half = DRIVE.square / 2, told = data?.cases.find((c) => c.id === 'told-wrong');
   const p = told?.poses.subarray(6 * (told.n - 1));
   return <figure className="lesson-side" ref={near}>
-    <Scene page view={{ x: -4.6, y: -7.2, w: 9.2, h: 12.6 }} says="COCO at the start of a path that leads straight down. 3.4 metres above it an outline of COCO, in a square that holds no path." draw={(s) => {
+    <Scene view={{ x: -4.6, y: -7.2, w: 9.2, h: 12.6 }} says="COCO at the start of a path that leads straight down. 3.4 metres above it an outline of COCO, in a square that holds no path." draw={(s) => {
       s.walls(STANDING);
       if (!p) return;
       s.line([[0, 0], [0, -7.5]], [[4, s.colours.path]]);
@@ -138,13 +142,13 @@ type Reason = 'carried' | 'told';
 const ORDER = ['kidnapped', 'told-wrong', 'kidnapped-far', 'kidnapped-again'] as const;
 export const reasonOf = (id: string): Reason => (id === 'told-wrong' ? 'told' : 'carried');
 /** The laser's dots, drawn from where COCO believes it is: from its own place they would lie on the walls. */
-export function dotsOf(c: Lost, k: number, { from, step, mount }: Cases['lidar']): XY[] {
-  const [x, y, a] = c.poses.subarray(6 * k + 3, 6 * k + 6), cos = Math.cos(a), sin = Math.sin(a), out: XY[] = [];
+export function dotsOf(c: Lost, k: number, { from, step, mount }: Cases['lidar']): (readonly [x: number, y: number, metres: number])[] {
+  const [x, y, a] = c.poses.subarray(6 * k + 3, 6 * k + 6), cos = Math.cos(a), sin = Math.sin(a), out: (readonly [number, number, number])[] = [];
   for (let i = 0; i < c.beams; i++) {
     const r = c.scans[k * c.beams + i];
     if (Number.isNaN(r)) continue;
     const u = mount[0] + r * Math.cos(from + i * step), v = mount[1] + r * Math.sin(from + i * step);
-    out.push([x + u * cos - v * sin, y + u * sin + v * cos]);
+    out.push([x + u * cos - v * sin, y + u * sin + v * cos, r]);
   }
   return out;
 }
@@ -153,7 +157,7 @@ const FLOOR: View = { x: -6.4, y: -9.4, w: 24.8, h: 18.8 };
 function drawCase(s: Sight, data: Cases, c: Lost, k: number, solved: boolean) {
   const p = c.poses.subarray(6 * k, 6 * k + 6), pose = (i: number): Pose => [p[i], p[i + 1], p[i + 2]];
   s.walls(STANDING);
-  for (const d of dotsOf(c, k, data.lidar)) s.dot(d, 2.4, s.colours.known);
+  for (const [x, y, r] of dotsOf(c, k, data.lidar)) s.dot([x, y], 2.8, byDistance(r));
   if (solved) s.robot(pose(0), { least: 24 });
   s.robot(pose(3), { least: 24, believed: true });
 }
@@ -174,6 +178,7 @@ function Detective() {
     <figure>
       {data === null ? <Trouble says="The recordings did not load." again={again} shape="1.32" /> : <Scene view={FLOOR} says={`The map of a hall with four walled ramps, and the laser’s dots around COCO after ${seconds.toFixed(0)} seconds.`} draw={(s) => { if (data && c) drawCase(s, data, c, k, solved); }} />}
       <figcaption>Recorded in Gazebo, with COCO’s real software. The four large blocks are ramps.</figcaption>
+      <Key says="What the laser measured" from={`${FAR} m and more`} to={`${NEAREST} m`} />
     </figure>
     <div className="lesson-dial">
       <Pick name="Recording" value={id} onPick={choose} testid="recording" of={ORDER.map((o, i) => ({ id: o as string, name: `${i + 1}` }))} />
@@ -188,7 +193,6 @@ function Detective() {
 
 export default function ReadARecording({ at }: { at?: string | null }) {
   return <Chapter id={LESSON} at={at} on="Look into a recording"
-    picture={{ alt: 'COCO standing still beside the end of a long wire fence, with its orange path leading round the corner.', caption: 'It says: “Failed to make progress.” That is true, and no help at all.' }}
     ask={{ title: 'A drive ends with “Failed to make progress”. Where in its recording do you look first?', answer: 1, order: [3, 0, 1, 2], options: [
       { says: 'At the very end, where the error is', chose: 'You said at the very end.', why: 'By then COCO had been waiting for a long time. The end is when it gave up, not when it got into trouble.' },
       { says: 'Where it stopped getting anywhere, some time before the end', chose: 'You were right.', why: 'The message only comes when COCO has waited long enough. What caused it is earlier.' },
@@ -205,7 +209,7 @@ export default function ReadARecording({ at }: { at?: string | null }) {
           <p>Nobody had recorded run 15. So we told COCO the same wrong place on purpose and recorded that. <Shown by="reproduction">{RUN15.again} times out of {RUN15.again}</Shown> it gave up at once, whichever of the three controllers it had.</p>
           <p>So that is one way it can happen. Whether run 15 went exactly like that, <Shown by="unresolved-exact">we don’t know</Shown>, and we never will. There is no better reason to record every drive.</p>
         </Part>
-        <Part id="cases">
+        <Part id="cases" runs="STACK">
           <p>On a real robot nobody tells you where it truly is. But there is a trick: take what the laser sees, and draw it on the map from the place where the robot believes it is.</p>
           <p><b>In each of these four recordings COCO loses its place. Find the moment, and say what happened.</b></p>
           <Detective />

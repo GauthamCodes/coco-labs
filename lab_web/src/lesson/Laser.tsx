@@ -5,7 +5,9 @@
  * dark, and the row of numbers it really is.
  */
 import { useEffect, useState } from 'react';
-import { css, DARK, faint } from '../design/brush';
+import { css } from '../design/brush';
+import { Key } from '../design/Scale';
+import { byDistance, FAR, NEAR } from '../design/turbo';
 import { useSeen } from '../home/useSeen';
 import { Band, Chapter, End, finish, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import { Dial } from './Dial';
@@ -64,13 +66,13 @@ function Watch({ setOn, set, setSet, scan, fresh, trouble, again }: Using) {
           says={`A room from above, with COCO, its laser’s beams and four things that stand in their way. This scan shows ${Math.round(100 * now)}% of the floor.`} draw={(s) => {
             if (scan) {
               s.area([scan.from, ...scan.true.map((r, i) => hit(scan, i, r ?? scan.range))], css(s.colours.near));
-              for (let i = 0; i < scan.got.length; i += 4) if (scan.got[i] !== null) s.line([scan.from, hit(scan, i, scan.got[i]!)], [[1, faint(DARK.known, 0.4)]]);
+              for (let i = 0; i < scan.got.length; i += 4) if (scan.got[i] !== null) s.line([scan.from, hit(scan, i, scan.got[i]!)], [[1.3, byDistance(scan.got[i]!)]]);
             }
             s.walls(FURNITURE);
-            scan?.got.forEach((r, i) => { if (r !== null) s.dot(hit(scan, i, r), 2.6, s.colours.known); });
+            scan?.got.forEach((r, i) => { if (r !== null) s.dot(hit(scan, i, r), 3, byDistance(r)); });
             s.robot([set.x, set.y, (set.heading * Math.PI) / 180]);
           }} />}
-        <ul className="lesson-key"><li><i data-k="dot" />where a beam ends</li><li><i data-k="wall" />shelves and a pillar</li></ul>
+        <Key says="How far a beam went" from={`${FAR} m and more`} to={`${NEAR} m`} />
       </div>
       <div>
         <Dial name="Turn COCO" value={set.heading} min={-180} max={180} step={5} shown={`${set.heading}°`} onChange={(heading) => setSet({ ...set, heading })} testid="heading" />
@@ -98,15 +100,15 @@ function Numbers({ set, scan }: Using) {
       <svg className="laser-row" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The scan as ${n} distances side by side. The longest is ${scan ? Math.max(...scan.got.map((v) => v ?? 0)).toFixed(1) : '…'} metres.`}
         onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setBeam(Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - b.left) / b.width) * n)))); }}>
         {[2, 4, 6].map((m) => <line key={m} x1={0} x2={W} y1={H - (m / top) * H} y2={H - (m / top) * H} />)}
-        {scan?.got.map((v, i) => v !== null && <rect key={i} data-on={i === at ? '' : undefined} x={i * w + 0.6} width={w - 1.2} y={H - (Math.min(v, top) / top) * H} height={(Math.min(v, top) / top) * H} />)}
+        {scan?.got.map((v, i) => v !== null && <rect key={i} data-on={i === at ? '' : undefined} style={i === at ? undefined : { fill: byDistance(v) }} x={i * w + 0.6} width={w - 1.2} y={H - (Math.min(v, top) / top) * H} height={(Math.min(v, top) / top) * H} />)}
       </svg>
       <figcaption>The scan you just made, as COCO gets it: one distance for each beam. The longer the bar, the farther the beam went.</figcaption>
     </figure>
     <div className="lesson-dial">
       <Dial name="Beam" value={at} min={0} max={n - 1} step={1} shown={r === null ? 'lost' : `${r.toFixed(2)} m`} says={`Beam ${at + 1}, ${Math.abs(degrees)} degrees to the ${degrees < 0 ? 'right' : 'left'}: ${r === null ? 'lost' : `${r.toFixed(2)} metres`}`} ends={['far right', 'far left']} onChange={setBeam} testid="beam" />
-      <Scene page view={ROOM} says={`Where this beam goes in the room: ${Math.abs(degrees)} degrees to COCO’s ${degrees < 0 ? 'right' : 'left'}.`} draw={(s) => {
+      <Scene view={ROOM} says={`Where this beam goes in the room: ${Math.abs(degrees)} degrees to COCO’s ${degrees < 0 ? 'right' : 'left'}.`} draw={(s) => {
         s.walls(FURNITURE);
-        if (scan) { s.line([scan.from, hit(scan, at, r ?? scan.range)], [[2, s.colours.known]], r === null ? [4, 4] : []); if (r !== null) s.dot(hit(scan, at, r), 4, s.colours.known); }
+        if (scan) { s.line([scan.from, hit(scan, at, r ?? scan.range)], [[2.5, r === null ? s.colours.quiet : byDistance(r)]], r === null ? [4, 4] : []); if (r !== null) s.dot(hit(scan, at, r), 4.5, byDistance(r)); }
         s.robot([set.x, set.y, (set.heading * Math.PI) / 180]);
       }} />
     </div>
@@ -116,7 +118,6 @@ function Numbers({ set, scan }: Using) {
 export default function Laser({ at }: { at?: string | null }) {
   const scan = useScan();
   return <Chapter id="laser" at={at} on="Look around the room"
-    picture={{ alt: 'COCO between shelves. A fan of thin blue beams spreads from the black cylinder on its mast, and there is a blue dot where each one ends.', caption: 'The black cylinder on COCO’s mast is its laser scanner. Every beam ends at the first thing it meets.' }}
     ask={{ title: 'COCO stands in front of a shelf. What does its laser say about the floor behind it?', answer: 0, options: [
       { says: 'Nothing at all', chose: 'You were right: nothing.', why: 'A beam ends at the first thing it meets. What is behind it could be anything, and COCO must not take it for free floor.' },
       { says: 'That the floor there is free', chose: 'You said that it is free.', why: 'That would be a dangerous guess. A beam ends at the first thing it meets, so nothing has looked behind the shelf.' },

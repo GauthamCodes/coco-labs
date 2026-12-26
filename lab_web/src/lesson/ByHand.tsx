@@ -6,8 +6,9 @@
  * only asks for the smallest. (The old puzzle "Next node" asked for ten squares on a floor too wide for numbers on a phone.)
  */
 import { useEffect, useState } from 'react';
-import { css, DARK, faint } from '../design/brush';
-import { BLUE } from '../design/search_race';
+import { css, DARK, PATH_OVER } from '../design/brush';
+import { Key } from '../design/Scale';
+import { heatRgb } from '../design/turbo';
 import { reducedMotion } from '../prefs';
 import recorded from './data/hand.json';
 import { GridTouch } from './GridTouch';
@@ -20,6 +21,8 @@ export const HAND = recorded as unknown as { columns: number; rows: number; star
 /** The square at the end of the dead end. */
 export const TRAP: Cell = [3, 2];
 const same = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[1] === b[1], within = (list: readonly Cell[], c: Cell) => list.some((x) => same(x, c));
+/** How many steps it is from the start to the square that was checked at this turn. */
+const steps = (turn: number) => HAND.waiting[turn].find((w) => same(w, HAND.order[turn]))![2];
 /** What a waiting square adds up to. */
 export const sum = (w: readonly [number, number, number, number]) => w[2] + w[3];
 
@@ -50,16 +53,17 @@ export function ByHand() {
       <GridTouch columns={HAND.columns} rows={HAND.rows} name="The room, square by square" still onCell={(c) => { setAuto(false); press(c); }}
         says={(c) => `Column ${c[0] + 1}, row ${c[1] + 1}, ${kind(c)}${same(c, HAND.goal) ? ', the goal' : ''}${number(c) ? `, ${number(c)}` : ''}`} inside={number}>
         <Scene view={{ x: 0, y: 0, w: HAND.columns, h: HAND.rows }} says="A small room with COCO on the left and the goal on the right. Between them stands a wall with a dead end in it." draw={(s) => {
-          for (const [c, r] of done ? HAND.left : waiting) s.box([c, r, 1, 1], faint(DARK.known, 0.3));
-          for (const [c, r] of checked) s.box([c, r, 1, 1], css(DARK.checked));
+          for (const [c, r] of done ? HAND.left : waiting) s.box([c, r, 1, 1], css(DARK.blocked));
+          checked.forEach(([c, r], i) => s.box([c, r, 1, 1], css(heatRgb(steps(i) / HAND.cost), 0.84)));
           for (let c = 1; c < HAND.columns; c++) s.line([[c, 0], [c, HAND.rows]], [[1, css(DARK.near)]]);
           for (let r = 1; r < HAND.rows; r++) s.line([[0, r], [HAND.columns, r]], [[1, css(DARK.near)]]);
           s.walls([[3, 1, 2, 1], [3, 3, 2, 1], [4, 1, 1, 3]]);   // the same squares, without seams
           s.ring([HAND.goal[0] + 0.5, HAND.goal[1] + 0.5]);
-          if (done) s.line(HAND.path.map(([c, r]) => [c + 0.5, r + 0.5]), [[6, BLUE], [3, DARK.path]]);
+          if (done) s.line(HAND.path.map(([c, r]) => [c + 0.5, r + 0.5]), PATH_OVER);
           s.coco([HAND.start[0] + 0.5, HAND.start[1] + 0.5], 26);
         }} /></GridTouch>
-      <figcaption>{done ? 'Blue squares have been checked, light blue ones were still waiting.' : 'Blue squares have been checked. The number in a waiting square is what it adds up to: the steps from the start, and the straight line from there to the ring.'}</figcaption>
+      <figcaption>{done ? 'Squares with a colour have been checked. Grey ones were still waiting.' : 'Squares with a colour have been checked. The number in a waiting square is what it adds up to: the steps from the start, and the straight line from there to the ring.'}</figcaption>
+      <Key says="How far a checked square is from the start" from="0" to={`${HAND.cost.toFixed(0)} steps`} />
     </figure>
     <div className="lesson-dial" data-testid="by-hand">
       <dl className="lesson-figures lesson-tally"><dt>Checked</dt><dd data-testid="hand-checked">{n}</dd><dt>Waiting</dt><dd>{done ? '–' : waiting.length}</dd></dl>

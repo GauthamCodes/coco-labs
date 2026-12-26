@@ -6,7 +6,7 @@
  * change. It draws what it is given; nothing here decides what COCO does.
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { Brush, css, DARK, PAPER, sized, type Colours } from '../design/brush';
+import { Brush, css, DARK, sized, type Colours } from '../design/brush';
 
 export type XY = readonly [x: number, y: number];
 export type Pose = readonly [x: number, y: number, heading: number];
@@ -45,8 +45,6 @@ export class Sight extends Brush<XY> {
 
 export interface SceneProps {
   view: View;
-  /** light, on the page; otherwise dark, in the band */
-  page?: boolean;
   says: string;
   draw: (s: Sight) => void;
   /** a place on it that was pressed or dragged to */
@@ -56,14 +54,14 @@ export interface SceneProps {
   className?: string; style?: CSSProperties; children?: ReactNode;
 }
 
-export function Scene({ view, page, says, draw, onPoint, onStep, hand, className, style, children }: SceneProps) {
+export function Scene({ view, says, draw, onPoint, onStep, hand, className, style, children }: SceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null), held = useRef(false), latest = useRef(draw);
   latest.current = draw;
   const paint = () => {
     const c = canvas.current, size = c && sized(c);
     if (!c || !size) return;
-    const g = c.getContext('2d')!, colours = page ? PAPER : DARK, s = new Sight(g, size.px, colours, view, size.w / view.w);
-    g.fillStyle = css(colours.free); g.fillRect(0, 0, size.w, size.h);
+    const g = c.getContext('2d')!, s = new Sight(g, size.px, DARK, view, size.w / view.w);
+    g.fillStyle = css(DARK.free); g.fillRect(0, 0, size.w, size.h);
     latest.current(s);
     s.frame();
   };

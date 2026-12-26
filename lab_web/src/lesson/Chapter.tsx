@@ -1,9 +1,9 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: a chapter as one page of a textbook. The question comes first, and the rest opens when it is answered or skipped.
- * A dark band is where something runs; the light parts around it say why, give the reader something to do, and show the
- * same thing in ROS 2. What is on the page, in which order and under which name is in chapters.ts.
+ * A chapter as one page of a picture book (V10). It opens with its picture across the screen; then comes one column. The question is first, and the rest opens when
+ * it is answered or skipped. A band as wide as the page is where something runs; the parts around it say why, give the reader something to do, and show the same
+ * thing in ROS 2. What is on the page, in which order and under which name is in chapters.ts.
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { lessonProgress, onProgress, updateLesson } from '../course/progress';
@@ -11,7 +11,12 @@ import { evidenceHref } from '../learn/evidence';
 import { reducedMotion } from '../prefs';
 import { CHAPTERS, chapterOf, numberOf, partAsked, WRITE, type ChapterId, type Chapter as Info } from './chapters';
 import { EVIDENCE, type Claim } from './claims';
+import { Scale } from '../design/Scale';
+import { OpeningPicture } from './OpeningPicture';
+import { OPENING } from './opening';
 import './lesson.css';
+import type { Evidence } from '../design/evidence';
+import { Runs } from '../design/EvidenceLabel';
 
 const BASE = import.meta.env.BASE_URL;
 export const lessonHref = (id: string) => `${BASE}?view=learn&lesson=${id}`;
@@ -28,7 +33,7 @@ export interface Option { says: string; chose: string; why: string }
 /** `options` in the course's own order, `order`: the order on the page, so that the right one is not always in the same place. */
 export interface Ask { title: string; text?: ReactNode; options: readonly Option[]; answer: number; order?: readonly number[]; /** the right answer to it is the chapter's exercise in the course */ counts?: boolean }
 
-interface Reading { info: Info; ask: Ask; picked: number | null; told: boolean; end: () => void; here: string; open: boolean; go: (part: string) => (e: React.MouseEvent) => void }
+interface Reading { info: Info; ask: Ask; picked: number | null; told: boolean; end: () => void }
 const Page = createContext<Reading | null>(null);
 export const useChapter = () => useContext(Page)!;
 
@@ -60,38 +65,10 @@ export function Verdict() {
   return <p data-testid="verdict"><b>{chose}</b> <span data-testid={picked === ask.answer ? undefined : 'misconception'}>{why}</span></p>;
 }
 
-/** The part of the page being read: the last one whose top has passed the upper part of the screen. */
-function useHere(info: Info, open: boolean): string {
-  const [here, setHere] = useState(info.parts[0].id);
-  useEffect(() => {
-    let asked = 0;
-    const look = () => { asked = 0; setHere([...info.parts].reverse().find((p) => { const el = document.getElementById(p.id); return el && el.getBoundingClientRect().top < window.innerHeight * 0.4; })?.id ?? info.parts[0].id); };
-    const soon = () => { asked ||= requestAnimationFrame(look); };
-    look();
-    window.addEventListener('scroll', soon, { passive: true });
-    window.addEventListener('resize', soon);
-    return () => { cancelAnimationFrame(asked); window.removeEventListener('scroll', soon); window.removeEventListener('resize', soon); };
-  }, [info, open]);
-  return here;
-}
-
-/**
- * The chapter and this page's contents, in the margin. A dark band goes across the whole page, so the margin stops
- * above it and begins again below it. Those that come after the first are the same list for the eye and the mouse only.
- */
-function Margin({ again }: { again?: boolean }) {
-  const { info, here, open, go } = useChapter(), tabIndex = again ? -1 : undefined;
-  return <div className="lesson-margin" aria-hidden={again}>
-    <p className="lesson-chapter"><a href={`${BASE}?view=learn`} tabIndex={tabIndex}>All chapters</a><span>Chapter {numberOf(info.id)} of {CHAPTERS.length}</span></p>
-    <nav aria-label="On this page" data-open={open ? '' : undefined}><ol>{info.parts.map((p) => <li key={p.id}><a href={`#${p.id}`} tabIndex={tabIndex} aria-current={here === p.id ? 'location' : undefined} onClick={go(p.id)}>{p.title}</a></li>)}</ol></nav>
-  </div>;
-}
-
 interface Props {
   id: ChapterId; at?: string | null;
   /** under the title: what this is about */
   children: ReactNode;
-  picture: { alt: string; caption: ReactNode };
   ask: Ask;
   /** the button that leads on, once a question is answered */
   on: string;
@@ -99,14 +76,14 @@ interface Props {
   rest: ReactNode;
 }
 
-export function Chapter({ id, at: asked, children, picture, ask, on, rest }: Props) {
+export function Chapter({ id, at: asked, children, ask, on, rest }: Props) {
   const info = chapterOf(id)!, second = info.parts[1].id;
   const at = asked === undefined ? partAsked(info, window.location.search, window.location.hash) : asked;
   const [picked, setPicked] = useState<number | null>(() => lessonProgress(id).predicted ?? null);
   // the rest is there for whoever has answered, has done the exercise, or asked for a part of it
   const [open, setOpen] = useState(() => picked !== null || lessonProgress(id).passed || (at !== null && at !== 'question'));
   const [told, setTold] = useState(false);   // it has been watched to its end
-  const end = useRef(() => setTold(true)), here = useHere(info, open);
+  const end = useRef(() => setTold(true)), opening = OPENING[id];
   // a link to a part, or "skip": when the rest is on the page, go there and read on from its heading. The question
   // needs no going to: it is what the page starts with, under the title
   const goTo = useRef<string | null>(at === 'question' ? null : at);
@@ -130,17 +107,21 @@ export function Chapter({ id, at: asked, children, picture, ask, on, rest }: Pro
     updateLesson(id, (p) => ({ ...p, predicted: p.predicted ?? i }));   // the first answer is the prediction
     if (ask.counts && i === ask.answer) finish(id, { answer: { choice: i } });
   };
-  return <Page.Provider value={{ info, ask, picked, told, end: end.current, here, open, go }}><main className="lesson" data-testid="course"><article data-testid="lesson" data-lesson={id}>
-    <div className="lesson-spread"><Margin /><div className="lesson-first">
-      <header className="lesson-top">
-        <h1>{info.title}</h1>
+  return <Page.Provider value={{ info, ask, picked, told, end: end.current }}><main className="lesson" data-testid="course"><article data-testid="lesson" data-lesson={id}>
+    <header className="cl-open lesson-open">
+      <OpeningPicture id={id} whole />
+      <div className="cl-open-say">
+        <h1><i><span className="cl-sr">Chapter </span>{numberOf(id)}<span className="cl-sr"> of {CHAPTERS.length}: </span></i>{info.title}</h1>
         <p className="lesson-names">{info.names}</p>
-        {children}
-      </header>
-      <figure className="lesson-start">
-        <img src={`${BASE}learn/${id}.webp`} width={1116} height={1440} fetchPriority="high" alt={picture.alt} />
-        <figcaption>{picture.caption}</figcaption>
-      </figure>
+      </div>
+    </header>
+    <div className="lesson-seen">
+      <Scale title={opening.colour} says={`The colours of this picture: ${opening.colour}, from ${opening.from} in blue to ${opening.to} in red.`}
+        ticks={[{ name: opening.from, at: 0 }, ...(opening.between ?? []), { name: opening.to, at: 1 }]} />
+      <p>{opening.seen}{opening.also && ` ${opening.also}`}</p>
+    </div>
+    <div className="lesson-first">
+      <div className="lesson-top">{children}</div>
       <section id="question" className="lesson-ask" aria-labelledby="lesson-question" data-testid="lesson-step" data-step="predict">
         <h2 id="lesson-question" tabIndex={-1}>{ask.title}</h2>
         {ask.text && <p>{ask.text}</p>}
@@ -148,20 +129,20 @@ export function Chapter({ id, at: asked, children, picture, ask, on, rest }: Pro
         <div className="lesson-foot" ref={foot}>{picked !== null ? <a className="cl-btn" href={`#${second}`} onClick={go(second)}>{on}</a>
           : open ? null : <p>Choose one to open the rest, or <a href={`#${second}`} onClick={go(second)}>skip the question</a>.</p>}</div>
       </section>
-    </div></div>
+    </div>
     {open && rest}
   </article></main></Page.Provider>;
 }
 
 const stepOf = (info: Info, id: string) => info.parts.find((p) => p.id === id)?.steps?.[0];
 
-/** Where something runs: dark, and as wide as the page. `foot` stands under it, in two columns. */
-export function Band({ id, lead, children, foot }: { id: string; lead: ReactNode; children: ReactNode; foot?: ReactNode }) {
+/** Where something runs: a band as wide as the page. `foot` stands under it, in two columns. */
+export function Band({ id, lead, runs = null, children, foot }: { id: string; lead: ReactNode; /** what drives COCO here */ runs?: Evidence | null; children: ReactNode; foot?: ReactNode }) {
   const { info } = useChapter();
   return <section id={id} className="lesson-watch cl-live" aria-labelledby={`lesson-${id}`} data-testid="lesson-step" data-step={stepOf(info, id)}>
     <div className="lesson-watch-row">
       <h2 id={`lesson-${id}`} tabIndex={-1}>{info.parts.find((p) => p.id === id)!.title}</h2>
-      <p>{lead}</p>
+      <div className="lesson-lead"><Runs evidence={runs} /><p>{lead}</p></div>
     </div>
     {children}
     {foot && <div className="lesson-watch-row">{foot}</div>}
@@ -174,14 +155,13 @@ export function Told({ before, children }: { before: ReactNode; children: ReactN
   return <div role="status" className="lesson-told">{told ? <><p className="lesson-same">{children}</p><Verdict /></> : <p>{before}</p>}</div>;
 }
 
-/** The light parts of the page, one after another beside the margin. */
-export function Parts({ children }: { children: ReactNode }) {
-  return <div className="lesson-spread"><Margin again /><div>{children}</div></div>;
-}
+/** The parts that are read, one after another in the column. */
+export function Parts({ children }: { children: ReactNode }) { return <div className="lesson-parts">{children}</div>; }
 
-export function Part({ id, children }: { id: string; children: ReactNode }) {
+export function Part({ id, runs = null, children }: { id: string; runs?: Evidence | null; children: ReactNode }) {
   const { info } = useChapter();
   return <section id={id} className="lesson-part" aria-labelledby={`lesson-${id}`} data-testid="lesson-step" data-step={stepOf(info, id)}>
+    <Runs evidence={runs} />
     <h2 id={`lesson-${id}`} tabIndex={-1}>{info.parts.find((p) => p.id === id)!.title}</h2>
     {children}
   </section>;
@@ -196,7 +176,7 @@ export function End({ children }: { children?: ReactNode }) {
     {children ?? (write.length > 0 && <h2 id="lesson-next">Write it yourself</h2>)}
     {write.length > 0 && <ul className="lesson-write">{write.map((id) => <li key={id}><a href={lessonHref(id)} data-testid={`write-${id}`}>{WRITE[id].title}</a><span>{WRITE[id].line}</span></li>)}</ul>}
     {done && <p className="lesson-done" role="status" data-testid="chapter-done">You have finished chapter {numberOf(info.id)}.</p>}
-    <p>{next ? <a className="cl-btn" data-testid="next" href={lessonHref(next.id)}>Next: {next.title}</a> : <a className="cl-btn" data-testid="next" href={`${BASE}?view=ros2`}>Run real ROS 2</a>}</p>
+    <p>{next ? <a className="cl-btn" data-testid="next" href={lessonHref(next.id)}>Next: {next.title}</a> : <a className="cl-btn" data-testid="next" href={`${BASE}?view=ros2`}>Run real ROS 2</a>} <a className="cl-more" href={`${BASE}?view=learn`}>All chapters</a></p>
   </section>;
 }
 

@@ -13,6 +13,7 @@ import { writeFileSync } from 'node:fs';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { DRIVE_HUD, hudGeometry } from '../v9/hud.mjs';
+import { begin } from '../v10/begin.mjs';
 const [site, out] = process.argv.slice(2);
 const rep = { site, when: new Date().toISOString(), device: 'emulated Nothing Phone (1) portrait viewport (no CPU throttle)', sizes: {} };
 const b = await chromium.launch(launchOptions());
@@ -20,7 +21,7 @@ for (const [w, h] of [[412, 915], [360, 740]]) {
   const ctx = await b.newContext({ ...nothingPhone1(false), viewport: { width: w, height: h } });
   const p = await ctx.newPage();
   await p.goto(`${site}?view=play&game=free&world=depot&tier=low&activity=park`);
-  await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 300000 });
+  await begin(p);
   await p.getByTestId('v6-activity-status').waitFor({ timeout: 60000 });
   await p.waitForTimeout(2000);
   const g = await hudGeometry(p);

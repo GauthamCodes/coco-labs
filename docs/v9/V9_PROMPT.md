@@ -226,3 +226,34 @@ Pictures of Home, Drive, Learn and Research on the phone and on the computer.
 A checklist of at most eight lines for my own test on 29 Dec, on the Nothing Phone and in a fresh Codespace. It must say when to take the two VS Code pictures, that the access code has to be covered, and how to delete the Codespace afterwards.
 
 When I write "release": put my two pictures in, set the version to 8.0.0 everywhere it is shown, tag it, publish the release and deploy. After that COCO Lab is finished, and only real faults get touched.
+
+# Gautham's order for the release v8.0.0 (2026-12-25, evening, word for word)
+
+The smaller site is approved. I checked the public address too. The site is frozen: no new features, no redesign, no more cuts. Prepare v8.0.0 now, then wait. I am doing my test on the phone and in a Codespace meanwhile.
+
+PREPARE, on a branch v9/release, one PR into main. Do not merge it yet.
+
+1. CHANGELOG.md. "Unreleased" is out of date: it says the Codespace runs the LiDAR at 5 Hz, but it runs at 10 Hz, and V9 is missing completely. Write the v8.0.0 entry: what changed for a visitor first, then what was repaired, then what is still not good, such as real ROS 2 in a Codespace running at about half real time. Plain words, at most 25 lines, every number from a committed record. Leave the older entries alone.
+2. The version: 8.0.0 everywhere it is shown or stored for citation. The release date is the day it goes out.
+3. Release notes for GitHub: at most 15 lines, with the link to the site first.
+4. README and user guide: read them once against the public site. Correct what is no longer true. Don't rewrite them.
+5. "What the words mean": add Codespace and Docker, one sentence each.
+6. The two VS Code pictures: prepare their places in step 2 of Run real ROS 2, so that I only have to send the files. Until then the page shows nothing there. Before you commit a picture, look at it yourself: no access code, no email address, no token may be readable. If one is, black it out in the picture itself.
+7. GitHub's own page for the repository: tell me what the description, website link and topics say now, and what you suggest. Change them only with the release.
+8. #137: leave it open. Make sure the automatic merge cannot take it, or any other update, while a check fails.
+9. Upkeep: list everything that can stop working or cost something if nobody touches this repository for a year. For example scheduled workflows that GitHub switches off, the Codespace prebuild and its storage, the Docker image, links to other sites. One line each: what happens, and whether a visitor would notice. Only the list. Change nothing.
+
+Leave these as they are: the large map on an upright phone, pressing Go again after STOP, the forklift in front of the camera.
+
+Then stop and tell me in a few lines that the PR is ready and green, and show me the changelog entry and the list from point 9.
+
+WHEN I REPORT FAULTS FROM MY TEST
+Reproduce each one, repair it on the same branch, and add a test where one makes sense. Repair only what I name and what has the same cause.
+
+WHEN I WRITE "release"
+That is my yes for this and nothing more: merge the release PR once CI is green, deploy, check the public address (Home, one drive with STOP, one challenge, one chapter, Build, one research question, Run real ROS 2 up to the button), then tag v8.0.0, publish the release and set the description, website link and topics. If the check of the public address fails, don't tag. Repair it first, deploy once more and tell me.
+If I haven't sent the two pictures by then, release without them.
+
+After that, COCO Lab is finished. Report in five lines and stop.
+
+The standing rules stay: no force-push, no git reset --hard, no git clean, nothing in the COCO robot repo or ~/ros2_ws(personal), no evidence deleted, no golden file changed, no Codespace runs by you, nothing that costs money, no heavy jobs while my FR3 or Isaac work runs.

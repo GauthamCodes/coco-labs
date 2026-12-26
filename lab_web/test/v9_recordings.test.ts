@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { route } from '../src/landing';
 import { linesOf, runsOf, SEARCHES, testOf, TESTS, type CaseGroup } from '../src/research/recordings';
-import { evidenceOf } from '../src/design/screens';
 import { LAB_WEB, REPO } from './helpers';
 
 const json = (...p: string[]) => JSON.parse(readFileSync(join(...p), 'utf-8'));
@@ -65,12 +64,8 @@ describe('Recordings', () => {
     expect(at('?view=research&case=lab5-move')).toEqual({ app: 'casefiles' });
     expect(at('?view=research&case=run15&file=lab5_mislocalised_dwb_1')).toEqual({ redirect: '?view=research&casefile=lab5_mislocalised_dwb_1' });
     expect(at('?view=research&casefile=lab5_mislocalised_dwb_1')).toEqual({ app: 'arena' });
-    const label = (q: string) => evidenceOf('research', new URLSearchParams(q));
-    expect(label('view=research')).toBe('STACK');
-    expect(label('view=research&casefile=lab4_a1_fixed_red')).toBe('STACK');
-    expect(label('view=arena&replay=lab1c_astar')).toBe('STACK');
-    expect(label('view=arena&replay=astar_open')).toBe('MODEL');   // our own search
-    expect(label('view=arena')).toBe('MODEL');
-    expect(label('view=arena&run=abc')).toBe('MODEL');   // driven again by the model
+    // what drives COCO in each is the recording's own word, and the page's label repeats it (v7_honest_labels.test.tsx)
+    const evidence = (id: string) => ('recording' in (JSON.parse(readFileSync(join(LAB_WEB, `public/generated/bundles/${id}/manifest.json`), 'utf8')) as object) ? 'STACK' : 'MODEL');   // (src/convert/lab1.ts)
+    expect(['lab1c_astar', 'astar_open'].map(evidence)).toEqual(['STACK', 'MODEL']);
   });
 });

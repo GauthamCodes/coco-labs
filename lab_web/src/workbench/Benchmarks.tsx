@@ -49,7 +49,7 @@ function References({ suite }: { suite: string }) {
   const old = BEFORE[suite] ?? suite, families = REFERENCE_FAMILIES[old];
   useEffect(() => {
     let on = true; setRefs(null);
-    const get = (path: string) => fetch(GEN + path, { credentials: 'omit' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const get = (path: string) => fetch(GEN + path).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     void Promise.all((families ?? []).map(async (family) => ({ suite: old, family, summary: await get(`bench/${old}/${family}/summary.json`), spec: await get(`bench/${old}/${family}/spec.json`) })))
       .then((all) => { if (on) setRefs(all.filter((r): r is Reference => !!r.summary && !!r.spec)); });
     return () => { on = false; };

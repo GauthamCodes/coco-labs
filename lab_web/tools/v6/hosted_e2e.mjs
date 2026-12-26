@@ -17,6 +17,7 @@ import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 import { launchOptions } from '../g1/gpu.mjs';
 import { label, openConnection } from '../v9/live_page.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, brokerArg] = process.argv.slice(2);
 const brokerHost = brokerArg ? new URL(brokerArg).host : null;
@@ -38,8 +39,7 @@ p.on('websocket', (ws) => {
 });
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await p.goto(`${site}?view=play&game=free&world=depot&live=hosted`);
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-await p.click('[data-testid="g1-play"]');
+await begin(p);
 let last = '';
 const deadline = Date.now() + (brokerHost ? 300000 : 120000);
 const chip = () => label(p);
@@ -71,8 +71,7 @@ const ctx2 = await b.newContext({ viewport: { width: 1280, height: 720 }, servic
 const q = await ctx2.newPage();
 await q.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await q.goto(`${site}?view=play&game=free&world=depot&live=hosted`);
-await q.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-await q.click('[data-testid="g1-play"]');
+await begin(q);
 await q.waitForFunction(() => /browser model/.test(document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
 rep.second = await q.evaluate(() => document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? null);
 await q.screenshot({ path: out.replace(/\.json$/, '-2.png'), timeout: 60000 }).catch(() => {});

@@ -5,7 +5,7 @@ the same numbers in every browser, and outside a browser too.
 
 ## Set it up and run it
 
-**Research → Set up an experiment.** Start from one of the questions, or choose the kind, the methods and the routes yourself. You can also let one
+**[Set up an experiment](https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=experiments)**, or press **change something and run your own version** under an answer in Research. Start from one of the questions, or choose the kind, the methods and the routes yourself. You can also let one
 setting take several values: then the answer is a line, or with two settings a coloured grid.
 
 For driving and for knowing the place you can make the model less perfect: a laser that misses, wheels that slip as we measured it, commands that come late.
@@ -26,7 +26,7 @@ python -m coco_lab.experiments run spec.json --out results/
 python -m coco_lab.experiments verify results/
 ```
 
-A notebook under **Download the data**, at the end of Research, loads such a download, checks it, computes the summary again from the runs and draws the main figures.
+A notebook under **[Download the data](https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=datasets)** loads such a download, checks it, computes the summary again from the runs and draws the main figures.
 
 ## Look at one run
 

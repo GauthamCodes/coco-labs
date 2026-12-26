@@ -40,7 +40,8 @@ import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { ARM, COCO } from '../../design/brush';
-import { ORDER, type Palette } from './palette';
+import type { Palette } from './palette';
+import { along, BLUE, GLSL_TURBO, putHeat, RED } from '../../design/turbo';
 import { CLOSED, FRONTIER, PATH, type PlanStore } from './planStore';
 import { Scene3D, WORLD_LAYER, type CameraMode, type Scene3DAssets } from './scene3d';
 import { DRAPE_LIFT, drapedPlane, surfaces, type Elevation, type Quad } from './drape';
@@ -79,31 +80,24 @@ uniform sampler2D uOcc;
 uniform sampler2D uState;
 uniform sampler2D uCost;
 uniform bool uShowCost;
-uniform vec3 uFree, uOccupied, uUnknown, uClosed;
-uniform vec3 uOrder[5];
+uniform vec3 uFree, uOccupied, uUnknown;
 uniform float uClosedAlpha, uMaxOrder;
 uniform bool uShowOcc, uShowClosed, uHeat;
 varying vec2 vUv;
-vec3 ramp(float t) {
-  t = clamp(t, 0.0, 1.0) * 4.0;
-  int i = int(floor(min(t, 3.999)));
-  float f = t - float(i);
-  vec3 a = uOrder[0], b = uOrder[1];
-  if (i == 1) { a = uOrder[1]; b = uOrder[2]; }
-  else if (i == 2) { a = uOrder[2]; b = uOrder[3]; }
-  else if (i == 3) { a = uOrder[3]; b = uOrder[4]; }
-  return mix(a, b, f);
-}
+${GLSL_TURBO}
+// the scale from blue (0) to red (1), as light
+vec3 heat(float t) { vec3 c = turbo(${BLUE.toFixed(2)} + ${(RED - BLUE).toFixed(2)} * clamp(t, 0.0, 1.0)); return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 void main() {
   float occ = texture2D(uOcc, vUv).r * 255.0;
   vec3 c = uShowOcc ? (occ < 0.5 ? uFree : occ < 1.5 ? uOccupied : uUnknown) : uFree;
-  if (uShowCost) { float cost = texture2D(uCost, vUv).r * 255.0; if (cost > 0.5) c = ramp(cost / 254.0); }
+  if (uShowCost) { float cost = texture2D(uCost, vUv).r * 255.0; if (cost > 0.5) c = mix(c, heat(cost / 254.0), 0.8); }
   vec4 st = texture2D(uState, vUv) * 255.0;
-  float s = st.r;
+  // two bits: next to check, checked, on the path; six bits: what it cost to get there
+  float v = floor(st.r + 0.5), s = mod(v, 4.0), cost = floor(v / 4.0) / 63.0;
   float order = st.g * 65536.0 + st.b * 256.0 + st.a;
   bool expanded = s > 1.5;
-  if (uHeat && expanded) c = ramp(uMaxOrder > 0.0 ? order / uMaxOrder : 0.0);
-  else if (uShowClosed && expanded) c = mix(c, uClosed, uClosedAlpha);
+  if (uHeat && expanded) c = mix(c, heat(uMaxOrder > 0.0 ? order / uMaxOrder : 0.0), uClosedAlpha);
+  else if (uShowClosed && expanded) c = mix(c, heat(cost), uClosedAlpha);
   gl_FragColor = vec4(c, 1.0);
   // Palette inputs are linear THREE.Color values. Emit sRGB like the CAD
   // materials, otherwise the dark free-cell decal becomes almost black.
@@ -129,6 +123,8 @@ export class ArenaRenderer {
   private gridMat: THREE.ShaderMaterial | null = null;
   private frontier: THREE.InstancedMesh | null = null;
   private pathLine: Line2 | null = null;
+  /** a dark edge under it, because the squares it lies on have every colour */
+  private pathEdge: Line2 | null = null;
   private lidar: THREE.LineSegments | null = null;
   private scanFill: THREE.Mesh | null = null;
   private scanHits: THREE.Points | null = null;
@@ -184,20 +180,19 @@ export class ArenaRenderer {
 
   // -- world ---------------------------------------------------------------
 
-  /** V9: a plan is dark, the stage in 3D is pale: the same marks, in colours that can be seen there. */
   setPalette(p: Palette) {
     this.palette = p;
     this.scene.background = col(p.background);
     const uniforms = this.gridMat?.uniforms;
     if (uniforms) {
-      for (const [name, value] of Object.entries({ uFree:p.free, uOccupied:p.occupied, uUnknown:p.unknown, uClosed:p.closed })) uniforms[name].value.set(value);
+      for (const [name, value] of Object.entries({ uFree:p.free, uOccupied:p.occupied, uUnknown:p.unknown })) uniforms[name].value.set(value);
       uniforms.uClosedAlpha.value = p.closedAlpha;
     }
     const colour = (object: THREE.Object3D | null | undefined, value: string) => {
       const material = (object as THREE.Mesh | undefined)?.material as THREE.MeshBasicMaterial | undefined;
       material?.color?.set(value);
     };
-    colour(this.frontier,p.frontier); colour(this.pathLine,p.path); colour(this.lidar,p.lidar); colour(this.scanFill,p.lidar); colour(this.scanHits,p.lidar);
+    colour(this.frontier,p.frontier); colour(this.pathLine,p.path); colour(this.scanFill,p.believed);
     colour(this.believed,p.believed); colour(this.footprint,p.footprint); colour(this.goal,p.goal); colour(this.pickBox,p.pick);
     colour(this.robot.children[0],p.robot);
     if (this.lidar) (this.lidar.material as THREE.LineBasicMaterial).opacity = p.lidarAlpha;
@@ -223,8 +218,7 @@ export class ArenaRenderer {
       uniforms: {
         uOcc: { value: this.occTex }, uState: { value: this.stateTex }, uCost: { value: this.costTex }, uShowCost: { value: false },
         uFree: { value: col(p.free) }, uOccupied: { value: col(p.occupied) }, uUnknown: { value: col(p.unknown) },
-        uClosed: { value: col(p.closed) },
-        uOrder: { value: ORDER.map(col) }, uClosedAlpha: { value: p.closedAlpha }, uMaxOrder: { value: 1 },
+        uClosedAlpha: { value: p.closedAlpha }, uMaxOrder: { value: 1 },
         uShowOcc: { value: true }, uShowClosed: { value: true }, uHeat: { value: false },
       },
     });
@@ -236,6 +230,9 @@ export class ArenaRenderer {
     // frontier: instanced squares, capacity grows
     this.frontier = this.makeFrontier(4096, r);
 
+    this.pathEdge = new Line2(new LineGeometry(), new LineMaterial({ color: '#05080C', linewidth: 8, transparent: true, opacity: 0.6 }));
+    this.pathEdge.frustumCulled = false; this.pathEdge.visible = false; this.pathEdge.position.z = Z.path - 0.002;
+    this.scene.add(this.pathEdge);
     this.pathLine = new Line2(new LineGeometry(), new LineMaterial({ color: p.path, linewidth: 4 }));
     this.pathLine.frustumCulled = false;
     this.pathLine.visible = false;
@@ -245,14 +242,15 @@ export class ArenaRenderer {
     const beams = world.lidar.samples;
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(beams * 6), 3).setUsage(THREE.DynamicDrawUsage));
-    this.lidar = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: p.lidar, transparent: true, opacity: p.lidarAlpha }));
+    lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(beams * 6), 3).setUsage(THREE.DynamicDrawUsage));
+    this.lidar = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: p.lidarAlpha }));
     this.lidar.position.z = Z.lidar;
     // its vertices are rewritten every tick and the bounding sphere is computed once: never cull it
     // (in 3D the camera follows the robot away from where the first scan was drawn; M4.3)
     this.lidar.frustumCulled = false;
     this.scene.add(this.lidar);
-    this.scanFill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({color:p.lidar,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));
-    this.scanHits = new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:p.lidar,size:3,sizeAttenuation:false,depthWrite:false}));
+    this.scanFill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({color:p.believed,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide}));
+    this.scanHits = new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({vertexColors:true,size:4,sizeAttenuation:false,depthWrite:false}));
     this.scanFill.frustumCulled=false; this.scanHits.frustumCulled=false;
     this.scene.add(this.scanFill,this.scanHits);
     this.setLayers({});
@@ -346,7 +344,7 @@ export class ArenaRenderer {
     this.world = { ...this.world, lidar };
     const old = this.lidar.geometry;
     const lg = new THREE.BufferGeometry();
-    lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lidar.samples * 6), 3).setUsage(THREE.DynamicDrawUsage));
+    for (const name of ['position', 'color']) lg.setAttribute(name, new THREE.BufferAttribute(new Float32Array(lidar.samples * 6), 3).setUsage(THREE.DynamicDrawUsage));
     this.lidar.geometry = lg;
     old.dispose();
   }
@@ -360,19 +358,24 @@ export class ArenaRenderer {
     const sy = pose[1] + s * mount[0] + c * mount[1];
     const step = samples > 1 ? (angle_max - angle_min) / (samples - 1) : 0;
     const pos = this.lidar.geometry.getAttribute('position') as THREE.BufferAttribute;
-    const a = pos.array as Float32Array;
+    const a = pos.array as Float32Array, ink = this.lidar.geometry.getAttribute('color') as THREE.BufferAttribute;
     let k = 0;
     for (let i = 0; i < ranges.length; i += 1) {
       const rr = Number.isFinite(ranges[i]) ? ranges[i] : 0; // no return: no beam drawn
       const th = pose[2] + angle_min + i * step;
       a[k++] = sx; a[k++] = sy; a[k++] = 0;
       a[k++] = sx + Math.cos(th) * Math.min(rr, range_max); a[k++] = sy + Math.sin(th) * Math.min(rr, range_max); a[k++] = 0;
+      // near is red, far is blue, as everywhere
+      for (const end of [0, 1]) putHeat(ink.array as Float32Array, 2 * i + end, 1 - along(rr));
     }
-    pos.needsUpdate = true;
+    pos.needsUpdate = true; ink.needsUpdate = true;
     if (this.scanFill && this.scanHits) {
       const area=scanArea(a,range_max);
       this.scanFill.geometry.setAttribute('position',new THREE.BufferAttribute(area.triangles,3));
+      const colours=new Float32Array(area.hits.length);
+      for(let i=0;i<colours.length/3;i++)putHeat(colours,i,1-along(Math.hypot(area.hits[3*i]-sx,area.hits[3*i+1]-sy)));
       this.scanHits.geometry.setAttribute('position',new THREE.BufferAttribute(area.hits,3));
+      this.scanHits.geometry.setAttribute('color',new THREE.BufferAttribute(colours,3));
     }
   }
 
@@ -396,9 +399,8 @@ export class ArenaRenderer {
 
   private setPath(pts: THREE.Vector3[]) {
     if (!this.pathLine) return;
-    setLinePoints(this.pathLine, pts);
     this.hasPath = pts.length > 1;
-    this.pathLine.visible = this.hasPath && this.layers.path;
+    for (const line of [this.pathLine, this.pathEdge]) if (line) { setLinePoints(line, pts); line.visible = this.hasPath && this.layers.path; }
   }
   private hasPath = false;
 
@@ -415,7 +417,7 @@ export class ArenaRenderer {
         const i = row * W + c;
         const s = st.state[i];
         const o = (t + c) * 4;
-        d[o] = s;
+        d[o] = s | (s >= CLOSED ? Math.round(63 * st.cost(i)) << 2 : 0);
         const ord = st.order[i];
         if (ord >= 0) { d[o + 1] = (ord >> 16) & 255; d[o + 2] = (ord >> 8) & 255; d[o + 3] = ord & 255; } else { d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = 0; }
         if (s === FRONTIER) { fcount += 1; cells.push(i); }
@@ -482,7 +484,7 @@ export class ArenaRenderer {
       u.uShowOcc.value = L.occupancy; u.uShowClosed.value = L.closed; u.uHeat.value = L.heatmap;
     }
     if (this.frontier) this.frontier.visible = L.frontier;
-    if (this.pathLine) this.pathLine.visible = L.path && this.hasPath;
+    for (const line of [this.pathLine, this.pathEdge]) if (line) line.visible = L.path && this.hasPath;
     if (this.lidar) this.lidar.visible = L.lidar && !this.scanAsArea;
     if (this.scanFill) this.scanFill.visible = L.lidar && this.scanAsArea;
     if (this.scanHits) this.scanHits.visible = L.lidar && this.scanAsArea;
@@ -901,7 +903,7 @@ export class ArenaRenderer {
     }
     const sg = new THREE.BufferGeometry();
     sg.setAttribute('position', new THREE.BufferAttribute(seg, 3));
-    const sl = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: this.palette.lidar, transparent: true, opacity: 0.35 }));
+    const sl = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: this.palette.believed, transparent: true, opacity: 0.35 }));
     sl.frustumCulled = false;
     this.scene.add(pm, sl);
     this.stress.push(pm, sl);

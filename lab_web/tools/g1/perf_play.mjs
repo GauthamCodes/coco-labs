@@ -28,6 +28,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { nothingPhone1, throttlePhone } from '../phone/nothing-phone-1.mjs';
 import { GPU, launchOptions, assertGpu, machine } from './gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
@@ -86,10 +87,10 @@ await p.goto(game === 'fetch_rush' ? `${site}?view=play&game=fetch_rush&seed=${s
 // V9: from the loading page's first moment, as before: its button used to be there from the start, and now comes when it can be pressed
 await p.waitForSelector('[data-testid="g1-loading"]', { timeout: 180000 });
 const tPlay = Date.now();
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
+await begin(p);
 report.loading = { mode_select_to_play_enabled_ms: Date.now() - tPlay, perf_marks: await p.evaluate(() => window.__cocoPerf?.marks ?? null) };
 const tStart = Date.now();
-await p.click('[data-testid="g1-play"]');
+await begin(p);
 await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 1, null, { timeout: 300000 });
 report.loading.play_to_first_tick_ms = Date.now() - tStart;
 report.renderer = await p.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'); const d = gl?.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : null; });

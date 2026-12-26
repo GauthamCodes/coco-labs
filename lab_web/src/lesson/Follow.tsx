@@ -5,7 +5,9 @@
  * round one wall; and the oldest controller of all, for when a line is all you need.
  */
 import { useState } from 'react';
-import { css, DARK, faint } from '../design/brush';
+import { css, DARK, faint, PATH_OVER } from '../design/brush';
+import { Key } from '../design/Scale';
+import { heat } from '../design/turbo';
 import { useSeen } from '../home/useSeen';
 import { STANDING } from './arena';
 import { Band, Chapter, End, OneMore, Part, Parts, Shown, Told, useChapter } from './Chapter';
@@ -52,7 +54,7 @@ function Watch() {
   if (run && run.ahead >= AHEAD.stuck && play.ended && !told) queueMicrotask(end);
   const says = !run ? '' : run.ahead < AHEAD.first ? 'COCO follows every bend of the path, and turns late.' : run.ahead <= AHEAD.works ? 'It begins to turn before the corner, and comes closer to the wall.'
     : 'It aims so far round the corner that it heads for the edge of the ramp. It stops in front of it, and stays there.';
-  return <Band id="aim" lead="The orange line is the path. COCO always steers at the point on it that is this far ahead." foot={<>
+  return <Band id="aim" runs="MODEL" lead="The orange line is the path. COCO always steers at the point on it that is this far ahead." foot={<>
     <Told before={`Now let it aim ${AHEAD.long} metres ahead.`}>It turns too early, and cuts the corner.</Told>
     <div>
       <p>This is pure pursuit. It asks one question, ten times a second: which curve takes me from here to that point? Then it drives that curve, until it asks again.</p>
@@ -88,7 +90,8 @@ const NEAR: View = { x: 1.18, y: 2.72, w: 1.62, h: 1.11 };
 function Moves() {
   const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [crate, setCrate] = useState<'free' | 'crate'>(() => (setupOf('control')?.crate ? 'crate' : 'free'));
   const { data, fresh, trouble, again } = useModel('moves', seen ? { crate: crate === 'crate' } : null);
-  const all = data ? data.free.length + data.touching.length : 0;
+  const all = data ? data.free.length + data.touching.length : 0, most = Math.max(...data?.costs ?? [1]), least = Math.min(...data?.costs ?? [0]);
+  const byPrice = data ? data.free.map((_, i) => i).sort((a, b) => data.costs[b] - data.costs[a]) : [];
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
       {trouble ? <Trouble says={trouble} again={again} shape="1.46" /> : <Scene view={NEAR} says={`COCO from above, and ${all} short curves that it could drive next. ${data?.touching.length ?? 0} of them would touch something.`} draw={(s: Sight) => {
@@ -97,10 +100,12 @@ function Moves() {
         s.line(data.path, [[3, DARK.path]]);
         s.robot(data.pose);
         for (const m of data.touching) s.line(m, [[1, faint(DARK.quiet, 0.22)]]);
-        for (const m of data.free) s.line(m, [[1, faint(DARK.known, 0.5)]]);
-        s.line(data.chosen, [[7, css(DARK.free)], [3.5, s.colours.ink]]);
+        // the cheapest are drawn last, and are red, as in the chapter's picture
+        for (const i of byPrice) s.line(data.free[i], [[1.4, heat((most - data.costs[i]) / Math.max(1e-9, most - least))]]);
+        s.line(data.chosen, PATH_OVER);
       }} />}
-      <figcaption>One decision of COCO’s model. Blue: moves that are free. Grey: moves that would touch something. White: the one COCO takes. Orange: its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Grey moves would touch something. The white one is the one COCO takes, and orange is its path.</figcaption>
+      <Key says="What a free move costs, in points" from={Math.round(most).toLocaleString('en-US')} to={Math.round(least).toLocaleString('en-US')} />
     </figure>
     <div className="lesson-dial">
       <Pick name="What stands on the path?" value={crate} onPick={setCrate} testid="crate" of={[{ id: 'free', name: 'Nothing' }, { id: 'crate', name: 'A crate' }]} />
@@ -130,7 +135,7 @@ function Round() {
       if (runs[0]) s.robot(poseAt(runs[0], Math.min(play.t, runs[0].rows - 1)), { least: 18 });
     }} /> };
   };
-  return <Band id="watch" lead="Out of a corridor, round the end of a wall, and back into the room behind it. Five drives each, one after another." foot={<>
+  return <Band id="watch" runs="STACK" lead="Out of a corridor, round the end of a wall, and back into the room behind it. Five drives each, one after another." foot={<>
     <div className="lesson-told"><p className="lesson-same">DWB got stuck at the end of the wall, every time.</p><p>DWB is Nav2’s version of trying many moves. In all five drives it got as far as the end of the wall, stood still, and gave up. <b>We don’t know why.</b></p></div>
     <div>
       <p>A third method, MPPI, makes up 2,000 random moves and drives their average, in which the good ones count for more. It, too, arrived five times out of five.</p>
@@ -182,7 +187,6 @@ function Line() {
 
 export default function Follow({ at }: { at?: string | null }) {
   return <Chapter id="what-controllers-optimise" at={at} on="Set how far ahead it aims"
-    picture={{ alt: 'COCO on a bend of a wide orange line on the floor. A thin line leads from COCO to a point on the orange line some way ahead.', caption: 'COCO never looks at the line under its wheels. It steers for a point farther along.' }}
     ask={{ title: `COCO steers for a point on its path, 45\u00a0cm ahead. You change that to ${AHEAD.long} metres. What happens at a sharp corner?`, answer: 1, counts: true, order: [1, 0, 2, 3], options: [
       { says: 'It takes the corner more precisely', chose: 'You said that it takes the corner more exactly.', why: 'It looks further, but it sees less of the corner: the point is already behind it. So COCO heads across the inside.' },
       { says: 'It turns early and cuts the corner', chose: 'You were right.', why: 'The point is already round the corner when COCO is not, and the straight way to it leads across the inside of the bend.' },

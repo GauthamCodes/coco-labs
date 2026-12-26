@@ -17,8 +17,8 @@ export const installed = () => done || (typeof matchMedia === 'function' && matc
 
 export function watchInstall(): void {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e as InstallEvent; tell(); });
-  window.addEventListener('appinstalled', () => { offer = null; done = true; tell(); keepOfflineCopy(0); });
-  if (installed()) keepOfflineCopy();
+  window.addEventListener('appinstalled', () => { offer = null; done = true; tell(); keepOfflineCopy(0, true); });
+  if (installed()) keepOfflineCopy(undefined, true);
 }
 export function useInstall(): void {
   const [, again] = useState(0);

@@ -22,7 +22,9 @@ export function buildServiceWorker(root, template) {
  }
  // V9 (2026-12-25): what driving, building and the book need without a connection. The research data (recordings, experiments, their
  // answers and pictures) is not in it: a page that shows some fetches it, and the worker keeps what has been fetched.
- const COPY = [/^(.+\/)?index\.html$/, /^manifest\.webmanifest$/, /^(assets|icons|assets3d)\//, /^generated\/(pyodide|arena|py|g1|levels|play|v9)\//, /^generated\/(course|glossary|studio-starter|fidelity)\.json$/, /^(home|drive|learn)\/.*\.webp$/];
+ const COPY = [/^(.+\/)?index\.html$/, /^manifest\.webmanifest$/, /^(assets|icons|assets3d)\//, /^generated\/(pyodide|arena|py|g1|levels|play|v9)\//, /^generated\/(course|glossary|studio-starter|fidelity)\.json$/, /^light\//,
+  // the pictures as AVIF only: every browser that keeps a copy shows them, and both kinds would be twice as much to fetch
+  /^(scene|learn)\/.*\.(avif|json|gz)$/, /^scene\/hall-floor\.webp$/, /^learn\/race_.*\.webp$/];
  const critical=Object.keys(assets).filter(p=>COPY.some(r=>r.test(p)));
  const manifest={version,assets,critical};
  writeFileSync(join(root,'cache-manifest.json'),JSON.stringify(manifest,null,1)+'\n');
