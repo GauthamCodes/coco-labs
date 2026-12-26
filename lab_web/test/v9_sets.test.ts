@@ -26,7 +26,7 @@ const ends = (s: Scenario) => JSON.stringify([s.start, s.goal]);
 describe('V9: the leaderboard', () => {
   it('says how methods are placed as the ranking does it (tools/r2/leaderboard.py)', () => {
     const rank = /def rank\(r\):([\s\S]*?)for k in boards/.exec(readFileSync(join(REPO, 'tools/r2/leaderboard.py'), 'utf-8'))![1].split('return').slice(1);
-    const words: Record<string, RegExp> = { success_rate: /most|most often/, path_ratio: /shorter path/, time_s: /shorter time/, min_clearance_m: /wider gap/, expansions: /fewer squares/, final_err_xy_m: /smaller error at the end/ };
+    const words: Record<string, RegExp> = { success_rate: /most|most often/, path_ratio: /shorter path/, time_s: /shorter time/, min_clearance_m: /more room/, expansions: /fewer squares/, final_err_xy_m: /smaller error at the end/ };
     for (const [i, fam] of ['planning', 'control', 'localisation'].entries()) {
       const by = [...rank[i].matchAll(/'(success_rate|path_ratio|time_s|min_clearance_m|expansions|final_err_xy_m)'/g)].map((m) => m[1]);
       const at = by.map((k) => RULE[fam].search(words[k]));

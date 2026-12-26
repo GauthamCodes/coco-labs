@@ -25,7 +25,7 @@ import { SandboxPool, type PoolProgress } from './sandbox_pool';
 import { onPhone } from '../workbench/useExperiment';
 import { setName, useJson } from '../workbench/sets';
 import { floorMap, StudioView, type Floor, type Look, type MapInfo, type RunDraw } from './StudioView';
-import { ASKED, ended, FIRST, GROUPS, measure, measured } from './words';
+import { ASKED, ended, FIRST, GROUPS, measure, measured, TIES } from './words';
 import { codeFragment, readCodeFragment } from './codelink';
 import { saveBytes, zipFiles } from '../workbench/exports';
 import { codeSha256, FAMILY_OF, kindOf, TEMPLATES, templateById, type Kind, type StudioFamily } from './templates';
@@ -78,6 +78,8 @@ function deviceLabel(): string {
 }
 
 const fmtN = (v: unknown) => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : v === null || v === undefined ? '—' : String(v));
+
+const isStarterAstar = (code: string) => code === templateById('planner_astar')?.source;
 
 /** The method each kind of file is measured against first. */
 const OWN: Record<StudioFamily, string> = { planning: 'astar', control: 'dwa', localisation: 'mcl' };
@@ -416,6 +418,7 @@ export default function StudioTab() {
         panes={panes.length ? panes.map((p) => ({ title: p.title, says: says(p), run: p.draw })) : [{ title: `Route ${index + 1}`, says: 'From the dot to the ring.', run: null }]}
         says={busy || (main?.rec ? 'This ran in COCO’s browser model, not in ROS 2.' : main ? '' : guard.length ? 'Nothing ran. Put it right and run it again.' : 'Run it to see what the code does. Then change a line and run it again.')} />
       {main && <Numbers panes={panes} />}
+      {panes[1]?.rec?.name === 'astar' && isStarterAstar(code) && <p className="rs-note" data-testid="studio-ties">{TIES}</p>}
       {panes.map((p) => p.rec && !p.rec.success && p.diagnose ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
       {main && (main.rec || main.failure) && <div>
         {!!rep?.console && <details className="rs-fold"><summary>What it printed</summary><pre className="st-console" data-testid="studio-console">{rep.console}</pre></details>}
@@ -438,6 +441,7 @@ export default function StudioTab() {
       {exp?.progress && <div className="rs-bar" aria-hidden="true"><span style={{ width: `${100 * exp.progress.done / Math.max(1, exp.progress.total)}%` }} /></div>}
       {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} onPick={busy ? undefined : pick}
         diagnose={exp.summary ? (run) => explainInSandbox(exp.spec, exp.source, run) : undefined} />}
+      {exp?.summary && isStarterAstar(exp.source) && exp.spec.algorithms.some((a) => a.name === 'astar') && <p className="rs-note">{TIES}</p>}
     </section>
     {stack && <BrowserVsRos s={stack} />}
     <details className="rs-fold" data-testid="studio-probe">

@@ -207,12 +207,14 @@ def _watch(d, rid):
     draw = _Draw(rid, d['family'])
     rows = []
     m = experiments.world(d['world']).lab_map
-    builtin = d['name'] != 'user'   # a user's file draws its own ctx.emit events; a built-in its rows
+    # whatever runs through the algorithm API (a reader's file, or one of COCO's own such as Lazy Theta*) tells of
+    # its squares with ctx.emit; the other built-ins with the rows of their search. Never both: each square once
+    searches = not experiments.runs_code(d['name'])
 
     def sink(row):
         if row[0] == 3:
             rows.append([row[1], row[2]])
-        elif builtin and row[0] in (0, 1):
+        elif searches and row[0] in (0, 1):
             x, y = m.cell_centre(row[1], row[2])
             draw.event('expand' if row[0] == 1 else 'push', {'x': x, 'y': y})
     rec = _run_one(d, sink=sink if d['family'] == 'planning' else None,

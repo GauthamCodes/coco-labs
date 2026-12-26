@@ -99,7 +99,7 @@ function Numbers({ m }: { m: CompareModel }) {
     ...(m.family === 'localise' ? [['wrong', 'Wrong at the end', (s: CompareSide) => num(s.summary.pose_error_m, 2, ' m')]] as [string, string, (s: CompareSide) => string][] : []),
     ['length', m.family === 'global' ? 'Length of its path' : 'Driven', (s) => num(metres(s), 2, ' m')],
     ...(m.family === 'global' ? [['cost', 'Cost of its path', (s: CompareSide) => (s.summary.path_cost == null ? '–' : num(Number(s.summary.path_cost), 2))]] as [string, string, (s: CompareSide) => string][] : []),
-    ['clearance', 'Nearest to a wall', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
+    ['clearance', 'Least room beside COCO’s body', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
     ['ms', 'Time on this device', (s) => num(s.summary.compute_ms, 1, ' ms')],
     ['status', 'How it ended', (s) => ended(s.status)],
   ];

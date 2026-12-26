@@ -44,15 +44,15 @@ export function verificationText(v: Verification): string {
 
 type Column = { key: keyof Score; label: string; says?: string; digits: number };
 const COLUMNS: Record<string, Column[]> = {
-  planning: [{ key: 'path_ratio', label: 'Path length', says: 'against the shortest from square to square', digits: 3 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
+  planning: [{ key: 'path_ratio', label: 'Path length', says: 'against the shortest from square to square', digits: 3 }, { key: 'min_clearance_m', label: 'Least room', says: 'beside COCO’s body, m, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
   // R3.2: contacts beside success -- a driver that pushes through others can still arrive
-  control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'contacts', label: 'Touched something', says: 'times in all, less is better', digits: 0 }],
+  control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Least room', says: 'beside COCO’s body, m, more is better', digits: 2 }, { key: 'contacts', label: 'Touched something', says: 'times in all, less is better', digits: 0 }],
   localisation: [{ key: 'final_err_xy_m', label: 'Off at the end', says: 'm, less is better', digits: 2 }, { key: 'mean_err_xy_m', label: 'Off on the way', says: 'm, less is better', digits: 2 }],
 };
 /** What decides the place: tools/r2/leaderboard.py ranks, this says it. */
 export const RULE: Record<string, string> = {
-  planning: 'The method that found a path on the most routes comes first. If that is equal, the shorter path counts, then the wider gap, then fewer squares checked.',
-  control: 'The method that arrived most often comes first. If that is equal, the shorter time counts, then the wider gap.',
+  planning: 'The method that found a path on the most routes comes first. If that is equal, the shorter path counts, then more room beside COCO, then fewer squares checked.',
+  control: 'The method that arrived most often comes first. If that is equal, the shorter time counts, then more room beside COCO.',
   localisation: 'The method that arrived most often, and knew where it was, comes first. If that is equal, the smaller error at the end counts.',
 };
 const MAKER = 'Gautham Anil';

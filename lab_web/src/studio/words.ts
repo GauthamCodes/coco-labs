@@ -20,12 +20,17 @@ export const ENDED: Record<StudioFamily, Record<string, string>> = {
 };
 export const ended = (family: StudioFamily, status: string) => ENDED[family][status] ?? status.replaceAll('_', ' ');
 
+/** The room is from COCO's body to the nearest thing, not from its middle. */
+const ROOM = 'Least room beside COCO’s body';
 /** The numbers that matter first; the rest are one fold away. */
 export const FIRST: Record<StudioFamily, [string, string][]> = {
-  planning: [['path_length_m', 'Length of the path'], ['path_cost', 'Cost of the path'], ['expansions', 'Squares checked'], ['min_clearance_m', 'Closest it comes to something']],
-  control: [['time_s', 'Time'], ['path_length_m', 'Distance driven'], ['contacts', 'Times it touched something'], ['min_clearance_m', 'Closest it came to something']],
+  planning: [['path_length_m', 'Length of the path'], ['path_cost', 'Cost of the path'], ['expansions', 'Squares checked'], ['min_clearance_m', ROOM]],
+  control: [['time_s', 'Time'], ['path_length_m', 'Distance driven'], ['contacts', 'Times it touched something'], ['min_clearance_m', ROOM]],
   localisation: [['final_err_xy_m', 'How far off at the end'], ['mean_err_xy_m', 'How far off on average'], ['time_s', 'Time'], ['path_length_m', 'Distance driven']],
 };
+
+/** Why the starter A* and COCO's own check different numbers of squares for paths of the same cost (tests: coco_lab/test/test_independent.py). */
+export const TIES = 'Both A* find a path of the same cost. Among squares that promise an equally good one, COCO’s takes the square nearer the goal first, and the starter the one nearer the start. So the starter can check more squares.';
 
 export const ASKED: Record<Kind, [string, string]> = {
   planner: ['plan()', 'finds a path. It gets a map of what each square costs, the start and the goal, and returns a path.'],
