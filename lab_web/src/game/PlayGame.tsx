@@ -16,6 +16,7 @@ import { initialWait, listenForLink, offerLink, STAGE_WORDS, waitForCodespace, t
 import { spawnWords as spawnResultWords } from '../live/sample_cart';
 import type { PlayPlanner } from './planners';
 import { registerRunSaver } from '../offline/updates';
+import { keepOfflineCopy } from '../offline/register';
 import { UpdateNotice } from '../shell/UpdateNotice';
 import { pyReason } from '../arena/py_error';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -372,7 +373,8 @@ export function PlayGame(p: PlayProps) {
   useEffect(() => { if (modelReady && sceneReady) (canvas.current!.closest('main') as HTMLElement).dataset.ready = 'true'; }, [modelReady, sceneReady]);
   // (the canvas is the stage's, not React's)
   useEffect(() => {
-    const c = canvas.current!;
+    const c = canvas.current;
+    if (!c) return;   // no 3D here: the page for that (pages/Errors) stands instead, and it needs the first error, not this one
     c.dataset.sceneReady = String(sceneReady); c.tabIndex = started && !p.paused ? 0 : -1;
     c.setAttribute('aria-label', desktop ? `The ${worldName}. Drive with W, A, S and D. Click the floor to choose a goal.` : `The ${worldName}. Tap the floor to choose a goal.`);
   });
@@ -634,6 +636,7 @@ export function PlayGame(p: PlayProps) {
   const begin = () => {
     if (!modelReady || !sceneReady) return;
     stageNow.current!.driven = true;
+    keepOfflineCopy();   // somebody uses the site: their browser keeps a copy of it
     setCam('chase');
     s.current!.start();
     setStarted(true);

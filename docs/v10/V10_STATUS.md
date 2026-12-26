@@ -24,7 +24,7 @@ by their weight. Red is near, high or much; blue is far or little; the laser's s
 scale first appears (`src/design/Scale.tsx`), so colour never carries the meaning alone.
 
 **Home and driving share one stage** (`src/game/stage.ts`): the picture first, the live world in the same frame, then the model. The press only moves the camera. Home prepares the drive while
-somebody reads; with data saving switched on or a slow line it waits for the press.
+somebody reads (6.5 MB in all); with data saving switched on or a slow line it waits for the press (0.6 MB).
 
 **A free drive in the Depot begins in the first aisle** and not at the World Spec's start, through the model's own `kidnap` input at tick 0, and 19 ticks later: where the pictures were taken, just as
 the forklift crosses. Challenges, rounds and results keep their starts.
@@ -40,7 +40,7 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
 - Home looks east, not west: nobody walks in that aisle in the model, but a forklift crosses its end every few seconds, and its driver and the laser on it are real.
 - The arm that COCO raises on Home is a pose for the picture; it folds during the flight, before anybody can drive.
 - The floor is a little greyer than #2a333d, because the lamps' cold white made it blue.
-- Learn keeps three quiet links at its end (Write it yourself, Your progress, For teachers).
+- Learn keeps three quiet links at its end (Write it yourself, What the words mean, Your progress).
 
 ## Faults that the checks found, and that are repaired
 
@@ -49,6 +49,10 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
 - **Start again** handed the same stuck model back when it had stalled while loading.
 - In a private window an experiment could wait for ever for its first result: two workers asked for Python at the same moment, and Chrome lost both requests. It is older than V10 (V9: 1 of 3 tries; V10 before the
   repair: 6 of 8; after it: 0 of 3). One worker at a time fetches it now (`src/arena/in_turn.ts`).
+- Home's preparation counted as using the site, so 15 seconds later every reader's browser fetched a copy of all of it (12 MB). Now only somebody who drives gets one. That copy also lacked the light and
+  the first pictures, so nothing opened without a connection; now Home, Drive, Learn and Build do.
+- Without 3D, Drive gave advice that never helps. It says again what to try, and what works without it.
+- Light text on the orange button at the end of every chapter and on the green squares of chapter 3, and pale line numbers beside code: axe finds nothing on 92 pages now.
 
 ## Real ROS 2 in the new look
 

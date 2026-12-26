@@ -28,9 +28,12 @@ async function visited(root:string,stores=new Map<string,Map<string,Response>>()
  await send('install');await send('activate');
  return{asked,stores,cut:()=>{online=false},ask:(path:string,range?:string)=>send('fetch',{clientId:'page',request:new Request(SITE+path,{headers:range?{range}:{}})})};
 }
-it('Home and Drive keep their pictures without a connection, and a recording is sent in the parts a browser asks for',async()=>{
- const shown=['home','drive'].filter(folder=>existsSync(new URL('public/'+folder,web))).flatMap(folder=>readdirSync(new URL('public/'+folder,web)).map(file=>`${folder}/${file}`));
- const pictures=[...shown.filter(path=>path.endsWith('.webp')),'generated/v9/search_race.json','generated/v9/search_race.bin.gz','assets3d/coco.glb'];
+it('Home, Drive and Learn keep their pictures and their light without a connection, and a recording is sent in the parts a browser asks for',async()=>{
+ // V10: every first picture, what lights a hall, the two searches over the floor, and the chapters' pictures; as AVIF, which every browser that keeps a copy shows
+ const shown=['scene','light','learn'].flatMap(folder=>readdirSync(new URL('public/'+folder,web)).map(file=>`${folder}/${file}`));
+ const needed=shown.filter(path=>!path.endsWith('.webp')||path.startsWith('light/')||['scene/hall-floor.webp'].includes(path)||path.startsWith('learn/race_'));
+ expect(needed.length).toBeGreaterThan(60);for(const path of shown.filter(path=>!needed.includes(path)))expect(shown,path+' has an AVIF beside it').toContain(path.replace(/webp$/,'avif'));
+ const pictures=[...needed,'generated/v9/search_race.json','generated/v9/search_race.bin.gz','assets3d/coco.glb'];
  const root=mkdtempSync(join(tmpdir(),'coco-offline-test-'));writeFileSync(join(root,'index.html'),'<html><head></head></html>');
  for(const path of [...pictures,'home/depot.mp4','home/gazebo.mp4']){mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),'bytes of '+path)}
  buildServiceWorker(root,TEMPLATE);const page=await visited(root);
@@ -46,8 +49,8 @@ it('Home and Drive keep their pictures without a connection, and a recording is 
 it('the copy holds what driving, building and the book need, and no research data; an update takes over every file that has not changed',async()=>{
  const root=mkdtempSync(join(tmpdir(),'coco-copy-test-')),write=(path:string,text:string)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),text)};
  const page='<html><head></head></html>';for(const path of ['index.html','learn/index.html','research/index.html'])write(path,page);
- const kept=['assets/app-a.js','icons/favicon.svg','manifest.webmanifest','generated/pyodide/pyodide.asm.wasm','generated/arena/coco_depot_v1.json','generated/py/coco_lab.zip','generated/g1/references.json','generated/course.json','generated/play/levels.json','generated/v9/search_race.json','assets3d/coco.glb','learn/laser.webp','drive/depot.webp'];
- const research=['generated/r1/meta.json','generated/r2/leaderboard.json','generated/r3/gap.json','generated/answers/depot-search/answer.json','generated/catalog.json','generated/casefiles/world.grid.bin','generated/casefiles/cases.json','research/depot-search-a.webp','casefiles/lab5_crossing_dwb_1.mcap','home/gazebo.mp4'];
+ const kept=['scene/home-wide.avif','scene/at-aisle.json','scene/search.bin.gz','scene/hall-floor.webp','light/depot.vol.gz','light/depot.webp','learn/laser-s.avif','assets/app-a.js','icons/favicon.svg','manifest.webmanifest','generated/pyodide/pyodide.asm.wasm','generated/arena/coco_depot_v1.json','generated/py/coco_lab.zip','generated/g1/references.json','generated/course.json','generated/play/levels.json','generated/v9/search_race.json','assets3d/coco.glb'];
+ const research=['scene/home-wide.webp','learn/laser.webp','generated/r1/meta.json','generated/r2/leaderboard.json','generated/r3/gap.json','generated/answers/depot-search/answer.json','generated/catalog.json','generated/casefiles/world.grid.bin','generated/casefiles/cases.json','research/depot-search-a.webp','casefiles/lab5_crossing_dwb_1.mcap','home/gazebo.mp4'];
  for(const path of [...kept,...research])write(path,'one '+path);
  const first=buildServiceWorker(root,TEMPLATE);
  expect([...first.critical].sort()).toEqual([...kept,'index.html','learn/index.html','research/index.html'].sort());

@@ -138,7 +138,9 @@ export function UrdfStudio() {
   }, [about, editing]);
   const shownAt = useRef<string | null>(null);
   useEffect(() => {
-    const at = good && link && coco && isWheel(link.name) ? { start: link.start, end: link.end, name: 'radius' } : null;
+    // the number that decides: a wheel's radius, or how long the piece is that made the arm longer (edit.ts)
+    const more = link?.name === 'm_link2' ? text.indexOf('"m_link2_extension"', link.start) : -1;
+    const at = !good || !link || !coco ? null : isWheel(link.name) ? { start: link.start, end: link.end, name: 'radius' } : more > 0 && more < link.end ? { start: more, end: link.end, name: 'length' } : null;
     editor.current?.spot(at, editing && shownAt.current !== about);
     if (editing) shownAt.current = about;
   }, [good, link, coco, editing, about]);

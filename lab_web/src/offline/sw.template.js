@@ -68,10 +68,11 @@ async function serve(version,path,request){
  const m=await manifestOf(version);
  // not a file of that build (or a build this worker never cached): the network, as asked
  if(!m||!Object.prototype.hasOwnProperty.call(m.assets,path))return request?fetch(request):get(path);
- const cache=await caches.open(PREFIX+version),saved=await cache.match(keyFor(m,path));if(saved)return saved;
+ // (looked up by name, never opened: a page that is just closing can still ask, and opening would make its build's deleted cache again)
+ const name=PREFIX+version,saved=await caches.match(keyFor(m,path),{cacheName:name});if(saved)return saved;
  const response=await get(path);
- if(version===manifest.version)return remember(cache,m,path,response);
- if(response.ok&&await digest(response)===m.assets[path]){await cache.put(keyFor(m,path),response.clone());return response}
+ if(version===manifest.version)return remember(await caches.open(name),m,path,response);
+ if(response.ok&&await digest(response)===m.assets[path]){if(await caches.has(name))await(await caches.open(name)).put(keyFor(m,path),response.clone());return response}
  return new Response('This file belongs to an earlier build of COCO Lab that is no longer served. Reload to use the new version.',{status:410,headers:{'Content-Type':'text/plain'}});
 }
 /** Which build a request is for: its path's pin, its page's build, or the build whose files include it. */

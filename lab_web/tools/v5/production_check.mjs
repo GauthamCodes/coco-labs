@@ -63,6 +63,9 @@ async function runOffline(browser) {
     await page.goto(site + '?view=play&game=free&world=proving&tier=low');
     await begin(page);
     await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 120000 });
+    // V10: and nothing these pages ask for is missing in the copy
+    const missing = [];
+    page.on('requestfailed', (r) => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') missing.push(r.url().replace(site, '')); });
     await context.setOffline(true);
     await page.goto(site);
     await page.getByTestId('title').waitFor();
@@ -75,6 +78,7 @@ async function runOffline(browser) {
     await page.waitForFunction(() => window.__cocoGame?.tick?.pose);
     await page.goto(site + 'build/');
     await page.waitForFunction(() => window.__cocoUrdf?.ready && window.__cocoUrdf.links.length === 16, null, { timeout: 60000 });
+    assert.deepEqual([...new Set(missing)], [], 'asked for offline, and not in the copy');
     record('Installable in Chromium. A reader gets no copy of the site; after a drive, Home, Drive, Learn and Build work offline');
   } finally {
     await context.close();
@@ -138,9 +142,10 @@ async function browserCheck(name, engine) {
       await page.goto(new URL(route, site).href);
       await page.getByRole('heading', { level: 1 }).first().waitFor({ timeout: 60000 });
       if (route === 'learn/') await page.getByTestId('carry-on').waitFor();
+      // what a page still fetches is broken off by going on, and WebKit calls that an error of the page
+      if (route === '' || route === 'research/') await page.locator('[data-testid=search-hall][data-ready]').waitFor({ timeout: 60000 });
       if (route === 'concepts/motion/') await page.locator('#watch [data-model][data-ready]').waitFor({ timeout: 90000 });
       if (route.includes('goal-tolerance')) await page.locator('.cm-content').waitFor({ timeout: 60000 });
-      // what a page still fetches is broken off by going on, and WebKit calls that an error of the page
       if (route.includes('glossary')) await page.getByTestId('glossary').locator('dt').first().waitFor({ timeout: 60000 });
       if (route.includes('teacher')) await page.getByTestId('check-class').waitFor({ timeout: 60000 });
       if (name === 'chromium') {

@@ -33,8 +33,8 @@
   --known: #5AA5FF; --checked: #2F7DFF; --now: #F2C230; --next: #E2EEFA; --over: #FFFFFF; --near: #1E2935; --taken: #3A4B5D; --wall: #7C94AA; --floor: #121921; --stage: #05080C;
   /* behind what has changed in a text */
   --marked: rgb(255 122 26 / .34);
-  /* charts: a colour for each method, in this order, apart also for people who are colour-blind */
-  --s1: #4C95FF; --s2: #9FB0BF; --s3: #35B858; --s4: #F08DB6; --s5: #A08BFF; --s6: #F2B32E; --s7: #FF6B63; --s8: #22CFAE;
+  /* charts: a colour for each method, in this order, about equally light, and apart also for people who are colour-blind (each has a shape of its own as well). The second is the page's grey on purpose: what the first is measured against */
+  --s1: #4C95FF; --s2: #9FB0BF; --s3: #35B858; --s4: #DE6FA0; --s5: #9A84FA; --s6: #C99112; --s7: #12B394; --s8: #F5625A;
   /* (the one scale of colours for what COCO measures and computes is in src/design/turbo.ts) */
 
   --sans: Barlow, 'Barlow fallback', Arial, sans-serif;

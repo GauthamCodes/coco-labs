@@ -20,9 +20,9 @@ export async function warmModel(): Promise<void> {
   warm.postMessage({ type: 'warm', pyodideBase: `${base}generated/pyodide/`, assetsBase: `${base}generated/`, seed: 1, planner: 'astar', batchSize: 2048, hashVersion: 3 });
   warm.onerror = () => { warm?.terminate(); warm = null; };
 }
-/** A worker that is about to run something: from here on somebody uses the site, so their browser keeps a copy of it. */
-export function claimWarmWorker(eligible: boolean): Worker {
-  keepOfflineCopy();
+/** A worker that is about to run something: from here on somebody uses the site, so their browser keeps a copy of it. (`ahead`: only Home getting a drive ready.) */
+export function claimWarmWorker(eligible: boolean, ahead = false): Worker {
+  if (!ahead) keepOfflineCopy();
   if (!eligible || !warm) return createArenaWorker();
   const worker = warm; warm = null; worker.onerror = null;
   return worker;

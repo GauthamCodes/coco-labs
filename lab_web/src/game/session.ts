@@ -123,7 +123,7 @@ export class GameSession {
       onTick: (t, ranges) => this.arrived(t as GameTick, ranges),
       onError: (stage, m) => { this.inFlight = false; ev.onError(stage, m); },
       onFamily: (msg) => ev.onFamily?.(msg),
-    }, { hashVersion: 3, seed: 1, ...(specJson ? { specJson } : { spec: SPEC_FOR[world] }), game: { game, arg: game === 'fetch_rush' ? seed : game === 'fetch_colour' ? colour : game === 'rush_hour' ? 'aisle_to_dispatch' : 0, ...(game === 'fetch_rush' ? { mode } : {}) } });
+    }, { ahead: true /* Home makes one before anybody drives; PlayGame says when somebody does */, hashVersion: 3, seed: 1, ...(specJson ? { specJson } : { spec: SPEC_FOR[world] }), game: { game, arg: game === 'fetch_rush' ? seed : game === 'fetch_colour' ? colour : game === 'rush_hour' ? 'aisle_to_dispatch' : 0, ...(game === 'fetch_rush' ? { mode } : {}) } });
   }
 
   whenReady() { return this.client.whenReady(); }

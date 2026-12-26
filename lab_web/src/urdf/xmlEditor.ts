@@ -110,6 +110,8 @@ export function createXmlEditor(parent: HTMLElement, doc: string, onChange: (s: 
       }
       const is = found && found.to > found.from ? found : null;
       view.dispatch({ effects: [spotted.of(is), ...(is && show ? [EditorView.scrollIntoView(is.from, { y: 'end', yMargin: 110 })] : [])] });
+      // the first line on show is a whole one
+      if (is && show) requestAnimationFrame(() => { const at = view.scrollDOM, { top } = view.lineBlockAtHeight(at.scrollTop - view.documentPadding.top); at.scrollTop = top + view.documentPadding.top; });
     },
     destroy: () => view.destroy(),
   };

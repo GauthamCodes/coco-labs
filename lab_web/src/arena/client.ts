@@ -37,11 +37,11 @@ export class ArenaClient {
   tick = 0;
   private readonly ready: Promise<World>;
 
-  constructor(ev: ArenaEvents, opts: { hashVersion?: 1 | 2 | 3; seed?: number; planner?: string; pyodide?: PyodideSource; spec?: SpecFile; specJson?: string; game?: BootRequest['game'] } = {}) {
+  constructor(ev: ArenaEvents, opts: { hashVersion?: 1 | 2 | 3; seed?: number; planner?: string; pyodide?: PyodideSource; spec?: SpecFile; specJson?: string; game?: BootRequest['game']; ahead?: boolean } = {}) {
     // G1.8: the worker loads its runtime and data pinned to this page's build
     const pinned = pinnedBase();
     perf.mark('worker_create', wallMs());
-    this.worker = claimWarmWorker(opts.pyodide !== 'cdn');
+    this.worker = claimWarmWorker(opts.pyodide !== 'cdn', opts.ahead);
     this.ready = new Promise((resolve, reject) => {
       this.worker.onerror = (event) => {
         const message = event.message || 'The model worker could not load';

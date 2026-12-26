@@ -119,8 +119,8 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 
 **COCO Lab app icon**
 
-- lab_web/public/icons/coco.svg: `a90c5e4721d03477de7a99ed57636952b0a1bea36507e4749947f38f34cc64bf`
-- lab_web/public/icons/favicon.svg: `faab7869d32fe29aef05978f0810e4e8afdf1f801a2a902f90c6043c974407d1`
-- lab_web/public/icons/coco-192.png: `620fad321187b5292f0fb93bc4c99b9f780276585e8d508d431cab271c846cf0`
-- lab_web/public/icons/coco-512.png: `a6718406b7ce12349cb17e12d987f57a62688e086f0d02dfe15e29a9a4d5bf28`
+- lab_web/public/icons/coco.svg: `b418c2dad933e7a3a21273ae7b1d4b9c62d89a38333308eb4be4ffbde9a08395`
+- lab_web/public/icons/favicon.svg: `ae3c70f9a6dfc895a6815049d9b3803aab2f804234111e2aa4d9616fb67e451a`
+- lab_web/public/icons/coco-192.png: `34e9612d21641ff35d7fcc22d71d70f866e5927e0b047e98f455aed93a80082e`
+- lab_web/public/icons/coco-512.png: `ac20fcdf9baa61da78b7da1887936160b4a20dbc8bc0f3a6cb2b9994f1a456c1`
 - Licence checksum: `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`
