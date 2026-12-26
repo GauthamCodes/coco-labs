@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The copy of the site that opens without a connection (sw.template.js; about 12 MB to fetch). It is fetched for somebody who uses the
+ * The copy of the site that opens without a connection (sw.template.js; about 14 MB to fetch). It is fetched for somebody who uses the
  * site, not for everybody who reads one page of it, perhaps on mobile data: once they drive (game/PlayGame.tsx) or open another page that runs Python
  * (arena/worker_pool.ts, studio/sandbox.ts), or install the app (install.ts). Until then no worker is registered at all. V10: Home gets a drive ready while
  * somebody reads; that alone is not using it. And where data is to be saved, or the line is slow, only the installed app gets a copy.
