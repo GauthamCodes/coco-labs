@@ -237,3 +237,79 @@ def test_a_broken_answer_is_graded_not_raised():
     assert not g['passed'] and g['results'][0]['check'] == 'load'
     g = C.grade('m2-inflation', {'code': 'import os\n'})
     assert not g['passed'] and 'os' in g['results'][0]['message']
+
+
+# -- v8.0.1: the resampling page judges every right method right --------------------------------
+
+ONE_EACH = '''import bisect
+def resample(particles, weights, rng):
+    edges, total = [], 0.0
+    for w in weights:
+        total += w
+        edges.append(total)
+    return [particles[min(bisect.bisect_right(edges, rng.random() * total), len(edges) - 1)]
+            for _ in particles]
+'''
+PER_STRIP = '''def resample(particles, weights, rng):
+    n, out, i, c = len(particles), [], 0, weights[0]
+    for k in range(n):
+        u = (k + rng.random()) / n
+        while u >= c and i < n - 1:
+            i += 1
+            c += weights[i]
+        out.append(particles[i])
+    return out
+'''
+WHEEL = '''def resample(particles, weights, rng):
+    n, beta, out = len(particles), 0.0, []
+    index = int(rng.random() * n)
+    for _ in range(n):
+        beta += rng.random() * 2.0 * max(weights)
+        while beta > weights[index]:
+            beta -= weights[index]
+            index = (index + 1) % n
+        out.append(particles[index])
+    return out
+'''
+SQUARED = ONE_EACH.replace('total += w\n', 'total += w * w\n')
+NOISY = ONE_EACH.replace('    return [particles', '    for p in particles:\n        p[0] += 0.01\n'
+                         '    return [particles')
+
+
+def judge(code, seeds):
+    """Return how many of the page's sets of weights an answer passes, for each seed."""
+    e = C.exercise('m5-resample')
+    fn = C._load(code, e['functions'])
+    from coco_lab.rng import Rng
+    out = []
+    for s in seeds:
+        rng = Rng(s)
+        cases = [C.GENERATORS['weights'](rng) for _ in range(12)]
+        r = C.check_resample(e['checks'][0], None, 'hidden', fns=(fn[0], None), cases=cases)
+        out.append(r[0]['passed'])
+    return out
+
+
+@pytest.mark.parametrize('code', [ONE_EACH, PER_STRIP, WHEEL],
+                         ids=['one draw each', 'one draw per strip', 'the wheel'])
+def test_a_right_resampler_passes_whatever_its_luck(code):
+    assert all(judge(code, range(60)))   # until v8.0.1 every eighth try was refused
+
+
+@pytest.mark.parametrize('code', [SQUARED, NOISY], ids=['squared weights', 'moved guesses'])
+def test_a_wrong_resampler_is_refused(code):
+    assert not any(judge(code, range(40)))   # until v8.0.1 these passed
+
+
+def test_an_answer_that_changes_its_arguments_spoils_only_its_own():
+    e = C.exercise('m6-logodds')
+    # right, but it empties the list it was given
+    code = ('def update(l, hits):\n    while hits:\n'
+            '        l = max(-4.0, min(4.0, l + (0.85 if hits.pop(0) else -0.4)))\n    return l\n')
+    user = C._load(code, e['functions'])[0]
+    ref = C._load(C.file_text(e['solution']), e['functions'])[0]
+    cases = C._cases(e, 'public', {})
+    was = json.dumps(cases)
+    c = e['checks'][0]
+    assert C.check_function_cases(c, None, 'public', fns=(user, ref), cases=cases)[0]['passed']
+    assert json.dumps(cases) == was

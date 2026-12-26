@@ -448,13 +448,14 @@ def check_median_ratio_max(c, runs, which, **_):
 
 def check_function_cases(c, runs, which, fns=None, cases=None, **_):
     """Check that a function returns the reference solution's values on every case."""
+    from .api import _own   # each call gets lists of its own: an answer may use them up
     user, ref = fns
     tol = c.get('tol', 0.0)
     bad = []
     for args in cases:
-        want = ref(*args)
+        want = ref(*_own(args))
         try:
-            got = user(*args)
+            got = user(*_own(args))
         except Exception as e:  # the learner's function raised: that is the answer to grade
             return [_result(c, False, which, None, None, None,
                             f'your {c["function"]}{_args(args)} raised {type(e).__name__}: '
@@ -471,13 +472,26 @@ def check_function_cases(c, runs, which, fns=None, cases=None, **_):
                     f'all {len(cases)} cases match')]
 
 
+def _out_of_reach(n: int, w: float, copies: int) -> bool:
+    """Return whether no fair draw of ``n`` gives a weight ``w`` this many copies (Chernoff)."""
+    a = copies / n
+    if w >= 1.0 or a == w:
+        return a != w
+    d = (a * math.log(a / w) if a else 0.0) + \
+        ((1 - a) * math.log((1 - a) / (1 - w)) if a < 1 else 0.0)
+    return n * d > 21.0   # a chance below e^-21, one in a billion
+
+
 def check_resample(c, runs, which, fns=None, cases=None, **_):
     """
     Check resampling by properties (any correct resampler passes; the rng is seeded).
 
-    the same number of particles; each one of the inputs; never a zero-weight particle; and
-    each particle's count within ``N w +- (4 sqrt(N w (1 - w)) + 1)`` (a 4-sigma band that
-    multinomial, systematic and stratified resampling all meet at these sizes).
+    the same number of particles; each one of the inputs; never a zero-weight particle; no
+    particle with more or fewer copies than chance could give it (one draw per copy is the
+    method with the most chance in it; systematic and stratified draws have less); and, over
+    all of them, heavy particles neither favoured nor neglected: ``sum (copies - N w) w`` stays
+    within six standard deviations of 0. Until v8.0.1 one draw per copy was refused in every
+    eighth try, and copies by the squared weights passed (docs/v8.0.1/data/exercises.txt).
     """
     from .rng import Rng
     from . import api
@@ -485,7 +499,7 @@ def check_resample(c, runs, which, fns=None, cases=None, **_):
     for k, (parts, wts, seed) in enumerate(cases):
         rng = api.Random(Rng(seed))
         try:
-            out = user(list(parts), list(wts), rng)
+            out = user(api._own(parts), list(wts), rng)
         except Exception as e:  # graded, not raised
             return [_result(c, False, which, None, None, None,
                             f'case {k + 1}: resample raised {type(e).__name__}: {str(e)[:160]}')]
@@ -509,11 +523,19 @@ def check_resample(c, runs, which, fns=None, cases=None, **_):
                 return [_result(c, False, which, None, ci, 0,
                                 f'case {k + 1}: particle {i} has weight 0 but was copied {ci} '
                                 'times (a zero-weight guess must die)')]
-            band = 4 * math.sqrt(n * wi * (1 - wi)) + 1
-            if abs(ci - n * wi) > band:
+            if wi and _out_of_reach(n, wi, ci):
                 return [_result(c, False, which, None, ci, round(n * wi, 2),
                                 f'case {k + 1}: particle {i} (weight {wi:.3f}) was copied {ci} '
                                 f'times; about {n * wi:.1f} expected (copies follow the weights)')]
+        # do the copies follow the weights as a whole? The average weight of a copy says it
+        mean = math.fsum(w * w for w in wts)
+        off = math.fsum((ci - n * wi) * wi for wi, ci in zip(wts, counts)) / n
+        sigma = math.sqrt(max(0.0, math.fsum(w * w * w for w in wts) - mean * mean) / n)
+        if abs(off) > 6 * sigma + 1e-9:
+            return [_result(c, False, which, None, round(mean + off, 6), round(mean, 6),
+                            f'case {k + 1}: heavy particles were copied too '
+                            f'{"often" if off > 0 else "rarely"}: a copy weighs {mean + off:.4f} '
+                            f'on average, {mean:.4f} expected (copies follow the weights)')]
     return [_result(c, True, which, None, f'{len(cases)}/{len(cases)}', len(cases),
                     f'all {len(cases)} weight sets resampled correctly')]
 
