@@ -157,6 +157,48 @@ describe('LIVE ticks', () => {
     }
   });
 
+  it('V10: STOP wins from the press on: until the gateway says that it is on, neither the stick, a goal nor a key undoes it', () => {
+    const sockets: Gateway[] = [];
+    class Gateway {
+      static readonly OPEN = 1;
+      readonly readyState = Gateway.OPEN;
+      onmessage?: (event: { data: string }) => void;
+      constructor() { sockets.push(this); }
+      send = vi.fn();
+      close() {}
+      receive(frame: ServerFrame) { this.onmessage?.({ data: JSON.stringify(frame) }); }
+    }
+    vi.stubGlobal('WebSocket', Gateway);
+    const live = new LiveSource('ws://localhost:8765', '', { onTick() {} }), clock = vi.spyOn(performance, 'now'), at = (ms: number) => { clock.mockReturnValue(1000 + ms); };
+    try {
+      at(0); live.control.connect();
+      const gateway = sockets[0], sent = () => { const types = gateway.send.mock.calls.map((c) => JSON.parse(c[0]).type); gateway.send.mockClear(); return types; };
+      const says = (latched: boolean, mode: string) => gateway.receive(telemetry({ arbiter: { mode, active: mode, online: true }, stop: { latched, since: null, violations: 0 } }));
+      says(false, 'auto'); sent();                              // Nav2 drives, a thumb goes for the stick
+      live.stop();
+      expect(sent()).toEqual(['stop']);
+      at(150); says(false, 'auto');                             // a report from before the STOP
+      expect(live.drive(0.3, 0)).toBe(false); live.goal(1, 2); live.manual();
+      expect(sent()).toEqual([]);                               // choosing a mode would have released it
+      at(350); says(true, 'stop');
+      expect(live.drive(0.3, 0)).toBe(false);
+      expect(sent()).toEqual([]);
+      live.manual();                                            // the hold that lets go of STOP
+      expect(sent()).toEqual(['set_mode']);
+      at(550); says(false, 'teleop');
+      expect(live.drive(0.3, 0)).toBe(true);
+      expect(sent()).toEqual(['drive']);
+      // no word comes (somebody else drives, or the line is gone): after two seconds the stick counts again
+      live.stop();
+      at(1000); expect(live.drive(0.3, 0)).toBe(false);
+      at(2600); expect(live.drive(0.3, 0)).toBe(true);
+    } finally {
+      clock.mockRestore();
+      live.close();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('V9: goes LIVE only once the gateway has said whether STOP is on and has taken the code; without that, after a second', () => {
     vi.useFakeTimers();
     vi.stubGlobal('WebSocket', class { static readonly OPEN = 1; readonly readyState = 1; binaryType = ''; send = vi.fn(); close() {} });

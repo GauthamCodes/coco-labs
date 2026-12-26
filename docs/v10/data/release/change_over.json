@@ -1,0 +1,204 @@
+{
+ "what": "Pages of the site that was public on 26 December 2026 (build 72cdf62c, all 663 files fetched and checked by their digests) are open while v8.0.0 (build 228807b1) takes its place on the same local server: somebody drives, three pages are only read, somebody else drove and comes back later.",
+ "date": "2026-12-26",
+ "runs": [
+  {
+   "browser": "chromium",
+   "the server's caching": "ten minutes, as GitHub Pages",
+   "steps": [
+    [
+     "ok",
+     "the public site drives",
+     ""
+    ],
+    [
+     "ok",
+     "old pages are old",
+     ""
+    ],
+    [
+     "ok",
+     "who drives, drives on in the old page",
+     "0.11 m"
+    ],
+    [
+     "ok",
+     "STOP stops it there",
+     ""
+    ],
+    [
+     "ok",
+     "a page behind Pause opens there",
+     ""
+    ],
+    [
+     "ok",
+     "from the open Home to Learn",
+     "72cdf62c /coco-labs/learn/"
+    ],
+    [
+     "ok",
+     "from the open Learn to Research",
+     "72cdf62c /coco-labs/research/"
+    ],
+    [
+     "ok",
+     "from the open Research to Build",
+     "228807b1 /coco-labs/build/"
+    ],
+    [
+     "ok",
+     "loaded again, the drive is the new one",
+     "228807b1, 0.11 m"
+    ],
+    [
+     "ok",
+     "nothing is left of the old copy",
+     "{\"s%2F-clients\":1,\"5de27b503b97\":342}"
+    ],
+    [
+     "ok",
+     "who comes back sees the new site",
+     "first page 228807b1, second 228807b1"
+    ],
+    [
+     "ok",
+     "and drives from Home",
+     "0.11 m"
+    ]
+   ]
+  },
+  {
+   "browser": "firefox",
+   "the server's caching": "none",
+   "steps": [
+    [
+     "ok",
+     "the public site drives",
+     ""
+    ],
+    [
+     "ok",
+     "old pages are old",
+     ""
+    ],
+    [
+     "ok",
+     "who drives, drives on in the old page",
+     "0.11 m"
+    ],
+    [
+     "ok",
+     "STOP stops it there",
+     ""
+    ],
+    [
+     "ok",
+     "a page behind Pause opens there",
+     ""
+    ],
+    [
+     "ok",
+     "from the open Home to Learn",
+     "228807b1 /coco-labs/learn/"
+    ],
+    [
+     "ok",
+     "from the open Learn to Research",
+     "228807b1 /coco-labs/research/"
+    ],
+    [
+     "ok",
+     "from the open Research to Build",
+     "228807b1 /coco-labs/build/"
+    ],
+    [
+     "ok",
+     "loaded again, the drive is the new one",
+     "228807b1, 0.11 m"
+    ],
+    [
+     "ok",
+     "nothing is left of the old copy",
+     "{\"s%2F-clients\":1,\"5de27b503b97\":342}"
+    ],
+    [
+     "ok",
+     "who comes back sees the new site",
+     "first page 228807b1, second 228807b1"
+    ],
+    [
+     "ok",
+     "and drives from Home",
+     "0.11 m"
+    ]
+   ]
+  },
+  {
+   "browser": "webkit",
+   "the server's caching": "none",
+   "steps": [
+    [
+     "ok",
+     "the public site drives",
+     ""
+    ],
+    [
+     "ok",
+     "old pages are old",
+     ""
+    ],
+    [
+     "ok",
+     "who drives, drives on in the old page",
+     "0.11 m"
+    ],
+    [
+     "ok",
+     "STOP stops it there",
+     ""
+    ],
+    [
+     "ok",
+     "a page behind Pause opens there",
+     ""
+    ],
+    [
+     "ok",
+     "from the open Home to Learn",
+     "228807b1 /coco-labs/learn/"
+    ],
+    [
+     "ok",
+     "from the open Learn to Research",
+     "228807b1 /coco-labs/research/"
+    ],
+    [
+     "ok",
+     "from the open Research to Build",
+     "228807b1 /coco-labs/build/"
+    ],
+    [
+     "ok",
+     "loaded again, the drive is the new one",
+     "228807b1, 0.11 m"
+    ],
+    [
+     "ok",
+     "nothing is left of the old copy",
+     "{\"s%2F-clients\":1,\"5de27b503b97\":343}"
+    ],
+    [
+     "ok",
+     "who comes back sees the new site",
+     "first page 228807b1, second 228807b1"
+    ],
+    [
+     "ok",
+     "and drives from Home",
+     "0.11 m"
+    ]
+   ]
+  }
+ ]
+}

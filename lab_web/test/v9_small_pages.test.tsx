@@ -12,7 +12,8 @@ import { About } from '../src/pages/About';
 import { PAGES } from '../src/pages/AllPages';
 import { BadLink, NoModel, NotFound, PageError } from '../src/pages/Errors';
 import { ANSWERS, Help } from '../src/pages/Help';
-import { Licences, Privacy } from '../src/pages/Small';
+import { loadProgress, updateLesson } from '../src/course/progress';
+import { forgetPerson, Licences, Privacy } from '../src/pages/Small';
 import { addressFor, entryRoute, publicPageFor, titleOf } from '../src/publicPages';
 import { CHAPTERS } from '../src/lesson/chapters';
 import { QUESTIONS } from '../src/workbench/questions';
@@ -25,6 +26,23 @@ const pages = listed as { path: string; view: string; title?: string; descriptio
 const BASE = import.meta.env.BASE_URL;
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '’').replace(/\s+/g, ' ');
+
+describe('V10 "Clear it now"', () => {
+  it('forgets what this page remembers as well: the next answer does not write the old progress back', () => {
+    const kept = new Map<string, string>(), had = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const localStorage = { get length() { return kept.size; }, key: (i: number) => [...kept.keys()][i] ?? null, getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } };
+    Object.defineProperty(globalThis, 'window', { value: { localStorage }, configurable: true });
+    try {
+      updateLesson('two-wheels', (l) => ({ ...l, passed: true }));
+      expect([...kept.values()].join()).toContain('two-wheels');
+      expect(forgetPerson()).toBe(true);
+      expect(kept.size).toBe(0);
+      expect(loadProgress().lessons).toEqual({});
+      updateLesson('laser', (l) => ({ ...l, attempts: 1 }));
+      expect([...kept.values()].join()).not.toContain('two-wheels');
+    } finally { if (had) Object.defineProperty(globalThis, 'window', had); else Reflect.deleteProperty(globalThis, 'window'); }
+  });
+});
 
 describe('V9 everything on this site', () => {
   it('has every place of the header, every tool of Research and every page about the site, each once', () => {

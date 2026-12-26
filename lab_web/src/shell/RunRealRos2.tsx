@@ -107,7 +107,7 @@ export function RunRealRos2Page() {
         <dl className="tl-facts">
           <div><dt>What runs there</dt><dd>ROS&nbsp;2 Jazzy, Nav2 and Gazebo Harmonic, with COCO’s own nodes. You can drive, send COCO somewhere, read its topics, put a robot of yours into Gazebo, and use the terminal.</dd></div>
           <div><dt>Cost</dt><dd>Free within GitHub’s monthly hours. A free account has 120 core hours a month, which is 60 hours on the 2-core machine this uses. Without a payment method GitHub stops when they are used up, and charges nothing.</dd></div>
-          <div><dt>Time to start</dt><dd>3.5 and 3.9 minutes in our two tests with a copy that GitHub keeps ready in India and Southeast Asia. 8.8 minutes in the test where GitHub had to build it first.</dd></div>
+          <div><dt>Time to start</dt><dd>3.5 and 3.9 minutes in our two tests with a copy that GitHub keeps ready in India and Southeast Asia. Where GitHub had to build it first, ROS&nbsp;2 was ready after 8.8 minutes.</dd></div>
           <div><dt>Speed</dt><dd>About half of real time while COCO drives, because the free machine is small. Now and then COCO stops for a moment, when its laser data comes in late.</dd></div>
           <div><dt>How long it stays</dt><dd>It stops when you leave it alone for 30 minutes, and after 12 hours at most. When you are done, delete it at github.com/codespaces.</dd></div>
           <div><dt>Who can see it</dt><dd>Anyone who has its address can watch. Only someone with its 8-character code can drive or press STOP.</dd></div>

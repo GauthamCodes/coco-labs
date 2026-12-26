@@ -1,3 +1,5 @@
+*A draft from 25 December 2026, kept as a record: v8.0.0 went out with [V10's notes](../v10/RELEASE_NOTES.md).*
+
 **Open it: https://gauthamcodes.github.io/coco-labs/**
 
 COCO is a simulated warehouse robot that you can drive in your browser. There is nothing to install.

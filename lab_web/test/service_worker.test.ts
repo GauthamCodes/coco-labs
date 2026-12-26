@@ -18,12 +18,12 @@ const SITE='https://coco.test/lab/',web=new URL('../',import.meta.url),TEMPLATE=
 const alone=new Map<string,Promise<unknown>>(),any=new Map<string,Promise<unknown>>(),settled=(p?:Promise<unknown>)=>Promise.resolve(p).catch(()=>{});
 const locks={request:(name:string,{mode}:{mode:string},work:()=>Promise<unknown>)=>{const mine=settled(mode==='shared'?alone.get(name):any.get(name)).then(work);any.set(name,Promise.all([settled(any.get(name)),settled(mine)]));if(mode!=='shared')alone.set(name,mine);return mine}};
 /** The real worker of the site in `root`, after a first visit. Its network can be cut. */
-async function visited(root:string,stores=new Map<string,Map<string,Response>>(),{upTo='activate',lag=async()=>{},script=readFileSync(join(root,'sw.js'),'utf8')}:{/** how far it has come: a worker that is there already does neither */upTo?:'nothing'|'install'|'activate';lag?:()=>Promise<void>;script?:string}={}){
+async function visited(root:string,stores=new Map<string,Map<string,Response>>(),{upTo='activate',lag=async()=>{},full=()=>false,script=readFileSync(join(root,'sw.js'),'utf8')}:{/** how far it has come: a worker that is there already does neither */upTo?:'nothing'|'install'|'activate';lag?:()=>Promise<void>;/** the disk is full: nothing more can be stored */full?:()=>boolean;script?:string}={}){
  const on:Record<string,(event:object)=>void>={},asked:string[]=[];let online=true;
  const key=(r:string|URL|Request)=>new URL(r instanceof Request?r.url:r,SITE).href;
  const caches={keys:async()=>[...stores.keys()],has:async(name:string)=>stores.has(name),match:async(k:string,o?:{cacheName:string})=>{for(const [name,saved] of stores){const r=(!o||o.cacheName===name)&&saved.get(key(k));if(r)return r.clone()}return undefined},delete:async(name:string)=>stores.delete(name),open:async(name:string)=>{
   const saved=stores.get(name)??new Map<string,Response>();stores.set(name,saved);
-  return{put:async(k:string,r:Response)=>void saved.set(key(k),r),match:async(k:string)=>saved.get(key(k))?.clone(),keys:async()=>[...saved.keys()].map(k=>new Request(k)),delete:async(k:string)=>saved.delete(key(k))}}};
+  return{put:async(k:string,r:Response)=>{if(full())throw new DOMException('no room','QuotaExceededError');saved.set(key(k),r)},match:async(k:string)=>saved.get(key(k))?.clone(),keys:async()=>[...saved.keys()].map(k=>new Request(k)),delete:async(k:string)=>saved.delete(key(k))}}};
  // every step of a real browser's store takes its own time
  for(const [name,f] of Object.entries(caches))(caches as Record<string,unknown>)[name]=async(...args:unknown[])=>{await lag();return(f as(...a:unknown[])=>unknown)(...args)};
  const net=async(url:string|URL|Request)=>{if(!online)throw TypeError('no connection');const path=key(url).slice(SITE.length),file=join(root,path);asked.push(path);return existsSync(file)?new Response(readFileSync(file)):new Response(null,{status:404})};
@@ -91,4 +91,18 @@ it('V10: the copy of an old build that was deleted is not made again: not by two
  stores.set([...before.keys()].find(name=>name.endsWith(first.version))!,new Map());expect(copies(stores)).toHaveLength(2);
  await worker.send('message',{data:{type:'hello',build:second.version},source:{id:'page'},ports:[{postMessage(){}}]});
  expect(copies(stores)).toEqual([second.version]);
+});
+it('V10: with a full disk a page still gets what the network answers; only an install needs the room',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'coco-full-test-')),write=(path:string,text:string)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),text)};
+ write('index.html','<html><head></head>the first page</html>');write('assets/app-a.js','app');write('generated/r3/gap.json','research');
+ buildServiceWorker(root,TEMPLATE);let full=false;
+ const page=await visited(root,undefined,{full:()=>full});full=true;
+ const opened=await page.send('fetch',{clientId:'',resultingClientId:'a new page',request:{method:'GET',mode:'navigate',url:SITE,headers:new Headers()}}).then(r=>r.text(),String);
+ expect(opened).toContain('the first page');
+ expect(await page.ask('generated/r3/gap.json').then(r=>r.text(),String)).toBe('research');
+ // without a connection the copy that is there still opens
+ page.cut();expect(await page.send('fetch',{clientId:'',resultingClientId:'another',request:{method:'GET',mode:'navigate',url:SITE,headers:new Headers()}}).then(r=>r.text(),String)).toContain('the first page');
+ // an update that finds no room is no update: the copy that is there stays the one in use
+ write('assets/app-a.js','app two');buildServiceWorker(root,TEMPLATE);
+ expect(await visited(root,page.stores,{full:()=>true}).then(()=>'installed',e=>e.name)).toBe('QuotaExceededError');
 });

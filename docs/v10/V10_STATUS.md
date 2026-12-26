@@ -1,14 +1,15 @@
 # V10: where it stands
 
-Order: [V10_PROMPT.md](V10_PROMPT.md). Branch `v10/look`, from `v9/release`. **Nothing is merged or deployed; v8.0.0 (PR #139) waits for the word "release".** The model, its results and
-the recorded data did not change; there are no new features.
+Order: [V10_PROMPT.md](V10_PROMPT.md). **This is v8.0.0, released on 27 December 2026** ([changelog](../../CHANGELOG.md), [release notes](RELEASE_NOTES.md)): branch `v10/look` went into
+`v9/release` ([#140](https://github.com/GauthamCodes/coco-labs/pull/140)) and that into `main` ([#139](https://github.com/GauthamCodes/coco-labs/pull/139)). The model, its results and the recorded data did not change; there are no new features.
 
 | | |
 |---|---|
 | First stop | sent 25 December, approved 26 December with five repairs; done |
 | "One more repair": sideways on a phone | done ([pictures](sideways/)) |
 | Every page, the README with [PLAN.md](../../PLAN.md), the staging job | built, 26 December |
-| Second stop | 29 December: checks, times, pictures. Then wait |
+| Second stop | sent 26 December; approved the same evening, after Gautham's test on his own phone |
+| Release | 27 December, v8.0.0. What the public address showed after the deployment, and the times there, stand in a comment on [#139](https://github.com/GauthamCodes/coco-labs/pull/139) |
 
 ## How it is made
 
@@ -44,6 +45,8 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
 - The raised deck in the Depot's corner is a dark floor with a yellow line round it. In the target it is yellow all over, which is the colour of squares in the middle of the scale.
 - Learn keeps three quiet links at its end (Write it yourself, What the words mean, Your progress).
 
+Gautham saw the raised arm, the dark deck and the red that means near for the laser and far for the searches, and keeps them as they are (26 December).
+
 ## Faults that the checks found, and that are repaired
 
 - What somebody pressed in the first moment of a drive could lose its answer: the goal was driven to, but its path was not drawn. Inputs now wait for the first step that is shown (`src/game/session.ts`).
@@ -57,6 +60,16 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
 - After a new version came, the offline copy of the old one could be there again right after it had been deleted, empty: two jobs of the service worker tidied up at once and one opened what the other had
   just deleted, and Chrome itself does the same when it stores what it has compiled of a script from there. Looking into a copy no longer opens it, deleting waits for writing, and what is left empty is
   cleared away by the next page (`src/offline/sw.template.js`, sixty orders in `test/service_worker.test.ts`).
+- Whoever was quicker than the line, and left Home for the Proving Ground while the Depot was still on its way, got the Depot's light there: darker, with reflections of things that are not there. The automatic
+  review of #140 found it. A picture that somebody has left puts nothing into the light that all worlds share any more (`src/game/render/GameRenderer.ts`, `tools/v5/home_check.mjs`).
+- Just before the release several agents read the riskiest parts of the code, and others tried to disprove what they found. What held was shown in a browser first and then repaired, each with a check that fails without it:
+  - **STOP, live:** a key or a thumb that drove in the same moment as STOP undid it, because choosing a mode is what releases STOP at the gateway. On the real stack 4 of 4 tries before, none of 4 now
+    ([record](data/release/stop_race.json); `src/live/live_source.ts`). It was on the public site, too.
+  - **STOP before the start:** it was ignored while COCO got ready, and a key that was still held then drove off. Now the drive begins with STOP on.
+  - Home that got ready in a tab nobody saw stood still afterwards, and the flight became a cut: a browser answers the timers of such a tab once a second, and that was taken for a slow device.
+  - A drive that was left kept its graphics memory until the browser took it. Three drives and back: 4 held before, at most 1 now.
+  - After disconnecting from ROS 2 the model drove on with a key that was held long ago; a gamepad's stick kept COCO driving in a hidden tab; "Clear what this browser keeps" left the progress in the open page;
+    with a full disk the offline copy could refuse a page that the network had answered.
 - Without 3D, Drive gave advice that never helps. It says again what to try, and what works without it.
 - Light text on the orange button at the end of every chapter and on the green squares of chapter 3, and pale line numbers beside code: axe finds nothing on 92 pages now.
 
@@ -102,8 +115,8 @@ What can be pressed, counted in the browser on a computer, each name once ([list
 
 ## Real ROS 2 in the new look
 
-26 December, COCO's own stack in Gazebo on this laptop, twice, the second time in the final light ([record](data/live/README.md)): STOP after at most 209 ms and at most 0.097 m further, all eight Nav2 goals reached
-(0.23 to 0.37 m off), taking over by hand, a cart in Gazebo, back to the model. Not run again: a phone held upright, live. No Codespace was used.
+26 and 27 December, COCO's own stack in Gazebo on this laptop, three times, the last time with everything that is released ([record](data/live/README.md)): STOP after at most 209 ms and at most 0.097 m
+further, all twelve Nav2 goals reached (0.23 to 0.37 m off), taking over by hand, a cart in Gazebo, back to the model. Not run again: a phone held upright, live. No Codespace was used.
 
 ## Times
 
@@ -123,23 +136,28 @@ local server (`tools/v10/serve.mjs`: HTTP/2, gzip and ten minutes of caching, as
 **What holds the direct link back:** on this line the model's 4.7 MB of Python alone take 3.8 s, after 1.2 s for the world's own files; then Python needs about two seconds to begin and to build the
 model. So whoever comes by a link is in the warehouse after two seconds, but can drive no sooner than in V9.
 
+The second visit was measured again on 26 December in the evening, after the last change to the offline copy, ten times: 3.0 s in the middle, 2.5 to 3.3 ([data](data/times_again.json)).
+
 The laptop's own speed changes these numbers by a second and more: on 25 December V9 took 8.3 s from the press and 8.9 s by a direct link, and V10 on the morning of the 26th 8.1 s by a direct link
 ([before](data/times_before.json), [first stop](data/times_first_stop.json), [that morning](data/times_second_stop.json), [both builds in turns](data/times_same_morning.json)). Only two columns from the same hour can be compared.
 
 The last row: both of this laptop's chips at 1440 x 900, and a window like a sideways phone's with the processor slowed to a quarter; its graphics chip is still the laptop's, so it is no phone.
 
+## The change-over
+
+What was public on 26 December stood open in Chromium, Firefox and WebKit while this version took its place on a local server ([record](data/release/change_over.json)): whoever drove, drove on, and STOP
+worked; whoever read a page came into the new site with the next click; and whoever came back later got the new one at once.
+
 ## Not verified
 
-A real phone: the lock of the screen, the look in daylight, the heat of a long drive. Safari by hand. The times on the public address, which only a deploy can show. Somebody who is new to the site.
+On a real phone Gautham tried turning, driving and the way back on 26 December, and all three are fine. Nothing was measured there, and the look in daylight and the heat of a long drive are open. Safari by
+hand. Somebody who is new to the site. A Codespace with the new look.
 
-## When Gautham writes "release"
+## The release
 
-Nothing of this happens before. PR #140 is `v10/look` into `v9/release`, PR #139 is `v9/release` into main.
-
-1. The real day in `CHANGELOG.md` and `CITATION.cff` (both say 2026-12-30), and whatever his own test changes in "Still not good".
-2. Merge #140, then #139 when its checks are green on the new head. Merge commits, branches stay.
-3. Deploy (`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`) and check the public address: Home, one drive with STOP, one challenge, one chapter, Build, one research question, Real ROS 2 up to the button; and the times there.
-4. Then the tag v8.0.0, the release with [these notes](RELEASE_NOTES.md), and the repository's description, link and topics. If the check fails: no tag, repair, deploy once more, tell him.
+Gautham wrote "release" on 26 December ([his words](V10_PROMPT.md)). #140 went into `v9/release` and #139 into `main`, with merge commits, each when GitHub's checks were green on its exact head. Then the
+deployment and the check of the public address: Home, one drive with STOP, one challenge, one chapter, Build, one research question, Real ROS 2 up to the button. Only after that the tag v8.0.0, the release with
+[these notes](RELEASE_NOTES.md), and the repository's description, link and topics. The two pictures of VS Code were left out, as he decided.
 
 ## To look at it
 

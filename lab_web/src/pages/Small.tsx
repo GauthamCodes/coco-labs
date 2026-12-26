@@ -3,6 +3,8 @@
 /** V9: Privacy, with the button that clears what this browser keeps, and Licences. */
 import { useState } from 'react';
 import { REPO_BLOB_URL as REPO } from '../../site.config';
+import { resetProgress } from '../course/progress';
+import { forgetCopy } from '../offline/updates';
 import { clearPreferences } from '../prefs';
 import './pages.css';
 
@@ -21,12 +23,15 @@ async function clearOfflineFiles() {
   }
 }
 
+/** What this browser keeps of somebody, and what this page still remembers of it: the next answer in the book would write all of that back. */
+export function forgetPerson(): boolean { resetProgress(); return clearPreferences(); }
+
 function Clear() {
   const [asked, setAsked] = useState(false), [said, setSaid] = useState('');
   const clear = () => {
-    const removed = clearPreferences();
+    const removed = forgetPerson();
     setAsked(false);
-    void clearOfflineFiles().then(() => setSaid(removed ? 'Cleared. The next page you open begins a new copy.' : 'The copy of the site is cleared. Use your browser’s settings to clear the rest.'))
+    void clearOfflineFiles().then(() => { forgetCopy(); setSaid(removed ? 'Cleared. The next page you open begins a new copy.' : 'The copy of the site is cleared. Use your browser’s settings to clear the rest.'); })
       .catch(() => setSaid('That did not work completely. Use your browser’s settings to clear the rest.'));
   };
   return <>

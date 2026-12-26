@@ -23,7 +23,7 @@ const inCopy=(version,key)=>caches.match(key,{cacheName:PREFIX+version});
 /** Deleting a build's copy waits until nobody writes into it, also not the worker that this one replaces, which still finishes what it was asked. */
 const inTurn=(version,mode,work)=>self.navigator?.locks?self.navigator.locks.request(PREFIX+version,{mode},work):work();
 /** Write into a build's copy, unless it has been deleted meanwhile (its last page closed, or a newer worker took over). */
-const keep=(version,key,response)=>inTurn(version,'shared',async()=>{const name=PREFIX+version;if(await inCopy(version,MANIFEST_KEY))await(await caches.open(name)).put(key,response)});
+const keep=(version,key,response)=>inTurn(version,'shared',async()=>{const name=PREFIX+version;if(await inCopy(version,MANIFEST_KEY))await(await caches.open(name)).put(key,response)}).catch(()=>{});
 /**
  * Delete a build's copy. One without a manifest is still being filled, if a worker is installing; if none is, it is empty: Chrome itself makes a deleted copy again when it
  * stores what it has compiled of a script that came from there, up to seconds after the last page of that build has closed. (Tried with a page of ten lines, 2026-12-26: a
@@ -37,7 +37,8 @@ async function manifestOf(version){
  const saved=await inCopy(version,MANIFEST_KEY);if(!saved)return null;
  const m=await saved.json();builds.set(version,m);return m;
 }
-async function setOwner(id,version){if(!id||!version)return;owners.set(id,version);await(await caches.open(CLIENTS)).put(clientKey(id),new Response(version))}
+/** Storing is optional everywhere but in an install: with a full disk a page still gets what the network answered. */
+async function setOwner(id,version){if(!id||!version)return;owners.set(id,version);try{await(await caches.open(CLIENTS)).put(clientKey(id),new Response(version))}catch{/* this worker remembers it for as long as it runs */}}
 async function ownerOf(id){
  if(!id)return null;if(owners.has(id))return owners.get(id);
  const saved=await(await caches.open(CLIENTS)).match(clientKey(id));const version=saved?await saved.text():null;owners.set(id,version);return version;

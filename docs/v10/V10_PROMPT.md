@@ -173,3 +173,13 @@ One more repair, before the other pages: on a phone, driving is sideways again, 
 6. Tablets and computers stay as they are.
 
 Test it at 915 x 412, 710 x 269 and 412 x 915: from Home into a drive, out again, a challenge, Pause, the goal map, a direct link. An emulator can't prove the screen lock, so tell me in one line what I have to try on my own phone. Push it to v10/look with pictures, then go on with the rest.
+
+---
+
+## 26 December 2026, evening: "release", after the second stop (his message, word for word)
+
+My phone test is fine: the screen turns, driving is smooth, and it goes back upright.
+
+Keep the raised arm, the dark deck and the red as they are. Release without the two VS Code pictures. Set the release date to the day it goes out, everywhere it is stored or shown. The changelog may only say what was really tested.
+
+release

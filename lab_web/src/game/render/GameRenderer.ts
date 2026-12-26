@@ -193,8 +193,9 @@ export class GameRenderer {
     this.renderer.toneMappingExposure = 1.5;
     this.renderer.info.autoReset = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lostContext = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lostContext = false; this.restore(); });
+    const { signal } = this.leaving;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lostContext = true; }, { signal });
+    canvas.addEventListener('webglcontextrestored', () => { this.lostContext = false; this.restore(); }, { signal });
     this.scene.background = new THREE.Color(0x0e1116);
     // G2.7: a baked environment for reflections (Isaac Sim-inspired lighting): three.js's procedural
     // RoomEnvironment, prefiltered once at load (no image asset), kept dim for the Night Shift look.
@@ -409,11 +410,16 @@ export class GameRenderer {
     this.cam.setAspect(w, h);
   }
 
+  /** V10: somebody has left this picture. All worlds share one light (light.ts), so a world that is still on its way then must not put its own over the next one's. */
+  private gone = false;
+  private readonly leaving = new AbortController();
   /** Build the level's look; `lightUrl` is its baked floor light map; `radius` COCO's (the spec's robot.radius). */
   async loadWorld(look: WorldLook, lightUrl: string | null, radius = 0.22) {
+    if (this.gone) return;
     this.radius = radius;
     if (this.day) await document.fonts.load(SIGN).catch(() => []);   // the words painted on the floor
     const light = lightUrl && !this.day ? await new THREE.TextureLoader().loadAsync(lightUrl).catch(() => null) : null;
+    if (this.gone) { light?.dispose(); return; }
     if (light) { light.colorSpace = THREE.NoColorSpace; light.flipY = true; }
     this.world?.dispose();
     if (this.world) this.scene.remove(this.world.group);
@@ -446,8 +452,9 @@ export class GameRenderer {
     if (!this.day || this.view === 'sim') this.makeSim();
     this.setView(this.view);   // a new world and SIM are built visible: show the current view's only
     if (!this.day) return;
-    const was = [this.hall, this.mirror];
-    this.hall = await coming;
+    const was = [this.hall, this.mirror], hall = await coming;
+    if (this.gone) { hall?.dispose(); return; }
+    this.hall = hall;
     this.mirror = new Mirror(look, this.hall, seenFromFar);   // the hall as its floor shows it
     setLight(look, this.hall, this.mirror);
     for (const w of was) w?.dispose();
@@ -1073,11 +1080,14 @@ export class GameRenderer {
   }
 
   dispose() {
+    this.gone = true;
     this.world?.dispose();
     this.sim?.dispose();
     this.composer?.dispose();
     this.day?.dispose();
     this.hall?.dispose(); this.mirror?.dispose();
+    this.leaving.abort();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();   // V10: Home makes a drive ready at every visit; a browser gives the memory of one that was left back only when it has too many
   }
 }

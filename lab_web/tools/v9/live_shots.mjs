@@ -146,6 +146,9 @@ async function byHandAndNav2(b) {
   log('pictures', { files: 'aisle_1.png to aisle_4.png, 2 s apart', says: await message(p) });
   await arrives(p);
   await send(p, 19.4, 17.3); await stops(p, 'STOP with the space bar while Nav2 drives', () => p.keyboard.press('Space'));
+  // V10: and with W in the same moment. The gateway's word that STOP is on comes up to 0.2 s later, and choosing a mode, which is how a hand takes over from Nav2, releases it there
+  await letGo(p); await send(p, 16, 17.3); await stops(p, 'STOP with the space bar while Nav2 drives, and W held from the same moment', async () => { await p.keyboard.down('Space'); await p.keyboard.down('KeyW'); });
+  await p.keyboard.up('KeyW'); await p.keyboard.up('Space');
   await letGo(p);
   await send(p, 16, 17.3);
   await moving(p); await p.keyboard.press('Escape'); await p.waitForTimeout(600);

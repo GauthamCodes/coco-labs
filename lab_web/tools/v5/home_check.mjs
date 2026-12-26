@@ -7,6 +7,8 @@
  * visible focus; the two searches, which show their end at once; menus and dialogs that close with Escape and give the focus back;
  * settings that are still there after a reload; Help, its list of words and its way to everything else; and the first answer in the lesson.
  * And once, on a line that breaks off the styles of the driving page while Home prepares it: the page that one drives on has them all the same.
+ * Home that gets ready in a tab nobody sees yet is alive when they come, and a drive that was left gives its graphics memory back.
+ * And for somebody who is quicker than the line: they leave Home for the Proving Ground while the Depot is still on its way, and it keeps its own light when that comes.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -14,6 +16,7 @@ import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { answerLesson } from '../v9/answer_lesson.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, output] = process.argv.slice(2);
 const browser = await chromium.launch(launchOptions());
@@ -164,6 +167,68 @@ try {
     } catch (error) {
       report.results.push({ device: 'a line that breaks', pass: false, done, errors: [...errors, String(error)] });
       console.error('a line that breaks\n', error);
+    } finally { await context.close(); writeFileSync(output, JSON.stringify(report, null, 2) + '\n'); }
+  }
+  {
+    const device = 'a tab in the background, and three drives', context = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' }), page = await context.newPage(), errors = [], done = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    // (a browser answers the timers of a tab that nobody sees once a second)
+    await page.addInitScript(() => { const later = window.setTimeout.bind(window); let hidden = true; Object.defineProperty(document, 'hidden', { get: () => hidden, configurable: true }); window.setTimeout = (f, ms, ...rest) => later(f, hidden ? Math.max(1000, ms ?? 0) : ms, ...rest); window.__see = () => { hidden = false; document.dispatchEvent(new Event('visibilitychange')); }; });
+    try {
+      await page.goto(site, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.__cocoStage?.sceneReady && window.__cocoStage.session?.world, null, { timeout: 120000 });
+      const [cuts, chip] = await page.evaluate(() => { const r = window.__cocoStage.renderer, gl = r.renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return [r.cam.cuts, x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '']; });
+      assert.equal(cuts, /swiftshader|llvmpipe|software/i.test(chip), `measured in the background: ${chip}`);
+      await page.evaluate(() => window.__see());
+      if (!cuts) { const tick = () => page.evaluate(() => window.__cocoStage.latest?.[0]?.tick ?? 0), from = await tick(); await page.waitForFunction((t) => (window.__cocoStage.latest?.[0]?.tick ?? 0) > t + 15, from, { timeout: 20000 }); }
+      done.push('what was measured while nobody looked does not make it stand still');
+      const cdp = await context.newCDPSession(page), open = async () => {
+        await cdp.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(200); await cdp.send('HeapProfiler.collectGarbage');
+        const { result } = await cdp.send('Runtime.evaluate', { expression: 'WebGL2RenderingContext.prototype' }), { objects } = await cdp.send('Runtime.queryObjects', { prototypeObjectId: result.objectId });
+        return (await cdp.send('Runtime.callFunctionOn', { objectId: objects.objectId, functionDeclaration: 'function () { return [...this].filter((g) => g.isContextLost && !g.isContextLost()).length; }', returnByValue: true })).result.value;
+      };
+      for (let k = 0; k < 3; k++) {
+        await page.getByTestId('home-drive').click();
+        await page.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 22, null, { timeout: 90000 });
+        await page.goBack();
+        await page.waitForFunction(() => window.__cocoStage?.sceneReady && document.querySelector('[data-testid=home-scene]')?.dataset.live, null, { timeout: 90000 });
+      }
+      const left = await open();
+      assert.ok(left <= 1, `${left} drives still hold their graphics memory`);
+      assert.deepEqual(errors, []);
+      done.push('three drives that were left gave their graphics memory back');
+      report.results.push({ device, pass: true, done });
+    } catch (error) {
+      report.results.push({ device, pass: false, done, errors: [...errors, String(error)] });
+      console.error(device + '\n', error);
+    } finally { await context.close(); writeFileSync(output, JSON.stringify(report, null, 2) + '\n'); }
+  }
+  for (const [what, late] of [['light', /\/light\/depot\./], ['plan', /\/generated\/arena\/coco_depot_v1/]]) {
+    const device = `quicker than the line: the Depot’s ${what} comes late`, context = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' }), page = await context.newPage(), errors = [], done = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    try {
+      let come, asked = 0, answered = 0;
+      const wait = new Promise((ok) => { come = ok; });
+      await page.route(late, async (route) => { asked += 1; await wait; await route.continue().catch(() => {}); answered += 1; });
+      await page.goto(site, { waitUntil: 'domcontentloaded' });
+      for (let i = 0; i < 300 && !asked; i++) await page.waitForTimeout(100);
+      assert.ok(asked, 'Home never asked for the Depot');
+      await page.locator('[data-testid=site-header] a:visible', { hasText: 'Drive' }).click();
+      await page.locator('main a[href*="world=proving"]').first().click();
+      await begin(page);
+      // (every material reads the light of the hall from one place, which the two worlds share)
+      const own = () => page.evaluate(() => { const r = window.__cocoGame.renderer; let all = 0, right = 0; r.scene.traverse((o) => { const u = o.material && !Array.isArray(o.material) && r.renderer.properties.get(o.material).uniforms; if (u?.uAirA) { all += 1; right += u.uAirA.value === r.hall.a; } }); return [all, right]; });
+      const [all, right] = await own(); assert.ok(all > 10 && right === all, `before: ${right} of ${all}`);
+      come();
+      for (let i = 0; i < 100 && answered < asked; i++) await page.waitForTimeout(100);
+      await page.waitForTimeout(2500);
+      assert.deepEqual(await own(), [all, all], 'the Proving Ground is lit by the Depot’s light');
+      assert.deepEqual(errors, []);
+      done.push('the Proving Ground keeps its own light');
+      report.results.push({ device, pass: true, done });
+    } catch (error) {
+      report.results.push({ device, pass: false, done, errors: [...errors, String(error)] });
+      console.error(device + '\n', error);
     } finally { await context.close(); writeFileSync(output, JSON.stringify(report, null, 2) + '\n'); }
   }
 } finally {

@@ -50,7 +50,7 @@ describe('V9 Run real ROS 2', () => {
   it('gives the times of our own tests, and where GitHub keeps a ready copy', () => {
     const minutes = (s: number) => (s / 60).toFixed(1), [fast, slow] = CODESPACE_TOOK.ready_copy_s;
     expect(text).toContain(READY_IN);
-    expect(fact('Time to start')).toBe(`${minutes(fast)} and ${minutes(slow)} minutes in our two tests with a copy that GitHub keeps ready in India and Southeast Asia. ${minutes(CODESPACE_TOOK.built_s)} minutes in the test where GitHub had to build it first.`);
+    expect(fact('Time to start')).toBe(`${minutes(fast)} and ${minutes(slow)} minutes in our two tests with a copy that GitHub keeps ready in India and Southeast Asia. Where GitHub had to build it first, ROS\u00a02 was ready after ${minutes(CODESPACE_TOOK.built_s)} minutes.`);
     expect(data('docs/v8/data/combined-codespace/timeline.json').prebuild_run.target_locations).toEqual(['CentralIndia', 'SouthEastAsia']);
     expect(data('docs/v8/data/codespace-real/timings.json').first_build_s).toBeGreaterThan(300);   // GitHub built that one
   });

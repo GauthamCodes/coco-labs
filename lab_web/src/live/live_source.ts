@@ -66,6 +66,12 @@ export class LiveSource {
   private waited = 0;
   lastTick: GameTick | null = null;
   latched = false;
+  /**
+   * V10: STOP is asked for, and the gateway has not said yet that it is on (it reports five times a second). Choosing a mode is what releases STOP there, so a thumb that is
+   * still on the stick, a goal or a key would undo it meanwhile. If no word comes at all (a lost line, somebody else drives), they count again after two seconds.
+   */
+  private askedToStop = -Infinity;
+  private get stopping() { return this.latched || performance.now() - this.askedToStop < 2000; }
   /** the stick as last set: coco_web zeroes a driver whose drive frames stop (its dead-man), so it is re-sent at 10 Hz */
   private held: [number, number] = [0, 0];
   private arrivedFor: string | null = null;
@@ -90,6 +96,7 @@ export class LiveSource {
       onTelemetry: (t) => {
         this.state.telemetry = t;
         const latched = !!t.platform.stop?.latched;
+        if (latched) this.askedToStop = -Infinity;
         if (this.latched === latched) return;
         this.latched = latched;
         this.ev.onStop?.(latched);
@@ -146,7 +153,7 @@ export class LiveSource {
     // QA 2026-12-12: STOP wins over teleop. While the gateway reports STOP latched, drive input is ignored, as the
     // browser model's session ignores it: the set_mode teleop below would otherwise RELEASE the latch (choosing a
     // mode is what releases it), so a drive key silently undid STOP. Releasing is release(): hold STOP.
-    if (this.latched) { this.held = [0, 0]; return false; }
+    if (this.stopping) { this.held = [0, 0]; return false; }
     const was = this.held;
     this.held = [linear, angular];
     const moving = linear !== 0 || angular !== 0;
@@ -154,7 +161,7 @@ export class LiveSource {
     if (moving || was[0] || was[1]) this.control.send({ type: 'drive', linear, angular });
     return true;
   }
-  stop() { this.held = [0, 0]; this.control.send({ type: 'stop' }); }
+  stop() { this.held = [0, 0]; if (!this.latched) this.askedToStop = performance.now(); this.control.send({ type: 'stop' }); }
   /**
    * V9: may this page drive and STOP? The gateway names its one driver by connection; everyone else watches. Before it
    * has said so (and with a gateway too old to say), a control code means this page asked to drive.
@@ -165,8 +172,8 @@ export class LiveSource {
     return c.access === 'open' || (!!c.driver_id && c.driver_id === this.welcome?.you);
   }
   /** Picking a mode is what releases a latched STOP (coco_web stop_latch). */
-  manual() { this.control.send({ type: 'set_mode', mode: 'teleop' }); }
-  goal(x: number, y: number) { this.control.send({ type: 'set_mode', mode: 'auto' }); this.control.send({ type: 'nav_goal', x, y }); }
+  manual() { if (this.latched || !this.stopping) this.control.send({ type: 'set_mode', mode: 'teleop' }); }
+  goal(x: number, y: number) { if (this.stopping) return; this.control.send({ type: 'set_mode', mode: 'auto' }); this.control.send({ type: 'nav_goal', x, y }); }
   claim(code: string) { this.code = code; this.control.send({ type: 'claim', code }); }
 
   close(): void {

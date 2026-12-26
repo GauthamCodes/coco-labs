@@ -21,3 +21,11 @@ After the hall got its least light and COCO's messages changed. The same way; th
 - With keys: STOP while Nav2 drives, after 105 ms and 0.048 m; with Pause open, 207 ms and 0.057 m. Then it stood still (0 m).
 - Nav2 reached all four goals, 0.28 to 0.37 m from the place that was clicked by Gazebo's own measure.
 - Taking over by hand, a cart in Gazebo and going back to the model work.
+
+## Before the release, 27 December (release/)
+
+After the repair of STOP: what drives in the same moment as STOP can no longer undo it ([before and after](../release/stop_race.json)). The same way, on the Intel chip.
+
+- With keys: STOP while Nav2 drives after 209 ms and 0.030 m; with W held from the same moment 209 ms and 0.030 m; with Pause open 207 ms and 0.060 m. Then it stood still (0 m).
+- Held sideways, by finger: STOP with a second finger, the stick still pushed: after 203 ms, 0.073 m further.
+- Nav2 reached all four goals, 0.24 to 0.36 m from the place that was clicked by Gazebo's own measure. Taking over by hand, a cart in Gazebo and going back to the model work.

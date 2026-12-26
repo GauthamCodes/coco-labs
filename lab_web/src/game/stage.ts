@@ -7,7 +7,7 @@
  */
 import type { EditorLevel } from '../editor/level_link';
 import { FETCH_COLOUR_RULES } from './fetch_colour';
-import { askFor, COCO, file, firstOf, json, SPECS } from './files';
+import { askFor, COCO, file, firstOf, json, SPECS, withoutChip } from './files';
 import { giveUp, isKept, keep, take } from './kept';
 import { PLACES, type Place } from './places';
 import type { PlayPlanner } from './planners';
@@ -87,12 +87,17 @@ export class Stage {
     }
     if (of.world === 'proving' && !of.custom) r.prepareGhost();   // for the race, which can begin at any time
     await r.precompile();
-    // the first picture, and the moment it is really there
+    // the first picture, and the moment it is really there. A tab in the background answers its timers once a second, so what is measured there says nothing about the device
+    let hidden = document.hidden;
+    const hides = () => { hidden = true; };
+    document.addEventListener('visibilitychange', hides);
     this.cost = await r.costs();
-    if (this.gone) return;
-    this.canvas.dataset.live = 'true';
-    if (this.cost < 4 * SLOW) { r.drawAll(); this.cost = await r.costs(); }   // (what the first one took was mostly preparation)
-    r.cam.cuts = this.cost > SLOW;
+    if (!this.gone) {
+      this.canvas.dataset.live = 'true';
+      if (this.cost < 4 * SLOW) { r.drawAll(); this.cost = await r.costs(); }   // (what the first one took was mostly preparation)
+      r.cam.cuts = hidden ? withoutChip() : this.cost > SLOW;
+    }
+    document.removeEventListener('visibilitychange', hides);
   }
 
   /** Start the model, if it has not started: as soon as the world's own files are there, whatever becomes of them. */

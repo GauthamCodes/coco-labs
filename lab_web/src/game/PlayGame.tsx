@@ -648,6 +648,8 @@ export function PlayGame(p: PlayProps) {
     keepOfflineCopy();   // somebody uses the site: their browser keeps a copy of it
     setCam('chase');
     s.current!.start();
+    live.current.running = true;   // (from here on STOP goes to the model)
+    if (stopFirst.current) { stopFirst.current = false; s.current!.stop(); }
     setStarted(true);
     if (p.connectFirst) openPage('connect');
   };
@@ -673,11 +675,13 @@ export function PlayGame(p: PlayProps) {
     r.current?.setLed('stop');
     sound.current.stop(); haptic('stop', hapticsOn);
   }, [hapticsOn]);
+  /** V10: the controls stand there before COCO can move, and what is held then drives as soon as it can. So STOP counts then, too: the drive begins with it on. */
+  const stopFirst = useRef(false);
+  const isStopped = () => liveNow()?.latched ?? (stopFirst.current || !!s.current?.latched);
   const stop = useCallback(() => {
     const L = liveNow();
     if (L) { L.stop(); return; }
-    if (!s.current) return;
-    s.current.stop();
+    if (live.current.running) s.current!.stop(); else stopFirst.current = true;
     showStop();
   }, [showStop]);
   const release = useCallback(() => {
@@ -685,6 +689,7 @@ export function PlayGame(p: PlayProps) {
     setHoldStart(null);
     const L = liveNow();
     if (L) { L.manual(); return; }
+    stopFirst.current = false;
     s.current?.release();
     setLatched(false);
   }, []);
@@ -826,6 +831,7 @@ export function PlayGame(p: PlayProps) {
     const was = !!liveNow();
     liveSrc.current?.close(); liveSrc.current = null;
     if (!was) return;   // it never got as far as LIVE: the model has been driving all along
+    s.current?.manual();   // V10: it stood still meanwhile, with what drove it last still in force: a key that was held then, or a goal
     setLatched(s.current?.latched ?? false); holdDownTs.current = null; setHoldStart(null);
     setLog([...rosout.current.lines]);
     setLiveOn(false); setLiveGraph(null); navDrives.current = false; endCompare();
@@ -970,7 +976,7 @@ export function PlayGame(p: PlayProps) {
       const clicked = !still && byPointer.current && field?.matches('select,input[type=checkbox]');
       if (field && !clicked && e.code !== 'Escape') return;
       if (e.code === 'Space') {
-        if (!started) return;   // nothing moves yet
+        if (!started && (turn.wait !== 'no' || at?.closest('a,button:not(.dr-stop),summary'))) return;
         if (at?.closest('button,summary') && still) return;
         e.preventDefault();
         spaceTaken.current = true;
@@ -1044,7 +1050,8 @@ export function PlayGame(p: PlayProps) {
   }, [p.paused, mapOpen, panels, over]); // eslint-disable-line react-hooks/exhaustive-deps
   // V9: a window that loses the focus is never sent the key's release, and COCO drove on. Let go of the keys, as the stick does (drive/Stick)
   useEffect(() => {
-    const away = () => { if (!held.current.size) return; held.current.clear(); lastKeys.current = ''; perf.driveRelease(); driveCmd(0, 0); };
+    // (V10: and of a gamepad's stick, which is only read while pictures are drawn)
+    const away = () => { if (!held.current.size && !stick.current[0] && !stick.current[1]) return; held.current.clear(); lastKeys.current = ''; stick.current = [0, 0]; perf.driveRelease(); driveCmd(0, 0); };
     window.addEventListener('blur', away);
     document.addEventListener('visibilitychange', away);
     return () => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); };
@@ -1071,10 +1078,11 @@ export function PlayGame(p: PlayProps) {
   const pads = useRef<boolean[]>([]);
   const pollGamepad = () => {
     const gp = navigator.getGamepads?.().find((x) => x);
-    if (!gp || !s.current || !started || over) return;
+    if (!gp || over) return;
     const b = gp.buttons.map((x) => x.pressed);
     const edge = (i: number) => b[i] && !pads.current[i];
-    if (edge(1)) { if (!(liveNow() ?? s.current).latched) stop(); else release(); }
+    if (edge(1)) { if (!isStopped()) stop(); else release(); }
+    if (!s.current || !started) { pads.current = b; return; }
     if (edge(9)) p.onPause();
     if (!p.paused) {
       if (edge(0)) doPrimary();
@@ -1141,8 +1149,7 @@ export function PlayGame(p: PlayProps) {
   // STOP: down stops at once (any finger, any time); latched, a HOLD releases it
   const stopDown = (e: React.PointerEvent) => {
     e.stopPropagation();
-    if (!s.current) return;
-    if (!(liveNow() ?? s.current).latched) { stop(); return; }
+    if (!isStopped()) { stop(); return; }
     holdDownTs.current = e.timeStamp;
     setHoldStart(performance.now());
   };

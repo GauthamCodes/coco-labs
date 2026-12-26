@@ -36,6 +36,9 @@ export function pinnedBase(): string {
   return pins && b ? `${BASE}__b/${b}/` : BASE;
 }
 
+/** The copy was cleared (Privacy), and with it the service worker that answers pinned paths: from here on files come from their ordinary addresses. */
+export function forgetCopy(): void { pins = false; initialHello = undefined; }
+
 /** Let early worker loads use pinned paths when a service worker controls this page. */
 export function workerPathsReady(): Promise<void> | undefined {
   return pins ? undefined : initialHello;

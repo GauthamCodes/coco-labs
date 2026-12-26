@@ -195,6 +195,30 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
   await until('N starts again by itself', (s) => s.tick > 0 && s.tick < 400 && !!s.mode, 60000);
   await id('hud-stop').waitFor({ timeout: 60000 });
   pass('N starts again, and the drive begins by itself.');
+
+  // V10: a gamepad is only read while pictures are drawn, so a tab that goes away with its stick held lets go of it
+  await p.evaluate(() => { const pad = { buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, -1, 0, 0] }; navigator.getGamepads = () => [pad]; });
+  await until('the gamepad drives', (s) => s.v > 0.05);
+  await p.evaluate(() => { window.noFrames(true); Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await until('COCO stands still in a tab that nobody sees', (s) => Math.abs(s.v) < 0.005);
+  await p.evaluate(() => { navigator.getGamepads = () => []; delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); window.noFrames(false); });
+  pass('A gamepad’s stick that is held when the tab goes away is let go.');
+
+  // V10: STOP counts before COCO can be driven, too. A key that is still held then does not drive it
+  await p.goto(`${site}?view=play&game=free&world=proving`, { waitUntil: 'domcontentloaded' });
+  await id('hud-stop').waitFor();
+  await p.keyboard.down('KeyW');
+  assert.equal((await state()).tick, 0, 'the model was there before STOP was pressed');
+  await p.keyboard.press('Space');
+  await id('hud-release').waitFor({ timeout: 5000 });
+  await begin(p);
+  const early = await until('the drive begins with STOP on', (s) => s.tick > 3);
+  await until('it stays stopped with W down', (s) => { assert.ok(s.latched && Math.abs(s.v) < 0.005, 'STOP from before the start was undone'); return s.tick >= early.tick + 10; });
+  await free();
+  await p.keyboard.up('KeyW'); await p.keyboard.down('KeyW');
+  await until('and W drives once STOP is let go', (s) => s.v > 0.05);
+  await p.keyboard.up('KeyW');
+  pass('STOP that is pressed while COCO gets ready counts: the drive begins with it on, whatever is held.');
 });
 
 const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, id, state, until, stopOnTop, pass, context }) => {

@@ -1,0 +1,87 @@
+{
+ "what": "Every page of Learn on which one writes code in Python, in the browser (Chromium 156, headless, this laptop): the file it starts with is checked, then the course's own answer. All ten tests come to their end. (The file that 'Export your algorithm as a real node' starts with is a planner that works, so it passes.)",
+ "date": "2026-12-27",
+ "build": "v10/look after 021f002a, with the repair of the shared light",
+ "pages": [
+  {
+   "id": "write-inflation",
+   "title": "Write Nav2's inflation cost",
+   "the starting file passes": false,
+   "s": 1.8,
+   "the course's own answer passes": true,
+   "answer_s": 0.1
+  },
+  {
+   "id": "write-the-heuristic",
+   "title": "Write A*'s heuristic",
+   "the starting file passes": false,
+   "s": 15.9,
+   "the course's own answer passes": true,
+   "answer_s": 10.4
+  },
+  {
+   "id": "implement-dijkstra",
+   "title": "Implement Dijkstra's algorithm",
+   "the starting file passes": false,
+   "s": 14.9,
+   "the course's own answer passes": true,
+   "answer_s": 18.4
+  },
+  {
+   "id": "goal-tolerance",
+   "title": "Add a goal tolerance",
+   "the starting file passes": false,
+   "s": 1.3,
+   "the course's own answer passes": true,
+   "answer_s": 0.1
+  },
+  {
+   "id": "resampling",
+   "title": "Write particle-filter resampling",
+   "the starting file passes": false,
+   "s": 1.3,
+   "the course's own answer passes": true,
+   "answer_s": 0.1
+  },
+  {
+   "id": "log-odds",
+   "title": "Update a cell in log-odds",
+   "the starting file passes": false,
+   "s": 1.3,
+   "the course's own answer passes": true,
+   "answer_s": 0.1
+  },
+  {
+   "id": "keep-out",
+   "title": "Respect a no-go zone",
+   "the starting file passes": false,
+   "s": 18.4,
+   "the course's own answer passes": true,
+   "answer_s": 18.4
+  },
+  {
+   "id": "export-a-node",
+   "title": "Export your algorithm as a real node",
+   "the starting file passes": true,
+   "s": 5.3,
+   "the course's own answer passes": true,
+   "answer_s": 2.8
+  },
+  {
+   "id": "benchmark-a-planner",
+   "title": "Benchmark your own planner",
+   "the starting file passes": false,
+   "s": 19.4,
+   "the course's own answer passes": true,
+   "answer_s": 27.9
+  },
+  {
+   "id": "choose-lookahead",
+   "title": "Choose the lookahead",
+   "the starting file passes": false,
+   "s": 29.5,
+   "the course's own answer passes": true,
+   "answer_s": 20.0
+  }
+ ]
+}
