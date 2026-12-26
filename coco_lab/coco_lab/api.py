@@ -95,6 +95,15 @@ class InvalidPath(RuntimeError):
     """Raise from ``control()`` when the path cannot be followed (Nav2's InvalidPath)."""
 
 
+def _own(v):
+    """Return a copy of plain data (numbers, text, lists, dicts) that shares nothing with it."""
+    if isinstance(v, dict):
+        return {k: _own(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return type(v)([_own(x) for x in v])
+    return v
+
+
 def _f(v, name: str) -> float:
     v = float(v)
     if not math.isfinite(v):
@@ -502,6 +511,9 @@ class Robot(_Msg):
         self.wheel_radius, self.wheel_separation = wheel_radius, wheel_separation
         self.lidar_mount = tuple(lidar_mount)
 
+    def _copy(self) -> 'Robot':
+        return Robot(*[getattr(self, k) for k in self._fields()])
+
     @classmethod
     def from_spec(cls, rb: Dict) -> 'Robot':
         """Return the Robot of a World Spec's ``robot`` block."""
@@ -577,6 +589,9 @@ class Context:
     ``time`` sim time (s) and ``dt`` the tick (s); ``budget`` the steps one call may
     take (``step()``); ``initial_pose`` where a localiser starts (``/initialpose``);
     ``emit(kind, **data)`` your thinking (:data:`EVENT_KINDS`).
+
+    ``memory`` is what stays. Everything else is given to you anew at every call, so what your
+    code changes in it is gone at the next one and reaches no other run.
     """
 
     #: events kept per call for drawing (a planner's all go to the run's chain); more are
@@ -588,8 +603,8 @@ class Context:
         """Built by the runner, never by your code."""
         self.rng = Random(rng)
         self.robot = robot
-        self.params = dict(params or {})
-        self.config = dict(config or {})
+        self.params = _own(dict(params or {}))
+        self.config = _own(dict(config or {}))
         self.memory: Dict = {}
         self.time = 0.0
         self.dt = dt
@@ -600,6 +615,30 @@ class Context:
         self.dropped = 0
         self._sink = sink
         self._costmap: Optional[Costmap] = None
+        #: what the runner gave, for _renew(): nobody else holds these objects
+        self._given = {'rng': self.rng, 'robot': robot._copy(), 'params': _own(self.params),
+                       'config': _own(self.config), 'dt': dt, 'budget': budget,
+                       'initial_pose': None}
+
+    def _start_at(self, x: float, y: float, theta: float) -> None:
+        """Start a localiser at a pose (``/initialpose``), with an empty memory."""
+        self._given['initial_pose'] = Pose2D(x, y, theta)
+        self.initial_pose = Pose2D(x, y, theta)
+        self.memory = {}
+
+    def _renew(self) -> List[str]:
+        """Give everything but ``memory`` anew; return the names of what had been changed."""
+        changed = []
+        for name, value in self._given.items():
+            if getattr(self, name, None) == value:
+                continue
+            changed.append(name)
+            if isinstance(value, Robot):
+                value = value._copy()
+            elif isinstance(value, Pose2D):
+                value = Pose2D(value.x, value.y, value.theta)
+            setattr(self, name, _own(value))
+        return changed
 
     def step(self, n: int = 1) -> None:
         """Count ``n`` steps of work; raise :class:`BudgetExceeded` past ``budget``."""

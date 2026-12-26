@@ -47,6 +47,7 @@ every escape need a second, independent failure.
 """
 
 import ast
+from collections import ChainMap, Counter
 import hashlib
 import types
 from typing import Dict, List, Optional
@@ -99,47 +100,34 @@ class GuardError(ValueError):
 
 # -- the deterministic numbers --------------------------------------------------------------------
 
-def exact_pow(x, y):
-    """``x ** y`` with the same bits in every runtime (``**`` is rewritten to this)."""
-    if isinstance(x, int) and isinstance(y, int) and not isinstance(x, bool) \
-            and not isinstance(y, bool):
-        if y >= 0 and (abs(x) <= 1 or y <= 4096):
-            return pow(x, y)   # integers: exact (the float case below avoids C pow)
-    x, y = float(x), float(y)
-    if y == 0.0:
-        return 1.0
-    if y == 0.5 and x >= 0.0:
-        return math.sqrt(x)
-    if y.is_integer() and abs(y) <= 64:
-        n, r, b = int(abs(y)), 1.0, x
-        while n:
-            if n & 1:
-                r *= b
-            b *= b
-            n >>= 1
-        return 1.0 / r if y < 0 else r
-    if x > 0.0:
-        return numerics.exp(y * numerics.log(x))
-    if x == 0.0:
-        if y > 0.0:
-            return 0.0
-        raise ZeroDivisionError('0.0 cannot be raised to a negative power')
-    raise ValueError('a negative number to a fractional power is complex')
+#: the most binary digits an integer power may have here (about 1.2 million decimal ones)
+MAX_POWER_BITS = 4_000_000
+
+
+def exact_pow(x, y, mod=None):
+    """
+    ``x ** y`` and ``pow()`` as Python's, with the same bits in every runtime.
+
+    ``**`` is rewritten to this. Integers are Python's own (exact); floats go to
+    :func:`coco_lab.numerics.power`, which never calls the C library's ``pow``.
+    """
+    if mod is not None:
+        return pow(x, y, mod)
+    if isinstance(x, int) and isinstance(y, int) and y >= 0:
+        if abs(x) > 1 and x.bit_length() * y > MAX_POWER_BITS:
+            raise OverflowError(f'an integer power of more than {MAX_POWER_BITS:,} binary digits')
+        return pow(x, y)
+    return numerics.power(x, y)
 
 
 def _math_shim():
     m = types.ModuleType('math')
     for k in _EXACT_MATH:
         setattr(m, k, getattr(math, k))
-    for k, f in numerics.DET.items():
+    for k, f in list(numerics.DET.items()) + list(numerics.MORE.items()):
         setattr(m, k, f)
-    m.pow = exact_pow
-    m.asin = lambda x: numerics.atan2(x, math.sqrt((1.0 - x) * (1.0 + x)))
-    m.log2 = lambda x: numerics.log(x) / numerics.log(2.0)
-    m.log10 = lambda x: numerics.log(x) / numerics.log(10.0)
     m.degrees = lambda x: x * (180.0 / math.pi)
     m.radians = lambda x: x * (math.pi / 180.0)
-    m.tanh = lambda x: 1.0 - 2.0 / (numerics.exp(2.0 * x) + 1.0)
     return m
 
 
@@ -180,7 +168,27 @@ def _api_shim():
     m = types.ModuleType('coco_lab.api')
     for k in api.__all__:
         setattr(m, k, getattr(api, k))
+    m.EVENT_KINDS = dict(api.EVENT_KINDS)
     return m
+
+
+#: the classes a file is handed that Python lets it change (the others are written in C)
+_CLASSES = [c for c in vars(api).values()
+            if isinstance(c, type) and c.__module__ == api.__name__] + [Counter, ChainMap]
+_AS_WRITTEN = [(c, {k: v for k, v in vars(c).items() if not k.startswith('_')})
+               for c in _CLASSES]
+
+
+def restore_classes() -> None:
+    """Undo what a file did to a class it was given (``Pose2D.length = ...``): it ends there."""
+    for c, was in _AS_WRITTEN:
+        now = {k: v for k, v in vars(c).items() if not k.startswith('_')}
+        for k in now:
+            if k not in was:
+                delattr(c, k)
+        for k, v in was.items():
+            if now.get(k) is not v:
+                setattr(c, k, v)
 
 
 #: module -> its shim's builder; nothing else can be imported
@@ -209,6 +217,40 @@ ALLOWED_MODULES = {
 
 # -- the static check -----------------------------------------------------------------------------
 
+_MATH = _math_shim()
+#: Python's math functions that have no version here with the same digits in every browser
+_NOT_IN_MATH = frozenset(k for k in vars(numerics._libm)
+                         if not k.startswith('_') and not hasattr(_MATH, k))
+#: what to write instead of a module people reach for first
+_INSTEAD = {
+    'numpy': 'lists and math do the same here, only slower',
+    'scipy': 'lists and math do the same here, only slower',
+    'copy': 'list(x) and dict(x) make a copy',
+    'time': 'ctx.time is the time in the simulation, and COCO Lab times every call itself',
+    'datetime': 'ctx.time is the time in the simulation',
+    'os': 'a file here reads and writes nothing but its inputs',
+    'sys': 'a file here reads and writes nothing but its inputs',
+    'enum': 'plain constants do the same',
+    'operator': 'a lambda does the same, as in key=lambda c: c[0]',
+    'statistics': 'sum(x) / len(x) is the mean, math.sqrt gives the deviation',
+    'abc': 'plain classes work without it',
+    'queue': 'heapq is a priority queue, collections.deque a queue',
+}
+
+
+def _no_module(what: str, name: str) -> str:
+    """Say that a module cannot be imported, and what does its job here."""
+    instead = _INSTEAD.get(name.partition('.')[0])
+    return (f'{what}: only {", ".join(sorted(ALLOWED_MODULES))} may be imported'
+            + (f' ({instead})' if instead else ''))
+
+
+def _no_function(name: str) -> str:
+    """Say that ``math.<name>`` is not offered, and why."""
+    return (f'math.{name} is not offered here: only functions that give the same digits in every '
+            'browser are. Write it with the others, or as a sum of its series')
+
+
 class _Check(ast.NodeVisitor):
 
     def __init__(self):
@@ -221,24 +263,40 @@ class _Check(ast.NodeVisitor):
     def visit_Import(self, node):
         for a in node.names:
             if a.name not in ALLOWED_MODULES:
-                self.bad(node, f'import {a.name}: only {", ".join(sorted(ALLOWED_MODULES))} '
-                               'may be imported')
+                self.bad(node, _no_module(f'import {a.name}', a.name))
         self.generic_visit(node)
 
     def visit_ImportFrom(self, node):
         mod = node.module or ''
         if node.level or mod not in ALLOWED_MODULES:
             if not (mod == 'coco_lab' and all(a.name == 'api' for a in node.names)):
-                self.bad(node, f'from {mod} import ...: only {", ".join(sorted(ALLOWED_MODULES))}'
-                               ' may be imported')
+                self.bad(node, _no_module(f'from {mod} import ...', mod))
         for a in node.names:
             if a.name == '*':
                 self.bad(node, 'import * is not allowed; name what you use')
             elif a.name.startswith('_'):
                 self.bad(node, f'cannot import the private name {a.name}')
+            elif mod == 'math' and not hasattr(_MATH, a.name):
+                self.bad(node, _no_function(a.name))
+        self.generic_visit(node)
+
+    def visit_Call(self, node):
+        # super().__init__(...) and Base.__init__(self, ...): the one name with underscores that an
+        # ordinary class needs. Only called, where it stands: nothing can be read from it
+        f = node.func
+        if isinstance(f, ast.Attribute) and f.attr == '__init__' and (
+                isinstance(f.value, ast.Name) or isinstance(f.value, ast.Call)
+                and isinstance(f.value.func, ast.Name) and f.value.func.id == 'super'):
+            self.visit(f.value)
+            for part in node.args + node.keywords:
+                self.visit(part)
+            return
         self.generic_visit(node)
 
     def visit_Attribute(self, node):
+        if isinstance(node.value, ast.Name) and node.value.id == 'math' \
+                and node.attr in _NOT_IN_MATH:
+            self.bad(node, _no_function(node.attr))
         if node.attr.startswith('_'):
             self.bad(node, f'.{node.attr}: attribute names starting with _ are not allowed '
                            '(sandbox rule; name it without the underscore)')
@@ -271,7 +329,12 @@ class _Check(ast.NodeVisitor):
 
 
 class _Pow(ast.NodeTransformer):
-    """``a ** b`` -> ``__coco_pow__(a, b)``; ``a **= b`` -> ``a = __coco_pow__(a, b)``."""
+    """
+    ``a ** b`` -> ``__coco_pow__(a, b)``; ``a **= b`` -> ``a = __coco_pow__(a, b)``.
+
+    ``x.y **= b`` and ``x[i] **= b`` keep ``x`` and ``i`` in names of their own first, so that
+    each is worked out once and in Python's order: ``f().y **= g()`` calls ``f`` and ``g`` once.
+    """
 
     def visit_BinOp(self, node):
         self.generic_visit(node)
@@ -282,11 +345,26 @@ class _Pow(ast.NodeTransformer):
 
     def visit_AugAssign(self, node):
         self.generic_visit(node)
-        if isinstance(node.op, ast.Pow) and isinstance(node.target, ast.Name):
-            call = ast.Call(ast.Name('__coco_pow__', ast.Load()),
-                            [ast.Name(node.target.id, ast.Load()), node.value], [])
-            return ast.copy_location(ast.Assign([node.target], call), node)
-        return node
+        if not isinstance(node.op, ast.Pow):
+            return node
+        to, first = node.target, []
+
+        def kept(part, name):
+            first.append(ast.copy_location(ast.Assign([ast.Name(name, ast.Store())], part), node))
+            return ast.Name(name, ast.Load())
+        if isinstance(to, ast.Name):
+            read = ast.Name(to.id, ast.Load())
+        elif isinstance(to, ast.Attribute):
+            to = ast.Attribute(kept(to.value, '__coco_a__'), to.attr, ast.Store())
+            read = ast.Attribute(ast.Name('__coco_a__', ast.Load()), to.attr, ast.Load())
+        else:
+            box, key = kept(to.value, '__coco_a__'), to.slice
+            if not any(isinstance(n, ast.Slice) for n in ast.walk(key)):
+                key = kept(key, '__coco_b__')
+            to = ast.Subscript(box, key, ast.Store())
+            read = ast.Subscript(ast.Name('__coco_a__', ast.Load()), key, ast.Load())
+        call = ast.Call(ast.Name('__coco_pow__', ast.Load()), [read, node.value], [])
+        return first + [ast.copy_location(ast.Assign([to], call), node)]
 
 
 def check(source: str, filename: str = 'algorithm.py') -> ast.Module:
@@ -301,10 +379,6 @@ def check(source: str, filename: str = 'algorithm.py') -> ast.Module:
                            'message': f'SyntaxError: {e.msg}'}]) from None
     c = _Check()
     c.visit(tree)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Pow) and \
-                not isinstance(node.target, ast.Name):
-            c.bad(node, 'x.y **= n: write x.y = x.y ** n')
     if c.problems:
         raise GuardError(sorted(c.problems, key=lambda p: (p['line'], p['col'])))
     tree = _Pow().visit(tree)
@@ -359,6 +433,7 @@ class UserModule:
         ``entry`` (R4, the course's function exercises): require that function instead of
         exactly one of plan/control/localise; the file is still guarded the same way.
         """
+        restore_classes()
         self.source = source
         self.filename = filename
         self.sha256 = code_sha256(source)
@@ -458,7 +533,11 @@ def describe_error(e: BaseException, filename: str = 'algorithm.py') -> Dict:
         line = e.problems[0]['line'] if e.problems else None
         return {'type': 'GuardError', 'message': str(e), 'line': line, 'frames': [],
                 'problems': e.problems}
-    return {'type': type(e).__name__, 'message': str(e),
+    message = str(e)
+    if message == "'tuple' object does not support item assignment":
+        message += (' (the numbers you are given cannot be changed in place: copy them first, '
+                    'as in data = list(costmap.data))')
+    return {'type': type(e).__name__, 'message': message,
             'line': frames[-1]['line'] if frames else None, 'frames': frames}
 
 

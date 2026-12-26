@@ -85,16 +85,15 @@ def test_math_shim_is_deterministic_numerics():
              '    return [math.sin(0.5), math.atan2(1.0, 2.0), math.hypot(3.0, 4.0)]\n')
     out = m.fn(None, None, None, ctx())
     assert out == [numerics.sin(0.5), numerics.atan2(1.0, 2.0), numerics.hypot(3.0, 4.0)]
-    refused_tanh = load('import math\ndef plan(c, s, g, ctx):\n    return math.sinh\n')
-    with pytest.raises(AttributeError):
-        refused_tanh.fn(None, None, None, ctx())
+    # what has no version with the same bits everywhere is refused, by its line
+    assert 'line 3' in refused('import math\ndef plan(c, s, g, ctx):\n    return math.erf(1.0)\n')
 
 
 def test_pow_is_rewritten_and_exact():
     m = load('def plan(c, s, g, ctx):\n    x = 1.1\n    x **= 2\n'
              '    return [2 ** 10, 1.1 ** 2, x, 2.0 ** 0.5, pow(3, 2), 2 ** -1]\n')
     assert m.fn(None, None, None, ctx()) == [1024, 1.1 * 1.1, 1.1 * 1.1, 2.0 ** 0.5, 9, 0.5]
-    assert exact_pow(2.0, 0.25) == numerics.exp(0.25 * numerics.log(2.0))
+    assert exact_pow(2.0, 0.25) == numerics.power(2.0, 0.25) == 1.189207115002721
     with pytest.raises(ZeroDivisionError):
         exact_pow(0.0, -1.0)
 
