@@ -62,12 +62,17 @@ Costs (`nav2_costmap_2d`): `FREE_SPACE` 0, 1..252 the inflation's falling cost, 
 | `ctx.robot` | COCO: `radius` 0.22 m, `max_linear` 0.3 m/s, `max_angular` 1.0 rad/s, `max_linear_accel` 2.0, `max_angular_accel` 4.0, `wheel_radius`, `wheel_separation`, `lidar_mount` |
 | `ctx.params` | your parameters: `user.<name>` in an experiment (sweepable), `params:` in a leaderboard `meta.yaml` |
 | `ctx.config` | the family's settings (planning: `inflation_radius`, `cost_scaling_factor`, `robot_radius`, `cost_weight`, `connectivity`) |
-| `ctx.memory` | a dict kept across the calls of one run (a controller's or localiser's state); a planner gets a fresh one per run |
+| `ctx.memory` | a dict kept across the calls of one run (a controller's or localiser's state); a planner gets a fresh one per run. **The only thing that stays**: everything else in `ctx` is given anew at every call |
 | `ctx.time`, `ctx.dt` | sim time (s) and the tick (s) |
 | `ctx.step(n=1)`, `ctx.budget` | count work against a deterministic step budget per call (planner 20,000,000; controller 200,000; localiser 2,000,000); past it, `BudgetExceeded` |
 | `ctx.initial_pose` | where a localiser starts (`/initialpose` in ROS 2) |
 | `ctx.cost(x, y)`, `ctx.world_to_map`, `ctx.map_to_world` | the planner's costmap helpers |
 | `ctx.emit(kind, **data)` | your thinking, drawn like the built-ins' (§5) |
+
+**Your inputs are your own (v8.0.1).** Every call gets new objects: what your code writes into its costmap, its map, its scan, its
+path or `ctx` reaches no other call, no other run and no other file. The numbers in `costmap.data`, `map.data` and `scan.ranges` are
+tuples, so copy them before you change them: `data = list(costmap.data)`, then `costmap.data = data` if you want your own version of
+the map. A path is always checked on the map as it was, never on your version.
 
 ## 4. Validation (never silent)
 
@@ -100,11 +105,18 @@ drawing (the rest are counted). Expansions are self-reported: the leaderboard sh
 
 ## 6. What a file may use (the guard, ADR 0012)
 
-Imports: `math` (the functions that give the same bits in every runtime; `tanh`, `asin`, `log2`, `log10`, `degrees`,
-`radians` are composed from them; others such as `sinh` are absent), `random` (the seeded generator), `heapq`,
-`collections`, `itertools`, `functools`, `bisect`, `typing`, `dataclasses`, `coco_lab.api`. Not `js`, `pyodide`,
-`os`, `sys`, `time`, `numpy` (not shipped). No attribute names starting with `_`; no `open`, `eval`, `exec`, `id`.
-`x ** y` is computed exactly (the same bits everywhere). **Determinism:** every run is run twice and the hash chains
+Imports: `math`, `random` (the seeded generator), `heapq`, `collections`, `itertools`, `functools`, `bisect`, `typing`,
+`dataclasses`, `coco_lab.api`. Not `js`, `pyodide`, `os`, `sys`, `time`, `numpy` (not shipped). No attribute names starting with `_`,
+except in a call of `super().__init__(...)` or `Base.__init__(self, ...)`; no `open`, `eval`, `exec`, `id`.
+
+**Numbers.** Python's `math`, with the same bits in every browser and natively: each function is within 2 units in the last place of
+the true value, `log10` and `log2` are exact for every power of ten and two, and a whole or half power (`x ** 3`, `x ** -2`,
+`x ** 1.5`) is the float nearest to the true value. Not offered, because no version here gives the same bits everywhere: `acosh`,
+`asinh`, `atanh`, `cbrt`, `erf`, `erfc`, `exp2`, `gamma`, `lgamma`, `sumprod`. A negative number to a fractional power is an error
+here, where Python gives a complex number. (Until v8.0.1 `log10(1000)` was 2.9999999999999996, `tanh` was wrong for small numbers,
+and powers were off in the last digits; a file that uses them can give slightly different numbers now.)
+
+**Determinism:** every run is run twice and the hash chains
 compared; set iteration over objects without a `__hash__` follows memory addresses and is not deterministic.
 
 ## 7. Worked examples

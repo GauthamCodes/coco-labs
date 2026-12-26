@@ -121,7 +121,8 @@ export function UrdfStudio() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checked, ready, meshes]);
 
-  const r = good ?? shown, coco = isCoco(r) && source.kind !== 'upload';
+  /** COCO's own file, changed or not; another robot's text may have been put in its place. */
+  const r = good ?? shown, coco = isCoco(r) && source.kind !== 'upload', cocos = source.kind === 'coco' && (coco || !r);
   useEffect(() => { view.current?.setLayers(layers); }, [layers, ready]);
   // the robot stands between the title and the buttons, wherever this screen puts them; the list of parts takes its side of the picture
   const title = useRef<HTMLHeadingElement>(null), under = useRef<HTMLDivElement>(null), beside = useRef<HTMLElement>(null), room = useRef('');
@@ -231,7 +232,7 @@ export function UrdfStudio() {
     <section className="ur-view" aria-label="The robot">
       <div className="ur-canvas" ref={viewHost} data-testid="urdf-canvas" />
       {stage === 'no3d' && source.kind === 'coco' && <img className="ur-still" src={`${BASE}scene/file-wide.webp`} alt="COCO on a blue grid, with the axes of its parts" />}
-      <h1 ref={title} data-testid="urdf-name">{source.kind === 'coco' ? 'COCO, part by part' : source.kind === 'link' ? 'A robot from a link' : `${r?.name || source.name}, part by part`}</h1>
+      <h1 ref={title} data-testid="urdf-name">{cocos ? 'COCO, part by part' : source.kind === 'link' ? 'A robot from a link' : `${r?.name || (source.kind === 'upload' ? source.name : 'Your robot')}, part by part`}</h1>
       <div className="ur-under" ref={under}>
         {errors.length > 0 && stage === 'ready'
           ? <p className="ur-says" data-wrong="" role="alert" data-testid="urdf-stale">{stops.length ? <>There is a mistake on <button type="button" onClick={() => toLine(stops[0].line)}>line {stops[0].line}</button>.{shown && ' You see the robot as it was before.'}</>
@@ -239,7 +240,7 @@ export function UrdfStudio() {
           : <p className="ur-says"><span role="status" data-testid="urdf-note">{says ?? `Drag to turn it, or press a part. Each square is ${square < 1 ? `${square * 100} cm` : `${square} m`}.`}</span>
             {stage === 'unloaded' ? <> <button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></> : !tree && r && <> <button type="button" onClick={() => setTree(true)} data-testid="urdf-parts">All {r.links.length} parts</button></>}</p>}
         <div className="ur-do">
-          {source.kind === 'coco' && <><button type="button" className="cl-go" data-line={tried.length ? '' : undefined} onClick={did(0, () => wheels(0.075))} data-testid="urdf-try-wheels">Bigger wheels</button>
+          {cocos && <><button type="button" className="cl-go" data-line={tried.length ? '' : undefined} onClick={did(0, () => wheels(0.075))} data-testid="urdf-try-wheels">Bigger wheels</button>
             <button type="button" className="cl-go" data-line="" onClick={did(1, arm)} data-testid="urdf-try-arm">Longer arm</button></>}
           <label className="cl-go" data-line="">Open your own robot{file}</label>
         </div>
