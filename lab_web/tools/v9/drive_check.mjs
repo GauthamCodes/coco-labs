@@ -282,22 +282,31 @@ const company = () => run('company', { viewport: { width: 1280, height: 720 } },
   await begin(p);
   await id('hud-stop').waitFor();
   const message = () => id('play-message').innerText(), says = (words) => p.waitForFunction((w) => document.querySelector('[data-testid=play-message]').innerText.includes(w), words, { timeout: 15000 }).catch(async () => { throw new Error(`“${words}” is not said, but “${await message()}”`); });
-  /** COCO set down beside somebody: `ahead` and `left` of them (m), turned `turn` from their heading; and how much of each body is seen then. */
+  /**
+   * COCO set down beside somebody: `ahead` and `left` of them (m), turned `turn` from their heading; and how much of their body is seen then. The model is held as soon as COCO stands there: a
+   * forklift drives 1.5 m in a second, and a processor that draws the pictures itself may need seconds until the picture has settled. Only the one it is about counts: somebody else may be walking
+   * through the camera just then, and does not get drawn for that (found 2026-12-26: twice on GitHub, whose machine always came to the same moment of the round).
+   */
   const beside = async (who, ahead, left, turn = 0) => {
-    await p.evaluate(([who, ahead, left, turn]) => {
-      const g = window.__cocoGame, [, x, y, th] = g.tick.game.actors.find((a) => a[0].startsWith(who));
-      g.session.send([{ kind: 'kidnap', x: x + ahead * Math.cos(th) - left * Math.sin(th), y: y + ahead * Math.sin(th) + left * Math.cos(th), theta: th + turn, has_theta: true }]);
+    const to = await p.evaluate(([who, ahead, left, turn]) => {
+      const g = window.__cocoGame, [name, x, y, th] = g.tick.game.actors.find((a) => a[0].startsWith(who)), at = { name, x: x + ahead * Math.cos(th) - left * Math.sin(th), y: y + ahead * Math.sin(th) + left * Math.cos(th) };
+      g.session.send([{ kind: 'kidnap', x: at.x, y: at.y, theta: th + turn, has_theta: true }]);
+      return at;
     }, [who, ahead, left, turn]);
-    // (a body comes and goes within a third of a second of pictures, and a processor that draws them itself may need seconds for that)
-    const drawn = await p.evaluate(() => window.__cocoGame.renderer.clock);
+    const drawn = await p.waitForFunction((to) => { const g = window.__cocoGame; if (Math.hypot(g.tick.pose[0] - to.x, g.tick.pose[1] - to.y) > 0.3) return false; g.session.pause(); return g.renderer.clock || 1e-9; }, to, { timeout: 60000 }).then((h) => h.jsonValue());
     await p.waitForFunction((t) => window.__cocoGame.renderer.clock > t + 0.9, drawn, { timeout: 60000 });
-    return p.evaluate(() => { const r = window.__cocoGame.renderer; return Math.min(...r.bodies.filter((b) => Math.hypot(b.of.position.x - r.pose[0], b.of.position.y - r.pose[1]) < 3).map((b) => (b.body.visible ? b.body.material.opacity : 0))); });
+    return p.evaluate((name) => {
+      const g = window.__cocoGame, r = g.renderer, them = r.dayActors.get(name), b = r.bodies.find((b) => b.of === them), away = Math.hypot(them.position.x - r.pose[0], them.position.y - r.pose[1]);
+      g.session.resume();
+      return { seen: b.body.visible ? b.body.material.opacity : 0, away };
+    }, to.name);
   };
   for (const [who, ahead, left] of [['forklift', 0, 1.1], ['forklift', 0.2, -1.1], ['walker', 0.2, 0.6]]) {
-    const seen = await beside(who, ahead, left);
+    const { seen, away } = await beside(who, ahead, left);
+    assert.ok(away < 2, `the ${who} is ${away.toFixed(1)} m from COCO, not beside it`);
     assert.ok(seen > 0.95, `a ${who} beside COCO is seen only ${seen.toFixed(2)}`);
   }
-  const through = await beside('forklift', 2.4, 0);   // before the forks, and so the camera behind COCO is in the truck
+  const { seen: through } = await beside('forklift', 2.4, 0);   // before the forks, and so the camera behind COCO is in the truck
   assert.ok(through < 0.5, `a forklift between the camera and COCO hides it (${through.toFixed(2)})`);
   pass('A forklift and a person beside COCO are seen, and one between it and the camera is seen through.');
 
