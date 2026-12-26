@@ -58,6 +58,9 @@ there, tracks by speed, trails by time.
 - No text on top of COCO, a person or a lamp: the camera leaves room for the words. A gradient may darken a picture under
   its words, and nothing else has one.
 - Where a live scene takes a picture's place it stands exactly where the picture did, and its colours stay the same.
+- A page that opens with a picture has one for a screen held upright too, with all of its subject in it (`tools/v10/fit.mjs`).
+- **Dark is not black.** Where no lamp reaches there is a least light (`LEAST` in `src/game/world/light.ts`): most on the floor, more on what moves than on the walls. In the darkest place COCO
+  can go one sees the floor, every edge and every person. Nothing that stands beside COCO is hidden; what comes between it and the camera is seen through.
 - The whole picture of a chapter or a challenge can be pressed. Its title is the link, without an underline; by keyboard and
   for a screen reader it is one link with one name.
 

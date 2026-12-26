@@ -438,7 +438,7 @@ export class GameRenderer {
       const d = buildActor(a, true), box = new THREE.Box3(new THREE.Vector3(-a.length / 2, -a.width / 2, 0), new THREE.Vector3(a.length / 2, a.width / 2, a.height));
       this.dayActors.set(a.id, d);
       this.scene.add(d);
-      d.traverse((o) => { if (!o.castShadow) return; const body = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; body.material.alphaHash = true; this.bodies.push({ of: d, body, box }); });
+      d.traverse((o) => { if (!o.castShadow) return; const body = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; body.material.transparent = true; this.bodies.push({ of: d, body, box, seen: 1 }); });
     }
     this.sim?.dispose();
     if (this.sim) this.scene.remove(this.sim.group);
@@ -812,13 +812,23 @@ export class GameRenderer {
     }
   }
   /** V9: what is drawn of each forklift and person besides its shadow, and the box it fills in its own frame */
-  private readonly bodies: { of: THREE.Object3D; body: THREE.Mesh<THREE.BufferGeometry, THREE.Material>; box: THREE.Box3 }[] = [];
-  /** V9: one that comes to the camera, or between it and COCO, thins out to nothing, so it never fills the picture. Its shadow stays on the floor. */
-  private thin() {
-    for (const { of, body, box } of this.bodies) {
-      const off = box.distanceToPoint(this.cam.camera.position.clone().sub(of.position).applyAxisAngle(of.up.set(0, 0, 1), -of.rotation.z));
-      body.material.opacity = THREE.MathUtils.smoothstep(off, 0.25, 0.6);
-      body.visible = off > 0.25;
+  private readonly bodies: { of: THREE.Object3D; body: THREE.Mesh<THREE.BufferGeometry, THREE.Material>; box: THREE.Box3; seen: number }[] = [];
+  /**
+   * V10: a person or a forklift between the camera and COCO becomes see-through, and only one that the camera is about to be inside of goes. Whatever else stands
+   * beside COCO is there to be seen, however near: its laser shows it too. (Until V10 all that came near the camera dissolved into dots.)
+   */
+  private readonly sight = new THREE.Ray();
+  private readonly met = new THREE.Vector3();
+  private thin(dt: number) {
+    const eye = this.cam.camera.position, [x, y] = this.pose;
+    for (const b of this.bodies) {
+      const inside = (v: THREE.Vector3) => v.sub(b.of.position).applyAxisAngle(b.of.up.set(0, 0, 1), -b.of.rotation.z), from = inside(this.sight.origin.copy(eye)), way = inside(this.sight.direction.set(x, y, this.z + 0.18)).sub(from), far = way.length();
+      way.normalize();
+      const between = far > 0.3 && !!this.sight.intersectBox(b.box, this.met) && this.met.distanceTo(from) < far - 0.25;
+      const wanted = Math.min(between ? 0.3 : 1, THREE.MathUtils.smoothstep(b.box.distanceToPoint(from), 0.02, 0.16));
+      b.seen += (wanted - b.seen) * (dt ? Math.min(1, dt * 9) : 1);
+      b.body.material.opacity = b.seen; b.body.visible = b.seen > 0.02;
+      b.body.material.depthWrite = b.seen > 0.95;   // (the beams behind it are seen through it too)
     }
   }
   /** V9: a forklift or a person moves from the last tick's place to this one's over one tick (0.1 s), as COCO is drawn. */
@@ -1004,7 +1014,7 @@ export class GameRenderer {
     if (this.tier === 'high') { this.key.position.set(x - 5, y - 8, 14); this.key.target.position.set(x, y, 0); }
     this.cam.update(dt, this.pose, z, this.speed);
     this.fold();
-    this.thin();
+    this.thin(dt);
     // G2.9: tactical is a cut-away (Gautham's review: tall fences hid the maze): the world drawn at
     // TACTICAL_CUT of its height, and no headlight beam (from above it read as haze). Presentation only.
     const cut = this.cam.mode === 'tactical' && this.view === 'game';

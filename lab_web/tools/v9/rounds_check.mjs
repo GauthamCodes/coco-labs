@@ -30,13 +30,13 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 const ROUND = { note: 'round', button: 'auto' }, HERE = { note: 'v6-activity', button: 'set' };
 const TRIPS = {
-  'rod-red': { ...ROUND, q: 'game=fetch_colour&colour=red', says: /^Fetch the red rod for the Dispatch dock\. 1:\d\d left/, brings: ['rod_red'] },
-  'rod-green': { ...ROUND, q: 'game=fetch_colour&colour=green', says: /^Fetch the green rod for the Dispatch dock\./, brings: ['rod_green'] },
-  'rod-blue': { ...ROUND, q: 'game=fetch_colour&colour=blue', says: /^Fetch the blue rod for the Dispatch dock\./, brings: ['rod_blue'] },
-  'rod-yellow': { ...ROUND, q: 'game=fetch_colour&colour=yellow', says: /^Fetch the yellow rod for the Dispatch dock\./, brings: ['rod_yellow'] },
-  deliver: { ...ROUND, q: 'game=fetch_rush&seed=1', says: /^Fetch the [a-z ]+ for (?:Dock \d|the [A-Z][a-z]+ dock)\. 0 of 2 delivered, 5:\d\d left/, brings: 2 },
+  'rod-red': { ...ROUND, q: 'game=fetch_colour&colour=red', says: /^Fetch the red rod for the Dispatch dock\. Starts when you move\./, runs: / 1:\d\d left/, brings: ['rod_red'] },
+  'rod-green': { ...ROUND, q: 'game=fetch_colour&colour=green', says: /^Fetch the green rod for the Dispatch dock\. Starts/, runs: / left/, brings: ['rod_green'] },
+  'rod-blue': { ...ROUND, q: 'game=fetch_colour&colour=blue', says: /^Fetch the blue rod for the Dispatch dock\. Starts/, runs: / left/, brings: ['rod_blue'] },
+  'rod-yellow': { ...ROUND, q: 'game=fetch_colour&colour=yellow', says: /^Fetch the yellow rod for the Dispatch dock\. Starts/, runs: / left/, brings: ['rod_yellow'] },
+  deliver: { ...ROUND, q: 'game=fetch_rush&seed=1', says: /^Fetch the [a-z ]+ for (?:Dock \d|the [A-Z][a-z]+ dock)\. Starts when you move\./, runs: / 0 of 2 delivered, 5:\d\d left/, brings: 2 },
   nav2: { ...ROUND, q: 'game=fetch_rush&seed=1&race=nav2', says: /The see-through COCO is recorded/, brings: 2 },
-  forklifts: { ...ROUND, q: 'game=rush_hour', says: /^Fetch the [a-z ]+ for (?:Dock \d|the [A-Z][a-z]+ dock)\. 0:\d\d/, button: null, brings: 1 },
+  forklifts: { ...ROUND, q: 'game=rush_hour', says: /^Fetch the [a-z ]+ for (?:Dock \d|the [A-Z][a-z]+ dock)\. Starts when you move\./, runs: / 0:\d\d/, button: null, brings: 1 },
   find: { ...HERE, q: 'game=free&world=proving&activity=find', says: /^Find the marker Not seen yet\. COCO knows \d+ % of the floor\./, ends: /^Found in / },
   lost: { ...HERE, q: 'game=free&world=proving&activity=lost', says: /^Where is COCO\? /, button: 'point', ends: /^You were [\d.]+ c?m off, / },
   race: { ...HERE, q: 'game=free&world=proving&activity=race', says: /^Race COCO’s planner The clock starts when you move/, button: null, ends: /^[\d.]+ s\. COCO’s planner needs [\d.]+, so / },
@@ -54,11 +54,17 @@ async function check(name, size, play) {
     await p.goto(`${site}?view=play&${want.q}${play ? '' : '&tier=low'}`);
     await begin(p);
     await p.getByTestId(want.note).waitFor({ timeout: 60000 });
-    await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 60000 });
+    await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8 || window.__cocoGame?.session?.waits, null, { timeout: 60000 });
+    await p.locator('.dr-says p').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});   // (a message stands in the line's place on a phone's low screen)
     row.says = await line(want.note);
     if (!want.says.test(row.says)) fault(`the line says "${row.says}"`);
     if (want.button) { const kind = await p.getByTestId('hud-primary').getAttribute('data-kind', { timeout: 5000 }).catch(() => null); if (kind !== want.button) fault(`the button is "${kind}"`); }
     await layout('driving'); await shot('driving');
+    if (want.runs) {   // V10: its clock begins with the driver
+      await p.keyboard.down('KeyW'); await p.waitForFunction(() => !window.__cocoGame.session.waits && window.__cocoGame.tick.tick > 8, null, { timeout: 20000 }); await p.keyboard.up('KeyW');
+      const line = await p.waitForFunction(([id, source]) => { const said = (document.querySelector(`[data-testid=${id}]`)?.textContent ?? '').replace(/\s+/g, ' '); return new RegExp(source).test(said) && said; }, [want.note, want.runs.source], { timeout: 20000 }).then((h) => h.jsonValue(), () => null);
+      if (!line) fault(`its clock says "${await p.getByTestId('round').textContent()}"`);
+    }
     if (!play) {
       await p.getByTestId(want.note).getByRole('button', { name: /^End the/ }).click();
       await p.waitForFunction(() => new URLSearchParams(location.search).get('game') === 'free' && !document.querySelector('[data-testid=round], [data-testid=v6-activity]') && (window.__cocoGame?.tick?.tick ?? 0) > 3, null, { timeout: 120000 }).catch(() => fault('End does not lead back to driving freely'));

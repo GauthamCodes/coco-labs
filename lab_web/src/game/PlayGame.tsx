@@ -119,6 +119,8 @@ const lookedAt = (ranges: Float32Array, w: World | null | undefined, [x, y, th]:
   for (let i = 0; i < ranges.length; i += 3) { const r = ranges[i], a = th + angle_min + i * step; if (Number.isFinite(r) && r < range_max) out.push({ x: ox + r * Math.cos(a), y: oy + r * Math.sin(a), r }); }
   return out;
 };
+/** What COCO's arm cannot take, and why (Grasp Assist's own reasons: they are about the thing, not about where COCO stands). */
+const CANNOT: Record<string, string> = { too_wide: 'COCO can’t take that: it is too wide for its gripper.', out_of_reach: 'COCO can’t take that: its arm does not reach it.', not_magnetic: 'COCO can’t take that: its gripper holds with a magnet, and that is not magnetic.' };
 /** Who is nearest to COCO: a forklift or a person, by its id. */
 const nearestActor = (actors: readonly (readonly [string, number, number, ...unknown[]])[], [x, y]: readonly number[]): string | undefined =>
   actors.reduce<{ id: string; d: number } | null>((best, [id, ax, ay]) => { const d = Math.hypot(ax - x, ay - y); return !best || d < best.d ? { id, d } : best; }, null)?.id;
@@ -494,8 +496,12 @@ export function PlayGame(p: PlayProps) {
     const av = g?.avoid, bav = before?.game?.avoid;
     if (av?.waypoints) rr.setPlan([[t.pose[0], t.pose[1]], ...av.waypoints]);
     // V5.5 audit D7: reaching a goal the visitor set was silent (COCO just went IDLE)
-    if (t.arrived && !before?.arrived && planGoal.current) say('COCO is there.');
-    if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) { sendNowhere(); showWay(); }
+    // (not when its arm has driven it the last few centimetres to a thing)
+    if (t.arrived && !before?.arrived && planGoal.current && auto) say('COCO is there.');
+    if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) {
+      if (!t.arrived && (auto || (goal && !round))) say(round ? 'You drive now.' : 'You drive now, and the goal is gone.');
+      sendNowhere(); showWay();
+    }
     hits.current = lookedAt(ranges, w, t.pose);
     rr.setScan(ranges, { min: w?.lidar.angle_min ?? -2.09, max: w?.lidar.angle_max ?? 2.09, samples: w?.lidar.samples ?? ranges.length }, (w?.lidar.mount ?? [0, 0, 0]) as [number, number, number], w?.lidar.range_max ?? 12,
       { tf: t.ros?.tf ?? null, tickPose: t.pose, v: t.v, w: t.w, goal: planGoal.current });
@@ -600,6 +606,7 @@ export function PlayGame(p: PlayProps) {
   }, [started]);
 
   // GRAB's preview: Grasp Assist's own candidates near COCO, asked twice a second while idle
+  const refused = useRef(new Set<string>());
   useEffect(() => {
     if (!started || !world?.game.v3) return;
     let alive = true;
@@ -613,6 +620,8 @@ export function PlayGame(p: PlayProps) {
         const was = cands.some((c) => !c.reason);
         setCands(res.rows);
         if (!was && res.rows.some((c) => !c.reason && (!hasCargoOrder(p.game) || c.object_id === cargoOrder(lt)?.[0]))) say('COCO can reach it. Press Grab.');
+        const no = hasCargoOrder(p.game) ? null : res.rows.find((c) => c.rank === 0 && c.reason && CANNOT[c.reason]);
+        if (no && !refused.current.has(no.object_id)) { refused.current.add(no.object_id); say(CANNOT[no.reason!]!); }
       }
     }, 500);
     return () => { alive = false; clearInterval(t); };
@@ -859,8 +868,8 @@ export function PlayGame(p: PlayProps) {
   };
   const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
 
-  /** Why COCO stands still although it is on its way: said for as long as that lasts. */
-  const standing = !auto || !tick ? null : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
+  /** Why COCO stands still although it is on its way, or somebody pushes it: said for as long as that lasts. */
+  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? 'Something is in the way. Drive back, or turn.' : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
 
   const doPrimary = () => {
     const ss = s.current;
@@ -884,7 +893,7 @@ export function PlayGame(p: PlayProps) {
     if (!ss || over) return;
     if (latched) { say(stoppedWords); return; }
     if (racing) { say('This is a race: you drive.'); return; }
-    if (auto) { (liveNow() ?? ss).manual(); setAuto(false); say('You drive.'); return; }
+    if (auto) { (liveNow() ?? ss).manual(); setAuto(false); return; }   // (onTick says so)
     if (hasCargoOrder(p.game)) {
       const to = await ss.query<{ x: number; y: number; why: string } | null>('auto_goal');
       if (!to) { say('COCO can’t find a path from here.'); return; }
@@ -1203,7 +1212,7 @@ export function PlayGame(p: PlayProps) {
         {csWait && !liveOn && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
         {cmp && <CompareNote c={cmp} onClose={endCompare} />}
         {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
-        {round && !over && <RoundNote now={roundNow({ game: p.game, tick, objects: world?.game.objects, zones, colour: p.colour })} race={!!stackGhost.current} onEnd={leaveRound} />}
+        {round && !over && tick && <RoundNote now={roundNow({ game: p.game, tick, objects: world?.game.objects, zones, colour: p.colour, waits: s.current?.waits })} race={!!stackGhost.current} onEnd={leaveRound} />}
         {over && <RoundOver game={p.game} end={over} next={next?.name ?? null} onNext={() => next?.go()} onAgain={startAgain} onMore={() => openPage('challenges')} onEnd={leaveRound} />}
         <SentNote />
         {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}

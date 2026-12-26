@@ -3,12 +3,13 @@
 /**
  * V9, and V10's screen: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
  *
- *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]     (G1_GPU: g1/gpu.mjs)
+ *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone|company|shaders]     (G1_GPU: g1/gpu.mjs)
  *
  * STOP is on top and works with every page open, with a finger, a mouse and the keyboard; Space is STOP wherever the
  * focus is; nothing COCO was told to do goes on under an open page; a world's picture starts the drive by itself; the
  * map sets a goal and COCO drives to it; the controls are whole, on the screen and apart from each other; nothing new on
- * the screen has to wait for its shader.
+ * the screen has to wait for its shader. V10: whoever stands beside COCO is seen there, and one who comes between it and the camera is seen through; a round
+ * begins with its driver; COCO says that a goal is gone when somebody takes over, that something is in the way, and what its arm cannot take.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ import { hudGeometry } from './hud.mjs';
 import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
-assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]');
+assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone|company|shaders]');
 const only = rest[rest.indexOf('--only') + 1] ?? '';
 const PAGES = [   // every page behind Pause, and how to get to it from there
   ['Pause', []], ['Challenges', ['v6-challenges-button']], ['Settings', ['dr-settings']], ['How to drive', ['dr-help']],
@@ -276,6 +277,51 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
 
 // A picture with something new on it waits for the shader that draws it (0.3 s on one of the laptop's chips), so all of them are made
 // before COCO can be driven, while the picture of the place still stands there. A small window: what is counted does not depend on its size
+const company = () => run('company', { viewport: { width: 1280, height: 720 } }, async ({ p, id, pass }) => {
+  await p.goto(`${site}?view=play&game=free&world=depot`, { waitUntil: 'domcontentloaded' });
+  await begin(p);
+  await id('hud-stop').waitFor();
+  const message = () => id('play-message').innerText(), says = (words) => p.waitForFunction((w) => document.querySelector('[data-testid=play-message]').innerText.includes(w), words, { timeout: 15000 }).catch(async () => { throw new Error(`“${words}” is not said, but “${await message()}”`); });
+  /** COCO set down beside somebody: `ahead` and `left` of them (m), turned `turn` from their heading; and how much of each body is seen then. */
+  const beside = async (who, ahead, left, turn = 0) => {
+    await p.evaluate(([who, ahead, left, turn]) => {
+      const g = window.__cocoGame, [, x, y, th] = g.tick.game.actors.find((a) => a[0].startsWith(who));
+      g.session.send([{ kind: 'kidnap', x: x + ahead * Math.cos(th) - left * Math.sin(th), y: y + ahead * Math.sin(th) + left * Math.cos(th), theta: th + turn, has_theta: true }]);
+    }, [who, ahead, left, turn]);
+    await p.waitForTimeout(900);
+    return p.evaluate(() => { const r = window.__cocoGame.renderer; return Math.min(...r.bodies.filter((b) => Math.hypot(b.of.position.x - r.pose[0], b.of.position.y - r.pose[1]) < 3).map((b) => (b.body.visible ? b.body.material.opacity : 0))); });
+  };
+  for (const [who, ahead, left] of [['forklift', 0, 1.1], ['forklift', 0.2, -1.1], ['walker', 0.2, 0.6]]) {
+    const seen = await beside(who, ahead, left);
+    assert.ok(seen > 0.95, `a ${who} beside COCO is seen only ${seen.toFixed(2)}`);
+  }
+  const through = await beside('forklift', 2.4, 0);   // before the forks, and so the camera behind COCO is in the truck
+  assert.ok(through < 0.5, `a forklift between the camera and COCO hides it (${through.toFixed(2)})`);
+  pass('A forklift and a person beside COCO are seen, and one between it and the camera is seen through.');
+
+  const put = (x, y, theta) => p.evaluate(([x, y, theta]) => window.__cocoGame.session.send([{ kind: 'kidnap', x, y, theta, has_theta: true }]), [x, y, theta]);
+  await put(27.5, 16.6, -Math.PI / 2);
+  await p.keyboard.down('KeyW'); await says('Something is in the way.'); await p.keyboard.up('KeyW');
+  const thing = await p.evaluate(() => window.__cocoGame.tick.game.objects.find((o) => o[0] === 'bad_not_magnetic').slice(1, 3));
+  await put(thing[0] - 0.45, thing[1], 0); await says('that is not magnetic');
+  assert.equal(await id('hud-primary').getAttribute('data-kind'), 'set', 'the button for the goal');
+  pass('COCO says that something is in the way, and what its arm cannot take; the button for the goal stays.');
+  await id('hud-primary').click(); const map = await p.locator('.dr-plan canvas').boundingBox(); await p.mouse.click(map.x + map.width * 0.6, map.y + map.height * 0.62);
+  await says('Press Go.'); await p.keyboard.press('KeyG'); await p.waitForFunction(() => window.__cocoGame.tick.v > 0.05, null, { timeout: 30000 });
+  await p.keyboard.down('KeyW'); await says('You drive now, and the goal is gone.'); await p.keyboard.up('KeyW');
+  pass('Whoever takes over is told that the goal is gone.');
+
+  await p.goto(`${site}?view=play&game=fetch_colour&colour=red`, { waitUntil: 'domcontentloaded' });
+  await begin(p);
+  await id('round-status').filter({ hasText: 'Starts when you move.' }).waitFor({ timeout: 60000 });
+  const tick = () => p.evaluate(() => window.__cocoGame.tick.tick), first = await tick();
+  await p.waitForTimeout(1500);
+  assert.equal(await tick(), first, 'the round went on without its driver');
+  await p.keyboard.down('KeyW'); await p.waitForFunction((t) => window.__cocoGame.tick.tick > t + 5, first, { timeout: 20000 }); await p.keyboard.up('KeyW');
+  assert.match(await id('round-status').innerText(), /left/);
+  pass('A round, its clock and its forklifts begin when somebody drives.');
+});
+
 const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, async ({ p, id, pass }) => {
   await p.goto(`${site}?view=play&game=free&world=depot&tier=high`, { waitUntil: 'domcontentloaded' });
   await begin(p);
@@ -306,7 +352,7 @@ const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, 
   pass('Every shader is made before the drive starts, or for the engineer’s view before that is shown: none for a goal, for Sensors or for any challenge.');
 });
 
-const parts = { desktop, phone, shaders }, chosen = Object.keys(parts).filter((k) => !only || k === only);
+const parts = { desktop, phone, company, shaders }, chosen = Object.keys(parts).filter((k) => !only || k === only);
 const results = [];
 if (GPU === 'software') for (const k of chosen) results.push(await parts[k]());   // drawn by the processor, pages side by side starve each other
 else results.push(...await Promise.all(chosen.map((k) => parts[k]())));

@@ -7,7 +7,7 @@
  */
 import { Picture } from './Picture';
 import { cargoOrder, FETCH_COLOURS } from '../game/rules_view';
-import type { FetchColourId, GameInfo, GameKind, GameTick, GameZone } from '../game/session';
+import type { FetchColourId, GameInfo, GameKind, GameObject, GameTick, GameZone } from '../game/session';
 
 /** A finished round, from the model's own card (coco_lab.games), the reference bot's, and, in a race, the recording. */
 export interface RoundEnd {
@@ -23,17 +23,21 @@ export interface RoundEnd {
 const COUNT = ['none', 'one', 'two', 'three', 'four'];
 const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
-const touches = (n: number) => (n ? `COCO touched something ${n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`}.` : 'Nothing was touched.');
+/** (what it fetches it does touch, so: bumped into) */
+export const bumps = (n: number) => (n ? `COCO bumped into something ${n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`}.` : 'COCO did not bump into anything.');
+/** What it looks like: the four things COCO's arm can take are rods, 2 to 3 cm thick. (The world's file calls them a can, a bottle and a canister.) */
+const nameOf = (o: GameObject | undefined) => (!o ? 'thing' : o.shape === 'cylinder' && o.height > 4 * (o.diameter ?? 1) ? `${o.colour} rod` : low(o.label));
 
 export interface Now { what: string; /** where the thing has to go */ where: string; status: string; done: number }
 
 /** What to do now, and how the round stands. */
-export function roundNow(o: { game: GameKind; tick: GameTick | null; objects: GameInfo['objects']; zones: GameZone[]; colour?: FetchColourId }): Now {
+export function roundNow(o: { game: GameKind; tick: GameTick | null; objects: GameInfo['objects']; zones: GameZone[]; colour?: FetchColourId; /** nothing goes on before the driver does something */ waits?: boolean }): Now {
   const g = o.tick?.game, order = cargoOrder(o.tick), carried = !!g?.assist?.carried, zone = o.zones.find((z) => z.id === order?.[1]);
   const to = !zone?.label ? 'its place' : zone.label.startsWith('Dock') ? zone.label : `the ${zone.label} dock`;
-  const thing = o.game === 'fetch_colour' ? `the ${o.colour ?? 'red'} rod` : `the ${low(o.objects?.find((x) => x.id === order?.[0])?.label ?? 'thing')}`;
+  const thing = o.game === 'fetch_colour' ? `the ${o.colour ?? 'red'} rod` : `the ${nameOf(o.objects?.find((x) => x.id === order?.[0]))}`;
   const what = carried ? `Take it to ${to}` : `Fetch ${thing}`, where = carried ? '' : `for ${to}.`;
-  const f = g?.fetch, touched = (n: number) => (n ? `, touched something ${n === 1 ? 'once' : `${n} times`}` : '');
+  const f = g?.fetch, touched = (n: number) => (n ? `, bumped into something ${n === 1 ? 'once' : `${n} times`}` : '');
+  if (o.waits) return { what, where, done: 0, status: 'Starts when you move.' };
   if (f) return { what, where, done: (f.deliveries + (carried ? 0.5 : 0)) / Math.max(1, f.orders), status: `${f.orders > 1 ? `${f.deliveries}\u00a0of\u00a0${f.orders} delivered, ` : ''}${clock(f.seconds - f.t)} left${touched(f.contacts)}` };
   const r = g?.rush;
   return { what, where, done: carried ? 0.5 : 0, status: r ? `${clock(r.elapsed_s)}${touched(r.contacts)}` : '' };
@@ -43,14 +47,14 @@ export function roundNow(o: { game: GameKind; tick: GameTick | null; objects: Ga
 export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: string[] } {
   const c = e.card ?? {}, n = (k: string) => Number(c[k] ?? 0), rest: string[] = [];
   if (game === 'rush_hour') {
-    rest.push(touches(n('contacts')));
+    rest.push(bumps(n('contacts')));
     const own = e.reference?.time;
     if (typeof own === 'number') rest.push(`Without a pause COCO alone needs ${own.toFixed(0)}${c.delivered ? '' : ' seconds'}.`);
     return { first: c.delivered ? `Delivered in ${n('time').toFixed(0)} seconds.` : 'Not delivered.', rest };
   }
   const orders = Number(e.reference?.deliveries ?? (Array.isArray(c.orders) ? c.orders.length : 1)), got = n('deliveries'), all = got >= orders;
   const first = all ? `${orders > 1 ? `All ${COUNT[orders] ?? orders} delivered` : 'Delivered'} in ${n('time_used').toFixed(0)} seconds.` : `The time is up. ${got ? `${COUNT[got]!.charAt(0).toUpperCase()}${COUNT[got]!.slice(1)} of ${COUNT[orders] ?? orders} delivered.` : 'Nothing was delivered.'}`;
-  rest.push(touches(n('contacts')));
+  rest.push(bumps(n('contacts')));
   // how far, where it says something: a good way round is a tenth longer than the planner's, not a half
   if (all && e.route_m && e.driven_m > 1.2 * e.route_m) rest.push(`COCO drove ${e.driven_m.toFixed(0)} metres. Its planner’s route is ${e.route_m.toFixed(0)}.`);
   if (e.reference_s) rest.push(`Without a pause COCO alone needs ${e.reference_s.toFixed(0)}${all ? '' : ` seconds${orders > 1 ? ' for all of it' : ''}`}.`);
@@ -60,9 +64,9 @@ export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: 
 
 /** What there was to see in it, and the chapter of Learn that says more. */
 const MORE: Record<Exclude<GameKind, 'free'>, [says: string, chapter: string, words: string]> = {
-  fetch_rush: ['The orange line is the path COCO’s planner found.', 'astar-vs-dijkstra', 'Chapter 5 shows how it looks for one'],
-  fetch_colour: ['COCO has to stand in just the right place before its arm can take a rod.', 'grasping', 'Chapter 11 shows how exact that is'],
-  rush_hour: ['The path can be clear when COCO plans it, and blocked when it gets there.', 'replan-or-repair', 'Chapter 8 shows what it does then'],
+  fetch_rush: ['The orange line is the path COCO’s planner found.', 'astar-vs-dijkstra', 'Chapter 5 of Learn shows how it looks for one'],
+  fetch_colour: ['COCO has to stand in just the right place before its arm can take a rod.', 'grasping', 'Chapter 11 of Learn shows how exact that is'],
+  rush_hour: ['The path can be clear when COCO plans it, and blocked when it gets there.', 'replan-or-repair', 'Chapter 8 of Learn shows what it does then'],
 };
 
 export function RoundNote({ now, race, onEnd }: { now: Now; race: boolean; onEnd(): void }) {

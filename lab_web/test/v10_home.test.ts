@@ -97,7 +97,10 @@ describe('Home: COCO’s file and its real software', () => {
   });
   it('real ROS 2 runs in the visitor’s own Codespace, and Home says so while no hosted server is configured', () => {
     expect(HOSTED_SESSIONS).toBeNull();   // V7 (2026-12-14): no paid hosting; V6.5's host is parked
-    expect(said).toMatch(/in the Gazebo simulator, on a computer that GitHub lends you\. Free within your monthly hours\./);
+    // a free account has 120 core hours a month (docs/v7/CODESPACES.md); how many hours that is depends on the machine
+    const cores = Number(/"cpus": (\d+)/.exec(readFileSync(new URL('../../.devcontainer/devcontainer.json', import.meta.url), 'utf-8'))![1]);
+    expect(readFileSync(new URL('../../docs/v7/CODESPACES.md', import.meta.url), 'utf-8')).toContain(`**${120 / cores} hours a month** for a GitHub Free account`);
+    expect(said).toContain(`in the Gazebo simulator, on a computer that GitHub lends you, free for ${120 / cores} hours a month.`);
   });
   it('how often the browser model and ROS 2 end the same way is the committed comparison', () => {
     interface Pair { n: number; label: string; confusion: Record<'both' | 'neither' | 'model_only' | 'stack_only', number> }

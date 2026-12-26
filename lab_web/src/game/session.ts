@@ -112,12 +112,15 @@ export class GameSession {
   private sent: [number, number] = [0, 0];
   lastTick: GameTick | null = null;
   ticks = 0;
+  /** V10: a round's clock and its forklifts begin with the driver, as the race's do: after its first picture the model waits until somebody does something */
+  waits: boolean;
 
   constructor(world: WorldId, readonly game: GameKind, readonly seed: number, ev: SessionEvents,
     readonly mode: 'phone' | 'full' = 'phone', readonly planner: PlayPlanner = 'astar', readonly colour: FetchColourId = 'red',
     /** R5.5: a world-editor level (its World Spec as JSON) instead of `world`'s shipped file */
     specJson?: string, private readonly from: FirstStep | null = null) {
     this.ev = ev;
+    this.waits = game !== 'free';
     this.client = new ArenaClient({
       onWorld: (w, occ) => { this.world = w as World & { game: GameInfo }; ev.onWorld(this.world, occ); },
       onTick: (t, ranges) => this.arrived(t as GameTick, ranges),
@@ -163,7 +166,7 @@ export class GameSession {
   private pump() {
     const now = performance.now();
     this.last = now;
-    if (this.paused) return;
+    if (this.paused || (this.waits && this.ticks > 0 && !this.queue.length)) return;
     if (this.inFlight || this.held && !this.queue.length) return;
     if (this.queue.length || this.kick) {
       this.flush();
@@ -234,6 +237,7 @@ export class GameSession {
   /** Send inputs now (they join the tick in flight, or start the next one). */
   send(rows: Omit<InputRow, 'tick'>[]) {
     if (!rows.length) return;
+    if (rows.some((r) => r.kind !== 'stop')) this.waits = false;   // (STOP is no start)
     if (this.unseen > 0) { this.early.push(...rows); return; }
     if (this.inFlight) { this.client.amend(rows); this.kick = true; }
     else { this.queue.push(...rows); this.pump(); }

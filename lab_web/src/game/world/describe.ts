@@ -147,6 +147,9 @@ export function footprints(spec: Spec): Footprint[] {
 
 const kit = (spec: Spec, kind: string) => (spec.kit ?? []).filter((k) => k.kind === kind);
 
+/** How wide the painted line along the edge of a raised deck is (m). */
+const EDGE_M = 0.12;
+
 /** Uprights, beams, decks and loads of one rack, all inside its box. */
 function rackParts(r: KitItem, fp: Footprint, rnd: () => number): Part[] {
   const parts: Part[] = [];
@@ -328,7 +331,10 @@ export function describeDepot(spec: Spec): WorldLook {
       parts.push({ id: f.id, shape: 'wedge', mat: 'ramp', cls: 'solid', footprint: f.id, min: [f.min[0], f.min[1], 0], max: [f.max[0], f.max[1], f.top], yaw: e.yaw ?? 0 });
     } else {
       parts.push(box(f.id, 'mezz', 'solid', [f.min[0], f.min[1], 0], [f.max[0], f.max[1], f.top], f.id));
-      parts.push(box(`${f.id}/edge`, 'hazard', 'decal', [f.min[0], f.min[1], f.top], [f.max[0], f.max[1], f.top + 0.004], f.id));
+      // (a line along each side: until V10 it covered all of the deck, 90 square metres of yellow)
+      const [x0, y0] = f.min, [x1, y1] = f.max, w = EDGE_M;
+      for (const [k, [a, b, c, d]] of ([[x0, y0, x1, y0 + w], [x0, y1 - w, x1, y1], [x0, y0 + w, x0 + w, y1 - w], [x1 - w, y0 + w, x1, y1 - w]] as const).entries())
+        parts.push(box(`${f.id}/edge${k}`, 'hazard', 'decal', [a, b, f.top], [c, d, f.top + 0.004], f.id));
     }
   }
   // the dock: roll-up doors and a lamp on the south wall's inner face, behind each dock zone

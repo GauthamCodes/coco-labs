@@ -155,9 +155,9 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
   .cl-open-say { inset: 92px var(--pad) 28px; display: flex; flex-direction: column; width: auto; }
   .cl-open-say h1 { font-size: clamp(44px, 14.4vw, 128px); }
   .cl-open-say p { margin: 14px 0; font-size: var(--t19); }
-  .cl-open-say .cl-go { width: 100%; margin-top: auto; }
+  .cl-open-say .cl-go { order: 1; width: 100%; margin-top: auto; }
+  .cl-open-say .cl-open-note { margin: 0; }
   .cl-open .cl-scale { right: var(--pad); bottom: 116px; left: var(--pad); width: auto; }
-  .cl-open:has(.cl-open-note) .cl-scale { bottom: 152px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .cl-open { height: 100svh; min-height: 0; }

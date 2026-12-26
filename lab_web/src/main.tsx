@@ -20,6 +20,7 @@ import { navigate } from './ui/navigation';
 import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './design/design.css';
 import './design/page.css';
+import { holdSliders } from './design/sliders';
 import { loadedAgain } from './offline/gone';
 import { watchInstall } from './offline/install';
 import { initUpdates } from './offline/updates';
@@ -27,6 +28,7 @@ import { UpdateNotice } from './shell/UpdateNotice';
 import { StageBoundary } from './ui/StageBoundary';
 import { BadLink, NoModel, NotFound, PageError } from './pages/Errors';
 applyMotion();
+holdSliders();
 const root = createRoot(document.getElementById('root')!);
 const BASE = import.meta.env.BASE_URL;
 // a page that throws (no WebGL, a failed renderer) shows PageError, never a blank page

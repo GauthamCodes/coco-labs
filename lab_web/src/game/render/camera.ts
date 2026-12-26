@@ -70,7 +70,9 @@ export const DAY_CHASE = {
  * V10: the same on a phone held sideways, for its three shapes: 16 to 9, 915 x 412 (the whole screen) and 710 x 269 (in a browser's tab). There it is the main
  * view, under two thumbs: COCO nearer, so that it is 22 % of the width, and the camera lower, so that what is ahead stays in a picture that is this low.
  */
-export const HAND_CHASE = { shape: [1.78, 2.22, 2.64], lens: [0.9, 0.95, 1], dist: [0.9, 0.85, 0.82], elev: [0.42, 0.38, 0.32], screenY: [-0.22, -0.18, -0.07] };
+export const HAND_CHASE = { shape: [1.78, 2.22, 2.64], lens: [0.9, 0.95, 1], dist: [0.9, 0.85, 0.82], elev: [0.42, 0.38, 0.32], screenY: [-0.22, -0.18, -0.07],
+  /** and from above, before a wall, COCO stands lower in the picture: there is less way ahead to see, and the words at the top must not cover what it drives to */
+  above: [-0.5, -0.5, -0.4] };
 
 /**
  * Where the day chase's lines of sight begin, besides COCO's head: how far to its left, behind its middle, and up (m). They lie
@@ -174,7 +176,7 @@ export class GameCamera {
   private framing() {
     const a = this.camera.aspect, D = this.hand && a > 1 ? HAND_CHASE : DAY_CHASE, k = a < D.shape[1] ? 0 : 1, t = Math.min(1, Math.max(0, (a - D.shape[k]) / (D.shape[k + 1] - D.shape[k])));
     const mix = (v: number[]) => v[k] + (v[k + 1] - v[k]) * t;
-    return { fov: (2 * Math.atan(mix(D.lens) / a) * 180) / Math.PI, dist: mix(D.dist), elev: mix(D.elev), screenY: mix(D.screenY) };
+    return { fov: (2 * Math.atan(mix(D.lens) / a) * 180) / Math.PI, dist: mix(D.dist), elev: mix(D.elev), screenY: mix(D.screenY), above: mix('above' in D ? D.above : D.screenY) };
   }
 
   /**
@@ -227,7 +229,8 @@ export class GameCamera {
     this.lastPull = len - r.back;
     this.lastElev = r.elev;
     cam.position.copy(head).addScaledVector(dirAt(r.elev), r.back);
-    const tilt = Math.min(Math.PI / 2 - 0.02, r.elev + Math.atan(f.screenY * Math.tan((cam.fov * Math.PI) / 360)));
+    const low = f.screenY + (f.above - f.screenY) * Math.min(1, Math.max(0, (r.elev - f.elev) / (D.top - f.elev)));
+    const tilt = Math.min(Math.PI / 2 - 0.02, r.elev + Math.atan(low * Math.tan((cam.fov * Math.PI) / 360)));
     cam.lookAt(cam.position.x + Math.cos(tilt) * Math.cos(look), cam.position.y + Math.cos(tilt) * Math.sin(look), cam.position.z - Math.sin(tilt));
   }
 

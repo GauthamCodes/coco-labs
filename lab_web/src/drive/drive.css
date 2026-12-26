@@ -321,6 +321,8 @@
   .dr-notes { top: 8px; right: 200px; left: calc(var(--gap) + var(--map) + 66px); gap: 4px; }
   .dr-note { min-height: 40px; padding: 7px 12px; }
   .dr-says p { padding: 7px 12px; }
+  /* one line at a time, above what COCO drives to: what it is to do, or for a moment what has just happened */
+  .dr-notes:has(.dr-says p) .dr-note:not([data-wide]) { display: none; }
   .dr-joy.is-ghost { bottom: var(--low); left: 26px; }
   .dr-sheet { width: calc(100% - 212px - env(safe-area-inset-right)); padding: 0 24px max(6px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
   .dr-sheet-body > .dr-foot { margin: 4px 0 0; }
@@ -337,13 +339,12 @@
 }
 /* a small phone on its side */
 @media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
-  /* one short line, above where the floor begins: what COCO is to do, or for a moment what has just happened */
+  /* and a short one, above where the floor begins */
   .dr-note:not([data-wide]) :is(.dr-name, .dr-where) { display: none; }
   /* and how it went, above COCO: the rest of it is behind Pause */
   .dr-note[data-wide] .dr-extra { display: none; }
   .dr-note[data-wide] { padding: 7px 12px 5px; }
   .dr-note[data-wide] nav { gap: 0 18px; margin-top: 2px; }
-  .dr-notes:has(.dr-says p) .dr-note:not([data-wide]) { display: none; }
   .dr-sheet header h2 { font-size: var(--t23); }
   .dr-list[data-pause] span { display: none; }
   .dr-list[data-pause] :is(button:not(.dr-camera button), a), .dr-list[data-pause] .dr-camera { min-height: 46px; }

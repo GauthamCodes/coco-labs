@@ -175,7 +175,7 @@ export default function Wheels({ at: part }: { at?: string | null }) {
           <p>So COCO needs something that looks at the world. That is the next chapter.</p>
         </Part>
         <Part id="ros2">
-          <p>In ROS 2 a program called <code>diff_drive_controller</code> does this sum. It is given two numbers, how fast to drive and how fast to turn, and works out a speed for each side. It also counts how far the wheels turn, and reports many times a second where that puts COCO.</p>
+          <p>ROS 2 is the software that many real robots are built with. In it, a program called <code>diff_drive_controller</code> does this sum. It is given two numbers, how fast to drive and how fast to turn, and works out a speed for each side. It also counts how far the wheels turn, and reports many times a second where that puts COCO.</p>
           <p>Our browser model is simpler than that. Its wheels don’t slip, and the error in their count is random. On a straight line that makes it worse than Gazebo, where the count was <Shown file="docs/v2/FIDELITY_v1.md">exact over 6.4 metres</Shown>. In turns it makes it better.</p>
         </Part>
         <End />

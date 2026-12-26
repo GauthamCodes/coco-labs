@@ -14,9 +14,10 @@ import { describe as group, expect, it, vi } from 'vitest';
 import { CHASE, DAY_CHASE, GameCamera, HAND_CHASE } from '../src/game/render/camera';
 import { along, DayView, OFF, route, smooth } from '../src/game/render/day_view';
 import { colliderMeshes } from '../src/game/world/build3d';
-import { bayColour, DAY, ground, RAMPS, rampParts, WHITE, YELLOW } from '../src/game/world/day';
+import { bayColour, DAY, FLOOR, ground, RAMPS, rampParts, WHITE, YELLOW } from '../src/game/world/day';
 import { describe, type Part, type Spec } from '../src/game/world/describe';
 import { Flat, type XY } from '../src/game/world/flat';
+import { LEAST } from '../src/game/world/light';
 import { REPO } from './helpers';
 
 type Pose = [number, number, number];
@@ -230,6 +231,27 @@ group("V9 'day' world", () => {
     expect(RAMPS.middles).toEqual(r.centres_y.map((y) => y + spec.world_to_map[1]));
     expect(rampParts(WORLDS.proving.look).length).toBe(12);
     expect(rampParts(WORLDS.depot.look)).toEqual([]);   // no other world has them
+  });
+  it('V10: a raised deck is painted along its edge, not all over', () => {
+    const { parts } = WORLDS.depot.look, deck = parts.find((p) => p.mat === 'mezz')!, edge = parts.filter((p) => p.mat === 'hazard' && p.footprint === deck.id), area = (p: Part) => (p.max[0] - p.min[0]) * (p.max[1] - p.min[1]);
+    expect(edge).toHaveLength(4);
+    expect(edge.reduce((sum, p) => sum + area(p), 0) / area(deck)).toBeLessThan(0.06);
+    // and all the way round
+    for (const k of [0, 1]) { expect(Math.min(...edge.map((p) => p.min[k]))).toBe(deck.min[k]); expect(Math.max(...edge.map((p) => p.max[k]))).toBe(deck.max[k]); }
+  });
+  it('V10: where no lamp reaches, one still sees the floor and every edge', () => {
+    // three.js's film (ACES) at the day's exposure, as the screen shows it: 0 to 255
+    const seen = (hex: number, least: number) => {
+      const c = new THREE.Color(hex), l = [0.9, 1, 1.16].map((x, i) => (x * least * c.toArray()[i] * 1.25) / 0.6), mul = (m: number[][], v: number[]) => m.map((r) => r.reduce((t, x, i) => t + x * v[i], 0));
+      const film = mul([[0.59719, 0.35458, 0.04823], [0.076, 0.90834, 0.01566], [0.0284, 0.13383, 0.83777]], l).map((v) => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081));
+      const out = new THREE.Color(...mul([[1.60475, -0.53108, -0.07367], [-0.10208, 1.10813, -0.00605], [-0.00327, -0.07276, 1.07602]], film).map((v) => Math.min(1, Math.max(0, v))) as [number, number, number]).convertLinearToSRGB();
+      return 255 * (0.299 * out.r + 0.587 * out.g + 0.114 * out.b);
+    };
+    const floor = seen(FLOOR, LEAST.floor);
+    expect(floor).toBeGreaterThan(18);
+    // what stands on it differs from it by half as much again, also in the darkest corner
+    for (const mat of ['upright', 'beam', 'railing', 'office', 'labpanel'] as const) expect(Math.abs(seen(DAY[mat].color, LEAST.hall) - floor) / floor, mat).toBeGreaterThan(0.2);
+    expect(seen(0xffffff, LEAST.moves)).toBeGreaterThan(5 * floor);
   });
   it('is orange only where a real warehouse is: the beams of its racks, between blue posts', () => {
     const hsl = { h: 0, s: 0, l: 0 };

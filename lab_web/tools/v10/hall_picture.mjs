@@ -18,7 +18,7 @@ import { encode } from './encode.mjs';
 
 const VIEW = { from: [36, -23, 32], to: [23.7, 11.2, 0], fov: 56, cut: 1.6, size: [1560, 1356], bright: 1.35, dark: 4 };
 const args = process.argv.slice(2), look = args.includes('--look') ? args[args.indexOf('--look') + 1] : null, scene = join(dirname(fileURLToPath(import.meta.url)), '../../public/scene');
-const site = 'http://127.0.0.1:5199/coco-labs/', first = JSON.parse(readFileSync(join(scene, 'first.json'), 'utf-8')), start = JSON.parse(readFileSync(join(scene, 'search.json'), 'utf-8')).start_m;
+const site = 'http://127.0.0.1:5199/coco-labs/', first = JSON.parse(readFileSync(join(scene, 'at-aisle.json'), 'utf-8')), start = JSON.parse(readFileSync(join(scene, 'search.json'), 'utf-8')).start_m;
 const browser = await chromium.launch({ args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu'], env: { ...process.env, __NV_PRIME_RENDER_OFFLOAD: '1', __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' } });
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });

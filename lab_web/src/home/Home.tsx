@@ -30,6 +30,7 @@ export function Home() {
       <Picture of="file" later alt="COCO on a blue grid. Red, green and blue lines show the axes of its body, its wheels and its arm, as its file gives them." />
       <div className="home-say">
         <h2 id="home-file-title">Change a number, change the robot</h2>
+        <p>COCO’s file says how large each part is and where it sits. Red, green and blue are each part’s own x, y and z axes.</p>
         <pre>{'<link name="wheel1">\n  …\n  <cylinder length="0.04"\n            radius="'}<em>0.0585</em>{'"/>\n</link>'}</pre>
         <a className="cl-more" href={`${BASE}?view=urdf`} data-testid="home-build">Open COCO’s file</a>
       </div>
@@ -39,7 +40,7 @@ export function Home() {
       <Picture of="recorded" later alt="COCO in the warehouse, driving past pallets towards its goal. Its laser measures the pallets and the floor beside it, an orange path leads ahead, and a forklift stands behind." />
       <div className="home-say">
         <h2 id="home-ros-title">Then run its real software</h2>
-        <p>COCO’s own ROS 2 software in the Gazebo simulator, on a computer that GitHub lends you. Free within your monthly hours.</p>
+        <p>ROS 2 is what many real robots run on. COCO’s own ROS 2 software drives it in the Gazebo simulator, on a computer that GitHub lends you, free for 60 hours a month.</p>
         <a className="cl-go" href={`${BASE}?view=ros2`} data-testid="home-run-ros2">Start real ROS 2</a>
         <p className="home-recorded">Recorded ROS 2: COCO’s place, laser and path in this picture come from a drive of that software in Gazebo, on 27 October 2026.</p>
       </div>

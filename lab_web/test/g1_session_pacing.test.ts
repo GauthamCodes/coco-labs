@@ -161,6 +161,29 @@ describe('G1.13 tick pacing', () => {
     expect(shown[0]).toBe(18);   // and that one is the first to be shown
     s.close();
   });
+  it('V10: a round stands still after its first picture until its driver does something; STOP is no start, and a free drive waits for nobody', () => {
+    stepMs = () => 20;
+    const round = () => { const shown: number[] = [], s = new GameSession('depot', 'fetch_colour', 1, { onWorld() {}, onTick(t) { shown.push(t.tick); }, onError() {} }); (s as unknown as { world: unknown }).world = { game: { setup: [] }, limits: { teleop_linear: 0.3, teleop_angular: 1 } }; return { s, shown }; };
+    const { s, shown } = round();
+    s.start();
+    vi.advanceTimersByTime(3000);
+    expect([shown, s.waits]).toEqual([[0], true]);
+    s.stop();
+    vi.advanceTimersByTime(1000);
+    expect([shown, s.waits]).toEqual([[0, 1], true]);   // STOP is seen, and then it waits again
+    s.pause(); s.resume(); s.release();
+    vi.advanceTimersByTime(1000);
+    expect(shown).toEqual([0, 1]);
+    s.drive(1, 0);
+    vi.advanceTimersByTime(1000);
+    expect(s.waits).toBe(false);
+    expect(shown.length).toBeGreaterThan(10);
+    expect(shown).toEqual(shown.map((_, i) => i));   // and none is left out
+    s.close();
+    const free = session();
+    expect(free.s.waits).toBe(false);
+    free.s.close();
+  });
   it('V10: what is pressed before a drive without unseen ticks starts does not cost it its setup', () => {
     stepMs = () => 20;
     const { s } = session();

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * V10: A* and Dijkstra look for a way through the Depot, side by side and square by square, over the floor of the cut-open hall (search_hall.ts). Both check as many
- * squares in a second, so the one that needs fewer is ready sooner, as COCO would be. It runs when it comes into sight, for less than five seconds.
+ * squares in a second, so the one that needs fewer is ready sooner, as COCO would be. It runs for less than five seconds, when both can be seen.
  */
 import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../prefs';
@@ -66,11 +66,12 @@ export function SearchHall() {
     };
     const load = () => void loadSearch().then((search) => { if (gone) return; painters = sides.map(({ id, floor }) => new HallPainter(floor, search, id)); fit(); }, () => { /* the numbers and the hall stay */ });
     const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '700px 0px' });
-    // half of a side in sight begins it; when all of it was out of sight, it begins again
+    // half of both sides in sight begins it (of one, on a screen too low for both): nobody should come too late for it. When all was out of sight, it begins again
     const eye = new IntersectionObserver((es) => {
       for (const e of es) (e.target as HTMLElement).dataset.sight = e.intersectionRatio >= 0.5 ? 'yes' : e.isIntersecting ? 'part' : 'no';
       const now = sides.map(({ box }) => (box.firstElementChild as HTMLElement).dataset.sight), was = inSight;
-      inSight = now.includes('yes');
+      const together = sides[1].box.getBoundingClientRect().bottom - sides[0].box.getBoundingClientRect().top < 1.3 * innerHeight;
+      inSight = together ? now.every((s) => s === 'yes') : now.includes('yes');
       if (inSight && !was && fitted && at < end) run();
       if (now.every((s) => s === 'no') && !reducedMotion()) { cancelAnimationFrame(raf); at = 0; show(0); }
     }, { threshold: [0, 0.5] });

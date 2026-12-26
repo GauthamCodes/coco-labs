@@ -59,7 +59,7 @@
 @media (orientation: portrait) {
   .home-search header { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .home-full { height: 100svh; }
-  .home-full::after { background: linear-gradient(180deg, transparent 38%, rgb(5 8 12 / .92) 66%); }
+  .home-full::after { background: linear-gradient(180deg, transparent 34%, rgb(5 8 12 / .94) 58%, rgb(5 8 12 / 1)); }
   .home-full .home-say { inset: auto var(--pad) clamp(28px, 5vh, 60px); display: grid; justify-items: start; gap: 18px; width: auto; transform: none; }
   .home-full .home-say p { margin: 0; font-size: var(--t19); }
   .home-full .home-say .home-recorded { font-size: var(--t16); }

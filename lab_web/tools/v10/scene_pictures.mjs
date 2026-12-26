@@ -8,6 +8,7 @@
  *
  *   node tools/v10/scene_pictures.mjs [name …] [--gpu nvidia|intel]   -> public/scene/NAME-{wide,tall}.{avif,webp}      (home, at-aisle, at-proving …, rods, recorded, file)
  *                                                                      public/scene/{depot,proving}.{avif,webp}
+ *                                                                      public/learn/CHAPTER{,-s,-tall}.{avif,webp}                        (two-wheels, laser … or all: chapters)
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -16,6 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLACES, shotsOf } from '../../src/game/places.ts';
 import { encode } from './encode.mjs';
+import { box, fit } from './fit.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), scene = join(here, '../../public/scene'), tmp = mkdtempSync(join(process.env.CLAUDE_JOB_DIR ?? tmpdir(), 'scene-'));
 // Home, and every place where a drive begins, from the cameras the live world takes over (src/game/places.ts)
@@ -64,19 +66,42 @@ const CHAPTERS = {
   'read-a-recording': { moment: 'stuck', cut: 0.4, bright: 1.7, from: [7.5, 10.3, 2.2], to: [9.85, 12.6, 0], fov: 46 },
   'topics-and-frames': { sceneFile: 'recorded.json', bright: 1.7, sensors: true, arm: [-0.6, -0.5], frames: { base_link: 0.3, lidar_link: 0.15 }, ...round([rx, ry], (rth * 180) / Math.PI + 43, 1.15, 0.55, 0, -0.3), fov: 46 },
 };
+const robot = ([x, y]) => box([x - 0.22, y - 0.22, 0], [x + 0.22, y + 0.22, 0.4]), hall = () => fit(box([0, 0, 0], [48, 32, 0]), -8, 44, 46, { x: 1, y: [-0.9, 0.4] });
+/** And upright, where a chapter opens on a phone: the whole subject, under the title. `d`: what its moment holds. */
+const UPRIGHT = {
+  'two-wheels': (d) => fit([...d.data.lines.flatMap((l) => l.at.map(([x, y]) => [x, y, 0])), ...robot(d.pose)], 187, 38, 50, { y: [-0.86, 0.26] }),
+  laser: () => ({ from: [26.3, 16.95, 2], to: [29.3, 17.25, 0.35], fov: 74 }),
+  'chicken-and-egg': hall,
+  'drift-and-kidnap': () => ({ from: [29.4, 16.95, 1.5], to: [27.2, 17.3, 0.35], fov: 66 }),
+  'astar-vs-dijkstra': hall,
+  'why-paths-keep-distance': () => ({ from: [30.6, 17.2, 1.7], to: [27, 17.25, 0.45], fov: 74 }),
+  'what-controllers-optimise': () => ({ from: [26.2, 8.25, 0.85], to: [25.25, 8.7, 0.2], fov: 58 }),
+  'replan-or-repair': () => ({ from: [31.7, 17.15, 1.9], to: [27.4, 17.25, 0.5], fov: 64 }),
+  // along the lane, from where the forklift is going to
+  'stop-wins': (d) => fit([...box([20.2, 10.4, 0], [28.45, 11.6, 0]), ...robot(d.pose), ...box([24, 8.3, 0], [24.4, 8.7, 1.75])], -18, 22, 50, { y: [-0.86, 0.36] }),
+  'which-bay-first': (d) => fit([...d.data.boxes.flatMap((b) => box(b.min, b.max)), ...robot(d.pose)], -34, 24, 52, { y: [-0.86, 0.3] }),
+  grasping: () => ({ from: [24.945, 8.765, 0.19], to: [24.745, 9.045, 0.065], fov: 52 }),
+  fleet: () => ({ from: [18, 16.75, 1.35], to: [20.6, 17.25, 0.25], fov: 62 }),
+  'read-a-recording': () => ({ from: [7.2, 9.6, 3.1], to: [9.5, 12.5, 0.45], fov: 60 }),
+  'topics-and-frames': () => ({ ...round([rx, ry], (rth * 180) / Math.PI + 43, 1.5, 0.75, 0, -0.33), fov: 60 }),
+};
 const learn = join(here, '../../public/learn'), chapters = Object.keys(CHAPTERS).filter((of) => !only.length || only.includes(of) || only.includes('chapters'));
 const wanted = Object.keys(ONE).filter((of) => !only.length || only.includes(of)), root = join(here, '../../..');
 const moments = [...wanted, ...chapters.map((of) => CHAPTERS[of].moment).filter(Boolean), ...new Set(Object.entries(SHOTS).filter(([of, { wide }]) => wide.moment && (!only.length || only.includes(of))).map(([, { wide }]) => wide.moment))];
 if (moments.length) execFileSync(process.env.COCO_PYTHON ?? 'python3', ['-P', join(here, 'moments.py'), tmp, ...moments], { stdio: 'inherit', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONPATH: ['coco_schemas', 'coco_schemas/coco_schemas/gen', 'coco_lab', 'coco_config'].map((d) => join(root, d)).join(':') } });
 for (const of of wanted) { const m = join(tmp, `${of}.json`), { size = SIZE.one, ...s } = ONE[of]; SIZE[of] = size; shots[of] = { ...s, scene: m, plan: JSON.parse(readFileSync(m, 'utf-8')).plan, size: size.map((v) => v / 2), scale: 4 }; }
 for (const [of, pair] of Object.entries(SHOTS)) for (const [shape, { sceneFile = 'at-aisle.json', moment, arm, ...s }] of Object.entries(pair)) if (!only.length || only.includes(of)) shots[`${of}-${shape}`] = { ...s, scene: moment ? join(tmp, `${moment}.json`) : join(scene, sceneFile), arm: arm && { joint1: arm[0], joint2: arm[1] }, size: SIZE[shape].map((v) => v / 2), scale: 4 };
-for (const of of chapters) { const { moment, sceneFile, arm, sensors = false, ...s } = CHAPTERS[of]; shots[`learn/${of}`.replace('/', '~')] = { ...s, sensors, arm: arm && { joint1: arm[0], joint2: arm[1] }, scene: moment ? join(tmp, `${moment}.json`) : join(scene, sceneFile), size: [960, 600], scale: 4 }; }
+for (const of of chapters) {
+  const { moment, sceneFile, arm, sensors = false, ...s } = CHAPTERS[of], file = moment ? join(tmp, `${moment}.json`) : join(scene, sceneFile), shot = { ...s, sensors, arm: arm && { joint1: arm[0], joint2: arm[1] }, scene: file, size: [960, 600], scale: 4 };
+  shots[`learn~${of}`] = shot;
+  shots[`learn~${of}-tall`] = { ...shot, ...UPRIGHT[of](JSON.parse(readFileSync(file, 'utf-8'))), size: [450, 750] };
+}
 writeFileSync(join(tmp, 'shots.json'), JSON.stringify(shots));
 try {
   execFileSync('node', [join(here, 'still.mjs'), join(tmp, 'shots.json'), tmp, ...process.argv.slice(2).filter((a) => !only.includes(a))], { stdio: 'inherit' });
   // (a few at a time: every encoder keeps several cores busy)
   const all = Object.keys(shots), one = async () => { for (let name; (name = all.shift()); ) {
-    const png = join(tmp, `${name}.png`), chapter = name.startsWith('learn~') && name.slice(6), jobs = chapter ? [[join(learn, chapter), [1920, 1200]], [join(learn, `${chapter}-s`), [960, 600]]] : [[join(scene, name), SIZE[name] ?? SIZE[name.split('-').at(-1)]]];
+    const png = join(tmp, `${name}.png`), chapter = name.startsWith('learn~') && name.slice(6), jobs = chapter && chapter.endsWith('-tall') ? [[join(learn, chapter), [900, 1500]]] : chapter ? [[join(learn, chapter), [1920, 1200]], [join(learn, `${chapter}-s`), [960, 600]]] : [[join(scene, name), SIZE[name] ?? SIZE[name.split('-').at(-1)]]];
     for (const [out, size] of jobs) console.log(out.split('/').slice(-2).join('/'), size.join(' x '), (await encode(png, out, size)).join(' and '), 'KB (AVIF, WebP)');
   } };
   await Promise.all([one(), one(), one()]);

@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import type { Mat, WorldLook } from './describe';
 import { Flat, flatMaterial, lettering, ORDER, type Ground, type Letters, type XY } from './flat';
 import { rampParts } from './ramps';
-import { GLSL_LIGHT, GLSL_MIRROR, GLSL_SHOWN, LIGHT, lightShader, SCAN } from './light';
+import { GLSL_LIGHT, GLSL_MIRROR, GLSL_SHOWN, LEAST, LIGHT, lightShader, SCAN } from './light';
 import { canvas, texture, tilingNoise } from './textures';
 
 /** What the light falls away to: the site's own dark (design.css --bg). */
@@ -205,9 +205,9 @@ const LIES = { world: 0, one: 1, four: 2, slots: 3 } as const;
  * World metres and box faces for the skins, the hall's light, and a darker foot. One program for every solid of the hall, and one for its lamps and lit
  * signs: what differs is a setting. (Each program takes a phone a moment to make, and the first picture waits for all of them.)
  */
-function shade(m: THREE.Material, o: { scale: number; lies: keyof typeof LIES; lit: boolean }) {
+function shade(m: THREE.Material, o: { scale: number; lies: keyof typeof LIES; lit: boolean; /** how much light it has at least */ least: number }) {
   m.onBeforeCompile = (sh) => {
-    if (o.lit) lightShader(sh);
+    if (o.lit) lightShader(sh, null, o.least);
     Object.assign(sh.uniforms, { uLies: { value: new THREE.Vector2(LIES[o.lies], o.scale) } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN; varying vec4 vFace; varying vec2 vPick;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -245,7 +245,7 @@ export function dayMaterial(mat: Mat): THREE.Material {
   if (!skins.has(key)) skins.set(key, s.skin ? skin(s.skin) : plain());
   const m = s.flat ? new THREE.MeshBasicMaterial({ color: s.color, map: skins.get(key)!, toneMapped: false }) : new THREE.MeshLambertMaterial({ color: s.color, map: skins.get(key)!, dithering: true });
   if (s.opacity !== undefined) { m.transparent = true; m.opacity = s.opacity; m.depthWrite = false; }
-  shade(m, { scale: (s.skin && SCALE[s.skin]) ?? 1, lies: s.skin === 'carton' ? 'four' : s.skin === 'upright' ? 'slots' : s.face ? 'one' : 'world', lit: !s.flat });
+  shade(m, { scale: (s.skin && SCALE[s.skin]) ?? 1, lies: s.skin === 'carton' ? 'four' : s.skin === 'upright' ? 'slots' : s.face ? 'one' : 'world', lit: !s.flat, least: mat === 'ramp' || mat === 'mezz' ? LEAST.floor : LEAST.hall });
   if (s.over) { m.polygonOffset = true; m.polygonOffsetFactor = -s.over; m.polygonOffsetUnits = -4 * s.over; }
   if (mat === 'ramp') m.side = THREE.BackSide;   // build3d.ts's wedge has its faces turned inward
   m.name = mat;
@@ -328,7 +328,7 @@ function paintRamps(f: Flat, look: WorldLook) {
 }
 
 /** The floor's own colour. */
-const FLOOR = 0x2b3138;
+export const FLOOR = 0x2b3138;
 /** How a material looks from far, for the floor to show (linear): its paint, or the mean of its skin. */
 const FAR: Partial<Record<Skin, number>> = { panel: 0x8b959a, labpanel: 0xcfd4d6, fence: 0x8d969b, mesh: 0x7f888d, rollup: 0x9aa2a6, ramp: 0xa9b0b2, deck: 0x878f94, wrap: 0x9c9a90, carton: 0xb59876, crate: 0xa58a69, pallet: 0x8d7a60, exit: 0x0b7a45 };
 export const seenFromFar = (mat: Mat): THREE.Color | null => (mat === 'fixture' || mat === 'glass' ? null : new THREE.Color(FAR[DAY[mat].skin!] ?? DAY[mat].color));

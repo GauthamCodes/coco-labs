@@ -16,6 +16,13 @@ import { lampsOf } from './lamps';
 
 /** The lamps' white, a little cold, and what is left where none of them reaches: enough to see the floor and every edge. */
 export const LAMP = new THREE.Color(0xf2f5ff), DARK = new THREE.Color(0.05, 0.057, 0.07);
+/**
+ * How much light there is at least on what COCO can meet: the film's curve (ACES) makes everything black that gets less, and half of the Depot's floor does: its maze
+ * and its workshop have no lamp at all. The two add up as the sides of a right angle, so under a lamp nothing changes, and where none is one still sees the
+ * floor and every edge, on a phone at half brightness too. The darker a thing is painted the more it needs: the floor most, walls and loads little; what
+ * moves (COCO, people, forklifts, the things to fetch) stands out from both. Higher than a person it is dark, as between lamps.
+ */
+export const LEAST = { floor: 0.52, hall: 0.15, moves: 0.3 };
 /** How bright a thing is under a light of 1: a white one sends back 1/pi of it. */
 const GAIN = 1 / Math.PI;
 
@@ -145,11 +152,12 @@ export const GLSL_LIGHT = `
 precision highp sampler3D;
 uniform sampler3D uAirA, uAirB; uniform vec3 uAirMin, uAirScale; uniform float uAirMost;
 uniform sampler2D uFloor; uniform vec4 uFloorAt; uniform float uFloorMost; uniform vec3 uLamp, uDark;
+vec3 atLeast(vec3 l, float least) { vec3 b = least * vec3(0.9, 1.0, 1.16); return sqrt(l * l + b * b); }
 vec3 airLight(vec3 at, vec3 n) {
   vec3 u = (at + n * 0.24 - uAirMin) * uAirScale, a = texture(uAirA, u).rgb, b = texture(uAirB, u).rgb, s = mix(b, a, step(0.0, n));
   return uLamp * (dot(n * n, s * s) * uAirMost) + uDark * (0.8 + 0.2 * n.z);
 }
-vec3 floorLight(vec2 at) { float t = texture2D(uFloor, (at - uFloorAt.xy) * uFloorAt.zw).r; return uLamp * (t * t * uFloorMost) + uDark; }`;
+vec3 floorLight(vec2 at) { float t = texture2D(uFloor, (at - uFloorAt.xy) * uFloorAt.zw).r; return atLeast(uLamp * (t * t * uFloorMost) + uDark, ${LEAST.floor.toFixed(2)}); }`;
 
 /** The last scan, for the floor to show what is drawn over it (render/senses.ts): each beam's length and whether it met something; where the scanner is; the first beam's direction, beams per radian, how many, and how strongly they are drawn. */
 export const SCAN = { uScan: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(4 * 1024), 1024, 1); t.needsUpdate = true; return t; })() }, uScanFrom: { value: new THREE.Vector3() }, uScanTurn: { value: new THREE.Vector4(0, 1, 0, 0) } };
@@ -214,12 +222,12 @@ const GLINT = `
   for (int k = 0; k < 8; k++) { vec3 d = uNear[k].xyz - vHall; glint += uLamp * (uNear[k].w * pow(max(dot(hallBack, normalize(d)), 0.0), uCoat.z) * 34.0 / (8.0 + dot(d, d))); }${OPEN.light}
   // (the rougher it is, the less it shines when one looks along it: rubber hardly does)
   reflectedLight.directDiffuse += min(glint, vec3(6.0)) * (0.05 + min(1.0, uCoat.z / 26.0) * 0.95 * pow(1.0 - max(dot(hallN, hallEye), 0.0), 5.0)) * uCoat.y;`;
-/** Light a Lambert material by the hall's light where it is. `coat`: how bright it is, how much of the hall it shows and how clearly; without one it is matt. */
-export function lightShader(sh: Shader, coat: THREE.Vector3 | null = null) {
-  Object.assign(sh.uniforms, LIGHT, coat ? { uCoat: { value: coat } } : null);
+/** Light a Lambert material by the hall's light where it is. `coat`: how bright it is, how much of the hall it shows and how clearly; without one it is matt, and `least` is how much light it has at least. */
+export function lightShader(sh: Shader, coat: THREE.Vector3 | null = null, least = LEAST.hall) {
+  Object.assign(sh.uniforms, LIGHT, coat ? { uCoat: { value: coat } } : { uLeast: { value: least } });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${coat ? OPEN.vertex : ''}`).replace('#include <project_vertex>', `#include <project_vertex>${AT_VERTEX}${coat ? OPEN.set : ''}`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${coat ? `uniform vec4 uNear[8]; uniform vec3 uCoat;${OPEN.fragment}` : ''}${GLSL_LIGHT}`)
-    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n  vec3 hallN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);\n  irradiance += airLight(vHall, hallN) * PI${coat ? ' * uCoat.x' : ''};${coat ? GLINT : ''}`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHall;${coat ? `uniform vec4 uNear[8]; uniform vec3 uCoat;${OPEN.fragment}` : ' uniform float uLeast;'}${GLSL_LIGHT}`)
+    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n  vec3 hallN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);\n  irradiance += atLeast(airLight(vHall, hallN), ${coat ? LEAST.moves.toFixed(2) : 'uLeast * (1.0 - 0.75 * smoothstep(1.6, 4.0, vHall.z))'}) * PI${coat ? ' * uCoat.x' : ''};${coat ? GLINT : ''}`);
 }
 /** `more`: brighter or darker than what is painted on it; `shine`: how much of the hall it shows, `sharp`: how clearly. All that is not a part of the hall itself shares one program. */
 export function byHallLight<M extends THREE.Material>(m: M, more = 1, shine = 0, sharp = 24): M {

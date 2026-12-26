@@ -106,7 +106,7 @@ describe('V9 the challenges that hide something, and the race', () => {
     expect(ghostAt(s)).toEqual(race.ghost_track[20]);
     s = stepActivity(s, { t: 5 + race.reference.ghost.time_s - 1, pose: [race.goal[0], race.goal[1], 0], v: 0.4, w: 0, blocked: false }, null, null);
     expect(s.done).toBe(true);
-    expect(resultWords(s)).toBe('6.3 s. COCO’s planner needs 7.3, so you won by 1.0. COCO touched something 1 time.');
+    expect(resultWords(s)).toBe('6.3 s. COCO’s planner needs 7.3, so you won by 1.0. COCO bumped into something once.');
     expect(setupActivity('race', m, occ, start).unavailable).toBeTruthy();
   });
 });
@@ -122,7 +122,23 @@ describe('V9 the rounds', () => {
     expect(roundNow({ game: 'fetch_rush', tick: tick({ assist: { phase: 'carry', carried: 'can' } }), objects, zones })).toMatchObject({ what: 'Take it to the Dispatch dock', where: '', done: 0.75 });
     expect(roundNow({ game: 'fetch_rush', tick: tick({ fetch: { t: 30, seconds: 150, k: 0, orders: 2, deliveries: 1, contacts: 0, order: ['can', 'a'], over: false } }), objects, zones }).where).toBe('for Dock 1.');
     expect(roundNow({ game: 'fetch_colour', colour: 'blue', tick: tick({}), objects, zones }).what).toBe('Fetch the blue rod');
-    expect(roundNow({ game: 'rush_hour', tick: tick({ fetch: undefined, rush: { over: false, order: ['can', 'b'], contacts: 2, elapsed_s: 65 } }), objects, zones }).status).toBe('1:05, touched something 2 times');
+    expect(roundNow({ game: 'rush_hour', tick: tick({ fetch: undefined, rush: { over: false, order: ['can', 'b'], contacts: 2, elapsed_s: 65 } }), objects, zones }).status).toBe('1:05, bumped into something 2 times');
+  });
+  it('V10: a round waits for its driver, and says so', () => {
+    expect(roundNow({ game: 'fetch_rush', tick: tick({}), objects, zones, waits: true })).toEqual({ what: 'Fetch the small can', where: 'for the Dispatch dock.', status: 'Starts when you move.', done: 0 });
+    expect(roundNow({ game: 'fetch_rush', tick: tick({}), objects, zones, waits: false }).status).toBe('1\u00a0of\u00a02 delivered, 2:00 left');
+  });
+  it('V10: what COCO fetches is called what it looks like', () => {
+    const rods = [{ id: 'can', label: 'Large can', shape: 'cylinder', diameter: 0.032, height: 0.158, colour: 'yellow' }, { id: 'tin', label: 'Paint tin', shape: 'cylinder', diameter: 0.09, height: 0.158, colour: 'silver' }] as unknown as Parameters<typeof roundNow>[0]['objects'];
+    const what = (id: string) => roundNow({ game: 'rush_hour', tick: tick({ fetch: undefined, rush: { over: false, order: [id, 'b'], contacts: 0, elapsed_s: 5 } }), objects: rods, zones }).what;
+    expect([what('can'), what('tin')]).toEqual(['Fetch the yellow rod', 'Fetch the paint tin']);
+  });
+  it('V10: driving freely, a thing COCO cannot take leaves the button for the goal; in a round it says why not', () => {
+    const cands = [{ object_id: 'x', item: 'x', reason: 'not_magnetic', rank: 0, seen_by: 'truth', dist: 0.4, approach_x: null, approach_y: null }];
+    const free = tick({ fetch: undefined });
+    expect(driveAction({ game: 'free', tick: free, cands, zones, goal: null, sent: null, auto: false, latched: false })).toEqual({ kind: 'set', label: 'Set goal', can: true });
+    expect(driveAction({ game: 'free', tick: free, cands: [{ ...cands[0], reason: '' }], zones, goal: null, sent: null, auto: false, latched: false })).toMatchObject({ kind: 'grab', can: true, target: 'x' });
+    expect(ask(tick({}), { auto: true, cands: [{ ...cands[0], object_id: 'can' }] })).toMatchObject({ kind: 'grab', can: false, why: 'Not magnetic' });
   });
   it('the button offers to let COCO drive to the next thing, and names the dock the order asks for', () => {
     expect(ask(tick({}))).toMatchObject({ kind: 'auto', can: true });
@@ -135,11 +151,11 @@ describe('V9 the rounds', () => {
   });
   it('how it went: every number is the card’s, and the planner is not credited with more than it planned', () => {
     const end: RoundEnd = { stars: 3, card: { deliveries: 2, contacts: 0, time_used: 180.4, orders: [['a', 'b'], ['c', 'd']] }, reference: { deliveries: 2 }, driven_m: 41.6, route_m: 40.2, reference_s: 220, stack: null, best: false };
-    expect(roundWords('fetch_rush', end)).toEqual({ first: 'All two delivered in 180 seconds.', rest: ['Nothing was touched.', 'Without a pause COCO alone needs 220.'] });
+    expect(roundWords('fetch_rush', end)).toEqual({ first: 'All two delivered in 180 seconds.', rest: ['COCO did not bump into anything.', 'Without a pause COCO alone needs 220.'] });
     expect(roundWords('fetch_rush', { ...end, driven_m: 61 }).rest[1]).toBe('COCO drove 61 metres. Its planner’s route is 40.');
     expect(roundWords('fetch_rush', { ...end, card: { deliveries: 1, contacts: 2, time_used: 330 } }).first).toBe('The time is up. One of two delivered.');
-    expect(roundWords('fetch_colour', { ...end, card: { deliveries: 0, contacts: 1 }, reference: { deliveries: 1 } })).toMatchObject({ first: 'The time is up. Nothing was delivered.', rest: ['COCO touched something once.', 'Without a pause COCO alone needs 220 seconds.'] });
-    expect(roundWords('rush_hour', { ...end, card: { delivered: true, contacts: 0, time: 61.2 }, reference: { time: 55 } })).toEqual({ first: 'Delivered in 61 seconds.', rest: ['Nothing was touched.', 'Without a pause COCO alone needs 55.'] });
+    expect(roundWords('fetch_colour', { ...end, card: { deliveries: 0, contacts: 1 }, reference: { deliveries: 1 } })).toMatchObject({ first: 'The time is up. Nothing was delivered.', rest: ['COCO bumped into something once.', 'Without a pause COCO alone needs 220 seconds.'] });
+    expect(roundWords('rush_hour', { ...end, card: { delivered: true, contacts: 0, time: 61.2 }, reference: { time: 55 } })).toEqual({ first: 'Delivered in 61 seconds.', rest: ['COCO did not bump into anything.', 'Without a pause COCO alone needs 55.'] });
     expect(roundWords('fetch_rush', { ...end, stack: { driving_s: 71.3, driven_m: 40 } }).rest.at(-1)).toBe('The recording from Gazebo drove the same route in 71 seconds. It picked nothing up.');
   });
   it('bests stay under their old keys, and only a better round replaces one', () => {

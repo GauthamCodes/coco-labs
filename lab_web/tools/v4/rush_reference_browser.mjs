@@ -55,6 +55,7 @@ async function verifyReference() {
   await page.waitForFunction(() => !!window.__cocoGame?.session, null, { timeout: 120000 });   // before its first tick: the drive begins by itself
   await page.evaluate(inputs => {
     const session = window.__cocoGame.session;
+    session.waits = false;   // (a round waits for its driver; the reference's first input comes at a tick of its own)
     session.presentHook = tick => {
       const next = inputs.filter(row => row.tick === tick.tick).map(({ tick: _, ...row }) => row);
       if (next.length) session.send(next);
@@ -66,7 +67,7 @@ async function verifyReference() {
   const words = await over.getByRole('status').innerText();
   const card = reference.result.scorecard;
   assert.ok(words.includes(`Delivered in ${card.time.toFixed(0)} seconds.`), words);
-  assert.ok(words.includes(card.contacts === 0 ? 'Nothing was touched.' : `COCO touched something ${card.contacts === 1 ? 'once' : card.contacts === 2 ? 'twice' : `${card.contacts} times`}.`), words);
+  assert.ok(words.includes(card.contacts === 0 ? 'COCO did not bump into anything.' : `COCO bumped into something ${card.contacts === 1 ? 'once' : card.contacts === 2 ? 'twice' : `${card.contacts} times`}.`), words);
   assert.deepEqual(errors, []);
   const links = await over.locator('a').evaluateAll(elements => elements.map(a => a.getAttribute('href')));
   assert.ok(links.some(url => url.includes('lesson=replan-or-repair')));

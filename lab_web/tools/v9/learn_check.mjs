@@ -32,6 +32,21 @@ const square = (part, columns, rows, column, row) => async (p) => {
   await plan.click({ position: { x: (box.width * (column + 0.5)) / columns, y: (box.height * (rows - row - 0.5)) / rows } });
 };
 
+/**
+ * V10: a thumb that scrolls the page and happens to land on a slider moves the page, not the slider. With a real touch, which only Chromium's own protocol can make:
+ * a browser moves the slider at once, and takes it back only because the page asks for that (src/design/sliders.ts).
+ */
+const past = (id) => async (p) => {
+  const slider = p.getByTestId('slider-' + id), at = () => slider.evaluate((e) => ({ value: e.value, top: Math.round(e.getBoundingClientRect().top) })), cdp = await p.context().newCDPSession(p);
+  await slider.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  const box = await slider.boundingBox(), x = box.x + box.width * 0.2, y = box.y + box.height / 2, before = await at(), touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await touch('touchStart', [{ x, y }]);
+  for (let k = 1; k <= 12; k++) { await touch('touchMove', [{ x: x + k / 4, y: y - k * 10 }]); await p.waitForTimeout(16); }
+  await touch('touchEnd', []);
+  await p.waitForFunction(([id, top]) => Math.abs(document.querySelector(`[data-testid=slider-${id}]`).getBoundingClientRect().top - top) > 40, [id, before.top], { timeout: 5000 });
+  assert.equal((await at()).value, before.value, `scrolling past the slider ${id} moved it`);
+};
+
 /** For each chapter: the right answer to its question, and what to do in which part, with what the page then says. */
 const READ = {
   'two-wheels': { answer: 1, do: [
@@ -130,6 +145,7 @@ const chapter = (info) => async (page, result) => {
       .catch(async () => { throw new Error(`${part}, ${what}: ${says} is not in “${(await said(page, part)).replace(/\s+/g, ' ').slice(0, 700)}”`); });
     result.done.push(rest.includes('--say') ? { what, says: (await said(page, part)).replace(/\s+/g, ' ') } : what);
   }
+  if (info.id === 'two-wheels' && result.size !== 'desktop') { await past('right')(page); result.done.push('a thumb scrolls past a slider'); }
   assert.equal(result.course, undefined, 'a chapter does not wait for the course’s download');
 };
 

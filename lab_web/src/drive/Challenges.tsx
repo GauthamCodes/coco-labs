@@ -6,8 +6,8 @@ import { challenges, whileLive, type Challenge } from '../game/challenges';
 import type { WorldId } from '../game/session';
 import type { PlayPlanner } from '../game/planners';
 import { readActivityBest, readRoundBest } from './best';
+import { bumps } from './Round';
 import { driveOff } from './start';
-
 import { Sheet } from './Sheet';
 
 const BASE = import.meta.env.BASE_URL;
@@ -17,7 +17,7 @@ const off = (m: number) => (m < 1 ? `${Math.round(100 * m)} cm` : `${m} m`);
 /** What a finished challenge measured, as a sentence. Every number is the activity's own result. */
 export function resultWords(a: ActivityState): string {
   const n = (k: string) => String(a.result?.[k] ?? '?'), v = (k: string) => Number(a.result?.[k]);
-  const touched = n('contacts') === '0' ? 'Nothing was touched.' : `COCO touched something ${n('contacts')} time${n('contacts') === '1' ? '' : 's'}.`;
+  const touched = bumps(v('contacts') || 0);
   switch (a.id) {
     case 'park': return `Parked in ${n('time_s')} s: ${n('position_error_cm')} cm from the middle of the bay, ${n('heading_error_deg')}° off the arrow.`;
     case 'waypoints': return `All ${n('rings')} rings in ${n('time_s')} s. COCO drove ${n('driven_m')} m. Straight lines through the rings would be ${n('straight_line_m')} m.`;
@@ -29,7 +29,7 @@ export function resultWords(a: ActivityState): string {
   }
 }
 /** Where a chapter of Learn says more about it. */
-const MORE: Partial<Record<ActivityId, [chapter: string, words: string]>> = { find: ['chicken-and-egg#explore', 'Chapter 3 does it by a rule'], lost: ['drift-and-kidnap#why', 'Chapter 4 shows how'], race: ['what-controllers-optimise#aim', 'Chapter 7 shows how it steers'] };
+const MORE: Partial<Record<ActivityId, [chapter: string, words: string]>> = { find: ['chicken-and-egg#explore', 'Chapter 3 of Learn does it by a rule'], lost: ['drift-and-kidnap#why', 'Chapter 4 of Learn shows how'], race: ['what-controllers-optimise#aim', 'Chapter 7 of Learn shows how it steers'] };
 
 export function ChallengeNote({ a, live, best, onAgain, onEnd, onMore }: { a: ActivityState; live: boolean; best: number | null; onAgain(): void; onEnd(): void; onMore(): void }) {
   const info = ACTIVITY_INFO[a.id], more = MORE[a.id];
