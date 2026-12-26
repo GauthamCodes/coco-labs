@@ -59,6 +59,8 @@
 .rs-table :is(th, td) { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; font-weight: 400; }
 .rs-table thead :is(th, td) { border-bottom-color: var(--quiet); font-weight: 600; }
 .rs-table tbody td { white-space: nowrap; }
+/* upright on a phone a range breaks at its "to": a number that is cut off reads as another number */
+@media (max-width: 600px) { .rs-table { font-size: var(--t16); } .rs-table tbody td { white-space: normal; } .rs-table :is(th, td) { padding-right: 14px; } }
 
 .rs-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .tl-plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px var(--quiet); text-underline-offset: 5px; cursor: pointer; }

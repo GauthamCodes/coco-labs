@@ -76,7 +76,7 @@ export const PAGES = {
   settings: { q: '?view=help', steps: (p) => p.getByRole('main').getByRole('button', { name: 'Settings' }).click(), wait: 500, then: { keys: (p) => p.getByTestId('settings').locator('summary').click() } },
   report: { q: '?view=help', steps: (p) => p.getByRole('main').getByRole('button', { name: 'Report a problem' }).click(), wait: 400 },
   nowhere: { q: 'there/is/nothing/here' }, badlink: { q: '?view=play&c=race-the-ghost&l=warm-up&z=broken', then: { why: (p) => p.locator('details > summary').click() } },
-  learn: { q: '?view=learn', then: { end: (p) => go(p, '#g-write') } }, writing: { q: '?view=learn&page=write' },
+  learn: { q: '?view=learn' }, writing: { q: '?view=learn&page=write' },
   lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500, then: {   // the rest of the page opens with the answer
     answered: (p) => p.getByRole('radio', { name: /^Dijkstra/ }).click(),
     watched: async (p) => { await answerLesson(p, /^Neither/); await p.locator('#watch').evaluate((e) => e.scrollIntoView()); },
@@ -98,9 +98,9 @@ export const PAGES = {
     changes: press('urdf-tab-changes'),
     wrong: async (p) => { await p.evaluate(() => window.__cocoUrdf.setText(window.__cocoUrdf.text.replace('<child link="lidar_link"/>', '<child link="lidar"/>'))); await p.getByTestId('urdf-stale').waitFor(); },
     file: press('urdf-tab-xml'),
-    gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); await p.getByTestId('urdf-tab-gazebo').click(); },
+    gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-tab-gazebo').click(); },
     joints: async (p) => { const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
-  research: { q: '?view=workbench', then: { tools: (p) => go(p, '#tools') } },
+  research: { q: '?view=workbench' },
   answer: { q: '?view=workbench&question=depot-search', ready: '[data-testid=pair-chart]', then: {
     aisles: async (p) => { await go(p, '[data-testid=rs-also]'); } } },
   narrow: { q: '?view=workbench&question=narrow-search', ready: '[data-testid=pair-chart]' },
@@ -249,7 +249,7 @@ export function measure() {
     const over = svg && [0.1, 0.5, 0.9].flatMap((x) => [0.1, 0.5, 0.9].map((y) => at(x, y))).find((e) => e && t.el !== e && t.el.compareDocumentPosition(e) & 4 && !e.contains(t.el) && getComputedStyle(e).fill !== 'none');
     if (over) overlap.push(`"${t.says.slice(0, 36)}" is under "${label(over.closest('g') ?? over)}"`);
   }
-  const boxed = (el) => { const s = getComputedStyle(el); return parseFloat(s.borderTopWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(el.parentElement).backgroundColor); };
+  const boxed = (el) => { const s = getComputedStyle(el); return (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(el.parentElement).backgroundColor); };
   const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
   const controls = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button]')].filter((e) => see(e) && e.getBoundingClientRect().width > 1);
   const shown = controls.map((el) => ({ el, b: box(el), at: shared(box(el), box(el)) })).filter((c) => c.at && seenAt(...c.at, c.el));
@@ -292,10 +292,7 @@ export function measure() {
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el)) && !t.el.closest('dt') /* About explains them there */).map((t) => t.says),
     main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled && there(e) > 0.5).map(label),   // (behind a page the driving screen's own is dimmed)
-    // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
-    // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough
-    // and one that says one thing speaks for its whole page
-    views: /nothing is simulated/.test(document.querySelector('.cl-says')?.textContent) || (/^(Browser model|Recorded ROS 2)$/.test(document.querySelector('[data-testid=evidence-badge]')?.innerText ?? '')) ? 0 : [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure') ?? e.parentElement, e.closest('section'), e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
+    // (V10: the label stands only where COCO drives; test/v7_honest_labels.test.tsx holds every page to that)
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,
@@ -333,7 +330,6 @@ async function access() {
 export function findings(m, home) {
   const found = [...(m.access?.faults ?? []).map((x) => `access: ${x}`), ...m.overlap.map((x) => `overlap: ${x}`), ...m.cut.map((x) => `cut: ${x}`), ...m.touching.map((x) => `touching: ${x}`), ...m.errors.map((x) => `page error: ${x}`)];
   if (m.wider_than_screen > 0) found.push(`the page is ${m.wider_than_screen} px wider than the screen`);
-  if (!m.labels.length && m.views) found.push('a view of COCO, and neither the evidence label nor a word beside it says what it is');
   if (m.labels.length > 1) found.push(`${m.labels.length} evidence labels: ${m.labels.join(', ')}`);
   if (m.evidence_words.length) found.push(`an evidence word outside the label: ${m.evidence_words.join(' · ')}`);
   const kinds = Map.groupBy(m.strange_text, (x) => x.split(' px: ')[0]);

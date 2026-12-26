@@ -25,7 +25,6 @@ export function loadSearch(): Promise<Search> {
     const [floor, hall, data, picture, free] = await Promise.all([get('search.json').then((r) => r.json() as Promise<Floor>), get('hall.json').then((r) => r.json() as Promise<Hall>),
       get('search.bin.gz').then((r) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), image('hall.avif', 'hall.webp'), image('hall-floor.webp')]);
     const all = new Uint8Array(data), n = floor.squares[0] * floor.squares[1];
-    maskOf(free);
     return { floor, hall, picture, free, order: { astar: all.subarray(0, n), dijkstra: all.subarray(n, 2 * n) } };
   })();
   kept.catch(() => { kept = null; });
@@ -61,16 +60,22 @@ export class HallPainter {
     this.colours = Array.from({ length: 256 }, (_, k) => turbo(BLUE + (RED - BLUE) * (k ? far[k - 1] / most : 1)).map((v) => 255 * v) as [number, number, number]);
   }
 
-  /** Give it as many points as it has room for, and find the square under each. */
-  fit(): boolean {
+  /**
+   * Give it as many points as it has room for, and find the square under each. In small pieces: whoever asks for it goes on with it until it is done, and
+   * lets pictures be drawn in between, because a phone needs a quarter of a second for all of it. Until then nothing is shown. True: there was room.
+   */
+  *fitting(): Generator<undefined, boolean> {
     const c = this.canvas, { floor, hall, order, picture, free } = this.search, px = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * px), h = Math.round(c.clientHeight * px);
+    this.image = null;
     if (!w || !h) return false;
     c.width = w; c.height = h;
     const at = cover(hall.size, w, h), lay = (i: ImageBitmap) => { this.g.drawImage(i, at.x, at.y, hall.size[0] * at.k, hall.size[1] * at.k); return this.g.getImageData(0, 0, w, h); };
-    const mask = lay(free).data, all = this.image = lay(picture), n = w * h, mine = order[this.method], far = order.dijkstra;
+    yield* masking(free);
+    const mask = lay(free).data; yield;
+    const all = lay(picture), n = w * h, mine = order[this.method], far = order.dijkstra; yield;
     this.under = all.data.slice(); this.free = new Uint8ClampedArray(n); this.tone = new Uint8Array(n);
     const step = new Uint8Array(n), count = this.begins.fill(0), [W, H] = floor.squares, [x0, y0] = floor.first_square_m, s = floor.size_m, m = hall.to_floor;
-    for (let j = 0, i = 0; j < h; j++) for (let q = 0; q < w; q++, i++) {
+    for (let j = 0, i = 0; j < h; j++) { if (j % 16 === 15) yield; for (let q = 0; q < w; q++, i++) {
       const f = mask[4 * i];
       if (f < 24) continue;
       const u = (q + 0.5 - at.x) / (hall.size[0] * at.k), v = (j + 0.5 - at.y) / (hall.size[1] * at.k), z = m[6] * u + m[7] * v + m[8];
@@ -79,11 +84,11 @@ export class HallPainter {
       const k = mine[row * W + col];
       if (!k) continue;
       step[i] = k; this.free[i] = f; this.tone[i] = far[row * W + col] || 255; count[k + 1]++;
-    }
+    } }
     for (let k = 1; k < 258; k++) count[k] += count[k - 1];
     const next = count.slice(); this.points = new Uint32Array(count[257]);
-    for (let i = 0; i < n; i++) if (step[i]) this.points[next[step[i]]++] = i;
-    this.done = 0;
+    for (let i = 0; i < n; i++) { if (i % 40000 === 39999) yield; if (step[i]) this.points[next[step[i]]++] = i; }
+    this.done = 0; this.image = all;
     this.g.putImageData(all, 0, 0);
     return true;
   }
@@ -126,18 +131,17 @@ export class HallPainter {
     for (const [colour, k] of [['rgb(5 8 12 / .4)', 3.4], ['rgb(255 255 255 / .16)', 2.8], ['rgb(255 255 255 / .3)', 1.8], ['#FFFFFF', 1]] as const) { g.strokeStyle = colour; g.lineWidth = wide * k; g.stroke(); }
     g.restore();
     const { hall, free } = this.search, at = cover(hall.size, w, h);
-    g.globalCompositeOperation = 'destination-in'; g.drawImage(maskOf(free), at.x, at.y, hall.size[0] * at.k, hall.size[1] * at.k); g.globalCompositeOperation = 'source-over';
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(holes.get(free)!, at.x, at.y, hall.size[0] * at.k, hall.size[1] * at.k); g.globalCompositeOperation = 'source-over';
   }
 }
 
-/** Where the floor is, as what may be seen through: white becomes solid, black clear. */
-function maskOf(free: ImageBitmap): HTMLCanvasElement {
-  const kept = holes.get(free);
-  if (kept) return kept;
+/** Where the floor is, as what may be seen through: white becomes solid, black clear. Once, and in small pieces too (`fitting`). */
+function* masking(free: ImageBitmap): Generator<undefined, void> {
+  if (holes.has(free)) return;
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })!; c.width = free.width; c.height = free.height;
   g.drawImage(free, 0, 0); const d = g.getImageData(0, 0, c.width, c.height);
-  for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; }
+  yield;
+  for (let i = 0; i < d.data.length; i += 4) { if (i % 160000 === 0) yield; d.data[i + 3] = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; }
   g.putImageData(d, 0, 0);
   holes.set(free, c);
-  return c;
 }

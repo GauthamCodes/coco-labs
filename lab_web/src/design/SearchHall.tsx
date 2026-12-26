@@ -25,7 +25,7 @@ export function SearchHall() {
   const root = useRef<HTMLDivElement>(null), [ready, setReady] = useState(false);
   useEffect(() => {
     const el = root.current!, sides = SIDES.map(({ id }, i) => { const box = el.children[i] as HTMLElement, [floor, way] = box.querySelectorAll('canvas'); return { id, box, floor, way, number: box.querySelector('b')!, marks: box.querySelectorAll<HTMLElement>('.hall-at') }; });
-    let first = false, gone = false, raf = 0, painters: HallPainter[] | null = null, at = reducedMotion() ? Infinity : 0, inSight = false;
+    let fitted = false, gone = false, raf = 0, turn = 0, painters: HallPainter[] | null = null, at = reducedMotion() ? Infinity : 0, inSight = false;
     /** Both searches after `s` seconds. */
     const show = (s: number) => painters?.forEach((p, i) => {
       const { way, number, box } = sides[i], n = Math.min(p.checked, Math.round((s / SECONDS) * CHECKED.dijkstra)), found = (p.checked / CHECKED.dijkstra) * SECONDS;
@@ -46,22 +46,37 @@ export function SearchHall() {
     };
     const fit = () => {
       if (!painters) return;
-      painters.forEach((p, i) => { if (i && !first) { first = true; requestAnimationFrame(fit); return; } if (!p.fit()) return; const { marks } = sides[i], f = p.search.floor; [f.start_m, f.goal_m].forEach((m, k) => { const [x, y] = p.place(m); marks[k].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }); });
-      show(at);
+      cancelAnimationFrame(turn);
+      const work = (function* (all: HallPainter[]) {
+        for (const [i, p] of all.entries()) {
+          if (!(yield* p.fitting())) continue;
+          const { marks } = sides[i], f = p.search.floor;
+          [f.start_m, f.goal_m].forEach((m, k) => { const [x, y] = p.place(m); marks[k].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; });
+        }
+      })(painters);
+      // a few milliseconds of every picture: a page that is being scrolled never stands still for it
+      const go = () => {
+        const until = performance.now() + 6; let done = false;
+        while (!done && performance.now() < until) done = !!work.next().done;
+        if (!done) { turn = requestAnimationFrame(go); return; }
+        const first = !fitted; fitted = true; setReady(true); show(at);
+        if (first && inSight && at < end) run();
+      };
+      go();
     };
-    const load = () => void loadSearch().then((search) => { if (gone) return; painters = sides.map(({ id, floor }) => new HallPainter(floor, search, id)); fit(); setReady(true); if (inSight && at < end) run(); }, () => { /* the numbers and the hall stay */ });
+    const load = () => void loadSearch().then((search) => { if (gone) return; painters = sides.map(({ id, floor }) => new HallPainter(floor, search, id)); fit(); }, () => { /* the numbers and the hall stay */ });
     const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '700px 0px' });
     // half of a side in sight begins it; when all of it was out of sight, it begins again
     const eye = new IntersectionObserver((es) => {
       for (const e of es) (e.target as HTMLElement).dataset.sight = e.intersectionRatio >= 0.5 ? 'yes' : e.isIntersecting ? 'part' : 'no';
       const now = sides.map(({ box }) => (box.firstElementChild as HTMLElement).dataset.sight), was = inSight;
       inSight = now.includes('yes');
-      if (inSight && !was && painters && at < end) run();
+      if (inSight && !was && fitted && at < end) run();
       if (now.every((s) => s === 'no') && !reducedMotion()) { cancelAnimationFrame(raf); at = 0; show(0); }
     }, { threshold: [0, 0.5] });
     near.observe(el); for (const { box } of sides) eye.observe(box.firstElementChild!);
     const size = new ResizeObserver(fit); size.observe(sides[0].floor);
-    return () => { gone = true; cancelAnimationFrame(raf); near.disconnect(); eye.disconnect(); size.disconnect(); };
+    return () => { gone = true; cancelAnimationFrame(raf); cancelAnimationFrame(turn); near.disconnect(); eye.disconnect(); size.disconnect(); };
   }, []);
   return <div className="hall" ref={root} data-testid="search-hall" data-ready={ready || undefined}>
     {SIDES.map(({ id, name, says, shows }) => <figure key={id}>
