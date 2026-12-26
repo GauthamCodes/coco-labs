@@ -70,7 +70,7 @@ Gautham saw the raised arm, the dark deck and the red that means near for the la
     #139 found it (`src/drive/Stick.tsx`).
   - A drive opened from a link on a phone never got the whole screen: it was asked for when the finger came down, and a browser gives it when one is lifted (`src/game/PlayGame.tsx`).
   - Chapter 5 turned into an error page when somebody chose another method while the model had not loaded; a second assignment or results link in the same tab still showed the first; and in "Test your own method" squares
-    kept the colours of an earlier, shorter scale, against the legend.
+    kept the colours of an earlier, shorter scale, against the legend. In a low, wide window the parts list of Build cut the robot off.
   - Home stood still, and the flight was a cut, in every browser that had just been started: its first picture takes 250 ms even on a fast laptop, and that was taken for a slow device. A device with a graphics chip is
     judged by more than one picture now (`pictureCost` in `src/game/stage.ts`). A rehearsal of the check of the public address found it.
   - Home that got ready in a tab nobody saw stood still afterwards, and the flight became a cut: a browser answers the timers of such a tab once a second, and that was taken for a slow device.

@@ -57,6 +57,7 @@ export function UrdfStudio() {
   const [note, setNote] = useState<string | null>(init.note), [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1);
   const [missing, setMissing] = useState<string[]>([]), [joints, setJoints] = useState<Record<string, number>>({});
   const phone = useMedia('(max-width: 699px), (max-height: 480px)');
+  const lowWindow = useMedia('(min-width: 600px) and (max-height: 560px) and (orientation: landscape)');   // the list of parts stands beside the picture then, not over it (studio.css)
   const viewHost = useRef<HTMLDivElement>(null), editorHost = useRef<HTMLDivElement>(null);
   const view = useRef<UrdfView | null>(null), editor = useRef<XmlEditor | null>(null), cocoSource = useRef<MeshSource | null>(null);
   const typed = useRef(0), fresh = useRef(true), wheelsFrom = useRef<{ before: string; after: string } | null>(null);
@@ -121,7 +122,7 @@ export function UrdfStudio() {
   useEffect(() => {
     const v = view.current, all = viewHost.current?.getBoundingClientRect();
     if (!v || !all || !title.current || !under.current) return;
-    const side = phone ? 16 : 40, margin = { left: tree && !phone ? 372 + side : side, right: side, top: title.current.getBoundingClientRect().bottom - all.top + (phone ? 6 : 14), bottom: all.bottom - under.current.getBoundingClientRect().top + (phone ? 8 : 14) };
+    const side = phone ? 16 : 40, margin = { left: tree && !phone && !lowWindow ? 372 + side : side, right: side, top: title.current.getBoundingClientRect().bottom - all.top + (phone ? 6 : 14), bottom: all.bottom - under.current.getBoundingClientRect().top + (phone ? 8 : 14) };
     if (room.current === JSON.stringify(margin)) return;
     room.current = JSON.stringify(margin); v.margin = margin;
     if (v.first) v.frame();
