@@ -54,6 +54,23 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
 - Without 3D, Drive gave advice that never helps. It says again what to try, and what works without it.
 - Light text on the orange button at the end of every chapter and on the green squares of chapter 3, and pale line numbers beside code: axe finds nothing on 92 pages now.
 
+## Choices
+
+What can be pressed, counted in the browser on a computer, each name once ([list](data/choices.json), `tools/v10/choices.mjs`). Pages and old links stay; **Help → All pages** lists everything.
+
+| | Before | Now | |
+|---|---|---|---|
+| Header | 7 | 6 | the name, Drive, Learn, Build, Research, Real ROS 2 |
+| Home | 10 | 4 | Drive COCO, Learn, COCO's file, real ROS 2 |
+| Drive | 9 | 5 | two worlds, three challenges (six before) |
+| Driving | 5, and stick and STOP | 3, and stick and STOP | Set goal, Pause and the label; the laser is on, V still works |
+| Pause | 13 | 12 | six rows: Keep driving, Challenges, Start again, Camera (4), Sensors (2), Home; and one line with Settings and How to drive |
+| Learn | 18 | 18 | fourteen chapters, the button and three links |
+| Build | 31 | 5 | Bigger wheels, Longer arm, Open your own robot, Download, All 16 parts; the rest opens with a part |
+| Research | 17 | 9 | seven questions, and two tools (seven before) |
+| Real ROS 2 | 14 | 15 | a link to the comparison came from Research |
+| Footer | 7 | 4 | the name, About, Help, GitHub |
+
 ## Real ROS 2 in the new look
 
 26 December, COCO's own stack in Gazebo on this laptop ([record](data/live/README.md)): STOP after 207 to 209 ms and at most 0.061 m further, all four Nav2 goals reached (0.23 to 0.37 m off), taking over by hand, a cart
