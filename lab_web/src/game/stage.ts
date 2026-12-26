@@ -28,6 +28,17 @@ export interface DriveOf {
 const nameOf = (o: DriveOf) => JSON.stringify([o.world, o.game, o.seed, o.tier, o.mode, o.planner, o.colour, o.race, o.place, !!o.custom]);
 /** A device that needs longer than this for a picture (ms) has no graphics chip to speak of: its strength belongs to the model. */
 export const SLOW = 60;
+/**
+ * How long this device needs for a picture (ms), after its `first` one. That one is mostly preparation, above all in a browser that has just been started: 250 ms on a fast laptop,
+ * and 26 from then on. So a device with a graphics chip is judged by the best of a few more; one without gets no more to do than it must.
+ */
+export async function pictureCost(r: Pick<GameRenderer, 'costs' | 'drawAll'>, first: number, chip: boolean, more = 3): Promise<number> {
+  if (!chip && first >= 4 * SLOW) return first;
+  r.drawAll();
+  let cost = await r.costs();
+  for (let k = 0; k < more && chip && cost > SLOW; k++) cost = Math.min(cost, await r.costs());
+  return cost;
+}
 /** What the Depot is when nobody has asked for anything else. */
 export const depotDrive = (tier: Tier, planner: PlayPlanner = 'astar'): DriveOf => ({ world: 'depot', game: 'free', seed: 1, tier, mode: 'phone', planner, colour: 'red', race: false, place: 'aisle' });
 
@@ -94,7 +105,7 @@ export class Stage {
     this.cost = await r.costs();
     if (!this.gone) {
       this.canvas.dataset.live = 'true';
-      if (this.cost < 4 * SLOW) { r.drawAll(); this.cost = await r.costs(); }   // (what the first one took was mostly preparation)
+      this.cost = await pictureCost(r, this.cost, !withoutChip(), hidden ? 0 : 3);
       r.cam.cuts = hidden ? withoutChip() : this.cost > SLOW;
     }
     document.removeEventListener('visibilitychange', hides);

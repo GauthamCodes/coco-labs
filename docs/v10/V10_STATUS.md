@@ -66,6 +66,8 @@ Gautham saw the raised arm, the dark deck and the red that means near for the la
   - **STOP, live:** a key or a thumb that drove in the same moment as STOP undid it, because choosing a mode is what releases STOP at the gateway. On the real stack 4 of 4 tries before, none of 4 now
     ([record](data/release/stop_race.json); `src/live/live_source.ts`). It was on the public site, too.
   - **STOP before the start:** it was ignored while COCO got ready, and a key that was still held then drove off. Now the drive begins with STOP on.
+  - Home stood still, and the flight was a cut, in every browser that had just been started: its first picture takes 250 ms even on a fast laptop, and that was taken for a slow device. A device with a graphics chip is
+    judged by more than one picture now (`pictureCost` in `src/game/stage.ts`). A rehearsal of the check of the public address found it.
   - Home that got ready in a tab nobody saw stood still afterwards, and the flight became a cut: a browser answers the timers of such a tab once a second, and that was taken for a slow device.
   - A drive that was left kept its graphics memory until the browser took it. Three drives and back: 4 held before, at most 1 now.
   - After disconnecting from ROS 2 the model drove on with a key that was held long ago; a gamepad's stick kept COCO driving in a hidden tab; "Clear what this browser keeps" left the progress in the open page;

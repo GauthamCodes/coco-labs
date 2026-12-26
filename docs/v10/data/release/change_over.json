@@ -1,6 +1,6 @@
 {
- "what": "Pages of the site that was public on 26 December 2026 (build 72cdf62c, all 663 files fetched and checked by their digests) are open while v8.0.0 (build 228807b1) takes its place on the same local server: somebody drives, three pages are only read, somebody else drove and comes back later.",
- "date": "2026-12-26",
+ "what": "Pages of the site that was public on 26 December 2026 (build 72cdf62c, all 663 files fetched and checked by their digests) are open while v8.0.0 (build eb1e60a4) takes its place on the same local server: somebody drives, three pages are only read, somebody else drove and comes back later.",
+ "date": "2026-12-27",
  "runs": [
   {
    "browser": "chromium",
@@ -44,22 +44,22 @@
     [
      "ok",
      "from the open Research to Build",
-     "228807b1 /coco-labs/build/"
+     "eb1e60a4 /coco-labs/build/"
     ],
     [
      "ok",
      "loaded again, the drive is the new one",
-     "228807b1, 0.11 m"
+     "eb1e60a4, 0.11 m"
     ],
     [
      "ok",
      "nothing is left of the old copy",
-     "{\"s%2F-clients\":1,\"5de27b503b97\":342}"
+     "{\"s%2F-clients\":1,\"3e7c4f511d4f\":343}"
     ],
     [
      "ok",
      "who comes back sees the new site",
-     "first page 228807b1, second 228807b1"
+     "first page eb1e60a4, second eb1e60a4"
     ],
     [
      "ok",
@@ -100,32 +100,32 @@
     [
      "ok",
      "from the open Home to Learn",
-     "228807b1 /coco-labs/learn/"
+     "eb1e60a4 /coco-labs/learn/"
     ],
     [
      "ok",
      "from the open Learn to Research",
-     "228807b1 /coco-labs/research/"
+     "eb1e60a4 /coco-labs/research/"
     ],
     [
      "ok",
      "from the open Research to Build",
-     "228807b1 /coco-labs/build/"
+     "eb1e60a4 /coco-labs/build/"
     ],
     [
      "ok",
      "loaded again, the drive is the new one",
-     "228807b1, 0.11 m"
+     "eb1e60a4, 0.11 m"
     ],
     [
      "ok",
      "nothing is left of the old copy",
-     "{\"s%2F-clients\":1,\"5de27b503b97\":342}"
+     "{\"s%2F-clients\":1,\"3e7c4f511d4f\":343}"
     ],
     [
      "ok",
      "who comes back sees the new site",
-     "first page 228807b1, second 228807b1"
+     "first page eb1e60a4, second eb1e60a4"
     ],
     [
      "ok",
@@ -166,32 +166,32 @@
     [
      "ok",
      "from the open Home to Learn",
-     "228807b1 /coco-labs/learn/"
+     "eb1e60a4 /coco-labs/learn/"
     ],
     [
      "ok",
      "from the open Learn to Research",
-     "228807b1 /coco-labs/research/"
+     "eb1e60a4 /coco-labs/research/"
     ],
     [
      "ok",
      "from the open Research to Build",
-     "228807b1 /coco-labs/build/"
+     "eb1e60a4 /coco-labs/build/"
     ],
     [
      "ok",
      "loaded again, the drive is the new one",
-     "228807b1, 0.11 m"
+     "eb1e60a4, 0.11 m"
     ],
     [
      "ok",
      "nothing is left of the old copy",
-     "{\"s%2F-clients\":1,\"5de27b503b97\":343}"
+     "{\"s%2F-clients\":1,\"3e7c4f511d4f\":344}"
     ],
     [
      "ok",
      "who comes back sees the new site",
-     "first page 228807b1, second 228807b1"
+     "first page eb1e60a4, second eb1e60a4"
     ],
     [
      "ok",
