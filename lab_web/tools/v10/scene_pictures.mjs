@@ -25,6 +25,7 @@ for (const of of ['home', ...Object.keys(PLACES).map((p) => `at-${p}`)]) { const
 const round = ([x, y], az, far, high, aside, down) => { const a = (az * Math.PI) / 180, v = ((az + 180 + aside) * Math.PI) / 180, from = [x + far * Math.cos(a), y + far * Math.sin(a), high]; return { from, to: [from[0] + Math.cos(v), from[1] + Math.sin(v), high + down] }; };
 const recorded = JSON.parse(readFileSync(join(scene, 'recorded.json'), 'utf-8')), [rx, ry, rth] = recorded.pose, back = (rth * 180) / Math.PI + 180;
 const RODS = { spec: SPEC.rod, moment: 'rods', bright: 2.3, sensors: false }, ROS = { sceneFile: 'recorded.json', plan: recorded.plan, bright: 1.55 }, ALONE = { sceneFile: 'at-aisle.json', alone: true, sensors: false, bright: 1.7, grid: 0.1, coco: [27.5, 17.3, 0.5], frames: { base_link: 0.17, wheel1: 0.075, wheel2: 0.075, wheel3: 0.075, wheel4: 0.075, m_link2: 0.06, m_link3: 0.06 }, arm: [-0.6, -0.5] };
+const LOST = { moment: 'blocked', bare: true, sensors: false, coco: [28.2, 17, Math.PI], actors: [], bright: 1.35 };
 const second = JSON.parse(readFileSync(join(here, 'recorded_ros2.json'), 'utf-8')), LIVE = { sceneFile: '../../tools/v10/recorded_ros2.json', plan: second.plan, bright: 1.6 };
 /** `far` behind that COCO, `beside` it to the right and `high` (m), turned `left` of its heading (rad), and `down` (m, over one metre). */
 const behindIt = (far, beside, high, left, down) => { const [x, y, th] = second.pose, c = Math.cos(th), s = Math.sin(th), from = [x - far * c + beside * s, y - far * s - beside * c, high]; return { from, to: [from[0] + Math.cos(th + left), from[1] + Math.sin(th + left), high + down] }; };
@@ -32,6 +33,8 @@ Object.assign(SHOTS, {
   recorded: { wide: { ...ROS, ...round([rx, ry], back - 30, 1.33, 0.6, 18.5, -0.1), fov: 54 }, tall: { ...ROS, ...round([rx, ry], back - 26, 1.6, 0.8, -1, -0.72), fov: 68 } },
   // the page of real ROS 2: another moment of those recordings, from behind COCO, where its laser leaves the view free
   ros2: { wide: { ...LIVE, ...behindIt(1.35, 0.35, 0.72, 0.42, -0.12), fov: 54 }, tall: { ...LIVE, ...behindIt(2.05, -0.1, 1.02, -0.08, -0.062), fov: 66 } },
+  // an address that leads nowhere: COCO before a pallet that somebody left in its aisle
+  nowhere: { wide: { ...LOST, from: [29.5, 17.75, 0.55], to: [27.7, 16.55, 0.27], fov: 46 }, tall: { ...LOST, from: [30.2, 17.45, 1], to: [27.8, 16.95, 0.62], fov: 60 } },
   rods: { wide: { ...RODS, from: [20.3, 5.8, 0.5], to: [21.42, 8.1, -0.12], fov: 48 }, tall: { ...RODS, from: [17.75, 6.8, 0.9], to: [21.42, 7.98, -0.7], fov: 60 } },
   book: { wide: { moment: 'book', bright: 1.3, sensors: false, from: [26.75, 7.2, 1.5], to: [23.7, 9.3, 0.18], fov: 52 }, tall: { moment: 'book', bright: 1.3, sensors: false, from: [24.25, 6.65, 1.6], to: [25.45, 9.75, 0.72], fov: 64 } },
   file: { wide: { ...ALONE, ...round([27.5, 17.3], -32, 0.86, 0.36, -14, -0.3), fov: 42 }, tall: { ...ALONE, ...round([27.5, 17.3], -30, 1.0, 0.44, 0, -0.5), fov: 56 } },

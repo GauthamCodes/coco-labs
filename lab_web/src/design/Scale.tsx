@@ -5,7 +5,7 @@ import { FAR, NEAR, SCALE_CSS, TICKS } from './turbo';
 
 export function Scale({ title, says, ticks, testId, over = false }: { title: string; /** the same in words, for who cannot see it */ says: string; /** what stands below it, and where (0 to 1) */ ticks: readonly { name: string; at: number }[]; testId?: string; /** it lies on what it explains, and brings its own ground */ over?: boolean }) {
   return <div className="cl-scale" data-testid={testId} data-over={over || undefined} role="img" aria-label={says}>
-    <p>{title}</p><i style={{ background: SCALE_CSS }} /><ul>{ticks.map(({ name, at }) => <li key={name} style={{ left: `${100 * at}%` }}>{name}</li>)}</ul></div>;
+    <p>{title}</p><i style={{ background: SCALE_CSS }} /><ul>{ticks.map(({ name, at }) => <li key={at} style={{ left: `${100 * at}%` }}>{name}</li>)}</ul></div>;
 }
 
 /** The same in one line, under a small picture: the two ends, the colours between them, and what they stand for. */

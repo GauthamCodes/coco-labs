@@ -59,7 +59,7 @@ function Watch() {
   const [away, again] = useLoaded(load, seen);
   const play = useReplay(away ? away.scans - 1 : 0, 16, { onEnd: end }), i = Math.floor(play.t), left = away?.runs[kalman ? 'kalman' : 'own'];
   const off = (f: Filter | undefined) => `${(f ? f.off[i] : 0).toFixed(1)} m`, carried = away && i >= away.carried;
-  return <Band id="watch" lead={`The white COCO is where it is, the blue outline where it thinks it is. After ${AWAY.at} seconds we pick it up and put it down somewhere else.`} foot={<>
+  return <Band id="watch" runs="MODEL" lead={`The white COCO is where it is, the blue outline where it thinks it is. After ${AWAY.at} seconds we pick it up and put it down somewhere else.`} foot={<>
     <Told before={carried ? 'Now it is somewhere else, and its wheels have not noticed anything.' : 'Each dot is a guess: COCO could be there.'}>A guess that nobody makes can’t win.</Told>
     <div>
       <p>On the right there are {AWAY.guesses} guesses too. But when the scans stop fitting, a few of them are thrown away and new ones scattered over the whole room. One of those landed close enough, and after {AWAY.again} seconds COCO knew where it was again.</p>

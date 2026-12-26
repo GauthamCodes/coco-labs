@@ -50,9 +50,9 @@ export class FleetSim3D {
     // the tier Drive picks on this device; there is little to draw here, so all but the lowest get a sharp picture
     this.tier = pickTier();
     this.renderer.setPixelRatio(this.tier === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    this.scene.background = new THREE.Color(0x12171b);
+    this.scene.background = new THREE.Color(0x05080c);
     this.camera.up.set(0, 0, 1);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x808890, 3));
+    this.scene.add(new THREE.HemisphereLight(0xdfe8f4, 0x39465a, 2.4));
     const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(10, -10, 20); this.scene.add(sun);
     const mapFrame = axesMesh(); mapFrame.scale.setScalar(1.0); this.scene.add(mapFrame);
     const mapLabel = label('map'); mapLabel.position.set(0.1, 0.1, 0.05); this.scene.add(mapLabel);
@@ -81,7 +81,7 @@ export class FleetSim3D {
     tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.anisotropy = 8;
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
     plane.position.set(m.origin[0] + w / 2, m.origin[1] + h / 2, 0);
-    const grid = new THREE.GridHelper(side, side, 0x39444c, 0x2a343b);
+    const grid = new THREE.GridHelper(side, side, 0x2f4766, 0x22344c);
     grid.rotation.x = Math.PI / 2;
     grid.position.set(m.origin[0] + side / 2, m.origin[1] + side / 2, 0.002);
     this.scene.add(plane, grid);

@@ -58,8 +58,8 @@ describe('the browser never claims to run ROS 2', () => {
     for (const brand of ['ros-logo', 'ros_logo', 'gazebo', 'rviz', 'nav2', 'moveit', 'nvidia', 'isaac']) expect(names, brand).not.toContain(brand);
     const pub = join(REPO, 'lab_web', 'public');
     const shipped = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? shipped(join(d, f)) : [f.toLowerCase()]));
-    // V9: home/gazebo.webp is no logo: it is the first picture of Home's recording from the Gazebo simulator
-    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|ico)$/.test(f) && f !== 'gazebo.webp');
+    // V10: scene/ros2-wide and -tall are no logo: they are a moment of a drive recorded with ROS 2, drawn by the site itself (the page of real ROS 2)
+    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|avif|ico)$/.test(f) && !/^ros2-(wide|tall)\.(webp|avif)$/.test(f));
     expect(imgs.filter((f) => /ros|gazebo|rviz|nav2|moveit|nvidia|isaac/.test(f))).toEqual([]);
   });
 });

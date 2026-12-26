@@ -1,6 +1,6 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0
  *
- * One designed product. Every value a page may use is here (docs/v9/DESIGN.md says how).
+ * One designed product. Every value a page may use is here (docs/v10/DESIGN.md says how).
  *
  * V10: the site is a simulator, and one is inside its dark warehouse on every page. Colour belongs to the data (one scale for all that is measured, turbo.ts),
  * to the racks, and orange to COCO, its path, the main button and the number of a chapter. Structure comes from lines, space and alignment, not from boxes.
@@ -24,7 +24,7 @@
   /* the dark warehouse: what everything fades to, a surface in it, a line, text, quieter text, text on a picture; and a thin mark that is not read */
   --bg: #05080C; --board: #10161D; --line: #263340; --text: #F1F5F8; --soft: #9FB0BF; --bright: #DFE7ED; --read: #CFD9E1; --faint: #53697D;
   /* COCO's orange, which carries dark text; blue for what is known, as light as text has to be; STOP */
-  --go: #FF7A1A; --go-lift: #FF9340; --go-press: #E86608; --on-go: #170A02; --blue: #7FB0FF; --blue-strong: #2F7DFF; --stop-red: #E0231C; --danger: #FF8F86;
+  --go: #FF7A1A; --go-lift: #FF9340; --go-press: #E86608; --on-go: #170A02; --blue: #7FB0FF; --blue-strong: #2F7DFF; --stop-red: #E0231C; --stop-lift: #F0332B; --stop-dark: #B5130E; --danger: #FF8F86;
   /* a page and what runs on it are one surface now; the names say what a thing is, and pages written before V10 use both */
   --page: var(--bg); --ink: var(--text); --quiet: var(--soft); --rule: var(--line); --inset: var(--board); --panel: var(--board);
   --live: var(--bg); --live-ink: var(--text); --live-quiet: var(--soft); --live-rule: var(--line); --live-edge: var(--faint);
@@ -35,14 +35,14 @@
   --marked: rgb(255 122 26 / .34);
   /* charts: a colour for each method, in this order, apart also for people who are colour-blind */
   --s1: #4C95FF; --s2: #9FB0BF; --s3: #35B858; --s4: #F08DB6; --s5: #A08BFF; --s6: #F2B32E; --s7: #FF6B63; --s8: #22CFAE;
-  /* the one scale of colours for what COCO measures and computes (src/design/turbo.ts), from low to high */
-  --turbo: linear-gradient(90deg, #30123B, #4669E2 14%, #28BCEB 29%, #32F298 43%, #A7FC3C 55%, #FBB938 71%, #F0590C 86%, #A01101);
+  /* (the one scale of colours for what COCO measures and computes is in src/design/turbo.ts) */
 
   --sans: Barlow, 'Barlow fallback', Arial, sans-serif;
   --sign: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
   /* text is 19 px; what stands beside a control or in a table 16, and nothing is smaller. Headings and large numbers are Barlow Condensed and grow with the window */
-  --t16: 16px; --t19: 19px; --t23: 23px;
+  --t16: 16px; --t19: 19px; --t21: 21px; --t23: 23px;
+  --name: 32px;   /* the site's name in the header */
   --hero: clamp(58px, 8.8vw, 156px); --h1: clamp(44px, 5.8vw, 100px); --h2: clamp(32px, 3.4vw, 60px); --h3: clamp(25px, 2vw, 34px); --num: clamp(46px, 4.6vw, 76px);
 
   --corner: 2px;
@@ -126,7 +126,7 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 .cl-head[data-over]::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -40px; background: linear-gradient(rgb(5 8 12 / .82), transparent); pointer-events: none; }
 .cl-head a { display: flex; align-items: center; min-height: 48px; text-decoration: none; }
 .cl-head a:hover, .cl-head nav a[aria-current] { color: var(--go); }
-.cl-name { font: 600 32px/1 var(--sign); letter-spacing: .005em; white-space: nowrap; }
+.cl-name { font: 600 var(--name)/1 var(--sign); letter-spacing: .005em; white-space: nowrap; }
 .cl-nav { display: flex; flex: 1; gap: 36px; }
 .cl-nav a:last-child { margin-left: auto; }
 .cl-menu-btn { display: none; min-height: 48px; margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -134,19 +134,19 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
 @media (max-width: 760px), (max-height: 480px) {
   .cl-nav { display: none; }
   .cl-menu-btn { display: block; }
-  .cl-menu[data-open] { position: absolute; z-index: 29; inset: 100% 0 auto; display: grid; padding: 8px var(--pad) 20px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 28px; }
+  .cl-menu[data-open] { position: absolute; z-index: 29; inset: 100% 0 auto; display: grid; padding: 8px var(--pad) 20px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: var(--h3); }
   .cl-menu a { min-height: 58px; }
 }
 @media (max-height: 480px) { .cl-menu[data-open] { grid-template-columns: repeat(5, auto); justify-content: start; gap: 0 36px; font-size: var(--t23); } }
 @media (max-width: 900px) and (min-width: 761px) { .cl-head { gap: 32px; } .cl-nav { gap: 24px; } }
-@media (max-height: 560px) and (orientation: landscape) { :root { --head: 60px; } .cl-name { font-size: 28px; } }
+@media (max-height: 560px) and (orientation: landscape) { :root { --head: 60px; --name: 28px; } }
 /* the main button */
 /* a page that opens with a picture to the edges of the screen: its words at the left below, on an upright screen above, where nothing stands */
 .cl-open { position: relative; box-sizing: border-box; height: 80vh; min-height: 560px; overflow: hidden; background: var(--bg); }
 .cl-open::after { content: ''; position: absolute; inset: 0; background: linear-gradient(80deg, rgb(5 8 12 / .9), rgb(5 8 12 / .35) 48%, transparent 70%); pointer-events: none; }
 .cl-open-say { position: absolute; z-index: 1; bottom: 64px; left: var(--pad); width: min(760px, 56vw); }
 .cl-open-say h1 { font-size: clamp(56px, 7.4vw, 128px); line-height: .94; letter-spacing: -.012em; }
-.cl-open-say p { max-width: 27em; margin: 22px 0 30px; color: var(--bright); font-size: 21px; line-height: 1.42; }
+.cl-open-say p { max-width: 27em; margin: 22px 0 30px; color: var(--bright); font-size: var(--t21); line-height: 1.42; }
 .cl-open-say .cl-open-note { margin: 16px 0 0; font-size: var(--t19); }
 .cl-open .cl-scale { position: absolute; z-index: 1; right: var(--pad); bottom: 64px; }
 @media (orientation: portrait) {
@@ -167,17 +167,17 @@ a.cl-btn { color: var(--on-go); text-decoration: none; }
   .cl-open-say .cl-go { height: 52px; padding: 0 28px; font-size: var(--t19); }
   .cl-open-say .cl-open-note, .cl-open .cl-scale { display: none; }
 }
-.cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: 2px; background: var(--go); color: var(--on-go); font: 600 22px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.cl-go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 66px; padding: 0 36px; border: 0; border-radius: var(--corner); background: var(--go); color: var(--on-go); font: 600 var(--t21)/1 var(--sans); text-decoration: none; cursor: pointer; }
 .cl-go:hover { background: var(--go-lift); }
 .cl-go:active { background: var(--go-press); }
 .cl-go[data-line] { border: 1.5px solid var(--text); background: none; color: var(--text); }
 .cl-go[data-line]:hover { background: var(--text); color: var(--bg); }
 /* a way on, under a picture or a text: a few words on COCO's colour */
-.cl-more { display: inline-block; padding: 8px 0 5px; border-bottom: 2px solid var(--go); color: var(--text); font: 600 20px/1.25 var(--sans); text-decoration: none; }
+.cl-more { display: inline-block; padding: 8px 0 5px; border-bottom: 2px solid var(--go); color: var(--text); font: 600 var(--t19)/1.25 var(--sans); text-decoration: none; }
 .cl-more:hover { color: var(--go); }
 button.cl-more { border-width: 0 0 2px; border-radius: 0; background: none; cursor: pointer; }
 /* what the colours mean, in numbers, from far to near */
-.cl-scale { width: 290px; color: #CFDAE3; font: 400 var(--t16)/1.35 var(--sans); }
+.cl-scale { width: 290px; color: var(--read); font: 400 var(--t16)/1.35 var(--sans); }
 .cl-key { margin: 8px 0 0; color: var(--quiet); font: 400 var(--t16)/1.4 var(--sans); }
 .cl-key span { white-space: nowrap; }
 .cl-key i { display: inline-block; width: 84px; height: 8px; margin: 0 8px; vertical-align: 1px; }
@@ -195,6 +195,12 @@ button.cl-more { border-width: 0 0 2px; border-radius: 0; background: none; curs
 .cl-label > button { display: flex; align-items: center; gap: 0 .3em; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 500 var(--t16)/1 var(--sans); white-space: nowrap; cursor: pointer; }
 .cl-label > button span { text-decoration: underline 1px dotted var(--quiet); text-underline-offset: 5px; }   /* (a border would lift the word off the menu's line) */
 .cl-label > button:hover span, .cl-label > button[aria-expanded='true'] span { text-decoration: underline 1px solid currentColor; }
+/* what drives COCO on this page: at the top right of its head, of a chapter's band, and beside the heading of a part */
+.cl-runs { position: absolute; z-index: 5; color: var(--bright); }
+:is(.rs-top, .lesson-watch) { position: relative; }
+.rs-top > .cl-runs { top: -12px; right: 0; }
+.lesson-watch > .cl-runs { top: 8px; right: var(--pad); }
+.lesson-part > .cl-runs { position: relative; float: right; margin: 2px 0 0 20px; }
 .cl-says { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; box-sizing: border-box; width: min(340px, calc(100vw - 40px)); padding: 16px 18px; border: 1px solid var(--quiet); background: var(--page); color: var(--ink); font: 400 var(--t16)/1.45 var(--sans); text-align: left; }
 /* in the header it hangs from the header's own line; on a phone it is as wide as the page */
 .cl-head .cl-says { top: calc((var(--head) + 44px) / 2); }
@@ -222,7 +228,7 @@ button.cl-more { border-width: 0 0 2px; border-radius: 0; background: none; curs
 .cl-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 34px; margin-top: clamp(72px, 8vw, 130px); padding: 46px var(--pad) max(40px, env(safe-area-inset-bottom)); border-top: 1.5px solid var(--line); color: var(--quiet); font-size: var(--t19); }
 .cl-foot a { display: inline-flex; align-items: center; min-height: 48px; color: inherit; text-decoration: none; }
 .cl-foot a:hover { color: var(--text); }
-.cl-foot > :first-child { margin-right: auto; color: var(--text); font: 600 28px/1 var(--sign); }
+.cl-foot > :first-child { margin-right: auto; color: var(--text); font: 600 var(--h3)/1 var(--sign); }
 @media (max-width: 760px) { .cl-foot > :first-child { flex-basis: 100%; } .cl-foot { gap: 4px 28px; } }
 
 noscript { display: block; max-width: 640px; padding: 48px var(--edge); font-size: var(--t19); }

@@ -17,7 +17,7 @@ export function ReportProblem() {
   link.searchParams.set('title', 'COCO Lab problem report');
   link.searchParams.set('body', text ?? '');
   return <>
-    <button type="button" onClick={() => {
+    <button type="button" className="cl-btn cl-btn--line pg-report" onClick={() => {
       const q = entryRoute(window.location), view = q.get('view') ?? '', page = addressFor(new URLSearchParams([...q].filter(([word]) => ['view', 'lesson', 'question', 'tab'].includes(word))));
       setText(`What happened?\n\nWhat did you expect?\n\nPage: ${view && page ? page : ROUTES.has(view) ? view : 'Home or shared page'}\nBuild: ${documentBuild()?.slice(0, 12) ?? 'development'}\nScreen: ${innerWidth} × ${innerHeight} CSS pixels\n`);
     }}>Report a problem</button>

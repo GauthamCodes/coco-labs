@@ -70,6 +70,12 @@ describe('V9 Learn: one book', () => {
     }
   });
 
+  it('every band and every exercise in which COCO drives says what drives it, and no other does', () => {
+    const LABELS: Partial<Record<string, string[]>> = { 'two-wheels': ['MODEL', 'MODEL'], 'chicken-and-egg': ['STACK', 'MODEL'], 'drift-and-kidnap': ['MODEL'], 'what-controllers-optimise': ['MODEL', 'STACK'],
+      'stop-wins': ['MODEL', 'MODEL'], fleet: ['MODEL'], 'read-a-recording': ['MODEL', 'STACK'], 'topics-and-frames': ['STACK'] };
+    for (const c of all) expect([...whole[c.id].matchAll(/data-testid="evidence-badge" data-evidence="(\w+)"/g)].map((m) => m[1]), c.id).toEqual(LABELS[c.id] ?? []);
+  });
+
   it('a page begins with its question, and the rest waits until it is answered or skipped', () => {
     for (const c of all) {
       const closed = page(c.id, null);

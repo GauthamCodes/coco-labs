@@ -98,7 +98,7 @@ function Watch() {
   const { end, told } = useChapter(), [near, close] = useSeen<HTMLDivElement>('500px 0px'), [grid] = useLoaded(unpack, close), [i, setI] = useState(0);
   const now = STATIONS[i], next = STATIONS[i + 1];
   const go = (n: number) => { setI(n); if (n === STATIONS.length - 1 && !told) end(); };
-  return <Band id="watch" lead="COCO is driving round a tight corner in Gazebo, and its laser has a new scan. Follow it to the wheels." foot={<>
+  return <Band id="watch" runs="STACK" lead="COCO is driving round a tight corner in Gazebo, and its laser has a new scan. Follow it to the wheels." foot={<>
     <Told before="Press the stations one after another.">{TALK.ms} milliseconds, from the laser to the wheels.</Told>
     <div>
       <p>None of these programs knows about the others. Each one says what it wants to listen to, and publishes its own messages under a name, called a topic. So you can listen in on any of them, or take one program out and put your own in its place.</p>

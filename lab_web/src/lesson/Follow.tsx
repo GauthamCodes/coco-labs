@@ -54,7 +54,7 @@ function Watch() {
   if (run && run.ahead >= AHEAD.stuck && play.ended && !told) queueMicrotask(end);
   const says = !run ? '' : run.ahead < AHEAD.first ? 'COCO follows every bend of the path, and turns late.' : run.ahead <= AHEAD.works ? 'It begins to turn before the corner, and comes closer to the wall.'
     : 'It aims so far round the corner that it heads for the edge of the ramp. It stops in front of it, and stays there.';
-  return <Band id="aim" lead="The orange line is the path. COCO always steers at the point on it that is this far ahead." foot={<>
+  return <Band id="aim" runs="MODEL" lead="The orange line is the path. COCO always steers at the point on it that is this far ahead." foot={<>
     <Told before={`Now let it aim ${AHEAD.long} metres ahead.`}>It turns too early, and cuts the corner.</Told>
     <div>
       <p>This is pure pursuit. It asks one question, ten times a second: which curve takes me from here to that point? Then it drives that curve, until it asks again.</p>
@@ -135,7 +135,7 @@ function Round() {
       if (runs[0]) s.robot(poseAt(runs[0], Math.min(play.t, runs[0].rows - 1)), { least: 18 });
     }} /> };
   };
-  return <Band id="watch" lead="Out of a corridor, round the end of a wall, and back into the room behind it. Five drives each, one after another." foot={<>
+  return <Band id="watch" runs="STACK" lead="Out of a corridor, round the end of a wall, and back into the room behind it. Five drives each, one after another." foot={<>
     <div className="lesson-told"><p className="lesson-same">DWB got stuck at the end of the wall, every time.</p><p>DWB is Nav2’s version of trying many moves. In all five drives it got as far as the end of the wall, stood still, and gave up. <b>We don’t know why.</b></p></div>
     <div>
       <p>A third method, MPPI, makes up 2,000 random moves and drives their average, in which the good ones count for more. It, too, arrived five times out of five.</p>

@@ -80,7 +80,7 @@ function Watch() {
     return 'Drag the line. After which moment does COCO never get farther than 25 centimetres?';
   };
   const go = (tick: number) => () => { setAt(tick - 1); clear(); };
-  return <Band id="watch" lead="COCO’s model was driving through the Depot. It gave up after 23 seconds. When did it really get stuck?" foot={<>
+  return <Band id="watch" runs="MODEL" lead="COCO’s model was driving through the Depot. It gave up after 23 seconds. When did it really get stuck?" foot={<>
     <Told before="The log says how it ended. The recording shows how it got there.">The message came 12 seconds late.</Told>
     {passed ? <div>
       <p>COCO’s controller sees only a square of three by three metres, and wants to get nearer to where the path leaves it. After 9 seconds, that point jumps round the corner. The path to it first leads farther away. Of the {DRIVE.tried} moves that were free, {DRIVE.farther} would have done that too. So COCO found nothing better than to stand still.</p>
@@ -209,7 +209,7 @@ export default function ReadARecording({ at }: { at?: string | null }) {
           <p>Nobody had recorded run 15. So we told COCO the same wrong place on purpose and recorded that. <Shown by="reproduction">{RUN15.again} times out of {RUN15.again}</Shown> it gave up at once, whichever of the three controllers it had.</p>
           <p>So that is one way it can happen. Whether run 15 went exactly like that, <Shown by="unresolved-exact">we don’t know</Shown>, and we never will. There is no better reason to record every drive.</p>
         </Part>
-        <Part id="cases">
+        <Part id="cases" runs="STACK">
           <p>On a real robot nobody tells you where it truly is. But there is a trick: take what the laser sees, and draw it on the map from the place where the robot believes it is.</p>
           <p><b>In each of these four recordings COCO loses its place. Find the moment, and say what happened.</b></p>
           <Detective />

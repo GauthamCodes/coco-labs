@@ -6,7 +6,7 @@
  * instanced points, poses, line sets, ellipses, polygons and a scalar grid,
  * drawn into the Arena's Three.js scene beside the M1 layers. Each primitive
  * belongs to one layer id (lens/registry.ts) and takes its colour from the
- * palette by key -- never a literal. Uncertainty is translucent by
+ * palette by key -- never a literal -- or, when each mark has a value (`Scaled`), the site's scale of colours. Uncertainty is translucent by
  * construction here (ellipses are always filled at the palette's alpha);
  * truth is never drawn by this module (the M1 renderer's dashed outline is
  * truth's only drawing).
@@ -21,14 +21,15 @@ import * as THREE from 'three';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import type { Palette } from './palette';
+import { scaled, type Colour, type Palette } from './palette';
+import { heatRgb, putHeat } from '../../design/turbo';
 
 /** Above the M1 path (0.02), below the robot (0.05). */
 const Z = 0.035;
 
 type Obj = THREE.Mesh | THREE.LineSegments | THREE.InstancedMesh | THREE.Group;
 
-interface Entry { obj: Obj; baseOpacity: number[]; baseTransparent: boolean[]; colour: keyof Palette }
+interface Entry { obj: Obj; baseOpacity: number[]; baseTransparent: boolean[]; colour: Colour }
 
 function materials(o: THREE.Object3D): THREE.Material[] {
   const out: THREE.Material[] = [];
@@ -79,8 +80,12 @@ export class LensLayers {
     for (const [id, e] of this.entries) this.recolour(id, e);
   }
 
+  /** A mark's colour, or white where its values colour it. */
+  private ink(colour: Colour): string { return scaled(colour) ? '#FFFFFF' : this.palette[colour] as string; }
+
   private recolour(id: string, e: Entry) {
-    const c = new THREE.Color(this.palette[e.colour] as string);
+    if (scaled(e.colour)) { this.applyOpacity(id, e); return; }
+    const c = new THREE.Color(this.ink(e.colour));
     for (const m of materials(e.obj)) {
       const mm = m as THREE.MeshBasicMaterial;
       if (!(mm as unknown as { vertexColors: boolean }).vertexColors) mm.color?.set(c);
@@ -88,7 +93,7 @@ export class LensLayers {
     this.applyOpacity(id, e);
   }
 
-  private put(id: string, obj: Obj, colour: keyof Palette) {
+  private put(id: string, obj: Obj, colour: Colour) {
     this.remove(id);
     obj.position.z = Z;
     obj.renderOrder = 2;
@@ -128,12 +133,13 @@ export class LensLayers {
     if (e) e.obj.visible = v;
   }
 
-  /** Instanced discs at (x, y), radius r[i] metres (or `r0`). */
-  points(id: string, xs: ArrayLike<number>, ys: ArrayLike<number>, colour: keyof Palette,
-    alpha: number, r0 = 0.03, r?: ArrayLike<number>) {
+  /** Instanced discs at (x, y), radius r[i] metres (or `r0`); `value` (0 to 1) colours each on the scale. */
+  points(id: string, xs: ArrayLike<number>, ys: ArrayLike<number>, colour: Colour,
+    alpha: number, r0 = 0.03, r?: ArrayLike<number>, value?: ArrayLike<number>) {
     const n = xs.length;
-    const mat = new THREE.MeshBasicMaterial({ color: this.palette[colour] as string, transparent: alpha < 1, opacity: alpha, depthWrite: false });
+    const mat = new THREE.MeshBasicMaterial({ color: this.ink(colour), transparent: alpha < 1, opacity: alpha, depthWrite: false });
     const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 10), mat, Math.max(1, n));
+    if (scaled(colour)) { const c = new Float32Array(3 * Math.max(1, n)); for (let i = 0; i < n; i += 1) putHeat(c, i, value ? value[i] : 1); mesh.instanceColor = new THREE.InstancedBufferAttribute(c, 3); }
     const m = new THREE.Matrix4();
     for (let i = 0; i < n; i += 1) {
       const s = r ? r[i] : r0;
@@ -146,7 +152,7 @@ export class LensLayers {
   }
 
   /** Arrows for poses (x, y, theta), `len` metres long. */
-  poses(id: string, poses: [number, number, number][], colour: keyof Palette, len = 0.25, alpha = 1) {
+  poses(id: string, poses: [number, number, number][], colour: Colour, len = 0.25, alpha = 1) {
     const pos: number[] = [];
     for (const [x, y, t] of poses) {
       const hx = x + len * Math.cos(t); const hy = y + len * Math.sin(t);
@@ -154,7 +160,7 @@ export class LensLayers {
       pos.push(x, y, z, hx, hy, z);
       for (const s of [2.6, -2.6]) pos.push(hx, hy, z, hx + 0.35 * len * Math.cos(t + s), hy + 0.35 * len * Math.sin(t + s), z);
     }
-    this.put(id, this.thick(pos, this.palette[colour] as string, alpha, 2.5), colour);
+    this.put(id, this.thick(pos, this.ink(colour), alpha, 2.5), colour);
   }
 
   /** Lines of some pixels' width, whatever the zoom (WebGL's own are always one pixel wide). */
@@ -171,7 +177,7 @@ export class LensLayers {
    * an outline at twice the alpha. `alpha` must be < 1: uncertainty is never solid.
    */
   ellipses(id: string, items: { x: number; y: number; cxx: number; cxy: number; cyy: number }[],
-    colour: keyof Palette, alpha: number) {
+    colour: Colour, alpha: number) {
     if (!(alpha < 1)) throw new Error(`${id}: an uncertainty ellipse must be translucent (alpha ${alpha})`);
     const N = 36;
     const tri: number[] = [];
@@ -194,35 +200,32 @@ export class LensLayers {
     const grp = new THREE.Group();
     const tg = new THREE.BufferGeometry();
     tg.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3));
-    grp.add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: this.palette[colour] as string, transparent: true, opacity: alpha, depthWrite: false, side: THREE.DoubleSide })));
+    grp.add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: this.ink(colour), transparent: true, opacity: alpha, depthWrite: false, side: THREE.DoubleSide })));
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.Float32BufferAttribute(line, 3));
-    grp.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: this.palette[colour] as string, transparent: true, opacity: Math.min(0.95, alpha * 2) })));
+    grp.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: this.ink(colour), transparent: true, opacity: Math.min(0.95, alpha * 2) })));
     this.put(id, grp, colour);
   }
 
   /**
    * Line segments: `pos` = x0, y0, x1, y1, ... ; one shade per segment
-   * (0..1 mixes the layer colour toward the background), or all full. `width` in pixels: what matters most is thicker.
+   * (0..1: its place on the scale of colours), or all in the layer's colour. `width` in pixels: what matters most is thicker.
    */
-  segments(id: string, pos: ArrayLike<number>, colour: keyof Palette, alpha: number, shade?: ArrayLike<number>, width = 1) {
+  segments(id: string, pos: ArrayLike<number>, colour: Colour, alpha: number, value?: ArrayLike<number>, width = 1) {
     const n = Math.floor(pos.length / 4);
     if (width > 1) {
       const p: number[] = [];
       for (let i = 0; i < n; i += 1) { const [x0, y0, x1, y1] = [pos[4 * i], pos[4 * i + 1], pos[4 * i + 2], pos[4 * i + 3]]; p.push(x0, y0, this.lift(x0, y0), x1, y1, this.lift(x1, y1)); }
-      this.put(id, this.thick(p, this.palette[colour] as string, alpha, width), colour);
+      this.put(id, this.thick(p, this.ink(colour), alpha, width), colour);
       return;
     }
     const p = new Float32Array(n * 6);
     const c = new Float32Array(n * 6);
-    const fg = new THREE.Color(this.palette[colour] as string);
-    const bg = new THREE.Color(this.palette.background);
-    const tmp = new THREE.Color();
+    const fg = new THREE.Color(this.ink(colour));
     for (let i = 0; i < n; i += 1) {
       const [x0, y0, x1, y1] = [pos[4 * i], pos[4 * i + 1], pos[4 * i + 2], pos[4 * i + 3]];
       p.set([x0, y0, this.lift(x0, y0), x1, y1, this.lift(x1, y1)], 6 * i);
-      tmp.copy(fg).lerp(bg, shade ? Math.min(0.85, Math.max(0, shade[i])) : 0);
-      c.set([tmp.r, tmp.g, tmp.b, tmp.r, tmp.g, tmp.b], 6 * i);
+      if (value) for (const end of [0, 1]) putHeat(c, 2 * i + end, value[i]); else c.set([fg.r, fg.g, fg.b, fg.r, fg.g, fg.b], 6 * i);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
@@ -231,22 +234,21 @@ export class LensLayers {
   }
 
   /**
-   * Filled polygons, each at its own alpha (e.g. a belief: alpha = probability x the palette's). With
+   * Filled polygons, each in the colour of its value (0 to 1: a belief). With
    * `columns` on (3D) and `heights` given, each is a translucent column over the surface instead,
    * `heights[i]` metres tall (README 5.3: "search beliefs are translucent columns over the bays").
    */
-  polygons(id: string, polys: [number, number][][], colour: keyof Palette, alphas: number[], heights?: number[]) {
-    const grp = new THREE.Group();
+  polygons(id: string, polys: [number, number][][], colour: Colour, alpha: number, values: number[], heights?: number[]) {
+    const grp = new THREE.Group(), ink = (i: number) => { const c = [0, 0, 0]; putHeat(c, 0, values[i]); return new THREE.Color(c[0], c[1], c[2]); };
     if (this.columns && heights) {
       polys.forEach((poly, i) => {
         const cx = poly.reduce((s, q) => s + q[0], 0) / poly.length;
         const cy = poly.reduce((s, q) => s + q[1], 0) / poly.length;
         const h = Math.max(0.02, heights[i]);
         const geo = new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x, y))), { depth: h, bevelEnabled: false });
-        const a = Math.max(0.08, Math.min(0.6, alphas[i] ?? 0.3));
-        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: this.palette[colour] as string, transparent: true, opacity: a, depthWrite: false }));
+        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: ink(i), transparent: true, opacity: 0.6, depthWrite: false }));
         m.position.z = this.lift(cx, cy);
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: this.palette[colour] as string }));
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: ink(i) }));
         edges.position.z = m.position.z;
         grp.add(m, edges);
       });
@@ -255,38 +257,34 @@ export class LensLayers {
     }
     polys.forEach((poly, i) => {
       const shape = new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x, y)));
-      const a = Math.max(0, Math.min(0.95, alphas[i] ?? 0.5));
-      grp.add(new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: this.palette[colour] as string, transparent: true, opacity: a, depthWrite: false })));
+      grp.add(new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: ink(i), transparent: true, opacity: alpha, depthWrite: false })));
       const lg = new THREE.BufferGeometry().setFromPoints([...poly, poly[0]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
-      grp.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: this.palette[colour] as string })));
+      grp.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: ink(i) })));
     });
     this.put(id, grp, colour);
   }
 
   /**
    * A scalar grid as a texture: log-odds per cell (row 0 at the bottom
-   * unless `row0IsBottom` is false), shaded from the palette's mapFree (l << 0) to mapOccupied (l >> 0);
+   * unless `row0IsBottom` is false), on the scale from surely free (blue) to surely a wall (red);
    * unknown (l == 0) is transparent, or the palette's `unknown` at `unknownAlpha` (a veil over what has not been seen). One plane over the map's extent.
    */
   mapTexture(id: string, width: number, height: number, resolution: number, origin: [number, number],
     logodds: ArrayLike<number>, row0IsBottom = true, unknownAlpha = 0) {
     const rgba = new Uint8Array(width * height * 4);
-    const free = new THREE.Color(this.palette.mapFree);
-    const occ = new THREE.Color(this.palette.mapOccupied);
-    const t = new THREE.Color();
     const unk = new THREE.Color(this.palette.unknown);
-    const veil = [Math.round(unk.r * 255), Math.round(unk.g * 255), Math.round(unk.b * 255), Math.round(255 * unknownAlpha)];
+    const hex = unk.getHex(), veil = [hex >> 16, (hex >> 8) & 255, hex & 255, Math.round(255 * unknownAlpha)];
     for (let i = 0; i < width * height; i += 1) {
       // texture rows go bottom-up; a top-down grid (a LabMap's) is flipped
       const src = row0IsBottom ? i : (height - 1 - Math.floor(i / width)) * width + (i % width);
       const l = logodds[src];
       if (l === 0) { if (unknownAlpha > 0) rgba.set(veil, i * 4); continue; }
       const p = 1 / (1 + Math.exp(-l));
-      t.copy(free).lerp(occ, p);
-      rgba.set([Math.round(t.r * 255), Math.round(t.g * 255), Math.round(t.b * 255), Math.round(255 * Math.min(1, 0.25 + Math.abs(p - 0.5) * 1.5))], i * 4);
+      rgba.set([...heatRgb(p), Math.round(255 * Math.min(0.92, 0.2 + Math.abs(p - 0.5) * 1.5))], i * 4);
     }
     const tex = new THREE.DataTexture(rgba, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(width * resolution, height * resolution),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, depthWrite: false }));

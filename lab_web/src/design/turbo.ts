@@ -33,6 +33,11 @@ export const TICKS = [5, 3, 2, 1].map((m) => ({ m, at: 1 - along(m) }));
 /** The scale as a bar, from far to near. */
 export const SCALE_CSS = `linear-gradient(90deg, ${Array.from({ length: 11 }, (_, k) => turboCss(BLUE + ((RED - BLUE) * k) / 10)).join(', ')})`;
 
+/** The scale as light, for three.js's own colours: 64 steps from blue (0) to red (1), three numbers each. */
+export const HEAT = Float32Array.from({ length: 192 }, (_, i) => { const c = turbo(BLUE + (RED - BLUE) * (Math.floor(i / 3) / 63))[i % 3]; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+/** Put the colour of `v` (0 to 1) into a list of colours, at its `i`th place. */
+export const putHeat = (into: { [k: number]: number }, i: number, v: number) => { const k = 3 * Math.round(63 * Math.min(1, Math.max(0, v))); into[3 * i] = HEAT[k]; into[3 * i + 1] = HEAT[k + 1]; into[3 * i + 2] = HEAT[k + 2]; };
+
 const glsl = (k: number[]) => k.map((c) => c.toFixed(8)).reduceRight((s, c) => (s ? `(${s}) * x + ${c}` : c), '');
 /** The same in a shader: \`turbo(t)\`, and \`near(metres)\`. */
 export const GLSL_TURBO = `

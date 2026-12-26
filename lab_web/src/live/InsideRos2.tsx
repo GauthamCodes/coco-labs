@@ -26,6 +26,7 @@ import type { Intent, MapFrame, Telemetry, Welcome } from './protocol';
 import '../workbench/tools.css';
 import '../design/replay.css';
 import './live.css';
+import { Runs } from '../design/EvidenceLabel';
 
 const BASE = import.meta.env.BASE_URL;
 // V3 (audit A-P0-4): the coco-ros2 image's gateway (docker run -p 8765:8765 -p 8766:8766 ...); a native
@@ -267,6 +268,7 @@ export function InsideRos2() {
   const halt = spectator ? null : <button type="button" className="cl-stop" onClick={stop} data-testid="live-stop">STOP{!touch && <kbd>Space</kbd>}</button>;
   return <main className="rs lv" data-tool="live" data-bench="" data-testid="live" data-connected={connected || undefined}>
     <div className="rs-top">
+      <Runs evidence={connected ? isLocal(url) ? 'LIVE' : 'REMOTE' : null} />
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
       <h1>COCO’s ROS&nbsp;2, live</h1>
       <p>What COCO’s own programs know while they run in Gazebo: their map, the path they planned, and who turns the wheels. To drive it in 3D, <a data-testid="live-open-play" href={`${BASE}?view=play&game=free&world=depot&live=1`}>open Drive</a>.</p>

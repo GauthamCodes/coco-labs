@@ -15,6 +15,8 @@ import { Scale } from '../design/Scale';
 import { OpeningPicture } from './OpeningPicture';
 import { OPENING } from './opening';
 import './lesson.css';
+import type { Evidence } from '../design/evidence';
+import { Runs } from '../design/EvidenceLabel';
 
 const BASE = import.meta.env.BASE_URL;
 export const lessonHref = (id: string) => `${BASE}?view=learn&lesson=${id}`;
@@ -135,9 +137,10 @@ export function Chapter({ id, at: asked, children, ask, on, rest }: Props) {
 const stepOf = (info: Info, id: string) => info.parts.find((p) => p.id === id)?.steps?.[0];
 
 /** Where something runs: a band as wide as the page. `foot` stands under it, in two columns. */
-export function Band({ id, lead, children, foot }: { id: string; lead: ReactNode; children: ReactNode; foot?: ReactNode }) {
+export function Band({ id, lead, runs = null, children, foot }: { id: string; lead: ReactNode; /** what drives COCO here */ runs?: Evidence | null; children: ReactNode; foot?: ReactNode }) {
   const { info } = useChapter();
   return <section id={id} className="lesson-watch cl-live" aria-labelledby={`lesson-${id}`} data-testid="lesson-step" data-step={stepOf(info, id)}>
+    <Runs evidence={runs} />
     <div className="lesson-watch-row">
       <h2 id={`lesson-${id}`} tabIndex={-1}>{info.parts.find((p) => p.id === id)!.title}</h2>
       <p>{lead}</p>
@@ -156,9 +159,10 @@ export function Told({ before, children }: { before: ReactNode; children: ReactN
 /** The parts that are read, one after another in the column. */
 export function Parts({ children }: { children: ReactNode }) { return <div className="lesson-parts">{children}</div>; }
 
-export function Part({ id, children }: { id: string; children: ReactNode }) {
+export function Part({ id, runs = null, children }: { id: string; runs?: Evidence | null; children: ReactNode }) {
   const { info } = useChapter();
   return <section id={id} className="lesson-part" aria-labelledby={`lesson-${id}`} data-testid="lesson-step" data-step={stepOf(info, id)}>
+    <Runs evidence={runs} />
     <h2 id={`lesson-${id}`} tabIndex={-1}>{info.parts.find((p) => p.id === id)!.title}</h2>
     {children}
   </section>;

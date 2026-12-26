@@ -70,14 +70,14 @@
 
 /* bottom left: the stick */
 .dr-joyzone { position: absolute; bottom: 0; left: 0; top: 25%; width: 50%; touch-action: none; }
-.dr-joy { position: absolute; box-sizing: border-box; width: calc(130px * var(--stick)); height: calc(130px * var(--stick)); margin: calc(-65px * var(--stick)) 0 0 calc(-65px * var(--stick)); border: 2px solid rgb(255 255 255 / .8); border-radius: 50%; background: rgb(5 8 12 / .4); }
+.dr-joy { position: absolute; box-sizing: border-box; width: calc(130px * var(--stick)); height: calc(130px * var(--stick)); margin: calc(-65px * var(--stick)) 0 0 calc(-65px * var(--stick)); border: 2px solid var(--bright); border-radius: 50%; background: rgb(5 8 12 / .4); }
 .dr-joy.is-ghost { bottom: var(--low); left: var(--low); margin: 0; }
 /* the keys that do the same, where they push it */
 .dr-joy kbd { position: absolute; top: 14%; left: 50%; font-size: var(--t19); transform: translate(-50%, -50%); }
 .dr-joy kbd:nth-of-type(2) { top: 50%; left: 14%; }
 .dr-joy kbd:nth-of-type(3) { top: 86%; }
 .dr-joy kbd:nth-of-type(4) { top: 50%; left: 86%; }
-.dr-joy i { position: absolute; inset: 30%; border-radius: 50%; background: #fff; }
+.dr-joy i { position: absolute; inset: 30%; border-radius: 50%; background: var(--text); }
 .dr-joy-hint { position: absolute; bottom: calc(100% + 10px); left: 0; font-size: var(--t19); line-height: 1.3; white-space: nowrap; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 .dr[data-stopped] .dr-joy { opacity: .45; }
 
@@ -93,16 +93,16 @@
 .dr-act > i { position: absolute; bottom: 0; left: 0; width: 100%; height: 6px; background: var(--text); transform-origin: left; }
 
 .dr-stop-layer { position: fixed; z-index: 60; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; }
-.dr-stop { position: absolute; right: var(--side); bottom: calc(var(--low) + var(--goal) + var(--between)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: var(--stop); height: var(--stop); padding: 0; border: 0; background: none; color: #fff; pointer-events: auto; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dr-stop { position: absolute; right: var(--side); bottom: calc(var(--low) + var(--goal) + var(--between)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: var(--stop); height: var(--stop); padding: 0; border: 0; background: none; color: var(--text); pointer-events: auto; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .dr-stop::before, .dr-stop::after, .dr-stop i { content: ''; position: absolute; inset: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); background: var(--stop-red); }
 .dr-stop > :is(span:not(.cl-sr), kbd, small) { position: relative; z-index: 2; }
-.dr-stop span { font: 600 32px/1 var(--sign); letter-spacing: .01em; }
+.dr-stop span { font: 600 var(--h3)/1 var(--sign); letter-spacing: .01em; }
 .dr-stop small { font: 500 var(--t16)/1 var(--sans); }
-.dr-stop:hover::after { background: #F0332B; }
+.dr-stop:hover::after { background: var(--stop-lift); }
 .dr-stop i { z-index: 1; transform: scaleY(0); transform-origin: bottom; }
 /* stopped: white, and it fills red while it is held */
-.dr-stop[data-latched] { color: #B5130E; }
-.dr-stop[data-latched]::after { inset: 4px; background: #fff; }
+.dr-stop[data-latched] { color: var(--stop-dark); }
+.dr-stop[data-latched]::after { inset: 4px; background: var(--text); }
 .dr-stop[data-latched] i { inset: 4px; }
 .dr-stop[data-holding] i { transform: scaleY(1); transition: transform var(--hold) linear; }
 .dr-stop[data-holding] span { color: var(--on-go); }
@@ -309,8 +309,8 @@
   .dr-corner { gap: 12px; }
   .dr-corner .cl-label > button { min-height: 48px; font-size: var(--t16); }
   .dr-pause { width: 48px; height: 48px; }
-  .dr-stop span { font-size: 26px; }
-  .dr-act > span { font-size: 17px; }
+  .dr-stop span { font-size: var(--h3); }
+  .dr-act > span { font-size: var(--t16); }
   .dr-speed { position: absolute; top: -2px; left: calc(100% + 10px); padding: 0; background: none; font-size: var(--t16); line-height: 1.15; white-space: nowrap; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
   .dr-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dr-speed abbr { display: inline; }
@@ -361,7 +361,6 @@
   .dr-corner { gap: 12px; }
   .dr-corner .cl-label > button { min-height: 48px; font-size: var(--t16); }
   .dr-pause { width: 48px; height: 48px; }
-  .dr-stop span { font-size: 28px; }
   .dr-speed { padding: 4px 8px 7px; font-size: var(--t16); }
   .dr-gauge .cl-scale { padding: 7px 8px 5px; }
   .dr-gauge .cl-scale p { display: none; }

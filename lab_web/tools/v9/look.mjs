@@ -41,36 +41,39 @@ const sendTo = (ahead, left) => async (p) => {
   await p.getByTestId('hud-primary').click();
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.1, null, { timeout: 30000 }); await p.waitForTimeout(1500);
 };
-const start = (p) => p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }).then(() => p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 60000 }));
+/** A drive begins by itself; a phone that is held upright is asked to turn, and goes on upright here when it is told to. */
+const start = async (p) => {
+  await p.locator('[data-testid=turn-phone], .dr-hud').first().waitFor({ timeout: 60000 });
+  if (await p.getByTestId('turn-phone').isVisible()) await p.getByTestId('drive-upright').click();
+  await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 120000 });
+};
 /** A recording, stopped at one of its ticks. */
 const at = (tick) => async (p) => { await p.waitForFunction((t) => (window.__cocoArena?.session()?.head ?? 0) >= t, tick, { timeout: 90000 }); await p.evaluate((t) => { const s = window.__cocoArena.session(); s.playing = false; s.seekTick(s.history[0].tick + t); }, tick); };
 const compared = (p) => p.waitForSelector('[data-testid=compare-workspace][data-ready=true]', { timeout: 120000 });
 /** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
 export const PAGES = {
   home: { q: '', ready: '[data-testid=title][data-ready=true]', wait: 2500, then: {
-    label: press('evidence-badge'),
     menu: async (p) => { if (!await p.getByTestId('menu').isVisible()) return false; await p.getByTestId('menu').click(); },
-    clips: async (p) => { const menu = p.getByTestId('menu'); if (await menu.getAttribute('aria-expanded').catch(() => null) === 'true') await menu.click(); await go(p, '.home-drive'); },
-    agree: (p) => go(p, '.home-agree'),
-    race: async (p) => { await go(p, '.home-learn'); await p.getByTestId('search-race').getByRole('button', { name: 'Play again' }).waitFor({ timeout: 30000 }); },
-    apart: async (p) => { await go(p, '.home-build'); await p.locator('[data-testid=home-apart][data-named]').waitFor({ timeout: 20000 }); } } },
-  drive: { q: '?view=play', wait: 1500, then: { challenges: (p) => go(p, '.dw-more') } },
-  loading: { q: GAME, wait: 600, game: true },
-  game: { q: GAME, game: true, wait: 900, steps: async (p) => {
-    await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1200);
+    searches: async (p) => { const menu = p.getByTestId('menu'); if (await menu.getAttribute('aria-expanded').catch(() => null) === 'true') await menu.click(); await go(p, '.home-search'); await p.waitForTimeout(12000); },
+    file: (p) => go(p, '.home-file'),
+    real: (p) => go(p, '.home-ros') } },
+  drive: { q: '?view=play', wait: 1500, then: { challenges: (p) => go(p, '.dw-challenges') } },
+  loading: { q: GAME, ready: '.dr', wait: 200, game: true },
+  game: { q: GAME, ready: '.dr', game: true, wait: 900, steps: async (p) => {
+    await start(p); await p.waitForTimeout(1200);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1800); await p.keyboard.up('KeyW'); }, then: {
     going: sendTo(6, 3),
-    sensors: async (p) => { await p.getByTestId('dr-sensors').click(); await p.waitForTimeout(400); },
     stopped: press('hud-stop'),
     pause: press('g1-pause'),
-    connect: press('r5-menu-live'),
-    data: async (p) => { await p.getByRole('button', { name: 'Back', exact: true }).click(); await p.getByTestId('g2-panels-button').click(); },
-    map: async (p) => { await p.getByRole('button', { name: 'Close the ROS 2 data' }).click(); await p.getByTestId('minimap').click(); } } },
+    hidden: async (p) => { await p.getByRole('group', { name: 'Sensors' }).getByRole('button', { name: 'Hidden' }).click(); await p.waitForTimeout(400); },
+    settings: async (p) => { await press('dr-settings')(p); await p.waitForTimeout(300); },
+    help: async (p) => { await p.getByRole('button', { name: 'Back', exact: true }).click(); await press('dr-help')(p); },
+    map: async (p) => { await p.getByRole('dialog').getByRole('button', { name: /^(Close|Drive|Keep driving)/ }).first().click(); await p.getByTestId('minimap').click(); } } },
   // the pages about the site, the dialogs of its footer, and what shows when a page cannot be shown
   pages: { q: '?view=directory' }, help: { q: '?view=help' }, about: { q: '?view=about', then: { labels: (p) => p.locator('details > summary').first().click() } },
   privacy: { q: '?view=privacy', then: { clear: (p) => p.getByRole('button', { name: 'Clear what this browser keeps' }).click() } }, licences: { q: '?view=licences' },
   settings: { q: '?view=help', steps: (p) => p.getByRole('main').getByRole('button', { name: 'Settings' }).click(), wait: 500, then: { keys: (p) => p.getByTestId('settings').locator('summary').click() } },
-  report: { q: '?view=help', steps: (p) => p.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).click(), wait: 400 },
+  report: { q: '?view=help', steps: (p) => p.getByRole('main').getByRole('button', { name: 'Report a problem' }).click(), wait: 400 },
   nowhere: { q: 'there/is/nothing/here' }, badlink: { q: '?view=play&c=race-the-ghost&l=warm-up&z=broken', then: { why: (p) => p.locator('details > summary').click() } },
   learn: { q: '?view=learn', then: { end: (p) => go(p, '#g-write') } }, writing: { q: '?view=learn&page=write' },
   lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500, then: {   // the rest of the page opens with the answer
@@ -90,8 +93,7 @@ export const PAGES = {
   progress: { q: '?view=learn&page=progress', ready: '[data-testid=make-completion]' },
   teacher: { q: '?view=learn&page=teacher', ready: '[data-testid=check-class]' },
   build: { q: '?view=urdf', ready: '[data-testid=urdf-studio]', steps: (p) => p.waitForFunction(() => window.__cocoUrdf?.shownLinks === 16, null, { timeout: 60000 }), wait: 1500, then: {
-    label: press('evidence-badge'),
-    wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'Give it bigger wheels' }).click(); await p.waitForTimeout(500); },
+    wheels: async (p) => { await p.getByRole('button', { name: /^Bigger wheels/ }).click(); await p.waitForTimeout(500); },
     changes: press('urdf-tab-changes'),
     wrong: async (p) => { await p.evaluate(() => window.__cocoUrdf.setText(window.__cocoUrdf.text.replace('<child link="lidar_link"/>', '<child link="lidar"/>'))); await p.getByTestId('urdf-stale').waitFor(); },
     file: press('urdf-tab-xml'),
@@ -99,8 +101,7 @@ export const PAGES = {
     joints: async (p) => { const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
   research: { q: '?view=workbench', then: { tools: (p) => go(p, '#tools') } },
   answer: { q: '?view=workbench&question=depot-search', ready: '[data-testid=pair-chart]', then: {
-    label: press('evidence-badge'),
-    aisles: async (p) => { await p.getByTestId('evidence-badge').click(); await go(p, '[data-testid=rs-also]'); } } },
+    aisles: async (p) => { await go(p, '[data-testid=rs-also]'); } } },
   narrow: { q: '?view=workbench&question=narrow-search', ready: '[data-testid=pair-chart]' },
   fleetanswer: { q: '?view=workbench&question=fleet-deadlocks', ready: '[data-testid=pair-chart]', then: {
     running: async (p) => { await p.getByTestId('rs-again-start').click(); await p.getByText(/seconds so far/).waitFor({ timeout: 60000 }); },
@@ -140,7 +141,6 @@ export const PAGES = {
   ...(process.env.LOOK_LIVE ? { liveon: { q: `?view=live&live=${encodeURIComponent(process.env.LOOK_LIVE)}`, ready: '[data-testid=live][data-connected]', wait: 2000, then: {
     send: press('live-panel-nav2'), fetch: async (p) => { await press('live-panel-auto')(p); await press('live-colour-red')(p); }, stopped: press('live-stop') } } } : {}),
   ros2: { q: '?view=ros2', wait: 1500, then: {
-    label: press('evidence-badge'),
     steps: (p) => go(p, '.r2-steps'),
     facts: (p) => go(p, '[aria-labelledby=r2-facts]'),
     trouble: async (p) => { await p.getByText('No link and no second question').click(); await go(p, '[data-testid=v7-guide-trouble]'); } } },

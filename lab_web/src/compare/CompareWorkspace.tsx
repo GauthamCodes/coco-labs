@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { CompareSide } from '../arena/protocol';
 import { alongTabs, tab } from '../design/tabs';
+import { Scale } from '../design/Scale';
 import { Swatch, type Shape } from '../design/Swatch';
 import { fidelityText } from '../workbench/Fidelity';
 import { experimentLink } from '../workbench/links';
@@ -18,6 +19,8 @@ import '../workbench/tools.css';
 import '../design/replay.css';
 import { Lost } from '../design/Lost';
 import './compare.css';
+import { Runs } from '../design/EvidenceLabel';
+import { NEXT, OVER } from '../design/brush';
 
 const BASE = import.meta.env.BASE_URL;
 const FAMILY: Record<CompareFamily, string> = { global: 'Finding a path', control: 'Following the path', localise: 'Knowing where it is' };
@@ -42,10 +45,16 @@ const metres = (s: CompareSide) => (s.summary.path_length_m != null ? Number(s.s
 /** What each plan's marks mean. */
 function Key({ family, alone, costs }: { family: CompareFamily; alone: boolean; costs: boolean }) {
   const floor: [Shape, string, string][] = [...(costs ? [['square', 'var(--near)', 'Costs more, near a wall'], ['square', 'var(--taken)', 'Too close to a wall']] as [Shape, string, string][] : []), ['square', 'var(--wall)', 'Wall']];
-  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', 'var(--checked)', 'Checked'], ['square', 'var(--now)', 'Next to check']] as [Shape, string, string][]), ['line', 'var(--orange)', 'Its path'], ...floor]
+  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', NEXT, 'Next to check']] as [Shape, string, string][]), ['line', OVER, 'Its path'], ...floor]
     : family === 'control' ? [['line', 'var(--orange)', 'Where it drove'], ['line', 'var(--live-ink)', 'The move it chose'], ...floor]
       : [['square', 'var(--live-ink)', 'Where COCO is'], ['outline', 'var(--known)', 'Where it believes it is'], ['dots', 'var(--known)', 'Its guesses'], ['line', 'var(--live-quiet)', 'Where it really drove']];
   return <ul className="race-key cmp-key">{marks.map(([shape, colour, says]) => <li key={says}><Swatch shape={shape} colour={colour} />{says}</li>)}</ul>;
+}
+
+/** What the colours of the squares mean: one scale for every method, so that they can be compared. */
+function CostScale({ most }: { most: number }) {
+  const n = (v: number) => (most < 20 ? v.toFixed(1) : `${Math.round(v)}`);
+  return <Scale title="What it cost to get to a square, in steps" says={`The colours of the squares: blue cost little to get to, green about ${n(most / 2)} steps, red ${n(most)}.`} ticks={[0, 0.25, 0.5, 0.75, 1].map((at) => ({ name: n(at * most), at }))} />;
 }
 
 /** Where the route begins and ends. */
@@ -68,7 +77,7 @@ function Pane({ m, k, layer, alone, view, onUnder }: { m: CompareModel; k: numbe
     const of = `${layer} ${data.costRevision}`;
     if (floor.current?.of !== of) floor.current = { of, pixels: floorPixels(data.world, data.occupancy, data.costs?.[layer]) };
     const { start, goal } = ends(m)!, shown: Shown = { floor: floor.current.pixels, view: view ?? wholeFloor(data.world), start, goal };
-    if (family === 'global') { if (store) shown.search = { store, others: alone ? data.stores.filter((_, i) => i !== k) : null }; } else shown.drive = { trail: frames.slice(0, cursor).map((f) => f[k]).filter(Boolean), lost: family === 'localise' };
+    if (family === 'global') { if (store) shown.search = { store, most: Math.max(...data.stores.map((s) => s.most)), others: alone ? data.stores.filter((_, i) => i !== k) : null }; } else shown.drive = { trail: frames.slice(0, cursor).map((f) => f[k]).filter(Boolean), lost: family === 'localise' };
     pane.current.draw(shown);
   }, [data, cursor, layer, alone, view, m.goal, m.route, family, size]);
   const off = frame ? Math.hypot(frame.pose[0] - frame.truth[0], frame.pose[1] - frame.truth[1]) : null;
@@ -167,7 +176,7 @@ export function CompareWorkspace() {
   const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
   const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
   return <main className="rs cmp" data-tool="compare" data-bench="" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
-    <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>Same floor, same start, same goal. Watch where they differ.</p></div>
+    <div className="rs-top"><Runs evidence={family === 'global' ? null : 'MODEL'} /><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>Same floor, same start, same goal. Watch where they differ.</p></div>
     {fidelity && <p className="tl-note" data-testid="compare-fidelity" role="note">In these runs the robot was made less perfect: {fidelityText(fidelity)}. Here it is as well.</p>}
     <div className="tl-tabs" role="tablist" aria-label="What to compare" onKeyDown={alongTabs}>{(Object.keys(FAMILY) as CompareFamily[]).map((f) => <button key={f} type="button" {...tab(f === family)} disabled={locked && f !== family} data-testid={`compare-family-${f}`} onClick={() => { if (f !== family) m.chooseFamily(f); }}>{FAMILY[f]}</button>)}</div>
     <section className="tl-band cl-live" aria-label="Side by side">
@@ -176,6 +185,7 @@ export function CompareWorkspace() {
       <div className="race-bar"><button type="button" className="cl-btn cl-btn--line" disabled={locked || !end} data-testid="compare-play" onClick={m.play}>{m.playing ? 'Pause' : cursor === end ? 'Play again' : 'Play'}</button>
         <input aria-label="Time" type="range" min={0} max={end || 1} value={cursor} disabled={locked} style={{ '--done': `${end ? (100 * cursor) / end : 0}%` } as CSSProperties} data-testid="compare-time" onChange={(e) => m.seek(+e.target.value)} />
         <output>{locked ? 'Working …' : busy ? `${(cursor / 10).toFixed(1)} s, driving …` : time}</output></div>
+      {family === 'global' && !alone && data && <CostScale most={Math.max(...data.stores.map((s) => s.most))} />}
       <Key family={family} alone={alone && family === 'global'} costs={!!data?.costs} />
       <p className="cmp-now" data-testid="compare-under">{cell !== null && data?.costs && family !== 'localise' ? `This square costs ${data.costs[layer][cell]}. 254 is a wall.` : m.source.kind !== 'live' ? '' : family === 'localise' ? 'Choose a place on a floor, and COCO is put down there. It hardly ever finds out where it is in this hall: the four bays look alike.' : 'Choose a place on a floor: it becomes the goal for all of them.'}{drives && <> <button type="button" className="tl-plain" data-testid="compare-whole" onClick={() => setWhole(!whole)}>{whole ? 'Show it from closer' : 'Show the whole floor'}</button></>}</p>
     </section>

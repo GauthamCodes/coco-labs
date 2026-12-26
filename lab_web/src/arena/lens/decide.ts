@@ -49,7 +49,7 @@ function drawDecide(c: DrawContext) {
   if (bel) {
     const p = bel.columns.probability as Num;
     // in 3D a column per bay, its height the probability (1 m = certain); top-down, the same patches as before
-    L.polygons('belief', bs.map((b) => square(b.rect)), 'belief', bs.map((_, i) => Math.max(0.03, p[i] * L.alpha('beliefAlpha') * 1.6)),
+    L.polygons('belief', bs.map((b) => square(b.rect)), 'belief', L.alpha('beliefAlpha'), bs.map((_, i) => p[i]),
       bs.map((_, i) => p[i] * BELIEF_COLUMN_M));
   } else L.remove('belief');
   const act = c.session.families.latest('coco.decide.search.action.v1', c.tick);

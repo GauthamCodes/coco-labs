@@ -7,14 +7,14 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { World } from '../arena/protocol';
-import { css, DARK, EDGE } from '../design/brush';
+import { css, DARK, EDGE, NIGHT } from '../design/brush';
 import { near, turboCss } from '../design/turbo';
 import { useMedia } from '../design/useMedia';
 import type { GameZone } from '../game/session';
 import { clampView, levelBounds, onLevel, type MapView } from './view';
 
 const FLOOR = [22, 31, 41] as const, WALL = [104, 130, 156], INSIDE = [40, 54, 69], UNSEEN = [5, 8, 12];   // INSIDE: of a ramp
-const INK = '#F1F5F8', ORANGE = '#FF7A1A', TRAFFIC = css(DARK.now), LIVE = '#05080C';
+const INK = DARK.ink, ORANGE = DARK.path, TRAFFIC = css(DARK.now), LIVE = NIGHT;
 
 /** What is drawn on the plan, in metres. */
 export interface PlanMarks {

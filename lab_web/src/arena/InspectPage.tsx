@@ -25,7 +25,8 @@ import { NoWebGL } from '../pages/Errors';
 import { LENS_BY_ID, LENSES, type LayerDef, type LensId } from './lens/registry';
 import { PerfOverlay } from './PerfOverlay';
 import { Player } from './Player';
-import { PLAN, type Palette } from './render/palette';
+import { PLAN, scaled, type Colour } from './render/palette';
+import { FAR, NEAR, SCALE_CSS } from '../design/turbo';
 import type { LayerVisibility } from './render/Renderer';
 import type { CameraMode } from './render/scene3d';
 import { useArenaScene, type ArenaSceneModel } from './sceneCore';
@@ -33,15 +34,16 @@ import '../workbench/tools.css';
 import '../design/replay.css';
 import { Lost } from '../design/Lost';
 import './inspect.css';
+import { Runs } from '../design/EvidenceLabel';
 
 const BASE = import.meta.env.BASE_URL;
 const CAMERAS: readonly [CameraMode, string][] = [['topdown', 'Above'], ['follow', 'Behind COCO'], ['orbit', 'Free'], ['robot_eye', 'COCO’s eyes']];
 
 /** The marks that do not belong to one lens. */
-const WORLD: readonly { id: keyof LayerVisibility; label: string; meaning: string; colour: keyof Palette; sign: Shape }[] = [
+const WORLD: readonly { id: keyof LayerVisibility; label: string; meaning: string; colour: Colour; scale?: readonly [string, string]; sign: Shape }[] = [
   { id: 'robot', label: 'COCO', meaning: 'Where it really is.', colour: 'robot', sign: 'square' },
   { id: 'believed', label: 'Where it believes it is', meaning: 'Shown when that is not where it really is.', colour: 'believed', sign: 'outline' },
-  { id: 'lidar', label: 'Its laser', meaning: 'As far as it reaches, and what it hits.', colour: 'lidar', sign: 'fan' },
+  { id: 'lidar', label: 'Its laser', meaning: 'As far as it reaches, and what it hits.', colour: 'lidar', scale: [`${FAR} m and more`, `${NEAR} m`], sign: 'fan' },
   { id: 'footprint', label: 'The space it needs', meaning: 'Its planner keeps this circle clear of walls.', colour: 'footprint', sign: 'ring' },
   { id: 'occupancy', label: 'Walls', meaning: 'The ones on COCO’s map.', colour: 'occupied', sign: 'square' },
 ];
@@ -57,10 +59,12 @@ function Key({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
   const p = PLAN, recording = m.mode === 'recording', channels = m.session?.families.channels().join(' ') ?? '', headers = [...(m.session?.headers.keys() ?? [])].join(' ');
   const has = (l: LayerDef) => !recording || (l.id === 'given_path' ? !!m.session?.givenPaths.length : l.id === 'actors' ? m.session!.history.some((t) => t.actors?.length) : !NEEDS[l.id] || `${channels} ${headers}`.includes(NEEDS[l.id]!));
   const inPlan = lens === 'plan', own = LENS_BY_ID[lens].layers.filter(has), trace = recording && m.evidence === 'MODEL';
-  const row = (id: string, label: string, meaning: string, colour: keyof Palette, sign: Shape, on: boolean, flip: () => void) => <li key={id}><label title={meaning}><input type="checkbox" checked={on} onChange={flip} data-testid={`layer-${id}`} /><Swatch shape={sign} colour={p[colour] as string} /><span>{label}<small>{meaning}</small></span></label></li>;
-  const world = (w: (typeof WORLD)[number]) => row(w.id, w.label, w.id === 'lidar' && recording && !trace ? FROM_BELIEF : w.meaning, w.colour, w.sign, m.layers[w.id], () => m.toggle(w.id));
-  const layer = (l: LayerDef) => (inPlan ? row(l.id, l.label, l.meaning, l.colour, SIGN[l.id] ?? 'square', m.layers[l.id as keyof LayerVisibility], () => m.toggle(l.id as keyof LayerVisibility))
-      : row(l.id, l.label, l.meaning, l.colour, SIGN[l.id] ?? 'square', m.lensOn[l.id] ?? false, () => m.setLensOn((o) => ({ ...o, [l.id]: !o[l.id] }))));
+  const row = (id: string, label: string, meaning: string, colour: Colour, scale: readonly [string, string | null] | undefined, sign: Shape, on: boolean, flip: () => void) => <li key={id}><label title={meaning}><input type="checkbox" checked={on} onChange={flip} data-testid={`layer-${id}`} />
+    {scaled(colour) ? <i className="in-heat" style={{ background: SCALE_CSS }} /> : <Swatch shape={sign} colour={p[colour] as string} />}
+    <span>{label}<small>{meaning}</small>{scale && <small className="in-ends">{scale[0]}<i style={{ background: SCALE_CSS }} role="img" aria-label="from blue to red" />{scale[1] ?? (m.session?.shownSearch?.most.toFixed(1) || '…')}</small>}</span></label></li>;
+  const world = (w: (typeof WORLD)[number]) => row(w.id, w.label, w.id === 'lidar' && recording && !trace ? FROM_BELIEF : w.meaning, w.colour, w.scale, w.sign, m.layers[w.id], () => m.toggle(w.id));
+  const layer = (l: LayerDef) => (inPlan ? row(l.id, l.label, l.meaning, l.colour, l.scale, SIGN[l.id] ?? 'square', m.layers[l.id as keyof LayerVisibility], () => m.toggle(l.id as keyof LayerVisibility))
+      : row(l.id, l.label, l.meaning, l.colour, l.scale, SIGN[l.id] ?? 'square', m.lensOn[l.id] ?? false, () => m.setLensOn((o) => ({ ...o, [l.id]: !o[l.id] }))));
   const more = [...own.filter((l) => l.from !== 'watch').map(layer), ...(trace ? [] : WORLD.filter((w) => w.id === 'footprint').map(world))];
   return <div className="in-key"><h2>What you see</h2>
     <ul>{trace ? null : WORLD.slice(0, 3).map(world)}{own.filter((l) => l.from === 'watch').map(layer)}{WORLD.filter((w) => w.id === 'occupancy').map(world)}</ul>
@@ -205,6 +209,7 @@ export default function InspectPage() {
   const Tabs = lenses.length > 1 || live ? <div className="tl-tabs" role="tablist" aria-label="What to look at" data-testid="lens-bar" onKeyDown={alongTabs}>{lenses.map((l) => <button key={l.id} type="button" {...tab(l.id === lens)} data-testid={`lens-${l.id}`} onClick={() => m.setLens(l.id)}>{l.title}</button>)}</div> : null;
   return <main className="rs in" data-tool="inside" data-bench="" data-testid="arena" data-mode={m.mode}>
     <div className="rs-top">
+      <Runs evidence={m.mode === 'recording' && m.evidence === 'MODEL' ? null : m.evidence} />
       <p className="rs-up"><a href={`${BASE}${drive || search || m.recId ? '?view=research' : '?view=workbench'}`}>{drive || search || m.recId ? 'Recordings' : 'Research'}</a></p>
       <h1>{title}</h1>
       <p data-testid="arena-mode" data-mode={m.mode} data-status={shared?.[0]}>{shared?.[1] ?? run?.says ?? search?.says ?? (drive || m.recId ? 'Recorded from ROS 2 in Gazebo.' : 'COCO drives here, and you watch what it computes. Choose what to look at, then send it somewhere.')}{m.converted && m.evidence === 'STACK' && !m.converted.pose3d && !m.caseId && <span data-testid="planar-chip"> Its height and tilt were not recorded, so COCO stays flat in 3D.</span>}</p>

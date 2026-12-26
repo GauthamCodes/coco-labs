@@ -4,6 +4,7 @@
 import { type ReactNode } from 'react';
 import { EVIDENCE, NOT_BUILT } from '../design/EvidenceLabel';
 import { InstallApp } from '../shell/InstallApp';
+import { ReportProblem } from '../shell/ReportProblem';
 import { openSettings } from '../shell/settings_events';
 import { NoWebGL } from './Errors';
 import './pages.css';
@@ -16,8 +17,8 @@ export const ANSWERS: readonly { title: string; of: readonly [asks: string, says
     ['How do I drive?', <p>On a keyboard, hold W, A, S and D or the arrow keys. On a phone, put your left thumb down on the left half of the screen and drag. {to('?view=play', 'Choose a world')} and try it.</p>],
     ['How do I stop COCO, and start it again?', <p>Press the red STOP button, or Space. COCO then stands still whatever else happens. To drive again, hold the same button for a moment, or press R.</p>],
     ['Can COCO drive by itself?', <p>Yes. Press <b>Set goal</b>, choose a place on the map, then press <b>Go</b>. COCO plans a path and follows it. You can take over at any time.</p>],
-    ['What does Sensors show?', <p>What COCO knows. The dots are what its laser hits, the outlines on the floor are its map, and the orange line is the path it has planned.</p>],
-    ['What can I do besides driving around?', <p>Try one of the {to('?view=play', 'six challenges')}: fetching, deliveries, parking, a race, finding out where you are. While you drive, press <b>Pause</b>, then <b>Challenges</b>.</p>],
+    ['What does Sensors show?', <p>What COCO knows. The coloured beams are its laser, red where something is near and blue where it is far. The outlines on the floor are its map, and the orange line is the path it has planned.</p>],
+    ['What can I do besides driving around?', <p>Take one of the {to('?view=play', 'three challenges')}: fetch a coloured rod, dodge the forklifts, or race COCO’s planner. While you drive, press <b>Pause</b>, then <b>Challenges</b>. There are more among {to('?view=directory', 'all pages')}.</p>],
   ] },
   { title: 'What is real here', of: [
     ['Is there a real COCO?', <p>No. Nobody has built one. Everything on this site is a simulation. A page that shows one says which kind.</p>],
@@ -35,8 +36,15 @@ export const ANSWERS: readonly { title: string; of: readonly [asks: string, says
   { title: 'When something does not work', of: [
     ['The picture stays empty, or 3D is missing', <NoWebGL />],
     ['It is slow or jerky', <p>Choose a lower picture quality in the <button type="button" className="tl-plain" onClick={openSettings}>Settings</button>. While you drive, they are behind <b>Pause</b>. Close other tabs that show 3D.</p>],
-    ['Something else is wrong', <p>Tell us with <b>Report a problem</b> at the bottom of this page. You can read and change the text before you send it.</p>],
+    ['Something else is wrong', <><p>Tell us. You can read and change the text before you send it.</p><ReportProblem /></>],
   ] },
+];
+
+/** What stands in no shorter list. */
+const REST: readonly [name: string, says: string, q: string][] = [
+  ['All pages', 'Every page of this site, every challenge and every tool.', '?view=directory'],
+  ['Privacy', 'What your browser keeps, and how to clear it.', '?view=privacy'],
+  ['Licences', 'The other people whose work is in COCO Lab.', '?view=licences'],
 ];
 
 export function Help() {
@@ -46,5 +54,7 @@ export function Help() {
       <h2 id={`help-${i}`}>{g.title}</h2>
       <dl className="pg-asks">{g.of.map(([asks, says]) => <div key={asks}><dt>{asks}</dt><dd>{says}</dd></div>)}</dl>
     </section>)}
+    <section className="rs-group" aria-labelledby="help-rest"><h2 id="help-rest">Everything else</h2>
+      <ul className="rs-list">{REST.map(([name, says, q]) => <li key={q}><a href={BASE + q}><span className="rs-q">{name}</span><span className="rs-says">{says}</span></a></li>)}</ul></section>
   </main>;
 }

@@ -75,8 +75,8 @@
 .tl-map { margin: 24px 0 0; }
 .tl-map > svg { display: block; width: 100%; height: auto; }
 .tl-map-wait { aspect-ratio: 3 / 2; background: var(--panel); }
-.tl-floor { fill: var(--panel); }
-.tl-wall { fill: var(--ink); }
+.tl-floor { fill: var(--floor); }
+.tl-wall { fill: var(--taken); stroke: var(--wall); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .tl-route { fill: none; stroke: var(--s1); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 /* on every map a dot is where COCO starts, a ring is where it has to go */
 .tl-from { fill: var(--s1); }
@@ -187,7 +187,7 @@ tr:has(+ .tl-opened:not([hidden])) > * { border-bottom-color: transparent; }
 .ed-tools { display: grid; align-content: start; gap: 10px; }
 .ed-tools > div { display: grid; border-top: 1px solid var(--quiet); }
 .ed-tools button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: 500 var(--t16)/1 var(--sans); cursor: pointer; }
-.ed-tools button:hover { background: rgb(20 25 29 / .07); }
+.ed-tools button:hover { background: rgb(241 245 248 / .07); }
 .ed-tools button[aria-pressed='true'] { background: var(--ink); color: var(--page); }
 .ed-tools button:disabled { background: none; color: var(--quiet); cursor: default; opacity: .7; }
 .ed-tools button:focus-visible { z-index: 1; }
@@ -338,6 +338,7 @@ p.st-toggles { display: flex; gap: 24px; margin: 0; }
 :is(.tl-results, .tl-in) .rs-table { max-width: none; margin: 0; }
 .rs-table small { display: block; color: var(--quiet); font-size: var(--t16); }
 .rs-table tbody th { font-weight: 500; }
+@media (min-width: 740px) { .rs-table:not(.tl-ranking, .st-both) tbody th { min-width: 13em; } }
 .tl-key { display: inline-block; margin-right: 8px; vertical-align: -1px; }
 .rs-scroll { max-width: 100%; }
 .tl-all :is(th, td) { padding: 8px 22px 8px 0; white-space: nowrap; }

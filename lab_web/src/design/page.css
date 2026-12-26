@@ -33,7 +33,7 @@
 .rs-group h2 { font-size: var(--h3); }
 .rs-list { margin: 0; padding: 0; border-top: 1.5px solid var(--line); list-style: none; }
 .rs-list a { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 4px 4vw; min-height: 72px; box-sizing: border-box; padding: 18px 0; border-bottom: 1.5px solid var(--line); text-decoration: none; }
-.rs-q { font: 600 clamp(23px, 1.7vw, 28px)/1.12 var(--sign); }
+.rs-q { font: 600 var(--t23)/1.12 var(--sign); }
 .rs-q, .rs-a { text-wrap: balance; }
 .rs-list a:hover .rs-q { color: var(--go); }
 .rs-a, .rs-says { color: var(--quiet); }

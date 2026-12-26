@@ -250,11 +250,11 @@ group('V9 pictures that the page paints itself', () => {
   });
 });
 
-group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
-  const list = join(REPO, 'docs/v9/MEDIA.json');
+group('V10 pictures, light and scenes (docs/v10/MEDIA.json)', () => {
+  const list = join(REPO, 'docs/v10/MEDIA.json');
   it('names every shipped file, with its hash, its class and how it was made', () => {
     const media = JSON.parse(readFileSync(list, 'utf-8')) as { files: { path: string; shows: string; made_with: string; sources: string[]; evidence: string; licence: string; sha256: string }[] };
-    const shipped = ['home', 'drive', 'learn', 'guide/codespace', 'research'].flatMap((d) => readdirSync(join(REPO, 'lab_web/public', d)).map((f) => `lab_web/public/${d}/${f}`)).sort();
+    const shipped = ['scene', 'light', 'learn', 'guide/codespace', 'research', 'social'].flatMap((d) => readdirSync(join(REPO, 'lab_web/public', d)).map((f) => `lab_web/public/${d}/${f}`)).sort();
     expect(media.files.map((f) => f.path).sort()).toEqual(shipped);
     for (const f of media.files) {
       expect(createHash('sha256').update(readFileSync(join(REPO, f.path))).digest('hex'), f.path).toBe(f.sha256);
@@ -265,10 +265,13 @@ group('V9 pictures and clips (docs/v9/MEDIA.json)', () => {
     }
   });
   it('stays small enough for a phone', () => {
-    const size = (f: string) => statSync(join(REPO, 'lab_web/public', f)).size;
-    // reading Home takes less than 1.5 MB in all (Gautham, 2026-12-25; tools/v9/first_visit.mjs measures the visit)
-    expect(size('home/depot.mp4')).toBeLessThanOrEqual(0.37e6);
-    expect(size('home/gazebo.mp4')).toBeLessThanOrEqual(0.09e6);
-    for (const f of ['drive/depot.webp', 'drive/proving.webp', 'learn/astar-vs-dijkstra.webp', 'guide/codespace/aisle.webp']) expect(size(f)).toBeLessThan(180e3);
+    const pub = join(REPO, 'lab_web/public'), size = (f: string) => statSync(join(pub, f)).size, of = (dir: string) => readdirSync(join(pub, dir));
+    // the baked light of a world: at most 500 KB (Gautham, 2026-12-25)
+    for (const w of ['depot', 'proving']) expect(of('light').filter((f) => f.startsWith(w + '.')).reduce((n, f) => n + size(`light/${f}`), 0), w).toBeLessThanOrEqual(500e3);
+    // every picture is there as AVIF, which nearly every browser takes, and as WebP; the first one of a page in one step of a slow line
+    for (const dir of ['scene', 'learn']) for (const f of of(dir).filter((f) => f.endsWith('.avif'))) { expect(of(dir), f).toContain(f.replace('.avif', '.webp')); expect(size(`${dir}/${f}`), f).toBeLessThan(/^(home|recorded|file|ros2|book|depot|proving|hall)/.test(f) ? 100e3 : dir === 'scene' ? 170e3 : 300e3); }
+    for (const f of of('learn').filter((f) => f.endsWith('-s.avif'))) expect(size(`learn/${f}`), f).toBeLessThan(110e3);
+    // and no page brings a picture that nothing shows: one address for each
+    expect(of('scene').filter((f) => /\.(png|jpe?g|mp4|gif)$/.test(f))).toEqual([]);
   });
 });

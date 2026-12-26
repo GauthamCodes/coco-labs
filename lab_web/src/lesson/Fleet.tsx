@@ -51,7 +51,7 @@ function Watch() {
       for (let i = 0; i < r.robots; i++) { const p = at(r, t, i); s.coco([p[0], p[1]], Math.max(22, 0.35 * s.metre), { heading: p[2], colour: FLEET[i] }); }
     }} /> };
   };
-  return <Band id="watch" lead="Each robot wants to get to the ring of its own colour. On the left each one has planned the shortest path for itself." foot={<>
+  return <Band id="watch" runs="MODEL" lead="Each robot wants to get to the ring of its own colour. On the left each one has planned the shortest path for itself." foot={<>
     <Told before="The aisle is wide enough for two robots to pass.">They meet, and each waits for the other to move.</Told>
     <div>
       <p>No robot has done anything wrong: each keeps to its path, and stops because another one is standing on it. This is called a deadlock. On the right, one robot moves over in time.</p>

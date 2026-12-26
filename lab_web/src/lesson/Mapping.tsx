@@ -74,7 +74,7 @@ function Watch() {
   const [drive, again] = useLoaded(() => file(mappingUrl, (j) => readDrive(j as unknown as Json)), seen);
   const last = drive ? drive.scans - 1 : 0, play = useReplay(last, SECONDS, { onEnd: end }), i = Math.floor(play.t);
   const wrong = (t: Track | undefined) => `${(t ? t.wrong[i] : 0).toFixed(1)} m`;
-  return <Band id="watch" lead="One drive on the Proving Ground, COCO’s test floor. Every dot is where a laser beam ended, and the grey shapes are what really stands there." foot={<>
+  return <Band id="watch" runs="STACK" lead="One drive on the Proving Ground, COCO’s test floor. Every dot is where a laser beam ended, and the grey shapes are what really stands there." foot={<>
     <Told before="Look at the grey shapes: do the dots lie on their edges?">The same scans, in two different places.</Told>
     <div>
       <p>On the left each scan is drawn where the wheels said COCO was. On the right COCO first turns and slides each new scan until it fits the earlier ones, and only then draws it. The better it knows its place, the better the map, and the other way round.</p>
@@ -204,7 +204,7 @@ export default function Mapping({ at }: { at?: string | null }) {
             { says: 'To make the map look nicer', chose: 'That is not the reason.', why: 'The map would look the same. Think of what happens when something is moved.' },
           ] }} />
         </Part>
-        <Part id="explore">
+        <Part id="explore" runs="MODEL">
           <p>On the drive above, somebody had chosen the route. If nobody does, COCO has to decide for itself where to look next. The best places are at the edge of what it knows: free floor with something unseen right next to it.</p>
           <p><b>Your task: map the whole room with fewer stops than COCO’s own rule.</b> It always drives to the nearest edge, and it needs {RULE.stops} stops.</p>
           <MapIt />

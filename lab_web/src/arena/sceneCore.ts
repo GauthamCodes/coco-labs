@@ -25,7 +25,7 @@ import { ATTRACT_POLICIES, AttractPlayer, DEFAULT_ATTRACT_POLICY, parseRecording
 import { ArenaClient, type PyodideSource } from './client';
 import { perf } from './perf';
 import { SPEC_FILES, specFileFor, wallMs, type InputRow, type PlanInfo, type Tick, type World } from './protocol';
-import { paletteFor } from './render/palette';
+import { PLAN } from './render/palette';
 import { PlanStore, type CellInfo } from './render/planStore';
 import { parseConverted, type ConvertedRun } from './replay';
 import { attachScans, caseLens } from './replay_case';
@@ -257,13 +257,13 @@ export function useArenaScene() {
     const cv = canvas.current!;
     let rr: ArenaRenderer | null = null;
     try {
-      rr = new ArenaRenderer(cv, paletteFor(initialCamera));
+      rr = new ArenaRenderer(cv, PLAN);
       rr.setLayers(layers);
-      ll.current = new LensLayers(rr.scene, paletteFor(initialCamera));
+      ll.current = new LensLayers(rr.scene, PLAN);
       ll.current.onDecal = (m) => rr?.registerDecal(m);
       // M4.6: in 3D every lens mark stands on the walkable surface, and beliefs are columns
       ll.current.lift = (x, y) => rr?.liftAt(x, y) ?? 0;
-      rr.onViewChange = (on) => { if (ll.current) { ll.current.columns = on; ll.current.setPalette(paletteFor(on ? 'follow' : 'topdown')); } rr!.setPalette(paletteFor(on ? 'follow' : 'topdown')); lensRedraw.current = true; };
+      rr.onViewChange = (on) => { if (ll.current) ll.current.columns = on; lensRedraw.current = true; };
       rr.onQuality = (e) => {
         if (e.kind === 'fallback') setQualityNote('3D is too slow on this device, so you see it from above.');
         perf.mark(e.kind === 'fallback' ? 'quality_fallback' : `quality_${e.tier}`, wallMs());

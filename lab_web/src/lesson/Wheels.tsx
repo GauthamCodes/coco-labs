@@ -61,7 +61,7 @@ function Watch() {
   const { data, fresh, trouble, again } = useModel('wheels', seen ? { left: spin(set.left), right: spin(set.right), noise: set.noise / 100 } : null);
   const play = useReplay(data ? STEPS : 0, 3, { what: data, onEnd: end, then: 'end' });
   const turned = data ? Math.round((data.turn * SECONDS * 180) / Math.PI) : 0;
-  return <Band id="watch" lead="COCO drives for six seconds at the speeds you set. You see it from above." foot={<>
+  return <Band id="watch" runs="MODEL" lead="COCO drives for six seconds at the speeds you set. You see it from above." foot={<>
     <Told before="Two tracks appear while COCO drives, one for each side.">COCO turns towards its slower side.</Told>
     <p>The blue outline is where COCO thinks it is, going by its wheels. They are its only clue so far, and they are never exactly right.</p>
   </>}>
@@ -162,7 +162,7 @@ export default function Wheels({ at: part }: { at?: string | null }) {
     rest={<>
       <Watch />
       <Parts>
-        <Part id="park">
+        <Part id="park" runs="MODEL">
           <p>Now the other way round: you know where COCO should end up, and have to find the two speeds.</p>
           <p><b>Your task: park COCO within 10&nbsp;cm of the mark.</b> It drives for six seconds and then stops. The speed of both sides decides how far it gets. The difference between them decides how much it turns.</p>
           <Park />

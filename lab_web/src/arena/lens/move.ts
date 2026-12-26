@@ -54,14 +54,14 @@ function drawMove(c: DrawContext) {
       if (k === chosen) continue;
       if (valid[k]) { ok.push(k); lo = Math.min(lo, cost[k]); hi = Math.max(hi, cost[k]); } else bad.push(k);
     }
-    // shade by cost: the cheapest darkest, so the eye finds what the critics preferred
-    const shade: number[] = [];
+    // by cost: the cheapest is red, so the eye finds what the critics preferred
+    const value: number[] = [];
     for (const k of ok) {
-      const s = hi > lo ? (cost[k] - lo) / (hi - lo) : 0;
+      const v = hi > lo ? (hi - cost[k]) / (hi - lo) : 1;
       const n = Math.max(0, (cols.traj_len as Num)[k] - 1);
-      for (let j = 0; j < n; j += 1) shade.push(s);
+      for (let j = 0; j < n; j += 1) value.push(v);
     }
-    if (ok.length) L.segments('candidates', trajSegments(cols, ok), 'candidate', L.alpha('candidateAlpha'), shade); else L.remove('candidates');
+    if (ok.length) L.segments('candidates', trajSegments(cols, ok), 'candidate', L.alpha('candidateAlpha'), value); else L.remove('candidates');
     if (bad.length) L.segments('rejected', trajSegments(cols, bad), 'rejected', L.alpha('rejectedAlpha')); else L.remove('rejected');
     if (chosen >= 0 && chosen < valid.length && !stackChosen) L.segments('chosen', trajSegments(cols, [chosen]), 'chosen', 1, undefined, 4);
     else if (!stackChosen) L.remove('chosen');
@@ -85,7 +85,7 @@ function drawMove(c: DrawContext) {
   if (given) {
     const xy = given.xy; const seg: number[] = [];
     for (let i = 2; i < xy.length; i += 2) seg.push(xy[i - 2], xy[i - 1], xy[i], xy[i + 1]);
-    L.segments('given_path', seg, 'path', 0.9, undefined, 3);
+    L.segments('given_path', seg, 'given', 0.95, undefined, 3);
   } else L.remove('given_path');
   for (const id of ['candidates', 'rejected', 'chosen', 'lookahead', 'local_window', 'actors', 'given_path']) L.setVisible(id, c.on(id));
 }

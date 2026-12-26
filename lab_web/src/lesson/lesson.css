@@ -26,7 +26,7 @@
 /* the opening: the number and the title on the picture */
 .lesson-open h1 { font-size: clamp(48px, 6.6vw, 116px); }
 .lesson-open h1 i { padding-right: .32em; color: var(--go); font-style: normal; font-variant-numeric: tabular-nums; }
-.lesson-open .lesson-names { margin: 20px 0 0; font-size: 21px; }
+.lesson-open .lesson-names { margin: 20px 0 0; font-size: var(--t21); }
 /* a phone on its side: two lines at most, under what the picture shows */
 @media (max-height: 560px) and (orientation: landscape) { .lesson-open .cl-open-say { width: 62vw; } .lesson-open h1 { font-size: clamp(30px, 10.8vh, 54px); } .lesson-open .lesson-names { margin-top: 8px; font-size: var(--t19); } }
 /* these four show what stands lowest in their picture higher up, so that the title is under it */
@@ -302,7 +302,12 @@
 @media (max-width: 480px) { .talk-line b { font-family: var(--sign); letter-spacing: .01em; } .talk-type { font-size: var(--t16); } }
 
 /* a page to write code on: what to do and when it is good enough, the file, what it does, and what the tests say */
-.write .lesson-chapter { display: flex; flex-wrap: wrap; max-width: none; margin: 0 0 14px; }
+/* where one writes: the task, the code and what it does side by side, as wide as the page */
+.write { padding: 34px var(--pad) 0; }
+.write h1 { font-size: var(--h1); }
+.write .lesson-names { margin: 16px 0 26px; color: var(--quiet); }
+.write .lesson-chapter { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 18px; font-size: var(--t16); }
+.lesson.write .lesson-part { width: auto; max-width: 720px; margin-inline: 0; }
 .write-top { display: grid; gap: 24px 64px; }
 .write .lesson-top > p { max-width: 640px; }
 .write-passes { padding-top: 14px; border-top: 1px solid var(--quiet); }
