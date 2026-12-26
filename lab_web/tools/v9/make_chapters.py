@@ -99,13 +99,13 @@ def boxes_of(manifest, occupied):
 
 
 def cloud(a, run):
-    """A run's guesses at every update. Their order means nothing, so they are sorted to pack well: by strips of half a metre."""
-    offsets, x, y = (a[f'run.{run}.particles.{k}'] for k in ('offset', 'x', 'y'))
+    """A run's guesses at every update, and how well each fits, the best being 1. Their order means nothing, so they are sorted to pack well: by strips of half a metre."""
+    offsets, x, y, w = (a[f'run.{run}.particles.{k}'] for k in ('offset', 'x', 'y', 'w'))
     n = int(np.diff(offsets).max())
     assert (np.diff(offsets) == n).all()
-    x, y = x.reshape(-1, n), y.reshape(-1, n)
+    x, y, w = x.reshape(-1, n), y.reshape(-1, n), w.reshape(-1, n)
     order = np.lexsort((y, np.round(2 * x)), axis=1)
-    return {k: pack(np.take_along_axis(v, order, 1).T, 0.05) for k, v in (('x', x), ('y', y))}
+    return {k: pack(np.take_along_axis(v, order, 1).T, unit) for k, v, unit in (('x', x, 0.05), ('y', y, 0.05), ('fits', w / w.max(1, keepdims=True), 0.1))}
 
 
 def where():

@@ -29,6 +29,7 @@ import { join } from 'node:path';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { launchOptions } from './gpu.mjs';
 import { hudGeometry } from '../v9/hud.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const shots = rest.includes('--shots') ? rest[rest.indexOf('--shots') + 1] : null;
@@ -60,8 +61,7 @@ for (const [name, ctxOpts] of [['phone-landscape', nothingPhone1(true)], ['deskt
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
   await page.goto(`${site}?view=play&game=free&world=depot&tier=low`);
-  await page.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-  await page.click('[data-testid="g1-play"]');
+  await begin(page);
   await page.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 3, null, { timeout: 120000 });
   const rows = [];
   for (const [k, [x, y, th]] of POSES.entries()) {

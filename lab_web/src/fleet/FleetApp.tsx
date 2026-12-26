@@ -14,6 +14,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { css, DARK, LIVE } from '../design/brush';
+import { setLive } from '../design/evidence';
 import { Lost } from '../design/Lost';
 import { Scroll } from '../design/Scroll';
 import { reducedMotion } from '../prefs';
@@ -50,7 +51,7 @@ function floorOf(map: FleetMap): Floor {
   const occ = decodeOccupancy(map), picture = document.createElement('canvas');
   picture.width = map.width; picture.height = map.height;
   const g = picture.getContext('2d', { willReadFrequently: true })!, image = g.createImageData(map.width, map.height);
-  for (let i = 0; i < occ.length; i++) image.data.set(occ[i] ? [198, 207, 212, 255] : [28, 35, 41, 255], 4 * i);   // the walls and the floor of every live map
+  for (let i = 0; i < occ.length; i++) image.data.set([...(occ[i] ? DARK.wall : DARK.free), 255], 4 * i);
   g.putImageData(image, 0, 0);
   return { map, occ, picture };
 }
@@ -136,6 +137,8 @@ function Maps({ floor, sides, waiting, says }: { floor: Floor | null; sides: { t
   }, [floor, frame, waiting, last, dt, ...replays]);   // eslint-disable-line react-hooks/exhaustive-deps
   const latest = useRef(show);
   latest.current = show;
+  // COCO drives here from the first moment, in the browser model
+  useEffect(() => { setLive('MODEL'); return () => setLive(null); }, []);
   useEffect(() => { show(turn.current); }, [show]);
   useEffect(() => {
     const size = new ResizeObserver(() => latest.current(turn.current));

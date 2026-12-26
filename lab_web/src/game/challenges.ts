@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The challenges, in one list of six (Gautham, 2026-12-25). The Drive page shows it under the two worlds, and Pause shows it
+ * The challenges, in one list of three (V10; Gautham, 2026-12-25: fewer choices). The Drive page shows it under the two worlds, and Pause shows it
  * while somebody drives. Each has an address that starts it at once. One with an `activity` can also begin where COCO stands
  * (activities.ts); a round starts the model again, because it has its own orders and things to carry.
  *
@@ -32,25 +32,28 @@ export const RACES = [{ id: 'warm-up', name: 'Race COCO’s planner, a short way
 const at = (base: string) => (q: string) => `${base}?view=play&${q}`;
 
 export function challenges(base: string): Challenge[] {
-  const to = at(base), everywhere: Challenge['worlds'] = ['depot', 'proving', 'level'];
+  const to = at(base);
   return [
-    { id: 'rod', title: 'Fetch a coloured rod', text: 'Drive to the red rod, pick it up and bring it back, against the clock.', href: to('game=fetch_colour&colour=red'), round: { game: 'fetch_colour', colour: 'red', orders: 1 }, worlds: [], live: false },
-    { id: 'deliver', title: 'Deliver', text: 'Fetch two things and bring each to its dock, against the clock.', href: to('game=fetch_rush&seed=1'), round: { game: 'fetch_rush', orders: 2 }, worlds: [], live: false },
-    { id: 'forklifts', title: 'Dodge the forklifts', text: 'Take a can across their lanes. Nobody stops for COCO.', href: to('game=rush_hour'), worlds: [], live: false },
-    { id: 'lost', title: 'Where is COCO?', text: 'It was carried off. Look around, then point to the place on the map.', href: to('game=free&world=depot&activity=lost'), activity: 'lost', worlds: everywhere, live: false },
-    { id: 'park', title: 'Park precisely', text: 'Stop inside the bay, facing the arrow.', href: to('game=free&world=depot&activity=park'), activity: 'park', worlds: everywhere, live: true },
+    { id: 'rod', title: 'Fetch a coloured rod', text: 'Pick it up and bring it back, against the clock.', href: to('game=fetch_colour&colour=red'), round: { game: 'fetch_colour', colour: 'red', orders: 1 }, worlds: [], live: false },
+    { id: 'forklifts', title: 'Dodge the forklifts', text: 'Cross their lanes. Nobody stops for COCO.', href: to('game=rush_hour'), worlds: [], live: false },
     { id: 'race', title: 'Race COCO’s planner', text: 'To the ring, against the path that A* found.', href: to(`game=free&world=proving&activity=race&level=${RACES[0].id}`), activity: 'race', level: RACES[0].id, worlds: ['proving'], live: false },
   ];
 }
+
+/** The one that COCO can also do while real ROS 2 is connected. */
+export const whileLive = (base: string): Challenge => ({ id: 'park', title: 'Park precisely', text: 'Stop inside the bay, facing the arrow.', href: at(base)('game=free&world=depot&activity=park'), activity: 'park', worlds: ['depot', 'proving', 'level'], live: true });
 
 /** What has left the list and still has its address. */
 export const ALSO = (base: string): readonly { name: string; says: string; href: string }[] => {
   const to = at(base), here = (activity: ActivityId) => to(`game=free&world=depot&activity=${activity}`);
   return [
     { name: 'Which rod?', says: 'Choose the colour COCO is to fetch.', href: to('game=fetch_colour') },
+    { name: 'Deliver', says: 'Fetch two things and bring each to its dock, against the clock.', href: to('game=fetch_rush&seed=1') },
     { name: 'Deliver three things', says: 'The long round.', href: to('game=fetch_rush&seed=1&mode=full') },
     { name: 'Race the recording', says: 'Deliver two things against COCO’s real ROS 2 software, recorded in Gazebo.', href: to('game=fetch_rush&seed=1&race=nav2') },
     ...RACES.slice(1).map(({ id, name, says }) => ({ name, says, href: to(`game=free&world=proving&activity=race&level=${id}`) })),
+    { name: 'Where is COCO?', says: 'It was carried off. Look around, then point to the place on the map.', href: here('lost') },
+    { name: 'Park precisely', says: 'Stop inside the bay, facing the arrow.', href: here('park') },
     { name: 'Follow the waypoints', says: 'Drive through five rings, in order.', href: here('waypoints') },
     { name: 'Map the world', says: 'Drive until COCO’s laser has seen 60 % of the floor.', href: here('map') },
     { name: 'Watch the safety zones', says: 'Drive close to something and see which zone it enters.', href: here('safety') },

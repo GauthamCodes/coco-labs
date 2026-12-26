@@ -6,6 +6,8 @@
  */
 import { useState } from 'react';
 import { DARK, faint } from '../design/brush';
+import { Key } from '../design/Scale';
+import { heat } from '../design/turbo';
 import { STANDING } from './arena';
 import { Band, Chapter, End, OneMore, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import bays from './data/bays.json';
@@ -54,15 +56,17 @@ function Watch() {
     <p>What counts is how far COCO drives on average, over all the places where the rod could be. A bay that is a little farther away can be worth checking first, if it is more likely, or if it is on the way to the others.</p>
   </>}>
     <div className="lesson-live bays-live">
-      <div className="bays-map">
+      <div><div className="bays-map">
         <Scene view={VIEW} says={`Four bays side by side, and COCO above them. ${order.length ? `The order so far: ${spoken(key)}.` : ''}`} draw={(g) => {
           g.walls(STANDING.map(turned));
+          // on each platform, how likely the rod is there
+          bays.bays.forEach((b, i) => { const [x] = turn(b.top as unknown as XY); g.box([x - 1.1, VIEW.y + 0.25, 2.2, 1.1], heat(s.prior[i])); });
           legs(order).forEach((leg, k) => g.line(leg, [[k === order.length - 1 ? 3.5 : 2.5, k === order.length - 1 ? DARK.path : faint(DARK.path, 0.55)]]));
           g.robot([...turn(bays.home as unknown as XY), -Math.PI / 2], { least: 20 });
         }} />
         {s.prior.map((p, bay) => { const n = order.indexOf(bay), x = (100 * ((bays.bays[bay].at[1] - VIEW.x) / VIEW.w)); return <button key={bay} type="button" className="bays-bay" data-testid={`bay-${bay + 1}`} data-n={n < 0 ? undefined : ''} style={{ left: `${x}%` }}
           onClick={() => press(bay)}><small>Bay {bay + 1}</small>{' '}<b>{Math.round(100 * p)}%</b><span className="cl-sr"> likely{n < 0 ? '' : ', in your order number'}</span>{' '}<i>{n < 0 ? '' : n + 1}</i></button>; })}
-      </div>
+      </div><Key says="How likely the rod is there" from="0%" to="100%" /></div>
       <div>
         <Pick name="What does COCO know beforehand?" value={id} onPick={(v) => { setId(v); setOrder([]); }} testid="level" of={LEVELS.map((l) => ({ id: l.id, name: NAMES[l.id].name }))} />
         <div className="lesson-now bays-now"><p>{NAMES[id].story}</p><p role="status" data-testid="bays-says"><b>{cost ? `${metres(cost)} on average. ` : ''}</b>{says}</p></div>
@@ -79,7 +83,7 @@ function Miss() {
   const [looks, setLooks] = useState([0, 0, 0, 0]), now = BELIEVES[looks.join('')], n = looks.reduce((a, b) => a + b, 0);
   return <figure className="lesson-side miss">
     <ul>{now.map((p, i) => <li key={i}>
-      <div><b>{Math.round(100 * p)}%</b><i style={{ height: `${86 * p}%` }} /></div>
+      <div><b>{Math.round(100 * p)}%</b><i style={{ height: `${86 * p}%`, background: heat(p) }} /></div>
       <button type="button" className="cl-btn cl-btn--line" disabled={looks[i] >= 2} aria-label={`Look in bay ${i + 1} and find nothing. Now ${Math.round(100 * p)}% likely.`} onClick={() => setLooks(looks.map((v, k) => (k === i ? v + 1 : v)))}>Bay {i + 1}</button>
     </li>)}</ul>
     <figcaption><span role="status">{n === 0 ? 'How likely each bay is. Press one: COCO looks there and finds nothing.' : <>After {n} {n === 1 ? 'look' : 'looks'} in vain. <button type="button" className="miss-again" onClick={() => setLooks([0, 0, 0, 0])}>Start again</button></>}</span></figcaption>
@@ -91,7 +95,6 @@ export const RUNS = { all: 16, complete: 14 } as const;
 
 export default function Bays({ at }: { at?: string | null }) {
   return <Chapter id="which-bay-first" at={at} on="Choose the order"
-    picture={{ alt: 'COCO in front of walled ramps. A large 3 is painted on the floor before one of them, and far back on its platform stands a red rod, half hidden.', caption: 'Four bays, and a red rod in one of them. From here COCO can’t see which.' }}
     ask={{ title: 'COCO is told to fetch the red one, but not where it is. It could be in any of four bays. Which one should it try first?', answer: 2, order: [0, 2, 1, 3], options: [
       { says: 'Always the nearest', chose: 'You said the nearest.', why: 'That is cheap, but it forgets how likely each bay is. If the far one is almost certain, the near one is a waste.' },
       { says: 'Always bay 1', chose: 'You said bay 1.', why: 'A fixed order is easy to program. But it ignores both what COCO knows and where it stands.' },

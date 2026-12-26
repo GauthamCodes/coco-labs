@@ -15,13 +15,14 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { boundedGunzip } from '../src/bundle/gzip';
 import type { DecodedBundle } from '../src/bundle/model';
 import { STEPS, type Course, type Grade, type Step } from '../src/course/types';
-import { decodeRace, END, WORDS, type Race } from '../src/design/search_race';
+import { byCost, COSTS, decodeRace, END, WORDS, type Race } from '../src/design/search_race';
+import { heatRgb } from '../src/design/turbo';
 import { parseGrade } from '../src/course/grader';
 import AstarLesson from '../src/lesson/AstarLesson';
 import { advice, limits, stepOf, total, unpack, verdict, type Packed, type Runs, type Trip } from '../src/lesson/bench';
 import { chapterOf, CHAPTERS, numberOf, partAsked as asked } from '../src/lesson/chapters';
 import { EVIDENCE as ALL } from '../src/lesson/claims';
-import { ANSWER, BETTER, EXERCISE, GUESS, LESSON, LIMIT, OPTIONS, PICTURE, RACE, RUNS, SQUARES, TRIPS, WEIGHT } from '../src/lesson/content';
+import { ANSWER, BETTER, EXERCISE, GUESS, LESSON, LIMIT, OPTIONS, RACE, RUNS, SQUARES, TRIPS, WEIGHT } from '../src/lesson/content';
 import packed from '../src/lesson/runs.json';
 import worlds from '../src/workbench/meta.json';
 import { LAB_WEB, loadDir, REPO } from './helpers';
@@ -67,15 +68,15 @@ describe('V9 lesson: old links and what is open', () => {
     expect([partAsked('', ''), partAsked('?step=nonsense', '#nonsense')]).toEqual([null, null]);
   });
 
-  it('the margin stands on both sides of the dark band, and the second one is for the eye and the mouse only', () => {
-    const margins = [...whole.matchAll(/<div class="lesson-margin"( aria-hidden="true")?>(.*?)<\/nav>/g)].map(([, hidden, html]) => [Boolean(hidden), html.match(/<a /g)!.length, html.match(/ tabindex="-1"/g)?.length ?? 0]);
-    expect(margins).toEqual([[false, PARTS.length + 1, 0], [true, PARTS.length + 1, PARTS.length + 1]]);
+  it('there is one column and no margin beside it, and every part has a heading that a link can lead to', () => {
+    expect(whole).not.toContain('lesson-margin');
+    for (const p of PARTS) expect(whole, p.id).toMatch(new RegExp(`<section id="${p.id}"[^>]* aria-labelledby="lesson-${p.id}"`));
   });
 
   it('the answer is not given away before both searches have been watched', () => {
     for (const { why } of OPTIONS) expect(said).not.toContain(why);
     expect(said).not.toMatch(/right answer|Two different paths|same cost/);
-    expect(said).toContain('The orange path appears when a search reaches the goal.');
+    expect(said).toContain('The white path appears when a search reaches the goal.');
   });
 });
 
@@ -158,11 +159,23 @@ describe('V9 lesson: the numbers are the recording’s', () => {
     expect(said).toContain('two metres from the start in the wrong direction. Any path through it costs at least 207.6, and the whole path to the goal costs 160.');
   });
 
-  it('the first picture: Dijkstra has checked every square that costs at most 9, and no other', () => {
-    const { kind, g } = bundle.dijkstra.trace.events, costs = Array.from(g).filter((_, i) => kind[i] === EXPAND);
-    expect(costs.slice(0, PICTURE.squares).every((v) => v <= PICTURE.reach + 1e-9)).toBe(true);
-    expect(costs.slice(PICTURE.squares).every((v) => v > PICTURE.reach + 1e-9)).toBe(true);
-    expect(said).toContain('here it has checked everything up to 9.');
+  it('the colour of a square is what the recorded Dijkstra says it cost to get there, on a scale that ends with the path’s own cost', () => {
+    const { kind, g, row, col } = bundle.dijkstra.trace.events, turns = Array.from(kind, (k, i) => (k === EXPAND ? i : -1)).filter((i) => i >= 0), colour = byCost(race), n = race.costs.length;
+    expect(turns.length).toBe(race.dijkstra.checked);
+    race.costs.forEach((c, k) => expect(c).toBeCloseTo(g[turns[Math.ceil(((k + 1) * turns.length) / n) - 1]], 1));
+    expect(race.costs.every((c, k) => !k || c >= race.costs[k - 1])).toBe(true);
+    // a square has the colour of a cost no more than one of those steps away from its own; near the start that is blue, near the goal red
+    const last = race.costs[n - 1], step = Math.max(...race.costs.map((c, k) => c - (race.costs[k - 1] ?? 0)));
+    expect(step).toBeLessThan(8);
+    for (let t = 0; t < turns.length; t += 97) {
+      const i = turns[t], cost = race.costs[Math.ceil(((t + 1) * n) / turns.length) - 1], [red, , blue] = colour(row[i] * race.width + col[i]);
+      expect(colour(row[i] * race.width + col[i])).toEqual(heatRgb(cost / last));
+      expect(Math.abs(cost - g[i])).toBeLessThanOrEqual(step + 0.05);
+      if (g[i] < 10) expect(blue).toBeGreaterThan(red);
+      if (g[i] > 150) expect(red).toBeGreaterThan(blue);
+    }
+    expect([COSTS[0], COSTS.at(-1)]).toEqual([0, Math.floor(race.dijkstra.path_cost)]);
+    expect(Math.round(last)).toBe(COSTS.at(-1));
   });
 
   it('the better guess of the next lesson checks fewer squares on this trip, for a path that costs the same', () => {

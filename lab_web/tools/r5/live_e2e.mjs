@@ -18,6 +18,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, firefox } from 'playwright';
 import { connectOwn, floorAhead, label, message, openConnection, waitForLabel } from '../v9/live_page.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, browserName, code, ...rest] = process.argv.slice(2);
 if (!site || !out || !browserName || !code) { console.error('usage: live_e2e.mjs SITE OUT BROWSER CODE [--video]'); process.exit(2); }
@@ -60,10 +61,9 @@ let code_ = 1;
 const words = () => page.getByTestId('r5-live-status').textContent({ timeout: 5000 }).catch(() => null);   // what the page that connects says
 try {
   await page.goto(`${site}?view=play&game=free`, { waitUntil: 'domcontentloaded' });
-  await page.getByTestId('g1-play').waitFor({ state: 'visible', timeout: 120_000 });
-  await page.waitForFunction(() => !document.querySelector('[data-testid="g1-play"]')?.hasAttribute('disabled'), null, { timeout: 180_000 });
+  await begin(page);
   rec.renderer = await page.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); const x = c?.getExtension('WEBGL_debug_renderer_info'); return x ? c.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'n/a'; });
-  await page.getByTestId('g1-play').click();
+  await begin(page);
   // the wrong port first: nothing listens on 9 -- the words must say so, and Play stays MODEL
   await connectOwn(page, code, 'ws://localhost:9');
   const wrongOk = await page.waitForFunction(() => /Could not connect/.test(document.querySelector('[data-testid="r5-live-status"]')?.textContent ?? ''), null, { timeout: 20_000 }).then(() => true, () => false);

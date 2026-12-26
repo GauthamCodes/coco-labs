@@ -1,0 +1,130 @@
+{
+ "schema": "coco_lab.v10_times",
+ "site": "https://127.0.0.1:4444/coco-labs/",
+ "when": "2026-12-26T03:36:05.102Z",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), pressed after 10 s of reading",
+ "mains": true,
+ "profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "times": 5,
+ "summary": {
+  "home": {
+   "text": 460,
+   "scene": 552.3,
+   "largest": 460
+  },
+  "press": {
+   "drive": 294,
+   "mb": 6.41
+  },
+  "link": {
+   "world": 2499.7,
+   "drive": 8122.6,
+   "mb": 6.19
+  },
+  "again": {
+   "drive": 3666.6
+  }
+ },
+ "runs": {
+  "home": [
+   {
+    "text": 484,
+    "scene": 573.1000000238419,
+    "largest": 484,
+    "what": "H1"
+   },
+   {
+    "text": 460,
+    "scene": 552.2999999821186,
+    "largest": 460,
+    "what": "H1"
+   },
+   {
+    "text": 460,
+    "scene": 545.5999999940395,
+    "largest": 460,
+    "what": "H1"
+   },
+   {
+    "text": 460,
+    "scene": 550.2999999821186,
+    "largest": 460,
+    "what": "H1"
+   },
+   {
+    "text": 464,
+    "scene": 560.0999999940395,
+    "largest": 464,
+    "what": "H1"
+   }
+  ],
+  "press": [
+   {
+    "drive": 251.90000000596046,
+    "mb": 6.409528
+   },
+   {
+    "drive": 294,
+    "mb": 6.409614
+   },
+   {
+    "drive": 269.10000002384186,
+    "mb": 6.40977
+   },
+   {
+    "drive": null,
+    "mb": 1.496503
+   },
+   {
+    "drive": 294,
+    "mb": 6.409528
+   }
+  ],
+  "link": [
+   {
+    "world": 2499.7000000178814,
+    "drive": 8443.59999999404,
+    "mb": 6.187813
+   },
+   {
+    "world": 2490.4000000059605,
+    "drive": 8122.5999999940395,
+    "mb": 6.187989
+   },
+   {
+    "world": 2474.5999999940395,
+    "drive": 7990.799999982119,
+    "mb": 6.188033
+   },
+   {
+    "world": 2546.2999999821186,
+    "drive": 8036,
+    "mb": 6.187746
+   },
+   {
+    "world": 2519.399999976158,
+    "drive": 8206,
+    "mb": 6.188077
+   }
+  ],
+  "again": [
+   {
+    "drive": 3979.600000023842
+   },
+   {
+    "drive": 3591.2000000178814
+   },
+   {
+    "drive": 3860.2000000178814
+   },
+   {
+    "drive": 3658.7999999821186
+   },
+   {
+    "drive": 3666.5999999940395
+   }
+  ]
+ },
+ "note": "build of v10/look (9 commits after dfa9cf4c; the unseen first steps in one request); the laptop's own browser kept one of twelve processors busy"
+}

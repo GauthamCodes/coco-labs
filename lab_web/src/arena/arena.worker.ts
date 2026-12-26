@@ -18,6 +18,7 @@
  */
 
 import glueSource from './arena_glue.py?raw';
+import { inTurn } from './in_turn';
 import { SPEC_FILES, wallMs, type BootRequest, type FromWorker, type InputRow, type LessonRequest, type SearchColumns, type ToWorker } from './protocol';
 
 interface PyBuf { data: ArrayBufferView & ArrayLike<number | bigint>; release(): void }
@@ -60,6 +61,30 @@ async function sha256(bytes: Uint8Array): Promise<string> {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * V10: say how much has arrived of what Python and the model start from. Every file is read beside the one who asked for it, so that the browser's own
+ * way of starting (and of keeping) a WebAssembly file stays as it is. The one large file is compressed on the line to about a third, the others are zips.
+ */
+function countArrivals() {
+  const plain = self.fetch.bind(self), all = Object.entries(__RUNTIME_BYTES__).map(([name, raw]) => ({ name, raw, weight: name.endsWith('.wasm') ? 0.37 * raw : raw, got: 0 })), whole = all.reduce((s, f) => s + f.weight, 0);
+  let told = 0;
+  self.fetch = async (what, init) => {
+    const res = await plain(what, init), f = all.find((x) => String(what instanceof Request ? what.url : what).split('?')[0].endsWith(`/${x.name}`));
+    if (!f || !res.ok || !res.body) return res;
+    const beside = res.clone().body!.getReader();
+    void (async () => {
+      for (;;) {
+        const { done, value } = await beside.read();
+        f.got = done ? f.raw : f.got + value.byteLength;
+        const share = all.reduce((s, x) => s + (x.weight * Math.min(x.got, x.raw)) / x.raw, 0) / whole;
+        if (share - told > 0.01 || share === 1) { told = share; post({ type: 'loading', share }); }
+        if (done) return;
+      }
+    })().catch(() => { /* whoever asked for the file hears of it */ });
+    return res;
+  };
+}
+
 let glue: ReturnType<Pyodide['pyimport']> | null = null;
 interface PackInfo { file: string; bytes: number; sha256: string; requires: string[]; modules: string[] }
 interface Manifest { coco_lab_zip: { sha256: string }; packs?: Record<string, PackInfo> }
@@ -70,7 +95,7 @@ const packsLoaded = new Map<string, Promise<number>>();
 function getManifest(base: string): Promise<Manifest> {
   const existing = manifests.get(base);
   if (existing) return existing;
-  const pending = fetch(`${base}arena/manifest.json`, { credentials: 'omit' })
+  const pending = fetch(`${base}arena/manifest.json`)
     .then((response): Promise<Manifest> => response.json());
   manifests.set(base, pending);
   void pending.catch(() => manifests.delete(base));
@@ -78,7 +103,7 @@ function getManifest(base: string): Promise<Manifest> {
 }
 
 async function readArchive(base: string, file: string): Promise<ArrayBuffer> {
-  return (await fetch(`${base}arena/${file}`, { credentials: 'omit' })).arrayBuffer();
+  return (await fetch(`${base}arena/${file}`)).arrayBuffer();
 }
 
 /**
@@ -121,7 +146,7 @@ function column(cols: PyProxy, name: string): ArrayBufferView {
 /** Fetch boot data while any queued warm request starts the interpreter. */
 async function prepareBoot(req: BootRequest) {
   const file = Object.values(SPEC_FILES).find((name) => name === req.spec) ?? SPEC_FILES.v1;
-  const spec = req.specJson || fetch(`${req.assetsBase}arena/${file}`, { credentials: 'omit' }).then((response) => response.text());
+  const spec = req.specJson || fetch(`${req.assetsBase}arena/${file}`).then((response) => response.text());
   const game = req.game && getManifest(req.assetsBase).then((manifest) => {
     const pack = manifest.packs?.game;
     if (!pack) throw new Error('no pack game in the manifest');
@@ -135,13 +160,14 @@ async function boot(req: Extract<ToWorker, { type: 'boot' | 'warm' }>, prepared?
   // The title warms the interpreter, not an Arena. A claimed worker creates a
   // fresh Arena from this request's spec/seed/hash version using the same glue.
   if (!booted) {
+    countArrivals();
     const files = Promise.all([
       getManifest(req.assetsBase),
       readArchive(req.assetsBase, 'coco_lab.zip'),
     ]);
     const runtime = import(/* @vite-ignore */ `${req.pyodideBase}pyodide.mjs`).then(async (mod) => {
       mark('pyodide_module');
-      const py: Pyodide = await mod.loadPyodide({ indexURL: req.pyodideBase });
+      const py: Pyodide = await inTurn(() => mod.loadPyodide({ indexURL: req.pyodideBase }));
       mark('pyodide_ready');
       return py;
     });
@@ -213,10 +239,10 @@ const yieldNow = () => new Promise<void>((resolve) => { yielded.push(resolve); y
 /** Inputs that arrived by `amend`: they join the tick in flight, or open the next one. */
 const amends: InputRow[] = [];
 
-async function step(req: Extract<ToWorker, { type: 'step' }>) {
+/** One tick of the model, from its inputs to what it reports. */
+async function oneTick(inputs: InputRow[]): Promise<PyProxy> {
   if (!glue) throw new Error('step before boot');
-  const t0 = performance.now();
-  glue.begin(JSON.stringify([...amends.splice(0), ...req.inputs]));
+  glue.begin(JSON.stringify([...amends.splice(0), ...inputs]));
   for (;;) {
     if (!glue.advance(SLICE_EVENTS)) { await yieldNow(); }
     else {
@@ -233,7 +259,13 @@ async function step(req: Extract<ToWorker, { type: 'step' }>) {
       }
     }
   }
-  const out = glue.finish();
+  return glue.finish();
+}
+
+async function step(req: Extract<ToWorker, { type: 'step' }>) {
+  const t0 = performance.now();
+  let out = await oneTick(req.inputs);
+  for (let k = 1; k < (req.ticks ?? 1); k++) { out.destroy(); out = await oneTick([]); }   // the same ticks as one by one, without the way to the page and back
   const tick = JSON.parse(out.get(0) as unknown as string);
   const r = out.get(1);
   const b = r.getBuffer('f32');
@@ -288,7 +320,7 @@ async function experiment(req: Extract<ToWorker, { type: 'experiment' }>) {
     } else if (!experimentWorlds.has(req.world)) {
       const file = Object.values(SPEC_FILES).find((f) => f === `${req.world}.json`);
       if (!file) throw new Error(`${req.world} is not a world this site ships`);
-      glue.experiment_world(req.world, await (await fetch(`${booted.assetsBase}arena/${file}`, { credentials: 'omit' })).text());
+      glue.experiment_world(req.world, await (await fetch(`${booted.assetsBase}arena/${file}`)).text());
       experimentWorlds.add(req.world);
     }
     const t0 = performance.now();
@@ -322,7 +354,7 @@ async function runScene(req: LessonRequest) {
     const pack = SCENE_PACKS[req.kind], file = SCENE_SPECS[req.kind];
     if (pack) await loadPack(pack);
     if (file && !specTexts.has(file)) {
-      const response = await fetch(`${req.assetsBase}arena/${file}`, { credentials: 'omit' });
+      const response = await fetch(`${req.assetsBase}arena/${file}`);
       if (!response.ok) throw new Error(`COCO’s measurements did not load (HTTP ${response.status})`);
       specTexts.set(file, await response.text());
     }

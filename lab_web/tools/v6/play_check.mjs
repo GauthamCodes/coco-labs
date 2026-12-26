@@ -19,6 +19,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchOptions, renderer } from '../g1/gpu.mjs';
 import { DEVICE_NAME, nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
@@ -115,7 +116,7 @@ for (const id of ACTS) {
     } else {
       rec.opened_from = 'its own address';
       await p.goto(`${site}?view=play&game=free&world=${WORLD}&activity=${id}`, { waitUntil: 'domcontentloaded' });
-      await p.getByTestId('g1-play').click({ timeout: 240000 });
+      await begin(p);
     }
     await p.waitForFunction(() => !!window.__cocoGame?.tick, null, { timeout: 240000 });
     if (!report.renderer) report.renderer = await renderer(p).catch(() => null);
@@ -192,7 +193,7 @@ for (const id of ACTS) {
       await p.goto('about:blank');   // one 3D page at a time
       const fresh = await newPage(true);
       await fresh.p.goto(report.sheet.url_after, { waitUntil: 'domcontentloaded' });
-      await fresh.p.getByTestId('g1-play').click({ timeout: 240000 });
+      await begin(fresh.p);
       report.sheet.link_starts_it = await fresh.p.waitForFunction((want) => window.__cocoGame?.activity?.id === want, other, { timeout: 60000 }).then(() => true, () => false);
       await fresh.ctx.close();
     }

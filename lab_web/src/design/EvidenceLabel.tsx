@@ -1,8 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * What this screen shows, said once, in one place (the header, or the top of the game), with the explanation behind a
- * tap. Every page says it in words (Gautham, 2026-12-25); the data, the downloads and the docs keep the project's own
+ * What drives COCO on this screen, said once and only where COCO drives, in one place (the top right of a page's head, of
+ * a chapter's band, or of the game), with the explanation behind a tap. Every page says it in words (Gautham, 2026-12-25); the data, the downloads and the docs keep the project's own
  * MODEL, STACK and LIVE. This is the only component that writes it.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -44,3 +44,6 @@ export function EvidenceLabel({ evidence, children }: { evidence: Evidence | rea
     <div className="cl-says" id={id} hidden={!open} data-testid="evidence-says">{kinds.map((k) => <p key={k}>{EVIDENCE[k].says}</p>)}{children}</div>
   </div>;
 }
+
+/** The same in its place on a page (design.css). Nothing while nobody drives there. */
+export const Runs = ({ evidence }: { evidence: Evidence | null }) => (evidence ? <div className="cl-runs"><EvidenceLabel evidence={evidence} /></div> : null);

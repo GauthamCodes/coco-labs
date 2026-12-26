@@ -2,7 +2,9 @@
 
 ## Authority and read first
 
-**V9 is finished and released as v8.0.0:** [prompt](docs/v9/V9_PROMPT.md) · [plan](docs/v9/V9_PLAN.md) · [status](docs/v9/V9_STATUS.md): one designed product, no new features. Public since 2026-12-25, and cut down to what a stranger needs. **COCO Lab is finished (Gautham, 2026-12-25): no new features, no redesign, no more cuts. Only real faults get touched.** His last order is at the end of the prompt. Values, words and signs: [DESIGN](docs/v9/DESIGN.md); CI fails on a page outside it.
+**V10 is the look and the speed of v8.0.0 (2026-12-25):** [prompt](docs/v10/V10_PROMPT.md) · [status](docs/v10/V10_STATUS.md) · [DESIGN](docs/v10/DESIGN.md): dark on every page, the colour comes from what the robot measures and computes, fewer choices, much faster until one drives. Branch `v10/look`, on top of `v9/release`. **Nothing of it is merged or deployed before Gautham writes "release".** The model, its results and the recorded data do not change, and there are no new features.
+
+**V9 is what is public until then:** [prompt](docs/v9/V9_PROMPT.md) · [plan](docs/v9/V9_PLAN.md) · [status](docs/v9/V9_STATUS.md): one designed product, no new features. Public since 2026-12-25, and cut down to what a stranger needs. **COCO Lab is finished (Gautham, 2026-12-25): no new features, no redesign, no more cuts. Only real faults get touched.** His last order is at the end of the prompt. Its [DESIGN](docs/v9/DESIGN.md) is a record now; CI fails on a page outside V10's.
 
 **V7 (2026-12-14) and [V8](docs/v8/V8_STATUS.md) are released and remain the base:** [prompt](docs/v7/V7_PROMPT.md) · [status](docs/v7/V7_STATUS.md): free and long-lived, no paid hosting, no Azure resources; the Codespace path is the main zero-cost route. **V6 (below) remains the base.** [Owner prompt](docs/v6/V6_PROMPT.md) · [Checkpoint and evidence](docs/v6/V6_STATUS.md). Gautham's direction of 2026-12-12: the original goal is now the only goal: anyone can play with real ROS 2 and a real simulator from the website, with nothing to install (no Ubuntu, no ROS 2, no Docker), on a beautiful site for two kinds of people: Players ("I just want to drive a robot in a real simulator and see what ROS 2 is") and Learners ("I want to see exactly how algorithms change the way a robot moves, and learn by trying"), plus a URDF Studio. Everything else is simplified behind More or Advanced; nothing is deleted. New reserved item (2026-12-12): anything that creates cloud resources or spends money or credit needs Gautham's explicit "yes" first; prepare it fully, then stop and ask. V5 (released as v5.0.0) is history: [V5 status](docs/v5/V5_STATUS.md). Gautham lifted the V4 feature freeze on 2026-12-08 and retained the authority and boundaries below.
 
@@ -20,13 +22,13 @@ and the history of `docs/RESULTS.md`), touching the COCO robot repo or `~/ros2_w
 GitHub, exposing or rotating secrets, spending money, and running Gazebo or heavy jobs during FR3 or Isaac
 internship work. Check for that work before starting a heavy job.
 
-1. Read README.md (master plan), this file, then docs/STATUS.md.
+1. Read README.md (what COCO Lab is), this file, then docs/STATUS.md. PLAN.md is the master plan it was built from, kept as a record.
 2. Read docs/HANDOVER.md (2026-12-02): v3.0.0 is released and no milestone
    is active; the next one is Gautham's to set. When one is set, read its
    prompt and owner amendments (M5's: docs/v2/M5_PROMPT.md, M5_CONTINUATION.md;
    V3's: docs/v3/V3_PROMPT.md). M5-specific lines below are history.
-3. The repository and committed evidence describe what exists; README
-   describes what becomes; STATUS records progress and dated owner decisions.
+3. The repository and committed evidence describe what exists; PLAN.md
+   describes what was to become; STATUS records progress and dated owner decisions.
 4. Owner instructions and approved dated amendments take precedence over
    old defaults. Never infer a new milestone or enlarge scope.
 5. Before every task name milestone, checkpoint and exit criterion (drift test).
@@ -65,9 +67,9 @@ internship work. Check for that work before starting a heavy job.
 - The model is differential-drive planar kinematics plus terrain following:
   no strafing, excess speed, tipping, contact forces, friction or browser physics.
 - Cameras, lighting, wall display height and interpolation never alter the model.
-- Every screen says once what it shows, in the header or the HUD, with the explanation behind a tap: "Browser model",
-  "Recorded ROS 2" or "Live ROS 2", in Research too (Gautham, 2026-12-25, replacing 2026-12-24). MODEL, STACK and LIVE
-  stay in data files, downloads and docs. No physical robot exists.
+- Every screen on which COCO drives says once what drives it, at the top right of the game, of a page's head or of a chapter's band, and only
+  those do: "Browser model", "Recorded ROS 2" or "Live ROS 2", with the explanation behind a tap (Gautham, 2026-12-25, V10; until then every
+  page said it in its header). MODEL, STACK and LIVE stay in data files, downloads and docs. No physical robot exists.
   STACK means the full ROS 2 stack in Gazebo, never hardware.
 - Gripper: two fingers and a magnet; the magnet holds the object.
 - Comparisons keep map, start, goal, seed and every non-compared variable fixed.
@@ -171,7 +173,7 @@ node tools/check_dist.mjs
   dirty/unpushed initial M5.0 checkout, or deletion of protected evidence/URL.
 - At close push branch and open PR into main with gh pr create; never merge it.
   Public release/announcement are Gautham's after final launch gates pass.
-- 2026-11-06 standing authority (README §9 supersedes the two lines above for
+- 2026-11-06 standing authority (PLAN.md §9 supersedes the two lines above for
   Claude Code's own PRs): merge under the gate (exact-head CI green, local suites,
   no stop condition, self-review on the PR), merge commits only, keep branches;
   deploy via `gh workflow run lab.yml --ref main -f confirmation=DEPLOY` + live
@@ -194,7 +196,7 @@ Deviations and reasons:
 Ideas parked in docs/IDEAS.md:
 Stop condition hit? Which:
 Questions for Gautham:
-Next step according to README:
+Next step according to docs/STATUS.md:
 Phone: emulated Nothing Phone (1) | real results/not connected | cap, pixel ratio, tier:
 
 ## Archives (read only when relevant)

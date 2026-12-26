@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 assert.ok(site && out, 'usage: stop_hold_blocked.mjs SITE OUT.json [--block-ms N]');
@@ -30,8 +31,7 @@ try {
   p.on('pageerror', (e) => r.errors.push(String(e)));
   await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
   await p.goto(`${site}?view=play&game=free&world=depot`, { waitUntil: 'domcontentloaded' });
-  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 240000 });
-  await p.getByTestId('g1-play').click();
+  await begin(p);
   const cdp = await context.newCDPSession(p);
   const centre = async (id) => { const b = await p.getByTestId(id).boundingBox(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; };
   const latch = async () => {

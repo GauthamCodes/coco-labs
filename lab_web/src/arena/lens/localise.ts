@@ -53,9 +53,10 @@ function drawLocalise(c: DrawContext) {
   if (ps) {
     const x = ps.columns.x as Num; const y = ps.columns.y as Num; const w = ps.columns.weight as Num;
     const n = x.length;
-    const r = new Float32Array(n);
+    // the better it fits, the larger and the redder: its weight, the best being 1
+    const r = new Float32Array(n), best = Math.max(1e-12, ...Array.from(w)), value = Float32Array.from({ length: n }, (_, i) => w[i] / best);
     for (let i = 0; i < n; i += 1) r[i] = 0.03 + 0.07 * Math.min(1, Math.sqrt(w[i] * n));
-    L.points('particles', x, y, 'particles', paletteAlpha(c, 'particlesAlpha'), 0.03, r);
+    L.points('particles', x, y, 'particles', paletteAlpha(c, 'particlesAlpha'), 0.03, r, value);
   } else L.remove('particles');
   const poses: [number, number, number][] = [];
   const ells: { x: number; y: number; cxx: number; cxy: number; cyy: number }[] = [];

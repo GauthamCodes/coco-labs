@@ -1,0 +1,130 @@
+{
+ "schema": "coco_lab.v10_times",
+ "site": "https://127.0.0.1:4444/coco-labs/",
+ "when": "2026-12-26T09:22:24.938Z",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), pressed after 10 s of reading",
+ "mains": true,
+ "profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "times": 5,
+ "summary": {
+  "home": {
+   "text": 436,
+   "scene": 544.4,
+   "largest": 436
+  },
+  "press": {
+   "drive": 196.9,
+   "mb": 6.41
+  },
+  "link": {
+   "world": 1961.7,
+   "drive": 7314.1,
+   "mb": 6.19
+  },
+  "again": {
+   "drive": 2984.9
+  }
+ },
+ "runs": {
+  "home": [
+   {
+    "text": 448,
+    "scene": 535.1000000000931,
+    "largest": 448,
+    "what": "H1"
+   },
+   {
+    "text": 432,
+    "scene": 544.3999999999069,
+    "largest": 432,
+    "what": "H1"
+   },
+   {
+    "text": 436,
+    "scene": 543.3999999999069,
+    "largest": 436,
+    "what": "H1"
+   },
+   {
+    "text": 440,
+    "scene": 546.3999999999069,
+    "largest": 440,
+    "what": "H1"
+   },
+   {
+    "text": 436,
+    "scene": 548.8999999999069,
+    "largest": 436,
+    "what": "H1"
+   }
+  ],
+  "press": [
+   {
+    "drive": 201.29999999981374,
+    "mb": 6.413251
+   },
+   {
+    "drive": 189.5,
+    "mb": 6.41314
+   },
+   {
+    "drive": 200.29999999981374,
+    "mb": 6.413206
+   },
+   {
+    "drive": 194.5,
+    "mb": 6.413337
+   },
+   {
+    "drive": 196.89999999990687,
+    "mb": 6.413251
+   }
+  ],
+  "link": [
+   {
+    "world": 1969.5,
+    "drive": 7237.899999999907,
+    "mb": 6.190565
+   },
+   {
+    "world": 2016.5,
+    "drive": 7163.100000000093,
+    "mb": 6.190985
+   },
+   {
+    "world": 1955.2000000001863,
+    "drive": 7362.399999999907,
+    "mb": 6.190634
+   },
+   {
+    "world": 1961.7000000001863,
+    "drive": 7314.100000000093,
+    "mb": 6.191138
+   },
+   {
+    "world": 1938,
+    "drive": 7472.600000000093,
+    "mb": 6.1905
+   }
+  ],
+  "again": [
+   {
+    "drive": 2927.899999999907
+   },
+   {
+    "drive": 2984.899999999907
+   },
+   {
+    "drive": 3025.5
+   },
+   {
+    "drive": 3174.8000000002794
+   },
+   {
+    "drive": 2954.1999999997206
+   }
+  ]
+ },
+ "note": "build of v10/look in its final light (after a168df8b), measured on 2026-12-26, 14:48 to 14:52, after the laptop was started anew, with nothing else running"
+}

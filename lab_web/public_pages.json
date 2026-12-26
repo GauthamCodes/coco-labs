@@ -1,6 +1,6 @@
 [
   {"path":"","view":"","title":"Drive a simulated warehouse robot","description":"COCO is a simulated warehouse robot you can drive in your browser. Learn how a robot finds its way, and test your own ideas."},
-  {"path":"drive","view":"play","image":"play.jpg","title":"Drive COCO","description":"Choose a world and drive COCO through it, or start with one of six challenges. It runs in your browser."},
+  {"path":"drive","view":"play","image":"play.jpg","title":"Drive COCO","description":"Choose a world and drive COCO through it, or start with one of three challenges. It runs in your browser."},
   {"path":"learn","view":"learn","title":"How a robot finds its way","description":"A short book in fourteen chapters. Each starts with a question, shows you what really happens, and lets you try it yourself."},
   {"path":"learn/two-wheels","view":"learn","lesson":"two-wheels","title":"Steering without a steering wheel","description":"COCO’s wheels can’t swivel. It steers by turning them at different speeds."},
   {"path":"learn/laser","view":"learn","lesson":"laser","title":"Seeing with a laser","description":"Ten times a second, COCO gets a row of distances. What does that tell it?"},

@@ -132,7 +132,7 @@ describe('V9: the paper beside the robot', () => {
     expect(lost(['package://tb3/models/base.dae', 'package://tb3/models/tire.dae'])).toContain('2 shapes are not drawn, because their files are not here: base.dae, tire.dae. Load a .zip that has them in tb3/models.');
     expect(lost(['package://a/x.stl', 'package://b/y.stl'])).toContain('Load them in one .zip with the robot’s file.');
     expect(lost(['mesh.stl'])).toContain('A shape is not drawn, because its file is not here: mesh.stl.');
-    expect(lost([])).toContain('No mistakes found.');
+    expect(lost([])).toBe('');   // (nothing is said when nothing is wrong)
   });
 
   it('names a line for every mistake', () => {

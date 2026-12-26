@@ -1,0 +1,130 @@
+{
+ "schema": "coco_lab.v10_times",
+ "site": "https://127.0.0.1:4444/coco-labs/",
+ "when": "2026-12-25T18:33:24.955Z",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), pressed after 10 s of reading",
+ "mains": true,
+ "profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "times": 5,
+ "summary": {
+  "home": {
+   "text": 436,
+   "scene": 500,
+   "largest": 436
+  },
+  "press": {
+   "drive": 229,
+   "mb": 6.43
+  },
+  "link": {
+   "world": 2344.8,
+   "drive": 7728.6,
+   "mb": 6.37
+  },
+  "again": {
+   "drive": 3029.5
+  }
+ },
+ "runs": {
+  "home": [
+   {
+    "text": 428,
+    "scene": 499,
+    "largest": 428,
+    "what": "H1"
+   },
+   {
+    "text": 476,
+    "scene": 507.2000000178814,
+    "largest": 476,
+    "what": "H1"
+   },
+   {
+    "text": 436,
+    "scene": 496.69999998807907,
+    "largest": 436,
+    "what": "H1"
+   },
+   {
+    "text": 472,
+    "scene": 508,
+    "largest": 472,
+    "what": "H1"
+   },
+   {
+    "text": 424,
+    "scene": 500,
+    "largest": 424,
+    "what": "H1"
+   }
+  ],
+  "press": [
+   {
+    "drive": 229,
+    "mb": 6.43048
+   },
+   {
+    "drive": 238.69999998807907,
+    "mb": 6.430504
+   },
+   {
+    "drive": 201.60000002384186,
+    "mb": 6.43048
+   },
+   {
+    "drive": 195.69999998807907,
+    "mb": 6.430414
+   },
+   {
+    "drive": 273,
+    "mb": 6.430568
+   }
+  ],
+  "link": [
+   {
+    "world": 2328.800000011921,
+    "drive": 7728.5999999940395,
+    "mb": 6.374843
+   },
+   {
+    "world": 2390.899999976158,
+    "drive": 7590.799999982119,
+    "mb": 6.374754
+   },
+   {
+    "world": 2578,
+    "drive": 7860.0999999940395,
+    "mb": 6.374819
+   },
+   {
+    "world": 2344.800000011921,
+    "drive": 7643.700000017881,
+    "mb": 6.374799
+   },
+   {
+    "world": 2323.800000011921,
+    "drive": 7923.0999999940395,
+    "mb": 6.374667
+   }
+  ],
+  "again": [
+   {
+    "drive": 2620.5999999940395
+   },
+   {
+    "drive": 2979.399999976158
+   },
+   {
+    "drive": 3029.5
+   },
+   {
+    "drive": 3120.0999999940395
+   },
+   {
+    "drive": 3136.9000000059605
+   }
+  ]
+ },
+ "note": "build of v10/look (b40ed248)"
+}

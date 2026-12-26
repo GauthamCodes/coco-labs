@@ -17,7 +17,7 @@ const editor = TABS.find((t) => t.id === 'editor')!, listed: readonly string[] =
 
 export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
   { title: 'Drive', of: [
-    { name: 'Choose a world', href: `${BASE}?view=play`, says: 'The two worlds, and six challenges that start at once.' },
+    { name: 'Choose a world', href: `${BASE}?view=play`, says: 'The two worlds, and three challenges that start at once.' },
     { name: 'Drive in the Depot', href: `${BASE}?view=play&game=free&world=depot`, says: 'A 48 by 32 metre warehouse with racks and forklifts.' },
     { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor with ramps.' },
     ...challenges(BASE).map((c) => ({ name: c.title, says: c.text, href: c.href })),

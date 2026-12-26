@@ -5,7 +5,9 @@
  * costs, the two numbers that shape the edge (the course's exercise, m2-tune-clearance), and 44 millimetres.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { css, DARK, faint, PAPER, type RGB } from '../design/brush';
+import { css, DARK, faint, PATH } from '../design/brush';
+import { Scale } from '../design/Scale';
+import { heat, heatRgb } from '../design/turbo';
 import { FloorPainter, type Crop, type Floor, type Pen } from '../design/search_race';
 import { useSeen } from '../home/useSeen';
 import { reducedMotion } from '../prefs';
@@ -37,14 +39,17 @@ export async function readEdges(j: Json): Promise<Edges> {
 }
 const load = () => file(wallsUrl, (j) => readEdges(j as unknown as Json));
 
-const SOFT: RGB = [104, 118, 128];
 /** How much a step costs more than its length, this far from a shelf: the model's own formula (costmap.py, planner_astar.py). */
 export const extra = (cm: number, steep: number, weight: number) => (cm <= EDGE.body || cm > EDGE.reach ? 0 : (weight * Math.trunc(252 * Math.exp((-steep * (cm - EDGE.body)) / 100))) / 252);
 
-/** The Depot with this soft edge: the lighter a square, the more it costs. */
+/** Where a step that costs `times` as much stands on the scale of colours: equal steps on it are equal ratios, up to 21 times, the most one can set. */
+export const price = (times: number) => Math.log(times) / Math.log(21);
+const PRICES = [1, 2, 5, 10, 21].map((t) => ({ name: `${t}×`, at: price(t) }));
+const Prices = () => <Scale title="What a step costs there" says="The colours of the squares: blue costs hardly more than open floor, green about five times as much, red twenty times." ticks={PRICES} />;
+/** The Depot with this soft edge, in the colours of what a step costs. Open floor has none. */
 function paintEdge(p: FloorPainter, { near }: Edges, steep: number, weight: number) {
-  const by = Array.from({ length: 256 }, (_, cm): RGB => { const e = extra(cm, steep, weight), a = e / (e + 1.5), f = DARK.free; return [0, 1, 2].map((i) => Math.round(f[i] + (SOFT[i] - f[i]) * a)) as unknown as RGB; });
-  near.forEach((cm, i) => { if (cm >= 30 && cm <= EDGE.reach) p.paint(i, by[cm]); });
+  const by = Array.from({ length: 256 }, (_, cm) => { const e = extra(cm, steep, weight); return { colour: heatRgb(price(1 + e)), a: Math.min(0.84, 3 * e) }; });
+  near.forEach((cm, i) => { if (cm >= 30 && cm <= EDGE.reach) p.paint(i, by[cm].colour, by[cm].a); });
 }
 
 function EdgeMap({ edges, steep, weight, crop, columns, mark, says }: { edges: Edges | null | undefined; steep: number; weight: number; crop: Crop; columns: number; mark: (pen: Pen) => void; says: string }) {
@@ -88,12 +93,12 @@ function Watch() {
     return { name: n ? 'With a soft edge' : 'Only the walls count', number: s ? `${s.least[i]} cm` : '0 cm', unit: 'from a shelf, at the closest', more: there ? `${s!.metres.toFixed(1)} m long` : undefined,
       scene: <EdgeMap edges={edges} steep={s?.steep ?? 5} weight={s?.weight ?? 0} crop={CROP} columns={COLUMNS} says={`Part of the Depot from above. ${says}`} mark={(pen) => {
         if (!s) return;
-        pen.line(s.path.slice(0, i + 1), [[3, DARK.path]]);
+        pen.line(s.path.slice(0, i + 1), PATH);
         pen.ring(s.path[s.path.length - 1]);
         pen.coco(s.path[i], 17, { heading: Math.atan2(prev![0] - next![0], next![1] - prev![1]) });
       }} /> };
   };
-  return <Band id="watch" lead="One trip through the Depot, planned twice. On the right, squares near a shelf cost extra: the lighter, the more." foot={<>
+  return <Band id="watch" lead="One trip through the Depot, planned twice. On the right, squares near a shelf cost extra." foot={<>
     <Told before="Watch how close each COCO comes to the corners.">With a soft edge, the path stays well clear of the corners.</Told>
     <div>
       <p>The shortest path is {TWO.bare.metres} metres long, but at one point COCO has only {TWO.bare.cm} centimetres to spare. The other one is {(TWO.soft.metres - TWO.bare.metres).toFixed(1)} metres longer, and never comes closer than {TWO.soft.cm} centimetres.</p>
@@ -103,6 +108,7 @@ function Watch() {
     <div className="race" ref={near} data-model="" data-ready={edges ? '' : undefined}><div ref={play.root}>
       {edges === null ? <Trouble says="The two paths did not load." again={again} shape="2.2" /> : <Pair sides={[side(0), side(1)]} />}
       <ReplayBar of={play} name="Metres driven" step={0.1} says={(t) => `${t.toFixed(1)} metres driven`} />
+      <Prices />
     </div></div>
   </Band>;
 }
@@ -111,19 +117,17 @@ function Watch() {
 function CostFigure() {
   const view: View = { x: -0.12, y: -0.52, w: 1.24, h: 1.42 }, top = 0.78, at = (cm: number) => top * Math.exp((-10 * (cm - 25)) / 100);
   return <figure className="lesson-side">
-    <Scene page view={view} says="A wall from above with COCO beside it, and over it a curve: forbidden up to 25 centimetres from the wall, then an extra cost that falls quickly and ends at one metre." draw={(s) => {
-      const band = css(s.colours.blocked), soft = css(s.colours.near);
-      for (let cm = 25; cm < 100; cm++) s.box([cm / 100, -0.52, 0.011, 0.46], css([Math.round(233 - 38 * Math.exp((-10 * (cm - 25)) / 100)), Math.round(237 - 34 * Math.exp((-10 * (cm - 25)) / 100)), Math.round(239 - 31 * Math.exp((-10 * (cm - 25)) / 100))]));
-      s.box([0, -0.52, 0.25, 0.46], band);
+    <Scene view={view} says="A wall from above with COCO beside it, and over it a curve: forbidden up to 25 centimetres from the wall, then an extra cost that falls quickly and ends at one metre." draw={(s) => {
+      for (let cm = 25; cm < 100; cm++) { const part = at(cm) / top; s.box([cm / 100, -0.52, 0.011, 0.46], heat(part)); s.box([cm / 100, 0, 0.011, at(cm)], heat(part)); }
+      s.box([0, -0.52, 0.25, 0.46], css(s.colours.blocked));
       s.box([-0.12, -0.52, 0.12, 1.42], css(s.colours.wall));
       s.robot([0.25, -0.29, Math.PI / 2]);
       s.line([[0, 0], [1.12, 0]], [[1, s.colours.ink]]);
-      s.box([0, 0, 0.25, top], soft);
-      s.area([[0.25, 0], ...Array.from({ length: 76 }, (_, i) => [0.25 + i / 100, at(25 + i)] as const), [1, 0]], faint(PAPER.known, 0.16));
-      s.line(Array.from({ length: 76 }, (_, i) => [0.25 + i / 100, at(25 + i)] as const), [[2.5, s.colours.known]]);
+      s.box([0, 0, 0.25, top], css(s.colours.blocked));
+      s.line(Array.from({ length: 76 }, (_, i) => [0.25 + i / 100, at(25 + i)] as const), [[2, s.colours.ink]]);
       s.line([[0.25, 0], [0.25, top]], [[1.5, s.colours.ink]]);
       s.word('too close', [0.125, 0.45], 'center');
-      s.word('extra cost', [0.5, 0.2], 'left', { colour: s.colours.known });
+      s.word('extra cost', [0.46, 0.2], 'left');
       for (const [x, t] of [[0.25, '25 cm'], [1, '1 m']] as const) s.word(t, [x, 0], x < 0.5 ? 'left' : 'right', { colour: s.colours.quiet, by: [x < 0.5 ? 6 : -4, -11] });
     }} />
     <figcaption>What a square costs, by its distance from a wall. COCO’s middle can’t come closer than 25&nbsp;cm.</figcaption>
@@ -159,10 +163,11 @@ function Tune() {
   return <div className="lesson-bench" ref={near} data-model="" data-ready={edges ? '' : undefined}>
     <figure>
       {edges === null ? <Trouble says="The three trips did not load." again={again} shape="1.49" /> : <EdgeMap edges={edges} steep={steep} weight={weight} crop={DEPOT} columns={DEPOT_COLUMNS} says="The Depot from above, with three trips. The more the edge counts, the farther the paths stay from the shelves." mark={(pen) => {
-        now?.forEach(({ path }) => pen.line(path, [[2.5, DARK.path]]));
+        now?.forEach(({ path }) => pen.line(path, PATH));
         now?.forEach(({ path }) => { pen.ring(path[path.length - 1]); pen.coco(path[0], 15); });
       }} />}
-      <figcaption>The Depot, with COCO at the start of three trips. The lighter a square, the more it costs.</figcaption>
+      <figcaption>The Depot, with COCO at the start of three trips.</figcaption>
+      <Prices />
     </figure>
     <div className="lesson-dial">
       <Dial name="The extra cost halves every" value={k} min={0} max={(edges?.steep.length ?? 8) - 1} step={1} shown={`${Math.round((100 * Math.LN2) / steep)} cm`} ends={['a thin edge', 'a wide one']} onChange={(v) => { setK(v); check.clear(); }} testid="cost_scaling_factor" />
@@ -185,7 +190,7 @@ export const STUCK = { planner: 206, stop: 250, was: 248.6, seconds: 595.5, runs
 function GapFigure() {
   const view: View = { x: -30, y: 0, w: 372, h: 210 };
   return <figure className="lesson-side">
-    <Scene page view={view} says={`A wall, and three distances from it: the planner stays ${STUCK.planner} millimetres away, the safety stop acts within ${STUCK.stop}, and COCO’s middle was at ${STUCK.was}.`} draw={(s) => {
+    <Scene view={view} says={`A wall, and three distances from it: the planner stays ${STUCK.planner} millimetres away, the safety stop acts within ${STUCK.stop}, and COCO’s middle was at ${STUCK.was}.`} draw={(s) => {
       s.box([-30, 0, 30, 210], css(s.colours.wall));
       s.box([0, 130, STUCK.planner, 34], css(s.colours.blocked)); s.box([0, 70, STUCK.stop, 34], css(s.colours.blocked));
       s.box([STUCK.planner, 130, STUCK.stop - STUCK.planner, 34], faint(DARK.path, 0.3));
@@ -200,7 +205,6 @@ function GapFigure() {
 
 export default function Walls({ at }: { at?: string | null }) {
   return <Chapter id={LESSON} at={at} on="Give the walls a soft edge"
-    picture={{ alt: 'COCO beside a shelf in the Depot. The floor along the shelf is blue, strongest at its foot and fading out into the aisle.', caption: 'The closer to the shelf, the more a square costs. COCO pays it only when there is no better way.' }}
     ask={{ title: 'Suppose a planner avoids only the walls themselves. Where does its path run in a wide aisle?', answer: 1, order: [0, 2, 1, 3], options: [
       { says: 'Down the middle', chose: 'You said down the middle.', why: 'You would drive there. But the planner only wants the shortest path, and that one cuts every corner.' },
       { says: 'Close along the walls, round every corner', chose: 'You were right.', why: 'The shortest path is like a string pulled tight. It touches every corner that it goes round.' },

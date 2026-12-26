@@ -29,7 +29,7 @@ export function startLensStress(ll: LensLayers, world: World): () => void {
     const cx = x0 + wx * (0.3 + 0.4 * rand(1)); const cy = y0 + wy * (0.3 + 0.4 * rand(2));
     const px = new Float32Array(STRESS.particles); const py = new Float32Array(STRESS.particles);
     for (let i = 0; i < STRESS.particles; i += 1) { px[i] = cx + (rand(3 * i) - 0.5) * 3; py[i] = cy + (rand(3 * i + 1) - 0.5) * 3; }
-    ll.points('stress_particles', px, py, 'particles', ll.alpha('particlesAlpha'), 0.03);
+    ll.points('stress_particles', px, py, 'estimate', ll.alpha('particlesAlpha'), 0.03);
     const segs = new Float32Array(STRESS.rollouts * (STRESS.steps - 1) * 4);
     let o = 0;
     for (let j = 0; j < STRESS.rollouts; j += 1) {

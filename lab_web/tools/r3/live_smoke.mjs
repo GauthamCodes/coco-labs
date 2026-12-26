@@ -16,6 +16,7 @@
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const signal = rest.includes('--wait-signal') ? rest[rest.indexOf('--wait-signal') + 1] : null;
@@ -85,8 +86,7 @@ try {
   await shot(p, join(out, 'drive.png'));
   // 3. Play: a Fetch Rush round starts and COCO moves under AUTO
   await p.goto(`${site}?view=play&game=fetch_rush&seed=1&tier=low`);
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 240000 });
-  await p.click('[data-testid="g1-play"]');
+  await begin(p);
   await p.waitForTimeout(3000);
   const pose = () => p.evaluate(() => { const t = window.__cocoGame?.tick; return t ? { tick: t.tick, pose: t.pose ?? t.truth ?? null } : null; });
   const a = await pose();

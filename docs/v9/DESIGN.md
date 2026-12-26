@@ -1,5 +1,7 @@
 # COCO Lab: how it looks and how it talks
 
+**This is the design of V9, kept as a record. The pages follow [the design of V10](../v10/DESIGN.md) now.**
+
 One design for every page. The values live in `lab_web/src/design/design.css`; nothing outside it sets a font, size,
 colour or corner. `test/v9_design.test.ts` holds every stylesheet and component to that, and in CI
 `tools/v9/one_design.mjs` opens every page at three sizes and reads what the browser really draws: a page that is not in the

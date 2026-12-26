@@ -1,14 +1,15 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
+ * V9, and V10's screen: Drive's own rules, on a desktop with a keyboard and on a phone on its side. Evidence class: MODEL.
  *
- *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]     (G1_GPU: g1/gpu.mjs)
+ *   node tools/v9/drive_check.mjs SITE OUT.json [--only desktop|phone|company|shaders]     (G1_GPU: g1/gpu.mjs)
  *
  * STOP is on top and works with every page open, with a finger, a mouse and the keyboard; Space is STOP wherever the
  * focus is; nothing COCO was told to do goes on under an open page; a world's picture starts the drive by itself; the
  * map sets a goal and COCO drives to it; the controls are whole, on the screen and apart from each other; nothing new on
- * the screen has to wait for its shader.
+ * the screen has to wait for its shader. V10: whoever stands beside COCO is seen there, and one who comes between it and the camera is seen through; a round
+ * begins with its driver; COCO says that a goal is gone when somebody takes over, that something is in the way, and what its arm cannot take.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -16,12 +17,13 @@ import { chromium } from 'playwright';
 import { GPU, launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { hudGeometry } from './hud.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
-assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone|shaders]');
+assert.ok(site && out, 'usage: drive_check.mjs SITE OUT.json [--only desktop|phone|company|shaders]');
 const only = rest[rest.indexOf('--only') + 1] ?? '';
 const PAGES = [   // every page behind Pause, and how to get to it from there
-  ['Pause', []], ['Challenges', ['v6-challenges-button']], ['Real ROS 2', ['r5-menu-live']], ['Settings', ['dr-settings']], ['How to drive', ['dr-help']],
+  ['Pause', []], ['Challenges', ['v6-challenges-button']], ['Settings', ['dr-settings']], ['How to drive', ['dr-help']],
 ];
 
 async function run(name, options, test) {
@@ -58,7 +60,7 @@ async function run(name, options, test) {
   return r;
 }
 
-const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } }, async ({ p, id, until, stopOnTop, pass }) => {
+const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } }, async ({ p, id, state, until, stopOnTop, pass }) => {
   // `noFrames(true)`: no frame is drawn until `noFrames(false)`
   await p.addInitScript(() => {
     const raf = window.requestAnimationFrame.bind(window), late = [];
@@ -67,9 +69,15 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
     window.noFrames = (on) => { none = on; if (!on) for (const f of late.splice(0)) raf(f); };
   });
   await p.goto(`${site}?view=play&game=free&world=proving`, { waitUntil: 'domcontentloaded' });
-  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
-  await id('g1-play').click();
+  // V10: the controls stand there while COCO's model still loads, and what is held then drives as soon as it can
   await id('hud-stop').waitFor();
+  assert.equal((await state()).tick, 0, 'the model was there before its controls');
+  await p.keyboard.down('KeyW');
+  await until('W held from before the model was there', (s) => s.mode === 'manual' && s.v > 0.05, 120000);
+  await p.keyboard.up('KeyW');
+  await until('COCO stands still when W is let go', (s) => Math.abs(s.v) < 0.005);
+  pass('W that is held while COCO gets ready drives as soon as it is.');
+  await begin(p);
   const free = async () => { await p.keyboard.press('KeyR'); await id('hud-stop').waitFor(); };
 
   await p.keyboard.down('KeyW');
@@ -122,17 +130,23 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
   await p.keyboard.up('KeyW');
   pass('When the window loses the focus, a held key is let go and COCO stops.');
 
-  // Sensors: always there; V and the button do the same; the dots lie where the model's laser hits, and the choice is kept
-  const senses = () => p.evaluate(() => { const s = window.__cocoGame.renderer.day.senses; return { on: s.group.visible, dots: s.dots.geometry.drawRange.count, outline: s.map.geometry.index.count }; });
-  assert.equal((await senses()).on, false);
-  await p.keyboard.press('KeyV');
-  await p.waitForFunction(() => window.__cocoGame.renderer.day.senses.group.visible);
-  assert.equal(await id('dr-sensors').getAttribute('aria-pressed'), 'true');
+  // the laser is on from the start (V10); V and the switch under Pause do the same; the dots lie where the model's laser hits
+  const senses = () => p.evaluate(() => { const s = window.__cocoGame.renderer.day.senses; return { on: s.group.visible, dots: s.dots.geometry.drawRange.count }; });
   const seen = await senses();
-  assert.ok(seen.dots > 20 && seen.outline > 100, JSON.stringify(seen));
-  await id('dr-sensors').click();
+  assert.ok(seen.on && seen.dots > 20, JSON.stringify(seen));
+  await id('laser-scale').waitFor();
+  await p.keyboard.press('KeyV');
   await p.waitForFunction(() => !window.__cocoGame.renderer.day.senses.group.visible);
-  pass('Sensors shows what the laser hits and the map, with V and with its button.');
+  await id('laser-scale').waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  const shown = p.getByRole('group', { name: 'Sensors' }).getByRole('button', { name: 'Shown' });
+  assert.equal(await shown.getAttribute('aria-pressed'), 'false');
+  await shown.click();
+  await p.keyboard.press('Escape');
+  await p.getByRole('dialog').waitFor({ state: 'detached' });
+  await p.waitForFunction(() => window.__cocoGame.renderer.day.senses.group.visible);
+  await id('laser-scale').waitFor();
+  pass('What the laser hits is shown from the start, with its scale of colours; V and the switch under Pause turn both off and on.');
 
   for (const [name, way] of PAGES) {
     await p.keyboard.press('Escape');
@@ -200,7 +214,7 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
   // whole, on the screen, and apart
   const g = await hudGeometry(p);
   assert.deepEqual(g.clashes, [], 'overlaps'); assert.deepEqual(g.cut, [], 'cut off');
-  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'sensors', 'stick'], 'what is on the world');
+  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'stick'], 'what is on the world');
   for (const x of g.parts) if (x.name === 'STOP' || x.name === 'action') assert.ok(x.right - x.left >= 64 && x.bottom - x.top >= 64, `${x.name} is small`);
   pass('The map, the label with Pause, the stick, the action button and STOP are whole and apart.');
 
@@ -262,10 +276,68 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
 });
 
 // A picture with something new on it waits for the shader that draws it (0.3 s on one of the laptop's chips), so all of them are made
-// behind the loading page. A small window: what is counted does not depend on its size
+// before COCO can be driven, while the picture of the place still stands there. A small window: what is counted does not depend on its size
+const company = () => run('company', { viewport: { width: 1280, height: 720 } }, async ({ p, id, pass }) => {
+  await p.goto(`${site}?view=play&game=free&world=depot`, { waitUntil: 'domcontentloaded' });
+  await begin(p);
+  await id('hud-stop').waitFor();
+  const message = () => id('play-message').innerText(), says = (words) => p.waitForFunction((w) => document.querySelector('[data-testid=play-message]').innerText.includes(w), words, { timeout: 15000 }).catch(async () => { throw new Error(`“${words}” is not said, but “${await message()}”`); });
+  /**
+   * COCO set down beside somebody: `ahead` and `left` of them (m), turned `turn` from their heading; and how much of their body is seen then. The model is held as soon as COCO stands there: a
+   * forklift drives 1.5 m in a second, and a processor that draws the pictures itself may need seconds until the picture has settled. Only the one it is about counts: somebody else may be walking
+   * through the camera just then, and does not get drawn for that (found 2026-12-26: twice on GitHub, whose machine always came to the same moment of the round).
+   */
+  const beside = async (who, ahead, left, turn = 0) => {
+    const to = await p.evaluate(([who, ahead, left, turn]) => {
+      const g = window.__cocoGame, [name, x, y, th] = g.tick.game.actors.find((a) => a[0].startsWith(who)), at = { name, x: x + ahead * Math.cos(th) - left * Math.sin(th), y: y + ahead * Math.sin(th) + left * Math.cos(th) };
+      g.session.send([{ kind: 'kidnap', x: at.x, y: at.y, theta: th + turn, has_theta: true }]);
+      return at;
+    }, [who, ahead, left, turn]);
+    const drawn = await p.waitForFunction((to) => { const g = window.__cocoGame; if (Math.hypot(g.tick.pose[0] - to.x, g.tick.pose[1] - to.y) > 0.3) return false; g.session.pause(); return g.renderer.clock || 1e-9; }, to, { timeout: 60000 }).then((h) => h.jsonValue());
+    await p.waitForFunction((t) => window.__cocoGame.renderer.clock > t + 0.9, drawn, { timeout: 60000 });
+    return p.evaluate((name) => {
+      const g = window.__cocoGame, r = g.renderer, them = r.dayActors.get(name), b = r.bodies.find((b) => b.of === them), away = Math.hypot(them.position.x - r.pose[0], them.position.y - r.pose[1]);
+      g.session.resume();
+      return { seen: b.body.visible ? b.body.material.opacity : 0, away };
+    }, to.name);
+  };
+  for (const [who, ahead, left] of [['forklift', 0, 1.1], ['forklift', 0.2, -1.1], ['walker', 0.2, 0.6]]) {
+    const { seen, away } = await beside(who, ahead, left);
+    assert.ok(away < 2, `the ${who} is ${away.toFixed(1)} m from COCO, not beside it`);
+    assert.ok(seen > 0.95, `a ${who} beside COCO is seen only ${seen.toFixed(2)}`);
+  }
+  const { seen: through } = await beside('forklift', 2.4, 0);   // before the forks, and so the camera behind COCO is in the truck
+  assert.ok(through < 0.5, `a forklift between the camera and COCO hides it (${through.toFixed(2)})`);
+  pass('A forklift and a person beside COCO are seen, and one between it and the camera is seen through.');
+
+  const put = (x, y, theta) => p.evaluate(([x, y, theta]) => window.__cocoGame.session.send([{ kind: 'kidnap', x, y, theta, has_theta: true }]), [x, y, theta]);
+  await put(27.5, 16.6, -Math.PI / 2);
+  await p.keyboard.down('KeyW'); await says('Something is in the way.'); await p.keyboard.up('KeyW');
+  const thing = await p.evaluate(() => window.__cocoGame.tick.game.objects.find((o) => o[0] === 'bad_not_magnetic').slice(1, 3));
+  await put(thing[0] - 0.45, thing[1], 0); await says('that is not magnetic');
+  assert.equal(await id('hud-primary').getAttribute('data-kind'), 'set', 'the button for the goal');
+  pass('COCO says that something is in the way, and what its arm cannot take; the button for the goal stays.');
+  await id('hud-primary').click(); const map = await p.locator('.dr-plan canvas').boundingBox(); await p.mouse.click(map.x + map.width * 0.6, map.y + map.height * 0.62);
+  await says('Press Go.'); await p.keyboard.press('KeyG'); await p.waitForFunction(() => window.__cocoGame.tick.v > 0.05, null, { timeout: 30000 });
+  await p.keyboard.down('KeyW'); await says('You drive now, and the goal is gone.'); await p.keyboard.up('KeyW');
+  pass('Whoever takes over is told that the goal is gone.');
+
+  await p.goto(`${site}?view=play&game=fetch_colour&colour=red`, { waitUntil: 'domcontentloaded' });
+  await begin(p);
+  await id('round-status').filter({ hasText: 'Starts when you move.' }).waitFor({ timeout: 60000 });
+  const tick = () => p.evaluate(() => window.__cocoGame.tick.tick), first = await tick();
+  await p.waitForTimeout(1500);
+  assert.equal(await tick(), first, 'the round went on without its driver');
+  await p.keyboard.down('KeyW'); await p.waitForFunction((t) => window.__cocoGame.tick.tick > t + 5, first, { timeout: 20000 }); await p.keyboard.up('KeyW');
+  assert.match(await id('round-status').innerText(), /left/);
+  await id('hud-primary').click(); await p.waitForFunction(() => window.__cocoGame.tick.source === 'planner' && window.__cocoGame.tick.v > 0.05, null, { timeout: 30000 });
+  await p.keyboard.down('KeyW'); await says('You drive now.'); await p.keyboard.up('KeyW');
+  pass('A round, its clock and its forklifts begin when somebody drives; and it says when COCO has given the wheel back.');
+});
+
 const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, async ({ p, id, pass }) => {
   await p.goto(`${site}?view=play&game=free&world=depot&tier=high`, { waitUntil: 'domcontentloaded' });
-  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 180000 });
+  await begin(p);
   const made = () => p.evaluate(() => window.__cocoGame.renderer.renderer.info.programs.map((x) => x.cacheKey));
   const before = new Set(await made());
   const none = async (what) => {
@@ -274,35 +346,26 @@ const shaders = () => run('shaders', { viewport: { width: 640, height: 400 } }, 
     const late = (await made()).filter((k) => !before.has(k));
     assert.deepEqual(late, [], `${what}: made while driving`);
   };
-  await id('g1-play').click();
   await id('hud-stop').waitFor();
   await none('the first pictures');
   await p.evaluate(() => { const g = window.__cocoGame, [x, y] = g.tick.pose; g.session.goal(x, y + 4); });
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.05, null, { timeout: 60000 });
   await none('a goal and the way there');
-  await p.keyboard.press('KeyV'); await none('Sensors');
-  await p.keyboard.press('KeyX'); await none('the view as in RViz');
+  await p.keyboard.press('KeyV'); await none('without Sensors'); await p.keyboard.press('KeyV'); await none('and with them again');
+  // V10: the engineer's view is made beside the drive when somebody asks for it, and shown when all of it is there
+  await p.keyboard.press('KeyX'); await p.waitForFunction(() => window.__cocoGame.renderer.view === 'sim', null, { timeout: 60000 });
+  for (const k of await made()) before.add(k);
+  await none('the engineer’s view');
   await p.keyboard.press('KeyX'); await none('and back');
-  const challenges = p.locator('[data-testid^="v6-start-"]');
-  for (let k = 0, n = 1; k < n; k++) {
-    await p.keyboard.press('Escape');
-    await id('v6-challenges-button').click();
-    await challenges.first().waitFor();
-    n = await challenges.count();
-    const name = (await challenges.nth(k).innerText()).split('\n')[0];
-    await challenges.nth(k).click();
-    await id('v6-activity-status').waitFor();
-    await none(name);
-  }
-  for (const other of ['waypoints', 'map', 'safety', 'find']) {   // not in the list any more, but at their own addresses
+  for (const other of ['park', 'lost', 'waypoints', 'map', 'safety', 'find']) {   // the Depot's (most are not in the list any more, but at their own addresses)
     await p.evaluate((a) => window.__cocoGame.begin(a), other);
     await p.waitForFunction((a) => window.__cocoGame.activity?.id === a, other, { timeout: 60000 });
     await none(other);
   }
-  pass('Every shader is made before the drive starts: none for a goal, for Sensors, for the view as in RViz or for any challenge.');
+  pass('Every shader is made before the drive starts, or for the engineer’s view before that is shown: none for a goal, for Sensors or for any challenge.');
 });
 
-const parts = { desktop, phone, shaders }, chosen = Object.keys(parts).filter((k) => !only || k === only);
+const parts = { desktop, phone, company, shaders }, chosen = Object.keys(parts).filter((k) => !only || k === only);
 const results = [];
 if (GPU === 'software') for (const k of chosen) results.push(await parts[k]());   // drawn by the processor, pages side by side starve each other
 else results.push(...await Promise.all(chosen.map((k) => parts[k]())));

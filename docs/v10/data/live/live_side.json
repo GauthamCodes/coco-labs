@@ -1,0 +1,30 @@
+{
+ "schema": "coco_lab.v9_live_shots",
+ "part": "side",
+ "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
+ "site": "http://127.0.0.1:4181/coco-labs/",
+ "started": "2026-12-25T21:54:54.362Z",
+ "steps": [
+  {
+   "name": "connected",
+   "live": true,
+   "ms": 196,
+   "stop_on": true,
+   "says": "Real ROS 2 is connected. Hold the button for a moment, then drive."
+  },
+  {
+   "name": "on its side: let go with a finger",
+   "stop_on": false
+  },
+  {
+   "name": "on its side: pushed the stick for 2.2 s",
+   "drove_m": 0.696
+  },
+  {
+   "name": "on its side: STOP with a second finger, the stick still pushed",
+   "ms": 207,
+   "rolled_on_m": 0.061,
+   "moved_after_m": 0
+  }
+ ]
+}

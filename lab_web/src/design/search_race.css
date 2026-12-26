@@ -1,4 +1,5 @@
 /* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V9: two recorded searches side by side (a live surface) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
 @layer parts {
 /* a map has the shape of what it shows (WHOLE in search_race.ts), so its squares stay square */
 .race :is(canvas, img) { display: block; width: 100%; aspect-ratio: 484 / 364; background: var(--floor); }

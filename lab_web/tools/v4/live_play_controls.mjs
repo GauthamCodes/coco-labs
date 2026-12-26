@@ -151,13 +151,12 @@ try {
     }));
     p.on('pageerror', error => r.errors.push(String(error)));
     try {
-      await p.goto(site, { waitUntil: 'domcontentloaded' });
+      // V10: the page that connects opens with the drive (Pause no longer leads there); a phone held upright goes on upright
+      await p.goto(new URL('?view=play&game=free&world=depot&live=1', site).href, { waitUntil: 'domcontentloaded' });
       r.build = await p.locator('meta[name=coco-build]').getAttribute('content');
-      await test('home-drive').tap();   // straight into the Depot
-      await test('hud-stop').waitFor({ timeout: 120000 });
-      await test('g1-pause').tap();
-      await test('r5-menu-live').tap();
-      await test('r5-live-docker').tap();
+      await test('drive-upright').tap({ timeout: 60000 });
+      await test('r5-live-sheet').waitFor({ timeout: 120000 });
+      assert.equal(await test('r5-live-docker').evaluate((e) => e.closest('details').open), true, 'the part for one’s own computer is open');
       await test('r5-live-url').fill('ws://' + host + ':' + bridgePort);
       if (role === 'driver') await test('r5-live-code').fill('AUIFAKE0');
       await test('r5-live-connect').click();

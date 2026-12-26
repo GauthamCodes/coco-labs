@@ -1,14 +1,15 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: Research. The questions are a list you can read: under each group what is compared and why, beside each question its
- * answer and who did better how often. Then one quiet index of the tools, with a line on what each is for.
+ * V10: Research. One question in large type, its answer, and two searches that show it. The other six follow as rows, each with its answer and one block for every
+ * run behind it; then the two tools somebody comes for. The others are linked from the questions they belong to (AnswerPage.tsx), and All pages lists them.
  */
+import { Scale } from '../design/Scale';
+import { SearchHall, WAY_M } from '../design/SearchHall';
 import { NUMBERS, tally, WORDS } from './answers';
 import { QUESTIONS } from './questions';
-import { TOOLS } from './tabs';
-import { TallyBar, TwoPictures } from './TwoPictures';
-import './pages.css';
+import { TallyBar } from './TwoPictures';
+import './research.css';
 
 const BASE = import.meta.env.BASE_URL;
 /** The seven questions. The eighth, about narrow aisles, is a part of the first one's page and keeps its own (AnswerPage.tsx). */
@@ -24,34 +25,24 @@ export const GROUPS = [
 ] as const;
 export const questionHref = (id: string) => `${BASE}?view=workbench&question=${id}`;
 
-export function ResearchHome() {
-  return <main className="rs" data-testid="workbench">
-    <header className="rs-top rs-lead">
-      <div>
-        <h1>Seven questions, answered by trying</h1>
-        <p>COCO is a simulated warehouse robot. To answer each question, its browser model did the same jobs with two methods, 30 to 100 times.</p>
-        <p>The bars count those runs: dark where the first method did better, grey where the second did, pale where it made no difference.</p>
-      </div>
-      <TwoPictures id="depot-search" href={questionHref('depot-search')} link="Is that always so?" brief />
-    </header>
-    {GROUPS.map((g) => <section key={g.id} className="rs-group" aria-labelledby={`rs-${g.id}`}>
-      <div><h2 id={`rs-${g.id}`}>{g.title}</h2><p className="rs-about">{g.says}</p></div>
-      <ul className="rs-list">{g.ids.map((id) => {
-        const q = QUESTIONS.find((x) => x.id === id)!, w = WORDS[id], d = NUMBERS[id], t = tally(id);
-        return <li key={id}><a href={questionHref(id)} data-testid={`question-${id}`}>
-          <span className="rs-q">{q.question}</span><span className="rs-a">{w.short(d)}{w.rest && <small>{w.rest(t)}</small>}</span><TallyBar t={t} />
-        </a></li>;
-      })}</ul>
-    </section>)}
-    <ToolIndex />
-    <p className="rs-data"><a className="cl-link" href={`${BASE}?view=workbench&tab=datasets`} data-testid="wb-tab-datasets">Download the data</a></p>
-  </main>;
-}
+const FIRST = 'depot-search';
 
-/** The tools behind Research, in two groups, one line each. */
-export function ToolIndex() {
-  return <div id="tools" className="rs-tools">{TOOLS.map((g) => <section key={g.title} className="rs-group" aria-label={g.title}>
-    <h2>{g.title}</h2>
-    <ul className="rs-list">{g.tools.map((t) => <li key={t.id}><a href={BASE + t.href} data-testid={`wb-tab-${t.id}`}><span className="rs-q">{t.label}</span><span className="rs-says">{t.says}</span></a></li>)}</ul>
-  </section>)}</div>;
+export function ResearchHome() {
+  const ask = (id: string) => QUESTIONS.find((x) => x.id === id)!.question;
+  return <main className="ask" data-testid="workbench">
+    <header><h1>{ask(FIRST)}</h1>
+      <p><b>{WORDS[FIRST].short(NUMBERS[FIRST])}</b> <a className="cl-more" href={questionHref(FIRST)} data-testid={`question-${FIRST}`}>Run them yourself</a></p></header>
+    <SearchHall />
+    <div className="ask-key"><p>One more route, to watch: from the docks to an aisle, on squares of 10 cm.</p>
+      <Scale title="How far a square is from the start" says={`The colours of the squares: blue is near the start, green about ${WAY_M / 2} metres away, red ${WAY_M} metres.`} ticks={[0, 10, 20, WAY_M].map((m) => ({ name: `${m} m`, at: m / WAY_M }))} /></div>
+    <section aria-labelledby="ask-more">
+      <h2 id="ask-more" className="cl-sr">Six more questions</h2>
+      <p className="ask-blocks">Each block is one run: <i className="ty-first" /> the method in the answer did better, <i className="ty-second" /> the other one did, <i className="ty-none" /> it made no difference.</p>
+      <ul>{GROUPS.flatMap((g) => g.ids).filter((id) => id !== FIRST).map((id) => { const w = WORDS[id]; return <li key={id}><a href={questionHref(id)} data-testid={`question-${id}`}>
+        <h3>{ask(id)}</h3><p>{w.short(NUMBERS[id]).replace(/\.$/, '')}</p><TallyBar t={tally(id)} />
+      </a></li>; })}</ul>
+      <nav aria-label="Tools"><a className="cl-go" href={`${BASE}?view=workbench&tab=studio`} data-testid="wb-tab-studio">Test your own method</a>
+        <a className="cl-go" data-line="" href={`${BASE}?view=compare`} data-testid="wb-tab-compare">Compare two methods</a></nav>
+    </section>
+  </main>;
 }

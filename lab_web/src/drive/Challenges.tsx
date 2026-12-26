@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /** V9: the challenges, inside the world: the list behind Pause, and the running one's line at the top. */
 import { ACTIVITY_INFO, type ActivityId, type ActivityState } from '../game/activities';
-import { challenges, type Challenge } from '../game/challenges';
+import { challenges, whileLive, type Challenge } from '../game/challenges';
 import type { WorldId } from '../game/session';
 import type { PlayPlanner } from '../game/planners';
 import { readActivityBest, readRoundBest } from './best';
+import { bumps } from './Round';
 import { driveOff } from './start';
-
 import { Sheet } from './Sheet';
 
 const BASE = import.meta.env.BASE_URL;
@@ -17,7 +17,7 @@ const off = (m: number) => (m < 1 ? `${Math.round(100 * m)} cm` : `${m} m`);
 /** What a finished challenge measured, as a sentence. Every number is the activity's own result. */
 export function resultWords(a: ActivityState): string {
   const n = (k: string) => String(a.result?.[k] ?? '?'), v = (k: string) => Number(a.result?.[k]);
-  const touched = n('contacts') === '0' ? 'Nothing was touched.' : `COCO touched something ${n('contacts')} time${n('contacts') === '1' ? '' : 's'}.`;
+  const touched = bumps(v('contacts') || 0);
   switch (a.id) {
     case 'park': return `Parked in ${n('time_s')} s: ${n('position_error_cm')} cm from the middle of the bay, ${n('heading_error_deg')}° off the arrow.`;
     case 'waypoints': return `All ${n('rings')} rings in ${n('time_s')} s. COCO drove ${n('driven_m')} m. Straight lines through the rings would be ${n('straight_line_m')} m.`;
@@ -29,7 +29,7 @@ export function resultWords(a: ActivityState): string {
   }
 }
 /** Where a chapter of Learn says more about it. */
-const MORE: Partial<Record<ActivityId, [chapter: string, words: string]>> = { find: ['chicken-and-egg#explore', 'Chapter 3 does it by a rule'], lost: ['drift-and-kidnap#why', 'Chapter 4 shows how'], race: ['what-controllers-optimise#aim', 'Chapter 7 shows how it steers'] };
+const MORE: Partial<Record<ActivityId, [chapter: string, words: string]>> = { find: ['chicken-and-egg#explore', 'Chapter 3 of Learn does it by a rule'], lost: ['drift-and-kidnap#why', 'Chapter 4 of Learn shows how'], race: ['what-controllers-optimise#aim', 'Chapter 7 of Learn shows how it steers'] };
 
 export function ChallengeNote({ a, live, best, onAgain, onEnd, onMore }: { a: ActivityState; live: boolean; best: number | null; onAgain(): void; onEnd(): void; onMore(): void }) {
   const info = ACTIVITY_INFO[a.id], more = MORE[a.id];
@@ -37,11 +37,11 @@ export function ChallengeNote({ a, live, best, onAgain, onEnd, onMore }: { a: Ac
     {a.done
       ? <>
         <p role="status" data-testid="v6-activity-result"><b>{resultWords(a)}</b>{best !== null && best === a.result?.[a.id === 'lost' ? 'off_m' : 'time_s'] && ' Your best here.'}</p>
-        <p data-testid="v6-activity-why">{info.learn}{a.id === 'safety' && !live && ' In this model nothing slows COCO down; it only stops when it would touch something.'}{more && <> <a href={`${BASE}?view=learn&lesson=${more[0]}`}>{more[1]}</a>.</>}</p>
-        <nav><button type="button" onClick={onMore}>Another challenge</button><button type="button" onClick={onAgain}>{a.id === 'find' || a.id === 'lost' ? 'Another place' : 'Do it again'}</button><button type="button" onClick={onEnd}>Close</button></nav>
+        <p className="dr-extra" data-testid="v6-activity-why">{info.learn}{a.id === 'safety' && !live && ' In this model nothing slows COCO down; it only stops when it would touch something.'}{more && <> <a href={`${BASE}?view=learn&lesson=${more[0]}`}>{more[1]}</a>.</>}</p>
+        <nav><button type="button" className="dr-extra" onClick={onMore}>Another challenge</button><button type="button" onClick={onAgain}>{a.id === 'find' || a.id === 'lost' ? 'Another place' : 'Do it again'}</button><button type="button" onClick={onEnd}>Close</button></nav>
       </>
       : <>
-        <p><b>{info.title}</b> <span role="status" data-testid="v6-activity-status">{a.status}</span></p>
+        <p><b className="dr-name">{info.title}</b> <span role="status" data-testid="v6-activity-status">{a.status}</span></p>
         <button type="button" aria-label="End the challenge" onClick={onEnd}>End</button>
         <i role="progressbar" aria-label={info.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(a.progress * 100)} style={{ transform: `scaleX(${a.progress})` }} />
       </>}
@@ -66,7 +66,7 @@ export function ChallengeSheet({ world, custom, live, planner, current, onStart,
       <b>{c.title}</b><span>{c.text}</span>{mine}</button></li>;
   };
   return <Sheet title="Challenges" main testId="v6-challenges" onBack={onBack} onClose={onClose}>
-    <ul className="dr-list">{challenges(BASE).filter((c) => !live || c.live).map(row)}</ul>
+    <ul className="dr-list">{(live ? [whileLive(BASE)] : challenges(BASE)).map(row)}</ul>
     {live && <p className="dr-note-live">While real ROS 2 is connected, COCO can do this one. The others need the model.</p>}
   </Sheet>;
 }

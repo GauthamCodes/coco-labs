@@ -22,6 +22,7 @@ import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { answerLesson } from './answer_lesson.mjs';
 import { CHAPTERS } from '../../src/lesson/chapters.ts';   // plain types only: Node reads it as it is
+import { begin } from '../v10/begin.mjs';
 
 const press = (id) => (p) => p.getByTestId(id).click();
 const go = (p, css) => p.locator(css).evaluate((e) => e.scrollIntoView({ block: 'start' }));
@@ -41,38 +42,43 @@ const sendTo = (ahead, left) => async (p) => {
   await p.getByTestId('hud-primary').click();
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.1, null, { timeout: 30000 }); await p.waitForTimeout(1500);
 };
-const start = (p) => p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }).then(() => p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 60000 }));
+/** A drive begins by itself; a phone that is held upright is asked to turn, and goes on upright here when it is told to. */
+const start = async (p) => {
+  await p.locator('[data-testid=turn-phone], .dr-hud').first().waitFor({ timeout: 60000 });
+  if (await p.getByTestId('turn-phone').isVisible()) await p.getByTestId('drive-upright').click();
+  await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8 || window.__cocoGame?.session?.waits, null, { timeout: 120000 });
+};
 /** A recording, stopped at one of its ticks. */
+/** Build's tree of parts, and what is beside it, opens with a part or with this (V10). */
+const allParts = async (p) => { if (!(await p.getByTestId('urdf-tab-gazebo').isVisible())) await p.getByTestId('urdf-parts').click(); await p.getByTestId('urdf-tab-gazebo').waitFor(); };
 const at = (tick) => async (p) => { await p.waitForFunction((t) => (window.__cocoArena?.session()?.head ?? 0) >= t, tick, { timeout: 90000 }); await p.evaluate((t) => { const s = window.__cocoArena.session(); s.playing = false; s.seekTick(s.history[0].tick + t); }, tick); };
 const compared = (p) => p.waitForSelector('[data-testid=compare-workspace][data-ready=true]', { timeout: 120000 });
 /** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
 export const PAGES = {
   home: { q: '', ready: '[data-testid=title][data-ready=true]', wait: 2500, then: {
-    label: press('evidence-badge'),
     menu: async (p) => { if (!await p.getByTestId('menu').isVisible()) return false; await p.getByTestId('menu').click(); },
-    clips: async (p) => { const menu = p.getByTestId('menu'); if (await menu.getAttribute('aria-expanded').catch(() => null) === 'true') await menu.click(); await go(p, '.home-drive'); },
-    agree: (p) => go(p, '.home-agree'),
-    race: async (p) => { await go(p, '.home-learn'); await p.getByTestId('search-race').getByRole('button', { name: 'Play again' }).waitFor({ timeout: 30000 }); },
-    apart: async (p) => { await go(p, '.home-build'); await p.locator('[data-testid=home-apart][data-named]').waitFor({ timeout: 20000 }); } } },
-  drive: { q: '?view=play', wait: 1500, then: { challenges: (p) => go(p, '.dw-more') } },
-  loading: { q: GAME, wait: 600, game: true },
-  game: { q: GAME, game: true, wait: 900, steps: async (p) => {
-    await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1200);
+    searches: async (p) => { const menu = p.getByTestId('menu'); if (await menu.getAttribute('aria-expanded').catch(() => null) === 'true') await menu.click(); await go(p, '.home-search'); await p.waitForTimeout(12000); },
+    file: (p) => go(p, '.home-file'),
+    real: (p) => go(p, '.home-ros') } },
+  drive: { q: '?view=play', wait: 1500, then: { challenges: (p) => go(p, '.dw-challenges') } },
+  loading: { q: GAME, ready: '.dr', wait: 200, game: true },
+  game: { q: GAME, ready: '.dr', game: true, wait: 900, steps: async (p) => {
+    await start(p); await p.waitForTimeout(1200);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1800); await p.keyboard.up('KeyW'); }, then: {
     going: sendTo(6, 3),
-    sensors: async (p) => { await p.getByTestId('dr-sensors').click(); await p.waitForTimeout(400); },
     stopped: press('hud-stop'),
     pause: press('g1-pause'),
-    connect: press('r5-menu-live'),
-    data: async (p) => { await p.getByRole('button', { name: 'Back', exact: true }).click(); await p.getByTestId('g2-panels-button').click(); },
-    map: async (p) => { await p.getByRole('button', { name: 'Close the ROS 2 data' }).click(); await p.getByTestId('minimap').click(); } } },
+    hidden: async (p) => { await p.getByRole('group', { name: 'Sensors' }).getByRole('button', { name: 'Hidden' }).click(); await p.waitForTimeout(400); },
+    settings: async (p) => { await press('dr-settings')(p); await p.waitForTimeout(300); },
+    help: async (p) => { await p.getByRole('button', { name: 'Back', exact: true }).click(); await press('dr-help')(p); },
+    map: async (p) => { await p.getByRole('dialog').getByRole('button', { name: /^(Close|Drive|Keep driving)/ }).first().click(); await p.getByTestId('minimap').click(); } } },
   // the pages about the site, the dialogs of its footer, and what shows when a page cannot be shown
   pages: { q: '?view=directory' }, help: { q: '?view=help' }, about: { q: '?view=about', then: { labels: (p) => p.locator('details > summary').first().click() } },
   privacy: { q: '?view=privacy', then: { clear: (p) => p.getByRole('button', { name: 'Clear what this browser keeps' }).click() } }, licences: { q: '?view=licences' },
   settings: { q: '?view=help', steps: (p) => p.getByRole('main').getByRole('button', { name: 'Settings' }).click(), wait: 500, then: { keys: (p) => p.getByTestId('settings').locator('summary').click() } },
-  report: { q: '?view=help', steps: (p) => p.getByRole('contentinfo').getByRole('button', { name: 'Report a problem' }).click(), wait: 400 },
+  report: { q: '?view=help', steps: (p) => p.getByRole('main').getByRole('button', { name: 'Report a problem' }).click(), wait: 400 },
   nowhere: { q: 'there/is/nothing/here' }, badlink: { q: '?view=play&c=race-the-ghost&l=warm-up&z=broken', then: { why: (p) => p.locator('details > summary').click() } },
-  learn: { q: '?view=learn', then: { end: (p) => go(p, '#g-write') } }, writing: { q: '?view=learn&page=write' },
+  learn: { q: '?view=learn' }, writing: { q: '?view=learn&page=write' },
   lesson: { q: '?view=learn&lesson=astar-vs-dijkstra', wait: 2500, then: {   // the rest of the page opens with the answer
     answered: (p) => p.getByRole('radio', { name: /^Dijkstra/ }).click(),
     watched: async (p) => { await answerLesson(p, /^Neither/); await p.locator('#watch').evaluate((e) => e.scrollIntoView()); },
@@ -90,17 +96,15 @@ export const PAGES = {
   progress: { q: '?view=learn&page=progress', ready: '[data-testid=make-completion]' },
   teacher: { q: '?view=learn&page=teacher', ready: '[data-testid=check-class]' },
   build: { q: '?view=urdf', ready: '[data-testid=urdf-studio]', steps: (p) => p.waitForFunction(() => window.__cocoUrdf?.shownLinks === 16, null, { timeout: 60000 }), wait: 1500, then: {
-    label: press('evidence-badge'),
-    wheels: async (p) => { await p.getByTestId('evidence-badge').click(); await p.getByRole('button', { name: 'Give it bigger wheels' }).click(); await p.waitForTimeout(500); },
+    wheels: async (p) => { await p.getByRole('button', { name: /^Bigger wheels/ }).click(); await p.waitForTimeout(500); },
     changes: press('urdf-tab-changes'),
     wrong: async (p) => { await p.evaluate(() => window.__cocoUrdf.setText(window.__cocoUrdf.text.replace('<child link="lidar_link"/>', '<child link="lidar"/>'))); await p.getByTestId('urdf-stale').waitFor(); },
     file: press('urdf-tab-xml'),
-    gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); await p.getByTestId('urdf-tab-gazebo').click(); },
-    joints: async (p) => { const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
-  research: { q: '?view=workbench', then: { tools: (p) => go(p, '#tools') } },
+    gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); await allParts(p); await p.getByTestId('urdf-tab-gazebo').click(); },
+    joints: async (p) => { await allParts(p); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
+  research: { q: '?view=workbench' },
   answer: { q: '?view=workbench&question=depot-search', ready: '[data-testid=pair-chart]', then: {
-    label: press('evidence-badge'),
-    aisles: async (p) => { await p.getByTestId('evidence-badge').click(); await go(p, '[data-testid=rs-also]'); } } },
+    aisles: async (p) => { await go(p, '[data-testid=rs-also]'); } } },
   narrow: { q: '?view=workbench&question=narrow-search', ready: '[data-testid=pair-chart]' },
   fleetanswer: { q: '?view=workbench&question=fleet-deadlocks', ready: '[data-testid=pair-chart]', then: {
     running: async (p) => { await p.getByTestId('rs-again-start').click(); await p.getByText(/seconds so far/).waitFor({ timeout: 60000 }); },
@@ -140,7 +144,6 @@ export const PAGES = {
   ...(process.env.LOOK_LIVE ? { liveon: { q: `?view=live&live=${encodeURIComponent(process.env.LOOK_LIVE)}`, ready: '[data-testid=live][data-connected]', wait: 2000, then: {
     send: press('live-panel-nav2'), fetch: async (p) => { await press('live-panel-auto')(p); await press('live-colour-red')(p); }, stopped: press('live-stop') } } } : {}),
   ros2: { q: '?view=ros2', wait: 1500, then: {
-    label: press('evidence-badge'),
     steps: (p) => go(p, '.r2-steps'),
     facts: (p) => go(p, '[aria-labelledby=r2-facts]'),
     trouble: async (p) => { await p.getByText('No link and no second question').click(); await go(p, '[data-testid=v7-guide-trouble]'); } } },
@@ -158,7 +161,7 @@ export const PAGES = {
     point: press('hud-primary'),
     over: async (p) => { const c = p.getByTestId('tactical-map').locator('canvas'), b = await c.boundingBox(); await c.click({ position: { x: b.width * .6, y: b.height * .45 } }); await p.locator('[data-testid=v6-activity][data-done=true]').waitFor(); await p.waitForTimeout(500); } } },
   waiting: { q: '?view=play&game=free&world=depot&live=codespace-wait', game: true, wait: 900, then: {   // the tab it leaves behind
-    driving: async (p) => { await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 }); await p.waitForTimeout(1500); },
+    driving: async (p) => { await begin(p); await p.waitForTimeout(1500); },
     stages: (p) => p.getByTestId('v8-wait-note').getByRole('button').click() } },
 };
 export const SIZES = {
@@ -248,7 +251,7 @@ export function measure() {
     const over = svg && [0.1, 0.5, 0.9].flatMap((x) => [0.1, 0.5, 0.9].map((y) => at(x, y))).find((e) => e && t.el !== e && t.el.compareDocumentPosition(e) & 4 && !e.contains(t.el) && getComputedStyle(e).fill !== 'none');
     if (over) overlap.push(`"${t.says.slice(0, 36)}" is under "${label(over.closest('g') ?? over)}"`);
   }
-  const boxed = (el) => { const s = getComputedStyle(el); return parseFloat(s.borderTopWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(el.parentElement).backgroundColor); };
+  const boxed = (el) => { const s = getComputedStyle(el); return (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(el.parentElement).backgroundColor); };
   const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
   const controls = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button]')].filter((e) => see(e) && e.getBoundingClientRect().width > 1);
   const shown = controls.map((el) => ({ el, b: box(el), at: shared(box(el), box(el)) })).filter((c) => c.at && seenAt(...c.at, c.el));
@@ -280,6 +283,7 @@ export function measure() {
   const onPage = (r) => ({ ...r, y: Math.round((r.y + scrollY) * 10) / 10 });   // a dialog opened at the end of a page leaves it scrolled
   const labels = shown.map((c) => c.el).filter((e) => e.dataset.testid === 'evidence-badge'), head = [...document.querySelectorAll('[data-testid=site-header],[data-testid=mode-head],header')].find(see);
   const words = texts.map((t) => t.says).join(' ');
+  const there = (e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
   const found = {
     title: document.title,
     wordmark: rect([...document.querySelectorAll('header a, header .brand, [data-testid=wordmark]')].find((e) => see(e) && /^coco lab$/i.test(e.textContent.trim()))),
@@ -289,11 +293,8 @@ export function measure() {
     h1: [...document.querySelectorAll('h1')].filter((e) => see(e) && e.getBoundingClientRect().width > 1).map((e) => ({ text: label(e), size: parseFloat(getComputedStyle(e).fontSize), ...rect(e) })),
     fonts, sizes, ink, fills, radii, bordered_boxes: boxes,
     labels: labels.map(label), evidence_words: texts.filter((t) => t.shows && /\b(MODEL|STACK|LIVE|REMOTE)\b/.test(t.n.data) && !labels.some((l) => l.contains(t.el)) && !t.el.closest('dt') /* About explains them there */).map((t) => t.says),
-    main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled).map(label),
-    // views of COCO that do not say in words, beside them or in the same dark panel, whether they are the model or a recording: they need the label.
-    // Where the label itself says that nothing is simulated (Build draws a file), the view is a drawing, and the label at the top of the page is enough
-    // and one that says one thing speaks for its whole page
-    views: /nothing is simulated/.test(document.querySelector('.cl-says')?.textContent) || (/^(Browser model|Recorded ROS 2)$/.test(document.querySelector('[data-testid=evidence-badge]')?.innerText ?? '')) ? 0 : [...document.querySelectorAll('canvas, video')].filter((e) => { const b = e.getBoundingClientRect(); return see(e) && b.width * b.height > 40000 && inView(e, [{ l: b.left, r: b.right, t: b.top, b: b.bottom }]) && !/\b(model|recorded|Gazebo)\b/i.test([e.closest('figure') ?? e.parentElement, e.closest('section'), e.closest('.cl-live')].map((x) => x?.innerText ?? '').join(' ')); }).length,
+    main_actions: [...shown.map((c) => c.el), ...[...document.querySelectorAll('a[href] .cl-btn, label.cl-btn')].filter((e) => see(e) && inView(e, [box(e)]))].filter((e) => filled && getComputedStyle(e).backgroundColor === filled && there(e) > 0.5).map(label),   // (behind a page the driving screen's own is dimmed)
+    // (V10: the label stands only where COCO drives; test/v7_honest_labels.test.tsx holds every page to that)
     strange_text: [...new Set(strange)].slice(0, 20),
     controls: controls.length, words: words.split(/\s+/).filter(Boolean).length,
     page_height: document.documentElement.scrollHeight, wider_than_screen: document.documentElement.scrollWidth - W,
@@ -331,7 +332,6 @@ async function access() {
 export function findings(m, home) {
   const found = [...(m.access?.faults ?? []).map((x) => `access: ${x}`), ...m.overlap.map((x) => `overlap: ${x}`), ...m.cut.map((x) => `cut: ${x}`), ...m.touching.map((x) => `touching: ${x}`), ...m.errors.map((x) => `page error: ${x}`)];
   if (m.wider_than_screen > 0) found.push(`the page is ${m.wider_than_screen} px wider than the screen`);
-  if (!m.labels.length && m.views) found.push('a view of COCO, and neither the evidence label nor a word beside it says what it is');
   if (m.labels.length > 1) found.push(`${m.labels.length} evidence labels: ${m.labels.join(', ')}`);
   if (m.evidence_words.length) found.push(`an evidence word outside the label: ${m.evidence_words.join(' · ')}`);
   const kinds = Map.groupBy(m.strange_text, (x) => x.split(' px: ')[0]);

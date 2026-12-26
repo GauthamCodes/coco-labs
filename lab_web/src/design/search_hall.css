@@ -1,0 +1,24 @@
+/* Copyright 2026 Gautham Anil — SPDX-License-Identifier: Apache-2.0 — V10: two searches over the cut-open hall (SearchHall.tsx) */
+@layer base, parts, pages;   /* which wins, whatever file comes first */
+@layer parts {
+.hall { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.hall figure { min-width: 0; margin: 0; }
+.hall-pic { position: relative; height: clamp(320px, 44vw, 760px); overflow: hidden; background: var(--bg); }
+.hall-pic :is(img, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.hall figcaption { padding: 26px clamp(20px, 2.6vw, 48px) 0; }
+.hall figure:first-child figcaption { padding-left: var(--pad); }
+.hall b { display: block; margin-bottom: 8px; font: 600 clamp(60px, 7.4vw, 130px)/.9 var(--sign); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hall p { max-width: 34em; margin: 0; color: var(--quiet); }
+/* the two ends: a word beside a point, which is on the floor where the planner has it */
+.hall-at { position: absolute; top: 0; left: 0; margin: -.7em 0 0 14px; color: var(--text); font: 500 var(--t16)/1.4 var(--sans); text-shadow: 0 0 6px var(--bg), 0 0 14px var(--bg), 0 0 2px var(--bg); white-space: nowrap; }
+.hall-at::before { content: ''; position: absolute; top: calc(.7em - 5px); left: -19px; width: 10px; height: 10px; box-sizing: border-box; border: 2.5px solid var(--text); border-radius: 50%; background: var(--bg); }
+.hall-at[data-at='start'] { margin-left: 0; transform-origin: 0 0; }
+.hall:not([data-ready]) .hall-at { visibility: hidden; }
+@media (max-width: 760px) {
+  .hall { grid-template-columns: minmax(0, 1fr); }
+  .hall-pic { height: 66vw; }
+  .hall figure + figure { margin-top: 34px; }
+  .hall figcaption, .hall figure:first-child figcaption { padding: 20px var(--pad) 0; }
+}
+@media (max-height: 480px) and (min-width: 700px) { .hall-pic { height: min(46vw, calc(100svh - 24px)); } }
+}

@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArenaClient } from '../arena/client';
-import { ALARM, css, FIELD, OTHER, PAPER } from '../design/brush';
+import { ALARM, css, FIELD, OTHER, DARK } from '../design/brush';
 import { why } from '../design/Lost';
 import { saveBytes, zipFiles } from '../workbench/exports';
 import { onPhone } from '../workbench/useExperiment';
@@ -54,7 +54,7 @@ const HOW: Record<Tool, string> = {
 
 const EDGE = 34, ROOM = 12;   // px: the metres along two edges, and a little room along the others
 const AISLE = 1.2;            // m: the free floor a rack needs on its open side (toSpec)
-const { ink: INK, quiet: QUIET, known: BLUE } = PAPER, RULE = css(PAPER.blocked), FAINT = css(PAPER.near);
+const { ink: INK, quiet: QUIET, known: BLUE } = DARK, RULE = css(DARK.blocked), FAINT = css(DARK.near);
 
 function pieceRect(p: Piece): [number, number, number, number] | null {        // x0, y0, x1, y1
   if (p.kind === 'wall') { const t = 0.075; return [Math.min(p.from[0], p.to[0]) - t, Math.min(p.from[1], p.to[1]) - t, Math.max(p.from[0], p.to[0]) + t, Math.max(p.from[1], p.to[1]) + t]; }
@@ -167,7 +167,7 @@ export function WorldEditor() {
   // the Depot's robot and arena blocks; a level from the link; one worker for checks, experiments, packages
   useEffect(() => {
     void (async () => {
-      const d = await (await fetch(`${BASE}generated/arena/coco_depot_v1.json`, { credentials: 'omit' })).json() as Depot;
+      const d = await (await fetch(`${BASE}generated/arena/coco_depot_v1.json`)).json() as Depot;
       depot.current = { robot: d.robot, arena: d.arena };
       const fromLink = await levelFromHash(window.location.hash).catch(() => null);
       const linked = asLevel(fromLink?.editor);           // untrusted: checked field by field, else ignored
@@ -313,7 +313,7 @@ export function WorldEditor() {
     if (!spec || !client.current) return;
     if (!goals.length) { setStatus('Add a goal first: the package needs somewhere to send COCO.'); return; }
     setStatus('Building the ROS 2 package…');
-    const templatesJson = await (await fetch(`${BASE}generated/levels/templates.json`, { credentials: 'omit' })).text();
+    const templatesJson = await (await fetch(`${BASE}generated/levels/templates.json`)).text();
     const res = await client.current.game<Record<string, string> | { error: string }>('level_package', { spec, goals, scenario: 'editor_goals', templates_json: templatesJson });
     if ('error' in res && typeof res.error === 'string') { setStatus(`The package could not be built: ${res.error}`); return; }
     const files = Object.fromEntries(Object.entries(res as Record<string, string>).map(([k, v]) => [k, Uint8Array.from(atob(v), (c) => c.charCodeAt(0))]));

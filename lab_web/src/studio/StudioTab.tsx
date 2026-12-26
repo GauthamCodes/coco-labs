@@ -10,6 +10,7 @@
  * link is shown, never run, until the reader presses "Run this code".
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { setLive } from '../design/evidence';
 import { inWords } from '../design/EvidenceLabel';
 import { Scroll } from '../design/Scroll';
 import { useNarrow } from '../design/useMedia';
@@ -122,6 +123,8 @@ export default function StudioTab() {
   const pool = useRef<SandboxPool | null>(null);
   const kind: Kind | null = kindOf(code);
   const family = kind ? FAMILY_OF[kind] : null;
+  // a controller or a filter is tried out with COCO driving in the browser model; a planner only finds a path
+  useEffect(() => { setLive(family && family !== 'planning' ? 'MODEL' : null); return () => setLive(null); }, [family]);
   const suiteOptions = META.suites.filter((s) => family && (s.families as string[]).includes(family));
   const suite = suites[suiteId], [lost, setLost] = useState('');   // a set of routes that did not come
   const blocked = linked !== null && !linked.consented;

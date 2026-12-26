@@ -25,7 +25,7 @@ export function StopButton(p: StopProps) {
       <i aria-hidden="true" />
       {p.latched && <span className="cl-sr">Stopped. </span>}
       <span>{p.latched ? (ready ? 'Let go' : 'Hold') : 'STOP'}</span>{' '}
-      {p.latched ? <small>{ready ? 'to drive' : p.keys && !p.holding ? 'or press R' : 'a moment'}</small> : p.keys && <kbd>Space</kbd>}
+      {p.latched ? <small>{ready ? 'to drive' : p.keys && !p.holding ? 'or press R' : 'to drive'}</small> : p.keys && <kbd>Space</kbd>}
     </button>
   </div>, document.body);
 }

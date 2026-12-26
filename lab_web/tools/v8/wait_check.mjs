@@ -17,6 +17,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { chromium, firefox } from 'playwright';
 import { label, stageOf } from '../v9/live_page.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [base, out, ...rest] = process.argv.slice(2);
 const arg = (k, d = null) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
@@ -60,8 +61,7 @@ try {
   await A.goto(`${base}?view=play&game=free&world=depot&live=codespace-wait`);
   await A.waitForSelector('[data-testid="v8-wait-title"]', { timeout: 60000 });
   rec.checks.title_screen_says_waiting = true;
-  await A.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-  await A.click('[data-testid="g1-play"]');
+  await begin(A);
   await A.waitForSelector('[data-testid="v8-wait-note"]', { timeout: 30000 });
   await sleep(1500);
   rec.stages_a.push({ at_ms: Date.now() - t0, stage: await stageOf(A) });

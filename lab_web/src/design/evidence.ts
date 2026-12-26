@@ -1,9 +1,9 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * What a screen shows (AGENTS.md, "Evidence classes"): COCO's browser model, a recording of its ROS 2 software in Gazebo,
- * the same running now here or on a server, or a visitor's own ROS 2. A page that connects to something says so while it
- * is connected (`setLive`); the header's one label follows.
+ * What drives COCO on a screen (AGENTS.md, "Evidence classes"): COCO's browser model, a recording of its ROS 2 software in
+ * Gazebo, the same running now here or on a server, or a visitor's own ROS 2. A page where that begins and ends says so
+ * (`setLive`); the one label in its head follows (EvidenceLabel.tsx, Runs).
  */
 import { useSyncExternalStore } from 'react';
 

@@ -20,6 +20,7 @@ import type { MapFrame } from './protocol';
 import '../workbench/tools.css';
 import '../design/replay.css';
 import './live.css';
+import { Runs } from '../design/EvidenceLabel';
 
 const BASE = import.meta.env.BASE_URL;
 const point = ([x, y, yaw]: [number, number, number]) => ({ x, y, yaw });
@@ -204,6 +205,7 @@ export function OwnRobot() {
   const values = comparison?.leg.values(), frames = read.frames(), ready = !!robot;
   return <main className="rs lv" data-tool="own" data-bench="" data-testid="own-robot" data-connected={connected || undefined}>
     <div className="rs-top">
+      <Runs evidence={connected ? 'EXTERNAL' : null} />
       <p className="rs-up"><a href={`${BASE}?view=ros2`}>Run real ROS&nbsp;2</a></p>
       <h1>Connect your own robot</h1>
       <p>Does your robot, or your simulator, use ROS&nbsp;2? Then you can see here what it sends: its map, where it is, what its laser sees and the path it plans.</p>

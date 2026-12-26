@@ -13,6 +13,7 @@
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
 import { GPU, launchOptions, renderer, machine } from './gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
@@ -22,8 +23,7 @@ const ctx = CDP ? b.contexts()[0] : await b.newContext({ viewport: { width: 1440
 const p = await ctx.newPage();
 await p.addInitScript(() => { try { localStorage.setItem('coco.prefs.v1.tutorial', 'true'); } catch { /* none */ } });
 await p.goto(`${site}?view=play&game=fetch_rush&seed=1`);
-await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-await p.evaluate(() => document.querySelector('[data-testid="g1-play"]').click());
+await begin(p);
 await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 5, null, { timeout: 120000 });
 await p.evaluate(() => {
   const g = window.__vs = { msg: [], busy: 0 };

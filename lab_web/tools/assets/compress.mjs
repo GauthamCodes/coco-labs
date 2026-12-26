@@ -30,6 +30,8 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 export const LEVELS = { high: 20000, low: 4500 };
 export const NEAR_PART = 16000;
+/** V10: how finely coco.glb keeps its points (a step of a few thousandths of a millimetre) and their directions (a quarter of a degree): 400 KB became less than half */
+export const NEAR_BITS = { points: 15, normals: 9 };
 const CREASE_COS = Math.cos((40 * Math.PI) / 180);
 
 export function parseGlb(buf) {
@@ -103,16 +105,19 @@ function creaseNormals(indices, positions) {
   return { indices: idx, positions: new Float32Array(pos), normals: new Float32Array(nor) };
 }
 
-/** Write a GLB whose every buffer view is meshopt-compressed. prims: [{positions, normals, indices}] by mesh. */
-function writeCompressed(json, prims) {
+/**
+ * Write a GLB whose every buffer view is meshopt-compressed. prims: [{positions, normals, indices}] by mesh. `bits`: how finely the points and their
+ * directions are kept (V10); without it, as the 32-bit numbers they are. They are read as such numbers either way (the extension's exponential filter).
+ */
+function writeCompressed(json, prims, bits = null) {
   const out = structuredClone(json);
   out.accessors = []; out.bufferViews = [];
   const chunks = []; let clen = 0; let flen = 0;
-  const view = (raw, count, stride, mode, target) => {
-    const enc = MeshoptEncoder.encodeGltfBuffer(raw, count, stride, mode, 0);
+  const view = (raw, count, stride, mode, target, fine = 0) => {
+    const enc = MeshoptEncoder.encodeGltfBuffer(fine ? MeshoptEncoder.encodeFilterExp(new Float32Array(raw.buffer), count, stride, fine, 'SharedComponent') : raw, count, stride, mode, 0);
     while (clen % 4) { chunks.push(new Uint8Array(1)); clen += 1; }
     const v = { buffer: 1, byteOffset: flen, byteLength: raw.byteLength, target,
-      extensions: { EXT_meshopt_compression: { buffer: 0, byteOffset: clen, byteLength: enc.byteLength, byteStride: stride, count, mode } } };
+      extensions: { EXT_meshopt_compression: { buffer: 0, byteOffset: clen, byteLength: enc.byteLength, byteStride: stride, count, mode, ...(fine ? { filter: 'EXPONENTIAL' } : {}) } } };
     if (mode === 'ATTRIBUTES') v.byteStride = stride;
     chunks.push(enc); clen += enc.byteLength;
     flen += raw.byteLength; while (flen % 4) flen += 1;
@@ -130,9 +135,9 @@ function writeCompressed(json, prims) {
     }
     const lo = [0, 1, 2].map((k) => Math.min(...pos.filter((_, i) => i % 3 === k)));
     const hi = [0, 1, 2].map((k) => Math.max(...pos.filter((_, i) => i % 3 === k)));
-    out.accessors.push({ bufferView: view(new Uint8Array(pos.buffer), unique, 12, 'ATTRIBUTES', 34962), componentType: 5126, count: unique, type: 'VEC3', min: lo, max: hi });
+    out.accessors.push({ bufferView: view(new Uint8Array(pos.buffer), unique, 12, 'ATTRIBUTES', 34962, bits?.points), componentType: 5126, count: unique, type: 'VEC3', min: lo, max: hi });
     const pi = out.accessors.length - 1;
-    out.accessors.push({ bufferView: view(new Uint8Array(nor.buffer), unique, 12, 'ATTRIBUTES', 34962), componentType: 5126, count: unique, type: 'VEC3' });
+    out.accessors.push({ bufferView: view(new Uint8Array(nor.buffer), unique, 12, 'ATTRIBUTES', 34962, bits?.normals), componentType: 5126, count: unique, type: 'VEC3' });
     const ni = out.accessors.length - 1;
     const small = unique < 65536;
     const idx = small ? Uint16Array.from(p.indices) : p.indices;
@@ -235,7 +240,7 @@ export function robotNear(src, most = NEAR_PART) {
   });
   json.nodes.forEach((n) => { if (n.mesh !== undefined) { n.extras = json.meshes[n.mesh].extras; n.mesh = at[n.mesh]; } });
   json.meshes = kept.map(({ extras, ...m }) => m);
-  return { glb: writeCompressed(json, prims), triangles: triangles(prims), drawn: json.nodes.reduce((n, x) => n + (x.mesh === undefined ? 0 : report[x.mesh].tris), 0), report };
+  return { glb: writeCompressed(json, prims, NEAR_BITS), triangles: triangles(prims), drawn: json.nodes.reduce((n, x) => n + (x.mesh === undefined ? 0 : report[x.mesh].tris), 0), report };
 }
 
 /** The arena: no simplification (964 triangles of boxes and wedges), normals as converted. */

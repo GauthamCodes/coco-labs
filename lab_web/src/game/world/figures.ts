@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { reducedMotion } from '../../prefs';
 import type { ActorLook } from './describe';
 import { Flat, flatMaterial } from './flat';
+import { byHallLight } from './light';
 
 type P = readonly [number, number, number];
 type XZ = readonly [number, number];
@@ -393,7 +394,7 @@ export function dayFigure(a: ActorLook): THREE.Group {
   const move = truck ? (way: number) => { for (const k of [FRONT, REAR]) bones[k].rotation.y = ((100 * way) / AXLES[k][1]) % TAU; }
     : (way: number, swing: number) => walk(bones, (way / 1.04) % 1, swing);
   if (truck) forklift(f); else person(f, WORKERS[a.id.length % WORKERS.length], 18);   // the same person is always dressed the same
-  const mesh = new THREE.SkinnedMesh(f.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, toneMapped: false })), size = new THREE.Group();
+  const mesh = new THREE.SkinnedMesh(f.geometry(), byHallLight(new THREE.MeshLambertMaterial({ vertexColors: true, dithering: true }), 1.25)), size = new THREE.Group();
   size.scale.set(a.length / box[0], a.width / box[1], a.height / box[2]);
   size.add(bones[0], mesh);
   size.updateMatrixWorld(true);

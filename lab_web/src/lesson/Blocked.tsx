@@ -5,8 +5,10 @@
  * a new one: A* from the beginning, and D* Lite by repairing the old search. Then the reader blocks a path.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { css, DARK, faint } from '../design/brush';
-import { BLUE, FloorPainter, type Crop, type Floor, type Pen } from '../design/search_race';
+import { DARK, faint, PATH, PATH_OVER } from '../design/brush';
+import { Key, Scale } from '../design/Scale';
+import { heatRgb } from '../design/turbo';
+import { FloorPainter, FRESH, type Crop, type Floor, type Pen } from '../design/search_race';
 import { useSeen } from '../home/useSeen';
 import { Band, Chapter, End, OneMore, Part, Parts, Shown, Told, useChapter } from './Chapter';
 import { bytes, file, numbers, useLoaded, type Packed } from './data';
@@ -31,23 +33,23 @@ export async function readBlock(j: Json): Promise<Block> {
 export const BLOCK = { again: 1114, repair: 3209, cost: 160.6, first: 151, known: 72, less: 191, worlds: 200, half: 0.59 } as const;
 
 const N = (n: number) => n.toLocaleString('en-US');
-/** The squares looked at a moment ago are yellow. */
+/** The squares looked at a moment ago are nearly white. */
 const NOW = 40;
 
-/** A floor, the squares a search has looked at so far, in their order, and the path when it has found one. */
-function Looked({ floor, seen, t, crop, columns, mark, says }: { floor: Floor | undefined; seen: ArrayLike<number> | undefined; t: number; crop: Crop; columns: number; mark: (pen: Pen, done: boolean) => void; says: string }) {
+/** A floor, the squares a search has looked at so far, in the colour of when it did (`of`: the last turn on the scale), and the path when it has found one. */
+function Looked({ floor, seen, t, of, crop, columns, mark, says }: { floor: Floor | undefined; seen: ArrayLike<number> | undefined; t: number; of: number; crop: Crop; columns: number; mark: (pen: Pen, done: boolean) => void; says: string }) {
   const canvas = useRef<HTMLCanvasElement>(null), latest = useRef(mark);
   latest.current = mark;
   useEffect(() => {
     if (!floor) return;
     const painter = new FloorPainter(canvas.current!, floor), n = seen ? Math.min(seen.length, Math.floor(t)) : 0, done = Boolean(seen && n >= seen.length);
-    for (let i = 0; i < n; i++) painter.paint(seen![i], !done && i >= n - NOW ? DARK.now : DARK.checked);
+    for (let i = 0; i < n; i++) { if (!done && i >= n - NOW) painter.paint(seen![i], FRESH, 1); else painter.paint(seen![i], heatRgb(i / Math.max(1, of - 1))); }
     const draw = () => { const pen = painter.draw(crop); if (pen) latest.current(pen, done); };
     draw();
     const size = new ResizeObserver(draw);
     size.observe(canvas.current!);
     return () => size.disconnect();
-  }, [floor, seen, t, crop]);
+  }, [floor, seen, t, of, crop]);
   return <div className="scene"><canvas ref={canvas} role="img" aria-label={says} style={{ aspectRatio: `${columns} / ${crop.rows}` }} /></div>;
 }
 
@@ -58,10 +60,10 @@ function Watch() {
   const play = useReplay(data?.repair.seen.length ?? 0, 9, { onEnd: end });
   const side = (id: 'again' | 'repair', name: string) => {
     const s = data?.[id], n = Math.min(s?.seen.length ?? 0, Math.floor(play.t));
-    return { name, number: N(n), unit: 'squares checked', more: s && play.t >= s.seen.length ? `path cost ${data.cost}` : undefined, scene: <Looked floor={data?.after} seen={s?.seen} t={play.t} crop={ALL} columns={177}
+    return { name, number: N(n), unit: 'squares checked', more: s && play.t >= s.seen.length ? `path cost ${data.cost}` : undefined, scene: <Looked floor={data?.after} seen={s?.seen} t={play.t} of={BLOCK.repair} crop={ALL} columns={177}
       says={`A strip of floor from above. A person stands on the straight path from COCO to its goal. ${id === 'again' ? 'A* looks at a patch around the person.' : 'D* Lite looks at a much larger patch, from the goal back to COCO.'}`} mark={(pen, done) => {
         pen.line(data!.plan, [[2, faint(DARK.path, 0.5)]], [5, 5]);
-        if (done) pen.line(s!.path, [[5.5, BLUE], [2.5, DARK.path]]);
+        if (done) pen.line(s!.path, PATH_OVER);
         pen.ring(data!.goal); pen.coco(data!.start, 17);
       }} /> };
   };
@@ -75,7 +77,8 @@ function Watch() {
     <div className="race" ref={near} data-model="" data-ready={data ? '' : undefined}><div ref={play.root}>
       {data === null ? <Trouble says="The two maps did not load." again={again} shape="5" /> : <Pair sides={[side('again', 'Search again (A*)'), side('repair', 'Repair the old search (D* Lite)')]} />}
       <ReplayBar of={play} name="Squares checked" says={(t) => `A* has checked ${N(Math.min(Math.floor(t), data?.again.seen.length ?? 0))} squares, D* Lite ${N(Math.floor(t))}`} />
-      <ul className="race-key"><li><i data-k="checked" />checked</li><li><i data-k="now" />checking now</li><li><i data-k="path" />path</li><li><i data-k="near" />costs extra</li><li><i data-k="blocked" />too tight for COCO</li></ul>
+      <Scale title="When a square was checked" says={`The colours of the squares: blue was checked first, red last. The longer search checks ${N(BLOCK.repair)}.`} ticks={[{ name: 'first', at: 0 }, { name: N(BLOCK.again), at: BLOCK.again / BLOCK.repair }, { name: N(BLOCK.repair), at: 1 }]} />
+      <ul className="race-key"><li><i data-k="now" />checking now</li><li><i data-k="path" />path</li><li><i data-k="near" />costs extra</li><li><i data-k="blocked" />too tight for COCO</li></ul>
     </div></div>
   </Band>;
 }
@@ -130,11 +133,12 @@ function Block() {
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
       {trouble ? <Trouble says={trouble} again={again} shape="1.6" /> : <GridTouch columns={COLUMNS} rows={ROWS} name="The floor, square by square" onCell={put} says={(c) => `Column ${c[0] + 1}, row ${c[1] + 1}, ${c.join() === FROM.join() ? 'COCO' : c.join() === TO.join() ? 'the goal' : onShelf(c) ? 'a shelf' : crate.some((x) => x.join() === c.join()) ? 'the crate' : 'free'}`}>
-        <Looked floor={floor} seen={looked} t={1e6} crop={FLOOR} columns={COLUMNS} says="A floor with four rows of shelves, COCO at the lower left and its goal at the upper right" mark={(pen) => {
-          if (data) pen.line((crate.length && data[view] ? data[view]!.path : data.plan).map(square), [[5.5, crate.length ? BLUE : css(DARK.free)], [2.5, DARK.path]]);
+        <Looked floor={floor} seen={looked} t={1e6} of={Math.max(a?.seen.length ?? 1, r?.seen.length ?? 1)} crop={FLOOR} columns={COLUMNS} says="A floor with four rows of shelves, COCO at the lower left and its goal at the upper right" mark={(pen) => {
+          if (data) pen.line((crate.length && data[view] ? data[view]!.path : data.plan).map(square), crate.length ? PATH_OVER : PATH);
           pen.ring(square(TO)); pen.coco(square(FROM), 18);
         }} /></GridTouch>}
       <figcaption>COCO’s model with its path, and the squares that {view === 'again' ? 'A*' : 'D* Lite'} checks when the crate lands. Each square is one step.</figcaption>
+      <Key says="When a square was checked" from="first" to="last" />
     </figure>
     <div className="lesson-dial">
       <Pick name="Which search do you want to see?" value={view} onPick={setView} testid="search" of={[{ id: 'again', name: 'Search again' }, { id: 'repair', name: 'Repair' }]} />
@@ -148,7 +152,6 @@ function Block() {
 
 export default function Blocked({ at }: { at?: string | null }) {
   return <Chapter id="replan-or-repair" at={at} on="Watch both search"
-    picture={{ alt: 'COCO in an aisle. Its orange path leads straight on, but a wooden pallet with boxes stands across it, and a second path goes round it.', caption: 'The pallet was not there when COCO planned its path.' }}
     ask={{ title: 'Something lands on COCO’s path. One method starts its search again, another repairs the old one. Which checks fewer squares?', answer: 2, order: [0, 2, 1, 3], options: [
       { says: 'Always the repair', chose: 'You said always the repair.', why: 'That is what it was invented for, and most of the time it is right. But not always, and here it was three times the work.' },
       { says: 'Always searching again', chose: 'You said always searching again.', why: 'Here it was. But on random maps the repair was less work far more often than not.' },

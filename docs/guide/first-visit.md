@@ -1,17 +1,19 @@
 # Your first visit
 
-1. Open [the site](https://gauthamcodes.github.io/coco-labs/) and press **Drive COCO**. You are in the **Depot**, a warehouse with racks and
-   forklifts. The first time it takes a few seconds: Python and COCO's model start in your browser.
+1. Open [the site](https://gauthamcodes.github.io/coco-labs/) and press **Drive COCO**. The camera flies in behind COCO, and you are in the **Depot**, a
+   warehouse with racks and forklifts. On a phone the screen turns sideways; if it does not, turn the phone. The first time, one line may say what is still
+   loading: Python and COCO's model start in your browser.
 2. Drive with **W A S D** or the arrow keys. On a phone, use the stick. The **space bar** or the red button is **STOP**: COCO stands
    still until you hold that button, or **R**, for a moment.
-3. Press **Sensors** (or **V**). Now you see what COCO sees: the thin blue lines are its laser, the dots are where a beam hits something, and
-   the blue edges are the walls on its map.
+3. The coloured lines are COCO's **laser**, measured from where it stands. Red is near, a metre away or less; blue is five metres away or more. **V** turns it off
+   and on.
 4. Press **Set goal** (or **G**), click somewhere on the floor and press **Go**. COCO finds the way by itself. Orange is always the way it
    means to go.
 
-![COCO on its way through the Depot, with its laser, its map and its plan](img/drive.jpg)
+![COCO on its way through the Depot, with its laser in the colour of the distance, and its path in orange](img/drive.jpg)
 
-Everything else is behind **Pause** (or **Esc**): six challenges, other cameras, the view of a robot engineer, and what COCO's programs tell
-each other. You can save your drive there, too.
+Everything else is behind **Pause** (or **Esc**): three challenges, starting again, other cameras (one of them shows what a robot engineer looks at), and the
+switch of the laser.
 
-**Then?** [How a robot finds its way](https://gauthamcodes.github.io/coco-labs/learn/) explains, in fourteen short chapters, what you just saw.
+**Then?** [How a robot finds its way](https://gauthamcodes.github.io/coco-labs/learn/) explains, in fourteen short chapters, what you just saw. **Help**, at the end of every
+page, has a list of everything else on the site.

@@ -16,7 +16,8 @@ The first time it downloads about 900 MB. Wait until it says **READY**, about 40
 
 ## Connect
 
-Press **Drive COCO** on the site, then **Pause → Drive real ROS 2 → Run it on my own computer**, and enter the code. The Depot is the world you started with `--level depot`.
+Open **[Drive, connected to your computer](https://gauthamcodes.github.io/coco-labs/?view=play&game=free&world=depot&live=1)** and enter the code. On the site it is under **Real ROS 2 → On your own
+computer**. The Depot is the world you started with `--level depot`.
 
 **Your browser will ask** whether this site may reach devices on your network: allow it. The site has to reach your own computer (`localhost`). Chromium
 asks in a small window; Firefox waits until you answer.
@@ -26,7 +27,7 @@ asks in a small window; Firefox waits until you answer.
 Everything works as with the model. **STOP** stops COCO at once and stays on, until you hold it or **R** for a moment. With **Set goal** Nav2 finds the way, and you can
 let the browser model drive the same way beside it.
 
-![COCO's real software taking it down an aisle](img/live.jpg)
+![Connected to COCO's real software in Gazebo. STOP is on until you let it go](img/live.jpg)
 
 To see what its programs know, their map, their plan and who turns the wheels, open **[Inside COCO's ROS 2](https://gauthamcodes.github.io/coco-labs/?view=live&setup=docker)**.
 

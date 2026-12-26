@@ -19,6 +19,7 @@ import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { launchOptions, renderer } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out] = process.argv.slice(2);
 assert.ok(site && out, 'usage: stop_live_check.mjs SITE OUT.json');
@@ -39,8 +40,7 @@ try {
   await p.goto(`${site}?view=play&game=free&world=depot`, { waitUntil: 'domcontentloaded' });
   r.build = await p.locator('meta[name=coco-build]').getAttribute('content');
   r.renderer = await renderer(p);
-  await p.locator('[data-testid=g1-play]:not([disabled])').waitFor({ timeout: 240000 });
-  await p.getByTestId('g1-play').click();
+  await begin(p);
   const cdp = await context.newCDPSession(p);
   const centre = async (id) => { const b = await p.getByTestId(id).boundingBox(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; };
   const touch = async (type, c) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [c] });

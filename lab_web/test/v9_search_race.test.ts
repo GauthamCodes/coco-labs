@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { boundedGunzip } from '../src/bundle/gzip';
 import type { DecodedBundle } from '../src/bundle/model';
-import { DARK } from '../src/design/brush';
+import { DARK, PATH_OVER } from '../src/design/brush';
 import { decodeRace, SearchPainter, type Race } from '../src/design/search_race';
 import { LAB_WEB, loadDir } from './helpers';
 
@@ -97,13 +97,13 @@ describe('V9 the picture of a search', () => {
   });
 
   it('the key under the maps shows the colours the maps are drawn in', () => {
-    const [half, end] = draw([3000, race.astar.checked]), css = readFileSync(join(LAB_WEB, 'src/design/replay.css'), 'utf-8'), design = readFileSync(join(LAB_WEB, 'src/design/design.css'), 'utf-8');
-    const value = (name: string) => design.match(new RegExp(`${name}: #(\\w{6});`))![1], key = (k: string) => [1, 3, 5].map((at) => parseInt(value(css.match(new RegExp(`\\[data-k='${k}'\\] \\{ background: var\\((--\\w+)\\);`))![1]).slice(at - 1, at + 1), 16)).join();
-    expect(end.floor).toContain(key('checked'));
+    const [half] = draw([3000, race.astar.checked]), css = readFileSync(join(LAB_WEB, 'src/design/replay.css'), 'utf-8'), design = readFileSync(join(LAB_WEB, 'src/design/design.css'), 'utf-8');
+    const of = (k: string) => css.match(new RegExp(`\\[data-k='${k}'\\] \\{[^}]*background: ([^;]+);`))![1], key = (k: string) => { const v = of(k), hex = v.startsWith('#') ? v : design.match(new RegExp(`${v.slice(4, -1)}: (#\\w{6});`))![1]; return [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(','); };
     expect(half.floor).toContain(key('now'));
-    expect(end.floor).toContain(key('blocked'));
-    expect(css).toMatch(/\[data-k='path'\] \{[^}]*background: var\(--orange\);/);
-    expect(readFileSync(join(LAB_WEB, 'src/design/design.css'), 'utf-8')).toContain(`--orange: ${DARK.path};`);
+    expect(half.floor).toContain(key('near'));
+    expect(half.floor).toContain(key('blocked'));
+    expect([key('wall'), of('path')]).toEqual([DARK.wall.join(','), PATH_OVER.at(-1)![1]]);
+    expect(design).toContain(`--go: ${DARK.path};`);
   });
 
   it('north is at the top: the plan ROS 2 published for this search ends north of its start, so the drawn path climbs', () => {

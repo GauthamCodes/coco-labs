@@ -37,11 +37,12 @@ describe('the browser never claims to run ROS 2', () => {
       ['lab_web/src/drive/Data.tsx', /'These are the model’s own messages, in the same format as in ROS 2\. ROS 2 is not running\.'/],
       ['lab_web/src/drive/Round.tsx', /The see-through COCO is recorded: its real software, ROS 2 and Nav2, driving in Gazebo\./],
       ['lab_web/src/ros/bag.ts', /\['evidence', 'MODEL'\]/],
-      // V9: one label for a screen, in the header; Home's recording of the model says so in words
+      // V10: the label stands on every screen where COCO drives; Home says in words what its two pictures are
       // Gautham, 2026-12-24: visitors read it in words, Research in the project's own
       ['lab_web/src/design/EvidenceLabel.tsx', /MODEL: \{\s*name: 'Browser model'/],
       ['lab_web/src/design/EvidenceLabel.tsx', /\{kinds\.map\(\(k, i\) => <span key=\{k\}>\{i \? `and \$\{EVIDENCE\[k\]\.name\.toLowerCase\(\)\.replace\('ros', 'ROS'\)\}` : EVIDENCE\[k\]\.name\}<\/span>\)\}/],
-      ['lab_web/src/home/Home.tsx', /<Clip name="depot"[^>]* title="The model"[^]{0,400}?<\/a>}>It runs in this page\./],
+      ['lab_web/src/home/FirstScene.tsx', /COCO is a simulated warehouse robot\. It runs in your browser/],
+      ['lab_web/src/home/Home.tsx', /Recorded ROS 2: COCO’s place, laser and path in this picture come from a drive of that software in Gazebo/],
     ];
     for (const [p, re] of must) expect(re.test(ALL.find((f) => f.p === p)!.text), `${p} ${re}`).toBe(true);
   });
@@ -57,8 +58,8 @@ describe('the browser never claims to run ROS 2', () => {
     for (const brand of ['ros-logo', 'ros_logo', 'gazebo', 'rviz', 'nav2', 'moveit', 'nvidia', 'isaac']) expect(names, brand).not.toContain(brand);
     const pub = join(REPO, 'lab_web', 'public');
     const shipped = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? shipped(join(d, f)) : [f.toLowerCase()]));
-    // V9: home/gazebo.webp is no logo: it is the first picture of Home's recording from the Gazebo simulator
-    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|ico)$/.test(f) && f !== 'gazebo.webp');
+    // V10: scene/ros2-wide and -tall are no logo: they are a moment of a drive recorded with ROS 2, drawn by the site itself (the page of real ROS 2)
+    const imgs = shipped(pub).filter((f) => /\.(png|svg|jpe?g|webp|avif|ico)$/.test(f) && !/^ros2-(wide|tall)\.(webp|avif)$/.test(f));
     expect(imgs.filter((f) => /ros|gazebo|rviz|nav2|moveit|nvidia|isaac/.test(f))).toEqual([]);
   });
 });

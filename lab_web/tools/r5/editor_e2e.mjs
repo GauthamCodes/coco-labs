@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { chromium, firefox } from 'playwright';
 import { unzipSync } from 'fflate';
 import { launchOptions } from '../g1/gpu.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, which = 'chromium'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -53,7 +54,7 @@ try {
 
   const [play] = await Promise.all([ctx.waitForEvent('page'), id('r5-play').click()]);
   play.on('pageerror', (e) => rec.page_errors.push('drive: ' + String(e.message ?? e)));
-  await play.locator('[data-testid=g1-play]:not([disabled])').click({ timeout: 180000 });
+  await begin(play);
   const state = () => play.evaluate(() => ({ mode: document.querySelector('[data-testid=mode-chip]')?.dataset.mode, x: window.__cocoGame.tick.pose[0], y: window.__cocoGame.tick.pose[1] }));
   const act = play.getByTestId('hud-primary');
   await act.waitFor(); await play.waitForTimeout(1500);

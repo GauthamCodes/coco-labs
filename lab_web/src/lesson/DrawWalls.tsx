@@ -6,8 +6,10 @@
  * looked at. (The Concepts playground "How does a robot find a way around a wall?" had one method at a time.)
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { css, DARK } from '../design/brush';
-import { BLUE, FloorPainter, type Floor, type Pen } from '../design/search_race';
+import { css, DARK, PATH_OVER } from '../design/brush';
+import { Key } from '../design/Scale';
+import { heat, heatRgb } from '../design/turbo';
+import { FloorPainter, type Floor, type Pen } from '../design/search_race';
 import { reducedMotion } from '../prefs';
 import { useSeen } from '../home/useSeen';
 import { GridTouch } from './GridTouch';
@@ -60,14 +62,14 @@ export function DrawWalls() {
   useEffect(() => {
     const c = canvas.current!, painter = new FloorPainter(c, floor), on = ([x, y]: readonly [number, number]) => [ROWS - y - 0.5, x - 0.5] as const;
     const draw = () => {
-      if (method !== 'rrt') found?.seen.slice(0, shown).forEach(([x, y]) => painter.paint((ROWS - 1 - Math.floor(y)) * COLUMNS + Math.floor(x), DARK.checked));
+      if (method !== 'rrt') found?.seen.slice(0, shown).forEach(([x, y], i) => painter.paint((ROWS - 1 - Math.floor(y)) * COLUMNS + Math.floor(x), heatRgb(i / total)));
       const pen: Pen | null = painter.draw({ top: 0, left: 0, rows: ROWS });
       if (!pen) return;
       const grid = css(DARK.near);
       for (let i = 1; i < COLUMNS; i++) pen.line([[-0.5, i - 0.5], [ROWS - 0.5, i - 0.5]], [[1, grid]]);
       for (let i = 1; i < ROWS; i++) pen.line([[i - 0.5, -0.5], [i - 0.5, COLUMNS - 0.5]], [[1, grid]]);
-      if (method === 'rrt') for (const p of found?.seen.slice(0, shown) ?? []) pen.dot(on(p), 3, css(DARK.checked));
-      if (found && shown >= total) pen.line(found.path.map(on), [[6, method === 'rrt' ? css(DARK.free) : BLUE], [3, DARK.path]]);
+      if (method === 'rrt') found?.seen.slice(0, shown).forEach((p, i) => pen.dot(on(p), 3.4, heat(i / total)));
+      if (found && shown >= total) pen.line(found.path.map(on), PATH_OVER);
       pen.coco([ROWS - 1 - START[1], START[0]], 24);
       pen.ring([ROWS - 1 - room.goal[1], room.goal[0]]);
     };
@@ -91,6 +93,7 @@ export function DrawWalls() {
     <figure>
       {trouble ? <Trouble says={trouble} again={again} shape="1.6" /> : <GridTouch columns={COLUMNS} rows={ROWS} name="The room, square by square" says={says} onCell={onCell}><canvas ref={canvas} style={{ aspectRatio: `${COLUMNS} / ${ROWS}` }} role="img" aria-label="The room from above, with the walls, the squares that were looked at and the path" /></GridTouch>}
       <figcaption>Press a square to build a wall or take it away, and drag to draw. Drag the ring to move the goal. COCO’s model then searches again. Each square is half a metre.</figcaption>
+      <Key says={method === 'rrt' ? 'When a place was tried' : 'When a square was checked'} from="first" to="last" />
     </figure>
     <div className="lesson-dial" data-testid="own-walls">
       <table className="lesson-methods">

@@ -1,6 +1,6 @@
 # COCO Lab — roadmap
 
-**The plan is [`README.md` §7](../README.md#7-roadmap)** (the master plan,
+**The plan is [`PLAN.md` §7](../PLAN.md#7-roadmap)** (the master plan,
 the authority for COCO Lab since 2026-10-08; revision 2, 2026-10-11, made 3D
 the default and renumbered: M4 is the 3D Arena, cloud batch M5, interactive
 sessions M6, hardware M7 — decision D2). Where the work stands:

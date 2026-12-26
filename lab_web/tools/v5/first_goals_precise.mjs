@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { checkedRenderer, launchAudit, machine } from './audit_browser.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, sizeFilter, intentFilter] = process.argv.slice(2);
 assert.ok(site && out);
@@ -54,12 +55,7 @@ try {
         await p.getByTestId('intent-' + intent).click(); at(intent);
         await youAreHere(p);
         if (intent === 'play') {
-          // As intent_paths.mjs: PLAY must be enabled (model and scene ready) before either start control works;
-          // the portrait control is enabled earlier, and a tap before then starts nothing.
-          await byTestId(p, 'g1-play');
-          const target = size === 'portrait' ? 'g1-rotate-portrait' : 'g1-play';
-          await byTestId(p, target);
-          await p.getByTestId(target).click(); at('Start driving');
+          await begin(p); at('Start driving');
           await byTestId(p, 'objective');
           record.goal = 'Free Drive started, HUD visible';
         } else if (intent === 'learn') {

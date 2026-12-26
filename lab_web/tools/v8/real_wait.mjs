@@ -15,6 +15,7 @@
 import { chromium, firefox } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { label, stageOf } from '../v9/live_page.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const [base, out, linkFile, ...rest] = process.argv.slice(2);
 const arg = (k, d = null) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
@@ -37,8 +38,7 @@ try {
   A.on('websocket', (ws) => rec.sockets.push({ at_utc: utc(), url: redact(ws.url()).replace(/\/\/[a-z0-9-]+-(876[56])\.app\.github\.dev/, '//<codespace>-$1.app.github.dev') }));
   await A.goto(`${base}?view=play&game=free&world=depot&live=codespace-wait`);
   await A.waitForSelector('[data-testid="v8-wait-title"]', { timeout: 60000 });
-  await A.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-  await A.click('[data-testid="g1-play"]');
+  await begin(A);
   await A.waitForSelector('[data-testid="v8-wait-note"]', { timeout: 30000 });
   rec.play_pressed_utc = utc();
   const until = Date.now() + minutes * 60000;

@@ -13,7 +13,7 @@ export interface Levels {
 
 let levelsP: Promise<Levels> | null = null;
 export function loadLevels(): Promise<Levels> {
-  levelsP ??= fetch(`${BASE}generated/play/levels.json`, { credentials: 'omit' }).then((r) => {
+  levelsP ??= fetch(`${BASE}generated/play/levels.json`).then((r) => {
     if (!r.ok) throw new Error(`levels: HTTP ${r.status}`);
     return r.json() as Promise<Levels>;
   });

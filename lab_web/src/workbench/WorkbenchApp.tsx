@@ -17,6 +17,8 @@ import { TABS, type Tab } from './tabs';
 import { entryRoute } from '../publicPages';
 import './pages.css';
 import './tools.css';
+import { useLive } from '../design/evidence';
+import { Runs } from '../design/EvidenceLabel';
 
 // R2.3: the Algorithm Studio (and CodeMirror with it) loads only when its page opens
 const WorldEditor = lazy(() => import('../editor/WorldEditor').then((m) => ({ default: m.WorldEditor })));
@@ -46,11 +48,13 @@ export function WorkbenchApp() {
   const at = researchPage(entryRoute(window.location), window.location.hash);
   const tool = at.page === 'tool' ? TABS.find((t) => t.id === at.tab)! : null;
   useEffect(() => { if (tool) document.title = `${tool.label} · COCO Lab`; }, [tool]);   // the other pages have an address and a title of their own (public_pages.json)
+  const drives = useLive();
   if (at.page === 'home') return <ResearchHome />;
   if (at.page === 'answer') return <AnswerPage q={QUESTIONS.find((q) => q.id === at.id)!} />;
-  const up = tool!.up ?? { name: 'Research', href: '?view=workbench#tools' };
+  const up = tool!.up ?? { name: 'Research', href: '?view=workbench' };
   return <main className="rs" data-testid="workbench" data-tool={at.tab}>
     <header className="rs-top">
+      <Runs evidence={drives} />
       <p className="rs-up"><a href={BASE + up.href}>{up.name}</a></p>
       <h1>{tool!.label}</h1>
       <p>{tool!.start ?? tool!.says}</p>

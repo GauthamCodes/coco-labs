@@ -26,6 +26,7 @@
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { begin } from '../v10/begin.mjs';
 
 const [site, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : d);
@@ -122,8 +123,7 @@ try {
   {
     const { p, cdp } = await fresh();
     await p.goto(`${site}?view=play&game=fetch_rush&seed=1`);
-    await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-    await tapEl(p, cdp, '[data-testid="g1-play"]');
+    await begin(p);
     await p.waitForTimeout(6000);
     report.portrait_play_layout = await layout(p);
     report.portrait_play = { orientation: await p.evaluate(() => screen.orientation?.type), fullscreen: await p.evaluate(() => !!document.fullscreenElement),
@@ -146,11 +146,11 @@ try {
       js_bytes: performance.getEntriesByType('resource').filter((e) => /\.m?js$/.test(new URL(e.name).pathname)).reduce((s, e) => s + (e.transferSize || 0), 0) }));
     const t1 = Date.now();
     await p.goto(`${site}?view=play&game=fetch_rush&seed=1`);
-    await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
+    await begin(p);
     const playEnabled = Date.now() - t1;
     const marks = await p.evaluate(() => window.__cocoPerf?.marks ?? null);
     const t2 = Date.now();
-    await tapEl(p, cdp, '[data-testid="g1-play"]');
+    await begin(p);
     await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 1, null, { timeout: 300000 });
     report.cold.push({ run: k + 1, title, title_wall_ms: t1 - t0, play_url_to_play_enabled_ms: playEnabled, worker_marks: marks, play_to_first_tick_ms: Date.now() - t2 });
     console.log('cold', k + 1, JSON.stringify(report.cold.at(-1)).slice(0, 300));
@@ -162,8 +162,7 @@ try {
   let reloads = 0, ready = false;
   p.on('framenavigated', (f) => { if (ready && f === p.mainFrame()) reloads++; });
   await p.goto(`${site}?view=play&game=fetch_rush&seed=1`);
-  await p.waitForSelector('[data-testid="g1-play"]:not([disabled])', { timeout: 300000 });
-  await tapEl(p, cdp, '[data-testid="g1-play"]');
+  await begin(p);
   report.orientation_in_play = await p.evaluate(() => screen.orientation?.type);
   await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 3, null, { timeout: 300000 });
   ready = true;

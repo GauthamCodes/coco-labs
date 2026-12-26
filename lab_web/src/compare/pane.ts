@@ -6,13 +6,14 @@
  */
 import type { LoopFrame, World } from '../arena/protocol';
 import { CLOSED, FRONTIER, NONE, PATH, type PlanStore } from '../arena/render/planStore';
-import { Brush, DARK, css, faint, sized, type RGB } from '../design/brush';
+import { Brush, DARK, PATH_OVER, faint, sized, type RGB } from '../design/brush';
+import { heatRgb } from '../design/turbo';
 
 export type CostLayer = 'static' | 'inflation' | 'obstacle' | 'combined';
 export type Costs = Record<CostLayer, Uint8Array>;
 /** Nav2's costs for a square with something in it, and for one where COCO's middle cannot be. */
 const LETHAL = 254, INSCRIBED = 253;
-const KNOWN: RGB = [127, 168, 245];
+const KNOWN: RGB = [90, 165, 255], NEXT: RGB = [226, 238, 250];
 const between = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as unknown as RGB;
 
 /**
@@ -43,8 +44,8 @@ export interface Shown {
   view: View;
   floor: Uint8ClampedArray;
   start: readonly [number, number, number]; goal: readonly [number, number];
-  /** a search: its squares, and those of the others when only the difference is asked for */
-  search?: { store: PlanStore; others: readonly PlanStore[] | null };
+  /** a search: its squares, coloured by what it cost to get to each (`most`: the red end of the scale, the same for all), and those of the others when only the difference is asked for */
+  search?: { store: PlanStore; most: number; others: readonly PlanStore[] | null };
   /** a drive: where it has been up to now, and what it holds now; `lost`: it is about where COCO believes it is */
   drive?: { trail: readonly LoopFrame[]; lost: boolean };
 }
@@ -60,13 +61,13 @@ export class PlanPane {
     this.g = this.picture.getContext('2d')!;
     this.image = this.g.createImageData(world.width, world.height);
   }
-  private squares({ store, others }: NonNullable<Shown['search']>) {
+  private squares({ store, most, others }: NonNullable<Shown['search']>) {
     const d = this.image.data, put = (i: number, c: RGB, a: number) => { const k = 4 * i; for (let j = 0; j < 3; j++) d[k + j] += (c[j] - d[k + j]) * a; };
     for (let i = 0; i < store.state.length; i++) {
       const s = store.state[i];
       if (s === NONE) continue;
-      if (s === FRONTIER) put(i, DARK.now, 1);
-      else if (!others) put(i, DARK.checked, .62);
+      if (s === FRONTIER) put(i, NEXT, 1);
+      else if (!others) put(i, heatRgb(store.cost(i, most)), .84);
       else if (others.some((o) => o.state[i] >= CLOSED)) put(i, DARK.checked, .4);
       else put(i, KNOWN, .85);
     }
@@ -84,7 +85,7 @@ export class PlanPane {
     const pen = new Brush<readonly [number, number]>(g, size.px, DARK, ([x, y]) => [(x - view.x) * metre, (view.y + view.h - y) * metre]);
     const middle = (i: number): [number, number] => [ox + ((i % width) + .5) * res, oy + (height - Math.floor(i / width) - .5) * res];
     if (search) {
-      if (search.store.state.includes(PATH)) pen.line(search.store.pathCells.map(middle), [[5.5, css(DARK.free, .8)], [3, DARK.path]]);
+      if (search.store.state.includes(PATH)) pen.line(search.store.pathCells.map(middle), PATH_OVER);
       pen.coco([start[0], start[1]], coco, { heading: start[2] });
     }
     if (drive) {

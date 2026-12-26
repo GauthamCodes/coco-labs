@@ -59,7 +59,8 @@ try {
       return { head: s.head, ticks: s.history.length, cursor: s.shownSearch?.cursor, received: s.shownSearch?.received,
         pose: t.pose, truth: t.truth ?? null, mode: window.__cocoArena.mode(), client: window.__cocoArena.client === null ? null : 'started' };
     });
-    const badge = await page.getByTestId('evidence-badge').getAttribute('data-evidence');
+    // V10: the label stands where COCO drives. In a MODEL recording here it does not: that is one search on a map, and the page says so in words
+    const badge = want === 'MODEL' ? (await page.getByTestId('evidence-badge').count() ? 'a label, and nobody drives' : 'MODEL') : await page.getByTestId('evidence-badge').getAttribute('data-evidence');
     const results = want === 'STACK' ? (await page.getByTestId('stack-results').textContent()).trim() : null;
     const note = want === 'STACK' ? (await page.getByTestId('stack-note').textContent()).trim() : null;
     const up = await page.locator('.rs-up a').getAttribute('href');

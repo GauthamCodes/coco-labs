@@ -14,7 +14,7 @@ export function useGroups(wanted = true): [CaseGroup[] | null, string | null] {
   useEffect(() => {
     if (!wanted) return;
     let mine = true;
-    cached ??= fetch(`${BASE}generated/casefiles/cases.json`, { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((j: { groups: CaseGroup[] }) => j.groups);
+    cached ??= fetch(`${BASE}generated/casefiles/cases.json`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((j: { groups: CaseGroup[] }) => j.groups);
     cached.then((g) => { if (mine) setGroups(g); }, (e: Error) => { cached = null; if (mine) setFailed(e.message); });
     return () => { mine = false; };
   }, [wanted]);

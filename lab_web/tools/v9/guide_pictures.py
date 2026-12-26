@@ -9,11 +9,12 @@ pays, and a visitor's page names their own. The mouse pointer is painted over. T
 blurred when the pictures were taken. Of the terminal, the page shows the three lines a visitor needs, large enough to
 read; what stands behind the code and below it is painted over.
 
-aisle.webp and drive.webp are two screenshots by tools/v9/live_shots.mjs, made smaller:
+drive.avif and drive.webp are a screenshot by tools/v9/live_shots.mjs (`connected`, the second time, when STOP is on), made smaller:
 
-    python lab_web/tools/v9/guide_pictures.py [DIRECTORY_WITH_AISLE_AND_DRIVE_PNG]
+    python lab_web/tools/v9/guide_pictures.py [DIRECTORY_WITH_DRIVE_PNG]
 """
 import pathlib
+import subprocess
 import sys
 
 from PIL import Image
@@ -41,10 +42,8 @@ def crops():
 
 
 def live(at):
-    aisle = Image.open(at / 'aisle_1.png')   # the first of the four: the longest view down the aisle
-    save(aisle.resize((1912, 1195), Image.LANCZOS), 'aisle', 74)
-    save(aisle.resize((956, 598), Image.LANCZOS), 'aisle_small', 78)
-    save(Image.open(at / 'drive.png').resize((1232, 770), Image.LANCZOS), 'drive', 76)
+    # in two formats, as every picture of the world (tools/v10/encode.mjs): AVIF keeps the laser's thin coloured lines
+    subprocess.run(['node', str(REPO / 'lab_web/tools/v10/encode.mjs'), str(at / 'drive.png'), str(OUT / 'drive'), '1232', '770'], check=True)
 
 
 if __name__ == '__main__':

@@ -19,7 +19,7 @@
  * - the Python pack its computation lives in (lazy-loaded on first use).
  */
 
-import type { Palette } from '../render/palette';
+import type { Colour } from '../render/palette';
 
 export type LensId = 'plan' | 'localise' | 'map' | 'move' | 'decide';
 export type Level = 'watch' | 'explain' | 'inspect';
@@ -34,8 +34,10 @@ export interface LayerDef {
   id: string;
   label: string;
   role: Role;
-  /** The palette key of its colour (the only place colours live). */
-  colour: keyof Palette;
+  /** The palette key of its colour (the only place colours live), or what has the scale of colours. */
+  colour: Colour;
+  /** What blue and red mean there. Null: the costliest square of this search, which only the search knows. */
+  scale?: readonly [from: string, to: string | null];
   /** The lowest level at which it is on by default. */
   from: Level;
   /** What it shows, for the legend and the Explain-level tooltip. */
@@ -65,10 +67,10 @@ export const LENSES: readonly Lens[] = [
     families: ['plan.search', 'plan.incremental', 'plan.path'],
     charts: ['expansions', 'path_cost'],
     layers: [
-      { id: 'frontier', label: 'Next to check', role: 'computation', colour: 'frontier', from: 'watch', meaning: 'The edge of the search: the squares it can check next.' },
+      { id: 'frontier', label: 'Next to check', role: 'computation', colour: 'frontier', from: 'explain', meaning: 'The edge of the search: the squares it can check next.' },
       { id: 'path', label: 'Its path', role: 'computation', colour: 'path', from: 'watch', meaning: 'The path the search found.' },
-      { id: 'closed', label: 'Checked', role: 'computation', colour: 'closed', from: 'explain', meaning: 'The squares the search has checked.' },
-      { id: 'heatmap', label: 'In what order', role: 'computation', colour: 'closed', from: 'inspect', meaning: 'The squares checked first are deep blue, the last ones pale.' },
+      { id: 'closed', label: 'Checked', role: 'computation', colour: 'closed', from: 'watch', scale: ['0', null], meaning: 'The squares the search has checked, and what it cost to get to each, in steps.' },
+      { id: 'heatmap', label: 'In what order', role: 'computation', colour: 'closed', from: 'inspect', scale: ['first', 'last'], meaning: 'The same squares, by when they were checked.' },
     ],
   },
   {
@@ -76,7 +78,7 @@ export const LENSES: readonly Lens[] = [
     families: ['estimate', 'localise.particles', 'localise.ekf'],
     charts: ['err_xy.mcl', 'err_xy.ekf', 'err_xy.odometry', 'n_eff'],
     layers: [
-      { id: 'particles', label: 'Its guesses', role: 'uncertainty', colour: 'particles', from: 'watch', meaning: 'Places where COCO could be. The larger the dot, the better it fits.' },
+      { id: 'particles', label: 'Its guesses', role: 'uncertainty', colour: 'particles', from: 'watch', scale: ['0', '1, the best'], meaning: 'Places where COCO could be. The larger and redder the dot, the better it fits.' },
       { id: 'estimate', label: 'What it settles on', role: 'computation', colour: 'estimate', from: 'watch', meaning: 'Where the filter puts COCO, and which way it faces.' },
       { id: 'covariance', label: 'How sure it is', role: 'uncertainty', colour: 'covariance', from: 'explain', meaning: 'If the filter judges itself rightly, COCO is inside the oval 95 times in 100.' },
       { id: 'odometry', label: 'Its wheels alone', role: 'computation', colour: 'odometry', from: 'inspect', meaning: 'Where COCO would think it is if it only counted its wheels.' },
@@ -87,10 +89,10 @@ export const LENSES: readonly Lens[] = [
     families: ['map.grid', 'map.slam', 'estimate'],
     charts: ['ate', 'f1'],
     layers: [
-      { id: 'built_map', label: 'The map so far', role: 'computation', colour: 'mapOccupied', from: 'watch', meaning: 'What COCO has drawn: blue is something its laser hit, pale is free floor.' },
+      { id: 'built_map', label: 'The map so far', role: 'computation', colour: 'mapOccupied', from: 'watch', scale: ['0 %', '100 %'], meaning: 'What COCO has drawn, and how sure it is that something stands there.' },
       { id: 'slam_pose', label: 'Where it thinks it drove', role: 'computation', colour: 'estimate', from: 'watch', meaning: 'The drive as the mapping program sees it.' },
       { id: 'landmarks', label: 'Corners it knows', role: 'uncertainty', colour: 'landmark', from: 'explain', meaning: 'Each with an oval for how sure it is. This method gets them from a perfect sensor that COCO does not have.' },
-      { id: 'slam_particles', label: 'Its guesses', role: 'uncertainty', colour: 'particles', from: 'explain', meaning: 'Each is a whole drive that would fit. Shown is where it ends.' },
+      { id: 'slam_particles', label: 'Its guesses', role: 'uncertainty', colour: 'particles', from: 'explain', scale: ['0', '1, the best'], meaning: 'Each is a whole drive, by how well it fits. Shown is where it ends.' },
       { id: 'graph', label: 'Places it remembers', role: 'computation', colour: 'graphNode', from: 'inspect', meaning: 'The lines are the drives between them. Yellow: it recognised a place.' },
     ],
   },
@@ -100,11 +102,11 @@ export const LENSES: readonly Lens[] = [
     charts: ['n_valid', 'cmd_v', 'tracking_error'],
     layers: [
       { id: 'chosen', label: 'The move it chose', role: 'computation', colour: 'chosen', from: 'watch', meaning: 'What the controller does next.' },
-      { id: 'candidates', label: 'Moves it considered', role: 'computation', colour: 'candidate', from: 'watch', meaning: 'Each one it tried in its head. The brighter, the better.' },
+      { id: 'candidates', label: 'Moves it considered', role: 'computation', colour: 'candidate', from: 'watch', scale: ['the dearest', 'the cheapest'], meaning: 'Each one it tried in its head, by what its controller charges for it.' },
       { id: 'rejected', label: 'Moves it rejected', role: 'computation', colour: 'rejected', from: 'explain', meaning: 'They would touch something, or leave the floor it looks at.' },
       { id: 'local_window', label: 'The floor it looks at', role: 'computation', colour: 'localWindow', from: 'explain', meaning: 'The controller takes no notice of anything outside it.' },
       { id: 'lookahead', label: 'Its aim', role: 'computation', colour: 'lookahead', from: 'inspect', meaning: 'The point on its path that it steers for.' },
-      { id: 'given_path', label: 'Its path', role: 'world', colour: 'path', from: 'watch', meaning: 'The path it was given to follow.' },
+      { id: 'given_path', label: 'Its path', role: 'world', colour: 'given', from: 'watch', meaning: 'The path it was given to follow.' },
       { id: 'actors', label: 'People', role: 'world', colour: 'actor', from: 'watch', meaning: 'In Gazebo they have no body: the laser sees them, but COCO can drive through them.' },
     ],
   },
@@ -113,7 +115,7 @@ export const LENSES: readonly Lens[] = [
     families: ['decide.search', 'sensor.detect', 'mission.fsm', 'arm'],
     charts: ['expected_cost', 'p_max', 'loc_error'],
     layers: [
-      { id: 'belief', label: 'How likely it is there', role: 'computation', colour: 'belief', from: 'watch', meaning: 'The stronger the blue, the more likely the rod is in that bay.' },
+      { id: 'belief', label: 'How likely it is there', role: 'computation', colour: 'belief', from: 'watch', scale: ['0 %', '100 %'], meaning: 'How likely it is that the rod is in that bay.' },
       { id: 'detection', label: 'What it saw', role: 'computation', colour: 'detection', from: 'watch', meaning: 'Large where it found the rod, small where it did not.' },
       { id: 'bays', label: 'The four bays', role: 'world', colour: 'bay', from: 'explain', meaning: 'Where the rod can be.' },
     ],

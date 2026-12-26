@@ -55,6 +55,10 @@ export function etaMs(durations: number[], remaining: number, workers: number): 
 /** That estimate in words. */
 export const timeLeft = (ms: number | null) => (ms === null ? '' : ms < 1000 ? 'nearly there' : ms < 100_000 ? `about ${Math.round(ms / 1000)} s left` : `about ${Math.round(ms / 60_000)} minutes left`);
 
+/** V10: a worker that is starting tells how much has arrived. One that says nothing for this long never will (ms). */
+export const QUIET_MS = 60_000;
+const NOT_LOADED = 'COCO’s model did not load. Check your connection, then start again.';
+
 interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: Map<number, (m: Extract<FromWorker, { type: 'experiment_done' }>) => void> }
 
 export class ExperimentPool {
@@ -69,10 +73,15 @@ export class ExperimentPool {
     let failed: (e: Error) => void = () => {};
     const ready = new Promise<void>((resolve, reject) => {
       failed = reject;
+      let quiet: ReturnType<typeof setTimeout> | undefined, starting = true;
+      const heard = () => { clearTimeout(quiet); if (starting) quiet = setTimeout(() => reject(new Error(NOT_LOADED)), QUIET_MS); };
+      const over = () => { starting = false; clearTimeout(quiet); };
+      heard();
       worker.addEventListener('message', (ev: MessageEvent<FromWorker>) => {
         const m = ev.data;
-        if (m.type === 'mark' && m.name === 'model_warm') resolve();
-        else if (m.type === 'mark' && m.name === 'model_warm_failed') reject(new Error('COCO’s model did not load. Check your connection, then start again.'));
+        heard();
+        if (m.type === 'mark' && m.name === 'model_warm') { over(); resolve(); }
+        else if (m.type === 'mark' && m.name === 'model_warm_failed') { over(); reject(new Error(NOT_LOADED)); }
         else if (m.type === 'experiment_done') { waiting.get(m.id)?.(m); waiting.delete(m.id); }
       });
     });

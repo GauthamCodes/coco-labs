@@ -7,9 +7,11 @@
  * came from the sandboxed model.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALARM, css, DARK, faint, LIVE, type RGB } from '../design/brush';
+import { ALARM, css, DARK, faint, LIVE, type RGB, OVER, PATH_OVER } from '../design/brush';
 import type { Frame } from './sandbox';
 import '../design/replay.css';
+import { Scale } from '../design/Scale';
+import { heatRgb } from '../design/turbo';
 
 export interface MapInfo {
   width: number; height: number; resolution: number; origin: [number, number]; occupancy: string; radius: number;
@@ -26,7 +28,7 @@ export interface Floor { size: [number, number]; origin: [number, number]; boxes
 
 const hex = (c: RGB) => `#${c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`, between = (a: RGB, b: RGB, k: number) => a.map((n, i) => n * k + b[i] * (1 - k)) as unknown as RGB;
 /** The site's own: orange is where COCO goes, blue what it knows and may do (src/design/brush.ts). */
-const LAB = { free: hex(DARK.free), wall: hex(DARK.wall), unknown: hex(DARK.blocked), checked: hex(between(DARK.checked, DARK.free, .62)), listed: hex(between(DARK.checked, DARK.free, .25)), path: DARK.path as string, trail: DARK.ink as string, robot: DARK.ink as string, ink: LIVE as string,
+const LAB = { free: hex(DARK.free), wall: hex(DARK.wall), unknown: hex(DARK.blocked), checked: hex(between(DARK.checked, DARK.free, .62)), listed: DARK.quiet as string, path: DARK.path as string, trail: DARK.ink as string, robot: DARK.ink as string, ink: LIVE as string,
   belief: DARK.known as string, aim: css(DARK.now), cand: faint(DARK.known, .5), bad: faint(DARK.quiet, .3), part: faint(DARK.known, .55), scan: DARK.known as string, ends: DARK.ink as string };
 /** RViz's own colours, as its default display config has them. */
 const RVIZ: typeof LAB = { free: '#CDCDCD', wall: '#000000', unknown: '#707F84', checked: '#4F8FE0', listed: '#A9C4E6', path: '#19FF00', trail: '#FF00FF', robot: '#19FF00', ink: '#303030',
@@ -65,20 +67,22 @@ class Ink {
     this.checkedRgb = rgb(pal.checked); this.listedRgb = rgb(pal.listed);
     this.g.putImageData(this.img, 0, 0);   // lab maps are stored top row first: row 0 is the image's top
   }
-  private put(list: number[], from: number, to: number, c: number[]) {
+  private put(list: number[], from: number, to: number, of: number[] | ((i: number) => readonly number[])) {
     const { m } = this, d = this.img.data;
     for (let i = from; i < to; i++) {
       const col = Math.floor((list[2 * i] - m.origin[0]) / m.resolution), row = m.height - 1 - Math.floor((list[2 * i + 1] - m.origin[1]) / m.resolution);
       if (col < 0 || row < 0 || col >= m.width || row >= m.height) continue;
-      const k = (row * m.width + col) * 4;
+      const k = (row * m.width + col) * 4, c = typeof of === 'function' ? of(i) : of;
       d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2];
     }
   }
-  to(run: RunDraw, checked: number, listed: number) {
+  /** `last`: the turn at the red end of the scale of colours; none for RViz's own colours, where every checked square is the same. */
+  to(run: RunDraw, checked: number, listed: number, last: number | null) {
+    const seen = last ? (i: number) => heatRgb(i / last) : this.checkedRgb;
     if (checked < this.checked || listed < this.listed) { this.img.data.set(this.base); this.checked = this.listed = 0; }
     if (checked === this.checked && listed === this.listed) return;
-    if (listed > this.listed) { this.put(run.push, this.listed, listed, this.listedRgb); this.put(run.expand, 0, this.checked, this.checkedRgb); }
-    this.put(run.expand, this.checked, checked, this.checkedRgb);
+    if (listed > this.listed) { this.put(run.push, this.listed, listed, this.listedRgb); this.put(run.expand, 0, this.checked, seen); }
+    this.put(run.expand, this.checked, checked, seen);
     this.checked = checked; this.listed = listed;
     this.g.putImageData(this.img, 0, 0);
   }
@@ -99,7 +103,7 @@ function frameAt(frames: Frame[], tick: number): number {
   return lo;
 }
 
-function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number, number, number], look: Look, run: RunDraw | null, ends: { start: number[]; goal: number[] } | null, at: number, zone?: number[]) {
+function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number, number, number], look: Look, run: RunDraw | null, ends: { start: number[]; goal: number[] } | null, at: number, last: number, zone?: number[]) {
   const pal = look === 'game' ? LAB : RVIZ, dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight, g = cv.getContext('2d')!;
   if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -108,7 +112,7 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = look === 'game' ? LAB.unknown : RVIZ.ink; g.fillRect(0, 0, W, H);
   const planning = run?.family === 'planning', checked = planning ? Math.min(at, run.expand.length / 2) : 0, over = !!planning && run.done && at >= run.expand.length / 2;
-  if (run && planning) ink.to(run, checked, over ? run.push.length / 2 : Math.floor((run.push.length / 2) * (checked / Math.max(1, run.expand.length / 2))));
+  if (run && planning) ink.to(run, checked, over ? run.push.length / 2 : Math.floor((run.push.length / 2) * (checked / Math.max(1, run.expand.length / 2))), look === 'game' ? last : null);
   g.imageSmoothingEnabled = false;
   g.drawImage(ink.canvas, X(ox), Y(oy + m.height * res), m.width * res * k, m.height * res * k);
   const line = (pts: number[][], colour: string, width: number) => { if (pts.length < 2) return; g.strokeStyle = colour; g.lineWidth = width; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke(); };
@@ -124,7 +128,8 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
     const [l, b, r, t] = zone, w = (r - l) * k, h = (t - b) * k;
     g.fillStyle = faint(ALARM, .38); g.fillRect(X(l), Y(t), w, h); g.strokeStyle = ALARM; g.lineWidth = 2; g.strokeRect(X(l), Y(t), w, h);
   }
-  if (run && over) line(run.pathCells.map(([r, c]) => [ox + (c + .5) * res, oy + (m.height - 1 - r + .5) * res]), pal.path, 3);
+  // the path a search found lies on squares that have colours of their own
+  if (run && over) for (const [width, colour] of look === 'game' ? PATH_OVER : [[3, pal.path]] as const) line(run.pathCells.map(([r, c]) => [ox + (c + .5) * res, oy + (m.height - 1 - r + .5) * res]), colour, width);
   const e = run ?? ends;
   // a dot is where COCO starts, a ring where it has to go; their names stand beside them, where the floor is free
   const named = (x: number, y: number, text: string) => { g.font = '600 14px Barlow, Arial, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = pal.free; g.fillStyle = pal.ends; g.lineJoin = 'round';
@@ -164,7 +169,7 @@ const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-re
 function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
   const runs = panes.map((p) => p.run).filter((r): r is RunDraw => !!r), any = (f: (x: Frame) => unknown) => runs.some((r) => r.frames.some(f));
   if (!runs.length) return [];
-  if (runs[0].family === 'planning') return [['box', pal.checked, 'checked'], ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ['line', pal.path, 'its path']];
+  if (runs[0].family === 'planning') return [...(pal === RVIZ ? [['box', pal.checked, 'checked'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ['line', pal === RVIZ ? pal.path : OVER, 'its path']];
   return [['line', pal.path, 'path'], ['line', pal.trail, 'driven'],
     ...(any((x) => x.candidates.length) ? [['line', pal.cand, 'moves it weighs up'], ['line', pal.bad, 'would hit something']] as [string, string, string][] : []),
     ...(any((x) => x.lookahead) ? [['ring', pal.aim, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),
@@ -182,7 +187,7 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says, zone }:
   const box = useMemo(() => map && boxOf(map, runs[0]?.family === 'control' ? [runs[0].start, runs[0].goal, ...(runs.flatMap((r) => r?.frames.flatMap((f) => [f.truth, ...(f.waypoints ?? [])]) ?? []))] : null), [map, start, goal, planning, done, runs[0]?.family, runs[0]?.frames.length === 0]);   // eslint-disable-line react-hooks/exhaustive-deps
   const show = useCallback((to: number) => {
     at.current = Math.max(0, Math.min(last, to));
-    if (map && box) canvases.current.slice(0, panes.length).forEach((c, i) => { if (c && inks[i]) paint(c, map, inks[i], box, look, runs[i], ends, Math.round(at.current), zone); });
+    if (map && box) canvases.current.slice(0, panes.length).forEach((c, i) => { if (c && inks[i]) paint(c, map, inks[i], box, look, runs[i], ends, Math.round(at.current), Math.max(1, last), zone); });
     if (slider.current) { slider.current.value = String(Math.round(at.current)); slider.current.style.setProperty('--done', `${last ? 100 * at.current / last : 0}%`); }
     if (clock.current) clock.current.textContent = !runs[0] ? '' : planning ? `${Math.round(at.current).toLocaleString('en-US')} squares` : `${(at.current * .1).toFixed(1)} s`;
     setOver(done && at.current >= last);
@@ -225,6 +230,7 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says, zone }:
       <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={p.run ? `${p.run.label}: the run on the floor` : 'The floor from above, with the start as a dot and the goal as a ring'} />
     </section>)}</div>
     <div className="st-under">
+      {planning && runs[0] && look === 'game' && <Scale title="When a square was checked" says="The colours of the squares: blue was checked first, red last." ticks={[{ name: 'first', at: 0 }, { name: last.toLocaleString('en-US'), at: 1 }]} />}
       <ul className="race-key">{key(panes, pal).map(([shape, colour, words]) => <li key={words}><i data-shape={shape} style={{ color: colour }} />{words}</li>)}</ul>
       <p className="st-toggles">
         {!planning && runs[0] && <button type="button" className="tl-plain" aria-label={`Speed: ${fast} times the real one. Change it`} onClick={() => setFast(FAST[(FAST.indexOf(fast) + 1) % FAST.length])}>{fast === 1 ? 'Real speed' : `${fast} times as fast`}</button>}
