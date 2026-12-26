@@ -12,3 +12,12 @@ emulated. `lab_web/tools/v9/live_shots.mjs` made these files; distances are Gaze
   0.25 m of it by COCO's own idea of where it is, and that was 0.02 to 0.18 m off.
 - Taking over by hand from Nav2 works, and so do a cart in Gazebo and going back to the model.
 - The simulation ran at 0.5 to 0.6 of real time: this laptop simulated and drew the page at once.
+
+## Again on the same day, in the final light (final_light/)
+
+After the hall got its least light and COCO's messages changed. The same way; the live picture of Run real ROS 2 is from here.
+
+- Held sideways, by finger: STOP with a second finger, the stick still pushed: on after 104 ms, 0.097 m further.
+- With keys: STOP while Nav2 drives, after 105 ms and 0.048 m; with Pause open, 207 ms and 0.057 m. Then it stood still (0 m).
+- Nav2 reached all four goals, 0.28 to 0.37 m from the place that was clicked by Gazebo's own measure.
+- Taking over by hand, a cart in Gazebo and going back to the model work.

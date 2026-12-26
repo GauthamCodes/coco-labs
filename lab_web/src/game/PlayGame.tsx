@@ -1209,7 +1209,8 @@ export function PlayGame(p: PlayProps) {
           <p role="status">This phone draws {recommend.fps.toFixed(0)} pictures a second with your settings. Simpler pictures run smoother.</p>
           <nav><button type="button" onClick={() => { const to = recommend.to; setRecommend(null); p.onRecommended?.(to); }}>Use them and start again</button><button type="button" onClick={() => setRecommend(null)}>Keep mine</button></nav></Note>}
         <UpdateNotice drive />
-        {csWait && !liveOn && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
+        {/* (until COCO can be driven, the line about what still loads says it) */}
+        {csWait && !liveOn && started && <WaitingNote wait={csWait.w} startedAt={csWait.t0} onOpen={() => openPage('waiting')} />}
         {cmp && <CompareNote c={cmp} onClose={endCompare} />}
         {actView && <ChallengeNote a={actView} live={liveOn} best={best} onAgain={again} onEnd={endActivity} onMore={() => openPage('challenges')} />}
         {round && !over && tick && <RoundNote now={roundNow({ game: p.game, tick, objects: world?.game.objects, zones, colour: p.colour, waits: s.current?.waits })} race={!!stackGhost.current} onEnd={leaveRound} />}

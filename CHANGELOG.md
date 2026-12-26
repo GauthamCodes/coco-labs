@@ -23,8 +23,8 @@ A simulator that you step into. What was checked, and how: [V10 status](docs/v10
 - Old links still open. The browser model did not change, so earlier experiments give the same numbers.
 
 **Faster** (an emulated phone, 10 Mbit/s, no graphics chip; [measurements](docs/v10/V10_STATUS.md#times))
-- From **Drive COCO** until COCO moves: 0.3 s after ten seconds of reading, where it was 8.3 s. On a second visit, pressed at once: 3.7 s instead of 7.8.
-- A link straight into a drive shows the warehouse after 2.5 s instead of 8.7. Driving stays at 60 pictures a second.
+- From **Drive COCO** until COCO moves: 0.2 s after ten seconds of reading, where it was 6.8 s. On a second visit, pressed at once: 3.0 s instead of 5.7.
+- A link straight into a drive shows the warehouse after 2.0 s instead of 7.4. Driving stays at 60 pictures a second.
 
 **Repaired**
 - COCO got stuck for good when its goal was right beside a shelf ([28 of 60 drives](docs/v9/data/goals_beside_things.json)). Now it stops where it fits.
@@ -35,7 +35,7 @@ A simulator that you step into. What was checked, and how: [V10 status](docs/v10
 - In recordings the laser lay 10 cm off the walls on average (now 2), and ten drives in which a person walked through COCO counted as a success.
 
 **Still not good**
-- Whoever opens a link straight into a drive for the first time sees the world after 2.5 s, but can drive only after 8.1 s on a line of 10 Mbit/s: Python alone is 4.7 MB.
+- Whoever opens a link straight into a drive for the first time sees the world after 2.0 s, but can drive only after 7.3 s on a line of 10 Mbit/s, no sooner than before: Python alone is 4.7 MB.
 - Real ROS 2 in a Codespace runs at about half of real time ([0.52 by hand, 0.54 with Nav2](docs/v8/V8_STATUS.md)). COCO sometimes stops for a moment there.
 - The browser model is not ROS 2: they agree on 77 of 80 planned routes, but only on 25 to 39 of 70 drives ([results](docs/v2/r3/R3_RESULTS.md)).
 - Nobody who is new to the site has tried it yet, and nobody has tried it in Safari by hand.

@@ -98,29 +98,31 @@ What can be pressed, counted in the browser on a computer, each name once ([list
 
 ## Real ROS 2 in the new look
 
-26 December, COCO's own stack in Gazebo on this laptop ([record](data/live/README.md)): STOP after 207 to 209 ms and at most 0.061 m further, all four Nav2 goals reached (0.23 to 0.37 m off), taking over by hand, a cart
-in Gazebo, back to the model. Not run again: a phone held upright, live. No Codespace was used.
+26 December, COCO's own stack in Gazebo on this laptop, twice, the second time in the final light ([record](data/live/README.md)): STOP after at most 209 ms and at most 0.097 m further, all eight Nav2 goals reached
+(0.23 to 0.37 m off), taking over by hand, a cart in Gazebo, back to the model. Not run again: a phone held upright, live. No Codespace was used.
 
 ## Times
 
 Measured with `lab_web/tools/v10/times.mjs`: a window of 412 x 915, 10 Mbit/s with 60 ms for the whole browser, no graphics chip, on mains, five times, middle value. Both builds from the same
-local server (`tools/v10/serve.mjs`: HTTP/2, gzip and ten minutes of caching, as GitHub Pages). Files: `docs/v10/data/`.
+local server (`tools/v10/serve.mjs`: HTTP/2, gzip and ten minutes of caching, as GitHub Pages), one right after the other on 26 December, 14:48 to 14:58
+([now](data/times_final.json), [before](data/times_v9_same_hour.json)).
 
-| | Before (V9) | First stop | Now | Target |
+| | Before (V9) | Now | Target | |
 |---|---|---|---|---|
-| Home, the first scene is complete | 0.56 s | 0.50 s | 0.55 s | 1.2 s |
-| Press on Home after 10 s of reading, until COCO moves | 8.3 s | 0.23 s | 0.29 s | 1.5 s |
-| Direct link, first visit: the world is on the screen | 8.7 s | 2.3 s | 2.5 s | 2.5 s |
-| Direct link, first visit: COCO moves | 8.9 s | 7.7 s | **8.1 s** | 6 s; about 7 s accepted |
-| Second visit, pressed at once, until COCO moves | 7.8 s | 3.0 s | **3.7 s** | 2.5 s; 3.0 s accepted |
-| While driving (`tools/v10/frames.mjs`) | 60 pictures a second | 60, the longest step 17 ms | 60, the longest step 17 ms | 60, no pause over 50 ms |
+| Home, the first scene is complete | 0.48 s | 0.54 s | 1.2 s | met |
+| Press on Home after 10 s of reading, until COCO moves | 6.8 s | **0.20 s** | 1.5 s | met |
+| Direct link, first visit: the world is on the screen | 7.4 s | **2.0 s** | 2.5 s | met |
+| Direct link, first visit: COCO moves | 7.4 s | 7.3 s | 6 s; about 7 s accepted | **not met** |
+| Second visit, pressed at once, until COCO moves | 5.7 s | **3.0 s** | 2.5 s; 3.0 s accepted | **not met**, as accepted |
+| While driving (`tools/v10/frames.mjs`, [data](data/frames_final.json)) | 60 pictures a second | 60, the longest step 17 ms | 60, no pause over 50 ms | met |
 
-The laptop was slower on the morning of the last column: the first stop's build, measured in turns with the new one, then took 7.9 to 8.3 s for the direct link and 3.3 s for the second visit
-([data](data/times_same_morning.json)). So the direct link is as it was, and the second visit takes 0.4 s longer. The reason is a repair: until then COCO already drove during the first 19 steps, which nobody sees,
-and had jumped ahead when its first picture came. Now what somebody presses waits for the first step that is shown.
+**What holds the direct link back:** on this line the model's 4.7 MB of Python alone take 3.8 s, after 1.2 s for the world's own files; then Python needs about two seconds to begin and to build the
+model. So whoever comes by a link is in the warehouse after two seconds, but can drive no sooner than in V9.
+
+The laptop's own speed changes these numbers by a second and more: on 25 December V9 took 8.3 s from the press and 8.9 s by a direct link, and V10 on the morning of the 26th 8.1 s by a direct link
+([before](data/times_before.json), [first stop](data/times_first_stop.json), [that morning](data/times_second_stop.json), [both builds in turns](data/times_same_morning.json)). Only two columns from the same hour can be compared.
 
 The last row: both of this laptop's chips at 1440 x 900, and a window like a sideways phone's with the processor slowed to a quarter; its graphics chip is still the laptop's, so it is no phone.
-What holds the direct link back: on this line the model's 4.7 MB alone take 3.8 s, after 1.2 s for the world's own files; then Python needs about two seconds to begin and to build the model.
 
 ## Not verified
 
@@ -130,5 +132,7 @@ A real phone: the lock of the screen, the look in daylight, the heat of a long d
 
     node lab_web/tools/v10/serve.mjs ~/coco_labs_ws/look_target/preview --lan --port 4443
 
-It prints the address for a phone on the same Wi-Fi. The phone warns once, because the certificate is home-made: "Advanced", then "Proceed". Pictures beside the target, page by page: [home](home/), [drive](drive/),
+It prints the address for a phone on the same Wi-Fi. The phone warns once, because the certificate is home-made: "Advanced", then "Proceed".
+
+**The pictures of the second stop, as everything is now:** [second_stop/](second_stop/) (target left, now right; the phone; all chapters upright; the calm pages). Older ones from while it was built, page by page: [home](home/), [drive](drive/),
 [learn](learn/), [chapters](chapters/), [build](build/), [research](research/), [real ROS 2](ros2/), [the rest](rest/), [first stop](first_stop/), [repairs](repairs/), [sideways](sideways/).

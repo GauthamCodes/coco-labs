@@ -2527,27 +2527,27 @@
   },
   {
    "path": "lab_web/public/guide/codespace/drive.avif",
-   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-26 (docs/v10/data/live/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-26 (docs/v10/data/live/final_light/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/live_shots.mjs",
    "sources": [
     "lab_web/tools/v9/guide_pictures.py",
-    "docs/v10/data/live/live_connected.json"
+    "docs/v10/data/live/final_light/live_connected.json"
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "0908e4296a0715e3d84e69700e2283db7d93c030631ce90b78ea89ab68c7d971"
+   "sha256": "ed38aa107e42759905a5c72a7dbe7719ca085cb7a81793aa7463b5f838cee42f"
   },
   {
    "path": "lab_web/public/guide/codespace/drive.webp",
-   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-26 (docs/v10/data/live/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
+   "shows": "Drive, connected to COCO's ROS 2 software in Gazebo on the maintainer's laptop on 2026-12-26 (docs/v10/data/live/final_light/): the moment after connecting, with STOP on. Step 3 of Run real ROS 2.",
    "made_with": "lab_web/tools/v9/live_shots.mjs",
    "sources": [
     "lab_web/tools/v9/guide_pictures.py",
-    "docs/v10/data/live/live_connected.json"
+    "docs/v10/data/live/final_light/live_connected.json"
    ],
    "evidence": "STACK",
    "licence": "Apache-2.0",
-   "sha256": "84d7fa558294f712542ffe198513a93e525133653792bdb0202bb5b9681a87d7"
+   "sha256": "69cf764d41e21cb316079f78b693ed18bf7a61a8ea1cd867f6be0f929ed4612d"
   },
   {
    "path": "lab_web/public/guide/codespace/terminal.webp",

@@ -49,6 +49,8 @@ const start = async (p) => {
   await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8 || window.__cocoGame?.session?.waits, null, { timeout: 120000 });
 };
 /** A recording, stopped at one of its ticks. */
+/** Build's tree of parts, and what is beside it, opens with a part or with this (V10). */
+const allParts = async (p) => { if (!(await p.getByTestId('urdf-tab-gazebo').isVisible())) await p.getByTestId('urdf-parts').click(); await p.getByTestId('urdf-tab-gazebo').waitFor(); };
 const at = (tick) => async (p) => { await p.waitForFunction((t) => (window.__cocoArena?.session()?.head ?? 0) >= t, tick, { timeout: 90000 }); await p.evaluate((t) => { const s = window.__cocoArena.session(); s.playing = false; s.seekTick(s.history[0].tick + t); }, tick); };
 const compared = (p) => p.waitForSelector('[data-testid=compare-workspace][data-ready=true]', { timeout: 120000 });
 /** name -> query; `ready` is waited for, `steps` runs before the picture, and each of `then` gives one more picture. */
@@ -98,8 +100,8 @@ export const PAGES = {
     changes: press('urdf-tab-changes'),
     wrong: async (p) => { await p.evaluate(() => window.__cocoUrdf.setText(window.__cocoUrdf.text.replace('<child link="lidar_link"/>', '<child link="lidar"/>'))); await p.getByTestId('urdf-stale').waitFor(); },
     file: press('urdf-tab-xml'),
-    gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-tab-gazebo').click(); },
-    joints: async (p) => { const parts = p.getByTestId('urdf-tab-parts'); if (await parts.isVisible()) await parts.click(); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
+    gazebo: async (p) => { await p.getByTestId('urdf-reset').click(); await allParts(p); await p.getByTestId('urdf-tab-gazebo').click(); },
+    joints: async (p) => { await allParts(p); await p.getByTestId('urdf-sliders').locator('summary').click(); await go(p, '[data-testid=urdf-sliders]'); } } },
   research: { q: '?view=workbench' },
   answer: { q: '?view=workbench&question=depot-search', ready: '[data-testid=pair-chart]', then: {
     aisles: async (p) => { await go(p, '[data-testid=rs-also]'); } } },

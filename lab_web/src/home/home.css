@@ -75,6 +75,7 @@
   .home-ros .home-say p { margin: 12px 0 16px; font-size: var(--t19); }
   .home-ros .home-say .home-recorded { margin: 14px 0 0; font-size: var(--t16); }
   .home-ros .cl-scene img { object-position: 50% 96%; }   /* a low screen shows COCO, not the ceiling */
+  .home-file { min-height: 500px; }
   .home-file .home-say { gap: 14px; }
 }
 }
