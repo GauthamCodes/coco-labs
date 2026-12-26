@@ -288,7 +288,9 @@ const company = () => run('company', { viewport: { width: 1280, height: 720 } },
       const g = window.__cocoGame, [, x, y, th] = g.tick.game.actors.find((a) => a[0].startsWith(who));
       g.session.send([{ kind: 'kidnap', x: x + ahead * Math.cos(th) - left * Math.sin(th), y: y + ahead * Math.sin(th) + left * Math.cos(th), theta: th + turn, has_theta: true }]);
     }, [who, ahead, left, turn]);
-    await p.waitForTimeout(900);
+    // (a body comes and goes within a third of a second of pictures, and a processor that draws them itself may need seconds for that)
+    const drawn = await p.evaluate(() => window.__cocoGame.renderer.clock);
+    await p.waitForFunction((t) => window.__cocoGame.renderer.clock > t + 0.9, drawn, { timeout: 60000 });
     return p.evaluate(() => { const r = window.__cocoGame.renderer; return Math.min(...r.bodies.filter((b) => Math.hypot(b.of.position.x - r.pose[0], b.of.position.y - r.pose[1]) < 3).map((b) => (b.body.visible ? b.body.material.opacity : 0))); });
   };
   for (const [who, ahead, left] of [['forklift', 0, 1.1], ['forklift', 0.2, -1.1], ['walker', 0.2, 0.6]]) {

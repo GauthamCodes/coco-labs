@@ -54,6 +54,9 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
 - Home's preparation counted as using the site, so 15 seconds later every reader's browser fetched a copy of all of it (12 MB). Now only somebody who drives gets one. That copy also lacked the light and
   the first pictures, so nothing opened without a connection; now Home, Drive, Learn and Build do.
 - If the driving page's styles broke off while Home fetched it ahead, **Drive COCO** opened that page without them. They are asked for once more now (`src/offline/gone.ts`).
+- After a new version came, the offline copy of the old one could be there again right after it had been deleted, empty: two jobs of the service worker tidied up at once and one opened what the other had
+  just deleted, and Chrome itself does the same when it stores what it has compiled of a script from there. Looking into a copy no longer opens it, deleting waits for writing, and what is left empty is
+  cleared away by the next page (`src/offline/sw.template.js`, sixty orders in `test/service_worker.test.ts`).
 - Without 3D, Drive gave advice that never helps. It says again what to try, and what works without it.
 - Light text on the orange button at the end of every chapter and on the green squares of chapter 3, and pale line numbers beside code: axe finds nothing on 92 pages now.
 

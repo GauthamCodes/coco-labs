@@ -14,19 +14,24 @@ it('static allowlist/content version change together, never include old archive 
 });
 
 const SITE='https://coco.test/lab/',web=new URL('../',import.meta.url),TEMPLATE=readFileSync(new URL('src/offline/sw.template.js',web),'utf8');
+/** A browser's locks, in this worker or in another: who wants a name alone waits for all that asked before, the others only for those who had it alone. */
+const alone=new Map<string,Promise<unknown>>(),any=new Map<string,Promise<unknown>>(),settled=(p?:Promise<unknown>)=>Promise.resolve(p).catch(()=>{});
+const locks={request:(name:string,{mode}:{mode:string},work:()=>Promise<unknown>)=>{const mine=settled(mode==='shared'?alone.get(name):any.get(name)).then(work);any.set(name,Promise.all([settled(any.get(name)),settled(mine)]));if(mode!=='shared')alone.set(name,mine);return mine}};
 /** The real worker of the site in `root`, after a first visit. Its network can be cut. */
-async function visited(root:string,stores=new Map<string,Map<string,Response>>()){
+async function visited(root:string,stores=new Map<string,Map<string,Response>>(),{upTo='activate',lag=async()=>{},script=readFileSync(join(root,'sw.js'),'utf8')}:{/** how far it has come: a worker that is there already does neither */upTo?:'nothing'|'install'|'activate';lag?:()=>Promise<void>;script?:string}={}){
  const on:Record<string,(event:object)=>void>={},asked:string[]=[];let online=true;
  const key=(r:string|URL|Request)=>new URL(r instanceof Request?r.url:r,SITE).href;
- const caches={keys:async()=>[...stores.keys()],has:async(name:string)=>stores.has(name),match:async(k:string)=>{for(const saved of stores.values()){const r=saved.get(key(k));if(r)return r.clone()}return undefined},delete:async(name:string)=>stores.delete(name),open:async(name:string)=>{
+ const caches={keys:async()=>[...stores.keys()],has:async(name:string)=>stores.has(name),match:async(k:string,o?:{cacheName:string})=>{for(const [name,saved] of stores){const r=(!o||o.cacheName===name)&&saved.get(key(k));if(r)return r.clone()}return undefined},delete:async(name:string)=>stores.delete(name),open:async(name:string)=>{
   const saved=stores.get(name)??new Map<string,Response>();stores.set(name,saved);
   return{put:async(k:string,r:Response)=>void saved.set(key(k),r),match:async(k:string)=>saved.get(key(k))?.clone(),keys:async()=>[...saved.keys()].map(k=>new Request(k)),delete:async(k:string)=>saved.delete(key(k))}}};
+ // every step of a real browser's store takes its own time
+ for(const [name,f] of Object.entries(caches))(caches as Record<string,unknown>)[name]=async(...args:unknown[])=>{await lag();return(f as(...a:unknown[])=>unknown)(...args)};
  const net=async(url:string|URL|Request)=>{if(!online)throw TypeError('no connection');const path=key(url).slice(SITE.length),file=join(root,path);asked.push(path);return existsSync(file)?new Response(readFileSync(file)):new Response(null,{status:404})};
- const self={location:{href:SITE+'sw.js'},addEventListener:(type:string,f:(event:object)=>void)=>{on[type]=f},clients:{matchAll:async()=>[],claim:async()=>{}},skipWaiting:async()=>{}};
- new Function('self','caches','fetch',readFileSync(join(root,'sw.js'),'utf8'))(self,caches,net);
+ const self={navigator:{locks},registration:{installing:null as object|null},location:{href:SITE+'sw.js'},addEventListener:(type:string,f:(event:object)=>void)=>{on[type]=f},clients:{matchAll:async()=>[],claim:async()=>{}},skipWaiting:async()=>{}};
+ new Function('self','caches','fetch',script)(self,caches,net);
  const send=(type:string,event={})=>new Promise<Response>((done,failed)=>{const answer=(p:Promise<Response>)=>void p.then(done,failed);on[type]({...event,waitUntil:answer,respondWith:answer})});
- await send('install');await send('activate');
- return{asked,stores,cut:()=>{online=false},ask:(path:string,range?:string)=>send('fetch',{clientId:'page',request:new Request(SITE+path,{headers:range?{range}:{}})})};
+ if(upTo!=='nothing'){self.registration.installing={};await send('install');self.registration.installing=null}if(upTo==='activate')await send('activate');
+ return{asked,stores,send,cut:()=>{online=false},ask:(path:string,range?:string)=>send('fetch',{clientId:'page',request:new Request(SITE+path,{headers:range?{range}:{}})})};
 }
 it('Home, Drive and Learn keep their pictures and their light without a connection, and a recording is sent in the parts a browser asks for',async()=>{
  // V10: every first picture, what lights a hall, the two searches over the floor, and the chapters' pictures; as AVIF, which every browser that keeps a copy shows
@@ -65,4 +70,25 @@ it('the copy holds what driving, building and the book need, and no research dat
  expect(await(await after.ask('assets/app-a.js')).text()).toBe('two');
  // research data is kept once a page has asked for it
  expect(await after.ask('generated/r3/gap.json').then(r=>r.status,()=>'not saved')).toBe('not saved');
+});
+it('V10: the copy of an old build that was deleted is not made again: not by two jobs that tidy up at once, not by a page that asks while it closes, not by the worker that is being replaced',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'coco-prune-test-')),write=(path:string,text:string)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),text)};
+ write('index.html','<html><head></head></html>');write('assets/app-a.js','one');write('generated/r1/meta.json','kept when somebody asks for it');
+ const first=buildServiceWorker(root,TEMPLATE),before=new Map<string,Map<string,Response>>(),copies=(of:Map<string,unknown>)=>[...of.keys()].filter(name=>/[0-9a-f]{64}$/.test(name)).map(name=>name.slice(-64));
+ await visited(root,before);expect(copies(before)).toEqual([first.version]);
+ const old=readFileSync(join(root,'sw.js'),'utf8');
+ write('assets/app-a.js','two');const second=buildServiceWorker(root,TEMPLATE);
+ // no page of the first build is open any more; two pages say hello while the new worker takes over, and one of the first build still asks for a file. Each time in another order
+ for(let seed=1;seed<=60;seed++){
+  let n=seed;const next=()=>(n=(n*48271)%2147483647),lag=async()=>{for(let k=next()%6;k>0;k--)await new Promise(setImmediate)};
+  const stores=new Map([...before].map(([name,files])=>[name,new Map(files)])),replaced=await visited(root,stores,{upTo:'nothing',lag,script:old}),worker=await visited(root,stores,{upTo:'install',lag});
+  const hello=()=>worker.send('message',{data:{type:'hello',build:second.version},source:{id:'page'},ports:[{postMessage(){}}]});
+  await Promise.all([replaced.ask('generated/r1/meta.json'),worker.send('activate'),hello(),worker.ask(`__b/${first.version}/generated/r1/meta.json`),hello()]);
+  expect(copies(stores),`order ${seed}`).toEqual([second.version]);
+ }
+ // and what the browser itself makes again, empty, is cleared away by the next page that says hello
+ const stores=new Map([...before].map(([name,files])=>[name,new Map(files)])),worker=await visited(root,stores);expect(copies(stores)).toEqual([second.version]);
+ stores.set([...before.keys()].find(name=>name.endsWith(first.version))!,new Map());expect(copies(stores)).toHaveLength(2);
+ await worker.send('message',{data:{type:'hello',build:second.version},source:{id:'page'},ports:[{postMessage(){}}]});
+ expect(copies(stores)).toEqual([second.version]);
 });

@@ -143,7 +143,10 @@ try {
   report.afterReload = await snapshot();
   report.hardReloadConsistent = report.afterReload.documentBuild === b.version && report.afterReload.asset === 'B' && report.afterReload.pinnedAsset === 'B';
   report.cachesAfterReload = await cachesOf();
-  report.aCacheDeletedOnceClosed = !report.cachesAfterReload.some((n) => n.endsWith('-' + a.version));
+  // Chrome itself makes a deleted copy again, empty, when it stores what it has compiled of a script that came from there (found 2026-12-26 in 5 of 20 crowded runs). So what counts is
+  // that nothing is left in it; the next page clears the empty one away (sw.template.js, `drop`; test/service_worker.test.ts)
+  report.leftInA = await p.evaluate(async (v) => { const name = (await caches.keys()).find((n) => n.endsWith('-' + v)); return name ? (await (await caches.open(name)).keys()).length : 0; }, a.version);
+  report.aCacheDeletedOnceClosed = report.leftInA === 0;
   report.controllerAfterReload = await controllerVersion();
   // the game's model worker boots through the build-pinned path (Pyodide, the packs) under B
   const pinnedRequests = [];

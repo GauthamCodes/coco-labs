@@ -18,12 +18,23 @@ const clientKey=id=>new URL('__coco_client__/'+encodeURIComponent(id),BASE).href
 const builds=new Map([[manifest.version,manifest]]),owners=new Map();
 const get=path=>fetch(new URL(path,BASE),{credentials:'omit',cache:'no-store'});
 const digest=async response=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
-async function remember(cache,m,path,response,required=false){if(response.ok&&response.type!=='opaque'){if(await digest(response)!==m.assets[path]){if(required)throw Error('Precache content changed: '+path);return response}await cache.put(keyFor(m,path),response.clone())}return response}
+/** Look for something in a build's copy without opening it: opening one that has just been deleted makes it again, empty, and nothing would delete that any more. */
+const inCopy=(version,key)=>caches.match(key,{cacheName:PREFIX+version});
+/** Deleting a build's copy waits until nobody writes into it, also not the worker that this one replaces, which still finishes what it was asked. */
+const inTurn=(version,mode,work)=>self.navigator?.locks?self.navigator.locks.request(PREFIX+version,{mode},work):work();
+/** Write into a build's copy, unless it has been deleted meanwhile (its last page closed, or a newer worker took over). */
+const keep=(version,key,response)=>inTurn(version,'shared',async()=>{const name=PREFIX+version;if(await inCopy(version,MANIFEST_KEY))await(await caches.open(name)).put(key,response)});
+/**
+ * Delete a build's copy. One without a manifest is still being filled, if a worker is installing; if none is, it is empty: Chrome itself makes a deleted copy again when it
+ * stores what it has compiled of a script that came from there, up to seconds after the last page of that build has closed. (Tried with a page of ten lines, 2026-12-26: a
+ * script that ran brings its deleted copy back, the same file only fetched does not, and Firefox never does it.)
+ */
+const drop=version=>inTurn(version,'exclusive',async()=>{if(!self.registration.installing||await inCopy(version,MANIFEST_KEY)){await caches.delete(PREFIX+version);builds.delete(version)}});
+async function remember(m,path,response){if(response.ok&&response.type!=='opaque'&&await digest(response)===m.assets[path])await keep(m.version,keyFor(m,path),response.clone());return response}
 /** A build's manifest, if its cache is complete (install writes the manifest last). */
 async function manifestOf(version){
  if(builds.has(version))return builds.get(version);
- if(!await caches.has(PREFIX+version))return null;
- const saved=await(await caches.open(PREFIX+version)).match(MANIFEST_KEY);if(!saved)return null;
+ const saved=await inCopy(version,MANIFEST_KEY);if(!saved)return null;
  const m=await saved.json();builds.set(version,m);return m;
 }
 async function setOwner(id,version){if(!id||!version)return;owners.set(id,version);await(await caches.open(CLIENTS)).put(clientKey(id),new Response(version))}
@@ -40,8 +51,7 @@ async function prune(){
  for(const name of await caches.keys()){
   if(name.startsWith(LEGACY)){await caches.delete(name);continue}
   if(!name.startsWith(PREFIX)||name===CLIENTS||inUse.has(name.slice(PREFIX.length)))continue;
-  // an install still filling its cache has no manifest yet: leave it to finish
-  if(await(await caches.open(name)).match(MANIFEST_KEY)){await caches.delete(name);builds.delete(name.slice(PREFIX.length))}
+  await drop(name.slice(PREFIX.length));
  }
 }
 async function announce(){for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true}))c.postMessage({type:'coco-build',version:manifest.version})}
@@ -53,12 +63,12 @@ self.addEventListener('message',event=>{
 });
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  // an earlier install that never finished (no manifest) is abandoned: only one installs at a time
- for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==NAME&&name!==CLIENTS&&!await(await caches.open(name)).match(MANIFEST_KEY))await caches.delete(name);
+ for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==NAME&&name!==CLIENTS&&!await inCopy(name.slice(PREFIX.length),MANIFEST_KEY))await caches.delete(name);
  const cache=await caches.open(NAME);let i=0;
  await Promise.all(Array.from({length:4},async()=>{while(i<manifest.critical.length){const path=manifest.critical[i++];
   // a file that has not changed is taken over from the copy of an earlier build: its key names its contents
   const same=await caches.match(keyFor(manifest,path));if(same){await cache.put(keyFor(manifest,path),same);continue}
-  const response=await get(path);if(!response.ok)throw Error('Precache refused '+path);await remember(cache,manifest,path,response,true)}}));
+  const response=await get(path);if(!response.ok)throw Error('Precache refused '+path);if(await digest(response)!==manifest.assets[path])throw Error('Precache content changed: '+path);await cache.put(keyFor(manifest,path),response)}}));
  await cache.put(MANIFEST_KEY,new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));
  await self.skipWaiting();
 })()));
@@ -68,11 +78,10 @@ async function serve(version,path,request){
  const m=await manifestOf(version);
  // not a file of that build (or a build this worker never cached): the network, as asked
  if(!m||!Object.prototype.hasOwnProperty.call(m.assets,path))return request?fetch(request):get(path);
- // (looked up by name, never opened: a page that is just closing can still ask, and opening would make its build's deleted cache again)
- const name=PREFIX+version,saved=await caches.match(keyFor(m,path),{cacheName:name});if(saved)return saved;
+ const saved=await inCopy(version,keyFor(m,path));if(saved)return saved;   // (a page that is just closing can still ask)
  const response=await get(path);
- if(version===manifest.version)return remember(await caches.open(name),m,path,response);
- if(response.ok&&await digest(response)===m.assets[path]){if(await caches.has(name))await(await caches.open(name)).put(keyFor(m,path),response.clone());return response}
+ if(version===manifest.version)return remember(m,path,response);
+ if(response.ok&&await digest(response)===m.assets[path]){await keep(version,keyFor(m,path),response.clone());return response}
  return new Response('This file belongs to an earlier build of COCO Lab that is no longer served. Reload to use the new version.',{status:410,headers:{'Content-Type':'text/plain'}});
 }
 /** Which build a request is for: its path's pin, its page's build, or the build whose files include it. */
@@ -106,7 +115,7 @@ self.addEventListener('fetch',event=>{
  if(request.mode==='navigate'&&(navPath==='index.html'||(navPath.endsWith('/index.html')&&Object.hasOwn(manifest.assets,navPath)))){
   // Always fetch/cache the canonical static index, never personal query strings; the new
   // page is recorded as the build of the index it is given.
-  event.respondWith((async()=>{const cache=await caches.open(NAME);try{const response=await get(navPath);if(!response.ok)throw Error('Page unavailable');const html=await response.clone().text();const version=html.match(/name="coco-build" content="([^"]+)"/)?.[1];await setOwner(event.resultingClientId,version);if(version&&version!==manifest.version){void self.registration.update();return response}await remember(cache,manifest,navPath,response);return response}catch(error){const saved=await cache.match(keyFor(manifest,navPath));if(saved){await setOwner(event.resultingClientId,manifest.version);return saved}throw error}})());return;
+  event.respondWith((async()=>{try{const response=await get(navPath);if(!response.ok)throw Error('Page unavailable');const html=await response.clone().text();const version=html.match(/name="coco-build" content="([^"]+)"/)?.[1];await setOwner(event.resultingClientId,version);if(version&&version!==manifest.version){void self.registration.update();return response}await remember(manifest,navPath,response);return response}catch(error){const saved=await inCopy(manifest.version,keyFor(manifest,navPath));if(saved){await setOwner(event.resultingClientId,manifest.version);return saved}throw error}})());return;
  }
  // Even an allowlisted file with a visitor's query is never stored.
  if(url.search)return;
