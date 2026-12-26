@@ -53,6 +53,7 @@ tries again and a small link "Drive upright". Home, Pause → Home and the back 
   repair: 6 of 8; after it: 0 of 3). One worker at a time fetches it now (`src/arena/in_turn.ts`).
 - Home's preparation counted as using the site, so 15 seconds later every reader's browser fetched a copy of all of it (12 MB). Now only somebody who drives gets one. That copy also lacked the light and
   the first pictures, so nothing opened without a connection; now Home, Drive, Learn and Build do.
+- If the driving page's styles broke off while Home fetched it ahead, **Drive COCO** opened that page without them. They are asked for once more now (`src/offline/gone.ts`).
 - Without 3D, Drive gave advice that never helps. It says again what to try, and what works without it.
 - Light text on the orange button at the end of every chapter and on the green squares of chapter 3, and pale line numbers beside code: axe finds nothing on 92 pages now.
 

@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { loadedAgain } from '../src/offline/gone';
+import { ahead, loadedAgain } from '../src/offline/gone';
 import { LAB_WEB } from './helpers';
 
 const files = (dir: string): string[] => readdirSync(join(LAB_WEB, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
@@ -53,5 +53,13 @@ describe('an open page after a new version was published', () => {
   it('does not for any other error, nor without a connection', () => {
     expect(loadedAgain(new Error('Cannot read properties of undefined'), w() as never)).toBe(false);
     expect(loadedAgain(gone[0], w(null, false) as never)).toBe(false);
+  });
+  it('V10: what is fetched ahead may break off; its styles are asked for once more, because Vite never does', async () => {
+    const added: object[] = [], doc = { createElement: (tag: string) => ({ tag }), head: { append: (x: object) => { added.push(x); } } } as unknown as Document;
+    ahead(() => Promise.reject(new Error('Unable to preload CSS for http://127.0.0.1/coco-labs/assets/GameApp-x.css')), doc);
+    ahead(() => Promise.reject(new TypeError('Failed to fetch dynamically imported module: http://127.0.0.1/coco-labs/assets/GameApp-x.js')), doc);
+    ahead(() => Promise.resolve(), doc);
+    await new Promise((r) => { setTimeout(r); });
+    expect(added).toEqual([{ tag: 'link', rel: 'stylesheet', href: 'http://127.0.0.1/coco-labs/assets/GameApp-x.css' }]);
   });
 });

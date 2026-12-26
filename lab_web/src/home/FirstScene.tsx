@@ -10,6 +10,7 @@ import { DEPOT, driveOff } from '../drive/start';
 import { LaserScale } from '../design/Scale';
 import { Picture } from '../drive/Picture';
 import type { Stage } from '../game/stage';
+import { ahead } from '../offline/gone';
 import { reducedMotion } from '../prefs';
 import { waits, whenQuiet } from '../shell/quiet';
 
@@ -51,7 +52,7 @@ export function FirstScene() {
       setLive(true);
       eye.observe(box.current!);
       document.addEventListener('visibilitychange', onHide); window.addEventListener('resize', onSize);
-      void import('../game/GameApp');
+      ahead(() => import('../game/GameApp'));
       s.listen({ onWorld: run });
       void s.start();
     })().catch(() => { /* the picture stays */ }));

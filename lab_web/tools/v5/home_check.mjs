@@ -6,6 +6,7 @@
  * one way to each place, and it opens; nothing wider than the screen; every control in reach of the keyboard, in order, with a
  * visible focus; the two searches, which show their end at once; menus and dialogs that close with Escape and give the focus back;
  * settings that are still there after a reload; Help, its list of words and its way to everything else; and the first answer in the lesson.
+ * And once, on a line that breaks off the styles of the driving page while Home prepares it: the page that one drives on has them all the same.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -145,6 +146,25 @@ try {
       await context.close();
       writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
     }
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' }), page = await context.newPage(), errors = [], done = []; let asked = 0;
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/assets/GameApp-*.css', (route) => (asked++ ? route.continue() : route.abort()));
+    try {
+      await page.goto(site);
+      await page.waitForFunction(() => window.__cocoStage?.session?.world, null, { timeout: 120000 });   // Home has prepared the drive
+      assert.ok(asked > 0, 'Home did not ask for the driving page’s styles');
+      await page.getByTestId('home-drive').click();
+      await page.getByTestId('hud-stop').waitFor({ timeout: 90000 });
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-testid=hud-stop]')).position === 'absolute', null, { timeout: 15000 });
+      assert.deepEqual(errors, []);
+      done.push('styles that broke off once are there when somebody drives');
+      report.results.push({ device: 'a line that breaks', pass: true, done });
+    } catch (error) {
+      report.results.push({ device: 'a line that breaks', pass: false, done, errors: [...errors, String(error)] });
+      console.error('a line that breaks\n', error);
+    } finally { await context.close(); writeFileSync(output, JSON.stringify(report, null, 2) + '\n'); }
   }
 } finally {
   await browser.close();
