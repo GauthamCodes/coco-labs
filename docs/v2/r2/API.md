@@ -52,7 +52,9 @@ Costs (`nav2_costmap_2d`): `FREE_SPACE` 0, 1..252 the inflation's falling cost, 
 (the robot's centre there touches an obstacle), `LETHAL_OBSTACLE` 254, `NO_INFORMATION` 255.
 
 **Why `nav2_msgs/Costmap`, not the `OccupancyGrid` on `/global_costmap/costmap`?** That form scales costs to 0–100;
-`costmap_raw` carries the raw costs, exactly what the browser has (ADR 0013).
+`costmap_raw` carries the raw costs, in the form the browser has them (ADR 0013). With COCO's settings the blocked squares are the
+same ones in both. A cost beside a wall can be up to 12 of 252 higher in ROS 2: the formula is the same, but Nav2 measures from a
+polygon of 16 corners with 1 cm of padding (0.2549 m), and the browser from a circle of 0.25 m (`docs/v8.0.1/data/costmap_nav2.txt`).
 
 ## 3. `ctx`
 

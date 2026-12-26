@@ -173,7 +173,7 @@ const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-re
 function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
   const runs = panes.map((p) => p.run).filter((r): r is RunDraw => !!r), any = (f: (x: Frame) => unknown) => runs.some((r) => r.frames.some(f));
   if (!runs.length) return [];
-  if (runs[0].family === 'planning') return [...(pal === RVIZ ? [['box', pal.checked, 'checked'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ['line', pal === RVIZ ? pal.path : OVER, 'its path']];
+  if (runs[0].family === 'planning') return [...(pal === RVIZ ? [['box', pal.checked, 'checked'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && r.expand.length) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && !r.expand.length && r.done) ? [['box', pal.listed, 'points of its tree'] as [string, string, string]] : []), ['line', pal === RVIZ ? pal.path : OVER, 'its path']];
   return [['line', pal.path, 'path'], ['line', pal.trail, 'driven'],
     ...(any((x) => x.candidates.length) ? [['line', pal.cand, 'moves it weighs up'], ['line', pal.bad, 'would hit something']] as [string, string, string][] : []),
     ...(any((x) => x.lookahead) ? [['ring', pal.aim, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),
@@ -234,7 +234,7 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says, zone }:
       <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={p.run ? `${p.run.label}: the run on the floor` : 'The floor from above, with the start as a dot and the goal as a ring'} />
     </section>)}</div>
     <div className="st-under">
-      {planning && runs[0] && look === 'game' && <Scale title="When a square was checked" says="The colours of the squares: blue was checked first, red last." ticks={[{ name: 'first', at: 0 }, { name: last.toLocaleString('en-US'), at: 1 }]} />}
+      {planning && runs[0] && look === 'game' && last > 0 && <Scale title="When a square was checked" says="The colours of the squares: blue was checked first, red last." ticks={[{ name: 'first', at: 0 }, { name: last.toLocaleString('en-US'), at: 1 }]} />}
       <ul className="race-key">{key(panes, pal).map(([shape, colour, words]) => <li key={words}><i data-shape={shape} style={{ color: colour }} />{words}</li>)}</ul>
       <p className="st-toggles">
         {!planning && runs[0] && <button type="button" className="tl-plain" aria-label={`Speed: ${fast} times the real one. Change it`} onClick={() => setFast(FAST[(FAST.indexOf(fast) + 1) % FAST.length])}>{fast === 1 ? 'Real speed' : `${fast} times as fast`}</button>}

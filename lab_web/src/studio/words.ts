@@ -1,6 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 import { inWords } from '../design/EvidenceLabel';
+import { canMiss } from '../workbench/spec';
 import type { Kind, StudioFamily } from './templates';
 
 /** V9: the Studio's words: how a run ended, which numbers stand beside each other, and what each kind of file is asked for (docs/v2/r2/API.md, section 1). */
@@ -18,7 +19,8 @@ export const ENDED: Record<StudioFamily, Record<string, string>> = {
     localised: 'COCO arrived and knew where it was', not_localised: 'COCO did not know where it was', timeout: 'Time ran out', no_path: 'There was no path to follow', error: 'Stopped with an error',
   },
 };
-export const ended = (family: StudioFamily, status: string) => ENDED[family][status] ?? status.replaceAll('_', ' ');
+/** `name`: one of COCO's own methods, some of which can miss a way that is there. */
+export const ended = (family: StudioFamily, status: string, name = '') => (status === 'no_path' && canMiss(name) ? 'Found no path, but it can miss one' : ENDED[family][status] ?? status.replaceAll('_', ' '));
 
 /** The room is from COCO's body to the nearest thing, not from its middle. */
 const ROOM = 'Least room beside COCO’s body';

@@ -15,7 +15,7 @@ import { BoxPlot, fmt, Heatmap, Key, Legend, Scatter, SuccessBars, SweepLine, ty
 import { FailureReason, type DiagnoseRun } from './FailureReason';
 import { fidelityText } from './Fidelity';
 import type { PlanInfo, RunRecord } from './pool';
-import { label, measure, META, SUCCESS_MEANS, unitOf as unit, type ExperimentSpec, type MetricDef } from './spec';
+import { canMiss, label, measure, META, SUCCESS_MEANS, unitOf as unit, type ExperimentSpec, type MetricDef } from './spec';
 
 interface Describe { n: number; median: number | null; q1: number | null; q3: number | null; iqr: number | null; min: number | null; max: number | null; timing: boolean }
 interface Group { sweep_index: number; sweep: Record<string, number | string>; algorithm: string; n: number; successes: number; success: { rate: number; low: number; high: number } | null; status: Record<string, number>; metrics: Record<string, Describe> }
@@ -55,6 +55,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
   const sweepNames = (plan.spec.sweep as { params: { name: string; values: (number | string)[] }[] }).params.map((p) => p.name);
   const groups = summary?.groups.filter((g) => g.sweep_index === point) ?? [];
   const mixed = new Set(groups.flatMap((g) => Object.keys(g.status))).size > 1;
+  const missed = groups.filter((g) => g.status.no_path && canMiss(records.find((r) => r.algorithm === g.algorithm)?.name ?? '')).map((g) => byId.get(g.algorithm)!.label);
   const live = useMemo(() => {
     const out = new Map<string, { n: number; k: number }>();
     for (const r of records) { const o = out.get(r.algorithm) ?? { n: 0, k: 0 }; o.n++; if (r.success) o.k++; out.set(r.algorithm, o); }
@@ -98,6 +99,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
           <td>{g.successes} of {g.n}{g.success && <small>{pct(g.success.low)} to {pct(g.success.high)}</small>}</td>
           <td>{fmt(d.median)}<small>{fmt(d.q1)} to {fmt(d.q3)}{d.n < g.n && `, from ${d.n} runs`}</small></td>
           {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></Scroll>
+      {missed.length > 0 && <p className="rs-note" data-testid="wb-can-miss">Where {missed.join(', ').replace(/, ([^,]*)$/, ' or $1')} found no path there can still be one: {missed.length === 1 ? 'it' : 'each'} can miss a way.</p>}
       <p className="rs-note">Typical is the median. Under it is the range of the middle half of the runs; under “Succeeded”, the 95% interval.</p>
 
       <div className="tl-charts wb-charts">

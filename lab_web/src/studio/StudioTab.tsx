@@ -364,9 +364,9 @@ export default function StudioTab() {
   const says = (p: Pane): string => {
     if (p.failure && !p.failure.ok) return `It was stopped: ${p.failure.message}.`;
     if (!p.rec) return family === 'planning' ? 'Looking for a way…' : 'Driving…';
-    const words = ended(p.draw.family, p.rec.status), m = p.rec.metrics;
+    const words = ended(p.draw.family, p.rec.status, p.rec.name), m = p.rec.metrics;
     if (!p.rec.success) return `${words}.`;
-    return p.draw.family === 'planning' ? `${words} of ${short(m.path_length_m, 'm')}. It checked ${short(m.expansions)} squares.` : p.draw.family === 'control' ? `${words} after ${short(m.time_s, 's')}.` : `${words}, ${short(m.final_err_xy_m, 'm')} off at the end.`;
+    return p.draw.family === 'planning' ? `${words} of ${short(m.path_length_m, 'm')}.${typeof m.expansions === 'number' ? ` It checked ${short(m.expansions)} squares.` : ''}` : p.draw.family === 'control' ? `${words} after ${short(m.time_s, 's')}.` : `${words}, ${short(m.final_err_xy_m, 'm')} off at the end.`;
   };
   return <section className="st" data-testid="studio">
     {linkError && <p className="tl-wrong" role="alert">{linkError}</p>}
@@ -467,7 +467,7 @@ function Numbers({ panes }: { panes: Pane[] }) {
     <thead><tr><td />{panes.map((p, i) => <th key={i} scope="col">{p.title}</th>)}</tr></thead>
     <tbody>
       <tr><th scope="row">How it ended</th>{panes.map((p, i) => <td key={i} data-testid={`studio-status-${i}`} data-status={p.rec?.status ?? (p.failure && !p.failure.ok ? p.failure.reason : 'running')}>
-        {p.rec ? (p.rec.success ? ended(family, p.rec.status) : <b>{ended(family, p.rec.status)}</b>) : p.failure ? <b>Stopped</b> : '…'}</td>)}</tr>
+        {p.rec ? (p.rec.success ? ended(family, p.rec.status) : <b>{ended(family, p.rec.status, p.rec.name)}</b>) : p.failure ? <b>Stopped</b> : '…'}</td>)}</tr>
       {FIRST[family].map(([id, words]) => <tr key={id}><th scope="row">{words}</th>{cells(panes, (p) => (p.rec || p.failure ? short(p.rec?.metrics[id], UNIT(id, 1).trim()) : ''))}</tr>)}
       <tr><th scope="row">The same result twice</th>{panes.map((p, i) => <td key={i} data-testid={`studio-det-${i}`} data-same={p.rec?.deterministic}>
         {!p.rec ? '' : p.rec.deterministic === undefined ? 'not run twice' : p.rec.deterministic ? 'Yes' : <b>No, so it can’t enter the leaderboard</b>}</td>)}</tr>

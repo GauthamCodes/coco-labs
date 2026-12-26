@@ -28,7 +28,7 @@ const PAIRS: Record<string, [string, string, string?]> = {
   'compute_path_to_pose+snapped': ['A*', 'Nav2’s Smac 2D, blocked ends moved', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
   'compute_path_to_pose@NavFn': ['Dijkstra', 'Nav2’s NavFn', 'Nav2 finds no path when the start or the goal is blocked on its own map.'],
   'compute_path_to_pose@NavFn+snapped': ['Dijkstra', 'Nav2’s NavFn, blocked ends moved', 'As in COCO Lab: a blocked start or goal moves to the nearest free place.'],
-  'compute_path_to_pose@SmacHybrid+snapped': ['A*', 'Nav2’s Smac Hybrid-A*', 'COCO Lab has no Hybrid-A* of its own, so this one is only for reference.'],
+  'compute_path_to_pose@SmacHybrid+snapped': ['A*', 'Nav2’s Smac Hybrid-A*', 'This one drives like a car, which COCO is not. It is here only for reference.'],
   user_compute_path_to_pose: ['The A* starter', 'the same file as a ROS 2 node'],
   dwb: ['DWA', 'Nav2’s DWB'], rpp: ['Regulated Pure Pursuit', 'Nav2’s Regulated Pure Pursuit'], mppi: ['MPPI', 'Nav2’s MPPI'],
   'amcl:mcl': ['MCL', 'Nav2’s AMCL'], 'amcl:mcl_augmented': ['MCL that adds random guesses', 'Nav2’s AMCL'], 'pf:mcl': ['MCL', 'the particle filter starter as a ROS 2 node'],

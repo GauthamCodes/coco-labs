@@ -73,6 +73,10 @@ const PLAIN: Record<string, string> = {
 export const measure = (m: MetricDef) => PLAIN[m.id] ?? m.label;
 export const unitOf = (m: MetricDef) => (['', '-', 'count', 'ratio', 'cost'].includes(m.unit) ? '' : ` (${m.unit})`);
 
+/** Three try places by chance and one drives like a car that cannot reverse: each can miss a way that is there (docs/v8.0.1/data/planners.txt). */
+const CAN_MISS = ['rrt', 'rrt_star', 'prm', 'hybrid_astar'];
+export const canMiss = (name: string) => CAN_MISS.includes(name);
+
 export const label = (name: string) => META.labels[name] ?? name;
 export const worldOf = (id: string | undefined) => META.worlds.find((w) => w.id === id);
 
