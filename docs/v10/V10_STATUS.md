@@ -1,55 +1,84 @@
 # V10: where it stands
 
-Order: [V10_PROMPT.md](V10_PROMPT.md). Branch `v10/look`, from `v9/release`. Nothing is merged or deployed; v8.0.0 (PR #139) waits.
+Order: [V10_PROMPT.md](V10_PROMPT.md). Branch `v10/look`, from `v9/release`. **Nothing is merged or deployed; v8.0.0 (PR #139) waits for the word "release".** The model, its results and
+the recorded data did not change; there are no new features.
 
-## First stop: built
+| | |
+|---|---|
+| First stop | sent 25 December, approved 26 December with five repairs; done |
+| "One more repair": sideways on a phone | done ([pictures](sideways/)) |
+| Every page, the README with [PLAN.md](../../PLAN.md), the staging job | built, 26 December |
+| Second stop | 29 December: checks, times, pictures. Then wait |
 
-The Depot's light and paint, the laser in colour, Home's first scene, driving, and the flight between them. Every other page still has the old look.
+## How it is made
 
-- **Light.** `lab_web/tools/v10/bake_light.mjs` follows the light of the hall's lamps through the same boxes the page draws, once: a map of the floor (5 cm) and what falls
-  on a surface anywhere in the air (every 50 cm, six directions). 355 KB for the Depot (`lab_web/public/light/`), 15 s on the laptop. No lamp and no shadow map is
-  left in the page: every material looks its light up (`src/game/world/light.ts`), COCO, people and forklifts too. A dark base light keeps the darkest place readable.
-- **Floor.** No second rendering of the hall. The floor's shader follows the line of sight, thrown back, through a coarse copy of racks and loads and up to the
-  lamps, and it shows the drawn beams from below. The same on a phone, with fewer steps.
-- **Paint.** The values of `shots_final.json`: uprights #1763e6, beams #ff6a13. The floor is #2b3138, a little greyer than your #2a333d, because the lamps' cold white made it blue.
-- **Laser.** All 480 beams of the model's own scan and every hit, in Turbo by the distance measured, 0 to 6 m, with a scale beside it (`src/game/render/senses.ts`,
-  `src/design/turbo.ts`). They start at COCO's scanner; in the target they started in front of it.
-- **Home and driving share one stage** (`src/game/stage.ts`): the picture first, the live world in the same frame, then the model. The press only moves the camera.
-- **A free drive in the Depot begins in the first aisle** and not at the World Spec's start, through the model's own `kidnap` input at tick 0, and 19 ticks later: where the pictures
-  were taken, just as the forklift crosses. Challenges, rounds and results keep their starts.
-- **Pause** has the six choices of the order. The map of the driving screen is the model's own, with what the laser hits.
+**Light.** `lab_web/tools/v10/bake_light.mjs` follows the light of the hall's lamps through the same boxes the page draws, once: a map of the floor (5 cm) and what falls on a surface
+anywhere in the air (every 50 cm, six directions). Depot and Proving Ground have one each (`lab_web/public/light/`, at most 500 KB). No lamp and no shadow map is left in the page: every material
+looks its light up (`src/game/world/light.ts`), COCO, people and forklifts too. A dark base light keeps the darkest place readable.
+
+**Floor.** No second rendering of the hall. The floor's shader follows the line of sight, thrown back, through a coarse copy of racks and loads and up to the lamps, and it shows the drawn beams
+from below. The same on a phone, with fewer steps.
+
+**One scale of colours** (`src/design/turbo.ts`, Turbo) for everything COCO measures and computes: beams and hits by distance, squares by what it cost to get there, floor near walls by its cost, guesses
+by their weight. Red is near, high or much; blue is far or little; the laser's scale runs from one metre to five, so that a view in an aisle holds all of it. A legend with numbers stands where a
+scale first appears (`src/design/Scale.tsx`), so colour never carries the meaning alone.
+
+**Home and driving share one stage** (`src/game/stage.ts`): the picture first, the live world in the same frame, then the model. The press only moves the camera. Home prepares the drive while
+somebody reads; with data saving switched on or a slow line it waits for the press.
+
+**A free drive in the Depot begins in the first aisle** and not at the World Spec's start, through the model's own `kidnap` input at tick 0, and 19 ticks later: where the pictures were taken, just as
+the forklift crosses. Challenges, rounds and results keep their starts.
+
+**A phone** is driven sideways: the same tap opens the whole screen and turns it, then the camera flies. A browser that refuses gets the picture of the place, "Turn your phone sideways", a button that
+tries again and a small link "Drive upright". Home, Pause → Home and the back button let go of the screen again.
+
+**Pictures** are the site's own renderer with the model's own data: `tools/v10/` (`still.mjs`, `scene_pictures.mjs`, `hall_picture.mjs`, `race_stills.mjs`, `cards.mjs`) and `tools/v9/draw_answers.py`. Every shipped file is in
+[MEDIA.json](MEDIA.json) with its hash and how it was made (`node tools/v10/media.mjs`). The rules of the look are in [DESIGN.md](DESIGN.md); `test/v10_design.test.ts` and `tools/v9/one_design.mjs` hold them.
 
 ## What differs from the target, and why
 
 - Home looks east, not west: nobody walks in that aisle in the model, but a forklift crosses its end every few seconds, and its driver and the laser on it are real.
-- COCO is seen from behind and the side, because the flight then only has to rise and move in; from the front it would have to turn half round in one second.
+- The arm that COCO raises on Home is a pose for the picture; it folds during the flight, before anybody can drive.
+- The floor is a little greyer than #2a333d, because the lamps' cold white made it blue.
+- Learn keeps three quiet links at its end (Write it yourself, Your progress, For teachers).
+
+## Faults that the checks found, and that are repaired
+
+- What somebody pressed in the first moment of a drive could lose its answer: the goal was driven to, but its path was not drawn. Inputs now wait for the first step that is shown (`src/game/session.ts`).
+- A key or a thumb held while COCO got ready did nothing until it was pressed again.
+- **Start again** handed the same stuck model back when it had stalled while loading.
+- In a private window an experiment could wait for ever for its first result: two workers asked for Python at the same moment, and Chrome lost both requests. It is older than V10 (V9: 1 of 3 tries; V10 before the
+  repair: 6 of 8; after it: 0 of 3). One worker at a time fetches it now (`src/arena/in_turn.ts`).
+
+## Real ROS 2 in the new look
+
+26 December, COCO's own stack in Gazebo on this laptop ([record](data/live/README.md)): STOP after 207 to 209 ms and at most 0.061 m further, all four Nav2 goals reached (0.23 to 0.37 m off), taking over by hand, a cart
+in Gazebo, back to the model. Not run again: a phone held upright, live. No Codespace was used.
 
 ## Times
 
 Measured with `lab_web/tools/v10/times.mjs`: a window of 412 x 915, 10 Mbit/s with 60 ms for the whole browser, no graphics chip, on mains, five times, middle value. Both builds from the same
 local server (`tools/v10/serve.mjs`: HTTP/2, gzip and ten minutes of caching, as GitHub Pages). Files: `docs/v10/data/`.
 
-| | Before | Now | Target |
+| | Before (V9) | First stop | Target |
 |---|---|---|---|
 | Home, the first scene is complete | 0.56 s | 0.50 s | 1.2 s |
 | Press on Home after 10 s of reading, until COCO moves | 8.3 s | 0.23 s | 1.5 s |
 | Direct link, first visit: the world is on the screen | 8.7 s | 2.3 s | 2.5 s |
-| Direct link, first visit: COCO moves | 8.9 s | **7.7 s** | 6 s |
-| Second visit, pressed at once, until COCO moves | 7.8 s | **3.0 s** | 2.5 s |
+| Direct link, first visit: COCO moves | 8.9 s | **7.7 s** | 6 s; about 7 s accepted |
+| Second visit, pressed at once, until COCO moves | 7.8 s | **3.0 s** | 2.5 s; 3.0 s accepted |
 | While driving (`tools/v10/frames.mjs`) | 60 pictures a second | 60, the longest step 17 ms | 60, no pause over 50 ms |
 
 The last row: this laptop's Intel chip at 1440 x 900, and a window like a phone's with the processor slowed to a quarter; its graphics chip is still the laptop's, so it is no phone.
+What holds the direct link back: on this line the model's 4.7 MB alone take 3.8 s, after 1.2 s for the world's own files; then Python needs about two seconds to begin and to build the model.
 
-Two targets are not reached yet. On this line the model's 4.7 MB alone take 3.8 s, after 1.2 s for the world's own files; then Python needs about two seconds to begin and to build the model. For
-step 4: a memory snapshot for second visits (tried in Node: it works, but adds about 4 MB, so it cannot help a first visit on a slow line), a smaller Python file, a smaller light file.
+## Not verified
 
-## Not done yet
-
-Everything after the first stop: the other pages, the other worlds' light (they are drawn in an even one), the choices outside the driving screen, the README, the staging job, and the tests of
-the old look: 13 of 1,159 unit tests hold V9's colours, sizes and words and fail on this branch; 1,146 pass. Not verified: a real phone.
+A real phone: the lock of the screen, the look in daylight, the heat of a long drive. Safari by hand. The times on the public address, which only a deploy can show. Somebody who is new to the site.
 
 ## To look at it
 
-    node lab_web/tools/v10/serve.mjs ~/coco_labs_ws/look_target/first_stop --lan --port 4443
+    node lab_web/tools/v10/serve.mjs ~/coco_labs_ws/look_target/preview --lan --port 4443
 
-It prints the address for a phone on the same Wi-Fi. The phone warns once, because the certificate is home-made: "Advanced", then "Proceed". Pictures beside the target: `docs/v10/first_stop/`.
+It prints the address for a phone on the same Wi-Fi. The phone warns once, because the certificate is home-made: "Advanced", then "Proceed". Pictures beside the target, page by page: [home](home/), [drive](drive/),
+[learn](learn/), [chapters](chapters/), [build](build/), [research](research/), [real ROS 2](ros2/), [the rest](rest/), [first stop](first_stop/), [repairs](repairs/), [sideways](sideways/).

@@ -4,6 +4,7 @@ COCO Lab uses semantic Git tags such as `v5.0.0`. The GitHub release and GHCR ta
 
 ## Check a pull request
 
+- Staging is switched off since 2026-12-26: its hourly job failed every time. Nothing was deleted there. `gh workflow enable pages.yml --repo GauthamCodes/coco-labs-staging` switches it on again; what follows about it holds then.
 - Open the staging link at `https://gauthamcodes.github.io/coco-labs-staging/pr-<number>/`. Check `preview.json` for the exact pull request head. Staging can lag the pull request until its next successful build.
 - Staging uses a separate public GitHub Pages repository and a path for each open same-repository PR. Its workflow lists open PRs hourly and can run on demand. The build job has read-only repository permissions. The Pages job publishes static files.
 - A fork’s code can run in ordinary PR CI. Publishing that code to a sibling path on the owner’s Pages origin would give the page access to that origin’s browser state. Use the CI artifact for fork review. A maintainer can move a reviewed change onto a same-repository branch for staging.

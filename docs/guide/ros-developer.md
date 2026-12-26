@@ -17,4 +17,7 @@ drives them.
 **Who may turn the wheels.** In COCO's software one node does, `cmd_vel_arbiter`. STOP comes before a person's hand, and a person's hand before the robot's
 own plans. The site speaks to COCO's gateway (`coco.v1`) and never publishes a topic.
 
-![What COCO's programs tell each other](img/nodes.jpg)
+While you drive, the key **P** shows what COCO's programs tell each other: the nodes, the topics and what is written to the log. With the browser model the names are
+those of the real software, and the page says that it is the model.
+
+![What COCO's programs tell each other, beside the drive](img/nodes.jpg)

@@ -1,17 +1,18 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: the pictures in docs/guide, 1280 x 800, from a site that runs.
+ * The pictures in docs/guide and in the README, 1280 x 800, from a site that runs (V10: laser on from the start, colours from the data).
  *
  *   node tools/v9/guide_shots.mjs SITE [--only drive,studio]     writes docs/guide/img/*.jpg
  *
- * img/live.jpg is a copy of public/guide/codespace/drive.webp (tools/v9/live_shots.mjs, from COCO's real stack).
+ * img/live.jpg is public/guide/codespace/drive.webp as a JPEG (tools/v9/live_shots.mjs, from COCO's real stack).
  */
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { launchOptions } from '../g1/gpu.mjs';
 import { answerLesson } from './answer_lesson.mjs';
+import { begin } from '../v10/begin.mjs';
 
 const site = process.argv[2], only = process.argv.includes('--only') ? process.argv.at(-1).split(',') : null;
 const out = fileURLToPath(new URL('../../../docs/guide/img/', import.meta.url)); mkdirSync(out, { recursive: true });
@@ -25,7 +26,7 @@ async function shot(name, open) {
 }
 const drive = async (p) => {
   await p.goto(`${site}?view=play&game=free&world=depot&seed=1`);
-  await p.locator('[data-testid="g1-play"]:not([disabled])').click({ timeout: 120000 });
+  await begin(p);
   await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8, null, { timeout: 60000 });
 };
 /** Sends COCO to a place ahead and to the left of where it stands, as a visitor does. */
@@ -39,8 +40,13 @@ const send = async (p, ahead, left) => {
   await p.mouse.click(x, y); await p.getByTestId('tactical-map').waitFor({ state: 'detached' }); await p.getByTestId('hud-primary').click();
   await p.waitForFunction(() => window.__cocoGame.tick.v > 0.1, null, { timeout: 30000 });
 };
-await shot('drive', async (p) => { await drive(p); await p.getByTestId('dr-sensors').click(); await send(p, 6, 3); await p.waitForTimeout(2500); });
+await shot('drive', async (p) => { await drive(p); await send(p, 6, 3); await p.waitForTimeout(2500); });
 await shot('nodes', async (p) => { await drive(p); await p.keyboard.down('KeyW'); await p.waitForTimeout(1500); await p.keyboard.press('KeyP'); await p.getByTestId('g2-graph').waitFor(); await p.waitForTimeout(1200); await p.keyboard.up('KeyW'); });
+await shot('searches', async (p) => {   // Research's first screen: the two searches over the cut-open hall, at their end
+  await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(`${site}research/`); await p.locator('[data-testid=search-hall][data-ready]').waitFor({ timeout: 60000 });
+  await p.evaluate(() => { const b = document.querySelector('[data-testid=search-hall]').getBoundingClientRect(); window.scrollTo(0, b.top + scrollY + b.height / 2 - innerHeight / 2); }); await p.waitForTimeout(600);
+});
+await shot('laser', async (p) => { await p.goto(`${site}learn/laser/`); await p.waitForFunction(() => { const i = document.querySelector('.lesson-open img'); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 30000 }); await p.waitForTimeout(600); });
 await shot('chapter', async (p) => {
   await p.goto(`${site}learn/astar-vs-dijkstra/`); await p.getByTestId('option-0').waitFor(); await answerLesson(p, /^Neither/); await p.locator('#watch').evaluate((e) => e.scrollIntoView());
   await p.locator('#watch').getByRole('slider').first().waitFor({ timeout: 60000 }); await p.waitForTimeout(6000);

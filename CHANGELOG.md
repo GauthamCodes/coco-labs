@@ -7,26 +7,33 @@ visitor runs). No physical robot exists.
 
 ## v8.0.0 — 2026-12-30
 
-One designed site, made for somebody who has never seen it. What was checked, and how: [V9 status](docs/v9/V9_STATUS.md).
+A simulator that you step into. What was checked, and how: [V10 status](docs/v10/V10_STATUS.md) for the look and the speed, [V9 status](docs/v9/V9_STATUS.md) for the rest.
 
 **What changed for a visitor**
-- Home shows COCO itself, to turn by hand. **Drive COCO** takes you straight into the Depot.
-- The site has four parts: **Drive** (two worlds, six challenges), **Learn** (a book of 14 chapters, and ten pages to write code on),
-  **Build** (COCO part by part) and **Research** (seven questions, answered by runs that your browser can repeat).
-- Where COCO drives, the screen says what you see: **Browser model**, **Recorded ROS 2** or **Live ROS 2**.
+- **You are in the warehouse at once.** Home begins in the Depot, live, with COCO's laser running. **Drive COCO** flies the camera in behind it, with no page in between.
+- **The colour is what the robot measures and computes:** every beam of its laser by its distance, the squares a search has checked by how far they are from the start,
+  the floor near walls by its cost, the filter's guesses by their weight. One scale for all of it, and a legend with numbers wherever it begins.
+- **It is dark on every page**, lit by the hall's own lamps. What you see COCO measure, search and plan is the model's own or a recording's; none of it is made up for the picture.
+- **Fewer choices.** The site has five places: **Drive** (two worlds, three challenges), **Learn** (a book of 14 chapters, and ten pages to write code on), **Build** (COCO beside its own
+  file), **Research** (seven questions, answered by runs that your browser can repeat) and **Real ROS 2**. Everything else is still there, under **Help → All pages**.
+- **On a phone one drives sideways**, and every other page can be held upright.
+- Where COCO drives, the screen says what drives it: **Browser model**, **Recorded ROS 2** or **Live ROS 2**.
 - **Run real ROS 2**: you answer two questions on GitHub, and the page changes over by itself. That took 3.5 and 3.9 minutes in two tests
   where GitHub had a copy ready, and 8.8 where it had none ([tests](docs/v8/V8_STATUS.md)).
-- Over an emulated mobile line Home appears after 0.65 s instead of 0.80 on our laptop, and 0.74 instead of 0.86 on an emulated phone
-  ([before](docs/v9/data/loading.json), [now](docs/v9/data/loading_smaller.json)). Reading it takes [1.4 MB](docs/v9/data/first_visit.json) in all.
 - Old links still open. The browser model did not change, so earlier experiments give the same numbers.
+
+**Faster** (@@TIMES@@)
 
 **Repaired**
 - COCO got stuck for good when its goal was right beside a shelf ([28 of 60 drives](docs/v9/data/goals_beside_things.json)). Now it stops where it fits.
 - On a busy page a short tap could release STOP, and a long hold could be refused ([record](docs/v8/data/flaky/)).
+- In a private window an experiment could wait for ever for its first result, because two parts of the page asked for the same file at the same moment.
+- **Start again** did nothing when COCO's model had got stuck while it was loading.
 - Three exercises never finished their test, the Depot could turn black, and without a fast graphics chip the page stood still for 13 to 19 s.
 - In recordings the laser lay 10 cm off the walls on average (now 2), and ten drives in which a person walked through COCO counted as a success.
 
 **Still not good**
+- Whoever opens a link straight into a drive for the first time sees the world within @@SEEN@@ s and can drive after @@DRIVE@@: Python alone is 4.7 MB.
 - Real ROS 2 in a Codespace runs at about half of real time ([0.52 by hand, 0.54 with Nav2](docs/v8/V8_STATUS.md)). COCO sometimes stops for a moment there.
 - The browser model is not ROS 2: they agree on 77 of 80 planned routes, but only on 25 to 39 of 70 drives ([results](docs/v2/r3/R3_RESULTS.md)).
 - Nobody who is new to the site has tried it yet, and nobody has tried it in Safari by hand.

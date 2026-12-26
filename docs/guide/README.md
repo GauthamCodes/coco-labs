@@ -3,7 +3,7 @@
 COCO Lab is a site about one robot: COCO, a small warehouse robot with four wheels, a laser and an arm. You can drive it,
 see how it finds its way, and test your own ideas on it, in the browser: <https://gauthamcodes.github.io/coco-labs/>
 
-**There is no physical COCO.** What you see is one of three things, and every page says which:
+**There is no physical COCO.** What drives it is one of three things, and every screen on which it drives says which:
 
 - **Browser model**: a model of COCO that runs in the page. It is quick, and it always gives the same result for the same input. It
   leaves out friction, contact forces and tipping.
