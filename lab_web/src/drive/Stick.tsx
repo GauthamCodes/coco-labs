@@ -39,7 +39,10 @@ export function Stick({ onChange, enabled, hint, keys = false }: { onChange: (fo
   const s = useRef(state);
   s.current = state;
   const travel = useRef(JOY.travel);
-  const release = () => { if (!s.current) return; setState(null); onChange(0, 0); };
+  // V10: the stick stands there before COCO can be driven, and the listeners below are made once: they have to reach what the page does now, not what it did then
+  const change = useRef(onChange);
+  change.current = onChange;
+  const release = () => { if (!s.current) return; setState(null); change.current(0, 0); };
   useEffect(() => {   // a blurred tab or window never keeps driving
     const stop = () => release();
     window.addEventListener('blur', stop);

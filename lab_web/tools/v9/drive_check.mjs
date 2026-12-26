@@ -242,8 +242,18 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
   for (const x of g.parts) if (x.name === 'STOP' || x.name === 'action') assert.ok(x.right - x.left >= 64 && x.bottom - x.top >= 64, `${x.name} is small`);
   pass('The map, the label with Pause, the stick, the action button and STOP are whole and apart.');
 
-  // a thumb on the stick, then STOP with another finger
+  // a thumb on the stick when the page goes away (another app, a call): the phone never tells the page that it was lifted
   const s0 = await centre(p.locator('.dr-joy'));
+  await touch('touchStart', [{ ...s0, id: 1 }]);
+  await touch('touchMove', [{ x: s0.x, y: s0.y - 50, id: 1 }]);
+  await until('the stick drives', (s) => s.mode === 'manual' && s.v > 0.05);
+  await p.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await until('COCO stands still when the page goes away with a thumb on the stick', (s) => Math.abs(s.v) < 0.005);
+  await p.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+  await touch('touchEnd', []);
+  pass('A thumb that is on the stick when the page goes away no longer drives.');
+
+  // a thumb on the stick, then STOP with another finger
   await touch('touchStart', [{ ...s0, id: 1 }]);
   await touch('touchMove', [{ x: s0.x, y: s0.y - 50, id: 1 }]);
   await until('the stick drives', (s) => s.mode === 'manual' && s.v > 0.05);

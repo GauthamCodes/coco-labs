@@ -66,6 +66,8 @@ Gautham saw the raised arm, the dark deck and the red that means near for the la
   - **STOP, live:** a key or a thumb that drove in the same moment as STOP undid it, because choosing a mode is what releases STOP at the gateway. On the real stack 4 of 4 tries before, none of 4 now
     ([record](data/release/stop_race.json); `src/live/live_source.ts`). It was on the public site, too.
   - **STOP before the start:** it was ignored while COCO got ready, and a key that was still held then drove off. Now the drive begins with STOP on.
+  - A thumb that was on the stick when the page went away (another app, a call) drove COCO on: the stick stands there before the drive begins now, and its listeners remembered "not begun". The automatic review of
+    #139 found it (`src/drive/Stick.tsx`).
   - Home stood still, and the flight was a cut, in every browser that had just been started: its first picture takes 250 ms even on a fast laptop, and that was taken for a slow device. A device with a graphics chip is
     judged by more than one picture now (`pictureCost` in `src/game/stage.ts`). A rehearsal of the check of the public address found it.
   - Home that got ready in a tab nobody saw stood still afterwards, and the flight became a cut: a browser answers the timers of such a tab once a second, and that was taken for a slow device.
