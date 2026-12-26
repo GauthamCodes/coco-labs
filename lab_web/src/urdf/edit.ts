@@ -123,15 +123,17 @@ const fmt = (v: number) => String(+v.toPrecision(6));
 const v3 = (s: string | undefined) => (s ?? '0 0 0').trim().split(/\s+/).map(Number);
 
 export const COCO_WHEEL_RADIUS = 0.0585;
+/** The smallest and the largest wheel COCO can stand on (m): its body hangs 4.5 cm under the axles, and the axles of one side are 18 cm apart. */
+export const WHEEL_LIMITS: [number, number] = [0.05, 0.085];
 const WHEELS = ['wheel1', 'wheel2', 'wheel3', 'wheel4'];
 
 /**
- * COCO's wheel radius: the four collision cylinders, the wheel meshes (scaled to match), each wheel's
- * inertia (solid cylinder, as COCO's file says: izz = m r^2 / 2, ixx = iyy = m (3 r^2 + w^2) / 12), and
- * the base raised by the change so the wheels still touch the ground (base_footprint_joint z).
+ * COCO's wheel radius: the four collision cylinders, the wheel meshes (wider across the axle's circle, never along it, so that the wheel that is
+ * seen stays the one that is simulated), each wheel's inertia (solid cylinder, as COCO's file says: izz = m r^2 / 2, ixx = iyy = m (3 r^2 + w^2) / 12),
+ * and the base raised by the change so the wheels still touch the ground (base_footprint_joint z).
  */
 export function setWheelRadius(text: string, r: number): string {
-  if (!(r >= 0.03 && r <= 0.12)) throw new Error('choose a radius between 0.03 and 0.12 m');
+  if (!(r >= WHEEL_LIMITS[0] && r <= WHEEL_LIMITS[1])) throw new Error(`choose a radius between ${WHEEL_LIMITS[0]} and ${WHEEL_LIMITS[1]} m`);
   const root = parseXml(text), edits: Edit[] = [];
   let r0: number | null = null;
   for (const w of WHEELS) {
@@ -144,10 +146,11 @@ export function setWheelRadius(text: string, r: number): string {
     edits.push(setAttr(text, cyl, 'radius', fmt(r)));
     const k = r / old;
     const vis = find(link, (n) => n.tag === 'visual');
-    const mesh = vis && find(vis, (n) => n.tag === 'mesh');
-    if (mesh) edits.push(setAttr(text, mesh, 'scale', v3(mesh.attrs.scale ?? '1 1 1').map((s) => fmt(s * k)).join(' ')));
-    const vo = vis && vis.children.find((c) => c.tag === 'origin');
-    if (vo) edits.push(setAttr(text, vo, 'xyz', v3(vo.attrs.xyz).map((s) => fmt(s * k)).join(' ')));
+    const mesh = vis && find(vis, (n) => n.tag === 'mesh'), vo = vis && vis.children.find((c) => c.tag === 'origin');
+    // the wheel turns about its link's z; the mesh is turned against the link, so its own axis along the axle is another one
+    const [roll, pitch] = v3(vo?.attrs.rpy), axle = [-Math.sin(pitch), Math.cos(pitch) * Math.sin(roll), Math.cos(pitch) * Math.cos(roll)].map((a) => Math.abs(a) > 0.99);
+    if (mesh) edits.push(setAttr(text, mesh, 'scale', v3(mesh.attrs.scale ?? '1 1 1').map((s, i) => fmt(axle[i] ? s : s * k)).join(' ')));
+    if (vo) edits.push(setAttr(text, vo, 'xyz', v3(vo.attrs.xyz).map((s, i) => fmt(i === 2 ? s : s * k)).join(' ')));
     const ine = find(link, (n) => n.tag === 'inertial');
     const m = Number(ine && find(ine, (n) => n.tag === 'mass')?.attrs.value);
     const len = Number(cyl.attrs.length);
@@ -186,9 +189,20 @@ export function addSensorMount(text: string, name = 'sensor_mount'): string {
   ])]);
 }
 
+/** A body as a file writes it: its mass, its centre and its inertia about that centre, both along the link's axes. */
+interface Body { m: number; c: number[]; I: number[][] }
+const along = (I: number[]) => [[I[0], I[1], I[2]], [I[1], I[3], I[4]], [I[2], I[4], I[5]]];   // ixx ixy ixz iyy iyz izz
+/** Two bodies held together: masses add up, and each inertia counts from the common centre (the parallel axes). */
+function together(a: Body, b: Body): Body {
+  const m = a.m + b.m, c = a.c.map((v, k) => (a.m * v + b.m * b.c[k]) / m);
+  const I = a.I.map((row, i) => row.map((_, j) => [a, b].reduce((s, x) => { const d = x.c.map((v, k) => v - c[k]), dd = d[0] ** 2 + d[1] ** 2 + d[2] ** 2; return s + x.I[i][j] + x.m * ((i === j ? dd : 0) - d[i] * d[j]); }, 0)));
+  return { m, c, I };
+}
+
 /**
- * A longer arm: the elbow joint (m_link2 -> m_link3) moves `d` metres further out along the link, and a
- * plain cylinder fills the gap so it can be seen. The CAD mesh itself is not stretched.
+ * A longer arm: the elbow joint (m_link2 -> m_link3) moves `d` metres further out along the link, and a plain cylinder fills the gap: it is seen,
+ * it can be touched, and the link's mass, centre and inertia include it. It weighs what the arm weighs for that length, which is what a rod of
+ * printed plastic weighs. The CAD mesh itself is not stretched.
  */
 export function extendArm(text: string, d: number): string {
   if (!(d > 0 && d <= 0.15)) throw new Error('extend by more than 0 and at most 0.15 m');
@@ -201,9 +215,18 @@ export function extendArm(text: string, d: number): string {
   const u = xyz.map((c) => c / len), out = xyz.map((c, k) => c + u[k] * d);
   const mid = xyz.map((c, k) => c + u[k] * d / 2);
   const pitch = Math.atan2(u[0], u[2]);   // the cylinder's z axis turned onto the link direction (in its x-z plane)
-  const piece = [
-    '<visual name="m_link2_extension">', `  <origin xyz="${mid.map(fmt).join(' ')}" rpy="0 ${fmt(pitch)} 0"/>`,
-    '  <geometry>', `    <cylinder radius="0.012" length="${fmt(d)}"/>`, '  </geometry>', '  <material name="extension_orange">', `    ${ORANGE}`, '  </material>', '</visual>',
-  ];
-  return apply(text, [setAttr(text, o, 'xyz', out.map(fmt).join(' ')), before(text, text.lastIndexOf('</link>', link.end), piece)]);
+  const r = 0.012, had = all(link, (n) => n.tag === 'visual' && !!n.attrs.name?.startsWith('m_link2_extension')).length, name = `m_link2_extension${had ? `_${had + 1}` : ''}`;
+  const shape = [`  <origin xyz="${mid.map(fmt).join(' ')}" rpy="0 ${fmt(pitch)} 0"/>`, '  <geometry>', `    <cylinder radius="${r}" length="${fmt(d)}"/>`, '  </geometry>'];
+  const piece = [`<visual name="${name}">`, ...shape, '  <material name="extension_orange">', `    ${ORANGE}`, '  </material>', '</visual>', `<collision name="${name}_collision">`, ...shape, '</collision>'];
+  const edits = [setAttr(text, o, 'xyz', out.map(fmt).join(' ')), before(text, text.lastIndexOf('</link>', link.end), piece)];
+  const ine = link.children.find((c) => c.tag === 'inertial'), at = (tag: string) => ine?.children.find((c) => c.tag === tag), io = at('origin'), mass = at('mass'), it = at('inertia'), KEYS = ['ixx', 'ixy', 'ixz', 'iyy', 'iyz', 'izz'];
+  if (io && mass && it) {
+    const own: Body = { m: Number(mass.attrs.value), c: v3(io.attrs.xyz), I: along(KEYS.map((k) => Number(it.attrs[k]))) }, m = (own.m * d) / len;
+    const across = (m * (3 * r * r + d * d)) / 12, round = (m * r * r) / 2;
+    const rod: Body = { m, c: mid, I: u.map((a, i) => u.map((b, j) => (i === j ? across : 0) + (round - across) * a * b)) };
+    const now = together(own, rod), n = (v: number) => String(+v.toPrecision(9));
+    edits.push(setAttr(text, mass, 'value', n(now.m)), setAttr(text, io, 'xyz', now.c.map(n).join(' ')));
+    KEYS.forEach((k, i) => edits.push(setAttr(text, it, k, n(now.I[[0, 0, 0, 1, 1, 2][i]][[0, 1, 2, 1, 2, 2][i]]))));
+  }
+  return apply(text, edits);
 }

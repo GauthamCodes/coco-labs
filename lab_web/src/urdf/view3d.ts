@@ -22,7 +22,8 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import URDFLoader, { type URDFRobot } from 'urdf-loader';
 import { cocoFinish } from '../design/coco_finish';
-import type { Robot } from './model';
+import { principalAxes, type Robot } from './model';
+import { forDrawing, restOf } from './sanitize';
 import { resolveIn } from './upload';
 import { newGltfLoader } from '../game/render/gltf_loader';
 
@@ -39,9 +40,6 @@ export function sealedManager(): THREE.LoadingManager {
   m.setURLModifier((url) => (url.startsWith('blob:') || url.startsWith('data:') ? url : BLOCKED));
   return m;
 }
-
-/** <texture> elements removed (defence in depth: urdf-loader would load them with an image loader). */
-export const withoutTextures = (text: string) => text.replace(/<texture\b[^>]*\/>|<texture\b[^>]*>[\s\S]*?<\/texture>/g, '');
 
 let cocoGlb: Promise<THREE.Object3D> | null = null;
 /** COCO's bundled model (the same file Home and Drive draw), loaded once. */
@@ -319,7 +317,7 @@ export class UrdfView {
       if (!obj) { this.missing.push(path); done(new THREE.Group()); return; }   // drawn as nothing; listed for the visitor
       done(obj);
     };
-    const robot = loader.parse(withoutTextures(text));
+    const robot = loader.parse(forDrawing(text, model));
     // boxes, cylinders and balls still have the loader's own material
     robot.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).type === 'MeshPhongMaterial') m.material = paint.of(m.material as THREE.Material); });
     robot.traverse((o) => {
@@ -327,7 +325,9 @@ export class UrdfView {
       if (c.isURDFVisual) c.traverse((m) => { m.castShadow = m.receiveShadow = true; });
       if (c.isURDFCollider) c.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).material = new THREE.MeshBasicMaterial({ color: LAYER_COLOUR.collision, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); });
     });
-    for (const [n, v] of keep) if (robot.joints[n]) robot.joints[n].setJointValue(v);
+    for (const j of model.joints) if (!j.mimic && robot.joints[j.name]) robot.joints[j.name].setJointValue(keep.get(j.name) ?? restOf(j));
+    // a joint that follows another stands where that one puts it, from the start
+    for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { updateFromMimickedJoint(v: number): void }).updateFromMimickedJoint(Number(j.angle) || 0);
     // black and dark grey show their shape only by what they reflect: on this dark floor they get more of the room
     robot.traverse((o) => {
       const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
@@ -425,18 +425,19 @@ export class UrdfView {
     return null;
   }
 
-  /** Inertia boxes (a uniform box with the same principal moments) and the frame axes, from the checked model. */
+  /** Inertia boxes (a uniform box with the same principal moments, along the body's own axes) and the frame axes, from the checked model. */
   private buildOverlay(model: Robot) {
     if (!this.robot) return;
     for (const l of model.links) {
       const link = this.robot.links[l.name];
       if (!link) continue;
       if (l.inertial && l.inertial.mass > 0) {
-        const { ixx, iyy, izz } = l.inertial.inertia, m = l.inertial.mass;
-        const d = [Math.sqrt(Math.max(0, 6 * (iyy + izz - ixx) / m)), Math.sqrt(Math.max(0, 6 * (ixx + izz - iyy) / m)), Math.sqrt(Math.max(0, 6 * (ixx + iyy - izz) / m))];
+        const { moments: [a, b, c], axes } = principalAxes(l.inertial.inertia), m = l.inertial.mass;
+        const d = [b + c - a, a + c - b, a + b - c].map((v) => Math.sqrt(Math.max(0, (6 * v) / m)));
         const box = new THREE.Mesh(new THREE.BoxGeometry(Math.max(d[0], 1e-3), Math.max(d[1], 1e-3), Math.max(d[2], 1e-3)), new THREE.MeshBasicMaterial({ color: LAYER_COLOUR.inertia, wireframe: true, toneMapped: false }));
         box.matrixAutoUpdate = false;
-        box.matrix.copy(originMatrix(l.inertial.origin.xyz, l.inertial.origin.rpy, [1, 1, 1]));
+        const own = new THREE.Matrix4().makeBasis(...(axes.map((v) => new THREE.Vector3(...v)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]));
+        box.matrix.copy(originMatrix(l.inertial.origin.xyz, l.inertial.origin.rpy, [1, 1, 1])).multiply(own);
         box.userData.layer = 'inertia';
         link.add(box);
       }

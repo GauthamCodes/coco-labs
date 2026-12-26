@@ -54,7 +54,9 @@ export function UrdfStudio() {
   const [shown, setShown] = useState<Robot | null>(null);         // the robot the 3D view last built
   const [part, setPart] = useState<string | null>(null), [layers, setLayers] = useState<Layers>({ visual: true, collision: false, inertia: false, axes: true });
   const [sheet, setSheet] = useState<Sheet>('file'), [tree, setTree] = useState(false);
-  const [note, setNote] = useState<string | null>(init.note), [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1);
+  /** What was said last, and about which file: it goes with the next change, whoever makes it. */
+  const [said, setSaid] = useState<{ words: string; about: string } | null>(init.note ? { words: init.note, about: init.text } : null), note = said?.about === text ? said.words : null;
+  const [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1);
   const [missing, setMissing] = useState<string[]>([]), [joints, setJoints] = useState<Record<string, number>>({});
   const phone = useMedia('(max-width: 699px), (max-height: 480px)');
   const lowWindow = useMedia('(min-width: 600px) and (max-height: 560px) and (orientation: landscape)');   // the list of parts stands beside the picture then, not over it (studio.css)
@@ -62,6 +64,9 @@ export function UrdfStudio() {
   const view = useRef<UrdfView | null>(null), editor = useRef<XmlEditor | null>(null), cocoSource = useRef<MeshSource | null>(null);
   const typed = useRef(0), fresh = useRef(true), wheelsFrom = useRef<{ before: string; after: string } | null>(null);
   const [attempt, setAttempt] = useState(0), [tried, setTried] = useState<number[]>(init.tried ?? []);
+  const at = useRef(text);
+  at.current = text;
+  const setNote = useCallback((words: string | null, about = at.current) => setSaid(words ? { words, about } : null), []);
   const quick = useRef(false);   // a ready-made change opens its part too, but on a phone the page stays where its button was pressed
   useEffect(() => { kept = text === COCO_TEXT && source.kind === 'coco' ? null : { text, source, before, tried }; }, [text, source, before, tried]);
 
@@ -93,7 +98,8 @@ export function UrdfStudio() {
 
   const meshes = useCallback((): MeshSource => (source.kind === 'upload' ? { kind: 'upload', files: source.files, urdfPath: source.urdfPath } : cocoSource.current ?? { kind: 'none' }), [source]);
   const checked = useMemo(() => checkUrdf(text), [text]);
-  const errors = checked.findings.filter((f) => f.level === 'error'), good = checked.robot && !errors.length ? checked.robot : null;
+  // a mistake that only a simulator minds is said, and the robot shown all the same
+  const errors = checked.findings.filter((f) => f.level === 'error'), stops = errors.filter((f) => !f.physics), good = checked.robot && !stops.length ? checked.robot : null;
   const ready = stage === 'ready' || stage === 'taken';
 
   // checked on every change; the robot is built again only when there is no mistake
@@ -146,7 +152,7 @@ export function UrdfStudio() {
     if (editing) shownAt.current = about;
   }, [good, link, coco, editing, about]);
 
-  const change = (t: string, why: string | null) => { window.clearTimeout(typed.current); editor.current?.setText(t); setText(t); setNote(why); };
+  const change = (t: string, why: string | null) => { window.clearTimeout(typed.current); editor.current?.setText(t); setText(t); setNote(why, t); };
   const move = (joint: string, v: number) => { view.current?.setJoint(joint, v); setJoints((s) => ({ ...s, [joint]: v })); };
   const toLine = (line: number) => { setSheet('file'); requestAnimationFrame(() => { editor.current?.goto(line); editor.current?.view.focus(); }); };
 
@@ -162,7 +168,7 @@ export function UrdfStudio() {
     wheelsFrom.current = { before: from, after };
     return after;
   }, part && /^wheel/.test(part) ? part : 'wheel1', `All four wheels have a radius of ${cm(radius)} cm. The body moved with them, so they still stand on the floor.`);
-  const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', 'The elbow is 5 cm further out. A plain piece fills the gap.');
+  const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', 'The elbow is 5 cm further out. A plain plastic piece of 26 g fills the gap.');
   const mount = () => {
     if (r?.links.some((l) => l.name === 'sensor_mount')) { setPart('sensor_mount'); setNote('COCO has one already: this plate.'); return; }
     edit(() => addSensorMount(text), 'sensor_mount', 'A small plate on COCO’s right, on a joint that does not move. A sensor would go there.');
@@ -228,7 +234,8 @@ export function UrdfStudio() {
       <h1 ref={title} data-testid="urdf-name">{source.kind === 'coco' ? 'COCO, part by part' : source.kind === 'link' ? 'A robot from a link' : `${r?.name || source.name}, part by part`}</h1>
       <div className="ur-under" ref={under}>
         {errors.length > 0 && stage === 'ready'
-          ? <p className="ur-says" data-wrong="" role="alert" data-testid="urdf-stale">There is a mistake on <button type="button" onClick={() => toLine(errors[0].line)}>line {errors[0].line}</button>.{shown && ' You see the robot as it was before.'}</p>
+          ? <p className="ur-says" data-wrong="" role="alert" data-testid="urdf-stale">{stops.length ? <>There is a mistake on <button type="button" onClick={() => toLine(stops[0].line)}>line {stops[0].line}</button>.{shown && ' You see the robot as it was before.'}</>
+            : <>A simulator could not take this robot: see <button type="button" onClick={() => toLine(errors[0].line)}>line {errors[0].line}</button>.</>}</p>
           : <p className="ur-says"><span role="status" data-testid="urdf-note">{says ?? `Drag to turn it, or press a part. Each square is ${square < 1 ? `${square * 100} cm` : `${square} m`}.`}</span>
             {stage === 'unloaded' ? <> <button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></> : !tree && r && <> <button type="button" onClick={() => setTree(true)} data-testid="urdf-parts">All {r.links.length} parts</button></>}</p>}
         <div className="ur-do">
@@ -270,7 +277,7 @@ export function UrdfStudio() {
       <footer>
         <button type="button" className="cl-more" onClick={() => saveBytes(`${r?.name || 'robot'}.urdf`, new TextEncoder().encode(text), 'application/xml')} data-testid="urdf-download">Download the file</button>
         {changed && sheet !== 'changes' && <button type="button" className="ur-quiet" onClick={() => open('changes')} data-testid="urdf-tab-changes">What changed</button>}
-        {(changed || source.kind !== 'coco') && <><button type="button" className="ur-quiet" disabled={errors.length > 0} onClick={() => void share()} data-testid="urdf-share">Copy a link</button>
+        {(changed || source.kind !== 'coco') && <><button type="button" className="ur-quiet" disabled={stops.length > 0} onClick={() => void share()} data-testid="urdf-share">Copy a link</button>
           <button type="button" className="ur-quiet" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo' : 'Back to COCO'}</button></>}
       </footer>
     </section>

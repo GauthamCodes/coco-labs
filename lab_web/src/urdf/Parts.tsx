@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { movable, treeOf, type Joint, type Link, type Robot } from './model';
+import { WHEEL_LIMITS } from './edit';
 import { cm, HOW, isWheel, many, mass, place, plainName, shapes, vector } from './words';
 
 const range = (j: Joint): [number, number] => (j.type === 'continuous' || !j.limit ? [-Math.PI, Math.PI] : [j.limit.lower, j.limit.upper]);
@@ -58,7 +59,7 @@ function Details({ link, joint, deep, value, onJoint, onLine, edits }: { link: L
   return <div className="ur-details" style={{ '--deep': deep } as CSSProperties} data-testid="urdf-inspect">
     {joint && value !== undefined && <JointSlider joint={joint} name={joint.type === 'prismatic' ? 'Slide it' : 'Turn it'} value={value} onJoint={onJoint} testid={`urdf-slider-${joint.name}`} />}
     {wheel?.kind === 'cylinder' && <label className="ur-slider"><span>Radius of all four wheels</span>
-      <input type="range" min={0.04} max={0.09} step={0.0005} value={wheel.radius} style={done(wheel.radius, 0.04, 0.09)} aria-valuetext={`${cm(wheel.radius)} cm`} onChange={(e) => edits!.wheels(Number(e.target.value))} data-testid="urdf-wheel" />
+      <input type="range" min={WHEEL_LIMITS[0]} max={WHEEL_LIMITS[1]} step={0.0005} value={wheel.radius} style={done(wheel.radius, ...WHEEL_LIMITS)} aria-valuetext={`${cm(wheel.radius)} cm`} onChange={(e) => edits!.wheels(Number(e.target.value))} data-testid="urdf-wheel" />
       <output>{cm(wheel.radius)} cm</output></label>}
     {edits && link.name === 'm_link2' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.arm} data-testid="urdf-extend-arm">Make it 5 cm longer</button>}
     {edits && link.name === 'chassis_link' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.mount} data-testid="urdf-add-mount">Add a sensor plate</button>}

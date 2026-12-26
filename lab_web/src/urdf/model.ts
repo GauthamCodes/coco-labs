@@ -5,7 +5,8 @@
  * V6.3 URDF Studio: a URDF's structure, checked. Pure (no DOM): the Studio's tree, inspector and error
  * list read this; the 3D view is built by urdf-loader from the same text, only after it passes here.
  *
- * Errors stop the robot being shown; warnings are shown beside it. Every finding names its line.
+ * Errors stop the robot being shown, except those that only a simulator minds (`physics`); warnings are shown beside it. Every finding
+ * names its line. What is an error was taken from ROS's own reader and Gazebo's (docs/v8.0.1/data/urdf_readers.txt).
  */
 import { kid, kids, parseXml, XmlError, type XmlNode } from './xml';
 
@@ -28,7 +29,8 @@ export interface Joint {
   mimic: string | null;
 }
 export interface Plugin { filename: string; name: string; line: number; allowed: boolean; why: string }
-export interface Finding { level: 'error' | 'warning'; line: number; message: string; where?: string }
+/** `physics`: the robot can be drawn, but no simulator can take it as it is. */
+export interface Finding { level: 'error' | 'warning'; line: number; message: string; where?: string; physics?: true }
 export interface Robot {
   name: string; links: Link[]; joints: Joint[]; root: string | null;
   /** every file the URDF names (meshes, textures): resolved only from an upload, never fetched */
@@ -50,17 +52,24 @@ export const PLUGIN_ALLOWLIST: Record<string, string> = {
   'gz-sim-odometry-publisher-system': 'it tells where the robot is',
 };
 
-const num = (s: string | undefined, d = 0) => { if (s === undefined || s.trim() === '') return d; const v = Number(s); return v; };
+/** A number as ROS reads one; a word, a comma or nothing at all is none (NaN). `d` is for what is not written. */
+const num = (s: string | undefined, d = 0) => (s === undefined ? d : /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/.test(s) ? Number(s) : NaN);
 const vec3 = (s: string | undefined, d: [number, number, number]): [number, number, number] => {
-  if (!s) return d;
-  const p = s.trim().split(/\s+/).map(Number);
+  if (s === undefined) return d;
+  const p = s.trim().split(/\s+/).map((v) => num(v));
   return p.length === 3 ? [p[0], p[1], p[2]] : [NaN, NaN, NaN];
 };
-const originOf = (n: XmlNode | null): Origin => ({ xyz: vec3(n?.attrs.xyz, [0, 0, 0]), rpy: vec3(n?.attrs.rpy, [0, 0, 0]) });
 const finite = (...v: number[]) => v.every(Number.isFinite);
+/** Where a part stands on another; numbers that are none are a mistake on the <origin>'s own line. */
+function originOf(n: XmlNode | null, push: (f: Finding) => void, says: string, where: string): Origin {
+  const o: Origin = { xyz: vec3(n?.attrs.xyz, [0, 0, 0]), rpy: vec3(n?.attrs.rpy, [0, 0, 0]) };
+  if (n && !finite(...o.xyz, ...o.rpy)) push({ level: 'error', line: n.line, message: `${says}: <origin> xyz and rpy need three numbers each`, where });
+  return o;
+}
 
-function geometryOf(g: XmlNode | null, push: (f: Finding) => void, where: string): Geometry | null {
-  if (!g) return null;
+function geometryOf(shape: XmlNode, push: (f: Finding) => void, where: string): Geometry | null {
+  const g = kid(shape, 'geometry');
+  if (!g) { push({ level: 'error', line: shape.line, message: `${where}: it has no <geometry>`, where }); return null; }
   const c = g.children[0];
   if (!c) { push({ level: 'error', line: g.line, message: `${where}: <geometry> is empty`, where }); return null; }
   if (c.tag === 'box') {
@@ -76,22 +85,35 @@ function geometryOf(g: XmlNode | null, push: (f: Finding) => void, where: string
   if (c.tag === 'mesh') {
     const filename = c.attrs.filename ?? '';
     if (!filename) push({ level: 'error', line: c.line, message: `${where}: <mesh> has no filename`, where });
-    return { kind: 'mesh', filename, scale: vec3(c.attrs.scale, [1, 1, 1]) };
+    const scale = vec3(c.attrs.scale, [1, 1, 1]);
+    if (!finite(...scale)) push({ level: 'error', line: c.line, message: `${where}: <mesh scale="${c.attrs.scale}"> needs three numbers, as in "0.001 0.001 0.001"`, where });
+    return { kind: 'mesh', filename, scale };
   }
   push({ level: 'error', line: c.line, message: `${where}: unknown geometry <${c.tag}>`, where });
   return null;
 }
 
-/** Is the inertia tensor physically possible (positive definite, triangle inequality on its principal moments)? */
+type Three = [number, number, number];
+/** The three principal moments of an inertia, smallest first, and the body's own axes that they belong to, right-handed (Jacobi's rotations). */
+export function principalAxes({ ixx, ixy, ixz, iyy, iyz, izz }: Inertial['inertia']): { moments: Three; axes: [Three, Three, Three] } {
+  const m = [[ixx, ixy, ixz], [ixy, iyy, iyz], [ixz, iyz, izz]], v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let sweep = 0; sweep < 12; sweep++) for (const [p, q] of [[0, 1], [0, 2], [1, 2]]) {
+    if (m[p][q] === 0) continue;
+    const t0 = (m[q][q] - m[p][p]) / (2 * m[p][q]), t = Math.sign(t0 || 1) / (Math.abs(t0) + Math.hypot(t0, 1)), c = 1 / Math.hypot(t, 1), s = t * c, r = 3 - p - q;
+    const [pp, qq, pq, pr, qr] = [m[p][p], m[q][q], m[p][q], m[p][r], m[q][r]];
+    m[p][p] = pp - t * pq; m[q][q] = qq + t * pq; m[p][q] = m[q][p] = 0;
+    m[p][r] = m[r][p] = c * pr - s * qr; m[q][r] = m[r][q] = s * pr + c * qr;
+    for (const row of v) { const [a, b] = [row[p], row[q]]; row[p] = c * a - s * b; row[q] = s * a + c * b; }
+  }
+  const order = [0, 1, 2].sort((a, b) => m[a][a] - m[b][b]), [x, y] = order.map((k) => v.map((row) => row[k]));
+  return { moments: order.map((k) => m[k][k]) as Three, axes: [x as Three, y as Three, [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]] };
+}
+export const principalMoments = (I: Inertial['inertia']) => principalAxes(I).moments;
+/** Can a real body have this inertia? Its principal moments are all above zero, and none is more than the other two together. */
 export function inertiaValid(I: Inertial['inertia']): boolean {
-  const { ixx, ixy, ixz, iyy, iyz, izz } = I;
-  if (!finite(ixx, ixy, ixz, iyy, iyz, izz)) return false;
-  const d1 = ixx, d2 = ixx * iyy - ixy * ixy;
-  const d3 = ixx * (iyy * izz - iyz * iyz) - ixy * (ixy * izz - iyz * ixz) + ixz * (ixy * iyz - iyy * ixz);
-  if (!(d1 > 0 && d2 > 0 && d3 > 0)) return false;
-  // for a diagonal-ish tensor the triangle inequality on the diagonal is the practical check
-  const tol = 1e-12;
-  return ixx + iyy >= izz - tol && iyy + izz >= ixx - tol && izz + ixx >= iyy - tol;
+  if (!finite(I.ixx, I.ixy, I.ixz, I.iyy, I.iyz, I.izz)) return false;
+  const [a, b, c] = principalMoments(I), all = I.ixx + I.iyy + I.izz;
+  return all > 0 && a > 1e-12 * all && a + b >= c - 1e-9 * all;   // (Gazebo allows no more room than this either)
 }
 
 export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Checked {
@@ -130,13 +152,15 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     if (ine) {
       const m = kid(ine, 'mass'), it = kid(ine, 'inertia');
       const mass = num(m?.attrs.value, NaN);
-      const inertia = { ixx: num(it?.attrs.ixx, NaN), ixy: num(it?.attrs.ixy, 0), ixz: num(it?.attrs.ixz, 0), iyy: num(it?.attrs.iyy, NaN), iyz: num(it?.attrs.iyz, 0), izz: num(it?.attrs.izz, NaN) };
-      inertial = { origin: originOf(kid(ine, 'origin')), mass, inertia, line: ine.line };
-      if (!m || !(mass > 0)) push({ level: 'error', line: (m ?? ine).line, message: `link "${name}": <mass value> must be a positive number`, where: name });
+      const of = (k: string) => num(it?.attrs[k], NaN), inertia = { ixx: of('ixx'), ixy: of('ixy'), ixz: of('ixz'), iyy: of('iyy'), iyz: of('iyz'), izz: of('izz') };
+      inertial = { origin: originOf(kid(ine, 'origin'), push, `link "${name}" inertial`, name), mass, inertia, line: ine.line };
+      if (!m || Number.isNaN(mass)) push({ level: 'error', line: (m ?? ine).line, message: `link "${name}": <mass value> must be a number`, where: name });
+      else if (!(mass > 0)) push({ level: 'error', line: m.line, message: `link "${name}": <mass value> must be a positive number`, where: name, physics: true });
       if (!it) push({ level: 'error', line: ine.line, message: `link "${name}": <inertial> has no <inertia>`, where: name });
-      else if (!inertiaValid(inertia)) push({ level: 'error', line: it.line, message: `link "${name}": this inertia is impossible for a real body (it must be positive definite, and each of ixx, iyy, izz at most the sum of the other two)`, where: name });
+      else if (!finite(...Object.values(inertia))) push({ level: 'error', line: it.line, message: `link "${name}": <inertia> needs six numbers: ixx, ixy, ixz, iyy, iyz and izz`, where: name });
+      else if (!inertiaValid(inertia)) push({ level: 'error', line: it.line, message: `link "${name}": this inertia is impossible for a real body. Its principal moments are ${principalMoments(inertia).map((v) => String(+v.toPrecision(3))).join(', ').replace(/, ([^,]*)$/, ' and $1')}; each must be above zero, and at most the other two together`, where: name, physics: true });
     }
-    const shapes = (tag: 'visual' | 'collision') => kids(l, tag).map((s) => ({ origin: originOf(kid(s, 'origin')), geometry: geometryOf(kid(s, 'geometry'), push, `link "${name}" ${tag}`), line: s.line }));
+    const shapes = (tag: 'visual' | 'collision') => kids(l, tag).map((s) => ({ origin: originOf(kid(s, 'origin'), push, `link "${name}" ${tag}`, name), geometry: geometryOf(s, push, `link "${name}" ${tag}`), line: s.line }));
     links.push({ name, line: l.line, start: l.start, end: l.end, inertial, visuals: shapes('visual'), collisions: shapes('collision') });
   }
   if (!links.length) push({ level: 'error', line: root.line, message: 'the robot has no <link>' });
@@ -144,7 +168,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
 
   const joints: Joint[] = [];
   const jseen = new Map<string, number>();
-  const parentOf = new Map<string, string>();
+  const parentOf = new Map<string, string>(), follows: { name: string; whom: string; line: number }[] = [];
   for (const j of kids(root, 'joint')) {
     const name = j.attrs.name ?? '', type = (j.attrs.type ?? '') as JointType;
     if (!name) { push({ level: 'error', line: j.line, message: '<joint> without a name' }); continue; }
@@ -170,10 +194,17 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
       else if ((type === 'revolute' || type === 'prismatic') && limit.lower > limit.upper) push({ level: 'error', line: lim.line, message: `joint "${name}": lower limit ${limit.lower} is above upper limit ${limit.upper}`, where: name });
       if (!(limit.effort >= 0) || !(limit.velocity >= 0)) push({ level: 'error', line: lim.line, message: `joint "${name}": <limit> needs effort and velocity (zero or more)`, where: name });
     } else if (type === 'revolute' || type === 'prismatic') push({ level: 'error', line: j.line, message: `joint "${name}": a ${type} joint needs <limit lower upper effort velocity>`, where: name });
-    const o = originOf(kid(j, 'origin'));
-    if (!finite(...o.xyz, ...o.rpy)) push({ level: 'error', line: (kid(j, 'origin') ?? j).line, message: `joint "${name}": <origin> xyz and rpy need three numbers each`, where: name });
-    joints.push({ name, type, line: j.line, start: j.start, end: j.end, parent, child, origin: o, axis, limit, mimic: kid(j, 'mimic')?.attrs.joint ?? null });
+    for (const [tag, has] of [['dynamics', ['damping', 'friction']], ['mimic', ['multiplier', 'offset']], ['safety_controller', ['soft_lower_limit', 'soft_upper_limit', 'k_position', 'k_velocity']]] as const) {
+      const n = kid(j, tag), bad = n ? has.filter((k) => Number.isNaN(num(n.attrs[k]))) : [];
+      if (n && bad.length) push({ level: 'error', line: n.line, message: `joint "${name}": <${tag}> ${bad.join(' and ')} must be a number`, where: name });
+      if (n && tag === 'safety_controller' && n.attrs.k_velocity === undefined) push({ level: 'error', line: n.line, message: `joint "${name}": <safety_controller> needs k_velocity`, where: name });
+    }
+    const mim = kid(j, 'mimic'), mimic = mim?.attrs.joint || null;
+    if (mim && !mimic) push({ level: 'error', line: mim.line, message: `joint "${name}": <mimic> names no joint to follow`, where: name });
+    else if (mim) follows.push({ name, whom: mimic!, line: mim.line });
+    joints.push({ name, type, line: j.line, start: j.start, end: j.end, parent, child, origin: originOf(kid(j, 'origin'), push, `joint "${name}"`, name), axis, limit, mimic });
   }
+  for (const f of follows) if (!jseen.has(f.whom)) push({ level: 'warning', line: f.line, message: `joint "${f.name}" follows joint "${f.whom}", which is not in this file: it stays where it is, and Gazebo refuses the robot`, where: f.name });
 
   // the tree: exactly one root, no loop, every link reached
   const roots = links.filter((l) => !parentOf.has(l.name)).map((l) => l.name);
@@ -192,9 +223,25 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     if (l.inertial) continue;
     const moving = joints.some((j) => j.child === l.name && j.type !== 'fixed');
     const isRoot = roots.length === 1 && roots[0] === l.name;
-    if (moving) push({ level: 'error', line: l.line, message: `link "${l.name}" moves (its joint is not fixed) but has no <inertial>: Gazebo cannot simulate it`, where: l.name });
+    if (moving) push({ level: 'error', line: l.line, message: `link "${l.name}" moves (its joint is not fixed) but has no <inertial>: Gazebo cannot simulate it`, where: l.name, physics: true });
     else if (!isRoot && (l.visuals.length || l.collisions.length)) push({ level: 'warning', line: l.line, message: `link "${l.name}" has no <inertial>: Gazebo merges or ignores it`, where: l.name });
   }
+
+  if (!root.attrs.name) push({ level: 'warning', line: root.line, message: 'the robot has no name: ROS refuses a file without one, as in <robot name="my_robot">' });
+
+  // colours: a material is defined where it has a colour or a picture, at the top or inside any part, and used by its name elsewhere
+  const defined = new Set<string>(), used = new Map<string, number>();
+  const walkM = (n: XmlNode) => {
+    if (n.tag === 'material' && n.attrs.name !== undefined) { if (kid(n, 'color') || kid(n, 'texture')) defined.add(n.attrs.name); else if (n.attrs.name && !used.has(n.attrs.name)) used.set(n.attrs.name, n.line); }
+    if (n.tag === 'material') for (const c of kids(n, 'color')) {
+      const v = (c.attrs.rgba ?? '').trim().split(/\s+/).map((x) => num(x, NaN));
+      if (v.some(Number.isNaN)) push({ level: 'error', line: c.line, message: `material "${n.attrs.name ?? ''}": <color rgba="${c.attrs.rgba ?? ''}"> needs four numbers from 0 to 1` });
+      else if (v.length !== 4 || v.some((x) => x < 0 || x > 1)) push({ level: 'warning', line: c.line, message: `material "${n.attrs.name ?? ''}": ROS does not read the colour "${c.attrs.rgba}". It needs four numbers from 0 to 1: red, green, blue and how solid it is` });
+    }
+    n.children.forEach(walkM);
+  };
+  for (const n of root.children) if (n.tag !== 'gazebo') walkM(n);
+  for (const [name, line] of used) if (!defined.has(name)) push({ level: 'warning', line, message: `material "${name}" is used here but defined nowhere, so the part has no colour of its own` });
 
   const files: Robot['files'] = [];
   const walk = (n: XmlNode) => {

@@ -8,8 +8,42 @@
  * block, every <texture>, and any mesh that is not one of the uploaded files. The result is checked again
  * (checkUrdf): a plugin or file outside the allowlist is an error, never a warning.
  */
-import { checkUrdf, PLUGIN_ALLOWLIST } from './model';
+import { checkUrdf, PLUGIN_ALLOWLIST, type Robot } from './model';
 import { parseXml, type XmlNode } from './xml';
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * The same robot as the drawing library can take it, for the picture only. A colour that one part defines and others use by its name goes to the
+ * top (the library looks only there, and paints the others white; ROS shares it). A joint that follows one that is not there loses its <mimic>
+ * (the library stops at it). Pictures on a surface are left out, so that nothing is ever fetched.
+ */
+export function forDrawing(text: string, robot: Robot): string {
+  const cuts: { at: number; end: number; put: string }[] = [], top = new Set<string>(), inside = new Map<string, string>(), byName = new Set<string>();
+  const joints = new Set(robot.joints.map((j) => j.name));
+  const walk = (n: XmlNode, up: XmlNode | null) => {
+    if (n.tag === 'texture' || (n.tag === 'mimic' && !joints.has(n.attrs.joint ?? ''))) { cuts.push({ at: n.start, end: n.end, put: '' }); return; }
+    if (n.tag === 'material' && n.attrs.name) {
+      const colour = n.children.find((c) => c.tag === 'color'), name = n.attrs.name;
+      if (up?.tag === 'robot') top.add(name);
+      else if (!colour) byName.add(name);
+      else if (!inside.has(name)) inside.set(name, `<material name="${esc(name)}"><color rgba="${esc(colour.attrs.rgba ?? '')}"/></material>`);
+    }
+    n.children.forEach((c) => walk(c, n));
+  };
+  const root = parseXml(text);
+  walk(root, null);
+  const first = root.children[0]?.start ?? -1, shared = [...byName].filter((name) => !top.has(name) && inside.has(name)).map((name) => inside.get(name)!);
+  if (shared.length && first >= 0) cuts.push({ at: first, end: first, put: shared.join('') });
+  let out = text;
+  for (const c of cuts.sort((a, b) => b.at - a.at)) out = out.slice(0, c.at) + c.put + out.slice(c.end);
+  return out;
+}
+/** Where a joint stands before anybody moves it, as ROS's joint_state_publisher has it: at zero, or halfway between its limits where zero is not allowed. */
+export function restOf(j: Robot['joints'][number]): number {
+  if (!j.limit || j.type === 'continuous' || (j.type !== 'revolute' && j.type !== 'prismatic')) return 0;
+  return j.limit.lower > 0 || j.limit.upper < 0 ? (j.limit.lower + j.limit.upper) / 2 : 0;
+}
 
 /** Plain scalar Gazebo settings that load nothing (no file, no plugin, no script). */
 const SAFE_GAZEBO_TAGS = new Set(['mu1', 'mu2', 'kp', 'kd', 'minDepth', 'maxVel', 'fdir1', 'self_collide', 'selfCollide', 'gravity', 'turnGravityOff',
@@ -19,7 +53,6 @@ export interface Removed { what: string; line: number; why: string }
 export interface Sanitized { text: string; removed: Removed[]; kept: string[] }
 
 const SENSOR = 'this copy is for how the robot stands and falls', PROGRAM = 'a plugin is a program, and this one is unknown here';
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function serialize(n: XmlNode, indent = ''): string {
   const attrs = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
   const text = n.text.trim();
