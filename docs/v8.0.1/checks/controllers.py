@@ -249,4 +249,4 @@ if shard == 0:
             pose = (float(x), float(y), float(th))
         b[f'straight L={look_ahead}'] = [worst, abs(pose[1])]
     out['exact'] = b
-print(json.dumps(out))
+print(json.dumps(out, default=float))

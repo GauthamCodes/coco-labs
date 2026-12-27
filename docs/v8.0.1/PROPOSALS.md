@@ -1,0 +1,34 @@
+# What could be better (proposed, not built)
+
+The most useful first. "Work" is a rough size: small is a day, medium two to four days, large a week or more.
+
+| | Proposal | What a visitor gains | Work | What it could break |
+|---|---|---|---|---|
+| 1 | **COCO stops at a wall with its whole body**, and forklifts and people have their true shape. Touches and room are then counted from those shapes | Numbers that a roboticist can trust. Today the waypoint driver goes through the edge of a wall in 227 of 370 stored drives and is shown with 0 touches | medium, then a night of computing | Every stored drive gets new hashes, so the driving boards and two answers must be run again. Old links keep the old model |
+| 2 | **NumPy in "Test your own method"** | It is the first line of most people's file. Now they have to rewrite it with lists | medium | The page loads about 7 MB more for those who use it. The same result in every browser and in Python has to be proven for each function that is allowed |
+| 3 | **Settings beside the code**: a file names its numbers (`ctx.params`), the page shows a slider for each and can try a row of values on all routes | People tune by changing one number and running again. Research can already do it, but only by hand | medium | One more thing on a page that you want calm |
+| 4 | **A map of one's own as a route set**: draw walls or load a ROS map (`.pgm` and `.yaml`) and test on it | "Does it work in my building?" | medium | Files from strangers have to be checked like robot files |
+| 5 | **RRT\* with its missing step** (see the difference in `data/rrt_star_passed_on.txt`) | An RRT* that is one | small | The stored RRT* runs in `docs/v2/r6/bench` change |
+| 6 | **A Kalman filter that knows when it doesn't know**: ignore beams that brush a corner | The oval would be honest: today COCO is inside it 71 times in 100 instead of 95 | small, then the answer on position errors again | That answer and the localisation boards change |
+| 7 | **`.gltf` and `.glb` shapes in Build** | Newer robot files (Drake, Isaac) show their real shape instead of a blue one | small | Larger downloads for that page only |
+| 8 | **Upload a `.xacro`** | Most ROS robots are written in it; today the page asks people to expand it first | medium | xacro can run Python expressions: only a safe part of it could be read |
+| 9 | **Drive an edited COCO** (first question below) | Build would lead somewhere: change the wheels, then feel it | large | The game's robot is fixed in many places; boards must stay with the original |
+| 10 | **A link to one run in Python**: "the same on your computer" with the command | Trust, and a way out of the browser | small | Nothing |
+
+## Could COCO be driven in the browser with the changes made in Build?
+
+Yes, for the wheels, and it could be honest. COCO's model has no forces: it knows how fast COCO may go and turn, how fast it may speed up, how large it is,
+and where its laser sits. So it would have to know, for each wheel radius:
+
+1. **The motor's limits instead of COCO's.** Larger wheels at the same motor speed are faster: 8.5 cm instead of 5.85 cm gives 1.45 times the speed. Gazebo
+   agrees: told the same, COCO drove 1.50 m instead of 1.03 m.
+2. **How it turns.** COCO turns by dragging its wheels sideways. How much of the turn gets lost depends on the wheels, and can't be worked out, only measured:
+   40 drives in Gazebo for each of three or four radii, as was done for the original.
+3. **How quickly it stops and starts**, from the same drives.
+4. **The laser's height.** It rises with the wheels, and sees over what it saw before.
+
+The longer arm is another matter. The model takes COCO for a circle of 22 cm and doesn't know that an arm can hit something. Until it does, a longer arm could
+be driven only folded in, and the page would have to say so.
+
+## What do people who bring their own algorithm miss first?
+
