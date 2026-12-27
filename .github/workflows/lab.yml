@@ -355,6 +355,9 @@ jobs:
       - name: Test your own method and Build say what is so
         working-directory: lab_web
         run: node tools/v801/right_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-right.json"
+      - name: Every slider and button of the chapters, and the numbers beside them
+        working-directory: lab_web
+        run: node tools/v801/chapters_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-chapters.json"
       - name: Drive held upright, from Home; STOP latches, a hold releases it (V4, V9)
         working-directory: lab_web
         run: node tools/v4/play_stop_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-play-stop.json"

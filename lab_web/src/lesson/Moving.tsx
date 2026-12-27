@@ -81,7 +81,7 @@ function Watch() {
       <p>On the right the forklift stops when COCO is in front of it. COCO stops too, looks for a way round the forklift, and takes it.</p>
       <div className="lesson-try"><Pick name="On the left, who gives way?" value={left} onPick={setLeft} testid="rule" of={[{ id: 'nobody', name: 'Nobody' }, { id: 'forklift', name: 'Only the forklift' }]} />
         <Pick name="How do they meet?" value={place} onPick={setPlace} testid="place" of={[{ id: 'head on', name: 'Head on' }, { id: 'crossing', name: 'At a crossing' }]} /></div>
-      <p className="lesson-source">Drives of COCO’s model. That a forklift stops for COCO is a rule we made, as a careful driver would. It is not something COCO can count on.</p>
+      <p className="lesson-source">Drives of COCO’s model. That a forklift stops for COCO is a rule we made, as a careful driver would. It is not something COCO can count on. The model counts it as touching when COCO comes closer than about 25&nbsp;centimetres to a forklift.</p>
     </div>
   </>}>
     <div className="race" ref={near} data-model="" data-ready={data ? '' : undefined}><div ref={play.root}>
