@@ -15,13 +15,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import COCO_URDF from '../../tools/assets/coco_robo2.urdf?raw';
 import { useMedia } from '../design/useMedia';
 import { saveBytes } from '../workbench/exports';
-import { addSensorMount, cocoForBrowser, decodeShare, encodeShare, extendArm, formatXml, setWheelRadius, ShareError } from './edit';
+import { addSensorMount, bodyOf, cocoForBrowser, decodeShare, encodeShare, extendArm, formatXml, setWheelRadius, ShareError, standsOn, wheelsAre } from './edit';
 import { checkUrdf, movable, type Robot } from './model';
 import { Changes, Findings, ForGazebo } from './Paper';
 import { Parts } from './Parts';
 import { LIMITS, readUpload, UploadError } from './upload';
 import type { Layers, MeshSource, UrdfView } from './view3d';
-import { asFile, cm, elsewhere, HOW, isCoco, isWheel, noShape, plainName, told } from './words';
+import { asFile, cm, elsewhere, HOW, isCoco, isWheel, mass, noShape, plainName, told } from './words';
 import type { XmlEditor } from './xmlEditor';
 import './studio.css';
 
@@ -58,7 +58,7 @@ export function UrdfStudio() {
   const [sheet, setSheet] = useState<Sheet>('file'), [tree, setTree] = useState(false);
   /** What was said last, and about which file: it goes with the next change, whoever makes it. */
   const [said, setSaid] = useState<{ words: string; about: string } | null>(init.note ? { words: init.note, about: init.text } : null), note = said?.about === text ? said.words : null;
-  const [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1);
+  const [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1), [only, setOnly] = useState(false);   // the robot has no shape of its own: its collision shapes stand in for it
   const [away, setAway] = useState<{ missing: string[]; broken: string[]; huge: { path: string; long: number }[] }>({ missing: [], broken: [], huge: [] }), { missing } = away, [joints, setJoints] = useState<Record<string, number>>({});
   const phone = useMedia('(max-width: 699px), (max-height: 480px)');
   const lowWindow = useMedia('(min-width: 600px) and (max-height: 560px) and (orientation: landscape)');   // the list of parts stands beside the picture then, not over it (studio.css)
@@ -107,16 +107,17 @@ export function UrdfStudio() {
   // checked on every change; the robot is built again only when there is no mistake
   useEffect(() => {
     editor.current?.mark(checked.findings);
+    if (ready && view.current && !good && !shown) view.current.empty();   // another robot was opened, and nothing of it can be shown: the one before does not stand in for it
     if (!ready || !view.current || !good) return;
     try { view.current.build(text, good, meshes()); }
     catch (e) { setNote(`This robot could not be drawn: ${String((e as Error).message ?? e).slice(0, 200)}`); return; }
     setAway({ missing: [...new Set(view.current.missing)], broken: [...new Set(view.current.broken)], huge: view.current.huge });
     setShown(good);
     setJoints(Object.fromEntries(movable(good).map((j) => [j.name, view.current!.jointValue(j.name)])));
-    setSquare(view.current.square);
+    setSquare(view.current.square); setOnly(view.current.bare);
     if (fresh.current) {
       fresh.current = false;
-      if (view.current.bare) { setLayers((s) => ({ ...s, collision: true })); setNote(noShape(good, view.current.broken.length > 0 && !view.current.missing.length)); }
+      if (view.current.bare) setNote(noShape(good, view.current.broken.length > 0 && !view.current.missing.length));
       view.current.frame();
     }
     // `good` changes with `checked`, and `checked` with the text
@@ -160,21 +161,20 @@ export function UrdfStudio() {
   const toLine = (line: number) => { setSheet('file'); requestAnimationFrame(() => { editor.current?.goto(line); editor.current?.view.focus(); }); };
 
   // the ready-made changes: each writes to the file, opens the part it changes, and says what happened
-  const edit = (f: () => string, open: string, why: string) => {
-    try { change(f(), why); quick.current = phone; shownAt.current = null; setPart(open); setSheet('file'); } catch (e) { setNote((e as Error).message); }
+  const edit = (f: () => string, open: string, why: (after: string) => string) => {
+    try { const after = f(); change(after, why(after)); quick.current = phone; shownAt.current = null; setPart(open); setSheet('file'); } catch (e) { setNote((e as Error).message); }
   };
   const wheels = (radius: number) => edit(() => {
     // a slider moves in many small steps: every one starts from the file as it was before the first
     const from = wheelsFrom.current?.after === text ? wheelsFrom.current.before : text;
-    const now = checkUrdf(from).robot?.links.find((l) => l.name === 'wheel1')?.collisions[0]?.geometry;
-    const after = now?.kind === 'cylinder' && now.radius === radius ? from : setWheelRadius(from, radius);
+    const after = wheelsAre(from, radius) ? from : setWheelRadius(from, radius);
     wheelsFrom.current = { before: from, after };
     return after;
-  }, part && /^wheel/.test(part) ? part : 'wheel1', `All four wheels have a radius of ${cm(radius)} cm. The body moved with them, so they still stand on the floor.${told(radius)}`);
-  const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', 'The elbow is 5 cm further out. A plain plastic piece of 26 g fills the gap.');
+  }, part && /^wheel/.test(part) ? part : 'wheel1', (after) => `All four wheels have a radius of ${cm(radius)} cm. ${standsOn(after) ? 'The body moved with them, so they still stand on the floor.' : 'They do not all stand on the floor, because their joints are not all at one height.'}${told(radius)}`);
+  const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', (after) => { const more = bodyOf(after, 'm_link2') - bodyOf(text, 'm_link2'); return `The elbow is 5 cm further out. A plain plastic piece${more > 0 ? ` of ${mass(+more.toPrecision(2))}` : ''} fills the gap.`; });
   const mount = () => {
     if (r?.links.some((l) => l.name === 'sensor_mount')) { setPart('sensor_mount'); setNote('COCO has one already: this plate.'); return; }
-    edit(() => addSensorMount(text), 'sensor_mount', 'A small plate on COCO’s right, on a joint that does not move. A sensor would go there.');
+    edit(() => addSensorMount(text), 'sensor_mount', () => 'A small plate on COCO’s right, on a joint that does not move. A sensor would go there.');
   };
 
   const load = async (file: File) => {
@@ -261,7 +261,7 @@ export function UrdfStudio() {
       {r ? <Parts robot={r} coco={coco} values={joints} open={part} still={quick} onOpen={(l) => { setPart(l); setNote(null); }} onJoint={move} onLine={toLine} edits={coco ? { wheels, arm, mount } : null} />
         : <><h2>Parts</h2><p>They show when the mistakes in the file are gone.</p></>}
       <fieldset className="ur-show" hidden={bare}><legend>What the picture shows</legend>
-        {LAYERS.map(([k, says]) => <label key={k} data-layer={k}><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers((s) => ({ ...s, [k]: e.target.checked }))} data-testid={`urdf-layer-${k}`} />{says}</label>)}
+        {LAYERS.map(([k, says]) => <label key={k} data-layer={k}><input type="checkbox" checked={layers[k] || (k === 'collision' && only)} disabled={k === 'collision' && only} onChange={(e) => setLayers((s) => ({ ...s, [k]: e.target.checked }))} data-testid={`urdf-layer-${k}`} />{says}</label>)}
         <button type="button" onClick={() => view.current?.frame()} data-testid="urdf-fit">See all of it</button>
       </fieldset>
       <details className="ur-read"><summary>How to read the file</summary><dl>
@@ -281,7 +281,7 @@ export function UrdfStudio() {
       </header>
       <div className="ur-lines" ref={editorHost} role="group" aria-label="The file" hidden={sheet !== 'file'} data-testid="urdf-editor" />
       {sheet === 'changes' && <Changes before={before} now={text} />}
-      {sheet === 'gazebo' && <ForGazebo robot={checked.robot} text={text} errors={errors.length} missing={missing} coco={coco} />}
+      {sheet === 'gazebo' && <ForGazebo robot={checked.robot} text={text} found={checked.findings} missing={missing} coco={coco} />}
       <p className="st-leave" id="code-leave">Press Esc, then Tab, to leave the file.</p>
       {sheet !== 'gazebo' && <Findings found={checked.findings} {...away} others={source.kind === 'upload' ? source.others : []} left={source.kind === 'upload' ? source.skipped : []} onLine={toLine} />}
       <footer>

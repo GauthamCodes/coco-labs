@@ -352,7 +352,6 @@ export class UrdfView {
     });
     this.buildOverlay(model);
     this.bare = !model.links.some((l) => l.visuals.length && robot.links[l.name]?.children.some((c) => (c as THREE.Object3D & { isURDFVisual?: boolean }).isURDFVisual && holdsMesh(c)));
-    if (this.bare) this.layers = { ...this.layers, collision: true };
     this.apply();
     robot.updateMatrixWorld(true);
     this.stand();
@@ -462,13 +461,15 @@ export class UrdfView {
     }
   }
 
+  /** Collision shapes are drawn when they are asked for, and when a robot has nothing else to show. */
+  private get touchable() { return this.layers.collision || this.bare; }
   setLayers(l: Layers) { this.layers = l; this.apply(); this.highlight(); this.kick(); }
   private apply() {
     if (!this.robot) return;
     this.robot.traverse((o) => {
       const c = o as THREE.Object3D & { isURDFVisual?: boolean; isURDFCollider?: boolean };
       if (c.isURDFVisual) c.visible = this.layers.visual;
-      if (c.isURDFCollider) c.visible = this.layers.collision;
+      if (c.isURDFCollider) c.visible = this.touchable;
       if (o.userData.layer === 'inertia') o.visible = this.layers.inertia;
       if (o.userData.layer === 'axes') o.visible = this.layers.axes;
     });
@@ -500,7 +501,7 @@ export class UrdfView {
     this.robot!.updateMatrixWorld(true);
     for (const c of link.children) {
       const k = c as THREE.Object3D & { isURDFVisual?: boolean; isURDFCollider?: boolean };
-      if (k.isURDFVisual || (k.isURDFCollider && this.layers.collision)) box.expandByObject(k, true);
+      if (k.isURDFVisual || (k.isURDFCollider && this.touchable)) box.expandByObject(k, true);
     }
     if (box.isEmpty()) {
       this.point.visible = true;
@@ -594,6 +595,8 @@ export class UrdfView {
     root.removeFromParent();
     root.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material].flat()) mat?.dispose?.(); });
   }
+  /** Take the robot away: the file that is open now has a mistake, and this is not it. */
+  empty() { this.clear(); this.bare = false; this.kick(); }
   private clear() {
     if (!this.robot) return;
     this.scene.remove(this.robot);

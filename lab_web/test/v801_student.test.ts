@@ -8,28 +8,13 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { zipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { describe, expect, it } from 'vitest';
-import { checkUrdf, type Finding } from '../src/urdf/model';
+import { checkUrdf } from '../src/urdf/model';
 import { Findings, ForGazebo } from '../src/urdf/Paper';
 import { forDrawing } from '../src/urdf/sanitize';
 import { readUpload, UploadError } from '../src/urdf/upload';
 import { asFile, elsewhere, noShape } from '../src/urdf/words';
 import { kid, kids, parseXml } from '../src/urdf/xml';
-
-const IN = '<inertial><mass value="1"/><inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/></inertial>';
-interface Of { head?: string; name?: string; a?: string; b?: string; joint?: string; type?: string; axis?: string; limit?: string; more?: string }
-/** Two parts and a joint. What is not given is right. */
-const bot = ({ head = '<?xml version="1.0"?>\n', name = 'bot', a = IN, b = IN, joint = '<origin xyz="0.1 0.2 0.3" rpy="0 0 0"/>', type = 'revolute', axis = '<axis xyz="0 0 1"/>', limit = '<limit lower="-1" upper="1" effort="1" velocity="1"/>', more = '' }: Of = {}) => `${head}<robot name="${name}">
-<link name="a">${a}</link>
-<link name="b">${b}</link>
-<joint name="j" type="${type}"><parent link="a"/><child link="b"/>
-${joint}
-${axis}${limit}</joint>
-${more}</robot>
-`;
-const found = (text: string) => checkUrdf(text).findings, of = (text: string) => found(text).map((f): [string, number, string] => [f.level, f.line, f.message]);
-const one = (text: string, level: Finding['level'], line: number, says: RegExp) => { const f = of(text); expect(f).toEqual([[level, line, expect.stringMatching(says)]]); };
-/** The stops of a file that can still be drawn: only a simulator or ROS refuses it. */
-const drawn = (text: string) => { const c = checkUrdf(text); return !!c.robot && c.findings.every((f) => f.level === 'warning' || f.physics); };
+import { bot, drawn, found, IN, of, one } from './bot';
 
 describe('robot files from a course', () => {
   it('a file without a mistake is told to have none', () => { expect(of(bot())).toEqual([]); });
@@ -70,7 +55,7 @@ describe('robot files from a course', () => {
     one(text, 'error', 6, new RegExp(`ROS refuses this file.*xyz.*${what}`));
   });
   it('spaces between numbers may be many, and a tab may come first', () => { for (const s of ['0.1  0.2   0.3', ' 0.1 0.2 0.3 ', '\t0.1 0.2 0.3']) expect(of(bot({ joint: `<origin xyz="${s}"/>` }))).toEqual([]); });
-  it('a single number with a space after it is refused by ROS too', () => { one(bot({ b: IN.replace('value="1"', 'value="1 "') }), 'error', 4, /ROS refuses this file.*value.*space/); });
+  it('a single number with a space after it is refused by ROS too', () => { one(bot().replace('effort="1"', 'effort="1 "'), 'error', 7, /ROS refuses this file.*effort.*space/); });
 
   it('a joint that follows itself, or in a circle, is drawn standing still', () => {
     const self = bot({ limit: '<limit lower="-1" upper="1" effort="1" velocity="1"/><mimic joint="j"/>' });
@@ -146,7 +131,7 @@ describe('robot files from a course', () => {
     expect(of(bot({ b: `<inertial><mass value="1"/><inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/></inertial><visual><geometry><box size="0.01 0.01 0.01"/></geometry></visual>` }))).toEqual([]);
     expect(of(bot({ limit: '<limit lower="-1" upper="1" effort="1" velocity="1" command_effort="80" gear_velocity="10" current="10"/>' }))).toEqual([]);
     expect(of(bot({ b: `${IN}<visual><geometry><box size="1 1 1"/></geometry><material name="x"><color rgba="1 1 1 1"/></material><material name="y"><color rgba="1 0 0 1"/></material></visual>` }))).toEqual([]);
-    one(bot({ limit: '<limit lower="-1" uper="1" effort="1" velocity="1"/>' }), 'warning', 7, /<limit> has no "uper"/);
+    expect(of(bot({ limit: '<limit lower="-1" uper="1" effort="1" velocity="1"/>' }))).toEqual([['warning', 7, expect.stringMatching(/upper is not written, and counts as 0/)], ['warning', 7, expect.stringMatching(/<limit> has no "uper"/)]]);
     one(bot({ more: '<gazebo reference="x"/>\n<gazebo reference="y"/>\n<gazebo reference="z"/>\n' }), 'warning', 8, /reference="x".*The same goes for 2 more, the next on line 9/);
   });
 
@@ -182,7 +167,7 @@ describe('what is opened', () => {
 const text = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el).replace(/<!-- -->|<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&gt;', '>');
 describe('what is said beside the robot', () => {
   const MESH = (more = '') => `${IN}<visual><geometry><mesh filename="package://my_robot/meshes/b.stl"/></geometry></visual>${more}`;
-  const gazebo = (file: string, missing: string[] = []) => text(h(ForGazebo, { robot: checkUrdf(file).robot, text: file, errors: 0, missing, coco: false }));
+  const gazebo = (file: string, missing: string[] = []) => text(h(ForGazebo, { robot: checkUrdf(file).robot, text: file, found: checkUrdf(file).findings, missing, coco: false }));
   it('the command for Gazebo works for a name with a space', () => { expect(gazebo(bot({ name: 'my bot' }))).toContain('ros2 run ros_gz_sim create -file my_bot.gazebo.urdf'); });
   it('a copy that names shape files says that they have to come along (tried in Gazebo: docs/v8.0.1/data/gazebo_facts.txt)', () => {
     const one = gazebo(bot({ b: MESH() }));

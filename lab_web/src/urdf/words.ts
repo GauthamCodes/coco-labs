@@ -22,6 +22,7 @@ export const READS = `${MESH_EXT.slice(0, -1).join(', ')} and ${MESH_EXT.at(-1)}
 /** What to say when none of a robot's own shapes can be drawn. `broken`: its files are here, and hold no shape. */
 export function noShape(r: Robot, broken = false): string {
   if (broken) return `The files with its shape are here, but cannot be read. ${r.links.some((l) => l.collisions.length) ? 'These are its simpler collision shapes.' : 'So there is nothing to draw.'}`;
+  if (!r.links.some((l) => l.visuals.length)) return r.links.some((l) => l.collisions.length) ? 'This robot’s file gives no <visual>, so RViz and Gazebo show nothing. These are its simpler collision shapes.' : 'This robot’s file gives no shapes, so there is nothing to draw.';
   const kinds = [...new Set(r.files.filter((f) => f.kind === 'mesh').map((f) => unread(f.path)).filter(Boolean))], simple = r.links.some((l) => l.collisions.length);
   if (kinds.length) return `Its shapes are ${kinds.join(' and ')} files, and this page reads ${READS}. ${simple ? 'These are its simpler collision shapes.' : 'So there is nothing to draw.'}`;
   return simple ? 'The files with its shape are not here. These are its simpler collision shapes.' : 'The files with its shape are not here, so there is nothing to draw.';

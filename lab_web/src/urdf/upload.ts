@@ -83,19 +83,17 @@ export function readUpload(name: string, bytes: Uint8Array): Upload {
 }
 
 /**
- * The zip entry a URDF path names: `package://pkg/rel` -> an entry ending in `pkg/rel` (or `rel`), a relative
+ * The zip entry a URDF path names: `package://pkg/rel` (Gazebo's own way to write it is `model://pkg/rel`) -> an entry ending in `pkg/rel` (or `rel`), a relative
  * path -> relative to the URDF's folder, then by suffix. Never a URL. Null when nothing matches.
  */
 export function resolveIn(files: Map<string, Uint8Array>, urdfPath: string, path: string): string | null {
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path) && !path.startsWith('package://')) return null;
+  const inside = /^(?:package|model):\/\/(.*)$/.exec(path)?.[1];
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path) && inside === undefined) return null;
   if (path.startsWith('file:') || path.startsWith('/')) return null;
   const clean = (p: string) => p.replace(/\\/g, '/').replace(/^\.\//, '');
   let candidates: string[];
-  if (path.startsWith('package://')) {
-    const rest = path.slice('package://'.length);
-    const rel = rest.split('/').slice(1).join('/');
-    candidates = [rest, rel];
-  } else {
+  if (inside !== undefined) candidates = [inside, inside.split('/').slice(1).join('/')];
+  else {
     const dir = urdfPath.includes('/') ? urdfPath.slice(0, urdfPath.lastIndexOf('/') + 1) : '';
     const parts: string[] = [];
     for (const p of (dir + clean(path)).split('/')) { if (p === '..') parts.pop(); else if (p && p !== '.') parts.push(p); }

@@ -9,7 +9,7 @@
  * names its line. What is an error was taken from ROS's own reader and Gazebo's (docs/v8.0.1/data/urdf_readers.txt).
  */
 import { kid, kids, parseXml, XmlError, type XmlNode } from './xml';
-import { slips } from './slips';
+import { leftOut, noColour, sensorSlips, slips } from './slips';
 
 export type JointType = 'revolute' | 'continuous' | 'prismatic' | 'fixed' | 'floating' | 'planar';
 const JOINT_TYPES: JointType[] = ['revolute', 'continuous', 'prismatic', 'fixed', 'floating', 'planar'];
@@ -125,6 +125,17 @@ function turned([r, p, y]: Three): number[][] {
 }
 const times = (A: number[][], B: number[][]) => A.map((row) => [0, 1, 2].map((k) => row[0] * B[0][k] + row[1] * B[1][k] + row[2] * B[2][k]));
 const into = (R: number[][], [x, y, z]: Three) => R.map((row) => row[0] * x + row[1] * y + row[2] * z) as Three;
+/** Where a part stands in the frame of another that it hangs from, with every joint at zero (m); nothing when it does not hang from it. */
+export function standsAt(joints: readonly Joint[], link: string, from: string): Three | null {
+  const by = new Map(joints.map((j) => [j.child, j]));
+  let t: Three = [0, 0, 0], at = link;
+  for (let steps = 0; at !== from; steps++) {
+    const j = by.get(at);
+    if (!j || steps > joints.length) return null;
+    t = into(turned(j.origin.rpy), t).map((v, k) => v + j.origin.xyz[k]) as Three; at = j.parent;
+  }
+  return t;
+}
 /** Can a real body have this inertia? Its principal moments are all above zero, and none is more than the other two together. */
 export function inertiaValid(I: Inertial['inertia']): boolean {
   if (!finite(I.ixx, I.ixy, I.ixz, I.iyy, I.iyz, I.izz)) return false;
@@ -139,7 +150,8 @@ export function bodiesOf(links: readonly Link[], joints: readonly Joint[], kept:
   const by = new Map(joints.map((j) => [j.child, j])), byName = new Map(links.map((l) => [l.name, l])), bodies = new Map<string, { of: Link[]; parts: { m: number; c: Three; I: number[][] }[] }>();
   for (const l of links) {
     let at = l, t: Three = [0, 0, 0], R = turned([0, 0, 0]);
-    for (let j = by.get(at.name); j && j.type === 'fixed' && !kept.has(j.name); j = by.get(at.name)) {   // up to the part that moves, or to the one they all hang from
+    // up to the part that moves, or to the one they all hang from; what stands on a first part called "world" is no piece of it (Gazebo has a world already)
+    for (let j = by.get(at.name); j && j.type === 'fixed' && !kept.has(j.name) && !(j.parent === 'world' && !by.has('world')); j = by.get(at.name)) {
       const up = turned(j.origin.rpy), o = j.origin.xyz;
       t = into(up, t).map((v, k) => v + o[k]) as Three; R = times(up, R); at = byName.get(j.parent)!;
     }
@@ -161,6 +173,8 @@ export function bodiesOf(links: readonly Link[], joints: readonly Joint[], kept:
 const keptJoints = (root: XmlNode) => new Set(kids(root, 'gazebo').filter((g) => g.children.some((c) => (c.tag === 'preserveFixedJoint' || c.tag === 'disableFixedJointLumping') && /^\s*(true|1)\s*$/i.test(c.text))).map((g) => g.attrs.reference ?? ''));
 /** Longer than any robot's part, in metres: millimetres that were written as metres. */
 const HUGE = 20;
+/** Heavier than any robot's part, in kilograms a litre: grams that were written as kilograms. */
+const HEAVY = 25;
 const radians = (degrees: number) => +((degrees * Math.PI) / 180).toPrecision(4);
 
 /** A shape's size along its own axes and its volume; null for one that stands in a file of its own. */
@@ -170,30 +184,43 @@ function extentOf(g: Geometry | null): { size: Three; volume: number } | null {
   if (g.kind === 'sphere') return { size: [2 * g.radius, 2 * g.radius, 2 * g.radius], volume: (4 / 3) * Math.PI * g.radius ** 3 };
   return { size: [2 * g.radius, 2 * g.radius, g.length], volume: Math.PI * g.radius ** 2 * g.length };
 }
+/** How hard a solid body of this shape and mass is to turn, about the axis where it is hardest. */
+function solid(g: Geometry | null, m: number): number {
+  if (!g || g.kind === 'mesh') return NaN;
+  if (g.kind === 'box') { const [a, b] = [...g.size].sort((x, y) => y - x); return (m * (a * a + b * b)) / 12; }
+  if (g.kind === 'sphere') return 0.4 * m * g.radius ** 2;
+  return Math.max((m * g.radius ** 2) / 2, (m * (3 * g.radius ** 2 + g.length ** 2)) / 12);
+}
 /** A mass or an inertia that this shape cannot have: grams written as kilograms, or numbers copied from another part. Nothing is said where a shape is not known here. */
 function measured(l: Link, push: (f: Finding) => void) {
   const { mass, inertia, origin, inertiaLine, line } = l.inertial!, all = [...l.visuals, ...l.collisions], sizes = all.map((s) => extentOf(s.geometry));
   if (!all.length || !(mass > 0) || !finite(mass, ...Object.values(inertia), ...origin.xyz) || sizes.some((s) => !s || !finite(...s.size))) return;
   const sum = (from: number, n: number) => sizes.slice(from, from + n).reduce((v, s) => v + s!.volume, 0), litres = 1000 * Math.max(sum(0, l.visuals.length), sum(l.visuals.length, l.collisions.length)), each = mass / litres;
   if (litres < .01 || mass < .01) return;   // a small box or a few grams only stand for something: many good robots give a sensor or a frame round numbers
-  if (each > 25) { push({ level: 'warning', line, message: `link "${l.name}": ${mass} kg in a shape of ${+litres.toPrecision(2)} litres would be ${Math.round(each)} kg a litre, and lead is 11. URDF counts in kilograms: ${mass} g are ${+(mass / 1000).toPrecision(4)}`, where: l.name }); return; }
+  if (each > HEAVY) { push({ level: 'warning', line, message: `link "${l.name}": ${mass} kg in a shape of ${+litres.toPrecision(2)} litres would be ${Math.round(each)} kg a litre, and lead is 11. URDF counts in kilograms: ${mass} g are ${+(mass / 1000).toPrecision(4)}`, where: l.name }); return; }
   if (!inertiaValid(inertia)) return;   // no body at all has it: that is said already
   // no piece of the part is farther from the middle of its mass than the farthest corner of its shapes
   const far = Math.max(...all.map((s, i) => { const R = turned(s.origin.rpy), h = sizes[i]!.size.map((v) => v / 2); return Math.max(...[-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [-1, 1].map((c) => { const p = into(R, [a * h[0], b * h[1], c * h[2]]); return Math.hypot(...p.map((v, k) => v + s.origin.xyz[k] - origin.xyz[k])); })))); }));
   const most = principalMoments(inertia)[2], can = mass * far * far;
   if (most > can * 1.001) push({ level: 'warning', line: inertiaLine, message: `link "${l.name}": its inertia, ${+most.toPrecision(3)}, is larger than ${mass} kg can have in this shape, which is ${+can.toPrecision(2)} at most. Was it copied from another part?`, where: l.name });
 }
+/** The three principal moments, with as many digits as it takes to see what is wrong with them. */
+function momentsOf(I: Inertial['inertia']): string[] {
+  const m = principalMoments(I);
+  for (let digits = 3; ; digits++) { const s = m.map((v) => String(+v.toPrecision(digits))), [a, b, c] = s.map(Number); if (digits > 12 || a <= 0 || a + b < c) return s; }
+}
 /** What a simulator makes of the masses: a base without any stops it, a moving part without any is left out with what hangs on it, an impossible inertia stops it when the whole piece has one. */
 function weigh(root: XmlNode, links: Link[], joints: Joint[], push: (f: Finding) => void) {
   const kept = keptJoints(root);
   const up = new Map(joints.map((j) => [j.child, j])), below = (name: string): number => joints.filter((j) => j.parent === name).reduce((n, j) => n + 1 + below(j.child), 0);
-  const impossible = (l: Link) => `link "${l.name}": this inertia is impossible for a real body. Its principal moments are ${principalMoments(l.inertial!.inertia).map((v) => String(+v.toPrecision(3))).join(', ').replace(/, ([^,]*)$/, ' and $1')}; each must be above zero, and at most the other two together`;
+  const impossible = (l: Link) => `link "${l.name}": this inertia is impossible for a real body. Its principal moments are ${momentsOf(l.inertial!.inertia).join(', ').replace(/, ([^,]*)$/, ' and $1')}; each must be above zero, and at most the other two together`;
   const none = (I: Inertial['inertia']) => Object.values(I).every((v) => v === 0);
+  const onWorld = (name: string) => { const j = up.get(name); return j?.type === 'fixed' && !kept.has(j.name) && j.parent === 'world' && !up.has('world'); };
   for (const b of bodiesOf(links, joints, kept)) {
     const { top, of } = b, odd = of.filter((l) => l.inertial && !none(l.inertial.inertia) && !inertiaValid(l.inertial.inertia)), line = (l: Link) => l.inertial?.line ?? l.line, hangs = below(top.name);
     if (!(b.mass > 0)) {
-      if (!up.has(top.name)) { if (top.name !== 'world') push({ level: 'error', line: line(top), message: `link "${top.name}" has no mass, and neither has anything fixed to it: Gazebo needs a base that weighs something, and refuses the robot`, where: top.name, physics: true }); }
-      else push({ level: 'warning', line: line(top), message: `link "${top.name}" ${up.get(top.name)!.type === 'fixed' ? 'is kept apart' : 'moves'} but has no mass: Gazebo leaves it out${hangs ? `, and the ${hangs === 1 ? 'part that hangs' : `${hangs} parts that hang`} on it` : ''}`, where: top.name });
+      if (!up.has(top.name) || (onWorld(top.name) && hangs)) { if (top.name !== 'world') push({ level: 'error', line: line(top), message: `link "${top.name}" has no mass, and neither has anything fixed to it: Gazebo needs a base that weighs something, and refuses the robot`, where: top.name, physics: true }); }
+      else push({ level: 'warning', line: line(top), message: `link "${top.name}" ${onWorld(top.name) ? 'stands on "world"' : up.get(top.name)!.type === 'fixed' ? 'is kept apart' : 'moves'} but has no mass: Gazebo leaves it out${hangs ? `, and the ${hangs === 1 ? 'part that hangs' : `${hangs} parts that hang`} on it` : ''}`, where: top.name });
       continue;
     }
     const wrong = !none(b.inertia) && !inertiaValid(b.inertia);
@@ -201,6 +228,12 @@ function weigh(root: XmlNode, links: Link[], joints: Joint[], push: (f: Finding)
       : { level: 'warning', line: l.inertial!.inertiaLine, message: `${impossible(l)}. Gazebo adds it to ${l === top ? 'what is fixed to it' : `"${top.name}", to which it is fixed`}, and takes the sum`, where: l.name });
     if (wrong && !odd.length) push({ level: 'error', line: line(top), message: `link "${top.name}" and what is fixed to it have an impossible inertia together`, where: top.name, physics: true });
     if (none(b.inertia)) push({ level: 'warning', line: line(top), message: `link "${top.name}" weighs something, but its inertia is zero: a simulator turns it without any effort`, where: top.name });
+    else if (of.length === 1 && b.mass > .01 && !wrong) {
+      const shapes = [...top.visuals, ...top.collisions].map((s) => s.geometry), as = Math.max(...shapes.map((g) => solid(g, b.mass))), has = principalMoments(b.inertia)[2];
+      // (a shape in millimetres and a mass in grams have been told already)
+      const odd = shapes.some((g) => Math.max(...(extentOf(g)?.size ?? [0])) > HUGE) || b.mass / (1000 * Math.max(...shapes.map((g) => extentOf(g)?.volume ?? 0))) > HEAVY;
+      if (shapes.length && Number.isFinite(as) && !odd && has < as / 20) push({ level: 'warning', line: top.inertial!.inertiaLine, message: `link "${top.name}": its inertia, ${+has.toPrecision(3)}, is far too small for ${+b.mass.toPrecision(3)} kg in this shape. A solid one would have about ${+as.toPrecision(2)}. What is so easy to turn shakes in a simulator. Was only the mass changed?`, where: top.name });
+    }
     for (const l of of) if (l !== top && !l.inertial && (l.visuals.length || l.collisions.length)) push({ level: 'warning', line: l.line, message: `link "${l.name}" has no <inertial>: Gazebo makes it one piece with "${top.name}", to which it is fixed`, where: l.name });
   }
 }
@@ -232,7 +265,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
   findXacro(root);
   if (xacroLine) push({ level: 'error', line: xacroLine, message: 'this file still contains xacro (${...}, $(...) or <xacro:...>): this page reads plain URDF. Expand it with `xacro file.xacro > file.urdf` first.' });
 
-  const links: Link[] = [];
+  const links: Link[] = [], light = new Set<string>();   // parts whose mass ROS and Gazebo cannot read
   const seen = new Map<string, number>();
   for (const l of kids(root, 'link')) {
     const name = l.attrs.name ?? '';
@@ -253,6 +286,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     }
     const shapes = (tag: 'visual' | 'collision') => kids(l, tag).map((s) => ({ origin: originOf(kid(s, 'origin'), push, `link "${name}" ${tag}`, name), geometry: geometryOf(s, push, `link "${name}" ${tag}`), line: s.line }));
     links.push({ name, line: l.line, start: l.start, end: l.end, inertial, visuals: shapes('visual'), collisions: shapes('collision') });
+    if (ine && leftOut(ine)) light.add(name);
     if (ine) measured(links[links.length - 1], push);
   }
   if (!links.length) push({ level: 'error', line: root.line, message: 'the robot has no <link>' });
@@ -277,7 +311,8 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     const ax = kid(j, 'axis');
     let axis = vec3(ax?.attrs.xyz, [1, 0, 0]);
     const an = Math.hypot(...axis);
-    if (type !== 'fixed' && type !== 'floating' && (!finite(...axis) || an < 1e-9)) push({ level: 'error', line: (ax ?? j).line, message: `joint "${name}": the axis must be a non-zero vector`, where: name });
+    if (type !== 'fixed' && type !== 'floating' && ax && ax.attrs.xyz === undefined) push({ level: 'error', line: ax.line, message: `joint "${name}": <axis> has no xyz. ROS takes 1 0 0, Gazebo refuses the robot`, where: name, physics: true });
+    else if (type !== 'fixed' && type !== 'floating' && (!finite(...axis) || an < 1e-9)) push({ level: 'error', line: (ax ?? j).line, message: `joint "${name}": the axis must be a non-zero vector`, where: name });
     else if (an > 0 && Math.abs(an - 1) > 1e-3) { push({ level: 'warning', line: (ax ?? j).line, message: `joint "${name}": the axis is not a unit vector (length ${an.toFixed(3)}); it is normalised`, where: name }); axis = [axis[0] / an, axis[1] / an, axis[2] / an]; }
     const lim = kid(j, 'limit');
     let limit: Joint['limit'] = null;
@@ -287,12 +322,16 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
       else if ((type === 'revolute' || type === 'prismatic') && limit.lower > limit.upper) push({ level: 'error', line: lim.line, message: `joint "${name}": lower limit ${limit.lower} is above upper limit ${limit.upper}`, where: name });
       else if (type === 'revolute' || type === 'prismatic') {
         const { lower, upper, effort, velocity } = limit, most = Math.max(Math.abs(lower), Math.abs(upper)), still = [effort === 0 && 'effort 0', velocity === 0 && 'velocity 0'].filter(Boolean).join(' and ');
-        if (lower === 0 && upper === 0) push({ level: 'warning', line: lim.line, message: `joint "${name}": lower and upper are both 0${lim.attrs.lower === undefined && lim.attrs.upper === undefined ? ', as they are when they are not written' : ''}, so it never moves`, where: name });
+        const away = ['lower', 'upper'].filter((k) => lim.attrs[k] === undefined), stop = away.length ? '. ROS’s joint_state_publisher stops at such a file' : '';
+        if (lower === 0 && upper === 0) push({ level: 'warning', line: lim.line, message: `joint "${name}": lower and upper are both 0${away.length === 2 ? ', as they are when they are not written' : away.length ? `, as ${away[0]} is when it is not written` : ''}, so it never moves${stop}`, where: name });
+        else if (away.length) push({ level: 'warning', line: lim.line, message: `joint "${name}": ${away[0]} is not written, and counts as 0${stop}`, where: name });
         else if (type === 'revolute' && most > 4 * Math.PI + 1e-3) push({ level: 'warning', line: lim.line, message: `joint "${name}": its limits, ${lower} to ${upper}, are read as radians, which is ${Math.round(most / (2 * Math.PI))} turns. If degrees were meant: ${most} degrees are ${radians(most)}`, where: name });
         else if (type === 'prismatic' && most > HUGE) push({ level: 'warning', line: lim.line, message: `joint "${name}" slides up to ${most} m. URDF counts in metres: ${most} mm are ${+(most / 1000).toPrecision(4)}`, where: name });
         if (still) push({ level: 'warning', line: lim.line, message: `joint "${name}": ${still} means a motor ${effort === 0 ? 'without strength' : 'that stands still'}. In a simulator it cannot move the joint`, where: name });
       }
-      if (!(limit.effort >= 0) || !(limit.velocity >= 0)) push({ level: 'error', line: lim.line, message: `joint "${name}": <limit> needs effort and velocity (zero or more)`, where: name });
+      if (!finite(limit.effort, limit.velocity)) push({ level: 'error', line: lim.line, message: `joint "${name}": <limit> needs effort and velocity`, where: name });
+      if (limit.effort < 0) push({ level: 'warning', line: lim.line, message: `joint "${name}": effort ${limit.effort} is below zero. Gazebo takes that for no limit at all`, where: name });
+      if (limit.velocity < 0) push({ level: 'warning', line: lim.line, message: `joint "${name}": velocity ${limit.velocity} is below zero, which no top speed can be`, where: name });
     } else if (type === 'revolute' || type === 'prismatic') push({ level: 'error', line: j.line, message: `joint "${name}": a ${type} joint needs <limit lower upper effort velocity>`, where: name });
     for (const [tag, has] of [['dynamics', ['damping', 'friction']], ['mimic', ['multiplier', 'offset']], ['safety_controller', ['soft_lower_limit', 'soft_upper_limit', 'k_position', 'k_velocity']]] as const) {
       const n = kid(j, tag), bad = n ? has.filter((k) => Number.isNaN(num(n.attrs[k]))) : [];
@@ -304,16 +343,29 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     else if (mim) follows.push({ name, whom: mimic!, line: mim.line, times: num(mim.attrs.multiplier, 1), plus: num(mim.attrs.offset, 0) });
     joints.push({ name, type, line: j.line, start: j.start, end: j.end, parent, child, origin: originOf(kid(j, 'origin'), push, `joint "${name}"`, name), axis, limit, mimic });
   }
+  // names that Gazebo keeps for itself
+  const reserved = (what: string, name: string, line: number) => {
+    const why = name.includes('::') ? 'it uses "::" to join the names of a model and its parts' : /^__.*__$/.test(name) ? 'names between __ and __ are its own' : null;
+    if (why) push({ level: 'error', line, message: `${what} "${name}": Gazebo refuses the robot, because ${why}. ROS takes the name`, where: name, physics: true });
+  };
+  for (const l of links) { reserved('link', l.name, l.line); if (l.name === 'world' && parentOf.has('world')) push({ level: 'error', line: l.line, message: 'link "world" hangs on another part: Gazebo refuses the robot, because only the first part may be called world', where: l.name, physics: true }); }
+  for (const j of joints) { reserved('joint', j.name, j.line); if (linkNames.has(j.name)) push({ level: 'error', line: j.line, message: `joint "${j.name}" has the same name as a part. ROS takes it, Gazebo refuses the robot`, where: j.name, physics: true }); }
   // a circle has nobody who moves it, and a joint that is fixed is gone once Gazebo has made one piece of both parts
   const round = circles(joints), told = new Set(round.flat());
   for (const names of round) push({ level: 'error', line: follows.find((f) => f.name === names[0])!.line, message: names.length === 1 ? `joint "${names[0]}" follows itself: Gazebo refuses the robot` : `joints ${names.map((n) => `"${n}"`).join(', ').replace(/, ([^,]*)$/, ' and $1')} follow each other, so nothing moves them, and ROS’s joint_state_publisher stops`, where: names[0], physics: true });
   for (const f of follows) if (joints.find((j) => j.name === f.whom)?.type === 'fixed' && !keptJoints(root).has(f.whom)) push({ level: 'error', line: f.line, message: `joint "${f.name}" follows "${f.whom}", which is fixed. Gazebo makes one piece of what a fixed joint holds, finds no "${f.whom}" any more and refuses the robot`, where: f.name, physics: true });
   for (const f of follows) if (!jseen.has(f.whom)) push({ level: 'warning', line: f.line, message: `joint "${f.name}" follows joint "${f.whom}", which is not in this file: it stays where it is, and Gazebo refuses the robot`, where: f.name });
   // the one it follows can take it past its own stops: ROS shows it there (robot_state_publisher does not look at them), a simulator holds it back
+  // (one that follows another goes as far as that one is taken, whatever its own limits say)
+  const reach = (name: string): [number, number] | null => {
+    const j = joints.find((x) => x.name === name), f = told.has(name) ? undefined : follows.find((x) => x.name === name);
+    if (f) { const lead = reach(f.whom); return lead && lead.map((v) => v * f.times + f.plus).sort((a, b) => a - b) as [number, number]; }
+    return !j?.limit || j.type === 'continuous' || j.type === 'fixed' ? null : [j.limit.lower, j.limit.upper];
+  };
   for (const f of follows) {
-    const own = joints.find((j) => j.name === f.name)!, lead = joints.find((j) => j.name === f.whom);
-    if (!own.limit || !lead?.limit || own.type === 'continuous' || lead.type === 'continuous' || lead.type === 'fixed' || told.has(f.name)) continue;
-    const [from, to] = [lead.limit.lower, lead.limit.upper].map((v) => v * f.times + f.plus).sort((a, b) => a - b), show = (v: number) => String(Number(v.toFixed(4)) || 0);
+    const own = joints.find((j) => j.name === f.name)!, taken = told.has(f.name) ? null : reach(f.name);
+    if (!own.limit || own.type === 'continuous' || !taken) continue;
+    const [from, to] = taken, show = (v: number) => String(Number(v.toFixed(4)) || 0);
     if (from < own.limit.lower - 1e-3 || to > own.limit.upper + 1e-3) push({ level: 'warning', line: f.line, message: `joint "${f.name}" follows "${f.whom}" and would ${own.type === 'prismatic' ? 'slide' : 'turn'} from ${show(from)} to ${show(to)}, beyond its own limits of ${show(own.limit.lower)} to ${show(own.limit.upper)}: ROS shows it there, a simulator may stop it`, where: f.name });
   }
 
@@ -330,7 +382,11 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
   }
 
   // masses and inertias: Gazebo makes one body of the parts that are fixed to each other, and judges the whole (docs/v8.0.1/data/urdf_lumps.json)
-  if (roots.length === 1 && !findings.some((f) => f.level === 'error' && !f.physics)) weigh(root, links, joints, push);
+  if (roots.length === 1 && !findings.some((f) => f.level === 'error' && !f.physics)) {
+    weigh(root, links.map((l) => (light.has(l.name) ? { ...l, inertial: null } : l)), joints, push);
+    const kept = keptJoints(root), piece = new Map(bodiesOf(links, joints, kept).flatMap((b) => b.of.map((l) => [l.name, b.top.name])));
+    sensorSlips(root, (link) => piece.get(link) ?? link, new Map(joints.map((j) => [j.name, j])), kept, push);
+  }
   slips(root, linkNames, new Set(jseen.keys()), push);
 
   if (!root.attrs.name) push({ level: 'warning', line: root.line, message: 'the robot has no name: ROS refuses a file without one, as in <robot name="my_robot">' });
@@ -343,10 +399,17 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
       const v = (c.attrs.rgba ?? '').trim().split(/\s+/).map((x) => num(x, NaN));
       if (v.some(Number.isNaN)) push({ level: 'error', line: c.line, message: `material "${n.attrs.name ?? ''}": <color rgba="${c.attrs.rgba ?? ''}"> needs four numbers from 0 to 1` });
       else if (v.length !== 4 || v.some((x) => x < 0 || x > 1)) push({ level: 'warning', line: c.line, message: `material "${n.attrs.name ?? ''}": ROS does not read the colour "${c.attrs.rgba}". It needs four numbers from 0 to 1: red, green, blue and how solid it is` });
+      else if (noColour(c)) push({ level: 'warning', line: c.line, message: `material "${n.attrs.name ?? ''}": ROS and Gazebo do not read its colour, because ${noColour(c)}` });
     }
     n.children.forEach(walkM);
   };
   for (const n of root.children) if (n.tag !== 'gazebo') walkM(n);
+  const atTop = new Map<string, number>();
+  for (const m of kids(root, 'material')) {
+    const name = m.attrs.name ?? '', first = atTop.get(name);
+    if (first !== undefined) push({ level: 'error', line: m.line, message: `material "${name}" is defined twice (first on line ${first}): ROS and Gazebo refuse the file`, physics: true });
+    else atTop.set(name, m.line);
+  }
   for (const [name, line] of used) if (!defined.has(name)) push({ level: 'warning', line, message: `material "${name}" is used here but defined nowhere, so the part has no colour of its own` });
 
   const files: Robot['files'] = [];
@@ -368,6 +431,8 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
   };
   walkG(root);
   for (const f of files) if (/^(https?|ftp|file|data):/i.test(f.path) || f.path.startsWith('//')) push({ level: 'warning', line: f.line, message: `"${f.path}" points outside your files: it is never fetched (only files you upload are used)` });
+  const gz = files.find((f) => f.path.startsWith('model://'));
+  if (gz) push({ level: 'warning', line: gz.line, message: `"${gz.path}": Gazebo finds a file by such a name, RViz does not. package:// works in both` });
 
   return { robot: { name: root.attrs.name ?? 'robot', links, joints, root: roots.length === 1 ? roots[0] : null, files, plugins, sensors }, findings };
 }

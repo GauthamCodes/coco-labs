@@ -8,6 +8,7 @@
  * visitor can read, and nothing else; the 3D view re-reads that text. Pure.
  */
 import { deflateSync, inflateSync, strFromU8, strToU8 } from 'three/examples/jsm/libs/fflate.module.js';
+import { checkUrdf, standsAt, type Joint } from './model';
 import { parseXml, type XmlNode } from './xml';
 
 /**
@@ -126,31 +127,54 @@ export const COCO_WHEEL_RADIUS = 0.0585;
 /** The smallest and the largest wheel COCO can stand on (m): its body hangs 4.5 cm under the axles, and the axles of one side are 18 cm apart. */
 export const WHEEL_LIMITS: [number, number] = [0.05, 0.085];
 const WHEELS = ['wheel1', 'wheel2', 'wheel3', 'wheel4'];
+/** COCO's own wheel shapes: this scale makes them as large as its wheels are, and their middle stands this far from the axle (m, across it). */
+const OWN = { file: /\/wheel[1-4]\.stl$/, scale: 0.001, off: [2.387e-06, 0.008117301100053282] } as const;
+
+/** How high each wheel's axle stands over the part that the floor point holds (m). The wheel turns about its link's own z, so its middle is as high as the link. */
+function axles(joints: readonly Joint[]): number[] | null {
+  const base = joints.find((j) => j.name === 'base_footprint_joint')?.child, at = base ? WHEELS.map((w) => standsAt(joints, w, base)) : [];
+  return at.length && at.every((p) => p) ? at.map((p) => p![2]) : null;
+}
+/** Do all four wheels touch the floor, and does none reach under it? To half a millimetre. */
+export function standsOn(text: string): boolean {
+  const r = checkUrdf(text).robot, high = r && axles(r.joints), base = r?.joints.find((j) => j.name === 'base_footprint_joint');
+  return !!r && !!high && !!base && WHEELS.every((w, i) => { const g = r.links.find((l) => l.name === w)?.collisions[0]?.geometry; return g?.kind === 'cylinder' && Math.abs(base.origin.xyz[2] + high[i] - g.radius) < 5e-4; });
+}
+/** Is every wheel this large, to be seen and to be touched, and does COCO stand on them? */
+export function wheelsAre(text: string, r: number): boolean {
+  return standsOn(text) && WHEELS.every((w) => {
+    const l = checkUrdf(text).robot!.links.find((x) => x.name === w)!, hit = l.collisions[0].geometry, seen = l.visuals[0]?.geometry;
+    return hit?.kind === 'cylinder' && hit.radius === r && (seen?.kind !== 'mesh' || !OWN.file.test(seen.filename) || Math.abs(Math.max(...seen.scale) / (OWN.scale * r / COCO_WHEEL_RADIUS) - 1) < 1e-3);
+  });
+}
+/** What a part weighs, in kilograms; 0 when its file does not say. */
+export const bodyOf = (text: string, link: string): number => checkUrdf(text).robot?.links.find((l) => l.name === link)?.inertial?.mass || 0;
 
 /**
  * COCO's wheel radius: the four collision cylinders, the wheel meshes (wider across the axle's circle, never along it, so that the wheel that is
  * seen stays the one that is simulated), each wheel's inertia (solid cylinder, as COCO's file says: izz = m r^2 / 2, ixx = iyy = m (3 r^2 + w^2) / 12),
- * and the base raised by the change so the wheels still touch the ground (base_footprint_joint z).
+ * and the base as high as the wheels are then (base_footprint_joint z). Each number is worked out from the wheel it is for, so what was changed by hand before does
+ * not matter: the lowest wheel touches the floor.
  */
 export function setWheelRadius(text: string, r: number): string {
   if (!(r >= WHEEL_LIMITS[0] && r <= WHEEL_LIMITS[1])) throw new Error(`choose a radius between ${WHEEL_LIMITS[0]} and ${WHEEL_LIMITS[1]} m`);
   const root = parseXml(text), edits: Edit[] = [];
-  let r0: number | null = null;
   for (const w of WHEELS) {
     const link = find(root, (n) => n.tag === 'link' && n.attrs.name === w);
     if (!link) throw new Error(`this is not COCO's URDF: link "${w}" is missing`);
     const cyl = find(link, (n) => n.tag === 'cylinder');
     if (!cyl) throw new Error(`link "${w}" has no cylinder collision`);
     const old = Number(cyl.attrs.radius);
-    r0 ??= old;
     edits.push(setAttr(text, cyl, 'radius', fmt(r)));
-    const k = r / old;
     const vis = find(link, (n) => n.tag === 'visual');
     const mesh = vis && find(vis, (n) => n.tag === 'mesh'), vo = vis && vis.children.find((c) => c.tag === 'origin');
     // the wheel turns about its link's z; the mesh is turned against the link, so its own axis along the axle is another one
     const [roll, pitch] = v3(vo?.attrs.rpy), axle = [-Math.sin(pitch), Math.cos(pitch) * Math.sin(roll), Math.cos(pitch) * Math.cos(roll)].map((a) => Math.abs(a) > 0.99);
-    if (mesh) edits.push(setAttr(text, mesh, 'scale', v3(mesh.attrs.scale ?? '1 1 1').map((s, i) => fmt(axle[i] ? s : s * k)).join(' ')));
-    if (vo) edits.push(setAttr(text, vo, 'xyz', v3(vo.attrs.xyz).map((s, i) => fmt(i === 2 ? s : s * k)).join(' ')));
+    const scale = v3(mesh?.attrs.scale ?? '1 1 1'), own = !!mesh && OWN.file.test(mesh.attrs.filename ?? ''), now = scale[axle.indexOf(false)], to = own ? (OWN.scale * r) / COCO_WHEEL_RADIUS : (now * r) / old, k = to / now;
+    // (its own shape, at a size that somebody else gave it, stands beside its axle: it goes back to where it belongs)
+    const strayed = own && Math.abs(now / ((OWN.scale * old) / COCO_WHEEL_RADIUS) - 1) > 1e-3;
+    if (mesh) edits.push(setAttr(text, mesh, 'scale', scale.map((s, i) => fmt(!axle[i] ? to : own ? OWN.scale : s)).join(' ')));
+    if (vo) edits.push(setAttr(text, vo, 'xyz', v3(vo.attrs.xyz).map((s, i) => fmt(i === 2 ? s : strayed ? (OWN.off[i] * r) / COCO_WHEEL_RADIUS : s * k)).join(' ')));
     const ine = find(link, (n) => n.tag === 'inertial');
     const m = Number(ine && find(ine, (n) => n.tag === 'mass')?.attrs.value);
     const len = Number(cyl.attrs.length);
@@ -162,7 +186,8 @@ export function setWheelRadius(text: string, r: number): string {
   }
   const bj = find(root, (n) => n.tag === 'joint' && n.attrs.name === 'base_footprint_joint');
   const bo = bj && bj.children.find((c) => c.tag === 'origin');
-  if (bo && r0 !== null) { const xyz = v3(bo.attrs.xyz); xyz[2] += r - r0; edits.push(setAttr(text, bo, 'xyz', xyz.map(fmt).join(' '))); }
+  const high = axles(checkUrdf(text).robot?.joints ?? []);
+  if (bo && high) { const xyz = v3(bo.attrs.xyz); xyz[2] = r - Math.min(...high); edits.push(setAttr(text, bo, 'xyz', xyz.map(fmt).join(' '))); }
   return apply(text, edits);
 }
 

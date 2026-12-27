@@ -4,7 +4,7 @@
 import { useMemo, type JSX, type ReactNode } from 'react';
 import { saveBytes } from '../workbench/exports';
 import { lineDiff, type DiffLine } from './edit';
-import type { Checked, Robot } from './model';
+import { checkUrdf, type Checked, type Robot } from './model';
 import { sanitizeForGazebo, type Removed } from './sanitize';
 import { asFile, many, READS, unread } from './words';
 
@@ -51,7 +51,7 @@ export function Changes({ before, now }: { before: string; now: string }) {
 }
 
 const KINDS: [RegExp, (n: number) => string][] = [
-  [/^mesh /, (n) => many(n, 'mesh', 'meshes')], [/^<sensor/, (n) => many(n, 'sensor')], [/^<plugin/, (n) => many(n, 'plugin')], [/^<ros2_control/, () => 'the motor drivers'], [/^<texture/, (n) => many(n, 'picture')], [/./, (n) => many(n, 'other setting')],
+  [/^mesh /, (n) => many(n, 'mesh', 'meshes')], [/^<sensor/, (n) => many(n, 'sensor')], [/^<plugin/, (n) => many(n, 'plugin')], [/^<ros2_control/, () => 'the motor drivers'], [/^<texture/, (n) => many(n, 'picture')], [/^<mimic/, () => 'who follows a joint that is not there'], [/./, (n) => many(n, 'other setting')],
 ];
 /** "3 sensors, 6 plugins and the motor drivers" */
 function kindsOf(removed: Removed[]): string {
@@ -61,19 +61,28 @@ function kindsOf(removed: Removed[]): string {
   return said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
 }
 
-export function ForGazebo({ robot, text, errors, missing, coco }: { robot: Robot | null; text: string; errors: number; missing: string[]; coco: boolean }) {
+/** What would start a program on the reader's computer; whatever else is left out only cannot be used there. */
+const STARTS = /^<(sensor|plugin|ros2_control)/;
+export function ForGazebo({ robot, text, found, missing, coco }: { robot: Robot | null; text: string; found: Checked['findings']; missing: string[]; coco: boolean }) {
+  const wrong = found.some((f) => f.level === 'error' && !f.physics);
   const copy = useMemo(() => {
-    if (!robot || errors) return null;
+    if (!robot || wrong) return null;
     const have = new Set(robot.files.filter((f) => f.kind === 'mesh' && !missing.includes(f.path)).map((f) => f.path));
     try { return sanitizeForGazebo(text, have); } catch (e) { return (e as Error).message; }
-  }, [robot, text, errors, missing]);
+  }, [robot, text, wrong, missing]);
+  // the copy is asked itself: two sensors of one name stop Gazebo, and the copy has none
+  const refused = useMemo(() => {
+    const still = new Set(copy && typeof copy !== 'string' ? checkUrdf(copy.text).findings.filter((f) => f.level === 'error').map((f) => f.message) : []);
+    return still.size ? found.find((f) => still.has(f.message))?.line ?? 0 : null;
+  }, [copy, found]);
+  const programs = copy && typeof copy !== 'string' ? copy.removed.filter((x) => STARTS.test(x.what)) : [], rest = copy && typeof copy !== 'string' ? copy.removed.filter((x) => !STARTS.test(x.what)) : [];
   const file = `${asFile(robot?.name ?? '')}.gazebo.urdf`;
   // what goes along with the file, or happens in ROS and Gazebo without a mistake in it
   const meshes = robot && copy && typeof copy !== 'string' ? [...new Set(robot.files.filter((f) => f.kind === 'mesh' && copy.text.includes(f.path)).map((f) => f.path))] : [], solid = robot?.links.some((l) => l.collisions.some((s) => s.geometry?.kind === 'mesh'));
   const packages = [...new Set(meshes.filter((m) => m.startsWith('package://')).map((m) => m.slice(10).split('/')[0]))], follower = robot?.joints.find((j) => j.mimic), first = robot?.links.find((l) => l.name === robot.root);
   return <div className="ur-pane" role="tabpanel" aria-label="For Gazebo" data-testid="urdf-gazebo">
-    {errors > 0 ? <p>First correct what is wrong in the file.</p> : typeof copy === 'string' ? <p className="tl-wrong" role="alert">{copy}</p> : copy && robot && <>
-      <p>The Gazebo simulator reads the same file. {copy.removed.length ? <>This copy is the body alone: it leaves out {kindsOf(copy.removed)}, because those start programs on your computer. It stands in Gazebo, but it neither sees nor drives there.</> : 'It starts no programs, so this copy leaves nothing out.'}</p>
+    {wrong ? <p>First correct what is wrong in the file.</p> : refused !== null ? <p>Gazebo refuses this robot as it is{refused ? `: see line ${refused}` : ''}.</p> : typeof copy === 'string' ? <p className="tl-wrong" role="alert">{copy}</p> : copy && robot && <>
+      <p>The Gazebo simulator reads the same file. {programs.length ? <>This copy is the body alone: it leaves out {kindsOf(programs)}, because those start programs on your computer. It stands in Gazebo, but it neither sees nor drives there.{rest.length > 0 && ` It also leaves out ${kindsOf(rest)}: the reasons are below.`}</> : rest.length ? `It starts no programs. This copy leaves out ${kindsOf(rest)}: the ${rest.length === 1 ? 'reason is' : 'reasons are'} below.` : 'It starts no programs, so this copy leaves nothing out.'}</p>
       <button type="button" className="cl-btn cl-btn--line" onClick={() => saveBytes(file, new TextEncoder().encode(copy.text), 'application/xml')} data-testid="urdf-download-gazebo">Download the copy</button>
       <p>With ROS 2 and Gazebo on your own computer, this puts it into the simulator:</p>
       <pre><code>ros2 run ros_gz_sim create -file {file}</code></pre>

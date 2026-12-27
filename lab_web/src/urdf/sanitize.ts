@@ -9,7 +9,7 @@
  * (checkUrdf): a plugin or file outside the allowlist is an error, never a warning.
  */
 import { checkUrdf, circles, PLUGIN_ALLOWLIST, type Robot } from './model';
-import { unread } from './slips';
+import { unread, VECTORS } from './slips';
 import { parseXml, type XmlNode } from './xml';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,16 +18,24 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  * The same robot as the drawing library can take it, for the picture only. A colour that one part defines and others use by its name goes to the
  * top (the library looks only there, and paints the others white; ROS shares it). A joint that follows one that is not there, itself, or in a circle
  * loses its <mimic> (the library stops at it). What ROS does not read is taken out: of two <origin> the library would take the last, and an <Origin> it
- * would take for one. Pictures on a surface are left out, so that nothing is ever fetched.
+ * would take for one. Numbers stand one space apart (the library reads a second space as a number of its own, and the part is nowhere). Whatever is no
+ * part, joint or colour goes, and every name with a prefix: the browser's reader stops at one that nobody declared. Pictures on a surface are left
+ * out, so that nothing is ever fetched.
  */
 export function forDrawing(text: string, robot: Robot): string {
   const cuts: { at: number; end: number; put: string }[] = [], top = new Set<string>(), inside = new Map<string, string>(), byName = new Set<string>();
   const round = new Set(circles(robot.joints).flat()), still = (j: Robot['joints'][number]) => j.type === 'floating' || j.type === 'planar';
   const leads = new Set(robot.joints.filter((j) => !still(j)).map((j) => j.name)), alone = new Set(robot.joints.filter((j) => round.has(j.name) || still(j)).map((j) => j.name));
   const walk = (n: XmlNode, up: XmlNode | null) => {
-    if (n.tag === 'texture' || (n.tag === 'mimic' && (!leads.has(n.attrs.joint ?? '') || alone.has(up?.attrs.name ?? '')))) { cuts.push({ at: n.start, end: n.end, put: '' }); return; }
-    const lost = unread(n);
+    const strange = n.tag.includes(':') || (up?.tag === 'robot' && !['link', 'joint', 'material'].includes(n.tag)) || (n.tag === 'axis' && n.attrs.xyz === undefined);
+    if (strange || n.tag === 'texture' || (n.tag === 'mimic' && (!leads.has(n.attrs.joint ?? '') || alone.has(up?.attrs.name ?? '')))) { cuts.push({ at: n.start, end: n.end, put: '' }); return; }
+    const lost = unread(n), open = opening(text, n);
     for (const c of lost) cuts.push({ at: c.start, end: c.end, put: '' });
+    for (const m of open.matchAll(/\s+([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+      const at = n.start + m.index, end = at + m[0].length, value = m[2] ?? m[3], neat = value.trim().replace(/\s+/g, ' ');
+      if (m[1].includes(':')) cuts.push({ at, end, put: '' });
+      else if (VECTORS.includes(m[1]) && neat !== value) cuts.push({ at, end, put: ` ${m[1]}="${neat}"` });
+    }
     if (n.tag === 'material' && n.attrs.name) {
       const colour = n.children.find((c) => c.tag === 'color'), name = n.attrs.name;
       if (up?.tag === 'robot') top.add(name);
@@ -41,9 +49,11 @@ export function forDrawing(text: string, robot: Robot): string {
   const first = root.children[0]?.start ?? -1, shared = [...byName].filter((name) => !top.has(name) && inside.has(name)).map((name) => inside.get(name)!);
   if (shared.length && first >= 0) cuts.push({ at: first, end: first, put: shared.join('') });
   let out = text;
-  for (const c of cuts.sort((a, b) => b.at - a.at)) out = out.slice(0, c.at) + c.put + out.slice(c.end);
+  for (const c of cuts.sort((a, b) => b.at - a.at || b.end - a.end)) out = out.slice(0, c.at) + c.put + out.slice(c.end);
   return out.replace(/^\ufeff?\s+(?=<)/, '');   // the browser's own reader wants the first character to be the file's
 }
+/** An element's opening tag as it is written, up to its >, which may also stand inside a value. */
+const opening = (text: string, n: XmlNode) => /^<(?:"[^"]*"|'[^']*'|[^>"'])*/.exec(text.slice(n.start, n.end))?.[0] ?? '';
 /** Where a joint stands before anybody moves it, as ROS's joint_state_publisher has it: at zero, or halfway between its limits where zero is not allowed. */
 export function restOf(j: Robot['joints'][number]): number {
   if (!j.limit || j.type === 'continuous' || (j.type !== 'revolute' && j.type !== 'prismatic')) return 0;
@@ -52,7 +62,9 @@ export function restOf(j: Robot['joints'][number]): number {
 
 /** Plain scalar Gazebo settings that load nothing (no file, no plugin, no script). */
 const SAFE_GAZEBO_TAGS = new Set(['mu1', 'mu2', 'kp', 'kd', 'minDepth', 'maxVel', 'fdir1', 'self_collide', 'selfCollide', 'gravity', 'turnGravityOff',
-  'dampingFactor', 'implicitSpringDamper', 'provideFeedback', 'stopCfm', 'stopErp', 'springStiffness', 'springReference']);
+  'dampingFactor', 'implicitSpringDamper', 'provideFeedback', 'stopCfm', 'stopErp', 'springStiffness', 'springReference',
+  // without these a joint that another one follows is gone, and Gazebo refuses the robot
+  'preserveFixedJoint', 'disableFixedJointLumping']);
 
 export interface Removed { what: string; line: number; why: string }
 export interface Sanitized { text: string; removed: Removed[]; kept: string[] }
@@ -71,13 +83,14 @@ function serialize(n: XmlNode, indent = ''): string {
  * @param diffDrive true only when the robot matched the differential-drive template (the visitor marked its wheels)
  */
 export function sanitizeForGazebo(text: string, uploaded: Set<string>, diffDrive = false): Sanitized {
-  const root = parseXml(text);
+  const root = parseXml(text), joints = new Set(root.children.filter((c) => c.tag === 'joint').map((c) => c.attrs.name));
   const removed: Removed[] = [], kept: string[] = [];
   const allowed = (f: string) => f in PLUGIN_ALLOWLIST && (f !== 'gz-sim-diff-drive-system' || diffDrive);
 
   const clean = (n: XmlNode, inGazebo: boolean): XmlNode | null => {
     if (n.tag === 'ros2_control') { removed.push({ what: '<ros2_control>', line: n.line, why: 'it loads motor drivers' }); return null; }
     if (n.tag === 'sensor') { removed.push({ what: `<sensor ${n.attrs.name ?? ''}>`, line: n.line, why: SENSOR }); return null; }
+    if (n.tag === 'mimic' && !joints.has(n.attrs.joint ?? '')) { removed.push({ what: `<mimic joint="${n.attrs.joint ?? ''}">`, line: n.line, why: 'there is no joint of that name' }); return null; }
     if (n.tag === 'texture') { removed.push({ what: '<texture>', line: n.line, why: 'this copy has colours only' }); return null; }
     if (n.tag === 'plugin') {
       const f = n.attrs.filename ?? n.text.trim();

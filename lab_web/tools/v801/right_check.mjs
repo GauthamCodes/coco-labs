@@ -3,7 +3,7 @@
 /**
  * v8.0.1: what "Test your own method" and Build say is so, in a real browser and through the pages' own controls.
  *
- *   node tools/v801/right_check.mjs SITE OUT.json [--shots DIR] [--only method,build,student,robots]
+ *   node tools/v801/right_check.mjs SITE OUT.json [--shots DIR] [--only method,build,student,trial,second,robots]
  *
  * Test your own method: a file that empties its map runs first, then COCO's Lazy Theta* on the same route: it must find its path (it "ran into
  * something" until v8.0.1). The number in the table is the number under the picture. The starter A* beside COCO's own says why the two numbers differ.
@@ -102,6 +102,55 @@ async function student() {
   check('a link brings back what the file is compared with', (await q.getByTestId('studio-rival').inputValue()) === 'greedy' && /^8 of/.test(await q.locator('[data-testid=studio-scenario] b').innerText()), await q.getByTestId('studio-rival').inputValue());
 }
 
+/** The big test on every route, and what can happen beside it: another file, a single run that is still going when the test ends, other routes. */
+async function trial() {
+  const p = await page(), read = (name) => readFileSync(fileURLToPath(new URL(`../../../coco_lab/coco_lab/templates/${name}.py`, import.meta.url)), 'utf-8');
+  await p.goto(`${site}?view=workbench&tab=studio&template=planner_astar`);
+  await p.waitForFunction(() => document.querySelector('[data-testid=studio-scenario] b')?.textContent.includes('of'), null, { timeout: 60000 });
+  const says = () => p.locator('.rs-buttons [role=status]').first().innerText({ timeout: 200 }).catch(() => ''), done = (s) => Number(/^(\d+) of/.exec(s)?.[1] ?? -1);
+  const until = async (n, ms = 90000) => { const seen = [], end = Date.now() + ms; for (;;) { const s = await says(); seen.push(s); if (done(s) >= n || Date.now() > end) return seen; await p.waitForTimeout(60); } };
+  const start = p.getByTestId('studio-experiment'), ready = () => p.waitForFunction(() => !document.querySelector('[data-testid=studio-run]').disabled, null, { timeout: 120000 });
+  await start.click(); await until(5);
+  await p.getByTestId('studio-template').selectOption('planner_greedy'); await p.waitForTimeout(400);
+  check('another file ends the big test of the last one', !(await says()) && await start.isEnabled(), [await says(), await start.isEnabled()]);
+  await start.click().catch(() => {}); const seen = (await until(14)).filter(Boolean);
+  check('and nothing of it comes into the next one', seen.length > 0 && !seen.some((s) => /stopped/.test(s)) && seen.every((s, i) => !i || done(s) >= done(seen[i - 1])), seen.filter((s, i) => s !== seen[i - 1]).slice(0, 12));
+
+  // a single run beside it, with a method that takes long; then the big test ends
+  await p.getByTestId('studio-rival').selectOption('rrt_star'); await p.getByTestId('studio-run').click();
+  await p.waitForFunction(() => document.querySelector('[data-testid=studio-status-1]')?.dataset.status === 'running', null, { timeout: 60000 }).catch(() => {});
+  await p.evaluate(() => { window.free = 0; window.looks = setInterval(() => { if (document.querySelector('[data-testid=studio-status-1]')?.dataset.status === 'running' && !document.querySelector('[data-testid=studio-run]').disabled) window.free += 1; }, 15); });
+  await p.getByRole('button', { name: 'Stop', exact: true }).click(); await p.getByTestId('wb-summary').waitFor({ timeout: 60000 }).catch(() => {});
+  const going = await p.evaluate(() => document.querySelector('[data-testid=studio-status-1]')?.dataset.status);
+  await p.waitForFunction(() => document.querySelector('[data-testid=studio-status-1]')?.dataset.status !== 'running', null, { timeout: 120000 }).catch(() => {});
+  const free = await p.evaluate(() => { clearInterval(window.looks); return window.free; });
+  check('the end of the big test does not open the page while a run goes on', going === 'running' && free === 0, [going, free]);
+
+  // other routes: the table says whose it is, and its rows still lead to what they show
+  await ready(); await p.getByTestId('studio-suite').selectOption('depot-narrow-30'); await p.waitForTimeout(300);
+  const whose = await p.getByTestId('studio-earlier').innerText().catch(() => '');
+  await p.getByTestId('wb-every-run').locator('summary').click();
+  const row = p.getByTestId('wb-runs').locator('tbody tr', { hasText: 's004' }).first(), long = Number((await row.locator('td').nth(6).innerText()).replace(',', '')).toFixed(2);
+  await row.getByRole('button', { name: 'Watch it' }).click(); await p.waitForFunction(() => { const s = document.querySelector('[data-testid=studio-status-0]')?.dataset.status; return s && s !== 'running'; }, null, { timeout: 120000 }).catch(() => {});
+  const shown = [await p.locator('[data-testid=studio-scenario] b').innerText(), await p.getByTestId('studio-suite').inputValue(), await p.locator('[data-testid=studio-results] tbody tr', { hasText: 'Length of the path' }).locator('td').first().innerText().catch(() => '')];
+  check('a row of the big test leads to the run it shows, whatever routes are chosen now', /The Proving Ground/.test(whose) && shown[0] === '4 of 50' && shown[1] === 'arena-nav-50' && shown[2] === `${long} m`, [whose, shown, long]);
+
+  // a planner of the reader's own that shows its frontier and no more
+  const bring = (name, code) => p.locator('.studio-upload input').setInputFiles({ name, mimeType: 'text/x-python', buffer: Buffer.from(code) });
+  const run = async (name, code) => { await ready(); await bring(name, code); await p.waitForTimeout(200); await p.getByTestId('studio-rival').selectOption(''); await ready(); await p.getByTestId('studio-run').click(); await p.waitForFunction(() => { const s = document.querySelector('[data-testid=studio-status-0]')?.dataset.status; return s && s !== 'running'; }, null, { timeout: 120000 }); await ready(); };
+  await run('wave.py', "def plan(costmap, start, goal, ctx):\n    for i in range(40):\n        ctx.emit('frontier', x=start.x + .05 * i, y=start.y)\n    return None\n");
+  const key = await p.locator('.race-key').innerText();
+  check('a frontier is not called a tree', /next to check/.test(key) && !/tree/.test(key), key);
+  await run('falls.py', 'def plan(costmap, start, goal, ctx):\n    return 1 / 0\n');
+  await bring('large.py', `${read('planner_astar')}\n# ${'x'.repeat(300000)}\n`); await p.waitForTimeout(400);
+  const large = await p.getByTestId('studio-guard').innerText().catch(() => '');
+  check('a file that is too large is refused aloud, also after a run that failed', /large\.py is over 256 KB/.test(large), large);
+  // a controller that finds no safe way for a moment, goes on, and gets stuck much later
+  await run('moment.py', 'from coco_lab.api import NoValidControl, Twist\ndef control(state, scan, path, ctx):\n    if 1.0 <= ctx.time < 1.15:\n        raise NoValidControl("too close")\n    return Twist.of(0.0, 0.3)\n');
+  const told = await p.getByTestId('studio-guard').innerText({ timeout: 500 }).catch(() => ''), end = await p.getByTestId('studio-status-0').innerText();
+  check('a moment without a safe way is not the reason of an end much later', !told && /stuck/i.test(end) && await p.getByRole('button', { name: 'Why did it fail?' }).count() === 1, [told, end]);
+}
+
 const IN = '<inertial><mass value="1"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>';
 const part = (name, more = '') => `<link name="${name}">${IN}<visual><geometry><box size="0.2 0.1 0.05"/></geometry>${more}</visual></link>`;
 const joint = (name, a, c, more = '') => `<joint name="${name}" type="revolute"><origin xyz="0 0 0.1"/><parent link="${a}"/><child link="${c}"/><axis xyz="0 0 1"/><limit lower="0.5" upper="1.5" effort="1" velocity="1"/>${more}</joint>`;
@@ -185,7 +234,46 @@ async function robots() {
   check('back to COCO is back to COCO as it was left', (await p.evaluate(() => window.__cocoUrdf.text)) === wide && /as you left it/.test(await says()), await says());
 }
 
-const parts = { method, build, student, robots }, only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : Object.keys(parts);
+/** The second look at Build: what an engineer and the reviewers ran into on the repaired page. */
+async function second() {
+  const p = await page();
+  await p.goto(`${site}?view=urdf`);
+  await p.waitForFunction(() => window.__cocoUrdf?.ready && window.__cocoUrdf.shownLinks > 0, null, { timeout: 60000 });
+  const says = () => p.locator('.ur-says').innerText(), text = () => p.evaluate(() => window.__cocoUrdf.text), poses = () => p.evaluate(() => window.__cocoUrdf.poses()), put = async (t) => { await p.evaluate((x) => window.__cocoUrdf.setText(x), t); await p.waitForTimeout(500); };
+  const open = async (name, what) => { const before = await text(); await p.getByTestId('urdf-file').setInputFiles({ name, mimeType: 'application/xml', buffer: Buffer.from(what) }); await p.waitForFunction((b) => window.__cocoUrdf.text !== b, before, { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(500); };
+  /** points of the picture in the green of collision shapes */
+  const green = () => p.evaluate(async () => { const img = new Image(); img.src = window.__cocoUrdf.png(); await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > d[i] + 40 && d[i + 2] > d[i] + 40) n++; return n; });
+  const wheels = async () => { const t = await text(), q = await poses(), r = [...t.matchAll(/<cylinder[^>]*radius="([\d.]+)"/g)].slice(0, 4).map((m) => Number(m[1])); return ['wheel1', 'wheel2', 'wheel3', 'wheel4'].map((w, i) => [r[i], +(q[w][2] - q.base_footprint[2] - r[i]).toFixed(5)]); };
+  const coco = await text();
+  await put(coco.replaceAll('radius="0.0585"', 'radius="0.03"')); await p.getByTestId('urdf-try-wheels').click(); await p.waitForTimeout(500);
+  let w = await wheels();
+  check('bigger wheels after a change by hand: all four are as large as the page says, and touch the floor', w.every(([r, b]) => r === .075 && Math.abs(b) < 1e-4) && /still stand on the floor/.test(await says()), [w, await says()]);
+  await put(coco.replace('radius="0.0585"', 'radius="0.07"')); await p.getByTestId('urdf-try-wheels').click(); await p.waitForTimeout(500);
+  w = await wheels(); check('and when only one was changed', w.every(([r, b]) => r === .075 && Math.abs(b) < 1e-4), w);
+  await put(coco); await p.getByTestId('urdf-try-arm').click(); await p.waitForTimeout(400);
+  check('COCO’s longer arm: a piece of 26 g', /piece of 26 g/.test(await says()), await says());
+  await put(coco.replace(/(<link name="m_link2">[\s\S]*?<mass value=")[\d.]+/, '$11')); await p.getByTestId('urdf-try-arm').click(); await p.waitForTimeout(400);
+  check('the piece in a heavier arm is heavier, and that is said', /piece of 3[23]0 g/.test(await says()), await says());
+  await put(coco); const plain = await green();
+  const bare = `<robot name="bare"><link name="a">${IN}<collision><geometry><box size="0.3 0.3 0.3"/></geometry></collision></link></robot>`;
+  await put(bare); const box = p.getByTestId('urdf-layer-collision'), on = [await box.isChecked(), await green()];
+  await p.getByTestId('urdf-reset').click(); await p.waitForTimeout(600);
+  check('collision shapes that stand in for a robot are gone with it', on[0] && on[1] > 500 && !(await box.isChecked()) && Math.abs((await green()) - plain) < 200, [plain, on, await box.isChecked(), await green()]);
+  await open('wrong.urdf', '<robot name="wrong"><link name="a"><visual><geometry><box size="1 1"/></geometry></visual></link></robot>');
+  check('a file with a mistake: COCO does not stand in for that robot', Object.keys(await poses()).length === 0 && /mistake on line 1/.test(await says()) && !/as it was before/.test(await says()), [Object.keys(await poses()).length, await says()]);
+  const two = (axis) => `<robot name="two"><link name="a">${IN}</link><link name="b">${IN}<visual><geometry><box size="0.3 0.3 0.3"/></geometry></visual></link><joint name="j" type="revolute"><origin xyz="0.25 0 0"/><parent link="a"/><child link="b"/>${axis}<limit lower="-1" upper="1" effort="1" velocity="1"/></joint></robot>`;
+  await open('space.urdf', two('<axis xyz=" 0 0 1"/>')); await p.evaluate(() => window.__cocoUrdf.setJoint('j', .5));
+  const q = (await poses()).b;
+  check('a space before an axis: the part turns where ROS has it', !!q && q.every(Number.isFinite) && Math.abs(q[0] - .25) < 1e-6 && Math.abs(2 * Math.atan2(q[5], q[6]) - .5) < 1e-6, q);
+  await open('prefix.urdf', two('<axis xyz="0 0 1"/>').replace('</robot>', '<my:note/></robot>'));
+  check('a prefix that nobody declared: the robot is drawn, and it is said', (await poses()).b?.[0] === .25 && /my:note/.test(await p.getByTestId('urdf-findings').innerText().catch(() => '')), [await poses(), await says()]);
+  await open('names.urdf', two('<axis xyz="0 0 1"/>').replace('joint name="j"', 'joint name="b"'));
+  await p.getByTestId('urdf-tab-gazebo').click(); await p.waitForTimeout(200);
+  const gz = await p.getByTestId('urdf-gazebo').innerText();
+  check('no copy for a robot that Gazebo refuses', /Gazebo refuses this robot as it is: see line 1/.test(gz) && !/Download/.test(gz), gz);
+}
+
+const parts = { method, build, student, trial, second, robots }, only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : Object.keys(parts);
 await Promise.all(only.map((k) => parts[k]().catch((e) => check('the check itself ran to its end', false, String(e).slice(0, 400)))));
 check('no error on the pages', !errors.length, errors);
 await b.close();

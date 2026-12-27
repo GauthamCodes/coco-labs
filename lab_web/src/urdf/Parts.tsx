@@ -65,7 +65,7 @@ function Details({ link, joint, deep, value, onJoint, onLine, edits }: { link: L
     {edits && link.name === 'm_link2' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.arm} data-testid="urdf-extend-arm">Make it 5 cm longer</button>}
     {edits && link.name === 'chassis_link' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.mount} data-testid="urdf-add-mount">Add a sensor plate</button>}
     <dl>
-      {!link.visuals.length && !link.collisions.length && <div className="ur-point"><dt>What it is</dt><dd>A point without a body: a place to measure from.</dd></div>}
+      {!link.visuals.length && !link.collisions.length && <div className="ur-point"><dt>What it is</dt><dd>{i && i.mass > 0 ? 'It has a mass and no shape: there is nothing to see or to bump into.' : 'A point without a body: a place to measure from.'}</dd></div>}
       {joint && <div><dt>Its joint</dt><dd><code>{joint.name}</code> <span>{HOW[joint.type]}{joint.mimic ? `, together with ${joint.mimic}` : ''}</span></dd></div>}
       {i && <div><dt>Mass</dt><dd>{mass(i.mass)}</dd></div>}
       {link.visuals.length > 0 && <div><dt>Shape</dt><dd>{shapes(link.visuals)}</dd></div>}
