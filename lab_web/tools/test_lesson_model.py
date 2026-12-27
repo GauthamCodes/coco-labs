@@ -9,9 +9,11 @@ say about recordings is in test/v9_chapters.test.ts.
 import json
 import math
 import re
+import statistics
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 WEB = Path(__file__).resolve().parent.parent
@@ -53,6 +55,46 @@ def test_every_mark_to_park_on_can_be_reached_with_the_sliders():
 def test_without_slip_the_wheels_are_right_and_with_it_they_are_not():
     assert ask('wheels', left=4, right=3, noise=0)['off'] < 1e-9
     assert ask('wheels', left=4, right=3, noise=0.1)['off'] > 0.01
+
+
+@pytest.mark.parametrize('percent', [1, 2, 5, 10])
+def test_the_wheels_count_is_off_by_the_share_that_the_slider_says(percent, monkeypatch):
+    """v8.0.1: at "10%" the counted way was off by 4%, because the slider's number went in as a variance of each step."""
+    ways = []
+    for seed in range(250):
+        monkeypatch.setattr(model, 'SEED', seed)
+        says = ask('wheels', left=5, right=5, noise=percent / 100)['says']
+        ways.append(sum(math.dist(a[:2], b[:2]) * (1 if (b[0] - a[0]) * math.cos(a[2]) + (b[1] - a[1]) * math.sin(a[2]) > 0 else -1) for a, b in zip(says, says[1:])))
+    true = 6 * 5 * 0.0585
+    assert statistics.fmean(ways) == pytest.approx(true, rel=0.03)
+    assert statistics.pstdev(ways) / true == pytest.approx(percent / 100, rel=0.15)
+
+
+def test_the_tracks_on_the_floor_are_as_long_as_the_sides_have_rolled():
+    side = constant('SIDE', page('Wheels'))
+    assert 2 * side == pytest.approx(SPECS['coco_depot_v1']['robot']['wheel_separation'])
+    got = ask('wheels', left=30 / 5.85, right=-4 / 5.85, noise=0)
+    for metres, d in ((got['left'], side), (got['right'], -side)):
+        track = [(x - d * math.sin(a), y + d * math.cos(a)) for x, y, a in got['truth']]
+        assert sum(math.dist(a, b) for a, b in zip(track, track[1:])) == pytest.approx(abs(metres), rel=2e-3)
+
+
+@pytest.mark.parametrize('kp,ki,kd', [(8, 0, 0), (3, 0, 0), (8, 2, 0.3), (0.2, 0, 5), (6, 0.5, 3)])
+def test_the_weight_moves_as_the_equation_says(kp, ki, kd):
+    """v8.0.1: coarse steps made it go up to 1.6 cm too far or too little. Its equation: u'' + (kd + 0.8) u' + kp u + ki (u added up) = 0, u = x - 1."""
+    roots = np.roots([1, kd + 0.8, kp, ki] if ki else [1, kd + 0.8, kp])
+    start = np.array([-1, 0, kp][:len(roots)], dtype=complex)   # u, u' and u'' at the start
+    share = np.linalg.solve(np.array([roots ** k for k in range(len(roots))]), start)
+    for t, x in ask('push', kp=kp, ki=ki, kd=kd)['line'][::10]:
+        assert x == pytest.approx(1 + float((share * np.exp(roots * t)).sum().real), abs=1e-6)
+
+
+def test_the_best_place_for_one_scan_shows_about_80_percent():
+    """The best there is, from every place 5 cm and every turn 5 degrees apart (docs/v8.0.1/checks/chapters.py)."""
+    got = ask('laser', x=2.4, y=4.35, heading=-95, range=12, noise=0, dropout=0)
+    r, a = [v if v is not None else 12.0 for v in got['true']], got['angles']
+    floor = 40 - sum(w * h for _, _, w, h in model.FURNITURE)
+    assert sum(0.5 * r[i] * r[i + 1] * math.sin(a[i + 1] - a[i]) for i in range(len(a) - 1)) / floor == pytest.approx(0.805, abs=0.005)
 
 
 def test_the_laser_stops_at_what_stands_in_the_room():

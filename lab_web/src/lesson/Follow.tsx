@@ -94,7 +94,7 @@ function Moves() {
   const byPrice = data ? data.free.map((_, i) => i).sort((a, b) => data.costs[b] - data.costs[a]) : [];
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
-      {trouble ? <Trouble says={trouble} again={again} shape="1.46" /> : <Scene view={NEAR} says={`COCO from above, and ${all} short curves that it could drive next. ${data?.touching.length ?? 0} of them would touch something.`} draw={(s: Sight) => {
+      {trouble ? <Trouble says={trouble} again={again} shape="1.46" /> : <Scene view={NEAR} says={`COCO from above, and ${all} short curves that it could drive next. ${data?.touching.length ?? 0} of them come too close to something.`} draw={(s: Sight) => {
         s.walls([[2.5, 0.5, 0.5, 2], ...(crate === 'crate' ? [[2, 3, 0.5, 0.5] as const] : [])]);
         if (!data) return;
         s.line(data.path, [[3, DARK.path]]);
@@ -104,13 +104,13 @@ function Moves() {
         for (const i of byPrice) s.line(data.free[i], [[1.4, heat((most - data.costs[i]) / Math.max(1e-9, most - least))]]);
         s.line(data.chosen, PATH_OVER);
       }} />}
-      <figcaption>One decision of COCO’s model. Grey moves would touch something. The white one is the one COCO takes, and orange is its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than 25&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
       <Key says="What a free move costs, in points" from={Math.round(most).toLocaleString('en-US')} to={Math.round(least).toLocaleString('en-US')} />
     </figure>
     <div className="lesson-dial">
       <Pick name="What stands on the path?" value={crate} onPick={setCrate} testid="crate" of={[{ id: 'free', name: 'Nothing' }, { id: 'crate', name: 'A crate' }]} />
       <dl className="lesson-figures lesson-tally fit">
-        <dt>Moves tried</dt><dd>{data && all}</dd><dt>Would touch something</dt><dd>{data?.touching.length}</dd><dt>Still possible</dt><dd>{data?.free.length}</dd>
+        <dt>Moves tried</dt><dd>{data && all}</dd><dt>Too close to something</dt><dd>{data?.touching.length}</dd><dt>Still possible</dt><dd>{data?.free.length}</dd>
       </dl>
       <div className="lesson-says"><p role="status">{!data ? '' : crate === 'crate' ? 'The best of what is left goes past the crate, although the path goes through it.' : 'The best one stays close to the path and gets on with it.'}</p></div>
     </div>
@@ -197,7 +197,7 @@ export default function Follow({ at }: { at?: string | null }) {
       <Watch />
       <Parts>
         <Part id="dwa">
-          <p>Another way is not to aim at all. Many times a second, COCO tries hundreds of moves in its head: a little faster, a little slower, more to the left, more to the right. It discards those that would touch something. The others get points for staying near the path, for keeping clear of obstacles and for making progress, and COCO drives the best one.</p>
+          <p>Another way is not to aim at all. Many times a second, COCO tries hundreds of moves in its head: a little faster, a little slower, more to the left, more to the right. It discards those that would touch something, or nearly. The others get points for staying near the path, for keeping clear of obstacles and for making progress, and COCO drives the best one.</p>
           <p>This is called the dynamic window approach, DWA. Unlike pure pursuit, it can leave the path to go round something that wasn’t there before.</p>
           <Moves />
           <OneMore ask={{ title: 'Which methods compare many moves before they choose one?', answer: 1, order: [2, 0, 3, 1], options: [

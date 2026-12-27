@@ -1,0 +1,21 @@
+The scenes of the chapters, worked out again. 2026-12-27, docs/v8.0.1/checks/chapters.py
+1. two wheels: 200 pairs of speeds, end of the drive, metres rolled and turn against the arc: largest difference 1.2e-13
+2. laser: 60 places, 7200 beams against the walls and shelves cut as lines: median 0.3 mm, 118 more than 10 cm off (a beam that brushes a corner); every place and turn (192,888) with exact shelves: the most one scan shows is 81.3%; three quarters or more in 1.30% of them (the page: very few)
+3. a room to map: COCO's rule makes 10 stops and 15.0 m; not the nearest edge at 0 of them; walls taken for free floor 9 squares, free floor taken for a wall 1 of 8,000 (10 cm each)
+   the recorded drive: 119.8 m in 7.3 minutes; off at worst: wheels 21.61 m, matched scans 0.80 m (the page: 120 m, 7 minutes, 21.6 and 0.8)
+   a square's number: at 4 it is 98.2% (the page: 98%); a wall seen 1,000 times would need 2125 beams through it to come back to 0, held at 4 it needs 10
+5. a room of one's own: 118 random rooms; Dijkstra and A* the cheapest path (or none) in 236 of 236; breadth-first the fewest steps in 118 of 118; Theta* longer than A* in 0, through a wall in 0; RRT through a wall in 0, no path although there is one in 0; A* looked at no more squares than Dijkstra in 114 of the rooms with a path
+6. two-fields: cheapest 14.071, here 14.071; straight on 21.385, here 21.385; a step into the mud {'9': 3.0, '4': 1.89}
+   bog: cheapest 14.828, here 14.828; straight on 22.899, here 22.899; a step into the mud {'7': 2.56}
+   mud-field: cheapest 15.828, here 15.828; straight on 27.042, here 27.042; a step into the mud {'9': 3.0}
+   the Depot's distances to the next shelf (cm): 161700 squares against SciPy's distance transform, largest difference 0
+   the 216 paths of the sliders: length or closest distance told wrong in 0
+7. the weight on the line: 150 settings against SciPy's solution: "too far" differs by at most 0.0 cm, "comes to rest" by at most 0.00 s, and in 0 settings one comes to rest within six seconds and the other does not
+   moves with nothing on the path: 231 free, with 67.2 cm or more beside COCO's body; 0 that would touch, the one with the most room has 0.0 cm; the chosen one is among the free: True, and the cheapest: True
+   moves with a crate on the path: 126 free, with 10.5 cm or more beside COCO's body; 105 that would touch, the one with the most room has 7.0 cm; the chosen one is among the free: True, and the cheapest: True
+8. a crate on the path: 100 places; both searches find the cheapest path in 100; nothing to repair in 75; the repair is more work in 5 (the task asks for such a place)
+10. four bays: the 96 averages of the page (24 orders, 4 situations), added up here leg by leg, agree to 0.0007 m with one set of ten legs, which are as long as the ways drawn to 0.006 m; the order called best is the cheapest in all four: True
+    with a camera that never misses, the best order would be [3, 2, 1, 4] (28.455 m), nearest first costs 28.455 m (the page: nearest first would then be the best); by chance 34.7 m on average, more than 14 of the 24 orders
+    the 81 beliefs after looks in vain, by Bayes' rule: largest difference 0.00005
+11. grasping: 288 settings; the arm's reach (from every pair of angles) or the strip on the floor told wrong in 0; COCO can pick up, at these heights in cm: {'canister': [0], 'low_tin': [7, 8, 9]}
+    the most that one scan shows on the page's own model: 80.52% (places 5 cm apart, turns of 5 degrees); 1.6% of the beams stop up to 5 cm before a shelf's edge, because the model's room is made of 5 cm squares

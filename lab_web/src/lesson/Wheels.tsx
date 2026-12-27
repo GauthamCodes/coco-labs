@@ -21,8 +21,8 @@ type Drive = Scenes['wheels']['out'];
 /** What the wheels do in cm/s on the floor, as the model wants it: rad/s, for wheels of 58.5 mm radius. */
 export const spin = (cm: number) => cm / 5.85;
 const SECONDS = 6, STEPS = 60;
-/** How far its wheels' middles are from COCO's own, in metres. */
-const SIDE = 0.1525;
+/** How far each side's track is from COCO's middle, in metres: half of the model's wheel separation, so that a track is as long as its side has rolled (tools/test_lesson_model.py). */
+export const SIDE = 0.137;
 const VIEW: View = { x: -2.1, y: -0.75, w: 4.2, h: 3 };
 
 const at = (line: Pose[], t: number): Pose => {
