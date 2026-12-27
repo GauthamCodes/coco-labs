@@ -48,6 +48,7 @@ KIND = '{{KIND}}'
 #: ctx.config as COCO Lab's page gives it. Nav2's own costmap settings are in its parameter file
 CONFIG = {{CONFIG}}
 LETHAL = api.INSCRIBED_INFLATED_OBSTACLE
+NEAR = 0.5   # metres that a blocked start or goal may move; Nav2's own planners allow 0.25 to 0.5
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                      reliability=ReliabilityPolicy.RELIABLE)
 GOAL_XY, GOAL_YAW, FAILURE_TOLERANCE, PROGRESS_RADIUS, PROGRESS_TIME = 0.25, 0.25, 0.3, 0.1, 10.0
@@ -121,21 +122,27 @@ def supercover(a, b):
     return out
 
 
-def nearest_free(cm, cell, limit=40):
-    """The free cell nearest ``cell`` (breadth first), as the browser snaps start and goal."""
-    if cell is None:
-        return None
-    seen, q = {cell}, deque([cell])
+def nearest_free(cm, cell):
+    """
+    Return the free square nearest to ``cell`` and how far that is in metres, or ``None``.
+
+    An end may lie in the band beside a wall that COCO's middle must not enter (cost 253). Then
+    it moves out of the band, by NEAR at most. It never moves through a thing (254), and not out
+    of a part that the map does not know (255): Nav2 refuses such an end, and so does this node.
+    """
+    far = lambda c: math.hypot(c[0] - cell[0], c[1] - cell[1]) * cm.resolution
+    seen, q, best = {cell}, deque([cell]), None
     while q:
         c = q.popleft()
         if cm.cost(*c) < LETHAL:
-            return c
-        for d in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
-            n = (c[0] + d[0], c[1] + d[1])
-            if n not in seen and cm.in_bounds(*n) and abs(n[0] - cell[0]) <= limit:
-                seen.add(n)
-                q.append(n)
-    return None
+            best = min(best or (far(c), c), (far(c), c))
+        elif cm.cost(*c) == LETHAL:
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (c[0] + d[0], c[1] + d[1])
+                if n not in seen and cm.in_bounds(*n) and far(n) <= NEAR:
+                    seen.add(n)
+                    q.append(n)
+    return (best[1], best[0]) if best else None
 
 
 class UserNode(Node):
@@ -218,13 +225,25 @@ class UserNode(Node):
             res.error_code = ComputePathToPose.Result.TF_ERROR
             return res
         g = req.goal.pose
-        sc = nearest_free(cm, cm.world_to_map(start.x, start.y))
-        gc = nearest_free(cm, cm.world_to_map(g.position.x, g.position.y))
-        if sc is None or gc is None:
-            gh.abort()
-            res.error_code = (ComputePathToPose.Result.START_OCCUPIED if sc is None
-                              else ComputePathToPose.Result.GOAL_OCCUPIED)
-            return res
+        ends = []
+        for name, x, y in (('start', start.x, start.y), ('goal', g.position.x, g.position.y)):
+            cell = cm.world_to_map(x, y)
+            free = cell and nearest_free(cm, cell)
+            if not free:
+                why = 'OCCUPIED' if cell else 'OUTSIDE_MAP'
+                self.get_logger().warn(
+                    f'the {name} ({x:.2f}, {y:.2f}) is ' + (
+                        f'blocked or unknown on this map, and there is no free place within {NEAR} m'
+                        if cell else 'off this map'), throttle_duration_sec=5.0)
+                gh.abort()
+                res.error_code = getattr(ComputePathToPose.Result, f'{name.upper()}_{why}')
+                return res
+            if free[1]:
+                self.get_logger().info(
+                    f'the {name} ({x:.2f}, {y:.2f}) is too close to something for COCO: planned '
+                    f'with the nearest free place, {free[1]:.2f} m away', throttle_duration_sec=5.0)
+            ends.append(free[0])
+        sc, gc = ends
         self.ctx = api.Context(Rng(self.get_parameter('seed').value), api.Robot(), dt=0.1,
                                budget=20_000_000)
         given = costmap_of(self.costmap, cm.data)   # cm stays here: the path is checked on it

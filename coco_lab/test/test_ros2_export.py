@@ -49,7 +49,11 @@ def test_package_is_complete(tmpl, kind):
         assert 'server_name="user_follow_path"' in bt and "'/cmd_vel_nav'" in node
     else:
         assert bt is None and 'navigation_launch.py' in launch and 'map_server' in launch
-    ET.fromstring(bt) if bt else None
+    if bt:
+        # Nav2 gives a server 20 ms to say that it has taken a goal, and a Python node on a busy
+        # computer needs longer now and then: two of two drives ended like that (v8.0.1)
+        asks, = [e for e in ET.fromstring(bt).iter() if 'server_name' in e.attrib]
+        assert asks.get('server_timeout') == '2000'
 
 
 def test_controller_feeds_the_arbiter_never_the_wheels():

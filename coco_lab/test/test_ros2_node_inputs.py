@@ -137,7 +137,7 @@ def node_of(monkeypatch, tmp_path):
     module('nav2_msgs')
     module('nav2_msgs.action',
            ComputePathToPose=action(UNKNOWN=1, TF_ERROR=2, START_OCCUPIED=3, GOAL_OCCUPIED=4,
-                                    NO_VALID_PATH=5),
+                                    NO_VALID_PATH=5, START_OUTSIDE_MAP=6, GOAL_OUTSIDE_MAP=7),
            FollowPath=action(INVALID_PATH=1, NO_VALID_CONTROL=2, UNKNOWN=3,
                              FAILED_TO_MAKE_PROGRESS=4))
     module('nav2_msgs.msg', Costmap=Msg)
@@ -173,13 +173,16 @@ def pose(x, y):
 STAMP = Msg(sec=0, nanosec=0)
 
 
-def costmap(rows):
-    """Return a nav2_msgs/Costmap of 1 m cells; ``#`` is a wall."""
+COST = {'#': 254, 'o': 253, '?': 255, '.': 0}
+
+
+def costmap(rows, resolution=1.0):
+    """Return a nav2_msgs/Costmap; ``#`` a wall, ``o`` too close to one, ``?`` unknown."""
     return Msg(header=Msg(stamp=STAMP, frame_id='map'),
                metadata=Msg(map_load_time=STAMP, update_time=STAMP, layer='master',
-                            resolution=1.0, size_x=len(rows[0]), size_y=len(rows),
+                            resolution=resolution, size_x=len(rows[0]), size_y=len(rows),
                             origin=pose(0.0, 0.0)),
-               data=[254 if c == '#' else 0 for row in rows for c in row])
+               data=[COST[c] for row in rows for c in row])
 
 
 STRAIGHT = 'def plan(costmap, start, goal, ctx):\n    {}\n    return [start, goal]\n'
@@ -290,3 +293,60 @@ def test_a_file_finds_the_settings_that_the_page_gives_it(node_of, monkeypatch, 
         node._call(*[None] * {'planner': 3, 'controller': 3, 'localiser': 3}[kind])
     said = [t for t in node.said if t.startswith('[')]
     assert said == [page, page]
+
+
+# A blocked start or goal. Until v8.0.1 the node moved it to the nearest free square however far
+# that was, through walls and without a word: one goal in the Depot by 7.4 m, reported as reached
+# (docs/v8.0.1/data/ros2_packages.txt).
+ROOM = ['.' * 60 for _ in range(20)]
+
+
+def room(*blocks):
+    """Return 5 cm squares, 3 m by 1 m, with blocks ``(kind, x0, x1, y0, y1)`` of squares."""
+    rows = [list(row) for row in ROOM]
+    for kind, x0, x1, y0, y1 in blocks:
+        for y in range(y0, y1):
+            rows[y][x0:x1] = kind * (x1 - x0)
+    return costmap([''.join(row) for row in rows], 0.05)
+
+
+def asked(node, start, goal):
+    handle = Goal(Msg(use_start=True, start=Msg(pose=pose(*start)), goal=Msg(pose=pose(*goal))))
+    res = node._plan(handle)
+    at = [(p.pose.position.x, p.pose.position.y) for p in res.path.poses]
+    return handle.ended, res, at
+
+
+def test_an_end_beside_a_wall_moves_a_little_and_the_node_says_so(node_of):
+    node = node_of(STRAIGHT.format('pass'))
+    node.costmap = room(('o', 50, 56, 0, 20), ('#', 56, 60, 0, 20))
+    ended, _, at = asked(node, (0.525, 0.525), (2.625, 0.525))   # 4 squares into the band
+    assert ended == 'succeeded', node.said
+    assert at[-1] == pytest.approx((2.475, 0.525))
+    assert any('goal' in t and '0.15 m' in t for t in node.said), node.said
+
+
+@pytest.mark.parametrize('blocks,start,goal,code', [
+    # deep in a part that the map does not know
+    ([('?', 30, 60, 0, 20)], (0.525, 0.525), (2.525, 0.525), 4),
+    ([('?', 0, 30, 0, 20)], (0.525, 0.525), (2.525, 0.525), 3),
+    # inside a thing itself
+    ([('#', 40, 60, 0, 20)], (0.525, 0.525), (2.025, 0.525), 4),
+    # in a gap that is too narrow: the only free square nearby is behind the wall
+    ([('o', 44, 60, 0, 20), ('#', 44, 45, 0, 20)], (0.525, 0.525), (2.375, 0.525), 4)])
+def test_an_end_that_nothing_free_is_near_is_refused(node_of, blocks, start, goal, code):
+    node = node_of(STRAIGHT.format('pass'))
+    node.costmap = room(*blocks)
+    ended, res, at = asked(node, start, goal)
+    assert (ended, at) == ('aborted', [])
+    assert res.error_code == code
+    assert ('goal' if code == 4 else 'start') in node.said[-1], node.said
+
+
+def test_free_ends_stay_where_they_are_and_nothing_is_said(node_of):
+    node = node_of(STRAIGHT.format('pass'))
+    node.costmap = room()
+    said = len(node.said)
+    ended, _, at = asked(node, (0.525, 0.525), (2.525, 0.525))
+    assert ended == 'succeeded' and len(node.said) == said
+    assert at[0] == pytest.approx((0.525, 0.525)) and at[-1] == pytest.approx((2.525, 0.525))
