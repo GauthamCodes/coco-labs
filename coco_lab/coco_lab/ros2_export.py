@@ -30,6 +30,7 @@ from pathlib import Path
 import re
 from typing import Dict
 
+from .experiments import resolved_params, USER
 from .user_code import code_sha256, load
 
 TEMPLATES = Path(__file__).parent / 'ros2_package'
@@ -51,6 +52,8 @@ ROLES = {
 BT_NOTES = {'planner': 'ComputePathToPose names server_name="user_compute_path_to_pose".',
             'controller': 'FollowPath names server_name="user_follow_path".',
             'localiser': 'nothing (the localiser replaces AMCL; the tree is stock).'}
+#: the family of experiments that a kind of file belongs to: its settings are ``ctx.config``
+FAMILIES = {'planner': 'planning', 'controller': 'control', 'localiser': 'localisation'}
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 
 
@@ -71,6 +74,7 @@ def export(source: str, name: str, author: str = 'COCO Lab user',
            'AUTHOR': re.sub(r'[<>&"\']', '', author)[:80], 'LICENCE': licence,
            'SHA': code_sha256(source), 'ROLE': ROLES[kind],
            'BT_NOTE': BT_NOTES[kind],
+           'CONFIG': repr(resolved_params(FAMILIES[kind], USER, {})),
            'PLANNER_SERVER':
                ' server_name="user_compute_path_to_pose"' if kind == 'planner' else '',
            'CONTROLLER_SERVER':

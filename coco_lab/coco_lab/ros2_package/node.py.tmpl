@@ -45,6 +45,8 @@ from sensor_msgs.msg import LaserScan
 from tf2_ros import Buffer, TransformBroadcaster, TransformListener
 
 KIND = '{{KIND}}'
+#: ctx.config as COCO Lab's page gives it. Nav2's own costmap settings are in its parameter file
+CONFIG = {{CONFIG}}
 LETHAL = api.INSCRIBED_INFLATED_OBSTACLE
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                      reliability=ReliabilityPolicy.RELIABLE)
@@ -173,7 +175,7 @@ class UserNode(Node):
         # as in the browser, every call gets objects of its own: what algorithm.py changes in its
         # map, its path or ctx reaches neither this node nor the next call. ctx.memory is what stays
         ctx = self.ctx
-        ctx.robot, ctx.params, ctx.config = api.Robot(), {}, {}
+        ctx.robot, ctx.params, ctx.config = api.Robot(), {}, dict(CONFIG)
         ctx.initial_pose = api.Pose2D(*self.start) if self.start else None
         ctx.time = self.get_clock().now().nanoseconds * 1e-9
         ctx.events, ctx.steps = [], 0

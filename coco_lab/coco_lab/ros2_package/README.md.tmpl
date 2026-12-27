@@ -57,6 +57,8 @@ The STOP and the rest of COCO's safety chain still apply: commands go through
 
 - The same file, the same `coco_lab.api` types (filled from the real messages), the same guard
   on its imports, the same output validation and clamping, the same FollowPath rules.
+- `ctx.config` holds the settings of COCO Lab's page (such as `cost_weight`). How Nav2 inflates
+  its own costmap is in the level's Nav2 parameter file.
 - Not the same world: the costmap is Nav2's, built from Gazebo's LiDAR and the map; time is
   Gazebo's sim time; the robot is simulated with physics (wheel slip, inertia). Results here are
   **STACK** evidence (simulation, real ROS 2), never **MODEL**, and never a real robot's.

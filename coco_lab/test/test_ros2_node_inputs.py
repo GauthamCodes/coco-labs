@@ -255,3 +255,38 @@ def test_a_localiser_gets_its_start_and_its_map_anew(node_of):
     said = [t for t in node.said if t.startswith('Pose2D')]
     assert len(said) == 3 and len(set(said)) == 1, node.said
     assert [m.pose.pose.position.x for m in node.sent] == [1.0] * 3
+
+
+@pytest.mark.parametrize('kind', ['planner', 'controller', 'localiser'])
+def test_a_file_finds_the_settings_that_the_page_gives_it(node_of, monkeypatch, kind):
+    """``ctx.config['cost_weight']`` works in Test your own method, so it works here."""
+    source = {'planner': 'def plan(costmap, start, goal, ctx):\n'
+                         '    print(sorted(ctx.config.items()))\n'
+                         '    ctx.config.clear()\n'
+                         '    return [start, goal]\n',
+              'controller': 'from coco_lab.api import Twist\n'
+                            'def control(state, scan, path, ctx):\n'
+                            '    print(sorted(ctx.config.items()))\n'
+                            '    ctx.config.clear()\n'
+                            '    return Twist.of(0.0, 0.0)\n',
+              'localiser': 'def localise(odom, scan, map, ctx):\n'
+                           '    print(sorted(ctx.config.items()))\n'
+                           '    ctx.config["mine"] = 1\n'
+                           '    return ctx.initial_pose\n'}[kind]
+    # what the browser hands over: one run of the same file there
+    from coco_lab import exp_user, experiments
+    family = {'planner': 'planning', 'controller': 'control', 'localiser': 'localisation'}[kind]
+    spec = {'schema': 'coco.experiment.v1', 'family': family, 'world': 'coco_arena_v1',
+            'algorithms': [{'name': 'user', 'code_sha256': exp_user.register(source)}],
+            'scenarios': {'kind': 'inline', 'scenarios': [
+                {'id': 'one', 'start': [2.0, 0.0, 0.0], 'goal': [4.0, 0.0], 'seed': 1}]},
+            'limits': {'max_ticks': 10}}
+    page = experiments.run_one(experiments.plan(spec)['runs'][0])['report']['console']
+    page = page.splitlines()[0]
+    assert page.startswith('[') and (kind == 'localiser' or 'robot_radius' in page)
+    node = node_of(source)
+    node.start = (1.0, 2.0, 0.0)
+    for _ in range(2):          # a second call gets them again
+        node._call(*[None] * {'planner': 3, 'controller': 3, 'localiser': 3}[kind])
+    said = [t for t in node.said if t.startswith('[')]
+    assert said == [page, page]
