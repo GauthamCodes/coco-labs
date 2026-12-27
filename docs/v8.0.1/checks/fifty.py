@@ -14,7 +14,7 @@ if sys.argv[1] != 'compare':
     from coco_lab import exp_user, experiments as E
     shard, of, page = int(sys.argv[1]), int(sys.argv[2]), json.loads(Path(sys.argv[3]).read_text())
     sha = exp_user.register(page['code'])
-    algos = [{'name': 'user', 'id': 'yours', 'label': 'mine', 'api': 1, 'code_sha256': sha}, {'name': 'dijkstra', 'id': 'dijkstra', 'label': 'Dijkstra'}, {'name': 'astar', 'id': 'astar', 'label': 'A*'}]
+    algos = [{'name': 'user', 'id': 'yours', 'label': 'mine', 'api': 1, 'code_sha256': sha}, {'name': 'astar', 'id': 'astar', 'label': 'A*'}, {'name': 'dijkstra', 'id': 'dijkstra', 'label': 'Dijkstra'}]
     spec = {'schema': 'coco.experiment.v1', 'family': 'planning', 'world': 'coco_arena_v1', 'algorithms': algos, 'scenarios': {'kind': 'suite', 'id': 'arena-nav-50'}, 'limits': {'max_ticks': 3000}}
     plan = E.plan(spec)
     names = {'user': 'mine', 'astar': 'A*', 'dijkstra': 'Dijkstra'}
@@ -32,7 +32,11 @@ else:
     for p in pages:
         for i, r in enumerate(p['rounds']):
             what = ['the first time', 'the second time', 'with the methods in the other order'][i]
-            print(f"{p['browser']}, {what} ({', '.join(r['order'])}): {sum(r['rows'][k] != first[k] for k in first)} of {len(r['rows'])} runs differ from {pages[0]['browser']}'s first round, in the check code or in what the table shows")
-        for s in p['single']:
-            keys = [k for k in first if k.split()[1] == list(dict.fromkeys(k.split()[1] for k in first))[s['route'] - 1]]
-            print(f"{p['browser']}, route {s['route']} by itself: the same check codes {[c in {first[k]['chain'] for k in keys} for c in s['chain']]}")
+            of = (lambda x: x) if i < 2 else (lambda x: (x['outcome'], x['shown']))      # the code also covers the experiment, and so the order
+            print(f"{p['browser']}, {what} ({', '.join(r['order'])}): {sum(of(r['rows'][k]) != of(first[k]) for k in first)} of {len(r['rows'])} runs differ from {pages[0]['browser']}'s first round, {'in the check code or in what the table shows' if i < 2 else 'in the outcome or a number'}")
+        routes = list(dict.fromkeys(k.split()[1] for k in first))
+        for s in p['single']:       # its code also covers which methods were asked for, so the numbers are compared
+            n = lambda text: float(text.replace(',', '').split()[0])
+            wrong = [(m, what) for i, m in enumerate(('mine', 'A*')) for what, key, by in (('Length of the path', 'path_length_m', .0051), ('Cost of the path', 'path_cost', .0051), ('Squares checked', 'expansions', 0))
+                     if abs(n(s['cells'][what][i]) - native[f"{m} {routes[s['route'] - 1]}"]['metrics'][key]) > by]
+            print(f"{p['browser']}, route {s['route']} by itself: length, cost and squares of both methods {'as in all the others' if not wrong else f'DIFFER: {wrong}'}")

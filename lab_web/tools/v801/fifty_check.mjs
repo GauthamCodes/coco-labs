@@ -6,48 +6,22 @@
  *   node tools/v801/fifty_check.mjs SITE OUT.json [chromium|firefox|webkit] [--webkit-exe PATH] [--once]
  *
  * Through the page's own controls: a visitor's file against A* and Dijkstra on every route, the same again, and once more with the methods ticked the other
- * way round; then four single routes by themselves. Every run's check code (its chain of hashes) goes into OUT.json, by method and route, with what the page
- * calculated from; docs/v8.0.1/checks/fifty.py runs the same in Python on this computer and compares.   --once: only the first round (for a second browser)
+ * way round; then four single routes by themselves. Every run's check code (its chain of hashes) goes into OUT.json, by method and route. The code also covers
+ * the experiment it belongs to, so in the other order the outcome and every number are compared, and not the code. docs/v8.0.1/checks/fifty.py runs the same
+ * in Python on this computer and compares.      --once: only the first round (for a second browser)
  */
 import * as pw from 'playwright';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const [site, out, ...rest] = process.argv.slice(2), name = ['firefox', 'webkit'].find((n) => rest.includes(n)) ?? 'chromium', exe = rest.includes('--webkit-exe') ? rest[rest.indexOf('--webkit-exe') + 1] : undefined;
-/** An ordinary file: A* that weighs its guess, with numbers from math and ctx.rng, and that changes its own copy of the map. */
-export const CODE = `import heapq
-import math
-from coco_lab.api import INSCRIBED_INFLATED_OBSTACLE, Pose2D
-
-
-def plan(costmap, start, goal, ctx):
-    w = costmap.metadata.size_x
-    cost = costmap.data
-    for i in range(len(cost)):            # walls a little wider, on the map this call was given
-        if 200 <= cost[i] < INSCRIBED_INFLATED_OBSTACLE:
-            cost[i] = min(252, int(cost[i] * math.sqrt(1.1)))
-    s, g = costmap.world_to_map(start.x, start.y), costmap.world_to_map(goal.x, goal.y)
-    best, came, open_ = {s: 0.0}, {}, [(0.0, 0, s)]
-    n = 0
-    while open_:
-        ctx.step()
-        _, _, c = heapq.heappop(open_)
-        if c == g:
-            path = [c]
-            while c in came:
-                c = came[c]
-                path.append(c)
-            return [Pose2D(*costmap.map_to_world(*p), 0.0) for p in reversed(path)]
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                q = (c[0] + dx, c[1] + dy)
-                if q == c or not costmap.is_free(*q) or (dx and dy and not (costmap.is_free(c[0] + dx, c[1]) and costmap.is_free(c[0], c[1] + dy))):
-                    continue
-                d = best[c] + math.hypot(dx, dy) * (1 + 2 * cost[q[1] * w + q[0]] / 252)
-                if d < best.get(q, math.inf) - 1e-9:
-                    best[q], came[q], n = d, c, n + 1
-                    heapq.heappush(open_, (d + 1.3 * math.hypot(q[0] - g[0], q[1] - g[1]) + 1e-6 * ctx.rng.random(), n, q))
-    return None
-`;
+/** What a visitor does first: the starter A* with a bolder guess, a map made a little dearer near walls, and chance between equal squares. */
+const starter = readFileSync(fileURLToPath(new URL('../../../coco_lab/coco_lab/templates/planner_astar.py', import.meta.url)), 'utf-8'), changed = [
+  ["    return max(dx, dy) + (math.sqrt(2.0) - 1.0) * min(dx, dy)", "    return 1.3 * math.hypot(dx, dy)"],
+  ["    weight = ctx.params.get('cost_weight', 2.0)\n", "    weight = ctx.params.get('cost_weight', 2.0)\n    data = [min(252, int(c * math.sqrt(1.1))) if 100 <= c < INSCRIBED_INFLATED_OBSTACLE else c for c in costmap.data]\n    wide = costmap.metadata.size_x\n"],
+  ["new_g = gc + length * (1.0 + weight * cost / 252.0)", "new_g = gc + length * (1.0 + weight * data[nxt[1] * wide + nxt[0]] / 252.0)"],
+  ["(new_g + heuristic(nxt, g), new_g, nxt)", "(new_g + heuristic(nxt, g) + 1e-6 * ctx.rng.random(), new_g, nxt)"]];
+const CODE = changed.reduce((c, [from, to]) => { if (!c.includes(from)) throw new Error(`the starter has changed: ${from}`); return c.replace(from, to); }, starter);
 const b = await pw[name].launch(name === 'webkit' && exe ? { executablePath: exe } : {}), t0 = Date.now(), seconds = () => Number(((Date.now() - t0) / 1000).toFixed(1));
 const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 }, ...(name === 'webkit' ? {} : { serviceWorkers: 'block' }) })).newPage(), errors = [];
 p.on('pageerror', (e) => errors.push(String(e)));
@@ -90,8 +64,9 @@ if (!rest.includes('--once')) {
   }
 }
 await b.close();
-const same = (a, c) => Object.keys(a.rows).filter((k) => JSON.stringify(a.rows[k]) !== JSON.stringify(c.rows[k]));
-const found = { again: rounds[1] && same(rounds[0], rounds[1]), otherOrder: rounds[2] && same(rounds[0], rounds[2]) };
+/** the outcome and the numbers without the time they took */
+const numbers = (r) => [r.outcome, r.shown], differ = (a, c, of) => Object.keys(a.rows).filter((k) => JSON.stringify(of(a.rows[k])) !== JSON.stringify(of(c.rows[k])));
+const found = { again: rounds[1] && differ(rounds[0], rounds[1], (r) => r), otherOrder: rounds[2] && differ(rounds[0], rounds[2], numbers), stopped: Object.values(rounds[0].rows).filter((r) => r.outcome === 'error').length };
 writeFileSync(out, JSON.stringify({ site, browser: name, when: new Date().toISOString(), seconds: seconds(), found, errors, code: CODE, rounds, single }));
-console.log(`${name}: different the second time ${found.again?.length ?? '-'}, in the other order ${found.otherOrder?.length ?? '-'}, errors ${errors.length}, ${seconds()} s`);
-process.exit(errors.length || found.again?.length || found.otherOrder?.length ? 1 : 0);
+console.log(`${name}: different the second time ${found.again?.length ?? '-'}, in the other order ${found.otherOrder?.length ?? '-'}, stopped with an error ${found.stopped}, errors ${errors.length}, ${seconds()} s`);
+process.exit(errors.length || found.again?.length || found.otherOrder?.length || found.stopped ? 1 : 0);

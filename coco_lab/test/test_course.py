@@ -241,7 +241,7 @@ def test_a_broken_answer_is_graded_not_raised():
 
 # -- v8.0.1: the resampling page judges every right method right --------------------------------
 
-ONE_EACH = '''import bisect
+ONE_EACH = """import bisect
 def resample(particles, weights, rng):
     edges, total = [], 0.0
     for w in weights:
@@ -249,8 +249,8 @@ def resample(particles, weights, rng):
         edges.append(total)
     return [particles[min(bisect.bisect_right(edges, rng.random() * total), len(edges) - 1)]
             for _ in particles]
-'''
-PER_STRIP = '''def resample(particles, weights, rng):
+"""
+PER_STRIP = """def resample(particles, weights, rng):
     n, out, i, c = len(particles), [], 0, weights[0]
     for k in range(n):
         u = (k + rng.random()) / n
@@ -259,8 +259,8 @@ PER_STRIP = '''def resample(particles, weights, rng):
             c += weights[i]
         out.append(particles[i])
     return out
-'''
-WHEEL = '''def resample(particles, weights, rng):
+"""
+WHEEL = """def resample(particles, weights, rng):
     n, beta, out = len(particles), 0.0, []
     index = int(rng.random() * n)
     for _ in range(n):
@@ -270,7 +270,7 @@ WHEEL = '''def resample(particles, weights, rng):
             index = (index + 1) % n
         out.append(particles[index])
     return out
-'''
+"""
 SQUARED = ONE_EACH.replace('total += w\n', 'total += w * w\n')
 NOISY = ONE_EACH.replace('    return [particles', '    for p in particles:\n        p[0] += 0.01\n'
                          '    return [particles')
