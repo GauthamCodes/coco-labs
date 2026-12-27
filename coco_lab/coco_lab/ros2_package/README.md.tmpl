@@ -45,7 +45,8 @@ cd ~/coco-labs && python3 tools/m6/gen_level.py worlds/coco_depot_v1.yaml --out 
 ros2 launch gazebo_models full_world_robo.launch.py gui:=false world:=<the level's .sdf>
 ros2 launch custom_teleop arbiter.launch.py initial_mode:=nav use_sim_time:=true
 ros2 launch coco_user_{{NAME}} coco_user_{{NAME}}.launch.py \
-    map:=~/gen/coco_depot_v1/nav2/coco_depot_v1.yaml params_file:=~/gen/coco_depot_v1/nav2/nav2_params.yaml
+    map:=$HOME/gen/coco_depot_v1/nav2/coco_depot_v1.yaml \
+    params_file:=$HOME/gen/coco_depot_v1/nav2/nav2_params.yaml
 ```
 
 Then send a goal as with any Nav2 (RViz's "2D Goal Pose", or
@@ -57,6 +58,9 @@ The STOP and the rest of COCO's safety chain still apply: commands go through
 
 - The same file, the same `coco_lab.api` types (filled from the real messages), the same guard
   on its imports, the same output validation and clamping, the same FollowPath rules.
+- Nav2 plans anew once a second while COCO drives; in the browser the path is planned once. So
+  `plan()` is asked again and again, and `control()` gets the newest path at every call: one that
+  you keep in `ctx.memory` is soon an old one.
 - `ctx.config` holds the settings of COCO Lab's page (such as `cost_weight`). How Nav2 inflates
   its own costmap is in the level's Nav2 parameter file.
 - A start or goal that is too close to something moves to the nearest free place, by 0.5 m at

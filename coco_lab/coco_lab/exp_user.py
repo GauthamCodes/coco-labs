@@ -94,6 +94,8 @@ class Report:
         """Empty."""
         self.problems: List[Dict] = []
         self.n_problems = 0
+        #: the latest one, however many there are: only it can have ended the run
+        self.last_problem: Optional[Dict] = None
         self.clamped = 0
         self.clamp_examples: List[str] = []
         self.calls = 0
@@ -110,8 +112,9 @@ class Report:
     def problem(self, message: str, tick: Optional[int] = None) -> None:
         """Record a contract problem."""
         self.n_problems += 1
+        self.last_problem = {'message': message, 'tick': tick}
         if len(self.problems) < MAX_PROBLEMS:
-            self.problems.append({'message': message, 'tick': tick})
+            self.problems.append(self.last_problem)
 
     def clamp(self, message: str) -> None:
         """Record an output the runner clamped."""
@@ -129,6 +132,7 @@ class Report:
     def to_dict(self) -> Dict:
         """Return the report as plain data."""
         return {'problems': self.problems, 'n_problems': self.n_problems,
+                'last_problem': self.last_problem,
                 'clamped': self.clamped, 'clamp_examples': self.clamp_examples,
                 'calls': self.calls, 'call_ms_max': self.call_ms_max,
                 'call_ms_total': self.call_ms_total, 'max_call_index': self.max_call_index,

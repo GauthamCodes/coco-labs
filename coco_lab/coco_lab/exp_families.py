@@ -370,6 +370,11 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
                     points = given
                     metrics['path_length_m'] = math.fsum(
                         math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(given, given[1:]))
+                    if mp['cost'] is not None:
+                        report.notes.append(
+                            'The length is that of the path itself. The cost is that of the '
+                            f'squares it goes through, {mp["length"] * res:.2f} m from middle to '
+                            'middle.')
                 if mp['cost'] is None:
                     report.notes.append(_why_no_cost(cells))
                 metrics['path_cost'] = mp['cost']
@@ -409,11 +414,17 @@ def _path_cells(m, out, s, t):
     cells = []
     for i, p in enumerate(out):
         try:
-            x, y, th = float(p.x), float(p.y), float(getattr(p, 'theta', 0.0))
+            x, y = float(p.x), float(p.y)
         except (AttributeError, TypeError, ValueError):
             return None, f'path[{i}] is {type(p).__name__}, not a Pose2D'
         if not (math.isfinite(x) and math.isfinite(y)):
             return None, f'path[{i}] is not finite: ({x}, {y})'
+        th = getattr(p, 'theta', None)
+        try:
+            th = 0.0 if th is None else float(th)
+        except (TypeError, ValueError):
+            return None, (f'path[{i}].theta is {type(th).__name__}, not a number; leave it out if '
+                          'the heading does not matter')
         if not math.isfinite(th):
             return None, f'path[{i}].theta is {th}; leave it out if the heading does not matter'
         c = m.cell_at(x, y)

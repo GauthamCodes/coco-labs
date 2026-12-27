@@ -260,6 +260,20 @@ def test_a_localiser_gets_its_start_and_its_map_anew(node_of):
     assert [m.pose.pose.position.x for m in node.sent] == [1.0] * 3
 
 
+def test_only_the_memory_stays_from_call_to_call(node_of):
+    node = node_of('from coco_lab.api import Twist\n'
+                   'def control(state, scan, path, ctx):\n'
+                   '    n = ctx.memory["n"] = ctx.memory.get("n", 0) + 1\n'
+                   '    print(ctx.dt, ctx.budget, ctx.rng is not None, sorted(ctx.params), n)\n'
+                   '    ctx.dt, ctx.budget, ctx.rng, ctx.params["mine"] = 9.0, 3, None, n\n'
+                   '    return Twist.of(0.0, 0.0)\n')
+    for _ in range(3):
+        node._call(None, None, None)
+    said = [t.rsplit(' ', 1) for t in node.said if ' True ' in t or ' False ' in t]
+    assert [n for _, n in said] == ['1', '2', '3']
+    assert len({rest for rest, _ in said}) == 1, said
+
+
 @pytest.mark.parametrize('kind', ['planner', 'controller', 'localiser'])
 def test_a_file_finds_the_settings_that_the_page_gives_it(node_of, monkeypatch, kind):
     """``ctx.config['cost_weight']`` works in Test your own method, so it works here."""

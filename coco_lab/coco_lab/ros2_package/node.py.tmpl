@@ -5,9 +5,9 @@ The file next to this one, algorithm.py, is yours, unchanged: it is loaded throu
 coco_lab.user_code (the same allowed-modules guard as in the browser) and called with
 coco_lab.api's types, converted from the real messages:
 
-  planner     serves nav2_msgs/action/ComputePathToPose (as {{ACTION}}); plans on
+  planner     serves nav2_msgs/action/ComputePathToPose (as user_compute_path_to_pose); plans on
               /global_costmap/costmap_raw (nav2_msgs/Costmap: the raw costs the browser has)
-  controller  serves nav2_msgs/action/FollowPath (as {{ACTION}}); reads /scan, the odometry
+  controller  serves nav2_msgs/action/FollowPath (as user_follow_path); reads /scan, the odometry
               and TF; publishes geometry_msgs/TwistStamped on /cmd_vel_nav, the input of
               Nav2's velocity smoother -> collision monitor -> cmd_vel_relay ->
               cmd_vel_arbiter: the arbiter (STOP first) still decides what reaches the wheels
@@ -182,6 +182,7 @@ class UserNode(Node):
         # as in the browser, every call gets objects of its own: what algorithm.py changes in its
         # map, its path or ctx reaches neither this node nor the next call. ctx.memory is what stays
         ctx = self.ctx
+        ctx._renew()
         ctx.robot, ctx.params, ctx.config = api.Robot(), {}, dict(CONFIG)
         ctx.initial_pose = api.Pose2D(*self.start) if self.start else None
         ctx.time = self.get_clock().now().nanoseconds * 1e-9

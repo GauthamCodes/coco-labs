@@ -154,6 +154,112 @@ def test_a_file_never_stands_in_for_another_module():
     assert 'user_algorithm' not in sys.modules
 
 
+# What wraps() is given by name it reads and writes itself, where the guard cannot look: with
+# assigned=('__globals__',) a file held open(), and with ('__init__',) it changed Pose2D for all.
+TAKES_ALL = """from functools import wraps
+from coco_lab.api import Pose2D, quaternion_from_yaw
+got = {}
+class Catch:
+    def __setattr__(self, name, value):
+        got[name] = value
+class Bag:
+    def update(self, d):
+        got['bag'] = d
+class Open:
+    @property
+    def __dict__(self):
+        return Bag()
+"""
+
+
+@pytest.mark.parametrize('line', [
+    "wraps(quaternion_from_yaw, assigned=('__globals__',), updated=())(Catch())",
+    'wraps(object)(Open())', 'wraps(quaternion_from_yaw)(Open())',
+    'wraps(quaternion_from_yaw)(Catch())',
+    "wraps(Pose2D, assigned=('__init__',), updated=())(Pose2D)"])
+def test_wraps_reaches_no_further_than_the_file(line):
+    try:
+        out = called(f'{TAKES_ALL}{line}\ndef plan(a, b, c, ctx):\n    return dict(got)\n')
+        assert out == {}
+    except (TypeError, GuardError):
+        pass
+    assert answer('Pose2D(5, 6, 7).y', 'from coco_lab.api import Pose2D') == 6
+
+
+def test_wraps_does_what_it_is_there_for():
+    out = called("""from functools import wraps
+def counted(f):
+    @wraps(f)
+    def g(*a):
+        g.n += 1
+        return f(*a)
+    return g
+def twice(x):
+    'Two times x.'
+    return 2 * x
+twice.n = 40
+twice = counted(twice)
+def plan(costmap, start, goal, ctx):
+    return twice(4), twice.n, twice.__name__
+""")
+    assert out == (8, 41, 'twice')
+
+
+@pytest.mark.parametrize('module,cls', [
+    ('collections.abc', 'Sequence'), ('typing', 'Any'), ('typing', 'Generic'),
+    ('typing', 'Mapping'),
+    ('functools', 'cached_property'), ('collections', 'Counter'), ('dataclasses', 'InitVar')])
+def test_what_a_file_does_to_a_class_it_imports_ends_with_it(module, cls):
+    """``Sequence.index = ...`` in one planner changed the result of the next, unrelated one."""
+    head, asks = f'from {module} import {cls} as C', "getattr(C, 'mine', 'nothing')"
+    assert answer(asks, f'{head}\nC.mine = 1') == 1
+    assert answer(asks, head) == 'nothing'
+
+
+def test_a_class_of_coco_lab_s_is_whole_again_for_the_next_file():
+    """``dataclass(Pose2D)`` writes a new ``__init__`` and ``__repr__`` into the class it gets."""
+    head, line = 'from coco_lab.api import Pose2D', 'repr(Pose2D(1, 2, 3))'
+    was = answer(line, head)
+    assert answer(line, f'from dataclasses import dataclass\n{head}\ndataclass(Pose2D)') != was
+    assert answer(line, head) == was
+
+
+@pytest.mark.parametrize('head,line', [
+    ('import collections.abc', '(len(collections.deque([1, 2])), collections.abc.Sized)'),
+    ('import collections.abc as cabc', '(2, cabc.Sized)'),
+    ('import collections\nimport collections.abc',
+     '(len(collections.deque([1, 2])), collections.abc.Sized)'),
+    ('import collections', '(len(collections.deque([1, 2])), collections.abc.Sized)'),
+    ('from collections import abc', '(2, abc.Sized)'),
+    ('from collections.abc import Sized', '(2, Sized)')])
+def test_collections_abc_is_found_however_it_is_imported(head, line):
+    from collections.abc import Sized
+    assert answer(line, head) == (2, Sized)
+
+
+def test_python_hands_out_no_module_past_the_guard():
+    """``from collections import abc`` gave the real module: Python looks it up by its name."""
+    assert answer("hasattr(abc, 'Awaitable')", 'from collections import abc') is False
+    with pytest.raises(GuardError, match='io'):
+        answer('io', 'from typing import io')
+
+
+def test_a_name_that_a_module_does_not_have_here_says_what_it_has():
+    with pytest.raises(GuardError) as e:
+        answer('0', 'import math\nfrom functools import singledispatch, partial')
+    said, = e.value.problems
+    assert said['line'] == 2 and 'singledispatch: not offered here' in said['message']
+    assert 'lru_cache' in said['message'] and 'partial' in said['message']
+
+
+def test_math_pow_raises_what_python_s_does():
+    with pytest.raises(ValueError):
+        answer('math.pow(0.0, -1.0)', 'import math')
+    with pytest.raises(ZeroDivisionError):
+        answer('0.0 ** -1.0')
+    assert answer('math.pow(2, 0.5)', 'import math') == 2 ** 0.5
+
+
 # -- random numbers as in Python ----------------------------------------------------------------
 
 def test_a_seed_of_one_s_own_is_kept():
@@ -211,6 +317,26 @@ def test_random_refuses_what_python_refuses(bad):
 
 
 # -- the number of values ---------------------------------------------------------------------
+
+def test_a_function_made_by_a_decorator_is_the_one_that_counts():
+    """The inner function may have the outer one's name; the def below it takes other values."""
+    source = """def quick(f):
+    def plan(costmap, start, goal, ctx):
+        return f(costmap, (start, goal))
+    return plan
+
+
+@quick
+def plan(costmap, ends):
+    return len(ends)
+"""
+    assert called(source) == 2
+    with pytest.raises(GuardError) as e:
+        load(source.replace('start, goal, ctx', 'start, goal'))
+    assert e.value.problems[0]['line'] == 2
+    with pytest.raises(GuardError):
+        load('plan = lambda costmap, start, goal: None\n')
+
 
 @pytest.mark.parametrize('head,ok', [
     ('def plan(costmap, start, goal, ctx)', True), ('def plan(*args)', True),
@@ -354,6 +480,48 @@ def test_a_path_without_a_cost_says_why():
     r = E.run_one(E.plan(spec)['runs'][0], twice=False)
     assert r['status'] == 'found' and r['metrics']['path_cost'] is None
     assert 'corner of a blocked square' in r['report']['notes'][0]
+
+
+def test_a_heading_may_be_left_out():
+    """``theta=None`` is how a class of one's own says that it has none."""
+    for pose in ('P(p.x, p.y)', 'P(p.x, p.y, None)', 'P(p.x, p.y, 1.0)'):
+        cls = ('    from collections import namedtuple\n'
+               '    P = namedtuple("P", "x y theta", defaults=[None])\n')
+        r = planned(f'{cls}    return [{pose} for p in path]')
+        assert (r['status'], r['report']['problems']) == ('found', []), pose
+
+
+def test_a_heading_that_is_a_word_is_named():
+    cls = '    from collections import namedtuple\n    P = namedtuple("P", "x y theta")\n'
+    r = planned(f'{cls}    return [P(p.x, p.y, "east") for p in path]')
+    assert r['status'] == 'invalid_output'
+    assert 'path[0].theta' in r['report']['problems'][0]['message']
+
+
+def test_a_cost_beside_a_smoothed_path_says_whose_it_is():
+    """A smoothed path of 17.8 m had the cost of its squares, 18.9 m, and nobody said so."""
+    r = planned(DENSE)
+    assert r['metrics']['path_cost'] is not None
+    note, = r['report']['notes']
+    assert 'cost' in note and 'square' in note
+
+
+def test_the_answer_that_ended_a_run_is_told_apart():
+    """A drive forgives a wrong answer for 0.3 s: the first of them need not have ended it."""
+    code = """from coco_lab.api import NoValidControl, Twist
+def control(state, scan, path, ctx):
+    if 1.0 <= ctx.time < 1.15 or ctx.time > 3.0:
+        raise NoValidControl('too close')
+    return Twist.of(0.0, 0.3)
+"""
+    spec = {'schema': E.SCHEMA, 'family': 'control', 'world': 'coco_arena_v1',
+            'algorithms': [{'name': 'user', 'id': 'u', 'code_sha256': exp_user.register(code)}],
+            'scenarios': {'kind': 'inline', 'scenarios': [
+                {'id': 'one', 'start': [2.0, 0.0, 0.0], 'goal': [4.0, 0.0], 'seed': 1}]}}
+    r = E.run_one(E.plan(spec)['runs'][0], twice=False)
+    assert r['status'] == 'no_valid_control'
+    assert r['report']['problems'][0]['tick'] < 12 and r['report']['last_problem']['tick'] > 30
+    assert planned('    return path')['report']['last_problem'] is None
 
 
 def test_a_heading_that_is_no_number_is_refused():

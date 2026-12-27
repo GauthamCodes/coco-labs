@@ -48,12 +48,12 @@ every escape need a second, independent failure.
 
 import ast
 import builtins
-from collections import ChainMap, Counter
 from contextlib import contextmanager
 import hashlib
+import inspect
 import sys
 import types
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from . import api, numerics
 from .numerics import math
@@ -140,6 +140,13 @@ def _math_shim():
         setattr(m, k, getattr(math, k))
     for k, f in list(numerics.DET.items()) + list(numerics.MORE.items()):
         setattr(m, k, f)
+
+    def math_pow(x, y):
+        try:
+            return numerics.power(x, y)
+        except ZeroDivisionError:
+            raise ValueError('math domain error') from None   # as math.pow, not as **
+    m.pow = math_pow
     m.degrees = lambda x: x * (180.0 / math.pi)
     m.radians = lambda x: x * (math.pi / 180.0)
     return m
@@ -202,23 +209,42 @@ def _api_shim():
     return m
 
 
-#: the classes a file is handed that Python lets it change (the others are written in C)
-_CLASSES = [c for c in vars(api).values()
-            if isinstance(c, type) and c.__module__ == api.__name__] + [Counter, ChainMap]
-_AS_WRITTEN = [(c, {k: v for k, v in vars(c).items() if not k.startswith('_')})
-               for c in _CLASSES]
+def _wraps(wrapped):
+    """
+    ``functools.wraps`` for a file's own functions: the wrapper takes the other's name and words.
+
+    Python's own reads and writes whatever names it is given, on whatever object: past the guard.
+    """
+    def give(wrapper):
+        if type(wrapper) is type(wrapped) is types.FunctionType:
+            wrapper.__name__, wrapper.__qualname__ = wrapped.__name__, wrapped.__qualname__
+            wrapper.__doc__ = wrapped.__doc__
+            for k, v in vars(wrapped).items():
+                if not k.startswith('_'):
+                    setattr(wrapper, k, v)
+        return wrapper
+    return give
 
 
-def restore_classes() -> None:
-    """Undo what a file did to a class it was given (``Pose2D.length = ...``): it ends there."""
-    for c, was in _AS_WRITTEN:
-        now = {k: v for k, v in vars(c).items() if not k.startswith('_')}
-        for k in now:
-            if k not in was:
-                delattr(c, k)
-        for k, v in was.items():
-            if now.get(k) is not v:
-                setattr(c, k, v)
+def _functools_shim():
+    m = _public('functools', ('lru_cache', 'cache', 'cached_property', 'partial', 'reduce',
+                              'cmp_to_key', 'total_ordering'))
+    m.wraps = _wraps
+    return m
+
+
+def _abc_shim():
+    return _public('collections.abc', (
+        'Callable', 'Collection', 'Container', 'Generator', 'Hashable', 'Iterable', 'Iterator',
+        'Mapping', 'MutableMapping', 'MutableSequence', 'MutableSet', 'Reversible', 'Sequence',
+        'Set', 'Sized'))
+
+
+def _collections_shim():
+    m = _public('collections', ('deque', 'defaultdict', 'Counter', 'OrderedDict', 'namedtuple',
+                                'ChainMap'))
+    m.abc = _abc_shim()   # as in Python: "import collections" is enough for collections.abc
+    return m
 
 
 #: module -> its shim's builder; nothing else can be imported
@@ -227,20 +253,15 @@ ALLOWED_MODULES = {
     'random': _random_shim,
     'heapq': lambda: _public('heapq', ('heappush', 'heappop', 'heapify', 'heapreplace',
                                        'heappushpop', 'nlargest', 'nsmallest', 'merge')),
-    'collections': lambda: _public('collections', ('deque', 'defaultdict', 'Counter',
-                                                   'OrderedDict', 'namedtuple', 'ChainMap')),
+    'collections': _collections_shim,
     'itertools': lambda: _public('itertools', (
         'accumulate', 'chain', 'combinations', 'combinations_with_replacement', 'compress',
         'count', 'cycle', 'dropwhile', 'filterfalse', 'groupby', 'islice', 'pairwise',
         'permutations', 'product', 'repeat', 'starmap', 'takewhile', 'tee', 'zip_longest')),
-    'functools': lambda: _public('functools', ('lru_cache', 'cache', 'cached_property', 'partial',
-                                               'reduce', 'cmp_to_key', 'total_ordering', 'wraps')),
+    'functools': _functools_shim,
     'bisect': lambda: _public('bisect', ('bisect', 'bisect_left', 'bisect_right', 'insort',
                                          'insort_left', 'insort_right')),
-    'collections.abc': lambda: _public('collections.abc', (
-        'Callable', 'Collection', 'Container', 'Generator', 'Hashable', 'Iterable', 'Iterator',
-        'Mapping', 'MutableMapping', 'MutableSequence', 'MutableSet', 'Reversible', 'Sequence',
-        'Set', 'Sized')),
+    'collections.abc': _abc_shim,
     'typing': lambda: _public('typing', (
         'Any', 'Callable', 'ClassVar', 'Collection', 'Container', 'Counter', 'DefaultDict',
         'Deque', 'Dict', 'Final', 'FrozenSet', 'Generator', 'Generic', 'Hashable', 'Iterable',
@@ -256,14 +277,48 @@ ALLOWED_MODULES = {
     '__future__': lambda: _public('__future__', ('annotations',)),
     'coco_lab.api': _api_shim,
 }
+#: what each of them has here
+OFFERED = {name: frozenset(k for k in vars(shim()) if not k.startswith('_'))
+           for name, shim in ALLOWED_MODULES.items()}
+
+
+def _handed_out() -> List[Tuple[object, Dict]]:
+    """Return every class and function that a file is given, each with all that it has."""
+    things = [c for c in vars(api).values()
+              if isinstance(c, type) and c.__module__ == api.__name__]
+    for shim in ALLOWED_MODULES.values():
+        for v in vars(shim()).values():
+            # what is written to typing.Mapping lands on the class of collections.abc behind it
+            v = v if isinstance(v, (type, types.FunctionType)) else getattr(v, '__origin__', None)
+            if isinstance(v, (type, types.FunctionType)) and not any(v is t for t in things):
+                things.append(v)
+    return [(t, dict(vars(t))) for t in things]
+
+
+_AS_WRITTEN = _handed_out()
+
+
+def restore_classes() -> None:
+    """
+    Undo what a file did to a class it was given (``Pose2D.length = ...``): it ends there.
+
+    All of it, names with underscores too: ``dataclass(Pose2D)`` writes a new ``__init__``.
+    """
+    for thing, was in _AS_WRITTEN:
+        now = dict(vars(thing))
+        for k in now:
+            if k not in was:
+                delattr(thing, k)
+        for k, v in was.items():
+            if now.get(k, restore_classes) is not v:
+                setattr(thing, k, v)
 
 
 # -- the static check -----------------------------------------------------------------------------
 
-_MATH = _math_shim()
 #: Python's math functions that have no version here with the same digits in every browser
 _NOT_IN_MATH = frozenset(k for k in vars(numerics._libm)
-                         if not k.startswith('_') and not hasattr(_MATH, k))
+                         if not k.startswith('_') and k not in OFFERED['math'])
 #: what to write instead of a module people reach for first
 _INSTEAD = {
     'numpy': 'lists and math do the same here, only slower',
@@ -320,10 +375,13 @@ class _Check(ast.NodeVisitor):
                 self.bad(node, 'import * is not allowed; name what you use')
             elif a.name.startswith('_'):
                 self.bad(node, f'cannot import the private name {a.name}')
-            elif mod == 'math' and not hasattr(_MATH, a.name):
+            elif mod == 'math' and a.name not in OFFERED['math']:
                 self.bad(node, _no_function(a.name))
             elif mod == '__future__' and a.name != 'annotations':
                 self.bad(node, f'from __future__ import {a.name}: only annotations is')
+            elif mod in ALLOWED_MODULES and a.name not in OFFERED[mod]:
+                self.bad(node, f'from {mod} import {a.name}: not offered here. {mod} has '
+                               f'{", ".join(sorted(OFFERED[mod]))}')
         self.generic_visit(node)
 
     def visit_Call(self, node):
@@ -502,6 +560,12 @@ class UserModule:
                 if name == 'random':
                     self.random = shims[name]
             m = shims[name]
+            for k in fromlist or ():
+                # Python would look for a module of that name among all that are loaded
+                if name != 'coco_lab.api' and not hasattr(m, k):
+                    raise ImportError(f'from {name} import {k}: not offered here')
+            if name == 'collections.abc' and not fromlist:
+                return guarded_import('collections')   # as Python: the name before the dot
             if name == 'coco_lab.api' and not fromlist:
                 pkg = types.ModuleType('coco_lab')
                 pkg.api = m
@@ -580,19 +644,21 @@ class UserModule:
 
 def _takes_its_values(tree: ast.Module, name: str, fn) -> None:
     """Refuse a function that cannot be called with its four values, at the line it stands on."""
-    f = next((n for n in reversed(tree.body)
-              if isinstance(n, ast.FunctionDef) and n.name == name), None)
-    code = getattr(fn, '__code__', None)
-    if f is None or code is None or code.co_name != name:
-        return   # made some other way (a partial, a class): calling it will tell
-    given = len(f.args.posonlyargs) + len(f.args.args)
-    needed = given - len(f.args.defaults)
-    lone = [a.arg for a, d in zip(f.args.kwonlyargs, f.args.kw_defaults) if d is None]
-    if needed <= 4 <= (given if f.args.vararg is None else 4) and not lone:
+    if not isinstance(fn, types.FunctionType):
+        return   # a class, a partial, a method: calling it will tell
+    code, given = fn.__code__, fn.__code__.co_argcount
+    needed = given - len(fn.__defaults__ or ())
+    lone = [k for k in code.co_varnames[given:given + code.co_kwonlyargcount]
+            if k not in (fn.__kwdefaults__ or {})]
+    if needed <= 4 <= (4 if code.co_flags & inspect.CO_VARARGS else given) and not lone:
         return
+    # a decorated function begins at its first decorator; the line to look at is that of its def
+    line = min((n.lineno for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                and n.name == code.co_name and n.lineno >= code.co_firstlineno),
+               default=code.co_firstlineno)
     takes = f'needs {lone[0]} by name' if lone else \
         f'takes {given if given < 4 else needed} value{"s" if max(given, needed) != 1 else ""}'
-    raise GuardError([{'line': f.lineno, 'col': f.col_offset, 'message':
+    raise GuardError([{'line': line, 'col': 0, 'message':
                        f'{name}() {takes}, and COCO Lab calls it with four: '
                        f'{name}({VALUES[name]})'}])
 
