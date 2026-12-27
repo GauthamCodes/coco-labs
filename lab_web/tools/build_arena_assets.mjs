@@ -314,7 +314,8 @@ function main() {
     // v8.0.1: the same rows counted on the routes that ROS 2's flat map has (docs/v8.0.1/checks/ros2_ends.py); the pages count from this one
     copyFileSync(join(repo, 'docs', 'v8.0.1', 'data', 'ros2_same_ends.json'), join(r3Dir, 'same_ends.json'));
   }
-  const stackFile = join(repo, 'docs', 'v2', 'r2', 'data', 'r27', 'stack.json');
+  // v8.0.1: without the routes that begin or end on the Depot's raised floor, which ROS 2's flat map does not have (docs/v8.0.1/checks/ros2_panel.py)
+  const stackFile = join(repo, 'docs', 'v8.0.1', 'data', 'ros2_panel.json');
   if (existsSync(stackFile)) copyFileSync(stackFile, join(r2Dir, 'stack.json'));
   const subs = join(repo, 'leaderboard', 'submissions');
   if (existsSync(subs)) {
