@@ -30,7 +30,6 @@ from pathlib import Path
 import re
 from typing import Dict
 
-from .experiments import resolved_params, USER
 from .user_code import code_sha256, load
 
 TEMPLATES = Path(__file__).parent / 'ros2_package'
@@ -52,8 +51,13 @@ ROLES = {
 BT_NOTES = {'planner': 'ComputePathToPose names server_name="user_compute_path_to_pose".',
             'controller': 'FollowPath names server_name="user_follow_path".',
             'localiser': 'nothing (the localiser replaces AMCL; the tree is stock).'}
-#: the family of experiments that a kind of file belongs to: its settings are ``ctx.config``
-FAMILIES = {'planner': 'planning', 'controller': 'control', 'localiser': 'localisation'}
+#: ``ctx.config`` as an experiment gives it to each kind of file. The page loads this module without
+#: the experiments, so the values stand here; test_ros2_node_inputs.py holds them to a real run
+CONFIG = {'planner': {'inflation_radius': 0.5, 'cost_scaling_factor': 10.0,
+                      'robot_radius': 0.25, 'cost_weight': 2.0, 'connectivity': 8},
+          'controller': {'planner': 'astar', 'window.robot_radius': 0.25,
+                         'window.inflation_radius': 0.5, 'window.cost_scaling_factor': 65.0},
+          'localiser': {}}
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 
 
@@ -74,7 +78,7 @@ def export(source: str, name: str, author: str = 'COCO Lab user',
            'AUTHOR': re.sub(r'[<>&"\']', '', author)[:80], 'LICENCE': licence,
            'SHA': code_sha256(source), 'ROLE': ROLES[kind],
            'BT_NOTE': BT_NOTES[kind],
-           'CONFIG': repr(resolved_params(FAMILIES[kind], USER, {})),
+           'CONFIG': repr(CONFIG[kind]),
            'PLANNER_SERVER':
                ' server_name="user_compute_path_to_pose"' if kind == 'planner' else '',
            'CONTROLLER_SERVER':
