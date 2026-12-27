@@ -3,7 +3,7 @@ The question "Which steering method bumps into fewer things near forklifts?" onc
 
 The model makes a forklift of two discs that reach up to 25 cm beyond its rectangle, and a person of one that reaches 10 cm beyond the square they stand for.
 Here COCO is its circle of 22 cm, a forklift the rectangle that is drawn, a person the circle that is drawn, a wall the squares it is made of.
-A drive is the stored one: its chain of hashes must be the same.        usage: forklifts.py SHARD OF [DIR]     prints one JSON line per drive
+A drive is the stored one: its chain of hashes must be the same.        usage: forklifts.py SHARD OF [DIR [DONE…]]     prints one JSON line per drive; those in the files DONE are left out
 """
 import json
 import math
@@ -18,6 +18,7 @@ os.environ['COCO_WORLDS'] = str(REPO / 'worlds')
 from coco_lab import experiments as E  # noqa: E402
 
 shard, of = int(sys.argv[1]), int(sys.argv[2])
+done = {(r['name'], r['i']) for f in sys.argv[4:] for r in map(json.loads, Path(f).read_text().splitlines())}
 d = REPO / (sys.argv[3] if len(sys.argv) > 3 else 'docs/v9/data/answers/forklift-contacts')
 p = E.plan(json.loads((d / 'spec.json').read_text()))
 stored = {r['index']: r for r in map(json.loads, (d / 'runs.jsonl').read_text().splitlines())}
@@ -28,7 +29,7 @@ X, Y, half = m.origin[0] + (cc + .5) * m.resolution, m.origin[1] + (m.height - 1
 R = .22
 from coco_lab import worldspec_v3 as v3  # noqa: E402
 for i, run in enumerate(p['runs']):
-    if i % of != shard:
+    if i % of != shard or (run['name'], run['scenario_index']) in done:
         continue
     rows = []
 
@@ -47,7 +48,7 @@ for i, run in enumerate(p['runs']):
     q = np.array([(a, b) for a, b, *_ in rows])
     ok = (X > q[:, 0].min() - 1) & (X < q[:, 0].max() + 1) & (Y > q[:, 1].min() - 1) & (Y < q[:, 1].max() + 1)
     x, y = X[ok], Y[ok]
-    wall = [float(np.hypot(np.maximum(np.abs(x - a) - half, 0), np.maximum(np.abs(y - b) - half, 0)).min() - R) for a, b in q]
+    wall = [float(np.hypot(np.maximum(np.abs(x - a) - half, 0), np.maximum(np.abs(y - b) - half, 0)).min(initial=1.0) - R) for a, b in q]
     times = lambda v: sum(b and not a for a, b in zip([False] + v[:-1], v))
     s = stored[run['index']]
     print(json.dumps({'name': run['name'], 'i': run['scenario_index'], 'same': s['chain'] == r['chain'], 'status': r['status'], 'said': s['metrics']['contacts'], 'said_ticks': sum(c for *_, c in rows),
