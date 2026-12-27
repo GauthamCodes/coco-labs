@@ -2,7 +2,7 @@
 The ten Python pages (Part 2, line 10): right answers written in another way than ours, and plausible wrong ones that are not in the tests already.
 
 Every answer goes through coco_lab.course.grade, the grader of the page, several times: a comment at its end gives it other hidden trips each time.
-usage: exercises.py SHARD OF [TIMES [EXERCISE,...]]      prints one JSON line
+usage: exercises.py SHARD OF [TIMES [EXERCISE,... or "all" [right|wrong]]]      prints one JSON line
 """
 import json
 import os
@@ -98,7 +98,9 @@ NONE, STRAIGHT = 'GUESS = lambda a, b: 0.0\n', 'GUESS = lambda a, b: hypot(a[0] 
 RIGHT = {
     'm1-heuristic': {'octile, added up the other way': heur('    return (dx + dy) - (2 - math.sqrt(2)) * min(dx, dy)\n'),
                      'octile by steps': heur('    diagonal = min(dx, dy)\n    straight = max(dx, dy) - diagonal\n    return math.sqrt(2) * diagonal + straight\n'),
-                     'straight line': heur('    return math.hypot(dx, dy)\n')},
+                     'straight line': heur('    return math.hypot(dx, dy)\n'),
+                     # never too much, and enough to pass: a weaker answer, not a wrong one
+                     'only across': heur('    return float(dx)\n')},
     'm1-dijkstra': {'another hand': OWN + NONE,
                     'marks when it pushes back, checks its price': dijk('''        gc, cell = heapq.heappop(heap)
         if gc > best[cell]:
@@ -139,7 +141,7 @@ RIGHT = {
         return False
     return abs(angle_diff(goal[2], pose[2])) <= yaw_tolerance
 ''')},
-    'm4-lookahead': {'0.4 m': ahead(0.4), '0.6 m': ahead(0.6), '0.7 m': ahead(0.7)},
+    'm4-lookahead': {'0.3 m': ahead(0.3), '0.4 m': ahead(0.4), '0.5 m': ahead(0.5), '0.6 m': ahead(0.6)},   # the hint: "between 0.3 and 0.6"
     'm5-resample': {'one draw each': res('''    edges, total = [], 0.0
     for w in weights:
         total += w
@@ -195,7 +197,7 @@ RIGHT = {
 }
 WRONG = {
     'm1-heuristic': {'a fifth too much': heur('    return 1.2 * (max(dx, dy) + (math.sqrt(2) - 1) * min(dx, dy))\n'), 'squared': heur('    return dx * dx + dy * dy\n'),
-                     'only across': heur('    return float(dx)\n'), 'the wrong way round': heur('    return -math.hypot(dx, dy)\n')},
+                     'the wrong way round': heur('    return -math.hypot(dx, dy)\n')},
     'm1-dijkstra': {'the first price stays': dijk('''        gc, cell = heapq.heappop(heap)
         if cell == g:
             break
@@ -255,8 +257,10 @@ WRONG = {
 }
 jobs = [(kind, ex, name, code, k) for kind, group in (('right', RIGHT), ('wrong', WRONG)) for ex, answers in group.items() for name, code in answers.items() for k in range(times)]
 jobs.sort(key=lambda j: (j[1], j[4]))
-if len(sys.argv) > 4:
+if len(sys.argv) > 4 and sys.argv[4] != 'all':
     jobs = [j for j in jobs if j[1] in sys.argv[4].split(',')]
+if len(sys.argv) > 5:
+    jobs = [j for j in jobs if j[0] == sys.argv[5]]
 rows = []
 for kind, ex, name, code, k in jobs[shard::of]:
     g = course.grade(ex, {'code': code + f'\n# {k}\n'})
