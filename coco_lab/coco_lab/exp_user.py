@@ -47,6 +47,7 @@ import weakref
 
 from . import api, loc_arena, move_arena
 from .numerics import math
+from .sketch import wrap
 
 #: steps a call may count with ``ctx.step()`` (0: unlimited); per family
 BUDGETS = {'planner': 20_000_000, 'controller': 200_000, 'localiser': 2_000_000}
@@ -103,6 +104,8 @@ class Report:
         self.error: Optional[Dict] = None
         self.console = ''
         self.renewed: List[str] = []
+        #: what a reader may need to know about a number, or about one that is missing
+        self.notes: List[str] = []
 
     def problem(self, message: str, tick: Optional[int] = None) -> None:
         """Record a contract problem."""
@@ -130,7 +133,7 @@ class Report:
                 'calls': self.calls, 'call_ms_max': self.call_ms_max,
                 'call_ms_total': self.call_ms_total, 'max_call_index': self.max_call_index,
                 'dropped_events': self.dropped_events, 'error': self.error,
-                'console': self.console}
+                'console': self.console, 'notes': self.notes}
 
 
 #: called with each call's wall time (ms) after every call of user code: the browser's
@@ -272,12 +275,25 @@ def laser_scan_of(arena) -> api.LaserScan:
                          li.range_max, tuple(arena.ranges))
 
 
-def odometry_of(arena) -> api.Odometry:
-    """Return the Arena's wheel odometry as a nav_msgs/Odometry (odom frame)."""
+def odometry_of(arena, before) -> api.Odometry:
+    """
+    Return the Arena's wheel odometry as a nav_msgs/Odometry (odom frame).
+
+    ``before``: ``(odom, time)`` at the last call. The speed is what the wheels measured since
+    then, with the same error as the place, as ROS 2's diff_drive_controller works out both. Until
+    v8.0.1 it was COCO's true speed, and adding it up gave a position that hardly drifted.
+    """
     x, y, th = arena.odom
+    (x0, y0, th0), t0 = before
+    dt = arena.t_world - t0
+    v = w = 0.0
+    if dt > 0.0:
+        mid = th0 + wrap(th - th0) / 2
+        v = ((x - x0) * math.cos(mid) + (y - y0) * math.sin(mid)) / dt
+        w = wrap(th - th0) / dt
     return api.Odometry(api.Header(api.Time.from_sec(arena.t_world), 'odom'), 'base_footprint',
                         api.PoseWithCovariance(api.Pose.from_2d(x, y, th)),
-                        api.TwistWithCovariance(api.Twist.of(arena.v, arena.w)))
+                        api.TwistWithCovariance(api.Twist.of(v, w)))
 
 
 def _config(params: Dict) -> Dict:
@@ -305,6 +321,7 @@ class Runtime:
         self.fatal: Optional[str] = None
         self.on_event = None
         self.est = None
+        self.wheels = (arena.odom, arena.t_world)   # a localiser's last call, for its speed
 
 
 _ATTACHED: 'weakref.WeakKeyDictionary' = weakref.WeakKeyDictionary()
@@ -463,6 +480,7 @@ def localise_start(arena, start, rng) -> None:
     rt = runtime(arena, 'localiser', rng)
     rt.ctx._start_at(*start)
     rt.est = None
+    rt.wheels = (arena.odom, arena.t_world)
 
 
 def localise_tick(arena, rng):
@@ -472,8 +490,9 @@ def localise_tick(arena, rng):
         return None
     ctx = rt.ctx
     ctx.time = arena.t_world
+    odom, rt.wheels = odometry_of(arena, rt.wheels), (arena.odom, arena.t_world)
     try:
-        out = _call(rt.alg, rt.report, ctx, odometry_of(arena), laser_scan_of(arena),
+        out = _call(rt.alg, rt.report, ctx, odom, laser_scan_of(arena),
                     occupancy_of(arena.lab_map))
     except (FatalUserError, api.NoValidControl, api.InvalidPath) as e:
         rt.fatal = str(e)

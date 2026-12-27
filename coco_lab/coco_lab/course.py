@@ -194,24 +194,31 @@ def scenarios(e: Dict, which: str, answer: Optional[Dict] = None) -> List[Dict]:
                 f = B.features(w, s)
                 if f is None or not _keep(f, g.get('keep', {})):
                     continue
-                scen.append(dict(s, features=f))
+                s = dict(s, features=f)
+                if e.get('zones'):
+                    s['zone'] = _zone(e, _trip(s))
+                    if not _way_round(e, _trip(s), s['zone']):
+                        continue   # nobody could make this trip (v8.0.1)
+                scen.append(s)
                 if len(scen) == n:
                     break
             if len(scen) == n:
                 break
         if len(scen) < n:
             raise CourseError(f'{e["id"]}: only {len(scen)} of {n} {which} scenarios pass')
-    out = []
-    keep = ('start', 'goal', 'seed', 'config', 'kidnap', 'kidnap_at_s')
-    for i, s in enumerate(scen):
-        d = {k: s[k] for k in keep if k in s}
-        d['id'] = f'{which[0]}{i + 1}'
-        d['start'] = [round(v, 6) for v in d['start']]
-        d['goal'] = [round(v, 6) for v in d['goal'][:2]]
-        out.append(d)
+    out = [_trip(s, f'{which[0]}{i + 1}') for i, s in enumerate(scen)]
     if e.get('zones'):
-        out = [dict(s, zone=_zone(e, s)) for s in out]
+        out = [dict(d, zone=s['zone'] if 'zone' in s else _zone(e, d)) for d, s in zip(out, scen)]
     return out
+
+
+def _trip(s: Dict, name: str = 'x1') -> Dict:
+    """Return what an experiment takes of a drawn scenario."""
+    d = {k: s[k] for k in ('start', 'goal', 'seed', 'config', 'kidnap', 'kidnap_at_s') if k in s}
+    d['id'] = name
+    d['start'] = [round(v, 6) for v in d['start']]
+    d['goal'] = [round(v, 6) for v in d['goal'][:2]]
+    return d
 
 
 def _zone(e: Dict, s: Dict) -> List[float]:
@@ -224,6 +231,34 @@ def _zone(e: Dict, s: Dict) -> List[float]:
     half = e['zones']['half_m']
     return [round(mid[0] - half, 3), round(mid[1] - half, 3),
             round(mid[0] + half, 3), round(mid[1] + half, 3)]
+
+
+def _way_round(e: Dict, s: Dict, zone: List[float]) -> bool:
+    """Return whether the trip can be made with the zone closed (any way will do)."""
+    from heapq import heappop, heappush
+
+    from . import experiments as ex
+    from .costmap import InflationParams
+    from .exp_families import COSTMAPS
+    w = ex.world(e['world'])
+    m = w.lab_map
+    p = ex.plan(_spec(e, [{'name': 'astar'}], [dict(s, zone=None)]))['runs'][0]['params']
+    _, grid = COSTMAPS.get(w, InflationParams(p['inflation_radius'], p['cost_scaling_factor'],
+                                              p['robot_radius']),
+                           p['connectivity'], p['cost_weight'])
+    a, b = m.cell_at(*s['start'][:2]), m.cell_at(*s['goal'][:2])
+    heap, seen = [(0, a)], {a}
+    while heap:
+        _, c = heappop(heap)
+        if c == b:
+            return True
+        for n in grid.neighbours(c):
+            if n not in seen:
+                seen.add(n)
+                x, y = m.cell_centre(*n)
+                if not (zone[0] <= x <= zone[2] and zone[1] <= y <= zone[3]):
+                    heappush(heap, (max(abs(n[0] - b[0]), abs(n[1] - b[1])), n))
+    return False
 
 
 def _reference_cells(e: Dict, s: Dict) -> List:

@@ -313,3 +313,30 @@ def test_an_answer_that_changes_its_arguments_spoils_only_its_own():
     c = e['checks'][0]
     assert C.check_function_cases(c, None, 'public', fns=(user, ref), cases=cases)[0]['passed']
     assert json.dumps(cases) == was
+
+
+@pytest.mark.parametrize('answer', ['x3', 'x18', 'x68'])
+def test_every_closed_zone_can_be_driven_round(answer):
+    """
+    A trip must be possible: here the zone once closed every way, so nothing could pass.
+
+    Three of 360 hidden trips were like that until v8.0.1, and with them one grading in forty
+    refused a right answer (docs/v8.0.1/data/exercises.txt).
+    """
+    e = C.exercise('m3-nogo')
+    trips = C.scenarios(e, 'hidden', {'code': answer})
+    runs = C.run_set(e, C._user_algo(C.file_text(e['solution'])), trips)
+    assert [r['status'] for r in runs] == ['found'] * 3
+
+
+def test_the_trips_that_were_possible_stay_the_same():
+    e = C.exercise('m3-nogo')
+    zones = [t['zone'] for t in C.scenarios(e, 'public')]
+    assert zones == [[10.775, 2.975, 11.975, 4.175], [8.625, -0.825, 9.825, 0.375]]
+    zones = [t['zone'] for t in C.scenarios(e, 'hidden', {'code': 'x0'})]
+    assert zones == [[2.775, 3.425, 3.975, 4.625], [4.775, -4.725, 5.975, -3.525],
+                     [4.775, -4.475, 5.975, -3.275]]
+    # only the impossible one is another trip now
+    zones = [t['zone'] for t in C.scenarios(e, 'hidden', {'code': 'x3'})]
+    assert [10.775, 7.775, 11.975, 8.975] not in zones
+    assert zones[:2] == [[10.775, -4.675, 11.975, -3.475], [-0.175, 0.675, 1.025, 1.875]]

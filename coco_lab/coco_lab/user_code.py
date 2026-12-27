@@ -47,13 +47,17 @@ every escape need a second, independent failure.
 """
 
 import ast
+import builtins
 from collections import ChainMap, Counter
+from contextlib import contextmanager
 import hashlib
+import sys
 import types
 from typing import Dict, List, Optional
 
 from . import api, numerics
 from .numerics import math
+from .rng import MASK, Rng
 
 #: the most a file may be (the browser's share-link limit is about 64 KB compressed)
 MAX_SOURCE_BYTES = 256 * 1024
@@ -61,6 +65,9 @@ MAX_SOURCE_BYTES = 256 * 1024
 MAX_OUTPUT_CHARS = 64 * 1024
 
 KINDS = {'plan': 'planner', 'control': 'controller', 'localise': 'localiser'}
+#: the four values each function is called with, by the names the API document gives them
+VALUES = {'plan': 'costmap, start, goal, ctx', 'control': 'state, scan, path, ctx',
+          'localise': 'odom, scan, map, ctx'}
 
 #: attributes no algorithm needs and every escape uses (frames, code, tracebacks)
 DENIED_ATTRIBUTES = frozenset({
@@ -81,7 +88,12 @@ SAFE_BUILTINS = (
     'property', 'staticmethod', 'classmethod', 'super', 'type', 'Exception', 'ArithmeticError',
     'AssertionError', 'AttributeError', 'IndexError', 'KeyError', 'LookupError',
     'NotImplementedError', 'OverflowError', 'RuntimeError', 'StopIteration', 'TypeError',
-    'ValueError', 'ZeroDivisionError', 'NotImplemented', 'Ellipsis', 'True', 'False', 'None')
+    'ValueError', 'ZeroDivisionError', 'NotImplemented', 'Ellipsis', 'True', 'False', 'None',
+    # v8.0.1: every other error that ordinary code catches. (BaseException is not among them: it
+    # would also catch what ends a run.)
+    'BufferError', 'EOFError', 'FloatingPointError', 'ImportError', 'MemoryError',
+    'ModuleNotFoundError', 'NameError', 'OSError', 'RecursionError', 'TimeoutError',
+    'UnboundLocalError', 'UnicodeError', 'UserWarning', 'Warning')
 
 _EXACT_MATH = ('sqrt', 'floor', 'ceil', 'trunc', 'fabs', 'fmod', 'copysign', 'isfinite',
                'isnan', 'isinf', 'isclose', 'fsum', 'ldexp', 'frexp', 'modf', 'remainder',
@@ -132,26 +144,42 @@ def _math_shim():
 
 
 class _RandomShim(types.ModuleType):
-    """``import random``: the run's ``ctx.rng`` (set per call), nothing else."""
+    """``import random``: the run's ``ctx.rng`` (set per call), or the file's own seed."""
 
     def __init__(self):
         super().__init__('random')
         self.current = None
+        self.own = None      # what random.seed(n) started; it goes on from call to call, as Python's
 
     def _need(self):
+        if self.own is not None:
+            return self.own
         if self.current is None:
             raise RuntimeError('random: use ctx.rng (no call is running)')
         return self.current
 
 
+def _own_random(seed=None) -> api.Random:
+    """Return a generator of the file's own; any seed that Python takes."""
+    if isinstance(seed, int):
+        n = abs(int(seed)) & MASK
+    else:
+        n = int.from_bytes(hashlib.sha256(repr(seed).encode()).digest()[:8], 'big')
+    return api.Random(Rng(n))
+
+
 def _random_shim():
     m = _RandomShim()
-    for name in ('random', 'uniform', 'gauss', 'randint', 'randrange', 'choice', 'shuffle',
-                 'sample'):
+    for name in ('random', 'uniform', 'gauss', 'normalvariate', 'triangular', 'expovariate',
+                 'randint', 'randrange', 'choice', 'choices', 'shuffle', 'sample'):
         def f(*a, _n=name, **k):
             return getattr(m._need(), _n)(*a, **k)
         f.__name__ = name
         setattr(m, name, f)
+
+    def seed(a=None, version=2):
+        m.own = None if a is None else _own_random(a)
+    m.seed, m.Random = seed, _own_random
     return m
 
 
@@ -203,14 +231,27 @@ ALLOWED_MODULES = {
         'accumulate', 'chain', 'combinations', 'combinations_with_replacement', 'compress',
         'count', 'cycle', 'dropwhile', 'filterfalse', 'groupby', 'islice', 'pairwise',
         'permutations', 'product', 'repeat', 'starmap', 'takewhile', 'tee', 'zip_longest')),
-    'functools': lambda: _public('functools', ('lru_cache', 'cache', 'partial', 'reduce',
-                                               'cmp_to_key', 'total_ordering')),
+    'functools': lambda: _public('functools', ('lru_cache', 'cache', 'cached_property', 'partial',
+                                               'reduce', 'cmp_to_key', 'total_ordering', 'wraps')),
     'bisect': lambda: _public('bisect', ('bisect', 'bisect_left', 'bisect_right', 'insort',
                                          'insort_left', 'insort_right')),
-    'typing': lambda: _public('typing', ('Any', 'Callable', 'Dict', 'Iterable', 'List',
-                                         'Optional', 'Sequence', 'Set', 'Tuple', 'Union')),
-    'dataclasses': lambda: _public('dataclasses', ('dataclass', 'field', 'fields', 'asdict',
-                                                   'astuple', 'replace')),
+    'collections.abc': lambda: _public('collections.abc', (
+        'Callable', 'Collection', 'Container', 'Generator', 'Hashable', 'Iterable', 'Iterator',
+        'Mapping', 'MutableMapping', 'MutableSequence', 'MutableSet', 'Reversible', 'Sequence',
+        'Set', 'Sized')),
+    'typing': lambda: _public('typing', (
+        'Any', 'Callable', 'ClassVar', 'Collection', 'Container', 'Counter', 'DefaultDict', 'Deque',
+        'Dict', 'Final', 'FrozenSet', 'Generator', 'Generic', 'Hashable', 'Iterable', 'Iterator',
+        'List', 'Literal', 'Mapping', 'MutableMapping', 'MutableSequence', 'MutableSet',
+        'NamedTuple', 'NoReturn', 'Optional', 'OrderedDict', 'Protocol', 'Sequence', 'Set',
+        'Sized', 'TYPE_CHECKING', 'Tuple', 'Type', 'TypeAlias', 'TypeVar', 'Union', 'cast',
+        'overload')),
+    'dataclasses': lambda: _public('dataclasses', (
+        'KW_ONLY', 'InitVar', 'dataclass', 'field', 'fields', 'asdict', 'astuple', 'is_dataclass',
+        'replace')),
+    # only so that "from __future__ import annotations" finds something: it changes how the file is
+    # read, and imports nothing
+    '__future__': lambda: _public('__future__', ('annotations',)),
     'coco_lab.api': _api_shim,
 }
 
@@ -241,7 +282,8 @@ _INSTEAD = {
 def _no_module(what: str, name: str) -> str:
     """Say that a module cannot be imported, and what does its job here."""
     instead = _INSTEAD.get(name.partition('.')[0])
-    return (f'{what}: only {", ".join(sorted(ALLOWED_MODULES))} may be imported'
+    names = sorted(m for m in ALLOWED_MODULES if m != '__future__')
+    return (f'{what}: only {", ".join(names)} may be imported'
             + (f' ({instead})' if instead else ''))
 
 
@@ -278,6 +320,8 @@ class _Check(ast.NodeVisitor):
                 self.bad(node, f'cannot import the private name {a.name}')
             elif mod == 'math' and not hasattr(_MATH, a.name):
                 self.bad(node, _no_function(a.name))
+            elif mod == '__future__' and a.name != 'annotations':
+                self.bad(node, f'from __future__ import {a.name}: only annotations is')
         self.generic_visit(node)
 
     def visit_Call(self, node):
@@ -297,7 +341,9 @@ class _Check(ast.NodeVisitor):
         if isinstance(node.value, ast.Name) and node.value.id == 'math' \
                 and node.attr in _NOT_IN_MATH:
             self.bad(node, _no_function(node.attr))
-        if node.attr.startswith('_'):
+        if node.attr == '__name__' and isinstance(node.ctx, ast.Load):
+            pass   # type(e).__name__: a piece of text, which leads nowhere
+        elif node.attr.startswith('_'):
             self.bad(node, f'.{node.attr}: attribute names starting with _ are not allowed '
                            '(sandbox rule; name it without the underscore)')
         elif node.attr in DENIED_ATTRIBUTES:
@@ -464,10 +510,9 @@ class UserModule:
                 return pkg
             return m
 
-        import builtins as real
-        b = {k: getattr(real, k) for k in SAFE_BUILTINS}
+        b = {k: getattr(builtins, k) for k in SAFE_BUILTINS}
         b['__import__'] = guarded_import
-        b['__build_class__'] = real.__build_class__
+        b['__build_class__'] = builtins.__build_class__
         b['__name__'] = 'builtins'
         b['getattr'] = _guarded('getattr', getattr)
         b['setattr'] = _guarded('setattr', setattr)
@@ -479,10 +524,12 @@ class UserModule:
         def user_print(*args, sep=' ', end='\n', file=None, flush=False):
             console.write(str(sep).join(str(a) for a in args) + str(end))
         b['print'] = user_print
-        self.namespace = {'__builtins__': b, '__name__': 'user_algorithm',
-                          '__coco_pow__': exact_pow}
-        code = compile(tree, filename, 'exec')
-        exec(code, self.namespace)
+        self.module = types.ModuleType('user_algorithm')
+        self.namespace = vars(self.module)
+        self.namespace.update({'__builtins__': b, '__coco_pow__': exact_pow})
+        code = compile(tree, filename, 'exec', dont_inherit=True)
+        with self._known():
+            exec(code, self.namespace)
         if entry is not None:
             if not callable(self.namespace.get(entry)):
                 raise GuardError([{'line': 0, 'col': 0,
@@ -498,16 +545,51 @@ class UserModule:
         self.function_name = found[0]
         self.kind = KINDS[found[0]]
         self.fn = self.namespace[found[0]]
+        _takes_its_values(tree, found[0], self.fn)
+
+    @contextmanager
+    def _known(self):
+        """Let Python find the file's module while its code runs: a dataclass asks for it."""
+        name = self.module.__name__
+        before = sys.modules.get(name)
+        sys.modules[name] = self.module
+        try:
+            yield
+        finally:
+            if before is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = before
 
     def call(self, ctx: api.Context, *args):
         """Call the algorithm with ``args`` and ``ctx`` (``random`` follows ``ctx.rng``)."""
         if self.random is not None:
             self.random.current = ctx.rng
         try:
-            return self.fn(*args, ctx)
+            with self._known():
+                return self.fn(*args, ctx)
         finally:
             if self.random is not None:
                 self.random.current = None
+
+
+def _takes_its_values(tree: ast.Module, name: str, fn) -> None:
+    """Refuse a function that cannot be called with its four values, at the line it stands on."""
+    f = next((n for n in reversed(tree.body)
+              if isinstance(n, ast.FunctionDef) and n.name == name), None)
+    code = getattr(fn, '__code__', None)
+    if f is None or code is None or code.co_name != name:
+        return   # made some other way (a partial, a class): calling it will tell
+    given = len(f.args.posonlyargs) + len(f.args.args)
+    needed = given - len(f.args.defaults)
+    lone = [a.arg for a, d in zip(f.args.kwonlyargs, f.args.kw_defaults) if d is None]
+    if needed <= 4 <= (given if f.args.vararg is None else 4) and not lone:
+        return
+    takes = f'needs {lone[0]} by name' if lone else \
+        f'takes {given if given < 4 else needed} value{"s" if max(given, needed) != 1 else ""}'
+    raise GuardError([{'line': f.lineno, 'col': f.col_offset, 'message':
+                       f'{name}() {takes}, and COCO Lab calls it with four: '
+                       f'{name}({VALUES[name]})'}])
 
 
 def code_sha256(source: str) -> str:
@@ -537,6 +619,11 @@ def describe_error(e: BaseException, filename: str = 'algorithm.py') -> Dict:
     if message == "'tuple' object does not support item assignment":
         message += (' (the numbers you are given cannot be changed in place: copy them first, '
                     'as in data = list(costmap.data))')
+    name = getattr(e, 'name', None)
+    if isinstance(e, NameError) and message == f"name '{name}' is not defined" \
+            and hasattr(builtins, name):
+        message = (f'{name}() is not offered here: a file gets all it may use as its values and '
+                   'from the modules it may import')
     return {'type': type(e).__name__, 'message': message,
             'line': frames[-1]['line'] if frames else None, 'frames': frames}
 

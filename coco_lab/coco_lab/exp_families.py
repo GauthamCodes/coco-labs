@@ -338,6 +338,8 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
         if status is None:
             if out is None:
                 status = 'no_path'
+                report.notes.append('plan() gave back None, which means that there is no path. If '
+                                    'your code did find one, look for a missing return.')
             else:
                 cells, why = _path_cells(m, out, s, t)
                 if why:
@@ -359,13 +361,23 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
             else:
                 status = 'found'
                 metrics['path_length_m'] = mp['length'] * res
+                points = [m.cell_centre(r, c) for r, c in cells]
+                given = [(float(p.x), float(p.y)) for p in out]
+                if any(math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6
+                       for p, q in zip(given, points)):
+                    # a smoothed path: its own length and turns, not those of the squares it is
+                    # in, which made it look longer than it is (v8.0.1)
+                    points = given
+                    metrics['path_length_m'] = math.fsum(
+                        math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(given, given[1:]))
+                if mp['cost'] is None:
+                    report.notes.append(_why_no_cost(cells))
                 metrics['path_cost'] = mp['cost']
                 metrics['path_steps'] = mp['steps']
                 cl = mp['clearance']
                 metrics['min_clearance_m'] = min(cl)
                 metrics['mean_clearance_m'] = math.fsum(cl) / len(cl)
-                metrics['heading_change_rad'] = _heading_change([m.cell_centre(r, c)
-                                                                 for r, c in cells])
+                metrics['heading_change_rad'] = _heading_change(points)
                 if sink is not None:
                     prev = NO_PARENT
                     for r, c in cells:
@@ -375,6 +387,15 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
         return {'status': status, 'success': status == 'found', 'metrics': metrics,
                 'chain': h.hexdigest(), 'fail_tick': None,
                 'report': _finish_report(alg, report)}
+
+
+def _why_no_cost(cells) -> str:
+    """Say why a path that was found has no cost (:func:`measure_path`)."""
+    if any(max(abs(a[0] - b[0]), abs(a[1] - b[1])) > 1 for a, b in zip(cells, cells[1:])):
+        return ('The path has no cost: a cost is only added up for a path that goes from one square '
+                'to the next.')
+    return ('The path has no cost: it passes the corner of a blocked square diagonally, where '
+            'COCO Lab\'s own planners do not go.')
 
 
 def _path_cells(m, out, s, t):
@@ -388,11 +409,13 @@ def _path_cells(m, out, s, t):
     cells = []
     for i, p in enumerate(out):
         try:
-            x, y = float(p.x), float(p.y)
+            x, y, th = float(p.x), float(p.y), float(getattr(p, 'theta', 0.0))
         except (AttributeError, TypeError, ValueError):
             return None, f'path[{i}] is {type(p).__name__}, not a Pose2D'
         if not (math.isfinite(x) and math.isfinite(y)):
             return None, f'path[{i}] is not finite: ({x}, {y})'
+        if not math.isfinite(th):
+            return None, f'path[{i}].theta is {th}; leave it out if the heading does not matter'
         c = m.cell_at(x, y)
         if c is None:
             return None, f'path[{i}] ({x:.3f}, {y:.3f}) is off the map'

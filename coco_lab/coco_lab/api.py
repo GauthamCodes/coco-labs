@@ -40,6 +40,8 @@ Everything here is plain Python (no ROS import, README invariant 1) and evidence
 class MODEL in the browser.
 """
 
+from bisect import bisect_right
+from itertools import accumulate
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .numerics import math
@@ -548,9 +550,32 @@ class Random:
         """Return a normal deviate (Box-Muller; two draws)."""
         return self._rng.gauss(mu, sigma)
 
-    def randrange(self, n: int) -> int:
-        """Return an integer in [0, n)."""
-        return self._rng.randrange(n)
+    def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+        """Return a normal deviate, as :meth:`gauss` does."""
+        return self._rng.gauss(mu, sigma)
+
+    def triangular(self, low: float = 0.0, high: float = 1.0, mode: Optional[float] = None):
+        """Return a float in [low, high], most often near ``mode`` (the middle by default)."""
+        u = self._rng.random()
+        if high == low:
+            return low
+        c = 0.5 if mode is None else (mode - low) / (high - low)
+        if u > c:
+            u, c, low, high = 1.0 - u, 1.0 - c, high, low
+        return low + (high - low) * math.sqrt(u * c)
+
+    def expovariate(self, lambd: float = 1.0) -> float:
+        """Return an exponential deviate of mean ``1 / lambd``."""
+        return -math.log(1.0 - self._rng.random()) / lambd
+
+    def randrange(self, start: int, stop: Optional[int] = None, step: int = 1) -> int:
+        """Return an integer in [0, start), or one of ``range(start, stop, step)``."""
+        if stop is None:
+            return self._rng.randrange(start)
+        r = range(start, stop, step)
+        if not r:
+            raise ValueError(f'randrange({start}, {stop}, {step}) has nothing to choose from')
+        return r[self._rng.randrange(len(r))]
 
     def randint(self, a: int, b: int) -> int:
         """Return an integer in [a, b]."""
@@ -559,6 +584,21 @@ class Random:
     def choice(self, seq):
         """Return one element of a non-empty sequence."""
         return seq[self._rng.randrange(len(seq))]
+
+    def choices(self, population, weights=None, *, cum_weights=None, k: int = 1) -> list:
+        """Return ``k`` elements, each drawn anew, as often as their weights say."""
+        n = len(population)
+        if not n:
+            raise IndexError('choices from an empty sequence')
+        if weights is None and cum_weights is None:
+            return [population[self._rng.randrange(n)] for _ in range(k)]
+        up = list(accumulate(weights)) if cum_weights is None else list(cum_weights)
+        if len(up) != n:
+            raise ValueError(f'{len(up)} weights for {n} elements')
+        if not (up[-1] > 0.0 and math.isfinite(up[-1])):
+            raise ValueError('the weights must add up to more than zero')
+        return [population[min(n - 1, bisect_right(up, self._rng.random() * up[-1]))]
+                for _ in range(k)]
 
     def shuffle(self, items: list) -> None:
         """Shuffle a list in place (Fisher-Yates)."""
