@@ -1,7 +1,7 @@
 """
 RRT* with the step that ours leaves out (Part 2, line 1): when a place becomes cheaper to reach, everything beyond it becomes cheaper too (Karaman and
 Frazzoli 2011, the rewiring of the tree). What would change in the stored runs of docs/v2/r6/bench? Nothing is written there.
-usage: rrt_star_passed_on.py SHARD OF SUITE[,SUITE]      prints one JSON line per route: the stored run, the same again, and with the step
+usage: rrt_star_passed_on.py SHARD OF SUITE[,SUITE] [DONE]   DONE holds lines of an earlier run, which are not run again; prints one JSON line per route: the stored run, the same again, and with the step
 """
 import json
 import math
@@ -24,6 +24,7 @@ for a, b in (
     src = src.replace(a, b)
 sha = exp_user.register(src)
 shard, of = int(sys.argv[1]), int(sys.argv[2])
+done = {(r['suite'], r['i']) for r in map(json.loads, open(sys.argv[4]))} if len(sys.argv) > 4 else set()
 for suite in sys.argv[3].split(','):
     d = REPO / 'docs/v2/r6/bench' / suite / 'planning/public'
     spec = json.loads((d / 'spec.json').read_text())
@@ -32,7 +33,7 @@ for suite in sys.argv[3].split(','):
     plan = E.plan(spec)
     fixed = E.plan(dict(spec, algorithms=[{'name': 'user', 'id': 'rrt_star', 'label': 'RRT*', 'api': 1, 'code_sha256': sha, 'params': {k: v for k, v in (ours.get('params') or {}).items()}}]))
     for a, b in zip([r for r in plan['runs'] if r['name'] == 'rrt_star'], fixed['runs']):
-        if a['scenario_index'] % of != shard:
+        if a['scenario_index'] % of != shard or (suite, a['scenario_index']) in done:
             continue
         assert a['scenario'] == b['scenario']
         now, new, was = E.run_one(a, twice=False), E.run_one(b, twice=False), stored[('rrt_star', a['scenario_index'])]

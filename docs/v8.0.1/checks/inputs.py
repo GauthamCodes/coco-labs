@@ -3,7 +3,7 @@ Every call is watched: everything reachable from the inputs is compared before a
 import json, sys, time
 from pathlib import Path
 import os
-R = Path('/home/gautham/coco_labs_ws/worktrees/v6'); os.environ['COCO_WORLDS'] = str(R / 'worlds')
+R = Path(__file__).resolve().parents[3]; os.environ['COCO_WORLDS'] = str(R / 'worlds')
 sys.path.insert(0, str(R / 'coco_lab/test'))
 from coco_lab import api, exp_user, experiments as E
 from test_user_inputs import frozen

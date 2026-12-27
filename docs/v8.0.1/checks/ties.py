@@ -3,7 +3,7 @@ only one of them checked, and their f = g + h (from an independent Dijkstra) aga
 import heapq, math, sys
 from pathlib import Path
 from coco_lab import exp_user, experiments as E
-R = Path('/home/gautham/coco_labs_ws/worktrees/v6')
+R = Path(__file__).resolve().parents[3]
 sha = exp_user.register((R / 'coco_lab/coco_lab/templates/planner_astar.py').read_text())
 i0, of = int(sys.argv[1]), int(sys.argv[2])
 p = E.plan({'schema': E.SCHEMA, 'family': 'planning', 'world': 'coco_arena_v1', 'algorithms': [{'name': 'user', 'id': 'u', 'code_sha256': sha}, {'name': 'astar'}],

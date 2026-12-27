@@ -268,7 +268,7 @@ elif part == 'e':
     import os
     os.environ.setdefault('COCO_WORLDS', str(REPO / 'worlds'))
     from coco_lab import experiments as E, fleet
-    S = E.suite('multi-depot-30')
+    S = E.suite('multi-depot-30', 1)
     w = E.world(S['world'])
     stored = [json.loads(l) for l in open(REPO / 'docs/v9/data/answers/fleet-deadlocks/runs.jsonl')]
     dx, dy = w.spec['world_to_map']
@@ -284,6 +284,6 @@ elif part == 'e':
             last['p'] = p
         got = fleet.run(w, sc['robots'], r['algorithm'], sc['seed'], 6000, on_tick=look)
         end = [math.dist(p[:2], (g['goal'][0] - dx, g['goal'][1] - dy)) for p, g in zip(last['p'], sc['robots'])]
-        R.append({'scenario': r['scenario'], 'algorithm': r['algorithm'], 'same': got['chain'] == r['chain'], 'status': got['status'], 'gap': near[0] - .44, 'contacts': got['metrics']['contacts'], 'off_goal': max(end)})
+        R.append({'scenario': r['scenario'], 'algorithm': r['algorithm'], 'same': got['status'] == r['status'] and all(got['metrics'].get(k) == v for k, v in r['metrics'].items() if k in got['metrics']), 'compared': sorted(set(got['metrics']) & set(r['metrics'])), 'status': got['status'], 'gap': near[0] - .44, 'contacts': got['metrics']['contacts'], 'off_goal': max(end)})
     out = R
 print(json.dumps(out))

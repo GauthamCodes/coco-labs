@@ -1,0 +1,15 @@
+Fleet, search for the rod, grasping: small cases against trying out every possibility. 2026-12-27, docs/v8.0.1/checks/fleet.py
+
+a. 120 small floors with 2 or 3 robots; a search over the places of all robots at once finds the best plan there is: 116 floors have one
+   CBS: found on 116 of 116, always the least sum of steps: True; on the 4 floors without a plan it found none: True
+   planned one after another: found on 99; missed 17; 36 steps more than the best in all
+   two robots on one square or changing places, by a check of its own: CBS 0, one after another 0; each by itself 74, and the plan says the same number in 120 of 120
+b. 80 searches for the rod with 2 to 5 bays: the order chosen costs what the best of all orders costs in 80; the formula against adding up every case: at most 1.4e-14 m apart; deciding anew after every miss gains 0.0e+00 m at most; Bayes' rule to 2.2e-16
+   nearest bay first is dearer in 36 of them, by 42% at most
+c. the arm: over 400 pairs of angles the elbow is where COCO's URDF puts it, to 2e-05 mm; the tip that the model reaches with is one fixed point of the hand (always 5.82 mm from the URDF's grasp_tip frame, to 4e-05 mm)
+   400 points asked for: 212 answers, off by 2e-16 m at most; answers beyond the joints' limits 0; points without an answer that trying all angles does reach 0
+d. 300 places in front of the rod: 250 picked up, 50 refused. When the hand closed the rod stood 152.7 to 155.2 mm ahead (the real stack's window: 151 to 156.5) and at most 9 mm to the side
+   refused, each with its reason: 27 with no rod within 0.6 m ahead, 23 because the rod was too near to come into the window, 0 for another reason
+e. the 60 stored rounds of "Do robots that plan alone get stuck?" once more, tick by tick: every number again 60 of 60
+   cbs: 30 of 30 ended with all robots at their goals (the farthest 20 cm from it); the least room between two bodies was 2.7 cm; touches counted 0, rounds in which two bodies overlapped 0
+   independent: 23 of 30 ended with all robots at their goals (the farthest 19 cm from it); the least room between two bodies was 2.7 cm; touches counted 0, rounds in which two bodies overlapped 0

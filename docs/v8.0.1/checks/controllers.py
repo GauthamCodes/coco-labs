@@ -30,17 +30,31 @@ def note(name, err):
 
 
 # -- A: written from the documentation -------------------------------------------------------------------
-def local_map(b, ranges, angles, mount, p):
+def local_map(b, ranges, angles, mount, p, theirs=None):
     """A 3 m window of 5 cm squares round the robot; a mark where a beam ends within 2.5 m; Nav2's inflation (cost_values.hpp, inflation_layer.hpp)."""
     r, n = p.resolution, round(p.size / p.resolution)
     ox, oy = math.floor((b[0] - p.size / 2) / r) * r, math.floor((b[1] - p.size / 2) / r) * r
     c, s = math.cos(b[2]), math.sin(b[2])
     lx, ly, z, a = b[0] + c * mount[0] - s * mount[1], b[1] + s * mount[0] + c * mount[1], np.asarray(ranges, float), np.asarray(angles, float) + b[2] + mount[2]
     near = z <= p.mark_range
-    ix, iy = np.floor((lx + z[near] * np.cos(a[near]) - ox) / r).astype(int), np.floor((ly + z[near] * np.sin(a[near]) - oy) / r).astype(int)
-    ok = (ix >= 0) & (iy >= 0) & (ix < n) & (iy < n)
-    mark = np.zeros((n, n), bool)
-    mark[iy[ok], ix[ok]] = True
+    ex, ey = (lx + z[near] * np.cos(a[near]) - ox) / r, (ly + z[near] * np.sin(a[near]) - oy) / r
+
+    def marked(x, y):
+        ix, iy = np.floor(x).astype(int), np.floor(y).astype(int)
+        ok, m = (ix >= 0) & (iy >= 0) & (ix < n) & (iy < n), np.zeros((n, n), bool)
+        m[iy[ok], ix[ok]] = True
+        return m
+    # Walls end on the edges of squares, so many beams do too, and there the last bit of a number says on which side: a beam's end closer to an edge
+    # than a millionth of a square may mark either square. All other marks have to be the same.
+    clear = (np.abs(ex - np.round(ex)) > 1e-6) & (np.abs(ey - np.round(ey)) > 1e-6)
+    sure = marked(ex[clear], ey[clear])
+    maybe = np.logical_or.reduce([marked(ex + i, ey + j) for i in (-1e-6, 1e-6) for j in (-1e-6, 1e-6)])
+    if theirs is None:
+        mark = marked(ex, ey)
+    else:
+        mark = theirs == 254
+        note('local map: marks that no beam gives, or that are missing', int((mark & ~maybe).sum() + (sure & ~mark).sum()))
+        out['on an edge'] = out.get('on an edge', 0) + int((maybe & ~sure).any())
     if not mark.any():
         return ox, oy, r, n, np.zeros((n, n), int)
     d = ndimage.distance_transform_edt(~mark) * r
@@ -130,8 +144,10 @@ every = [0]
 
 def mine_of(window):
     b, ranges, angles, mount, path, p = window.given
-    m = local_map(b, ranges, angles, mount, p)
-    note('local map, squares', int((m[4].ravel() != np.frombuffer(bytes(window.cost_grid), np.uint8)).sum()))
+    n = round(p.size / p.resolution)
+    theirs = np.frombuffer(bytes(window.cost_grid), np.uint8).reshape(n, n)
+    m = local_map(b, ranges, angles, mount, p, theirs)
+    note('local map: squares whose cost differs', int((m[4] != theirs).sum()))
     return m
 
 
