@@ -27,7 +27,7 @@ const ROOM = 'Least room beside COCO’s body';
 /** The numbers that matter first; the rest are one fold away. */
 export const FIRST: Record<StudioFamily, [string, string][]> = {
   planning: [['path_length_m', 'Length of the path'], ['path_cost', 'Cost of the path'], ['expansions', 'Squares checked'], ['min_clearance_m', ROOM]],
-  control: [['time_s', 'Time'], ['path_length_m', 'Distance driven'], ['contacts', 'Times it touched something'], ['min_clearance_m', ROOM]],
+  control: [['time_s', 'Time'], ['path_length_m', 'Distance driven'], ['contacts', 'Times something stopped it'], ['min_clearance_m', ROOM]],
   localisation: [['final_err_xy_m', 'How far off at the end'], ['mean_err_xy_m', 'How far off on average'], ['time_s', 'Time'], ['path_length_m', 'Distance driven']],
 };
 

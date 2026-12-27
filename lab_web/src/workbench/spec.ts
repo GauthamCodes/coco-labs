@@ -64,8 +64,12 @@ export const SUCCESS_MEANS: Record<Family, string> = {
   multirobot: 'every robot reaches its goal, with no deadlock and nobody stuck',
 };
 
+/** What the two measures of a drive that speak of walls really count (docs/v8.0.1/checks/walls.py): said wherever they stand. */
+export const STOPS = 'A wall stops COCO in this model only when COCO’s middle is 11 cm away from it, so its body can be in the wall before that is counted. The least room is measured to the middle of the nearest blocked square: the true room can be up to 10 cm less.';
+
 /** The measures whose own names only a planner's author would know. */
 const PLAIN: Record<string, string> = {
+  contacts: 'Times something stopped it',
   expansions: 'Squares checked (expansions)', min_clearance_m: 'Least room beside COCO’s body', makespan_s: 'Time until the last one arrives',
   makespan_steps: 'Steps until the last one arrives, as planned', soc_steps: 'Steps of all plans together',
 };

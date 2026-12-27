@@ -15,7 +15,7 @@ import { BoxPlot, fmt, Heatmap, Key, Legend, Scatter, SuccessBars, SweepLine, ty
 import { FailureReason, type DiagnoseRun } from './FailureReason';
 import { fidelityText } from './Fidelity';
 import type { PlanInfo, RunRecord } from './pool';
-import { canMiss, label, measure, META, SUCCESS_MEANS, unitOf as unit, type ExperimentSpec, type MetricDef } from './spec';
+import { canMiss, label, measure, META, STOPS, SUCCESS_MEANS, unitOf as unit, type ExperimentSpec, type MetricDef } from './spec';
 
 interface Describe { n: number; median: number | null; q1: number | null; q3: number | null; iqr: number | null; min: number | null; max: number | null; timing: boolean }
 interface Group { sweep_index: number; sweep: Record<string, number | string>; algorithm: string; n: number; successes: number; success: { rate: number; low: number; high: number } | null; status: Record<string, number>; metrics: Record<string, Describe> }
@@ -100,6 +100,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
           <td>{fmt(d.median)}<small>{fmt(d.q1)} to {fmt(d.q3)}{d.n < g.n && `, from ${d.n} runs`}</small></td>
           {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></Scroll>
       {missed.length > 0 && <p className="rs-note" data-testid="wb-can-miss">Where {missed.join(', ').replace(/, ([^,]*)$/, ' or $1')} found no path there can still be one: {missed.length === 1 ? 'it' : 'each'} can miss a way.</p>}
+      {(metric === 'contacts' || (metric === 'min_clearance_m' && spec.family !== 'planning')) && <p className="rs-note" data-testid="wb-stops">{STOPS}</p>}
       <p className="rs-note">Typical is the median. Under it is the range of the middle half of the runs; under “Succeeded”, the 95% interval.</p>
 
       <div className="tl-charts wb-charts">
@@ -143,7 +144,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
         <Scroll label="Every run"><table className="rs-table tl-all" data-testid="wb-runs"><caption className="cl-sr">Every run, the failed ones too</caption>
           <thead><tr>{head('index', 'Run')}{sweepNames.map((n) => <th key={n} scope="col">{n}</th>)}{head('algorithm', 'Method')}{head('scenario', 'Route')}{head('status', 'Outcome')}
             {shownMetrics.slice(0, 6).map((x) => head(x.id, x.label))}<th scope="col">Watch it</th></tr></thead>
-          <tbody>{rows.slice(page * PAGE, page * PAGE + PAGE).map((r) => <tr key={r.index}>
+          <tbody>{rows.slice(page * PAGE, page * PAGE + PAGE).map((r) => <tr key={r.index} data-chain={r.chain}>
             <td>{r.index}</td>{sweepNames.map((n) => <td key={n}>{String(r.sweep[n])}</td>)}<td>{byId.get(r.algorithm)?.label ?? r.algorithm}</td><td>{r.scenario}</td>
             <td>{r.success ? words(r.status) : <b>{words(r.status)}</b>}{r.error ? ` (${r.error})` : ''}</td>
             {shownMetrics.slice(0, 6).map((x) => <td key={x.id}>{typeof r.metrics[x.id] === 'boolean' ? (r.metrics[x.id] ? 'yes' : 'no') : fmt(r.metrics[x.id] as number | null)}</td>)}

@@ -94,6 +94,9 @@ const navfn = (rows: Counted[], of: (key: string) => Counted) => {
   return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no path. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}.`;
 };
 
+/** The same 60 drives with everybody's true shape, DWA and Regulated Pure Pursuit (docs/v8.0.1/data/forklifts.jsonl). */
+export const TRUE_TOUCHES = [13, 6] as const;
+
 export const WORDS: Record<string, Words> = {
   'depot-search': {
     axis: 'Squares of the map checked',
@@ -154,7 +157,7 @@ export const WORDS: Record<string, Words> = {
     one: 'drive', cross: 'A cross is a drive that did not arrive.',
     axis: 'Times COCO touched something',
     short: (d) => `Regulated Pure Pursuit, on ${d.more} of ${d.n} drives.`,
-    long: (d) => `When the forklifts and walkers made way for COCO, neither method touched anything. When they did not, DWA touched something ${times(d.total[0])} and Regulated Pure Pursuit ${times(d.total[1])}. Neither is good at this: fewer than half of the drives arrived.`,
+    long: (d) => `When the forklifts and walkers made way for COCO, neither method touched anything. When they did not, DWA touched something ${times(d.total[0])} and Regulated Pure Pursuit ${times(d.total[1])}. The browser model counts from circles around them, which reach up to 25 cm further than a forklift does. With everybody’s true shape it is ${TRUE_TOUCHES[0]} and ${TRUE_TOUCHES[1]}. Neither method is good at this: fewer than half of the drives arrived.`,
     order: 'from no contact at all to the most',
     said: (v) => (v ? `touched something ${times(v)}` : 'touched nothing'),
     watch: 'Watch both drives',

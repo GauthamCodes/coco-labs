@@ -16,7 +16,7 @@ import { Scroll } from '../design/Scroll';
 import { useNarrow } from '../design/useMedia';
 import { Lost } from '../design/Lost';
 import { readPref, writePref } from '../prefs';
-import { label as algoLabel, META, type ExperimentSpec } from '../workbench/spec';
+import { label as algoLabel, META, STOPS, type ExperimentSpec } from '../workbench/spec';
 import { FailureReason, type Diagnosis, type DiagnoseRun } from '../workbench/FailureReason';
 import { Results, type Summary } from '../workbench/Results';
 import { timeLeft, type PlanInfo, type RunRecord } from '../workbench/pool';
@@ -419,6 +419,7 @@ export default function StudioTab() {
         says={busy || (main?.rec ? 'This ran in COCO’s browser model, not in ROS 2.' : main ? '' : guard.length ? 'Nothing ran. Put it right and run it again.' : 'Run it to see what the code does. Then change a line and run it again.')} />
       {main && <Numbers panes={panes} />}
       {panes[1]?.rec?.name === 'astar' && isStarterAstar(code) && <p className="rs-note" data-testid="studio-ties">{TIES}</p>}
+      {main?.rec && family === 'control' && <p className="rs-note" data-testid="studio-stops">{STOPS}</p>}
       {panes.map((p) => p.rec && !p.rec.success && p.diagnose ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
       {main && (main.rec || main.failure) && <div>
         {!!rep?.console && <details className="rs-fold"><summary>What it printed</summary><pre className="st-console" data-testid="studio-console">{rep.console}</pre></details>}
@@ -466,7 +467,7 @@ function Numbers({ panes }: { panes: Pane[] }) {
   return <table className="rs-table st-numbers" data-testid="studio-results"><caption className="cl-sr">What came out</caption>
     <thead><tr><td />{panes.map((p, i) => <th key={i} scope="col">{p.title}</th>)}</tr></thead>
     <tbody>
-      <tr><th scope="row">How it ended</th>{panes.map((p, i) => <td key={i} data-testid={`studio-status-${i}`} data-status={p.rec?.status ?? (p.failure && !p.failure.ok ? p.failure.reason : 'running')}>
+      <tr><th scope="row">How it ended</th>{panes.map((p, i) => <td key={i} data-testid={`studio-status-${i}`} data-chain={p.rec?.chain} data-status={p.rec?.status ?? (p.failure && !p.failure.ok ? p.failure.reason : 'running')}>
         {p.rec ? (p.rec.success ? ended(family, p.rec.status) : <b>{ended(family, p.rec.status, p.rec.name)}</b>) : p.failure ? <b>Stopped</b> : '…'}</td>)}</tr>
       {FIRST[family].map(([id, words]) => <tr key={id}><th scope="row">{words}</th>{cells(panes, (p) => (p.rec || p.failure ? short(p.rec?.metrics[id], UNIT(id, 1).trim()) : ''))}</tr>)}
       <tr><th scope="row">The same result twice</th>{panes.map((p, i) => <td key={i} data-testid={`studio-det-${i}`} data-same={p.rec?.deterministic}>

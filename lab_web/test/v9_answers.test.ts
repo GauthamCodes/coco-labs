@@ -14,7 +14,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { AnswerPage } from '../src/workbench/AnswerPage';
-import { chance, luck, NUMBERS, tally, WORDS, type Counted } from '../src/workbench/answers';
+import { chance, luck, NUMBERS, tally, TRUE_TOUCHES, WORDS, type Counted } from '../src/workbench/answers';
 import { drawn, same } from '../src/workbench/PairChart';
 import { PICTURED } from '../src/workbench/TwoPictures';
 import { QUESTIONS } from '../src/workbench/questions';
@@ -201,6 +201,11 @@ describe('V9 answers: what the sentences say', () => {
     expect(says).toContain(`DWA touched something ${sum(a.map((r) => v(r)))} times and Regulated Pure Pursuit ${sum(b.map((r) => v(r)))} times`);
     expect(says).toContain(`Regulated Pure Pursuit, on ${two.filter(([x, y]) => v(x) > v(y)).length} of ${two.length} drives.`);
     expect(says).toContain('fewer than half of the drives arrived');
+    // with everybody's true shape instead of the model's circles (docs/v8.0.1/checks/forklifts.py), on the same drives
+    const shapes = lines<{ name: string; same: boolean; forklift: number; walker: number; wall: number }>(join(REPO, 'docs/v8.0.1/data/forklifts.jsonl'));
+    expect(shapes.length === 60 && shapes.every((r) => r.same)).toBe(true);
+    expect(['dwa', 'rpp'].map((n) => sum(shapes.filter((r) => r.name === n).map((r) => r.forklift + r.walker + r.wall)))).toEqual([...TRUE_TOUCHES]);
+    expect(says).toContain(`With everybody’s true shape it is ${TRUE_TOUCHES[0]} and ${TRUE_TOUCHES[1]}.`);
     for (const m of [a, b]) expect(won(m)).toBeLessThan(m.length / 2);
     expect([new Set(places.map((p) => p.pair)).size, places.filter((p) => p.actor_rule === 'yield').length]).toEqual([15, 15]);       // 15 routes, each driven twice
     expect(w.tried).toMatch(/^15 routes .* each driven twice/);

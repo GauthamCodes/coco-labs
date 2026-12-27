@@ -11,7 +11,7 @@ import { Scale } from '../design/Scale';
 import { Swatch, type Shape } from '../design/Swatch';
 import { fidelityText } from '../workbench/Fidelity';
 import { experimentLink } from '../workbench/links';
-import { canMiss, META } from '../workbench/spec';
+import { canMiss, META, STOPS } from '../workbench/spec';
 import { experimentFromCompare, WORLD_NAME, type CompareFamily, type Source } from './experiment_mode';
 import { closeUp, floorPixels, PlanPane, wholeFloor, type CostLayer, type Shown, type View } from './pane';
 import { KEYS, METHODS, useCompare, type CompareModel } from './useCompare';
@@ -108,7 +108,7 @@ function Numbers({ m }: { m: CompareModel }) {
     <div className="rs-scroll" role="region" aria-label="The table of numbers" tabIndex={0}><table className="rs-table cmp-table" data-testid="compare-numbers">
       <thead><tr><td />{m.names.map((n, k) => <th key={k} scope="col">{named(n)}</th>)}</tr></thead>
       <tbody>{rows.map(([id, name, of]) => <tr key={id}><th scope="row">{name}</th>{m.names.map((_, k) => <td key={k} data-testid={`compare-${id}-${k}`} data-status={id === 'status' ? side(k)?.status : undefined}>{side(k) ? of(side(k)!) : '…'}</td>)}</tr>)}</tbody>
-    </table></div></section>;
+    </table></div>{m.family !== 'global' && <p className="rs-note">{STOPS}</p>}</section>;
 }
 
 /** Where from and where to. */

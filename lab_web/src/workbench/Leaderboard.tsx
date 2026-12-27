@@ -13,7 +13,7 @@ import { useNarrow } from '../design/useMedia';
 import { Lost } from '../design/Lost';
 import { fmt } from './charts';
 import { KIND, SETS, SetPages, setName, useChoice, useJson, type Choices } from './sets';
-import type { Family } from './spec';
+import { STOPS, type Family } from './spec';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -46,7 +46,7 @@ type Column = { key: keyof Score; label: string; says?: string; digits: number }
 const COLUMNS: Record<string, Column[]> = {
   planning: [{ key: 'path_ratio', label: 'Path length', says: 'against the shortest from square to square', digits: 3 }, { key: 'min_clearance_m', label: 'Least room', says: 'beside COCO’s body, m, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
   // R3.2: contacts beside success -- a driver that pushes through others can still arrive
-  control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Least room', says: 'beside COCO’s body, m, more is better', digits: 2 }, { key: 'contacts', label: 'Touched something', says: 'times in all, less is better', digits: 0 }],
+  control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Least room', says: 'beside COCO’s body, m, more is better', digits: 2 }, { key: 'contacts', label: 'Stopped by something', says: 'times in all, less is better', digits: 0 }],
   localisation: [{ key: 'final_err_xy_m', label: 'Off at the end', says: 'm, less is better', digits: 2 }, { key: 'mean_err_xy_m', label: 'Off on the way', says: 'm, less is better', digits: 2 }],
 };
 /** What decides the place: tools/r2/leaderboard.py ranks, this says it. */
@@ -85,7 +85,7 @@ function Boards({ idx }: { idx: Index }) {
     <section key={at} aria-labelledby="set-name">
       <h2 id="set-name">{KIND[fam as Family]}: {setName(suite).replace(/^(All|Long|Tight|A|The|Many|Forklifts|From|Unknown|Picked) /, (w) => w.toLowerCase())}</h2>
       <p className="tl-says">{SETS[suite]?.says} <a href={`${BASE}?view=workbench&tab=benchmarks#${suite}`}>See the routes on the map</a></p>
-      <p className="rs-note">{RULE[fam]}</p>
+      <p className="rs-note">{RULE[fam]}{fam === 'control' && ` ${STOPS}`}</p>
       <p className="rs-buttons"><button type="button" className="tl-plain" onClick={() => { const d = add.current!; d.open = true; d.scrollIntoView({ block: 'start' }); }}>Add your own method</button></p>
       <table className="rs-table tl-ranking" data-testid={at}>
         <thead><tr><th scope="col"><span className="cl-sr">Place</span></th><th scope="col">Method</th><th scope="col">{GOOD[fam][0].toUpperCase() + GOOD[fam].slice(1)}<small>of {n}</small></th>

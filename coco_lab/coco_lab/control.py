@@ -45,7 +45,10 @@ m/s^2, 3.2 rad/s^2), rolls each out for DWB's 1.5 s, refuses a trajectory
 that touches an inscribed or lethal cell ("collision") or leaves the
 window ("outside_window"), and scores the rest with DWB's critics and
 scales (BaseObstacle 8, PathDist 32, GoalDist 24, PathAlign 32, GoalAlign
-24; distances in cells, as DWB measures them). Simplified: 11 x 21
+24). The balance is not DWB's: it multiplies its four path and goal
+critics by half a cell in metres (0.025) and counts cells along the grid,
+here they count cells in a straight line, times 1, so being near an
+obstacle weighs 40 times less against them than in DWB. Simplified: 11 x 21
 samples (DWB: 20 x 40, 819 measured), no RotateToGoal, Oscillation or
 twirling critics, BaseObstacle as the trajectory's highest cost.
 
