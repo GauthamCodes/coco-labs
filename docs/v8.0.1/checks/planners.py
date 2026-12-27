@@ -5,7 +5,8 @@ For every returned path: does a straight piece between two poses cut through a b
 axes of a segment and a square, not the runner's or the planners' own walk over the squares)? Does it start and end where it
 should? Where a planner says "no path": is there really none (connected areas from scipy.ndimage)? Hybrid-A*: its arcs again,
 from outside: no point turns tighter than its circle, and each arc goes on in the direction the last one ended.
-usage: planners.py SHARD OF [ROUTES PER SET]      prints one JSON line
+usage: planners.py SHARD OF [ROUTES PER SET] [closed]      prints one JSON line
+closed: a ring of blocked squares, 0.8 m from the goal, is put on every map first, so that there is no way at all.
 """
 import json
 import math
@@ -22,6 +23,7 @@ from coco_lab import exp_user, experiments as E  # noqa: E402
 from coco_lab.algorithms import planner_hybrid_astar as H  # noqa: E402
 
 shard, of, per = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 1000
+CLOSED = 'closed' in sys.argv
 NAMES = ('theta_star', 'rrt', 'rrt_star', 'prm', 'hybrid_astar')
 returned, arcs = [], []
 real = exp_user._call
@@ -29,6 +31,13 @@ real = exp_user._call
 
 def call(alg, report, ctx, costmap, start, goal):
     arcs.clear()
+    if CLOSED:
+        w, h = costmap.metadata.size_x, costmap.metadata.size_y
+        data = np.asarray(costmap.data, np.int32).reshape(h, w)
+        gx, gy = costmap.world_to_map(goal.x, goal.y)
+        far, Y, X = round(.8 / costmap.metadata.resolution), *np.mgrid[0:h, 0:w]
+        data[np.maximum(abs(X - gx), abs(Y - gy)) == far] = 254
+        costmap.data = tuple(data.ravel().tolist())
     out = real(alg, report, ctx, costmap, start, goal)
     returned.append((costmap, start, goal, out))
     return out

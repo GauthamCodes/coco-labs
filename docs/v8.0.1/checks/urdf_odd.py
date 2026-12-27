@@ -46,6 +46,8 @@ ALSO = {
  'a base without mass on a world': f'<robot name="bot"><link name="world"/><link name="a"/><link name="b">{IN}</link><joint name="f" type="fixed"><parent link="world"/><child link="a"/></joint><joint name="j" type="revolute"><parent link="a"/><child link="b"/><axis xyz="0 0 1"/><limit lower="-1" upper="1" effort="1" velocity="1"/></joint></robot>',
  'a base with mass on a world': f'<robot name="bot"><link name="world"/><link name="a">{IN}</link><link name="b">{IN}</link><joint name="f" type="fixed"><parent link="world"/><child link="a"/></joint><joint name="j" type="revolute"><parent link="a"/><child link="b"/><axis xyz="0 0 1"/><limit lower="-1" upper="1" effort="1" velocity="1"/></joint></robot>',
  'no part has mass': bot(b='').replace(IN, ''),
+ 'a base without mass on a world, and a fixed part with mass': f'<robot name="bot"><link name="world"/><link name="a"/><link name="b">{IN}</link><joint name="f" type="fixed"><parent link="world"/><child link="a"/></joint><joint name="g" type="fixed"><parent link="a"/><child link="b"/></joint></robot>',
+ 'a base without mass alone on a world': '<robot name="bot"><link name="world"/><link name="a"/><joint name="f" type="fixed"><parent link="world"/><child link="a"/></joint></robot>',
  # axes, limits, followers
  'axis without xyz': bot().replace('<axis xyz="0 0 1"/>', '<axis/>'), 'axis of zeros': bot().replace('"0 0 1"', '"0 0 0"'), 'no axis': bot().replace('<axis xyz="0 0 1"/>', ''), 'axis with a space first': bot().replace('"0 0 1"', '" 0 0 1"'),
  'effort -1': bot().replace('effort="1"', 'effort="-1"'), 'velocity -1': bot().replace('velocity="1"', 'velocity="-1"'), 'follows nobody': bot().replace('</joint>', '<mimic joint="k"/></joint>'),

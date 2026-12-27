@@ -216,10 +216,12 @@ function weigh(root: XmlNode, links: Link[], joints: Joint[], push: (f: Finding)
   const impossible = (l: Link) => `link "${l.name}": this inertia is impossible for a real body. Its principal moments are ${momentsOf(l.inertial!.inertia).join(', ').replace(/, ([^,]*)$/, ' and $1')}; each must be above zero, and at most the other two together`;
   const none = (I: Inertial['inertia']) => Object.values(I).every((v) => v === 0);
   const onWorld = (name: string) => { const j = up.get(name); return j?.type === 'fixed' && !kept.has(j.name) && j.parent === 'world' && !up.has('world'); };
-  for (const b of bodiesOf(links, joints, kept)) {
+  // on a world, somebody has to weigh something: Gazebo refuses a robot of which nothing is left
+  const bodies = bodiesOf(links, joints, kept), first = bodies.filter((b) => up.get(b.top.name)?.parent === 'world' && !up.has('world')), empty = first.length && !first.some((b) => b.mass > 0) ? first[0].top.name : null;
+  for (const b of bodies) {
     const { top, of } = b, odd = of.filter((l) => l.inertial && !none(l.inertial.inertia) && !inertiaValid(l.inertial.inertia)), line = (l: Link) => l.inertial?.line ?? l.line, hangs = below(top.name);
     if (!(b.mass > 0)) {
-      if (!up.has(top.name) || (onWorld(top.name) && hangs)) { if (top.name !== 'world') push({ level: 'error', line: line(top), message: `link "${top.name}" has no mass, and neither has anything fixed to it: Gazebo needs a base that weighs something, and refuses the robot`, where: top.name, physics: true }); }
+      if (!up.has(top.name) || (onWorld(top.name) && hangs) || top.name === empty) { if (top.name !== 'world') push({ level: 'error', line: line(top), message: `link "${top.name}" has no mass, and neither has anything fixed to it: Gazebo needs a base that weighs something, and refuses the robot`, where: top.name, physics: true }); }
       else push({ level: 'warning', line: line(top), message: `link "${top.name}" ${onWorld(top.name) ? 'stands on "world"' : up.get(top.name)!.type === 'fixed' ? 'is kept apart' : 'moves'} but has no mass: Gazebo leaves it out${hangs ? `, and the ${hangs === 1 ? 'part that hangs' : `${hangs} parts that hang`} on it` : ''}`, where: top.name });
       continue;
     }

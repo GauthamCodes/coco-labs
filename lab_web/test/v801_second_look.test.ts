@@ -66,6 +66,10 @@ describe('a robot on a world', () => {
     expect(of(file(IN))).toEqual([]);
     one(file(BOX()), 'error', 3, /^link "a" has no mass, and neither has anything fixed to it: Gazebo needs a base that weighs something, and refuses the robot/);
   });
+  it('a robot of which nothing is left is refused as well', () => {
+    const alone = (type: string) => `<robot name="r">\n<link name="world"/>\n<link name="a"/>\n<joint name="f" type="${type}"><parent link="world"/><child link="a"/><limit lower="-1" upper="1" effort="1" velocity="1"/></joint>\n</robot>\n`;
+    for (const type of ['fixed', 'revolute']) one(alone(type), 'error', 3, /^link "a" has no mass.*refuses the robot/);
+  });
   it('what is fixed to that base may have it', () => { expect(found(file('', `<link name="c">${IN}</link><joint name="g" type="fixed"><parent link="a"/><child link="c"/></joint>\n`)).filter((f) => f.level === 'error')).toEqual([]); });
 });
 
