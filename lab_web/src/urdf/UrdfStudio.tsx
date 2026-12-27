@@ -21,7 +21,7 @@ import { Changes, Findings, ForGazebo } from './Paper';
 import { Parts } from './Parts';
 import { LIMITS, readUpload, UploadError } from './upload';
 import type { Layers, MeshSource, UrdfView } from './view3d';
-import { cm, HOW, isCoco, isWheel, noShape, plainName, told } from './words';
+import { asFile, cm, elsewhere, HOW, isCoco, isWheel, noShape, plainName, told } from './words';
 import type { XmlEditor } from './xmlEditor';
 import './studio.css';
 
@@ -30,12 +30,14 @@ const COCO_SOURCE = cocoForBrowser(COCO_URDF);
 const COCO_TEXT = formatXml(COCO_SOURCE);
 const SHARE_URL_MAX = 60_000;
 
-type Source = { kind: 'coco' } | { kind: 'link' } | { kind: 'upload'; name: string; files: Map<string, Uint8Array>; urdfPath: string; skipped: string[] };
+type Source = { kind: 'coco' } | { kind: 'link' } | { kind: 'upload'; name: string; files: Map<string, Uint8Array>; urdfPath: string; skipped: string[]; others: string[]; packages: string[] };
 type Sheet = 'file' | 'changes' | 'gazebo';
 type Stage = 'loading' | 'ready' | 'unloaded' | 'no3d' | 'taken';
 
 /** What was changed here, while this tab is open: whoever goes for a drive and comes back finds their robot as they left it. */
 let kept: { text: string; source: Source; before: string; tried: number[] } | null = null;
+/** COCO as it was changed here, while another robot is open: "Back to COCO" leads back to it. */
+let left: { text: string; tried: number[] } | null = null;
 
 function initial(): { text: string; source: Source; note: string | null; before?: string; tried?: number[] } {
   const m = /[#&]urdf=([A-Za-z0-9_.-]+)/.exec(window.location.hash);
@@ -57,7 +59,7 @@ export function UrdfStudio() {
   /** What was said last, and about which file: it goes with the next change, whoever makes it. */
   const [said, setSaid] = useState<{ words: string; about: string } | null>(init.note ? { words: init.note, about: init.text } : null), note = said?.about === text ? said.words : null;
   const [stage, setStage] = useState<Stage>('loading'), [square, setSquare] = useState(0.1);
-  const [missing, setMissing] = useState<string[]>([]), [joints, setJoints] = useState<Record<string, number>>({});
+  const [away, setAway] = useState<{ missing: string[]; broken: string[]; huge: { path: string; long: number }[] }>({ missing: [], broken: [], huge: [] }), { missing } = away, [joints, setJoints] = useState<Record<string, number>>({});
   const phone = useMedia('(max-width: 699px), (max-height: 480px)');
   const lowWindow = useMedia('(min-width: 600px) and (max-height: 560px) and (orientation: landscape)');   // the list of parts stands beside the picture then, not over it (studio.css)
   const viewHost = useRef<HTMLDivElement>(null), editorHost = useRef<HTMLDivElement>(null);
@@ -97,7 +99,7 @@ export function UrdfStudio() {
   }, [attempt]);
 
   const meshes = useCallback((): MeshSource => (source.kind === 'upload' ? { kind: 'upload', files: source.files, urdfPath: source.urdfPath } : cocoSource.current ?? { kind: 'none' }), [source]);
-  const checked = useMemo(() => checkUrdf(text), [text]);
+  const checked = useMemo(() => { const c = checkUrdf(text); return source.kind === 'upload' && c.robot ? { ...c, findings: [...c.findings, ...elsewhere(c.robot, source.packages)] } : c; }, [text, source]);
   // a mistake that only a simulator minds is said, and the robot shown all the same
   const errors = checked.findings.filter((f) => f.level === 'error'), stops = errors.filter((f) => !f.physics), good = checked.robot && !stops.length ? checked.robot : null;
   const ready = stage === 'ready' || stage === 'taken';
@@ -108,13 +110,13 @@ export function UrdfStudio() {
     if (!ready || !view.current || !good) return;
     try { view.current.build(text, good, meshes()); }
     catch (e) { setNote(`This robot could not be drawn: ${String((e as Error).message ?? e).slice(0, 200)}`); return; }
-    setMissing([...new Set(view.current.missing)]);
+    setAway({ missing: [...new Set(view.current.missing)], broken: [...new Set(view.current.broken)], huge: view.current.huge });
     setShown(good);
     setJoints(Object.fromEntries(movable(good).map((j) => [j.name, view.current!.jointValue(j.name)])));
     setSquare(view.current.square);
     if (fresh.current) {
       fresh.current = false;
-      if (view.current.bare) { setLayers((s) => ({ ...s, collision: true })); setNote(noShape(good)); }
+      if (view.current.bare) { setLayers((s) => ({ ...s, collision: true })); setNote(noShape(good, view.current.broken.length > 0 && !view.current.missing.length)); }
       view.current.frame();
     }
     // `good` changes with `checked`, and `checked` with the text
@@ -182,7 +184,9 @@ export function UrdfStudio() {
       if (file.size > LIMITS.zip_bytes) throw new UploadError(`${file.name} is ${(file.size / 1e6).toFixed(1)} MB; the limit is ${LIMITS.zip_bytes / 1e6} MB`);
       const u = readUpload(file.name, new Uint8Array(await file.arrayBuffer()));
       fresh.current = true;
-      setSource({ kind: 'upload', name: u.name, files: u.files, urdfPath: u.urdfPath, skipped: u.skipped });
+      if (source.kind === 'coco') left = text === COCO_TEXT ? null : { text, tried };
+      setAway({ missing: [], broken: [], huge: [] });   // what was not here for the robot before
+      setSource({ kind: 'upload', name: u.name, files: u.files, urdfPath: u.urdfPath, skipped: u.skipped, others: u.others, packages: u.packages });
       setBefore(u.urdf); setPart(null); setShown(null); setSheet('file'); setTree(true);
       change(u.urdf, null);
     } catch (e) { setNote(e instanceof UploadError ? `${e.message[0].toUpperCase()}${e.message.slice(1)}.` : `${file.name} could not be read: ${String(e)}`); }
@@ -190,8 +194,12 @@ export function UrdfStudio() {
   const back = () => {
     if (window.location.hash) window.history.replaceState(null, '', `${BASE}?view=urdf`);
     fresh.current = source.kind !== 'coco' || !!view.current?.first;
-    setSource({ kind: 'coco' }); setBefore(COCO_TEXT); setPart(null); setSheet('file'); setTree(false); setTried([]);
-    change(COCO_TEXT, null);
+    // from another robot back to COCO as it was left; the button beside a changed COCO takes every change back
+    const to = source.kind === 'coco' ? null : left;
+    left = null;
+    setAway({ missing: [], broken: [], huge: [] });
+    setSource({ kind: 'coco' }); setBefore(COCO_TEXT); setPart(null); setSheet('file'); setTree(false); setTried(to?.tried ?? []);
+    change(to?.text ?? COCO_TEXT, to ? 'COCO as you left it, with your changes.' : null);
   };
   const share = async () => {
     const url = `${window.location.origin}${BASE}?view=urdf#urdf=${encodeShare(text)}`;
@@ -227,7 +235,7 @@ export function UrdfStudio() {
   /** Another sheet beside the robot. On a phone it is further down than where it was asked for. */
   const open = (to: Sheet) => { setSheet(to); if (phone) requestAnimationFrame(() => beside.current?.scrollIntoView({ block: 'start' })); };
   const did = (i: number, go: () => void) => () => { go(); setTried((t) => (t.includes(i) ? t : [...t, i])); };
-  const file = <input type="file" accept=".urdf,.xml,.zip" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" />;
+  const file = <input type="file" accept=".urdf,.xml,.zip,.xacro,.sdf" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} data-testid="urdf-file" />;
 
   return <main className="ur" data-testid="urdf-studio" data-tree={tree || undefined}>
     <section className="ur-view" aria-label="The robot">
@@ -275,12 +283,12 @@ export function UrdfStudio() {
       {sheet === 'changes' && <Changes before={before} now={text} />}
       {sheet === 'gazebo' && <ForGazebo robot={checked.robot} text={text} errors={errors.length} missing={missing} coco={coco} />}
       <p className="st-leave" id="code-leave">Press Esc, then Tab, to leave the file.</p>
-      {sheet !== 'gazebo' && <Findings found={checked.findings} missing={missing} left={source.kind === 'upload' ? source.skipped : []} onLine={toLine} />}
+      {sheet !== 'gazebo' && <Findings found={checked.findings} {...away} others={source.kind === 'upload' ? source.others : []} left={source.kind === 'upload' ? source.skipped : []} onLine={toLine} />}
       <footer>
-        <button type="button" className="cl-more" onClick={() => saveBytes(`${r?.name || 'robot'}.urdf`, new TextEncoder().encode(text), 'application/xml')} data-testid="urdf-download">Download the file</button>
+        <button type="button" className="cl-more" onClick={() => saveBytes(`${asFile(r?.name ?? '')}.urdf`, new TextEncoder().encode(text), 'application/xml')} data-testid="urdf-download">Download the file</button>
         {changed && sheet !== 'changes' && <button type="button" className="ur-quiet" onClick={() => open('changes')} data-testid="urdf-tab-changes">What changed</button>}
         {(changed || source.kind !== 'coco') && <><button type="button" className="ur-quiet" disabled={stops.length > 0} onClick={() => void share()} data-testid="urdf-share">Copy a link</button>
-          <button type="button" className="ur-quiet" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo' : 'Back to COCO'}</button></>}
+          <button type="button" className="ur-quiet" onClick={back} data-testid="urdf-reset">{source.kind === 'coco' ? 'Undo all' : 'Back to COCO'}</button></>}
       </footer>
     </section>
   </main>;

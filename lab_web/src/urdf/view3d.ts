@@ -51,7 +51,7 @@ export function loadCocoGlb(): Promise<THREE.Object3D> {
   return cocoGlb;
 }
 
-const holdsMesh = (o: THREE.Object3D) => { let is = false; o.traverse((m) => { is ||= !!(m as THREE.Mesh).isMesh; }); return is; };
+const holdsMesh = (o: THREE.Object3D) => { let is = false; o.traverse((m) => { is ||= !!(m as THREE.Mesh).isMesh && ((m as THREE.Mesh).geometry.attributes.position?.count ?? 0) > 2; }); return is; };
 const originMatrix = (xyz: number[], rpy: number[], scale: number[]) => {
   const m = new THREE.Matrix4();
   m.compose(new THREE.Vector3(xyz[0], xyz[1], xyz[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(rpy[0], rpy[1], rpy[2], 'ZYX')), new THREE.Vector3(scale[0], scale[1], scale[2]));
@@ -174,6 +174,10 @@ export class UrdfView {
   robot: URDFRobot | null = null;
   /** mesh paths the last build could not resolve (shown to the visitor) */
   missing: string[] = [];
+  /** mesh paths whose file is here, but holds no shape that can be read */
+  broken: string[] = [];
+  /** meshes that are longer than any robot's part, with that length in metres: drawn in millimetres, most likely */
+  huge: { path: string; long: number }[] = [];
   /** nothing of the robot's own shape could be drawn; its collision shapes stand in for it */
   bare = false;
   /** one square of the floor, in metres */
@@ -311,11 +315,11 @@ export class UrdfView {
     const loader = new URDFLoader(manager), paint = new Paint();
     loader.parseCollision = true;
     loader.packages = (pkg: string) => `package://${pkg}`;
-    this.missing = [];
+    this.missing = []; this.broken = []; this.huge = [];
     loader.loadMeshCb = (path: string, _m: THREE.LoadingManager, material: THREE.Material, done: (o: THREE.Object3D, err?: Error) => void) => {
       const obj = this.mesh(path, paint.of(material), src, manager);
-      if (!obj) { this.missing.push(path); done(new THREE.Group()); return; }   // drawn as nothing; listed for the visitor
-      done(obj);
+      if (!obj) this.missing.push(path); else if (!holdsMesh(obj)) this.broken.push(path);   // drawn as nothing; listed for the visitor
+      done(obj && holdsMesh(obj) ? obj : new THREE.Group());
     };
     const robot = loader.parse(forDrawing(text, model));
     // boxes, cylinders and balls still have the loader's own material
@@ -327,7 +331,8 @@ export class UrdfView {
     });
     // a joint that follows another goes where that one takes it, as in ROS: its own limits do not hold it back
     for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { ignoreLimits: boolean }).ignoreLimits = true;
-    for (const j of model.joints) if (!j.mimic && robot.joints[j.name]) robot.joints[j.name].setJointValue(keep.get(j.name) ?? restOf(j));
+    // (a floating or a planar joint has no single value: it stays where the file puts it, as ROS's robot_state_publisher has it)
+    for (const j of model.joints) if (!j.mimic && robot.joints[j.name] && j.type !== 'floating' && j.type !== 'planar') robot.joints[j.name].setJointValue(keep.get(j.name) ?? restOf(j));
     // a joint that follows another stands where that one puts it, from the start
     for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { updateFromMimickedJoint(v: number): void }).updateFromMimickedJoint(Number(j.angle) || 0);
     // black and dark grey show their shape only by what they reflect: on this dark floor they get more of the room
@@ -340,6 +345,11 @@ export class UrdfView {
     });
     this.robot = robot;
     this.scene.add(robot);
+    robot.updateMatrixWorld(true);
+    for (const l of model.links) robot.links[l.name]?.children.filter((c) => (c as THREE.Object3D & { isURDFVisual?: boolean }).isURDFVisual).forEach((c, i) => {
+      const g = l.visuals[i]?.geometry, long = g?.kind === 'mesh' && holdsMesh(c) ? Math.max(...new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()).toArray()) : 0;
+      if (g?.kind === 'mesh' && long > 20 && !this.huge.some((x) => x.path === g.filename)) this.huge.push({ path: g.filename, long });
+    });
     this.buildOverlay(model);
     this.bare = !model.links.some((l) => l.visuals.length && robot.links[l.name]?.children.some((c) => (c as THREE.Object3D & { isURDFVisual?: boolean }).isURDFVisual && holdsMesh(c)));
     if (this.bare) this.layers = { ...this.layers, collision: true };
@@ -421,9 +431,9 @@ export class UrdfView {
       }
       if (e.endsWith('.dae')) {
         const d = new ColladaLoader(manager).parse(new TextDecoder().decode(bytes), '');
-        return d?.scene ? standardize(d.scene) : null;
+        return d?.scene ? standardize(d.scene) : new THREE.Group();
       }
-    } catch { return null; }
+    } catch { return new THREE.Group(); }   // it is here, and cannot be read
     return null;
   }
 

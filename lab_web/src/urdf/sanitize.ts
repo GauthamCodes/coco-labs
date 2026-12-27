@@ -8,28 +8,33 @@
  * block, every <texture>, and any mesh that is not one of the uploaded files. The result is checked again
  * (checkUrdf): a plugin or file outside the allowlist is an error, never a warning.
  */
-import { checkUrdf, PLUGIN_ALLOWLIST, type Robot } from './model';
+import { checkUrdf, circles, PLUGIN_ALLOWLIST, type Robot } from './model';
+import { unread } from './slips';
 import { parseXml, type XmlNode } from './xml';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * The same robot as the drawing library can take it, for the picture only. A colour that one part defines and others use by its name goes to the
- * top (the library looks only there, and paints the others white; ROS shares it). A joint that follows one that is not there loses its <mimic>
- * (the library stops at it). Pictures on a surface are left out, so that nothing is ever fetched.
+ * top (the library looks only there, and paints the others white; ROS shares it). A joint that follows one that is not there, itself, or in a circle
+ * loses its <mimic> (the library stops at it). What ROS does not read is taken out: of two <origin> the library would take the last, and an <Origin> it
+ * would take for one. Pictures on a surface are left out, so that nothing is ever fetched.
  */
 export function forDrawing(text: string, robot: Robot): string {
   const cuts: { at: number; end: number; put: string }[] = [], top = new Set<string>(), inside = new Map<string, string>(), byName = new Set<string>();
-  const joints = new Set(robot.joints.map((j) => j.name));
+  const round = new Set(circles(robot.joints).flat()), still = (j: Robot['joints'][number]) => j.type === 'floating' || j.type === 'planar';
+  const leads = new Set(robot.joints.filter((j) => !still(j)).map((j) => j.name)), alone = new Set(robot.joints.filter((j) => round.has(j.name) || still(j)).map((j) => j.name));
   const walk = (n: XmlNode, up: XmlNode | null) => {
-    if (n.tag === 'texture' || (n.tag === 'mimic' && !joints.has(n.attrs.joint ?? ''))) { cuts.push({ at: n.start, end: n.end, put: '' }); return; }
+    if (n.tag === 'texture' || (n.tag === 'mimic' && (!leads.has(n.attrs.joint ?? '') || alone.has(up?.attrs.name ?? '')))) { cuts.push({ at: n.start, end: n.end, put: '' }); return; }
+    const lost = unread(n);
+    for (const c of lost) cuts.push({ at: c.start, end: c.end, put: '' });
     if (n.tag === 'material' && n.attrs.name) {
       const colour = n.children.find((c) => c.tag === 'color'), name = n.attrs.name;
       if (up?.tag === 'robot') top.add(name);
       else if (!colour) byName.add(name);
       else if (!inside.has(name)) inside.set(name, `<material name="${esc(name)}"><color rgba="${esc(colour.attrs.rgba ?? '')}"/></material>`);
     }
-    n.children.forEach((c) => walk(c, n));
+    for (const c of n.children) if (!lost.includes(c)) walk(c, n);
   };
   const root = parseXml(text);
   walk(root, null);
@@ -37,7 +42,7 @@ export function forDrawing(text: string, robot: Robot): string {
   if (shared.length && first >= 0) cuts.push({ at: first, end: first, put: shared.join('') });
   let out = text;
   for (const c of cuts.sort((a, b) => b.at - a.at)) out = out.slice(0, c.at) + c.put + out.slice(c.end);
-  return out;
+  return out.replace(/^\ufeff?\s+(?=<)/, '');   // the browser's own reader wants the first character to be the file's
 }
 /** Where a joint stands before anybody moves it, as ROS's joint_state_publisher has it: at zero, or halfway between its limits where zero is not allowed. */
 export function restOf(j: Robot['joints'][number]): number {

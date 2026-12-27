@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** V9: a robot's file in plain words. The file's own names always stand beside them. */
-import type { Geometry, Joint, JointType, Robot, Shape } from './model';
+import type { Finding, Geometry, Joint, JointType, Robot, Shape } from './model';
 import { MESH_EXT } from './upload';
 
 /** COCO's parts (test/v9_build.test.ts holds these names to where the file puts each part and to its sensors). */
@@ -19,8 +19,9 @@ export const plainName = (link: string, coco: boolean): string | null => (coco ?
 /** A mesh in a kind of file that this page does not read, whether or not it was in the .zip: its ending, or nothing. */
 export const unread = (path: string): string => { const e = /\.[^./]+$/.exec(path.toLowerCase())?.[0] ?? ''; return MESH_EXT.includes(e) ? '' : e; };
 export const READS = `${MESH_EXT.slice(0, -1).join(', ')} and ${MESH_EXT.at(-1)}`;
-/** What to say when none of a robot's own shapes can be drawn. */
-export function noShape(r: Robot): string {
+/** What to say when none of a robot's own shapes can be drawn. `broken`: its files are here, and hold no shape. */
+export function noShape(r: Robot, broken = false): string {
+  if (broken) return `The files with its shape are here, but cannot be read. ${r.links.some((l) => l.collisions.length) ? 'These are its simpler collision shapes.' : 'So there is nothing to draw.'}`;
   const kinds = [...new Set(r.files.filter((f) => f.kind === 'mesh').map((f) => unread(f.path)).filter(Boolean))], simple = r.links.some((l) => l.collisions.length);
   if (kinds.length) return `Its shapes are ${kinds.join(' and ')} files, and this page reads ${READS}. ${simple ? 'These are its simpler collision shapes.' : 'So there is nothing to draw.'}`;
   return simple ? 'The files with its shape are not here. These are its simpler collision shapes.' : 'The files with its shape are not here, so there is nothing to draw.';
@@ -33,6 +34,15 @@ export const told = (radius: number): string => (Math.abs(radius - CONTROLLER) <
 export const HOW: Record<JointType, string> = {
   fixed: 'does not move', revolute: 'turns between two limits', continuous: 'turns freely', prismatic: 'slides between two limits', floating: 'moves freely', planar: 'moves in a plane',
 };
+
+/** Shapes that the file looks for in another package than the one that came with it: ROS goes by the name in package.xml, and finds nothing there. */
+export function elsewhere(r: Robot, packages: readonly string[]): Finding[] {
+  const lost = !packages.length ? [] : r.files.filter((f) => f.path.startsWith('package://') && !packages.includes(f.path.slice(10).split('/')[0])), names = [...new Set(lost.map((f) => f.path.slice(10).split('/')[0]))];
+  return names.map((name) => { const of = lost.filter((f) => f.path.startsWith(`package://${name}/`)); return { level: 'warning', line: of[0].line, message: `ROS looks for ${of.length === 1 ? 'this shape' : `${of.length} shapes`} in the package "${name}", and package.xml calls this one ${packages.map((p) => `"${p}"`).join(' and ')}. The picture shows ${of.length === 1 ? 'it' : 'them'} all the same` }; });
+}
+
+/** A robot's name as a file's: no space or quotation mark, so that a command can take it as it is. */
+export const asFile = (name: string) => name.replace(/[^\w.-]+/g, '_').replace(/^[_.-]+|_+$/g, '') || 'robot';
 
 const n = (v: number, digits = 1) => String(+v.toFixed(digits));
 export const cm = (metres: number) => n(metres * 100, 2);

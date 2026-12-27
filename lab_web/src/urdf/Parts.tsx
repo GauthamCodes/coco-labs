@@ -14,8 +14,9 @@ const done = (v: number, lo: number, hi: number) => ({ '--done': `${Math.min(100
 
 function JointSlider({ joint: j, name, value, onJoint, testid }: { joint: Joint; name: string; value: number; onJoint: (joint: string, v: number) => void; testid: string }) {
   const [lo, hi] = range(j);
+  // (a hair less than a 400th, or rounding leaves the last step out and the joint stops short of its end)
   return <label className="ur-slider"><span>{name}</span>
-    <input type="range" min={lo} max={hi} step={(hi - lo) / 400} value={value} style={done(value, lo, hi)} aria-valuetext={place(j, value)} onChange={(e) => onJoint(j.name, Number(e.target.value))} data-testid={testid} />
+    <input type="range" min={lo} max={hi} step={((hi - lo) / 400) * (1 - 1e-9)} value={value} style={done(value, lo, hi)} aria-valuetext={place(j, value)} onChange={(e) => onJoint(j.name, Number(e.target.value))} data-testid={testid} />
     <output>{place(j, value)}</output></label>;
 }
 

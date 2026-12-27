@@ -11,7 +11,7 @@ import { bodiesOf, checkUrdf, inertiaValid, principalAxes, type Finding, type Ro
 import { noShape, told } from '../src/urdf/words';
 
 const COCO = formatXml(cocoForBrowser(readFileSync('tools/assets/coco_robo2.urdf', 'utf-8')));
-const INERTIA = '<inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/>', BOX = '<box size="0.1 0.1 0.1"/>';
+const INERTIA = '<inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/>', BOX = '<box size="0.1 0.1 0.1"/>';
 /** A robot of two links; one line each, so that a finding's line says which part it means. */
 const robot = (o: { a?: string; j?: string; end?: string; name?: string } = {}) => ['<?xml version="1.0"?>', `<robot${o.name ?? ' name="t"'}>`,
   '<link name="a">', '<inertial>', '<mass value="1"/>', INERTIA, '</inertial>', o.a ?? `<visual><geometry>${BOX}</geometry></visual>`, '</link>',
@@ -43,16 +43,16 @@ describe('numbers that are no numbers', () => {
     expect(found(robot({ a: '<visual><geometry><mesh filename="a.stl" scale="0.001 0.001 -0.001"/></geometry></visual>' }), 'error')).toEqual([]);   // a mirrored part is common
   });
   it('an inertia that lacks a value, or has a word for one', () => {
-    for (const [was, is] of [[' ixy="0"', ''], ['ixy="0"', 'ixy="x"'], ['ixx="0.1"', 'ixx="0,1"']]) {
+    for (const [was, is] of [[' ixy="0"', ''], ['ixy="0"', 'ixy="x"'], ['ixx="0.001"', 'ixx="0,1"']]) {
       const f = found(robot().replace(was, is), 'error');
       expect(f, is).toHaveLength(1);
       expect(f[0].line).toBe(6);
     }
   });
   it('a joint’s dynamics, mimic and safety controller', () => {
-    for (const x of ['<dynamics damping="x"/>', '<dynamics friction=""/>', '<mimic joint="j" multiplier="two"/>', '<mimic multiplier="2"/>', '<safety_controller soft_lower_limit="-1"/>', '<safety_controller k_velocity="fast"/>'])
+    for (const x of ['<dynamics damping="x"/>', '<dynamics friction=""/>', '<mimic joint="k" multiplier="two"/>', '<mimic multiplier="2"/>', '<safety_controller soft_lower_limit="-1"/>', '<safety_controller k_velocity="fast"/>'])
       expect(found(robot({ j: x }), 'error').map((f) => f.line), x).toEqual([12]);
-    expect(found(robot({ j: '<dynamics damping="0.1" friction="0"/><mimic joint="j" multiplier="-1" offset="0.2"/><safety_controller k_velocity="10"/>' }), 'error')).toEqual([]);
+    expect(found(robot({ j: '<dynamics damping="0.1" friction="0"/><mimic joint="k" multiplier="-1" offset="0.2"/><safety_controller k_velocity="10"/>' }), 'error')).toEqual([]);
   });
   it('a shape that is missing, and a colour that is none', () => {
     expect(found(robot({ a: '<visual/>' }), 'error').map((f) => f.line)).toEqual([8]);

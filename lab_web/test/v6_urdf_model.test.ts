@@ -9,7 +9,7 @@ import { checkUrdf, inertiaValid, movable, PLUGIN_ALLOWLIST, treeOf } from '../s
 const RAW = readFileSync('tools/assets/coco_robo2.urdf', 'utf-8');
 const COCO = cocoForBrowser(RAW);
 const errors = (t: string) => checkUrdf(t).findings.filter((f) => f.level === 'error');
-const L = (name: string, inertial = true) => `<link name="${name}">${inertial ? '<inertial><mass value="1"/><inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/></inertial>' : ''}<visual><geometry><box size="0.1 0.1 0.1"/></geometry></visual></link>`;
+const L = (name: string, inertial = true) => `<link name="${name}">${inertial ? '<inertial><mass value="1"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>' : ''}<visual><geometry><box size="0.1 0.1 0.1"/></geometry></visual></link>`;
 const J = (name: string, parent: string, child: string, type = 'revolute', extra = '<limit lower="-1" upper="1" effort="1" velocity="1"/>') =>
   `<joint name="${name}" type="${type}"><parent link="${parent}"/><child link="${child}"/><axis xyz="0 0 1"/>${extra}</joint>`;
 const robot = (...parts: string[]) => `<?xml version="1.0"?>\n<robot name="t">\n${parts.join('\n')}\n</robot>`;
