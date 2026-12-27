@@ -209,6 +209,6 @@ describe('what is said beside the robot', () => {
   it('shapes in a package of another name than package.xml says', () => {
     const r = checkUrdf(bot({ b: MESH() })).robot!;
     expect(elsewhere(r, ['my_robot'])).toEqual([]); expect(elsewhere(r, [])).toEqual([]);
-    expect(elsewhere(r, ['robot_description'])).toEqual([{ level: 'warning', line: 4, message: 'ROS looks for this shape in the package "my_robot", and package.xml calls this one "robot_description". The picture shows it all the same' }]);
+    expect(elsewhere(r, ['robot_description'])).toEqual([{ level: 'warning', line: 4, message: 'ROS looks for this shape in the package "my_robot", and package.xml calls this one "robot_description". This page finds it all the same' }]);
   });
 });

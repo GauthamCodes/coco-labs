@@ -1,0 +1,71 @@
+# Two students without history
+
+27 December 2026. Two agents that had never seen the project got the site's address and an hour each, one for "Test your own method", one for Build, with the
+order to do what a robotics student would: ordinary code, ordinary robot files, ordinary mistakes. They could not read this repository's documents. Each finding had
+to rest on something else than the site: a formula, SciPy, ROS's own `check_urdf`, Gazebo's own reader.
+
+They brought 65 Python files of their own and 134 robot files, and came back with 44 findings. Every one was checked here before anything was changed. 43 were
+right; one number turned out to be right after all (m5). Each repair has a test that failed first: `test_user_homework.py`, `test_course.py`,
+`v801_student.test.ts`, and `right_check.mjs`, which does the same in a real browser (38 checks; on the site of that morning 21 of them fail).
+
+## "Test your own method"
+
+| | What they found | Checked | What was done |
+|---|---|---|---|
+| m1 | A localiser gets COCO's speed without any error, so adding it up gives a nearly perfect position | true: `odom.twist` was the model's true speed, while in ROS 2 speed and place come from the same wheels | the speed has the wheels' error now. The same file is 20 cm off after 6 m and COCO does not arrive; before it was 2 cm off. No stored run used it |
+| m2 | A smoothed path is measured from square to square: 17.8 m were told as 18.9 m | true | its length and its turns are those of its own points |
+| m3 | The route could be changed during a run, and the old route's drive stood under the new number | true | locked during a run, like every other choice |
+| m4 | The page broke down once | true, same cause as m3: the second method wrote into a list that had been emptied | locked, and a run that is no longer shown writes nothing |
+| m5 | "Least room beside COCO's body" takes 25 cm for a planner and 22 cm for a drive | the 3 cm cancel with half a square: on the Proving Ground the number is right to 5 mm, in the Depot 2 to 4 cm too large | the API document says how it is measured |
+| m6 | "Why did it fail?" said "Cause unknown" although the reason stood further down | true | the reason stands at the top, where one looks after pressing Run |
+| m7 | A missing `return` was only "Found no path" | true | "plan() gave back None … look for a missing return" |
+| m8 | A path without a cost gave no reason | true | it says which of the two reasons it is |
+| m9, m12 | `typing.Iterator`, `NamedTuple`, `collections.abc`, `functools.wraps`, `from __future__ import annotations` stopped an ordinary file | true, and a `@dataclass` with the type `'Node'` in quotation marks did too | they work |
+| m10 | `except ImportError`, `NameError`, `RecursionError` did not exist | true | they exist. A built-in that is not offered (`input`, `open`) is named as such |
+| m11 | `random.seed(42)` stopped the file | true | it works and does what it says; so do `choices`, `randrange(a, b)`, `normalvariate`, `triangular`, `expovariate` and `random.Random(7)` |
+| m13 | A heading of `nan` was accepted | true | refused, with the place |
+| m14 | Under a new file the last search was still on the floor | true | the floor is empty until the new file runs |
+| m15 | `plan()` with three values: an error without a line | true | told at the line of the `def`, with the four values it gets |
+| m16 | The ROS 2 package answered a mistake with Python's own traceback | true | the same short message as before a run |
+| m17 | A copied link left out what the file was compared with | true | it is in the link |
+| m18 | With two localisers the table was wider than the page | true | it fits |
+
+## Build
+
+| | What they found | Checked with | What was done |
+|---|---|---|---|
+| b1 | One `floating` or `planar` joint left the whole picture empty, without a word | ROS reads it, Gazebo refuses it | drawn, and said |
+| b2 | Shape files that are in the ZIP but broken were called missing | – | "cannot be read" |
+| b3 | What was missing for one robot stayed under the next | – | gone with it |
+| b4 | Of two `<origin>` the last was drawn. ROS and Gazebo read the first | both readers | the first, and said |
+| b5 | `<Origin>` was drawn. ROS and Gazebo do not know it | both readers | not drawn, and said |
+| b6 | Tabs and line breaks between numbers: ROS refuses the file | both readers | said, with the line |
+| b7 | The command for Gazebo broke on a name with a space | – | the file's name has none |
+| b8 | The copy for Gazebo needs the shape files, and nothing said so | tried in Gazebo: without them the robot is unseen, or falls through the floor | said |
+| b9 | A joint that follows itself gave a programmer's message | Gazebo refuses it; ROS's joint_state_publisher stops at a circle | drawn, and said with the line |
+| b10 | A joint that follows a fixed one | Gazebo refuses it | said |
+| b11 | Gazebo's usual engine does not make joints follow | tried in Gazebo, which says so itself | said beside the copy for Gazebo |
+| b12 | An empty first line stopped the picture | ROS and Gazebo read it, Python's own reader does not | drawn, and said |
+| b13 | A forgotten `</link>` was told at the end of the file | – | told at the link that was left open |
+| b14, b15, b16 | Degrees, millimetres and grams were taken as radians, metres and kilograms; an inertia copied from another part | geometry: no mass in a shape can have more | asked about, with the number that was probably meant |
+| b17 | Slips in names (`<colision>`, `xzy=`) were ignored in silence | both readers ignore them too | said, with the likely word |
+| b18 | A joint that can never move | tried in Gazebo: effort 0 moves nothing | said |
+| b19 | A second robot in a ZIP | – | named |
+| b20 | `package://` with a wrong package name | ROS goes by the name in `package.xml` | said |
+| b21 | ROS warns about a mass on the first part | `robot_state_publisher` | said beside the copy for Gazebo: it does no harm |
+| b22 | Names in `<gazebo>`, plugins and `<ros2_control>` that belong to nothing | – | said |
+| b23 | The slider of a joint stopped one step short of its end | – | it reaches the end |
+| b24 | "Undo" took everything back, and opening another robot threw COCO's changes away | – | it is called "Undo all"; "Back to COCO" leads to COCO as it was left |
+| b25, b26 | A `.xacro`, an `.sdf` and a file in UTF-16 were turned away without a reason | – | each says what it is and what to do |
+
+The new warnings were tried on 44 robot files by other people. COCO, TurtleBot 4, UR5, SO-100, iiwa and Kinova have none; where Fanuc, PR2 or Panda have some, they are
+true. Warnings about small placeholder boxes, about ANYmal's own extra limits and about Go2's repeated colours were taken out again.
+
+## What they missed first
+
+Their own lists, in their order. For "Test your own method": the modern imports, `random.seed` and `random.choices`, a reason where they asked for one, the true
+length of a smoothed path, a way to stop a run. All but the last are done.
+
+For Build: being told when a number cannot be meant that way, a word where ROS reads the file differently from the picture, the shape files with the copy for
+Gazebo, a list of their own slips, an undo for one step, a choice when a ZIP holds two robots, and correcting the file on the page (which works, and they did not
+notice). The first four are done.

@@ -38,7 +38,7 @@ export const HOW: Record<JointType, string> = {
 /** Shapes that the file looks for in another package than the one that came with it: ROS goes by the name in package.xml, and finds nothing there. */
 export function elsewhere(r: Robot, packages: readonly string[]): Finding[] {
   const lost = !packages.length ? [] : r.files.filter((f) => f.path.startsWith('package://') && !packages.includes(f.path.slice(10).split('/')[0])), names = [...new Set(lost.map((f) => f.path.slice(10).split('/')[0]))];
-  return names.map((name) => { const of = lost.filter((f) => f.path.startsWith(`package://${name}/`)); return { level: 'warning', line: of[0].line, message: `ROS looks for ${of.length === 1 ? 'this shape' : `${of.length} shapes`} in the package "${name}", and package.xml calls this one ${packages.map((p) => `"${p}"`).join(' and ')}. The picture shows ${of.length === 1 ? 'it' : 'them'} all the same` }; });
+  return names.map((name) => { const of = lost.filter((f) => f.path.startsWith(`package://${name}/`)); return { level: 'warning', line: of[0].line, message: `ROS looks for ${of.length === 1 ? 'this shape' : `${of.length} shapes`} in the package "${name}", and package.xml calls this one ${packages.map((p) => `"${p}"`).join(' and ')}. This page finds ${of.length === 1 ? 'it' : 'them'} all the same` }; });
 }
 
 /** A robot's name as a file's: no space or quotation mark, so that a command can take it as it is. */
