@@ -166,7 +166,7 @@ export const WORDS: Record<string, Words> = {
     tried: '15 routes among moving forklifts and walkers in the Depot, each driven twice: once the others made way for COCO, once they did not. A drive could last two and a half minutes.',
     ros2: [['dwb', 'DWA here, Nav2’s DWB there'], ['rpp', 'Regulated Pure Pursuit, here and in Nav2']],
     ros2Too: 'ctrl-dynamic-30 (actors keep schedule)', notThere: 'Whether COCO touched anything was not recorded there, so the answer above is only the browser model’s.',
-    agrees: (rows) => `So the browser model is too gloomy: in ROS 2 both methods arrived ${rows.every((r) => r.both + r.stack_only === r.n) ? 'every time' : 'more often'}.`,
+    agrees: (rows) => `So the browser model is too gloomy: in ROS 2 both methods ${rows.every((r) => r.both + r.stack_only === r.n) ? 'brought COCO to every one of these goals' : 'arrived more often'}.`,
   },
   'corner-time': {
     one: 'drive', cross: 'A cross is a drive that did not arrive.',
@@ -183,7 +183,7 @@ export const WORDS: Record<string, Words> = {
     sure: (d) => `The small difference in time could well be luck: it would come up ${chance(d.both.p!)} if the two were really equal. How often they arrive is another matter. ${d.alone.a} drives were finished only by DWA and ${d.alone.b} only by Regulated Pure Pursuit, which would come up ${chance(d.alone.p!)} if they were equally good.`,
     tried: '30 routes across the Depot with at least five turns each. A drive could last two and a half minutes.',
     ros2: [['dwb', 'DWA here, Nav2’s DWB there'], ['rpp', 'Regulated Pure Pursuit, here and in Nav2']],
-    agrees: (rows) => `So ROS 2 does not back up the second half of this answer: there ${rows.every((r) => r.both + r.stack_only === r.n) ? 'both arrived every time' : 'the two arrived about equally often'}.`,
+    agrees: (rows) => `So ROS 2 does not back up the second half of this answer: there ${rows.every((r) => r.both + r.stack_only === r.n) ? 'both brought COCO to every one of these goals' : 'the two arrived about equally often'}.`,
   },
   'position-error': {
     one: 'drive', cross: 'A cross is a drive that ran out of time, or ended with COCO wrong about where it was.',

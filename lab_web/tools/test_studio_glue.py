@@ -48,6 +48,20 @@ def test_the_picture_has_every_square_once(name):
     assert rec['draw']['events'] == sum(len(v) for v in drawn.values()) and rec['draw']['path_cells']
 
 
+@pytest.mark.parametrize('name,index,own', [('astar', 0, True), ('rrt_star', 0, True), ('theta_star', 0, True), ('user', 0, False)])
+def test_the_visitors_limit_is_for_the_visitors_code(name, index, own):
+    """COCO's own RRT* was stopped after 30 s, and its column said "a call to your algorithm"."""
+    from coco_lab import exp_user
+    glue, said = _glue()
+    source = STARTER.read_text()
+    algorithms = [{'name': name, **({'id': 'yours', 'api': 1, 'code_sha256': exp_user.register(source)} if name == 'user' else {})}]
+    spec = {'schema': 'coco.experiment.v1', 'family': 'planning', 'world': 'coco_arena_v1', 'algorithms': algorithms,
+            'scenarios': {'kind': 'suite', 'id': 'arena-nav-50'}, 'limits': {'max_ticks': 3000}}
+    glue.experiments.run_one = lambda d, **seen: {}   # what is asked is only whose clock runs
+    glue._run_one(glue.experiments.plan(spec)['runs'][index])
+    assert [m['own'] for m in said if m['k'] == 'beat' and 'own' in m] == [own]
+
+
 def test_a_visitors_file_has_every_square_once_beside_ours():
     from coco_lab import exp_user
     source = STARTER.read_text()

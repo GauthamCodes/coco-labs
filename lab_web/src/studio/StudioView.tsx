@@ -20,7 +20,7 @@ export interface MapInfo {
 export interface RunDraw {
   family: 'planning' | 'control' | 'localisation';
   frames: Frame[]; expand: number[]; push: number[]; pathCells: number[][];
-  start: number[]; goal: number[]; done: boolean; label: string;
+  start: number[]; goal: number[]; done: boolean; label: string; /** one of COCO's own that grows a tree: its points wait for nothing */ tree?: boolean;
 }
 export type Look = 'game' | 'sim';
 /** A floor without a run yet: its boxes in centimetres (generated/r1/sets.json). */
@@ -176,7 +176,7 @@ const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-re
 function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
   const runs = panes.map((p) => p.run).filter((r): r is RunDraw => !!r), any = (f: (x: Frame) => unknown) => runs.some((r) => r.frames.some(f));
   if (!runs.length) return [];
-  if (runs[0].family === 'planning') return [...(pal === RVIZ ? [['box', pal.checked, 'checked'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && r.expand.length) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && !r.expand.length && r.done) ? [['box', pal.listed, 'points of its tree'] as [string, string, string]] : []), ['line', pal === RVIZ ? pal.path : OVER, 'its path']];
+  if (runs[0].family === 'planning') return [...(pal === RVIZ ? [['box', pal.checked, 'checked'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && !r.tree) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && r.tree) ? [['box', pal.listed, 'points of its tree'] as [string, string, string]] : []), ['line', pal === RVIZ ? pal.path : OVER, 'its path']];
   return [['line', pal.path, 'path'], ['line', pal.trail, 'driven'],
     ...(any((x) => x.candidates.length) ? [['line', pal.cand, 'moves it weighs up'], ['line', pal.bad, 'would hit something']] as [string, string, string][] : []),
     ...(any((x) => x.lookahead) ? [['ring', pal.aim, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),

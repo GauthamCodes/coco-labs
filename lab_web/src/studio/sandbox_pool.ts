@@ -14,6 +14,7 @@ export interface PoolProgress { done: number; total: number; failed: number; eta
 export class SandboxPool {
   private boxes: Sandbox[];
   private cancelled = false;
+  private closed = false;
   constructor(readonly size: number) { this.boxes = Array.from({ length: Math.max(1, size) }, () => new Sandbox()); }
 
   async call(op: string, payload: Record<string, unknown>, family: Family): Promise<string> {
@@ -33,8 +34,9 @@ export class SandboxPool {
     const worker = async (box: Sandbox) => {
       for (;;) {
         const i = queue.shift();
-        if (i === undefined || this.cancelled) return;
+        if (i === undefined || this.cancelled || this.closed) return;
         const t0 = performance.now(), e: Ended = await box.run({ op: 'runs', spec, code, indices: [i] }, family);
+        if (this.closed) return;   // it ended because the test is over, not because of the file
         let rec: RunRecord;
         if (e.ok) rec = (JSON.parse(e.result) as RunRecord[])[0];
         else {
@@ -52,6 +54,8 @@ export class SandboxPool {
     return out.sort((a, b) => a.index - b.index);
   }
 
+  /** Finish what is running, and begin nothing more. */
   cancel(): void { this.cancelled = true; }
-  close(): void { for (const b of this.boxes) b.terminate(); }
+  /** The test is over, whatever still runs: nothing of it is recorded any more. */
+  close(): void { this.closed = true; for (const b of this.boxes) b.terminate(); }
 }

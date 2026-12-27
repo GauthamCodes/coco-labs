@@ -28,7 +28,7 @@ const ROOM = 'Least room beside COCO’s body';
 export const FIRST: Record<StudioFamily, [string, string][]> = {
   planning: [['path_length_m', 'Length of the path'], ['path_cost', 'Cost of the path'], ['expansions', 'Squares checked'], ['min_clearance_m', ROOM]],
   control: [['time_s', 'Time'], ['path_length_m', 'Distance driven'], ['contacts', 'Times something stopped it'], ['min_clearance_m', ROOM]],
-  localisation: [['final_err_xy_m', 'How far off at the end'], ['mean_err_xy_m', 'How far off on average'], ['time_s', 'Time'], ['path_length_m', 'Distance driven']],
+  localisation: [['final_err_xy_m', 'How far off at the end'], ['mean_err_xy_m', 'How far off on average'], ['time_s', 'Time'], ['path_length_m', 'Distance driven'], ['min_clearance_m', ROOM]],
 };
 
 /** Why the starter A* and COCO's own check different numbers of squares for paths of the same cost (tests: coco_lab/test/test_independent.py). */

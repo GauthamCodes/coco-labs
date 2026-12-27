@@ -43,7 +43,7 @@ const isDraft = (v: unknown): v is Draft => typeof v === 'object' && v !== null 
 interface Scenario { id: string; start: number[]; goal: number[]; seed: number }
 interface SuiteFile { id: string; version: number; world: string; families: string[]; scenarios: Scenario[] }
 interface Report {
-  problems: { message: string; tick: number | null }[]; n_problems: number; clamped: number; clamp_examples: string[];
+  problems: { message: string; tick: number | null }[]; last_problem?: { message: string; tick: number | null } | null; n_problems: number; clamped: number; clamp_examples: string[];
   calls: number; call_ms_max?: number; call_ms_total?: number; dropped_events: number; console: string; notes?: string[];
   error: { type: string; message: string; line: number | null; frames: { line: number; function: string }[]; problems?: { line: number; message: string }[] } | null;
 }
@@ -81,6 +81,11 @@ const fmtN = (v: unknown) => (typeof v === 'number' ? (Number.isInteger(v) ? Str
 
 /** When in a drive something was wrong; nothing for a planner, which is asked once. */
 const atTime = (p: { tick: number | null }) => (p.tick !== null ? `At ${(p.tick * .1).toFixed(1)} s: ` : '');
+/** The answer that ended a run, if one did. A drive forgives a wrong answer for up to 0.3 s, so an earlier one may have nothing to do with how it ended. */
+const endedBy = (rec: Rec) => (!rec.success && BY_AN_ANSWER.has(rec.status) ? rec.report?.last_problem ?? undefined : undefined);
+const BY_AN_ANSWER = new Set(['error', 'invalid_output', 'invalid_path', 'collision', 'no_valid_control']);
+/** The set of routes that an experiment ran on. */
+const routesOf = (s: ExperimentSpec) => (s.scenarios.kind === 'suite' ? s.scenarios.id : '');
 const isStarterAstar = (code: string) => code === templateById('planner_astar')?.source;
 
 /** The method each kind of file is measured against first. */
@@ -106,7 +111,7 @@ export default function StudioTab() {
   const [rival, setRival] = useState('');
   const [turn, setTurn] = useState(0);
   const [share, setShare] = useState<{ url?: string; error?: string } | null>(null);
-  const [exp, setExp] = useState<{ spec: ExperimentSpec; source: string; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; progress: PoolProgress | null } | null>(null);
+  const [exp, setExp] = useState<{ spec: ExperimentSpec; source: string; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; /** how far it is; at its end it works out the sums */ progress: PoolProgress | 'sums' | null } | null>(null);
   const [rivals, setRivals] = useState<string[]>([]);
   const [probe, setProbe] = useState<Record<string, string> | null>(null);
   const [stack, setStack] = useState<StackEntry | null>(null);
@@ -188,12 +193,16 @@ export default function StudioTab() {
   const early = useMemo(() => (floor ? floorMap(floor) : null), [floor]);
 
   const started = useRef(false), box = () => (sandbox.current ??= new Sandbox());
+  const going = useRef(0);   // the run that is shown: an earlier one writes nothing any more
+  const clear = () => { going.current += 1; setPanes([]); };
+  /** The big test is about one file and one set of routes. When another takes its place, it ends. */
+  const drop = () => { pool.current?.close(); pool.current = null; setExp(null); };
 
   const pickTemplate = (id: string) => {
     const t = templateById(id);
     if (!t) return;
     setTemplate(id); setFile(`${id}.py`); setCode(t.source); editor.current?.setText(t.source);
-    setPanes([]); setGuard([]); editor.current?.mark([]); setExp(null);
+    clear(); setGuard([]); editor.current?.mark([]); drop();
   };
 
   /** Check the file in the sandbox (its top level runs there, guarded). */
@@ -234,12 +243,11 @@ export default function StudioTab() {
   };
 
   /** One run, drawn as it streams; returns its pane. */
-  const going = useRef(0);
   const runPane = async (spec: ExperimentSpec, runIndex: number, title: string, slot: number, mine: number): Promise<void> => {
     const sc = suite.scenarios[index];
     // only the run that is shown writes into the picture
     const show = (pane: (before: Pane | undefined) => Pane) => { if (going.current === mine) setPanes((ps) => { const next = [...ps]; next[slot] = pane(next[slot]); return next; }); };
-    const draw: RunDraw = { family: family!, frames: [], expand: [], push: [], pathCells: [], start: sc.start, goal: sc.goal, done: false, label: `${title} · ${sc.id}` };
+    const draw: RunDraw = { family: family!, frames: [], expand: [], push: [], pathCells: [], start: sc.start, goal: sc.goal, done: false, label: `${title} · ${sc.id}`, tree: slot === 1 && ['rrt', 'rrt_star'].includes(rival) };
     const update = () => show((p) => ({ rec: null, failure: null, title, ...p, draw: { ...draw } }));
     show(() => ({ draw, rec: null, failure: null, title }));
     let pendingFrame = 0;
@@ -266,8 +274,9 @@ export default function StudioTab() {
   const runOne = async () => {
     if (!family || !suite) return;
     // the big test's results stay while they are still about this code and these routes
-    setExp((x) => (x?.source === code && x.spec.scenarios.kind === 'suite' && x.spec.scenarios.id === suiteId ? x : null)); setPanes([]); setTurn((t) => t + 1);
-    const mine = ++going.current, top = view.current?.getBoundingClientRect().top ?? 0;
+    if (!(exp?.source === code && routesOf(exp.spec) === suiteId)) drop();
+    clear(); setTurn((t) => t + 1);
+    const mine = going.current, top = view.current?.getBoundingClientRect().top ?? 0;
     if (top > window.innerHeight * .6 || top < 0) view.current?.scrollIntoView({ block: 'start' });
     try {
       if (!(await check(family))) return;
@@ -284,19 +293,20 @@ export default function StudioTab() {
 
   /** One route of the big test, on the floor above; for a row of another method, that method beside the reader's. */
   const [picked, setPicked] = useState(0);
-  const pick = (r: RunRecord) => { setIndex(r.scenario_index); setRival(r.algorithm === 'yours' ? '' : r.name); setPicked((n) => n + 1); };
+  const pick = (r: RunRecord) => { setSuiteId(routesOf(exp!.spec)); setIndex(r.scenario_index); setRival(r.algorithm === 'yours' ? '' : r.name); setPicked((n) => n + 1); };
   useEffect(() => { if (picked) void runOne(); }, [picked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runExperiment = async () => {
     if (blocked || !family || !suite) return;
-    setPanes([]);
+    clear();
     if (!(await check(family))) return;
     const spec = await specFor([{ name: 'user', id: 'yours', label: file.replace(/\.py$/, '') },
       ...rivals.map((r) => ({ name: r, id: r, label: algoLabel(r) }))]);
     const phone = onPhone();
     const size = Math.max(1, Math.min(phone ? 1 : 4, (navigator.hardwareConcurrency ?? 2) - 1));
-    pool.current?.close();
+    drop();
     const p = (pool.current = new SandboxPool(size));
+    let locked = true;   // from here to the first run nothing else can be started; after that a single run can, and it has the page's lock
     try {
       setBusy('Getting ready…');
       const plan = JSON.parse(await p.call('plan', { spec, code: [code] }, family)) as PlanInfo;
@@ -304,15 +314,21 @@ export default function StudioTab() {
       const algos = plan.spec.algorithms as { id: string; name: string }[];
       setExp({ spec, source: code, plan, records: [], summary: null, progress: { done: 0, total: plan.n_runs, failed: 0, etaMs: null } });
       setBusy('');
+      locked = false;
       const got: RunRecord[] = [];
       const all = await p.run(spec, [code], family, [...Array(plan.n_runs).keys()], (r) => { got.push(r); setExp((x) => x && { ...x, records: [...got] }); },
         (pr) => setExp((x) => x && { ...x, progress: pr }),
         (i) => ({ algorithm: algos[Math.floor(i / nScen)].id, name: algos[Math.floor(i / nScen)].name, scenario_index: i % nScen, scenario: plan.scenarios[i % nScen].id as string }));
-      setBusy('Working out the statistics…');
+      if (pool.current !== p) return;
+      setExp((x) => x && { ...x, progress: 'sums' });
       const summary = JSON.parse(await p.call('summary', { spec, code: [code], records: all }, family)) as Summary;
-      setExp((x) => x && { ...x, records: all, summary, progress: null });
-    } catch (e) { setGuard([{ line: 0, message: String((e as Error).message) }]); }
-    setBusy('');
+      if (pool.current === p) setExp((x) => x && { ...x, records: all, summary, progress: null });
+    } catch (e) {
+      if (pool.current !== p) return;
+      setGuard([{ line: 0, message: String((e as Error).message) }]);
+      setExp((x) => x && { ...x, progress: null });
+      if (locked) setBusy('');
+    }
   };
 
   const download = () => {
@@ -325,7 +341,7 @@ export default function StudioTab() {
   const upload = (f: File | undefined) => {
     if (!f) return;
     if (f.size > MAX_FILE) { setGuard([{ line: 0, message: `${f.name} is over ${MAX_FILE / 1024} KB` }]); return; }
-    void f.text().then((t) => { setCode(t); setFile(f.name.replace(/[^\w.-]/g, '_')); setTemplate(''); editor.current?.setText(t); setPanes([]); setGuard([]); });
+    void f.text().then((t) => { setCode(t); setFile(f.name.replace(/[^\w.-]/g, '_')); setTemplate(''); editor.current?.setText(t); clear(); setGuard([]); drop(); });
   };
   /** Download the committed starter immediately. Export edited files in the sandbox. */
   const exportRos = async () => {
@@ -367,10 +383,10 @@ export default function StudioTab() {
 
   const main = panes[0], rep = main?.rec?.report, scenario = suite?.scenarios[index], n = suite?.scenarios.length ?? 0;
   /** What is wrong with the code, or went wrong: always above the floor, where the reader looks after pressing Run. */
-  const broke = main?.rec && !main.rec.success ? rep?.problems[0] : undefined;
-  const wrong = rep?.error ? [{ line: rep.error.line ?? 0, message: `${rep.error.type}: ${rep.error.message}` }] : broke ? [{ line: 0, message: `${atTime(broke)}${broke.message}.` }] : guard;
+  const broke = main?.rec ? endedBy(main.rec) : undefined;
+  const wrong = guard.length ? guard : rep?.error ? [{ line: rep.error.line ?? 0, message: `${rep.error.type}: ${rep.error.message}` }] : broke ? [{ line: 0, message: `${atTime(broke)}${broke.message}.` }] : [];
   const ready = !busy && !!family && !!suite, all = n * (1 + rivals.length);
-  const step = (by: number, words: string, d: string) => <button type="button" className="rs-step" aria-label={words} disabled={!!busy || !suite || index + by < 0 || index + by >= n} onClick={() => { setIndex(index + by); setPanes([]); }}>
+  const step = (by: number, words: string, d: string) => <button type="button" className="rs-step" aria-label={words} disabled={!!busy || !suite || index + by < 0 || index + by >= n} onClick={() => { setIndex(index + by); clear(); }}>
     <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d={d} /></svg></button>;
   const says = (p: Pane): string => {
     if (p.failure && !p.failure.ok) return `It was stopped: ${p.failure.message}.`;
@@ -390,10 +406,10 @@ export default function StudioTab() {
       <label className="cl-field">Start from<select value={template} onChange={(e) => pickTemplate(e.target.value)} disabled={!!busy} data-testid="studio-template">
         {!templateById(template) && <option value="">{file}</option>}
         {GROUPS.map(([k, name]) => <optgroup key={k} label={name}>{TEMPLATES.filter((t) => t.kind === k).map((t) => <option key={t.id} value={t.id}>{t.label.replace(/^\w+: (.)/, (_, c: string) => c.toUpperCase())}</option>)}</optgroup>)}</select></label>
-      <label className="cl-field">Set of routes<select value={suiteId} disabled={!!busy} data-testid="studio-suite" onChange={(e) => { setSuiteId(e.target.value); setIndex(0); setPanes([]); }}>
+      <label className="cl-field">Set of routes<select value={suiteId} disabled={!!busy} data-testid="studio-suite" onChange={(e) => { setSuiteId(e.target.value); setIndex(0); clear(); }}>
         {suiteOptions.map((s) => <option key={s.id} value={s.id}>{setName(s.id)}</option>)}</select></label>
       <div className="cl-field" role="group" aria-label="Route" data-testid="studio-scenario"><span>Route</span><div className="rs-route">{step(-1, 'The route before', 'M9 2 3 8l6 6')}<b>{suite ? `${index + 1} of ${n}` : '…'}</b>{step(1, 'The next route', 'm3 2 6 6-6 6')}</div></div>
-      <label className="cl-field">Compare with<select value={rival} disabled={!!busy} onChange={(e) => { wanted.current = ''; setRival(e.target.value); setPanes([]); }} data-testid="studio-rival"><option value="">Nothing</option>
+      <label className="cl-field">Compare with<select value={rival} disabled={!!busy} onChange={(e) => { wanted.current = ''; setRival(e.target.value); clear(); }} data-testid="studio-rival"><option value="">Nothing</option>
         {(family ? META.algorithms[family] : []).map((a) => <option key={a} value={a}>{algoLabel(a)}</option>)}</select></label>
     </form>
     {!blocked && <div className="tl-run st-run">
@@ -431,8 +447,8 @@ export default function StudioTab() {
       {main && <Numbers panes={panes} />}
       {panes.flatMap((p) => (p.rec?.report?.notes ?? []).filter((x) => p === main || !x.startsWith('plan()')).map((x) => <p key={p.title + x} className="rs-note" data-testid="studio-note">{panes.length > 1 && <b>{p.title}. </b>}{x}</p>))}
       {panes[1]?.rec?.name === 'astar' && isStarterAstar(code) && <p className="rs-note" data-testid="studio-ties">{TIES}</p>}
-      {main?.rec && family === 'control' && <p className="rs-note" data-testid="studio-stops">{STOPS}</p>}
-      {panes.map((p) => p.rec && !p.rec.success && p.diagnose && !p.rec.report?.error && !p.rec.report?.n_problems ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
+      {main?.rec && family !== 'planning' && <p className="rs-note" data-testid="studio-stops">{STOPS}</p>}
+      {panes.map((p) => p.rec && !p.rec.success && p.diagnose && !p.rec.report?.error && !endedBy(p.rec) ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
       {main && (main.rec || main.failure) && <div>
         {!!rep?.console && <details className="rs-fold"><summary>What it printed</summary><pre className="st-console" data-testid="studio-console">{rep.console}</pre></details>}
         {rep?.error && rep.error.frames.length > 1 && <details className="rs-fold"><summary>How it got to that line</summary><pre className="st-console">{rep.error.frames.map((f) => `line ${f.line}, in ${f.function}`).join('\n')}</pre></details>}
@@ -449,10 +465,11 @@ export default function StudioTab() {
         onChange={(e) => setRivals((r) => (e.target.checked ? [...r, a] : r.filter((x) => x !== a)))} />{algoLabel(a)}</label>)}</div>
       <div className="rs-buttons">
         <button type="button" className="cl-btn cl-btn--line" onClick={() => void runExperiment()} disabled={blocked || !ready || !!exp?.progress} data-testid="studio-experiment">Start the {all || ''} runs</button>
-        {exp?.progress && <><span role="status">{[`${exp.progress.done} of ${exp.progress.total} done`, exp.progress.failed && `${exp.progress.failed} stopped`, timeLeft(exp.progress.etaMs)].filter(Boolean).join(', ')}</span><button type="button" className="tl-plain" onClick={() => pool.current?.cancel()}>Stop</button></>}
+        {exp?.progress === 'sums' ? <span role="status">Working out the statistics…</span> : exp?.progress && <><span role="status">{[`${exp.progress.done} of ${exp.progress.total} done`, exp.progress.failed && `${exp.progress.failed} stopped`, timeLeft(exp.progress.etaMs)].filter(Boolean).join(', ')}</span><button type="button" className="tl-plain" onClick={() => pool.current?.cancel()}>Stop</button></>}
       </div>
-      {exp?.progress && <div className="rs-bar" aria-hidden="true"><span style={{ width: `${100 * exp.progress.done / Math.max(1, exp.progress.total)}%` }} /></div>}
-      {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} onPick={busy ? undefined : pick}
+      {exp?.progress && exp.progress !== 'sums' && <div className="rs-bar" aria-hidden="true"><span style={{ width: `${100 * exp.progress.done / Math.max(1, exp.progress.total)}%` }} /></div>}
+      {exp && (routesOf(exp.spec) !== suiteId || exp.source !== code) && <p className="rs-note" data-testid="studio-earlier">What follows is from {[exp.source !== code && 'the file as it was before you changed it', routesOf(exp.spec) !== suiteId && `“${setName(routesOf(exp.spec))}”`].filter(Boolean).join(', and from ')}.</p>}
+      {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} onPick={busy || exp.source !== code ? undefined : pick}
         diagnose={exp.summary ? (run) => explainInSandbox(exp.spec, exp.source, run) : undefined} />}
       {exp?.summary && isStarterAstar(exp.source) && exp.spec.algorithms.some((a) => a.name === 'astar') && <p className="rs-note">{TIES}</p>}
     </section>

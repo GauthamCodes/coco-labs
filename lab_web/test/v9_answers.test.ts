@@ -15,6 +15,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { AnswerPage } from '../src/workbench/AnswerPage';
 import { chance, leftOut, luck, NUMBERS, tally, TRUE_TOUCHES, WORDS, type Counted } from '../src/workbench/answers';
+import { many } from '../src/workbench/ModelVsRos2';
 import { drawn, same } from '../src/workbench/PairChart';
 import { PICTURED } from '../src/workbench/TwoPictures';
 import { QUESTIONS } from '../src/workbench/questions';
@@ -302,6 +303,11 @@ describe('V9 answers: the same routes in ROS 2', () => {
     for (const family of ['control', 'localisation'] as const) for (const r of lines<Paired>(join(R35, `paired/${family}.jsonl`))) if (same.left_out[family][r.suite].includes(r.scenario)) expect([r.scenario, r.stack.some((s) => s.status === 'SUCCEEDED' && s.truth_to_goal_m! <= .75)]).toEqual([r.scenario, false]);
   });
 
+  it('a route that was driven among forklifts in two ways is one route', () => {
+    const at = new Set(families.flatMap((f) => Object.entries<string[]>(same.left_out[f]).flatMap(([suite, ids]) => ids.map((id) => `${f} ${suite.split(' ')[0]} ${id.split('_')[0]}`))));
+    expect([sum(families.map((f) => many(same.left_out[f]))), at.size]).toEqual([35, 35]);
+  });
+
   it('searches: both found a path on every route that is counted, and the page says what is not', () => {
     for (const id of ['depot-search', 'narrow-search']) {
       const { rows, says, left } = told(id);
@@ -311,10 +317,10 @@ describe('V9 answers: the same routes in ROS 2', () => {
     expect(leftOut(0, 'route')).toBe('');
   });
 
-  it('near forklifts: in ROS 2 every counted drive arrives, and fewer than half in the browser', () => {
+  it('near forklifts: in ROS 2 every counted goal is reached in two of three tries, and fewer than half in the browser', () => {
     const { rows, says, suites } = told('forklift-contacts');
     for (const r of rows) expect([inRos2(r), inBrowser(r) * 2 < r.n]).toEqual([r.n, true]);
-    expect(says).toBe('So the browser model is too gloomy: in ROS 2 both methods arrived every time.');
+    expect(says).toBe('So the browser model is too gloomy: in ROS 2 both methods brought COCO to every one of these goals.');
     expect(rows.map((r) => r.n)).toEqual([22, 22]);
     expect(suites).toContain(KEEP);
   });
@@ -322,7 +328,7 @@ describe('V9 answers: the same routes in ROS 2', () => {
   it('around corners: ROS 2 does not back up the second half of the answer', () => {
     const { rows, says } = told('corner-time');
     expect(rows.map((r) => [inRos2(r), r.n])).toEqual([[15, 15], [15, 15]]);
-    expect(says).toBe('So ROS 2 does not back up the second half of this answer: there both arrived every time.');
+    expect(says).toBe('So ROS 2 does not back up the second half of this answer: there both brought COCO to every one of these goals.');
   });
 
   it('where it is: the Kalman filter was not recorded', () => {

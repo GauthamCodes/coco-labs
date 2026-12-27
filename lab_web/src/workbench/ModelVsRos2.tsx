@@ -40,7 +40,8 @@ const KEEP = 'ctrl-dynamic-30 (actors keep schedule)';
 const title = (suite: string) => (suite === KEEP ? 'Forklifts and walkers, in the way' : suite === 'ctrl-dynamic-30' ? 'Forklifts and walkers, making way' : setName(suite));
 const sum = (of: Of, f: (p: Pair, key: string) => number) => Object.values(of).reduce((s, v) => s + Object.entries(v).reduce((t, [k, p]) => t + f(p, k), 0), 0);
 const agree = (p: Pair) => p.confusion.both + p.confusion.neither, here = (p: Pair) => p.confusion.both + p.confusion.model_only, there = (p: Pair) => p.confusion.both + p.confusion.stack_only;
-const many = (of: Left) => Object.values(of).reduce((n, v) => n + v.length, 0);
+/** Routes, not drives: those among forklifts were driven twice, once each way. */
+export const many = (of: Left) => Object.entries(of).reduce((n, [set, v]) => n + (set === KEEP ? 0 : v.length), 0);
 
 /** What the whole comparison comes to, counted from the file. */
 function Findings({ gap }: { gap: Gap }) {
