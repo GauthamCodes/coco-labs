@@ -21,3 +21,15 @@ rpp      depot-long-50       50 drives,  12 arrived; stored touches  0 in  0 dri
 rpp      depot-narrow-30     30 drives,   8 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 4.0; stored too large by 3.7 cm on average, 9.3 at most; median room stored 14.1, true 8.8 cm
 rpp      depot-nav-100      100 drives,  37 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 4.0; stored too large by 4.2 cm on average, 9.6 at most; median room stored 14.1, true 9.1 cm
 rpp      all                370 drives, 157 arrived; stored touches  8 in  6 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 3.6; stored too large by 3.6 cm on average, 9.6 at most; median room stored 13.0, true 9.0 cm
+
+Against the walls and shelves as they are drawn (a square of the map can stick out beyond them by up to its own width), the waypoint driver:
+  all                227 of 370 (119 by more than 1 cm, 46 by more than 2 cm), deepest 4.2 cm
+  arena-nav-50        28 of 50 (17 by more than 1 cm), deepest 3.6 cm
+  ctrl-corners-30     17 of 30 (8 by more than 1 cm), deepest 3.0 cm
+  ctrl-corridor-30    17 of 30 (7 by more than 1 cm), deepest 4.1 cm
+  ctrl-dynamic-30     14 of 30 (6 by more than 1 cm), deepest 1.8 cm
+  depot-clutter-50    29 of 50 (8 by more than 1 cm), deepest 3.2 cm
+  depot-long-50       43 of 50 (27 by more than 1 cm), deepest 4.2 cm
+  depot-narrow-30     19 of 30 (11 by more than 1 cm), deepest 3.0 cm
+  depot-nav-100       60 of 100 (35 by more than 1 cm), deepest 3.8 cm
+  Regulated Pure Pursuit never overlaps a square, so it never overlaps a drawn wall.

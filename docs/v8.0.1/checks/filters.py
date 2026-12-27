@@ -171,7 +171,7 @@ class Kalman:
 
 
 suite = E.suite('arena-nav-50')['scenarios']
-out = {'drives': 0, 'updates': 0, 'mcl': [0.0, 0.0], 'ekf': [0.0, 0.0], 'parted': [0, 0], 'nees_ekf': [], 'nees_mcl_xy': [], 'nees_mcl_yaw': [], 'err': {'mcl': [], 'ekf': []}}
+out = {'drives': 0, 'updates': 0, 'mcl': [0.0, 0.0], 'ekf': [0.0, 0.0], 'parted': [0, 0], 'nees_ekf': [], 'nees_ekf_xy': [], 'nees_mcl_xy': [], 'nees_mcl_yaw': [], 'err': {'mcl': [], 'ekf': []}}
 for k in range(shard, drives, of):
     s = suite[k]
     try:
@@ -203,6 +203,7 @@ for k in range(shard, drives, of):
             e = gt - np.array(B['est'])
             e[2] = wrap(e[2])
             out['nees_ekf'].append(float(e @ np.linalg.solve(np.array(B['P']), e)))
+            out['nees_ekf_xy'].append(float(e[:2] @ np.linalg.solve(np.array(B['P'])[:2, :2], e[:2])))      # the oval that the page draws
             out['err']['ekf'].append(float(math.hypot(e[0], e[1])))
             e = gt - np.array(A['est'])
             e[2] = wrap(e[2])
