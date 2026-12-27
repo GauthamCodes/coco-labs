@@ -44,7 +44,7 @@ interface Scenario { id: string; start: number[]; goal: number[]; seed: number }
 interface SuiteFile { id: string; version: number; world: string; families: string[]; scenarios: Scenario[] }
 interface Report {
   problems: { message: string; tick: number | null }[]; n_problems: number; clamped: number; clamp_examples: string[];
-  calls: number; call_ms_max?: number; call_ms_total?: number; dropped_events: number; console: string;
+  calls: number; call_ms_max?: number; call_ms_total?: number; dropped_events: number; console: string; notes?: string[];
   error: { type: string; message: string; line: number | null; frames: { line: number; function: string }[]; problems?: { line: number; message: string }[] } | null;
 }
 interface Rec extends RunRecord { deterministic?: boolean; report?: Report; draw?: { path_cells: number[][]; cut: number } }
@@ -79,6 +79,8 @@ function deviceLabel(): string {
 
 const fmtN = (v: unknown) => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : v === null || v === undefined ? '—' : String(v));
 
+/** When in a drive something was wrong; nothing for a planner, which is asked once. */
+const atTime = (p: { tick: number | null }) => (p.tick !== null ? `At ${(p.tick * .1).toFixed(1)} s: ` : '');
 const isStarterAstar = (code: string) => code === templateById('planner_astar')?.source;
 
 /** The method each kind of file is measured against first. */
@@ -129,6 +131,7 @@ export default function StudioTab() {
   useEffect(() => { setLive(family && family !== 'planning' ? 'MODEL' : null); return () => setLive(null); }, [family]);
   const suiteOptions = META.suites.filter((s) => family && (s.families as string[]).includes(family));
   const suite = suites[suiteId], [lost, setLost] = useState('');   // a set of routes that did not come
+  const wanted = useRef('');   // the method that a link compares with: it waits here until the page knows what kind of file came
   const blocked = linked !== null && !linked.consented;
 
   // a code link (or a leaderboard entry): show it, never run it until the reader says so
@@ -153,6 +156,7 @@ export default function StudioTab() {
       setCode(l.code); setFile(l.file); setTemplate(l.template ?? '');
       if (l.suite) setSuiteId(l.suite);
       if (l.index !== undefined) setIndex(l.index);
+      if (l.with) { wanted.current = l.with; setRival((r) => (META.algorithms[FAMILY_OF[kindOf(l.code) ?? 'planner']].includes(l.with!) ? l.with! : r)); }
       setLinked({ consented: false });
       editor.current?.setText(l.code);
     }).catch((e: Error) => setLinkError(e.message));
@@ -179,7 +183,7 @@ export default function StudioTab() {
     if (!s || suites[suiteId]) return;
     fetch(`${BASE}generated/r1/benchmarks/${s.id}.v${s.version}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((j: SuiteFile) => setSuites((m) => ({ ...m, [suiteId]: j })), () => setLost(suiteId));
   }, [suiteId, suites]);
-  useEffect(() => { if (family && !suiteOptions.some((s) => s.id === suiteId) && suiteOptions[0]) setSuiteId(suiteOptions[0].id); setRival(''); setRivals(family ? [OWN[family]] : []); }, [family]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (family && !suiteOptions.some((s) => s.id === suiteId) && suiteOptions[0]) setSuiteId(suiteOptions[0].id); setRival(family && META.algorithms[family].includes(wanted.current) ? wanted.current : ''); setRivals(family ? [OWN[family]] : []); }, [family]); // eslint-disable-line react-hooks/exhaustive-deps
   const floors = useJson<{ floors: Record<string, Floor> }>('r1/sets.json'), floor = floors && floors !== 'lost' && suite ? floors.floors[suite.world] : undefined;
   const early = useMemo(() => (floor ? floorMap(floor) : null), [floor]);
 
@@ -230,11 +234,14 @@ export default function StudioTab() {
   };
 
   /** One run, drawn as it streams; returns its pane. */
-  const runPane = async (spec: ExperimentSpec, runIndex: number, title: string, slot: number): Promise<void> => {
+  const going = useRef(0);
+  const runPane = async (spec: ExperimentSpec, runIndex: number, title: string, slot: number, mine: number): Promise<void> => {
     const sc = suite.scenarios[index];
+    // only the run that is shown writes into the picture
+    const show = (pane: (before: Pane | undefined) => Pane) => { if (going.current === mine) setPanes((ps) => { const next = [...ps]; next[slot] = pane(next[slot]); return next; }); };
     const draw: RunDraw = { family: family!, frames: [], expand: [], push: [], pathCells: [], start: sc.start, goal: sc.goal, done: false, label: `${title} · ${sc.id}` };
-    const update = () => setPanes((ps) => { const next = [...ps]; next[slot] = { ...next[slot], draw: { ...draw } }; return next; });
-    setPanes((ps) => { const next = [...ps]; next[slot] = { draw, rec: null, failure: null, title }; return next; });
+    const update = () => show((p) => ({ rec: null, failure: null, title, ...p, draw: { ...draw } }));
+    show(() => ({ draw, rec: null, failure: null, title }));
     let pendingFrame = 0;
     const onChunk = (c: Chunk) => {
       draw.frames.push(...c.frames);
@@ -251,7 +258,7 @@ export default function StudioTab() {
       rec = JSON.parse(e.result) as Rec;
       draw.pathCells = rec.draw?.path_cells ?? [];
     }
-    setPanes((ps) => { const next = [...ps]; next[slot] = { draw: { ...draw }, rec, failure: e.ok ? null : e, title, diagnose: (run) => explainInSandbox(spec, code, run) }; return next; });
+    show(() => ({ draw: { ...draw }, rec, failure: e.ok ? null : e, title, diagnose: (run) => explainInSandbox(spec, code, run) }));
     const err = rec?.report?.error;
     if (slot === 0 && err?.line) editor.current?.mark([{ line: err.line, message: `${err.type}: ${err.message}` }]);
   };
@@ -260,7 +267,7 @@ export default function StudioTab() {
     if (!family || !suite) return;
     // the big test's results stay while they are still about this code and these routes
     setExp((x) => (x?.source === code && x.spec.scenarios.kind === 'suite' && x.spec.scenarios.id === suiteId ? x : null)); setPanes([]); setTurn((t) => t + 1);
-    const top = view.current?.getBoundingClientRect().top ?? 0;
+    const mine = ++going.current, top = view.current?.getBoundingClientRect().top ?? 0;
     if (top > window.innerHeight * .6 || top < 0) view.current?.scrollIntoView({ block: 'start' });
     try {
       if (!(await check(family))) return;
@@ -269,8 +276,8 @@ export default function StudioTab() {
       const algos = [{ name: 'user', id: 'yours', label: file.replace(/\.py$/, '') }];
       if (rival) algos.push({ name: rival, id: rival, label: algoLabel(rival) });
       const spec = await specFor(algos);
-      await runPane(spec, index, 'Your code', 0);
-      if (rival) { setBusy(`That was yours. Now ${algoLabel(rival)}…`); await runPane(spec, suite.scenarios.length + index, algoLabel(rival), 1); }
+      await runPane(spec, index, 'Your code', 0, mine);
+      if (rival) { setBusy(`That was yours. Now ${algoLabel(rival)}…`); await runPane(spec, suite.scenarios.length + index, algoLabel(rival), 1, mine); }
     } catch (e) { setGuard([{ line: 0, message: String((e as Error).message) }]); }
     setBusy('');
   };
@@ -334,6 +341,9 @@ export default function StudioTab() {
         if (starter && starter.sha256 === await codeSha256(code).catch(() => undefined)) files = starter.files;
       }
       if (!files) {
+        // the same check as before a run, so that a mistake is told in the same words
+        if (!(await check(family))) return;
+        setBusy('Generating the ROS 2 package…');
         const result = await box().run({ op: 'export', code: [code], name }, family);
         if (!result.ok) { setGuard([{ line: 0, message: result.message }]); return; }
         files = JSON.parse(result.result) as Record<string, string>;
@@ -348,7 +358,7 @@ export default function StudioTab() {
   };
   const copyLink = async () => {
     try {
-      const frag = await codeFragment({ code, file, suite: suiteId, index, template });
+      const frag = await codeFragment({ code, file, suite: suiteId, index, template, ...(rival && { with: rival }) });
       const url = `${new URL(BASE, window.location.href).href}?view=workbench&tab=studio#${frag}`;
       try { await navigator.clipboard.writeText(url); } catch { /* shown below anyway */ }
       setShare({ url });
@@ -357,9 +367,10 @@ export default function StudioTab() {
 
   const main = panes[0], rep = main?.rec?.report, scenario = suite?.scenarios[index], n = suite?.scenarios.length ?? 0;
   /** What is wrong with the code, or went wrong: always above the floor, where the reader looks after pressing Run. */
-  const wrong = rep?.error ? [{ line: rep.error.line ?? 0, message: `${rep.error.type}: ${rep.error.message}` }] : guard;
+  const broke = main?.rec && !main.rec.success ? rep?.problems[0] : undefined;
+  const wrong = rep?.error ? [{ line: rep.error.line ?? 0, message: `${rep.error.type}: ${rep.error.message}` }] : broke ? [{ line: 0, message: `${atTime(broke)}${broke.message}.` }] : guard;
   const ready = !busy && !!family && !!suite, all = n * (1 + rivals.length);
-  const step = (by: number, words: string, d: string) => <button type="button" className="rs-step" aria-label={words} disabled={!suite || index + by < 0 || index + by >= n} onClick={() => { setIndex(index + by); setPanes([]); }}>
+  const step = (by: number, words: string, d: string) => <button type="button" className="rs-step" aria-label={words} disabled={!!busy || !suite || index + by < 0 || index + by >= n} onClick={() => { setIndex(index + by); setPanes([]); }}>
     <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d={d} /></svg></button>;
   const says = (p: Pane): string => {
     if (p.failure && !p.failure.ok) return `It was stopped: ${p.failure.message}.`;
@@ -382,7 +393,7 @@ export default function StudioTab() {
       <label className="cl-field">Set of routes<select value={suiteId} disabled={!!busy} data-testid="studio-suite" onChange={(e) => { setSuiteId(e.target.value); setIndex(0); setPanes([]); }}>
         {suiteOptions.map((s) => <option key={s.id} value={s.id}>{setName(s.id)}</option>)}</select></label>
       <div className="cl-field" role="group" aria-label="Route" data-testid="studio-scenario"><span>Route</span><div className="rs-route">{step(-1, 'The route before', 'M9 2 3 8l6 6')}<b>{suite ? `${index + 1} of ${n}` : '…'}</b>{step(1, 'The next route', 'm3 2 6 6-6 6')}</div></div>
-      <label className="cl-field">Compare with<select value={rival} disabled={!!busy} onChange={(e) => { setRival(e.target.value); setPanes([]); }} data-testid="studio-rival"><option value="">Nothing</option>
+      <label className="cl-field">Compare with<select value={rival} disabled={!!busy} onChange={(e) => { wanted.current = ''; setRival(e.target.value); setPanes([]); }} data-testid="studio-rival"><option value="">Nothing</option>
         {(family ? META.algorithms[family] : []).map((a) => <option key={a} value={a}>{algoLabel(a)}</option>)}</select></label>
     </form>
     {!blocked && <div className="tl-run st-run">
@@ -396,7 +407,7 @@ export default function StudioTab() {
       <div className="st-paper">
         <div className="st-name">
           <input aria-label="File name" value={file} onChange={(e) => setFile(e.target.value.replace(/[^\w.-]/g, '_').slice(0, 64))} spellCheck={false} autoCapitalize="off" />
-          <label className="tl-plain studio-upload">Open a file<input type="file" accept=".py,text/x-python,text/plain" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          <label className="tl-plain studio-upload">Open a file<input type="file" accept=".py,text/x-python,text/plain" disabled={!!busy} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label>
           <button type="button" className="tl-plain" onClick={download}>Download</button>
         </div>
         <div className="st-lines" ref={host} data-testid="studio-editor" />
@@ -418,9 +429,10 @@ export default function StudioTab() {
         panes={panes.length ? panes.map((p) => ({ title: p.title, says: says(p), run: p.draw })) : [{ title: `Route ${index + 1}`, says: 'From the dot to the ring.', run: null }]}
         says={busy || (main?.rec ? 'This ran in COCO’s browser model, not in ROS 2.' : main ? '' : guard.length ? 'Nothing ran. Put it right and run it again.' : 'Run it to see what the code does. Then change a line and run it again.')} />
       {main && <Numbers panes={panes} />}
+      {panes.flatMap((p) => (p.rec?.report?.notes ?? []).filter((x) => p === main || !x.startsWith('plan()')).map((x) => <p key={p.title + x} className="rs-note" data-testid="studio-note">{panes.length > 1 && <b>{p.title}. </b>}{x}</p>))}
       {panes[1]?.rec?.name === 'astar' && isStarterAstar(code) && <p className="rs-note" data-testid="studio-ties">{TIES}</p>}
       {main?.rec && family === 'control' && <p className="rs-note" data-testid="studio-stops">{STOPS}</p>}
-      {panes.map((p) => p.rec && !p.rec.success && p.diagnose ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
+      {panes.map((p) => p.rec && !p.rec.success && p.diagnose && !p.rec.report?.error && !p.rec.report?.n_problems ? <FailureReason key={p.rec.chain} run={p.rec} diagnose={p.diagnose} /> : null)}
       {main && (main.rec || main.failure) && <div>
         {!!rep?.console && <details className="rs-fold"><summary>What it printed</summary><pre className="st-console" data-testid="studio-console">{rep.console}</pre></details>}
         {rep?.error && rep.error.frames.length > 1 && <details className="rs-fold"><summary>How it got to that line</summary><pre className="st-console">{rep.error.frames.map((f) => `line ${f.line}, in ${f.function}`).join('\n')}</pre></details>}
@@ -487,7 +499,7 @@ function Behaved({ pane }: { pane: Pane }) {
   const r = pane.rec!.report!, mean = r.calls && r.call_ms_total !== undefined ? r.call_ms_total / r.calls : null;
   const row = (words: string, v: React.ReactNode, more?: string[]) => <div><dt>{words}</dt><dd>{v}{more?.map((x, i) => <small key={i}>{x}</small>)}</dd></div>;
   return <dl className="tl-facts st-behaved">
-    {row('Answers that broke the rules', r.n_problems, r.problems.map((p) => `${p.tick !== null ? `At ${(p.tick * .1).toFixed(1)} s: ` : ''}${p.message}`))}
+    {row('Answers that broke the rules', r.n_problems, r.problems.map((p) => atTime(p) + p.message))}
     {row('Speeds cut to what COCO can do', r.clamped, r.clamp_examples.slice(0, 5))}
     {row('Calls', `${r.calls.toLocaleString('en-US')}${mean !== null ? `, ${mean.toFixed(2)} ms each` : ''}${r.call_ms_max !== undefined ? `, ${r.call_ms_max.toFixed(1)} ms at most` : ''}`, [`Measured on ${deviceLabel()}. It never counts for a ranking.`])}
     {row('Steps of its thinking left out of the picture', r.dropped_events + (pane.rec?.draw?.cut ?? 0))}

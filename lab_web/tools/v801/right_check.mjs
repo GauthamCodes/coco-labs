@@ -9,6 +9,8 @@
  * something" until v8.0.1). The number in the table is the number under the picture. The starter A* beside COCO's own says why the two numbers differ.
  * A file can calculate: log10(1000) is 3. Build: what is said about a change goes with the next one, whoever makes it; another robot has its own name;
  * a joint that follows a missing one is a warning, and the robot is drawn; numbers that are none are a mistake on their line.
+ * And what a student without history ran into in the first hour (docs/v8.0.1/STUDENTS.md): changing the route during a run, a refused answer without a
+ * reason, the last search under a new file, a link without the method it is compared with.
  */
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -52,7 +54,51 @@ async function method() {
   await snap(p, 'starter');
 }
 
-const IN = '<inertial><mass value="1"/><inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/></inertial>';
+/** What a student without history ran into in the first hour. */
+async function student() {
+  const p = await page();
+  await p.goto(`${site}?view=workbench&tab=studio`);
+  const ready = () => p.waitForFunction(() => !document.querySelector('[data-testid=studio-run]').disabled, null, { timeout: 120000 });
+  await p.waitForFunction(() => document.querySelector('[data-testid=studio-scenario] b')?.textContent.includes('of'), null, { timeout: 60000 });
+  for (let k = 1; k < 8; k++) await p.getByRole('button', { name: 'The next route' }).click();
+  const bring = (name, code) => p.locator('.studio-upload input').setInputFiles({ name, mimeType: 'text/x-python', buffer: Buffer.from(code) });
+  const run = async (name, code) => { await bring(name, code); await ready(); await p.getByTestId('studio-run').click(); await p.waitForFunction(() => { const s = document.querySelector('[data-testid=studio-status-0]')?.dataset.status; return s && s !== 'running'; }, null, { timeout: 120000 }); await ready(); };
+  // coloured squares on the floor: how much of the picture has the colours of a search
+  const heat = () => p.evaluate(() => { const c = document.querySelector('.fl-maps canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 90) n++; return n; });
+  const starter = readFileSync(fileURLToPath(new URL('../../../coco_lab/coco_lab/templates/planner_astar.py', import.meta.url)), 'utf-8'), ends = starter.lastIndexOf('    return ');
+
+  await bring('slow.py', starter.replace(/^def plan\(.*$/m, (d) => `${d}\n    n = 0\n    for _ in range(60_000_000):\n        n += 1`));
+  await ready(); await p.getByTestId('studio-run').click();
+  await p.waitForFunction(() => document.querySelector('[data-testid=studio-run]').textContent === 'Running…', null, { timeout: 60000 });
+  const open = await p.evaluate(() => [...document.querySelectorAll('[data-testid=studio-scenario] button, .studio-upload input, #st-form select')].filter((x) => !x.disabled).length);
+  check('while a run goes on, neither the route nor the file can change', open === 0, open);
+  await p.waitForFunction(() => document.querySelector('[data-testid=studio-status-0]')?.dataset.status === 'found', null, { timeout: 120000 }); await ready(); await p.waitForTimeout(1500);
+  const lit = await heat();
+  await bring('named_otherwise.py', 'def my_planner(costmap, start, goal, ctx):\n    return None\n'); await p.waitForTimeout(400);
+  const dark = await heat();
+  check('another file starts with an empty floor', lit > 2000 && dark < lit / 20, [lit, dark]);
+
+  await run('tuples.py', 'def plan(costmap, start, goal, ctx):\n    return [(start.x, start.y), (goal.x, goal.y)]\n');
+  const why = await p.getByTestId('studio-guard').innerText().catch(() => '');
+  check('an answer that cannot be used says why, where one looks', /path\[0\] is tuple, not a Pose2D/.test(why) && !(await p.getByRole('button', { name: 'Why did it fail?' }).count()), why);
+  await run('forgets.py', starter.slice(0, ends) + starter.slice(ends).replace('    return ', '    path = '));
+  const note = await p.getByTestId('studio-note').innerText().catch(() => '');
+  check('a missing return is named', /gave back None.*missing return/s.test(note), note);
+  await run('three.py', 'import math\n\n\ndef plan(costmap, start, goal):\n    return None\n').catch(() => {});
+  const short = await p.getByTestId('studio-guard').innerText().catch(() => '');
+  check('a function with a value too few is told at its line', /^Line 4: .*plan\(costmap, start, goal, ctx\)/s.test(short), short);
+  await bring('indent.py', 'def plan(costmap, start, goal, ctx):\n    a = 1\n      return None\n'); await ready();
+  await p.getByTestId('studio-ros2').click(); await p.waitForFunction(() => /Line 3/.test(document.querySelector('[data-testid=studio-guard]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
+  const told = await p.getByTestId('studio-guard').innerText().catch(() => '');
+  check('the ROS 2 package tells a mistake in the same short words', /^Line 3: SyntaxError/.test(told) && !/Traceback/.test(told), told);
+
+  await bring('mine.py', starter); await ready(); await p.getByTestId('studio-rival').selectOption('greedy');
+  await p.getByTestId('studio-share').click(); const link = await p.getByTestId('studio-link').inputValue();
+  const q = await page(); await q.goto(link); await q.waitForFunction(() => document.querySelector('[data-testid=studio-rival]')?.value, null, { timeout: 30000 }).catch(() => {});
+  check('a link brings back what the file is compared with', (await q.getByTestId('studio-rival').inputValue()) === 'greedy' && /^8 of/.test(await q.locator('[data-testid=studio-scenario] b').innerText()), await q.getByTestId('studio-rival').inputValue());
+}
+
+const IN = '<inertial><mass value="1"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>';
 const part = (name, more = '') => `<link name="${name}">${IN}<visual><geometry><box size="0.2 0.1 0.05"/></geometry>${more}</visual></link>`;
 const joint = (name, a, c, more = '') => `<joint name="${name}" type="revolute"><origin xyz="0 0 0.1"/><parent link="${a}"/><child link="${c}"/><axis xyz="0 0 1"/><limit lower="0.5" upper="1.5" effort="1" velocity="1"/>${more}</joint>`;
 const OTHER = ['<?xml version="1.0"?>', '<robot name="other">', part('a', '<material name="red"><color rgba="0.8 0.1 0.1 1"/></material>'), part('b', '<material name="red"/>'), part('c'), joint('j1', 'a', 'b'), joint('j2', 'b', 'c'), '</robot>'].join('\n');
@@ -79,7 +125,7 @@ async function build() {
   await snap(p, 'other');
   const letters = await put(OTHER.replace('<visual>', '<visual><origin xyz="a b c"/>'));
   check('letters where numbers belong are a mistake on their line', JSON.stringify(letters.found) === '[["error",3]]' && /mistake on line 3/.test(await says()), [letters, await says()]);
-  const heavy = await put(OTHER.replace('ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"', 'ixx="1" iyy="2" izz="2" ixy="0" ixz="0" iyz="1"'));
+  const heavy = await put(OTHER.replace('ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"', 'ixx="1" iyy="2" izz="2" ixy="0" ixz="0" iyz="1"'));
   check('an inertia no body has is said, and the robot stays in sight', heavy.shown === 3 && JSON.stringify(heavy.found) === '[["error",3]]' && /simulator could not take/.test(await says()), [heavy, await says()]);
   const follower = await put(OTHER.replace('</joint>\n</robot>', '<mimic joint="nobody"/></joint>\n</robot>'));
   // the right finger of the Robotiq 85, as its makers wrote it: it follows the left one the other way, past its own limits
@@ -92,7 +138,7 @@ async function build() {
   check('a joint that follows a missing one is a warning, and the robot is drawn', follower.shown === 3 && JSON.stringify(follower.found) === '[["warning",7]]' && !/could not be drawn/.test(await says()), [follower, await says()]);
 }
 
-await Promise.all([method(), build()].map((x) => x.catch((e) => check('the check itself ran to its end', false, String(e).slice(0, 400)))));
+await Promise.all([method(), build(), student()].map((x) => x.catch((e) => check('the check itself ran to its end', false, String(e).slice(0, 400)))));
 check('no error on the pages', !errors.length, errors);
 await b.close();
 const ok = found.every((f) => f.ok);

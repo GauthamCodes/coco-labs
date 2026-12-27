@@ -392,10 +392,10 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
 def _why_no_cost(cells) -> str:
     """Say why a path that was found has no cost (:func:`measure_path`)."""
     if any(max(abs(a[0] - b[0]), abs(a[1] - b[1])) > 1 for a, b in zip(cells, cells[1:])):
-        return ('The path has no cost: a cost is only added up for a path that goes from one square '
-                'to the next.')
+        return ('The path has no cost: a cost is only added up for a path that goes from one '
+                'square to the next.')
     return ('The path has no cost: it passes the corner of a blocked square diagonally, where '
-            'COCO Lab\'s own planners do not go.')
+            "COCO Lab's own planners do not go.")
 
 
 def _path_cells(m, out, s, t):

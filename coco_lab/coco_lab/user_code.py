@@ -149,7 +149,7 @@ class _RandomShim(types.ModuleType):
     def __init__(self):
         super().__init__('random')
         self.current = None
-        self.own = None      # what random.seed(n) started; it goes on from call to call, as Python's
+        self.own = None   # what random.seed(n) started: it goes on from call to call, as Python's
 
     def _need(self):
         if self.own is not None:
@@ -240,8 +240,8 @@ ALLOWED_MODULES = {
         'Mapping', 'MutableMapping', 'MutableSequence', 'MutableSet', 'Reversible', 'Sequence',
         'Set', 'Sized')),
     'typing': lambda: _public('typing', (
-        'Any', 'Callable', 'ClassVar', 'Collection', 'Container', 'Counter', 'DefaultDict', 'Deque',
-        'Dict', 'Final', 'FrozenSet', 'Generator', 'Generic', 'Hashable', 'Iterable', 'Iterator',
+        'Any', 'Callable', 'ClassVar', 'Collection', 'Container', 'Counter', 'DefaultDict',
+        'Deque', 'Dict', 'Final', 'FrozenSet', 'Generator', 'Generic', 'Hashable', 'Iterable', 'Iterator',
         'List', 'Literal', 'Mapping', 'MutableMapping', 'MutableSequence', 'MutableSet',
         'NamedTuple', 'NoReturn', 'Optional', 'OrderedDict', 'Protocol', 'Sequence', 'Set',
         'Sized', 'TYPE_CHECKING', 'Tuple', 'Type', 'TypeAlias', 'TypeVar', 'Union', 'cast',

@@ -10,7 +10,7 @@
 export const LINK_LIMIT = 64 * 1024;
 export const LINK_VERSION = 1;
 
-export interface CodeLink { v: number; code: string; file: string; suite?: string; index?: number; template?: string }
+export interface CodeLink { v: number; code: string; file: string; suite?: string; index?: number; template?: string; /** the method it is compared with */ with?: string }
 
 function b64url(bytes: Uint8Array): string {
   let s = '';
@@ -46,5 +46,5 @@ export async function readCodeFragment(hash: string): Promise<CodeLink | null> {
   if (o.v !== LINK_VERSION || typeof o.code !== 'string' || typeof o.file !== 'string') throw new Error('This code link is not one COCO Lab can read.');
   return { v: o.v, code: o.code, file: o.file.replace(/[^\w.-]/g, '_').slice(0, 64) || 'algorithm.py',
     suite: typeof o.suite === 'string' ? o.suite : undefined, index: Number.isInteger(o.index) ? o.index : undefined,
-    template: typeof o.template === 'string' ? o.template : undefined };
+    template: typeof o.template === 'string' ? o.template : undefined, with: typeof o.with === 'string' ? o.with : undefined };
 }

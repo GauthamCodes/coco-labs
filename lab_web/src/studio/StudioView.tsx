@@ -77,6 +77,8 @@ class Ink {
     }
   }
   private scale: number | null = null;
+  /** The floor alone, once there is no run to show: the squares of the last one are gone with it. */
+  blank() { if (this.checked || this.listed) { this.img.data.set(this.base); this.checked = this.listed = 0; this.g.putImageData(this.img, 0, 0); } }
   /** `last`: the turn at the red end of the scale of colours; none for RViz's own colours, where every checked square is the same. */
   to(run: RunDraw, checked: number, listed: number, last: number | null) {
     const seen = last ? (i: number) => heatRgb(i / last) : this.checkedRgb;
@@ -117,6 +119,7 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   g.fillStyle = look === 'game' ? LAB.unknown : RVIZ.ink; g.fillRect(0, 0, W, H);
   const planning = run?.family === 'planning', checked = planning ? Math.min(at, run.expand.length / 2) : 0, over = !!planning && run.done && at >= run.expand.length / 2;
   if (run && planning) ink.to(run, checked, over ? run.push.length / 2 : Math.floor((run.push.length / 2) * (checked / Math.max(1, run.expand.length / 2))), look === 'game' ? last : null);
+  else ink.blank();
   g.imageSmoothingEnabled = false;
   g.drawImage(ink.canvas, X(ox), Y(oy + m.height * res), m.width * res * k, m.height * res * k);
   const line = (pts: number[][], colour: string, width: number) => { if (pts.length < 2) return; g.strokeStyle = colour; g.lineWidth = width; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke(); };
