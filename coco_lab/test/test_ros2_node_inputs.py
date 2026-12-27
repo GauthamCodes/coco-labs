@@ -20,9 +20,13 @@ rules): what algorithm.py does to its map must not hide a collision from the nod
 to its path, its goal or COCO's limits must not reach the next call or the wheels.
 """
 
+import ast
+from pathlib import Path
+import re
 import sys
 import types
 
+from coco_lab import experiments as E
 from coco_lab.ros2_export import export
 import pytest
 
@@ -164,6 +168,59 @@ def node_of(monkeypatch, tmp_path):
         exec(compile(files['coco_user_mine/coco_user_mine/node.py'], 'node.py', 'exec'), names)
         return names['UserNode']()
     return make
+
+
+#: what ROS 2 Jazzy's own Node keeps under a name (rclpy/node.py: its attributes and its methods)
+KEPT_BY_ROS = set("""
+_allow_undeclared_parameters _apply_descriptor _apply_descriptor_and_set _apply_descriptors
+_apply_floating_point_range _apply_integer_range _call_post_set_parameters_callback
+_call_pre_set_parameters_callback _check_undeclared_parameters _clients _clock _context
+_count_clients_or_servers _count_publishers_or_subscribers _declare_parameter_common
+_default_callback_group _descriptors _get_info_by_topic _guards _logger _logger_service
+_parameter_event_publisher _parameter_overrides _parameter_service _parameters
+_post_set_parameters_callbacks _pre_set_parameters_callbacks _publishers _rate_group
+_services _set_parameters_atomically _set_parameters_atomically_common _subscriptions
+_time_source _timers _type_description_service _validate_qos_or_depth_parameter
+_validate_topic_or_service_name _wake_executor add_on_set_parameters_callback
+add_post_set_parameters_callback add_pre_set_parameters_callback add_waitable clients
+context count_clients count_publishers count_services count_subscribers create_client
+create_guard_condition create_publisher create_rate create_service create_subscription
+create_timer declare_parameter declare_parameters default_callback_group describe_parameter
+describe_parameters destroy_client destroy_guard_condition destroy_node destroy_publisher
+destroy_rate destroy_service destroy_subscription destroy_timer executor
+get_client_names_and_types_by_node get_clock get_fully_qualified_name
+get_fully_qualified_node_names get_logger get_name get_namespace get_node_names
+get_node_names_and_namespaces get_node_names_and_namespaces_with_enclaves get_parameter
+get_parameter_or get_parameter_type get_parameter_types get_parameters
+get_parameters_by_prefix get_publisher_names_and_types_by_node get_publishers_info_by_topic
+get_service_names_and_types get_service_names_and_types_by_node
+get_subscriber_names_and_types_by_node get_subscriptions_info_by_topic
+get_topic_names_and_types guards handle has_parameter list_parameters publishers
+remove_on_set_parameters_callback remove_post_set_parameters_callback
+remove_pre_set_parameters_callback remove_waitable resolve_service_name resolve_topic_name
+services set_descriptor set_parameters set_parameters_atomically subscriptions timers
+undeclare_parameter wait_for_node waitables
+""".split())
+RCLPY = Path('/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py')
+
+
+@pytest.mark.parametrize('kind', ['planner', 'controller', 'localiser'])
+def test_the_node_uses_no_name_that_ros_keeps_for_itself(kind):
+    """A method called ``_context`` was hidden by the Node's own: the node ended as it began."""
+    name = {'planner': 'planner_astar', 'controller': 'controller_pure_pursuit',
+            'localiser': 'localiser_particle_filter'}[kind]
+    source = (Path(E.__file__).parent / 'templates' / f'{name}.py').read_text()
+    files = export(source, 'mine', 'A. Person', 'Apache-2.0')
+    cls, = [n for n in ast.parse(files['coco_user_mine/coco_user_mine/node.py']).body
+            if isinstance(n, ast.ClassDef)
+            and any(getattr(b, 'id', '') == 'Node' for b in n.bases)]
+    own = {n.name for n in cls.body if isinstance(n, ast.FunctionDef)} - {'__init__'}
+    own |= {n.attr for n in ast.walk(cls) if isinstance(n, ast.Attribute)
+            and isinstance(n.ctx, ast.Store) and getattr(n.value, 'id', '') == 'self'}
+    assert len(own) > 10 and not own & KEPT_BY_ROS
+    if RCLPY.is_file():   # where ROS 2 is, its own file says whether the list still holds
+        real = RCLPY.read_text()
+        assert set(re.findall(r'self\.(_?[A-Za-z]\w*)\s*(?::[^=\n]+)?=(?!=)', real)) <= KEPT_BY_ROS
 
 
 def pose(x, y):

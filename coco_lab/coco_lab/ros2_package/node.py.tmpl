@@ -163,7 +163,7 @@ class UserNode(Node):
             raise RuntimeError(f'algorithm.py is a {self.mod.kind}; this package expects a {KIND}')
         self.robot = api.Robot()   # the node's own: the limits a Twist is clamped to
         self.start = None          # where a localiser starts (x, y, yaw)
-        self.ctx = self._context()
+        self.ctx = self._new_ctx()
         self.group = ReentrantCallbackGroup()
         self.tf = Buffer()
         self.tf_listener = TransformListener(self.tf, self)
@@ -180,7 +180,7 @@ class UserNode(Node):
         tr = t.transform
         return api.Pose2D(tr.translation.x, tr.translation.y, yaw(tr.rotation))
 
-    def _context(self):
+    def _new_ctx(self):
         """Return a new ctx, with the steps that one call may count in the browser too."""
         ctx = api.Context(Rng(self.get_parameter('seed').value), api.Robot(), dt=0.1,
                           budget=BUDGETS[KIND])
@@ -254,7 +254,7 @@ class UserNode(Node):
                     f'with the nearest free place, {free[1]:.2f} m away', throttle_duration_sec=5.0)
             ends.append(free[0])
         sc, gc = ends
-        self.ctx = self._context()
+        self.ctx = self._new_ctx()
         given = costmap_of(self.costmap, cm.data)   # cm stays here: the path is checked on it
         self.ctx._costmap = given
         try:
@@ -441,7 +441,7 @@ class UserNode(Node):
     def _initial(self, m):
         p = m.pose.pose
         with self.lock:
-            self.ctx = self._context()
+            self.ctx = self._new_ctx()
             self.start = (p.position.x, p.position.y, yaw(p.orientation))
             self.get_logger().info('localiser restarted at /initialpose')
 
