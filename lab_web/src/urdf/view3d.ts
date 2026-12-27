@@ -325,6 +325,8 @@ export class UrdfView {
       if (c.isURDFVisual) c.traverse((m) => { m.castShadow = m.receiveShadow = true; });
       if (c.isURDFCollider) c.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).material = new THREE.MeshBasicMaterial({ color: LAYER_COLOUR.collision, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); });
     });
+    // a joint that follows another goes where that one takes it, as in ROS: its own limits do not hold it back
+    for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { ignoreLimits: boolean }).ignoreLimits = true;
     for (const j of model.joints) if (!j.mimic && robot.joints[j.name]) robot.joints[j.name].setJointValue(keep.get(j.name) ?? restOf(j));
     // a joint that follows another stands where that one puts it, from the start
     for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { updateFromMimickedJoint(v: number): void }).updateFromMimickedJoint(Number(j.angle) || 0);
@@ -588,6 +590,16 @@ export class UrdfView {
       for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat?.dispose?.();
     });
     this.robot = null;
+  }
+
+  /** where every part stands, seen from the one they all hang from: x, y, z and a quaternion (for checks) */
+  poses(): Record<string, number[]> {
+    const out: Record<string, number[]> = {}, m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    if (!this.robot) return out;
+    this.robot.updateMatrixWorld(true);
+    const root = this.robot.matrixWorld.clone().invert();
+    for (const [name, link] of Object.entries(this.robot.links)) { m.multiplyMatrices(root, link.matrixWorld).decompose(p, q, s); out[name] = [...p.toArray(), ...q.toArray()]; }
+    return out;
   }
 
   /** what the drawn meshes are made of (for checks): material type, colour, emissive, and whether normals exist */

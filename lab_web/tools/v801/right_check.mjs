@@ -80,6 +80,13 @@ async function build() {
   const heavy = await put(OTHER.replace('ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"', 'ixx="1" iyy="2" izz="2" ixy="0" ixz="0" iyz="1"'));
   check('an inertia no body has is said, and the robot stays in sight', heavy.shown === 3 && JSON.stringify(heavy.found) === '[["error",3]]' && /simulator could not take/.test(await says()), [heavy, await says()]);
   const follower = await put(OTHER.replace('</joint>\n</robot>', '<mimic joint="nobody"/></joint>\n</robot>'));
+  // the right finger of the Robotiq 85, as its makers wrote it: it follows the left one the other way, past its own limits
+  const pair = OTHER.replace('</joint>\n</robot>', '<mimic joint="j1" multiplier="-1"/></joint>\n</robot>');
+  const both = await put(pair), at = await p.evaluate(() => { window.__cocoUrdf.setJoint('j1', 1.2); const q = window.__cocoUrdf.poses().c.slice(3); return 2 * Math.atan2(q[2], q[3]); });
+  check('a joint that follows another moves with it, past its own limits, and that is said', Math.abs(at) < 1e-6 && both.shown === 3 && /beyond its own limits/.test(await p.evaluate(() => window.__cocoUrdf.findings.map((f) => f.message).join())), [at, both]);
+  await p.getByTestId('urdf-file').setInputFiles({ name: 'gltf.urdf', mimeType: 'application/xml', buffer: Buffer.from(`<robot name="gltf"><link name="a">${IN}<visual><geometry><mesh filename="package://r/a.gltf"/></geometry></visual><collision><geometry><sphere radius="0.1"/></geometry></collision></link></robot>`) });
+  await p.waitForFunction(() => window.__cocoUrdf.links.length === 1, null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(400);
+  check('shapes of a kind that is not read are named', /Its shapes are \.gltf files, and this page reads \.stl, \.dae and \.obj/.test(await says()), await says());
   check('a joint that follows a missing one is a warning, and the robot is drawn', follower.shown === 3 && JSON.stringify(follower.found) === '[["warning",7]]' && !/could not be drawn/.test(await says()), [follower, await says()]);
 }
 

@@ -21,7 +21,7 @@ import { Changes, Findings, ForGazebo } from './Paper';
 import { Parts } from './Parts';
 import { LIMITS, readUpload, UploadError } from './upload';
 import type { Layers, MeshSource, UrdfView } from './view3d';
-import { cm, HOW, isCoco, isWheel, plainName } from './words';
+import { cm, HOW, isCoco, isWheel, noShape, plainName } from './words';
 import type { XmlEditor } from './xmlEditor';
 import './studio.css';
 
@@ -114,7 +114,7 @@ export function UrdfStudio() {
     setSquare(view.current.square);
     if (fresh.current) {
       fresh.current = false;
-      if (view.current.bare) { setLayers((s) => ({ ...s, collision: true })); setNote(good.links.some((l) => l.collisions.length) ? 'The files with its shape are not here. These are its simpler collision shapes.' : 'The files with its shape are not here, so there is nothing to draw.'); }
+      if (view.current.bare) { setLayers((s) => ({ ...s, collision: true })); setNote(noShape(good)); }
       view.current.frame();
     }
     // `good` changes with `checked`, and `checked` with the text
@@ -214,6 +214,7 @@ export function UrdfStudio() {
       setJoint: move,
       png: () => view.current?.png(),
       materials: () => view.current?.materialSummary(),
+      poses: () => view.current?.poses(),
     };
   });
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** V9: a robot's file in plain words. The file's own names always stand beside them. */
 import type { Geometry, Joint, JointType, Robot, Shape } from './model';
+import { MESH_EXT } from './upload';
 
 /** COCO's parts (test/v9_build.test.ts holds these names to where the file puts each part and to its sensors). */
 const PLAIN: Record<string, string> = {
@@ -14,6 +15,16 @@ export const isWheel = (link: string) => /^wheel[1-4]$/.test(link);
 /** COCO, changed or not: the only robot whose parts have plain names and edits of their own. */
 export const isCoco = (r: Robot | null) => !!r && r.links.some((l) => l.name === 'm_link2') && r.joints.some((j) => j.name === 'm_link2_Revolute-7');
 export const plainName = (link: string, coco: boolean): string | null => (coco ? PLAIN[link] ?? null : null);
+
+/** A mesh in a kind of file that this page does not read, whether or not it was in the .zip: its ending, or nothing. */
+export const unread = (path: string): string => { const e = /\.[^./]+$/.exec(path.toLowerCase())?.[0] ?? ''; return MESH_EXT.includes(e) ? '' : e; };
+export const READS = `${MESH_EXT.slice(0, -1).join(', ')} and ${MESH_EXT.at(-1)}`;
+/** What to say when none of a robot's own shapes can be drawn. */
+export function noShape(r: Robot): string {
+  const kinds = [...new Set(r.files.filter((f) => f.kind === 'mesh').map((f) => unread(f.path)).filter(Boolean))], simple = r.links.some((l) => l.collisions.length);
+  if (kinds.length) return `Its shapes are ${kinds.join(' and ')} files, and this page reads ${READS}. ${simple ? 'These are its simpler collision shapes.' : 'So there is nothing to draw.'}`;
+  return simple ? 'The files with its shape are not here. These are its simpler collision shapes.' : 'The files with its shape are not here, so there is nothing to draw.';
+}
 
 export const HOW: Record<JointType, string> = {
   fixed: 'does not move', revolute: 'turns between two limits', continuous: 'turns freely', prismatic: 'slides between two limits', floating: 'moves freely', planar: 'moves in a plane',

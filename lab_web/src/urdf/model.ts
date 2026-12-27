@@ -168,7 +168,7 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
 
   const joints: Joint[] = [];
   const jseen = new Map<string, number>();
-  const parentOf = new Map<string, string>(), follows: { name: string; whom: string; line: number }[] = [];
+  const parentOf = new Map<string, string>(), follows: { name: string; whom: string; line: number; times: number; plus: number }[] = [];
   for (const j of kids(root, 'joint')) {
     const name = j.attrs.name ?? '', type = (j.attrs.type ?? '') as JointType;
     if (!name) { push({ level: 'error', line: j.line, message: '<joint> without a name' }); continue; }
@@ -201,10 +201,17 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     }
     const mim = kid(j, 'mimic'), mimic = mim?.attrs.joint || null;
     if (mim && !mimic) push({ level: 'error', line: mim.line, message: `joint "${name}": <mimic> names no joint to follow`, where: name });
-    else if (mim) follows.push({ name, whom: mimic!, line: mim.line });
+    else if (mim) follows.push({ name, whom: mimic!, line: mim.line, times: num(mim.attrs.multiplier, 1), plus: num(mim.attrs.offset, 0) });
     joints.push({ name, type, line: j.line, start: j.start, end: j.end, parent, child, origin: originOf(kid(j, 'origin'), push, `joint "${name}"`, name), axis, limit, mimic });
   }
   for (const f of follows) if (!jseen.has(f.whom)) push({ level: 'warning', line: f.line, message: `joint "${f.name}" follows joint "${f.whom}", which is not in this file: it stays where it is, and Gazebo refuses the robot`, where: f.name });
+  // the one it follows can take it past its own stops: ROS shows it there (robot_state_publisher does not look at them), a simulator holds it back
+  for (const f of follows) {
+    const own = joints.find((j) => j.name === f.name)!, lead = joints.find((j) => j.name === f.whom);
+    if (!own.limit || !lead?.limit || own.type === 'continuous' || lead.type === 'continuous') continue;
+    const [from, to] = [lead.limit.lower, lead.limit.upper].map((v) => v * f.times + f.plus).sort((a, b) => a - b), show = (v: number) => String(Number(v.toFixed(4)) || 0);
+    if (from < own.limit.lower - 1e-3 || to > own.limit.upper + 1e-3) push({ level: 'warning', line: f.line, message: `joint "${f.name}" follows "${f.whom}" and would ${own.type === 'prismatic' ? 'slide' : 'turn'} from ${show(from)} to ${show(to)}, beyond its own limits of ${show(own.limit.lower)} to ${show(own.limit.upper)}: ROS shows it there, a simulator may stop it`, where: f.name });
+  }
 
   // the tree: exactly one root, no loop, every link reached
   const roots = links.filter((l) => !parentOf.has(l.name)).map((l) => l.name);

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { cocoForBrowser, extendArm, formatXml, setWheelRadius, WHEEL_LIMITS } from '../src/urdf/edit';
 import { checkUrdf, inertiaValid, type Finding, type Robot } from '../src/urdf/model';
+import { noShape } from '../src/urdf/words';
 
 const COCO = formatXml(cocoForBrowser(readFileSync('tools/assets/coco_robo2.urdf', 'utf-8')));
 const INERTIA = '<inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/>', BOX = '<box size="0.1 0.1 0.1"/>';
@@ -193,5 +194,27 @@ describe('a longer arm', () => {
   it('each press moves the elbow 5 cm further out along the arm', () => {
     const at = (t: string) => read(t).joints.find((j) => j.name === 'm_link2_Revolute-7')!.origin.xyz, once = extendArm(COCO, 0.05), twice = extendArm(once, 0.05), d = (a: number[], b: number[]) => Math.hypot(...a.map((v, k) => v - b[k]));
     expect(d(at(once), at(COCO))).toBeCloseTo(0.05, 6); expect(d(at(twice), at(COCO))).toBeCloseTo(0.1, 6);
+  });
+
+  it('a joint that follows another beyond its own limits is said: ROS moves it all the same, a simulator may not', () => {
+    const link = (n: string) => `<link name="${n}"><inertial><mass value="1"/>${INERTIA}</inertial></link>`, file = (own: string, mimic: string) => `<robot name="r">${link('a')}${link('b')}${link('c')}
+<joint name="left" type="revolute"><parent link="a"/><child link="b"/><axis xyz="0 -1 0"/><limit lower="0" upper="0.725" effort="1" velocity="1"/></joint>
+<joint name="right" type="${own ? 'revolute' : 'continuous'}"><parent link="a"/><child link="c"/><axis xyz="0 1 0"/>${own}
+<mimic joint="left" ${mimic}/></joint></robot>`;
+    const said = (own: string, mimic: string) => checkUrdf(file(own, mimic)).findings.filter((f) => /follows/.test(f.message));
+    // the Robotiq 85's right finger as its makers wrote it
+    const own = '<limit lower="0" upper="0.8757" effort="1" velocity="1"/>';
+    expect(said(own, 'multiplier="-1"')).toEqual([{ level: 'warning', line: 4, where: 'right', message: 'joint "right" follows "left" and would turn from -0.725 to 0, beyond its own limits of 0 to 0.8757: ROS shows it there, a simulator may stop it' }]);
+    expect(said(own, 'multiplier="1"')).toEqual([]);
+    expect(said(own, 'multiplier="-1" offset="0.8"')).toEqual([]);
+    expect(said('', 'multiplier="-1"')).toEqual([]);
+  });
+
+  it('shapes in a kind of file that is not read are named, instead of "not here"', () => {
+    const mesh = (f: string) => `<robot name="r"><link name="a"><visual><geometry><mesh filename="${f}"/></geometry></visual><collision><geometry><sphere radius="0.1"/></geometry></collision></link></robot>`;
+    const says = (f: string) => noShape(checkUrdf(mesh(f)).robot!);
+    expect(says('package://iiwa/link_0.gltf')).toBe('Its shapes are .gltf files, and this page reads .stl, .dae and .obj. These are its simpler collision shapes.');
+    expect(says('package://iiwa/link_0.stl')).toBe('The files with its shape are not here. These are its simpler collision shapes.');
+    expect(noShape(checkUrdf(mesh('a.stl').replace(/<collision>.*<\/collision>/, '')).robot!)).toBe('The files with its shape are not here, so there is nothing to draw.');
   });
 });

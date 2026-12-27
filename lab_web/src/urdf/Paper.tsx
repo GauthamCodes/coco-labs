@@ -6,7 +6,7 @@ import { saveBytes } from '../workbench/exports';
 import { lineDiff, type DiffLine } from './edit';
 import type { Checked, Robot } from './model';
 import { sanitizeForGazebo, type Removed } from './sanitize';
-import { many } from './words';
+import { many, READS, unread } from './words';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -86,14 +86,17 @@ export function ForGazebo({ robot, text, errors, missing, coco }: { robot: Robot
 /** What is wrong with the file, when something is. */
 export function Findings({ found, missing, left, onLine }: { found: Checked['findings']; missing: string[]; left: string[]; onLine: (line: number) => void }) {
   const wrong = found.filter((f) => f.level === 'error'), odd = found.filter((f) => f.level === 'warning');
+  // a shape whose file is not here, and one in a kind of file that is not read
+  const away = missing.filter((m) => !unread(m)), strange = missing.filter(unread), rest = left.filter((s) => !strange.some((m) => m.endsWith(`/${s.split('/').pop()}`)));
   const item = (f: Checked['findings'][number], i: number) => <li key={i} data-level={f.level}><button type="button" className="tl-plain" onClick={() => onLine(f.line)}>Line {f.line}</button>: {f.message}</li>;
   // where the file says they are, when that is one folder
-  const folders = new Set(missing.map((m) => (m.startsWith('package://') ? m.slice(10).split('/').slice(0, -1).join('/') : ''))), folder = folders.size === 1 ? [...folders][0] : '';
+  const folders = new Set(away.map((m) => (m.startsWith('package://') ? m.slice(10).split('/').slice(0, -1).join('/') : ''))), folder = folders.size === 1 ? [...folders][0] : '';
   const some = <T,>(list: T[], show: (t: T) => JSX.Element | string) => <>{list.slice(0, 5).map((x, i) => <span key={i}>{i > 0 && ', '}{show(x)}</span>)}{list.length > 5 && ` and ${list.length - 5} more`}</>;
-  if (!wrong.length && !odd.length && !missing.length && !left.length) return null;
+  if (!wrong.length && !odd.length && !missing.length && !rest.length) return null;
   return <div className="ur-found" data-testid="urdf-findings">
     {wrong.length + odd.length > 0 && <ul>{[...wrong, ...odd].map(item)}</ul>}
-    {missing.length > 0 && <p data-testid="urdf-missing">{missing.length === 1 ? 'A shape is not drawn, because its file is not here' : `${missing.length} shapes are not drawn, because their files are not here`}: {some(missing, (m) => <code title={m}>{m.split('/').pop()}</code>)}. {folder ? <>Load a .zip that has {missing.length === 1 ? 'it' : 'them'} in <code>{folder}</code>.</> : 'Load them in one .zip with the robot’s file.'}</p>}
-    {left.length > 0 && <p>Not read: {some(left, (s) => s)}.</p>}
+    {strange.length > 0 && <p data-testid="urdf-unread">{strange.length === 1 ? 'A shape is' : `${strange.length} shapes are`} not drawn, because this page reads only {READS} files: {some(strange, (m) => <code title={m}>{m.split('/').pop()}</code>)}.</p>}
+    {away.length > 0 && <p data-testid="urdf-missing">{away.length === 1 ? 'A shape is not drawn, because its file is not here' : `${away.length} shapes are not drawn, because their files are not here`}: {some(away, (m) => <code title={m}>{m.split('/').pop()}</code>)}. {folder ? <>Load a .zip that has {away.length === 1 ? 'it' : 'them'} in <code>{folder}</code>.</> : 'Load them in one .zip with the robot’s file.'}</p>}
+    {rest.length > 0 && <p>Not read: {some(rest, (s) => s)}.</p>}
   </div>;
 }
