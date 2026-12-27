@@ -186,7 +186,7 @@ async function build() {
   const both = await put(pair), at = await p.evaluate(() => { window.__cocoUrdf.setJoint('j1', 1.2); const q = window.__cocoUrdf.poses().c.slice(3); return 2 * Math.atan2(q[2], q[3]); });
   check('a joint that follows another moves with it, past its own limits, and that is said', Math.abs(at) < 1e-6 && both.shown === 3 && /beyond its own limits/.test(await p.evaluate(() => window.__cocoUrdf.findings.map((f) => f.message).join())), [at, both]);
   await p.getByTestId('urdf-file').setInputFiles({ name: 'gltf.urdf', mimeType: 'application/xml', buffer: Buffer.from(`<robot name="gltf"><link name="a">${IN}<visual><geometry><mesh filename="package://r/a.gltf"/></geometry></visual><collision><geometry><sphere radius="0.1"/></geometry></collision></link></robot>`) });
-  await p.waitForFunction(() => window.__cocoUrdf.links.length === 1, null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(400);
+  await p.waitForFunction(() => /Its shapes are/.test(document.querySelector('.ur-says')?.textContent ?? ''), null, { timeout: 8000 }).catch(() => {});
   check('shapes of a kind that is not read are named', /Its shapes are \.gltf files, and this page reads \.stl, \.dae and \.obj/.test(await says()), await says());
   check('a joint that follows a missing one is a warning, and the robot is drawn', follower.shown === 3 && JSON.stringify(follower.found) === '[["warning",7]]' && !/could not be drawn/.test(await says()), [follower, await says()]);
 }
@@ -274,7 +274,9 @@ async function second() {
 }
 
 const parts = { method, build, student, trial, second, robots }, only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : Object.keys(parts);
-await Promise.all(only.map((k) => parts[k]().catch((e) => check('the check itself ran to its end', false, String(e).slice(0, 400)))));
+// three pages at a time: more would only wait for each other, on a small computer above all
+const queue = [...only], lane = async () => { for (let k; (k = queue.shift());) await parts[k]().catch((e) => check(`the check of "${k}" itself ran to its end`, false, String(e).slice(0, 400))); };
+await Promise.all([lane(), lane(), lane()]);
 check('no error on the pages', !errors.length, errors);
 await b.close();
 const ok = found.every((f) => f.ok);

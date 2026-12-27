@@ -47,6 +47,8 @@ from tf2_ros import Buffer, TransformBroadcaster, TransformListener
 KIND = '{{KIND}}'
 #: ctx.config as COCO Lab's page gives it. Nav2's own costmap settings are in its parameter file
 CONFIG = {{CONFIG}}
+#: the steps that ctx.step() may count in one call, as in the browser
+BUDGETS = {'planner': 20_000_000, 'controller': 200_000, 'localiser': 2_000_000}
 LETHAL = api.INSCRIBED_INFLATED_OBSTACLE
 NEAR = 0.5   # metres that a blocked start or goal may move; Nav2's own planners allow 0.25 to 0.5
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
@@ -161,7 +163,7 @@ class UserNode(Node):
             raise RuntimeError(f'algorithm.py is a {self.mod.kind}; this package expects a {KIND}')
         self.robot = api.Robot()   # the node's own: the limits a Twist is clamped to
         self.start = None          # where a localiser starts (x, y, yaw)
-        self.ctx = api.Context(Rng(self.get_parameter('seed').value), api.Robot(), dt=0.1)
+        self.ctx = self._context()
         self.group = ReentrantCallbackGroup()
         self.tf = Buffer()
         self.tf_listener = TransformListener(self.tf, self)
@@ -178,11 +180,18 @@ class UserNode(Node):
         tr = t.transform
         return api.Pose2D(tr.translation.x, tr.translation.y, yaw(tr.rotation))
 
+    def _context(self):
+        """Return a new ctx, with the steps that one call may count in the browser too."""
+        ctx = api.Context(Rng(self.get_parameter('seed').value), api.Robot(), dt=0.1,
+                          budget=BUDGETS[KIND])
+        self.given = (ctx.rng, ctx.dt, ctx.budget)
+        return ctx
+
     def _call(self, *args):
         # as in the browser, every call gets objects of its own: what algorithm.py changes in its
         # map, its path or ctx reaches neither this node nor the next call. ctx.memory is what stays
         ctx = self.ctx
-        ctx._renew()
+        ctx.rng, ctx.dt, ctx.budget = self.given
         ctx.robot, ctx.params, ctx.config = api.Robot(), {}, dict(CONFIG)
         ctx.initial_pose = api.Pose2D(*self.start) if self.start else None
         ctx.time = self.get_clock().now().nanoseconds * 1e-9
@@ -245,8 +254,7 @@ class UserNode(Node):
                     f'with the nearest free place, {free[1]:.2f} m away', throttle_duration_sec=5.0)
             ends.append(free[0])
         sc, gc = ends
-        self.ctx = api.Context(Rng(self.get_parameter('seed').value), api.Robot(), dt=0.1,
-                               budget=20_000_000)
+        self.ctx = self._context()
         given = costmap_of(self.costmap, cm.data)   # cm stays here: the path is checked on it
         self.ctx._costmap = given
         try:
@@ -433,7 +441,7 @@ class UserNode(Node):
     def _initial(self, m):
         p = m.pose.pose
         with self.lock:
-            self.ctx = api.Context(Rng(self.get_parameter('seed').value), api.Robot(), dt=0.1)
+            self.ctx = self._context()
             self.start = (p.position.x, p.position.y, yaw(p.orientation))
             self.get_logger().info('localiser restarted at /initialpose')
 

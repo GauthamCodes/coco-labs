@@ -271,7 +271,11 @@ def test_only_the_memory_stays_from_call_to_call(node_of):
         node._call(None, None, None)
     said = [t.rsplit(' ', 1) for t in node.said if ' True ' in t or ' False ' in t]
     assert [n for _, n in said] == ['1', '2', '3']
-    assert len({rest for rest, _ in said}) == 1, said
+    # the same step of time and the same budget as in the browser
+    from coco_lab import exp_user
+    assert {rest for rest, _ in said} == {f"0.1 {exp_user.BUDGETS['controller']} True []"}, said
+    names = node._call.__globals__
+    assert names['BUDGETS'] == exp_user.BUDGETS
 
 
 @pytest.mark.parametrize('kind', ['planner', 'controller', 'localiser'])
