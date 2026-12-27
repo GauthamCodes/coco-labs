@@ -11,4 +11,4 @@ hybrid_astar  plans 180, paths 167; pieces that cut a blocked square: 0 (touchin
               missed: depot-nav-100 8, arena-nav-50 5
 hybrid_astar  followed from outside with arcs of its three kinds: 167 of 167 paths; tightest circle through three neighbouring points: 0.5000 m (it promises 0.5 m)
               the last hop to the goal: 127 paths, up to 0.254 m long, turning by up to 151 degrees on the spot (median 26)
-routes without any way: 0; a path was reported there: 0
+without any way: a ring of blocked squares round the goal, 0.8 m from it (planners.py … closed), 120 plans on 24 routes; scipy.ndimage finds no way on 120; a path was reported on 0
