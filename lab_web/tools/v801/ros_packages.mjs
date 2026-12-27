@@ -21,7 +21,7 @@ for (const f of files) {
   await p.locator('.studio-upload input').setInputFiles({ name: `${name}.py`, mimeType: 'text/x-python', buffer: readFileSync(path) });
   await p.waitForFunction(() => document.querySelector('[data-testid=studio-kind]')?.dataset.kind && !document.querySelector('[data-testid=studio-run]').disabled, null, { timeout: 60000 });
   await p.getByTestId('studio-run').click();
-  await p.waitForFunction(() => { const s = document.querySelector('[data-testid=studio-status-0]')?.dataset.status; return s && s !== 'running'; }, null, { timeout: 180000 });
+  await p.waitForFunction(() => { const s = document.querySelector('[data-testid=studio-status-0]')?.dataset.status; return s && s !== 'running'; }, null, { timeout: 900000 });
   const cells = await p.locator('[data-testid=studio-results] tbody tr').evaluateAll((l) => l.map((r) => `${r.querySelector('th').textContent}: ${r.querySelector('td').textContent}`));
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.getByTestId('studio-ros2').click()]);
   await d.saveAs(`${out}/${name}.zip`);
