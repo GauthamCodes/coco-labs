@@ -12,6 +12,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 
 | Published | Said | Right | Evidence |
 |---|---|---|---|
+| **The browser model beside ROS 2**: Real ROS 2, the comparison page, five answers of Research, chapter 7, two writing pages, the changelog of v8.0.0 | they agree on 77 of 80 planned routes and in 25 to 39 of 70 drives; A* found a path for "60 of 60 goals" | 35 of the 155 routes begin or end on the Depot's raised floor. ROS 2 steers by a flat map that does not have it, so it could not do them. On the others both find a path on **62 of 62**; COCO arrives on **50 to 54 of 54** drives in ROS 2 and on 21 to 38 in the browser; with AMCL on **15 of 15**, with the browser's filter on 11 | `data/ros2_ends.txt` |
 | Leaderboard, driving: how often the waypoint driver touched something | walls: 0 times on every board | COCO's body is inside a wall as it is drawn in 227 of its 370 stored drives, up to 4.2 cm deep (against the map's squares: 318, 5.8 cm). The model counts a wall only when COCO's middle is 11 cm from it. Regulated Pure Pursuit: in none | `data/walls.txt` |
 | Leaderboard, driving: least room | measured to the middle of the nearest blocked square | about 3 cm less on average, up to 10 cm less | `data/walls.txt` |
 | Research, "near forklifts": touches of DWA and Regulated Pure Pursuit | 20 and 8 | 13 and 6 with everybody's true shape. The model draws circles round a forklift that reach 25 cm beyond it. The answer stays: Regulated Pure Pursuit bumps into less | `data/forklifts.txt` |
@@ -38,17 +39,24 @@ Found by these checks. Stored results are not changed; what the page says about 
 
 | Part | How | Cases | What came out |
 |---|---|---|---|
-| Lazy Theta*, RRT, RRT*, PRM, Hybrid-A* | every piece of every path cut with every square; a search of its own says whether there is a way; Hybrid-A*'s arcs followed from outside | 900 plans on 180 routes | no path cuts a wall, ends and lengths right, never a path where there is none. Hybrid-A* keeps its 0.5 m circle. RRT misses 10 ways, RRT* 2, PRM 52, Hybrid-A* 13: the page now says that they can |
-| RRT* with more samples | the same draws, stopped after 1,000 to 16,000 | 36 pairs, 144 steps | 20% over the shortest, then 11, 5.5, 2.1, 1.2. In 7 steps the longer run was a little longer: see above |
-| Costmap | Nav2's own costmap node on the same floors | 703,400 squares | 0 differ |
-| Particle filter, Kalman filter | written again from the book | 50 drives, 4,021 updates | the same to 1e-12. The particle filter is a little too careful, the Kalman filter not honest: see above |
-| Occupancy grid, SLAM, pose graph | by hand; SciPy's least squares; drives round a room | 2 by hand, 40 graphs, 21 drives | as by hand; the same to 2e-7; closing the loop: 0.73 m off become 0.19 (median) |
+| Lazy Theta*, RRT, RRT*, PRM, Hybrid-A* | every piece of every path cut with every square; a search of its own says whether there is a way; Hybrid-A*'s arcs followed from outside | 900 plans on 180 routes | right: no path cuts a wall, ends and lengths right, never a path where there is none. Hybrid-A* keeps its 0.5 m circle. RRT misses 10 ways, RRT* 2, PRM 52, Hybrid-A* 13: the page now says that they can |
+| RRT* with more samples | the same draws, stopped after 1,000 to 16,000 | 36 pairs, 144 steps | better: 20% over the shortest, then 11, 5.5, 2.1, 1.2. In 7 steps the longer run was a little longer: see above |
+| Costmap | Nav2's own costmap node on the same floors | 703,400 squares | right: 0 differ |
+| Pure pursuit, Regulated Pure Pursuit, DWA, MPPI | every step worked out again from the papers and Nav2's documentation; exact circles and lines; the limits in every tick | 50 drives: 106,029 arcs, 4,141 and 1,135 commands, 9,080 samples | right: 0 differ, on a circle and a line to 1e-14, no limit ever passed |
+| Particle filter, Kalman filter | written again from the book, on the same data | 50 drives, 4,021 updates | the calculation right, to 1e-12. Their uncertainty is not: see above |
+| Occupancy grid, SLAM, pose graph | by hand; SciPy's least squares; drives round a room | 2 by hand, 40 graphs, 21 drives | right: as by hand; the same to 2e-7; closing the loop: 0.73 m off become 0.19 (median) |
 | Robots, laser, wheels, ramps | exact arcs, lines cut with squares, planes | 3,000 arcs, 57,600 beams, 4,000 places | right. A wall stops COCO's middle, not its body: see above |
-| Fleet | every joint plan of 2 or 3 robots | 120 floors | CBS finds the best plan on all 116 that have one; no plan has two robots on one square; planning one after another misses 17, as the page says |
-| Search for the rod | every order, every place | 80 problems | always the cheapest order; Bayes' rule to 2e-16 |
+| Fleet | every joint plan of 2 or 3 robots; the stored rounds once more, tick by tick | 120 floors, 60 rounds | right: CBS finds the best plan on all 116 that have one; planning one after another misses 17, as the page says; no two bodies ever overlap |
+| Search for the rod | every order, every place | 80 problems | right: always the cheapest order; Bayes' rule to 2e-16 |
 | Grasping | COCO's URDF joint by joint; every pair of angles; the drive up to the rod | 400 poses, 400 points, 300 places | right to 0.00002 mm; no answer missed; 250 of 250 picks inside the real stack's window, every refusal right |
-| The seven questions of Research | SciPy and counting from the stored runs | 152 numbers, 1,650 cells of tables, 8 sets of routes | all right, except what the touches mean: see above |
-| Chapters | each scene again with formulas; every slider and button moved in a browser | 14 chapters | 45 controls right after repairs. One broke the page: see below |
+| The seven questions of Research | SciPy and counting from the stored runs | 152 numbers, 1,650 cells of tables, 8 sets of routes | right, except what the touches mean and what was compared with ROS 2: see above |
+| "Test it on all 50 routes" | the page in three browsers, twice, in another order, and one route at a time, against Python here | 900 runs | right: 0 differ |
+| Starters and the ten Python pages | right answers written another way, plausible wrong ones, each with other hidden trips every time | 312 and 108 gradings | right after two repairs: 0 judged wrongly |
+| ROS 2 package from the page | fetched from the page, built with colcon, run in COCO's stack in Gazebo | 20 routes, 5 drives, one round | right after three repairs: the planner finds the 14 routes that the map has, as the page and Nav2 do, and refuses the other 6 as Nav2 does; the controller reaches all 3 goals that exist there, the localiser both, off by 6 and 26 cm |
+| Build with other robots | twelve public robots; links and joints from the file, every part's place multiplied out here; `check_urdf`, `gz sdf` | 12 robots, 12 settings of all joints each, as a file and as a ZIP | right after repairs: every part where the file puts it (to 1e-15 m), joints stop at their ends |
+| Edited COCO | loaded in Gazebo with its own controllers, watched, driven, the arm raised | 6 variants | right: nothing moves by itself (0.0 mm in 14 s), all drive and hold the arm |
+| Chapters | each scene again with formulas; every slider and button moved in a browser | 14 chapters | right after repairs: chapters 1, 2, 6, 7, 9 and 12 changed |
+| Two students without history | an hour each on "Test your own method" and on Build | 65 Python files, 134 robot files | 44 findings, 43 of them right and repaired: [STUDENTS](STUDENTS.md) |
 
 ## Sentences and numbers on the site that changed
 
@@ -77,6 +85,26 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Chapter 7, the weight on the line | up to 1.6 cm and 0.8 s off (coarse steps) | as the equation says |
 | Chapter 9 | – | "The model counts it as touching when COCO comes closer than about 25 centimetres to a forklift." |
 | Chapter 12, planning together | "The cheaper result is kept … the least driving for all of them together" | "The search goes on with the cheaper result, and comes back to the other if that turns out better. … no other plan needs fewer steps for all of them together, waiting included." |
+| Real ROS 2, how close the browser model is | "The two agree on nearly every planned route (77 of 80), but often not on the drive itself (25 to 39 of 70 …)" | "They plan alike: the same program found a path in both on all 62 routes. They drive differently: of 54 drives, COCO finished 50 to 54 in ROS 2 and only 21 to 38 in the browser …" |
+| The browser model against ROS 2 | "came to the same result on 77 of 80 routes", "agreed … in only 25 to 39 of 70 drives", "They agreed in 12 of 20 drives" | "on all 62 routes", "In ROS 2 COCO arrived on 50 to 54 of 54 drives … in the browser model only on 21 to 38", "ROS 2 … 15 of 15 drives, the browser model on 11", and why 39 are not counted |
+| Research, "The same routes in ROS 2" under five answers | 20 or 30 routes, "On 3 of them the goal was blocked on Nav2's own map", "the two arrived equally often" | 17, 18, 15, 22 and 15 routes; "there both arrived every time"; how many more begin or end on the raised floor |
+| Chapter 7, and two pages on which one writes code | "ended the same way in only 25 of 70 …", "60 of 60 goals", "4 of the 5", "the same 15. The other five went wrong with either" | "arrived 21 times in the browser and 54 times in Gazebo …", "all 14 routes", "the goal on all three", "the goal on all 15 drives" |
+| Test your own method, "The same file in ROS 2" | A*: 20 of 20 and 60 of 60 paths, 4 of 5 drives, Nav2's own planner 3 of 5 | 14 of 14 and 42 of 42, 3 of 3 and 3 of 3 |
+| Inspect, the oval | "If the filter judges itself rightly, COCO is inside the oval 95 times in 100." | the same, and "On 50 drives we tried, it was 100 with the particle filter, and only 71 with the Kalman filter: that one is too sure of itself." |
+| Test your own method, a refused answer | "Cause unknown" | the reason itself, at the top: "path[0] is tuple, not a Pose2D." |
+| The same, no path, no cost | "Found no path", "–" | and why: "plan() gave back None … look for a missing return", "The path has no cost: …" |
+| Build, a file that ROS or Gazebo reads otherwise | nothing, or a programmer's message | some twenty sentences, each with its line: [STUDENTS](STUDENTS.md) |
+| Build, a copy for Gazebo | "this copy leaves nothing out" | and where its shape files have to be, that a joint does not follow another there, and that ROS will warn about a mass on the first part |
+| Build, the button beside a changed COCO | "Undo" | "Undo all" |
+| The ROS 2 package's README | – | a blocked start or goal moves by 0.5 m at most and the log says so; Nav2's map leaves out what stands above the laser |
 
 ## Not checked
 
+| What | Why |
+|---|---|
+| How often COCO's body was inside a wall in the stored drives of DWA and MPPI | only the waypoint driver and Regulated Pure Pursuit were worked out (740 drives); the others need a night of computing |
+| RRT* with its missing step on 165 of the 280 stored routes | runs in the night; the 115 that are done all agree with each other |
+| `docs/paper` | its section on ROS 2 rests on the old count. Not changed; what has to be written again stands in [ARXIV.md](../paper/ARXIV.md) |
+| What is not in the order's table: the three challenges, the world editor, the recordings, the pages on benchmarks and datasets | their tests pass, but nothing independent was held against them |
+| Real ROS 2 in a Codespace | no Codespace runs without Gautham |
+| Safari by hand, a real phone | Safari's engine was used for "all 50 routes" only |
