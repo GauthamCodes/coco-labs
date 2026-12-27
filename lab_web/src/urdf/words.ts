@@ -26,6 +26,10 @@ export function noShape(r: Robot): string {
   return simple ? 'The files with its shape are not here. These are its simpler collision shapes.' : 'The files with its shape are not here, so there is nothing to draw.';
 }
 
+/** COCO's controller works out from its own number how fast the wheels have to turn (coco_controllers.yaml). Driven in Gazebo: docs/v8.0.1/data/gazebo_edits.txt. */
+const CONTROLLER = 0.0585;
+export const told = (radius: number): string => (Math.abs(radius - CONTROLLER) < 5e-4 ? '' : ` In ROS 2 its controller has to know it too (wheel_radius), or COCO drives ${(radius / CONTROLLER).toFixed(2)} times as far as it is told.`);
+
 export const HOW: Record<JointType, string> = {
   fixed: 'does not move', revolute: 'turns between two limits', continuous: 'turns freely', prismatic: 'slides between two limits', floating: 'moves freely', planar: 'moves in a plane',
 };

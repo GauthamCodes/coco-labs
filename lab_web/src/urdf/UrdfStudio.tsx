@@ -21,7 +21,7 @@ import { Changes, Findings, ForGazebo } from './Paper';
 import { Parts } from './Parts';
 import { LIMITS, readUpload, UploadError } from './upload';
 import type { Layers, MeshSource, UrdfView } from './view3d';
-import { cm, HOW, isCoco, isWheel, noShape, plainName } from './words';
+import { cm, HOW, isCoco, isWheel, noShape, plainName, told } from './words';
 import type { XmlEditor } from './xmlEditor';
 import './studio.css';
 
@@ -168,7 +168,7 @@ export function UrdfStudio() {
     const after = now?.kind === 'cylinder' && now.radius === radius ? from : setWheelRadius(from, radius);
     wheelsFrom.current = { before: from, after };
     return after;
-  }, part && /^wheel/.test(part) ? part : 'wheel1', `All four wheels have a radius of ${cm(radius)} cm. The body moved with them, so they still stand on the floor.`);
+  }, part && /^wheel/.test(part) ? part : 'wheel1', `All four wheels have a radius of ${cm(radius)} cm. The body moved with them, so they still stand on the floor.${told(radius)}`);
   const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', 'The elbow is 5 cm further out. A plain plastic piece of 26 g fills the gap.');
   const mount = () => {
     if (r?.links.some((l) => l.name === 'sensor_mount')) { setPart('sensor_mount'); setNote('COCO has one already: this plate.'); return; }

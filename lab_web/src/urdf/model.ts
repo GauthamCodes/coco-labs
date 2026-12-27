@@ -20,7 +20,7 @@ export type Geometry =
   | { kind: 'sphere'; radius: number }
   | { kind: 'mesh'; filename: string; scale: [number, number, number] };
 export interface Shape { origin: Origin; geometry: Geometry | null; line: number }
-export interface Inertial { origin: Origin; mass: number; inertia: { ixx: number; ixy: number; ixz: number; iyy: number; iyz: number; izz: number }; line: number }
+export interface Inertial { origin: Origin; mass: number; inertia: { ixx: number; ixy: number; ixz: number; iyy: number; iyz: number; izz: number }; line: number; /** where the six numbers stand */ inertiaLine: number }
 export interface Link { name: string; line: number; start: number; end: number; inertial: Inertial | null; visuals: Shape[]; collisions: Shape[] }
 export interface Joint {
   name: string; type: JointType; line: number; start: number; end: number;
@@ -109,11 +109,65 @@ export function principalAxes({ ixx, ixy, ixz, iyy, iyz, izz }: Inertial['inerti
   return { moments: order.map((k) => m[k][k]) as Three, axes: [x as Three, y as Three, [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]] };
 }
 export const principalMoments = (I: Inertial['inertia']) => principalAxes(I).moments;
+/** Roll, pitch and yaw as ROS writes them: turned about x, then y, then z of the part it stands on. */
+function turned([r, p, y]: Three): number[][] {
+  const [a, b, c, d, e, f] = [Math.cos(r), Math.sin(r), Math.cos(p), Math.sin(p), Math.cos(y), Math.sin(y)];
+  return [[e * c, e * d * b - f * a, e * d * a + f * b], [f * c, f * d * b + e * a, f * d * a - e * b], [-d, c * b, c * a]];
+}
+const times = (A: number[][], B: number[][]) => A.map((row) => [0, 1, 2].map((k) => row[0] * B[0][k] + row[1] * B[1][k] + row[2] * B[2][k]));
+const into = (R: number[][], [x, y, z]: Three) => R.map((row) => row[0] * x + row[1] * y + row[2] * z) as Three;
 /** Can a real body have this inertia? Its principal moments are all above zero, and none is more than the other two together. */
 export function inertiaValid(I: Inertial['inertia']): boolean {
   if (!finite(I.ixx, I.ixy, I.ixz, I.iyy, I.iyz, I.izz)) return false;
   const [a, b, c] = principalMoments(I), all = I.ixx + I.iyy + I.izz;
   return all > 0 && a > 1e-12 * all && a + b >= c - 1e-9 * all;   // (Gazebo allows no more room than this either)
+}
+
+/** Parts that no joint moves against each other, as one body. */
+interface Body { top: Link; of: Link[]; mass: number; inertia: Inertial['inertia'] }
+/** What each rigid piece of the robot weighs and how it resists being turned, the way sdformat adds its parts up: moved to the top part's own frame, about the middle of the mass. */
+export function bodiesOf(links: readonly Link[], joints: readonly Joint[], kept: ReadonlySet<string> = new Set()): Body[] {
+  const by = new Map(joints.map((j) => [j.child, j])), byName = new Map(links.map((l) => [l.name, l])), bodies = new Map<string, { of: Link[]; parts: { m: number; c: Three; I: number[][] }[] }>();
+  for (const l of links) {
+    let at = l, t: Three = [0, 0, 0], R = turned([0, 0, 0]);
+    for (let j = by.get(at.name); j && j.type === 'fixed' && !kept.has(j.name); j = by.get(at.name)) {   // up to the part that moves, or to the one they all hang from
+      const up = turned(j.origin.rpy), o = j.origin.xyz;
+      t = into(up, t).map((v, k) => v + o[k]) as Three; R = times(up, R); at = byName.get(j.parent)!;
+    }
+    const b = bodies.get(at.name) ?? { of: [], parts: [] }, i = l.inertial;
+    bodies.set(at.name, b); b.of.push(l);
+    if (!i) continue;
+    const Q = times(R, turned(i.origin.rpy)), { ixx, ixy, ixz, iyy, iyz, izz } = i.inertia;
+    b.parts.push({ m: i.mass, c: into(R, i.origin.xyz).map((v, k) => v + t[k]) as Three, I: times(times(Q, [[ixx, ixy, ixz], [ixy, iyy, iyz], [ixz, iyz, izz]]), [0, 1, 2].map((r) => Q.map((row) => row[r]))) });
+  }
+  return [...bodies].map(([name, { of, parts }]) => {
+    const mass = parts.reduce((n, p) => n + p.m, 0), c = [0, 1, 2].map((k) => parts.reduce((n, p) => n + p.m * p.c[k], 0) / (mass || 1)), S = [0, 1, 2].map((a) => [0, 1, 2].map((b) => parts.reduce((n, p) => {
+      const d = p.c.map((v, k) => v - c[k]);
+      return n + p.I[a][b] + p.m * ((a === b ? d[0] ** 2 + d[1] ** 2 + d[2] ** 2 : 0) - d[a] * d[b]);
+    }, 0)));
+    return { top: byName.get(name)!, of, mass, inertia: { ixx: S[0][0], ixy: S[0][1], ixz: S[0][2], iyy: S[1][1], iyz: S[1][2], izz: S[2][2] } };
+  });
+}
+/** What a simulator makes of the masses: a base without any stops it, a moving part without any is left out with what hangs on it, an impossible inertia stops it when the whole piece has one. */
+function weigh(root: XmlNode, links: Link[], joints: Joint[], push: (f: Finding) => void) {
+  const kept = new Set(kids(root, 'gazebo').filter((g) => g.children.some((c) => (c.tag === 'preserveFixedJoint' || c.tag === 'disableFixedJointLumping') && /^\s*(true|1)\s*$/i.test(c.text))).map((g) => g.attrs.reference ?? ''));
+  const up = new Map(joints.map((j) => [j.child, j])), below = (name: string): number => joints.filter((j) => j.parent === name).reduce((n, j) => n + 1 + below(j.child), 0);
+  const impossible = (l: Link) => `link "${l.name}": this inertia is impossible for a real body. Its principal moments are ${principalMoments(l.inertial!.inertia).map((v) => String(+v.toPrecision(3))).join(', ').replace(/, ([^,]*)$/, ' and $1')}; each must be above zero, and at most the other two together`;
+  const none = (I: Inertial['inertia']) => Object.values(I).every((v) => v === 0);
+  for (const b of bodiesOf(links, joints, kept)) {
+    const { top, of } = b, odd = of.filter((l) => l.inertial && !none(l.inertial.inertia) && !inertiaValid(l.inertial.inertia)), line = (l: Link) => l.inertial?.line ?? l.line, hangs = below(top.name);
+    if (!(b.mass > 0)) {
+      if (!up.has(top.name)) { if (top.name !== 'world') push({ level: 'error', line: line(top), message: `link "${top.name}" has no mass, and neither has anything fixed to it: Gazebo needs a base that weighs something, and refuses the robot`, where: top.name, physics: true }); }
+      else push({ level: 'warning', line: line(top), message: `link "${top.name}" ${up.get(top.name)!.type === 'fixed' ? 'is kept apart' : 'moves'} but has no mass: Gazebo leaves it out${hangs ? `, and the ${hangs === 1 ? 'part that hangs' : `${hangs} parts that hang`} on it` : ''}`, where: top.name });
+      continue;
+    }
+    const wrong = !none(b.inertia) && !inertiaValid(b.inertia);
+    for (const l of odd) push(wrong ? { level: 'error', line: l.inertial!.inertiaLine, message: impossible(l), where: l.name, physics: true }
+      : { level: 'warning', line: l.inertial!.inertiaLine, message: `${impossible(l)}. Gazebo adds it to ${l === top ? 'what is fixed to it' : `"${top.name}", to which it is fixed`}, and takes the sum`, where: l.name });
+    if (wrong && !odd.length) push({ level: 'error', line: line(top), message: `link "${top.name}" and what is fixed to it have an impossible inertia together`, where: top.name, physics: true });
+    if (none(b.inertia)) push({ level: 'warning', line: line(top), message: `link "${top.name}" weighs something, but its inertia is zero: a simulator turns it without any effort`, where: top.name });
+    for (const l of of) if (l !== top && !l.inertial && (l.visuals.length || l.collisions.length)) push({ level: 'warning', line: l.line, message: `link "${l.name}" has no <inertial>: Gazebo makes it one piece with "${top.name}", to which it is fixed`, where: l.name });
+  }
 }
 
 export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Checked {
@@ -153,12 +207,11 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
       const m = kid(ine, 'mass'), it = kid(ine, 'inertia');
       const mass = num(m?.attrs.value, NaN);
       const of = (k: string) => num(it?.attrs[k], NaN), inertia = { ixx: of('ixx'), ixy: of('ixy'), ixz: of('ixz'), iyy: of('iyy'), iyz: of('iyz'), izz: of('izz') };
-      inertial = { origin: originOf(kid(ine, 'origin'), push, `link "${name}" inertial`, name), mass, inertia, line: ine.line };
+      inertial = { origin: originOf(kid(ine, 'origin'), push, `link "${name}" inertial`, name), mass, inertia, line: ine.line, inertiaLine: (it ?? ine).line };
       if (!m || Number.isNaN(mass)) push({ level: 'error', line: (m ?? ine).line, message: `link "${name}": <mass value> must be a number`, where: name });
-      else if (!(mass > 0)) push({ level: 'error', line: m.line, message: `link "${name}": <mass value> must be a positive number`, where: name, physics: true });
+      else if (mass < 0) push({ level: 'warning', line: m.line, message: `link "${name}": <mass value> is below zero`, where: name });
       if (!it) push({ level: 'error', line: ine.line, message: `link "${name}": <inertial> has no <inertia>`, where: name });
       else if (!finite(...Object.values(inertia))) push({ level: 'error', line: it.line, message: `link "${name}": <inertia> needs six numbers: ixx, ixy, ixz, iyy, iyz and izz`, where: name });
-      else if (!inertiaValid(inertia)) push({ level: 'error', line: it.line, message: `link "${name}": this inertia is impossible for a real body. Its principal moments are ${principalMoments(inertia).map((v) => String(+v.toPrecision(3))).join(', ').replace(/, ([^,]*)$/, ' and $1')}; each must be above zero, and at most the other two together`, where: name, physics: true });
     }
     const shapes = (tag: 'visual' | 'collision') => kids(l, tag).map((s) => ({ origin: originOf(kid(s, 'origin'), push, `link "${name}" ${tag}`, name), geometry: geometryOf(s, push, `link "${name}" ${tag}`), line: s.line }));
     links.push({ name, line: l.line, start: l.start, end: l.end, inertial, visuals: shapes('visual'), collisions: shapes('collision') });
@@ -225,14 +278,8 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
     }
   }
 
-  // physics: a moving link without inertia cannot be simulated
-  for (const l of links) {
-    if (l.inertial) continue;
-    const moving = joints.some((j) => j.child === l.name && j.type !== 'fixed');
-    const isRoot = roots.length === 1 && roots[0] === l.name;
-    if (moving) push({ level: 'error', line: l.line, message: `link "${l.name}" moves (its joint is not fixed) but has no <inertial>: Gazebo cannot simulate it`, where: l.name, physics: true });
-    else if (!isRoot && (l.visuals.length || l.collisions.length)) push({ level: 'warning', line: l.line, message: `link "${l.name}" has no <inertial>: Gazebo merges or ignores it`, where: l.name });
-  }
+  // masses and inertias: Gazebo makes one body of the parts that are fixed to each other, and judges the whole (docs/v8.0.1/data/urdf_lumps.json)
+  if (roots.length === 1 && !findings.some((f) => f.level === 'error')) weigh(root, links, joints, push);
 
   if (!root.attrs.name) push({ level: 'warning', line: root.line, message: 'the robot has no name: ROS refuses a file without one, as in <robot name="my_robot">' });
 

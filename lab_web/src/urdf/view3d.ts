@@ -464,7 +464,11 @@ export class UrdfView {
     });
   }
 
-  setJoint(name: string, v: number) { this.keepInSight(() => { this.robot?.joints[name]?.setJointValue(v); }); this.highlight(); this.kick(); }
+  setJoint(name: string, v: number) {
+    const j = this.robot?.joints[name], stops = j && (j.jointType === 'revolute' || j.jointType === 'prismatic') ? j.limit : null, to = stops ? Math.min(Number(stops.upper), Math.max(Number(stops.lower), v)) : v;
+    this.keepInSight(() => { j?.setJointValue(to); });   // held here, so that a joint which follows it stops too
+    this.highlight(); this.kick();
+  }
   jointValue(name: string): number { return Number(this.robot?.joints[name]?.angle ?? 0); }
 
   select(link: string | null) { this.selected = link; this.highlight(); this.kick(); }

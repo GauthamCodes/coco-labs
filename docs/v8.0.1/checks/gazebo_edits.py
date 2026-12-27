@@ -101,6 +101,17 @@ for name in names:
             a, b = rows[-1][1]['coco'][0], after[-1][1]['coco'][0]
             r['drove_m'] = round(math.dist(a[:2], b[:2]), 3)
             r['after'] = spread(after, 'coco')
+        # the arm up and forward again, as COCO lifts something: does it get there and hold?
+        lift = []
+        for goal in ((-1.2, -0.5), (0.0, 0.0)):
+            call("ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory '{joint_names: [m_link1_Revolute-6, m_link2_Revolute-7], points: [{positions: [%s, %s], time_from_start: {sec: 2}}]}' > /dev/null 2>&1" % goal, 20)
+            time.sleep(3.5)
+            js = call('timeout 6 ros2 topic echo --once /joint_states', 12)
+            block = {k: re.findall(r'- (.+)', js.split(k + ':')[1].split('\n' + n)[0]) for k, n in (('name', 'position'), ('position', 'velocity'), ('velocity', 'effort'))} if 'velocity:' in js else {}
+            at = {n: (float(q), float(v)) for n, q, v in zip(*block.values())} if block else {}
+            lift.append({'told': goal, 'at': [round(at.get(j, (math.nan, 0))[0], 4) for j in ('m_link1_Revolute-6', 'm_link2_Revolute-7')], 'speed': [round(at.get(j, (0, math.nan))[1], 4) for j in ('m_link1_Revolute-6', 'm_link2_Revolute-7')]})
+        r['lift'] = lift
+        r['after_lift'] = spread(poses(2), 'coco')
     finally:
         for p in run:
             try:
@@ -113,6 +124,6 @@ for name in names:
                 os.killpg(p.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-    r['complaints'] = sorted({re.sub(r'\\x1b\\[[0-9;]*m', '', l)[:200] for l in (tmp / f'{name}.gz.log').read_text().splitlines() if re.search(r'\\[Err\\]|\\[error\\]|Warning|\\[Wrn\\]', l)})[:6]
+    r['complaints'] = sorted({re.sub(r'\x1b\[[0-9;]*m', '', l).replace(str(tmp), '')[:200] for l in (tmp / f'{name}.gz.log').read_text().splitlines() if re.search(r'\[Err\]|\[error\]|Warning|\[Wrn\]', l)})[:6]
     results.append(r)
     print(json.dumps(r), flush=True)

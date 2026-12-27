@@ -7,8 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { cocoForBrowser, extendArm, formatXml, setWheelRadius, WHEEL_LIMITS } from '../src/urdf/edit';
-import { checkUrdf, inertiaValid, type Finding, type Robot } from '../src/urdf/model';
-import { noShape } from '../src/urdf/words';
+import { bodiesOf, checkUrdf, inertiaValid, principalAxes, type Finding, type Robot } from '../src/urdf/model';
+import { noShape, told } from '../src/urdf/words';
 
 const COCO = formatXml(cocoForBrowser(readFileSync('tools/assets/coco_robo2.urdf', 'utf-8')));
 const INERTIA = '<inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/>', BOX = '<box size="0.1 0.1 0.1"/>';
@@ -216,5 +216,45 @@ describe('a longer arm', () => {
     expect(says('package://iiwa/link_0.gltf')).toBe('Its shapes are .gltf files, and this page reads .stl, .dae and .obj. These are its simpler collision shapes.');
     expect(says('package://iiwa/link_0.stl')).toBe('The files with its shape are not here. These are its simpler collision shapes.');
     expect(noShape(checkUrdf(mesh('a.stl').replace(/<collision>.*<\/collision>/, '')).robot!)).toBe('The files with its shape are not here, so there is nothing to draw.');
+  });
+
+  it('other wheels: how much farther COCO then drives, if its controller is not told (measured in Gazebo)', () => {
+    expect(told(0.0585)).toBe('');
+    const drove = JSON.parse(readFileSync('../docs/v8.0.1/data/gazebo_edits.json', 'utf-8')) as { name: string; drove_m: number }[], far = (n: string) => drove.find((d) => d.name === n)!.drove_m / drove.find((d) => d.name === 'original')!.drove_m;
+    for (const [n, r] of [['wheels_85mm', 0.085], ['wheels_50mm', 0.05]] as const) expect(Number(/COCO drives ([\d.]+) times/.exec(told(r))![1])).toBeCloseTo(far(n), 1);
+  });
+});
+
+describe('masses: parts that are fixed to each other are one body, as Gazebo has it', () => {
+  const cases = JSON.parse(readFileSync('../docs/v8.0.1/data/urdf_lumps.json', 'utf-8')) as { case: string; urdf: string; taken: boolean; links: string[] }[];
+  it.each(cases.map((c) => [c.case, c] as const))('%s: refused only if Gazebo refuses it, and what it leaves out is said', (_, c) => {
+    const { robot: r, findings } = checkUrdf(c.urdf), fixed = new Set(r!.joints.filter((j) => j.type === 'fixed').map((j) => j.child));
+    expect(findings.some((f) => f.level === 'error')).toBe(!c.taken);
+    if (!c.taken) return;
+    // parts that are gone although nothing holds them: Gazebo left them out
+    const gone = r!.links.map((l) => l.name).filter((n) => n !== 'world' && !c.links.includes(n) && !fixed.has(n) && !r!.joints.some((j) => j.type === 'fixed' && j.parent === n && c.links.includes(j.child)));
+    const said = findings.filter((f) => /Gazebo leaves it out/.test(f.message)), hangs = said.map((f) => Number(/and the (\d+|part)/.exec(f.message)?.[1].replace('part', '1') ?? 0));
+    expect(said.length + hangs.reduce((a, b) => a + b, 0)).toBe(gone.length);
+  });
+
+  it('the sum of a piece is that of its parts’ point masses', () => {
+    const of = (m: number, I: number[], o: string) => `<inertial><origin ${o}/><mass value="${m}"/><inertia ixx="${I[0]}" iyy="${I[1]}" izz="${I[2]}" ixy="${I[3]}" ixz="${I[4]}" iyz="${I[5]}"/></inertial>`;
+    const text = `<robot name="r"><link name="a">${of(2, [0.2, 0.3, 0.4, 0.01, 0.02, -0.03], 'xyz="0.1 0 0.2" rpy="0.3 -0.2 0.5"')}</link><link name="b">${of(0.7, [0.05, 0.06, 0.07, 0, 0.01, 0], 'xyz="0 0.3 0" rpy="1 0 -1"')}</link><link name="c">${of(1.3, [0.1, 0.12, 0.15, 0.02, 0, 0.01], 'xyz="0.2 0.1 -0.1"')}</link>`
+      + '<joint name="j" type="fixed"><origin xyz="0.4 -0.1 0.2" rpy="0.7 0.4 -1.1"/><parent link="a"/><child link="b"/></joint><joint name="k" type="fixed"><origin xyz="0 0.2 0.5" rpy="-0.5 1.2 0.3"/><parent link="b"/><child link="c"/></joint></robot>';
+    const r = checkUrdf(text).robot!, [body] = bodiesOf(r.links, r.joints), points: number[][] = [];
+    // each part as six weights on its principal axes, carried through the joints one after another with a turn about each axis
+    const spin = ([x, y, z]: number[], [ro, pi, ya]: number[]) => { [y, z] = [y * Math.cos(ro) - z * Math.sin(ro), y * Math.sin(ro) + z * Math.cos(ro)]; [x, z] = [x * Math.cos(pi) + z * Math.sin(pi), -x * Math.sin(pi) + z * Math.cos(pi)]; return [x * Math.cos(ya) - y * Math.sin(ya), x * Math.sin(ya) + y * Math.cos(ya), z]; };
+    for (const l of r.links) {
+      const { mass, inertia, origin } = l.inertial!, { moments, axes } = principalAxes(inertia), half = moments.reduce((n, v) => n + v, 0) / 2;
+      moments.forEach((I, k) => { const d = Math.sqrt((half - I) * 3 / mass); for (const side of [-d, d]) {
+        let p = spin(axes[k].map((v) => v * side), origin.rpy).map((v, i) => v + origin.xyz[i]);
+        for (let j = r.joints.find((x) => x.child === l.name); j; j = r.joints.find((x) => x.child === j!.parent)) p = spin(p, j.origin.rpy).map((v, i) => v + j!.origin.xyz[i]);
+        points.push([...p, mass / 6]);
+      } });
+    }
+    const M = points.reduce((n, p) => n + p[3], 0), c = [0, 1, 2].map((k) => points.reduce((n, p) => n + p[k] * p[3], 0) / M), sum = (f: (x: number, y: number, z: number) => number) => points.reduce((n, p) => n + p[3] * f(p[0] - c[0], p[1] - c[1], p[2] - c[2]), 0);
+    expect(body.mass).toBeCloseTo(4, 12);
+    expect([body.inertia.ixx, body.inertia.iyy, body.inertia.izz, body.inertia.ixy, body.inertia.ixz, body.inertia.iyz].map((v) => +v.toFixed(9)))
+      .toEqual([sum((_, y, z) => y * y + z * z), sum((x, _, z) => x * x + z * z), sum((x, y) => x * x + y * y), -sum((x, y) => x * y), -sum((x, _, z) => x * z), -sum((_, y, z) => y * z)].map((v) => +v.toFixed(9)));
   });
 });

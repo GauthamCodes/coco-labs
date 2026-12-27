@@ -62,6 +62,8 @@ async function build() {
   await p.goto(`${site}?view=urdf`);
   await p.waitForFunction(() => window.__cocoUrdf?.ready && window.__cocoUrdf.shownLinks > 0, null, { timeout: 60000 });
   const says = () => p.locator('.ur-says').innerText(), state = () => p.evaluate(() => ({ shown: window.__cocoUrdf.shownLinks, found: window.__cocoUrdf.findings.map((f) => [f.level, f.line]), colours: window.__cocoUrdf.materials() }));
+  await p.getByTestId('urdf-try-wheels').click(); await p.waitForTimeout(500);
+  check('bigger wheels say that the controller has to know', /7\.5 cm.*wheel_radius.*1\.28 times as far/s.test(await says()), await says());
   await p.getByTestId('urdf-try-arm').click(); await p.waitForTimeout(500);
   check('a longer arm says what was done', /5 cm further out/.test(await says()), await says());
   await snap(p, 'arm');

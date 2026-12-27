@@ -76,7 +76,10 @@ describe('validation: clear errors with lines', () => {
     expect(errors(robot(L('a'), L('b'))).some((x) => /more than one root/.test(x.message))).toBe(true);
   });
   it('missing inertia on a moving link; impossible inertia', () => {
-    expect(errors(robot(L('a'), L('b', false), J('j', 'a', 'b'))).some((x) => /moves .* no <inertial>/.test(x.message))).toBe(true);
+    // Gazebo takes the rest of the robot (docs/v8.0.1/data/urdf_lumps.json); without a base that weighs something it takes nothing
+    const said = (level: string, text: string) => checkUrdf(text).findings.filter((x) => x.level === level).map((x) => x.message);
+    expect(said('warning', robot(L('a'), L('b', false), J('j', 'a', 'b')))).toEqual(['link "b" moves but has no mass: Gazebo leaves it out']);
+    expect(said('error', robot(L('a', false), L('b'), J('j', 'a', 'b')))).toEqual([expect.stringMatching(/^link "a" has no mass.*refuses the robot$/)]);
     const bad = robot(L('a'), '<link name="b"><inertial><mass value="1"/><inertia ixx="1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/></inertial></link>', J('j', 'a', 'b'));
     expect(errors(bad).some((x) => /impossible for a real body/.test(x.message))).toBe(true);
     expect(inertiaValid({ ixx: 1, iyy: 1, izz: 1, ixy: 0, ixz: 0, iyz: 0 })).toBe(true);
@@ -85,7 +88,10 @@ describe('validation: clear errors with lines', () => {
   it('bad limits: lower above upper; a revolute joint with no limit; non-positive mass', () => {
     expect(errors(robot(L('a'), L('b'), J('j', 'a', 'b', 'revolute', '<limit lower="1" upper="-1" effort="1" velocity="1"/>'))).some((x) => /lower limit 1 is above upper limit -1/.test(x.message))).toBe(true);
     expect(errors(robot(L('a'), L('b'), J('j', 'a', 'b', 'revolute', ''))).some((x) => /needs <limit/.test(x.message))).toBe(true);
-    expect(errors(robot(L('a'), '<link name="b"><inertial><mass value="0"/><inertia ixx="1" iyy="1" izz="1"/></inertial></link>', J('j', 'a', 'b', 'fixed', ''))).some((x) => /positive number/.test(x.message))).toBe(true);
+    const b = (mass: string, type: string) => robot(L('a'), `<link name="b"><inertial><mass value="${mass}"/><inertia ixx="1" iyy="1" izz="1" ixy="0" ixz="0" iyz="0"/></inertial></link>`, type === 'fixed' ? J('j', 'a', 'b', 'fixed', '') : J('j', 'a', 'b')), said = (text: string) => checkUrdf(text).findings.map((x) => `${x.level}: ${x.message}`);
+    expect(said(b('0', 'revolute'))).toEqual(['warning: link "b" moves but has no mass: Gazebo leaves it out']);
+    expect(said(b('0', 'fixed'))).toEqual([]);   // one piece with a part that weighs something: UR5 and Kinova have such parts
+    expect(said(b('-1', 'fixed'))).toContain('warning: link "b": <mass value> is below zero');
   });
   it('xacro is named, not half-parsed', () => {
     expect(errors('<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="r"><xacro:property name="a" value="1"/><link name="b"/></robot>')[0].message).toMatch(/xacro/);
