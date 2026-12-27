@@ -243,10 +243,10 @@ ALLOWED_MODULES = {
         'Set', 'Sized')),
     'typing': lambda: _public('typing', (
         'Any', 'Callable', 'ClassVar', 'Collection', 'Container', 'Counter', 'DefaultDict',
-        'Deque', 'Dict', 'Final', 'FrozenSet', 'Generator', 'Generic', 'Hashable', 'Iterable', 'Iterator',
-        'List', 'Literal', 'Mapping', 'MutableMapping', 'MutableSequence', 'MutableSet',
-        'NamedTuple', 'NoReturn', 'Optional', 'OrderedDict', 'Protocol', 'Sequence', 'Set',
-        'Sized', 'TYPE_CHECKING', 'Tuple', 'Type', 'TypeAlias', 'TypeVar', 'Union', 'cast',
+        'Deque', 'Dict', 'Final', 'FrozenSet', 'Generator', 'Generic', 'Hashable', 'Iterable',
+        'Iterator', 'List', 'Literal', 'Mapping', 'MutableMapping', 'MutableSequence',
+        'MutableSet', 'NamedTuple', 'NoReturn', 'Optional', 'OrderedDict', 'Protocol', 'Sequence',
+        'Set', 'Sized', 'TYPE_CHECKING', 'Tuple', 'Type', 'TypeAlias', 'TypeVar', 'Union', 'cast',
         'overload')),
     'dataclasses': lambda: _public('dataclasses', (
         'KW_ONLY', 'InitVar', 'dataclass', 'field', 'fields', 'asdict', 'astuple', 'is_dataclass',

@@ -145,6 +145,7 @@ def test_a_file_never_stands_in_for_another_module():
     seen = []
 
     class Look(api.Context):
+
         def step(self, n=1):
             seen.append((sys.modules.get('os') is os, 'user_algorithm' in sys.modules))
     m = load("__name__ = 'os'\ndef plan(costmap, start, goal, ctx):\n    ctx.step()\n")
