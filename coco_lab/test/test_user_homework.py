@@ -138,6 +138,21 @@ def test_a_name_with_a_slip_is_still_called_what_it_is():
     assert told['message'] == "name 'strat' is not defined"
 
 
+def test_a_file_never_stands_in_for_another_module():
+    """While it runs Python finds its module, by one name only, whatever the file calls itself."""
+    import os
+    import sys
+    seen = []
+
+    class Look(api.Context):
+        def step(self, n=1):
+            seen.append((sys.modules.get('os') is os, 'user_algorithm' in sys.modules))
+    m = load("__name__ = 'os'\ndef plan(costmap, start, goal, ctx):\n    ctx.step()\n")
+    m.call(Look(Rng(1), api.Robot()), None, None, None)
+    assert seen == [(True, True)] and sys.modules['os'] is os
+    assert 'user_algorithm' not in sys.modules
+
+
 # -- random numbers as in Python ----------------------------------------------------------------
 
 def test_a_seed_of_one_s_own_is_kept():

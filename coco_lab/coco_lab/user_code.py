@@ -65,6 +65,8 @@ MAX_SOURCE_BYTES = 256 * 1024
 MAX_OUTPUT_CHARS = 64 * 1024
 
 KINDS = {'plan': 'planner', 'control': 'controller', 'localise': 'localiser'}
+#: the name of a file's module while it runs
+MODULE = 'user_algorithm'
 #: the four values each function is called with, by the names the API document gives them
 VALUES = {'plan': 'costmap, start, goal, ctx', 'control': 'state, scan, path, ctx',
           'localise': 'odom, scan, map, ctx'}
@@ -524,7 +526,7 @@ class UserModule:
         def user_print(*args, sep=' ', end='\n', file=None, flush=False):
             console.write(str(sep).join(str(a) for a in args) + str(end))
         b['print'] = user_print
-        self.module = types.ModuleType('user_algorithm')
+        self.module = types.ModuleType(MODULE)
         self.namespace = vars(self.module)
         self.namespace.update({'__builtins__': b, '__coco_pow__': exact_pow})
         code = compile(tree, filename, 'exec', dont_inherit=True)
@@ -549,17 +551,20 @@ class UserModule:
 
     @contextmanager
     def _known(self):
-        """Let Python find the file's module while its code runs: a dataclass asks for it."""
-        name = self.module.__name__
-        before = sys.modules.get(name)
-        sys.modules[name] = self.module
+        """
+        Let Python find the file's module while its code runs: a dataclass asks for it.
+
+        By one name, not by the one in the file's namespace, which the file can change.
+        """
+        before = sys.modules.get(MODULE)
+        sys.modules[MODULE] = self.module
         try:
             yield
         finally:
             if before is None:
-                sys.modules.pop(name, None)
+                sys.modules.pop(MODULE, None)
             else:
-                sys.modules[name] = before
+                sys.modules[MODULE] = before
 
     def call(self, ctx: api.Context, *args):
         """Call the algorithm with ``args`` and ``ctx`` (``random`` follows ``ctx.rng``)."""
