@@ -1,4 +1,4 @@
-# Two students without history
+# Four students without history
 
 27 December 2026. Two agents that had never seen the project got the site's address and an hour each, one for "Test your own method", one for Build, with the
 order to do what a robotics student would: ordinary code, ordinary robot files, ordinary mistakes. They could not read this repository's documents. Each finding had
@@ -6,7 +6,7 @@ to rest on something else than the site: a formula, SciPy, ROS's own `check_urdf
 
 They brought 65 Python files of their own and 134 robot files, and came back with 44 findings. Every one was checked here before anything was changed. 43 were
 right; one number turned out to be right after all (m5). Each repair has a test that failed first: `test_user_homework.py`, `test_course.py`,
-`v801_student.test.ts`, and `right_check.mjs`, which does the same in a real browser (38 checks; on the site of that morning 21 of them fail).
+`v801_student.test.ts`, and `right_check.mjs`, which does the same in a real browser.
 
 ## "Test your own method"
 
@@ -39,7 +39,7 @@ right; one number turned out to be right after all (m5). Each repair has a test 
 | b3 | What was missing for one robot stayed under the next | – | gone with it |
 | b4 | Of two `<origin>` the last was drawn. ROS and Gazebo read the first | both readers | the first, and said |
 | b5 | `<Origin>` was drawn. ROS and Gazebo do not know it | both readers | not drawn, and said |
-| b6 | Tabs and line breaks between numbers: ROS refuses the file | both readers | said, with the line |
+| b6 | Tabs and line breaks between numbers: ROS refuses the file when they are in a joint, and leaves out the shape or the mass when they are in a part | both readers | said, with the line |
 | b7 | The command for Gazebo broke on a name with a space | – | the file's name has none |
 | b8 | The copy for Gazebo needs the shape files, and nothing said so | tried in Gazebo: without them the robot is unseen, or falls through the floor | said |
 | b9 | A joint that follows itself gave a programmer's message | Gazebo refuses it; ROS's joint_state_publisher stops at a circle | drawn, and said with the line |
@@ -61,9 +61,48 @@ right; one number turned out to be right after all (m5). Each repair has a test 
 The new warnings were tried on 44 robot files by other people. COCO, TurtleBot 4, UR5, SO-100, iiwa and Kinova have none; where Fanuc, PR2 or Panda have some, they are
 true. Warnings about small placeholder boxes, about ANYmal's own extra limits and about Go2's repeated colours were taken out again.
 
+## The second round: five reviewers and two more students
+
+When those were repaired, five reviewers without history read the whole change, one side each, and another one tried to refute what each of them found: 48 of 51
+stood. Two more students, a doctoral student for "Test your own method" and an engineer with ten years of URDF for Build, used the repaired pages for 40 minutes
+each, with 16 Python files and 154 robot files of their own: 19 findings, several of them the reviewers'. Every one was checked again, tested and repaired
+(`v801_second_look.test.ts`, `v801_big_test.test.ts`, more in `test_user_homework.py`, `right_check.mjs --only trial,second`). Some were faults of the first
+round of repairs, and some were sentences written that day which said more than the data.
+
+| Where | What was wrong | What was done |
+|---|---|---|
+| The big test on every route | Started for another file, the old one went on, and at its end wrote its results under the new name | it ends with its file |
+| | Its end opened the page while a single run was going on, and the page could break | it leaves the run alone |
+| | After another choice of routes "Watch it" showed another route than the row | it goes back to the row's own, and the table says whose it is |
+| Test your own method | A controller's moment without a safe way was given as the reason of an end ten seconds later | only the answer that ended a run is |
+| | COCO's own RRT* was stopped after 30 s: "a call to your algorithm" | COCO's methods have their own time |
+| | A smoothed path's cost is that of its squares, and nobody said so | said, with their length |
+| | A filter that drove COCO's body into a wall was a plain success | the least room and what it means stand there, as for a controller |
+| | A heading of `None`; a decorator whose inner function is called `plan`; `import collections.abc` | they work |
+| | `functools.wraps`, new that day, led past the guard; a class that a file changed (`Sequence.index = …`, `dataclass(Pose2D)`) stayed changed for the next | closed; put back whole |
+| The ROS 2 package | `map:=~/gen/…` in its README cannot start: a shell writes out `~` only at the start of a word | `$HOME` |
+| | A controller that keeps its first path drives an old one, because Nav2 plans every second | said |
+| | Its comments gave the wrong action to the other kind | right |
+| Build | A tab in a part's numbers does not cost the robot, only that shape or mass | said so, and the picture leaves it out too |
+| | A joint and a part of one name, `::`, `__x__`, two materials or two sensors of one name, a base without mass on a "world", an `<axis>` without numbers: Gazebo refuses the robot | said. Tried in a running Gazebo: none of them is there |
+| | Sensors that stand where Gazebo does not look are lost | said |
+| | "Bigger wheels" and "Longer arm" after a change by hand: wheels in the air, a piece of "26 g" that weighed 333 | worked out from the file as it is |
+| | After a file with a mistake COCO stood under that robot's name; blue collision shapes stayed on the next robot | gone |
+| | An axis with a space before its first number made the part vanish | drawn, as ROS has it |
+| | A joint that follows one that follows another was warned about wrongly | its reach is worked out along the chain |
+| | A mass a hundred times too large for its inertia | asked about, from twenty times on |
+| Learn | Chapter 1: at "10%" a COCO that turned on the spot was half a metre off, though each side had rolled only 60 cm | 6 cm |
+| | Chapter 7: whoever followed the advice beside the PID sliders got nowhere from 126 of 168 settings | "Add up less" was missing. Now it leads to the line from all of them |
+| | Chapter 9: "neither gets through" stood beside a drive in which COCO gets through | each meeting has its own sentence |
+| | "COCO reached the goal on all three that we let it drive": it had been five | the sentences say which routes ROS 2's map leaves out |
+| Research | "in ROS 2 both methods arrived every time": in two of three tries at least, which is what counts there | said so |
+
+Two of the reviewers' findings were refuted, one belongs to no sentence of ours (a map that is turned), and one part of another did not come out: the reasons are
+in the workflow's record.
+
 ## What they missed first
 
-Their own lists, in their order. For "Test your own method": the modern imports, `random.seed` and `random.choices`, a reason where they asked for one, the true
+The first two students' own lists, in their order. For "Test your own method": the modern imports, `random.seed` and `random.choices`, a reason where they asked for one, the true
 length of a smoothed path, a way to stop a run. All but the last are done.
 
 For Build: being told when a number cannot be meant that way, a word where ROS reads the file differently from the picture, the shape files with the copy for

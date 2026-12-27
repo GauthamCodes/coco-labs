@@ -32,3 +32,16 @@ be driven only folded in, and the page would have to say so.
 
 ## What do people who bring their own algorithm miss first?
 
+Asked of two agents without history who played doctoral students and brought 81 programs ([STUDENTS](STUDENTS.md)). Real visitors may miss other things. Their
+lists, in their order:
+
+1. **Python as they write it**: `from __future__ import annotations`, names from `typing`, `except ImportError`, `random.seed(42)`, `random.choices`. An ordinary
+   file stopped at its first lines. Works now.
+2. **A reason, where they look**: why was my answer refused, why has my path no cost? The page knew it and said it far down, or not at all. It says it under
+   the picture now.
+3. **A true number for what they made**: a smoothed path was measured by its squares. It has its own length now.
+4. **A way to stop a run.** Still missing. A planner is stopped after 30 seconds, and until then the page is locked. It would be small.
+5. **How near COCO came to a wall** when their own filter steered it. Stands there now.
+
+NumPy is not on their lists: both tried it, were told at once that lists do the same, and went on. I would still expect it first from most people (proposal 2).
+That is my guess and not a finding.

@@ -7,7 +7,7 @@ visitor runs). No physical robot exists.
 
 ## v8.0.1 — not released yet
 
-Is everything on the site right? Every part was held against something that is not our own code: formulas, small solvers written for it, SciPy, ROS 2's and Gazebo's own programs. How, on how many cases, and what came out: [v8.0.1 status](docs/v8.0.1/STATUS.md).
+Is everything on the site right? The algorithms, the robot, the answers of Research, the chapters and Build were held against something that is not our own code: formulas, small solvers written for it, SciPy, ROS 2's and Gazebo's own programs. How, on how many cases, what came out, and what was not checked: [v8.0.1 status](docs/v8.0.1/STATUS.md).
 
 **What the site said wrong until now**
 - *The browser model beside ROS 2.* "They agree on 77 of 80 planned routes and in 25 to 39 of 70 drives." But some of these begin or end on the Depot's raised floor, and ROS 2 steers by a flat map that does not have it. [Without them](docs/v8.0.1/data/ros2_ends.txt), the same program finds a path in both on all 62 routes. Of 54 drives, COCO finishes 50 to 54 in ROS 2 and only 21 to 38 in the browser, depending on how it steers.
@@ -18,8 +18,8 @@ Is everything on the site right? Every part was held against something that is n
 **Repaired**
 - *Test your own method.* A program that changed its map changed it for every other one. Python's `math`, `**` and `random` now do what Python's do, and ordinary files load. A localiser got COCO's true speed for nothing, a smoothed path was told too long, and squares were counted twice. What is wrong with an answer stands where one looks. The ROS 2 package finds its settings, no longer moves a blocked goal by metres without a word, and [drives in COCO's own stack](docs/v8.0.1/data/ros2_packages.txt).
 - *Build.* It reads a file as ROS and Gazebo do, and says where it reads something else, with the line. "Bigger wheels" and "Longer arm" change what is seen and what collides alike, and [stand still in Gazebo](docs/v8.0.1/data/gazebo_edits.txt). Twelve robots by other people stand where their files say.
-- *Learn.* "A bog" broke chapter 6. Two exercises now and then refused a right answer.
-- [Two students without history](docs/v8.0.1/STUDENTS.md) used both pages for an hour each and found 44 faults; 43 were real.
+- *Learn.* "A bog" broke chapter 6. Two exercises now and then refused a right answer. The advice beside the PID sliders led nowhere from most settings.
+- [Four students and five reviewers without history](docs/v8.0.1/STUDENTS.md) looked for faults with 81 programs and 288 robot files of their own, and found 110.
 
 **Still not good**
 - The model still lets COCO's body into a wall before it counts, our RRT* leaves out a step of the published method, and the Kalman filter is too sure of itself. Each repair would change stored results.
