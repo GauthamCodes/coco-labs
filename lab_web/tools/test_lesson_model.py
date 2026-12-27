@@ -57,6 +57,17 @@ def test_without_slip_the_wheels_are_right_and_with_it_they_are_not():
     assert ask('wheels', left=4, right=3, noise=0.1)['off'] > 0.01
 
 
+@pytest.mark.parametrize('left,right', [(-10, 10), (-10, 35)])
+def test_a_coco_that_turns_is_off_by_the_same_share(left, right, monkeypatch):
+    """On the spot each side rolls 60 cm: 10% of that cannot put COCO half a metre away (v8.0.1)."""
+    off = []
+    for seed in range(200):
+        monkeypatch.setattr(model, 'SEED', seed)
+        off.append(ask('wheels', left=left / 5.85, right=right / 5.85, noise=.1)['off'])
+    rolled = max(abs(left), abs(right)) * 6 / 100
+    assert .03 * rolled < math.sqrt(sum(d * d for d in off) / len(off)) < .15 * rolled
+
+
 @pytest.mark.parametrize('percent', [1, 2, 5, 10])
 def test_the_wheels_count_is_off_by_the_share_that_the_slider_says(percent, monkeypatch):
     """v8.0.1: at "10%" the counted way was off by 4%, because the slider's number went in as a variance of each step."""

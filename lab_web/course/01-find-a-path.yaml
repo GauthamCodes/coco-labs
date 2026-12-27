@@ -147,7 +147,7 @@ lessons:
       label: SIMULATION RESULT
       text: >-
         The first community entry, a Lazy Theta*, planned in Gazebo but its paths were driven
-        0 of 3 by Regulated Pure Pursuit: 29-77 % of its plans passed a pose at cost 253 or more
+        0 of 3 by Regulated Pure Pursuit: 29-45 % of its plans passed a pose at cost 253 or more
         in the local costmap. A short path is not the whole story on a real stack.
       claims: [theta-stack]
 claims:
@@ -203,7 +203,7 @@ claims:
     label: SIMULATION RESULT
     text: >-
       Lazy Theta* reached 0 of 3 goals on the stack under Regulated Pure Pursuit (0 of 5 with the
-      two that begin or end on the raised floor); 29-77 % of its received plans had a pose at
-      cost >= 253 in the local costmap, against 0-10 % for stock Nav2 and the A* starter. Why the
+      two that begin or end on the raised floor); 29-45 % of its received plans had a pose at
+      cost >= 253 in the local costmap, against 0-8 % for stock Nav2 and the A* starter. Why the
       controller then failed is INFERENCE.
     evidence: ['docs/v8.0.1/data/ros2_ends.txt', 'docs/v2/r3/data/a1/README.md']

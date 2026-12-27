@@ -104,7 +104,7 @@ function Moves() {
         for (const i of byPrice) s.line(data.free[i], [[1.4, heat((most - data.costs[i]) / Math.max(1e-9, most - least))]]);
         s.line(data.chosen, PATH_OVER);
       }} />}
-      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than 25&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than about 30&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
       <Key says="What a free move costs, in points" from={Math.round(most).toLocaleString('en-US')} to={Math.round(least).toLocaleString('en-US')} />
     </figure>
     <div className="lesson-dial">
@@ -152,16 +152,16 @@ function Round() {
 
 /** The exercise's limits, in seconds and centimetres, which some settings of the sliders meet (test/v9_chapters.test.ts). */
 export const LINE = { seconds: 2, over: 2 } as const;
+/** What to change next. Whoever does as it says gets to the line, from every setting (test/v9_chapters.test.ts). */
+export function advice({ ki, kd }: { ki: number; kd: number }, over: number, settled: number | null): string {
+  if (settled !== null && settled <= LINE.seconds && over <= LINE.over) return 'It stops on the line, and quickly.';
+  if (over > LINE.over) return ki > 0 ? 'It shoots past the line: what it has added up is still pushing. Add up less.' : kd < 5 ? 'It shoots past the line and swings back. Brake more.' : 'It still shoots past the line. Push less.';
+  return settled === null ? 'It never quite gets there in six seconds. Push harder.' : 'It is still too slow. Push harder, or brake less.';
+}
 function Line() {
   const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [set, setSet] = useState(() => { const s = setupOf('control'); return s?.mode === 'pid' ? { kp: s.kp, ki: s.ki, kd: s.kd } : { kp: 3, ki: 0, kd: 0 }; });
   const { data, fresh, trouble, again } = useModel('push', seen ? set : null);
   const over = data ? Math.round(100 * data.over) : 0, done = data && data.settled !== null && data.settled <= LINE.seconds && over <= LINE.over;
-  const advice = () => {
-    if (!data) return '';
-    if (done) return 'It stops on the line, and quickly.';
-    if (over > LINE.over) return set.kd < 5 ? 'It shoots past the line and swings back. Brake more.' : 'It still shoots past the line. Push less.';
-    return data.settled === null ? 'It never quite gets there in six seconds. Push harder.' : 'It is still too slow. Push harder, or brake less.';
-  };
   const X = 0.42;   // the picture's width for a second
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
@@ -180,7 +180,7 @@ function Line() {
       <dl className="lesson-figures lesson-tally fit">
         <dt>Too far</dt><dd>{data && `${over} cm`}</dd><dt>Comes to rest</dt><dd>{data && (data.settled === null ? 'not in 6 s' : `after ${data.settled.toFixed(1)} s`)}</dd>
       </dl>
-      <div className="lesson-says"><p role="status" data-testid="line-says">{done && <b>Done.</b>}{advice()}</p></div>
+      <div className="lesson-says"><p role="status" data-testid="line-says">{done && <b>Done.</b>}{data ? advice(set, over, data.settled) : ''}</p></div>
     </div>
   </div>;
 }

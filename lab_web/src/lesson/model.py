@@ -48,7 +48,9 @@ def wheels(options, spec):
     says = truth.copy()
     rng = random.Random(SEED)
     # sample_delta() takes a variance for each of the 60 steps. This one makes the whole way be off by `noise`, a share of it, as a standard deviation
-    faults = [STEPS * options['noise'] ** 2] * 4
+    # (when COCO turns on the spot each side rolls too, half the distance between the wheels for every radian)
+    share = STEPS * options['noise'] ** 2
+    faults = [share, share, share, share * (robot['wheel_separation'] / 2) ** 2]
     for _ in range(STEPS):
         pose = step_pose(truth[-1], speed, turn, 0.1)
         says.append(apply_delta(says[-1], *sample_delta(*odom_delta(truth[-1], pose), faults, rng)))

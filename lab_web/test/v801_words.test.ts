@@ -24,13 +24,13 @@ describe('what the pages say about COCO’s own methods', () => {
     expect(rpp.there).toBe(rpp.n);
     expect(of('Follow.tsx')).toContain(`We gave both the same ${rpp.n} drives, in the browser and in Gazebo. With pure pursuit COCO arrived ${rpp.here} times in the browser and ${rpp.there} times in Gazebo, with DWA ${dwb.here} and ${dwb.there} times, with MPPI ${mppi.here} and ${mppi.there}.`);
     expect([a.here, a.there, amcl.there, pf.there]).toEqual([a.n, a.n, amcl.n, amcl.n]);
-    expect(of('write_pages.tsx')).toContain(`In a later test the same program found a path on all ${a.n} routes, here and in ROS 2.`);
-    expect(of('write_pages.tsx')).toContain(`With either of them, COCO reached the goal on all ${amcl.n} drives.`);
+    expect(of('write_pages.tsx')).toContain(`In a later test the same program found a path on all ${a.n} routes that the map has, here and in ROS 2.`);
+    expect(of('write_pages.tsx')).toContain(`We tried both on 20 drives. Five of them begin or end on a floor that ROS 2’s map leaves out. On the other ${amcl.n} COCO reached the goal with either.`);
     const r2 = data('ros2_ends.txt');
     expect(r2).toContain('On the other 14: the A* starter 42 of 42, Nav2\'s own planner 42 of 42');
     expect(r2).toContain('Of the other 3 ended at the goal: the A* starter 3, Lazy Theta* 0, Lazy Theta* again 0');
-    expect(of('write_pages.tsx').split('found a path on all 14 routes, and COCO').length).toBe(3);
-    expect(of('write_pages.tsx')).toContain('COCO followed none of the three we tried to the end');
+    expect(of('write_pages.tsx').split('On the other 14 it found a path. COCO drove three of those, and reached the goal each time.').length).toBe(3);
+    expect(of('write_pages.tsx')).toContain('we let COCO follow five of its paths, and it finished none');
   });
 
   it('what counts as a touch, and how much less room there can be', () => {

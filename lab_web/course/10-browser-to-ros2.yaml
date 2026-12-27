@@ -116,7 +116,7 @@ claims:
     label: SIMULATION RESULT
     text: >-
       Lazy Theta* reached 0 of 3 goals on the stack under Regulated Pure Pursuit (0 of 5 with the
-      two that begin or end on the raised floor); 29-77 % of its plans passed a pose at cost >= 253
+      two that begin or end on the raised floor); 29-45 % of its plans passed a pose at cost >= 253
       in the local costmap (why the controller failed is INFERENCE).
     evidence: ['docs/v8.0.1/data/ros2_ends.txt', 'docs/v2/r3/data/a1/README.md']
   - id: r2-pure-pursuit

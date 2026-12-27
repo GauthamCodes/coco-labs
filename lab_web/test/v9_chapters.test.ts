@@ -256,9 +256,40 @@ describe('V9 Learn: the numbers on the pages are those of the recordings', () =>
     expect(py).toMatch(/^SHELVES = /m);
   });
 
+  it('7: whoever does what the page says gets the weight to the line, from every setting', () => {
+    // a weight of 1 kg with a drag of 0.8, in steps of a thousandth of a second: a second way to work out what model.py does
+    const run = (kp: number, ki: number, kd: number) => {
+      let x = 0, v = 0, sum = 0, over = 0, settled: number | null = null;
+      for (let i = 0; i <= 6000; i++) {
+        if (Math.abs(x - 1) > .02) settled = null; else settled ??= i / 1000;
+        over = Math.max(over, x - 1);
+        const a = kp * (1 - x) + ki * sum - kd * v - .8 * v; sum += (1 - x) / 1000; v += a / 1000; x += v / 1000;
+      }
+      return { over: Math.round(100 * over), settled };
+    };
+    const to = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(10 * v) / 10));
+    const lost: number[][] = [];
+    for (const kp0 of [.2, 1, 3, 6, 8]) for (const ki0 of [0, .5, 1, 2]) for (const kd0 of [0, 1, 3, 5]) {
+      let [kp, ki, kd] = [kp0, ki0, kd0], says = '';
+      for (let k = 0; k < 90 && !/^It stops on the line/.test(says); k++) {
+        const r = run(kp, ki, kd); says = Follow.advice({ ki, kd }, r.over, r.settled);
+        if (/Add up less/.test(says)) ki = to(ki - .3, 0, 2); else if (/Brake more/.test(says)) kd = to(kd + .3, 0, 5); else if (/Push less/.test(says)) kp = to(kp - .3, .2, 8); else if (/brake less/.test(says) && kp === 8) kd = to(kd - .3, 0, 5); else if (/Push harder/.test(says)) kp = to(kp + .3, .2, 8);
+      }
+      if (!/^It stops on the line/.test(says)) lost.push([kp0, ki0, kd0]);
+    }
+    expect(lost).toEqual([]);
+  });
+
   it('9: how long COCO and the forklift touch, and how soon STOP is on', async () => {
-    const m = await Moving.readMeetings(data('meet')), of = (rule: string) => m.runs.find((r) => r.scene === 'head on' && r.rule === rule)!;
+    const meet = await Moving.readMeetings(data('meet')), m = meet, of = (rule: string) => m.runs.find((r) => r.scene === 'head on' && r.rule === rule)!;
     expect(Object.fromEntries(['nobody', 'forklift', 'both'].map((r) => [r, round(of(r).touched.at(-1)! / 10)]))).toEqual(Moving.MET);
+    // v8.0.1: "neither gets through" stood beside a drive in which COCO got through
+    for (const place of ['head on', 'crossing'] as const) for (const rule of ['nobody', 'forklift'] as const) {
+      const r = meet.runs.find((x) => x.scene === place && x.rule === rule)!, says = Moving.verdict(rule, place);
+      expect([place, rule, /neither gets through/.test(says)]).toEqual([place, rule, !r.arrived]);
+      if (r.arrived) expect([says.endsWith('they touch.'), r.touched.at(-1)! > 0]).toEqual([true, true]);
+      expect([place, rule, /does not stop/.test(says)]).toEqual([place, rule, rule === 'forklift' && !r.state.some((k) => k & 2)]);
+    }
     expect([of('nobody').arrived, of('forklift').arrived, of('both').arrived]).toEqual([true, false, true]);
     expect(course.exercises[Moving.EXERCISE].checks).toMatchObject([{ kind: 'tick_within', window: Moving.WITHIN }]);   // tools/test_lesson_model.py holds the moment itself
     const live = JSON.stringify([json(join(REPO, 'docs/v9/data/live/live_drive.json')), json(join(REPO, 'docs/v9/data/live/live_side.json')), json(join(REPO, 'docs/v9/data/live/live_upright.json'))]);
