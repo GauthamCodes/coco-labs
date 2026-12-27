@@ -65,14 +65,14 @@ interface Words {
   won?: string;
   /** in place of the usual paragraph on luck */
   sure?: (d: Numbers) => string;
-  /** the comparisons with ROS 2 (generated/r3/gap.json) that belong to this question, and what each one compares */
+  /** the comparisons with ROS 2 (generated/r3/same_ends.json) that belong to this question, and what each one compares */
   ros2?: [key: string, name: string][];
   /** what this answer is about, when those recordings do not have it: said before the table that shows something else */
   notThere?: string;
   /** a second set of recordings that belongs to the same question */
   ros2Too?: string;
-  /** what those comparisons do and do not say about this answer; `of` gives any other comparison on the same routes */
-  agrees: (rows: Counted[], of: (key: string) => Counted) => string;
+  /** what those comparisons do and do not say about this answer */
+  agrees: (rows: Counted[]) => string;
 }
 /** Who did better, run by run: the method that the answer names first, the other one, or neither. */
 export interface Tally { first: number; second: number; none: number }
@@ -88,11 +88,8 @@ export function tally(id: string): Tally {
 
 export interface Counted { both: number; model_only: number; stack_only: number; n: number }
 
-/** Nav2's planner took a start or goal as given. Where its own map showed one as blocked, it found no path; COCO Lab moves it (docs/v2/r3/data/r34). */
-const navfn = (rows: Counted[], of: (key: string) => Counted) => {
-  const given = rows[1], moved = of('compute_path_to_pose@NavFn+snapped'), found = moved.both + moved.stack_only;
-  return `On ${given.n - given.both - given.stack_only} of them the goal was blocked on Nav2’s own map, so NavFn found no path. With that goal moved to the nearest free place, as COCO Lab does, it found ${found === moved.n ? `all ${moved.n}` : `${found} of ${moved.n}`}.`;
-};
+/** What the comparison leaves out: ROS 2's flat map does not have the Depot's raised floor (docs/v8.0.1/data/ros2_ends.txt). */
+export const leftOut = (n: number, one: string) => (n ? `${n} more ${one}s begin or end on the Depot’s raised floor. ROS 2 steers by a flat map that does not have it, so they are not counted here.` : '');
 
 /** The same 60 drives with everybody's true shape, DWA and Regulated Pure Pursuit (docs/v8.0.1/data/forklifts.jsonl). */
 export const TRUE_TOUCHES = [13, 6] as const;
@@ -110,7 +107,7 @@ export const WORDS: Record<string, Words> = {
     tried: '100 routes across the Depot, at least 5 metres long, with starts spread over all six zones.',
     ros2: [['user_compute_path_to_pose', 'The same A* program, here and as a ROS 2 node'], ['compute_path_to_pose@NavFn', 'Dijkstra here, Nav2’s NavFn planner there']],
     notThere: 'How many squares each search checked was not recorded there, so the answer above is only the browser model’s.',
-    agrees: navfn,
+    agrees: () => '',
   },
   'narrow-search': {
     axis: 'Squares of the map checked',
@@ -124,7 +121,7 @@ export const WORDS: Record<string, Words> = {
     tried: '30 routes through the tightest parts of the Depot: 15 in the workshop’s maze, 15 across the rack aisles.',
     ros2: [['user_compute_path_to_pose', 'The same A* program, here and as a ROS 2 node'], ['compute_path_to_pose@NavFn', 'Dijkstra here, Nav2’s NavFn planner there']],
     notThere: 'How many squares each search checked was not recorded there, so the answer above is only the browser model’s.',
-    agrees: navfn,
+    agrees: () => '',
   },
   'search-cost': {
     axis: 'Cost of the path',
@@ -169,7 +166,7 @@ export const WORDS: Record<string, Words> = {
     tried: '15 routes among moving forklifts and walkers in the Depot, each driven twice: once the others made way for COCO, once they did not. A drive could last two and a half minutes.',
     ros2: [['dwb', 'DWA here, Nav2’s DWB there'], ['rpp', 'Regulated Pure Pursuit, here and in Nav2']],
     ros2Too: 'ctrl-dynamic-30 (actors keep schedule)', notThere: 'Whether COCO touched anything was not recorded there, so the answer above is only the browser model’s.',
-    agrees: () => 'So the browser model is too gloomy: in ROS 2 both methods arrive more often. (In this table the browser’s drives could last five minutes instead of two and a half, so one more arrived.)',
+    agrees: (rows) => `So the browser model is too gloomy: in ROS 2 both methods arrived ${rows.every((r) => r.both + r.stack_only === r.n) ? 'every time' : 'more often'}.`,
   },
   'corner-time': {
     one: 'drive', cross: 'A cross is a drive that did not arrive.',
@@ -186,7 +183,7 @@ export const WORDS: Record<string, Words> = {
     sure: (d) => `The small difference in time could well be luck: it would come up ${chance(d.both.p!)} if the two were really equal. How often they arrive is another matter. ${d.alone.a} drives were finished only by DWA and ${d.alone.b} only by Regulated Pure Pursuit, which would come up ${chance(d.alone.p!)} if they were equally good.`,
     tried: '30 routes across the Depot with at least five turns each. A drive could last two and a half minutes.',
     ros2: [['dwb', 'DWA here, Nav2’s DWB there'], ['rpp', 'Regulated Pure Pursuit, here and in Nav2']],
-    agrees: ([a, b]) => `So ROS 2 does not back up the second half of this answer: there the two arrived ${a.both + a.stack_only === b.both + b.stack_only ? 'equally often' : 'about equally often'}.`,
+    agrees: (rows) => `So ROS 2 does not back up the second half of this answer: there ${rows.every((r) => r.both + r.stack_only === r.n) ? 'both arrived every time' : 'the two arrived about equally often'}.`,
   },
   'position-error': {
     one: 'drive', cross: 'A cross is a drive that ran out of time, or ended with COCO wrong about where it was.',
@@ -202,7 +199,7 @@ export const WORDS: Record<string, Words> = {
     names: ['Particle filter', 'Kalman filter'], won: 'Drives that arrived, with COCO right about where it was',
     tried: '30 drives across the Depot. COCO was told where it starts and then steered by its own estimate, from a particle filter (MCL) or an extended Kalman filter (EKF), for at most two minutes.',
     ros2: [['amcl:mcl', 'Particle filter here, Nav2’s AMCL there']],
-    agrees: () => 'AMCL is a particle filter too. The Kalman filter was not recorded in ROS 2, so nothing here says which is closer there. (In this table the browser’s drives could last five minutes instead of two, so three more arrived.)',
+    agrees: () => 'AMCL is a particle filter too. The Kalman filter was not recorded in ROS 2, so nothing here says which is closer there.',
   },
   'fleet-deadlocks': {
     one: 'round', cross: 'A cross is a round in which robots got stuck.',

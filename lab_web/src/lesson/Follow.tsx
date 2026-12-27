@@ -218,7 +218,7 @@ export default function Follow({ at }: { at?: string | null }) {
         </Part>
         <Part id="ros2">
           <p>In ROS 2, Nav2 has all three as plug-ins: Regulated Pure Pursuit, DWB and MPPI. Its pure pursuit aims <Shown by="rpp-lookahead">60&nbsp;centimetres</Shown> ahead unless you change it, and slows down in tight bends and near obstacles.</p>
-          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 70 drives, in the browser and in Gazebo. They <Shown by="r3-control-gap">ended the same way</Shown> in only 25 of 70 with pure pursuit, 37 with DWA and 39 with MPPI. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
+          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 54 drives, in the browser and in Gazebo. With pure pursuit COCO <Shown by="r3-control-gap">arrived</Shown> 21 times in the browser and 54 times in Gazebo, with DWA 33 and 52 times, with MPPI 38 and 50. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
           <p>One difference you can switch on yourself: on a real robot no command arrives instantly. <a href={experimentHref('late')} data-testid="in-research">Let two controllers drive with every command half a second late</a>, in Research.</p>
         </Part>
         <End />

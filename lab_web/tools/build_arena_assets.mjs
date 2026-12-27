@@ -311,6 +311,8 @@ function main() {
       mkdirSync(join(out, 'r3', 'paired'), { recursive: true });
       copyFileSync(join(repo, 'docs', 'v2', 'r3', 'data', 'r35', 'paired', d.path.slice('r3/paired/'.length)), join(out, d.path));
     }
+    // v8.0.1: the same rows counted on the routes that ROS 2's flat map has (docs/v8.0.1/checks/ros2_ends.py); the pages count from this one
+    copyFileSync(join(repo, 'docs', 'v8.0.1', 'data', 'ros2_same_ends.json'), join(r3Dir, 'same_ends.json'));
   }
   const stackFile = join(repo, 'docs', 'v2', 'r2', 'data', 'r27', 'stack.json');
   if (existsSync(stackFile)) copyFileSync(stackFile, join(r2Dir, 'stack.json'));

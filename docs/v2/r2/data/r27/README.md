@@ -1,5 +1,8 @@
 # R2.7 · The same file as a ROS 2 node in Gazebo + Nav2 — STACK (simulation) beside MODEL
 
+> **2026-12-27, v8.0.1:** six of the 20 routes and two of the five drives begin or end on the raised floor, which Nav2's flat map does not have. Without them:
+> [ros2_ends.txt](../../../../v8.0.1/data/ros2_ends.txt).
+
 **Evidence class: STACK** — the full ROS 2 Jazzy stack (Nav2 1.3.x, COCO's `cmd_vel_arbiter`) in Gazebo Harmonic,
 headless, one fresh simulator per session, never `--fast`. **No physical robot exists; nothing here is HARDWARE.**
 MODEL numbers beside them are COCO Lab's Python reference on the same scenarios. Raw runs (read-only evidence):

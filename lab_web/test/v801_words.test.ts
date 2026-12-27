@@ -16,6 +16,23 @@ describe('what the pages say about COCO’s own methods', () => {
     expect(says).toContain(`it was ${Math.round(100 * f.inside_oval_mcl)} with the particle filter, and only ${Math.round(100 * f.inside_oval_ekf)} with the Kalman filter`);
   });
 
+  it('what Learn says about ROS 2: only routes that its flat map has', () => {
+    const of = (file: string) => readFileSync(join(REPO, 'lab_web/src/lesson', file), 'utf-8').replace(/<[^>]+>/g, '');
+    const gap = JSON.parse(data('ros2_same_ends.json')) as Record<'planning' | 'control' | 'localisation', Record<string, Record<string, { n: number; confusion: Record<string, number> }>>>;
+    const add = (family: 'planning' | 'control' | 'localisation', key: string) => Object.values(gap[family]).reduce((t, s) => ({ n: t.n + s[key].n, here: t.here + s[key].confusion.both + s[key].confusion.model_only, there: t.there + s[key].confusion.both + s[key].confusion.stack_only }), { n: 0, here: 0, there: 0 });
+    const [rpp, dwb, mppi] = ['rpp', 'dwb', 'mppi'].map((k) => add('control', k)), a = add('planning', 'user_compute_path_to_pose'), amcl = add('localisation', 'amcl:mcl'), pf = add('localisation', 'pf:mcl');
+    expect(rpp.there).toBe(rpp.n);
+    expect(of('Follow.tsx')).toContain(`We gave both the same ${rpp.n} drives, in the browser and in Gazebo. With pure pursuit COCO arrived ${rpp.here} times in the browser and ${rpp.there} times in Gazebo, with DWA ${dwb.here} and ${dwb.there} times, with MPPI ${mppi.here} and ${mppi.there}.`);
+    expect([a.here, a.there, amcl.there, pf.there]).toEqual([a.n, a.n, amcl.n, amcl.n]);
+    expect(of('write_pages.tsx')).toContain(`In a later test the same program found a path on all ${a.n} routes, here and in ROS 2.`);
+    expect(of('write_pages.tsx')).toContain(`With either of them, COCO reached the goal on all ${amcl.n} drives.`);
+    const r2 = data('ros2_ends.txt');
+    expect(r2).toContain('On the other 14: the A* starter 42 of 42, Nav2\'s own planner 42 of 42');
+    expect(r2).toContain('Of the other 3 ended at the goal: the A* starter 3, Lazy Theta* 0, Lazy Theta* again 0');
+    expect(of('write_pages.tsx').split('found a path on all 14 routes, and COCO').length).toBe(3);
+    expect(of('write_pages.tsx')).toContain('COCO followed none of the three we tried to the end');
+  });
+
   it('what counts as a touch, and how much less room there can be', () => {
     const drives = data('walls.jsonl').trim().split('\n').map((l) => JSON.parse(l) as { name: string; same: boolean; contacts: number; said_room: number; room: number });
     expect(drives.length === 740 && drives.every((d) => d.same)).toBe(true);
