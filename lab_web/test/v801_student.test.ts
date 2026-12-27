@@ -116,6 +116,8 @@ describe('robot files from a course', () => {
     const wheel = (i: string) => `<inertial><mass value="0.2"/><inertia ixx="${i}" iyy="${i}" izz="${i}" ixy="0" ixz="0" iyz="0"/></inertial><visual><geometry><cylinder radius="0.05" length="0.02"/></geometry></visual>`;
     one(bot({ b: wheel('0.0217') }), 'warning', 4, /inertia.*larger than 0\.2 kg can have in this shape.*another part/);
     expect(of(bot({ b: wheel('0.00025') }))).toEqual([]);
+    // an inertia that no body has at all is one mistake, not two
+    expect(of(bot({ b: wheel('0.0217').replace('izz="0.0217"', 'izz="0.1"') })).map(([level]) => level)).toEqual(['error']);
     // a shape in a file is not known here, so nothing is said about it
     expect(of(bot({ b: wheel('0.0217').replace('<cylinder radius="0.05" length="0.02"/>', '<mesh filename="package://r/w.stl"/>') }))).toEqual([]);
   });

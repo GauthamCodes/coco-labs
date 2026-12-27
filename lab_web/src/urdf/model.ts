@@ -177,6 +177,7 @@ function measured(l: Link, push: (f: Finding) => void) {
   const sum = (from: number, n: number) => sizes.slice(from, from + n).reduce((v, s) => v + s!.volume, 0), litres = 1000 * Math.max(sum(0, l.visuals.length), sum(l.visuals.length, l.collisions.length)), each = mass / litres;
   if (litres < .01 || mass < .01) return;   // a small box or a few grams only stand for something: many good robots give a sensor or a frame round numbers
   if (each > 25) { push({ level: 'warning', line, message: `link "${l.name}": ${mass} kg in a shape of ${+litres.toPrecision(2)} litres would be ${Math.round(each)} kg a litre, and lead is 11. URDF counts in kilograms: ${mass} g are ${+(mass / 1000).toPrecision(4)}`, where: l.name }); return; }
+  if (!inertiaValid(inertia)) return;   // no body at all has it: that is said already
   // no piece of the part is farther from the middle of its mass than the farthest corner of its shapes
   const far = Math.max(...all.map((s, i) => { const R = turned(s.origin.rpy), h = sizes[i]!.size.map((v) => v / 2); return Math.max(...[-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [-1, 1].map((c) => { const p = into(R, [a * h[0], b * h[1], c * h[2]]); return Math.hypot(...p.map((v, k) => v + s.origin.xyz[k] - origin.xyz[k])); })))); }));
   const most = principalMoments(inertia)[2], can = mass * far * far;
