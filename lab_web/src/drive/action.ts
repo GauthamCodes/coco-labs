@@ -34,7 +34,9 @@ export function driveAction(o: { game?: GameKind; /** COCO is lost, and the driv
   // (driving freely, what COCO cannot take is no reason to lose the button for the goal: PlayGame says why it can't)
   if (p.kind === 'grab' && order) return { kind: 'grab', label: 'Grab', can: false, why: p.why, target: p.target };
   if (p.kind === 'drop') {
-    const to = cargoOrder(o.tick)?.[1], bay = o.zones.find((z) => z.role === 'drop' && (!order || z.id === to));
+    // with an order, the dock it asks for; driving freely any drop zone takes it, so the nearest (v8.0.1 fourth look P3)
+    const to = cargoOrder(o.tick)?.[1], [x, y] = o.tick?.pose ?? [0, 0], far = (z: GameZone) => Math.hypot(z.center[0] - x, z.center[1] - y);
+    const bay = o.zones.filter((z) => z.role === 'drop' && (!order || z.id === to)).sort((a, b) => far(a) - far(b))[0];
     return { kind: 'set', label: 'Set goal', can: true, why: bay ? `Take it to ${bay.label ?? bay.id}` : undefined };
   }
   return { kind: 'set', label: 'Set goal', can: true };
