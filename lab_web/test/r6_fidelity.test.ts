@@ -19,7 +19,7 @@ describe('the fidelity knobs', () => {
   });
   it('read as words on every result', () => {
     expect(fidelityText({ lidar_dropout: 0.1, cmd_latency: 5, odom_preset: 'stack_uncalibrated' }))
-      .toBe('command latency 5 ticks · LiDAR dropout 0.1 · odometry stack_uncalibrated');
+      .toBe('command latency 5 ticks · LiDAR dropout 0.1 · odometry Gazebo, uncalibrated');   // QA 2026-12-29: the preset's name in words
     expect(fidelityText(undefined)).toBe('');
   });
 });

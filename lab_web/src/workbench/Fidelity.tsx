@@ -35,11 +35,14 @@ export function setKnob(spec: ExperimentSpec, k: keyof Fidelity, v: number | str
   return next;
 }
 
+/** A preset's name in words, without its measurements (QA 2026-12-29: results said "odometry stack_uncalibrated"). */
+const odomName = (id: string) => ODOM_PRESETS.find((p) => p.id === id)?.label.replace(/ \(.*$/, '') ?? id;
+
 /** The knobs in words, sorted by key ('' when none): shown on every result. */
 export function fidelityText(f: Fidelity | undefined | null): string {
   if (!f) return '';
   return (Object.keys(f) as (keyof Fidelity)[]).sort()
-    .map((k) => `${LABELS[k] ?? k} ${f[k]}${UNITS[k] ?? ''}`).join(' · ');
+    .map((k) => `${LABELS[k] ?? k} ${k === 'odom_preset' ? odomName(String(f[k])) : f[k]}${UNITS[k] ?? ''}`).join(' · ');
 }
 
 export function FidelityEditor({ spec, onSpec }: { spec: ExperimentSpec; onSpec: (s: ExperimentSpec) => void }) {

@@ -11,7 +11,7 @@ import { beginsNow } from '../src/design/SearchHall';
 import { PAGES } from '../src/pages/AllPages';
 import { pageTitle, publicPageFor } from '../src/publicPages';
 import { Builder } from '../src/workbench/Builder';
-import { setKnob } from '../src/workbench/Fidelity';
+import { fidelityText, setKnob } from '../src/workbench/Fidelity';
 import { otherChoices, sweepStart, verifyWords } from '../src/workbench/form_rules';
 import { ExperimentPool, fairOrder } from '../src/workbench/pool';
 import { replayable } from '../src/workbench/compare_link';
@@ -88,6 +88,21 @@ describe('Set up an experiment: found by the v8.0.1 third look', () => {
     const hall = src('design/SearchHall.tsx');
     expect(hall).not.toContain('nearly all of the free floor');
     expect(hall).toContain('more than half of the free floor');
+  });
+});
+
+describe('Found by the v8.0.1 fourth look', () => {
+  it('Download the data promises what it holds: results, not the recorded drives', () => {
+    expect(TABS.find((t) => t.id === 'datasets')!.says).not.toMatch(/recordings/);
+  });
+  it('Research’s legend says a block is one route that both methods drove, and whose colour orange is where nobody wins', () => {
+    const html = renderToStaticMarkup(<ResearchHome />).replace(/<[^>]+>/g, '');
+    expect(html).not.toContain('Each block is one run');
+    expect(html).toContain('Each block is one route, done with both methods');
+    expect(html).toContain('where neither wins, the first one');
+  });
+  it('a less perfect robot is described in words, not by its internal name', () => {
+    expect(fidelityText({ odom_preset: 'stack_uncalibrated' })).toBe('odometry Gazebo, uncalibrated');
   });
 });
 
