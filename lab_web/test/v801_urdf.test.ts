@@ -77,7 +77,7 @@ describe('names that lead nowhere', () => {
     expect(found(robot({ a: uses, end: red }), 'warning')).toEqual([]);
     expect(found(robot({ a: uses + `<visual><geometry>${BOX}</geometry>${red}</visual>` }), 'warning')).toEqual([]);
   });
-  it('a robot without a name: ROS refuses the file', () => { expect(found(robot({ name: '' }), 'warning').map((f) => [f.line, /name/.test(f.message)])).toEqual([[2, true]]); });
+  it('a robot without a name: ROS and Gazebo refuse the file, and it is still drawn', () => { expect(found(robot({ name: '' }), 'error').map((f) => [f.line, /name/.test(f.message), f.physics])).toEqual([[2, true, true]]); });
   it('COCO itself has no finding', () => { expect(checkUrdf(COCO).findings).toEqual([]); });
 });
 

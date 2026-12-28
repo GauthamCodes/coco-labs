@@ -168,7 +168,7 @@ const text = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticM
 describe('what is said beside the robot', () => {
   const MESH = (more = '') => `${IN}<visual><geometry><mesh filename="package://my_robot/meshes/b.stl"/></geometry></visual>${more}`;
   const gazebo = (file: string, missing: string[] = []) => text(h(ForGazebo, { robot: checkUrdf(file).robot, text: file, found: checkUrdf(file).findings, missing, coco: false, onLine: () => {} }));
-  it('the command for Gazebo works for a name with a space', () => { expect(gazebo(bot({ name: 'my bot' }))).toContain('ros2 run ros_gz_sim create -file my_bot.gazebo.urdf'); });
+  it('the command for Gazebo works for a name with a space', () => { expect(gazebo(bot({ name: 'my bot' }))).toContain('ros2 run ros_gz_sim create -file "$PWD/my_bot.gazebo.urdf"'); });
   it('a copy that names shape files says that they have to come along (tried in Gazebo: docs/v8.0.1/data/gazebo_facts.txt)', () => {
     const one = gazebo(bot({ b: MESH() }));
     expect(one).toMatch(/Its shape stands in a file of its own, which the copy only names\. Gazebo finds it where the ROS package my_robot is installed\. Without it the robot is there, but you do not see that part\./);

@@ -85,8 +85,8 @@ describe('validation: clear errors with lines', () => {
     expect(inertiaValid({ ixx: 1, iyy: 1, izz: 1, ixy: 0, ixz: 0, iyz: 0 })).toBe(true);
     expect(inertiaValid({ ixx: 1, iyy: 1, izz: -1, ixy: 0, ixz: 0, iyz: 0 })).toBe(false);
   });
-  it('bad limits: lower above upper; a revolute joint with no limit; non-positive mass', () => {
-    expect(errors(robot(L('a'), L('b'), J('j', 'a', 'b', 'revolute', '<limit lower="1" upper="-1" effort="1" velocity="1"/>'))).some((x) => /lower limit 1 is above upper limit -1/.test(x.message))).toBe(true);
+  it('bad limits: lower above upper (ROS and Gazebo read it: a warning, v8.0.1); a revolute joint with no limit; non-positive mass', () => {
+    expect(checkUrdf(robot(L('a'), L('b'), J('j', 'a', 'b', 'revolute', '<limit lower="1" upper="-1" effort="1" velocity="1"/>'))).findings.some((x) => x.level === 'warning' && /lower limit 1 is above upper limit -1/.test(x.message))).toBe(true);
     expect(errors(robot(L('a'), L('b'), J('j', 'a', 'b', 'revolute', ''))).some((x) => /needs <limit/.test(x.message))).toBe(true);
     const b = (mass: string, type: string) => robot(L('a'), `<link name="b"><inertial><mass value="${mass}"/><inertia ixx="1" iyy="1" izz="1" ixy="0" ixz="0" iyz="0"/></inertial></link>`, type === 'fixed' ? J('j', 'a', 'b', 'fixed', '') : J('j', 'a', 'b')), said = (text: string) => checkUrdf(text).findings.map((x) => `${x.level}: ${x.message}`);
     expect(said(b('0', 'revolute'))).toEqual(['warning: link "b" moves but has no mass: Gazebo leaves it out']);
