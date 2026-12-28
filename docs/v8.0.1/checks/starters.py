@@ -3,8 +3,9 @@ Does everything that a visitor can start from run as it is delivered (Part 2, li
 
 The nine files of "Start from" in "Test your own method", each on routes of every set that the page offers for its kind, twice; and the ten files of the pages
 where one writes code, each handed to that page's grader untouched: it has to run, and to be refused for what the page asks for, not for a mistake in it.
-What each ought to do comes from its own first lines: A* and greedy find every path; the A* without a guess finds paths of A*'s cost; the empty planner is a
-straight line, which is a path only where nothing stands in it (looked at here with exact geometry).
+What each ought to do comes from its own first lines: A* finds every path at COCO's own A*'s cost, greedy finds every path; the A* whose guess is left to the
+reader looks for the shortest path and leaves costs out, so it is as long as A*'s where costs count nothing; the empty planner is a straight line, which is a
+path only where nothing stands in it (looked at here with exact geometry).
 usage: starters.py SHARD OF [ROUTES PER SET]      prints one JSON line
 """
 import json
@@ -56,7 +57,7 @@ for k, (f, fam, name, i) in enumerate(jobs):
         continue
     suite = E.suite(name, 1)
     text = f.read_text()
-    algos = [{'name': 'user', 'id': 'u', 'code_sha256': exp_user.register(text)}] + ([{'name': 'astar'}] if fam == 'planning' else [])
+    algos = [{'name': 'user', 'id': 'u', 'code_sha256': exp_user.register(text)}] + ([{'name': 'astar', 'params': {'cost_weight': 0.0} if f.stem == 'teach_heuristic' else {}}] if fam == 'planning' else [])
     p = E.plan({'schema': E.SCHEMA, 'family': fam, 'world': suite['world'], 'algorithms': algos, 'scenarios': {'kind': 'suite', 'id': name, 'version': 1}, 'limits': {'max_ticks': 3000}})
     n = len(p['scenarios'])
     r = E.run_one(p['runs'][i])
@@ -64,7 +65,8 @@ for k, (f, fam, name, i) in enumerate(jobs):
     if fam == 'planning':
         if f.stem == 'planner_empty':
             row['free'] = straight()
-        row.update(cost=r['metrics']['path_cost'], least=E.run_one(p['runs'][n + i])['metrics']['path_cost'])
+        what = 'path_length_m' if f.stem == 'teach_heuristic' else 'path_cost'
+        row.update(cost=r['metrics'][what], least=E.run_one(p['runs'][n + i])['metrics'][what])
     rows.append(row)
 for k, e in enumerate(x for x in course.data()['exercises'] if x.get('starter')):
     if k % of == shard:

@@ -1,0 +1,24 @@
+Does everything that one can start from run as it is delivered? 2026-12-28, docs/v8.0.1/checks/starters.py
+
+"Start from" in "Test your own method": the nine files, four routes of every set that the page offers for their kind, each run twice
+  controller_empty             12 runs: COCO got stuck 11, COCO arrived 1; it is there to be replaced; errors 0, the same twice 12
+  controller_pure_pursuit      12 runs: COCO arrived 10, COCO got stuck 2; errors 0, the same twice 12
+  localiser_empty               4 runs: did not know where it was 2, time ran out 2; it is there to be replaced; errors 0, the same twice 4
+  localiser_particle_filter     4 runs: arrived and knew where it was 4; errors 0, the same twice 4
+  planner_astar                12 runs: found a path 12; at the cost of COCO's own A* on 12; errors 0, the same twice 12
+  planner_empty                12 runs: its line runs into something 12; a straight line between start and goal is free on 0 of them, by exact geometry; errors 0, the same twice 12
+  planner_greedy               12 runs: found a path 12; errors 0, the same twice 12
+  teach_heuristic              12 runs: found a path 12; as short as A* where costs count nothing on 12; errors 0, the same twice 12
+  teach_tune_dwa               12 runs: COCO arrived 10, COCO got stuck 2; errors 0, the same twice 12
+
+The ten pages where one writes code: each file untouched to the page's own grader
+  m1-bench       runs; refused for what the page asks for: 0 of 6 succeeded (at least 100%)
+  m1-dijkstra    runs; refused for what the page asks for: did not succeed: status no_path
+  m1-heuristic   runs; refused for what the page asks for: expansions: 82314 in total, 1.000x the h0's 82314 (at most 0.7x)
+  m10-export     runs; passes as it is, as the page says
+  m2-inflation   runs; refused for what the page asks for: 18 of 25 cases differ; first: inflation_cost(0.0, 0.22, 0.55, 10.0) returned 0, expected 254
+  m3-nogo        runs; refused for what the page asks for: 24 path cells inside the no-go zone
+  m4-goal        runs; refused for what the page asks for: 8 of 25 cases differ; first: goal_reached([0.25, 0.0, 0.0], [0.0, 0.0, 0.0], 0.25, 0.25) returned False, expected True
+  m4-lookahead   runs; refused for what the page asks for: did not succeed: status failed_to_make_progress
+  m5-resample    runs; refused for what the page asks for: case 1: particle 0 has weight 0 but was copied 1 times (a zero-weight guess must die)
+  m6-logodds     runs; refused for what the page asks for: 24 of 24 cases differ; first: update(0.0, [True]) returned 0.0, expected 0.85
