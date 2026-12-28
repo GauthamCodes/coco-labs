@@ -147,7 +147,8 @@ export class Sandbox {
     const p = this.pending.get(id);
     if (!p) return;
     if (m.type === 'chunk') {
-      this.arm(id, p);
+      // drawing keeps only COCO's own work alive: a call of the reader's keeps its one limit, however much it draws
+      if (p.own) this.arm(id, p);
       if (p.onChunk && isObj(m.events) && Array.isArray(m.frames)) p.onChunk({ events: m.events as Chunk['events'], frames: m.frames as Frame[] });
     } else if (m.type === 'done' && typeof m.result === 'string') {
       clearTimeout(p.timer);

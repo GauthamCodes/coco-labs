@@ -52,6 +52,7 @@ import builtins
 from contextlib import contextmanager
 import hashlib
 import inspect
+import operator
 import sys
 import types
 from typing import Dict, List, Optional, Tuple
@@ -119,20 +120,28 @@ class GuardError(ValueError):
 MAX_POWER_BITS = 4_000_000
 
 
-def exact_pow(x, y, mod=None):
+#: what powers here as numbers (bool is an int); anything else powers as Python's own ``**``
+_NUMBERS = (int, float, complex)
+
+
+def exact_pow(base, exp, mod=None):
     """
-    ``x ** y`` and ``pow()`` as Python's, with the same bits in every runtime.
+    ``base ** exp`` and ``pow()`` as Python's, with the same bits in every runtime.
 
     ``**`` is rewritten to this. Integers are Python's own (exact); floats go to
-    :func:`coco_lab.numerics.power`, which never calls the C library's ``pow``.
+    :func:`coco_lab.numerics.power`, which never calls the C library's ``pow``. A file's own
+    objects (a class with ``__pow__`` or ``__rpow__``) power as in Python, and anything that
+    cannot be powered says so in Python's words.
     """
     if mod is not None:
-        return pow(x, y, mod)
-    if isinstance(x, int) and isinstance(y, int) and y >= 0:
-        if abs(x) > 1 and x.bit_length() * y > MAX_POWER_BITS:
+        return pow(base, exp, mod)
+    if not (isinstance(base, _NUMBERS) and isinstance(exp, _NUMBERS)):
+        return operator.pow(base, exp)
+    if isinstance(base, int) and isinstance(exp, int) and exp >= 0:
+        if abs(base) > 1 and base.bit_length() * exp > MAX_POWER_BITS:
             raise OverflowError(f'an integer power of more than {MAX_POWER_BITS:,} binary digits')
-        return pow(x, y)
-    return numerics.power(x, y)
+        return pow(base, exp)
+    return numerics.power(base, exp)
 
 
 def _math_shim():
@@ -669,6 +678,7 @@ class UserModule:
         console = self.console
 
         def user_print(*args, sep=' ', end='\n', file=None, flush=False):
+            sep, end = ' ' if sep is None else sep, '\n' if end is None else end   # as Python's
             console.write(str(sep).join(str(a) for a in args) + str(end))
         b['print'] = user_print
         _named(b)
