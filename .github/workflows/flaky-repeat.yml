@@ -14,6 +14,7 @@ on:
       - lab_web/src/game/hold.ts
       - lab_web/src/game/PlayGame.tsx
       - lab_web/tools/v8/stop_hold_blocked.mjs
+      - lab_web/tools/v9/drive_check.mjs
   workflow_dispatch:
     inputs:
       per_shard:
@@ -77,6 +78,10 @@ jobs:
             if node tools/v8/stop_hold_blocked.mjs http://127.0.0.1:4174/coco-labs/ "$out/shb-$i.json" > "$out/shb-$i.log" 2>&1; then r=pass; else r=fail; fi
             echo "{\"shard\":$SHARD,\"i\":$i,\"check\":\"stop_hold_blocked\",\"result\":\"$r\"}" | tee -a "$out/results.jsonl"
             [ "$r" = pass ] || cat "$out/shb-$i.log"
+            # 2026-12-28: Drive's keyboard checks on a computer, which failed now and then with "the model went on behind the page"
+            if node tools/v9/drive_check.mjs http://127.0.0.1:4174/coco-labs/ "$out/dc-$i.json" --only desktop > "$out/dc-$i.log" 2>&1; then r=pass; else r=fail; fi
+            echo "{\"shard\":$SHARD,\"i\":$i,\"check\":\"drive_check_desktop\",\"result\":\"$r\"}" | tee -a "$out/results.jsonl"
+            [ "$r" = pass ] || cat "$out/dc-$i.log"
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -95,7 +100,7 @@ jobs:
       - name: Count
         run: |
           cat repeat/*/results.jsonl > all.jsonl
-          for c in update_isolation live_play_controls stop_hold_blocked; do
+          for c in update_isolation live_play_controls stop_hold_blocked drive_check_desktop; do
             n=$(grep -c "\"check\":\"$c\"" all.jsonl || true); p=$(grep "\"check\":\"$c\"" all.jsonl | grep -c '"result":"pass"' || true)
             echo "$c: $p of $n passed" | tee -a "$GITHUB_STEP_SUMMARY"
           done

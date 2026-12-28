@@ -141,7 +141,13 @@ export function PlayGame(p: PlayProps) {
   // the LIVE and Codespace callbacks outlive a render: they read these
   const paused = useRef(p.paused); paused.current = p.paused;
   const pageNow = useRef(page); pageNow.current = page;
-  const openPage = (to: Page) => { setPage(to); p.onPaused(true); };
+  /**
+   * 2026-12-28: the model stops the moment a page is asked for, not after React's next commit and its effect (below). In CI
+   * the effect ran a few ticks late under software WebGL, COCO went on behind the open page, and Drive's browser check failed
+   * now and then ("the model went on behind the page"). The effect still pauses and resumes it; this only comes first.
+   */
+  const holdModel = () => { if (!liveSrc.current?.lastTick) s.current?.pause(); };
+  const openPage = (to: Page) => { holdModel(); setPage(to); p.onPaused(true); };
   const closePage = () => { p.onPaused(false); if (isHandset()) void enterPhonePlay(); };
   useEffect(() => { if (!p.paused) setPage('pause'); }, [p.paused]);
   // R5.2: LIVE -- COCO's ROS 2 stack in the coco-ros2 container; while connected, the model is paused
@@ -996,7 +1002,7 @@ export function PlayGame(p: PlayProps) {
         if (p.paused) closePage();
         else if (mapOpen) setMapOpen(false);
         else if (panels) setPanels(false);
-        else p.onPause();
+        else { holdModel(); p.onPause(); }
         return;
       }
       if (started && p.paused && page === 'pause' && !e.repeat) {   // the keys Pause lists work while it is open
@@ -1100,7 +1106,7 @@ export function PlayGame(p: PlayProps) {
     if (edge(1)) { if (P.b.press(performance.now(), isStopped()) === 'stop') stop(); else setHoldStart(performance.now()); }
     else if (!b[1] && P.was[1]) { const go = P.b.lift(performance.now(), isStopped()) === 'release'; setHoldStart(null); if (go) release(); }
     if (!s.current || !started) { P.was = b; return; }
-    if (edge(9)) p.onPause();
+    if (edge(9)) { if (!p.paused) holdModel(); p.onPause(); }
     if (!p.paused && !mapOpen) {
       if (edge(0)) { doPrimary(); haptic('tick', hapticsOn); }
       if (edge(2)) void toggleAuto();
