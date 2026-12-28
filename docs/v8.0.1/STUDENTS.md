@@ -97,6 +97,11 @@ round of repairs, and some were sentences written that day which said more than 
 | | "COCO reached the goal on all three that we let it drive": it had been five | the sentences say which routes ROS 2's map leaves out |
 | Research | "in ROS 2 both methods arrived every time": in two of three tries at least, which is what counts there | said so |
 
+**Found by accident, when a package was fetched from the page while the computer was busy:** the page stopped COCO's own starter filter. The five seconds that a visitor's
+controller or filter may take for one call were counted from the start of the run. But the model first builds its world and plans the route, which takes 1 to 2.6 s
+in plain Python on this laptop, several times that in a browser, and more on a phone. Then the page said "a call to your algorithm ran longer than 5 s", and that
+call had not begun. The clock runs only while the visitor's code does now.
+
 Two of the reviewers' findings were refuted, one belongs to no sentence of ours (a map that is turned), and one part of another did not come out: the reasons are
 in the workflow's record.
 

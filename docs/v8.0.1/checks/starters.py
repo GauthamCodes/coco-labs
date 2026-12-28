@@ -20,7 +20,9 @@ os.environ['COCO_WORLDS'] = str(REPO / 'worlds')
 from coco_lab import course, exp_user, experiments as E  # noqa: E402
 
 shard, of, per = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 6
-SETS = {'planning': ['arena-nav-50', 'depot-nav-100', 'depot-narrow-30'], 'control': ['ctrl-corridor-30', 'ctrl-corners-30', 'ctrl-dynamic-30'], 'localisation': ['loc-track-30']}
+# what the page offers for each kind (lab_web/src/workbench/meta.json)
+SUITES = json.loads((REPO / 'lab_web/src/workbench/meta.json').read_text())['suites']
+SETS = {fam: [s['id'] for s in SUITES if fam in s['families']] for fam in ('planning', 'control', 'localisation')}
 KIND = {'planner': 'planning', 'controller': 'control', 'localiser': 'localisation', 'teach_heuristic': 'planning', 'teach_tune_dwa': 'control'}
 rows, jobs = [], []
 for f in sorted((REPO / 'coco_lab/coco_lab/templates').glob('*.py')):
@@ -55,10 +57,10 @@ def straight():
 for k, (f, fam, name, i) in enumerate(jobs):
     if k % of != shard:
         continue
-    suite = E.suite(name, 1)
+    suite = E.suite(name)
     text = f.read_text()
     algos = [{'name': 'user', 'id': 'u', 'code_sha256': exp_user.register(text)}] + ([{'name': 'astar', 'params': {'cost_weight': 0.0} if f.stem == 'teach_heuristic' else {}}] if fam == 'planning' else [])
-    p = E.plan({'schema': E.SCHEMA, 'family': fam, 'world': suite['world'], 'algorithms': algos, 'scenarios': {'kind': 'suite', 'id': name, 'version': 1}, 'limits': {'max_ticks': 3000}})
+    p = E.plan({'schema': E.SCHEMA, 'family': fam, 'world': suite['world'], 'algorithms': algos, 'scenarios': {'kind': 'suite', 'id': name}, 'limits': {'max_ticks': 3000}})
     n = len(p['scenarios'])
     r = E.run_one(p['runs'][i])
     row = {'file': f.stem, 'set': name, 'i': i, 'status': r['status'], 'same': r['deterministic'], 'error': (r.get('report') or {}).get('error')}
