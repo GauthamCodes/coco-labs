@@ -8,7 +8,7 @@
  * visitor can read, and nothing else; the 3D view re-reads that text. Pure.
  */
 import { deflateSync, inflateSync, strFromU8, strToU8 } from 'three/examples/jsm/libs/fflate.module.js';
-import { checkUrdf, standsAt, type Joint } from './model';
+import { checkUrdf, standsAt, type Joint, type Robot } from './model';
 import { parseXml, type XmlNode } from './xml';
 
 /**
@@ -136,14 +136,15 @@ function axles(joints: readonly Joint[]): number[] | null {
   return at.length && at.every((p) => p) ? at.map((p) => p![2]) : null;
 }
 /** Do all four wheels touch the floor, and does none reach under it? To half a millimetre. */
-export function standsOn(text: string): boolean {
-  const r = checkUrdf(text).robot, high = r && axles(r.joints), base = r?.joints.find((j) => j.name === 'base_footprint_joint');
+export function standsOn(text: string, r: Robot | null = checkUrdf(text).robot): boolean {
+  const high = r && axles(r.joints), base = r?.joints.find((j) => j.name === 'base_footprint_joint');
   return !!r && !!high && !!base && WHEELS.every((w, i) => { const g = r.links.find((l) => l.name === w)?.collisions[0]?.geometry; return g?.kind === 'cylinder' && Math.abs(base.origin.xyz[2] + high[i] - g.radius) < 5e-4; });
 }
 /** Is every wheel this large, to be seen and to be touched, and does COCO stand on them? */
 export function wheelsAre(text: string, r: number): boolean {
-  return standsOn(text) && WHEELS.every((w) => {
-    const l = checkUrdf(text).robot!.links.find((x) => x.name === w)!, hit = l.collisions[0].geometry, seen = l.visuals[0]?.geometry;
+  const robot = checkUrdf(text).robot;   // (read once: a slider asks at every step)
+  return standsOn(text, robot) && WHEELS.every((w) => {
+    const l = robot!.links.find((x) => x.name === w)!, hit = l.collisions[0].geometry, seen = l.visuals[0]?.geometry;
     return hit?.kind === 'cylinder' && hit.radius === r && (seen?.kind !== 'mesh' || !OWN.file.test(seen.filename) || Math.abs(Math.max(...seen.scale) / (OWN.scale * r / COCO_WHEEL_RADIUS) - 1) < 1e-3);
   });
 }

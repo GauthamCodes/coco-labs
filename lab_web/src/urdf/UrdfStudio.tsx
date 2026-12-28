@@ -107,7 +107,7 @@ export function UrdfStudio() {
   // checked on every change; the robot is built again only when there is no mistake
   useEffect(() => {
     editor.current?.mark(checked.findings);
-    if (ready && view.current && !good && !shown) view.current.empty();   // another robot was opened, and nothing of it can be shown: the one before does not stand in for it
+    if (ready && view.current && !good && !shown) { view.current.empty(); setOnly(false); }   // another robot was opened, and nothing of it can be shown: the one before does not stand in for it
     if (!ready || !view.current || !good) return;
     try { view.current.build(text, good, meshes()); }
     catch (e) { setNote(`This robot could not be drawn: ${String((e as Error).message ?? e).slice(0, 200)}`); return; }
