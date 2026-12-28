@@ -34,3 +34,16 @@ export function addressFor(params: URLSearchParams): string | null {
 
 /** What the browser's tab, a search engine and a shared link call it. */
 export const titleOf = ({ path, title = '' }: Pick<PublicPage, 'path' | 'title'>) => (!path ? `COCO Lab · ${title}` : /COCO Lab/.test(title) ? title : `${title} · COCO Lab`);
+
+/**
+ * The tab's title for a screen (QA 2026-12-29): the page's own, a name for screens that are not pages of their own, and the home
+ * page's even when its address carries more (a shared link's ?utm_source=…, an unknown ?view=). `name` is what the screen calls
+ * itself when it knows better (a chapter of Learn).
+ */
+export function pageTitle(app: string, params: URLSearchParams, page: PublicPage | undefined, name: string | null = null): string {
+  const own = name ?? (app === 'live' ? (params.get('robot') === 'external' ? 'Connect your own robot' : 'COCO’s ROS 2, live') : null);
+  if (own) return `${own} · COCO Lab`;
+  if (page) return titleOf(page);
+  if (app === 'title') return titleOf(pages.find((p) => p.path === '')!);
+  return 'COCO Lab';
+}

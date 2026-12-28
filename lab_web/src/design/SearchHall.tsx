@@ -21,6 +21,18 @@ const BASE = import.meta.env.BASE_URL;
 /** How long both take together, and then the way that was found (s). */
 const SECONDS = 4.2, WAY = 0.5;
 
+/**
+ * Whether the two searches are in sight, from how much of each picture is ('yes': half or more, 'part', 'no') and where the two figures stand.
+ * Side by side, both half in sight begin it (of one, on a screen too low for both). One above the other, as on a phone, A* half in
+ * sight begins it: waiting for Dijkstra as well had A* scroll away before it played, and A* is over in less than a second
+ * (QA 2026-12-29).
+ */
+export function beginsNow(sight: readonly (string | undefined)[], pictures: readonly { top: number; bottom: number }[], screen: number): boolean {
+  const [a, b] = pictures;
+  if (b.top >= a.bottom - 1) return sight[0] === 'yes' || sight[1] === 'yes';
+  return b.bottom - a.top < 1.3 * screen ? sight.every((s) => s === 'yes') : sight.includes('yes');
+}
+
 export function SearchHall() {
   const root = useRef<HTMLDivElement>(null), [ready, setReady] = useState(false);
   useEffect(() => {
@@ -66,12 +78,11 @@ export function SearchHall() {
     };
     const load = () => void loadSearch().then((search) => { if (gone) return; painters = sides.map(({ id, floor }) => new HallPainter(floor, search, id)); fit(); }, () => { /* the numbers and the hall stay */ });
     const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '700px 0px' });
-    // half of both sides in sight begins it (of one, on a screen too low for both): nobody should come too late for it. When all was out of sight, it begins again
+    // half of both sides in sight begins it (of one, on a screen too low for both, or of A* above Dijkstra): nobody should come too late for it (beginsNow). When all was out of sight, it begins again
     const eye = new IntersectionObserver((es) => {
       for (const e of es) (e.target as HTMLElement).dataset.sight = e.intersectionRatio >= 0.5 ? 'yes' : e.isIntersecting ? 'part' : 'no';
       const now = sides.map(({ box }) => (box.firstElementChild as HTMLElement).dataset.sight), was = inSight;
-      const together = sides[1].box.getBoundingClientRect().bottom - sides[0].box.getBoundingClientRect().top < 1.3 * innerHeight;
-      inSight = together ? now.every((s) => s === 'yes') : now.includes('yes');
+      inSight = beginsNow(now, sides.map(({ box }) => box.getBoundingClientRect()), innerHeight);
       if (inSight && !was && fitted && at < end) run();
       if (now.every((s) => s === 'no') && !reducedMotion()) { cancelAnimationFrame(raf); at = 0; show(0); }
     }, { threshold: [0, 0.5] });

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
+import { addressFor, entryRoute, pageTitle, publicPageFor } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { askFor, withoutChip } from './game/files';
@@ -82,8 +82,7 @@ async function display(hops = 0) {
     // a page that has an address of its own shows it, whichever way somebody came: that is the one worth copying
     const own = addressFor(params), view = params.get('view'), kind = own ?? (view ? addressFor(new URLSearchParams({ view })) : null), page = kind ? publicPageFor(kind) : undefined;
     if (own && own !== window.location.pathname) window.history.replaceState(window.history.state, '', own + window.location.hash);
-    const name = destination.app === 'learn' ? learnTitle(params) : destination.app === 'live' && params.get('robot') === 'external' ? 'Connect your own robot' : null;
-    document.title = name ? `${name} · COCO Lab` : page ? titleOf(page) : 'COCO Lab';   // a page about one thing among many says which one itself
+    document.title = pageTitle(destination.app, params, page, destination.app === 'learn' ? learnTitle(params) : null);   // a page about one thing among many says which one itself
     switch (destination.app) {
       case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
       case 'privacy': { const { Privacy } = await import('./pages/Small'); node = <Privacy />; break; }
@@ -98,7 +97,7 @@ async function display(hops = 0) {
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
       case 'casefiles': { const { Recordings } = await import('./research/Recordings'); node = <Recordings />; break; }
       case 'play': {
-        if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; screen = 'site'; break; }
+        if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; screen = 'site'; document.title = 'This browser cannot run COCO’s model · COCO Lab'; break; }
         footer = screen === 'worlds';
         // V10: the world's files are asked for while the code that draws them loads; Python follows them (game/stage.ts)
         const world = params.get('world') === 'proving' ? 'proving' : params.get('game') === 'fetch_colour' ? 'depot_colours' : 'depot';

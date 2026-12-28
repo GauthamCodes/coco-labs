@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /** V9: Privacy, with the button that clears what this browser keeps, and Licences. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { REPO_BLOB_URL as REPO } from '../../site.config';
 import { resetProgress } from '../course/progress';
 import { forgetCopy } from '../offline/updates';
@@ -28,16 +28,20 @@ export function forgetPerson(): boolean { resetProgress(); return clearPreferenc
 
 function Clear() {
   const [asked, setAsked] = useState(false), [said, setSaid] = useState('');
+  // each press replaces the button that was pressed: the keyboard's place goes to Keep it (a stray Enter keeps everything), or back to the first button (QA 2026-12-29)
+  const next = useRef<HTMLButtonElement>(null), first = useRef<HTMLButtonElement>(null), pressed = useRef(false);
+  useEffect(() => { if (pressed.current) (asked ? next : first).current?.focus(); }, [asked]);
+  const ask = (now: boolean) => { pressed.current = true; setAsked(now); };
   const clear = () => {
     const removed = forgetPerson();
-    setAsked(false);
+    ask(false);
     void clearOfflineFiles().then(() => { forgetCopy(); setSaid(removed ? 'Cleared. The next page you open begins a new copy.' : 'The copy of the site is cleared. Use your browser’s settings to clear the rest.'); })
       .catch(() => setSaid('That did not work completely. Use your browser’s settings to clear the rest.'));
   };
   return <>
     {asked ? <><p>This removes your progress, your best results, your settings and the code you wrote. You cannot undo it.</p>
-      <p className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" onClick={clear}>Clear it now</button><button type="button" className="tl-plain" onClick={() => setAsked(false)}>Keep it</button></p></>
-      : <p className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" onClick={() => { setAsked(true); setSaid(''); }}>Clear what this browser keeps</button><span role="status">{said}</span></p>}
+      <p className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" onClick={clear}>Clear it now</button><button ref={next} type="button" className="tl-plain" onClick={() => ask(false)}>Keep it</button></p></>
+      : <p className="rs-buttons"><button ref={first} type="button" className="cl-btn cl-btn--line" onClick={() => { ask(true); setSaid(''); }}>Clear what this browser keeps</button><span role="status">{said}</span></p>}
   </>;
 }
 

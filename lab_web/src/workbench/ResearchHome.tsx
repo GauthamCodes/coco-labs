@@ -38,7 +38,7 @@ export function ResearchHome() {
     <section aria-labelledby="ask-more">
       <h2 id="ask-more" className="cl-sr">Six more questions</h2>
       <p className="ask-blocks">Each block is one run: <i className="ty-first" /> the method in the answer did better, <i className="ty-second" /> the other one did, <i className="ty-none" /> it made no difference.</p>
-      <ul>{GROUPS.flatMap((g) => g.ids).filter((id) => id !== FIRST).map((id) => { const w = WORDS[id]; return <li key={id}><a href={questionHref(id)} data-testid={`question-${id}`}>
+      <ul>{GROUPS.flatMap((g) => g.ids).filter((id) => id !== FIRST).map((id) => { const w = WORDS[id]; return <li key={id} id={`rs-${id}`}><a href={questionHref(id)} data-testid={`question-${id}`}>
         <h3>{ask(id)}</h3><p>{w.short(NUMBERS[id]).replace(/\.$/, '')}</p><TallyBar t={tally(id)} />
       </a></li>; })}</ul>
       <nav aria-label="Tools"><a className="cl-go" href={`${BASE}?view=workbench&tab=studio`} data-testid="wb-tab-studio">Test your own method</a>

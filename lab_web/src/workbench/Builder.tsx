@@ -7,6 +7,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { FidelityEditor } from './Fidelity';
+import { otherChoices, sweepable, sweepStart, usualText } from './form_rules';
 import { NumberIn, numbers, Typed } from './Typed';
 import { setName } from './sets';
 import {
@@ -32,11 +33,11 @@ function ParamInput({ k, def, value, onChange, scope }: { k: string; def: ParamD
   // V3 (A-P2-9): named for its method, so two methods' settings of the same name keep their own labels
   const id = `p-${scope}-${k}`;
   const shown = value === undefined ? '' : Array.isArray(value) ? value.join(', ') : String(value);
-  const usual = Array.isArray(def.default) ? def.default.join(', ') : String(def.default);
+  const usual = usualText(def);
   return <label className="cl-field" htmlFor={id}><code>{k}</code>
     {def.choices
       ? <select id={id} value={shown} onChange={(e) => onChange(e.target.value === '' ? undefined : def.type === 'str' ? e.target.value : Number(e.target.value))}>
-        <option value="">{usual} (as usual)</option>{def.choices.map((c) => <option key={String(c)} value={String(c)}>{String(c)}</option>)}</select>
+        <option value="">{usual} (as usual)</option>{otherChoices(def).map((c) => <option key={String(c)} value={String(c)}>{String(c)}</option>)}</select>
       : def.type === 'list' ? <Typed id={id} inputMode="decimal" placeholder={usual} value={value as number[] | undefined} show={(v) => v?.join(', ') ?? ''} read={(t) => (t.trim() === '' ? undefined : numbers(t))} onChange={onChange} />
       : def.type === 'str' ? <input id={id} value={shown} placeholder={usual} onChange={(e) => onChange(e.target.value.trim() === '' ? undefined : e.target.value)} />
       : <NumberIn id={id} placeholder={usual} value={value as number | undefined} set={onChange} />}
@@ -88,6 +89,8 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
     </>;
   }
   const sets = [...META.suites, ...META.suitesV1].filter((s) => s.world === spec.world && s.families.includes(spec.family));
+  // a fleet's random rounds are drawn from their number and seed alone (coco_lab.fleet.sample_fleet): the other fields did nothing (QA 2026-12-29)
+  const fleet = spec.family === 'multirobot';
   const key = (id: string, version = 0) => version === 0 ? id : `${id}:v${version}`;
   const pick = (s: { id: string; version: number }): Scenarios => ({ kind: 'suite', id: s.id, ...(s.version ? { version: s.version } : {}) });
   return <>
@@ -99,19 +102,19 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
     {sc.kind === 'sampled' && <>
       <div className="tl-fields">
         <label className="cl-field">How many<NumberIn value={sc.n} set={(v) => onChange({ ...sc, n: or(v) })} /></label>
-        <label className="cl-field">At least this long (m)<NumberIn value={sc.min_separation_m ?? 2} set={(v) => onChange({ ...sc, min_separation_m: or(v) })} /></label>
+        {!fleet && <label className="cl-field">At least this long (m)<NumberIn value={sc.min_separation_m ?? 2} set={(v) => onChange({ ...sc, min_separation_m: or(v) })} /></label>}
       </div>
       <details className="tl-more"><summary>More about the routes</summary>
         <div className="tl-fields">
-          <label className="cl-field">Free space around each end (m)<NumberIn value={sc.min_clearance_m ?? 0.35} set={(v) => onChange({ ...sc, min_clearance_m: or(v) })} /></label>
+          {!fleet && <label className="cl-field">Free space around each end (m)<NumberIn value={sc.min_clearance_m ?? 0.35} set={(v) => onChange({ ...sc, min_clearance_m: or(v) })} /></label>}
           <label className="cl-field">Random seed for the routes<NumberIn value={sc.seed ?? spec.seed ?? 1} set={(v) => onChange({ ...sc, seed: or(v) })} /></label>
         </div>
-        {w && Object.keys(w.regions).length > 0 && <div className="tl-checks" role="group" aria-label="Zones">
+        {!fleet && w && Object.keys(w.regions).length > 0 && <div className="tl-checks" role="group" aria-label="Zones">
           <span>Only in these zones:</span>
           {Object.keys(w.regions).map((z) => <Check key={z} on={(sc.zones ?? []).includes(z)} set={(on) => { const cur = sc.zones ?? [], next = on ? [...cur, z] : cur.filter((x) => x !== z); onChange({ ...sc, zones: next.length ? next : null }); }}>{zoneName(z)}</Check>)}
           <Check on={sc.stratify === 'zone'} set={(on) => onChange({ ...sc, stratify: on ? 'zone' : 'none' })}>The same number from each zone</Check>
         </div>}
-        <Check on={sc.require_reachable !== false} set={(on) => onChange({ ...sc, require_reachable: on })}>Only routes that exist (the results say how many were left out)</Check>
+        {!fleet && <Check on={sc.require_reachable !== false} set={(on) => onChange({ ...sc, require_reachable: on })}>Only routes that exist (the results say how many were left out)</Check>}
       </details>
     </>}
     {sc.kind === 'suite' && <label className="cl-field">Set<select value={key(sc.id, sc.version)} onChange={(e) => {
@@ -122,11 +125,8 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
   </>;
 }
 
-/** The settings a sweep can vary: numbers that do something for one of the methods. */
-const varied = (spec: ExperimentSpec) => Object.keys(META.params[spec.family]).filter((k) => spec.algorithms.some((a) => applies(spec.family, a.name, k)) && META.params[spec.family][k].type !== 'list' && META.params[spec.family][k].type !== 'str');
-
 function Sweep({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: ExperimentSpec['sweep']) => void }) {
-  const params = spec.sweep?.params ?? [], keys = varied(spec);
+  const params = spec.sweep?.params ?? [], keys = sweepable(spec), next = sweepStart(spec, params.map((p) => p.name));
   const set = (i: number, p: { name: string; values: (number | string)[] } | null) => {
     const next = [...params];
     if (p === null) next.splice(i, 1); else next[i] = p;
@@ -135,11 +135,11 @@ function Sweep({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Experim
   return <details className="rs-fold" open={params.length > 0}><summary>Vary a setting</summary><div className="tl-in">
     <p className="rs-note">One setting gives a line, two give a grid. The value you vary replaces that setting in every method that has it.</p>
     {params.map((p, i) => <div className="tl-fields" key={i}>
-      <label className="cl-field">Setting<select value={p.name} onChange={(e) => set(i, { ...p, name: e.target.value })}>{keys.map((k) => <option key={k}>{k}</option>)}</select></label>
+      <label className="cl-field">Setting<select value={p.name} onChange={(e) => set(i, { ...p, name: e.target.value })}>{(keys.includes(p.name) ? keys : [p.name, ...keys]).map((k) => <option key={k}>{k}</option>)}</select></label>
       <label className="cl-field">Values, with commas between<Typed inputMode="decimal" value={p.values} show={(v) => v.join(', ')} read={numbers} onChange={(values) => set(i, { ...p, values })} /></label>
       <button type="button" className="tl-plain" onClick={() => set(i, null)}>Remove</button>
     </div>)}
-    {params.length < 2 && <button type="button" className="cl-btn cl-btn--line" onClick={() => { const k = keys[0], d = Number(META.params[spec.family][k].default); set(params.length, { name: k, values: [d * 0.8, d, d * 1.2].map((x) => +x.toPrecision(3)) }); }}>{params.length ? 'Vary a second one' : 'Choose a setting to vary'}</button>}
+    {params.length < 2 && next && <button type="button" className="cl-btn cl-btn--line" onClick={() => set(params.length, next)}>{params.length ? 'Vary a second one' : 'Choose a setting to vary'}</button>}
   </div></details>;
 }
 
@@ -188,7 +188,7 @@ export function Builder({ spec, onSpec, onRun, start, run }: { spec: ExperimentS
         <Routes spec={spec} onChange={(s) => onSpec({ ...spec, scenarios: s })} />
       </Part>
       <Part title="More settings">
-        {varied(spec).length > 0 && <Sweep spec={spec} onChange={(s) => { const next = { ...spec }; if (s) next.sweep = s; else delete next.sweep; onSpec(next); }} />}
+        {sweepable(spec).length > 0 && <Sweep spec={spec} onChange={(s) => { const next = { ...spec }; if (s) next.sweep = s; else delete next.sweep; onSpec(next); }} />}
         {timed && <FidelityEditor spec={spec} onSpec={onSpec} />}
         <details className="rs-fold"><summary>{timed ? 'Name, seed and time limit' : 'Name and seed'}</summary><div className="tl-in"><div className="tl-fields">
           <label className="cl-field">Name<input value={spec.title ?? ''} onChange={(e) => onSpec({ ...spec, title: e.target.value })} /></label>
