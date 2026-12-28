@@ -186,8 +186,14 @@ jobs:
     # The native-vs-Pyodide checks and coco verify took 12 to 18 minutes in the middle of lab-web (runs 52342046746,
     # 52370774840), and the live wizard waits for lab-web's site. They need the site data and the Arena packs only, so
     # they run beside it, in the same Python environment. Unchanged.
-    name: lab_web native vs Pyodide (gate, experiments, algorithm files, Play links)
+    # In one job they took 23 minutes on this branch's first run (52390078928), the slowest job of the run, so they run in
+    # two parts of about 10 minutes each: part 1 the gate and the algorithm files, part 2 the experiments and the Play links.
+    name: lab_web native vs Pyodide, part ${{ matrix.part }}
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -216,6 +222,7 @@ jobs:
       # M5's four-arm control and localisation Compare loops, every global planner, and
       # every tick's hash of a Fetch Rush session on the Depot
       - name: Native vs Pyodide gate (state hash v3)
+        if: matrix.part == 1
         working-directory: lab_web
         run: node tools/g1/native_gate.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/native_gate.json"
       # R1.2: experiments give the same results natively and in the browser -- the golden experiment
@@ -223,6 +230,7 @@ jobs:
       # every count, status, hash chain, digest, results.csv row and summary.json number identical
       # (compute_ms, wall time, excluded), and both digests the committed ones
       - name: Native vs Pyodide experiment parity (R1)
+        if: matrix.part == 2
         working-directory: lab_web
         run: node tools/r1/parity.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/r1_parity.json"
       # R2.4: algorithm files give the same results natively and in the browser -- every starter
@@ -230,12 +238,14 @@ jobs:
       # PYTHONHASHSEED=0 as everywhere user code runs: statuses, chains, counts, determinism
       # flags and validation reports identical (wall times excluded)
       - name: Native vs Pyodide algorithm-file parity (R2)
+        if: matrix.part == 1
         working-directory: lab_web
         run: node tools/r2/parity.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/r2_parity.json"
       # M3.6: every committed Play link (scored by Chromium's page, docs/v2/data/m3/m36/)
       # re-scored in Node by `coco verify` -- the same coco_lab.play, under Pyodide -- must
       # give exactly the result hash the browser gave
       - name: coco verify, the 100 committed Play links
+        if: matrix.part == 2
         working-directory: lab_web
         run: |
           node tools/coco.mjs verify --file ../docs/v2/data/m3/m36/links.json
@@ -368,7 +378,7 @@ jobs:
     # The browser checks ran one after another in lab-web-browsers for 45 to 50 minutes (runs 52342046746, 52370774840),
     # so they run in three jobs side by side. Each check is unchanged; only the job it runs in moved. This part and
     # part 2 use Chromium only; the checks that need Firefox and WebKit stay in lab-web-browsers.
-    name: lab_web pages in Chromium, part 1 (one design, first visit, HUD)
+    name: lab_web pages in Chromium, part 1 (one design, first visit, HUD, Learn)
     runs-on: ubuntu-24.04
     # its checks took 10 to 14 minutes in runs 52342046746 and 52370774840, plus about 5 minutes to build; 60 leaves room for a slow mirror
     timeout-minutes: 60
@@ -395,10 +405,13 @@ jobs:
       - name: Portrait phone HUD has no overlaps (V6.6)
         working-directory: lab_web
         run: node tools/v6/portrait_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/portrait_hud.json"
+      - name: Every chapter of Learn on desktop and phone, code that passes, old links (V9)
+        working-directory: lab_web
+        run: node tools/v9/learn_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-learn.json"
 
   lab-web-pages-2:
     # Part 2 of the browser checks that lab-web-browsers ran one after another (see part 1).
-    name: lab_web pages in Chromium, part 2 (rounds, v1 links, replays, Learn)
+    name: lab_web pages in Chromium, part 2 (rounds, v1 links, replays, Home)
     runs-on: ubuntu-24.04
     # its checks took 10 to 14 minutes in runs 52342046746 and 52370774840, plus about 5 minutes to build; 60 leaves room for a slow mirror
     timeout-minutes: 60
@@ -429,9 +442,6 @@ jobs:
       - name: Home, glossary and remembered tours on desktop and phone (V5)
         working-directory: lab_web
         run: node tools/v5/home_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v5-home.json"
-      - name: Every chapter of Learn on desktop and phone, code that passes, old links (V9)
-        working-directory: lab_web
-        run: node tools/v9/learn_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-learn.json"
 
   lab-live-wizard:
     name: Live wizard (COCO container)
