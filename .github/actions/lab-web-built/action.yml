@@ -1,8 +1,8 @@
-# The built site, served as Pages serves it, for the browser checks in lab.yml. The browser checks run in three jobs
-# side by side (they took 45 to 50 minutes one after another in one job), and each job builds and serves the site the
-# same way: this file is that one way. A job checks out the repository first, then uses this.
-name: lab_web built and served
-description: coco_lab in a plain venv, the site data, npm ci, the build, Playwright's browsers, the frozen v1 site, and the site served at http://127.0.0.1:4174/coco-labs/
+# The built site for the browser checks in lab.yml. The browser checks run in three jobs
+# side by side (they took 45 to 50 minutes one after another in one job), and each job builds the site the same way:
+# this file is that one way. A job checks out the repository first, then uses this, then serves lab_web/dist.
+name: lab_web built
+description: coco_lab in a plain venv, the site data, npm ci, the build, Playwright's browsers and the frozen v1 site, in lab_web/dist
 inputs:
   browsers:
     description: Playwright browsers to install, with their system libraries
@@ -41,10 +41,3 @@ runs:
       env:
         PYTHON: ${{ runner.temp }}/venv/bin/python
       run: lab_web/tools/fetch_v1_site.sh lab_web/dist/v1
-    - name: Serve the built site as Pages does (gzip, /coco-labs/)
-      shell: bash
-      working-directory: lab_web
-      run: |
-        nohup node tools/perf/serve_dist.mjs --port 4174 > "$RUNNER_TEMP/serve.log" 2>&1 &
-        for i in $(seq 1 30); do curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null && break; sleep 1; done
-        curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null
