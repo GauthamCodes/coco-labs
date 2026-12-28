@@ -20,7 +20,7 @@ import { keepOfflineCopy } from '../offline/register';
 import { UpdateNotice } from '../shell/UpdateNotice';
 import { pyReason } from '../arena/py_error';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ACTIVITY_INFO, COLLISION_ZONES, ghostAt, pointTo, roomNear, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState, type RaceLevel } from './activities';
+import { ACTIVITY_INFO, COLLISION_ZONES, ghostAt, movedWords, pointTo, roomNear, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState, type RaceLevel } from './activities';
 import { driveAction } from '../drive/action';
 import { keepActivityBest, keepRoundBest, readActivityBest, type RoundId } from '../drive/best';
 import { ChallengeNote, ChallengeSheet } from '../drive/Challenges';
@@ -56,6 +56,7 @@ import { writePref } from '../prefs';
 import { perf } from '../arena/perf';
 import type { CamMode } from './render/camera';
 import type { WorldLook } from './world/describe';
+import { RAMP_WORDS, stoppedByRamp } from './world/ramps';
 import type { Tier } from './world/build3d';
 import type { GameSession, AvoidState, Candidate, FetchColourId, GameInfo, GameKind, GameTick, WorldId } from './session';
 import { GameSound, haptic } from './sound';
@@ -122,6 +123,9 @@ const lookedAt = (ranges: Float32Array, w: World | null | undefined, [x, y, th]:
 /** What COCO's arm cannot take, and why (Grasp Assist's own reasons: they are about the thing, not about where COCO stands). */
 const CANNOT: Record<string, string> = { too_wide: 'COCO can’t take that: it is too wide for its gripper.', out_of_reach: 'COCO can’t take that: its arm does not reach it.', not_magnetic: 'COCO can’t take that: its gripper holds with a magnet, and that is not magnetic.' };
 /** Who is nearest to COCO: a forklift or a person, by its id. */
+/** v8.0.1 D1: in the Proving Ground's browser model a ramp is its footprint at the laser's height, so it stops COCO like a wall */
+const rampStops = (t: GameTick, world: WorldId, custom: unknown, radius = 0.22) =>
+  t.mode !== 'live' && !custom && world === 'proving' && t.blocked && stoppedByRamp(t.pose[0], t.pose[1], radius);
 const nearestActor = (actors: readonly (readonly [string, number, number, ...unknown[]])[], [x, y]: readonly number[]): string | undefined =>
   actors.reduce<{ id: string; d: number } | null>((best, [id, ax, ay]) => { const d = Math.hypot(ax - x, ay - y); return !best || d < best.d ? { id, d } : best; }, null)?.id;
 
@@ -387,7 +391,8 @@ export function PlayGame(p: PlayProps) {
     return { name: `coco-${p.game}-${p.world}-${p.game === 'fetch_colour' ? p.colour ?? 'red' : `seed-${p.seed}`}-run.json`, data: await g.query('record') };
   }), [p.game, p.world, p.seed, p.colour]);
   // while LIVE the model always stands still: a sheet closed during connecting had set it going again
-  useEffect(() => { if (liveOn || p.paused || over) s.current?.pause(); else if (started) s.current?.resume(); }, [p.paused, started, liveOn, over]);
+  // (v8.0.1 D4: and the motor falls silent: only a step sets its hum, and none comes while paused. LIVE's own steps set it again.)
+  useEffect(() => { if (liveOn || p.paused || over) { s.current?.pause(); sound.current.motor(0, 1); } else if (started) s.current?.resume(); }, [p.paused, started, liveOn, over]);
   // G2.5: "Save as rosbag2 (MCAP)" (pause menu, results): this run's model messages, written in the browser
   useEffect(() => registerBagSource(async () => {
     const w = s.current?.world;
@@ -525,7 +530,7 @@ export function PlayGame(p: PlayProps) {
     const contact = (f && bf && f.contacts > bf.contacts) || (t.blocked && !before?.blocked);
     if (contact) {
       sound.current.contact(); haptic('contact', hapticsOn);
-      const touched = (g?.clearance ?? 9) < 0.25 ? (nearestActor(g!.actors ?? [], t.pose)?.startsWith('walker') ? 'COCO and a person touched.' : 'COCO and a forklift touched.') : 'COCO touched something.';
+      const touched = (g?.clearance ?? 9) < 0.25 ? (nearestActor(g!.actors ?? [], t.pose)?.startsWith('walker') ? 'COCO and a person touched.' : 'COCO and a forklift touched.') : rampStops(t, p.world, p.custom, w?.radius) ? RAMP_WORDS : 'COCO touched something.';
       say(f ? `${touched} That takes one delivery away.` : touched);
     }
     const a = g?.assist, ba = before?.game?.assist;
@@ -876,7 +881,7 @@ export function PlayGame(p: PlayProps) {
   const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
 
   /** Why COCO stands still although it is on its way, or somebody pushes it: said for as long as that lasts. */
-  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? 'Something is in the way. Drive the other way, or turn.' : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
+  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? (rampStops(tick, p.world, p.custom, s.current?.world?.radius) ? `${RAMP_WORDS} Drive the other way, or turn.` : 'Something is in the way. Drive the other way, or turn.') : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
 
   const doPrimary = () => {
     const ss = s.current;
@@ -927,7 +932,7 @@ export function PlayGame(p: PlayProps) {
     setGoal([x, y]);
     r.current?.setGoal([x, y]);
     if (mapOpen === 'package') { void downloadPackage([x, y]); return; }
-    say(latched ? `Goal set. ${stoppedWords}` : Math.hypot(x - px, y - py) > 0.15 ? 'COCO has no room just there, so the goal is right beside it. Press Go.' : 'Goal set. Press Go.');
+    say(latched ? `Goal set. ${stoppedWords}` : movedWords(Math.hypot(x - px, y - py)));
   };
 
   /** V9: what the rows behind Pause do */
@@ -944,7 +949,7 @@ export function PlayGame(p: PlayProps) {
   /** The round is over: the model's own card, the reference bot's (the round carries it) and, in a race, the recording */
   const finish = async () => {
     const ss = s.current!, w = ss.world, ghost = stackGhost.current;
-    ss.pause();
+    ss.pause(); sound.current.motor(0, 1);   // (D4: no hum over the results)
     const refs = await fetch(`${BASE}generated/g1/references.json`).then((x) => x.json()).catch(() => null) as { fetch_rush?: Record<string, unknown> } | null;
     const got = await ss.query<{ card: Record<string, unknown>; stars: number | null; reference: Record<string, unknown> | null }>('stars', p.game === 'fetch_rush' ? refs?.fetch_rush?.[String(p.seed)] ?? null : null);
     const f = recorder.current.frames, card = got?.card ?? null, stars = got?.stars ?? null;
