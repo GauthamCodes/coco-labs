@@ -22,7 +22,7 @@ import { defaultPoolSize, ExperimentPool } from '../workbench/pool';
 import type { ExperimentSpec } from '../workbench/spec';
 import { onPhone } from '../workbench/useExperiment';
 import {
-  decodeOccupancy, FLEET_ALGORITHMS, FLEET_LABEL, FLEET_SAYS, FLEET_WORLD, fleetSpec, fmt, mapToCanvas, OUTCOME, outcomeText, ROBOT_COLOURS, ROUND_KINDS, runIndex,
+  decodeOccupancy, FLEET_ALGORITHMS, FLEET_LABEL, FLEET_SAYS, FLEET_WORLD, fleetSpec, fmt, frameTime, mapToCanvas, OUTCOME, outcomeText, ROBOT_COLOURS, ROUND_KINDS, runIndex, sideTitles,
   teleopFromKeys, type FleetAlgorithm, type FleetMap, type FleetReplay, type FleetRobot, type FleetState, type Round,
 } from './fleet_model';
 import { FleetSim3D } from './FleetSim3D';
@@ -111,7 +111,7 @@ function paint(canvas: HTMLCanvasElement | null, floor: Floor | null, robots: Sh
   });
 }
 
-/** Between two of the run's frames (0.2 s apart) a robot is drawn on the straight line between them. */
+/** Between two of the run's frames (0.2 s apart; frame k is (2k + 1) · 0.1 s into the drive, frameTime) a robot is drawn on the straight line between them. */
 function at(replay: FleetReplay, turn: number): Shown[] {
   const last = replay.frames.length - 1, k = Math.min(Math.floor(turn), last), f = k < last ? turn - k : 0, a = replay.frames[k] ?? [], b = replay.frames[Math.min(k + 1, last)] ?? a;
   return a.map(([x, y, theta], i) => {
@@ -132,7 +132,7 @@ function Maps({ floor, sides, waiting, says }: { floor: Floor | null; sides: { t
     turn.current = Math.max(0, Math.min(last, k));
     canvases.current.forEach((c, i) => paint(c, floor, replays[i] ? at(replays[i], turn.current) : waiting, frame));
     if (slider.current) { slider.current.value = String(Math.round(turn.current)); slider.current.style.setProperty('--done', `${last ? 100 * turn.current / last : 0}%`); }
-    if (clock.current) clock.current.textContent = `${(turn.current * dt).toFixed(0)} s`;
+    if (clock.current) clock.current.textContent = replays.some(Boolean) ? `${frameTime(turn.current, dt).toFixed(1)} s` : '0 s';   // the worker keeps the poses after ticks 1, 3, 5 …
     setEnded(last > 0 && turn.current >= last);
   }, [floor, frame, waiting, last, dt, ...replays]);   // eslint-disable-line react-hooks/exhaustive-deps
   const latest = useRef(show);
@@ -189,11 +189,11 @@ function Numbers({ sides }: { sides: { title: string; replay: FleetReplay | null
   const done = sides.flatMap((s) => (s.replay ? [{ title: s.title, r: s.replay.record }] : []));
   if (!done.length) return null;
   return <Scroll label="What the drive measured" className="fl-numbers"><table className="rs-table">
-    <thead><tr><td />{done.map((d) => <th key={d.title} scope="col">{d.title}</th>)}</tr></thead>
+    <thead><tr><td />{done.map((d, k) => <th key={k} scope="col">{d.title}</th>)}</tr></thead>
     <tbody>
-      <tr><th scope="row">What happened</th>{done.map((d) => <td key={d.title} data-testid="fleet-status" data-status={d.r.status} data-chain={d.r.chain}><b>{OUTCOME[d.r.status] ?? d.r.status}</b></td>)}</tr>
-      {ROWS.map(([name, of]) => <tr key={name}><th scope="row">{name}</th>{done.map((d) => <td key={d.title}>{of(d.r)}</td>)}</tr>)}
-      <tr><th scope="row">Check code of the run</th>{done.map((d) => <td key={d.title}><code>{d.r.chain.slice(0, 12)}</code></td>)}</tr>
+      <tr><th scope="row">What happened</th>{done.map((d, k) => <td key={k} data-testid="fleet-status" data-status={d.r.status} data-chain={d.r.chain}><b>{OUTCOME[d.r.status] ?? d.r.status}</b></td>)}</tr>
+      {ROWS.map(([name, of]) => <tr key={name}><th scope="row">{name}</th>{done.map((d, k) => <td key={k}>{of(d.r)}</td>)}</tr>)}
+      <tr><th scope="row">Check code of the run</th>{done.map((d, k) => <td key={k}><code>{d.r.chain.slice(0, 12)}</code></td>)}</tr>
     </tbody></table></Scroll>;
 }
 
@@ -202,7 +202,7 @@ type Ask = () => ExperimentPool;
 function Compare({ pool, floor, rounds, round, pick, start, onBusy }: { pool: Ask; floor: Floor | null; rounds: Round[]; round: number; pick: (i: number) => void; start: Shown[]; onBusy: (b: boolean) => void }) {
   const [algos, setAlgos] = useState<[FleetAlgorithm, FleetAlgorithm]>(['independent', 'cbs']), [replays, setReplays] = useState<(FleetReplay | null)[]>([null, null]);
   const [busy, setBusy] = useState(''), [error, setError] = useState('');
-  const sides = [0, 1].map((k) => ({ title: FLEET_LABEL[algos[k]], replay: replays[k] }));
+  const titles = sideTitles(algos), sides = [0, 1].map((k) => ({ title: titles[k], replay: replays[k] }));
   const clear = () => { setReplays([null, null]); setError(''); };
   const runBoth = async () => {
     const out: (FleetReplay | null)[] = [null, null];

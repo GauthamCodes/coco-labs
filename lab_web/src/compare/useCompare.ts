@@ -11,7 +11,7 @@ import type { CompareInflation, CompareResult, LoopFrame, ReplayFrame, World } f
 import { PlanStore } from '../arena/render/planStore';
 import type { RunRecord } from '../workbench/pool';
 import { META, type ExperimentSpec } from '../workbench/spec';
-import { asCompareSide, C_FAMILY, fragmentSpec, lockstep, runsLike, scenarioSpec, WORLD_PARAM, worldIdOf, X_FAMILY, type CompareFamily, type Source } from './experiment_mode';
+import { asCompareSide, C_FAMILY, type TableAlgorithm, fragmentSpec, lockstep, runsLike, scenarioSpec, WORLD_PARAM, worldIdOf, X_FAMILY, type CompareFamily, type Source } from './experiment_mode';
 import type { Costs } from './pane';
 
 export const METHODS: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar', 'bfs', 'dstar_lite'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
@@ -19,6 +19,15 @@ export const METHODS: Record<CompareFamily, readonly string[]> = { global: ['ast
 const FIRST: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'ekf', 'mcl_augmented'] };   // COCO stands still where it is put down, and random guesses only help one that moves
 /** Another kind of question, with as many methods as before: two, or all there are (three or four). One, from an old link, becomes two. */
 export const methodsFor = (family: CompareFamily, before: number) => FIRST[family].slice(0, before > 2 ? FIRST[family].length : 2);
+/** At least two (the model compares two or four): a lone method, from a one-method row of the results table, gets the first other of methodsFor (v8.0.1). */
+export const fitNames = (family: CompareFamily, names: string[]) => (names.length >= 2 ? names : [...names, ...methodsFor(family, 2).filter((m) => !names.includes(m))].slice(0, 2));
+/** "How many": two, or as many as FIRST has, the first two kept. */
+export const countNames = (family: CompareFamily, names: string[], n: number) => {
+  const kept = fitNames(family, names).slice(0, 2);
+  return n > 2 ? [...kept, ...FIRST[family].filter((m) => !kept.includes(m))].slice(0, FIRST[family].length) : kept;
+};
+/** Pane `k` takes another method. */
+export const methodNames = (family: CompareFamily, names: string[], k: number, value: string) => fitNames(family, names.map((n, i) => (i === k ? value : n)));
 /** The goal they begin with, and for how long they drive. On the way to the controllers’ goal DWA gets stuck beside a wall, and Regulated Pure Pursuit arrives within the 20 seconds; the filters get 6, which are slow to work out. */
 const GOAL: Record<CompareFamily, [number, number]> = { global: [2.5, 2], control: [2, -3], localise: [2.5, 2] }, STEPS = { global: 60, control: 200, localise: 60 } as const;
 /** The model drives two or four at a time (coco_lab.compare_loop): of three, the first drives twice, and the fourth is not shown. */
@@ -58,6 +67,8 @@ export function useCompare() {
   const cursorRef = useRef(0), [cursor, setCursor] = useState(0), [playing, setPlaying] = useState(false);
   const worldId = worldIdOf(urlWorld()), opened = useRef(urlRun());
   const [source, setSource] = useState<Source>({ kind: 'live' }), [route, setRoute] = useState<Route | null>(null);
+  /** v8.0.1: the set-ups of a run opened from the results table, pane by pane, while it is shown (its own ids and settings, not the sliders') */
+  const [table, setTable] = useState<TableAlgorithm[] | null>(null);
   const suites = META.suites.filter((s) => s.world === worldId && s.families.includes(X_FAMILY[family]));
 
   const config = useRef({ names, params, goal, family }); config.current = { names, params, goal, family };
@@ -66,10 +77,13 @@ export function useCompare() {
     state.current = next; setData(next); setResult(undefined); setBusy(true); setError(''); setPlaying(false); setCursor(0); history.current = []; setLoopCount(0); loop.current++; following.current = true;
   };
   const run = (nextNames = names, nextParams = params, nextGoal = goal, nextFamily = family, nextSteps = steps) => {
-    const c = client.current; if (!state.current || !c) return;
+    const c = client.current; if (!state.current || !c) return; setTable(null); setRoute(null);
     begin(nextNames.length);
-    if (nextFamily === 'global') c.compareMany(nextNames, nextGoal[0], nextGoal[1], nextParams);
-    else c.compareLoop({ family: nextFamily, names: evenly(nextNames), goal: nextGoal, inflation: nextParams, steps: nextSteps, hash_version: 3, id: loop.current });
+    // the client refuses some requests at once (not two or four planners): that ends the wait, and says why (v8.0.1)
+    try {
+      if (nextFamily === 'global') c.compareMany(nextNames, nextGoal[0], nextGoal[1], nextParams);
+      else c.compareLoop({ family: nextFamily, names: evenly(nextNames), goal: nextGoal, inflation: nextParams, steps: nextSteps, hash_version: 3, id: loop.current });
+    } catch (e) { setError((e as Error).message); setBusy(false); }
   };
   /** The loops' cursor: the panes draw `history` up to it. */
   const seekLoop = (value: number) => { if (state.current) { setCursor(value); setData({ ...state.current }); } };
@@ -97,7 +111,7 @@ export function useCompare() {
   };
   const goalOf = (f: CompareFamily) => chosen ?? GOAL[f];
   const runSource = (src: Source, nextNames = names, nextParams = params, nextFamily = family) => {
-    setSource(src);
+    setSource(src); setTable(null);
     if (src.kind === 'live') { setRoute(null); run(nextNames, nextParams, goalOf(nextFamily), nextFamily); return; }
     const n = src.kind === 'suite' ? META.suites.find((s) => s.id === src.id)?.n ?? 1 : 1;
     const { spec, indices } = scenarioSpec(nextFamily, worldId, nextNames, nextParams, src, n);
@@ -114,10 +128,11 @@ export function useCompare() {
         // R1.7: a run from the results table, with the runs that share its route beside it
         const fam = C_FAMILY[x.spec.family];
         if (!fam) { setError('This run cannot be shown here: only searches, controllers and ways to know the place can.'); setBusy(false); return; }
-        void c.experiment<{ spec: { algorithms: { name: string }[] }; scenarios: unknown[] }>('plan', JSON.stringify(x.spec), worldIdOf(urlWorld())).then((plan) => {
+        void c.experiment<{ spec: { algorithms: TableAlgorithm[] }; scenarios: unknown[] }>('plan', JSON.stringify(x.spec), worldIdOf(urlWorld())).then((plan) => {
           const indices = runsLike(x.index, plan.spec.algorithms.length, plan.scenarios.length);
-          const nm = indices.map((i) => plan.spec.algorithms[Math.floor(i / plan.scenarios.length) % plan.spec.algorithms.length].name);
+          const algos = indices.map((i) => plan.spec.algorithms[Math.floor(i / plan.scenarios.length) % plan.spec.algorithms.length]), nm = algos.map((a) => a.name);
           setFamily(fam); setNames(nm); config.current = { ...config.current, names: nm, family: fam };
+          setTable(algos.map((a) => ({ id: a.id, name: a.name, params: a.params })));
           replay(x.spec, indices, fam, x.tick);
         }).catch((e: Error) => { setError(e.message); setBusy(false); });
       },
@@ -168,7 +183,7 @@ export function useCompare() {
   }, [playing, end, family]);
 
   return {
-    data, family, names, params, goal, steps, source, setSource, route, suites, result, busy, error, cursor, end, playing, loopCount, worldId, opened: opened.current,
+    data, family, names, params, goal, steps, source, setSource, route, suites, table, result, busy, error, cursor, end, playing, loopCount, worldId, opened: opened.current,
     history: history.current, runSource,
     /** the controls wait for a search or a replay; a drive that is under way can be changed at any time */
     locked: busy && (family === 'global' || source.kind !== 'live' || !data),
@@ -179,15 +194,15 @@ export function useCompare() {
       setFamily(next); setNames(values); setSteps(STEPS[next]);
       if (source.kind === 'live' || !kept) { setSource({ kind: 'live' }); setRoute(null); run(values, params, goalOf(next), next, STEPS[next]); } else runSource(source, values, params, next);
     },
-    chooseCount: (n: number) => { const next = n > 2 ? [...names.slice(0, 2), ...FIRST[family].filter((m) => !names.slice(0, 2).includes(m))].slice(0, FIRST[family].length) : names.slice(0, 2); setNames(next); again(next); },
-    chooseMethod: (k: number, value: string) => { const next = names.map((n, i) => (i === k ? value : n)); setNames(next); again(next); },
+    chooseCount: (n: number) => { const next = countNames(family, names, n); setNames(next); again(next); },
+    chooseMethod: (k: number, value: string) => { const next = methodNames(family, names, k, value); setNames(next); again(next); },
     chooseParam: (key: keyof CompareInflation, value: number) => {
       const next = { ...params, [key]: value };
       next.inflation_radius = Math.max(next.inflation_radius, next.robot_radius);
-      setParams(next); again(names, next);
+      const nm = fitNames(family, names); setNames(nm); setParams(next); again(nm, next);
     },
-    chooseSteps: (n: number) => { setSteps(n); run(names, params, goal, family, n); },
-    chooseGoal: (xy: [number, number]) => { if ((busy && family === 'global') || source.kind !== 'live') return; setChosen(xy); run(names, params, xy); },
+    chooseSteps: (n: number) => { const nm = fitNames(family, names); setNames(nm); setSteps(n); run(nm, params, goal, family, n); },
+    chooseGoal: (xy: [number, number]) => { if ((busy && family === 'global') || source.kind !== 'live') return; const nm = fitNames(family, names); setNames(nm); setChosen(xy); run(nm, params, xy); },
   };
 }
 export type CompareModel = ReturnType<typeof useCompare>;

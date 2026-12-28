@@ -12,7 +12,7 @@ import { Swatch, type Shape } from '../design/Swatch';
 import { fidelityText } from '../workbench/Fidelity';
 import { experimentLink } from '../workbench/links';
 import { canMiss, META, STOPS } from '../workbench/spec';
-import { experimentFromCompare, WORLD_NAME, type CompareFamily, type Source } from './experiment_mode';
+import { differing, experimentFromCompare, paneLabels, WORLD_NAME, type CompareFamily, type Source } from './experiment_mode';
 import { closeUp, floorPixels, PlanPane, wholeFloor, type CostLayer, type Shown, type View } from './pane';
 import { KEYS, METHODS, useCompare, type CompareModel } from './useCompare';
 import '../workbench/tools.css';
@@ -41,6 +41,10 @@ const LAYERS: readonly (readonly [CostLayer, string])[] = [['combined', 'All tog
 const NTH = ['First', 'Second', 'Third', 'Fourth'];
 const N = (n: number) => n.toLocaleString('en');
 const num = (v: unknown, digits: number, unit = '') => (typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(digits)}${unit}` : '–');
+/** What the panes share of chance: Compare's own drives use seed 1, a route replays with its own seed (coco_lab.exp_families). */
+export const sharedSeed = (live: boolean) => (live ? 'the random numbers (seed 1)' : 'the random numbers: they share the route’s own seed');
+/** The panes' names: a run from the results table tells two set-ups of one method apart by their ids. */
+const labelsOf = (m: CompareModel) => paneLabels(m.names, m.table, named);
 const metres = (s: CompareSide) => (s.summary.path_length_m != null ? Number(s.summary.path_length_m) : s.summary.path_length != null ? Number(s.summary.path_length) * s.resolution : null);
 
 /** What each plan's marks mean. */
@@ -84,12 +88,12 @@ function Pane({ m, k, layer, alone, view, onUnder }: { m: CompareModel; k: numbe
   const off = frame ? Math.hypot(frame.pose[0] - frame.truth[0], frame.pose[1] - frame.truth[1]) : null;
   const [count, says, then] = family === 'global' ? [N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status, side.planner)) : '']
     : family === 'control' ? [num(frame?.summary.path_length_m ?? (side && metres(side)), 1), 'metres driven', over && side ? ended(side.status) : ''] : [num(off, 2), 'metres wrong', over && side ? ended(side.status) : ''];
-  const under = (e: { clientX: number; clientY: number }) => pane.current?.under(e.clientX, e.clientY) ?? null;
-  return <section aria-label={`${NTH[k]}: ${named(names[k])}`} data-testid={`compare-pane-${k}`} data-method={names[k]}>
+  const under = (e: { clientX: number; clientY: number }) => pane.current?.under(e.clientX, e.clientY) ?? null, label = labelsOf(m)[k];
+  return <section aria-label={`${NTH[k]}: ${label}`} data-testid={`compare-pane-${k}`} data-method={names[k]}>
     <label><span className="cl-sr">{NTH[k]}</span><select value={names[k]} disabled={m.locked} data-testid={`compare-method-${k}`} onChange={(e) => m.chooseMethod(k, e.target.value)}>
-      {(METHODS[family].includes(names[k]) ? METHODS[family] : [names[k], ...METHODS[family]]).map((id) => <option key={id} value={id}>{named(id)}</option>)}</select></label>
+      {(METHODS[family].includes(names[k]) ? METHODS[family] : [names[k], ...METHODS[family]]).map((id) => <option key={id} value={id}>{id === names[k] ? label : named(id)}</option>)}</select></label>
     <p><b>{count}</b> {says}{then && <small>{then}</small>}</p>
-    <canvas ref={canvas} style={{ aspectRatio: data ? `${data.world.width} / ${data.world.height}` : '500 / 380' }} role="img" aria-label={`The floor for ${named(names[k])}`} data-live={m.source.kind === 'live' || undefined}
+    <canvas ref={canvas} style={{ aspectRatio: data ? `${data.world.width} / ${data.world.height}` : '500 / 380' }} role="img" aria-label={`The floor for ${label}`} data-live={m.source.kind === 'live' || undefined}
       onPointerMove={(e) => onUnder(e.pointerType === 'mouse' ? under(e)?.cell ?? null : null)} onPointerLeave={() => onUnder(null)} onClick={(e) => { const at = under(e); if (at) m.chooseGoal([Number(at.xy[0].toFixed(3)), Number(at.xy[1].toFixed(3))]); }} />
   </section>;
 }
@@ -106,7 +110,7 @@ function Numbers({ m }: { m: CompareModel }) {
   ];
   return <section className="rs-group" aria-labelledby="cmp-numbers"><h2 id="cmp-numbers">The numbers</h2>
     <div className="rs-scroll" role="region" aria-label="The table of numbers" tabIndex={0}><table className="rs-table cmp-table" data-testid="compare-numbers">
-      <thead><tr><td />{m.names.map((n, k) => <th key={k} scope="col">{named(n)}</th>)}</tr></thead>
+      <thead><tr><td />{labelsOf(m).map((n, k) => <th key={k} scope="col">{n}</th>)}</tr></thead>
       <tbody>{rows.map(([id, name, of]) => <tr key={id}><th scope="row">{name}</th>{m.names.map((_, k) => <td key={k} data-testid={`compare-${id}-${k}`} data-status={id === 'status' ? side(k)?.status : undefined}>{side(k) ? of(side(k)!) : '…'}</td>)}</tr>)}</tbody>
     </table></div>{m.family !== 'global' && <p className="rs-note">{STOPS}</p>}</section>;
 }
@@ -135,6 +139,14 @@ function Slide({ says, value, min, max, step, take }: { says: (v: number) => str
   return <label className="cl-field">{says(now)}<input type="range" min={min} max={max} step={step} value={now} style={{ '--done': `${(100 * (now - min)) / (max - min)}%` } as CSSProperties} onChange={(e) => setNow(+e.target.value)} onPointerUp={put} onKeyUp={put} onBlur={put} /></label>;
 }
 
+/** A run from the results table keeps the settings of its experiment: they are named, not put on sliders that are not its own (v8.0.1). */
+function TableSettings({ m }: { m: CompareModel }) {
+  const table = m.table!, keys = differing(table.map((a) => a.params)), labels = labelsOf(m);
+  const value = (v: unknown) => (Array.isArray(v) ? v.join(' ') : String(v));
+  return <div className="in-hint" data-testid="compare-table-settings"><p>These are the experiment’s own settings, set in its form, so there are no sliders here. Change a method or the route, and Compare’s own settings come back.{keys.length ? ' Where they differ:' : ''}</p>
+    {keys.length > 0 && <ul>{table.map((a, k) => <li key={k}>{labels[k]}: {keys.map((key) => `${key} ${value(a.params[key])}`).join(', ')}</li>)}</ul>}</div>;
+}
+
 function Change({ m, layer, setLayer, alone, setAlone }: { m: CompareModel; layer: CostLayer; setLayer: (l: CostLayer) => void; alone: boolean; setAlone: (on: boolean) => void }) {
   const { params: p, family } = m, most = family === 'global' ? 4 : 3;
   return <section className="rs-group" aria-labelledby="cmp-change"><h2 id="cmp-change">Change it</h2><div className="cmp-change">
@@ -144,7 +156,8 @@ function Change({ m, layer, setLayer, alone, setAlone }: { m: CompareModel; laye
       {family !== 'global' && m.source.kind === 'live' && <label className="cl-field">How long<select value={m.steps} data-testid="compare-steps" onChange={(e) => m.chooseSteps(+e.target.value)}><option value={60}>6 seconds</option><option value={200}>20 seconds</option></select></label>}
     </div>
     {m.route && <p data-testid="compare-scenario-note" className="in-hint">{m.route.id}: from x {m.route.start[0].toFixed(2)}, y {m.route.start[1].toFixed(2)} to x {m.route.goal[0].toFixed(2)}, y {m.route.goal[1].toFixed(2)}.</p>}</fieldset>
-    {family !== 'localise' && <fieldset disabled={m.locked}><legend>What driving near a wall costs</legend><div className="tl-fields">
+    {m.table && <TableSettings m={m} />}
+    {family !== 'localise' && !m.table && <fieldset disabled={m.locked}><legend>What driving near a wall costs</legend><div className="tl-fields">
       <Slide says={(v) => `Costs extra up to ${v.toFixed(2)} m from a wall (inflation radius)`} value={p.inflation_radius} min={p.robot_radius} max={1.5} step={.05} take={(v) => m.chooseParam('inflation_radius', v)} />
       <Slide says={(v) => `How fast that falls off: ${v} (cost scaling factor)`} value={p.cost_scaling_factor} min={0} max={65} step={1} take={(v) => m.chooseParam('cost_scaling_factor', v)} />
       <Slide says={(v) => `COCO counts as a circle ${(2 * v).toFixed(2)} m across (robot radius)`} value={p.robot_radius} min={.1} max={.5} step={.01} take={(v) => m.chooseParam('robot_radius', v)} />
@@ -161,8 +174,8 @@ function Change({ m, layer, setLayer, alone, setAlone }: { m: CompareModel; laye
 function Same({ m }: { m: CompareModel }) {
   const { family } = m;
   return <details className="rs-fold cmp-same"><summary>What is the same for all of them</summary><div>
-    <p>The floor ({WORLD_NAME[m.worldId] ?? m.worldId}), the start, the goal and the random numbers (seed 1). What the squares cost is worked out once, from the map and what COCO’s laser sees at the start.</p>
-    {m.source.kind !== 'live' && <p>These are runs of an experiment, so the numbers are the ones in its table.</p>}
+    <p>The floor ({WORLD_NAME[m.worldId] ?? m.worldId}), the start, the goal and {sharedSeed(m.source.kind === 'live' && !m.table)}.{!m.table && ' What the squares cost is worked out once, from the map and what COCO’s laser sees at the start.'}</p>
+    {(m.source.kind !== 'live' || m.table) && <p>These are runs of an experiment, so the numbers are the ones in its table.</p>}
     {family === 'control' && <p>All of them follow the same path, which A* found, and each has its own laser. {m.source.kind === 'live' && `The drive ends when everybody has arrived, or after ${m.steps / 10} seconds.`}</p>}
     {family === 'localise' && <p>All of them drive with the same commands. {m.source.kind === 'live' && `After ${(Math.min(50, Math.max(1, Math.floor(m.steps / 3))) / 10).toFixed(1)} seconds COCO is put down at the ring, and nobody tells it. `}Each reads 12 beams of the laser, and the particle filters have 60 guesses.</p>}
     {family === 'global' && m.names.includes('dstar_lite') && <p>D* Lite searches from the goal back to COCO. This is its first plan. What it is made for is <a href={`${BASE}?view=learn&lesson=replan-or-repair`}>repairing a plan when something is in the way</a>.</p>}
@@ -175,7 +188,8 @@ export function CompareWorkspace() {
   if (!now || !kept.current || (['x', 'y', 'w', 'h'] as const).some((k) => Math.abs(now[k] - kept.current![k]) > .01)) kept.current = now;   // the same view stays the same object, so that nothing is drawn twice
   const view = kept.current;
   const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
-  const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
+  // a run from the table is already an experiment: that one, with its own settings
+  const toExperiment = () => { window.location.href = experimentLink(m.table ? m.opened!.spec : experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
   return <main className="rs cmp" data-tool="compare" data-bench="" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
     <div className="rs-top"><Runs evidence={family === 'global' ? null : 'MODEL'} /><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>Same floor, same start, same goal. Watch where they differ.</p></div>
     {fidelity && <p className="tl-note" data-testid="compare-fidelity" role="note">In these runs the robot was made less perfect: {fidelityText(fidelity)}. Here it is as well.</p>}
@@ -192,7 +206,7 @@ export function CompareWorkspace() {
     </section>
     <Change m={m} layer={layer} setLayer={setLayer} alone={alone} setAlone={setAlone} />
     <Numbers m={m} />
-    <section className="rs-group" aria-labelledby="cmp-more"><h2 id="cmp-more">Now on many routes</h2><div><p className="tl-says">One route says little. An experiment runs the same methods on {m.source.kind === 'suite' ? 'the whole set' : m.source.kind === 'hand' ? 'this route' : '20 routes'} and tells you which did better.</p>
+    <section className="rs-group" aria-labelledby="cmp-more"><h2 id="cmp-more">Now on many routes</h2><div><p className="tl-says">One route says little. An experiment runs the same methods on {m.table ? 'all the routes of the experiment these runs came from' : m.source.kind === 'suite' ? 'the whole set' : m.source.kind === 'hand' ? 'this route' : '20 routes'} and tells you which did better.</p>
       <p className="rs-buttons cmp-go"><button type="button" className="cl-btn" onClick={toExperiment} data-testid="compare-to-experiment">Make it an experiment</button></p></div></section>
     <Same m={m} />
   </main>;
