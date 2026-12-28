@@ -174,8 +174,17 @@ class Mapper:
 
         code = {FREE: '0', OCCUPIED: '1'}
         floor = sum(k == FREE for k in self.known) / (FINE * FINE * sum(not b for b in self.room.blocked))
+        # only the open squares that COCO can drive to from here, over open squares: a press elsewhere would have no way,
+        # and a dot there would offer a square that cannot be pressed (COCO's own rule passes such edges by too)
+        reach, todo = {self.stops[-1]}, [self.stops[-1]]
+        while todo:
+            c, r = todo.pop()
+            for n in ((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)):
+                if n not in reach and 0 <= n[0] < WIDTH and 0 <= n[1] < HEIGHT and self.open(*n):
+                    reach.add(n)
+                    todo.append(n)
         return {'stop': self.stops[-1], 'way': way, 'map': ''.join(code.get(k, '2') for k in self.known),
-                'open': [(c, r) for r in range(HEIGHT) for c in range(WIDTH) if self.open(c, r)], 'edges': self.edges(),
+                'open': [(c, r) for r in range(HEIGHT) for c in range(WIDTH) if (c, r) in reach], 'edges': [e for e in self.edges() if e in reach],
                 'floor': min(1, floor), 'done': floor >= 0.995}   # the page knows the room; COCO would look on until no edge is left
 
 

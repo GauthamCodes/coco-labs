@@ -141,6 +141,11 @@ function Again() {
 type Reason = 'carried' | 'told';
 const ORDER = ['kidnapped', 'told-wrong', 'kidnapped-far', 'kidnapped-again'] as const;
 export const reasonOf = (id: string): Reason => (id === 'told-wrong' ? 'told' : 'carried');
+/** How far off a wrong mark is, in words. The frames lie about a second apart, so under 2 seconds is the frame next to the moment. */
+export const missed = (off: number): string => {
+  const n = Math.round(Math.abs(off));
+  return Math.abs(off) < 2 ? 'Nearly.' : `${n} ${n === 1 ? 'second' : 'seconds'} too ${off < 0 ? 'early' : 'late'}.`;
+};
 /** The laser's dots, drawn from where COCO believes it is: from its own place they would lie on the walls. */
 export function dotsOf(c: Lost, k: number, { from, step, mount }: Cases['lidar']): (readonly [x: number, y: number, metres: number])[] {
   const [x, y, a] = c.poses.subarray(6 * k + 3, 6 * k + 6), cos = Math.cos(a), sin = Math.sin(a), out: (readonly [number, number, number])[] = [];
@@ -170,7 +175,7 @@ function Detective() {
   const choose = (next: string) => { setId(next); setK(0); setMarked(null); setSaid(null); };
   const off = c && marked !== null ? (marked - c.moment) / 10 : 0;
   const verdict = !c || marked === null ? <p>The dots are what the laser sees, drawn from where COCO believes it is. As long as COCO is right, they lie on the walls.</p>
-    : !right ? <p><b>{Math.abs(off) < 1.05 ? 'Nearly.' : `${Math.abs(off).toFixed(0)} seconds too ${off < 0 ? 'early' : 'late'}.`}</b> Look for the moment when the dots leave the walls.</p>
+    : !right ? <p><b>{missed(off)}</b> Look for the moment when the dots leave the walls.</p>
     : solved ? (said === 'told' ? <p><b>Right.</b> The blue COCO jumped, and COCO itself stood still. Somebody had told it a wrong place, {c.off} metres away. In RViz, one careless click does that.</p>
       : <p><b>Right.</b> The blue COCO stayed, but the laser suddenly saw other walls. COCO, now in white, had been put down {c.off} metres away.</p>)
     : <p><b>{said ? 'Look again.' : 'That is the moment.'}</b> {said ? 'Does the blue COCO jump, or do only the dots change?' : 'And what happened to COCO?'}</p>;

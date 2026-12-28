@@ -52,7 +52,7 @@ export function told(left: number, right: number): string {
   if (left === right) return left > 0 ? 'Both sides run at one speed, so COCO drives straight ahead.' : 'Both sides run backwards at one speed, so COCO backs up in a straight line.';
   const way = left > right ? 'right' : 'left';
   if (left === -right) return `One side runs forwards, the other backwards, equally fast. COCO turns on the spot, to the ${way}.`;
-  return `The ${left > right ? 'left' : 'right'} wheels run faster and go further, so COCO turns ${way}.`;
+  return `The ${Math.abs(left) > Math.abs(right) ? 'left' : 'right'} wheels run faster and go further, so COCO turns ${way}.`;
 }
 
 function Watch() {
