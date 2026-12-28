@@ -108,7 +108,15 @@ const CHAPTERS = {
     const j = data('where'), line = p.locator('#watch').getByTestId('replay-line'), off = Object.fromEntries(Object.entries(j.runs).map(([k, r]) => [k, unpack(r.off).map((v) => v[0])])), last = j.time.rows - 1;
     const shown = async () => (await text('#watch .race')).match(/\d+\.\d m/g).slice(0, 2);
     const wrong = [];
-    for (const t of [10, j.carried + 5, last]) { await line.fill(String(t)); await p.waitForTimeout(60); const s = await shown(); if (s[0] !== `${off.own[t].toFixed(1)} m` || s[1] !== `${off.random[t].toFixed(1)} m`) wrong.push([t, s, off.own[t], off.random[t]]); }
+    // (once the drive is there it stands at the moment when COCO is carried away; a line that is moved before that goes there too)
+    await p.locator('#watch [data-ready]').first().waitFor({ timeout: 20000 }); await p.waitForTimeout(150);
+    for (const t of [10, j.carried + 5, last]) {
+      const right = (s) => s[0] === `${off.own[t].toFixed(1)} m` && s[1] === `${off.random[t].toFixed(1)} m`;
+      let s = [];
+      await line.fill(String(t));
+      for (let k = 0; k < 40 && !right(s); k++) { await p.waitForTimeout(50); s = await shown(); }
+      if (!right(s)) wrong.push([t, s, off.own[t], off.random[t], await line.inputValue()]);
+    }
     check('how far off both are, at three moments', !wrong.length, wrong);
     await p.getByRole('button', { name: 'Show it on the left' }).click(); await line.fill(String(last)); await p.waitForTimeout(60);
     check('the button puts the single guess on the left', (await shown())[0] === `${off.kalman[last].toFixed(1)} m` && /One guess/.test(await text('#watch .race')), await shown());
