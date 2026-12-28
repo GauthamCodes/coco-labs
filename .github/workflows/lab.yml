@@ -31,14 +31,17 @@ concurrency:
 
 jobs:
   # The suite took 46 to 86 minutes in one job and was close to its limit (run 51570953395, 2026-12-24: 1517 passed in 85:41),
-  # so it runs in three parts. `rest` is every file the other two do not name: a new file is never left out.
+  # so it runs in parts. `rest` is every file the others do not name: a new file is never left out. With three parts, rest
+  # took 25 to 31 minutes and rounds 18 to 26 (runs 52342046746, 52370774840), so rest gave its five slowest files to
+  # `equivalence`, and rounds gave test_fetch_rush_r4.py and test_fetch_colour.py to `rush` (2026-12-29; each file
+  # timed in a run of its own, docs/ci/coco_lab_file_times.txt).
   coco-lab-parts:
     name: coco_lab in a plain venv, ${{ matrix.part }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        part: [rounds, course, rest]
+        part: [rounds, rush, course, equivalence, rest]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -61,11 +64,17 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: |
-          rounds=(test/test_fetch_*.py)
+          rush=(test/test_fetch_rush_r4.py test/test_fetch_colour.py)
+          mapfile -t rounds < <(comm -23 <(printf '%s\n' test/test_fetch_*.py | sort) <(printf '%s\n' "${rush[@]}" | sort))
           course=(test/test_course.py test/test_depot.py test/test_exp*.py test/test_bench_v1.py)
+          equivalence=(test/test_api_equivalence.py test/test_diagnosis.py test/test_numerics_v3.py test/test_r6_planners.py test/test_worldspec_v3.py)
           mapfile -t rest < <(comm -23 <(printf '%s\n' test/test_*.py | sort) \
-            <(printf '%s\n' "${rounds[@]}" "${course[@]}" test/test_copyright.py test/test_flake8.py test/test_pep257.py | sort))
-          case "$PART" in rounds) files=("${rounds[@]}");; course) files=("${course[@]}");; *) files=("${rest[@]}");; esac
+            <(printf '%s\n' test/test_fetch_*.py "${course[@]}" "${equivalence[@]}" test/test_copyright.py test/test_flake8.py test/test_pep257.py | sort))
+          case "$PART" in
+            rounds) files=("${rounds[@]}");; rush) files=("${rush[@]}");; course) files=("${course[@]}");;
+            equivalence) files=("${equivalence[@]}");; *) files=("${rest[@]}");;
+          esac
+          echo "$PART: ${#files[@]} files"
           # G1.11 (Gautham, 2026-10-21): tests marked gz need the gz CLI, which this job does
           # not have; they run on the laptop. Deselected, so the no-skip guard below holds.
           "$RUNNER_TEMP/venv/bin/python" -P -m pytest -q -p no:cacheprovider -m "not gz" --durations=8 \
@@ -101,8 +110,8 @@ jobs:
               skipped += int(s.get('skipped', 0))
               bad += int(s.get('failures', 0)) + int(s.get('errors', 0))
           print(f'coco_lab: {total} collected, {skipped} skipped, {bad} failed/errored')
-          # 1517 = what the one job ran before it was split (run 51570953395)
-          sys.exit(1 if len(sys.argv) != 4 or total < 1517 or skipped or bad else 0)
+          # 1517 = what the one job ran before it was split (run 51570953395); one file of results from each of the 5 parts
+          sys.exit(1 if len(sys.argv) != 6 or total < 1517 or skipped or bad else 0)
           PY
 
   lab-web:

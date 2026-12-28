@@ -18,8 +18,10 @@ import sys
 NEEDED = (
     'build-and-test',
     'coco_lab in a plain venv, course',
+    'coco_lab in a plain venv, equivalence',
     'coco_lab in a plain venv, rest',
     'coco_lab in a plain venv, rounds',
+    'coco_lab in a plain venv, rush',
     'coco_lab in a plain venv (no ROS)',
     'lab_web (tools, decoder, site build)',
     'lab_web in Chromium, Firefox and WebKit (determinism, screenshots)',
