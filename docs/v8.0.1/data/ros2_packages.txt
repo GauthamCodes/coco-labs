@@ -1,34 +1,35 @@
 The ROS 2 packages from "Test your own method", built with colcon beside COCO's workspace and run with their own launch files in COCO's stack (Gazebo Harmonic, Nav2 Jazzy, one fresh simulator each). 2026-12-27, docs/v8.0.1/checks/ros2_packages.py
 Fetched from the page with lab_web/tools/v801/ros_packages.mjs. The planner is an A* of a visitor's own that reads ctx.config; the controller and the localiser are the starters. Sessions: tools/r2/ros2_session.sh.
+These are the sessions with the package as it is now (27 and 28 December; the computer slept between two drives of the controller, and the simulation went on where it had stopped). The day before, with its first repairs, the same routes, goals and rounds ended the same way.
 Before the repairs of v8.0.1 the planner's package moved the six ends on the raised floor by up to 7.4 m and reported success, and the controller's drives were ended by Nav2 after 29 and 50 s, because the node had not answered within Nav2's 20 ms.
 
 planner: 14 routes in the Depot that Nav2's flat map has. Found a path: the page 14, the package 14, Nav2's own planner 14
    the package's path is +1.1% as long as the page's in the median, from -1.4% to +4.0% (Nav2's map has 5 cm squares, the page's 10 cm)
    6 more begin or end on the raised floor. The page 6, the package 0, Nav2's own planner 0; the package's error codes: [205, 206] (205 start occupied, 206 goal occupied)
    s001 page 19.58 package SUCCEEDED 19.8401 Nav2 SUCCEEDED 19.3754 0.2 s
-   s006 page 45.53 package SUCCEEDED 47.3475 Nav2 SUCCEEDED 45.0743 7.2 s
-   s011 page 29.79 package SUCCEEDED 29.8785 Nav2 SUCCEEDED 29.3605 0.5 s
+   s006 page 45.53 package SUCCEEDED 47.3475 Nav2 SUCCEEDED 45.0743 6.2 s
+   s011 page 29.79 package SUCCEEDED 29.8785 Nav2 SUCCEEDED 29.3605 0.4 s
    s016 page 44.95 package SUCCEEDED 45.4508 Nav2 SUCCEEDED 44.8592 0.2 s
-   s021 page 23.07 package SUCCEEDED 23.3376 Nav2 SUCCEEDED 22.944 0.5 s
-   s026 page 37.02 package SUCCEEDED 37.6936 Nav2 SUCCEEDED 36.5633 0.6 s
-   s031 page 30.28 package SUCCEEDED 30.5718 Nav2 SUCCEEDED 30.0409 0.3 s
+   s021 page 23.07 package SUCCEEDED 23.3376 Nav2 SUCCEEDED 22.944 0.4 s
+   s026 page 37.02 package SUCCEEDED 37.6936 Nav2 SUCCEEDED 36.5633 0.5 s
+   s031 page 30.28 package SUCCEEDED 30.5718 Nav2 SUCCEEDED 30.0409 0.2 s
    s036 page 37.16 package STATUS_6 None Nav2 STATUS_6 None 0.0 s
    s041 page 31.16 package STATUS_6 None Nav2 STATUS_6 None 0.0 s
    s046 page 39.12 package STATUS_6 None Nav2 STATUS_6 None 0.0 s
    s051 page 21.39 package STATUS_6 None Nav2 STATUS_6 None 0.0 s
-   s056 page 46.76 package SUCCEEDED 47.307 Nav2 SUCCEEDED 45.9377 0.7 s
+   s056 page 46.76 package SUCCEEDED 47.307 Nav2 SUCCEEDED 45.9377 0.5 s
    s061 page 32.01 package STATUS_6 None Nav2 STATUS_6 None 0.0 s
-   s066 page 52.73 package SUCCEEDED 53.0538 Nav2 SUCCEEDED 52.1456 1.2 s
-   s071 page 56.12 package SUCCEEDED 55.3161 Nav2 SUCCEEDED 53.7063 2.6 s
-   s076 page 28.02 package SUCCEEDED 28.3409 Nav2 SUCCEEDED 27.7894 2.6 s
-   s081 page 36.52 package SUCCEEDED 37.0054 Nav2 SUCCEEDED 36.1654 0.3 s
-   s086 page 28.83 package STATUS_6 None Nav2 STATUS_6 None 0.1 s
-   s091 page 29.06 package SUCCEEDED 29.3811 Nav2 SUCCEEDED 28.8583 4.8 s
+   s066 page 52.73 package SUCCEEDED 53.0538 Nav2 SUCCEEDED 52.1456 0.8 s
+   s071 page 56.12 package SUCCEEDED 55.3161 Nav2 SUCCEEDED 53.7063 1.4 s
+   s076 page 28.02 package SUCCEEDED 28.3409 Nav2 SUCCEEDED 27.7894 1.4 s
+   s081 page 36.52 package SUCCEEDED 37.0054 Nav2 SUCCEEDED 36.1654 0.2 s
+   s086 page 28.83 package STATUS_6 None Nav2 STATUS_6 None 0.0 s
+   s091 page 29.06 package SUCCEEDED 29.3811 Nav2 SUCCEEDED 28.8583 2.2 s
    s096 page 22.33 package SUCCEEDED 22.3284 Nav2 SUCCEEDED 22.0298 0.1 s
-controller: s001: in ROS 2 SUCCEEDED, 98.2 s, 19.44 m, 0.48 m from the goal; its idea of its place off by 0.30 m. On the page: succeeded, 78.2 s, 19.10 m
-controller: s021: in ROS 2 SUCCEEDED, 98.2 s, 22.57 m, 0.28 m from the goal; its idea of its place off by 0.06 m. On the page: succeeded, 90.8 s, 22.42 m
-controller: s041 (an end on the raised floor): in ROS 2 ABORTED, 65.9 s, 0.01 m, 25.94 m from the goal; its idea of its place off by 0.00 m. On the page: succeeded, 122.3 s, 30.17 m
-controller: s061 (an end on the raised floor): in ROS 2 ABORTED, 18.8 s, 0.44 m, 28.95 m from the goal; its idea of its place off by 0.10 m. On the page: succeeded, 125.5 s, 31.32 m
-controller: s081: in ROS 2 SUCCEEDED, 154.8 s, 35.61 m, 0.30 m from the goal; its idea of its place off by 0.12 m. On the page: failed_to_make_progress, 11.0 s, 0.12 m
-localiser: order1_rod_red_pregrasp: in ROS 2 SUCCEEDED, 11.2 s, 2.94 m, 0.22 m from the goal; its idea of its place off by 0.06 m. On the page: localised, 11.1 s, 3.07 m; off by 0.09 m at the end
-localiser: order1_dispatch_drop: in ROS 2 SUCCEEDED, 33.2 s, 6.75 m, 0.37 m from the goal; its idea of its place off by 0.26 m. On the page: localised, 29.2 s, 7.18 m; off by 0.10 m at the end
+controller: s001: in ROS 2 SUCCEEDED, 95.9 s, 19.41 m, 0.51 m from the goal; its idea of its place off by 0.31 m. On the page: succeeded, 78.2 s, 19.10 m
+controller: s021: in ROS 2 SUCCEEDED, 94.4 s, 22.62 m, 0.32 m from the goal; its idea of its place off by 0.12 m. On the page: succeeded, 90.8 s, 22.42 m
+controller: s041 (an end on the raised floor): in ROS 2 ABORTED, 66.1 s, 0.01 m, 25.94 m from the goal; its idea of its place off by 0.00 m. On the page: succeeded, 122.3 s, 30.17 m
+controller: s061 (an end on the raised floor): in ROS 2 ABORTED, 19.2 s, 0.45 m, 28.95 m from the goal; its idea of its place off by 0.12 m. On the page: succeeded, 125.5 s, 31.32 m
+controller: s081: in ROS 2 SUCCEEDED, 155.6 s, 35.69 m, 0.29 m from the goal; its idea of its place off by 0.11 m. On the page: failed_to_make_progress, 11.0 s, 0.12 m
+localiser: order1_rod_red_pregrasp: in ROS 2 SUCCEEDED, 11.2 s, 2.95 m, 0.21 m from the goal; its idea of its place off by 0.04 m. On the page: localised, 11.6 s, 3.19 m; off by 0.11 m at the end
+localiser: order1_dispatch_drop: in ROS 2 SUCCEEDED, 33.2 s, 6.76 m, 0.33 m from the goal; its idea of its place off by 0.20 m. On the page: localised, 29.4 s, 7.18 m; off by 0.14 m at the end
