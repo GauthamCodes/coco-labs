@@ -5,7 +5,10 @@
  * computer (1440 × 900), a phone on its side (915 × 412) and a phone held upright (412 × 915). Evidence class: MODEL.
  * Given two sites, the first is "before" and the second "after", with the same steps in each.
  *
- *   node tools/v10/controls_shots.mjs OUTDIR SITE [SITE2]          (G1_GPU: g1/gpu.mjs; SwiftShader by default)
+ *   node tools/v10/controls_shots.mjs OUTDIR SITE [SITE2] [--log]          (G1_GPU: g1/gpu.mjs; SwiftShader by default)
+ *
+ * --log also prints each picture into the log, as a small JPEG in base64 on a line `SHOT name data`, for a reviewer who can read
+ * a run's log but not its artifacts.
  *
  * Nothing here passes or fails a page: the checks of Drive's layout are tools/v9/drive_check.mjs and its neighbours.
  */
@@ -16,7 +19,8 @@ import { launchOptions } from '../g1/gpu.mjs';
 import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { begin } from './begin.mjs';
 
-const [out, ...sites] = process.argv.slice(2);
+const args = process.argv.slice(2), toLog = args.includes('--log');
+const [out, ...sites] = args.filter((a) => a !== '--log');
 if (!out || !sites.length) { console.error('usage: controls_shots.mjs OUTDIR SITE [SITE2]'); process.exit(2); }
 mkdirSync(out, { recursive: true });
 const SHAPES = {
@@ -33,7 +37,11 @@ for (const [k, site] of sites.entries()) {
     const tag = `${names[k]}-${shape}`, touch = !!options.hasTouch, done = [];
     const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
     const page = await context.newPage();
-    const shot = async (n) => { await page.screenshot({ path: join(out, `${tag}-${n}.png`) }); done.push(n); };
+    const shot = async (n) => {
+      await page.screenshot({ path: join(out, `${tag}-${n}.png`) });
+      if (toLog) console.log(`SHOT ${tag}-${n} ${(await page.screenshot({ type: 'jpeg', quality: 72, scale: 'css' })).toString('base64')}`);
+      done.push(n);
+    };
     try {
       await page.goto(new URL('?view=play&game=free&world=depot', site).href);
       await begin(page);
