@@ -23,6 +23,10 @@ NEEDED = (
     'coco_lab in a plain venv (no ROS)',
     'lab_web (tools, decoder, site build)',
     'lab_web in Chromium, Firefox and WebKit (determinism, screenshots)',
+    'lab_web pages in Chromium, part 1 (one design, first visit, HUD)',
+    'lab_web pages in Chromium, part 2 (rounds, v1 links, replays, Learn)',
+    'lab_web native vs Pyodide (gate, experiments, algorithm files, Play links)',
+    'lab_web tools and hosted sessions (Python)',
     'Live wizard (COCO container)',
     'Paper (numbers from data, PDF builds)',
 )
