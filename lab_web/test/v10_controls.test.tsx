@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { goalReadout, Instruments, yawDegrees } from '../src/drive/Hud';
 import { HeldKeys } from '../src/drive/held';
-import { PAD_DEAD, padDrive, pickPad, scaledRadial } from '../src/drive/pad';
+import { PAD_DEAD, PadStop, padDrive, pickPad, scaledRadial } from '../src/drive/pad';
 import { Stick, stickVector } from '../src/drive/Stick';
 
 type Pad = Parameters<typeof padDrive>[0];
@@ -52,6 +52,29 @@ describe('which gamepad drives', () => {
     expect(pickPad([null, idle, null])).toBe(idle);
     expect(pickPad([null])).toBeNull();
     expect(pickPad([{ ...used, connected: false }, idle])).toBe(idle);
+  });
+});
+
+describe("a gamepad's B: STOP at once, and driving again only after a hold, as STOP on a touch screen", () => {
+  it('a panicked double press stops and stays stopped (B used to let go on the second press)', () => {
+    const b = new PadStop();
+    expect(b.press(1000, false)).toBe('stop');
+    expect(b.lift(1080, true)).toBeNull();
+    expect(b.press(1150, true)).toBeNull();
+    expect(b.lift(1230, true)).toBeNull();
+  });
+  it('held for 0.6 s while stopped, it lets COCO drive again when it is let go', () => {
+    const b = new PadStop();
+    b.press(0, false); b.lift(100, true);
+    expect(b.press(2000, true)).toBeNull();
+    expect(b.held(2700)).toBe(true);
+    expect(b.lift(2700, true)).toBe('release');
+    expect(b.held(2800)).toBe(false);
+  });
+  it('a stop by another hand in the middle of a hold is not undone by the lift', () => {
+    const b = new PadStop();
+    expect(b.press(0, true)).toBeNull();       // stopped already (the keyboard), and B goes down to drive again
+    expect(b.lift(900, false)).toBeNull();     // somebody let it go meanwhile: B's lift does nothing
   });
 });
 

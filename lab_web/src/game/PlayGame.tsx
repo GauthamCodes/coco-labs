@@ -30,7 +30,7 @@ import { Data, type DataTab } from '../drive/Data';
 import { LaserScale } from '../design/Scale';
 import { ActionButton, Corner, Getting, Instruments, Note } from '../drive/Hud';
 import { HeldKeys } from '../drive/held';
-import { padDrive, pickPad } from '../drive/pad';
+import { PadStop, padDrive, pickPad } from '../drive/pad';
 import { Picture } from '../drive/Picture';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
@@ -1083,15 +1083,17 @@ export function PlayGame(p: PlayProps) {
   // gamepad: left stick drives, triggers scale throttle and brake; A grab, X auto, Y camera, B STOP, Start pause
   // 2026-12-28: a scaled radial dead zone and the pad used last (drive/pad.ts). A page, the map or the data that opens lets go of
   // the stick as of the keys: it drives again once it has been back in the middle. A pad that is plugged in says so once.
-  const pad = useRef<{ was: boolean[]; neutral: boolean; told: boolean }>({ was: [], neutral: false, told: false });
+  const pad = useRef<{ was: boolean[]; neutral: boolean; told: boolean; b: PadStop }>({ was: [], neutral: false, told: false, b: new PadStop() });
   const pollGamepad = () => {
     const gp = pickPad(navigator.getGamepads?.());
     if (!gp) return;
     const { forward, turn, pressed: b } = padDrive(gp), P = pad.current;
     const edge = (i: number) => b[i] && !P.was[i];
-    if (!P.told && started && (b.some(Boolean) || forward || turn)) { P.told = true; say('Gamepad: the left stick drives, A is the button, B is STOP, Start pauses.'); }
+    if (!P.told && started && (b.some(Boolean) || forward || turn)) { P.told = true; say('Gamepad: the left stick drives, A is the button, B is STOP (hold it to drive again), Start pauses.'); }
     if (over) { P.was = b; return; }
-    if (edge(1)) { if (!isStopped()) stop(); else release(); }
+    // B is STOP: at once when pressed; stopped, a hold and a lift let COCO drive again (drive/pad.ts), as with a finger on the sign
+    if (edge(1)) { if (P.b.press(performance.now(), isStopped()) === 'stop') stop(); else setHoldStart(performance.now()); }
+    else if (!b[1] && P.was[1]) { const go = P.b.lift(performance.now(), isStopped()) === 'release'; setHoldStart(null); if (go) release(); }
     if (!s.current || !started) { P.was = b; return; }
     if (edge(9)) p.onPause();
     if (!p.paused && !mapOpen) {

@@ -9,6 +9,8 @@
  * The result is (forward, turn) in [-1, 1], as the touch stick's; the session scales it to COCO's real limits.
  */
 
+import { heldLongEnough, STOP_HOLD_MS } from '../game/hold';
+
 export const PAD_DEAD = 0.15;
 /** A trigger counts once it is pressed this far. */
 export const TRIGGER = 0.05;
@@ -35,4 +37,29 @@ export function padDrive(gp: PadLike): { forward: number; turn: number; pressed:
   const rt = gp.buttons[7]?.value ?? 0, lt = gp.buttons[6]?.value ?? 0;
   const forward = rt > TRIGGER || lt > TRIGGER ? Math.max(-1, Math.min(1, rt - lt)) : -y;
   return { forward: forward + 0, turn: -x + 0, pressed: gp.buttons.map((b) => b.pressed) };
+}
+
+/**
+ * 2026-12-28: the B button is STOP, as the red sign is. Pressed, it stops at once. Stopped, it lets COCO drive again only when
+ * it has been held for STOP_HOLD_MS and is let go (game/hold.ts), never on a press: B pressed twice in a hurry used to stop
+ * and let go again. Times are the pad's own (Gamepad.timestamp) or the page's clock, in ms.
+ */
+export class PadStop {
+  private down: number | null = null;
+  constructor(private holdMs = STOP_HOLD_MS) {}
+  /** B went down; `stopped`: whether COCO is stopped now. */
+  press(now: number, stopped: boolean): 'stop' | null {
+    if (!stopped) { this.down = null; return 'stop'; }
+    this.down = now;
+    return null;
+  }
+  /** B came up; `stopped`: whether COCO is still stopped. */
+  lift(now: number, stopped: boolean): 'release' | null {
+    const from = this.down;
+    this.down = null;
+    return stopped && heldLongEnough(from, now, this.holdMs) ? 'release' : null;
+  }
+  /** whether a hold now under way is long enough, to say "Let go" */
+  held(now: number): boolean { return this.down !== null && now - this.down >= this.holdMs; }
+  get holding() { return this.down !== null; }
 }
