@@ -4,19 +4,18 @@
 R2.2: the user-code worker's Python side (ADR 0012). Trusted code; user code only ever
 runs through coco_lab.user_code's guard, inside coco_lab.experiments' runs.
 
-Every answer is JSON. While a run is in flight the worker hears from us after every call
-of the user's function (``beat``: the page's time limit counts the silence between beats)
-and gets the run's thinking and frames in chunks (``chunk``), so the Studio draws as it runs.
+Every answer is JSON. While a run is in flight the worker hears from us when the user's code
+begins to run and when it has ended (``beat``: the page's time limit counts the silence in
+between) and gets the run's thinking and frames in chunks (``chunk``), so the Studio draws as
+it runs.
 """
 
 import json
 import sys
-from time import perf_counter
 
-from coco_lab import experiments, exp_user
+from coco_lab import experiments, exp_user, user_code
 
 _post = None
-_beat_at = [0.0]
 _calls = [0]
 #: what one run may send to the page for drawing (the rest is counted, never sent)
 MAX_DRAW_EVENTS = 400_000
@@ -46,27 +45,28 @@ def set_post(fn):
 
 def _on_call(ms):
     _calls[0] += 1
-    now = perf_counter()
-    if now - _beat_at[0] > 0.05 or ms > 50:
-        _beat_at[0] = now
-        _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'ms': ms}))
 
 
 exp_user.ON_CALL = _on_call
 
 
-def _beat(own=False):
+def _beat(own=True):
     """
     Restart the page's clock.
 
-    ``own``: one of COCO's own methods runs next, not the reader's file: the short limit for
-    the reader's code must not stop it, and what is said about it must not be about that code.
+    It runs short while the reader's code runs, and long for everything else (``own``): the
+    model builds its world and plans a route before it calls the reader for the first time,
+    which takes seconds on a slow phone, and COCO's own RRT* takes longer still.
     """
-    _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'ms': 0, 'own': own}))
+    _post(json.dumps({'k': 'beat', 'calls': _calls[0], 'own': own}))
+
+
+user_code.ON_ENTER = lambda: _beat(own=False)
+user_code.ON_LEAVE = _beat
 
 
 def _run_one(d, **seen):
-    _beat(own=d['name'] != experiments.USER)
+    _beat()
     return experiments.run_one(d, **seen)
 
 
@@ -101,7 +101,6 @@ def probe():
             out[f'import {name}'] = 'REACHABLE'
         except ImportError as e:
             out[f'import {name}'] = f'blocked ({type(e).__name__})'
-    from coco_lab import user_code
     for src in ('import js', 'from pyodide.ffi import to_js', 'x = ().__class__',
                 'import sys', 'f = open'):
         try:
@@ -176,7 +175,6 @@ class _Draw:
 
 def _check(src):
     """Load the file once (its top level runs, guarded): its kind, or every problem with its line."""
-    from coco_lab import user_code
     try:
         m = user_code.load(src)
         return {'ok': True, 'kind': m.kind, 'function': m.function_name,
@@ -238,7 +236,7 @@ def _trip(req):
 
 def _cases(req):
     """V9: what the reader's function returns for some arguments, and what the course's own returns."""
-    from coco_lab import api, course, user_code
+    from coco_lab import api, course
     from coco_lab.rng import Rng
     e = course.exercise(req['exercise'])
 
@@ -300,7 +298,6 @@ def run(request_json):
         index = req['index']
         if type(index) is not int or not 0 <= index < len(p['runs']):
             raise ValueError('Invalid run index')
-        _beat(own=p['runs'][index]['name'] != experiments.USER)
         return _dumps(explain_failure(p['runs'][index], req['chain']))
     if op == 'runs':
         return _dumps(experiments.plain([_run_one(p['runs'][int(i)]) for i in req['indices']]))

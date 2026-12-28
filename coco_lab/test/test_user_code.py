@@ -108,6 +108,25 @@ def test_random_follows_ctx_rng():
         load(src).fn(None, None, None, ctx())   # outside a call: no generator
 
 
+def test_a_clock_can_run_while_a_visitor_s_code_runs_and_only_then(monkeypatch):
+    """The browser's limit is for that code: until v8.0.1 it counted the model's own work too."""
+    from coco_lab import course, user_code
+    seen = []
+    monkeypatch.setattr(user_code, 'ON_ENTER', lambda: seen.append('in'))
+    monkeypatch.setattr(user_code, 'ON_LEAVE', lambda: seen.append('out'))
+    ctx = api.Context(Rng(1), api.Robot())
+    m = load('def plan(costmap, start, goal, ctx):\n    return 1 / costmap\n')
+    assert seen == ['in', 'out']                         # the file's own first level
+    assert m.call(ctx, 2, None, None) == 0.5 and seen == ['in', 'out'] * 2
+    with pytest.raises(ZeroDivisionError):
+        m.call(ctx, 0, None, None)
+    assert seen == ['in', 'out'] * 3
+    # the course calls a function of the file by itself
+    cost, = course._load(course.file_text('m2_inflation_solution'), ['inflation_cost'])
+    seen.clear()
+    assert cost(0.0, 0.22, 0.55, 10.0) == 254 and seen == ['in', 'out']
+
+
 def test_print_is_bounded():
     m = load('def plan(c, s, g, ctx):\n    for i in range(100000):\n'
              '        print("x" * 100)\n    return None\n')

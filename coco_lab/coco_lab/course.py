@@ -749,8 +749,8 @@ def _load(code: str, entries: List[str]):
     m = user_code.UserModule(code, entry=entries[0])
     fns = []
     for name in entries:
-        f = m.namespace.get(name)
-        if not callable(f):
+        f = m.function(name)
+        if f is None:
             raise CourseError(f'the file has no function {name}()')
         fns.append(f)
     return fns

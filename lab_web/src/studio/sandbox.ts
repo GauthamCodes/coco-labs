@@ -8,9 +8,10 @@
  *   which carry none).
  * - Every message from it is untrusted data: only known types with the expected field types are
  *   used; text is only ever rendered as text.
- * - The watchdog: the worker posts `beat` after each call of the user's function. A run whose
- *   worker is silent past the family's per-call limit, or reports memory past the ceiling, is
- *   ended by terminating the worker; the next request boots a fresh one.
+ * - The watchdog: the worker posts `beat` when the reader's code begins to run and when it has
+ *   ended. While it runs, silence past the family's per-call limit ends the run by terminating the
+ *   worker, and so does memory past the ceiling; the next request boots a fresh one. The model's own
+ *   work around it has a long limit of its own.
  */
 import sandboxWorkerUrl from './sandbox.worker.ts?worker&url';
 import { keepOfflineCopy } from '../offline/register';
@@ -36,7 +37,7 @@ export interface Frame {
 export type Ended = { ok: true; result: string; ms: number } |
   { ok: false; reason: 'time_limit' | 'memory_limit' | 'crashed' | 'error'; message: string; calls: number };
 
-interface Pending { family: Family; onChunk?: (c: Chunk) => void; done: (e: Ended) => void; timer: number; calls: number; /** one of COCO's own methods is running */ own: boolean }
+interface Pending { family: Family; onChunk?: (c: Chunk) => void; done: (e: Ended) => void; timer: number; calls: number; /** the model works, or one of COCO's own methods: not the reader's code */ own: boolean }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -94,7 +95,7 @@ export class Sandbox {
     await this.start();
     const id = this.nextId++;
     return new Promise<Ended>((resolve) => {
-      const p: Pending = { family, onChunk, done: resolve, timer: 0, calls: 0, own: false };
+      const p: Pending = { family, onChunk, done: resolve, timer: 0, calls: 0, own: true };
       this.pending.set(id, p);
       this.arm(id, p);
       this.worker!.postMessage({ type: 'run', id, request: JSON.stringify({ ...request, id }) });

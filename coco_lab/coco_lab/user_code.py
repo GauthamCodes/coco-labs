@@ -494,6 +494,12 @@ def check(source: str, filename: str = 'algorithm.py') -> ast.Module:
 
 # -- running --------------------------------------------------------------------------------------
 
+#: called when a file's own code begins to run (its first level, and every call) and when it has
+#: ended: the browser's time limit is for that code, not for the model's work around it
+ON_ENTER = None
+ON_LEAVE = None
+
+
 class Console:
     """``print`` for user code: a bounded buffer (what is cut is counted)."""
 
@@ -622,13 +628,28 @@ class UserModule:
         """
         before = sys.modules.get(MODULE)
         sys.modules[MODULE] = self.module
+        if ON_ENTER is not None:
+            ON_ENTER()
         try:
             yield
         finally:
+            if ON_LEAVE is not None:
+                ON_LEAVE()
             if before is None:
                 sys.modules.pop(MODULE, None)
             else:
                 sys.modules[MODULE] = before
+
+    def function(self, name: str):
+        """Return one of the file's functions, to be called by itself (an exercise's), or None."""
+        fn = self.namespace.get(name)
+        if not callable(fn):
+            return None
+
+        def alone(*args):
+            with self._known():
+                return fn(*args)
+        return alone
 
     def call(self, ctx: api.Context, *args):
         """Call the algorithm with ``args`` and ``ctx`` (``random`` follows ``ctx.rng``)."""

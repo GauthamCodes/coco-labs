@@ -57,9 +57,13 @@ def test_the_visitors_limit_is_for_the_visitors_code(name, index, own, monkeypat
     algorithms = [{'name': name, **({'id': 'yours', 'api': 1, 'code_sha256': exp_user.register(source)} if name == 'user' else {})}]
     spec = {'schema': 'coco.experiment.v1', 'family': 'planning', 'world': 'coco_arena_v1', 'algorithms': algorithms,
             'scenarios': {'kind': 'suite', 'id': 'arena-nav-50'}, 'limits': {'max_ticks': 3000}}
-    monkeypatch.setattr(glue.experiments, 'run_one', lambda d, **seen: {})   # what is asked is only whose clock runs
-    glue._run_one(glue.experiments.plan(spec)['runs'][index])
-    assert [m['own'] for m in said if m['k'] == 'beat' and 'own' in m] == [own]
+    run = glue.experiments.plan(spec)['runs'][index]
+    if own:   # COCO's own RRT* takes a while: what is asked is only whose clock runs
+        monkeypatch.setattr(glue.experiments, 'run_one', lambda d, **seen: {})
+    glue._run_one(run)
+    clock = [m['own'] for m in said if m['k'] == 'beat']
+    # the model's own work before, between and after the visitor's: loading the file and calling it, twice
+    assert clock == ([True] if own else [True] + [False, True] * 4)
 
 
 def test_a_visitors_file_has_every_square_once_beside_ours():
