@@ -31,6 +31,7 @@ import { LaserScale } from '../design/Scale';
 import { ActionButton, Corner, Getting, Instruments, Note } from '../drive/Hud';
 import { HeldKeys } from '../drive/held';
 import { PadStop, padDrive, pickPad } from '../drive/pad';
+import { avoidWords, framePlan, HeldNotice, touchWords } from '../drive/notices';
 import { Picture } from '../drive/Picture';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
@@ -257,6 +258,8 @@ export function PlayGame(p: PlayProps) {
   const prev = useRef<GameTick | null>(null);
   const shown = useRef<{ from: [number, number, number]; to: [number, number, number]; at: number; z0: number; z1: number }>({ from: [0, 0, 0], to: [0, 0, 0], at: 0, z0: 0, z1: 0 });
   const held = useRef(new HeldKeys());
+  /** "stopped for COCO", once per actor and not as its hold flickers (drive/notices.ts) */
+  const heldNotice = useRef(new HeldNotice());
   /** the drive keys that are down, lit on the stick (2026-12-28) */
   const [keysDown, setKeysDown] = useState<string[]>([]);
   const showKeys = () => setKeysDown((was) => { const now = held.current.letters(); return was.join() === now.join() ? was : now; });
@@ -536,7 +539,7 @@ export function PlayGame(p: PlayProps) {
     const contact = (f && bf && f.contacts > bf.contacts) || (t.blocked && !before?.blocked);
     if (contact) {
       sound.current.contact(); haptic('contact', hapticsOn);
-      const touched = (g?.clearance ?? 9) < 0.25 ? (nearestActor(g!.actors ?? [], t.pose)?.startsWith('walker') ? 'COCO and a person touched.' : 'COCO and a forklift touched.') : 'COCO touched something.';
+      const touched = touchWords(g?.clearance, g?.actors?.length ? nearestActor(g.actors, t.pose) : null);
       say(f ? `${touched} That takes one delivery away.` : touched);
     }
     const a = g?.assist, ba = before?.game?.assist;
@@ -548,13 +551,11 @@ export function PlayGame(p: PlayProps) {
     if (g?.clearance !== undefined && g.clearance < 1.2 && (before?.game?.clearance ?? 9) >= 1.2) {
       say(nearestActor(g.actors ?? [], t.pose)?.startsWith('walker') ? 'Someone is walking close by.' : 'A forklift is close by.');
     }
-    if (av && av.state !== bav?.state) {
-      const who = av.actor.startsWith('walker') ? 'person' : 'forklift';
-      if (av.state === 'replanned') say(`COCO found another way round the ${who}.`);
-      else if (av.state === 'go' && bav?.state === 'waiting') say(`The ${who} has stopped, so COCO goes on.`);
-    }
+    const avSays = avoidWords(av, bav);   // (drive/notices.ts: what the model's ActorAvoid did, in words)
+    if (avSays) say(avSays);
     hung.current = t.mode === 'goal' && t.blocked ? hung.current + 1 : 0;
-    if (g?.actors_held?.length && !before?.game?.actors_held?.length) say(g.actors_held[0].startsWith('walker') ? 'Somebody stopped for COCO.' : 'A forklift stopped for COCO.');
+    const heldSays = heldNotice.current.next(g?.actors_held, performance.now());
+    if (heldSays) say(heldSays);
     if (stackGhost.current && f) rr.setStackGhost(ghostPoseAt(stackGhost.current.track, f.t));
     if ((f?.over && !bf?.over) || (g?.rush?.over && !before?.game?.rush?.over)) void finish();
     // G2.3: the model's events as /rosout lines; the clock's sim time and iterations
@@ -566,7 +567,7 @@ export function PlayGame(p: PlayProps) {
     // G2.4 / G2.5: the frame (what the model produced this tick) and the topics it published
     const tele = (t.inputs ?? []).filter((x) => x.kind === 'teleop').pop() as { linear?: number; angular?: number } | undefined;
     const frame = { tick: t.tick, t: t.t_world, pose: t.pose, v: t.v, w: t.w, source: t.source ?? 'idle', tf: t.ros?.tf ?? null, ranges: ranges.slice(),
-      plan: last ? last.waypoints as [number, number][] : null, goal: planGoal.current, teleop: tele ? [tele.linear ?? 0, tele.angular ?? 0] as [number, number] : null, arm: recorder.current.arm };
+      plan: framePlan(last, av), goal: planGoal.current, teleop: tele ? [tele.linear ?? 0, tele.angular ?? 0] as [number, number] : null, arm: recorder.current.arm };
     const [rec, rates] = isLive ? [liveRecorder.current, liveStats.current] : [recorder.current, stats.current];
     const first = rec.frames.length === 0;
     rec.push(frame);
@@ -588,12 +589,15 @@ export function PlayGame(p: PlayProps) {
 
   // a round shows the way to the next thing, and then to its dock: the planner's own, worked out with the round (G1.11: no search while playing)
   const way = useRef<[number, number][]>([]), wayOf = useRef(-1);
+  // 2026-12-28 (v8.0.1 fourth look): that way is A*'s (arena_glue.game_ghost), whatever COCO looks for its path with. With another
+  // planner it is not "the path COCO has found", so it is not drawn: Go draws the chosen planner's own
+  const astarWay = !!p.race || !p.planner || p.planner === 'astar';
   const showWay = () => { if (!way.current.length || s.current?.latched) return; r.current?.setPlan(way.current); setRoute(way.current); };
   const orderNow = tick?.game?.fetch?.k;
   useEffect(() => {
     if (orderNow === undefined || wayOf.current === orderNow) return;
     wayOf.current = orderNow;
-    void s.current?.query<{ order: number; points: [number, number][] } | null>('ghost').then((g) => { way.current = g?.points ?? []; if (!auto) showWay(); });
+    void s.current?.query<{ order: number; points: [number, number][] } | null>('ghost').then((g) => { way.current = astarWay ? g?.points ?? [] : []; if (!auto) showWay(); });
   }, [orderNow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the wheel (and a touchpad pinch: ctrl + wheel) zooms COCO's camera, never the page (Gautham,
@@ -1272,7 +1276,7 @@ export function PlayGame(p: PlayProps) {
       spawnWords={spawnWords} onSpawn={spawnUrdf} onBack={() => setPage('pause')} onClose={closePage} />}
     {sheet && page === 'waiting' && csWait && <WaitingSheet wait={csWait.w} startedAt={csWait.t0} onStop={stopWaiting} onBack={() => setPage('pause')} onClose={closePage} />}
     {sheet && page === 'settings' && <SettingsSheet tier={p.tier} onTier={p.onTier} planner={p.race ? null : p.planner ?? 'astar'} onPlanner={p.onPlanner} onSound={(on) => { sound.current.setEnabled(on); sound.current.unlock(); }} onBack={() => setPage('pause')} onClose={closePage} />}
-    {sheet && page === 'help' && <HelpSheet keys={keys} onBack={() => setPage('pause')} onClose={closePage} />}
+    {sheet && page === 'help' && <HelpSheet keys={keys} objects={!!world?.game.objects?.length} onBack={() => setPage('pause')} onClose={closePage} />}
     {glLost && <section className="dr-lost" data-testid="g1-gl-lost" role="alert">
       <h2>The picture stopped</h2>
       <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>
