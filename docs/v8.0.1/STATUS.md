@@ -59,6 +59,10 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Chapters | each scene again with formulas; every slider and button moved in a browser | 14 chapters | right after repairs: chapters 1, 2, 6, 7, 9 and 12 changed |
 | Four students and five reviewers without history | an hour or 40 minutes each on "Test your own method" and on Build; the reviewers read the change | 81 Python files, 288 robot files | 114 findings, 110 of them right and repaired: [STUDENTS](STUDENTS.md) |
 
+**The look and the speed of V10 stayed.** `look.mjs` has no finding on 190 pages upright, 190 sideways and 187 on a desk. Measured one after the other on 28 December, 19:41
+to 19:50, on mains, five times each, the middle value ([v8.0.0](data/times_v8.0.0.json), [now](data/times_v8.0.1.json)): Home's first scene 0.55 and 0.55 s, from the press on Home until COCO
+moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and 3.7 s.
+
 ## Sentences and numbers on the site that changed
 
 | Where | Before | Now |
@@ -74,7 +78,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 | RRT's picture | "It checked … squares", "RRT has no squares at all" | "points of its tree", "RRT does not search square by square" |
 | ROS 2 against the browser | "COCO Lab has no Hybrid-A* of its own" | removed: it has one |
 | Research, near forklifts | "DWA touched something 20 times and Regulated Pure Pursuit 8 times." | the same, and: "The browser model counts from circles around them, which reach up to 25 cm further than a forklift does. With everybody's true shape it is 13 and 6." |
-| Build, longer arm | "The elbow is 5 cm further out." | the same, and "A plain plastic piece of 26 g fills the gap."; gone when another robot is loaded |
+| Build, longer arm | "The elbow is 5 cm further out." | the same, and "A plain plastic piece of 26 g fills the gap." (what it weighs is worked out from the file); gone when another robot is loaded |
 | Build, wheels | 4 to 9 cm | 5 to 8.5 cm: larger ones would touch each other |
 | Build, another robot | COCO's heading | the robot's own name, "part by part" |
 | Build, impossible inertia | nothing | "A simulator could not take this robot: see line N." |
@@ -96,7 +100,12 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Inspect, the oval | "If the filter judges itself rightly, COCO is inside the oval 95 times in 100." | the same, and "On 50 drives we tried, it was 100 with the particle filter, and only 71 with the Kalman filter: that one is too sure of itself." |
 | Test your own method, a refused answer | "Cause unknown" | the reason itself, at the top: "path[0] is tuple, not a Pose2D." |
 | The same, no path, no cost | "Found no path", "–" | and why: "plan() gave back None … look for a missing return", "The path has no cost: …" |
-| Build, a file that ROS or Gazebo reads otherwise | nothing, or a programmer's message | some twenty sentences, each with its line: [STUDENTS](STUDENTS.md) |
+| The same, a smoothed path | its length and cost side by side, without a word | "The length is that of the path itself. The cost is that of the squares it goes through, … m from middle to middle." |
+| The same, a filter that drives COCO | – | "Least room beside COCO's body", and what it means |
+| The same, the big test | a table under other routes or another file, as if it were theirs | "This is about the routes of …", "This is about your file as it was before you changed it" |
+| Build, a file that ROS or Gazebo reads otherwise or refuses | nothing, or a programmer's message | some forty sentences, each with its line: [STUDENTS](STUDENTS.md) |
+| Build, a part without a shape | "A point without a body: a place to measure from", above "Mass 10 g" | "It has a mass and no shape: there is nothing to see or to bump into." |
+| Build, a robot without shapes | "The files with its shape are not here" | "This robot's file gives no <visual> …" |
 | Build, a copy for Gazebo | "this copy leaves nothing out" | and where its shape files have to be, that a joint does not follow another there, and that ROS will warn about a mass on the first part |
 | Build, the button beside a changed COCO | "Undo" | "Undo all" |
 | The ROS 2 package's README | – | a blocked start or goal moves by 0.5 m at most and the log says so; Nav2's map leaves out what stands above the laser |

@@ -84,6 +84,8 @@ const atTime = (p: { tick: number | null }) => (p.tick !== null ? `At ${(p.tick 
 /** The answer that ended a run, if one did. A drive forgives a wrong answer for up to 0.3 s, so an earlier one may have nothing to do with how it ended. */
 const endedBy = (rec: Rec) => (!rec.success && BY_AN_ANSWER.has(rec.status) ? rec.report?.last_problem ?? undefined : undefined);
 const BY_AN_ANSWER = new Set(['error', 'invalid_output', 'invalid_path', 'collision', 'no_valid_control']);
+/** Whose results still stand on the page, after the file or the set of routes has changed. */
+const earlier = (file: boolean, routes: string) => (file || routes ? `This is about ${[file && 'your file as it was before you changed it', routes && `the routes of “${routes}”`].filter(Boolean).join(', and about ')}.` : undefined);
 /** The set of routes that an experiment ran on. */
 const routesOf = (s: ExperimentSpec) => (s.scenarios.kind === 'suite' ? s.scenarios.id : '');
 const isStarterAstar = (code: string) => code === templateById('planner_astar')?.source;
@@ -468,8 +470,7 @@ export default function StudioTab() {
         {exp?.progress === 'sums' ? <span role="status">Working out the statistics…</span> : exp?.progress && <><span role="status">{[`${exp.progress.done} of ${exp.progress.total} done`, exp.progress.failed && `${exp.progress.failed} stopped`, timeLeft(exp.progress.etaMs)].filter(Boolean).join(', ')}</span><button type="button" className="tl-plain" onClick={() => pool.current?.cancel()}>Stop</button></>}
       </div>
       {exp?.progress && exp.progress !== 'sums' && <div className="rs-bar" aria-hidden="true"><span style={{ width: `${100 * exp.progress.done / Math.max(1, exp.progress.total)}%` }} /></div>}
-      {exp && (routesOf(exp.spec) !== suiteId || exp.source !== code) && <p className="rs-note" data-testid="studio-earlier">What follows is from {[exp.source !== code && 'the file as it was before you changed it', routesOf(exp.spec) !== suiteId && `“${setName(routesOf(exp.spec))}”`].filter(Boolean).join(', and from ')}.</p>}
-      {exp && <Results spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} onPick={busy || exp.source !== code ? undefined : pick}
+      {exp && <Results whose={earlier(exp.source !== code, routesOf(exp.spec) !== suiteId ? setName(routesOf(exp.spec)) : '')} spec={exp.spec} plan={exp.plan} records={exp.records} summary={exp.summary} onPick={busy || exp.source !== code ? undefined : pick}
         diagnose={exp.summary ? (run) => explainInSandbox(exp.spec, exp.source, run) : undefined} />}
       {exp?.summary && isStarterAstar(exp.source) && exp.spec.algorithms.some((a) => a.name === 'astar') && <p className="rs-note">{TIES}</p>}
     </section>

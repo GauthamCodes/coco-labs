@@ -37,7 +37,7 @@ export function leftOut(closed: number, short: number): string {
   return why.length === 1 ? ` ${n} random routes were left out, because ${closed ? 'no path connects their ends' : 'they were too short'}.` : ` ${n} random routes were left out: ${closed} without a path between their ends, ${short} that were too short.`;
 }
 
-export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref?: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
+export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside, whose }: { /** what these runs are about, when the page has gone on to something else */ whose?: string; spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref?: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
   const family = spec.family;
   const metrics = META.metrics[family];
   const algos = (plan.spec.algorithms as { id: string; label: string }[]);
@@ -78,6 +78,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
   return <section className={inside ? 'tl-results tl-inside' : 'tl-results wb-results'} aria-label="Results">
     {!inside && <>
       <h2>{spec.title || 'Your experiment'} <small>{records.length} of {plan.n_runs} runs</small></h2>
+      {whose && <p role="note" data-testid="wb-whose">{whose}</p>}
       <p>A run succeeds when {SUCCESS_MEANS[family]}.{leftOut(left[0], left[1])}</p>
     </>}
     {spec.fidelity && <p data-testid="wb-fidelity-chip" role="note">This robot is less perfect than usual: {fidelityText(spec.fidelity)}. Don’t compare these runs with runs of the usual one.</p>}

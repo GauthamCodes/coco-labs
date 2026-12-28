@@ -128,7 +128,7 @@ async function trial() {
 
   // other routes: the table says whose it is, and its rows still lead to what they show
   await ready(); await p.getByTestId('studio-suite').selectOption('depot-narrow-30'); await p.waitForTimeout(300);
-  const whose = await p.getByTestId('studio-earlier').innerText().catch(() => '');
+  const whose = await p.getByTestId('wb-whose').innerText().catch(() => '');
   await p.getByTestId('wb-every-run').locator('summary').click();
   const row = p.getByTestId('wb-runs').locator('tbody tr', { hasText: 's004' }).first(), long = Number((await row.locator('td').nth(6).innerText()).replace(',', '')).toFixed(2);
   await row.getByRole('button', { name: 'Watch it' }).click(); await p.waitForFunction(() => { const s = document.querySelector('[data-testid=studio-status-0]')?.dataset.status; return s && s !== 'running'; }, null, { timeout: 120000 }).catch(() => {});

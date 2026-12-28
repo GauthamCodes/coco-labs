@@ -63,7 +63,7 @@ function kindsOf(removed: Removed[]): string {
 
 /** What would start a program on the reader's computer; whatever else is left out only cannot be used there. */
 const STARTS = /^<(sensor|plugin|ros2_control)/;
-export function ForGazebo({ robot, text, found, missing, coco }: { robot: Robot | null; text: string; found: Checked['findings']; missing: string[]; coco: boolean }) {
+export function ForGazebo({ robot, text, found, missing, coco, onLine }: { robot: Robot | null; text: string; found: Checked['findings']; missing: string[]; coco: boolean; onLine: (line: number) => void }) {
   const wrong = found.some((f) => f.level === 'error' && !f.physics);
   const copy = useMemo(() => {
     if (!robot || wrong) return null;
@@ -81,7 +81,7 @@ export function ForGazebo({ robot, text, found, missing, coco }: { robot: Robot 
   const meshes = robot && copy && typeof copy !== 'string' ? [...new Set(robot.files.filter((f) => f.kind === 'mesh' && copy.text.includes(f.path)).map((f) => f.path))] : [], solid = robot?.links.some((l) => l.collisions.some((s) => s.geometry?.kind === 'mesh'));
   const packages = [...new Set(meshes.filter((m) => m.startsWith('package://')).map((m) => m.slice(10).split('/')[0]))], follower = robot?.joints.find((j) => j.mimic), first = robot?.links.find((l) => l.name === robot.root);
   return <div className="ur-pane" role="tabpanel" aria-label="For Gazebo" data-testid="urdf-gazebo">
-    {wrong ? <p>First correct what is wrong in the file.</p> : refused !== null ? <p>Gazebo refuses this robot as it is{refused ? `: see line ${refused}` : ''}.</p> : typeof copy === 'string' ? <p className="tl-wrong" role="alert">{copy}</p> : copy && robot && <>
+    {wrong ? <p>First correct what is wrong in the file.</p> : refused !== null ? <p>Gazebo refuses this robot as it is{refused ? <>: see <button type="button" className="tl-plain" onClick={() => onLine(refused)}>line {refused}</button></> : ''}.</p> : typeof copy === 'string' ? <p className="tl-wrong" role="alert">{copy}</p> : copy && robot && <>
       <p>The Gazebo simulator reads the same file. {programs.length ? <>This copy is the body alone: it leaves out {kindsOf(programs)}, because those start programs on your computer. It stands in Gazebo, but it neither sees nor drives there.{rest.length > 0 && ` It also leaves out ${kindsOf(rest)}: the reasons are below.`}</> : rest.length ? `It starts no programs. This copy leaves out ${kindsOf(rest)}: the ${rest.length === 1 ? 'reason is' : 'reasons are'} below.` : 'It starts no programs, so this copy leaves nothing out.'}</p>
       <button type="button" className="cl-btn cl-btn--line" onClick={() => saveBytes(file, new TextEncoder().encode(copy.text), 'application/xml')} data-testid="urdf-download-gazebo">Download the copy</button>
       <p>With ROS 2 and Gazebo on your own computer, this puts it into the simulator:</p>

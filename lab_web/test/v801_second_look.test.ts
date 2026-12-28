@@ -23,7 +23,7 @@ import { bot, drawn, found, IN, of, one } from './bot';
 const BOX = (before = '', after = '', tag = 'visual') => `<${tag}>${before}<geometry><box size="0.3 0.3 0.3"/></geometry>${after}</${tag}>`;
 const picture = (text: string) => parseXml(forDrawing(text, checkUrdf(text).robot!)), part = (root: XmlNode, name: string) => kids(root, 'link').find((l) => l.attrs.name === name)!;
 const text = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el).replace(/<!-- -->|<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>');
-const gazebo = (file: string) => { const c = checkUrdf(file); return text(h(ForGazebo, { robot: c.robot, text: file, found: c.findings, missing: [], coco: false })); };
+const gazebo = (file: string) => { const c = checkUrdf(file); return text(h(ForGazebo, { robot: c.robot, text: file, found: c.findings, missing: [], coco: false, onLine: () => {} })); };
 
 describe('what a number that ROS cannot read costs', () => {
   it.each([['visual', BOX('<origin xyz="0.1\t0 0"/>'), 'a tab'], ['visual', BOX().replace('0.3 0.3 0.3', '0.3\n0.3 0.3'), 'a line break'], ['collision', BOX('<origin rpy="0 0 0\t"/>', '', 'collision'), 'a tab']])('in a %s: that shape, not the robot', (tag, shape, sign) => {

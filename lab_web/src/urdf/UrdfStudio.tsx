@@ -281,7 +281,7 @@ export function UrdfStudio() {
       </header>
       <div className="ur-lines" ref={editorHost} role="group" aria-label="The file" hidden={sheet !== 'file'} data-testid="urdf-editor" />
       {sheet === 'changes' && <Changes before={before} now={text} />}
-      {sheet === 'gazebo' && <ForGazebo robot={checked.robot} text={text} found={checked.findings} missing={missing} coco={coco} />}
+      {sheet === 'gazebo' && <ForGazebo robot={checked.robot} text={text} found={checked.findings} missing={missing} coco={coco} onLine={toLine} />}
       <p className="st-leave" id="code-leave">Press Esc, then Tab, to leave the file.</p>
       {sheet !== 'gazebo' && <Findings found={checked.findings} {...away} others={source.kind === 'upload' ? source.others : []} left={source.kind === 'upload' ? source.skipped : []} onLine={toLine} />}
       <footer>
