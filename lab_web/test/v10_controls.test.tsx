@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { goalReadout, Instruments, yawDegrees } from '../src/drive/Hud';
+import { ActionButton, Corner, goalReadout, Instruments, yawDegrees } from '../src/drive/Hud';
 import { HeldKeys } from '../src/drive/held';
 import { PAD_DEAD, PadStop, padDrive, pickPad, scaledRadial } from '../src/drive/pad';
 import { Stick, stickVector } from '../src/drive/Stick';
@@ -170,5 +170,16 @@ describe('the look stays in the one design', () => {
     expect(css).toMatch(/\.dr-act:active[^{]*\{[^}]*transform/);
     expect(css).toMatch(/\.dr-stop:active[^{]*\{[^}]*transform/);
     expect(css).not.toMatch(/0 0 \d+px var\(--(go|text|stop-red)\)/);
+  });
+});
+
+describe('the buttons name the gamepad’s buttons once a gamepad is used (Apple HIG, Game controls)', () => {
+  const a = { kind: 'go', label: 'Go', can: true } as unknown as Parameters<typeof ActionButton>[0]['a'];
+  it('the action button says A, and Pause says Start', () => {
+    expect(renderToStaticMarkup(<ActionButton a={a} keys quiet={false} onPress={() => {}} />)).toContain('<kbd>G</kbd>');
+    const pad = renderToStaticMarkup(<ActionButton a={a} keys quiet={false} pad onPress={() => {}} />);
+    expect(pad).toContain('<kbd>A</kbd>');
+    expect(pad).not.toContain('<kbd>G</kbd>');
+    expect(renderToStaticMarkup(<Corner evidence="MODEL" keys={false} pad onPause={() => {}} />)).toContain('<kbd>Start</kbd>');
   });
 });

@@ -65,19 +65,20 @@ export function Getting({ share, slow, words, testId, onAgain }: { share: number
   </section>;
 }
 
-export function Corner({ evidence, keys, onPause, children }: { evidence: Evidence | readonly Evidence[]; keys: boolean; onPause(): void; children?: ReactNode }) {
+/** `pad`: a gamepad is in use, so the buttons name its buttons (2026-12-28) */
+export function Corner({ evidence, keys, pad = false, onPause, children }: { evidence: Evidence | readonly Evidence[]; keys: boolean; pad?: boolean; onPause(): void; children?: ReactNode }) {
   return <div className="dr-corner">
     <EvidenceLabel evidence={evidence}>{children}</EvidenceLabel>
-    <button type="button" className="dr-pause" data-testid="g1-pause" onClick={onPause}><i aria-hidden="true" /><span className="cl-sr">Pause </span>{keys && <kbd>Esc</kbd>}</button>
+    <button type="button" className="dr-pause" data-testid="g1-pause" onClick={onPause}><i aria-hidden="true" /><span className="cl-sr">Pause </span>{pad ? <kbd>Start</kbd> : keys && <kbd>Esc</kbd>}</button>
   </div>;
 }
 
-export function ActionButton({ a, keys, quiet, onPress }: { a: Action; keys: boolean; /** a page is open over the world, and has the main action */ quiet: boolean; onPress(): void }) {
+export function ActionButton({ a, keys, quiet, pad = false, onPress }: { a: Action; keys: boolean; /** a page is open over the world, and has the main action */ quiet: boolean; /** a gamepad is in use */ pad?: boolean; onPress(): void }) {
   const now = a.can && a.kind !== 'set' && !quiet;   // orange only when COCO can do something here and now
   return <button type="button" className="dr-act" data-now={now || undefined} data-kind={a.kind} data-testid="hud-primary" aria-disabled={!a.can} onClick={onPress}>
     <span>{a.label}</span>
     {a.why && <>{' '}<small>{a.why}</small></>}
-    {keys && !a.why && <>{' '}<kbd>G</kbd></>}
+    {(keys || pad) && !a.why && <>{' '}<kbd>{pad ? 'A' : 'G'}</kbd></>}
     {a.progress !== undefined && <i aria-hidden="true" style={{ transform: `scaleX(${a.progress})` }} />}
   </button>;
 }

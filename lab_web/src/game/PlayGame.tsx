@@ -976,6 +976,7 @@ export function PlayGame(p: PlayProps) {
     const down = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === 'Tab') byPointer.current = false;
+      if (padShown.current && !e.repeat) { padShown.current = false; setPadOn(false); }
       if (e.code === 'Tab' || e.code === 'Enter') document.documentElement.removeAttribute('data-pointer');
       const at = e.target instanceof Element ? e.target : null, field = at?.closest('input,select,textarea,dialog');
       const still = p.paused && !liveOn;   // the model stands still behind an open page
@@ -1020,7 +1021,7 @@ export function PlayGame(p: PlayProps) {
     };
     const up = (e: KeyboardEvent) => { if (e.code === 'Space' && spaceTaken.current) { spaceTaken.current = false; e.preventDefault(); } if (keyMap[e.code]) { held.current.release(e.code); showKeys(); if (!held.current.size) perf.driveRelease(); live.current.applyHeld(); } };
     // drive.css: keys steer here, so what a mouse pressed last would get the keyboard's ring as soon as COCO is driven
-    const pointer = () => { byPointer.current = true; document.documentElement.setAttribute('data-pointer', ''); };
+    const pointer = () => { byPointer.current = true; document.documentElement.setAttribute('data-pointer', ''); if (padShown.current) { padShown.current = false; setPadOn(false); } };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('pointerdown', pointer, true);
@@ -1084,11 +1085,15 @@ export function PlayGame(p: PlayProps) {
   // 2026-12-28: a scaled radial dead zone and the pad used last (drive/pad.ts). A page, the map or the data that opens lets go of
   // the stick as of the keys: it drives again once it has been back in the middle. A pad that is plugged in says so once.
   const pad = useRef<{ was: boolean[]; neutral: boolean; told: boolean; b: PadStop }>({ was: [], neutral: false, told: false, b: new PadStop() });
+  /** the gamepad was used last, so the buttons name its buttons; a key or a touch gives them back */
+  const [padOn, setPadOn] = useState(false);
+  const padShown = useRef(false); padShown.current = padOn;
   const pollGamepad = () => {
     const gp = pickPad(navigator.getGamepads?.());
     if (!gp) return;
     const { forward, turn, pressed: b } = padDrive(gp), P = pad.current;
     const edge = (i: number) => b[i] && !P.was[i];
+    if ((b.some(Boolean) || forward || turn) && !padShown.current) { padShown.current = true; setPadOn(true); }
     if (!P.told && started && (b.some(Boolean) || forward || turn)) { P.told = true; say('Gamepad: the left stick drives, A is the button, B is STOP (hold it to drive again), Start pauses.'); }
     if (over) { P.was = b; return; }
     // B is STOP: at once when pressed; stopped, a hold and a lift let COCO drive again (drive/pad.ts), as with a finger on the sign
@@ -1218,7 +1223,7 @@ export function PlayGame(p: PlayProps) {
           live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
       </div>
-      <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} onPause={() => openPage('pause')}>
+      <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} pad={padOn} onPause={() => openPage('pause')}>
         {!liveOn && <button type="button" data-testid="r5-live-button" onClick={goLive}>Drive real ROS 2</button>}
       </Corner>
       {!started && !error && <Getting share={modelReady ? 1 : share} slow={slowStart} words={csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
@@ -1241,7 +1246,7 @@ export function PlayGame(p: PlayProps) {
           {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
-      {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
+      {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} pad={padOn} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}
         info={world?.game.ros ?? null} stats={(liveOn ? liveStats : stats).current} recorder={(liveOn ? liveRecorder : recorder).current} frame={(liveOn ? liveRecorder : recorder).current.frames.at(-1) ?? null}
         map={world ? { width: world.width, height: world.height, resolution: world.resolution, origin: world.origin } : null} occupancy={occ.current} goal={planGoal.current}
@@ -1267,7 +1272,7 @@ export function PlayGame(p: PlayProps) {
       <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>
       <nav><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load it again</button><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav>
     </section>}
-    {turn.wait === 'no' && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
+    {turn.wait === 'no' && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} pad={padOn} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
   </main>;
 }
 
