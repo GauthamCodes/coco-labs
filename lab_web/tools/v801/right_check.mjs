@@ -116,14 +116,19 @@ async function trial() {
   await start.click().catch(() => {}); const seen = (await until(14)).filter(Boolean);
   check('and nothing of it comes into the next one', seen.length > 0 && !seen.some((s) => /stopped/.test(s)) && seen.every((s, i) => !i || done(s) >= done(seen[i - 1])), seen.filter((s, i) => s !== seen[i - 1]).slice(0, 12));
 
-  // a single run beside it, with a method that takes long; then the big test ends
-  await p.getByTestId('studio-rival').selectOption('rrt_star'); await p.getByTestId('studio-run').click();
-  await p.waitForFunction(() => document.querySelector('[data-testid=studio-status-1]')?.dataset.status === 'running', null, { timeout: 60000 }).catch(() => {});
-  await p.evaluate(() => { window.free = 0; window.looks = setInterval(() => { if (document.querySelector('[data-testid=studio-status-1]')?.dataset.status === 'running' && !document.querySelector('[data-testid=studio-run]').disabled) window.free += 1; }, 15); });
-  await p.getByRole('button', { name: 'Stop', exact: true }).click(); await p.getByTestId('wb-summary').waitFor({ timeout: 60000 }).catch(() => {});
-  const going = await p.evaluate(() => document.querySelector('[data-testid=studio-status-1]')?.dataset.status);
-  await p.waitForFunction(() => document.querySelector('[data-testid=studio-status-1]')?.dataset.status !== 'running', null, { timeout: 120000 }).catch(() => {});
-  const free = await p.evaluate(() => { clearInterval(window.looks); return window.free; });
+  // a single run beside it, with a method that takes long; then the big test ends. (Which of the two ends first is up to the computer: once more if the run was quicker)
+  let going = '', free = 0;
+  await p.getByTestId('studio-rival').selectOption('rrt_star');
+  for (let k = 0; k < 4 && going !== 'running'; k++) {
+    if (k) { await ready(); await start.click(); await until(5); }
+    await p.getByTestId('studio-run').click();
+    await p.waitForFunction(() => document.querySelector('[data-testid=studio-status-0]')?.dataset.status, null, { timeout: 60000 }).catch(() => {});
+    await p.evaluate(() => { window.free = 0; const at = (n) => document.querySelector(`[data-testid=studio-status-${n}]`)?.dataset.status; window.looks = setInterval(() => { if ((at(0) === 'running' || at(1) === 'running') && !document.querySelector('[data-testid=studio-run]').disabled) window.free += 1; }, 15); });
+    await p.getByRole('button', { name: 'Stop', exact: true }).click(); await p.getByTestId('wb-summary').waitFor({ timeout: 90000 }).catch(() => {});
+    going = await p.evaluate(() => ['0', '1'].map((n) => document.querySelector(`[data-testid=studio-status-${n}]`)?.dataset.status).includes('running') || document.querySelector('[data-testid=studio-run]').textContent === 'Running…' ? 'running' : 'over');
+    await p.waitForFunction(() => { const s = document.querySelector('[data-testid=studio-status-1]')?.dataset.status; return s && s !== 'running'; }, null, { timeout: 180000 }).catch(() => {});
+    free += await p.evaluate(() => { clearInterval(window.looks); return window.free; });
+  }
   check('the end of the big test does not open the page while a run goes on', going === 'running' && free === 0, [going, free]);
 
   // other routes: the table says whose it is, and its rows still lead to what they show
