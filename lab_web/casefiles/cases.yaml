@@ -186,7 +186,7 @@ groups:
       - label: SIMULATION RESULT
         text: >-
           With loop closure, Cartographer drew bent and turned maps on both tours, worth 17 to 19
-          points of 100. Without it, it drew them well: 88 to 92 points.
+          points of 100. Without it, it drew them well: 88 to 91 points.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"']
       - label: SIMULATION RESULT
         text: >-
@@ -215,8 +215,9 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          COCO was told only the colour. It looked in the four bays in the order with the lowest
-          expected cost, and crossed off each bay where it saw nothing.
+          COCO was told only the colour. In 12 of the 16 drives it looked in the four bays in the
+          order with the lowest expected cost. In C1 to C4 it was given an order to follow. It
+          crossed off each bay where it saw nothing.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: SIMULATION RESULT
         text: >-

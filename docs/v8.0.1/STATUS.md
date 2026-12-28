@@ -87,7 +87,7 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Chapter 1, the two tracks on the floor | 30.5 cm apart | 27.4 cm, as far apart as the wheels: a track is as long as its side has rolled |
 | Chapter 2, the best place for one scan | "No place in this room shows more than 80%" (the page itself could show 81%) | "Even the best place in this room shows only about 80%" |
 | Chapter 6, the floors with mud | "A bog" replaced the whole chapter with "Something went wrong on this page" | works |
-| Chapter 7, moves that DWA discards | "would touch something" | "come too close to something: less than about 30 cm from COCO's middle" |
+| Chapter 7, moves that DWA discards | "would touch something" | "come too close to something: less than about 25 cm from COCO's middle" (25 cm since the third look; the inscribed radius is 0.255 m) |
 | Chapter 7, the PID sliders | "Brake more", "Push less", whatever was added up; "Push harder, or brake less", also with the slider at its end | first "Add up less", and always one thing that can be done |
 | Chapter 7, the weight on the line | up to 1.6 cm and 0.8 s off (coarse steps) | as the equation says |
 | Chapter 9 | "If only one of them gives way, neither gets through", at the crossing too, where COCO gets through | there: "The forklift looks only ahead, and COCO comes from the side. So it does not stop, and they touch." |
