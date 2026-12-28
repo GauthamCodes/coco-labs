@@ -58,7 +58,7 @@ right; one number turned out to be right after all (m5). Each repair has a test 
 | b24 | "Undo" took everything back, and opening another robot threw COCO's changes away | – | it is called "Undo all"; "Back to COCO" leads to COCO as it was left |
 | b25, b26 | A `.xacro`, an `.sdf` and a file in UTF-16 were turned away without a reason | – | each says what it is and what to do |
 
-The new warnings were tried on 44 robot files by other people. COCO, TurtleBot 4, UR5, SO-100, iiwa and Kinova have none; where Fanuc, PR2 or Panda have some, they are
+The new warnings were tried on 44 robot files by other people. COCO, TurtleBot 4, UR5, iiwa and Kinova have none; where Fanuc, PR2, Panda or SO-100 have some, they are
 true. Warnings about small placeholder boxes, about ANYmal's own extra limits and about Go2's repeated colours were taken out again.
 
 ## The second round: five reviewers and two more students
