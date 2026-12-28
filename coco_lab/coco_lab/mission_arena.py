@@ -28,7 +28,8 @@ at the bay the robot believes it searched).
 
 ``config`` keys: ``mission.start=<colour>`` (red, green, blue, yellow),
 ``mission.truth=<bay id>`` (where the target stands; default the frozen
-layout, :data:`coco_lab.fetch_problem.LAYOUT`), ``mission.detect=<p>``
+layout, :data:`coco_lab.fetch_problem.LAYOUT`, which
+``mission.truth=layout`` chooses again), ``mission.detect=<p>``
 (how often the camera REALLY finds a target that is in view; default
 0.9), ``mission.abort=1``.
 
@@ -165,8 +166,15 @@ class ArenaMission:
                         f'home from ({came_from[0]:.2f}, {came_from[1]:.2f}))')
             self._go(a, 'localise', 'start', why)
         elif key == 'truth':
+            # 'layout' (v8.0.1) clears an earlier choice: the colour's own
+            # bay again (fetch_problem.LAYOUT)
+            if value == 'layout':
+                self.truth_override = None
+                if self.colour is not None:
+                    self.truth = fetch_problem.LAYOUT[self.colour]
+                return
             if value not in self.problem.ids:
-                raise ArenaError(f'mission.truth must be one of '
+                raise ArenaError(f'mission.truth must be layout or one of '
                                  f'{self.problem.ids}')
             self.truth_override = value
             if self.colour is not None:
