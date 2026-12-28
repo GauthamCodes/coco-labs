@@ -1,4 +1,4 @@
-# Four students without history
+# Four students and eight reviewers without history
 
 27 December 2026. Two agents that had never seen the project got the site's address and an hour each, one for "Test your own method", one for Build, with the
 order to do what a robotics student would: ordinary code, ordinary robot files, ordinary mistakes. They could not read this repository's documents. Each finding had
@@ -58,7 +58,7 @@ right; one number turned out to be right after all (m5). Each repair has a test 
 | b24 | "Undo" took everything back, and opening another robot threw COCO's changes away | – | it is called "Undo all"; "Back to COCO" leads to COCO as it was left |
 | b25, b26 | A `.xacro`, an `.sdf` and a file in UTF-16 were turned away without a reason | – | each says what it is and what to do |
 
-The new warnings were tried on 44 robot files by other people. COCO, TurtleBot 4, UR5, iiwa and Kinova have none; where Fanuc, PR2, Panda or SO-100 have some, they are
+The new warnings were tried on 44 robot files by other people. COCO, TurtleBot 4, UR5 and iiwa have none; where Fanuc, PR2, Panda, SO-100 or Kinova have some, they are
 true. Warnings about small placeholder boxes, about ANYmal's own extra limits and about Go2's repeated colours were taken out again.
 
 ## The second round: five reviewers and two more students
@@ -92,7 +92,7 @@ round of repairs, and some were sentences written that day which said more than 
 | | A joint that follows one that follows another was warned about wrongly | its reach is worked out along the chain |
 | | A mass a hundred times too large for its inertia | asked about, from twenty times on |
 | Learn | Chapter 1: at "10%" a COCO that turned on the spot was half a metre off, though each side had rolled only 60 cm | 6 cm |
-| | Chapter 7: whoever followed the advice beside the PID sliders got nowhere from 126 of 168 settings | "Add up less" was missing. Now it leads to the line from all of them |
+| | Chapter 7: whoever followed the advice beside the PID sliders got nowhere from 126 of 168 settings | "Add up less" was missing (and more: third round) |
 | | Chapter 9: "neither gets through" stood beside a drive in which COCO gets through | each meeting has its own sentence |
 | | "COCO reached the goal on all three that we let it drive": it had been five | the sentences say which routes ROS 2's map leaves out |
 | Research | "in ROS 2 both methods arrived every time": in two of three tries at least, which is what counts there | said so |
@@ -104,6 +104,32 @@ call had not begun. The clock runs only while the visitor's code does now.
 
 Two of the reviewers' findings were refuted, one belongs to no sentence of ours (a map that is turned), and one part of another did not come out: the reasons are
 in the workflow's record.
+
+## The third round: three reviewers read the repairs
+
+On the night of 28 December three more read only what had been repaired since the second round, each again with somebody who tried to refute it: 29 findings, 23 stood.
+Of the other six, five were true too, only older than the repairs. All 28 are repaired, each with a test that failed first (`v801_third_look.test.ts`,
+`test_user_homework.py`, `test_user_code.py`, `v9_chapters.test.ts`, `right_check.mjs --only stops`). What ROS and Gazebo do was asked of both again
+(23 more files at the end of `data/urdf_odd.txt`, four more in a running Gazebo, `data/gazebo_facts.txt`).
+
+| Where | What was wrong | What was done |
+|---|---|---|
+| Test your own method | A loop that never ends, hidden in what a file gives back (a property), was stopped after 15 minutes instead of 5 s. That came with the repair of the clock the same evening | reading an answer counts as the file's time, and what it raises is the file's error, with its line |
+| | `try: import … except ImportError` and `if TYPE_CHECKING:` were refused | they are left to run: the import fails, and the file goes on as it says |
+| | `@wraps(f, updated=())`; `random has … current, own …`; `Sequence.register(dict)` reached the next file | right; not listed; undone |
+| | Without a connection the big test locked the page for good, and one sandbox that did not start left it running for ever | it says that Python did not start, and can be pressed again; the others do its share |
+| Build | Two joints that follow each other, and a fixed joint that follows: "Gazebo refuses this robot". It takes both | a warning; nothing |
+| | A joint that follows the joint of a part without mass: Gazebo refuses it, and nothing was said | said, with the line |
+| | A space after a number in `<safety_controller>` and `<calibration>`; a tab in the axis of a fixed joint | an error, as in ROS; none |
+| | One colour name with two colours was drawn in two. ROS and Gazebo use one of them everywhere: Kinova's arm has such a name | drawn in that one, and said |
+| | "Bigger wheels" when a wheel had been given a cylinder, a small box or another place by hand; "still stand on the floor" of a tilted COCO | worked out from where each cylinder's lowest point is |
+| | "Longer arm" on an arm without mass wrote `NaN` into the file | it does not |
+| | "Back to COCO" showed the other robot when COCO had been left with a mistake | gone |
+| | A file of nearly 1 MB with a space too many everywhere took 8 s to draw | 0.3 s |
+| Learn | Chapter 7: from some settings the advice said "Push harder" with the slider at its end | one thing at a time, and one that can be done: to the line from all 150 settings tried, in steps of 0.1 and in steps of 0.3 |
+| | Chapter 9, at the crossing: "the forklift stops, COCO looks for a way round". In that drive it does neither | what happens there |
+| | "five of its paths": on one of the five routes there was no path | "five routes" |
+| These documents | "tried in a running Gazebo", of one name that was not; a sum that counted some findings twice; a list for the paper with three gaps | corrected, or tried |
 
 ## What they missed first
 

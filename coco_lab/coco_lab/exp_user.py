@@ -41,6 +41,7 @@ a different algorithm is a different chain by design. Wall time (``compute_ms``,
 per-call times) never enters a chain.
 """
 
+from contextlib import nullcontext
 from time import perf_counter
 from typing import Dict, List, Optional
 import weakref
@@ -187,6 +188,22 @@ def _call(alg, report: Report, ctx: api.Context, *args):
     if ON_CALL is not None:
         ON_CALL(ms)
     return out
+
+
+def _read(alg, report: Report, take, *args):
+    """
+    Return ``take(*args)``, which reads an answer of ``alg``.
+
+    That can run code of the file's too (a property, an ``__iter__``): it is the file's time, and
+    what it raises is the file's error.
+    """
+    from .user_code import describe_error
+    try:
+        with getattr(alg, 'running', nullcontext)():
+            return take(*args)
+    except Exception as e:  # as in _call()
+        report.error = describe_error(e, getattr(alg, 'filename', 'algorithm.py'))
+        raise FatalUserError(f'{type(e).__name__}: {e}') from None
 
 
 def _finish_report(alg, report: Report) -> Dict:
@@ -403,7 +420,7 @@ def _events_into(rt: Runtime, tick: int):
 
 def control_cycle(arena, b, tr, gd, rng):
     """One controller call for ``ArenaMover.command``: return a :class:`control.Cycle`."""
-    from .control import Candidate, Cycle
+    from .control import Cycle
     rt = runtime(arena, 'controller', rng)
     if rt.fatal:
         return Cycle('no_valid')
@@ -436,8 +453,20 @@ def control_cycle(arena, b, tr, gd, rng):
     except FatalUserError as e:
         rt.fatal = str(e)
         return Cycle('no_valid')
+    try:
+        cands, look, (v, w) = _read(rt.alg, rt.report, _move_of, rt, out, arena.tick)
+    except FatalUserError as e:
+        rt.fatal = str(e)
+    if rt.fatal:
+        return Cycle('no_valid')
+    return Cycle('ok', v, w, -1, cands, len(cands), look, sum(1 for c in cands if c.valid))
+
+
+def _move_of(rt: Runtime, out, tick):
+    """Return what a controller drew and what it wants: ``(candidates, lookahead, (v, w))``."""
+    from .control import Candidate
     cands, look = [], None
-    for kind, data in ctx.events:
+    for kind, data in rt.ctx.events:
         if kind == 'candidate' and len(cands) < MAX_CANDIDATES:
             pts = [tuple(p[:2]) for p in _plain(data['points']) if p]
             step = max(1, len(pts) // MAX_CANDIDATE_POINTS)
@@ -445,11 +474,8 @@ def control_cycle(arena, b, tr, gd, rng):
                                    float(_plain(data['cost']) or 0.0), [], pts[::step]))
         elif kind == 'lookahead':
             look = (float(data['x']), float(data['y']))
-    _events_into(rt, arena.tick)
-    v, w = _twist(rt, out, arena.tick)
-    if rt.fatal:
-        return Cycle('no_valid')
-    return Cycle('ok', v, w, -1, cands, len(cands), look, sum(1 for c in cands if c.valid))
+    _events_into(rt, tick)
+    return cands, look, _twist(rt, out, tick)
 
 
 def _twist(rt: Runtime, out, tick):
@@ -501,11 +527,20 @@ def localise_tick(arena, rng):
     except (FatalUserError, api.NoValidControl, api.InvalidPath) as e:
         rt.fatal = str(e)
         return None
-    _events_into(rt, arena.tick)
-    got = _pose_cov(rt, out, arena.tick)
+    try:
+        got = _read(rt.alg, rt.report, _pose_of, rt, out, arena.tick)
+    except FatalUserError as e:
+        rt.fatal = str(e)
+        return None
     if got is not None:
         rt.est = got
     return got
+
+
+def _pose_of(rt: Runtime, out, tick):
+    """Keep what a localiser drew, and return what it says (:func:`_pose_cov`)."""
+    _events_into(rt, tick)
+    return _pose_cov(rt, out, tick)
 
 
 def _pose_cov(rt: Runtime, out, tick):

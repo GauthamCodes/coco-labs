@@ -3,10 +3,11 @@ Does everything that a visitor can start from run as it is delivered (Part 2, li
 
 The nine files of "Start from" in "Test your own method", each on routes of every set that the page offers for its kind, twice; and the ten files of the pages
 where one writes code, each handed to that page's grader untouched: it has to run, and to be refused for what the page asks for, not for a mistake in it.
-What each ought to do comes from its own first lines: A* finds every path at COCO's own A*'s cost, greedy finds every path; the A* whose guess is left to the
+What each ought to do comes from its own first lines: A* finds every path at COCO's own A*'s cost; greedy checks fewer squares than
+A* and pays more; the A* whose guess is left to the
 reader looks for the shortest path and leaves costs out, so it is as long as A*'s where costs count nothing; the empty planner is a straight line, which is a
 path only where nothing stands in it (looked at here with exact geometry).
-usage: starters.py SHARD OF [ROUTES PER SET]      prints one JSON line
+usage: starters.py SHARD OF [ROUTES PER SET [ONLY THIS FILE]]      prints one JSON line
 """
 import json
 import os
@@ -24,8 +25,10 @@ shard, of, per = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]) if len(sys
 SUITES = json.loads((REPO / 'lab_web/src/workbench/meta.json').read_text())['suites']
 SETS = {fam: [s['id'] for s in SUITES if fam in s['families']] for fam in ('planning', 'control', 'localisation')}
 KIND = {'planner': 'planning', 'controller': 'control', 'localiser': 'localisation', 'teach_heuristic': 'planning', 'teach_tune_dwa': 'control'}
-rows, jobs = [], []
+rows, jobs, only = [], [], sys.argv[4] if len(sys.argv) > 4 else ''
 for f in sorted((REPO / 'coco_lab/coco_lab/templates').glob('*.py')):
+    if only not in ('', f.stem):
+        continue
     fam = KIND.get(f.stem) or KIND[f.stem.split('_')[0]]
     jobs += [(f, fam, s, k) for s in SETS[fam] for k in range(per)]
 
@@ -68,10 +71,11 @@ for k, (f, fam, name, i) in enumerate(jobs):
         if f.stem == 'planner_empty':
             row['free'] = straight()
         what = 'path_length_m' if f.stem == 'teach_heuristic' else 'path_cost'
-        row.update(cost=r['metrics'][what], least=E.run_one(p['runs'][n + i])['metrics'][what])
+        own = E.run_one(p['runs'][n + i])['metrics']
+        row.update(cost=r['metrics'][what], least=own[what], squares=r['metrics']['expansions'], squares_astar=own['expansions'])
     rows.append(row)
 for k, e in enumerate(x for x in course.data()['exercises'] if x.get('starter')):
-    if k % of == shard:
+    if k % of == shard and not only:
         g = course.grade(e['id'], {'code': course.file_text(e['starter'])})
         no = [x for x in g['results'] if not x['passed']]
         rows.append({'page': e['id'], 'passed': g['passed'], 'loads': not any(x['check'] == 'load' for x in no), 'says': no[0]['message'][:300] if no else ''})

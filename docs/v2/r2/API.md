@@ -113,6 +113,7 @@ drawing (the rest are counted). Expansions are self-reported: the leaderboard sh
 
 Imports: `math`, `random` (the seeded generator), `heapq`, `collections`, `collections.abc`, `itertools`, `functools`, `bisect`, `typing`,
 `dataclasses`, `coco_lab.api`, and `from __future__ import annotations`. Not `js`, `pyodide`, `os`, `sys`, `time`, `numpy` (not shipped).
+An import that the file itself minds is left to fail: `try: import numpy … except ImportError: …`, `if TYPE_CHECKING: …`.
 No attribute names starting with `_`, except `x.__name__` and a call of `super().__init__(...)` or `Base.__init__(self, ...)`; no `open`,
 `input`, `eval`, `exec`, `id`, `complex`, `globals`, `locals`, `vars`, `dir`; no `except BaseException`.
 

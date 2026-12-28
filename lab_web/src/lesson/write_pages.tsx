@@ -57,7 +57,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
     hints: ['A straight line hits something on most trips. You need a real search.', 'Any search over the squares will do. Keep out of every square that costs 253 or more.', <>The planner from “Dijkstra’s algorithm” in this chapter works here too. Paste it in, and then change one thing at a time.</>],
     ros2: <>
       <p>Is your planner good? Then put it <a href={`${import.meta.env.BASE_URL}?view=workbench&tab=leaderboard`}>on the leaderboard</a>. A program checks every entry on trips that nobody has seen.</p>
-      <p>A short path is not everything, though. The first entry there finds shorter paths than A*. In Gazebo we let COCO follow <Shown by="theta-stack">five of its paths, and it finished none</Shown>. Two of those routes lead onto a floor that ROS 2’s map leaves out. The other three paths led right past something, and that is probably why.</p>
+      <p>A short path is not everything, though. The first entry there finds shorter paths than A*. In Gazebo we let COCO <Shown by="theta-stack">drive five routes with it, and it finished none</Shown>. Two of those routes begin or end on a floor that ROS 2’s map leaves out. On the other three its paths led right past something, and that is probably why.</p>
     </>,
   },
   'write-inflation': {

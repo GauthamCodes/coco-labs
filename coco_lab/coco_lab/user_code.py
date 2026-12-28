@@ -46,6 +46,7 @@ worker (no network, DOM or storage, inherited CSP; ADR 0012); in CI it is the co
 every escape need a second, independent failure.
 """
 
+import abc
 import ast
 import builtins
 from contextlib import contextmanager
@@ -152,15 +153,14 @@ def _math_shim():
     return m
 
 
-class _RandomShim(types.ModuleType):
-    """``import random``: the run's ``ctx.rng`` (set per call), or the file's own seed."""
+class _Source:
+    """Where ``import random`` draws: the run's ``ctx.rng`` (set per call), or the file's seed."""
 
     def __init__(self):
-        super().__init__('random')
         self.current = None
         self.own = None   # what random.seed(n) started: it goes on from call to call, as Python's
 
-    def _need(self):
+    def need(self):
         if self.own is not None:
             return self.own
         if self.current is None:
@@ -178,16 +178,16 @@ def _own_random(seed=None) -> api.Random:
 
 
 def _random_shim():
-    m = _RandomShim()
+    m = types.ModuleType('random')
+    m.__source__ = source = _Source()   # for UserModule: a file reaches no name with underscores
     for name in ('random', 'uniform', 'gauss', 'normalvariate', 'triangular', 'expovariate',
                  'randint', 'randrange', 'choice', 'choices', 'shuffle', 'sample'):
         def f(*a, _n=name, **k):
-            return getattr(m._need(), _n)(*a, **k)
-        f.__name__ = name
+            return getattr(source.need(), _n)(*a, **k)
         setattr(m, name, f)
 
     def seed(a=None, version=2):
-        m.own = None if a is None else _own_random(a)
+        source.own = None if a is None else _own_random(a)
     m.seed, m.Random = seed, _own_random
     return m
 
@@ -209,7 +209,11 @@ def _api_shim():
     return m
 
 
-def _wraps(wrapped):
+#: what a function takes over from the one it wraps, and what it cannot be told to take
+_TAKEN_OVER = ('__name__', '__qualname__', '__doc__')
+
+
+def _wraps(wrapped, assigned=_TAKEN_OVER, updated=('__dict__',)):
     """
     ``functools.wraps`` for a file's own functions: the wrapper takes the other's name and words.
 
@@ -217,9 +221,10 @@ def _wraps(wrapped):
     """
     def give(wrapper):
         if type(wrapper) is type(wrapped) is types.FunctionType:
-            wrapper.__name__, wrapper.__qualname__ = wrapped.__name__, wrapped.__qualname__
-            wrapper.__doc__ = wrapped.__doc__
-            for k, v in vars(wrapped).items():
+            for k in _TAKEN_OVER:
+                if k in assigned:
+                    setattr(wrapper, k, getattr(wrapped, k))
+            for k, v in vars(wrapped).items() if '__dict__' in updated else ():
                 if not k.startswith('_'):
                     setattr(wrapper, k, v)
         return wrapper
@@ -282,28 +287,63 @@ OFFERED = {name: frozenset(k for k in vars(shim()) if not k.startswith('_'))
            for name, shim in ALLOWED_MODULES.items()}
 
 
+def _named(things: Dict) -> None:
+    """Give the functions made here the names that a file knows: Python's own messages say them."""
+    for k, v in things.items():
+        if isinstance(v, types.FunctionType) and v.__module__ == __name__:
+            v.__name__ = v.__qualname__ = k
+
+
+def _module(name: str) -> types.ModuleType:
+    """Return a new stand-in for a module."""
+    m = ALLOWED_MODULES[name]()
+    _named(vars(m))
+    return m
+
+
 def _handed_out() -> List[Tuple[object, Dict]]:
     """Return every class and function that a file is given, each with all that it has."""
     things = [c for c in vars(api).values()
               if isinstance(c, type) and c.__module__ == api.__name__]
-    for shim in ALLOWED_MODULES.values():
-        for v in vars(shim()).values():
-            # what is written to typing.Mapping lands on the class of collections.abc behind it
-            v = v if isinstance(v, (type, types.FunctionType)) else getattr(v, '__origin__', None)
-            if isinstance(v, (type, types.FunctionType)) and not any(v is t for t in things):
-                things.append(v)
+    for name in ALLOWED_MODULES:
+        m = _module(name)
+        for v in [m] + list(vars(m).values()):
+            # what is written to typing.Mapping lands on the class of collections.abc behind it;
+            # and type(x) leads to the class of anything
+            for t in (v, getattr(v, '__origin__', None), type(v)):
+                if isinstance(t, (type, types.FunctionType)) and not any(t is k for k in things):
+                    things.append(t)
     return [(t, dict(vars(t))) for t in things]
 
 
+def _registered() -> List[Tuple[type, List[type]]]:
+    """Return every abstract class behind them, with what ``register()`` added to each."""
+    out = {}
+    for thing, _ in _AS_WRITTEN:
+        for c in getattr(thing, '__mro__', ()):
+            if isinstance(c, abc.ABCMeta):
+                known = [r() for r in abc._get_dump(c)[0]]
+                out[c] = [k for k in known if k is not None]
+    return list(out.items())
+
+
 _AS_WRITTEN = _handed_out()
+_REGISTERED = _registered()
 
 
 def restore_classes() -> None:
     """
     Undo what a file did to a class it was given (``Pose2D.length = ...``): it ends there.
 
-    All of it, names with underscores too: ``dataclass(Pose2D)`` writes a new ``__init__``.
+    All of it, names with underscores too: ``dataclass(Pose2D)`` writes a new ``__init__``. And
+    ``Sequence.register(dict)``, which stands in no name of the class.
     """
+    if any(set(now) != set(was) for (_, now), (_, was) in zip(_registered(), _REGISTERED)):
+        for c, was in _REGISTERED:
+            c._abc_registry_clear()
+            c._abc_caches_clear()   # those of the classes above it, too: they asked it
+            for k in was:
+                c.register(k)
     for thing, was in _AS_WRITTEN:
         now = dict(vars(thing))
         for k in now:
@@ -350,24 +390,57 @@ def _no_function(name: str) -> str:
             'browser are. Write it with the others, or as a sum of its series')
 
 
+def _minds_a_missing_import(handler: ast.ExceptHandler) -> bool:
+    """Return whether ``except ...`` is for an import that fails."""
+    t = handler.type
+    return t is None or any(isinstance(n, ast.Name) and n.id in (
+        'ImportError', 'ModuleNotFoundError', 'Exception')
+        for n in (t.elts if isinstance(t, ast.Tuple) else [t]))
+
+
 class _Check(ast.NodeVisitor):
 
     def __init__(self):
         self.problems: List[Dict] = []
+        #: inside "try: import x" with an answer of its own, or "if TYPE_CHECKING:". What is not
+        #: offered is no fault of the file there: the import fails when it runs (guarded_import)
+        self.minded = 0
 
     def bad(self, node, message):
         self.problems.append({'line': getattr(node, 'lineno', 0),
                               'col': getattr(node, 'col_offset', 0), 'message': message})
 
+    def _within(self, nodes, minded: bool):
+        self.minded += minded
+        for n in nodes:
+            self.visit(n)
+        self.minded -= minded
+
+    def visit_Try(self, node):
+        self._within(node.body, any(map(_minds_a_missing_import, node.handlers)))
+        self._within(node.handlers + node.orelse + node.finalbody, False)
+
+    def visit_If(self, node):
+        t = node.test
+        self.visit(t)
+        self._within(node.body, isinstance(t, ast.Name) and t.id == 'TYPE_CHECKING'
+                     or isinstance(t, ast.Attribute) and t.attr == 'TYPE_CHECKING')
+        self._within(node.orelse, False)
+
+    def visit_FunctionDef(self, node):
+        was, self.minded = self.minded, 0   # it runs later, when nobody minds
+        self.generic_visit(node)
+        self.minded = was
+
     def visit_Import(self, node):
         for a in node.names:
-            if a.name not in ALLOWED_MODULES:
+            if a.name not in ALLOWED_MODULES and not self.minded:
                 self.bad(node, _no_module(f'import {a.name}', a.name))
         self.generic_visit(node)
 
     def visit_ImportFrom(self, node):
         mod = node.module or ''
-        if node.level or mod not in ALLOWED_MODULES:
+        if (node.level or mod not in ALLOWED_MODULES) and not self.minded:
             if not (mod == 'coco_lab' and all(a.name == 'api' for a in node.names)):
                 self.bad(node, _no_module(f'from {mod} import ...', mod))
         for a in node.names:
@@ -375,6 +448,8 @@ class _Check(ast.NodeVisitor):
                 self.bad(node, 'import * is not allowed; name what you use')
             elif a.name.startswith('_'):
                 self.bad(node, f'cannot import the private name {a.name}')
+            elif self.minded:
+                pass
             elif mod == 'math' and a.name not in OFFERED['math']:
                 self.bad(node, _no_function(a.name))
             elif mod == '__future__' and a.name != 'annotations':
@@ -498,6 +573,7 @@ def check(source: str, filename: str = 'algorithm.py') -> ast.Module:
 #: ended: the browser's time limit is for that code, not for the model's work around it
 ON_ENTER = None
 ON_LEAVE = None
+_inside = 0   # how many UserModule.running() are open: the outermost one ends the file's time
 
 
 class Console:
@@ -530,7 +606,6 @@ def _guarded(name, fn):
         if not isinstance(attr, str) or attr.startswith('_') or attr in DENIED_ATTRIBUTES:
             raise AttributeError(f'{name}: {attr!r} is not allowed (sandbox rule)')
         return fn(obj, attr, *rest)
-    g.__name__ = name
     return g
 
 
@@ -560,11 +635,11 @@ class UserModule:
             if name == 'coco_lab' and fromlist and set(fromlist) <= {'api'}:
                 name = 'coco_lab.api'
             if name not in ALLOWED_MODULES:
-                raise ImportError(f'import {name}: not allowed (sandbox rule)')
+                raise ModuleNotFoundError(_no_module(f'import {name}', name), name=name)
             if name not in shims:
-                shims[name] = ALLOWED_MODULES[name]()
+                shims[name] = _module(name)
                 if name == 'random':
-                    self.random = shims[name]
+                    self.random = shims[name].__source__
             m = shims[name]
             for k in fromlist or ():
                 # Python would look for a module of that name among all that are loaded
@@ -596,11 +671,12 @@ class UserModule:
         def user_print(*args, sep=' ', end='\n', file=None, flush=False):
             console.write(str(sep).join(str(a) for a in args) + str(end))
         b['print'] = user_print
+        _named(b)
         self.module = types.ModuleType(MODULE)
         self.namespace = vars(self.module)
         self.namespace.update({'__builtins__': b, '__coco_pow__': exact_pow})
         code = compile(tree, filename, 'exec', dont_inherit=True)
-        with self._known():
+        with self.running():
             exec(code, self.namespace)
         if entry is not None:
             if not callable(self.namespace.get(entry)):
@@ -620,20 +696,26 @@ class UserModule:
         _takes_its_values(tree, found[0], self.fn)
 
     @contextmanager
-    def _known(self):
+    def running(self):
         """
-        Let Python find the file's module while its code runs: a dataclass asks for it.
+        Around all that may run the file's code: a call, and the reading of what it gave back.
 
-        By one name, not by the one in the file's namespace, which the file can change.
+        An answer can have code of the file's in it (a property, an ``__iter__``), and the page's
+        time limit is for that code too. Python finds the file's module meanwhile, which a
+        dataclass asks for: by one name, not by the one in the file's namespace, which the file
+        can change.
         """
+        global _inside
         before = sys.modules.get(MODULE)
         sys.modules[MODULE] = self.module
+        _inside += 1
         if ON_ENTER is not None:
             ON_ENTER()
         try:
             yield
         finally:
-            if ON_LEAVE is not None:
+            _inside -= 1
+            if ON_LEAVE is not None and not _inside:
                 ON_LEAVE()
             if before is None:
                 sys.modules.pop(MODULE, None)
@@ -647,8 +729,9 @@ class UserModule:
             return None
 
         def alone(*args):
-            with self._known():
+            with self.running():
                 return fn(*args)
+        alone.running = self.running
         return alone
 
     def call(self, ctx: api.Context, *args):
@@ -656,7 +739,7 @@ class UserModule:
         if self.random is not None:
             self.random.current = ctx.rng
         try:
-            with self._known():
+            with self.running():
                 return self.fn(*args, ctx)
         finally:
             if self.random is not None:

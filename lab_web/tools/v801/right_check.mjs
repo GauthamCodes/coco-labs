@@ -3,7 +3,7 @@
 /**
  * v8.0.1: what "Test your own method" and Build say is so, in a real browser and through the pages' own controls.
  *
- *   node tools/v801/right_check.mjs SITE OUT.json [--shots DIR] [--only method,build,student,trial,second,robots]
+ *   node tools/v801/right_check.mjs SITE OUT.json [--shots DIR] [--only method,build,student,trial,stops,second,robots]
  *
  * Test your own method: a file that empties its map runs first, then COCO's Lazy Theta* on the same route: it must find its path (it "ran into
  * something" until v8.0.1). The number in the table is the number under the picture. The starter A* beside COCO's own says why the two numbers differ.
@@ -156,6 +156,29 @@ async function trial() {
   check('a moment without a safe way is not the reason of an end much later', !told && /stuck/i.test(end) && await p.getByRole('button', { name: 'Why did it fail?' }).count() === 1, [told, end]);
 }
 
+/** What does not go on: Python does not load, one sandbox of the big test does not, and a loop hides in what the file gives back. */
+async function stops() {
+  const p = await page(), start = p.getByTestId('studio-experiment'), run = p.getByTestId('studio-run'), guard = () => p.getByTestId('studio-guard').innerText({ timeout: 500 }).catch(() => '');
+  let which = () => true, asked = 0;   // which of the loads of Python fail
+  await p.route('**/pyodide.mjs*', (r) => { asked += 1; return which(asked) ? r.abort() : r.continue(); });
+  await p.goto(`${site}?view=workbench&tab=studio&template=planner_astar`);
+  const ready = () => p.waitForFunction(() => document.querySelector('[data-testid=studio-run]')?.disabled === false, null, { timeout: 120000 }).then(() => true, () => false);
+  await ready(); await start.click(); await p.getByTestId('studio-guard').waitFor({ timeout: 60000 }).catch(() => {});
+  check('without a connection the page says that Python did not start, and can be used again', /Python did not start. Look at your connection/.test(await guard()) && await run.isEnabled() && await start.isEnabled(), [await guard(), await run.isEnabled(), await start.isEnabled()]);
+  which = (n) => n === first + 3;   // the page's own, the big test's first, and then one of its others
+  const first = asked; await start.click();
+  const done = () => p.locator('.rs-buttons [role=status]').first().innerText({ timeout: 200 }).then((t) => Number(/^(\d+) of/.exec(t)?.[1] ?? -1), () => -1);
+  const end = Date.now() + 120000; while (await done() < 10 && Date.now() < end) await p.waitForTimeout(100);
+  const far = await done(), told = await guard();
+  await p.getByRole('button', { name: 'Stop', exact: true }).click(); await p.getByTestId('wb-summary').waitFor({ timeout: 90000 }).catch(() => {});
+  check('it starts once the connection is back, and one sandbox that does not is no matter', far >= 10 && !told && await start.isEnabled() && !/stopped/.test(await p.locator('.rs-buttons').first().innerText()), [far, told, asked - first, await start.isEnabled()]);
+  which = () => false;
+  await p.locator('.studio-upload input').setInputFiles({ name: 'hides.py', mimeType: 'text/x-python', buffer: Buffer.from('class T:\n    @property\n    def linear(self):\n        while True:\n            pass\ndef control(state, scan, path, ctx):\n    return T()\n') });
+  await p.waitForTimeout(300); await ready(); await run.click();
+  const over = await p.waitForFunction(() => /longer than 5 s/.test(document.querySelector('main').innerText), null, { timeout: 60000 }).then(() => true, () => false);
+  check('a loop in what the file gives back is stopped after 5 s, too', over && await ready(), await p.getByTestId('studio-status-0').innerText().catch(() => 'nothing'));
+}
+
 const IN = '<inertial><mass value="1"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>';
 const part = (name, more = '') => `<link name="${name}">${IN}<visual><geometry><box size="0.2 0.1 0.05"/></geometry>${more}</visual></link>`;
 const joint = (name, a, c, more = '') => `<joint name="${name}" type="revolute"><origin xyz="0 0 0.1"/><parent link="${a}"/><child link="${c}"/><axis xyz="0 0 1"/><limit lower="0.5" upper="1.5" effort="1" velocity="1"/>${more}</joint>`;
@@ -278,7 +301,7 @@ async function second() {
   check('no copy for a robot that Gazebo refuses', /Gazebo refuses this robot as it is: see line 1/.test(gz) && !/Download/.test(gz), gz);
 }
 
-const parts = { method, build, student, trial, second, robots }, only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : Object.keys(parts);
+const parts = { method, build, student, trial, stops, second, robots }, only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : Object.keys(parts);
 // three pages at a time: more would only wait for each other, on a small computer above all
 const queue = [...only], lane = async () => { for (let k; (k = queue.shift());) await parts[k]().catch((e) => check(`the check of "${k}" itself ran to its end`, false, String(e).slice(0, 400))); };
 await Promise.all([lane(), lane(), lane()]);

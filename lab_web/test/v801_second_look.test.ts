@@ -45,7 +45,7 @@ describe('names', () => {
     one(file, 'error', 9, /^material "r" is defined twice \(first on line 8\): ROS and Gazebo refuse the file/);
     expect(drawn(file)).toBe(true);
     const two = (c: string) => BOX('', `<material name="r"><color rgba="${c}"/></material>`);
-    expect(of(bot({ b: IN + two('1 0 0 1') + two('0 1 0 1') }))).toEqual([]);   // in two parts it is no fault
+    one(bot({ b: IN + two('1 0 0 1') + two('0 1 0 1') }), 'warning', 4, /^material "r" has a colour of its own here/);   // in two parts it is no mistake, but one colour is lost
   });
   it('a joint with the name of a part', () => {
     const file = bot().replace('joint name="j"', 'joint name="b"');

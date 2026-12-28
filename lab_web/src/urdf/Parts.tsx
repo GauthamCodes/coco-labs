@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { movable, treeOf, type Joint, type Link, type Robot } from './model';
-import { WHEEL_LIMITS } from './edit';
+import { tyreOf, WHEEL_LIMITS } from './edit';
 import { cm, HOW, isWheel, many, mass, place, plainName, shapes, vector } from './words';
 
 const range = (j: Joint): [number, number] => (j.type === 'continuous' || !j.limit ? [-Math.PI, Math.PI] : [j.limit.lower, j.limit.upper]);
@@ -56,10 +56,10 @@ export function Parts({ robot, coco, values, open, still, onOpen, onJoint, onLin
 
 function Details({ link, joint, deep, value, onJoint, onLine, edits }: { link: Link; joint: Joint | null; deep: number; value?: number; onJoint: PartsProps['onJoint']; onLine: PartsProps['onLine']; edits: PartsProps['edits'] }) {
   const line = (n: number) => <button type="button" className="tl-plain" onClick={() => onLine(n)}>line {n}</button>;
-  const wheel = edits && isWheel(link.name) ? link.collisions[0]?.geometry : null, i = link.inertial, unit = joint?.type === 'prismatic' ? ['m', 'N', 'm/s'] : ['rad', 'N·m', 'rad/s'];
+  const wheel = edits && isWheel(link.name) ? tyreOf(link) : null, i = link.inertial, unit = joint?.type === 'prismatic' ? ['m', 'N', 'm/s'] : ['rad', 'N·m', 'rad/s'];
   return <div className="ur-details" style={{ '--deep': deep } as CSSProperties} data-testid="urdf-inspect">
     {joint && value !== undefined && <JointSlider joint={joint} name={joint.type === 'prismatic' ? 'Slide it' : 'Turn it'} value={value} onJoint={onJoint} testid={`urdf-slider-${joint.name}`} />}
-    {wheel?.kind === 'cylinder' && <label className="ur-slider"><span>Radius of all four wheels</span>
+    {wheel && <label className="ur-slider"><span>Radius of all four wheels</span>
       <input type="range" min={WHEEL_LIMITS[0]} max={WHEEL_LIMITS[1]} step={0.0005} value={wheel.radius} style={done(wheel.radius, ...WHEEL_LIMITS)} aria-valuetext={`${cm(wheel.radius)} cm`} onChange={(e) => edits!.wheels(Number(e.target.value))} data-testid="urdf-wheel" />
       <output>{cm(wheel.radius)} cm</output></label>}
     {edits && link.name === 'm_link2' && <button type="button" className="cl-btn cl-btn--line" onClick={edits.arm} data-testid="urdf-extend-arm">Make it 5 cm longer</button>}

@@ -1,8 +1,8 @@
 """
-Four things that Build says about Gazebo, tried there (Gazebo Harmonic, its usual physics engine, headless, one simulator after another):
+Some things that Build says about Gazebo, tried there (Gazebo Harmonic, its usual physics engine, headless, one simulator after another):
 a. does a joint with <mimic> follow the other one?   b. what becomes of a robot whose shape files are not there?   c. can a motor move a joint with effort 0, or below?
-d. are the robots that Build calls refused really not there after the command that it gives?
-usage: gazebo_facts.py [OUT.txt [abcd]]      needs /opt/ros/jazzy and no other simulator
+d. and e. are the robots that Build calls refused really not there after the command that it gives, and the others there?
+usage: gazebo_facts.py [OUT.txt [abcde]]      needs /opt/ros/jazzy and no other simulator
 """
 import math
 import os
@@ -73,7 +73,7 @@ def turned(p, part):
     return 2 * math.degrees(math.atan2(p[part][1][1], p[part][1][3]))
 
 
-out, only = [], sys.argv[2] if len(sys.argv) > 2 else 'abcd'
+out, only = [], sys.argv[2] if len(sys.argv) > 2 else 'abcde'
 seen, log = ([], []) if 'a' not in only else run(robot(BASE, ARM('lead', 0, .2, 'j1'), ARM('follower', .3, 0, 'j2', '<mimic joint="j1" multiplier="1"/>')))
 if seen:
     out.append(f'a. a pendulum on j1 falls; j2, whose part is balanced, has <mimic joint="j1">. Turned at two moments, degrees: ' + '; '.join(f'j1 {turned(p, "lead"):.0f}, j2 {turned(p, "follower"):.0f}' for p in seen))
@@ -90,18 +90,25 @@ for effort in (50, 0, -1) if 'c' in only else ():
 BOX = f'<collision><geometry><box size="0.2 0.2 0.2"/></geometry></collision>'
 PART = lambda n, mass=True: f'<link name="{n}">' + (f'<inertial><mass value="1"/>{I.format(.01)}</inertial>' if mass else '') + BOX + '</link>'
 ON = lambda n, a, b, kind='revolute': f'<joint name="{n}" type="{kind}"><origin xyz="0 0 0.3"/><parent link="{a}"/><child link="{b}"/><axis xyz="0 0 1"/><limit lower="-1" upper="1" effort="1" velocity="1"/></joint>'
+LED = lambda n, a, b, whom, kind='revolute': ON(n, a, b, kind).replace('</joint>', f'<mimic joint="{whom}"/></joint>')
 SENSOR = '<gazebo reference="b"><sensor name="s" type="imu"><update_rate>5</update_rate></sensor></gazebo>'
 COLOUR = '<material name="red"><color rgba="1 0 0 1"/></material>'
-for says, urdf in (('a robot without a fault', robot(PART('a'), PART('b'), ON('j', 'a', 'b'))),
-                   ('a joint with the name of a part', robot(PART('a'), PART('b'), ON('b', 'a', 'b'))),
-                   ('a part called a::b', robot(PART('a'), PART('a::b'), ON('j', 'a', 'a::b'))),
-                   ('two sensors of one name on a part', robot(PART('a'), PART('b'), ON('j', 'a', 'b'), SENSOR, SENSOR)),
-                   ('two materials of one name', robot(COLOUR, COLOUR, PART('a'), PART('b'), ON('j', 'a', 'b'))),
-                   ('on a world, a base without mass that holds an arm', robot('<link name="world"/>', PART('a', False), PART('b'), ON('f', 'world', 'a', 'fixed'), ON('j', 'a', 'b'))),
-                   ('an <axis> without xyz', robot(PART('a'), PART('b'), ON('j', 'a', 'b').replace('<axis xyz="0 0 1"/>', '<axis/>')))) if 'd' in only else ():
+for says, urdf, part in (('a robot without a fault', robot(PART('a'), PART('b'), ON('j', 'a', 'b')), 'd'),
+                   ('a joint with the name of a part', robot(PART('a'), PART('b'), ON('b', 'a', 'b')), 'd'),
+                   ('a part called a::b', robot(PART('a'), PART('a::b'), ON('j', 'a', 'a::b')), 'd'),
+                   ('two sensors of one name on a part', robot(PART('a'), PART('b'), ON('j', 'a', 'b'), SENSOR, SENSOR), 'd'),
+                   ('two materials of one name', robot(COLOUR, COLOUR, PART('a'), PART('b'), ON('j', 'a', 'b')), 'd'),
+                   ('on a world, a base without mass that holds an arm', robot('<link name="world"/>', PART('a', False), PART('b'), ON('f', 'world', 'a', 'fixed'), ON('j', 'a', 'b')), 'd'),
+                   ('an <axis> without xyz', robot(PART('a'), PART('b'), ON('j', 'a', 'b').replace('<axis xyz="0 0 1"/>', '<axis/>')), 'd'),
+                   ('a part called __b__', robot(PART('a'), PART('__b__'), ON('j', 'a', '__b__')), 'e'),
+                   ('a joint that follows the joint of a part without mass', robot(PART('a'), PART('b'), PART('c', False), LED('j', 'a', 'b', 'k'), ON('k', 'a', 'c')), 'e'),
+                   ('two joints that follow each other', robot(PART('a'), PART('b'), PART('c'), LED('j', 'a', 'b', 'k'), LED('k', 'a', 'c', 'j')), 'e'),
+                   ('a fixed joint that follows itself', robot(PART('a'), PART('b'), PART('c'), ON('j', 'a', 'b'), LED('k', 'a', 'c', 'k', 'fixed')), 'e')):
+    if part not in only:
+        continue
     seen, log = run(urdf, seconds=.5, create=True)
     said = next((re.sub(r'^.*?(Error Code \d+: |Error Code \d+:)', '', x) for x in log if 'Error Code' in x), '')
-    out.append(f'd. {says}: {"there" if seen and "r" in seen[-1] else "not there"}{". Gazebo: " + said[:150] if said else ""}')
+    out.append(f'{part}. {says}: {"there" if seen and "r" in seen[-1] else "not there"}{". Gazebo: " + said[:150] if said else ""}')
 print('\n'.join(out))
 if len(sys.argv) > 1:
     Path(sys.argv[1]).write_text('What Build says about Gazebo, tried there. 2026-12-27, docs/v8.0.1/checks/gazebo_facts.py\n\n' + '\n'.join(out) + '\n')

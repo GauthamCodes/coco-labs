@@ -265,17 +265,23 @@ describe('V9 Learn: the numbers on the pages are those of the recordings', () =>
         over = Math.max(over, x - 1);
         const a = kp * (1 - x) + ki * sum - kd * v - .8 * v; sum += (1 - x) / 1000; v += a / 1000; x += v / 1000;
       }
-      return { over: Math.round(100 * over), settled };
+      return { over: Math.round(100 * over), settled, end: x };
     };
     const to = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(10 * v) / 10));
-    const lost: number[][] = [];
-    for (const kp0 of [.2, 1, 3, 6, 8]) for (const ki0 of [0, .5, 1, 2]) for (const kd0 of [0, 1, 3, 5]) {
-      let [kp, ki, kd] = [kp0, ki0, kd0], says = '';
-      for (let k = 0; k < 90 && !/^It stops on the line/.test(says); k++) {
-        const r = run(kp, ki, kd); says = Follow.advice({ ki, kd }, r.over, r.settled);
-        if (/Add up less/.test(says)) ki = to(ki - .3, 0, 2); else if (/Brake more/.test(says)) kd = to(kd + .3, 0, 5); else if (/Push less/.test(says)) kp = to(kp - .3, .2, 8); else if (/brake less/.test(says) && kp === 8) kd = to(kd - .3, 0, 5); else if (/Push harder/.test(says)) kp = to(kp + .3, .2, 8);
+    // each word is something to do, one step of a slider or several; nothing it asks for may be impossible (a slider at its end), and it asks for one thing
+    const lost: (number | string)[][] = [], end = new Map<string, boolean>();
+    for (const step of [.1, .3]) for (const kp0 of [.2, .4, 1, 3, 6, 8]) for (const ki0 of [0, .3, .4, 1, 2]) for (const kd0 of [0, .1, 1, 3, 5]) {
+      let [kp, ki, kd] = [kp0, ki0, kd0], says = '', way: string[] = [], there = false;
+      for (let k = 0; k < 160 && !there; k++) {
+        const key = [step, kp, ki, kd].join(); if (end.has(key)) { there = end.get(key)!; break; }
+        way.push(key);
+        const r = run(kp, ki, kd); says = Follow.advice({ kp, ki, kd }, r); there = /^It stops on the line/.test(says);
+        const was = [kp, ki, kd].join();
+        if (/Add up less\.$/.test(says)) ki = to(ki - step, 0, 2); else if (/Brake more\.$/.test(says)) kd = to(kd + step, 0, 5); else if (/Push less\.$/.test(says)) kp = to(kp - step, .2, 8); else if (/Brake less\.$/.test(says)) kd = to(kd - step, 0, 5); else if (/Push harder\.$/.test(says)) kp = to(kp + step, .2, 8);
+        if (!there && [kp, ki, kd].join() === was) break;
       }
-      if (!/^It stops on the line/.test(says)) lost.push([kp0, ki0, kd0]);
+      way.forEach((w) => end.set(w, there));
+      if (!there) lost.push([step, kp0, ki0, kd0, says]);
     }
     expect(lost).toEqual([]);
   });
@@ -289,6 +295,12 @@ describe('V9 Learn: the numbers on the pages are those of the recordings', () =>
       expect([place, rule, /neither gets through/.test(says)]).toEqual([place, rule, !r.arrived]);
       if (r.arrived) expect([says.endsWith('they touch.'), r.touched.at(-1)! > 0]).toEqual([true, true]);
       expect([place, rule, /does not stop/.test(says)]).toEqual([place, rule, rule === 'forklift' && !r.state.some((k) => k & 2)]);
+    }
+    // and what happens on the right, where both may give way
+    for (const place of ['head on', 'crossing'] as const) {
+      const r = meet.runs.find((x) => x.scene === place && x.rule === 'both')!, says = Moving.together(place);
+      expect([place, r.arrived, r.touched.at(-1)]).toEqual([place, true, 0]);
+      expect([place, /the forklift stops/.test(says), /way round/.test(says), /COCO stops/.test(says)]).toEqual([place, r.state.some((k) => k & 2), r.plans > 0, r.state.some((k) => k & 4)]);
     }
     expect([of('nobody').arrived, of('forklift').arrived, of('both').arrived]).toEqual([true, false, true]);
     expect(course.exercises[Moving.EXERCISE].checks).toMatchObject([{ kind: 'tick_within', window: Moving.WITHIN }]);   // tools/test_lesson_model.py holds the moment itself

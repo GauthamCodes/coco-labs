@@ -4,7 +4,7 @@
 
 What the site said wrong until now:
 
-- The browser model and ROS 2 "agree on 77 of 80 planned routes and in 25 to 39 of 70 drives". Some of those routes lead onto a raised floor that ROS 2's flat map does not have. Without them, the same program finds a path in both on all 62 routes, and of 54 drives COCO finishes 50 to 54 in ROS 2 and only 21 to 38 in the browser.
+- The browser model and ROS 2 "agree on 77 of 80 planned routes and in 25 to 39 of 70 drives". Some of those routes lead onto a raised floor that ROS 2's flat map does not have. Without them, the same program finds a path in both on all 62 routes, and of 54 drives COCO finishes 50 to 54 in ROS 2 (each tried three times, two have to work) and only 21 to 38 in the browser.
 - The leaderboard showed no touch of a wall for the waypoint driver. COCO's body was inside one in 227 of its 370 drives. The page now says what it counts.
 - Near forklifts it is 13 touches against 6, not 20 against 8. And the Kalman filter's oval holds COCO 71 times in 100, not 95.
 

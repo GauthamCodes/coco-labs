@@ -65,7 +65,7 @@ describe('robot files from a course', () => {
     const more = `<link name="c">${IN}</link>\n<joint name="k" type="revolute"><parent link="b"/><child link="c"/><axis xyz="0 0 1"/><limit lower="-1" upper="1" effort="1" velocity="1"/><mimic joint="j"/></joint>\n`;
     const round = bot({ limit: '<limit lower="-1" upper="1" effort="1" velocity="1"/><mimic joint="k"/>', more });
     expect(drawn(round)).toBe(true);
-    expect(of(round)).toEqual([['error', 7, expect.stringMatching(/"j" and "k" follow each other/)]]);
+    expect(of(round)).toEqual([['warning', 7, expect.stringMatching(/"j" and "k" follow each other/)]]);   // (Gazebo takes it: urdf_odd.txt)
     expect(forDrawing(round, checkUrdf(round).robot!)).not.toContain('mimic');
   });
   it('a joint cannot follow one that is fixed: Gazebo has made that one disappear', () => {

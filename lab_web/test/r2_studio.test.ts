@@ -140,6 +140,22 @@ describe('the watchdog (R2.2)', () => {
     made[0].emit({ type: 'beat', own: false }); await vi.advanceTimersByTimeAsync(5_100);
     expect(await run).toMatchObject({ ok: false, reason: 'time_limit', calls: 3, message: expect.stringMatching(/a call to your algorithm ran longer than 5 s/) });
   });
+  it('that does not start says so, and the next press starts anew', async () => {
+    const made: FakeWorker[] = [];
+    const sb = new Sandbox(() => {
+      const w = new FakeWorker(); made.push(w);
+      if (made.length === 1) w.postMessage = (m) => { w.posted.push(m); queueMicrotask(() => w.emit({ type: 'failed', error: 'Failed to fetch dynamically imported module: http://x/pyodide.mjs' })); };
+      return w as unknown as Worker;
+    }, '/');
+    // a run never throws: whoever waits for its end gets one
+    expect(await sb.run({ op: 'check' }, 'planning')).toMatchObject({ ok: false, reason: 'no_start', message: expect.stringMatching(/^Python did not start\. Look at your connection and try again \(Failed to fetch/) });
+    expect(made[0].terminated).toBe(true);
+    const again = sb.run({ op: 'check' }, 'planning');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(made).toHaveLength(2);
+    made[1].emit({ type: 'done', id: (made[1].posted.find((m) => m.type === 'run') as { id: number }).id, result: '{"ok":true}', ms: 3 });
+    expect(await again).toMatchObject({ ok: true });
+  });
   it('ends a run past the memory ceiling and ignores malformed messages', async () => {
     const made: FakeWorker[] = [];
     const sb = new Sandbox(() => { const w = new FakeWorker(); made.push(w); return w as unknown as Worker; }, '/');

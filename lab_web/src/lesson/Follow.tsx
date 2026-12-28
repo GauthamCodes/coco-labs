@@ -152,11 +152,13 @@ function Round() {
 
 /** The exercise's limits, in seconds and centimetres, which some settings of the sliders meet (test/v9_chapters.test.ts). */
 export const LINE = { seconds: 2, over: 2 } as const;
-/** What to change next. Whoever does as it says gets to the line, from every setting (test/v9_chapters.test.ts). */
-export function advice({ ki, kd }: { ki: number; kd: number }, over: number, settled: number | null): string {
+/** What to change next: one thing, and one that can still be changed. Whoever does as it says gets to the line, from every setting (test/v9_chapters.test.ts). `end`: where the weight is after six seconds, in metres; the line is at 1. */
+export function advice({ kp, ki, kd }: { kp: number; ki: number; kd: number }, { over, settled, end }: { over: number; settled: number | null; end: number }): string {
   if (settled !== null && settled <= LINE.seconds && over <= LINE.over) return 'It stops on the line, and quickly.';
   if (over > LINE.over) return ki > 0 ? 'It shoots past the line: what it has added up is still pushing. Add up less.' : kd < 5 ? 'It shoots past the line and swings back. Brake more.' : 'It still shoots past the line. Push less.';
-  return settled === null ? 'It never quite gets there in six seconds. Push harder.' : 'It is still too slow. Push harder, or brake less.';
+  if (settled === null && end > 1 && ki > 0) return 'After six seconds it is past the line: what it has added up is still pushing. Add up less.';
+  const slow = settled === null ? 'It never quite gets there in six seconds.' : 'It is still too slow.';
+  return kp < 8 ? `${slow} Push harder.` : `${slow} Brake less.`;
 }
 function Line() {
   const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [set, setSet] = useState(() => { const s = setupOf('control'); return s?.mode === 'pid' ? { kp: s.kp, ki: s.ki, kd: s.kd } : { kp: 3, ki: 0, kd: 0 }; });
@@ -180,7 +182,7 @@ function Line() {
       <dl className="lesson-figures lesson-tally fit">
         <dt>Too far</dt><dd>{data && `${over} cm`}</dd><dt>Comes to rest</dt><dd>{data && (data.settled === null ? 'not in 6 s' : `after ${data.settled.toFixed(1)} s`)}</dd>
       </dl>
-      <div className="lesson-says"><p role="status" data-testid="line-says">{done && <b>Done.</b>}{data ? advice(set, over, data.settled) : ''}</p></div>
+      <div className="lesson-says"><p role="status" data-testid="line-says">{done && <b>Done.</b>}{data ? advice(set, { over, settled: data.settled, end: data.line[data.line.length - 1][1] }) : ''}</p></div>
     </div>
   </div>;
 }
@@ -218,7 +220,7 @@ export default function Follow({ at }: { at?: string | null }) {
         </Part>
         <Part id="ros2">
           <p>In ROS 2, Nav2 has all three as plug-ins: Regulated Pure Pursuit, DWB and MPPI. Its pure pursuit aims <Shown by="rpp-lookahead">60&nbsp;centimetres</Shown> ahead unless you change it, and slows down in tight bends and near obstacles.</p>
-          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 54 drives, in the browser and in Gazebo. With pure pursuit COCO <Shown by="r3-control-gap">arrived</Shown> 21 times in the browser and 54 times in Gazebo, with DWA 33 and 52 times, with MPPI 38 and 50. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
+          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 54 drives, in the browser and in Gazebo. With pure pursuit COCO <Shown by="r3-control-gap">arrived</Shown> 21 times in the browser and 54 times in Gazebo, with DWA 33 and 52 times, with MPPI 38 and 50. In Gazebo each was driven three times, and it counts when COCO arrived at least twice. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
           <p>One difference you can switch on yourself: on a real robot no command arrives instantly. <a href={experimentHref('late')} data-testid="in-research">Let two controllers drive with every command half a second late</a>, in Research.</p>
         </Part>
         <End />

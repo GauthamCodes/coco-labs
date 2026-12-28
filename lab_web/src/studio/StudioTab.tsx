@@ -327,6 +327,7 @@ export default function StudioTab() {
       if (pool.current === p) setExp((x) => x && { ...x, records: all, summary, progress: null });
     } catch (e) {
       if (pool.current !== p) return;
+      p.close(); pool.current = null;   // what still runs in it says nothing any more
       setGuard([{ line: 0, message: String((e as Error).message) }]);
       setExp((x) => x && { ...x, progress: null });
       if (locked) setBusy('');

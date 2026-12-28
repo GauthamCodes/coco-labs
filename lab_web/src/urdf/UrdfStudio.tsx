@@ -170,7 +170,7 @@ export function UrdfStudio() {
     const after = wheelsAre(from, radius) ? from : setWheelRadius(from, radius);
     wheelsFrom.current = { before: from, after };
     return after;
-  }, part && /^wheel/.test(part) ? part : 'wheel1', (after) => `All four wheels have a radius of ${cm(radius)} cm. ${standsOn(after) ? 'The body moved with them, so they still stand on the floor.' : 'They do not all stand on the floor, because their joints are not all at one height.'}${told(radius)}`);
+  }, part && /^wheel/.test(part) ? part : 'wheel1', (after) => `All four wheels have a radius of ${cm(radius)} cm. ${standsOn(after) ? 'The body moved with them, so they still stand on the floor.' : 'They do not all stand on the floor, because they are not all at one height.'}${told(radius)}`);
   const arm = () => edit(() => extendArm(text, 0.05), 'm_link2', (after) => { const more = bodyOf(after, 'm_link2') - bodyOf(text, 'm_link2'); return `The elbow is 5 cm further out. A plain plastic piece${more > 0 ? ` of ${mass(+more.toPrecision(2))}` : ''} fills the gap.`; });
   const mount = () => {
     if (r?.links.some((l) => l.name === 'sensor_mount')) { setPart('sensor_mount'); setNote('COCO has one already: this plate.'); return; }
@@ -198,6 +198,7 @@ export function UrdfStudio() {
     const to = source.kind === 'coco' ? null : left;
     left = null;
     setAway({ missing: [], broken: [], huge: [] });
+    if (source.kind !== 'coco') setShown(null);   // the other robot goes, also when COCO was left with a mistake
     setSource({ kind: 'coco' }); setBefore(COCO_TEXT); setPart(null); setSheet('file'); setTree(false); setTried(to?.tried ?? []);
     change(to?.text ?? COCO_TEXT, to ? 'COCO as you left it, with your changes.' : null);
   };

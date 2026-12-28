@@ -20,6 +20,7 @@ const INSIDE: Record<string, { tags?: readonly string[]; once?: readonly string[
     origin: { attrs: ['xyz', 'rpy'] }, box: { attrs: ['size'] }, cylinder: { attrs: ['radius', 'length'] }, sphere: { attrs: ['radius'] }, mesh: { attrs: ['filename', 'scale'] },
     mass: { attrs: ['value'] }, inertia: { attrs: ['ixx', 'ixy', 'ixz', 'iyy', 'iyz', 'izz'] }, parent: { attrs: ['link'] }, child: { attrs: ['link'] }, axis: { attrs: ['xyz'] },
     limit: { attrs: ['lower', 'upper', 'effort', 'velocity'] }, mimic: { attrs: ['joint', 'multiplier', 'offset'] }, dynamics: { attrs: ['damping', 'friction'] },
+    safety_controller: { attrs: ['soft_lower_limit', 'soft_upper_limit', 'k_position', 'k_velocity'] }, calibration: { attrs: ['rising', 'falling'] },
   };
 })();
 /** Attributes of several numbers. */
@@ -105,12 +106,12 @@ export function sensorSlips(root: XmlNode, piece: (link: string) => string, join
 }
 
 export function slips(root: XmlNode, links: ReadonlySet<string>, joints: ReadonlySet<string>, push: (f: Finding) => void): void {
-  const look = (n: XmlNode, whose: string, where?: string, inJoint = false) => {
+  const look = (n: XmlNode, whose: string, where?: string, inJoint = false, still = false) => {
     const own = INSIDE[n.tag];
-    if (!own) return;
+    if (!own || (still && n.tag === 'axis')) return;   // nobody reads the axis of a joint that is fixed
     if (own.attrs) {
-      // (<limit> carries more in the files of some makers: there only what looks like a slip)
-      const odd = Object.keys(n.attrs).filter((k) => !own.attrs!.includes(k) && !k.includes(':') && k !== 'name' && (n.tag !== 'limit' || own.attrs!.some((x) => !(x in n.attrs) && apart(k, x) <= 2)));
+      // (some of a joint's elements carry more in the files of some makers: there only what looks like a slip)
+      const odd = Object.keys(n.attrs).filter((k) => !own.attrs!.includes(k) && !k.includes(':') && k !== 'name' && (!['limit', 'calibration', 'safety_controller'].includes(n.tag) || own.attrs!.some((x) => !(x in n.attrs) && apart(k, x) <= 2)));
       if (odd.length) push({ level: 'warning', line: n.line, message: `${whose}: <${n.tag}> has no ${odd.map((k) => `"${k}"`).join(' and no ')}. ROS and Gazebo read ${list(own.attrs)}, and leave the rest out`, where });
       // in a joint a number that ROS cannot read costs the whole robot, in a part only what it stands in
       const why = inJoint && inTheWay(n);
@@ -127,8 +128,8 @@ export function slips(root: XmlNode, links: ReadonlySet<string>, joints: Readonl
     for (const c of n.children) {
       const word = meant(c.tag, n.tag);
       if (word) push({ level: 'warning', line: c.line, message: `<${c.tag}> is not read by ROS or Gazebo, and what it says is lost. ${c.tag.toLowerCase() === word ? `Without a capital letter it is <${word}>` : `Is <${word}> meant?`}`, where });
-      if (n.tag === 'robot' && (c.tag === 'link' || c.tag === 'joint')) look(c, `${c.tag} "${c.attrs.name ?? ''}"`, c.attrs.name, c.tag === 'joint');
-      else if (n.tag !== 'robot' && !second.includes(c)) look(c, c.tag === 'visual' || c.tag === 'collision' ? `${whose} ${c.tag}` : whose, where, inJoint);
+      if (n.tag === 'robot' && (c.tag === 'link' || c.tag === 'joint')) look(c, `${c.tag} "${c.attrs.name ?? ''}"`, c.attrs.name, c.tag === 'joint', c.tag === 'joint' && ['fixed', 'floating'].includes(c.attrs.type ?? ''));
+      else if (n.tag !== 'robot' && !second.includes(c)) look(c, c.tag === 'visual' || c.tag === 'collision' ? `${whose} ${c.tag}` : whose, where, inJoint, still);
     }
   };
   look(root, 'the robot');

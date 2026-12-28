@@ -62,8 +62,8 @@ def test_the_visitors_limit_is_for_the_visitors_code(name, index, own, monkeypat
         monkeypatch.setattr(glue.experiments, 'run_one', lambda d, **seen: {})
     glue._run_one(run)
     clock = [m['own'] for m in said if m['k'] == 'beat']
-    # the model's own work before, between and after the visitor's: loading the file and calling it, twice
-    assert clock == ([True] if own else [True] + [False, True] * 4)
+    # the model's own work before, between and after the visitor's: loading the file, calling it and reading what it gives back, twice
+    assert clock == ([True] if own else [True] + [False, True] * 6)
 
 
 def test_a_visitors_file_has_every_square_once_beside_ours():

@@ -29,7 +29,7 @@ export class SandboxPool {
     this.cancelled = false;
     const queue = [...indices];
     const out: RunRecord[] = [];
-    let failed = 0;
+    let failed = 0, why = '';
     const durations: number[] = [];
     const worker = async (box: Sandbox) => {
       for (;;) {
@@ -37,6 +37,13 @@ export class SandboxPool {
         if (i === undefined || this.cancelled || this.closed) return;
         const t0 = performance.now(), e: Ended = await box.run({ op: 'runs', spec, code, indices: [i] }, family);
         if (this.closed) return;   // it ended because the test is over, not because of the file
+        if (!e.ok && e.reason === 'no_start') {   // no fault of the file: another sandbox takes the route
+          why = e.message;
+          queue.unshift(i);
+          this.boxes = this.boxes.filter((b) => b !== box);
+          box.terminate();
+          return;
+        }
         let rec: RunRecord;
         if (e.ok) rec = (JSON.parse(e.result) as RunRecord[])[0];
         else {
@@ -50,7 +57,11 @@ export class SandboxPool {
         onProgress({ done: out.length, total: indices.length, failed, etaMs: etaMs(durations, indices.length - out.length, this.boxes.length) });
       }
     };
-    await Promise.all(this.boxes.map(worker));
+    // once more for what came back when the others had already finished
+    do {
+      await Promise.all(this.boxes.map(worker));
+      if (!this.boxes.length) throw new Error(why);
+    } while (queue.length && !this.cancelled && !this.closed);
     return out.sort((a, b) => a.index - b.index);
   }
 

@@ -18,6 +18,7 @@ import { SandboxPool } from '../src/studio/sandbox_pool';
 import { FIRST } from '../src/studio/words';
 
 const good = (i: number): Ended => ({ ok: true, ms: 1, result: JSON.stringify([{ index: i, status: 'found' }]) });
+const answered = new Set<number>();
 const soon = () => new Promise((r) => setTimeout(r, 0));
 
 describe('what stands first', () => {
@@ -48,5 +49,38 @@ describe('the big test', () => {
     boxes[0].waiting.shift()!(good(0)); boxes[1].waiting.shift()!(good(1));
     expect(await all).toHaveLength(2);
     expect(records).toHaveLength(2);
+  });
+  const noStart: Ended = { ok: false, reason: 'no_start', message: 'Python did not start.', calls: 0 };
+  it('goes on without a sandbox that does not start, and loses no route', async () => {
+    boxes.length = 0;
+    const p = new SandboxPool(3), done: number[] = [], failed: number[] = [];
+    const all = p.run({}, [''], 'planning', [0, 1, 2, 3], () => {}, (s) => { done.push(s.done); failed.push(s.failed); });
+    boxes[1].waiting.shift()!(noStart);                                     // route 1 goes back
+    for (let k = 0; k < 6; k++) { for (const b of [boxes[0], boxes[2]]) { const i = [0, 1, 2, 3].find((x) => !answered.has(x)); if (b.waiting.length && i !== undefined) { answered.add(i); b.waiting.shift()!(good(i)); } } await soon(); }
+    expect((await all).map((r) => r.index)).toEqual([0, 1, 2, 3]);
+    expect(done).toEqual([1, 2, 3, 4]);
+    expect(Math.max(...failed)).toBe(0);
+    expect(boxes[1]).toMatchObject({ runs: 1, closed: true });
+    // the sums are worked out in one that runs
+    const sums = p.call('summary', {}, 'planning');
+    boxes[0].waiting.shift()!({ ok: true, ms: 1, result: '{}' });
+    expect(await sums).toBe('{}');
+  });
+  it('gives a route that came back late to one that had already finished', async () => {
+    boxes.length = 0;
+    const p = new SandboxPool(2), all = p.run({}, [''], 'planning', [0, 1], () => {}, () => {});
+    boxes[0].waiting.shift()!(good(0));
+    await soon();
+    expect(boxes[0].waiting).toHaveLength(0);                               // nothing left for it
+    boxes[1].waiting.shift()!(noStart);
+    await soon();
+    boxes[0].waiting.shift()!(good(1));
+    expect(await all).toHaveLength(2);
+  });
+  it('says why when none starts', async () => {
+    boxes.length = 0;
+    const p = new SandboxPool(2), all = p.run({}, [''], 'planning', [0, 1, 2], () => {}, () => {});
+    for (const b of boxes) b.waiting.shift()!(noStart);
+    await expect(all).rejects.toThrow('Python did not start.');
   });
 });

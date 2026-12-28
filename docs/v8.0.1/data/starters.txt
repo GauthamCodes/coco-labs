@@ -7,7 +7,7 @@ Does everything that one can start from run as it is delivered? 2026-12-28, docs
   localiser_particle_filter     8 runs: arrived and knew where it was 8; errors 0, the same twice 8
   planner_astar                12 runs: found a path 12; at the cost of COCO's own A* on 12; errors 0, the same twice 12
   planner_empty                12 runs: its line runs into something 12; by exact geometry no straight line between start and goal is free there; errors 0, the same twice 12
-  planner_greedy               12 runs: found a path 12; errors 0, the same twice 12
+  planner_greedy               12 runs: found a path 12; it checked fewer squares than A* on 12 (2 to 89% of them) and its path cost more on 12 (23 to 148% more), as its first lines say; errors 0, the same twice 12
   teach_heuristic              12 runs: found a path 12; as short as A* where costs count nothing on 12; errors 0, the same twice 12
   teach_tune_dwa               12 runs: COCO arrived 12; errors 0, the same twice 12
 

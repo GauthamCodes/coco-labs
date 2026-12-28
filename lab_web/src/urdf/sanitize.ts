@@ -15,15 +15,15 @@ import { parseXml, type XmlNode } from './xml';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * The same robot as the drawing library can take it, for the picture only. A colour that one part defines and others use by its name goes to the
- * top (the library looks only there, and paints the others white; ROS shares it). A joint that follows one that is not there, itself, or in a circle
+ * The same robot as the drawing library can take it, for the picture only. A colour that a part defines goes to the top, where the library looks for a
+ * name first: ROS gives every part that uses the name the same colour, the one at the top or else the first in the file. A joint that follows one that is not there, itself, or in a circle
  * loses its <mimic> (the library stops at it). What ROS does not read is taken out: of two <origin> the library would take the last, and an <Origin> it
  * would take for one. Numbers stand one space apart (the library reads a second space as a number of its own, and the part is nowhere). Whatever is no
  * part, joint or colour goes, and every name with a prefix: the browser's reader stops at one that nobody declared. Pictures on a surface are left
  * out, so that nothing is ever fetched.
  */
 export function forDrawing(text: string, robot: Robot): string {
-  const cuts: { at: number; end: number; put: string }[] = [], top = new Set<string>(), inside = new Map<string, string>(), byName = new Set<string>();
+  const cuts: { at: number; end: number; put: string }[] = [], top = new Set<string>(), inside = new Map<string, string>();
   const round = new Set(circles(robot.joints).flat()), still = (j: Robot['joints'][number]) => j.type === 'floating' || j.type === 'planar';
   const leads = new Set(robot.joints.filter((j) => !still(j)).map((j) => j.name)), alone = new Set(robot.joints.filter((j) => round.has(j.name) || still(j)).map((j) => j.name));
   const walk = (n: XmlNode, up: XmlNode | null) => {
@@ -37,20 +37,21 @@ export function forDrawing(text: string, robot: Robot): string {
       else if (VECTORS.includes(m[1]) && neat !== value) cuts.push({ at, end, put: ` ${m[1]}="${neat}"` });
     }
     if (n.tag === 'material' && n.attrs.name) {
-      const colour = n.children.find((c) => c.tag === 'color'), name = n.attrs.name;
+      const colour = n.children.find((c) => c.tag === 'color' && !lost.includes(c)), name = n.attrs.name;
       if (up?.tag === 'robot') top.add(name);
-      else if (!colour) byName.add(name);
-      else if (!inside.has(name)) inside.set(name, `<material name="${esc(name)}"><color rgba="${esc(colour.attrs.rgba ?? '')}"/></material>`);
+      else if (colour && !inside.has(name)) inside.set(name, `<material name="${esc(name)}"><color rgba="${esc(colour.attrs.rgba ?? '')}"/></material>`);
     }
     for (const c of n.children) if (!lost.includes(c)) walk(c, n);
   };
   const root = parseXml(text);
   walk(root, null);
-  const first = root.children[0]?.start ?? -1, shared = [...byName].filter((name) => !top.has(name) && inside.has(name)).map((name) => inside.get(name)!);
+  const first = root.children[0]?.start ?? -1, shared = [...inside].filter(([name]) => !top.has(name)).map(([, put]) => put);
   if (shared.length && first >= 0) cuts.push({ at: first, end: first, put: shared.join('') });
-  let out = text;
-  for (const c of cuts.sort((a, b) => b.at - a.at || b.end - a.end)) out = out.slice(0, c.at) + c.put + out.slice(c.end);
-  return out.replace(/^\ufeff?\s+(?=<)/, '');   // the browser's own reader wants the first character to be the file's
+  // from the first to the last in one go: a large file can have many thousand
+  const out: string[] = [];
+  let from = 0;
+  for (const c of cuts.sort((a, b) => a.at - b.at || a.end - b.end)) if (c.at >= from) { out.push(text.slice(from, c.at), c.put); from = c.end; }
+  return (out.join('') + text.slice(from)).replace(/^\ufeff?\s+(?=<)/, '');   // the browser's own reader wants the first character to be the file's
 }
 /** An element's opening tag as it is written, up to its >, which may also stand inside a value. */
 const opening = (text: string, n: XmlNode) => /^<(?:"[^"]*"|'[^']*'|[^>"'])*/.exec(text.slice(n.start, n.end))?.[0] ?? '';

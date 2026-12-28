@@ -347,7 +347,7 @@ export class UrdfView {
     this.scene.add(robot);
     robot.updateMatrixWorld(true);
     for (const l of model.links) robot.links[l.name]?.children.filter((c) => (c as THREE.Object3D & { isURDFVisual?: boolean }).isURDFVisual).forEach((c, i) => {
-      const g = l.visuals[i]?.geometry, long = g?.kind === 'mesh' && holdsMesh(c) ? Math.max(...new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()).toArray()) : 0;
+      const g = l.visuals.filter((v) => !v.lost)[i]?.geometry, long = g?.kind === 'mesh' && holdsMesh(c) ? Math.max(...new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()).toArray()) : 0;
       if (g?.kind === 'mesh' && long > 20 && !this.huge.some((x) => x.path === g.filename)) this.huge.push({ path: g.filename, long });
     });
     this.buildOverlay(model);

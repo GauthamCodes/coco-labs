@@ -836,7 +836,8 @@ def grade(ex_id: str, answer: Dict) -> Dict:
                 cases = _cases(e, which, answer)
                 for c in e['checks']:
                     f = (fns_user[0], fns_ref[0])
-                    results += CHECKS[c['kind']](c, None, which, fns=f, cases=cases)
+                    with fns_user[0].running():   # to compare an answer is to read it
+                        results += CHECKS[c['kind']](c, None, which, fns=f, cases=cases)
         else:
             results += _grade_runs(e, answer, info)
     except Exception as err:  # noqa: B902 -- a broken answer is a graded answer

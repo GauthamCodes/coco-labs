@@ -35,7 +35,7 @@ export interface Frame {
 }
 
 export type Ended = { ok: true; result: string; ms: number } |
-  { ok: false; reason: 'time_limit' | 'memory_limit' | 'crashed' | 'error'; message: string; calls: number };
+  { ok: false; reason: 'time_limit' | 'memory_limit' | 'crashed' | 'error' | 'no_start'; message: string; calls: number };
 
 interface Pending { family: Family; onChunk?: (c: Chunk) => void; done: (e: Ended) => void; timer: number; calls: number; /** the model works, or one of COCO's own methods: not the reader's code */ own: boolean }
 
@@ -78,7 +78,7 @@ export class Sandbox {
           clearTimeout(t);
           this.bootMemory = typeof m.memory === 'number' ? m.memory : 0;
           resolve(Array.isArray(m.removed) ? m.removed.filter((x): x is string => typeof x === 'string') : []);
-        } else if (m.type === 'failed' && m.id === undefined) { clearTimeout(t); reject(new Error(String(m.error))); }
+        } else if (m.type === 'failed' && m.id === undefined) { clearTimeout(t); reject(new Error(String(m.error))); this.kill(); }
         else this.onMessage(m);
       });
       w.addEventListener('error', (e) => { clearTimeout(t); reject(new Error(e.message || 'the sandbox stopped')); this.crash('crashed', e.message || 'the sandbox stopped'); });
@@ -90,9 +90,9 @@ export class Sandbox {
     return this.ready;
   }
 
-  /** Run one request (JSON for sandbox_glue.run); the watchdog ends it if a call overruns. */
+  /** Run one request (JSON for sandbox_glue.run); the watchdog ends it if a call overruns. It never throws: a Python that does not start is an end, too, and the next request starts anew. */
   async run(request: Record<string, unknown>, family: Family, onChunk?: (c: Chunk) => void): Promise<Ended> {
-    await this.start();
+    try { await this.start(); } catch (e) { return { ok: false, reason: 'no_start', calls: 0, message: `Python did not start. Look at your connection and try again (${(e as Error).message.replace(/[.\s]+$/, '')})` }; }
     const id = this.nextId++;
     return new Promise<Ended>((resolve) => {
       const p: Pending = { family, onChunk, done: resolve, timer: 0, calls: 0, own: true };

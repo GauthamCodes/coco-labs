@@ -30,6 +30,8 @@ from coco_lab.rng import Rng
 from coco_lab.user_code import describe_error, GuardError, load
 import pytest
 
+REPO = Path(__file__).resolve().parents[2]
+TEMPLATES = REPO / 'coco_lab/coco_lab/templates'
 PLAN = 'def plan(costmap, start, goal, ctx):\n    return None\n'
 
 
@@ -205,6 +207,39 @@ def plan(costmap, start, goal, ctx):
     assert out == (8, 41, 'twice')
 
 
+@pytest.mark.parametrize('how,name,words,extra', [
+    ('', 'twice', 'Two times x.', 40), ('updated=()', 'twice', 'Two times x.', None),
+    ("assigned=('__doc__',)", 'g', 'Two times x.', 40), ('assigned=()', 'g', None, 40),
+    ("assigned=('__name__', '__globals__', '__module__')", 'twice', None, 40),
+    ("('__doc__',), ()", 'g', 'Two times x.', None)])
+def test_wraps_takes_what_python_s_takes(how, name, words, extra):
+    """``@wraps(f, updated=())`` stopped a file with "_wraps() got an unexpected keyword"."""
+    m = load(f"""from functools import wraps
+def twice(x):
+    'Two times x.'
+    return 2 * x
+twice.n = 40
+@wraps(twice{', ' + how if how else ''})
+def g(*a):
+    return twice(*a)
+def plan(costmap, start, goal, ctx):
+    return g
+""")
+    g = m.call(api.Context(Rng(5), api.Robot()), None, None, None)
+    assert (g.__name__, g.__doc__, getattr(g, 'n', None), g(4)) == (name, words, extra, 8)
+
+
+@pytest.mark.parametrize('line,name', [
+    ('wraps()', 'wraps'), ('pow(2)', 'pow'), ('print(1, foo=2)', 'print'),
+    ('getattr(1, "x", 2, 3)', 'getattr'), ('hasattr(1)', 'hasattr'),
+    ('random.seed(1, 2, 3)', 'seed'), ('random.Random(1, 2)', 'Random'),
+    ('math.pow(2)', 'pow'), ('math.degrees()', 'degrees')])
+def test_a_wrong_call_is_named_as_the_file_named_it(line, name):
+    """The message was of "_wraps()", and nobody had called anything of that name."""
+    with pytest.raises(TypeError, match=rf'^{name}\(\) |^{name} expected'):
+        answer(line, 'import math\nimport random\nfrom functools import wraps')
+
+
 @pytest.mark.parametrize('module,cls', [
     ('collections.abc', 'Sequence'), ('typing', 'Any'), ('typing', 'Generic'),
     ('typing', 'Mapping'),
@@ -222,6 +257,28 @@ def test_a_class_of_coco_lab_s_is_whole_again_for_the_next_file():
     was = answer(line, head)
     assert answer(line, f'from dataclasses import dataclass\n{head}\ndataclass(Pose2D)') != was
     assert answer(line, head) == was
+
+
+@pytest.mark.parametrize('head,asks,does', [
+    ('from collections.abc import Sequence, Mapping', '(isinstance({}, Sequence), '
+     'isinstance((), Sequence), isinstance({}, Mapping), isinstance((), Mapping))',
+     'Sequence.register(dict)\nMapping.register(tuple)'),
+    ('from collections.abc import Sequence', "getattr(Sequence, 'mine', 0)",
+     'type(Sequence).mine = 5'),
+    ('import random', '0 <= random.random() < 1',
+     'type(random).current = type(random).own = property(lambda self: None)'),
+    ('import random', '0 <= random.random() < 1', 'type(random).random = 7'),
+    ('from typing import Optional, Sequence',
+     "(getattr(Optional, 'mine', 0), getattr(Sequence, 'mine', 0))",
+     'type(Optional).mine = type(Sequence).mine = 5')])
+def test_what_a_file_does_to_what_is_behind_its_imports_ends_with_it(head, asks, does):
+    """Whoever writes ``Sequence.register(dict)`` told the next file that a dict is a list."""
+    was = answer(asks, head)
+    try:
+        answer('0', f'{head}\n{does}')
+    except (GuardError, AttributeError, TypeError):
+        pass   # refused is as good
+    assert answer(asks, head) == was
 
 
 @pytest.mark.parametrize('head,line', [
@@ -250,6 +307,52 @@ def test_a_name_that_a_module_does_not_have_here_says_what_it_has():
     said, = e.value.problems
     assert said['line'] == 2 and 'singledispatch: not offered here' in said['message']
     assert 'lru_cache' in said['message'] and 'partial' in said['message']
+
+
+@pytest.mark.parametrize('head,line,want', [
+    ('try:\n    from typing import Self\nexcept ImportError:\n    Self = object',
+     'Self is object', True),
+    ('try:\n    from functools import cache, singledispatch\nexcept ImportError:\n'
+     '    singledispatch = None', 'singledispatch', None),
+    ('try:\n    import numpy as np\nexcept ImportError:\n    np = None', 'np', None),
+    ('try:\n    from math import cbrt\nexcept (ImportError, AttributeError):\n'
+     '    def cbrt(x):\n        return x ** (1 / 3)', 'round(cbrt(8.0), 9)', 2.0),
+    ('try:\n    from scipy.ndimage import distance_transform_edt as edt\n'
+     'except ModuleNotFoundError:\n    edt = None', 'edt', None),
+    ('try:\n    import numba\nexcept Exception:\n    numba = 0', 'numba', 0),
+    ('try:\n    import numba\nexcept:\n    numba = 0', 'numba', 0),
+    ('from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from typing import TypeGuard\n'
+     '    import numpy as np', '3', 3),
+    ('import typing\nif typing.TYPE_CHECKING:\n    from typing import TypeGuard', '3', 3)])
+def test_a_file_that_minds_a_missing_import_itself_may(head, line, want):
+    """Python's own way to say "if it is there": the import fails here, and the file goes on."""
+    assert answer(line, head) == want
+
+
+@pytest.mark.parametrize('head,line,says', [
+    ('try:\n    import numpy as np\nexcept ValueError:\n    np = None', 2, 'lists and math'),
+    ('try:\n    x = 1\nexcept ImportError:\n    import numpy', 4, 'lists and math'),
+    ('try:\n    x = 1\nexcept ImportError:\n    pass\nelse:\n    import numpy', 6, 'lists and'),
+    ('X = 0\nif X:\n    import numpy', 3, 'lists and math'),
+    ('from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    pass\nelse:\n    import numpy',
+     5, 'lists and math'),
+    ('try:\n    def f():\n        import numpy\nexcept ImportError:\n    pass', 3, 'lists and'),
+    ('try:\n    from typing import _Final\nexcept ImportError:\n    pass', 2, 'private'),
+    ('try:\n    from typing import *\nexcept ImportError:\n    pass', 2, r'import \*')])
+def test_an_import_that_nobody_minds_is_refused_at_its_line(head, line, says):
+    with pytest.raises(GuardError, match=says) as e:
+        answer('0', head)
+    assert e.value.problems[0]['line'] == line
+
+
+def test_what_random_has_is_what_can_be_used_of_it():
+    """The list named two fields of COCO Lab's own, and importing them gave None."""
+    with pytest.raises(GuardError) as e:
+        answer('0', 'from random import betavariate')
+    names = e.value.problems[0]['message'].partition('random has ')[2].split(', ')
+    assert 'gauss' in names and 'seed' in names
+    for name in names:
+        assert callable(answer(name, f'from random import {name}')), name
 
 
 def test_math_pow_raises_what_python_s_does():
@@ -529,3 +632,24 @@ def test_a_heading_that_is_no_number_is_refused():
     assert r['status'] == 'invalid_output'
     assert 'path[0]' in r['report']['problems'][0]['message']
     assert 'theta' in r['report']['problems'][0]['message']
+
+
+@pytest.mark.parametrize('params,cells,says', [
+    ({'connectivity': 4}, None, 'four nearest squares'),
+    ({}, 'jumps', 'from one square to the next')])
+def test_why_a_path_has_no_cost_is_the_reason(params, cells, says, monkeypatch):
+    """With four neighbours a diagonal step was blamed on the corner of a blocked square."""
+    monkeypatch.setenv('COCO_WORLDS', str(REPO / 'worlds'))
+    source = (TEMPLATES / 'planner_astar.py').read_text()
+    if cells:   # the same path, every other square left out
+        source = source.replace('def plan(', 'def _plan(') + (
+            '\n\ndef plan(costmap, start, goal, ctx):\n'
+            '    p = _plan(costmap, start, goal, ctx)\n    return p[:-1:2] + p[-1:]\n')
+    p = E.plan({'schema': E.SCHEMA, 'family': 'planning',
+                'world': E.suite('arena-nav-50')['world'],
+                'algorithms': [{'name': 'user', 'id': 'v', 'params': params,
+                                'code_sha256': exp_user.register(source)}],
+                'scenarios': {'kind': 'suite', 'id': 'arena-nav-50'}})
+    r = E.run_one(p['runs'][7], twice=False)
+    assert r['status'] == 'found' and r['metrics']['path_cost'] is None
+    assert [n for n in r['report']['notes'] if 'no cost' in n and says in n]
