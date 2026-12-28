@@ -13,7 +13,6 @@ import statistics
 import sys
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 WEB = Path(__file__).resolve().parent.parent
@@ -93,11 +92,21 @@ def test_the_tracks_on_the_floor_are_as_long_as_the_sides_have_rolled():
 @pytest.mark.parametrize('kp,ki,kd', [(8, 0, 0), (3, 0, 0), (8, 2, 0.3), (0.2, 0, 5), (6, 0.5, 3)])
 def test_the_weight_moves_as_the_equation_says(kp, ki, kd):
     """v8.0.1: coarse steps made it go up to 1.6 cm too far or too little. Its equation: u'' + (kd + 0.8) u' + kp u + ki (u added up) = 0, u = x - 1."""
-    roots = np.roots([1, kd + 0.8, kp, ki] if ki else [1, kd + 0.8, kp])
-    start = np.array([-1, 0, kp][:len(roots)], dtype=complex)   # u, u' and u'' at the start
-    share = np.linalg.solve(np.array([roots ** k for k in range(len(roots))]), start)
+    # its exact solution: the exponential of its matrix, for u added up, u and u' (the series for a small piece of the time, then squared up to the whole)
+    def times(a, b):
+        return [[sum(x * y for x, y in zip(row, column)) for column in zip(*b)] for row in a]
+
+    def exponential(t, halves=12):
+        piece = [[v * t / 2 ** halves for v in row] for row in ((0, 1, 0), (0, 0, 1), (-ki, -kp, -(kd + 0.8)))]
+        term = total = [[float(i == j) for j in range(3)] for i in range(3)]
+        for n in range(1, 14):
+            term = [[v / n for v in row] for row in times(term, piece)]
+            total = [[a + b for a, b in zip(*rows)] for rows in zip(total, term)]
+        for _ in range(halves):
+            total = times(total, total)
+        return total
     for t, x in ask('push', kp=kp, ki=ki, kd=kd)['line'][::10]:
-        assert x == pytest.approx(1 + float((share * np.exp(roots * t)).sum().real), abs=1e-6)
+        assert x == pytest.approx(1 - exponential(t)[1][1], abs=1e-6)   # u is -1 at the start, and stands still
 
 
 def test_the_best_place_for_one_scan_shows_about_80_percent():
