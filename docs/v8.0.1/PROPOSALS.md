@@ -1,6 +1,7 @@
 # What could be better (proposed, not built)
 
-The most useful first. "Work" is a rough size: small is a day, medium two to four days, large a week or more.
+The most useful first. "Work" is roughly how long I would need, with all tests and CI, going by what this round took: small one to two hours, medium half a day,
+large one to two days. Where stored results have to be calculated again, the computer's time is named beside it.
 
 | | Proposal | What a visitor gains | Work | What it could break |
 |---|---|---|---|---|

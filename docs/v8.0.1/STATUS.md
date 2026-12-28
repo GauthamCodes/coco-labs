@@ -120,3 +120,11 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | What is not in the order's table: the three challenges, the world editor, the recordings, the pages on benchmarks and datasets | their tests pass, but nothing independent was held against them |
 | Real ROS 2 in a Codespace | no Codespace runs without Gautham |
 | Safari by hand, a real phone | Safari's engine was used for "all 50 routes" only |
+
+## When Gautham writes "release"
+
+1. One commit: the day in [CHANGELOG](../../CHANGELOG.md), `CITATION.cff`, `AGENTS.md`, `docs/STATUS.md` and `docs/OVERVIEW.md`.
+2. CI green on that commit, then PR #141 is merged with a merge commit and deployed (`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`).
+3. The public address is checked: Home, one drive with STOP, one challenge, one chapter, Build, one research question, "Real ROS 2" up to its button, and what this version repairs:
+   `right_check.mjs`, `chapters_check.mjs`.
+4. Only if all of that is right: the tag v8.0.1 and the release with [these notes](RELEASE_NOTES.md). If not: repair, deploy once more, and tell him.
