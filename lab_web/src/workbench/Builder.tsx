@@ -190,9 +190,10 @@ export function Builder({ spec, onSpec, onRun, start, run }: { spec: ExperimentS
       <Part title="More settings">
         {sweepable(spec).length > 0 && <Sweep spec={spec} onChange={(s) => { const next = { ...spec }; if (s) next.sweep = s; else delete next.sweep; onSpec(next); }} />}
         {timed && <FidelityEditor spec={spec} onSpec={onSpec} />}
-        <details className="rs-fold"><summary>{timed ? 'Name, seed and time limit' : 'Name and seed'}</summary><div className="tl-in"><div className="tl-fields">
+        <details className="rs-fold"><summary>{(spec.scenarios.kind === 'sampled' ? (timed ? 'Name and time limit' : 'Name') : timed ? 'Name, seed and time limit' : 'Name and seed')}</summary><div className="tl-in"><div className="tl-fields">
           <label className="cl-field">Name<input value={spec.title ?? ''} onChange={(e) => onSpec({ ...spec, title: e.target.value })} /></label>
-          <label className="cl-field">Random seed<NumberIn value={spec.seed ?? 1} set={(v) => onSpec({ ...spec, seed: or(v) })} /></label>
+          {/* random routes have their own seed (More about the routes), and this one changed nothing in them (QA 2026-12-29) */}
+          {spec.scenarios.kind !== 'sampled' && <label className="cl-field">Random seed<NumberIn value={spec.seed ?? 1} set={(v) => onSpec({ ...spec, seed: or(v) })} /></label>}
           {timed && <label className="cl-field">Stop a run after (steps of 0.1 s)<NumberIn value={spec.limits?.max_ticks ?? 3000} set={(v) => onSpec({ ...spec, limits: { max_ticks: or(v) } })} /></label>}
           {family === 'localisation' && <label className="cl-field">Move COCO without telling it, after (s)<NumberIn placeholder="never" value={spec.options?.kidnap_at_s ?? undefined} set={(v) => onSpec({ ...spec, options: v === undefined ? {} : { kidnap_at_s: v } })} /></label>}
         </div></div></details>

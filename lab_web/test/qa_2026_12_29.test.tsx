@@ -14,6 +14,7 @@ import { Builder } from '../src/workbench/Builder';
 import { setKnob } from '../src/workbench/Fidelity';
 import { otherChoices, sweepStart, verifyWords } from '../src/workbench/form_rules';
 import { ExperimentPool, fairOrder } from '../src/workbench/pool';
+import { replayable } from '../src/workbench/compare_link';
 import { ResearchHome } from '../src/workbench/ResearchHome';
 import { defaultSpec, META, planningPreset, type ExperimentSpec, type Family } from '../src/workbench/spec';
 import { TABS } from '../src/workbench/tabs';
@@ -68,6 +69,25 @@ describe('Set up an experiment: a fleet', () => {
     for (const no of ['At least this long', 'Free space around each end', 'Only routes that exist', 'Only in these zones']) expect(fleet).not.toContain(no);
     expect(renderToStaticMarkup(<Builder spec={planningPreset('quick')} onSpec={() => {}} onRun={() => {}} start={null} run={null} />)).toContain('At least this long');
     expect(src('workbench/Experiments.tsx')).toMatch(/spec\.family !== 'multirobot' && <button[^>]*onClick=\{\(\) => save\(true\)\}/);
+  });
+});
+
+describe('Set up an experiment: found by the v8.0.1 third look', () => {
+  const form = (spec: ExperimentSpec) => renderToStaticMarkup(<Builder spec={spec} onSpec={() => {}} onRun={() => {}} start={null} run={null} />);
+  it('shows the experiment’s own seed only where it changes something: random routes have their own', () => {
+    expect(form(planningPreset('quick'))).not.toMatch(/>Random seed<input/);
+    expect(form(planningPreset('quick'))).toContain('Random seed for the routes');
+    expect(form({ ...planningPreset('quick'), scenarios: { kind: 'pairs', pairs: [] } })).toMatch(/>Random seed<input/);
+  });
+  it('offers no replay for a full task, which Compare cannot show', () => {
+    expect(replayable('fulltask')).toBe(false);
+    for (const f of ['planning', 'control', 'localisation', 'multirobot'] as const) expect(replayable(f)).toBe(true);
+    expect(src('workbench/Experiments.tsx')).toMatch(/compareHref=\{replayable\(spec\.family\) \?/);
+  });
+  it('says what share of the floor Dijkstra checked: 69,250 squares is more than half, not nearly all', () => {
+    const hall = src('design/SearchHall.tsx');
+    expect(hall).not.toContain('nearly all of the free floor');
+    expect(hall).toContain('more than half of the free floor');
   });
 });
 

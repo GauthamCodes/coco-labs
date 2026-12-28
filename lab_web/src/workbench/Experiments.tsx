@@ -11,7 +11,7 @@ import { BROKEN_LINK } from '../design/Lost';
 import { reducedMotion } from '../prefs';
 import { Builder } from './Builder';
 import { verifyWords } from './form_rules';
-import { compareHrefFor } from './compare_link';
+import { compareHrefFor, replayable } from './compare_link';
 import { downloadExport } from './exports';
 import { experimentLink, readExperimentLink } from './links';
 import { ownSpec, QUESTIONS } from './questions';
@@ -117,7 +117,7 @@ export function Experiments() {
       </>} />
     <div ref={below} className="tl-below" />
     {plan && <>
-      <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={(r) => compareHrefFor(spec, r)} diagnose={x.diagnose} />
+      <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={replayable(spec.family) ? (r) => compareHrefFor(spec, r) : undefined} diagnose={x.diagnose} />
       {summary && <section className="tl-take" aria-label="Keep or check these results">
         <h3>Keep it, or check it</h3>
         <p>Run the same experiment anywhere and you get the same numbers. The link carries it, and says whether they match.</p>

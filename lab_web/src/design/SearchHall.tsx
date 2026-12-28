@@ -15,7 +15,7 @@ export const WAY_M = 32;
 const N = (n: number) => n.toLocaleString('en-US');
 const SIDES = [
   { id: 'astar', name: 'A*', says: 'which looks toward the goal first', shows: 'The Depot from above, its walls cut open. A* has checked a narrow patch of the floor between the start by the docks and the goal in an aisle.' },
-  { id: 'dijkstra', name: 'Dijkstra', says: 'which looks in every direction', shows: 'The same hall. Dijkstra has checked nearly all of the free floor, most of it away from the goal. It found a way of the same length.' },
+  { id: 'dijkstra', name: 'Dijkstra', says: 'which looks in every direction', shows: 'The same hall. Dijkstra has checked more than half of the free floor, most of it away from the goal. It found a way of the same length.' },
 ] as const;
 const BASE = import.meta.env.BASE_URL;
 /** How long both take together, and then the way that was found (s). */
