@@ -18,7 +18,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Leaderboard, driving: least room | measured to the middle of the nearest blocked square | about 3 cm less on average, up to 10 cm less | `data/walls.txt` |
 | Research, "near forklifts": touches of DWA and Regulated Pure Pursuit | 20 and 8 | 13 and 6 with everybody's true shape. The model draws circles round a forklift that reach 25 cm beyond it. The answer stays: Regulated Pure Pursuit bumps into less | `data/forklifts.txt` |
 | Inspect, the oval: "COCO is inside the oval 95 times in 100" | if the filter judges itself rightly | 100 with the particle filter, 71 with the Kalman filter, which is too sure of itself near corners | `data/filters.txt` |
-| RRT* in the repository's records (`docs/v2/r6/bench`), and whenever a visitor runs it | RRT* | one step of the published method is missing: when a place becomes cheaper to reach, the places beyond it do not. With it, paths are 2% shorter on average and never longer, on the 115 of 280 stored routes that were tried so far | `data/rrt_star_passed_on.txt` |
+| RRT* in the repository's records (`docs/v2/r6/bench`), and whenever a visitor runs it | RRT* | one step of the published method is missing: when a place becomes cheaper to reach, the places beyond it do not. With it, paths are 2.3% shorter on average: on the 280 stored routes shorter on 261, longer on 3 (by up to 9%), the same on 13, and no path more or less | `data/rrt_star_passed_on.txt` |
 | Learn, chapter 6 | "A bog" shows a floor with mud | it broke the whole chapter: "Something went wrong on this page". Repaired here, still so on the public site | `chapters_check.mjs` |
 | Lazy Theta*: "cost … as the grid planners price each step" | the same price | the mean of both squares; the grid planners take the one that is entered. Waits for a yes: the sentence is in a file whose checksum 385 stored runs carry | `checks/planners.py` |
 
@@ -115,7 +115,6 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | What | Why |
 |---|---|
 | How often COCO's body was inside a wall in the stored drives of DWA and MPPI | only the waypoint driver and Regulated Pure Pursuit were worked out (740 drives); the others need a night of computing |
-| RRT* with its missing step on 165 of the 280 stored routes | runs in the night; the 115 that are done all agree with each other |
 | `docs/paper` | its section on ROS 2 rests on the old count. Not changed; what has to be written again stands in [ARXIV.md](../paper/ARXIV.md) |
 | What is not in the order's table: the three challenges, the world editor, the recordings, the pages on benchmarks and datasets | their tests pass, but nothing independent was held against them |
 | Real ROS 2 in a Codespace | no Codespace runs without Gautham |
