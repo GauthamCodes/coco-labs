@@ -15,6 +15,45 @@ export function Speed({ v, live }: { v: number; live: string }) {
     {live && <span className="dr-sim" data-testid="v8-sim-speed">{live}</span>}</p>;
 }
 
+/** ROS's yaw, in whole degrees from 0 to 359: 0° along the map's x axis, counter-clockwise positive (REP 103). */
+export function yawDegrees(yaw: number): number {
+  const d = Math.round((yaw * 180) / Math.PI) % 360;
+  return (d + 360) % 360;
+}
+
+/** How far the goal is, and how far to turn to face it: up is straight ahead, positive to the left (as ROS turns). */
+export function goalReadout(pose: readonly number[] | null, goal: readonly number[] | null): { metres: number; turn: number } | null {
+  if (!pose || !goal) return null;
+  const dx = goal[0] - pose[0], dy = goal[1] - pose[1];
+  let turn = (Math.atan2(dy, dx) - (pose[2] ?? 0)) * 180 / Math.PI;
+  turn = ((turn % 360) + 540) % 360 - 180;
+  return { metres: Math.hypot(dx, dy), turn: turn + 0 };
+}
+
+export type Mode = 'stopped' | 'manual' | 'auto' | 'idle';
+const MODE_WORDS: Record<Mode, string> = { stopped: 'Stopped', manual: 'You drive', auto: 'COCO drives', idle: 'Standing' };
+
+/**
+ * 2026-12-28: COCO's instruments under the map, as in a driving game, and every one of them the model's own: the speed against
+ * the robot's real teleop limit, who drives, ROS's yaw, and how far the goal is and which way. The model has no battery, so
+ * there is none.
+ */
+export function Instruments({ v, max, pose, goal, mode, live = '' }: { v: number; max: number; pose: readonly number[] | null; goal: readonly number[] | null; mode: Mode; live?: string }) {
+  const share = Math.max(0, Math.min(1, Math.abs(v) / Math.max(1e-6, max))), g = goalReadout(pose, goal);
+  return <div className="dr-inst">
+    <Speed v={v} live={live} />
+    <div className="dr-bar" role="meter" aria-label="Speed against COCO’s top speed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * share)}>
+      <i style={{ transform: `scaleX(${share})` }} />
+    </div>
+    <ul className="dr-read">
+      <li className="dr-mode" data-testid="mode-chip" data-mode={mode}><i aria-hidden="true" />{MODE_WORDS[mode]}</li>
+      {pose && <li className="dr-yaw" title="Yaw: which way COCO faces. 0° is along the map’s x axis, and it grows counter-clockwise, as in ROS.">Yaw <b>{yawDegrees(pose[2] ?? 0)}°</b></li>}
+      {g && <li className="dr-goal" data-testid="goal-readout"><i aria-hidden="true" style={{ transform: `rotate(${(-g.turn).toFixed(1)}deg)` }} />Goal <b>{g.metres.toFixed(1)}{'\u00a0'}m</b>
+        <span className="cl-sr">, {Math.abs(g.turn) < 15 ? 'ahead' : Math.abs(g.turn) > 150 ? 'behind' : g.turn > 0 ? 'to the left' : 'to the right'}</span></li>}
+    </ul>
+  </div>;
+}
+
 /** The one line while the model is not there yet: how much of it is, truly. The world is already there. */
 export function Getting({ share, slow, words, testId, onAgain }: { share: number; slow: boolean; words: string | null; testId?: string; onAgain(): void }) {
   const n = Math.round(100 * share);

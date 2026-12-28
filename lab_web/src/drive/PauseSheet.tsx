@@ -79,6 +79,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['What COCO sees', `${senses} V turns it on and off, too.`],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, G grabs it.'],
     ['Look around', 'Drag to turn the camera, scroll to come closer.'],
+    ['With a gamepad', 'The left stick drives, or the right trigger forward and the left one back. A presses the button, B is STOP, X lets COCO drive itself, Y changes the camera, Start pauses.'],
   ] : [
     ['Drive', 'Put your left thumb down anywhere on the left half and drag.'],
     ['Stop', 'Press STOP. Hold it for a moment to drive again.'],

@@ -407,4 +407,65 @@
 
 /* -- a round, and the challenges that come in several kinds ----------------------------------------------------------- */
 .dr-note p + p a, .dr-note p a { color: var(--live-ink); }
+
+/* -- 2026-12-28: the controls as a driving game's, in the one design ------------------------------------------------------------
+ * COCO's instruments under the map (each the model's own), a stick that shows its throw, keys that light when held, and
+ * buttons that move under the thumb when pressed. Nothing glows: a press moves or darkens. */
+.dr-inst { box-sizing: border-box; padding: 6px 10px 10px; background: var(--plate); }
+.dr-inst .dr-speed { padding: 0; background: none; }
+.dr-bar { position: relative; height: 6px; margin: 8px 0 10px; background: var(--line); overflow: hidden; }
+.dr-bar i { position: absolute; inset: 0; background: var(--text); transform-origin: left; transition: transform .12s linear; }
+.dr-read { display: grid; gap: 3px; margin: 0; padding: 0; font-size: var(--t16); line-height: 1.3; list-style: none; }
+.dr-read b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.dr-mode { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.dr-mode i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+.dr-mode[data-mode='manual'] i { background: var(--text); }
+.dr-mode[data-mode='auto'] i { background: var(--go); }
+.dr-mode[data-mode='stopped'] { color: var(--danger); }
+.dr-mode[data-mode='stopped'] i { background: var(--stop-red); }
+.dr-yaw { color: var(--read); }
+.dr-goal { display: flex; align-items: center; gap: 8px; }
+.dr-goal > i { flex: none; width: 0; height: 0; border: solid transparent; border-width: 0 6px 12px; border-bottom-color: var(--go); transition: transform .15s linear; }
+
+/* the stick: a crosshair, its throw from the centre to the thumb, and orange while COCO moves */
+.dr-joy::before, .dr-joy::after { content: ''; position: absolute; background: var(--faint); }
+.dr-joy::before { top: 12%; bottom: 12%; left: calc(50% - .5px); width: 1px; }
+.dr-joy::after { top: calc(50% - .5px); right: 12%; left: 12%; height: 1px; }
+.dr-joy i, .dr-joy kbd { z-index: 2; }
+.dr-joy.is-active { border-color: var(--text); background: var(--plate); }
+.dr-joy.is-active[data-on] { border-width: 3px; }
+.dr-joy.is-active i { scale: 1.08; }
+.dr-joy.is-active[data-on] i { background: var(--go); }
+.dr-throw { position: absolute; z-index: 1; top: calc(50% - 2px); left: 50%; height: 4px; background: var(--go); transform-origin: 0 50%; }
+.dr-joy.is-ghost i { transition: transform .08s linear; }
+.dr-joy.is-ghost[data-held] { border-color: var(--text); }
+.dr-joy.is-ghost[data-held] i { background: var(--go); }
+.dr-joy kbd { box-sizing: border-box; min-width: 30px; padding: 4px 0 3px; border: 1px solid var(--faint); border-radius: var(--corner); background: var(--plate); text-align: center; }
+.dr-joy kbd[data-down] { border-color: var(--go); background: var(--go); color: var(--on-go); }
+
+/* a press moves under the thumb */
+.dr-act, .dr-pause { transition: transform .06s linear, background-color .1s linear; }
+.dr-act:active, .dr-pause:active { transform: scale(.95); }
+.dr-act[aria-disabled='true']:active { transform: none; }
+.dr-stop { transition: transform .06s linear; }
+.dr-stop:active { transform: scale(.95); }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  /* beside the map, on the world itself: words with the dark of the page round them */
+  .dr-inst { position: absolute; top: -2px; left: calc(100% + 10px); width: 104px; padding: 0; background: none; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
+  .dr-inst .dr-speed { position: static; }
+  .dr-bar { height: 4px; margin: 4px 0 6px; }
+  .dr-read { gap: 1px; line-height: 1.2; }
+  .dr-notes { left: calc(var(--gap) + var(--map) + 124px); }
+  .dr-joy kbd { min-width: 26px; padding: 2px 0 1px; }
+}
+@media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) { .dr-yaw { display: none; } }
+@media (max-width: 760px) and (orientation: portrait) {
+  .dr-inst { padding: 4px 8px 7px; }
+  .dr-inst .dr-speed { padding: 0; }
+  .dr-bar { height: 4px; margin: 4px 0 6px; }
+  .dr-yaw { display: none; }
+  .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 176px); }
+  .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 202px); }
+}
 }

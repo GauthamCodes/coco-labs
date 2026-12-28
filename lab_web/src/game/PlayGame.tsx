@@ -28,7 +28,9 @@ import { CompareNote, type Comparison } from '../drive/Compare';
 import { ConnectSheet } from '../drive/Connect';
 import { Data, type DataTab } from '../drive/Data';
 import { LaserScale } from '../design/Scale';
-import { ActionButton, Corner, Getting, Note, Speed } from '../drive/Hud';
+import { ActionButton, Corner, Getting, Instruments, Note } from '../drive/Hud';
+import { HeldKeys } from '../drive/held';
+import { padDrive, pickPad } from '../drive/pad';
 import { Picture } from '../drive/Picture';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
@@ -248,7 +250,10 @@ export function PlayGame(p: PlayProps) {
   const look = useRef<WorldLook | null>(null);
   const prev = useRef<GameTick | null>(null);
   const shown = useRef<{ from: [number, number, number]; to: [number, number, number]; at: number; z0: number; z1: number }>({ from: [0, 0, 0], to: [0, 0, 0], at: 0, z0: 0, z1: 0 });
-  const held = useRef(new Set<string>());
+  const held = useRef(new HeldKeys());
+  /** the drive keys that are down, lit on the stick (2026-12-28) */
+  const [keysDown, setKeysDown] = useState<string[]>([]);
+  const showKeys = () => setKeysDown((was) => { const now = held.current.letters(); return was.join() === now.join() ? was : now; });
   const stick = useRef<[number, number]>([0, 0]);
   const fps = useRef({ frames: 0, t0: performance.now(), fps: 0 });
   const [perfText, setPerfText] = useState('');
@@ -999,9 +1004,9 @@ export function PlayGame(p: PlayProps) {
         return;
       }
       // V10: the controls are there before the model is. What is held then drives as soon as COCO can (applyHeld, at every picture)
-      if (!started && keyMap[e.code]) { held.current.add(keyMap[e.code]); return; }
+      if (!started && keyMap[e.code]) { held.current.press(e.code, e.repeat); showKeys(); return; }
       if (!started || p.paused || (over && e.code !== 'KeyN')) return;
-      if (keyMap[e.code]) { e.preventDefault(); if (!e.repeat && !held.current.size) perf.driveInput(e.timeStamp); held.current.add(keyMap[e.code]); live.current.applyHeld(); sound.current.unlock(); return; }
+      if (keyMap[e.code]) { e.preventDefault(); if (!e.repeat && !held.current.size) perf.driveInput(e.timeStamp); if (held.current.press(e.code, e.repeat)) { showKeys(); live.current.applyHeld(); } sound.current.unlock(); return; }
       if (e.repeat) return;
       if (e.code === 'KeyN' && !liveOn) startAgain();
       else if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
@@ -1013,7 +1018,7 @@ export function PlayGame(p: PlayProps) {
       else if (e.code === 'KeyP') setPanels((x) => !x);
       else if (e.code === 'KeyM') setMapOpen((m) => !m);
     };
-    const up = (e: KeyboardEvent) => { if (e.code === 'Space' && spaceTaken.current) { spaceTaken.current = false; e.preventDefault(); } if (keyMap[e.code]) { held.current.delete(keyMap[e.code]); if (!held.current.size) perf.driveRelease(); live.current.applyHeld(); } };
+    const up = (e: KeyboardEvent) => { if (e.code === 'Space' && spaceTaken.current) { spaceTaken.current = false; e.preventDefault(); } if (keyMap[e.code]) { held.current.release(e.code); showKeys(); if (!held.current.size) perf.driveRelease(); live.current.applyHeld(); } };
     // drive.css: keys steer here, so what a mouse pressed last would get the keyboard's ring as soon as COCO is driven
     const pointer = () => { byPointer.current = true; document.documentElement.setAttribute('data-pointer', ''); };
     window.addEventListener('keydown', down);
@@ -1046,13 +1051,13 @@ export function PlayGame(p: PlayProps) {
   useEffect(() => {
     if (!(p.paused || mapOpen || panels || over)) return;
     if (!held.current.size && !stick.current[0] && !stick.current[1]) return;   // nothing held: leave a drive COCO does itself alone
-    held.current.clear(); lastKeys.current = '';
+    held.current.drop(); lastKeys.current = ''; showKeys(); pad.current.neutral = true;
     steer(0, 0);
   }, [p.paused, mapOpen, panels, over]); // eslint-disable-line react-hooks/exhaustive-deps
   // V9: a window that loses the focus is never sent the key's release, and COCO drove on. Let go of the keys, as the stick does (drive/Stick)
   useEffect(() => {
     // (V10: and of a gamepad's stick, which is only read while pictures are drawn)
-    const away = () => { if (!held.current.size && !stick.current[0] && !stick.current[1]) return; held.current.clear(); lastKeys.current = ''; stick.current = [0, 0]; perf.driveRelease(); driveCmd(0, 0); };
+    const away = () => { if (!held.current.size && !stick.current[0] && !stick.current[1]) return; held.current.clear(); lastKeys.current = ''; showKeys(); stick.current = [0, 0]; perf.driveRelease(); driveCmd(0, 0); };
     window.addEventListener('blur', away);
     document.addEventListener('visibilitychange', away);
     return () => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); };
@@ -1066,36 +1071,40 @@ export function PlayGame(p: PlayProps) {
     const h = held.current, ss = s.current;
     if (!ss || !started) return;
     if (early.current) { early.current = false; if (stick.current[0] || stick.current[1]) { setAuto(false); driveCmd(...stick.current); return; } }
-    const k = [...h].sort().join('');
+    const k = h.key();
     if (k === lastKeys.current && stick.current[0] === 0 && stick.current[1] === 0) return;
     if (stick.current[0] !== 0 || stick.current[1] !== 0) return;
     lastKeys.current = k;
-    const f = (h.has('f') ? 1 : 0) - (h.has('b') ? 1 : 0), t = (h.has('l') ? 1 : 0) - (h.has('r') ? 1 : 0);
+    const { forward: f, turn: t } = h.dirs();
     if (f || t) setAuto(false);
     driveCmd(f, t);
   };
 
   // gamepad: left stick drives, triggers scale throttle and brake; A grab, X auto, Y camera, B STOP, Start pause
-  const pads = useRef<boolean[]>([]);
+  // 2026-12-28: a scaled radial dead zone and the pad used last (drive/pad.ts). A page, the map or the data that opens lets go of
+  // the stick as of the keys: it drives again once it has been back in the middle. A pad that is plugged in says so once.
+  const pad = useRef<{ was: boolean[]; neutral: boolean; told: boolean }>({ was: [], neutral: false, told: false });
   const pollGamepad = () => {
-    const gp = navigator.getGamepads?.().find((x) => x);
-    if (!gp || over) return;
-    const b = gp.buttons.map((x) => x.pressed);
-    const edge = (i: number) => b[i] && !pads.current[i];
+    const gp = pickPad(navigator.getGamepads?.());
+    if (!gp) return;
+    const { forward, turn, pressed: b } = padDrive(gp), P = pad.current;
+    const edge = (i: number) => b[i] && !P.was[i];
+    if (!P.told && started && (b.some(Boolean) || forward || turn)) { P.told = true; say('Gamepad: the left stick drives, A is the button, B is STOP, Start pauses.'); }
+    if (over) { P.was = b; return; }
     if (edge(1)) { if (!isStopped()) stop(); else release(); }
-    if (!s.current || !started) { pads.current = b; return; }
+    if (!s.current || !started) { P.was = b; return; }
     if (edge(9)) p.onPause();
-    if (!p.paused) {
-      if (edge(0)) doPrimary();
+    if (!p.paused && !mapOpen) {
+      if (edge(0)) { doPrimary(); haptic('tick', hapticsOn); }
       if (edge(2)) void toggleAuto();
       if (edge(3)) cycleCam();
-      const ax = Math.abs(gp.axes[0]) > 0.12 ? gp.axes[0] : 0, ay = Math.abs(gp.axes[1]) > 0.12 ? gp.axes[1] : 0;
-      const rt = gp.buttons[7]?.value ?? 0, lt = gp.buttons[6]?.value ?? 0;
-      const fwd = rt > 0.05 || lt > 0.05 ? rt - lt : -ay;
-      if (ax || ay || rt > 0.05 || lt > 0.05) { if (!stick.current[0] && !stick.current[1]) perf.driveInput(); stick.current = [fwd, -ax]; driveCmd(fwd, -ax); }
+      const moving = !!(forward || turn);
+      if (P.neutral && moving) { P.was = b; return; }
+      P.neutral = false;
+      if (moving) { if (!stick.current[0] && !stick.current[1]) perf.driveInput(); stick.current = [forward, turn]; driveCmd(forward, turn); }
       else if (stick.current[0] || stick.current[1]) { stick.current = [0, 0]; perf.driveRelease(); driveCmd(0, 0); }
     }
-    pads.current = b;
+    P.was = b;
   };
 
   const onSlow = (fps: number) => {
@@ -1199,12 +1208,12 @@ export function PlayGame(p: PlayProps) {
     {turn.wait === 'ask' && <TurnPhone turn={turn} />}
     <div className="dr-hud" inert={sheet || !!mapOpen || turn.wait !== 'no'} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
       <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
-      <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
-      <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
+      <Stick enabled={!latched && !p.paused && !over && !mapOpen} keys={keys} pressed={keysDown} onEngage={() => haptic('tick', hapticsOn)} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
         {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
         {sensors && view === 'game' && <LaserScale />}
-        <Speed v={v} live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
+        <Instruments v={v} max={(world?.limits as Record<string, number> | undefined)?.teleop_linear ?? 0.5} pose={lost ? null : tick?.pose ?? null} goal={goal} mode={mode}
+          live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
       </div>
       <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} onPause={() => openPage('pause')}>
@@ -1230,7 +1239,7 @@ export function PlayGame(p: PlayProps) {
           {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
-      {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} onPress={doPrimary} />}
+      {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}
         info={world?.game.ros ?? null} stats={(liveOn ? liveStats : stats).current} recorder={(liveOn ? liveRecorder : recorder).current} frame={(liveOn ? liveRecorder : recorder).current.frames.at(-1) ?? null}
         map={world ? { width: world.width, height: world.height, resolution: world.resolution, origin: world.origin } : null} occupancy={occ.current} goal={planGoal.current}
