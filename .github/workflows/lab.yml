@@ -34,7 +34,8 @@ jobs:
   # so it runs in parts. `rest` is every file the others do not name: a new file is never left out. With three parts, rest
   # took 25 to 31 minutes and rounds 18 to 26 (runs 52342046746, 52370774840), so rest gave its five slowest files to
   # `equivalence`, and rounds gave test_fetch_rush_r4.py and test_fetch_colour.py to `rush` (2026-12-29; each file
-  # timed in a run of its own, docs/ci/coco_lab_file_times.txt).
+  # timed in a run of its own, docs/ci/coco_lab_file_times.txt). Course then took 12 to 19 minutes and equivalence 9 to 12
+  # (runs 52394324944, 52423146398), so course gave its test_exp*.py files to equivalence.
   coco-lab-parts:
     name: coco_lab in a plain venv, ${{ matrix.part }}
     runs-on: ubuntu-24.04
@@ -66,8 +67,8 @@ jobs:
         run: |
           rush=(test/test_fetch_rush_r4.py test/test_fetch_colour.py)
           mapfile -t rounds < <(comm -23 <(printf '%s\n' test/test_fetch_*.py | sort) <(printf '%s\n' "${rush[@]}" | sort))
-          course=(test/test_course.py test/test_depot.py test/test_exp*.py test/test_bench_v1.py)
-          equivalence=(test/test_api_equivalence.py test/test_diagnosis.py test/test_numerics_v3.py test/test_r6_planners.py test/test_worldspec_v3.py)
+          course=(test/test_course.py test/test_depot.py test/test_bench_v1.py)
+          equivalence=(test/test_api_equivalence.py test/test_diagnosis.py test/test_exp*.py test/test_numerics_v3.py test/test_r6_planners.py test/test_worldspec_v3.py)
           mapfile -t rest < <(comm -23 <(printf '%s\n' test/test_*.py | sort) \
             <(printf '%s\n' test/test_fetch_*.py "${course[@]}" "${equivalence[@]}" test/test_copyright.py test/test_flake8.py test/test_pep257.py | sort))
           case "$PART" in
