@@ -8,7 +8,7 @@ What the site said wrong until now:
 - The leaderboard showed no touch of a wall for the waypoint driver. COCO's body was inside one in 227 of its 370 drives. The page now says what it counts.
 - Near forklifts it is 13 touches against 6, not 20 against 8. The Kalman filter's oval holds COCO 71 times in 100, not 95. And the leaderboard put Dijkstra above A* although their paths are equal.
 
-Repaired: in "Test your own method" one program can no longer spoil another's map, ordinary Python files load, and a mistake is told where you look. Build reads a robot's file as ROS and Gazebo do, and says where they would not. The ROS 2 package from the page was built and driven in COCO's own stack. The world no longer runs too fast while you move the stick, and an experiment with one route no longer hangs.
+Repaired: in "Test your own method" one program can no longer spoil another's map, ordinary Python files load, and a mistake is told where you look. Build reads a robot's file as ROS and Gazebo do, and says where they would not. The ROS 2 package from the page was built and driven in COCO's own stack. Drive shows COCO's speed, who drives and the way to the goal, its stick and buttons answer a press, and the world no longer runs too fast while you move the stick. An experiment with one route no longer hangs, and a damaged link says so.
 
 Still not good: COCO's body can enter a wall before the model counts it, our RRT* leaves out a step, and the Kalman filter is too sure of itself. Each repair would change stored results.
 

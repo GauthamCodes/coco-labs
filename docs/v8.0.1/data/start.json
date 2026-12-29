@@ -1,0 +1,143 @@
+{
+ "schema": "coco_lab.v801_start",
+ "what": "how long until COCO drives, with and without the faster start of the model (#147), in turns on the laptop",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip)",
+ "builds": {
+  "without": {
+   "first_visit_drive_ms": [
+    7209.5,
+    7315.299999982119,
+    7343.4000000059605,
+    7491.699999988079,
+    7505.299999982119,
+    7653.0999999940395,
+    7936.0999999940395,
+    8590.200000017881,
+    8860
+   ],
+   "first_visit_world_ms": [
+    2017.4000000059605,
+    2098.0999999940395,
+    2120.7999999821186,
+    2142,
+    2168.0999999940395,
+    2203.4000000059605,
+    2421.300000011921,
+    2565.699999988079,
+    2607
+   ],
+   "second_visit_drive_ms": [
+    2936.300000011921,
+    2949,
+    3139.4000000059605,
+    3244.800000011921,
+    3281.9000000059605,
+    3381,
+    3478.5,
+    3621.100000023842,
+    4101.5
+   ],
+   "middle": {
+    "first_visit_drive_ms": 7505,
+    "first_visit_world_ms": 2168,
+    "second_visit_drive_ms": 3282
+   },
+   "model_in_node_ms": [
+    {
+     "pyodide_ms": 284,
+     "import_ms": 103,
+     "pack_ms": 46,
+     "game_init_ms": 603,
+     "again_ms": 586,
+     "to_drive_ms": 1036
+    },
+    {
+     "pyodide_ms": 283,
+     "import_ms": 104,
+     "pack_ms": 46,
+     "game_init_ms": 609,
+     "again_ms": 581,
+     "to_drive_ms": 1042
+    }
+   ],
+   "state_hash": [
+    "07c5c57bdff8c1f6f53374baac675092cbe777985315d1a50ceccda5c57bceaa"
+   ],
+   "when": [
+    "2026-12-29T14:21:32.496Z",
+    "2026-12-29T14:24:52.861Z",
+    "2026-12-29T14:30:35.249Z"
+   ]
+  },
+  "with": {
+   "first_visit_drive_ms": [
+    6876.9000000059605,
+    6902.800000011921,
+    6932.799999982119,
+    7035.700000017881,
+    7042.5,
+    7099.5,
+    7137,
+    7243.600000023842,
+    7340.5
+   ],
+   "first_visit_world_ms": [
+    2059.9000000059605,
+    2106.300000011921,
+    2107.699999988079,
+    2134.7000000178814,
+    2136.199999988079,
+    2143.5,
+    2150.7000000178814,
+    2274.800000011921,
+    2374.4000000059605
+   ],
+   "second_visit_drive_ms": [
+    2481.800000011921,
+    2603.5,
+    2603.5999999940395,
+    2609.4000000059605,
+    2653,
+    2659.800000011921,
+    2723.199999988079,
+    2749.800000011921,
+    3163.7000000178814
+   ],
+   "middle": {
+    "first_visit_drive_ms": 7042,
+    "first_visit_world_ms": 2136,
+    "second_visit_drive_ms": 2653
+   },
+   "model_in_node_ms": [
+    {
+     "pyodide_ms": 285,
+     "import_ms": 105,
+     "pack_ms": 46,
+     "game_init_ms": 227,
+     "again_ms": 99,
+     "to_drive_ms": 663
+    },
+    {
+     "pyodide_ms": 283,
+     "import_ms": 104,
+     "pack_ms": 46,
+     "game_init_ms": 226,
+     "again_ms": 98,
+     "to_drive_ms": 659
+    }
+   ],
+   "state_hash": [
+    "07c5c57bdff8c1f6f53374baac675092cbe777985315d1a50ceccda5c57bceaa"
+   ],
+   "when": [
+    "2026-12-29T14:23:09.092Z",
+    "2026-12-29T14:26:28.043Z",
+    "2026-12-29T14:28:57.344Z"
+   ]
+  }
+ },
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "mains": true,
+ "profile": "performance",
+ "note": "The two builds are the joined branch at 95d89f71, and the same with sketch.py, worldspec.py and worldspec_v3.py from before #147. Turns: without, with, without, with, with, without; three new browsers each. In the third turn the laptop's own browser was busy, which shows in its numbers."
+}

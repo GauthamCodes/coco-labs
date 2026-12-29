@@ -1,7 +1,8 @@
 # v8.0.1: prove that everything works as it says
 
-The order, word for word: [PROMPT](PROMPT.md). Branch `v8/correctness` from main `73114fdb`. One PR. Nothing is merged or deployed until
-Gautham writes "release".
+The order, word for word: [PROMPT](PROMPT.md). It was worked on in `v8/correctness` (PR #141). Since 29 December everything stands together in
+`integrate/overnight` (PR #154, from main `73114fdb`), with the pull requests #142 to #153 of those two days: [INTEGRATION](INTEGRATION.md) says what went in,
+how each conflict was resolved and what was repaired there. Nothing is merged or deployed until Gautham says so.
 
 A check counts here only if the right answer comes from somewhere else than the code that is checked. The scripts in `checks/` can be run
 again. `data/` holds what came out, for most of them as a summary of their rows. Those about ROS 2 read recorded sessions of `~/coco_lab_runs`,
@@ -147,7 +148,7 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Privacy, Licences | "The next page you open begins a new copy."; "Pictures, sounds and 3D files" | "A new copy is fetched when you next drive or open a page that runs COCO's model."; the smaller libraries too, and where the pictures are listed |
 | The ROS 2 package's README | – | a blocked start or goal moves by 0.5 m at most and the log says so; Nav2's map leaves out what stands above the laser |
 
-## The sweep and the looks after it (draft PRs #144 to #153, 28 and 29 December)
+## The sweep and the looks after it (PRs #144 to #153, 28 and 29 December)
 
 Each side was checked read-only against something independent (the real coco_lab modules and arena glue run natively,
 the committed data, recomputed numbers, Nav2 Jazzy and gz-math sources), every finding was tried for refutation, and
@@ -155,16 +156,16 @@ each fix has a test. Stored results, recordings, golden traces and state hashes 
 
 | Look | Sides | Faults that held | Fixed in | Left |
 |---|---|---|---|---|
-| The sweep | Drive, the boards, the world editor | 26 | #144 | the words about ROS 2 (done on the laptop, own PR) |
-| Third | challenges, Look inside COCO, Learn and Case File facts, experiments | 31 | #146: 21 | 8 in files #145 edits (experiments, SearchHall) |
-| Fourth | Recordings, Datasets, Research tables, Drive's data panels | 22 | #148: 13 | 9 in files #142 and #145 edit; the bag's /cmd_vel |
+| The sweep | Drive, the boards, the world editor | 26 | #144 | the words about ROS 2: done in #141 |
+| Third | challenges, Look inside COCO, Learn and Case File facts, experiments | 31 | #146: 21 | 8 in #145's files: 7 done there and here, one still open |
+| Fourth | Recordings, Datasets, Research tables, Drive's data panels | 22 | #148: 13 | 9 in the files of #142 and #145: done there. The saved recording still has COCO's speed under /cmd_vel, and says so |
 | Fifth | Build, Learn's exercises | 12 | #149: 12 | |
-| Sixth | Fleet, Compare, Test your own method, Live ROS 2 | 15 | #150: 15 | Fleet's start pose; a swept table run's settings |
+| Sixth | Fleet, Compare, Test your own method, Live ROS 2 | 15 | #150: 15 | a fleet's replay begins at 0.1 s |
 | Seventh | shared links and old addresses, the course grader and missions | 11 | #151: 11 | |
 | Eighth | the ROS 2 packages for download, the Codespace script | 7 | #152: 6 | Jazzy's bt_navigator key in the frozen nav2_params |
 | Ninth | Case Files, the delivery rounds and Park in depth | 12 | #153: 11 | the Case Files' timeline start (moves committed ticks) |
 
-The faults left in other PRs' files are written up with evidence for those PRs.
+Two further readers went over each of these pull requests. What they found was repaired where all of them come together: [INTEGRATION](INTEGRATION.md).
 
 ## Not checked
 
@@ -172,7 +173,7 @@ The faults left in other PRs' files are written up with evidence for those PRs.
 |---|---|
 | `docs/paper` | its section on ROS 2 rests on the old count. Not changed; what has to be written again stands in [ARXIV.md](../paper/ARXIV.md) |
 | Real ROS 2 in a Codespace, and the times said for it and for Docker | no Codespace runs without Gautham |
-| Apple's own Safari, a real phone, a gamepad | Safari's engine was used for "all 50 routes" and for the connection to one's own computer |
+| Apple's own Safari; this version on a real phone, its short vibration too; a gamepad in the hand | no phone was connected. Safari's engine was used for "all 50 routes" and for the connection to one's own computer, and a script played the gamepad (`controls_check.mjs`) |
 | Drive: how COCO waits for forklifts and people and what it says then, picking up by hand, the engineer's view | driven through by our own tests; nothing independent was held against them |
 | "Look inside COCO": the live pictures of the filters, the map, the controllers and the search for the rod | the calculations behind them are the ones in Part 2; that each mark sits right was seen only for the search of a path |
 | "Deliver three things" to its end by hand, the challenges in a drawn world | only its stored rounds were calculated again |
@@ -181,7 +182,7 @@ The faults left in other PRs' files are written up with evidence for those PRs.
 ## When Gautham writes "release"
 
 1. One commit: the day in [CHANGELOG](../../CHANGELOG.md), `CITATION.cff`, `AGENTS.md`, `docs/STATUS.md` and `docs/OVERVIEW.md`.
-2. CI green on that commit, then PR #141 is merged with a merge commit and deployed (`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`).
+2. CI green on that commit, then PR #154 is merged with a merge commit, and with it #141 to #153, and deployed (`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`).
 3. The public address is checked: Home, one drive with STOP, one challenge, one chapter, Build, one research question, "Real ROS 2" up to its button, and what this version repairs:
-   `right_check.mjs`, `chapters_check.mjs`.
+   `right_check.mjs`, `rest_check.mjs`, `chapters_check.mjs`, `controls_check.mjs`.
 4. Only if all of that is right: the tag v8.0.1 and the release with [these notes](RELEASE_NOTES.md). If not: repair, deploy once more, and tell him.

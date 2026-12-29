@@ -18,7 +18,11 @@ numbers within 10 ms ([before_again.json](before_again.json)).
 
 **Conditions:** a cloud machine (Intel Xeon at 2.10 GHz, 4 threads, no GPU), not Gautham's laptop and not a phone, so `standard` is false in every file. No
 browser could be started there, so nothing in this record is a time in a browser. A phone does the same work more slowly; how much of these 472 ms (first
-start) and 649 ms (Start again) a visitor gains on the drive's own timings (`tools/v10/times.mjs`) is **not measured yet**: it needs the laptop.
+start) and 649 ms (Start again) a visitor gains on the drive's own timings (`tools/v10/times.mjs`) was measured on the laptop a day later, below.
+
+**On Gautham's laptop** (29 December, on mains, profile performance, [start.json](../../../v8.0.1/data/start.json)), the joined version of v8.0.1 with these changes and
+without them, in turns: the Depot built in 0.23 s instead of 0.60 s, Start again in 0.10 s instead of 0.58 s. In a browser without a graphics chip, on a line of
+10 Mbit/s, nine new browsers each, the middle value: from a link until COCO drives 7.0 s instead of 7.5 s, on a second visit 2.7 s instead of 3.3 s.
 
 ## What changed, in the model's own code
 

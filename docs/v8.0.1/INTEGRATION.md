@@ -1,0 +1,180 @@
+# How the pull requests of 28 and 29 December were put together
+
+Branch `integrate/overnight` from main `73114fdb`, PR #154. Merged in Gautham's order, with the tests of each part after each merge:
+#141, #144, #146, #148, #149, #150, #151, #152, #153, #145, #142, #147, #143. #153 is newer than his list and stands on #152.
+
+Each pull request was read by a second reader against the plan (no new features, no redesign, no stored result changed) and the rules of
+[V10's design](../v10/DESIGN.md), and what that reader flagged was checked by a third. No stored result, golden file or recording changes in any of them.
+
+## What went in
+
+| PR | What it is | Judgement |
+|---|---|---|
+| #141 | v8.0.1 itself: the order's table, and the sweep of the rest of the site | the base |
+| #144 | 26 faults: driving, boards, world editor | good. #141 had repaired the same faults on its own: one repair of each was kept |
+| #146 | 21: challenges, "Look inside COCO", facts of Learn and the Case Files | good but for one number: "about 25 cm" in chapter 7 went back to 30 |
+| #148 | 13: Recordings, Datasets, Research, Drive's data | good. A shown count changes: around corners DWA did better on 21 drives and Regulated Pure Pursuit on 6, not 11 and 5, because a drive that only one of them finished counts now |
+| #149 | 12: Build, Learn's exercises | good, but it said that Gazebo takes every rod without thickness |
+| #150 | 15: Fleet, Compare, "Test your own method", Live | good |
+| #151 | 11: shared links, the course's checker | good, but "Run it" and "Test it" ran different files |
+| #152 | 6: the ROS 2 packages, the record | good |
+| #153 | 11: delivery rounds, Case Files | good, but a second try at Park could never be a best |
+| #145 | 29 faults outside Drive | good. It was cut from main, and #141 rewrites the same pages |
+| #142 | Drive's controls: instruments, stick, gamepad; 20 repairs | good. Gautham asked for it on 28 December. Orange went back to what V10 keeps it for |
+| #147 | the model starts faster | good. Bit for bit the same maps, distances and hashes |
+| #143 | the Lab workflow in parallel jobs | good. No check is lost; two deploys can no longer run side by side |
+
+**Left out:** one step of #142 in `lab.yml`, "Pictures of Drive's controls, before and after (for review only)". It passes or fails nothing, opens the public
+site in every pull request run and may take eight minutes. The tool (`lab_web/tools/v10/controls_shots.mjs`) and its pictures are in.
+
+## The conflicts
+
+### #141 into main
+None.
+
+### #144 (sweep: driving, boards, world editor; 26 files)
+Both sides had repaired the same 26 faults. One repair of each was kept, and the tests of both sides hold it.
+| Files | Kept | Why |
+|---|---|---|
+| `world/ramps.ts`, `PlayGame.tsx`, `Worlds.tsx`, `AllPages.tsx` (ramps that stop COCO) | #144's `stoppedByRamp`, words on the card | knows the ramp's footprint at the laser's height; mine only knew the drawn ramp |
+| `game/session.ts` (the pace while somebody steers) | #141's | gives the time back 10 ms at a time, so no gap is seen; #144's waited up to 185 ms at once. #144's two tests run against it: "ahead by one step" became "ahead by two", as this one allows |
+| `world/day.ts`, `flat.ts`, `day_view.ts`, `GameRenderer.ts` (a click on the raised floor) | #144's `floorHit` and `surfaces` (knows which look draws the ramps), with #141's treatment of a deck's side inside it | one function instead of two; a click on the side of the deck lands at its edge and not behind it |
+| `PlayGame.tsx` (motor in Pause) | both: silent when Pause is pressed, and a step that arrives late does not start it again | |
+| `activities.ts` (a goal that had to be moved) | #144's `movedWords`, with "metres" written out | |
+| `editor/model.ts`, `words.ts`, `WorldEditor.tsx`, `level_check.py` | #144's | names all wrong goals at once, trims walls that were drawn backwards, leaves doors flush with an end alone. Added from #141: how a phone takes a door away |
+| `level_package/*`, `ros2_package/README.md.tmpl` | #144's | #152 builds on them |
+| `tools/r2/leaderboard.py` | #141's `rank()` | #144's turned a median of 0 into "none" |
+| `Leaderboard.tsx`, `Benchmarks.tsx`, `sets.tsx` | #141's sentences for how an entry is checked (now with "or the verifier", from #144) and for what is kept back; #144's words for the ramps that are not drawn and for the three equal rounds | |
+| `leaderboard/CONTRIBUTING.md` | #144's | says more exactly what the second secret draw does |
+| `docs/v8.0.1/STATUS.md` | #141's rows, plus the page #144 names (Theta* on the Leaderboard) | |
+| tests (8 files) | the tests of both sides, with the kept words | none removed, none loosened |
+
+### #146 (third look; 4 files)
+| Files | Kept | Why |
+|---|---|---|
+| `InspectPage.tsx` | both: #141's sentence for a goal that had to be moved, #146's words for a search | they stood side by side |
+| `activities.ts` (race clock, straight lines) | #146's (`origin`; a tick before the first when there was none) | the same repair twice |
+| `v6_activities.test.ts`, `v9_rounds.test.ts` | #146's | the same expectations as #141's |
+
+### #148 (fourth look; 2 files)
+| Files | Kept | Why |
+|---|---|---|
+| `research/recordings.ts` | #148's line for the two tours, #141's for the long drive (its outline is AMCL's belief, not the truth) | neighbouring lines |
+| `workbench/Datasets.tsx` | #148's heading and #141's paragraph about the November files | |
+
+### #149 (fifth look)
+None.
+
+### #150 (sixth look; 3 files)
+| Files | Kept | Why |
+|---|---|---|
+| `CompareWorkspace.tsx`, `useCompare.ts` | both: #141's sentences for a place without room, #150's names and settings of a run from the results table, and two panes for a table with one method | they stood side by side; the room is now judged with the experiment's own radius when the run is from the table |
+| `InsideRos2.tsx` | both imports (#141's Safari sentence, #150's pause before asking again) | |
+
+### #151 (seventh look; 1 file)
+| Files | Kept | Why |
+|---|---|---|
+| `useCompare.ts` | both imports | |
+
+### #152 (eighth look; 1 file)
+| Files | Kept | Why |
+|---|---|---|
+| `docs/v8.0.1/STATUS.md` | #152's table of the looks, #141's exact list of what is still not checked | #152 only pointed to the PR texts |
+
+### #153 (ninth look, newer than the list; 2 files)
+| Files | Kept | Why |
+|---|---|---|
+| `research/recordings.ts` | one text from both: which COCO is the truth (#153), and that the distances below cannot be read from the picture (#141) | the same fault repaired twice |
+| `test_casefiles.py` | the tests of both sides | |
+| `v801_inside.test.ts` (no conflict) | the outline ends 11.7 m off, not 11.6 | since #153 it goes along with COCO's own motion after AMCL's last message |
+
+### #145 (faults outside Drive; from main, so it did not know #141's version of the same pages; 5 files)
+| Files | Kept | Why |
+|---|---|---|
+| `experiments.py` | one check each: #141's "varied twice", #145's 0 to 1000 for the lengths; #145's refusals of a setting that no method has and of no rod or round ticked | |
+| `Builder.tsx`, `form_rules.ts`, `sweep.ts` | the rules of a sweep live in `sweep.ts` only: #145's order (common settings first) and whole numbers, #141's fresh values when the setting is changed and no setting twice | #145 kept the old values, which the planner then refused |
+| `Experiments.tsx`, `useExperiment.ts` | #141's saving of the files (progress, all workers, an old error goes away), #145's "nothing else starts meanwhile", its token for a stopped run and its button text; no traces for a fleet | |
+| `Small.tsx` | #145's keyboard place with #141's sentence | |
+| `qa_2026_12_29.test.tsx` | its two tests that read the source now read the place the code moved to | none removed |
+
+### #142 (Drive's controls; 1 file)
+| Files | Kept | Why |
+|---|---|---|
+| `PlayGame.tsx` (what COCO touched) | all three: #144's sentence for a ramp, #142's words for a forklift or person within 30 cm, and from #141 (never pushed): with a wall as near, it is not said that it was the forklift | |
+| `v801_sweep_drive.test.ts` | reads the joined line | |
+
+**Left out of #142:** the step "Pictures of Drive's controls, before and after (for review only)" in `lab.yml`. It passes or fails nothing, opens the public site in every
+pull request run and may take 8 minutes in the longest job, which #143 has just made shorter. The tool (`tools/v10/controls_shots.mjs`) and its pictures are in.
+
+### #147 (faster start of the model, parallel site data)
+None. Checked here: the site data of the old and the new builder are the same in all 357 files but for the build time in 13 manifests.
+
+### #143 (parallel CI)
+No text conflict. #141's three browser checks (`tools/v801/*.mjs`) had landed in the three-browser job, the longest one. They need Chromium only and moved to
+"pages, part 2", the shortest. Compared by command: nothing that `lab.yml` ran before is missing, nothing runs twice. #143 and #147 agree: the site data is built by
+#147's builder in every job (`test_deploy_gate.py`, `deps_gate` tests pass).
+
+## What the review found, and what was repaired here
+
+Each has a test that failed first, most of them in `lab_web/test/v801_joined.test.tsx`.
+
+| Where | What was wrong | Now |
+|---|---|---|
+| Drive, every stick | let go, it could leave a last small push behind: COCO crept on at about 1 cm/s after 1 in 10 releases of a gamepad's stick | letting go always counts |
+| Drive, gamepad | a second one took the wheel by trembling; one that dropped out while B was held let COCO drive when it came back | the one in use keeps the wheel; a lost one holds nothing |
+| Drive, low windows | the instruments covered the top of the stick between 480 and 650 px | they end above it (`tools/v801/controls_check.mjs`, seven sizes) |
+| Drive, buttons | shrank under the mouse, so a press at the edge was let go beside them | they darken |
+| Drive, the look | orange for the arrow to the goal, held keys and the stick's knob | light. Orange is COCO, its path and the main button |
+| Drive, putting down | broken off by STOP it said "COCO has it.", with the sound of a grab | nothing after STOP; "COCO still holds it." after a drive key |
+| Park, "Do it again" | no best was kept from there on, and the one-second bests of v8.0.0 stood in the way | the clock starts when COCO is as far away as the start is; those old bests are ignored |
+| "Connect your own robot" | the merge of #144 had lost the exact edges of the visitor's map | back, with a test on 40 passages |
+| Chapter 7 | "about 25 cm" (the controller's setting) | "about 30 cm": measured on the 105 grey moves that the page draws, up to 29 cm |
+| The course, "Your own guess for A*" | "Run it" ran the visitor's whole file, "Test it" only their `heuristic()`: "It found no path" and "It passes" for one file | both run the same, and the page says that the rest is given |
+| Build | "ROS and Gazebo take it" for every inertia with a moment of zero | Gazebo refuses about every second one that stands aslant, and it is said, with what helps ([gz_edge.txt](data/gz_edge.txt)) |
+| Experiments | a number that cannot be read under "Make the robot less perfect" was refused without its name; the random seed stood where it changes nothing; an empty column "Watch it"; a fleet's failed run said "Replay from … s" and began at the start | said, gone, renamed, "Replay" |
+| Research | "No clear winner, when both arrive" beside a bar of 21 against 6 | "But DWA arrived 27 times in 30, the other one 18 times." |
+| Compare, "Look inside COCO" | one method alone could still be refused on one way back; the Localise tab said "Both ways" when another tab had switched it off | repaired |
+| ROS 2 data, LIVE | the notes about the speed spoke of the browser model | they say where it is from in either |
+| The service worker | a new version of the site could wait half a minute for an open page (the red "Every run passed" on GitHub) | it asks a second time: 9 of 12 runs hung before, none of 12 now ([sw_takeover.txt](data/sw_takeover.txt)) |
+| CI | each deploy had a group of its own, so an older one could finish last and be the public site | one group: a newer one takes the older one's place |
+
+## What a visitor reads now that was different
+
+Beside the sentences of #141, which stand in [STATUS](STATUS.md#sentences-and-numbers-on-the-site-that-changed). Each quoted one was looked up in the code of both versions.
+
+| Where | Said | Says now |
+|---|---|---|
+| Drive, a forklift or a person that COCO bumped into | "COCO touched something", when it was 25 to 30 cm from the forklift's own shape | "COCO and a forklift touched." |
+| Drive, going on after waiting | "has stopped, so COCO goes on.", also when it had not | "COCO goes on: the forklift will stop for it." |
+| Drive, putting down broken off | "COCO has it." | "COCO still holds it." |
+| The Proving Ground | "ramps in the way", "Its ramps are only in the way" | "ramps that stop COCO like walls", "Its ramps stop COCO like walls" |
+| The race | a tie read as won by 0.1 s, and the first step did not count | a tie is a tie, and times are 0.1 s longer |
+| Park, begun in the bay | a new best after about one second | "COCO is in the bay already. Drive 2 metres away, then park again: the clock starts there." |
+| Follow the waypoints, map the hall | the straight line left out the way to the first point; the percentage was rounded up | with it; rounded down |
+| Drive's data: the plot, /cmd_vel, the saved recording | "the commanded speed" | the speed "COCO actually moved at", and that it is not the command |
+| Look inside COCO, a search's square | the two numbers "in all" | "The search ranks it at 6.4" |
+| Look inside COCO, random guesses | "Nothing fits as well as it did, so COCO adds … random guesses", always | "random guesses, as it always does." where that is so |
+| Look inside COCO, a person in the Gazebo recording and in the model | "Lab 5's Gazebo actors had no collision body", for both | "Here they have a body: the laser sees them, and COCO cannot drive through them." in the model |
+| Learn, searching the bays in any order | "On average that costs more than nearly any order you would think of." | "On average it costs as much as a typical order. A good order is cheaper, but some orders are worse." |
+| Learn, following a path | "with DWA 33 and 52 times" | "With DWA it arrived 33 times in the browser, and with Nav2's DWB 52 times in Gazebo." |
+| Learn, closing a loop | nothing about Cartographer | "Cartographer's maps were worse with it on both drives, every time", "17 to 19 with it, 88 to 91 without" |
+| Learn, your own guess for A* | nothing about what counts | "The rest of the file is given, and changing it changes nothing." |
+| Home and Research, the picture of Dijkstra's search | "nearly all of the free floor" | "more than half of the free floor" |
+| Research, who takes less time around corners | a bar of 11, 5 and 14 drives | a bar of 21, 6 and 3: a drive that only one of them finished counts for that one |
+| Research, the lead of an answer | "were also recorded in ROS 2" | "can be compared with ROS 2" |
+| Recordings, a drive that does not count | "Not counted: the recorder did not start." | "Not counted: recorders left running from earlier drives blocked the start, so COCO never set off." |
+| Recordings, a drive for mapping | "The maps drawn from it are below." There were none. | "Two mapping programs drew maps from it." |
+| Download the data | "The results and the recordings, as files." | "The results of the runs behind every answer and every set of routes, as files." |
+| Build, a rod or a plate without thickness | impossible | possible, and only for one that stands aslant: "Gazebo works the moments out with some rounding, and refuses about every second robot like this." |
+| Build, the command for Gazebo | worked only in one folder | "Run it in the folder that holds the copy:" |
+| Compare, a run from an experiment | "the random numbers (seed 1)", and sliders at values that the run did not have | "the random numbers: they share the route's own seed", "These are the experiment's own settings, set in its form, so there are no sliders here." |
+| Fleet, a run that did not work out | the program's word for it | "No way to a goal", "No room to start or stop", "The run went wrong" |
+| A cut or changed link | opened something else without a word | "This code link is damaged or was cut. Copy the whole link.", "This link names a route that doesn't exist" |
+| Real ROS 2, the last minute | in 0 minutes | "The session ends in less than a minute." |
+| World editor and Drive, the package for ROS 2 | a map with squares of 10 cm; buttons that do not exist | 5 cm, as in our own runs; "Download it for ROS 2", "Download this world" |
+
+## Still open
+
+- A fleet's replay begins with its frame at 0.1 s, not with the start (#150).
+- Some settings of the experiment form reach methods that ignore them, such as `connectivity` for PRM (#145): to refuse them would change stored descriptors.
+- `error_code_name_prefixes` in the frozen `nav2_params.yaml` is not read by Jazzy's `bt_navigator` (#152): harmless.
