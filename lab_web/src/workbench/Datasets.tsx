@@ -18,7 +18,8 @@ const COLAB = `https://colab.research.google.com/github/${REPO_BLOB_URL.replace(
 interface File { path: string; sha256: string; bytes: number; evidence: string; github: string; served?: string }
 interface Dataset { id: string; kind: 'benchmark' | 'paired'; title: string; description: string; evidence: string; files: File[] }
 
-const size = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} kB` : `${(n / 1048576).toFixed(1)} MB`);
+/** In thousands of bytes, as on the page of a recording (arena/InspectPage.tsx). */
+export const size = (n: number) => (n < 999_500 ? `${Math.max(1, Math.round(n / 1e3))} kB` : `${(n / 1e6).toFixed(1)} MB`);
 const name = (f: File) => f.path.split('/').pop()!;
 
 /** The drives that exist in both, in plain words; the index file holds the exact terms. */
@@ -40,6 +41,8 @@ export function DatasetsTab() {
   const paired = index.datasets.filter((d) => d.kind === 'paired'), of = (d: Dataset) => /^bench-(.+)-([a-z]+)$/.exec(d.id)!;
   const place = (d: Dataset) => { const at = Object.keys(SETS).indexOf(of(d)[1]); return (at < 0 ? 99 : at) * 10 + ['planning', 'control', 'localisation', 'fulltask'].indexOf(of(d)[2]); };
   const sets = index.datasets.filter((d) => d.kind === 'benchmark').sort((a, b) => place(a) - place(b));
+  /** Every file of the fixed sets comes from the browser model: then the heading says so once, otherwise each file does. */
+  const model = sets.every((d) => d.files.every((f) => f.evidence === 'MODEL'));
   return <>
     <section className="rs-group" aria-labelledby="ds-paired">
       <h2 id="ds-paired">In the browser model and in ROS 2</h2>
@@ -47,10 +50,10 @@ export function DatasetsTab() {
         <h3>{w?.title ?? d.title}</h3><p>{w?.says ?? d.description}{w?.more && <> <a href={REPO_BLOB_URL + w.more[1]}>{w.more[0]}</a></>}</p><Files files={d.files} words /></li>; })}</ul>
     </section>
     <section className="rs-group" aria-labelledby="ds-sets">
-      <h2 id="ds-sets">COCO’s own methods on the fixed sets</h2>
+      <h2 id="ds-sets">COCO’s own methods on the fixed sets{model && ', in the browser model'}</h2>
       <p>These files are from November 2026. The tests in their <code>summary.json</code> still counted rounding as a difference: they call the paths of A*, Dijkstra and D* Lite significantly different in length or cost, although they are equal. The runs are right, and if you run a set again, its tests are too.</p>
       <ul className="tl-data">{sets.map((d) => { const [, set, fam] = of(d), runs = /^(\d+) runs/.exec(d.description)?.[1]; return <li key={d.id} data-dataset={d.id}>
-        <h3>{set === 'colour-fetch-4' ? 'Fetch by colour' : setName(set)}<small>{KIND[fam as Family].toLowerCase()}{runs && `, ${runs} runs`}</small></h3><Files files={d.files} /></li>; })}</ul>
+        <h3>{set === 'colour-fetch-4' ? 'Fetch by colour' : setName(set)}<small>{KIND[fam as Family].toLowerCase()}{runs && `, ${runs} runs`}</small></h3><Files files={d.files} words={!model} /></li>; })}</ul>
     </section>
     <section className="rs-group" aria-labelledby="ds-use">
       <h2 id="ds-use">Work with them</h2>

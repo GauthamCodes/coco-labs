@@ -130,8 +130,10 @@ describe('V9 answers: the bars and the pictures', () => {
   it.each(ids)('%s: the bar in the list counts who did better in the runs', (id) => {
     const { two, v, w } = answer(id), t = { first: 0, second: 0, none: 0 };
     for (const [x, y] of two) {
-      if (!apart(v(x), v(y)) || (w.bothOnly && !(x.success && y.success))) t.none++;
-      else if (v(x) < v(y) !== !!w.second) t.first++;
+      // where only finished drives can be held against each other, a drive that only one method finished counts for that one (v8.0.1)
+      const xWon = w.bothOnly && x.success !== y.success ? x.success : !apart(v(x), v(y)) || (w.bothOnly && !(x.success && y.success)) ? null : v(x) < v(y);
+      if (xWon === null) t.none++;
+      else if (xWon !== !!w.second) t.first++;
       else t.second++;
     }
     expect(tally(id)).toEqual(t);

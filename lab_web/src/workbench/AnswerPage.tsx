@@ -189,7 +189,7 @@ function InRos2({ q }: { q: Question }) {
   const { rows, left } = found, one = w.one ?? 'route', says = [w.agrees(rows), leftOut(left, one)].filter(Boolean).join(' ');
   return <section className="rs-part" aria-labelledby="rs-ros2">
     <h2 id="rs-ros2">The same {one}s in ROS 2</h2>
-    <p>{keep(`${rows[0].n === NUMBERS[q.id].n ? 'All ' : ''}${rows[0].n} of these ${one}s were also recorded in ROS 2, with the Gazebo simulator and Nav2, the navigation software that many real robots use. ${w.notThere ? `${w.notThere} What can be compared is how often` : 'How often'} ${q.spec.family === 'planning' ? 'each search found a path' : 'COCO arrived'}. ROS 2 did each one three times, and it counts when at least two of the three did:`)}</p>
+    <p>{keep(`${rows[0].n === NUMBERS[q.id].n ? 'All ' : ''}${rows[0].n} of these ${one}s can be compared with ROS 2, recorded with the Gazebo simulator and Nav2, the navigation software that many real robots use. ${w.notThere ? `${w.notThere} What can be compared is how often` : 'How often'} ${q.spec.family === 'planning' ? 'each search found a path' : 'COCO arrived'}. ROS 2 did each one three times, and it counts when at least two of the three did:`)}</p>
     <Scroll label="The browser model against ROS 2"><table className="rs-table">
       <thead><tr><td /><th scope="col">Browser model</th><th scope="col">ROS 2 in Gazebo</th></tr></thead>
       <tbody>{rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{r.both + r.model_only} of {r.n}</td><td>{r.both + r.stack_only} of {r.n}</td></tr>)}</tbody></table></Scroll>

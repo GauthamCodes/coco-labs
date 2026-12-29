@@ -50,7 +50,7 @@ interface Words {
   second?: boolean;
   /** the list's second line: what the other runs did */
   rest?: (t: Tally) => string;
-  /** only runs that both methods finished can be held against each other */
+  /** only runs that both methods finished can be held against each other by their numbers; a run that only one finished counts for that one */
   bothOnly?: boolean;
   /** what the runs were, in one sentence */
   tried: string;
@@ -74,13 +74,15 @@ interface Words {
   /** what those comparisons do and do not say about this answer */
   agrees: (rows: Counted[]) => string;
 }
-/** Who did better, run by run: the method that the answer names first, the other one, or neither. */
+/** Who did better, route by route: the method that the answer names first, the other one, or neither. Where only finished
+ * runs can be compared, a route that only one method finished counts for that one, and one that neither finished for neither. */
 export interface Tally { first: number; second: number; none: number }
 export function tally(id: string): Tally {
   const { second, bothOnly } = WORDS[id], t = { first: 0, second: 0, none: 0 };
   for (const [, a, b, okA, okB] of NUMBERS[id].pairs) {
-    if (a === null || b === null || same(a, b) || (bothOnly && !(okA && okB))) t.none++;
-    else if (a < b === !second) t.first++;
+    const aWon = bothOnly && !okA !== !okB ? !!okA : a === null || b === null || same(a, b) || (bothOnly && !(okA && okB)) ? null : a < b;
+    if (aWon === null) t.none++;
+    else if (aWon === !second) t.first++;
     else t.second++;
   }
   return t;
@@ -178,7 +180,7 @@ export const WORDS: Record<string, Words> = {
     watch: 'Watch both drives',
     is: ['tries out many short moves and takes the best.', 'steers for a point a little way ahead.'], here: (v) => `This drive took ${v.toFixed(1)} seconds.`,
     see: 'White is where COCO drove, orange the path it was given.',
-    bothOnly: true, rest: (t) => `DWA was quicker on ${t.first} drives, Regulated Pure Pursuit on ${t.second}. That can be luck.`,
+    bothOnly: true, rest: (t) => `DWA did better on ${t.first} drives, Regulated Pure Pursuit on ${t.second}. A drive that only one of them finished counts for that one.`,
     rows: 'both', count: 'Seconds', won: 'Drives that arrived',
     sure: (d) => `The small difference in time could well be luck: it would come up ${chance(d.both.p!)} if the two were really equal. How often they arrive is another matter. ${d.alone.a} drives were finished only by DWA and ${d.alone.b} only by Regulated Pure Pursuit, which would come up ${chance(d.alone.p!)} if they were equally good.`,
     tried: '30 routes across the Depot with at least five turns each. A drive could last two and a half minutes.',
