@@ -21,7 +21,7 @@ import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './design/design.css';
 import './design/page.css';
 import { holdSliders } from './design/sliders';
-import { loadedAgain } from './offline/gone';
+import { loadedAgain, loadedFine } from './offline/gone';
 import { watchInstall } from './offline/install';
 import { initUpdates } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
@@ -112,7 +112,7 @@ async function display(hops = 0) {
       case 'urdf': { const { UrdfStudio } = await import('./urdf/UrdfStudio'); node = <UrdfStudio />; break; }
     }
   }
-  if (ownGeneration === generation) render(node, screen, footer);
+  if (ownGeneration === generation) { render(node, screen, footer); loadedFine(); }
 }
 const show = () => void display().catch(error => loadedAgain(error) || render(<PageError error={error instanceof Error ? error : new Error(String(error))} />, 'site'));
 window.addEventListener('popstate', show);
