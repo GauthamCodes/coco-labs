@@ -34,12 +34,12 @@ interface Entry {
 }
 interface Index { boards: Record<string, Entry[]>; verifier: number }
 
-/** V3 (Gautham, 2026-12-01): how much of an entry each change re-verifies, and the weekly full run. */
+/** V3 (Gautham, 2026-12-01): how much of an entry is run again when something changes that it depends on, and the weekly full run. */
 export interface Verification { per_change: 'full' | 'sample'; checked: number | null; total: number | null; weekly_full: boolean }
 export function verificationText(v: Verification): string {
-  const weekly = v.weekly_full ? '; every run re-verified weekly' : '';
-  if (v.per_change === 'sample') return `sample-verified (${v.checked} of ${v.total} runs) on each change${weekly}`;
-  return `fully re-verified${v.total ? ` (${v.total} runs)` : ''} on each change${weekly}`;
+  // (tools/r2/reverify_plan.py: not at every change, but at one that touches this entry)
+  const runs = v.per_change === 'sample' ? `${v.checked} of its ${v.total} runs are` : `${v.total ? `All ${v.total} runs are` : 'All its runs are'}`;
+  return `${runs} done again whenever its routes, its floor, its file or the version of the model changes${v.weekly_full ? `, and ${v.per_change === 'sample' ? 'all of them' : 'all'} once a week` : ''}.`;
 }
 
 type Column = { key: keyof Score; label: string; says?: string; digits: number };
@@ -93,7 +93,7 @@ function Boards({ idx }: { idx: Index }) {
           <th scope="col" className="tl-side">On new routes<small>it had not seen</small></th><th scope="col"><span className="cl-sr">More</span></th></tr></thead>
         <tbody>{entries.map((e) => <Row key={e.entry.name} e={e} place={e.entry.reference ? null : ++place} cols={cols} good={GOOD[fam]} />)}</tbody>
       </table>
-      <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'planning' && ' On each route the path is measured against the shortest one that goes from square to square. A method that cuts across the squares can be shorter still.'} COCO’s browser model did all of these runs.</p>
+      <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'control' && ' Time and least room count only the drives that arrived, so a method that arrives on fewer and shorter routes can look quicker.'}{fam === 'planning' && ' They count the routes on which a method found a path.'}{fam === 'planning' && ' On each route the path is measured against the shortest one that goes from square to square. A method that cuts across the squares can be shorter still.'} COCO’s browser model did all of these runs.</p>
       <details className="rs-fold" data-testid="lb-submit" ref={add}><summary>Add your own method</summary><div className="tl-in"><ol className="tl-steps">
         <li>Write a planner, a controller or a localiser. <a href={`${BASE}?view=workbench&tab=studio`}>The editor</a> has a starter for each.</li>
         <li>Choose the set of routes it is for, from the list on this page.</li>

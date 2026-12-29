@@ -534,10 +534,31 @@ def report_md(r: dict) -> str:
     return '\n'.join(lines) + '\n'
 
 
+def rank(r):
+    """
+    Return the key that puts an entry in its place on its board.
+
+    Medians are compared to nine digits: methods that find paths of the same length add it up in another order, and the last digit of a sum is no difference (v8.0.1).
+    """
+    s, fam = r['public']['score'], r['entry']['family']
+    inf = float('inf')
+
+    def med(k, missing):
+        m = (s.get(k) or {}).get('median')
+        return missing if m is None else round(m, 9)
+    if fam == 'planning':
+        return (-(s['success_rate'] or 0), med('path_ratio', inf), -med('min_clearance_m', 0),
+                med('expansions', inf), r['entry']['name'])
+    if fam == 'control':
+        return (-(s['success_rate'] or 0), med('time_s', inf), -med('min_clearance_m', 0), r['entry']['name'])
+    return (-(s['success_rate'] or 0), med('final_err_xy_m', inf), r['entry']['name'])
+
+
 def index(out: Path) -> None:
     """Gather leaderboard/results/**/result.json into the page's one file (ranked per suite)."""
     rows = []
-    stack_file = REPO / 'docs' / 'v2' / 'r2' / 'data' / 'r27' / 'stack.json'
+    # R2.7's sessions without the routes that begin or end on the Depot's raised floor, which ROS 2's flat map does not have (v8.0.1)
+    stack_file = REPO / 'docs' / 'v8.0.1' / 'data' / 'ros2_panel.json'
     stack = json.loads(stack_file.read_text())['entries'] if stack_file.exists() else {}
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import reverify_plan   # V3: what each change re-verifies (k of n runs) and the weekly full run
@@ -554,17 +575,6 @@ def index(out: Path) -> None:
         e = r['entry']
         boards.setdefault(f"{e['suite']}:{e['family']}", []).append(r)
 
-    def rank(r):
-        s, fam = r['public']['score'], r['entry']['family']
-        med = lambda k: (s.get(k) or {}).get('median')  # noqa: E731
-        inf = float('inf')
-        if fam == 'planning':
-            return (-(s['success_rate'] or 0), med('path_ratio') or inf, -(med('min_clearance_m') or 0),
-                    med('expansions') or inf, r['entry']['name'])
-        if fam == 'control':
-            return (-(s['success_rate'] or 0), med('time_s') or inf, -(med('min_clearance_m') or 0),
-                    r['entry']['name'])
-        return (-(s['success_rate'] or 0), med('final_err_xy_m') or inf, r['entry']['name'])
     for k in boards:
         for r in boards[k]:
             note = REFERENCES.get(r['entry']['name']) if r['entry']['kind'] == 'builtin' else None

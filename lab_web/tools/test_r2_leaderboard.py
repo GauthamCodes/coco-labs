@@ -3,6 +3,7 @@
 """R2.6: the leaderboard's verifier and trusted writer (tools/r2/), without running a suite."""
 import importlib.util
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -191,3 +192,35 @@ def test_every_committed_entry_names_its_host():
     # R3.9: entries made from the baselines once lacked 'host' and the Leaderboard page crashed on it
     for f in sorted((REPO / 'leaderboard' / 'results').glob('*/*/result.json')):
         assert json.loads(f.read_text()).get('host', {}).get('cpu'), f
+
+
+def test_equal_paths_are_told_apart_by_the_rule_and_not_by_the_last_digit():
+    # v8.0.1: A*, D* Lite and Dijkstra find paths of the same length, summed up in another order. A difference of 1e-15 put Dijkstra (67,902 squares) above A* (12,105)
+    q = lambda v: {'median': v}  # noqa: E731
+    row = lambda name, ratio, squares: {'entry': {'family': 'planning', 'name': name}, 'public': {'score': {  # noqa: E731
+        'success_rate': 1.0, 'path_ratio': q(ratio), 'min_clearance_m': q(.25), 'expansions': q(squares)}}}
+    rows = [row('dijkstra', 1.0283711490359007, 67902), row('astar', 1.0283711490359009, 12105), row('dstar_lite', 1.0283711490358998, 10848), row('theta', 1.0283711, 99999)]
+    assert [r['entry']['name'] for r in sorted(rows, key=L.rank)] == ['theta', 'dstar_lite', 'astar', 'dijkstra']
+
+
+def test_the_boards_stand_in_the_order_that_the_page_explains(tmp_path):
+    # worked out here from the stored runs: found on the most routes, then the shorter path, more room, fewer squares, each to six digits
+    out = tmp_path / 'i.json'
+    L.index(out)
+    boards = json.loads(out.read_text())['boards']
+    for key, rows in boards.items():
+        if not key.endswith(':planning'):
+            continue
+        s = [r['public']['score'] for r in rows if r['entry']['reference'] is None]
+        told = [(-x['successes'], f"{x['path_ratio']['median']:.6f}", -round(x['min_clearance_m']['median'], 6), x['expansions']['median'] if x['expansions']['median'] is not None else math.inf) for x in s]
+        assert told == sorted(told), key
+
+
+def test_the_ros_2_numbers_are_those_of_the_editor(tmp_path):
+    # the same file, the same panel: only the routes that ROS 2's flat map has (docs/v8.0.1/data/ros2_ends.txt)
+    out = tmp_path / 'i.json'
+    L.index(out)
+    panel = json.loads((REPO / 'docs/v8.0.1/data/ros2_panel.json').read_text())['entries']
+    shown = [r for rows in json.loads(out.read_text())['boards'].values() for r in rows if 'stack' in r]
+    assert shown and all(r['stack'] == panel[r['entry']['code_sha256']] for r in shown)
+    assert any('on 14 depot-nav-100 scenarios' in r['stack']['label'] for r in shown)

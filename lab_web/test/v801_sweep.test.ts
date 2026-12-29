@@ -11,6 +11,8 @@ import { addDoor, addGoal, addSolid, addWall, asLevel, doorRect, History, MOST, 
 import { decodeLevel, encodeLevel } from '../src/editor/level_link';
 import { wrongInWords } from '../src/editor/words';
 import { SAFARI } from '../src/live/labels';
+import { kept } from '../src/workbench/Benchmarks';
+import { SETS } from '../src/workbench/sets';
 import { goalSays } from '../src/game/activities';
 import { ground } from '../src/game/world/day';
 import { onRamp } from '../src/game/world/ramps';
@@ -143,4 +145,37 @@ describe('driving', () => {
     expect(JSON.parse(read('worlds/coco_depot_v1.json')).elevation.map((e: { kind: string }) => e.kind)).toEqual(['wedge', 'platform']);   // (and the Depot's can be driven)
   });
   it('and on the Proving Ground’s ramps, in the frame of its map', () => { expect(click('coco_arena_v1', [1, 2, 1.6], [5.4, 2.2, .649839])).toEqual([5.4, 2.2]); });
+});
+
+describe('the leaderboard and its sets of routes', () => {
+  const set = (id: string) => JSON.parse(read(`coco_lab/coco_lab/benchmarks/${id}.v1.json`)) as { held_out: { n: number }; scenarios: Record<string, unknown>[] };
+  it('“The whole job” has the same round three times, and nothing is kept back', () => {
+    const { scenarios, held_out } = set('task-fetch-10'), two = scenarios.filter((s) => s.game === 'fetch_rush'), rounds = JSON.parse(read('coco_lab/coco_lab/levels/coco_depot_v1.fetch_rush.r5.json')).rounds.phone as Record<string, Record<string, unknown>>;
+    const plain = Object.values(rounds).map(({ reference: _, ...r }) => JSON.stringify(r)), most = Math.max(...plain.map((p) => plain.filter((q) => q === p).length));
+    expect([scenarios.length, new Set(plain).size, most, two.length]).toEqual([10, 4, 3, 6]);
+    expect(SETS['task-fetch-10'].says).toContain('six deliveries of two things, of which three are the same round');
+    expect(kept(held_out.n, false)).toBe('Nothing: these are all there are.');
+  });
+  it('what is kept back is said as it is', () => {
+    expect(kept(20, true)).toMatch(/^20 more like these, drawn afresh when somebody sends in a method/);
+    expect(kept(set('multi-depot-30').held_out.n, false)).toMatch(/^9 more like these\. They are not in use/);
+  });
+  it('“Long stretches along walls” promises no passage', () => { expect(`${SETS['ctrl-corridor-30'].name} ${SETS['ctrl-corridor-30'].says}`).not.toMatch(/passage|either side|both sides/); });
+  it('the drawing says what it leaves out, for every floor that a set is on', () => {
+    const page = read('lab_web/src/workbench/sets.tsx');
+    for (const w of ['coco_arena_v1', 'coco_depot_v1']) expect(page).toContain(`${w}: '`);
+    for (const id of Object.keys(SETS)) { const { world, scenarios } = set(id) as unknown as { world?: string; scenarios: { world?: string }[] }; for (const w of world ? [world] : scenarios.map((x) => x.world!)) expect([id, /^coco_(arena_v1|depot)/.test(w)]).toEqual([id, true]); }
+  });
+  it('the time on the driving boards is that of the drives that arrived, and it is said', () => {
+    const page = read('lab_web/src/workbench/Leaderboard.tsx');
+    expect(page).toContain('Time and least room count only the drives that arrived, so a method that arrives on fewer and shorter routes can look quicker.');
+    expect(read('tools/r2/leaderboard.py')).toContain("out['time_s'] = _q([r['metrics']['time_s'] for r in ok])");
+  });
+  it('the guide for sending in a method has the second, secret set', () => {
+    const guide = read('leaderboard/CONTRIBUTING.md'); expect(guide).toMatch(/second set, drawn from a secret for every push \(ADR 0014\)/); expect(guide).not.toMatch(/cannot do better/); expect(guide).toContain('pip install PyYAML==6.0.1');
+    expect(read('.github/workflows/leaderboard-results.yml')).toContain('COCO_HELDOUT_SECRET');
+  });
+  it('the datasheets have Nav2’s two radii apart', () => {
+    const sheets = read('docs/bench/v1/depot-nav-100.md'); expect(sheets).toContain('robot radius 0.25 m, inflation radius 0.5 m, cost scaling factor 10'); expect(sheets).not.toMatch(/inflation radius 0\.25/);
+  });
 });
