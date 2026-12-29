@@ -138,7 +138,7 @@ async function testAgain(c: Course, done: Completion, onRow?: (r: Row) => void):
 }
 function Tested({ rows }: { rows: readonly Row[] }) {
   return <div className="learn-table"><table data-testid="verify-table"><thead><tr><th scope="col">What</th><th scope="col">Tested now</th><th scope="col">Help, as they say</th></tr></thead>
-    <tbody>{rows.map((r) => <tr key={r.lesson} data-ok={r.passed || undefined}><th scope="row">{r.title}</th><td><b>{r.passed ? 'Right' : 'Wrong'}</b><small>{r.message}</small></td><td>{r.solution ? 'looked at our way' : r.hints ? (r.hints === 1 ? 'one hint' : `${r.hints} hints`) : 'none'}</td></tr>)}</tbody></table></div>;
+    <tbody>{rows.map((r, i) => <tr key={`${i}:${r.lesson}`} data-ok={r.passed || undefined}><th scope="row">{r.title}</th><td><b>{r.passed ? 'Right' : 'Wrong'}</b><small>{r.message}</small></td><td>{r.solution ? 'looked at our way' : r.hints ? (r.hints === 1 ? 'one hint' : `${r.hints} hints`) : 'none'}</td></tr>)}</tbody></table></div>;
 }
 /** What stands behind the # of a link, and of the next one that is opened in the same tab: a browser does not load the page again for that. */
 function useBehind(kind: 'assign' | 'done'): string {

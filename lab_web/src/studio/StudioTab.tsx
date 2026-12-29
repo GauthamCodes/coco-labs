@@ -26,7 +26,7 @@ import { onPhone } from '../workbench/useExperiment';
 import { setName, useJson } from '../workbench/sets';
 import { floorMap, StudioView, type Floor, type Look, type MapInfo, type RunDraw } from './StudioView';
 import { ASKED, ended, FIRST, GROUPS, measure, measured, TIES } from './words';
-import { codeFragment, readCodeFragment } from './codelink';
+import { codeFragment, isRouteIndex, readCodeFragment } from './codelink';
 import { saveBytes, zipFiles } from '../workbench/exports';
 import { codeSha256, FAMILY_OF, kindOf, TEMPLATES, templateById, type Kind, type StudioFamily } from './templates';
 import type { StudioEditor } from './editor';
@@ -38,7 +38,26 @@ const MAX_FILE = 256 * 1024;
 
 interface Draft { code: string; file: string; template: string; suite: string; index: number }
 const isDraft = (v: unknown): v is Draft => typeof v === 'object' && v !== null && typeof (v as Draft).code === 'string'
-  && typeof (v as Draft).file === 'string' && typeof (v as Draft).suite === 'string' && Number.isInteger((v as Draft).index);
+  && typeof (v as Draft).file === 'string' && typeof (v as Draft).suite === 'string' && isRouteIndex((v as Draft).index);
+/** What the page says when a link names a set of routes, or a route, that is not there (v8.0.1): it opens on what is. */
+export const SET_GONE = 'This link names a set of routes COCO Lab doesn’t have.';
+export const SET_ELSE = 'This link names a set of routes that is not for this kind of code, so it opened on another set.';
+export const ROUTE_GONE = (set: string, n?: number | null) => `This link names a route that doesn’t exist${typeof n === 'number' ? `: “${set}” has ${n} routes` : ` in “${set}”`}. It opened on route 1.`;
+/** What a link (a code link, or a leaderboard entry) may set: a set COCO Lab has, and one for this kind of code, and a route by
+ * its place in it; anything else keeps the page's own set, opens route 1 and says why. `asked`: the route to check against the
+ * set once it has come (its upper end). Exported for the tests. */
+export function linkRoutes(suite: string | undefined, index: unknown, family: StudioFamily | null, current: string): { suite?: string; index?: number; asked?: number; error?: string } {
+  const set = suite === undefined ? undefined : META.suites.find((x) => x.id === suite);
+  if (suite !== undefined && !(set && (family === null || (set.families as string[]).includes(family)))) return { index: 0, error: set ? SET_ELSE : SET_GONE };
+  if (index === undefined) return { suite: set?.id };
+  if (!isRouteIndex(index)) { const of = set ?? META.suites.find((x) => x.id === current); return { suite: set?.id, index: 0, error: ROUTE_GONE(setName(of?.id ?? current), of?.n) }; }
+  return { suite: set?.id, index, asked: index };
+}
+/** Once the set has come: a route it does not have becomes route 1, and a link that asked for it is told (null: it has it). */
+export function fitRoute(index: number, n: number, asked: number | null, set: string): { index: number; error?: string } | null {
+  if (isRouteIndex(index) && index < n) return null;
+  return asked !== null ? { index: 0, error: ROUTE_GONE(set, n) } : { index: 0 };
+}
 
 interface Scenario { id: string; start: number[]; goal: number[]; seed: number }
 interface SuiteFile { id: string; version: number; world: string; families: string[]; scenarios: Scenario[] }
@@ -140,7 +159,15 @@ export default function StudioTab() {
   const suite = suites[suiteId], [lost, setLost] = useState('');   // a set of routes that did not come
   const wanted = useRef('');   // the method that a link compares with: it waits here until the page knows what kind of file came
   const blocked = linked !== null && !linked.consented;
+  /** the route a link names, until the set it belongs to has come and shows whether it has that route */
+  const askedRoute = useRef<number | null>(null);
 
+  const follow = (to: ReturnType<typeof linkRoutes>) => {
+    if (to.suite) setSuiteId(to.suite);
+    if (to.index !== undefined) setIndex(to.index);
+    askedRoute.current = to.asked ?? null;
+    if (to.error) setLinkError(to.error);
+  };
   // a code link (or a leaderboard entry): show it, never run it until the reader says so
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -149,9 +176,9 @@ export default function StudioTab() {
       const [s, n] = entry.split('/');
       void fetch(`${BASE}generated/r2/submissions/${s}/${n}.py`).then((r) => { if (!r.ok) throw new Error(`no entry ${entry}`); return r.text(); }).then((t) => {
         codeRef.current = t;
-        setCode(t); setFile(`${n}.py`); setTemplate(''); setSuiteId(s);
-        const sc = Number(q.get('scenario'));
-        if (Number.isInteger(sc) && sc >= 0) setIndex(sc);
+        setCode(t); setFile(`${n}.py`); setTemplate('');
+        const sc = q.get('scenario'), k = kindOf(t);
+        follow(linkRoutes(s, sc === null ? 0 : /^\d+$/.test(sc) ? Number(sc) : NaN, k ? FAMILY_OF[k] : null, suiteId));
         setLinked({ consented: false });
         editor.current?.setText(t);
       }).catch((e: Error) => setLinkError(e.message));
@@ -161,8 +188,8 @@ export default function StudioTab() {
       if (!l) return;
       codeRef.current = l.code;
       setCode(l.code); setFile(l.file); setTemplate(l.template ?? '');
-      if (l.suite) setSuiteId(l.suite);
-      if (l.index !== undefined) setIndex(l.index);
+      const k = kindOf(l.code);
+      follow(linkRoutes(l.suite, l.index, k ? FAMILY_OF[k] : null, suiteId));
       if (l.with) { wanted.current = l.with; setRival((r) => (META.algorithms[FAMILY_OF[kindOf(l.code) ?? 'planner']].includes(l.with!) ? l.with! : r)); }
       setLinked({ consented: false });
       editor.current?.setText(l.code);
@@ -191,6 +218,15 @@ export default function StudioTab() {
     fetch(`${BASE}generated/r1/benchmarks/${s.id}.v${s.version}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((j: SuiteFile) => setSuites((m) => ({ ...m, [suiteId]: j })), () => setLost(suiteId));
   }, [suiteId, suites]);
   useEffect(() => { if (family && !suiteOptions.some((s) => s.id === suiteId) && suiteOptions[0]) setSuiteId(suiteOptions[0].id); setRival(family && META.algorithms[family].includes(wanted.current) ? wanted.current : ''); setRivals(family ? [OWN[family]] : []); }, [family]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a route the set does not have (from a link, or a draft saved with another set): route 1, and a link is told why
+  useEffect(() => {
+    if (!suite) return;
+    const to = fitRoute(index, suite.scenarios.length, askedRoute.current, setName(suiteId));
+    askedRoute.current = null;
+    if (!to) return;
+    if (to.error) setLinkError(to.error);
+    setIndex(to.index);
+  }, [suite, index]); // eslint-disable-line react-hooks/exhaustive-deps
   const floors = useJson<{ floors: Record<string, Floor> }>('r1/sets.json'), floor = floors && floors !== 'lost' && suite ? floors.floors[suite.world] : undefined;
   const early = useMemo(() => (floor ? floorMap(floor) : null), [floor]);
 
