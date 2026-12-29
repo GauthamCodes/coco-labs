@@ -256,7 +256,7 @@ async function robots() {
   const end = await at();
   check('a slider reaches the end of its joint', !!end && Math.abs(2 * Math.atan2(end[5], end[6]) - 3.14) < 1e-3, end);
   await p.getByTestId('urdf-tab-gazebo').click(); await p.waitForTimeout(200);
-  check('the command for Gazebo takes a name with a space', /-file my_bot\.gazebo\.urdf/.test(await p.getByTestId('urdf-gazebo').innerText()), await p.getByTestId('urdf-gazebo').innerText());
+  check('the command for Gazebo takes a name with a space', /-file "\$PWD\/my_bot\.gazebo\.urdf"/.test(await p.getByTestId('urdf-gazebo').innerText()), await p.getByTestId('urdf-gazebo').innerText());
   for (const [name, what, re] of [['r.xacro', '<robot/>', /xacro r\.xacro > r\.urdf/], ['r.sdf', '<sdf/>', /Gazebo's own format/], ['r.urdf', Buffer.from([0xff, 0xfe, 60, 0]), /UTF-16.*UTF-8/]]) { await open(name, what); check(`${name === 'r.urdf' ? 'a file in UTF-16' : `a ${name.slice(1)}`} says why it is not read`, re.test(await says()), await says()); }
   await p.getByTestId('urdf-reset').click(); await p.waitForTimeout(400);
   check('back to COCO is back to COCO as it was left', (await p.evaluate(() => window.__cocoUrdf.text)) === wide && /as you left it/.test(await says()), await says());

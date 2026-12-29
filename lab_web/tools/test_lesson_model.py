@@ -143,6 +143,18 @@ def test_the_reader_can_do_what_the_rule_does():
     assert len(ask('scans', stops=stops[:2])['frames']) == 3   # one stop taken back
 
 
+
+def test_the_reader_can_press_only_a_square_that_coco_can_drive_to():
+    """V8.0.1: a free square behind the unknown is not offered, so a press never breaks the map (after (6, 8), (8, 5) was)."""
+    stops = [[6, 8]]
+    frames = ask('scans', stops=stops)['frames']
+    assert len(frames) == 2 and [8, 5] not in frames[-1]['open']
+    mapper = model._mine[0]
+    assert all(mapper.way(tuple(c)) for c in frames[-1]['open'] if list(c) != list(frames[-1]['stop']))
+    assert all(e in frames[-1]['open'] for e in frames[-1]['edges'])
+    first = frames[0]['open']
+    assert [6, 8] in first and len(ask('scans', stops=stops + [frames[-1]['open'][0]])['frames']) == 3
+
 def test_the_search_by_hand_is_cocos_own_search():
     from coco_lab.grid import Grid
     from coco_lab.search import search

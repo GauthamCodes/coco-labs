@@ -5,11 +5,12 @@
  * and, for COCO, the change that belongs to it. The joints' long names are inside; one switch shows them all.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
-import { movable, treeOf, type Joint, type Link, type Robot } from './model';
+import { movable, stops, treeOf, type Joint, type Link, type Robot } from './model';
 import { tyreOf, WHEEL_LIMITS } from './edit';
 import { cm, HOW, isWheel, many, mass, place, plainName, shapes, vector } from './words';
 
-const range = (j: Joint): [number, number] => (j.type === 'continuous' || !j.limit ? [-Math.PI, Math.PI] : [j.limit.lower, j.limit.upper]);
+// (limits the wrong way round are swapped, as Gazebo does)
+const range = (j: Joint): [number, number] => (j.type === 'continuous' || !j.limit ? [-Math.PI, Math.PI] : stops(j.limit));
 const done = (v: number, lo: number, hi: number) => ({ '--done': `${Math.min(100, Math.max(0, (100 * (v - lo)) / (hi - lo)))}%` }) as CSSProperties;
 
 function JointSlider({ joint: j, name, value, onJoint, testid }: { joint: Joint; name: string; value: number; onJoint: (joint: string, v: number) => void; testid: string }) {

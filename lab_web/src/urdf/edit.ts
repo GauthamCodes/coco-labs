@@ -7,7 +7,7 @@
  * edits on COCO: the wheel radius, a sensor mount, a longer arm link. Each edit changes the XML text the
  * visitor can read, and nothing else; the 3D view re-reads that text. Pure.
  */
-import { deflateSync, inflateSync, strFromU8, strToU8 } from 'three/examples/jsm/libs/fflate.module.js';
+import { deflateSync, Inflate, strFromU8, strToU8 } from 'three/examples/jsm/libs/fflate.module.js';
 import { checkUrdf, placed, poseOf, turned, type Link, type Robot } from './model';
 import { parseXml, type XmlNode } from './xml';
 
@@ -84,8 +84,19 @@ export function decodeShare(token: string): string {
   if (!token.startsWith('1.')) throw new ShareError('it was made by a newer COCO Lab');
   const raw = unb64url(token.slice(2));
   if (raw.length > SHARE_MAX_INFLATED) throw new ShareError('it is too long');
-  const out = inflateSync(raw, { out: undefined });
-  if (out.length > SHARE_MAX_INFLATED) throw new ShareError('it holds more than 2 MB');
+  // a few bytes in at a time, so that a small link which would grow to many megabytes stops at the limit: 2 KB grow to 2.1 MB at most.
+  // The last byte goes alone, because only the last step says what is missing, and it says so before it hands over what it inflated.
+  const parts: Uint8Array[] = [], STEP = 2048, end = Math.max(0, raw.length - 1);
+  let size = 0;
+  const inflate = new Inflate((chunk: Uint8Array) => { size += chunk.length; if (size <= SHARE_MAX_INFLATED) parts.push(chunk); });
+  for (let k = 0; k < end; k += STEP) {
+    inflate.push(raw.subarray(k, Math.min(k + STEP, end)), false);
+    if (size > SHARE_MAX_INFLATED) throw new ShareError('it holds more than 2 MB');
+  }
+  inflate.push(raw.subarray(end), true);
+  if (size > SHARE_MAX_INFLATED) throw new ShareError('it holds more than 2 MB');
+  const out = new Uint8Array(size);
+  parts.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0);
   return strFromU8(out);
 }
 
@@ -254,19 +265,25 @@ export function extendArm(text: string, d: number): string {
   if (!(len > 0)) throw new Error('The elbow stands in the middle of m_link2, at 0 0 0, so there is no direction in which the arm could grow.');
   const u = xyz.map((c) => c / len), out = xyz.map((c, k) => c + u[k] * d);
   const mid = xyz.map((c, k) => c + u[k] * d / 2);
-  const pitch = Math.atan2(u[0], u[2]);   // the cylinder's z axis turned onto the link direction (in its x-z plane)
+  // the cylinder's z axis turned onto the link direction: about y, then about z (none when the elbow stands in the link's x-z plane, as on COCO)
+  const yaw = u[1] ? Math.atan2(u[1], u[0]) : 0, pitch = Math.atan2(u[0] * Math.cos(yaw) + u[1] * Math.sin(yaw), u[2]);
   const r = 0.012, had = all(link, (n) => n.tag === 'visual' && !!n.attrs.name?.startsWith('m_link2_extension')).length, name = `m_link2_extension${had ? `_${had + 1}` : ''}`;
-  const shape = [`  <origin xyz="${mid.map(fmt).join(' ')}" rpy="0 ${fmt(pitch)} 0"/>`, '  <geometry>', `    <cylinder radius="${r}" length="${fmt(d)}"/>`, '  </geometry>'];
+  const shape = [`  <origin xyz="${mid.map(fmt).join(' ')}" rpy="0 ${fmt(pitch)} ${fmt(yaw)}"/>`, '  <geometry>', `    <cylinder radius="${r}" length="${fmt(d)}"/>`, '  </geometry>'];
   const piece = [`<visual name="${name}">`, ...shape, '  <material name="extension_orange">', `    ${ORANGE}`, '  </material>', '</visual>', `<collision name="${name}_collision">`, ...shape, '</collision>'];
   const edits = [setAttr(text, o, 'xyz', out.map(fmt).join(' ')), before(text, text.lastIndexOf('</link>', link.end), piece)];
   const ine = link.children.find((c) => c.tag === 'inertial'), at = (tag: string) => ine?.children.find((c) => c.tag === tag), io = at('origin'), mass = at('mass'), it = at('inertia'), KEYS = ['ixx', 'ixy', 'ixz', 'iyy', 'iyz', 'izz'];
-  if (io && mass && it && Number(mass.attrs.value) > 0) {   // (an arm that weighs nothing gets a piece that weighs nothing)
-    const own: Body = { m: Number(mass.attrs.value), c: v3(io.attrs.xyz), I: along(KEYS.map((k) => Number(it.attrs[k]))) }, m = (own.m * d) / len;
+  if (ine && mass && it && Number(mass.attrs.value) > 0) {   // (an arm that weighs nothing gets a piece that weighs nothing)
+    // the file's inertia is along its <origin>'s own axes, which rpy may turn against the link's: turned to the link's to be added up, and back to be written
+    const rpy = v3(io?.attrs.rpy), R = rpy.some((v) => v !== 0) ? turned(rpy as [number, number, number]) : null;
+    const spin = (M: number[][], Q: number[][]) => M.map((_, i) => M.map((__, j) => [0, 1, 2].reduce((s, a) => s + [0, 1, 2].reduce((t, b) => t + Q[i][a] * M[a][b] * Q[j][b], 0), 0)));
+    const back = R && [0, 1, 2].map((i) => R.map((row) => row[i])), file = along(KEYS.map((k) => Number(it.attrs[k])));
+    const own: Body = { m: Number(mass.attrs.value), c: v3(io?.attrs.xyz), I: R ? spin(file, R) : file }, m = (own.m * d) / len;
     const across = (m * (3 * r * r + d * d)) / 12, round = (m * r * r) / 2;
     const rod: Body = { m, c: mid, I: u.map((a, i) => u.map((b, j) => (i === j ? across : 0) + (round - across) * a * b)) };
-    const now = together(own, rod), n = (v: number) => String(+v.toPrecision(9));
-    edits.push(setAttr(text, mass, 'value', n(now.m)), setAttr(text, io, 'xyz', now.c.map(n).join(' ')));
-    KEYS.forEach((k, i) => edits.push(setAttr(text, it, k, n(now.I[[0, 0, 0, 1, 1, 2][i]][[0, 1, 2, 1, 2, 2][i]]))));
+    const now = together(own, rod), I = back ? spin(now.I, back) : now.I, n = (v: number) => String(+v.toPrecision(9)), xyz = now.c.map(n).join(' ');
+    // (an <inertial> without <origin> stands at 0 0 0: it gets one where the new centre is)
+    edits.push(setAttr(text, mass, 'value', n(now.m)), io ? setAttr(text, io, 'xyz', xyz) : { at: ine.children[0].start, end: ine.children[0].start, text: `<origin xyz="${xyz}" rpy="0 0 0"/>\n${/[ \t]*$/.exec(text.slice(0, ine.children[0].start))![0]}` });
+    KEYS.forEach((k, i) => edits.push(setAttr(text, it, k, n(I[[0, 0, 0, 1, 1, 2][i]][[0, 1, 2, 1, 2, 2][i]]))));
   }
   return apply(text, edits);
 }

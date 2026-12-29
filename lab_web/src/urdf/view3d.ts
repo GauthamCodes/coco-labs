@@ -329,6 +329,8 @@ export class UrdfView {
       if (c.isURDFVisual) c.traverse((m) => { m.castShadow = m.receiveShadow = true; });
       if (c.isURDFCollider) c.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).material = new THREE.MeshBasicMaterial({ color: LAYER_COLOUR.collision, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); });
     });
+    // limits the wrong way round are swapped, as Gazebo does (the loader would hold the joint at its lower one)
+    for (const j of Object.values(robot.joints)) if (j.limit && Number(j.limit.lower) > Number(j.limit.upper)) [j.limit.lower, j.limit.upper] = [j.limit.upper, j.limit.lower];
     // a joint that follows another goes where that one takes it, as in ROS: its own limits do not hold it back
     for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { ignoreLimits: boolean }).ignoreLimits = true;
     // (a floating or a planar joint has no single value: it stays where the file puts it, as ROS's robot_state_publisher has it)
