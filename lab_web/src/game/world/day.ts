@@ -82,10 +82,39 @@ export const bayColour = (id: string) => BAY.find(([name]) => name.test(id))?.[1
 
 export { RAMPS, rampParts } from './ramps';
 /** What is above the floor and can be driven on: the ramps, and the decks they lead to. */
-const raised = (look: WorldLook) => [...look.parts, ...rampParts(look)].filter((p) => p.mat === 'ramp' || p.mat === 'mezz');
+const raised = (look: WorldLook, drawnRamps = true) => [...look.parts, ...(drawnRamps ? rampParts(look) : [])].filter((p) => p.mat === 'ramp' || p.mat === 'mezz');
+/** One raised surface: its footprint, its height (a deck's) and how steeply it climbs along x (a ramp's; 0 for a deck). */
+export interface Raised { min: readonly number[]; max: readonly number[]; climb: number }
+/** The raised surfaces of a world (`drawnRamps`: with the Proving Ground's ramps, which only the 'day' look draws). */
+export const surfaces = (look: WorldLook, drawnRamps = true): Raised[] =>
+  raised(look, drawnRamps).map(({ mat, min, max, yaw }) => ({ min, max, climb: mat === 'mezz' ? 0 : (max[2] / (max[0] - min[0])) * (yaw ? -1 : 1) }));
+/**
+ * v8.0.1 (D3): where a line of sight from `o` along `d` first meets what is drawn as floor: the top of a deck or the
+ * slope of a ramp, or its side, or else the plane z = 0. Null when it meets none ahead (it points up).
+ * A click on the Depot's raised floor used to be cut with z = 0 only, metres beyond the place clicked.
+ */
+export function floorHit(up: readonly Raised[], [ox, oy, oz]: readonly [number, number, number], [dx, dy, dz]: readonly [number, number, number]): [number, number, number] | null {
+  let first = dz < 0 ? -oz / dz : Infinity;   // the floor
+  for (const { min, max, climb } of up) {
+    // between which two moments is the line over (or in) this piece?
+    let from = 0, to = Infinity;
+    for (const [o, d, lo, hi] of [[ox, dx, min[0], max[0]], [oy, dy, min[1], max[1]]]) {
+      if (!d) { if (o < lo || o > hi) to = -1; continue; }
+      const [a, b] = [(lo - o) / d, (hi - o) / d];
+      from = Math.max(from, Math.min(a, b)); to = Math.min(to, Math.max(a, b));
+    }
+    if (from > to) continue;
+    // how high it is above the piece there: first above, then below it is where it meets the top; below from the start, its side
+    const above = (t: number) => { const x = ox + t * dx; return oz + t * dz - (climb > 0 ? (x - min[0]) * climb : climb < 0 ? (x - max[0]) * climb : max[2]); };
+    const a = above(from), b = to === Infinity ? (dz < 0 ? -1 : 1) : above(to);
+    const at = a <= 0 ? from : b <= 0 ? (to === Infinity ? from + a / -(dz - climb * dx) : from + ((to - from) * a) / (a - b)) : Infinity;
+    if (at < first) first = at;
+  }
+  return first < Infinity && first >= 0 ? [ox + first * dx, oy + first * dy, oz + first * dz] : null;
+}
 /** The surface of a world: the heights its World Spec gives, which lift COCO's wheels in the model too (coco_lab/terrain.py): the highest where two meet. */
 export function ground(look: WorldLook): Ground {
-  const up = raised(look).map(({ mat, min, max, yaw }) => ({ min, max, climb: mat === 'mezz' ? 0 : (max[2] / (max[0] - min[0])) * (yaw ? -1 : 1) }));
+  const up = surfaces(look);
   return {
     x: up.flatMap((p) => [p.min[0], p.max[0]]), y: up.flatMap((p) => [p.min[1], p.max[1]]),
     on(x, y) {
@@ -96,25 +125,6 @@ export function ground(look: WorldLook): Ground {
         if (z > best[0]) best = [z, climb];
       }
       return best;
-    },
-    hit([ox, oy, oz], [dx, dy, dz]) {
-      let first = dz < 0 ? -oz / dz : Infinity;   // the floor
-      for (const { min, max, climb } of up) {
-        // between which two moments is the line over (or in) this piece?
-        let from = 0, to = Infinity;
-        for (const [o, d, lo, hi] of [[ox, dx, min[0], max[0]], [oy, dy, min[1], max[1]]]) {
-          if (!d) { if (o < lo || o > hi) to = -1; continue; }
-          const [a, b] = [(lo - o) / d, (hi - o) / d];
-          from = Math.max(from, Math.min(a, b)); to = Math.min(to, Math.max(a, b));
-        }
-        if (from > to) continue;
-        // how high it is above the piece there: first above, then below it is where it meets the top; below from the start, its side
-        const above = (t: number) => { const x = ox + t * dx; return oz + t * dz - (climb > 0 ? (x - min[0]) * climb : climb < 0 ? (x - max[0]) * climb : max[2]); };
-        const a = above(from), b = to === Infinity ? (dz < 0 ? -1 : 1) : above(to);
-        const at = a <= 0 ? from : b <= 0 ? (to === Infinity ? from + a / -(dz - climb * dx) : from + ((to - from) * a) / (a - b)) : Infinity;
-        if (at < first) first = at;
-      }
-      return first < Infinity && first >= 0 ? [ox + first * dx, oy + first * dy] : null;
     },
   };
 }

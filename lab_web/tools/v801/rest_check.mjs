@@ -103,11 +103,11 @@ async function boards() {
   await p.evaluate(() => { location.hash = 'board-depot-nav-100-planning'; }); await p.getByTestId('board-depot-nav-100-planning').waitFor();
   const theta = p.getByTestId('entry-theta_star'); await theta.getByRole('button', { name: /^More/ }).click(); const more = await p.locator('#more-theta_star').innerText();
   check('Theta* as a ROS 2 node: the routes that ROS 2 has a map of', /on 14 depot-nav-100 scenarios/.test(more) && /0\/3/.test(more) && !/57\/60/.test(more), more.slice(0, 900));
-  check('and how it is checked is what happens', /whenever its routes, its floor, its file or the version of the model changes/.test(more) && !/on each change/.test(more), more.slice(-600));
+  check('and how it is checked is what happens', /whenever its routes, its floor, its file or the version of the model or the verifier changes/.test(more) && !/on each change/.test(more), more.slice(-600));
   await p.evaluate(() => { location.hash = 'board-depot-nav-100-control'; }); await p.getByTestId('board-depot-nav-100-control').waitFor();
   check('the time counts the drives that arrived, and the page says so', /Time and least room count only the drives that arrived/.test(await p.locator('main').innerText()), '');
   const q = await page('?view=workbench&tab=benchmarks#task-fetch-10'); const kept = async (id, words) => { await q.evaluate((h) => { location.hash = h; }, id); await q.getByTestId(`suite-${id}`).waitFor(); await q.waitForFunction(() => !/^…$/.test([...document.querySelectorAll('[data-testid=bench-v1] dt')].find((d) => d.textContent === 'Kept back')?.nextSibling.textContent ?? '…'), null, { timeout: 60000 }); const t = await q.locator('main').innerText(); return [words.test(t), t.slice(0, 1200)]; };
-  const a = await kept('task-fetch-10', /three are the same round[\s\S]*Nothing: these are all there are/), c = await kept('multi-depot-30', /9 more like these\. They are not in use/), d = await kept('arena-nav-50', /The four ramps are not drawn, and A\* goes round them/);
+  const a = await kept('task-fetch-10', /Three of the six are the same round[\s\S]*Nothing: these are all there are/), c = await kept('multi-depot-30', /9 more like these\. They are not in use/), d = await kept('arena-nav-50', /The four ramps are not drawn, and A\* goes round them/);
   check('the sets say what is in them, what is kept back and what is not drawn', a[0] && c[0] && d[0], [a, c, d]);
   const r = await page('?view=ros2'); await r.locator('#r2-own').waitFor(); check('Safari is told that it cannot reach the reader’s own computer', /Safari never lets a website do that/.test(await r.locator('main').innerText()), '');
   await p.context().close(); await q.context().close(); await r.context().close();

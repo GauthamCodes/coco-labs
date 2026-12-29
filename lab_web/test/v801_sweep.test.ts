@@ -7,16 +7,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { addDoor, addGoal, addSolid, addWall, asLevel, doorRect, History, MOST, move, newLevel, pieceRect, remove, rotate, toSpec, type Level } from '../src/editor/model';
+import { addDoor, addGoal, addSolid, addWall, asLevel, doorRect, History, MAX_GOALS, MAX_PIECES, move, newLevel, pieceRect, remove, rotate, toSpec, type Door, type Level } from '../src/editor/model';
 import { decodeLevel, encodeLevel } from '../src/editor/level_link';
 import { wrongInWords } from '../src/editor/words';
 import { SAFARI } from '../src/live/labels';
 import { kept } from '../src/workbench/Benchmarks';
-import { SETS } from '../src/workbench/sets';
-import { ACTIVITY_INFO, ghostAt, goalSays, pointTo, setupActivity, startActivity, stepActivity, type ActivitySetup, type Lidar, type RaceLevel, type Sample } from '../src/game/activities';
+import { notDrawn, SETS } from '../src/workbench/sets';
+import { ACTIVITY_INFO, ghostAt, movedWords, pointTo, setupActivity, startActivity, stepActivity, type ActivitySetup, type Lidar, type RaceLevel, type Sample } from '../src/game/activities';
 import { resultWords } from '../src/drive/Challenges';
-import { ground } from '../src/game/world/day';
-import { onRamp } from '../src/game/world/ramps';
+import { floorHit, surfaces } from '../src/game/world/day';
+import { stoppedByRamp } from '../src/game/world/ramps';
 import { describe as describeWorld } from '../src/game/world/describe';
 
 const LEVELS = JSON.parse(readFileSync('play/levels.json', 'utf-8')).challenges['race-the-ghost'].levels as RaceLevel[];
@@ -69,8 +69,8 @@ describe('the world editor', () => {
   });
   it('a door has a place of its own to be pressed, in the wall it is in', () => {
     const l = room(), [wall, door] = l.pieces;
-    expect(doorRect(l, door)!.map((x) => +x.toFixed(3))).toEqual([4.4, 3.925, 5.6, 4.075]);
-    expect(doorRect(l, wall)).toBeNull();
+    expect(doorRect(l.pieces, door as Door)!.map((x) => +x.toFixed(3))).toEqual([4.4, 3.925, 5.6, 4.075]);
+    expect(pieceRect(door)).toBeNull();
     expect(remove(l, door.id).pieces).toEqual([wall]);
   });
   it('a door neither moves nor turns by itself, and trying leaves nothing to undo', () => {
@@ -92,27 +92,27 @@ describe('the world editor', () => {
   it('a long name is cut, and takes nothing else with it: older links open again', async () => {
     const l: Level = { ...addGoal(room(), [9, 7])!, title: 'x'.repeat(93) }, back = asLevel((await decodeLevel(await encodeLevel({ spec: { ...toSpec(l, depot), title: 'x' }, goals: l.goals, editor: l }))).editor)!;
     expect([back.title.length, back.pieces.length, back.goals.length]).toEqual([80, 2, 1]);
-    expect(read('lab_web/src/editor/WorldEditor.tsx')).toMatch(/data-testid="r5-title" maxLength=\{MOST\.title\}/);
+    expect(read('lab_web/src/editor/WorldEditor.tsx')).toMatch(/data-testid="r5-title" maxLength=\{MAX_TITLE\}/);
   });
   it('a floor takes no more than its link can hold', () => {
-    let l: Level = newLevel(); for (let k = 0; k < MOST.goals; k++) l = addGoal(l, [2 + (k % 8), 2])!;
-    expect(asLevel(l)).not.toBeNull(); expect(addGoal(l, [3, 3])).toBeNull();
-    for (let k = 0; k < MOST.pieces; k++) l = addSolid(l, 'box', [2 + (k % 8), 5])!;
-    expect(asLevel(l)).not.toBeNull(); expect([addSolid(l, 'box', [3, 3]), addWall(l, [2, 2], [4, 2])]).toEqual([null, null]);
+    let l: Level = newLevel(); for (let k = 0; k < MAX_GOALS; k++) l = addGoal(l, [2 + (k % 8), 2]);
+    expect([l.goals.length, asLevel(l) !== null, addGoal(l, [3, 3]) === l]).toEqual([50, true, true]);
+    for (let k = 0; k < MAX_PIECES; k++) l = addSolid(l, 'box', [2 + (k % 8), 5]);
+    expect([l.pieces.length, asLevel(l) !== null, addSolid(l, 'box', [3, 3]) === l, addWall(l, [2, 2], [4, 2])]).toEqual([400, true, true, null]);
   });
   it('what is wrong with a goal is said as it is', () => {
     const l = addGoal(addGoal(newLevel(), [10.5, 7.5])!, [6, 5])!;
     expect(wrongInWords(l, ['goal 1 (10.5, 7.5) is outside the map'])).toBe('Goal 1 is not on the floor.');
-    expect(wrongInWords(l, ['goal 2 (6.0, 5.0) is inside something or too close to it: the nearest place with room is 0.7 m away'])).toBe('Goal 2 is in something, or too close to it. Move it.');
+    expect(wrongInWords(l, ['goal 2 (6.0, 5.0) lies inside or too close to something: COCO fits 0.7 m from it at the nearest, and arrives within 0.12 m'])).toBe('Goal 2 is in something, or too close to it. Move it.');
     expect(wrongInWords(l, ['goal 2 (6.0, 5.0) is not reachable from the start: no path wide enough for COCO\'s 0.22 m radius'])).toBe('COCO can’t get to goal 2. No way there is wide enough.');
     expect(wrongInWords(l, ['goal 1 (1, 1) is outside the map', 'goal 2 (2, 2) is outside the map'])).toBe('Goals 1 and 2 are not on the floor.');
     // the reader's own words
-    const py = read('coco_lab/coco_lab/level_check.py'); for (const w of ['is outside the map', 'is inside something or too close to it', 'is not reachable from the start']) expect(py).toContain(w);
+    const py = read('coco_lab/coco_lab/level_check.py'); for (const w of ['is outside the map', 'lies inside or too close to something', 'is not reachable from the start']) expect(py).toContain(w);
   });
   it('a link that is damaged is told, not taken for an empty room', () => {
     const page = read('lab_web/src/editor/WorldEditor.tsx');
-    expect(page).toContain('The drawing in this link did not open. The link is incomplete, or it was changed. Copy all of it and try again.');
-    expect(page).toMatch(/else if \(has\) setHint\('The drawing in this link did not open/);
+    expect(page).toContain("const LOST = 'The drawing in this link did not open. The link is incomplete, or it was changed. Copy all of it and try again.';");
+    expect(page).toMatch(/else if \(.*test\(window\.location\.hash\)\) setHint\(LOST\)/);
   });
   it('the packages call the page and its button what they are called', () => {
     const studio = read('lab_web/src/studio/StudioTab.tsx'); expect(studio).toContain('Get it as a ROS 2 package');
@@ -122,28 +122,30 @@ describe('the world editor', () => {
 
 describe('driving', () => {
   const look = (id: string) => describeWorld(JSON.parse(read(`worlds/${id}.json`)));
-  const click = (id: string, eye: readonly [number, number, number], at: readonly [number, number, number]) => { const d = at.map((v, k) => v - eye[k]) as [number, number, number]; return ground(look(id)).hit(eye, d)?.map((v) => +v.toFixed(3)) ?? null; };
+  const click = (id: string, eye: readonly [number, number, number], at: readonly [number, number, number]) => { const d = at.map((v, k) => v - eye[k]) as [number, number, number]; return floorHit(surfaces(look(id)), eye, d)?.slice(0, 2).map((v) => +v.toFixed(3)) ?? null; };
   it('a click lands where one clicks: on the raised floor, on its ramp, on the floor below it and behind it', () => {
     const eye = [36.84, 27.97, 1.46] as const, top = .649839392466;                                  // behind COCO at (38, 28), up there
     expect(click('coco_depot_v1', eye, [40.69, 28.08, top])).toEqual([40.69, 28.08]);               // (cut with the floor it was (43.78, 28.18), three metres on)
     expect(click('coco_depot_v1', [30, 27.85, 1.5], [35, 27.85, top / 2])).toEqual([35, 27.85]);    // half way up the ramp
     expect(click('coco_depot_v1', [30, 20, 3], [32, 21, 0])).toEqual([32, 21]);                      // the floor, with nothing in between
     expect(click('coco_depot_v1', [44, 20, 1], [44, 24, .3])).toEqual([44, 24]);                     // the side of the raised floor: its edge
-    expect(ground(look('coco_depot_v1')).hit([30, 20, 1], [1, 0, .2])).toBeNull();                   // the sky
+    expect(floorHit(surfaces(look('coco_depot_v1')), [30, 20, 1], [1, 0, .2])).toBeNull();                   // the sky
     // over the raised floor to the floor behind it: the line passes above, and nothing is in the way
     expect(click('coco_depot_v1', [42, 26, 9], [42, 20, 0])).toEqual([42, 20]);
   });
   it('a goal that had to be moved: right beside, or how far', () => {
-    expect([.0, .15, .4, .5].map(goalSays)).toEqual(['Goal set. Press Go.', 'Goal set. Press Go.', ...Array(2).fill('COCO has no room just there, so the goal is right beside it. Press Go.')]);
-    expect(goalSays(1.68)).toBe('COCO has no room there. The nearest place that has is 1.7 metres away. Press Go.');
+    expect([.0, .15, .4, .5].map(movedWords)).toEqual(['Goal set. Press Go.', 'Goal set. Press Go.', ...Array(2).fill('COCO has no room just there, so the goal is right beside it. Press Go.')]);
+    expect(movedWords(1.68)).toBe('COCO has no room there. The nearest place that has is 1.7 metres away. Press Go.');
   });
   it('the ramps of the browser’s Proving Ground stop COCO, and that is said before and when it happens', () => {
     const flat = JSON.parse(read('worlds/coco_arena_v1.json')) as { ramps: { foot_x: number; run: number; platform_length: number; width: number; centres_y: number[] }; world_to_map: [number, number]; elevation?: unknown };
     expect(flat.elevation).toBeUndefined();                                                          // (this world has no heights: the model cannot drive up)
     const { foot_x, run, platform_length, width, centres_y } = flat.ramps, x0 = foot_x + flat.world_to_map[0], x1 = x0 + 2 * run + platform_length;
-    for (const y of centres_y) { expect([onRamp(x0 + .55, y), onRamp((x0 + x1) / 2, y + width / 2 - .01), onRamp(x0 - .01, y), onRamp(x1 + .01, y), onRamp(x0 + 1, y + width / 2 + .01)]).toEqual([true, true, false, false, false]); }
-    expect(read('lab_web/src/drive/Worlds.tsx')).toContain('Tight corners, with ramps in the way');
-    expect(read('lab_web/src/pages/AllPages.tsx')).toContain('Its ramps are only in the way');
+    // (COCO is 22 cm from its middle to its side; the laser, 21 cm up, meets a ramp further in than its foot)
+    const at = (x: number, y: number) => stoppedByRamp(x, y, .22), top = (x0 + x1) / 2;
+    for (const y of centres_y) expect([at(top, y), at(top, y + width / 2 + .22), at(x0 - .22, y), at(x1 + .22, y), at(top, y + width / 2 + .3)]).toEqual([true, true, false, false, false]);
+    expect(read('lab_web/src/drive/Worlds.tsx')).toContain('Tight corners, and ramps that stop COCO like walls');
+    expect(read('lab_web/src/pages/AllPages.tsx')).toContain('Its ramps stop COCO like walls, but COCO can drive up the one in the Depot.');
     expect(JSON.parse(read('worlds/coco_depot_v1.json')).elevation.map((e: { kind: string }) => e.kind)).toEqual(['wedge', 'platform']);   // (and the Depot's can be driven)
   });
   it('and on the Proving Ground’s ramps, in the frame of its map', () => { expect(click('coco_arena_v1', [1, 2, 1.6], [5.4, 2.2, .649839])).toEqual([5.4, 2.2]); });
@@ -155,7 +157,7 @@ describe('the leaderboard and its sets of routes', () => {
     const { scenarios, held_out } = set('task-fetch-10'), two = scenarios.filter((s) => s.game === 'fetch_rush'), rounds = JSON.parse(read('coco_lab/coco_lab/levels/coco_depot_v1.fetch_rush.r5.json')).rounds.phone as Record<string, Record<string, unknown>>;
     const plain = Object.values(rounds).map(({ reference: _, ...r }) => JSON.stringify(r)), most = Math.max(...plain.map((p) => plain.filter((q) => q === p).length));
     expect([scenarios.length, new Set(plain).size, most, two.length]).toEqual([10, 4, 3, 6]);
-    expect(SETS['task-fetch-10'].says).toContain('six deliveries of two things, of which three are the same round');
+    expect(SETS['task-fetch-10'].says).toContain('Three of the six are the same round, so there are eight different ones.');
     expect(kept(held_out.n, false)).toBe('Nothing: these are all there are.');
   });
   it('what is kept back is said as it is', () => {
@@ -164,8 +166,7 @@ describe('the leaderboard and its sets of routes', () => {
   });
   it('“Long stretches along walls” promises no passage', () => { expect(`${SETS['ctrl-corridor-30'].name} ${SETS['ctrl-corridor-30'].says}`).not.toMatch(/passage|either side|both sides/); });
   it('the drawing says what it leaves out, for every floor that a set is on', () => {
-    const page = read('lab_web/src/workbench/sets.tsx');
-    for (const w of ['coco_arena_v1', 'coco_depot_v1']) expect(page).toContain(`${w}: '`);
+    expect([notDrawn('coco_arena_v1'), notDrawn('coco_depot_v1')].map((w) => /^The (four ramps|edge of the raised floor and the sides of its ramp) are not drawn/.exec(w)?.[1])).toEqual(['four ramps', 'edge of the raised floor and the sides of its ramp']);
     for (const id of Object.keys(SETS)) { const { world, scenarios } = set(id) as unknown as { world?: string; scenarios: { world?: string }[] }; for (const w of world ? [world] : scenarios.map((x) => x.world!)) expect([id, /^coco_(arena_v1|depot)/.test(w)]).toEqual([id, true]); }
   });
   it('the time on the driving boards is that of the drives that arrived, and it is said', () => {
@@ -174,7 +175,7 @@ describe('the leaderboard and its sets of routes', () => {
     expect(read('tools/r2/leaderboard.py')).toContain("out['time_s'] = _q([r['metrics']['time_s'] for r in ok])");
   });
   it('the guide for sending in a method has the second, secret set', () => {
-    const guide = read('leaderboard/CONTRIBUTING.md'); expect(guide).toMatch(/second set, drawn from a secret for every push \(ADR 0014\)/); expect(guide).not.toMatch(/cannot do better/); expect(guide).toContain('pip install PyYAML==6.0.1');
+    const guide = read('leaderboard/CONTRIBUTING.md'); expect(guide).toMatch(/second set is drawn from a secret for every push\*\* \(ADR 0014\)/); expect(guide).not.toMatch(/cannot do better/); expect(guide).toContain('pip install PyYAML==6.0.1');
     expect(read('.github/workflows/leaderboard-results.yml')).toContain('COCO_HELDOUT_SECRET');
   });
   it('the datasheets have Nav2’s two radii apart', () => {

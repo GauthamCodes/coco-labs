@@ -17,7 +17,7 @@ import { onPhone } from '../workbench/useExperiment';
 import { pieceName, wrongInWords, wrongPiece } from './words';
 import { LEVEL_TEMPLATES, levelTemplate } from './templates';
 import { encodeLevel, levelFromHash } from './level_link';
-import { MOST, PIECES, SNAP, History, addDoor, asLevel, addGoal, addSolid, addWall, doorRect, levelId, move, newLevel, pieceRect, remove, removeGoal, resize, rotate, setStart, snap, toSpec, turnStart, type Level, type Piece } from './model';
+import { MAX_GOALS, MAX_PIECES, MAX_TITLE, PIECES, SNAP, History, addDoor, asLevel, addGoal, addSolid, addWall, doorRect, levelId, move, newLevel, pieceRect, remove, removeGoal, resize, rotate, setStart, snap, toSpec, turnStart, type Level, type Piece, type Rect } from './model';
 
 const BASE = import.meta.env.BASE_URL;
 type Tool = 'select' | 'erase' | 'start' | 'goal' | (typeof PIECES)[number];
@@ -52,11 +52,11 @@ const HOW: Record<Tool, string> = {
   erase: 'Press a piece or a goal to remove it.',
 };
 
-/** Said when a piece could not be put down. */
-const NO_WALL = 'A door needs a wall, and some room to the wall’s ends.', FULL = `This floor is full: a drawing holds ${MOST.pieces} pieces and ${MOST.goals} goals at most.`;
 const EDGE = 34, ROOM = 12;   // px: the metres along two edges, and a little room along the others
 const AISLE = 1.2;            // m: the free floor a rack needs on its open side (toSpec)
 const { ink: INK, quiet: QUIET, known: BLUE } = DARK, RULE = css(DARK.blocked), FAINT = css(DARK.near);
+
+const LOST = 'The drawing in this link did not open. The link is incomplete, or it was changed. Copy all of it and try again.';
 
 /** The plan: the floor with its metres, the pieces in a drawing's own signs, COCO at its real size, the goals with their numbers. */
 function drawPlan(c: HTMLCanvasElement, l: Level, scale: number, o: { chosen: string | null; wrong: string | null; ghost: [Point, Point] | null; first: Point | null; lost: (g: Point) => boolean }) {
@@ -108,7 +108,10 @@ function drawPlan(c: HTMLCanvasElement, l: Level, scale: number, o: { chosen: st
     }
     stroke(colour, 3, () => g.rect(x - 5, y - 5, w + 10, h + 10));
   }
-  for (const d of doors) if (d.id === o.chosen || d.id === o.wrong) { const r = doorRect(l, d); if (r) stroke(d.id === o.wrong ? ALARM : BLUE, 3, () => g.rect(X(r[0]) - 5, Y(r[3]) - 5, (r[2] - r[0]) * scale + 10, (r[3] - r[1]) * scale + 10)); }
+  for (const d of doors) {   // a chosen door, or the one a refusal is about: its opening
+    const r = d.id === o.chosen || d.id === o.wrong ? doorRect(l.pieces, d) : null;
+    if (r) stroke(d.id === o.wrong ? ALARM : BLUE, 3, () => g.rect(X(r[0]) - 5, Y(r[3]) - 5, (r[2] - r[0]) * scale + 10, (r[3] - r[1]) * scale + 10));
+  }
   stroke(INK, 5, () => g.rect(X(0), Y(l.h), l.w * scale, l.h * scale));
   if (o.first) stroke(BLUE, 3, () => g.arc(X(o.first![0]), Y(o.first![1]), 6, 0, 2 * Math.PI));
   if (o.ghost) { const [a, b] = o.ghost; g.setLineDash([8, 6]); stroke(BLUE, 4, () => line(a[0], a[1], b[0], b[1])); g.setLineDash([]); }
@@ -166,10 +169,10 @@ export function WorldEditor() {
     void (async () => {
       const d = await (await fetch(`${BASE}generated/arena/coco_depot_v1.json`)).json() as Depot;
       depot.current = { robot: d.robot, arena: d.arena };
-      const has = /(?:^#|&)level=/.test(window.location.hash), fromLink = await levelFromHash(window.location.hash).catch(() => null);
+      const fromLink = await levelFromHash(window.location.hash).catch(() => null);
       const linked = asLevel(fromLink?.editor);           // untrusted: checked field by field, else ignored
       if (linked) { hist.current = new History(linked); setLevel(hist.current.now); }
-      else if (has) setHint('The drawing in this link did not open. The link is incomplete, or it was changed. Copy all of it and try again.');
+      else if (/(?:^#|&)level=/.test(window.location.hash)) setHint(LOST);   // a drawing in the link that did not open: said above the empty room
       client.current = new ArenaClient({}, { hashVersion: 3 });
       await client.current.whenReady();
       setReady(true);
@@ -177,7 +180,7 @@ export function WorldEditor() {
     return () => client.current?.close();
   }, []);
 
-  const spec = useMemo(() => (depot.current ? toSpec(level, depot.current) : null), [level, ready]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const spec = useMemo(() => (depot.current ? toSpec(level, depot.current, { trim: true }) : null), [level, ready]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the live check, a moment after each edit. It counts for the floor it was made for: a new name needs no new check, anything else does.
   const { pieces, goals, start, w, h } = level;
@@ -214,10 +217,13 @@ export function WorldEditor() {
 
   const at = (e: PointerEvent): Point => { const r = canvas.current!.getBoundingClientRect(); return [(e.clientX - r.left - EDGE) / scale.current, h - (e.clientY - r.top - ROOM) / scale.current]; };
   const near = 6 / scale.current;   // a thin wall can be pressed a little beside it
-  const on = (p: Point, r: ReturnType<typeof pieceRect>) => !!r && p[0] >= r[0] - near && p[0] <= r[2] + near && p[1] >= r[1] - near && p[1] <= r[3] + near;
-  const hit = (p: Point) => [...pieces].reverse().find((q) => on(p, pieceRect(q)));
-  /** A door is a hole in its wall: whoever presses it with Remove means the door. */
-  const door = (p: Point) => pieces.find((q) => on(p, doorRect(level, q)));
+  const within = (r: Rect | null, p: Point) => !!r && p[0] >= r[0] - near && p[0] <= r[2] + near && p[1] >= r[1] - near && p[1] <= r[3] + near;
+  /** The piece under a press; with `doorsFirst` (Remove), a door's opening comes before the wall it is in. */
+  const hit = (p: Point, doorsFirst = false) => (doorsFirst ? [...pieces].reverse().find((q) => q.kind === 'door' && within(doorRect(pieces, q), p)) : undefined)
+    ?? [...pieces].reverse().find((q) => within(pieceRect(q), p));
+  /** Why nothing more can be added: a link holds MAX_GOALS goals and MAX_PIECES pieces. */
+  const full = (t: Tool) => (t === 'goal' ? goals.length >= MAX_GOALS && `A floor holds ${MAX_GOALS} goals at most, so that its link still opens.`
+    : (PIECES as string[]).includes(t) && pieces.length >= MAX_PIECES && `A floor holds ${MAX_PIECES} pieces at most, so that its link still opens.`) || '';
 
   const stopDrag = () => { drag.current = null; setGhost(null); setPreview(null); };
   const inside = ([x, y]: Point) => x >= 0 && x <= w && y >= 0 && y <= h;
@@ -232,8 +238,9 @@ export function WorldEditor() {
     if (drag.current || e.button !== 0) return;
     const p = at(e);
     if (!inside(p)) return;
+    if (full(tool)) { setHint(full(tool)); return; }
     if (tool === 'erase') {
-      const piece = door(p) ?? hit(p);
+      const piece = hit(p, true);
       if (piece) apply(remove(level, piece.id));
       else {
         const k = goals.findIndex((g) => Math.hypot(g[0] - p[0], g[1] - p[1]) < Math.max(.4, 16 / scale.current));
@@ -265,19 +272,20 @@ export function WorldEditor() {
     if (tool === 'wall') {
       const dragged = Math.max(Math.abs(p[0] - d.from[0]), Math.abs(p[1] - d.from[1])) >= SNAP / 2;
       const wall = dragged ? addWall(level, d.from, p) : first && addWall(level, first, p);   // drawn in one go, or from one press to the next
-      if (wall) { add(wall); setFirst(null); } else if (pieces.length >= MOST.pieces) setHint(FULL); else { setSel(null); setFirst([snap(p[0]), snap(p[1])]); setHint('Now press where the wall ends.'); }
+      if (wall) { add(wall); setFirst(null); } else { setSel(null); setFirst([snap(p[0]), snap(p[1])]); setHint('Now press where the wall ends.'); }
     } else if (tool === 'select') {
       const dx = p[0] - d.from[0], dy = p[1] - d.from[1];
       if (d.id && (Math.abs(dx) >= SNAP / 2 || Math.abs(dy) >= SNAP / 2)) apply(move(level, d.id, dx, dy));
-    } else add(place(p), tool === 'goal' || pieces.length >= MOST.pieces ? FULL : NO_WALL);
+    } else add(place(p), 'A door needs a wall, and some room to the wall’s ends.');
   };
   const turn = () => apply(sel ? rotate(level, sel) : turnStart(level));
   /** Without a mouse: Enter puts the piece in the middle of the floor, the arrow keys take it to its place. */
   const inMiddle = () => {
+    if (full(tool)) return setHint(full(tool));
     const c: Point = [snap(w / 2), snap(h / 2)], wall = pieces.find((p) => p.id === sel && p.kind === 'wall') ?? [...pieces].reverse().find((p) => p.kind === 'wall');
-    if (tool === 'wall') return add(addWall(level, [c[0] - 1.5, c[1]], [c[0] + 1.5, c[1]]), FULL);
-    if (tool === 'door') return add(wall?.kind === 'wall' ? addDoor(level, [(wall.from[0] + wall.to[0]) / 2, (wall.from[1] + wall.to[1]) / 2]) : null, pieces.length >= MOST.pieces ? FULL : NO_WALL);
-    add(place(c), FULL);
+    if (tool === 'wall') return add(addWall(level, [c[0] - 1.5, c[1]], [c[0] + 1.5, c[1]]));
+    if (tool === 'door') return add(wall?.kind === 'wall' ? addDoor(level, [(wall.from[0] + wall.to[0]) / 2, (wall.from[1] + wall.to[1]) / 2]) : null, 'A door needs a wall, and some room to the wall’s ends.');
+    add(place(c));
   };
   const nudge = (dx: number, dy: number) => {
     if (sel) return move(level, sel, dx, dy);
@@ -343,8 +351,9 @@ export function WorldEditor() {
   const verdict = wrong || (!now ? 'Checking the floor…' : !now.ok ? wrongInWords(level, now.errors) : !goals.length ? 'The start is clear, so you can drive in it. Add a goal to compare two searches.'
     : `COCO can get to ${goals.length === 1 ? 'the goal' : goals.length === 2 ? 'both goals' : `all ${goals.length} goals`}.`);
   const waits = !now && !!check?.ok;   // a moment only: the button keeps its place and colour
-  const chosen = sel && pieces.some((p) => p.id === sel) ? pieceName(level, sel) : null, isDoor = pieces.some((p) => p.id === sel && p.kind === 'door');
-  const how = hint || (!chosen ? HOW[tool] : isDoor ? `${chosen} is chosen. It goes where its wall goes. ${onPhone() ? 'Remove takes it away.' : 'Delete removes it.'}` : tool !== 'select' ? `${chosen} is in place. Turn it, or add another.` : `${chosen} is chosen. ${onPhone() ? 'Drag it to its place.' : 'Drag it or use the arrow keys. R turns it, Delete removes it.'}`);
+  const chosen = sel && pieces.some((p) => p.id === sel) ? pieceName(level, sel) : null;
+  const door = !!chosen && pieces.some((p) => p.id === sel && p.kind === 'door');   // it moves and turns with its wall
+  const how = hint || (!chosen ? HOW[tool] : door ? `${chosen} is chosen. ${onPhone() ? 'Remove takes it away.' : 'Delete removes it.'} It moves with its wall.` : tool !== 'select' ? `${chosen} is in place. Turn it, or add another.` : `${chosen} is chosen. ${onPhone() ? 'Drag it to its place.' : 'Drag it or use the arrow keys. R turns it, Delete removes it.'}`);
   return <section className="ed" data-testid="r5-editor" aria-label="World editor">
     <p className="ed-from" role="group" aria-label="Start from a drawing">Start from {LEVEL_TEMPLATES.map((t, i) => <span key={t}>{i ? (i === LEVEL_TEMPLATES.length - 1 ? ' or ' : ', ') : ''}<button type="button" className="tl-plain" onClick={() => {
       stopDrag(); setSel(null); setFirst(null); apply(levelTemplate(t));
@@ -353,7 +362,7 @@ export function WorldEditor() {
       {TOOLS.map((group, i) => <div key={i}>{group.map(([t, label]) => <button key={t} type="button" aria-pressed={tool === t} data-testid={`r5-tool-${t}`} onClick={() => choose(t)}>
         {SIGN[t] && <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">{SIGN[t]}</svg>}{label}</button>)}</div>)}
       <div>
-        <button type="button" onClick={turn} disabled={isDoor || (!chosen && tool !== 'start')} data-testid="r5-rotate">Turn</button>
+        <button type="button" onClick={turn} disabled={door || (!chosen && tool !== 'start')} data-testid="r5-rotate">Turn</button>
         <button type="button" onClick={undo} disabled={!hist.current.canUndo} data-testid="r5-undo">Undo</button>
         <button type="button" onClick={redo} disabled={!hist.current.canRedo} data-testid="r5-redo">Redo</button>
       </div>
@@ -371,7 +380,7 @@ export function WorldEditor() {
 
     <div className="ed-more">
       <div className="ed-size">
-        <label className="cl-field">Name<input data-testid="r5-title" maxLength={MOST.title} value={level.title} onChange={(e) => apply({ ...level, title: e.target.value })} /></label>
+        <label className="cl-field">Name<input data-testid="r5-title" maxLength={MAX_TITLE} value={level.title} onChange={(e) => apply({ ...level, title: e.target.value })} /></label>
         <Metres label="Width (m)" value={w} set={(v) => apply(resize(level, v, h))} />
         <Metres label="Depth (m)" value={h} set={(v) => apply(resize(level, w, v))} />
       </div>

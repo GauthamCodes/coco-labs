@@ -106,9 +106,15 @@ export function roomNear(m: GridMap, occ: ArrayLike<number>, x: number, y: numbe
   return best;
 }
 
-/** What is said about a goal that `roomNear` had to move by so many metres. */
-export const goalSays = (by: number): string => by <= 0.15 ? 'Goal set. Press Go.' : by <= 0.5 ? 'COCO has no room just there, so the goal is right beside it. Press Go.'
-  : `COCO has no room there. The nearest place that has is ${by.toFixed(1)} metres away. Press Go.`;
+/**
+ * What is said when roomNear() moved a goal `moved` metres. Up to about half a metre it is right beside the place chosen;
+ * further, it may be behind a wall or in the next lane (roomNear looks 2 m round in a straight line), so the distance is said (v8.0.1 D5).
+ */
+export function movedWords(moved: number): string {
+  if (moved <= 0.15) return 'Goal set. Press Go.';
+  if (moved <= 0.5) return 'COCO has no room just there, so the goal is right beside it. Press Go.';
+  return `COCO has no room there. The nearest place that has is ${moved.toFixed(1)} metres away. Press Go.`;
+}
 
 /** The cells the robot's centre can reach from (x, y) with `radius` clearance (breadth first, 4-connected). */
 export function reachable(m: GridMap, occ: ArrayLike<number>, x: number, y: number, radius: number): Uint8Array {

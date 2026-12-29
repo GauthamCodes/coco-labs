@@ -17,7 +17,7 @@ WRITE = """
 import { newLevel, addWall, addDoor, addSolid, addGoal, toSpec } from './src/editor/model.ts';
 import { readFileSync } from 'node:fs';
 const depot = JSON.parse(readFileSync('../worlds/coco_depot_v1.json', 'utf-8')), out = [];
-const make = (f) => { const l = addGoal({ ...newLevel(), start: { x: 1.5, y: 4.5, theta: 0 } }, [10.5, 4.5]); return toSpec(f(l), depot); };
+const make = (f) => { const l = addGoal({ ...newLevel(), start: { x: 1.5, y: 4.5, theta: 0 } }, [10.5, 4.5]); return toSpec(f(l), depot, { trim: true }); };   // (as the page does)
 for (const x of [3, 6.5]) for (let y = .5; y <= 8; y += .5) {
   // two walls, half a metre between their ends
   out.push([`a gap at ${x}, ${y}`, make((l) => { const a = addWall(l, [x, 0], [x, y]); return y + .5 < 9 ? addWall(a, [x, y + .5], [x, 9]) : a; })]);

@@ -8,7 +8,9 @@
  *   (before G1.13 a 60 ms step after a 20 ms one made a 140 ms gap);
  * - a tick an input starts is sent at once and shown on arrival (no added wait);
  * - a held tick is shown before the tick an input starts, in tick order;
- * - a step longer than the lead is shown late, never early, and the schedule restarts.
+ * - a step longer than the lead is shown late, never early, and the schedule restarts;
+ * - v8.0.1 D2: a stick that keeps moving does not make the world run faster (one tick per
+ *   0.1 s), and a STOP still goes at once.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -264,5 +266,57 @@ describe('G1.13 tick pacing', () => {
       expect(Math.max(...sent.slice(before).map((x) => x.inputs.length))).toBe(1);
       s.close();
     });
+  });
+
+  it('v8.0.1 D2: a stick changed every 16 ms for 4 s gives about 40 ticks, not one per step', () => {
+    // before: every change of 0.02 or more started a tick at once and the schedule restarted from it,
+    // so with 20 ms steps the world ran up to four times too fast while somebody steered
+    stepMs = () => 20;
+    const { s, shown } = session();
+    s.start();
+    vi.advanceTimersByTime(1000);
+    const from = shown.length;
+    for (let i = 0; i < 250; i++) {   // 250 x 16 ms = 4 s
+      s.drive(i % 2 ? 0.6 : 0.5, i % 3 ? 0.1 : -0.1);
+      vi.advanceTimersByTime(16);
+    }
+    const ticks = shown.length - from;
+    expect(ticks).toBeGreaterThanOrEqual(38);
+    expect(ticks).toBeLessThanOrEqual(42);
+    expect(shown.map((x) => x.tick)).toEqual(shown.map((_, i) => i));   // none left out, in order
+    // and the stick's inputs did reach the model (they were not dropped while they waited)
+    const teleops = sent.filter((x) => (x.inputs as { kind: string }[]).some((r) => r.kind === 'teleop')).length;
+    expect(teleops).toBeGreaterThanOrEqual(ticks - 2);
+    s.close();
+  });
+
+  // (of the two repairs of this fault the one that gives the time back bit by bit was kept: it lets the game be two steps ahead, where the other one allowed one)
+  it('v8.0.1 D2: inputs bring ticks forward by two periods at most; a STOP goes at once all the same', () => {
+    stepMs = () => 20;
+    const { s } = session();
+    s.start();
+    vi.advanceTimersByTime(1000);
+    for (let i = 0; i < 200 && (s as unknown as { inFlight: boolean }).inFlight; i++) vi.advanceTimersByTime(1);
+    const a = sent.length, t0 = performance.now();
+    s.drive(1, 0);                      // the first press acts at once
+    expect(sent.length).toBe(a + 1);
+    vi.advanceTimersByTime(30);         // its tick is back and shown
+    s.drive(0.5, 0);                    // a second change straight after is still answered at once ...
+    expect(sent.length).toBe(a + 2);
+    vi.advanceTimersByTime(30);
+    s.drive(1, 0);                      // ... and a third one waits for its scheduled tick
+    expect(sent.length).toBe(a + 2);
+    vi.advanceTimersByTime(200);
+    expect(sent[a + 2].at - t0).toBeGreaterThanOrEqual(100);   // not at once: the time gained is given back
+    vi.advanceTimersByTime(2500);       // (all the time gained is given back)
+    for (let i = 0; i < 200 && (s as unknown as { inFlight: boolean }).inFlight; i++) vi.advanceTimersByTime(1);
+    s.drive(0, 0.5);                    // brought forward ...
+    vi.advanceTimersByTime(30);
+    const b = sent.length, t1 = performance.now();
+    s.stop();                           // ... and a STOP straight after it still goes at once
+    expect(sent.length).toBe(b + 1);
+    expect(sent[b].at).toBe(t1);
+    expect((sent[b].inputs as { kind: string }[]).map((r) => r.kind)).toEqual(['stop']);
+    s.close();
   });
 });

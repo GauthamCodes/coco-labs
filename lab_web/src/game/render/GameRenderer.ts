@@ -20,9 +20,9 @@ import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.
 import type { WorldLook } from '../world/describe';
 import { buildActor, buildWorld, type BuiltWorld, type Tier } from '../world/build3d';
 import { GameCamera, type CamMode } from './camera';
-import { DAY_FOG, ground, NIGHT, seenFromFar } from '../world/day';
+import { DAY_FOG, floorHit, ground, NIGHT, type Raised, seenFromFar, surfaces } from '../world/day';
 import { byHallLight, GLOW, HallLight, lampGlow, Mirror, nearLamps, setLight } from '../world/light';
-import { ORDER, SIGN, type Ground } from '../world/flat';
+import { ORDER, SIGN } from '../world/flat';
 import { DayView } from './day_view';
 import { canvas as picture } from '../world/textures';
 import { axesMesh, nothing, SIM_BACKGROUND, SimView } from './simview';
@@ -429,8 +429,8 @@ export class GameRenderer {
     this.world = buildWorld(look, this.tier, light, !!this.day, this.soft);
     if (this.day) this.world.group.add(lampGlow(look));
     this.scene.add(this.world.group);
-    this.surface = ground(look);
-    if (this.day) this.day.ground = this.surface;
+    if (this.day) this.day.ground = ground(look);
+    this.floors = surfaces(look, !!this.day);   // (the Proving Ground's ramps are drawn in the 'day' look only)
     this.cam.colliders = this.world.colliders;
     this.fogDensity = this.day ? DAY_FOG[look.theme] : look.theme === 'lab' ? 0.008 : 0.014;
     this.scene.fog = new THREE.FogExp2(this.day ? NIGHT : look.theme === 'lab' ? 0x1a2230 : 0x0b1018, this.fogDensity);
@@ -1070,16 +1070,16 @@ export class GameRenderer {
     return performance.now() - from;
   }
 
-  /** Where the world can be driven on, and how high it is there. */
-  private surface: Ground | null = null;
-  /** The place under a canvas pixel (for a tap or click goal), on the floor or on what is raised above it; null for the sky. */
+  /** v8.0.1 (D3): the world's raised floor (decks and ramps), which a click can land on */
+  private floors: Raised[] = [];
+  /** Floor point under a canvas pixel (for a tap or click goal), or null: the nearest deck top or ramp slope under it, else the floor (D3). */
   pick(px: number, py: number): [number, number] | null {
     const r = this.canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1);
     const ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, this.cam.camera);
-    const { origin: o, direction: d } = ray.ray, at = this.surface?.hit([o.x, o.y, o.z], [d.x, d.y, d.z]);
-    return at ? [at[0], at[1]] : null;
+    const { origin: o, direction: d } = ray.ray, hit = floorHit(this.floors, [o.x, o.y, o.z], [d.x, d.y, d.z]);
+    return hit ? [hit[0], hit[1]] : null;
   }
 
   dispose() {

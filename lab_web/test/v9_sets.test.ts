@@ -86,8 +86,8 @@ describe('V9: the words for each set of routes', () => {
     expect([against.length > 15, says('multi-depot-30')]).toEqual([true, expect.stringContaining('often against each other')]);
     const jobs = of('task-fetch-10');
     expect([jobs.filter((s) => s.game === 'fetch_rush').length, jobs.filter((s) => s.game === 'fetch_colour').length]).toEqual([6, 4]);
-    // that three are the same is counted in v801_sweep.test.ts
-    expect(says('task-fetch-10')).toBe('Ten rounds of finding something and delivering it: six deliveries of two things, of which three are the same round, and the four coloured rods.');
+    // that three are the same is counted in v801_sweep.test.ts and v801_sweep_boards.test.ts
+    expect(says('task-fetch-10')).toBe('Ten rounds of finding something and delivering it: six deliveries of two things, and the four coloured rods. Three of the six are the same round, so there are eight different ones.');
   });
 });
 

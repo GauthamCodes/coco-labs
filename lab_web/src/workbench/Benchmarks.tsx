@@ -93,7 +93,7 @@ export function BenchmarksTab() {
       <dl className="tl-facts" data-testid="bench-v1">
         <div><dt>Used for</dt><dd>{list(families.map((f) => FAMILY_LABEL[f]))}</dd></div>
         <div><dt>How hard they are</dt><dd>{s ? <>{s.tiers.counts.easy} easy, {s.tiers.counts.medium} medium and {s.tiers.counts.hard} hard, judged by {list(s.tiers.features.map((f) => FEATURE[f] ?? f.replace(/_/g, ' ')))}.</> : '…'}</dd></div>
-        <div><dt>Kept back</dt><dd>{s ? kept(s.held_out.n, boards.length > 0) : '…'}</dd></div>
+        <div><dt>Kept back</dt><dd data-testid="bench-kept">{s ? kept(s.held_out.n, boards.length > 0) : '…'}</dd></div>
         <div><dt>The set itself</dt><dd><a href={`${GEN}benchmarks/${at}.v1.json`} download>{at}.v1.json</a>, and <a href={`${REPO_BLOB_URL}docs/bench/v1/${at}.md`}>its datasheet</a>. It never changes: a change would be a new version.</dd></div>
       </dl>
       <p className="rs-buttons tl-onward">

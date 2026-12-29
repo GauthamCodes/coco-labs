@@ -27,7 +27,7 @@ export const SETS: Record<string, SetWords> = {
   'loc-kidnap-20': { name: 'Picked up and moved', says: '20 drives. After 12 seconds COCO is put down somewhere else, and nobody tells it.' },
   'loc-kidnap-active-20': { name: 'Picked up, then looking round', says: 'The same 20 drives, but COCO stops and turns when it notices that it is lost.' },
   'multi-depot-30': { name: 'Two to four COCOs', says: '30 times through the hall and the aisles together, often against each other.' },
-  'task-fetch-10': { name: 'The whole job', says: 'Ten rounds of finding something and delivering it: six deliveries of two things, of which three are the same round, and the four coloured rods.' },
+  'task-fetch-10': { name: 'The whole job', says: 'Ten rounds of finding something and delivering it: six deliveries of two things, and the four coloured rods. Three of the six are the same round, so there are eight different ones.' },
 };
 export const setName = (id: string) => SETS[id]?.name ?? id;
 /** What a kind of test is called where the sets are listed. */
@@ -76,10 +76,10 @@ export interface SetRoutes { world: string; routes: number[][][]; put_down?: num
 interface Maps { floors: Record<string, Floor>; sets: Record<string, SetRoutes> }
 
 /** What the planner goes round and the drawing leaves out: the map has more than the boxes that are drawn (docs/v8.0.1/STUDENTS.md). */
-const NOT_DRAWN: Record<string, string> = {
-  coco_arena_v1: ' The four ramps are not drawn, and A* goes round them.',
-  coco_depot_v1: ' The edge of the raised floor and the sides of its ramp are not drawn, and A* goes round them.',
-};
+export const notDrawn = (world: string) => world === 'coco_arena_v1'
+  ? 'The four ramps are not drawn; A* may not use them and goes round.'
+  : 'The edge of the raised floor and the sides of its ramp are not drawn; A* goes round them.';
+
 /** Every route of a set, on its floor. Where routes lie on top of each other the line gets brighter. */
 export function SetMap({ id }: { id: string }) {
   const maps = useJson<Maps>('r1/sets.json');
@@ -103,7 +103,7 @@ export function SetMap({ id }: { id: string }) {
       <span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle className="tl-from" r="4.5" /></svg>start</span>
       <span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle className="tl-to" r="5" /></svg>goal</span>
       {set.put_down && <span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><path className="tl-put" d="M-4.500-4.500l9 9m0-9l-9 9" /></svg>put down here</span>}
-      {id === 'task-fetch-10' ? 'The routes the rounds were measured with, from the start to each thing and on to where it goes.' : `Each line is the route A* finds. The brighter the line, the more routes use it.${NOT_DRAWN[set.world] ?? NOT_DRAWN.coco_depot_v1}`}
+      {id === 'task-fetch-10' ? 'The routes the rounds were measured with, from the start to each thing and on to where it goes.' : `Each line is the route A* finds. The brighter the line, the more routes use it. ${notDrawn(set.world)}`}
     </figcaption>
   </figure>;
 }

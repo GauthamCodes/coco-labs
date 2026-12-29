@@ -44,8 +44,8 @@ those **STACK** results beside them, labelled.
      params:                 # optional: ctx.params for every run
        lookahead: 0.6
      ```
-   - `summary.json` — your claim, written by the verifier's own command. It needs Python 3.12 and one
-     package more (`pip install PyYAML==6.0.1`):
+   - `summary.json` — your claim, written by the verifier's own command. It needs Python 3.12
+     and PyYAML, the version the verifier pins: `pip install PyYAML==6.0.1`.
 
      ```bash
      python tools/r2/leaderboard.py claim leaderboard/submissions/<suite>/<name>
@@ -64,13 +64,16 @@ those **STACK** results beside them, labelled.
    - checks the contract (paths, Twists, covariances; see the API reference) and counts clamped
      outputs;
    - compares your `summary.json` digest with the one it computed.
-2. **Leaderboard results** (a separate, trusted workflow) reads the
-   verifier's artifact as data, runs your file once more in the same kind of container on a second set
-   of scenarios that is drawn from a secret, comments the report on your PR and labels it `verified`
-   (it has to pass both) or `not-verified`. For a pull request from a branch of this repository it also commits the
+2. **Leaderboard results** (a separate, trusted workflow) first draws a **second held-out set
+   from a secret** for this push (ADR 0014; below) and runs your file on it in the same
+   locked-down container; your code runs nowhere else. Only totals and rounded medians leave that
+   run, and your entry is verified only if it gives a valid result there too.
+3. The same workflow, without running your code, then reads the verifier's artifact and the
+   held-out totals as data, comments the report on your PR and labels it `verified` or
+   `not-verified`. For a pull request from a branch of this repository it also commits the
    verified result (`leaderboard/results/<suite>/<name>/result.json`); for a fork, the result is
    in the comment and a maintainer adds it when merging.
-3. A maintainer reviews the code and merges. Merged entries are re-verified automatically
+4. A maintainer reviews the code and merges. Merged entries are re-verified automatically
    whenever the model, the API, a suite or the verifier changes.
 
 ## How entries are ranked
@@ -95,11 +98,13 @@ last. **Compute time is shown per device and never ranks anything.**
 - **Held-out scenarios.** Each suite has held-out variants: scenarios drawn by the suite's own
   generator with the seed `sha256("coco-lab.leaderboard.held-out.v1|<suite>|<merge-base sha>")`.
   The leaderboard shows public and held-out results side by side; a large gap is a sign of
-  overfitting. **Stated limitation:** this scheme has no secret. The salt is in the repository,
-  so anyone who knows a pull request's merge-base can compute its held-out set before opening it.
-  It catches overfitting by habit or chance, not a determined cheat (ADR 0012). For that there is a
-  second set, drawn from a secret for every push (ADR 0014): your file must do as well there, and only
-  rounded totals of it are published. Review and the hard-coding rule do the rest.
+  overfitting. **Stated limitation of this public draw:** it has no secret. The salt is in the
+  repository, so anyone who knows a pull request's merge-base can compute this held-out set before
+  opening it; it catches overfitting by habit or chance, not a determined cheat (ADR 0012).
+  **A second set is drawn from a secret for every push** (ADR 0014): its seed is an HMAC of the
+  suite and the pushed commit with a repository secret, so nobody can compute it beforehand and no
+  set is used twice. An entry must give a valid result on it too, and only totals and rounded
+  medians of that run are published. Review and the hard-coding rule still apply.
 - **Licence:** MIT or Apache-2.0, stated in `meta.yaml`. By submitting you confirm you may
   license the file so.
 - **The sandbox's limits** (ADR 0012) apply: allowed imports only (`math`, `heapq`,

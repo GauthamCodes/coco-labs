@@ -39,7 +39,7 @@ export interface Verification { per_change: 'full' | 'sample'; checked: number |
 export function verificationText(v: Verification): string {
   // (tools/r2/reverify_plan.py: not at every change, but at one that touches this entry)
   const runs = v.per_change === 'sample' ? `${v.checked} of its ${v.total} runs are` : `${v.total ? `All ${v.total} runs are` : 'All its runs are'}`;
-  return `${runs} done again whenever its routes, its floor, its file or the version of the model changes${v.weekly_full ? `, and ${v.per_change === 'sample' ? 'all of them' : 'all'} once a week` : ''}.`;
+  return `${runs} done again whenever its routes, its floor, its file or the version of the model or the verifier changes${v.weekly_full ? `, and ${v.per_change === 'sample' ? 'all of them' : 'all'} once a week` : ''}.`;
 }
 
 type Column = { key: keyof Score; label: string; says?: string; digits: number };

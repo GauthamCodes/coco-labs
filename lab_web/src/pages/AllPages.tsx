@@ -19,7 +19,7 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
   { title: 'Drive', of: [
     { name: 'Choose a world', href: `${BASE}?view=play`, says: 'The two worlds, and three challenges that start at once.' },
     { name: 'Drive in the Depot', href: `${BASE}?view=play&game=free&world=depot`, says: 'A 48 by 32 metre warehouse with racks and forklifts.' },
-    { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor. Its ramps are only in the way: the one that COCO can drive up is in the Depot.' },
+    { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor. Its ramps stop COCO like walls, but COCO can drive up the one in the Depot.' },
     ...challenges(BASE).map((c) => ({ name: c.title, says: c.text, href: c.href })),
     { name: 'Run real ROS 2', href: `${BASE}?view=ros2`, says: 'COCO’s own robot software, driving it in the Gazebo simulator on a computer that GitHub lends you.' },
   ] },

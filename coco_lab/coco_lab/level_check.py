@@ -19,13 +19,13 @@ start, and every goal is reachable from there.
 
 ``check(spec, goals)`` returns ``{'ok', 'errors': [...], 'start': {...}, 'goals': [...]}``. Errors
 are the validator's (``coco_lab.worldspec.normalize``: every refusal names its reason) or this
-module's: the start or a goal off the map, COCO not fitting at the start (its inflated footprint
-is blocked there), a goal not reachable (A* on the Arena's own planning grid, the robot's radius
-inflated, as Play's planner sees the level), or a goal inside an obstacle. Play plans to the
-nearest free cell then, but COCO drives on to the goal itself and gets stuck (v8.0.1: until then
-such a goal was called reachable); how far that cell is away is reported. A cell is 10 cm and COCO
-has arrived within ``WAYPOINT_TOL``, so a goal that is that near is one. Deterministic and pure
-(runs in the browser's worker).
+module's: the start or a goal off the map, COCO not fitting at the start (its inflated footprint is
+blocked there), a goal not reachable (A* on the Arena's own planning grid, the robot's radius
+inflated, as Play's planner sees the level), a goal inside or too close to something. Play plans
+to the nearest free cell of a goal that is not on one, but COCO then drives on toward the goal
+itself and arrives only within ``sketch.WAYPOINT_TOL``: a goal whose nearest free cell is farther
+than that is an error (v8.0.1), and the distance is reported as ``snapped_m``. Deterministic and
+pure (runs in the browser's worker).
 """
 from typing import Dict, List, Sequence
 
@@ -92,27 +92,29 @@ def check(spec, goals: Sequence[Sequence[float]] = ()) -> Dict[str, object]:
                 errors.append(f'goal {k + 1} ({gx}, {gy}) has no free cell near it')
             else:
                 r['snapped_m'] = round(res * numerics.hypot(t[0] - gc[0], t[1] - gc[1]), 3)
-                found = search(g, sc, t, **PLANNERS['astar'])
                 if r['snapped_m'] > WAYPOINT_TOL:
                     errors.append(
-                        f'goal {k + 1} ({gx}, {gy}) is inside something or too close to it: the '
-                        f'nearest place with room is {r["snapped_m"]} m away'
-                    )
-                elif found.found:
-                    r['reachable'] = True
-                    p = found.path
-                    r['path_m'] = round(
-                        sum(
-                            res * numerics.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1])
-                            for i in range(len(p) - 1)
-                        ),
-                        2,
+                        f'goal {k + 1} ({gx}, {gy}) lies inside or too close to something: COCO '
+                        f"fits {r['snapped_m']} m from it at the nearest, and arrives within "
+                        f'{WAYPOINT_TOL} m'
                     )
                 else:
-                    errors.append(
-                        f'goal {k + 1} ({gx}, {gy}) is not reachable from the start: no path wide '
-                        f"enough for COCO's {s['robot']['radius']} m radius"
-                    )
+                    found = search(g, sc, t, **PLANNERS['astar'])
+                    if found.found:
+                        r['reachable'] = True
+                        p = found.path
+                        r['path_m'] = round(
+                            sum(
+                                res * numerics.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1])
+                                for i in range(len(p) - 1)
+                            ),
+                            2,
+                        )
+                    else:
+                        errors.append(
+                            f'goal {k + 1} ({gx}, {gy}) is not reachable from the start: no path '
+                            f"wide enough for COCO's {s['robot']['radius']} m radius"
+                        )
         out.append(r)
     # the spec as the site ships its levels: the kit plus the boxes and elevation it lowers to
     # (Play's world
