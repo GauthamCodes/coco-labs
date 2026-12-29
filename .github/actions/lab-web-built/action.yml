@@ -1,0 +1,43 @@
+# The built site for the browser checks in lab.yml. The browser checks run in three jobs
+# side by side (they took 45 to 50 minutes one after another in one job), and each job builds the site the same way:
+# this file is that one way. A job checks out the repository first, then uses this, then serves lab_web/dist.
+name: lab_web built
+description: coco_lab in a plain venv, the site data, npm ci, the build, Playwright's browsers and the frozen v1 site, in lab_web/dist
+inputs:
+  browsers:
+    description: Playwright browsers to install, with their system libraries
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      with:
+        python-version: '3.12'
+    - name: Python environment (coco_lab; no ROS)
+      shell: bash
+      run: |
+        python -m venv "$RUNNER_TEMP/venv"
+        cp -r coco_lab "$RUNNER_TEMP/coco_lab_src"
+        "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
+    - name: Site data
+      shell: bash
+      run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version-file: lab_web/.nvmrc
+        cache: npm
+        cache-dependency-path: lab_web/package-lock.json
+    - name: Install, build, and the browsers (with their system libraries)
+      shell: bash
+      working-directory: lab_web
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        npm ci
+        npm run build
+        npx playwright install --with-deps $BROWSERS
+    - name: The frozen v1 site at /v1/ (v1-site at its pinned commit; the URL forms need it)
+      shell: bash
+      env:
+        PYTHON: ${{ runner.temp }}/venv/bin/python
+      run: lab_web/tools/fetch_v1_site.sh lab_web/dist/v1

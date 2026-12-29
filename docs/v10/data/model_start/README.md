@@ -32,5 +32,5 @@ The Depot's start spent most of its time on work it did more than once:
 - A forklift's lane check asks the exact test for a rectangle only when the rectangle is near the forklift's footprint.
 
 Every answer is the one worked out before, bit for bit: 1810 distance maps (every shipped world and random ones, both numerics), 2488 answers of
-`normalize` (every shipped World Spec and 600 broken ones, both numerics, refusals with the same message), and the Arena's state hash. `coco_lab/test/test_start_kept.py`
-holds it.
+`normalize` (every shipped World Spec and 600 broken ones, both numerics, refusals with the same message), and the Arena's state hash. That comparison was run once, and its script is not stored (a second reader wrote another
+on 29 December: 1,830 cases, no difference). `coco_lab/test/test_start_kept.py` holds the same rule on the Depot and on 60 small random maps.

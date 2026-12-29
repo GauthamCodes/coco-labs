@@ -22,20 +22,28 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or pull request cancels the older run. A deploy (workflow_dispatch) has a group of its
+# own: with one group for the ref, the dispatch of 2026-12-26 cancelled the push run of the same commit on main (run
+# 52005768060), and a merge to main during a deploy would have cancelled the deploy. All deploys share that group, so a newer
+# one takes the place of an older one that is still running: side by side, the older one could finish last and be the public site.
 concurrency:
-  group: lab-${{ github.ref }}
+  group: lab-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'deploy' || 'push-or-pr' }}
   cancel-in-progress: true
 
 jobs:
   # The suite took 46 to 86 minutes in one job and was close to its limit (run 51570953395, 2026-12-24: 1517 passed in 85:41),
-  # so it runs in three parts. `rest` is every file the other two do not name: a new file is never left out.
+  # so it runs in parts. `rest` is every file the others do not name: a new file is never left out. With three parts, rest
+  # took 25 to 31 minutes and rounds 18 to 26 (runs 52342046746, 52370774840), so rest gave its five slowest files to
+  # `equivalence`, and rounds gave test_fetch_rush_r4.py and test_fetch_colour.py to `rush` (2026-12-29; each file
+  # timed in a run of its own, docs/ci/coco_lab_file_times.txt). Course then took 12 to 19 minutes and equivalence 9 to 12
+  # (runs 52394324944, 52423146398), so course gave its test_exp*.py files to equivalence.
   coco-lab-parts:
     name: coco_lab in a plain venv, ${{ matrix.part }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        part: [rounds, course, rest]
+        part: [rounds, rush, course, equivalence, rest]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -58,11 +66,17 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: |
-          rounds=(test/test_fetch_*.py)
-          course=(test/test_course.py test/test_depot.py test/test_exp*.py test/test_bench_v1.py)
+          rush=(test/test_fetch_rush_r4.py test/test_fetch_colour.py)
+          mapfile -t rounds < <(comm -23 <(printf '%s\n' test/test_fetch_*.py | sort) <(printf '%s\n' "${rush[@]}" | sort))
+          course=(test/test_course.py test/test_depot.py test/test_bench_v1.py)
+          equivalence=(test/test_api_equivalence.py test/test_diagnosis.py test/test_exp*.py test/test_numerics_v3.py test/test_r6_planners.py test/test_worldspec_v3.py)
           mapfile -t rest < <(comm -23 <(printf '%s\n' test/test_*.py | sort) \
-            <(printf '%s\n' "${rounds[@]}" "${course[@]}" test/test_copyright.py test/test_flake8.py test/test_pep257.py | sort))
-          case "$PART" in rounds) files=("${rounds[@]}");; course) files=("${course[@]}");; *) files=("${rest[@]}");; esac
+            <(printf '%s\n' test/test_fetch_*.py "${course[@]}" "${equivalence[@]}" test/test_copyright.py test/test_flake8.py test/test_pep257.py | sort))
+          case "$PART" in
+            rounds) files=("${rounds[@]}");; rush) files=("${rush[@]}");; course) files=("${course[@]}");;
+            equivalence) files=("${equivalence[@]}");; *) files=("${rest[@]}");;
+          esac
+          echo "$PART: ${#files[@]} files"
           # G1.11 (Gautham, 2026-10-21): tests marked gz need the gz CLI, which this job does
           # not have; they run on the laptop. Deselected, so the no-skip guard below holds.
           "$RUNNER_TEMP/venv/bin/python" -P -m pytest -q -p no:cacheprovider -m "not gz" --durations=8 \
@@ -98,8 +112,8 @@ jobs:
               skipped += int(s.get('skipped', 0))
               bad += int(s.get('failures', 0)) + int(s.get('errors', 0))
           print(f'coco_lab: {total} collected, {skipped} skipped, {bad} failed/errored')
-          # 1517 = what the one job ran before it was split (run 51570953395)
-          sys.exit(1 if len(sys.argv) != 4 or total < 1517 or skipped or bad else 0)
+          # 1517 = what the one job ran before it was split (run 51570953395); one file of results from each of the 5 parts
+          sys.exit(1 if len(sys.argv) != 6 or total < 1517 or skipped or bad else 0)
           PY
 
   lab-web:
@@ -114,6 +128,138 @@ jobs:
     # R1.2 adds the experiment parity check (four golden experiments in CPython and Pyodide), 30 -> 45.
     # R2.4 adds the algorithm-file parity check (~11 min on the laptop: 3.6 native + 6.9 Pyodide), 45 -> 70.
     timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      # Pillow (Ubuntu 24.04's version) is for one test: what tools/v9/vscode_pictures.py paints over is gone from the picture
+      - name: Python environment (coco_lab, pytest, Pillow; no ROS)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          cp -r coco_lab "$RUNNER_TEMP/coco_lab_src"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt pillow==10.2.0
+      - name: Site data (every bundle validated and replayed by coco_lab; the wheel)
+        run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: lab_web/.nvmrc
+          cache: npm
+          cache-dependency-path: lab_web/package-lock.json
+      - name: Install (lockfile, exact pins)
+        working-directory: lab_web
+        run: npm ci
+      - name: coco_schemas' TypeScript is what protoc generates today
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends protobuf-compiler
+          python3 coco_schemas/scripts/generate.py --lang ts --check
+      - name: Typecheck and the TypeScript tests
+        working-directory: lab_web
+        run: |
+          node --version && npm --version
+          npm run typecheck
+          # the Arena runtime test boots Pyodide on these (M1.5)
+          npm run arena-assets
+          npm test
+      - name: Build twice; the two builds must be identical
+        working-directory: lab_web
+        run: |
+          npm run build
+          first=$(node tools/check_dist.mjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).tree_sha256))")
+          npm run build
+          node tools/check_dist.mjs --expect-hash "$first"
+      # M3.0: the frozen v1 site is a BUILT ARTIFACT (owner's decision
+      # 2026-10-10; docs/v2/adr/0003-v1-archive.md): built once from 9f58b83,
+      # Pyodide self-hosted, committed to the orphan branch v1-site. The
+      # deploy copies it at the commit pinned in fetch_v1_site.sh after
+      # checking every file and the tree hash -- nothing is built here. The
+      # build itself is re-checked weekly (v1_reproducible.yml). After the
+      # identical-build check: vite empties dist on every build.
+      - name: The frozen v1 site at /v1/ (v1-site at its pinned commit, verified)
+        env:
+          PYTHON: ${{ runner.temp }}/venv/bin/python
+        run: lab_web/tools/fetch_v1_site.sh lab_web/dist/v1
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: lab_web/dist
+
+  lab-web-parity:
+    # The native-vs-Pyodide checks and coco verify took 12 to 18 minutes in the middle of lab-web (runs 52342046746,
+    # 52370774840), and the live wizard waits for lab-web's site. They need the site data and the Arena packs only, so
+    # they run beside it, in the same Python environment. Unchanged.
+    # In one job they took 23 minutes on this branch's first run (52390078928), the slowest job of the run, so they run in
+    # two parts of about 10 minutes each: part 1 the gate and the algorithm files, part 2 the experiments and the Play links.
+    name: lab_web native vs Pyodide, part ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Python environment (coco_lab, pytest, Pillow; no ROS)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          cp -r coco_lab "$RUNNER_TEMP/coco_lab_src"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt pillow==10.2.0
+      - name: Site data (every bundle validated and replayed by coco_lab; the wheel)
+        run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: lab_web/.nvmrc
+          cache: npm
+          cache-dependency-path: lab_web/package-lock.json
+      - name: Install (lockfile, exact pins) and the Arena packs (catalog first, as everywhere)
+        working-directory: lab_web
+        run: |
+          npm ci
+          npm run arena-assets
+      # G1.8: CPython (the installed coco_lab) and Pyodide (the shipped packs) must agree
+      # under state hash v3 -- global families exact, continuous families within 1e-9:
+      # M5's four-arm control and localisation Compare loops, every global planner, and
+      # every tick's hash of a Fetch Rush session on the Depot
+      - name: Native vs Pyodide gate (state hash v3)
+        if: matrix.part == 1
+        working-directory: lab_web
+        run: node tools/g1/native_gate.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/native_gate.json"
+      # R1.2: experiments give the same results natively and in the browser -- the golden experiment
+      # of every family (coco_lab/test/fixtures/r1/) run by CPython and by Pyodide (the shipped packs):
+      # every count, status, hash chain, digest, results.csv row and summary.json number identical
+      # (compute_ms, wall time, excluded), and both digests the committed ones
+      - name: Native vs Pyodide experiment parity (R1)
+        if: matrix.part == 2
+        working-directory: lab_web
+        run: node tools/r1/parity.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/r1_parity.json"
+      # R2.4: algorithm files give the same results natively and in the browser -- every starter
+      # template (coco_lab/coco_lab/templates/) beside a built-in, in CPython and in Pyodide, under
+      # PYTHONHASHSEED=0 as everywhere user code runs: statuses, chains, counts, determinism
+      # flags and validation reports identical (wall times excluded)
+      - name: Native vs Pyodide algorithm-file parity (R2)
+        if: matrix.part == 1
+        working-directory: lab_web
+        run: node tools/r2/parity.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/r2_parity.json"
+      # M3.6: every committed Play link (scored by Chromium's page, docs/v2/data/m3/m36/)
+      # re-scored in Node by `coco verify` -- the same coco_lab.play, under Pyodide -- must
+      # give exactly the result hash the browser gave
+      - name: coco verify, the 100 committed Play links
+        if: matrix.part == 2
+        working-directory: lab_web
+        run: |
+          node tools/coco.mjs verify --file ../docs/v2/data/m3/m36/links.json
+          # the thresholds are computed in CPython; every reference must earn its stars in Pyodide
+          node tools/play_reference_check.mjs
+
+  lab-web-tools:
+    # The Python tests of lab_web/tools and the hosted-session tests took 8 to 11 minutes at the start of lab-web
+    # (runs 52342046746, 52370774840) and need nothing it builds, so they run beside it. Unchanged, with their guards.
+    name: lab_web tools and hosted sessions (Python)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -153,80 +299,6 @@ jobs:
           print(f'hosting: {total} collected, {skipped} skipped')
           sys.exit(1 if total < 55 or skipped else 0)   # the isolation tests must run, not skip
           PY
-      - name: Site data (every bundle validated and replayed by coco_lab; the wheel)
-        run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: lab_web/.nvmrc
-          cache: npm
-          cache-dependency-path: lab_web/package-lock.json
-      - name: Install (lockfile, exact pins)
-        working-directory: lab_web
-        run: npm ci
-      - name: coco_schemas' TypeScript is what protoc generates today
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends protobuf-compiler
-          python3 coco_schemas/scripts/generate.py --lang ts --check
-      - name: Typecheck and the TypeScript tests
-        working-directory: lab_web
-        run: |
-          node --version && npm --version
-          npm run typecheck
-          # the Arena runtime test boots Pyodide on these (M1.5)
-          npm run arena-assets
-          npm test
-      # G1.8: CPython (the installed coco_lab) and Pyodide (the shipped packs) must agree
-      # under state hash v3 -- global families exact, continuous families within 1e-9:
-      # M5's four-arm control and localisation Compare loops, every global planner, and
-      # every tick's hash of a Fetch Rush session on the Depot
-      - name: Native vs Pyodide gate (state hash v3)
-        working-directory: lab_web
-        run: node tools/g1/native_gate.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/native_gate.json"
-      # R1.2: experiments give the same results natively and in the browser -- the golden experiment
-      # of every family (coco_lab/test/fixtures/r1/) run by CPython and by Pyodide (the shipped packs):
-      # every count, status, hash chain, digest, results.csv row and summary.json number identical
-      # (compute_ms, wall time, excluded), and both digests the committed ones
-      - name: Native vs Pyodide experiment parity (R1)
-        working-directory: lab_web
-        run: node tools/r1/parity.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/r1_parity.json"
-      # R2.4: algorithm files give the same results natively and in the browser -- every starter
-      # template (coco_lab/coco_lab/templates/) beside a built-in, in CPython and in Pyodide, under
-      # PYTHONHASHSEED=0 as everywhere user code runs: statuses, chains, counts, determinism
-      # flags and validation reports identical (wall times excluded)
-      - name: Native vs Pyodide algorithm-file parity (R2)
-        working-directory: lab_web
-        run: node tools/r2/parity.mjs --python "$RUNNER_TEMP/venv/bin/python" --out "$RUNNER_TEMP/r2_parity.json"
-      # M3.6: every committed Play link (scored by Chromium's page, docs/v2/data/m3/m36/)
-      # re-scored in Node by `coco verify` -- the same coco_lab.play, under Pyodide -- must
-      # give exactly the result hash the browser gave
-      - name: coco verify, the 100 committed Play links
-        working-directory: lab_web
-        run: |
-          node tools/coco.mjs verify --file ../docs/v2/data/m3/m36/links.json
-          # the thresholds are computed in CPython; every reference must earn its stars in Pyodide
-          node tools/play_reference_check.mjs
-      - name: Build twice; the two builds must be identical
-        working-directory: lab_web
-        run: |
-          npm run build
-          first=$(node tools/check_dist.mjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).tree_sha256))")
-          npm run build
-          node tools/check_dist.mjs --expect-hash "$first"
-      # M3.0: the frozen v1 site is a BUILT ARTIFACT (owner's decision
-      # 2026-10-10; docs/v2/adr/0003-v1-archive.md): built once from 9f58b83,
-      # Pyodide self-hosted, committed to the orphan branch v1-site. The
-      # deploy copies it at the commit pinned in fetch_v1_site.sh after
-      # checking every file and the tree hash -- nothing is built here. The
-      # build itself is re-checked weekly (v1_reproducible.yml). After the
-      # identical-build check: vite empties dist on every build.
-      - name: The frozen v1 site at /v1/ (v1-site at its pinned commit, verified)
-        env:
-          PYTHON: ${{ runner.temp }}/venv/bin/python
-        run: lab_web/tools/fetch_v1_site.sh lab_web/dist/v1
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
-        with:
-          path: lab_web/dist
 
   lab-web-browsers:
     # M1 B.4: cross-engine determinism and screenshot tests, in real browsers.
@@ -242,31 +314,10 @@ jobs:
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      # the same build in all three browser jobs (.github/actions/lab-web-built)
+      - uses: ./.github/actions/lab-web-built
         with:
-          python-version: '3.12'
-      - name: Python environment (coco_lab; no ROS)
-        run: |
-          python -m venv "$RUNNER_TEMP/venv"
-          cp -r coco_lab "$RUNNER_TEMP/coco_lab_src"
-          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP/coco_lab_src" -r coco_lab/requirements-test.txt
-      - name: Site data
-        run: "$RUNNER_TEMP/venv/bin/python lab_web/tools/build_catalog.py"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: lab_web/.nvmrc
-          cache: npm
-          cache-dependency-path: lab_web/package-lock.json
-      - name: Install, build, and the three browsers (with their system libraries)
-        working-directory: lab_web
-        run: |
-          npm ci
-          npm run build
-          npx playwright install --with-deps chromium firefox webkit
-      - name: The frozen v1 site at /v1/ (v1-site at its pinned commit; the URL forms below need it)
-        env:
-          PYTHON: ${{ runner.temp }}/venv/bin/python
-        run: lab_web/tools/fetch_v1_site.sh lab_web/dist/v1
+          browsers: chromium firefox webkit
       # G1.8: an open page keeps its build across a deploy (M5 review's A/B probe, asserted):
       # openDocumentMixed false, "New version ready" with no forced reload, the old build's
       # cache kept while a page of it is open and deleted after, the model worker pinned
@@ -300,67 +351,14 @@ jobs:
       - name: Screenshot tests (the Arena's fixed scenes, canvas only)
         working-directory: lab_web
         run: node tools/perf/screenshots.mjs check --out "$RUNNER_TEMP/shots"
-      # V9.2: no page of an older design may remain. Every page at three sizes, and every public address: typefaces, sizes,
-      # colours, corners and shadows are design.css's, one header that does not move, one label, one filled main button
-      - name: Every page is in the one design (V9)
-        working-directory: lab_web
-        run: node tools/v9/one_design.mjs http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v9-one-design.json"
-      # V9 (Gautham, 2026-12-25): somebody who only reads Home downloads less than 1.5 MB in all, and nothing in the background
-      - name: A first visit that only reads Home, and with data saving switched on (V9, V10)
-        working-directory: lab_web
-        run: node tools/v9/first_visit.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-first-visit.json"
-      # G1.12: the chase camera never puts COCO under the HUD: COCO's projected box against every
-      # HUD element's rectangle, 20 scripted poses, phone landscape (emulated) and desktop
-      - name: Chase camera keeps COCO clear of the HUD (20 poses, phone landscape and desktop)
-        working-directory: lab_web
-        run: node tools/g1/chase_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/chase_hud.json"
-      # V6.6: the same HUD on a portrait phone (412 x 915 and 360 x 740, Park challenge running): no overlaps, no overflow
-      - name: Portrait phone HUD has no overlaps (V6.6)
-        working-directory: lab_web
-        run: node tools/v6/portrait_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/portrait_hud.json"
-      # V9: the older games are challenges on Drive's one screen; each is opened by its own address at three sizes
-      - name: Every round and challenge starts, says what to do and fits the screen (V9)
-        working-directory: lab_web
-        run: node tools/v9/rounds_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-rounds.json" --quick --jobs 2
-      - name: Every v1 URL form resolves, 0 console errors (M2.10)
-        working-directory: lab_web
-        run: node tools/perf/v1_links_check.mjs --site http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v1links"
-      # M4.10: an M4.7 change hid the runs list on every replay page, and no CI step looked
-      - name: Every replay plays to its end with its badge, results and runs list (M2, M3 regressions)
-        working-directory: lab_web
-        run: node tools/perf/replay_check.mjs --site http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/replays"
-      # R1.4: an experiment shared as a link reproduces exactly: build and run one in the Workbench,
-      # copy its link, open it in a FRESH browser context -- "Reproduced exactly" (the digest in the
-      # link), identical runs and summary tables, and Verify's random re-runs all match
-      - name: Experiment links reproduce exactly (R1)
-        working-directory: lab_web
-        run: |
-          node tools/r1/link_e2e.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_link.json" --browser chromium
-          node tools/r1/link_e2e.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_link_long.json" --browser chromium --long
       # R1.7: Compare on chosen scenarios shows the experiments' own numbers (the committed COCO-Bench
       # reference results), opens a run from a results-table link, opens on every world, hands off to the builder
       - name: Production routes, keyboard access, offline and three browsers (V5)
         working-directory: lab_web
         run: node tools/v5/production_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v5-production.json"
-      - name: Home, glossary and remembered tours on desktop and phone (V5)
-        working-directory: lab_web
-        run: node tools/v5/home_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v5-home.json"
-      - name: Every chapter of Learn on desktop and phone, code that passes, old links (V9)
-        working-directory: lab_web
-        run: node tools/v9/learn_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-learn.json"
       - name: Studio starter downloads the same ROS 2 package as the sandbox (V4)
         working-directory: lab_web
         run: node tools/v4/studio_starter.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-studio-starter.json"
-      # v8.0.1: the faults of v8.0.0, each on the page itself: a file that empties its map, the numbers under the picture, broken robot files
-      - name: Test your own method and Build say what is so
-        working-directory: lab_web
-        run: node tools/v801/right_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-right.json"
-      - name: Driving, the world editor, the leaderboard, the games, the experiments and the recordings are what they say
-        working-directory: lab_web
-        run: node tools/v801/rest_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-rest.json"
-      - name: Every slider and button of the chapters, and the numbers beside them
-        working-directory: lab_web
-        run: node tools/v801/chapters_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-chapters.json"
       - name: Drive held upright, from Home; STOP latches, a hold releases it (V4, V9)
         working-directory: lab_web
         run: node tools/v4/play_stop_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-play-stop.json"
@@ -383,6 +381,97 @@ jobs:
       - name: Phone Quick experiment shows its answer and reproduces it (V4)
         working-directory: lab_web
         run: node tools/v4/phone_research.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-phone-research.json"
+
+  lab-web-pages-1:
+    # The browser checks ran one after another in lab-web-browsers for 45 to 50 minutes (runs 52342046746, 52370774840),
+    # so they run in three jobs side by side. Each check is unchanged; only the job it runs in moved. This part and
+    # part 2 use Chromium only; the checks that need Firefox and WebKit stay in lab-web-browsers.
+    name: lab_web pages in Chromium, part 1 (one design, first visit, HUD, Learn)
+    runs-on: ubuntu-24.04
+    # its checks took 10 to 14 minutes in runs 52342046746 and 52370774840, plus about 5 minutes to build; 60 leaves room for a slow mirror
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/lab-web-built
+        with:
+          browsers: chromium
+      - name: Serve the built site as Pages does (gzip, /coco-labs/)
+        working-directory: lab_web
+        run: |
+          nohup node tools/perf/serve_dist.mjs --port 4174 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null
+      # V9.2: no page of an older design may remain. Every page at three sizes, and every public address: typefaces, sizes,
+      # colours, corners and shadows are design.css's, one header that does not move, one label, one filled main button
+      - name: Every page is in the one design (V9)
+        working-directory: lab_web
+        run: node tools/v9/one_design.mjs http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v9-one-design.json"
+      # V9 (Gautham, 2026-12-25): somebody who only reads Home downloads less than 1.5 MB in all, and nothing in the background
+      - name: A first visit that only reads Home, and with data saving switched on (V9, V10)
+        working-directory: lab_web
+        run: node tools/v9/first_visit.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-first-visit.json"
+      # G1.12: the chase camera never puts COCO under the HUD: COCO's projected box against every
+      # HUD element's rectangle, 20 scripted poses, phone landscape (emulated) and desktop
+      - name: Chase camera keeps COCO clear of the HUD (20 poses, phone landscape and desktop)
+        working-directory: lab_web
+        run: node tools/g1/chase_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/chase_hud.json"
+      # V6.6: the same HUD on a portrait phone (412 x 915 and 360 x 740, Park challenge running): no overlaps, no overflow
+      - name: Portrait phone HUD has no overlaps (V6.6)
+        working-directory: lab_web
+        run: node tools/v6/portrait_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/portrait_hud.json"
+      - name: Every chapter of Learn on desktop and phone, code that passes, old links (V9)
+        working-directory: lab_web
+        run: node tools/v9/learn_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-learn.json"
+
+  lab-web-pages-2:
+    # Part 2 of the browser checks that lab-web-browsers ran one after another (see part 1).
+    name: lab_web pages in Chromium, part 2 (rounds, v1 links, replays, Home)
+    runs-on: ubuntu-24.04
+    # its checks took 10 to 14 minutes in runs 52342046746 and 52370774840, plus about 5 minutes to build; 60 leaves room for a slow mirror
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/lab-web-built
+        with:
+          browsers: chromium
+      - name: Serve the built site as Pages does (gzip, /coco-labs/)
+        working-directory: lab_web
+        run: |
+          nohup node tools/perf/serve_dist.mjs --port 4174 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4174/coco-labs/ > /dev/null
+      # V9: the older games are challenges on Drive's one screen; each is opened by its own address at three sizes
+      - name: Every round and challenge starts, says what to do and fits the screen (V9)
+        working-directory: lab_web
+        run: node tools/v9/rounds_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v9-rounds.json" --quick --jobs 2
+      - name: Every v1 URL form resolves, 0 console errors (M2.10)
+        working-directory: lab_web
+        run: node tools/perf/v1_links_check.mjs --site http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/v1links"
+      # M4.10: an M4.7 change hid the runs list on every replay page, and no CI step looked
+      - name: Every replay plays to its end with its badge, results and runs list (M2, M3 regressions)
+        working-directory: lab_web
+        run: node tools/perf/replay_check.mjs --site http://127.0.0.1:4174/coco-labs/ --out "$RUNNER_TEMP/replays"
+      # R1.4: an experiment shared as a link reproduces exactly: build and run one in the Workbench,
+      # copy its link, open it in a FRESH browser context -- "Reproduced exactly" (the digest in the
+      # link), identical runs and summary tables, and Verify's random re-runs all match
+      - name: Experiment links reproduce exactly (R1)
+        working-directory: lab_web
+        run: |
+          node tools/r1/link_e2e.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_link.json" --browser chromium
+          node tools/r1/link_e2e.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/r1_link_long.json" --browser chromium --long
+      - name: Home, glossary and remembered tours on desktop and phone (V5)
+        working-directory: lab_web
+        run: node tools/v5/home_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v5-home.json"
+      # v8.0.1: the faults of v8.0.0, each on the page itself: a file that empties its map, the numbers under the picture, broken robot files
+      - name: Test your own method and Build say what is so
+        working-directory: lab_web
+        run: node tools/v801/right_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-right.json"
+      - name: Driving, the world editor, the leaderboard, the games, the experiments and the recordings are what they say
+        working-directory: lab_web
+        run: node tools/v801/rest_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-rest.json"
+      - name: Every slider and button of the chapters, and the numbers beside them
+        working-directory: lab_web
+        run: node tools/v801/chapters_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-chapters.json"
 
   lab-live-wizard:
     name: Live wizard (COCO container)
@@ -437,7 +526,7 @@ jobs:
   deploy:
     name: Deploy site
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY'
-    needs: [ coco-lab-venv, lab-web, lab-web-browsers ]
+    needs: [ coco-lab-venv, lab-web-tools, lab-web, lab-web-parity, lab-web-browsers, lab-web-pages-1, lab-web-pages-2 ]
     runs-on: ubuntu-24.04
     # Slowest GREEN run of this job, measured 2026-10-02 over every
     # successful run on coco-labs and coco-robot-jazzy-2.0: 0.2 min

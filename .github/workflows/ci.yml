@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ main ]
 
+# A newer push to the same pull request cancels the older run, as lab.yml does; its result could not be used. Pushes to
+# a branch are never cancelled (each has a group of its own), so every commit on main keeps its result.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
