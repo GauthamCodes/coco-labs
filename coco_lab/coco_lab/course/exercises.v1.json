@@ -518,6 +518,9 @@
    "family": "planning",
    "world": "coco_arena_v1",
    "entry": "plan",
+   "yours": [
+    "heuristic"
+   ],
    "starter": "m1_heuristic_starter",
    "solution": "m1_heuristic_solution",
    "compare": {
@@ -1096,8 +1099,8 @@
     }
    ],
    "hints": [
-    "Watch the clearance line: contact means it reached zero against something that MOVES.",
-    "The forklifts and walkers in this run do not yield. Find where the clearance drops suddenly while the robot is still moving or just stopped.",
+    "Watch the contact column, not clearance_m: clearance_m is the distance to the walls on the map, and the forklifts and walkers that move are not on it.",
+    "The forklifts and walkers in this run do not yield. Find where the speed v drops to 0 with no wall near: something that moves is touching the robot, and the contact column turns to 1.",
     "Look for the first red contact mark on the timeline and pick that tick."
    ]
   },

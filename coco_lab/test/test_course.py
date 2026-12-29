@@ -61,12 +61,21 @@ def test_a_predict_grades_its_answer_and_explains_a_wrong_one():
     assert not g['passed'] and g['results'][0]['message'] == e['misconceptions']['0']
 
 
+#: grades that must not move when the grader is fixed (v8.0.1): an honest answer keeps its digest
+PINNED = {
+    'm1-heuristic': 'ae700493f29a71e20801f89c7342d28967b4984eeb807ccebf4446c3edcee374',
+    'm3-nogo': 'b830b662ec1d9d8069fd014d7647abd30818a871d6f104a62d1c2259bbbd5001',
+}
+
+
 @pytest.mark.parametrize('ex_id', CODE)
 def test_every_code_exercise_reference_passes(ex_id):
     e = C.exercise(ex_id)
     g = C.grade(ex_id, {'code': C.file_text(e['solution'])})
     assert g['passed'], [r['message'] for r in g['results'] if not r['passed']]
     assert any(r['which'] == 'hidden' for r in g['results']) or e['type'] == 'benchmark'
+    if ex_id in PINNED:
+        assert g['digest'] == PINNED[ex_id]
 
 
 @pytest.mark.parametrize('ex_id', [i for i in CODE if i != 'm10-export'])
@@ -145,6 +154,12 @@ def _memoriser(ex_id: str) -> str:
 @pytest.mark.parametrize('ex_id', ['m1-heuristic', 'm1-dijkstra', 'm3-nogo', 'm1-bench'])
 def test_hard_coding_the_public_scenarios_fails_the_hidden_ones(ex_id):
     g = C.grade(ex_id, {'code': _memoriser(ex_id)})
+    if C.exercise(ex_id).get('yours'):
+        # v8.0.1: only heuristic() of an m1-heuristic answer runs, so a plan() that has the
+        # paths by heart is not an answer at all
+        assert not g['passed'] and [r['check'] for r in g['results']] == ['load']
+        assert 'heuristic()' in g['results'][0]['message']
+        return
     assert not g['passed']
     hidden = [r for r in g['results'] if r['which'] == 'hidden']
     if C.exercise(ex_id)['type'] != 'benchmark':
@@ -340,3 +355,70 @@ def test_the_trips_that_were_possible_stay_the_same():
     zones = [t['zone'] for t in C.scenarios(e, 'hidden', {'code': 'x3'})]
     assert [10.775, 7.775, 11.975, 8.975] not in zones
     assert zones[:2] == [[10.775, -4.675, 11.975, -3.475], [-0.175, 0.675, 1.025, 1.875]]
+
+
+def test_a_path_that_jumps_over_the_zone_is_inside_it():
+    """
+    The cells between two waypoints count, as they do for walls (v8.0.1).
+
+    Until v8.0.1 only the waypoints were tested, so a path that left out the ones in the zone
+    passed (test/course_wrong/m3_nogo__skips_the_zone.py).
+    """
+    from coco_lab import experiments
+    e = C.exercise('m3-nogo')
+    m = experiments.world(e['world']).lab_map
+    r0, c0 = m.cell_at(5.0, 0.0)
+    x, y = m.cell_centre(r0, c0 + 5)
+    zone = [x - 0.01, y - 0.01, x + 0.01, y + 0.01]
+    c = {'kind': 'zone_avoid'}
+    run = {'scenario': 'x1', 'success': True, 'status': 'found', '_world': e['world']}
+    jump = dict(run, path_cells=[[r0, c0], [r0, c0 + 10]])
+    walk = dict(run, path_cells=[[r0, c0 + k] for k in range(11)])
+    round_it = dict(run, path_cells=[[r0, c0 + k] for k in range(5)] + [[r0 + 1, c0 + 5]]
+                    + [[r0, c0 + k] for k in range(6, 11)])
+    scen = [{'id': 'x1', 'zone': zone}]
+    for path, inside in ((jump, 1), (walk, 1), (round_it, 0)):
+        got = C.check_zone_avoid(c, {'user': [path]}, 'public', scen=scen)[0]
+        assert (got['measured'], got['passed']) == (inside, not inside)
+
+
+def test_only_the_heuristic_of_a_heuristic_answer_runs():
+    """
+    m1-heuristic counts the expansions of the given loop, not those a file reports (v8.0.1).
+
+    The file's own plan() is replaced by the starter's, so emitting every second expansion
+    (test/course_wrong/m1_heuristic__half_the_expansions.py) no longer halves the count.
+    """
+    e = C.exercise('m1-heuristic')
+    assert e['yours'] == ['heuristic']
+    code = (HERE / 'course_wrong' / 'm1_heuristic__half_the_expansions.py').read_text()
+    run = C.run_code(e, code)
+    assert run.startswith(code.rstrip('\n'))
+    starter_plan = C.file_text(e['starter']).split('def plan(', 1)[1]
+    assert run.endswith('def plan(' + starter_plan)
+    assert 'len(done) % 2' not in run.split(code.rstrip('\n'), 1)[1]
+    # one function from the answer, everything else from the starter: the solution is unchanged
+    sol = C.file_text(e['solution'])
+    assert C._load(C.run_code(e, sol), ['heuristic'])[0]((0, 0), (3, 4)) == \
+        C._load(sol, ['heuristic'])[0]((0, 0), (3, 4))
+    # an exercise without "yours" runs the file as written
+    assert C.run_code(C.exercise('m3-nogo'), 'x = 1\n') == 'x = 1\n'
+
+
+def test_a_heuristic_answer_without_a_heuristic_is_told_so():
+    g = C.grade('m1-heuristic', {'code': 'def plan(c, s, g, ctx):\n    return None\n'})
+    assert not g['passed']
+    assert g['results'][0]['check'] == 'load' and 'heuristic()' in g['results'][0]['message']
+
+
+def test_the_contact_hints_point_at_the_contact_not_the_clearance():
+    """clearance_m is to the map's walls only; it never drops at this run's contact (v8.0.1)."""
+    e = C.exercise('m7-failure-contact')
+    t = C.inspect('m7-failure-contact')
+    col = {k: i for i, k in enumerate(t['columns'])}
+    first = next(r for r in t['series'] if r[col['contact']])
+    assert first[col['tick']] == C._truth_tick(e) and first[col['v']] == 0.0
+    assert first[col['clearance_m']] > 3.0   # nothing on the map is near
+    h1, h2, _ = e['hints']
+    assert 'contact' in h1 and 'clearance' not in h2.lower()
+    assert 'contact' in h2 or 'speed' in h2

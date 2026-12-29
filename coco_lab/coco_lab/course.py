@@ -121,6 +121,11 @@ def validate(e: Dict) -> None:
     if t in ('code', 'benchmark'):
         file_text(e['starter'])
         file_text(e['solution'])
+    if 'yours' in e:
+        names = _defs(file_text(e['starter'])) if t == 'code' else {}
+        if not (isinstance(e['yours'], list) and e['yours'] and
+                all(isinstance(n, str) and n in names and n != e['entry'] for n in e['yours'])):
+            raise CourseError(f'{e["id"]}: yours names functions of the starter (not its entry)')
     if not e.get('checks'):
         raise CourseError(f'{e["id"]}: at least one check')
     for c in e['checks']:
@@ -293,6 +298,44 @@ def _spec(e: Dict, algorithms: List[Dict], scen: List[Dict]) -> Dict:
     return spec
 
 
+def _defs(src: str) -> Dict[str, tuple]:
+    """Return a file's top-level functions: ``{name: (first line, last line)}`` (1-based)."""
+    import ast
+    out = {}
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.FunctionDef):
+            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
+            out[node.name] = (first, node.end_lineno)
+    return out
+
+
+def run_code(e: Dict, code: str) -> str:
+    """
+    Return the file that is run for an answer (v8.0.1).
+
+    That is the answer itself, or, for an exercise with ``yours``, the answer followed by the
+    starter without those functions. Such an exercise asks for those functions only
+    (m1-heuristic: ``heuristic()``); the rest of the starter, the search loop and what it
+    reports, is fixed. Defined after the answer, the starter's ``plan()`` and imports are the
+    ones that run, and they call the answer's ``heuristic()``. A file that reported every second
+    expansion of a loop of its own used to pass on half of h = 0's expansions. An answer that
+    keeps the starter's loop runs exactly as before, so its grade and digest are unchanged; its
+    own lines keep their numbers.
+    """
+    yours = e.get('yours')
+    if not yours:
+        return code
+    src = file_text(e['starter'])
+    cut = set()
+    for name, (a, b) in _defs(src).items():
+        if name in yours:
+            cut.update(range(a, b + 1))
+    lines = src.splitlines(keepends=True)
+    given = ''.join(line for i, line in enumerate(lines, 1) if i not in cut)
+    return (code.rstrip('\n') + '\n\n\n# -- the given part of the exercise (only '
+            + ', '.join(f'{n}()' for n in yours) + ' above is the answer\'s) --\n' + given)
+
+
 def _user_algo(code: str, params: Optional[Dict] = None) -> Dict:
     from . import exp_user
     if len(code.encode('utf-8')) > MAX_CODE_BYTES:
@@ -436,15 +479,29 @@ def check_sum_ratio_min(c, runs, which, **_):
 
 
 def check_zone_avoid(c, runs, which, scen=None, **_):
-    """Planning: no cell of the path has its centre inside the scenario's no-go rectangle."""
+    """
+    Planning: no cell the path goes through has its centre inside the scenario's no-go rectangle.
+
+    The cells between two waypoints that are not neighbours count too, the same cells that
+    :func:`exp_families.measure_path` tests for walls. Until v8.0.1 only the waypoints did, and a
+    path that left out the ones in the zone jumped over it and passed.
+    """
     from . import experiments as ex
+    from .exp_families import _supercover
     out = []
     zones = {s['id']: s['zone'] for s in scen}
     for r in runs['user']:
         z = zones[r['scenario']]
         m = ex.world(r['_world']).lab_map
+        given = [tuple(cell) for cell in r.get('path_cells') or []]
+        through = given[:1]
+        for (r0, c0), (r1, c1) in zip(given, given[1:]):
+            if abs(r1 - r0) <= 1 and abs(c1 - c0) <= 1:
+                through.append((r1, c1))
+            else:
+                through.extend(cell for cell in _supercover(r0, c0, r1, c1) if cell != (r0, c0))
         inside = 0
-        for cell in r.get('path_cells') or []:
+        for cell in through:
             x, y = m.cell_centre(*cell)
             if z[0] <= x <= z[2] and z[1] <= y <= z[3]:
                 inside += 1
@@ -866,8 +923,9 @@ def _grade_runs(e: Dict, answer: Dict, info: Dict) -> List[Dict]:
         user = {'name': e['algorithm'], 'params': params}
     else:
         code = answer.get('code', '')
-        _load(code, [e['entry']])          # a file that does not load fails here, with its line
-        user = _user_algo(code)
+        # a file that does not load fails here, with its line; so does one without its functions
+        _load(code, [e['entry']] + e.get('yours', []))
+        user = _user_algo(run_code(e, code))
     others = {}
     for name, how in e.get('compare', {}).items():
         if how.get('solution'):
