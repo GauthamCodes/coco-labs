@@ -170,7 +170,7 @@ async function inside() {
   const down = await p.locator('main').innerText(); check('COCO is not put down inside something, and the page says so', /has no room there, so it was not put down/.test(down) && !/Traceback|Error/.test(down), down.slice(0, 1500));
   const q = await page('?view=research&casefile=lab1_run_astar'), of = () => q.locator('[data-testid=timeline] output').first().innerText(); await q.getByTestId('timeline').waitFor(); await q.waitForFunction(() => / of [1-9]/.test(document.querySelector('[data-testid=timeline] output')?.textContent ?? ''), null, { timeout: 60000 });
   const whole = Number(/of ([\d.]+) s/.exec(await of())?.[1]); check('a recording begins where it was recorded', whole > 60 && whole < 90, await of());
-  await q.goto(`${site}?view=research&casefile=lab2_rl_fidelity_1_tour`); await q.getByText('The outline is where COCO believed it was, and that was wrong from the start.').waitFor({ timeout: 60000 }).then(() => check('the outline is what COCO believed', true, ''), async () => check('the outline is what COCO believed', false, (await q.locator('main').innerText()).slice(0, 300)));
+  await q.goto(`${site}?view=research&casefile=lab2_rl_fidelity_1_tour`); await q.getByText('The outline is where it believed it was, and that was wrong from the start.').waitFor({ timeout: 60000 }).then(() => check('the outline is what COCO believed', true, ''), async () => check('the outline is what COCO believed', false, (await q.locator('main').innerText()).slice(0, 300)));
   await p.context().close(); await q.context().close();
 }
 

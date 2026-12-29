@@ -26,9 +26,9 @@ const apart = (t: { pose: readonly number[]; truth?: readonly number[] }) => Mat
 describe('“A long drive”', () => {
   it('says which of the two is COCO, and why the distances of its test cannot be seen in it', async () => {
     const rec = await recording('lab2_rl_fidelity_1_tour'), off = rec.ticks.map(apart), sorted = [...off].sort((a, b) => a - b), says = inWords('lab2-rl-tour', { id: 'lab2_rl_fidelity_1_tour' } as CaseEntry).says;
-    // the solid COCO is the truth, the outline is AMCL's belief: 7 m off with its first message (0.3 s after the start), 14.8 m in the middle of all moments, 11.6 m at the end
-    expect([off.findIndex((d) => d > 5), Math.round(10 * sorted[sorted.length >> 1]) / 10, Math.round(10 * off.at(-1)!) / 10]).toEqual([3, 14.8, 11.6]);
-    expect(says).toMatch(/^The outline is where COCO believed it was, and that was wrong from the start\./); expect(says).not.toMatch(/outline is where COCO really was/);
+    // the solid COCO is the truth, the outline is AMCL's belief: 7 m off with its first message (0.3 s after the start), 14.8 m in the middle of all moments, 11.7 m at the end (the outline goes along with COCO's own motion after AMCL's last message, which was 11.6 m off)
+    expect([off.findIndex((d) => d > 5), Math.round(10 * sorted[sorted.length >> 1]) / 10, Math.round(10 * off.at(-1)!) / 10]).toEqual([3, 14.8, 11.7]);
+    expect(says).toMatch(/^The solid COCO is where it really was\. The outline is where it believed it was, and that was wrong from the start\./); expect(says).not.toMatch(/outline is where COCO really was/);
     expect(says).toMatch(/Both estimates are drawn from there, so the distances below cannot be read from the picture/);
   });
 });

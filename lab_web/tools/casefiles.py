@@ -71,7 +71,8 @@ def _data(rel):
 
 # -- the text -----------------------------------------------------------------------
 
-def text_problems(doc) -> List[str]:
+def text_problems(doc, index=None) -> List[str]:
+    """The text of cases.yaml; with ``index``, also every per-run fact generated from it (facts())."""
     heads = missions.headings()
     out = []
     ids = set()
@@ -119,6 +120,17 @@ def text_problems(doc) -> List[str]:
         for gap in g.get('gaps', []):
             if gap not in GAP_IDS:
                 out.append(f'{gid}: unknown model gap {gap!r}')
+    for e in (index or {}).get('casefiles', []):
+        for i, f in enumerate(facts(e)):
+            if f.get('label') not in LABELS:
+                out.append(f"{e['id']}: facts[{i}] label {f.get('label')!r} is not a learner label")
+            if not f.get('evidence'):
+                out.append(f"{e['id']}: facts[{i}] cites nothing")
+            for r in f.get('evidence', []):
+                try:
+                    missions.resolve(r, heads)
+                except missions.MissionError as err:
+                    out.append(f"{e['id']}: facts[{i}]: {err}")
     return out
 
 
@@ -302,13 +314,22 @@ def compare_url(group, entry) -> str:
         if truth:
             cfg.append(f'mission.truth={truth}')
         cfg.append(f"mission.start={r['record']['colour']}")
-    q += [f'cfg={x}' for x in cfg]
+    trials = []
     if entry and group.get('compare', {}).get('per_run_kidnap_from') and c.get('session'):
-        trials = [t for t in _data('docs/data/lab2/kidnap_ab.json')['trials'] if t['session'] == c['session']]
-        if trials and trials[0].get('to_map'):
-            x, y, th = trials[0]['to_map']
-            q.append(f'kidnap={x},{y},{th}')
+        trials = [t for t in _data(CARRIED)['trials'] if t['session'] == c['session']]
+        if trials:
+            # each arm's own setting: the shipped AMCL adds no random guesses, the recovery arm does
+            cfg = [x for x in cfg if not x.startswith('localise.mcl.injection=')]
+            cfg.append('localise.mcl.injection=' + ('augmented' if trials[0]['arm'] == 'recovery' else 'none'))
+    q += [f'cfg={x}' for x in cfg]
+    if trials and trials[0].get('to_map'):
+        x, y, th = trials[0]['to_map']
+        q.append(f'kidnap={x},{y},{th}')
     if entry and group.get('compare', {}).get('per_run_goal_from') and lab_goal(c):
+        # the drive's own planner (the Arena's ?planner=, a planner input; without it the model plans with A*)
+        planner = lab_planner(c)
+        if planner:
+            q.append(f'planner={planner}')
         q.append('goal=' + ','.join(str(v) for v in lab_goal(c)))
     return '?' + '&'.join(q)
 
@@ -319,6 +340,19 @@ def lab_goal(c):
     r = next(x for x in _data('docs/data/lab1c/runs.json')['runs'] if os.path.basename(x['dir']) == c['run'])
     g = (r.get('meta') or {}).get('goal_map')
     return g[:2] if g else None
+
+
+def lab_planner(c):
+    """The planner a Lab 1 drive was driven with (its run's meta.algorithm), when it is one the Arena model has."""
+    if c.get('lab') != 1:
+        return None
+    r = next(x for x in _data(FIRST)['runs'] if os.path.basename(x['dir']) == c['run'])
+    a = (r.get('meta') or {}).get('algorithm')
+    return a if a in ARENA_PLANNERS else None
+
+
+#: the Arena model's planners (coco_lab.arena.PLANNERS)
+ARENA_PLANNERS = ('bfs', 'dijkstra', 'astar', 'greedy', 'weighted_astar')
 
 
 def site_json(doc, index) -> Dict[str, object]:
@@ -351,7 +385,8 @@ def site_json(doc, index) -> Dict[str, object]:
                     'id': e['id'], 'title': e['title'], 'file': f"generated/casefiles/{e['id']}.mcap",
                     'bytes': e['bytes'], 'sha256': e['sha256'], 'run_id': e['run_id'], 'bags': e['bags'],
                     'checksum': e['checksum'], 'void': bool(e['case'].get('void')),
-                    'facts': facts(e), 'result': result(e), 'metadata': e['case'], 'compare': compare_url(g, e)})
+                    'facts': [dict(f, resolved=[missions.resolve(r, heads) for r in f['evidence']]) for f in facts(e)],
+                    'result': result(e), 'metadata': e['case'], 'compare': compare_url(g, e)})
         if g.get('backends'):
             gg['backends'] = backends(g['backends'])
         groups.append(gg)
@@ -372,7 +407,7 @@ def backends(rel) -> List[dict]:
 
 def problems():
     doc, index = load()
-    return text_problems(doc) + inventory_problems(doc, index)
+    return text_problems(doc, index) + inventory_problems(doc, index)
 
 
 if __name__ == '__main__':

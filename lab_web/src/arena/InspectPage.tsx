@@ -49,7 +49,7 @@ const WORLD: readonly { id: keyof LayerVisibility; label: string; meaning: strin
   { id: 'occupancy', label: 'Walls', meaning: 'The ones on COCO’s map.', colour: 'occupied', sign: 'square' },
 ];
 const SIGN: Partial<Record<string, Shape>> = { path: 'line', given_path: 'thin', chosen: 'line', candidates: 'thin', rejected: 'thin', heatmap: 'steps', slam_pose: 'line', graph: 'line', estimate: 'line', odometry: 'line', covariance: 'ring', landmarks: 'ring', local_window: 'outline', bays: 'outline', particles: 'dots', slam_particles: 'dots', detection: 'pair', lookahead: 'disc', actors: 'disc' };
-/** A recording's laser is drawn from the stack's belief: that is how one sees that COCO is lost. */
+/** A recording's laser is drawn from the stack's belief, where it has one: that is how one sees that COCO is lost. */
 const FROM_BELIEF = 'What it hits, seen from where COCO believes it is. If that does not fit the walls, COCO is lost.';
 /** What a recording must hold before a mark can be drawn at all. */
 const NEEDS: Partial<Record<string, string>> = { particles: 'localise.particles.set', estimate: 'estimate.pose', covariance: 'estimate.pose', odometry: 'estimate.pose', built_map: 'map.grid.snapshot', slam_pose: 'map.grid.snapshot', landmarks: 'map.slam.landmarks', slam_particles: 'map.slam.particles', graph: 'map.slam.nodes',
@@ -63,7 +63,9 @@ function Key({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
   const row = (id: string, label: string, meaning: string, colour: Colour, scale: readonly [string, string | null] | undefined, sign: Shape, on: boolean, flip: () => void) => <li key={id}><label title={meaning}><input type="checkbox" checked={on} onChange={flip} data-testid={`layer-${id}`} />
     {scaled(colour) ? <i className="in-heat" style={{ background: SCALE_CSS }} /> : <Swatch shape={sign} colour={p[colour] as string} />}
     <span>{label}<small>{meaning}</small>{scale && <small className="in-ends">{scale[0]}<i style={{ background: SCALE_CSS }} role="img" aria-label="from blue to red" />{scale[1] ?? (m.session?.shownSearch?.most.toFixed(1) || '…')}</small>}</span></label></li>;
-  const world = (w: (typeof WORLD)[number]) => row(w.id, w.label, w.id === 'lidar' && recording && !trace ? FROM_BELIEF : w.meaning, w.colour, w.scale, w.sign, m.layers[w.id], () => m.toggle(w.id));
+  // without a recorded belief (Lab 3's tours) the laser is drawn from where COCO really was (replay_case.ts, scanPose)
+  const believed = !!m.converted?.casePoses?.belief.t.length;
+  const world = (w: (typeof WORLD)[number]) => row(w.id, w.label, w.id === 'lidar' && recording && !trace && believed ? FROM_BELIEF : w.meaning, w.colour, w.scale, w.sign, m.layers[w.id], () => m.toggle(w.id));
   const stack = recording && m.evidence === 'STACK', meaning = (l: LayerDef) => layerMeaning(l, stack);
   const layer = (l: LayerDef) => (inPlan ? row(l.id, l.label, meaning(l), l.colour, l.scale, SIGN[l.id] ?? 'square', m.layers[l.id as keyof LayerVisibility], () => m.toggle(l.id as keyof LayerVisibility))
       : row(l.id, l.label, meaning(l), l.colour, l.scale, SIGN[l.id] ?? 'square', m.lensOn[l.id] ?? false, () => m.setLensOn((o) => ({ ...o, [l.id]: !o[l.id] }))));
@@ -167,7 +169,7 @@ function About({ run, group, near }: { run: Run; group: CaseGroup; near: { next:
   const f = run.file, test = testOf(group.id)!;
   return <>
     {f.facts.length > 0 && <section className="rs-group" aria-labelledby="in-facts"><h2 id="in-facts">This drive</h2><div>
-      <Sentences of={[{ label: f.facts[0].label, text: f.facts.map((x) => x.text).join(' '), from: f.facts[0].evidence }]} testId="facts" />
+      <Sentences of={[{ label: f.facts[0].label, text: f.facts.map((x) => x.text).join(' '), from: f.facts[0].resolved }]} testId="facts" />
     </div></section>}
     {group.explain && <section className="rs-group" aria-labelledby="in-test"><h2 id="in-test">{test.title}</h2><div>
       <p>{test.says}</p><Sentences of={checked(group.explain)} testId="explain" />
@@ -177,7 +179,7 @@ function About({ run, group, near }: { run: Run; group: CaseGroup; near: { next:
     <section className="rs-group" aria-labelledby="in-from"><h2 id="in-from">The recording</h2><div>
       <dl className="tl-facts" data-testid="citation">
         <div><dt>Recorded as</dt><dd>{(f.bags ?? []).join(', ')}</dd></div>
-        {f.checksum && <div><dt>Checked against</dt><dd>{f.checksum.checked ? <><a href={evidenceHref(f.checksum.cited_in!)} target="_blank" rel="noreferrer">{f.checksum.cited_in!.replace(/^docs\//, '')}</a>, sha256 {f.checksum.sha256?.slice(0, 12)}</> : `its own list of files (${f.checksum.why ?? 'nothing else names it'})`}</dd></div>}
+        {f.checksum && <div><dt>{f.checksum.checked ? 'Checked against' : 'Not checked'}</dt><dd>{f.checksum.checked ? <><a href={evidenceHref(f.checksum.cited_in!)} target="_blank" rel="noreferrer">{f.checksum.cited_in!.replace(/^docs\//, '')}</a>, sha256 {f.checksum.sha256?.slice(0, 12)}</> : 'no committed record names this recording’s checksum'}</dd></div>}
         <div><dt>Size</dt><dd>{f.bytes >= 1e6 ? `${(f.bytes / 1e6).toFixed(1)} MB` : `${Math.round(f.bytes / 1e3)} kB`}</dd></div>
       </dl>
       {!f.void && <p className="rs-buttons"><a className="cl-link" href={BASE + f.compare} data-testid="same-in-model">The same in the browser model</a></p>}

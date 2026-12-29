@@ -25,7 +25,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Leaderboard, driving: "Time" | Regulated Pure Pursuit 85.2 s, DWA 96.9 s, all over the Depot | that is the median of the drives that arrived, 37 and 64. On the 30 routes that both finished: 82.8 and 82.4 s | the stored runs |
 | The Proving Ground: "a 24 by 18 metre test floor with ramps" | nothing more. They are drawn like the one in the Depot, with arrows pointing up | not in the browser: this world is flat, and a ramp stops COCO like a wall | `rest_check.mjs` |
 | Driving with the stick | "0.4 m/s" on the screen | while the stick kept moving the whole world ran up to four times as fast, on a quick computer | `g1_session_pacing.test.ts` |
-| Recordings, "A long drive" | "The outline is where COCO really was." | it is where COCO believed it was, and that was wrong from the start: 7 m with the first message, 11.6 m at the end | `v801_inside.test.ts` |
+| Recordings, "A long drive" | "The outline is where COCO really was." | it is where COCO believed it was, and that was wrong from the start: 7 m with the first message, 11.7 m at the end | `v801_inside.test.ts` |
 | Data to download: `summary.json` of COCO's three November sets for searches | A*, Dijkstra and D* Lite find paths of "significantly different" length or cost (100 routes in the Depot, A* against Dijkstra: p = 0.0000001) | they are equal. Rounding counted as a difference until 11 December. The files stay, the page beside them says it | today's program on the same runs: "all paired differences are 0" |
 | Real ROS 2 on one's own computer | "Your browser asks whether this site may reach your computer: allow it" | Safari's engine blocks it and asks nothing | tried in WebKit 27.2 |
 | Lazy Theta*: "cost … as the grid planners price each step" | the same price | the mean of both squares; the grid planners take the one that is entered. Waits for a yes: the sentence is in a file whose checksum 385 stored runs carry | `checks/planners.py` |
@@ -147,7 +147,7 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Privacy, Licences | "The next page you open begins a new copy."; "Pictures, sounds and 3D files" | "A new copy is fetched when you next drive or open a page that runs COCO's model."; the smaller libraries too, and where the pictures are listed |
 | The ROS 2 package's README | – | a blocked start or goal moves by 0.5 m at most and the log says so; Nav2's map leaves out what stands above the laser |
 
-## The sweep and the looks after it (draft PRs #144 to #152, 28 and 29 December)
+## The sweep and the looks after it (draft PRs #144 to #153, 28 and 29 December)
 
 Each side was checked read-only against something independent (the real coco_lab modules and arena glue run natively,
 the committed data, recomputed numbers, Nav2 Jazzy and gz-math sources), every finding was tried for refutation, and
@@ -162,6 +162,7 @@ each fix has a test. Stored results, recordings, golden traces and state hashes 
 | Sixth | Fleet, Compare, Test your own method, Live ROS 2 | 15 | #150: 15 | Fleet's start pose; a swept table run's settings |
 | Seventh | shared links and old addresses, the course grader and missions | 11 | #151: 11 | |
 | Eighth | the ROS 2 packages for download, the Codespace script | 7 | #152: 6 | Jazzy's bt_navigator key in the frozen nav2_params |
+| Ninth | Case Files, the delivery rounds and Park in depth | 12 | #153: 11 | the Case Files' timeline start (moves committed ticks) |
 
 The faults left in other PRs' files are written up with evidence for those PRs.
 

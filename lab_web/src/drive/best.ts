@@ -19,10 +19,11 @@ export function readActivityBest(world: string | null, id: ActivityId, level?: s
   const v = world && read<Record<string, number>>(key(world, id, level))?.[measure(id)];
   return typeof v === 'number' ? v : null;
 }
-/** Keep a finished challenge when it beats the best (worlds from the editor keep none). True: a new best. */
+/** Keep a finished challenge when it beats the best (worlds from the editor keep none, nor a Park that began in the bay). True: a new best. */
 export function keepActivityBest(world: string | null, a: ActivityState): boolean {
   const level = a.setup.race?.id, now = a.result?.[measure(a.id)];
   if (!world || typeof now !== 'number') return false;
+  if (a.id === 'park' && a.beganInBay) return false;   // it began in the bay: no drive to compare (v8.0.1 ninth look R2)
   const old = readActivityBest(world, a.id, level);
   if (old !== null && old <= now) return false;
   return writeRaw(key(world, a.id, level), JSON.stringify(a.result));
