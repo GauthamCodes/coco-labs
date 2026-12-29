@@ -15,7 +15,9 @@
 """The Case Files (M3.3): the evidence check extended to them, the inventory, the budget."""
 
 import copy
+import math
 import os
+import re
 import sys
 
 import pytest
@@ -118,3 +120,22 @@ def test_the_model_side_names_the_same_scenario(loaded):
     lab4 = next(g for g in site['groups'] if g['id'] == 'lab4-search')
     c = next(c for c in lab4['casefiles'] if c['id'] == 'lab4_a1_fixed_red')
     assert 'cfg=mission.truth=bay_1' in c['compare'] and 'cfg=mission.start=red' in c['compare']
+
+
+def test_what_happened_after_nav2_gave_up_is_said_too(loaded):
+    """In five drives the person went on, through a COCO that stood (docs/v8.0.1/data/recorded_drives.txt)."""
+    _, index = loaded
+    told = {e['id']: ' '.join(f['text'] for f in C.facts(e)) for e in index['casefiles'] if e['case'].get('lab') == 5}
+    gave_up = {i for i, t in told.items() if 'After that the person walked through it: in Gazebo they have no body.' in t}
+    assert gave_up == {f'lab5_oncoming_rpp_{k}' for k in range(1, 6)}
+    assert 'Until then, the closest it came to anything was 24.2 cm. After that' in told['lab5_oncoming_rpp_1']
+    # and where nothing happened later, the sentence is the short one
+    assert 'The closest it came to anything was 36.0 cm.' in told['lab5_crossing_dwb_1'] and 'After that' not in told['lab5_crossing_dwb_1']
+
+
+def test_run_15_stood_as_far_away_as_its_two_places_say(loaded):
+    """3.45 m, said as 3.4 until v8.0.1; the nine drives that recreate it are told 3.40."""
+    site = C.site_json(*loaded)
+    said = ' '.join(e['text'] for e in next(g for g in site['groups'] if g['id'] == 'run15')['explain'])
+    (x, y), (u, v) = [tuple(map(float, p)) for p in re.findall(r'\((-?[\d.]+), (-?[\d.]+)\)', said)]
+    assert f'{math.hypot(x - u, y - v):.1f} metres away' in said

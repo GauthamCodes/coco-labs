@@ -1,0 +1,23 @@
+program      tour     round  recognises places   score: stored  here, by squares  exactly   place off, cm: stored   here
+cartographer 1_tour   r1     yes                          17.0              17.0     14.8                    68.7   68.7
+cartographer 1_tour   r1     no                           91.5              91.5     90.1                     4.4    4.4
+slam_toolbox 1_tour   r1     yes                          40.0              40.0     34.4                    79.3   79.3
+slam_toolbox 1_tour   r1     no                           89.7              89.7     86.0                    10.7   10.7
+cartographer s1_tour  r1     yes                          19.2              19.2     16.2                    81.4   81.4
+cartographer s1_tour  r1     no                           88.2              88.2     85.3                     6.3    6.3
+slam_toolbox s1_tour  r1     yes                          93.3              93.3     91.9                    10.3   10.3
+slam_toolbox s1_tour  r1     no                           92.8              92.8     90.1                     7.8    7.8
+cartographer 1_tour   r2     yes                          18.0              18.0     14.9                    66.5   66.5
+cartographer 1_tour   r2     no                           90.9              90.9     89.2                     7.5    7.5
+slam_toolbox 1_tour   r2     yes                          39.9              39.9     34.4                    79.4   79.4
+slam_toolbox 1_tour   r2     no                           89.7              89.7     85.9                    10.7   10.7
+cartographer s1_tour  r2     yes                          19.3              19.3     16.3                    81.3   81.3
+cartographer s1_tour  r2     no                           88.9              88.9     86.1                     5.9    5.9
+slam_toolbox s1_tour  r2     yes                          93.3              93.3     91.9                    10.4   10.4
+slam_toolbox s1_tour  r2     no                           92.3              92.3     90.4                     7.6    7.6
+slam_toolbox 1_tour   sync   yes                          40.0              40.0     34.4                    79.3   79.3
+slam_toolbox 1_tour   sync   no                           89.7              89.7     86.0                    10.7   10.7
+slam_toolbox s1_tour  sync   yes                          93.3              93.3     91.9                    10.4   10.4
+slam_toolbox s1_tour  sync   no                           92.8              92.8     90.1                     7.8    7.8
+
+Largest difference: 0.00 points of 100 by squares, 0.00 mm. Measured exactly the scores are up to 5.5 points lower.

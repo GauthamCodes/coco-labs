@@ -1,0 +1,58 @@
+1. The closest that COCO came to anything: 45 drives of Lab 5, 70 boxes and one person
+
+drive                  stored, m   here, m  differ by   to what   in the whole recording
+crossing_DWB_1             0.360     0.360    -0.0000   person                     0.360
+crossing_DWB_2             0.361     0.361    -0.0000   person                     0.361
+crossing_DWB_3             0.340     0.340    -0.0000   person                     0.340
+crossing_DWB_4             0.355     0.355     0.0000   person                     0.355
+crossing_DWB_5             0.346     0.346    -0.0000   person                     0.346
+crossing_MPPI_1            0.460     0.460    -0.0000   person                     0.460
+crossing_MPPI_2            0.460     0.460    -0.0000   person                     0.460
+crossing_MPPI_3            0.453     0.453    -0.0000   person                     0.453
+crossing_MPPI_4            0.442     0.442    -0.0000   person                     0.442
+crossing_MPPI_5            0.457     0.457     0.0000   person                     0.457
+crossing_RPP_1             0.333     0.333    -0.0000   person                     0.333
+crossing_RPP_2             0.349     0.349    -0.0000   person                     0.349
+crossing_RPP_3             0.345     0.345    -0.0000   person                     0.345
+crossing_RPP_4             0.349     0.349    -0.0000   person                     0.349
+crossing_RPP_5             0.341     0.341    -0.0000   person                     0.341
+oncoming_DWB_1             0.000     0.000     0.0000   person                     0.000
+oncoming_DWB_2             0.000     0.000     0.0000   person                     0.000
+oncoming_DWB_3             0.000     0.000     0.0000   person                     0.000
+oncoming_DWB_4             0.000     0.000     0.0000   person                     0.000
+oncoming_DWB_5             0.000     0.000     0.0000   person                     0.000
+oncoming_MPPI_1            0.000     0.000     0.0000   person                     0.000
+oncoming_MPPI_2            0.000     0.000     0.0000   person                     0.000
+oncoming_MPPI_3            0.000     0.000     0.0000   person                     0.000
+oncoming_MPPI_4            0.000     0.000     0.0000   person                     0.000
+oncoming_MPPI_5            0.000     0.000     0.0000   person                     0.000
+oncoming_RPP_1             0.242     0.242     0.0000   person                     0.000   <- the person, after Nav2 gave up
+oncoming_RPP_2             0.210     0.210     0.0000   person                     0.000   <- the person, after Nav2 gave up
+oncoming_RPP_3             0.209     0.209    -0.0000   person                     0.000   <- the person, after Nav2 gave up
+oncoming_RPP_4             0.218     0.218     0.0000   person                     0.000   <- the person, after Nav2 gave up
+oncoming_RPP_5             0.236     0.236     0.0000   person                     0.000   <- the person, after Nav2 gave up
+static_room_DWB_1          0.470     0.470    -0.0000   box                        0.470
+static_room_DWB_2          0.425     0.425    -0.0000   box                        0.425
+static_room_DWB_3          0.306     0.306     0.0000   box                        0.306
+static_room_DWB_4          0.402     0.402     0.0000   box                        0.402
+static_room_DWB_5          0.372     0.372     0.0000   box                        0.372
+static_room_MPPI_1         0.260     0.260     0.0000   box                        0.260
+static_room_MPPI_2         0.289     0.289    -0.0000   box                        0.289
+static_room_MPPI_3         0.263     0.263     0.0000   box                        0.263
+static_room_MPPI_4         0.262     0.262    -0.0000   box                        0.262
+static_room_MPPI_5         0.236     0.236    -0.0000   box                        0.236
+static_room_RPP_1          0.340     0.340     0.0000   box                        0.340
+static_room_RPP_2          0.319     0.319    -0.0000   box                        0.319
+static_room_RPP_3          0.331     0.331    -0.0000   box                        0.331
+static_room_RPP_4          0.316     0.316     0.0000   box                        0.316
+static_room_RPP_5          0.322     0.322     0.0000   box                        0.322
+
+Largest difference: 0.0 mm. In 5 drives the person came closer after Nav2 had given up, and walked through COCO: oncoming_RPP_1, oncoming_RPP_2, oncoming_RPP_3, oncoming_RPP_4, oncoming_RPP_5.
+
+2. The long drive of Lab 2, counted from where it began
+
+really               from 191.72 to 632.16 s,  120.2 m driven, ends at x   0.072, y  -0.000 m from where the drive began
+wheels               from 191.72 to 632.16 s,  119.9 m driven, ends at x  10.011, y  14.083 m from where the drive began
+robot_localization   from 191.70 to 632.14 s,  120.4 m driven, ends at x   0.143, y  -0.033 m from where the drive began
+wheels               ends 17.237 m from where COCO really was; stored: 17.237
+robot_localization   ends 0.078 m from where COCO really was; stored: 0.078

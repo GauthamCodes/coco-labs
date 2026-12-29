@@ -48,7 +48,7 @@ beats:
     claims: [covariance, kidnap-ab, recovery-historical, aliasing, ekf-drift, amcl-odom, lidar-fidelity]
   - beat: stack
     text: >-
-      Run 15: after a good pick, AMCL believed the robot was 3.4 m from where it was.
+      Run 15: after a good pick, AMCL believed the robot was 3.5 m from where it was.
       Here is that mechanism on the full stack: the robot told it is 3.4 m away, and
       every controller refusing the path.
     arena: {replay: lab5_mislocalised_dwb_1, level: explain, camera: follow}
