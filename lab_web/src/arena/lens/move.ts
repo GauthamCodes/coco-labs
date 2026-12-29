@@ -12,11 +12,14 @@
  */
 
 import { registerDrawer, registerHover, type DrawContext } from './draw';
+import { LENS_BY_ID, layerMeaning } from './registry';
 
 type Num = ArrayLike<number>;
 /** The model's local window (coco_lab.control.WindowParams). */
 const WINDOW = 3.0;
 const RES = 0.05;
+/** The key's "People": what a person is depends on where COCO drives (v8.0.1, as InspectPage's key). */
+const ACTORS = LENS_BY_ID.move.layers.find((l) => l.id === 'actors')!;
 
 function trajSegments(cols: Record<string, unknown>, rows: number[]): number[] {
   const off = cols.traj_offset as Num; const len = cols.traj_len as Num;
@@ -93,7 +96,7 @@ function drawMove(c: DrawContext) {
 function hoverMove(c: DrawContext, x: number, y: number): string | null {
   const rec = c.session.recordAt(c.tick);
   for (const a of rec?.actors ?? []) {
-    if (Math.hypot(a[0] - x, a[1] - y) < a[2] + 0.05) return `actor at (${a[0].toFixed(2)}, ${a[1].toFixed(2)}), body radius ${a[2].toFixed(2)} m — solid in the Arena (Lab 5's Gazebo actors had no collision body)`;
+    if (Math.hypot(a[0] - x, a[1] - y) < a[2] + 0.05) return `actor at (${a[0].toFixed(2)}, ${a[1].toFixed(2)}), ${c.stack ? 'radius' : 'body radius'} ${a[2].toFixed(2)} m — ${layerMeaning(ACTORS, c.stack === true)}`;
   }
   // as drawMove: a recorded drive's "<run>/chosen" batch is not among the candidates (its v, w and cost are NaN)
   const cand = latestWhere(c, (id) => !id.endsWith('/chosen'));

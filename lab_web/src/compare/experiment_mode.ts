@@ -11,7 +11,7 @@ import type { CompareInflation, CompareResult, LoopFrame, ReplayFrame, SpecFile 
 import { SPEC_FILES } from '../arena/protocol';
 import { boundedJson } from '../links/bounds.mjs';
 import type { RunRecord } from '../workbench/pool';
-import type { ExperimentSpec, Family as XFamily, Scenarios } from '../workbench/spec';
+import { applies, type ExperimentSpec, type Family as XFamily, type Scenarios } from '../workbench/spec';
 
 export type CompareFamily = 'global' | 'control' | 'localise';
 export const X_FAMILY: Record<CompareFamily, XFamily> = { global: 'planning', control: 'control', localise: 'localisation' };
@@ -92,6 +92,20 @@ export function lockstep(frames: ReplayFrame[][], records: RunRecord[]): LoopFra
 
 /** An algorithm of a run opened from the results table, as coco_lab.experiments.plan resolves it (its id is unique there). */
 export interface TableAlgorithm { id: string; name: string; params: Record<string, unknown> }
+/** What `plan` answers that a table link needs: with a sweep, each algorithm's params are the spec's own, without the swept values. */
+export interface TablePlan { spec: { family: string; algorithms: TableAlgorithm[] }; scenarios: unknown[]; sweep_points?: Record<string, unknown>[] }
+/**
+ * The set-ups of runs `indices`, as coco_lab.experiments.plan runs them: plan order is sweep point, then algorithm, then
+ * scenario, and a run takes its sweep point's values where they apply to its method (v8.0.1: the experiment's base was shown).
+ */
+export function tableAlgorithms(plan: TablePlan, indices: number[]): TableAlgorithm[] {
+  const nA = plan.spec.algorithms.length, nS = plan.scenarios.length, family = plan.spec.family as XFamily;
+  return indices.map((i) => {
+    const a = plan.spec.algorithms[Math.floor(i / nS) % nA], point = plan.sweep_points?.[Math.floor(i / (nA * nS))] ?? {};
+    const swept = Object.fromEntries(Object.entries(point).filter(([key]) => applies(family, a.name, key)));
+    return { id: a.id, name: a.name, params: { ...a.params, ...swept } };
+  });
+}
 /** The settings whose values are not the same in every one of `params`. */
 export function differing(params: Record<string, unknown>[]): string[] {
   const keys = [...new Set(params.flatMap((p) => Object.keys(p)))].sort();
