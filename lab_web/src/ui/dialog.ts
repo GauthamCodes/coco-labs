@@ -11,3 +11,10 @@ export function trapDialogTab(event:KeyboardEvent<HTMLDialogElement>){
  if(event.shiftKey&&index===0){event.preventDefault();controls.at(-1)?.focus();}
  else if(!event.shiftKey&&index===controls.length-1){event.preventDefault();controls[0]?.focus();}
 }
+
+/**
+ * A press that closes a dialog: beside its box, on the backdrop. A press on the dialog element itself is no such press when it lies
+ * inside the box, as on its scroll bar or its border (QA 2026-12-29: that closed "Report a problem", and its text was lost).
+ */
+export const besideDialog = (box: { left: number; top: number; right: number; bottom: number }, x: number, y: number) =>
+  x < box.left || x > box.right || y < box.top || y > box.bottom;

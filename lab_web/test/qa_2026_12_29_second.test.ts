@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadedAgain, loadedFine } from '../src/offline/gone';
-import { trapDialogTab } from '../src/ui/dialog';
+import { besideDialog, trapDialogTab } from '../src/ui/dialog';
 
 const PAGE = 'a'.repeat(64), OLDER = 'b'.repeat(64);
 
@@ -63,5 +63,18 @@ describe('Tab in a dialog', () => {
     vi.stubGlobal('document', { activeElement: close });
     expect(press(true)).toHaveBeenCalled();
     expect(go.focus).toHaveBeenCalled();
+  });
+});
+
+describe('A press beside a dialog', () => {
+  const rect = { left: 100, top: 50, right: 660, bottom: 850 };
+  it('closes it; a press on its own scroll bar or border does not (the text in "Report a problem" was lost)', () => {
+    expect(besideDialog(rect, 50, 300)).toBe(true);
+    expect(besideDialog(rect, 400, 900)).toBe(true);
+    expect(besideDialog(rect, 655, 400)).toBe(false);   // the scroll bar, inside its right edge
+    expect(besideDialog(rect, 100, 50)).toBe(false);
+  });
+  it('is what Dialog asks', () => {
+    expect(readFileSync(new URL('../src/design/Dialog.tsx', import.meta.url), 'utf8')).toMatch(/besideDialog\(/);
   });
 });
