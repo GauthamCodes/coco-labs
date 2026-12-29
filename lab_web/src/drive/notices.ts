@@ -56,3 +56,14 @@ export function framePlan(last: { status: string; waypoints: readonly (readonly 
   if (last && last.status === 'found' && last.waypoints.length) return last.waypoints.map((w) => [w[0], w[1]] as [number, number]);
   return null;
 }
+
+/**
+ * What is said when Grasp Assist goes on to its next step (coco_lab.grasp_assist): a grab, a grab that did not work, or a put-down that STOP or a drive key
+ * broke off. Then COCO goes on holding, and that is no new grab (v8.0.1); after STOP nothing is said, because how to drive again stands there. Null: nothing new.
+ */
+export function assistWords(now: { phase: string; reason: string } | null | undefined, before: { phase: string } | null | undefined, stopped: boolean): { says: string; grabbed?: true; refused?: true } | null {
+  if (!now || !before || now.phase === before.phase) return null;
+  if (now.phase === 'carry') return before.phase !== 'release' ? { says: 'COCO has it.', grabbed: true } : stopped ? null : { says: 'COCO still holds it.' };
+  if (now.phase === 'idle' && before.phase !== 'release' && now.reason) return { says: now.reason.length > 46 ? `${now.reason.slice(0, 44)}…` : now.reason, refused: true };
+  return null;
+}

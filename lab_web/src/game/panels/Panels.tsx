@@ -116,6 +116,8 @@ export function GraphPanel({ graph, stats, onEcho }: { graph: RosGraph; stats: T
  * /cmd_vel_nav here read as /odom's twist does (blocked by a wall with the stick pushed, 0).
  */
 export const WHEELS_NOTE = 'The browser model keeps the speed its wheels reached, after its acceleration limit and 0 when something stops COCO, not the command itself: so this reads as /odom\'s twist does. What the stick asks is /cmd_vel_teleop.';
+/** In LIVE the page's frames hold the twist of the real /odom (ros/live_read.ts), so that is what stands under these two topics. */
+export const WHEELS_NOTE_LIVE = 'This is the speed COCO moves at, from /odom, and not the command itself.';
 
 export function EchoPanel(p: PanelsProps) {
   const f = p.frame, info = p.info;
@@ -145,7 +147,7 @@ export function EchoPanel(p: PanelsProps) {
   return <div className="g2-echo" data-testid="g2-echo">
     <label>Topic <select value={p.echo} onChange={(e) => p.onEcho(e.target.value)} data-testid="g2-echo-topic">{topics.map((t) => <option key={t}>{t}</option>)}</select> <small>{type}</small></label>
     <pre data-testid="g2-echo-yaml">{msg ? toYaml(msg) + '\n---' : `${p.echo}: no message yet (the model has not produced one)`}</pre>
-    {msg !== null && (p.echo === '/cmd_vel' || p.echo === '/cmd_vel_nav') && <p className="g2-learn" data-testid="g2-echo-wheels">{WHEELS_NOTE}</p>}
+    {msg !== null && (p.echo === '/cmd_vel' || p.echo === '/cmd_vel_nav') && <p className="g2-learn" data-testid="g2-echo-wheels">{p.live ? WHEELS_NOTE_LIVE : WHEELS_NOTE}</p>}
   </div>;
 }
 

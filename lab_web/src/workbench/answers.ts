@@ -173,7 +173,8 @@ export const WORDS: Record<string, Words> = {
   'corner-time': {
     one: 'drive', cross: 'A cross is a drive that did not arrive.',
     axis: 'Seconds until COCO arrived or gave up',
-    short: () => 'No clear winner, when both arrive.',
+    // (the bar beside it counts who arrived, too: so the line says it)
+    short: (d) => `No clear winner when both arrive. But DWA arrived ${d.ok[0]} times in ${d.n}, the other one ${d.ok[1]} times.`,
     long: (d) => `On the ${d.both.n} drives that both finished, a typical one took ${d.both.median[0].toFixed(1)} seconds with DWA and ${d.both.median[1].toFixed(1)} with Regulated Pure Pursuit. But DWA finished ${d.ok[0]} of ${d.n} drives and Regulated Pure Pursuit only ${d.ok[1]}. On the others it saw no safe way to go on.`,
     order: 'from Regulated Pure Pursuit’s shortest drive to its longest',
     said: (v) => `${v!.toFixed(1)} s`,

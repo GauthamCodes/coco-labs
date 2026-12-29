@@ -34,7 +34,7 @@ export const DISPLAYS: DisplayDef[] = [
   { id: 'global_costmap', rviz: 'Map (Global Costmap)', source: 'model costmap', what: "The model's layered costmap (static, LiDAR obstacles, inflation), in RViz's costmap palette.", defaults: { on: true, alpha: 0.22 }, options: ['alpha'] },
   { id: 'local_costmap', rviz: 'Map (Local Costmap)', source: 'model costmap', what: 'The same costmap in a 3 × 3 m window that moves with COCO, as Nav2’s local costmap does.', defaults: { on: true, alpha: 0.35 }, options: ['alpha'] },
   { id: 'global_plan', rviz: 'Path (Global Plan)', source: '/plan', what: "The planner's path (nav_msgs/Path).", defaults: { on: true, color: '#19ff00' }, options: ['color'] },
-  { id: 'local_plan', rviz: 'Path (Local Plan)', source: '/cmd_vel', what: "Where the current command (v, ω) takes COCO in the next second. The model's waypoint follower samples no candidate trajectories, so none are drawn.", defaults: { on: true, color: '#ff4040' }, options: ['color'] },
+  { id: 'local_plan', rviz: 'Path (Local Plan)', source: '/odom', what: "Where COCO’s present speed (v, ω) takes it in the next second. The model's waypoint follower samples no candidate trajectories, so none are drawn.", defaults: { on: true, color: '#ff4040' }, options: ['color'] },
   { id: 'footprint', rviz: 'Polygon (Footprint)', source: 'robot radius', what: "COCO's footprint: a circle of the model's robot radius.", defaults: { on: true, color: '#00ff00' }, options: ['color'] },
   { id: 'goal', rviz: 'Pose (Goal)', source: 'goal', what: "The goal COCO is driving to, as an arrow (its heading: the plan's last leg).", defaults: { on: true, color: '#ff1900' }, options: ['color'] },
 ];

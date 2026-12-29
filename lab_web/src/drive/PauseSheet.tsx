@@ -80,6 +80,7 @@ export function HelpSheet({ keys, objects = true, onBack, onClose }: { keys: boo
     ['What COCO sees', `${senses} V turns it on and off, too.`],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, G grabs it.'],
     ['Look around', 'Drag to turn the camera, scroll to come closer.'],
+    ['The numbers', 'Under the map stand COCO’s speed, with a bar up to its top speed, and who drives. Yaw is which way COCO faces: 0° is along the map, to the right, and it grows as COCO turns left. The arrow points to the goal.'],
     ['With a gamepad', 'The left stick drives, or the right trigger forward and the left one back. A presses the button, B is STOP (hold it to drive again), X lets COCO drive itself, Y changes the camera, Start pauses.'],
   ] : [
     ['Drive', 'Put your left thumb down anywhere on the left half and drag.'],

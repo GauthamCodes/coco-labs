@@ -19,7 +19,7 @@ export function costWords(c: Pick<CellInfo, 'kind' | 'h' | 'f'>, planner: string
   const guess = GUESSES.includes(planner) && c.h != null && Number.isFinite(c.h) ? `; from there it guesses ${c.h.toFixed(2)} more` : '';
   // a square of the path: its f is its g again, not a rank
   if (c.kind === 'path' || c.f == null || !Number.isFinite(c.f)) return `${guess}.`;
-  if (planner === 'bfs') return `${guess}. It is ${c.f.toFixed(0)} moves from the start, and the search checks the fewest first.`;
+  if (planner === 'bfs') return `${guess}. It is ${c.f.toFixed(0)} ${c.f === 1 ? 'move' : 'moves'} from the start, and the search checks the fewest first.`;
   return `${guess}. The search ranks it at ${c.f.toFixed(2)} and checks the lowest first.`;
 }
 

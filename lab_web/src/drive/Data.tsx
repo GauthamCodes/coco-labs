@@ -23,7 +23,7 @@ export interface DataProps extends Omit<PanelsProps, 'tab' | 'onTab'> {
 }
 
 function SaveRun() {
-  const [says, setSays] = useState('A recording that ROS 2 tools can open');
+  const [says, setSays] = useState('A recording that ROS 2 tools can open. /cmd_vel in it is the speed COCO moved at');
   return <li><button type="button" data-testid="g2-save-bag" onClick={async () => {
     setSays('Saving');
     const r = await saveBag();
@@ -53,7 +53,7 @@ export function Data(p: DataProps) {
         {!live && <SaveRun />}
         <li><button type="button" data-testid="r5-menu-package" onClick={p.onPackage}>Download this world</button><span>With your goal, for a computer that has ROS 2</span></li>
       </ul>
-      <details key={tab}><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : LEARN[tab].text}</p></details>
+      <details key={tab}><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : live && LEARN[tab].live || LEARN[tab].text}</p></details>
     </div>
   </aside>;
 }

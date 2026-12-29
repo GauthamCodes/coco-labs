@@ -147,12 +147,12 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
         </div>
         <Scroll label="Every run"><table className="rs-table tl-all" data-testid="wb-runs"><caption className="cl-sr">Every run, the failed ones too</caption>
           <thead><tr>{head('index', 'Run')}{sweepNames.map((n) => <th key={n} scope="col">{n}</th>)}{head('algorithm', 'Method')}{head('scenario', 'Route')}{head('status', 'Outcome')}
-            {shownMetrics.slice(0, 6).map((x) => head(x.id, x.label))}<th scope="col">Watch it</th></tr></thead>
+            {shownMetrics.slice(0, 6).map((x) => head(x.id, x.label))}<th scope="col">{compareHref || onPick ? 'Watch it' : 'Why it failed'}</th></tr></thead>
           <tbody>{rows.slice(page * PAGE, page * PAGE + PAGE).map((r) => <tr key={r.index} data-chain={r.chain}>
             <td>{r.index}</td>{sweepNames.map((n) => <td key={n}>{String(r.sweep[n])}</td>)}<td>{byId.get(r.algorithm)?.label ?? r.algorithm}</td><td>{r.scenario}</td>
             <td>{r.success ? words(r.status) : <b>{words(r.status)}</b>}{r.error ? ` (${r.error})` : ''}</td>
             {shownMetrics.slice(0, 6).map((x) => <td key={x.id}>{typeof r.metrics[x.id] === 'boolean' ? (r.metrics[x.id] ? 'yes' : 'no') : fmt(r.metrics[x.id] as number | null)}</td>)}
-            <td>{compareHref ? <a href={compareHref(r)}>{r.success || r.fail_tick === null ? 'Replay' : `Replay from ${(r.fail_tick * 0.1).toFixed(1)} s`}</a>
+            <td>{compareHref ? <a href={compareHref(r)}>{r.success || r.fail_tick === null || spec.family === 'multirobot' ? 'Replay' : `Replay from ${(r.fail_tick * 0.1).toFixed(1)} s`}</a>
               : onPick && <button type="button" className="tl-plain" onClick={() => onPick(r)}>Watch it</button>}{!r.success && diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}</td></tr>)}</tbody></table></Scroll>
         {rows.length > PAGE && <div className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" disabled={page === 0} onClick={() => setPage((x) => x - 1)}>Previous</button><span>Page {page + 1} of {Math.ceil(rows.length / PAGE)}</span><button type="button" className="cl-btn cl-btn--line" disabled={(page + 1) * PAGE >= rows.length} onClick={() => setPage((x) => x + 1)}>Next</button></div>}
       </div></details>

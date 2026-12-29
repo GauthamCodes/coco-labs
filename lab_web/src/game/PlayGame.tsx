@@ -30,8 +30,8 @@ import { Data, type DataTab } from '../drive/Data';
 import { LaserScale } from '../design/Scale';
 import { ActionButton, Corner, Getting, Instruments, Note } from '../drive/Hud';
 import { HeldKeys } from '../drive/held';
-import { PadDrive, PadStop, padDrive, pickPad } from '../drive/pad';
-import { avoidWords, framePlan, HeldNotice, touchWords } from '../drive/notices';
+import { PadDrive, PadInUse, PadStop, padDrive } from '../drive/pad';
+import { assistWords, avoidWords, framePlan, HeldNotice, touchWords } from '../drive/notices';
 import { Picture } from '../drive/Picture';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
@@ -552,10 +552,8 @@ export function PlayGame(p: PlayProps) {
       say(f ? `${touched} That takes one delivery away.` : touched);
     }
     const a = g?.assist, ba = before?.game?.assist;
-    if (a && ba && a.phase !== ba.phase) {
-      if (a.phase === 'carry') { say('COCO has it.'); sound.current.grab(); haptic('grab', hapticsOn); }
-      else if (a.phase === 'idle' && ba.phase !== 'idle' && ba.phase !== 'release' && a.reason) { say(a.reason.length > 46 ? a.reason.slice(0, 44) + '…' : a.reason); sound.current.refuse(); }
-    }
+    const hand = assistWords(a, ba, isStopped());
+    if (hand) { say(hand.says); if (hand.grabbed) { sound.current.grab(); haptic('grab', hapticsOn); } else if (hand.refused) sound.current.refuse(); }
     // V5.5 audit D2: the clearance is to the nearest actor, walker or forklift; name the nearest one
     if (g?.clearance !== undefined && g.clearance < 1.2 && (before?.game?.clearance ?? 9) >= 1.2) {
       say(nearestActor(g.actors ?? [], t.pose)?.startsWith('walker') ? 'Someone is walking close by.' : 'A forklift is close by.');
@@ -1103,19 +1101,21 @@ export function PlayGame(p: PlayProps) {
   // gamepad: left stick drives, triggers scale throttle and brake; A grab, X auto, Y camera, B STOP, Start pause
   // 2026-12-28: a scaled radial dead zone and the pad used last (drive/pad.ts). A page, the map or the data that opens lets go of
   // the stick as of the keys: it drives again once it has been back in the middle. A pad that is plugged in says so once.
-  const pad = useRef<{ was: boolean[]; told: boolean; b: PadStop; drive: PadDrive }>({ was: [], told: false, b: new PadStop(), drive: new PadDrive() });
+  const pad = useRef<{ use: PadInUse; was: boolean[]; told: boolean; b: PadStop; drive: PadDrive }>({ use: new PadInUse(), was: [], told: false, b: new PadStop(), drive: new PadDrive() });
   /** the gamepad was used last, so the buttons name its buttons; a key or a touch gives them back */
   const [padOn, setPadOn] = useState(false);
   const padShown = useRef(false); padShown.current = padOn;
   const pollGamepad = () => {
-    const gp = pickPad(navigator.getGamepads?.());
+    const { pad: gp, other } = pad.current.use.pick(navigator.getGamepads?.()), P = pad.current;
     const send = (c: [number, number] | null) => {   // (drive/pad.ts: the pad sends only for a drive it started)
       if (!c) return;
       if (c[0] || c[1]) { if (!stick.current[0] && !stick.current[1]) perf.driveInput(); } else perf.driveRelease();
       stick.current = c; driveCmd(c[0], c[1]);
     };
-    if (!gp) { send(pad.current.drive.step(null, true)); return; }
-    const { forward, turn, pressed: b } = padDrive(gp), P = pad.current;
+    // gone, or another one: a button that was down on the old one was not let go by anybody, and a B held there lets nothing drive
+    if (other) { P.was = []; if (P.b.holding) { P.b = new PadStop(); setHoldStart(null); } }
+    if (!gp) { send(P.drive.step(null, true)); return; }
+    const { forward, turn, pressed: b } = padDrive(gp);
     const edge = (i: number) => b[i] && !P.was[i];
     if ((b.some(Boolean) || forward || turn) && !padShown.current) { padShown.current = true; setPadOn(true); }
     if (!P.told && started && (b.some(Boolean) || forward || turn)) { P.told = true; say('Gamepad: the left stick drives, A is the button, B is STOP (hold it to drive again), Start pauses.'); }

@@ -272,7 +272,9 @@ export class GameSession {
   drive(forward: number, turn: number) {
     if (this.latched || !this.world) return;
     const f = Math.max(-1, Math.min(1, forward)), t = Math.max(-1, Math.min(1, turn));
-    if (Math.abs(f - this.sent[0]) < 0.02 && Math.abs(t - this.sent[1]) < 0.02) return;
+    // letting go always counts: a stick that springs back passes places so near the middle that (0, 0) differs by less than 0.02 from the last one sent, and COCO crept on
+    const rest = !f && !t && !!(this.sent[0] || this.sent[1]);
+    if (!rest && Math.abs(f - this.sent[0]) < 0.02 && Math.abs(t - this.sent[1]) < 0.02) return;
     this.sent = [f, t];
     const lim = this.world.limits as unknown as { teleop_linear: number; teleop_angular: number };
     this.send([{ kind: 'teleop', linear: f * lim.teleop_linear, angular: t * lim.teleop_angular } as Omit<InputRow, 'tick'>]);

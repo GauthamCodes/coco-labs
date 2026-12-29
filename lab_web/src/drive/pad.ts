@@ -32,6 +32,26 @@ export function pickPad<T extends Pick<Gamepad, 'timestamp' | 'connected'>>(pads
   return best;
 }
 
+/** Whether somebody is using this pad: a button down, or the stick or a trigger pushed out of its rest. */
+const used = (gp: PadLike) => gp.buttons.some((b) => b.pressed) || scaledRadial(gp.axes[0] ?? 0, gp.axes[1] ?? 0).some(Boolean) || [6, 7].some((k) => (gp.buttons[k]?.value ?? 0) > TRIGGER);
+/**
+ * Which pad drives (v8.0.1): the one used last, and it keeps the wheel until it is at rest and another one is really used. By its time alone, a stick held
+ * still lost to any tremble of a second pad, and COCO stopped. `other`: this is not the pad of the picture before (another one, or it is gone), so what was held
+ * on that one counts no more.
+ */
+export class PadInUse<T extends PadLike & Pick<Gamepad, 'index'> = Gamepad> {
+  private index: number | null = null;
+  pick(pads: readonly (T | null | undefined)[] | null | undefined): { pad: T | null; other: boolean } {
+    const now = (pads ?? []).find((g) => g && g.connected !== false && g.index === this.index) ?? null;
+    let pad = now;
+    if (!pad) pad = pickPad(pads);
+    else if (!used(pad)) pad = pickPad((pads ?? []).filter((g) => g && g.index !== this.index && used(g))) ?? pad;
+    const other = pad !== now || (!pad && this.index !== null);
+    this.index = pad?.index ?? null;
+    return { pad, other };
+  }
+}
+
 export function padDrive(gp: PadLike): { forward: number; turn: number; pressed: boolean[] } {
   const [x, y] = scaledRadial(gp.axes[0] ?? 0, gp.axes[1] ?? 0);
   const rt = gp.buttons[7]?.value ?? 0, lt = gp.buttons[6]?.value ?? 0;

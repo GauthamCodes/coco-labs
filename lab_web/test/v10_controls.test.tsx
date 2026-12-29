@@ -168,9 +168,9 @@ describe('the stick', () => {
 
 describe('the look stays in the one design', () => {
   const css = readFileSync(new URL('../src/drive/drive.css', import.meta.url), 'utf8');
-  it('pressed states move or darken, never glow', () => {
-    expect(css).toMatch(/\.dr-act:active[^{]*\{[^}]*transform/);
-    expect(css).toMatch(/\.dr-stop:active[^{]*\{[^}]*transform/);
+  it('pressed states darken, never glow, and the button stays as large as it was', () => {
+    // (they shrank to 95 %: a mouse that pressed at the edge let go beside the button, and nothing happened)
+    expect(css).toMatch(/\.dr-act:not\(\[aria-disabled='true'\]\):active, \.dr-pause:active, \.dr-stop:active \{ filter: brightness\(\.8\); \}/);
     expect(css).not.toMatch(/0 0 \d+px var\(--(go|text|stop-red)\)/);
   });
 });

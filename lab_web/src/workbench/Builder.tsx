@@ -98,7 +98,7 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
   const pick = (s: { id: string; version: number }): Scenarios => ({ kind: 'suite', id: s.id, ...(s.version ? { version: s.version } : {}) });
   return <>
     <div className="tl-checks tl-which" role="radiogroup" aria-labelledby="which-routes"><b id="which-routes">Which routes</b>
-      <Check name="routes" on={sc.kind === 'sampled'} set={() => onChange({ kind: 'sampled', n: 20, seed: spec.seed ?? 1, min_separation_m: 3 })}>Random</Check>
+      <Check name="routes" on={sc.kind === 'sampled'} set={() => onChange({ kind: 'sampled', n: 20, seed: Number.isFinite(spec.seed) ? spec.seed : 1, min_separation_m: 3 })}>Random</Check>
       {sets.length > 0 && <Check name="routes" on={sc.kind === 'suite'} set={() => onChange(pick(sets[0]))}>A ready-made set</Check>}
       <Check name="routes" on={sc.kind === 'pairs'} set={() => onChange({ kind: 'pairs', pairs: [] })}>My own</Check>
     </div>
@@ -189,15 +189,16 @@ export function Builder({ spec, onSpec, onRun, start, run }: { spec: ExperimentS
       <Part title="Routes">
         {family !== 'fulltask' && <label className="cl-field">Floor<select value={spec.world} onChange={(e) => onSpec({ ...spec, world: e.target.value, scenarios: spec.scenarios.kind === 'suite' ? { kind: 'sampled', n: 20, seed: 1 } : spec.scenarios.kind === 'sampled' ? { ...spec.scenarios, zones: null, stratify: 'none' } : spec.scenarios })}>
           {META.worlds.map((w) => <option key={w.id} value={w.id}>{w.title}</option>)}</select></label>}
-        <Routes spec={spec} onChange={(s) => onSpec({ ...spec, scenarios: s })} />
+        {/* (a seed that cannot be read goes away with its field: it stands there only for routes of one's own) */}
+        <Routes spec={spec} onChange={(s) => onSpec({ ...spec, ...(s.kind !== 'pairs' && !Number.isFinite(spec.seed ?? 1) ? { seed: 1 } : {}), scenarios: s })} />
       </Part>
       <Part title="More settings">
         {sweepable(spec).length > 0 && <Sweep spec={spec} onChange={(s) => { const next = { ...spec }; if (s) next.sweep = s; else delete next.sweep; onSpec(next); }} />}
         {timed && <FidelityEditor spec={spec} onSpec={onSpec} />}
-        <details className="rs-fold"><summary>{(spec.scenarios.kind === 'sampled' ? (timed ? 'Name and time limit' : 'Name') : timed ? 'Name, seed and time limit' : 'Name and seed')}</summary><div className="tl-in"><div className="tl-fields">
+        <details className="rs-fold"><summary>{(spec.scenarios.kind !== 'pairs' ? (timed ? 'Name and time limit' : 'Name') : timed ? 'Name, seed and time limit' : 'Name and seed')}</summary><div className="tl-in"><div className="tl-fields">
           <label className="cl-field">Name<input value={spec.title ?? ''} onChange={(e) => onSpec({ ...spec, title: e.target.value })} /></label>
-          {/* random routes have their own seed (More about the routes), and this one changed nothing in them (QA 2026-12-29) */}
-          {spec.scenarios.kind !== 'sampled' && <label className="cl-field">Random seed<NumberIn value={spec.seed ?? 1} set={(v) => onSpec({ ...spec, seed: or(v) })} /></label>}
+          {/* only routes of one's own draw from it: random ones have their own seed (More about the routes), and those of a set or a round come with theirs */}
+          {spec.scenarios.kind === 'pairs' && <label className="cl-field">Random seed<NumberIn value={spec.seed ?? 1} set={(v) => onSpec({ ...spec, seed: or(v) })} /></label>}
           {timed && <label className="cl-field">Stop a run after (steps of 0.1 s)<NumberIn value={spec.limits?.max_ticks ?? 3000} set={(v) => onSpec({ ...spec, limits: { max_ticks: or(v) } })} /></label>}
           {family === 'localisation' && <label className="cl-field">Move COCO without telling it, after (s)<NumberIn placeholder="never" value={spec.options?.kidnap_at_s ?? undefined} set={(v) => onSpec({ ...spec, options: v === undefined ? {} : { kidnap_at_s: v } })} /></label>}
         </div></div></details>

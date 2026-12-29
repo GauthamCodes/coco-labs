@@ -95,8 +95,9 @@ every screen where COCO drives and only there, explained behind a tap; MODEL, ST
 
 ## Drive
 
-- The world is the screen. On a phone it is driven sideways. Over it stand the map with its scale and the speed, the label with Pause, the
-  stick, STOP and **one button** that offers what COCO can do here and now (Set goal, Go, Grab, Drop, Point to it). On a computer the keys stand beside them.
+- The world is the screen. On a phone it is driven sideways. Over it stand the map with its scale and COCO's instruments (its
+  speed with its bar, who drives, yaw (with a keyboard) and how far the goal is and which way), the label with Pause, the stick, STOP and **one button** that offers
+  what COCO can do here and now (Set goal, Go, Grab, Drop, Point to it). On a computer the keys stand beside them, and light up while they are held.
 - Whatever stands over the world leaves COCO and the way ahead of it free.
 - Everything that is driven uses this one screen. A challenge adds **one line at the top**: in bold what to do, then how it stands,
   then End. When it is over, the same line says how it went, what there was to learn, and which chapter says more.

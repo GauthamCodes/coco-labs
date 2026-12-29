@@ -5,7 +5,7 @@
  * unless set; setting one changes the experiment's spec (its id and every run's chain), and the results name
  * them (coco_lab.experiments.fidelity_config validates; the Arena applies them: docs/v2/r6/R6_STATUS.md).
  */
-import type { ExperimentSpec, Fidelity } from './spec';
+import { KNOB_NAMES, type ExperimentSpec, type Fidelity } from './spec';
 import { NumberIn } from './Typed';
 
 export const ODOM_PRESETS: { id: string; label: string }[] = [
@@ -55,15 +55,15 @@ export function FidelityEditor({ spec, onSpec }: { spec: ExperimentSpec; onSpec:
     <div className="tl-in">
       <p className="rs-note">Real sensors drop readings and real wheels answer late. Everything here is off until you set it.</p>
       <div className="tl-fields">
-        {field('lidar_dropout', 'Laser beams that get lost', 'the share with no echo, 0 to 0.99')}
-        {field('range_sigma', 'Noise on each laser reading (m)', 'standard deviation, 0 to 1')}
-        {field('cmd_latency', 'Wheels answer late by (steps of 0.1 s)', '0 to 50')}
+        {field('lidar_dropout', KNOB_NAMES.lidar_dropout, 'the share with no echo, 0 to 0.99')}
+        {field('range_sigma', `${KNOB_NAMES.range_sigma} (m)`, 'standard deviation, 0 to 1')}
+        {field('cmd_latency', `${KNOB_NAMES.cmd_latency} (steps of 0.1 s)`, '0 to 50')}
         <label className="cl-field">Wheel odometry<select data-testid="fid-odom_preset" value={f.odom_preset ?? ''} onChange={(e) => onSpec(setKnob(spec, 'odom_preset', e.target.value || undefined))}>
           <option value="">exact</option>
           {ODOM_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select></label>
-        {field('linear_accel', 'Speeds up by at most (m/s²)', 'empty is the robot’s own limit', 'its own')}
-        {field('angular_accel', 'Turns faster by at most (rad/s²)', 'empty is the robot’s own limit', 'its own')}
+        {field('linear_accel', `${KNOB_NAMES.linear_accel} (m/s²)`, 'empty is the robot’s own limit', 'its own')}
+        {field('angular_accel', `${KNOB_NAMES.angular_accel} (rad/s²)`, 'empty is the robot’s own limit', 'its own')}
       </div>
     </div>
   </details>;

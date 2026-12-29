@@ -143,12 +143,15 @@ export function worldId(spec: ExperimentSpec): string {
   return spec.world ?? '';
 }
 
+/** What the form calls the numbers under "Make the robot less perfect" (Fidelity.tsx). */
+export const KNOB_NAMES = { lidar_dropout: 'Laser beams that get lost', range_sigma: 'Noise on each laser reading', cmd_latency: 'Wheels answer late by', linear_accel: 'Speeds up by at most', angular_accel: 'Turns faster by at most' } as const;
+
 /** The first field without a number, in a sentence; '' when there is none. The planner cannot say it: a number that is none does not travel to it (v8.0.1). */
 export function empty(spec: ExperimentSpec): string {
   const none = (v: unknown) => typeof v === 'number' && !Number.isFinite(v), sc = spec.scenarios.kind === 'sampled' ? spec.scenarios : undefined;
   const must: [string, unknown][] = [['How many', sc?.n], ['At least this long', sc?.min_separation_m], ['Free space around each end', sc?.min_clearance_m], ['Random seed for the routes', sc?.seed],
     ['Random seed', spec.seed], ['Stop a run after', spec.limits?.max_ticks]];
-  const may: [string, unknown][] = [['Move COCO without telling it', spec.options?.kidnap_at_s], ...spec.algorithms.flatMap((a) => Object.entries(a.params ?? {}))];
+  const may: [string, unknown][] = [['Move COCO without telling it', spec.options?.kidnap_at_s], ...(Object.keys(KNOB_NAMES) as (keyof typeof KNOB_NAMES)[]).map((k): [string, unknown] => [KNOB_NAMES[k], spec.fidelity?.[k]]), ...spec.algorithms.flatMap((a) => Object.entries(a.params ?? {}))];
   const field = must.find(([, v]) => none(v)), other = may.find(([, v]) => none(v));
   return field ? `“${field[0]}” needs a number.` : other ? `“${other[0]}” needs a number, or nothing.` : '';
 }

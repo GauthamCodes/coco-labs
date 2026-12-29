@@ -291,6 +291,23 @@ describe('G1.13 tick pacing', () => {
   });
 
   // (of the two repairs of this fault the one that gives the time back bit by bit was kept: it lets the game be two steps ahead, where the other one allowed one)
+  it('v8.0.1: letting go always counts, however little was pushed last', () => {
+    // changes of less than 0.02 are left out; of a stick that springs back that was now and then the last (0, 0), and COCO crept on at a centimetre a second
+    const { s } = session();
+    s.start();
+    vi.advanceTimersByTime(1000);
+    const last = () => sent.flatMap((x) => x.inputs as { kind: string; linear?: number; angular?: number }[]).filter((r) => r.kind === 'teleop').at(-1);
+    s.drive(1, 0); vi.advanceTimersByTime(300);
+    s.drive(0.0176, 0); vi.advanceTimersByTime(300);
+    expect(last()).toMatchObject({ linear: expect.closeTo(0.0176 * 0.3, 9) });
+    s.drive(0, 0); vi.advanceTimersByTime(300);
+    expect(last()).toMatchObject({ linear: 0, angular: 0 });
+    const n = sent.flatMap((x) => x.inputs).length;
+    s.drive(0, 0); s.drive(0.01, 0); vi.advanceTimersByTime(300);     // (nothing new, and a tremble at rest)
+    expect(sent.flatMap((x) => x.inputs).length).toBe(n);
+    s.close();
+  });
+
   it('v8.0.1 D2: inputs bring ticks forward by two periods at most; a STOP goes at once all the same', () => {
     stepMs = () => 20;
     const { s } = session();

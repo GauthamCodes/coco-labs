@@ -104,7 +104,7 @@ describe('Found by the v8.0.1 fourth look', () => {
   it('Research’s legend says a block is one route that both methods drove, and whose colour orange is where nobody wins', () => {
     const html = renderToStaticMarkup(<ResearchHome />).replace(/<[^>]+>/g, '');
     expect(html).not.toContain('Each block is one run');
-    expect(html).toContain('Each block is one route, done with both methods');
+    expect(html).toContain('Each block is one route, drive or round, done both ways');
     expect(html).toContain('where neither wins, the first one');
   });
   it('a less perfect robot is described in words, not by its internal name', () => {

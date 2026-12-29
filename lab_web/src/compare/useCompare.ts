@@ -121,7 +121,7 @@ export function useCompare() {
   const goalOf = (f: CompareFamily) => (chosen && (f !== 'localise' || fits(chosen)) ? chosen : GOAL[f]);
   const runSource = (src: Source, nextNames = names, nextParams = params, nextFamily = family) => {
     setSource(src); setTable(null);
-    if (src.kind === 'live') { setRoute(null); run(nextNames, nextParams, goalOf(nextFamily), nextFamily); return; }
+    if (src.kind === 'live') { setRoute(null); const nm = fitNames(nextFamily, nextNames); setNames(nm); run(nm, nextParams, goalOf(nextFamily), nextFamily); return; }
     const n = src.kind === 'suite' ? META.suites.find((s) => s.id === src.id)?.n ?? 1 : 1;
     const { spec, indices } = scenarioSpec(nextFamily, worldId, nextNames, nextParams, src, n);
     replay(spec, indices, nextFamily);

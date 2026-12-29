@@ -232,7 +232,10 @@ export function useArenaScene() {
   // a config for a pack not loaded yet waits for it: the model refuses a subsystem it has not got (M2.6)
   const readyPacks = useRef<Set<string>>(new Set(['core']));
   const waitingConfigs = useRef<string[]>([]);
+  /** every setting the model was told last, so that a tab that is opened again shows it (v8.0.1) */
+  const told = useRef<Record<string, string>>({ ...cfgInitial });
   const sendConfig = useCallback((choice: string) => {
+    told.current[choice.slice(0, choice.indexOf('='))] = choice.slice(choice.indexOf('=') + 1);
     takeOver();
     const pack = packForConfig(choice);
     if (!readyPacks.current.has(pack)) {
@@ -757,7 +760,7 @@ export function useArenaScene() {
     if (lens !== 'localise' || locOn.current || !packs.has('localise') || mode === 'replay' || mode === 'recording') return;
     locOn.current = true;
     sendConfig('arena.range_sigma=0.02');
-    sendConfig('localise.filter=both');
+    if (told.current['localise.filter'] === undefined) sendConfig('localise.filter=both');   // (not when another tab has switched it off: a false belief would be put right at once)
   }, [lens, packs, mode, sendConfig]);
   // the Map lens starts an occupancy grid from known poses (Lab 3's first lesson), once (M2.4)
   useEffect(() => {
@@ -841,7 +844,7 @@ export function useArenaScene() {
   const showLive = mode !== 'recording';
 
   return {
-    params, showPerf, recId, caseId, runParam, gaps, cfgInitial, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
+    params, showPerf, recId, caseId, runParam, gaps, told: told.current, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
     layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, asked, share, replay, converted, r, client, queue, log, occupancy, lastTick,
     qualityNote, coarse, camera, latched, setLatched, latchedRef, bindings, takeOver, sendConfig, toggle, choosePlanner, chooseCamera, makeShare,
     tick, lensesAvailable, plan, res, evidence, note, stats, showLive, goal,
