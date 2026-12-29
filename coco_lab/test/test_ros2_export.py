@@ -116,11 +116,8 @@ def test_path_b_brings_coco_up_as_the_stack_runs_did(tmpl, kind):
     bringup = (REPO / 'coco_lab/coco_lab/level_package/bringup.py.tmpl').read_text()
     assert "os.environ['COCO_INITIAL_POSE']" in level_launch
     assert 'set_pose' in bringup and 'wheel_separation_multiplier' in bringup
-    # gen_level.py writes a level to <out>/<id>/: any path the README names after it is there
-    for m in re.finditer(r'gen_level\.py \S*?(\w+)\.yaml --out (\S+)', readme):
-        lid, out = m.group(1), m.group(2).replace('~', '$HOME').rstrip('/')
-        for path in re.findall(r'\$HOME/gen\S*', readme[m.end():]):
-            assert path.startswith(f'{out}/{lid}/'), path
+    # and no command of its own that makes a level somewhere else, with paths to keep in step
+    assert 'gen_level' not in readme and '$HOME/gen' not in readme
 
 
 def test_the_readme_names_the_site_s_own_buttons():

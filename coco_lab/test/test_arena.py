@@ -58,6 +58,26 @@ def test_teleop_ramps_at_the_accel_limit_and_clamps():
     assert ticks[-1].mode == 'teleop'
 
 
+def test_carried_away_from_a_goal_it_stays_where_it_was_put():
+    """
+    A challenge of Drive that puts COCO down somewhere begins with a zero teleop (v8.0.1).
+
+    Without it COCO went on to the goal it had, or as it was driven last, away from the place
+    where the challenge begins.
+    """
+    def carried(*first):
+        a = Arena(SPEC, seed=1)
+        run(a, [InputEvent(0, 'goal', x=2.0, y=0.0)], 15)
+        assert a.pose[0] > 0.1                       # on its way
+        a.step([InputEvent(15, k, **kw) for k, kw in first]
+               + [InputEvent(15, 'kidnap', x=0.0, y=1.0, theta=0.0, has_theta=True)])
+        ticks = [a.step([]) for _ in range(20)]
+        return math.hypot(ticks[-1].pose[0] - 0.0, ticks[-1].pose[1] - 1.0)
+
+    assert carried(('teleop', {'linear': 0.0, 'angular': 0.0})) == 0.0
+    assert carried() > 0.1
+
+
 def test_stop_is_immediate_and_clears_the_goal():
     a = Arena(SPEC, seed=1)
     run(a, [InputEvent(0, 'teleop', linear=0.5)], 4)

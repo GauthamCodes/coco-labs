@@ -227,11 +227,16 @@ def _watch(d, rid):
 def _trip(req):
     """V9: the reader's file on one trip of an exercise of the course, set up exactly as the grader does it."""
     from coco_lab import course
-    e, s = course.exercise(req['exercise']), req['trip']
-    algo = course._user_algo(req['code'][0])
+    e, s, code = course.exercise(req['exercise']), req['trip'], req['code'][0]
+    ran = course.run_code(e, code)   # (of some exercises only the function that is asked for runs)
+    algo = course._user_algo(ran)
     if s.get('zone') is not None:
         algo['params'] = {'user.nogo': s['zone']}
-    return _watch(experiments.plan(course._spec(e, [algo], [s]))['runs'][0], req['id'])
+    rec = _watch(experiments.plan(course._spec(e, [algo], [s]))['runs'][0], req['id'])
+    error = (rec.get('report') or {}).get('error')
+    if error and ran != code:
+        error['line'] = course.own_line(code, ran, error['line'])
+    return rec
 
 
 def _cases(req):

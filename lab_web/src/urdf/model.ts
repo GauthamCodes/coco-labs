@@ -145,10 +145,19 @@ export const placed = (p: { t: Three; R: number[][] }, q: { t: Three; R: number[
 export function inertiaValid(I: Inertial['inertia']): boolean {
   if (!finite(I.ixx, I.ixy, I.ixz, I.iyy, I.iyz, I.izz)) return false;
   const [a, b, c] = principalMoments(I), room = 1e-12 * Math.abs(I.ixx + I.iyy + I.izz);
-  return a >= -room && a + b >= c - room;   // (gz-math's MassMatrix3::IsValid allows a little less room, and the equal sides too: docs/v8.0.1/data/urdf_readers.txt)
+  return a >= -room && a + b >= c - room;   // (gz-math's MassMatrix3::IsValid allows about a thousandth of this room, and the equal sides too: what that means for one that is turned, see onEdge)
 }
 /** A moment that is zero, or as good as. */
 const flat = (I: Inertial['inertia']) => principalMoments(I)[0] <= 1e-9 * Math.abs(I.ixx + I.iyy + I.izz);
+/**
+ * At the edge of what a real body can have (a moment of zero, or one as large as the other two together), and turned against the axes it is written along. Of such a
+ * one Gazebo's library works the moments out, to about eight digits, and compares them to fifteen: it refuses about every second one. A millionth of room is enough
+ * for it. Along the axes it compares the numbers themselves (docs/v8.0.1/data/gz_edge.txt).
+ */
+export function onEdge(I: Inertial['inertia']): boolean {
+  const [a, b, c] = principalMoments(I), slant = Math.max(Math.abs(I.ixy), Math.abs(I.ixz), Math.abs(I.iyz));
+  return slant > 1e-6 * Math.max(I.ixx, I.iyy, I.izz) && Math.min(a, a + b - c) < 1e-7 * (a + b + c);
+}
 
 /** Parts that no joint moves against each other, as one body. */
 interface Body { top: Link; of: Link[]; mass: number; inertia: Inertial['inertia'] }
@@ -246,12 +255,19 @@ function weigh(root: XmlNode, links: Link[], joints: Joint[], push: (f: Finding)
       else push({ level: 'warning', line: line(top), message: `link "${top.name}" ${onWorld(top.name) ? 'stands on "world"' : up.get(top.name)!.type === 'fixed' ? 'is kept apart' : 'moves'} but has no mass: Gazebo leaves it out${hangs ? `, and the ${hangs === 1 ? 'part that hangs' : `${hangs} parts that hang`} on it` : ''}`, where: top.name });
       continue;
     }
-    const wrong = !none(b.inertia) && !inertiaValid(b.inertia);
+    const wrong = !none(b.inertia) && !inertiaValid(b.inertia), weighs = of.filter((l) => l.inertial);
+    // (Gazebo keeps the numbers of a part that is alone as they are written; several it adds up along the first one's axes)
+    const thin = !wrong && !none(b.inertia) && flat(b.inertia), edge = !wrong && !none(b.inertia) && onEdge(weighs.length === 1 && weighs[0] === top ? top.inertial!.inertia : b.inertia);
     for (const l of odd) push(wrong ? { level: 'error', line: l.inertial!.inertiaLine, message: impossible(l), where: l.name, physics: true }
       : { level: 'warning', line: l.inertial!.inertiaLine, message: `${impossible(l)}. Gazebo adds it to ${l === top ? 'what is fixed to it' : `"${top.name}", to which it is fixed`}, and takes the sum`, where: l.name });
     if (wrong && !odd.length) push({ level: 'error', line: line(top), message: `link "${top.name}" and what is fixed to it have an impossible inertia together`, where: top.name, physics: true });
     if (none(b.inertia)) push({ level: 'warning', line: line(top), message: `link "${top.name}" weighs something, but its inertia is zero: a simulator turns it without any effort`, where: top.name });
-    else if (!wrong && flat(b.inertia)) push({ level: 'warning', line: of.length === 1 ? top.inertial!.inertiaLine : line(top), message: `${of.length === 1 ? `link "${top.name}": one of its principal moments is zero, as for a thin rod.` : `link "${top.name}" and what is fixed to it have a principal moment of zero together, as weights at points on one line have.`} ROS and Gazebo take it, but a simulator turns it about that axis without any effort`, where: top.name });
+    else if (thin || edge) {
+      const what = of.length === 1 ? `link "${top.name}": ${thin ? 'one of its principal moments is zero, as for a thin rod' : 'its largest principal moment is as large as the other two together, as for a plate without thickness'}`
+        : `link "${top.name}" and what is fixed to it have ${thin ? 'a principal moment of zero together, as weights at points on one line have' : 'a largest principal moment as large as the other two together'}`;
+      push({ level: 'warning', line: of.length === 1 ? top.inertial!.inertiaLine : line(top), where: top.name, message: `${what}. ${!edge ? 'ROS and Gazebo take it, but a simulator turns it about that axis without any effort'
+        : `ROS takes it, but Gazebo works the moments out with some rounding, and refuses about every second robot like this. ${thin ? 'A small moment instead of zero helps: a millionth of the largest is enough' : 'A little less helps: a millionth is enough'}`}` });
+    }
     else if (of.length === 1 && b.mass > .01 && !wrong) {
       const shapes = [...top.visuals, ...top.collisions].map((s) => s.geometry), as = Math.max(...shapes.map((g) => solid(g, b.mass))), has = principalMoments(b.inertia)[2];
       // (a shape in millimetres and a mass in grams have been told already)
@@ -345,10 +361,10 @@ export function checkUrdf(text: string, opts: { maxBytes?: number } = {}): Check
       limit = { lower: num(lim.attrs.lower, 0), upper: num(lim.attrs.upper, 0), effort: num(lim.attrs.effort, NaN), velocity: num(lim.attrs.velocity, NaN) };
       if (!finite(limit.lower, limit.upper)) push({ level: 'error', line: lim.line, message: `joint "${name}": lower and upper limits must be numbers`, where: name });
       else if (type === 'revolute' || type === 'prismatic') {
-        // (ROS reads them as they are, Gazebo swaps a revolute joint's two: docs/v8.0.1/data/urdf_readers.txt)
+        // (ROS reads them as they are, Gazebo swaps the two, of either kind of joint: docs/v8.0.1/data/urdf_readers.txt)
         const { lower, upper, effort, velocity } = limit, most = Math.max(Math.abs(lower), Math.abs(upper)), still = [effort === 0 && 'effort 0', velocity === 0 && 'velocity 0'].filter(Boolean).join(' and ');
         const away = ['lower', 'upper'].filter((k) => lim.attrs[k] === undefined), stop = away.length ? '. ROS’s joint_state_publisher stops at such a file' : '';
-        if (lower > upper && !away.length) push({ level: 'warning', line: lim.line, message: `joint "${name}": lower limit ${lower} is above upper limit ${upper}. ROS takes the file${type === 'revolute' ? ', and Gazebo swaps the two' : '. Write the smaller one as lower'}`, where: name });
+        if (lower > upper && !away.length) push({ level: 'warning', line: lim.line, message: `joint "${name}": lower limit ${lower} is above upper limit ${upper}. ROS takes the file, and Gazebo swaps the two`, where: name });
         if (lower === 0 && upper === 0) push({ level: 'warning', line: lim.line, message: `joint "${name}": lower and upper are both 0${away.length === 2 ? ', as they are when they are not written' : away.length ? `, as ${away[0]} is when it is not written` : ''}, so it never moves${stop}`, where: name });
         else if (away.length) push({ level: 'warning', line: lim.line, message: `joint "${name}": ${away[0]} is not written, and counts as 0${stop}`, where: name });
         else if (type === 'revolute' && most > 4 * Math.PI + 1e-3) push({ level: 'warning', line: lim.line, message: `joint "${name}": its limits, ${lower} to ${upper}, are read as radians, which is ${Math.round(most / (2 * Math.PI))} turns. If degrees were meant: ${most} degrees are ${radians(most)}`, where: name });

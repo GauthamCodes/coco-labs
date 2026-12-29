@@ -1,5 +1,5 @@
 """What ROS's own reader (check_urdf, urdfdom) and Gazebo's (gz sdf --check / -p) say about small broken files."""
-import subprocess, sys, os, tempfile
+import re, subprocess, sys, os, tempfile
 D = sys.argv[1]
 IN = '<inertial>{o}<mass value="1"/><inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/></inertial>'
 def link(name, inertial=IN.format(o=''), visual='<visual><geometry><box size="0.1 0.1 0.1"/></geometry></visual>', collision=''): return f'<link name="{name}">{inertial}{visual}{collision}</link>'
@@ -55,6 +55,17 @@ cases = {
  'no inertial on a moving link': robot(link('a'), link('b', ''), joint()),
  'cylinder without length': robot(link('a', visual=V(g='<cylinder radius="0.1"/>')), link('b'), joint()),
  'negative box': robot(link('a', visual=V(g='<box size="-0.1 0.1 0.1"/>')), link('b'), joint()),
+ # added on 29 December, for what #149 and the joined branch say
+ 'box side zero': robot(link('a', visual=V(g='<box size="0 0.1 0.1"/>'), collision=C(g='<box size="0 0.1 0.1"/>')), link('b'), joint()),
+ 'ball of radius zero': robot(link('a', visual=V(g='<sphere radius="0"/>'), collision=C(g='<sphere radius="0"/>')), link('b'), joint()),
+ 'ball of a negative radius': robot(link('a', visual=V(g='<sphere radius="-0.1"/>'), collision=C(g='<sphere radius="-0.1"/>')), link('b'), joint()),
+ 'cylinder of a negative radius': robot(link('a', visual=V(g='<cylinder radius="-0.1" length="0.2"/>'), collision=C(g='<cylinder radius="-0.1" length="0.2"/>')), link('b'), joint()),
+ 'cylinder of length zero': robot(link('a', visual=V(g='<cylinder radius="0.1" length="0"/>'), collision=C(g='<cylinder radius="0.1" length="0"/>')), link('b'), joint()),
+ 'prismatic, lower above upper': robot(link('a'), link('b'), joint(typ='prismatic', lim='<limit lower="0.2" upper="0.1" effort="1" velocity="1"/>')),
+ 'rod along an axis (0 1 1)': robot(link('a'), link('b', inert(ixx='0', iyy='1', izz='1')), joint()),
+ 'rod turned, 0.6 0.8 0': robot(link('a'), link('b', inert(ixx='0.64', iyy='0.36', izz='1', ixy='-0.48')), joint()),
+ 'rod turned, 0.48 0.6 0.64': robot(link('a'), link('b', inert(ixx='0.7696', iyy='0.64', izz='0.5904', ixy='-0.288', ixz='-0.3072', iyz='-0.384')), joint()),
+ **{f'weights of 1 and 0.1 kg, {at} apart': robot(link('a', inert(ixx='0', iyy='0', izz='0')), link('b', inert(ixx='0', iyy='0', izz='0').replace('mass value="1"', 'mass value="0.1"')), joint(typ='fixed', lim='', o=f'<origin xyz="{at}"/>')) for at in ('0.15 0 0', '0.15 0 0.05', '0.12 0.03 0.05')},
 }
 env = dict(os.environ)
 for name, text in cases.items():
@@ -62,5 +73,5 @@ for name, text in cases.items():
     a = subprocess.run(['check_urdf', p], capture_output=True, text=True, env=env)
     said = [l.strip() for l in (a.stderr + a.stdout).splitlines() if 'rror' in l or 'arn' in l]
     b = subprocess.run(['gz', 'sdf', '-p', p], capture_output=True, text=True, env=env)
-    gz = [l.strip() for l in (b.stderr).splitlines() if l.strip()][:2]
+    gz = [re.sub(r'\x1b\[[0-9;]*m', '', l).strip() for l in (b.stderr).splitlines() if l.strip()][:2]
     print(f'{name:40s} check_urdf {"ok   " if a.returncode == 0 and "Successfully" in a.stdout else "ERROR"} {(said or [""])[0][:110]:110s} | gz {"ok   " if b.returncode == 0 and not any("rror" in x for x in gz) else "ERROR"} {" ".join(gz)[:150]}')

@@ -19,6 +19,7 @@ import { Builder } from '../src/workbench/Builder';
 import { ResearchHome } from '../src/workbench/ResearchHome';
 import { Results } from '../src/workbench/Results';
 import { defaultSpec, empty, KNOB_NAMES, type ExperimentSpec } from '../src/workbench/spec';
+import { bot, of, one } from './bot';
 
 const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf-8');
 
@@ -159,5 +160,41 @@ describe('Compare and “Look inside COCO”', () => {
     expect(scene).toMatch(/const sendConfig = useCallback\(\(choice: string\) => \{\n    told\.current\[choice\.slice\(0, choice\.indexOf\('='\)\)\] = choice\.slice\(choice\.indexOf\('='\) \+ 1\);/);
     expect(scene).toMatch(/if \(told\.current\['localise\.filter'\] === undefined\) sendConfig\('localise\.filter=both'\);/);
     expect(src('arena/InspectPage.tsx')).toMatch(/<LensControls key=\{m\.lens\} lens=\{m\.lens\} send=\{m\.sendConfig\} initial=\{m\.told\} \/>/);
+  });
+});
+
+describe('Build: an inertia at the edge of what a real body can have', () => {
+  // what check_urdf and gz sdf -p said about these very files: docs/v8.0.1/data/urdf_readers.txt; how often gz-math refuses one: data/gz_edge.txt
+  const inertia = (k: Record<string, number>, mass = 1) => `<inertial><mass value="${mass}"/><inertia ixx="${k.ixx}" iyy="${k.iyy}" izz="${k.izz}" ixy="${k.ixy ?? 0}" ixz="${k.ixz ?? 0}" iyz="${k.iyz ?? 0}"/></inertial>`;
+  const shape = '', readers = readFileSync(new URL('../../docs/v8.0.1/data/urdf_readers.txt', import.meta.url), 'utf-8').split('\n');
+  const gazebo = (name: string) => readers.find((l) => l.startsWith(name))!.split('| gz ')[1].split(' ')[0];
+  const rod = { ixx: 0.7696, iyy: 0.64, izz: 0.5904, ixy: -0.288, ixz: -0.3072, iyz: -0.384 };   // a rod along (0.48, 0.6, 0.64)
+  it('a rod along the link’s axes is taken by both', () => {
+    expect(gazebo('rod along an axis (0 1 1)')).toBe('ok');
+    one(bot({ b: inertia({ ixx: 0, iyy: 1, izz: 1 }) + shape }), 'warning', 4, /one of its principal moments is zero, as for a thin rod\. ROS and Gazebo take it/);
+  });
+  it('a rod that stands aslant may be refused by Gazebo, and what helps is said', () => {
+    expect(gazebo('rod turned, 0.48 0.6 0.64')).toBe('ERROR');
+    one(bot({ b: inertia(rod) + shape }), 'warning', 4, /one of its principal moments is zero.*ROS takes it, but Gazebo works the moments out with some rounding, and refuses about every second robot like this\. A small moment instead of zero helps: a millionth of the largest is enough/);
+    // with that little moment nothing is said any more (I + t·uuᵀ)
+    const u = [0.48, 0.6, 0.64], t = 1e-6, more = { ixx: rod.ixx + t * u[0] ** 2, iyy: rod.iyy + t * u[1] ** 2, izz: rod.izz + t * u[2] ** 2, ixy: rod.ixy + t * u[0] * u[1], ixz: rod.ixz + t * u[0] * u[2], iyz: rod.iyz + t * u[1] * u[2] };
+    expect(of(bot({ b: inertia(more) + shape }))).toEqual([]);
+  });
+  it('a plate without thickness, too: its largest moment is the other two together', () => {
+    one(bot({ b: inertia({ ixx: 1.2304, iyy: 1.36, izz: 1.4096, ixy: 0.288, ixz: 0.3072, iyz: 0.384 }) + shape }), 'warning', 4, /its largest principal moment is as large as the other two together, as for a plate without thickness.*Gazebo works the moments out.*A little less helps/);
+    expect(of(bot({ b: inertia({ ixx: 1, iyy: 1, izz: 2 }) + shape }))).toEqual([]);   // (along the axes both take it: “inertia 1 1 2”)
+    expect(gazebo('inertia 1 1 2 ')).toBe('ok');
+  });
+  it('two weights at points, fixed together: by where the second one stands', () => {
+    const pair = (at: string) => of(bot({ a: inertia({ ixx: 0, iyy: 0, izz: 0 }) + shape, b: inertia({ ixx: 0, iyy: 0, izz: 0 }, 0.1) + shape, type: 'fixed', axis: '', limit: '', joint: `<origin xyz="${at}"/>` })).filter(([, , m]) => /principal moment/.test(m as string)).map(([level, , m]) => [level, /ROS takes it, but Gazebo/.test(m as string)]);
+    expect([gazebo('weights of 1 and 0.1 kg, 0.15 0 0 '), pair('0.15 0 0')]).toEqual(['ok', [['warning', false]]]);
+    expect([gazebo('weights of 1 and 0.1 kg, 0.12 0.03 0.05'), pair('0.12 0.03 0.05')]).toEqual(['ERROR', [['warning', true]]]);
+  });
+  it('limits the wrong way round are swapped by Gazebo for a sliding joint as for a turning one', () => {
+    expect(readers.find((l) => l.startsWith('prismatic, lower above upper'))).toMatch(/gz ok .*switching the two/);
+    for (const type of ['prismatic', 'revolute']) one(bot({ type, limit: '<limit lower="0.2" upper="0.1" effort="1" velocity="1"/>' }), 'warning', 7, /lower limit 0\.2 is above upper limit 0\.1\. ROS takes the file, and Gazebo swaps the two/);
+  });
+  it('the other sizes that Build only warns about are read by both', () => {
+    for (const k of ['box side zero', 'ball of radius zero', 'ball of a negative radius', 'cylinder of a negative radius', 'cylinder of length zero', 'negative box']) expect([k, /check_urdf ok/.test(readers.find((l) => l.startsWith(k))!), gazebo(k)]).toEqual([k, true, 'ok']);
   });
 });

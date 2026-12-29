@@ -1,0 +1,20 @@
+gz-math 7 (Gazebo Harmonic), MassMatrix3::IsValid; docs/v8.0.1/checks/gz_edge.py
+a rod (0, a, a) along the axes                                                     0 of 5000 refused
+a plate (a, b, a + b) along the axes                                               0 of 5000 refused
+a rod, turned                                                                   2451 of 5000 refused
+a plate, turned                                                                 1305 of 5000 refused
+two weights at points, anywhere                                                 2402 of 5000 refused
+a rod whose small moment is 1e-09 of the others, turned                         2463 of 5000 refused
+a rod whose small moment is 1e-08 of the others, turned                         2161 of 5000 refused
+a rod whose small moment is 1e-07 of the others, turned                            0 of 5000 refused
+a rod whose small moment is 1e-06 of the others, turned                            0 of 5000 refused
+a rod whose small moment is 1e-05 of the others, turned                            0 of 5000 refused
+a plate whose large moment is 1e-09 less than the other two, turned                0 of 5000 refused
+a plate whose large moment is 1e-08 less than the other two, turned                0 of 5000 refused
+a plate whose large moment is 1e-07 less than the other two, turned                0 of 5000 refused
+a plate whose large moment is 1e-06 less than the other two, turned                0 of 5000 refused
+a plate whose large moment is 1e-05 less than the other two, turned                0 of 5000 refused
+a rod, turned by 1e-07 rad only                                                    0 of 5000 refused
+a rod, turned by 5e-07 rad only                                                    0 of 5000 refused
+a rod, turned by 2e-06 rad only                                                 2427 of 5000 refused
+a rod, turned by 0.0001 rad only                                                2325 of 5000 refused

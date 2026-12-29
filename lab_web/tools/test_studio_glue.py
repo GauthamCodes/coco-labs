@@ -73,3 +73,37 @@ def test_a_visitors_file_has_every_square_once_beside_ours():
     for index in (0, 50):   # the visitor's run, then ours on the same route
         rec, drawn = _run(algorithms, [source], index)
         assert rec['status'] == 'found' and len(drawn['expand']) == rec['metrics']['expansions']
+
+
+def _trip(code):
+    """One public trip of "Your own guess for A*", as "Run it" on its page asks for it."""
+    from coco_lab import course
+    glue, _ = _glue()
+    e = course.exercise('m1-heuristic')
+    trip = course.scenarios(e, 'public', {})[0]
+    return json.loads(glue.run(json.dumps({'id': 1, 'op': 'trip', 'exercise': e['id'], 'trip': trip, 'code': [code]})))
+
+
+def test_run_it_and_test_it_run_the_same_file():
+    """Of "Your own guess for A*" only heuristic() runs (coco_lab.course.run_code): in the test since v8.0.1's seventh look, and on "Run it" not."""
+    from coco_lab import course
+    right = course.file_text(course.exercise('m1-heuristic')['solution'])
+    broken = right[:right.index('def plan(')] + 'def plan(costmap, start, goal, ctx):\n    return None\n'
+    want = _trip(right)
+    got = _trip(broken)
+    assert (want['status'], got['status']) == ('found', 'found')
+    assert got['metrics'] == dict(want['metrics'], compute_ms=got['metrics'].get('compute_ms'))
+    # reporting every second square shows all of them
+    half = (Path(course.__file__).resolve().parents[1] / 'test/course_wrong/m1_heuristic__half_the_expansions.py').read_text()
+    assert _trip(half)['metrics']['expansions'] == _trip(course.file_text(course.exercise('m1-heuristic')['starter']))['metrics']['expansions']
+
+
+def test_an_error_in_the_given_loop_names_the_readers_own_line():
+    from coco_lab import course
+    right = course.file_text(course.exercise('m1-heuristic')['solution'])
+    nothing = right.replace('def heuristic(cell, goal):\n', 'def heuristic(cell, goal):\n    return None\n')
+    error = _trip(nothing)['report']['error']
+    assert error['type'] == 'TypeError' and 'heuristic(' in nothing.splitlines()[error['line'] - 1]
+    # its own function without the loop: there is no line to name
+    alone = nothing[:nothing.index('def plan(')]
+    assert _trip(alone)['report']['error']['line'] is None

@@ -27,8 +27,8 @@ export const TASKS: Readonly<Record<string, Task>> = {
   'write-the-heuristic': {
     exercise: 'm1-heuristic', family: 'planning', drawing: 'floor',
     text: <>
-      <p>A* always checks next the square that seems cheapest overall: what it cost to get there, plus a guess at the rest. That guess is yours to write.</p>
-      <p>In the file it is 0. So A* knows nothing about the goal and checks squares in every direction, just as Dijkstra does. Run it and see.</p>
+      <p>A* always checks next the square that seems cheapest overall: what it cost to get there, plus a guess at the rest. That guess is yours to write, in <code>heuristic()</code>. The rest of the file is given, and changing it changes nothing.</p>
+      <p>In the file the guess is 0. So A* knows nothing about the goal and checks squares in every direction, just as Dijkstra does. Run it and see.</p>
       <p>A step straight on costs 1, a diagonal one about 1.41. If there were no walls at all, what would the path to the goal cost at the very least? Never guess more than that, or A* may miss the cheapest path.</p>
     </>,
     tests: { success_all: TRIP, ratio_max: 'No path is longer than it has to be', sum_ratio_max: 'It checks at most 70% of the squares that it checks with a guess of 0' },

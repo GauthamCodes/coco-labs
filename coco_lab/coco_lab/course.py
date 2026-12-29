@@ -336,6 +336,22 @@ def run_code(e: Dict, code: str) -> str:
             + ', '.join(f'{n}()' for n in yours) + ' above is the answer\'s) --\n' + given)
 
 
+def own_line(code: str, ran: str, line: Optional[int]) -> Optional[int]:
+    """
+    Return where a line of the file that ran (:func:`run_code`) stands in the answer (v8.0.1).
+
+    The answer's own lines keep their numbers. A line of the given part stands past its end; most
+    answers have the starter's loop in them too, so it is the only line there with the same words.
+    None when there is no such line, or more than one.
+    """
+    mine = code.splitlines()
+    if line is None or line <= len(mine):
+        return line
+    text = dict(enumerate(ran.splitlines(), 1)).get(line)
+    same = [i for i, t in enumerate(mine, 1) if t == text]
+    return same[0] if len(same) == 1 else None
+
+
 def _user_algo(code: str, params: Optional[Dict] = None) -> Dict:
     from . import exp_user
     if len(code.encode('utf-8')) > MAX_CODE_BYTES:

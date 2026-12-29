@@ -169,6 +169,45 @@ def test_hard_coding_the_public_scenarios_fails_the_hidden_ones(ex_id):
     assert hidden and not all(r['passed'] for r in hidden)
 
 
+def test_a_guess_that_is_right_only_for_the_public_goals_fails_the_hidden_trips():
+    """What the test above cannot say about m1-heuristic, whose plan() is given (v8.0.1)."""
+    from coco_lab import experiments as ex
+    e = C.exercise('m1-heuristic')
+    lab_map = ex.world(e['world']).lab_map
+    goals = []
+    for r in C.run_set(e, C._user_algo(C.file_text(e['solution'])), C.scenarios(e, 'public', {})):
+        row, col = r['path_cells'][-1]
+        goals.append((col, lab_map.height - 1 - row))   # as the Costmap counts: rows upwards
+    right = C.file_text(e['solution'])
+    fitted = right.replace('def heuristic(cell, goal):\n', 'def _octile(cell, goal):\n').replace(
+        'def _octile(cell, goal):\n', 'def octile(cell, goal):\n') + (
+        f'\n\nPUBLIC = {goals!r}\n\n\ndef heuristic(cell, goal):\n'
+        '    return octile(cell, goal) if tuple(goal) in PUBLIC else 0.0\n')
+    g = C.grade('m1-heuristic', {'code': fitted})
+    public = [r for r in g['results'] if r['which'] == 'public']
+    hidden = [r for r in g['results'] if r['which'] == 'hidden']
+    assert public and all(r['passed'] for r in public), public
+    assert hidden and not all(r['passed'] for r in hidden)
+    assert not g['passed']
+
+
+def test_a_line_of_the_given_part_is_told_where_it_stands_in_the_answer():
+    """An error inside the given loop is on a line past the end of the visitor's file (v8.0.1)."""
+    e = C.exercise('m1-heuristic')
+    code = C.file_text(e['solution'])
+    ran = C.run_code(e, code)
+    mine, all_of_it = code.splitlines(), ran.splitlines()
+    push = next(i for i, t in enumerate(mine, 1) if 'heappush(heap' in t)
+    late = [i for i, t in enumerate(all_of_it, 1) if 'heappush(heap' in t][-1]
+    assert late > len(mine) and C.own_line(code, ran, late) == push
+    assert [C.own_line(code, ran, n) for n in (None, 3, len(mine))] == [None, 3, len(mine)]
+    # a file without that line, or with it twice, has no such place
+    alone = code[:code.index('def plan(')]
+    ran = C.run_code(e, alone)
+    late = [i for i, t in enumerate(ran.splitlines(), 1) if 'heappush(heap' in t][-1]
+    assert C.own_line(alone, ran, late) is None
+
+
 @pytest.mark.parametrize('ex_id', ['m2-inflation', 'm4-goal', 'm6-logodds'])
 def test_a_lookup_table_of_the_public_cases_fails_the_hidden_ones(ex_id):
     e = C.exercise(ex_id)
