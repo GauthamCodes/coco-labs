@@ -250,4 +250,9 @@ describe('the G1 game look, back (Gautham, 2026-12-29)', () => {
     expect(html.indexOf('dr-ros')).toBeLessThan(html.indexOf('g1-pause'));
     expect(renderToStaticMarkup(<Corner evidence="MODEL" keys onPause={() => {}} />)).not.toContain('dr-ros');
   });
+  it('words that are read keep their case: only the captions under icons are drawn in capitals (a check read SET GOAL for Set goal)', () => {
+    const css = readFileSync(new URL('../src/drive/drive.css', import.meta.url), 'utf8');
+    const upper = [...css.matchAll(/([^{}]+)\{[^}]*text-transform: uppercase/g)].map((m) => m[1].trim().split('\n').pop()!.trim());
+    expect(upper.sort()).toEqual(['.dr-ros', '.dr-thumb']);
+  });
 });
