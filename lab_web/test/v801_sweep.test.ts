@@ -250,7 +250,7 @@ describe('Privacy, Licences and the guides', () => {
     expect(shipped.length).toBeGreaterThan(25);
     expect(shipped.filter(([name, version]) => !name.startsWith('@fontsource/') && !texts.includes(`${name} ${version} (`))).toEqual([]);
     for (const n of ['fflate', 'meshoptimizer decoder']) expect(texts).toMatch(new RegExp(`^${n} \\S+, inside three \\(MIT\\)$`, 'm'));
-    for (const n of ['mcap', 'protobuf-es', 'fzstd', 'fflate', 'heap-js', 'yaml', 'meshoptimizer', 'React', 'three.js']) expect(small).toContain(n);
+    for (const n of ['mcap', 'protobuf-es', 'fzstd', 'fflate', 'yaml', 'meshoptimizer', 'React', 'three.js']) expect(small).toContain(n);
     expect(texts.match(/Permission is hereby granted, free of charge/g)!.length).toBeGreaterThan(20);
   });
 });

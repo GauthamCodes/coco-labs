@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { BoxPlot, cover, Scatter, SweepLine, ticks } from '../src/workbench/charts';
+import { BoxPlot, cover, Heatmap, Scatter, SweepLine, ticks } from '../src/workbench/charts';
 import { Builder, EXAMPLE } from '../src/workbench/Builder';
 import { called } from '../src/workbench/Results';
 import { firstValues, oneOf, withMethods } from '../src/workbench/sweep';
@@ -30,6 +30,10 @@ describe('a scale for two lengths that are the same but for the last digit', () 
   it('and the ordinary ones are what they were', () => {
     expect(ticks(0, 10)).toEqual([0, 2, 4, 6, 8, 10]); expect(ticks(4608, 4754)).toEqual([4650, 4700, 4750]); expect(ticks(-1, 1)).toEqual([-1, -0.5, 0, 0.5, 1]);
     expect(ticks(0.1, 0.7)).toEqual([0.2, 0.4, 0.6]); expect(ticks(NaN, 1)).toEqual([]);
+  });
+  it('and equal squares of a grid have one colour', () => {
+    const fills = (a: number, b: number) => [...strings(h(Heatmap, { xs: [1, 2], ys: [1], cell: (i) => ({ v: i ? b : a, n: 1 }), xLabel: 'x', yLabel: 'y', title: 't', better: 'lower' })).matchAll(/fill="(color-mix[^"]+)"/g)].map((m) => m[1]);
+    expect(fills(A, B)).toEqual([fills(A, A)[0], fills(A, A)[0]]); expect(new Set(fills(1, 2)).size).toBe(2);
   });
   it('the two pictures that hung are drawn', () => {
     const one = (v: number) => ({ n: 1, median: v, q1: v, q3: v, min: v, max: v }), s = (id: string, slot: number) => ({ id, label: id, slot });

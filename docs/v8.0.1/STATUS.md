@@ -144,7 +144,7 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Compare, "Look inside COCO" | "It found a path", to another place | "COCO has no room at that goal. The paths end at the nearest place that has, … metres away." |
 | Recordings | "The outline is where COCO really was."; "3.4 metres away" (run 15); five drives without their end | "… where COCO believed it was, and that was wrong from the start"; 3.5; "After that the person walked through it" |
 | Data to download | – | "The tests in their summary.json still counted rounding as a difference: they call the paths of A*, Dijkstra and D* Lite significantly different …, although they are equal." |
-| Privacy, Licences | "The next page you open begins a new copy."; "Pictures, sounds and 3D files" | "A new copy is fetched when you next drive or open a page that runs COCO's model."; seven more libraries, and where the pictures are listed |
+| Privacy, Licences | "The next page you open begins a new copy."; "Pictures, sounds and 3D files" | "A new copy is fetched when you next drive or open a page that runs COCO's model."; the smaller libraries too, and where the pictures are listed |
 | The ROS 2 package's README | – | a blocked start or goal moves by 0.5 m at most and the log says so; Nav2's map leaves out what stands above the laser |
 
 ## Not checked

@@ -69,7 +69,7 @@ export const OTHERS: readonly { what: string; for: string; licence: string; href
   { what: 'React', for: 'Puts the pages together.', licence: 'MIT', href: `${BASE}licenses/libraries.txt` },
   { what: 'CodeMirror', for: 'The editor for code.', licence: 'MIT', href: `${BASE}licenses/codemirror.txt` },
   { what: 'urdf-loader', for: 'Reads robot files on the Build page.', licence: 'Apache 2.0', href: `${BASE}licenses/urdf-loader.txt` },
-  { what: 'Smaller libraries', for: 'mcap, protobuf-es, fzstd, fflate, heap-js, yaml and meshoptimizer read and write files.', licence: 'MIT, ISC, BSD and Apache 2.0', href: `${BASE}licenses/libraries.txt` },
+  { what: 'Smaller libraries', for: 'mcap, protobuf-es, fzstd, fflate, yaml and meshoptimizer read and write files.', licence: 'MIT, ISC, BSD and Apache 2.0', href: `${BASE}licenses/libraries.txt` },
 ];
 
 export function Licences() {

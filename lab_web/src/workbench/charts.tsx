@@ -187,7 +187,7 @@ export function Heatmap({ xs, ys, cell, xLabel, yLabel, title, better }: { xs: (
   const vals: number[] = [];
   xs.forEach((_, i) => ys.forEach((__, j) => { const c = cell(i, j); if (c.v !== null) vals.push(c.v); }));
   const lo = Math.min(...vals), hi = Math.max(...vals);
-  const t = (v: number) => (hi === lo ? 0.5 : (v - lo) / (hi - lo));
+  const t = (v: number) => (alike(lo, hi) ? 0.5 : (v - lo) / (hi - lo));
   return <Frame height={H} title={title}>{(W) => {
     const cw = Math.min(96, (W - left) / xs.length);
     return <>
