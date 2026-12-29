@@ -104,7 +104,7 @@ function Moves() {
         for (const i of byPrice) s.line(data.free[i], [[1.4, heat((most - data.costs[i]) / Math.max(1e-9, most - least))]]);
         s.line(data.chosen, PATH_OVER);
       }} />}
-      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than about 30&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than about 25&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
       <Key says="What a free move costs, in points" from={Math.round(most).toLocaleString('en-US')} to={Math.round(least).toLocaleString('en-US')} />
     </figure>
     <div className="lesson-dial">
@@ -220,7 +220,7 @@ export default function Follow({ at }: { at?: string | null }) {
         </Part>
         <Part id="ros2">
           <p>In ROS 2, Nav2 has all three as plug-ins: Regulated Pure Pursuit, DWB and MPPI. Its pure pursuit aims <Shown by="rpp-lookahead">60&nbsp;centimetres</Shown> ahead unless you change it, and slows down in tight bends and near obstacles.</p>
-          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 54 drives, in the browser and in Gazebo. With pure pursuit COCO <Shown by="r3-control-gap">arrived</Shown> 21 times in the browser and 54 times in Gazebo, with DWA 33 and 52 times, with MPPI 38 and 50. In Gazebo each was driven three times, and it counts when COCO arrived at least twice. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
+          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 54 drives, in the browser and in Gazebo. With pure pursuit COCO <Shown by="r3-control-gap">arrived</Shown> 21 times in the browser and 54 times in Gazebo. With DWA it arrived 33 times in the browser, and with Nav2’s DWB 52 times in Gazebo. With MPPI it was 38 and 50. In Gazebo each was driven three times, and it counts when COCO arrived at least twice. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
           <p>One difference you can switch on yourself: on a real robot no command arrives instantly. <a href={experimentHref('late')} data-testid="in-research">Let two controllers drive with every command half a second late</a>, in Research.</p>
         </Part>
         <End />

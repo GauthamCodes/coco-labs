@@ -319,8 +319,6 @@ export interface ActivityState {
   id: ActivityId;
   setup: ActivitySetup;
   t0: number | null;
-  /** where COCO was when its first step counted */
-  begun?: [number, number];
   done: boolean;
   /** 0..1 */
   progress: number;
@@ -330,6 +328,8 @@ export interface ActivityState {
   result?: Record<string, number | string>;
   driven_m: number;
   last?: Sample;
+  /** where COCO was at the first tick: driven_m counts from here */
+  origin?: [number, number];
   // park
   heldSince?: number | null;
   // waypoints
@@ -422,9 +422,9 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
   if (s.done) return s;
   if (s.setup.from && !s.last && hyp([x.pose[0], x.pose[1]], [s.setup.from[0], s.setup.from[1]]) > 0.35) return s;   // COCO has not been put there yet
   const n: ActivityState = { ...s };
-  // a race's clock starts from standing still, as the planner's does: with the step before the first one that moves
-  if (n.t0 === null) n.t0 = s.id === 'race' ? s.last?.t ?? x.t : x.t;
-  n.begun ??= [x.pose[0], x.pose[1]];
+  // a race's clock counts the step that first moved COCO, as coco_lab/race.py does: it starts at the tick before (v8.0.1 C1)
+  if (n.t0 === null) n.t0 = s.id === 'race' ? (s.last?.t ?? x.t - 0.1) : x.t;
+  if (!n.origin) n.origin = [x.pose[0], x.pose[1]];
   if (n.last) n.driven_m += hyp([x.pose[0], x.pose[1]], [n.last.pose[0], n.last.pose[1]]);
   n.last = x;
   const elapsed = x.t - n.t0;
@@ -451,15 +451,16 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.progress = k / pts.length;
     n.status = k < pts.length ? `Ring ${k + 1} of ${pts.length}, ${hyp([x.pose[0], x.pose[1]], pts[k]).toFixed(1)} m away` : 'All rings';
     if (k >= pts.length) {
-      // the shortest possible route from where COCO began, through the rings: straight lines (a lower bound; walls make it longer)
-      let straight = 0, from = n.begun;
+      // the shortest possible route through the rings: straight lines (a lower bound; walls make it longer), from where
+      // COCO started, as driven_m counts (v8.0.1 C4)
+      let straight = 0, from: [number, number] = n.origin!;
       for (const p of pts) { straight += hyp(from, p); from = p; }
       finish({ rings: pts.length, straight_line_m: +straight.toFixed(2) }, 'Route complete');
     }
     return n;
   }
   if ((s.id === 'map' || s.id === 'find') && s.setup.roomMask && s.seen && m && ranges && lidar) {
-    const { seen, count } = look(s, x, ranges, lidar, m), total = s.setup.room!.cells, pct = Math.round((100 * count) / total);
+    const { seen, count } = look(s, x, ranges, lidar, m), total = s.setup.room!.cells, pct = Math.floor((100 * count) / total);   // (not up to the target before it is met: v8.0.1 C5)
     n.seen = seen; n.seenCount = count;
     if (s.id === 'find') {
       const [mx, my] = s.setup.marker!, [c, r] = toCell(m, mx, my), d = hyp([x.pose[0], x.pose[1]], [mx, my]);

@@ -32,7 +32,7 @@ import { ActionButton, Corner, Getting, Note, Speed } from '../drive/Hud';
 import { Picture } from '../drive/Picture';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
 import { FullPlan, MiniPlan, type PlanMarks } from '../drive/Plan';
-import { RoundNote, RoundOver, roundNow, type RoundEnd } from '../drive/Round';
+import { fullRound, RoundNote, RoundOver, roundNow, type RoundEnd } from '../drive/Round';
 import { SentNote } from '../drive/Sent';
 import { askToStart, fromHome, opensDrive } from '../drive/start';
 import { TurnPhone, useTurn } from '../drive/Turn';
@@ -441,7 +441,8 @@ export function PlayGame(p: PlayProps) {
       const setup = setupActivity(id, m, o, w.start, k, races.find((x) => x.id === level) ?? races[0]);
       rr.setStackGhost(null);
       if (setup.unavailable) { say(`${ACTIVITY_INFO[id].title}: ${setup.unavailable}`); act.current = null; setActView(null); rr.setActivity(null); return; }
-      if (setup.from) { s.current!.send([{ kind: 'kidnap', x: setup.from[0], y: setup.from[1], theta: setup.from[2], has_theta: true }]); sendNowhere(); }
+      // (a zero teleop first: what drove it last, a goal too, must not drive it off from there: v8.0.1 C2)
+      if (setup.from) { s.current!.manual(); s.current!.send([{ kind: 'kidnap', x: setup.from[0], y: setup.from[1], theta: setup.from[2], has_theta: true }]); sendNowhere(); }
       act.current = startActivity(setup, m);
       setActView(act.current);
       rr.setActivity(marksOf(act.current));
@@ -954,7 +955,7 @@ export function PlayGame(p: PlayProps) {
     const refs = await fetch(`${BASE}generated/g1/references.json`).then((x) => x.json()).catch(() => null) as { fetch_rush?: Record<string, unknown> } | null;
     const got = await ss.query<{ card: Record<string, unknown>; stars: number | null; reference: Record<string, unknown> | null }>('stars', p.game === 'fetch_rush' ? refs?.fetch_rush?.[String(p.seed)] ?? null : null);
     const f = recorder.current.frames, card = got?.card ?? null, stars = got?.stars ?? null;
-    const best = !!card && !!stars && keepRoundBest(me, { stars, net: Number(card.net_deliveries ?? 0), time: Number(card.time_used ?? 0) });
+    const best = !!card && !!stars && keepRoundBest(me, { stars, net: Number(card.net_deliveries ?? 0), time: Number(card.time_used ?? 0) }) && fullRound(card, got?.reference ?? null);
     sendNowhere(); way.current = []; r.current?.setTarget(null, null); r.current?.setStackGhost(null);
     setOver({ card, stars, reference: got?.reference ?? null, reference_s: w?.game.round?.reference_time_s ?? null, route_m: w?.game.round ? w.game.round.ghost_m.reduce((a, b) => a + b, 0) : null,
       driven_m: f.reduce((sum, x, k) => sum + (k ? Math.hypot(x.pose[0] - f[k - 1].pose[0], x.pose[1] - f[k - 1].pose[1]) : 0), 0), stack: ghost && { driving_s: ghost.driving_s, driven_m: ghost.driven_m }, best });
