@@ -144,7 +144,7 @@ Each has a test that failed first, most of them in `lab_web/test/v801_joined.tes
 ## What only the laptop could show
 
 The authors of the pull requests had no browser with 3D and no ROS 2. Here six testers used the joined site as visitors do, one part each, in Chromium on the laptop's
-own graphics chip, and a second reader tried to refute what they reported. 34 faults held, and my own checks on GitHub's slow machine found the last two in the table. Each was made to happen again before it was repaired, and has a test or a browser
+own graphics chip, and a second reader tried to refute what they reported. 34 faults held, my own checks on GitHub's slow machine found the last two in the table, and the look at all 567 pages in three sizes (`look.mjs`) the one with the maps. After that it has no finding. Each was made to happen again before it was repaired, and has a test or a browser
 check that failed first. Most of them were in v8.0.0 already.
 
 | Where | What was wrong | Now |
@@ -160,6 +160,7 @@ check that failed first. Most of them were in v8.0.0 already.
 | Look inside COCO, the search for the rod | the squares of a path search appeared after the first bay, and the ring of an old goal stayed | neither; the ring stands where COCO is going |
 | Look inside COCO, "Let it find its place with the laser" | the filter begins where COCO really is, so nothing was found | "Let it keep track with the laser", and the line above says where it begins |
 | Recordings, a mapping tour | the key named a mark that is never drawn | no such line |
+| Recordings, the table of the maps on a phone held upright | wider than the screen since it had a column for the round (#148) | the round stands beside the tour |
 | Learn, chapter 1 | for wheels that run backwards: "The left wheels run faster and go further, so COCO turns left", above "COCO turns towards its slower side" | "COCO backs up, and its left wheels go further. So its back swings to the right, and its front turns left." The rule is for driving forwards |
 | Learn, chapter 11 in a browser without 3D | the picture never changed, without a word, and a black strip was named that it does not show | it says that the picture stands still, and speaks of no black strip |
 | Learn, the link with one's answers | "There is nothing to show yet. Finish one first", also to who had finished chapter 1, 2, 11 or 12 | those four have no answer that can be tested again, and it is said |

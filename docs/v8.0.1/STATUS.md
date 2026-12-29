@@ -82,7 +82,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 **No stored result has changed.** All 660 runs behind the seven questions and 645 more, drawn from every set of the two benchmarks, were done again with today's code: 1,305 of
 1,305 came out as they are stored ([record](data/stored_again.txt)). No golden file was touched.
 
-**The look and the speed of V10 stayed.** `look.mjs` has no finding on 190 pages upright, 190 sideways and 187 on a desk. Measured one after the other on 28 December, 19:41
+**The look and the speed of V10 stayed.** `look.mjs` has no finding on 190 pages upright, 190 sideways and 187 on a desk, on 28 December and again on the joined version. Measured one after the other on 28 December, 19:41
 to 19:50, on mains, five times each, the middle value ([v8.0.0](data/times_v8.0.0.json), [now](data/times_v8.0.1.json)): Home's first scene 0.55 and 0.55 s, from the press on Home until COCO
 moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and 3.7 s. With #147 both got faster: 7.0 instead of 7.5 s and 2.7 instead of 3.3 s, [measured in turns](data/start.json) on 29 December.
 

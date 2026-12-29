@@ -48,8 +48,9 @@ describe('Recordings', () => {
     expect(results).toContain('(async node in rounds r1, r2; the SYNC node with the same params in round\n`sync`)');
     const rows = maps.map((b) => [b.backend, b.drive, b['loop closure'], roundName(String(b.round))].join());
     expect(new Set(rows).size).toBe(rows.length);
-    expect(['r1', 'r2', 'sync'].map(roundName)).toEqual(['1', '2', '3, every scan']);
-    expect(src('research/Recordings.tsx')).toContain('<th>Round</th>');
+    expect(['r1', 'r2', 'sync'].map(roundName)).toEqual(['round 1', 'round 2', 'round 3, every scan']);
+    // (beside the tour, not in a column of its own: with six the table did not fit a phone held upright)
+    expect(src('research/Recordings.tsx')).toContain("{b.drive === 's1_tour' ? 'first' : 'second'}, {roundName(String(b.round))}</td>");
   });
 
   it('R6: the page counts recordings, and says how many are not counted', () => {

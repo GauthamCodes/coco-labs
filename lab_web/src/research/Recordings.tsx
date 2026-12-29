@@ -35,7 +35,7 @@ export function intro(runs: readonly Run[]): string {
   return `${runs.length} recordings of COCO’s ROS 2 software in the Gazebo simulator, good and bad.${voids ? ` ${voids} of them ${voids === 1 ? 'is' : 'are'} not counted, because the test itself went wrong.` : ''} Each mark is one recording. Open one to watch it again.`;
 }
 /** A round of the maps (docs/RESULTS.md, Lab 3): two with slam_toolbox's usual node, and one with the node that uses every scan. */
-export const roundName = (round: string) => ({ r1: '1', r2: '2', sync: '3, every scan' })[round] ?? round;
+export const roundName = (round: string) => ({ r1: 'round 1', r2: 'round 2', sync: 'round 3, every scan' })[round] ?? round;
 function Rows({ test, runs }: { test: TestId; runs: readonly Run[] }) {
   return <div className="rc-rows">{testOf(test)!.rows.map((row) => { const own = runs.filter((r) => r.row === row), lines = linesOf(test, own); return <div key={row} className="rc-row" data-lone={lines.length === 1 || undefined}>
     <h3>{row}</h3>
@@ -66,8 +66,8 @@ function Library({ groups }: { groups: readonly CaseGroup[] }) {
 /** The maps of the two tours as the mapping programs drew them, with their scores (Lab 3). */
 function Maps({ of }: { of: readonly Record<string, unknown>[] }) {
   return <section className="rs-group" aria-labelledby="rc-maps" data-testid="backends"><h2 id="rc-maps">The maps they drew</h2><div className="rs-scroll" role="region" aria-label="The table of maps" tabIndex={0}>
-    <table className="rs-table"><thead><tr><th>Program</th><th>Tour</th><th>Round</th><th>May recognise places</th><th>Score of its map</th><th>Its place was off by</th></tr></thead>
-      <tbody>{of.map((b, i) => <tr key={i}><td>{b.backend === 'cartographer' ? 'Cartographer' : 'slam_toolbox'}</td><td>{b.drive === 's1_tour' ? 'first' : 'second'}</td><td>{roundName(String(b.round))}</td><td>{b['loop closure'] === 'on' ? 'yes' : 'no'}</td><td>{Math.round(100 * Number(b['map F1']))} of 100</td><td>{(100 * Number(b['ATE RMSE (m)'])).toFixed(0)} cm</td></tr>)}</tbody></table>
+    <table className="rs-table"><thead><tr><th>Program</th><th>Tour</th><th>May recognise places</th><th>Score of its map</th><th>Its place was off by</th></tr></thead>
+      <tbody>{of.map((b, i) => <tr key={i}><td>{b.backend === 'cartographer' ? 'Cartographer' : 'slam_toolbox'}</td><td>{b.drive === 's1_tour' ? 'first' : 'second'}, {roundName(String(b.round))}</td><td>{b['loop closure'] === 'on' ? 'yes' : 'no'}</td><td>{Math.round(100 * Number(b['map F1']))} of 100</td><td>{(100 * Number(b['ATE RMSE (m)'])).toFixed(0)} cm</td></tr>)}</tbody></table>
   </div></section>;
 }
 
