@@ -31,7 +31,7 @@ function Clear() {
   const clear = () => {
     const removed = forgetPerson();
     setAsked(false);
-    void clearOfflineFiles().then(() => { forgetCopy(); setSaid(removed ? 'Cleared. The next page you open begins a new copy.' : 'The copy of the site is cleared. Use your browser’s settings to clear the rest.'); })
+    void clearOfflineFiles().then(() => { forgetCopy(); setSaid(removed ? 'Cleared. A new copy is fetched when you next drive or open a page that runs COCO’s model.' : 'The copy of the site is cleared. Use your browser’s settings to clear the rest.'); })
       .catch(() => setSaid('That did not work completely. Use your browser’s settings to clear the rest.'));
   };
   return <>
@@ -65,10 +65,11 @@ export const OTHERS: readonly { what: string; for: string; licence: string; href
   { what: 'Barlow Condensed', for: 'The name at the top, and large numbers.', licence: 'SIL Open Font License 1.1', href: `${BASE}licenses/barlow-condensed.txt` },
   { what: 'IBM Plex Mono', for: 'The letters of code and of numbers a machine wrote.', licence: 'SIL Open Font License 1.1', href: `${BASE}licenses/ibm-plex-mono.txt` },
   { what: 'Pyodide', for: 'Runs Python, and with it COCO’s model, in your browser.', licence: 'Mozilla Public License 2.0', href: 'https://github.com/pyodide/pyodide/blob/main/LICENSE' },
-  { what: 'three.js', for: 'Draws everything in 3D.', licence: 'MIT', href: 'https://github.com/mrdoob/three.js/blob/dev/LICENSE' },
-  { what: 'React', for: 'Puts the pages together.', licence: 'MIT', href: 'https://github.com/facebook/react/blob/main/LICENSE' },
+  { what: 'three.js', for: 'Draws everything in 3D.', licence: 'MIT', href: `${BASE}licenses/libraries.txt` },
+  { what: 'React', for: 'Puts the pages together.', licence: 'MIT', href: `${BASE}licenses/libraries.txt` },
   { what: 'CodeMirror', for: 'The editor for code.', licence: 'MIT', href: `${BASE}licenses/codemirror.txt` },
   { what: 'urdf-loader', for: 'Reads robot files on the Build page.', licence: 'Apache 2.0', href: `${BASE}licenses/urdf-loader.txt` },
+  { what: 'Smaller libraries', for: 'mcap, protobuf-es, fzstd, fflate, heap-js, yaml and meshoptimizer read and write files.', licence: 'MIT, ISC, BSD and Apache 2.0', href: `${BASE}licenses/libraries.txt` },
 ];
 
 export function Licences() {
@@ -76,7 +77,8 @@ export function Licences() {
     <div className="rs-top"><h1>Licences</h1><p>You may use, change and share COCO Lab. Its code has the <a href={`${REPO}LICENSE`}>Apache&nbsp;2.0 licence</a>. COCO itself and the worlds it drives in are Gautham Anil’s own work.</p></div>
     <section className="rs-group" aria-labelledby="li-others"><h2 id="li-others">By other people</h2>
       <ul className="rs-list">{OTHERS.map((o) => <li key={o.what}><a href={o.href}><span className="rs-q">{o.what}</span><span className="rs-says">{o.for} {o.licence}.</span></a></li>)}
-        <li><a href={`${REPO}docs/v2/ASSETS.md`}><span className="rs-q">Pictures, sounds and 3D files</span><span className="rs-says">Where each one is from, with its licence and checksum.</span></a></li></ul>
+        <li><a href={`${REPO}docs/v10/MEDIA.json`}><span className="rs-q">Pictures</span><span className="rs-says">What each one shows and how it was made, with its licence and checksum.</span></a></li>
+        <li><a href={`${REPO}docs/v2/ASSETS.md`}><span className="rs-q">3D files, letters and the icon</span><span className="rs-says">Where each one is from, with its licence and checksum.</span></a></li></ul>
     </section>
   </main>;
 }

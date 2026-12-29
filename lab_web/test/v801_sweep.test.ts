@@ -4,7 +4,7 @@
  * v8.0.1, beyond the order's table: eight checkers held the pages that nobody had looked at against something that is not our own code (docs/v8.0.1/STUDENTS.md, "The
  * rest of the site"). Each sentence that was wrong is held here to what shows that it is right now.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { addDoor, addGoal, addSolid, addWall, asLevel, doorRect, History, MOST, move, newLevel, pieceRect, remove, rotate, toSpec, type Level } from '../src/editor/model';
@@ -221,5 +221,36 @@ describe('the games in the two worlds', () => {
   it('parking: whose tolerance is whose', () => {
     const [xy, yaw] = [/xy_goal_tolerance: ([\d.]+)/, /yaw_goal_tolerance: ([\d.]+)/].map((r) => Number(r.exec(nav2)![1]));
     expect(ACTIVITY_INFO.park.learn).toContain(`within ${100 * xy} cm and ${Math.round((yaw * 180) / Math.PI)}°. This challenge asks for 15 cm and 15°.`);
+  });
+});
+
+describe('Privacy, Licences and the guides', () => {
+  const small = page('pages/Small.tsx');
+  it('after the clearing nothing is fetched until it is needed', () => {
+    // only driving, a page that runs the model, the sandbox and the installed app fetch the copy
+    expect(small).toContain('Cleared. A new copy is fetched when you next drive or open a page that runs COCO’s model.'); expect(small).not.toContain('The next page you open begins');
+  });
+  it('the pictures’ sources are where the page says, and it ships no sounds', () => {
+    const src = read('lab_web/src/pages/Small.tsx'), assets = read('docs/v2/ASSETS.md'), media = JSON.stringify(JSON.parse(read('docs/v10/MEDIA.json')));
+    expect(src).toMatch(/docs\/v10\/MEDIA\.json`\}><span className="rs-q">Pictures</); expect(src).toMatch(/docs\/v2\/ASSETS\.md`\}><span className="rs-q">3D files, letters and the icon</);
+    expect([/\.glb/.test(assets), /\.(avif|webp|jpg)/.test(assets), /\.(avif|webp|jpg)/.test(media)]).toEqual([true, false, true]);
+    expect(src).not.toMatch(/sounds/i);
+  });
+  it('the commands and the buttons in the guides are the ones there are', () => {
+    const guide = read('docs/guide/experiments.md');
+    expect(guide).toContain('.venv/bin/python -m coco_lab.experiments run spec.json --worlds worlds --out results/'); expect(guide).toContain('.venv/bin/python -m coco_lab.experiments verify results/ --worlds worlds');
+    expect(guide).toMatch(/\]\(\.\.\/\.\.\/README\.md#[a-z0-9-]+\)/);
+    expect(read('docs/guide/researcher.md')).toContain('Press **Run the experiment**.'); expect(read('lab_web/src/workbench/Experiments.tsx')).toContain("'Run the experiment'");
+    expect(read('docs/guide/first-visit.md').replace(/\s+/g, ' ')).toContain('COCO stands still until you press **R**, or hold that button for a moment.');
+  });
+  it('every package that goes into the site has its licence text there, and its name on the page', () => {
+    const lock = JSON.parse(read('lab_web/package-lock.json')).packages as Record<string, { version: string; dev?: boolean }>;
+    const texts = readdirSync('public/licenses').map((f) => readFileSync(join('public/licenses', f), 'utf-8')).join('\n');
+    const shipped = Object.entries(lock).filter(([k, v]) => k && !v.dev).map(([k, v]) => [k.replace(/^.*node_modules\//, ''), v.version]);
+    expect(shipped.length).toBeGreaterThan(25);
+    expect(shipped.filter(([name, version]) => !name.startsWith('@fontsource/') && !texts.includes(`${name} ${version} (`))).toEqual([]);
+    for (const n of ['fflate', 'meshoptimizer decoder']) expect(texts).toMatch(new RegExp(`^${n} \\S+, inside three \\(MIT\\)$`, 'm'));
+    for (const n of ['mcap', 'protobuf-es', 'fzstd', 'fflate', 'heap-js', 'yaml', 'meshoptimizer', 'React', 'three.js']) expect(small).toContain(n);
+    expect(texts.match(/Permission is hereby granted, free of charge/g)!.length).toBeGreaterThan(20);
   });
 });

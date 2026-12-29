@@ -19,12 +19,15 @@ differ. **Run a random 10% again** checks a finished one on the spot.
 ## Take it with you
 
 **Download the results** gives a zip file: the description (`spec.json`), every run (`runs.jsonl`, `results.csv`), the summary (`summary.json`) and the
-checksums (`manifest.json`). The command line makes and checks the same files:
+checksums (`manifest.json`). The command line makes and checks the same files. It needs a clone of this repository with `coco_lab` installed, which are the first
+two lines of the [quick start without ROS](../../README.md#quick-starts). In that folder:
 
 ```bash
-python -m coco_lab.experiments run spec.json --out results/
-python -m coco_lab.experiments verify results/
+.venv/bin/python -m coco_lab.experiments run spec.json --worlds worlds --out results/
+.venv/bin/python -m coco_lab.experiments verify results/ --worlds worlds
 ```
+
+`verify` compares the files with their checksums, repeats every run, and says which outcomes, hash chains and counts differ.
 
 A notebook under **[Download the data](https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=datasets)** loads such a download, checks it, computes the summary again from the runs and draws the main figures.
 

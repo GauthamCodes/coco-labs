@@ -9,7 +9,7 @@ Everything else is linked from the answers, and **Help → All pages** lists it.
 1. Press **change something and run your own version** under any answer, or open
    [Set up an experiment](https://gauthamcodes.github.io/coco-labs/?view=workbench&tab=experiments). Choose the kind (finding a route, following it, knowing where COCO is, the whole job, a fleet), the methods and
    the routes.
-2. Press **Run it**. Your browser does all the runs, on several of its processors at once.
+2. Press **Run the experiment**. Your browser does all the runs, on several of its processors at once.
 3. Read the answer: how often each method succeeded with a 95 % interval, the median and the middle half, and whether the difference is more
    than luck. Every run is listed, the failed ones too, and **Replay** shows any of them.
 4. **Copy link**. Whoever opens it runs the same experiment and is told whether every number is the same.
