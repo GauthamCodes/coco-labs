@@ -62,7 +62,7 @@ describe('Compare', () => {
     expect(page).toMatch(/family !== 'localise' && !m\.table && <fieldset/);
     expect(page).toMatch(/\{!m\.table && ' What the squares cost is worked out once/);
     expect(page).toContain('These are the experiment’s own settings');
-    expect(hook).toMatch(/setTable\(algos\.map\(\(a\) => \(\{ id: a\.id, name: a\.name, params: a\.params \}\)\)\)/);
+    expect(hook).toMatch(/const algos = tableAlgorithms\(plan, indices\)[^;]*; [^]*?setTable\(algos\)/);   // with a sweep, each run's own point (test/v801_leftovers.test.ts)
     expect(hook).toMatch(/const run = \([^)]*\) => \{ const c = client\.current; if \(!state\.current \|\| !c\) return; setTable\(null\); setRoute\(null\);/);
     expect(page).toMatch(/m\.table \? m\.opened!\.spec : experimentFromCompare/);
   });

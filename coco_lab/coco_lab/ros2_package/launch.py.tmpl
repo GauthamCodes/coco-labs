@@ -1,11 +1,14 @@
 """
 coco_user_{{NAME}}.launch.py: COCO's Nav2 bring-up with your {{KIND}} in place of Nav2's.
 
-    ros2 launch coco_user_{{NAME}} coco_user_{{NAME}}.launch.py \
-        map:=<the level's map.yaml> params_file:=<the level's nav2_params.yaml>
+A level package runs it (see README.md):
 
-Start Gazebo with COCO (gazebo_models full_world_robo.launch.py) and the arbiter
-(custom_teleop arbiter.launch.py initial_mode:=nav) first, as for COCO's own Nav2.
+    ros2 launch coco_level_<level> level.launch.py user_package:=coco_user_{{NAME}}
+
+That launch starts Gazebo with COCO, puts COCO at the level's start (gz set_pose) and loads the
+level's odometry calibration (bringup), then starts the arbiter and includes this file with the
+level's map and params_file, with COCO_INITIAL_POSE set to the start (a localiser begins there;
+unset, it begins at 0,0,0). Started on its own, this file does none of that.
 
   planner     Nav2's behaviour tree asks user_compute_path_to_pose (this package) for paths, not
               planner_server (which still runs, unused)

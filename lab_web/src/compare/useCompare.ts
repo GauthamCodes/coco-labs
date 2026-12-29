@@ -14,7 +14,7 @@ import type { CompareInflation, CompareResult, LoopFrame, ReplayFrame, World } f
 import { PlanStore } from '../arena/render/planStore';
 import type { RunRecord } from '../workbench/pool';
 import { META, type ExperimentSpec } from '../workbench/spec';
-import { asCompareSide, C_FAMILY, type TableAlgorithm, fragmentSpec, lockstep, runsLike, scenarioSpec, WORLD_PARAM, worldIdOf, X_FAMILY, type CompareFamily, type Source } from './experiment_mode';
+import { asCompareSide, C_FAMILY, type TableAlgorithm, type TablePlan, fragmentSpec, lockstep, runsLike, scenarioSpec, tableAlgorithms, WORLD_PARAM, worldIdOf, X_FAMILY, type CompareFamily, type Source } from './experiment_mode';
 import type { Costs } from './pane';
 
 export const METHODS: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar', 'bfs', 'dstar_lite'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
@@ -137,11 +137,11 @@ export function useCompare() {
         // R1.7: a run from the results table, with the runs that share its route beside it
         const fam = C_FAMILY[x.spec.family];
         if (!fam) { setError('This run cannot be shown here: only searches, controllers and ways to know the place can.'); setBusy(false); return; }
-        void c.experiment<{ spec: { algorithms: TableAlgorithm[] }; scenarios: unknown[] }>('plan', JSON.stringify(x.spec), worldIdOf(urlWorld())).then((plan) => {
+        void c.experiment<TablePlan>('plan', JSON.stringify(x.spec), worldIdOf(urlWorld())).then((plan) => {
           const indices = runsLike(x.index, plan.spec.algorithms.length, plan.scenarios.length);
-          const algos = indices.map((i) => plan.spec.algorithms[Math.floor(i / plan.scenarios.length) % plan.spec.algorithms.length]), nm = algos.map((a) => a.name);
+          const algos = tableAlgorithms(plan, indices), nm = algos.map((a) => a.name);
           setFamily(fam); setNames(nm); config.current = { ...config.current, names: nm, family: fam };
-          setTable(algos.map((a) => ({ id: a.id, name: a.name, params: a.params })));
+          setTable(algos);
           replay(x.spec, indices, fam, x.tick);
         }).catch((e: Error) => { setError(pyReason(e.message)); setBusy(false); });
       },

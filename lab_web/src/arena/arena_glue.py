@@ -735,7 +735,7 @@ def level_check_op(arg_json):
 
 def level_package_op(arg_json):
     """
-    R5.4 "Download as ROS 2 package": a World Spec and goals as a ROS 2 package (coco_lab.level_package,
+    R5.4 "Download it for ROS 2": a World Spec and goals as a ROS 2 package (coco_lab.level_package,
     the function the CLI runs), with COCO's templates the page fetched (generated/levels/templates.json).
     Needs no running game (the world editor calls it too). Returns {path: base64}.
     """
