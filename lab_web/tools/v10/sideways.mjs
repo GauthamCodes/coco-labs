@@ -72,8 +72,10 @@ const parts = {
     await page.goto(site); await page.waitForFunction(() => window.__cocoStage?.session?.world, null, { timeout: 40000 }); await page.getByTestId('home-drive').tap(); await page.getByTestId('turn-phone').waitFor();
     say(true, 'a browser that refuses: the drive asks', await said()); await page.waitForTimeout(300); await page.screenshot({ path: join(out, 'refused-1.png') });
     await page.getByTestId('turn-again').tap(); await page.locator('.dr-turn [role=status]').waitFor(); await page.screenshot({ path: join(out, 'refused-2-again.png') }); say(true, 'the button tries again and says what it found', await said());
-    await page.getByTestId('drive-upright').tap(); await drives(page); await page.waitForTimeout(300); say(await shape(page) === held, 'Drive upright drives upright', await said()); await page.screenshot({ path: join(out, 'refused-3-upright.png') });
-    await page.goBack(); await page.getByTestId('home-drive').waitFor(); await page.getByTestId('home-drive').tap(); await drives(page); say(!(await page.getByTestId('turn-phone').count()), 'and nobody asks a second time');
+    // 2026-12-29: Drive is sideways only, so there is no "Drive upright": the phone is turned by hand, and the drive begins
+    say(!(await page.getByTestId('drive-upright').count()), 'there is no way to drive upright');
+    await page.setViewportSize(side); await drives(page); await page.waitForTimeout(300); say(await shape(page) === sideways, 'turned by hand, it drives sideways', await said()); await page.screenshot({ path: join(out, 'refused-3-turned.png') });
+    await page.setViewportSize(up); await page.getByTestId('turn-phone').waitFor(); say(await page.evaluate(() => !!document.querySelector('.dr-stop') && !!document.querySelector('[data-testid=g1-pause-menu]')), 'turned upright again, it asks again: the drive pauses and STOP stays');
     say(!errors.length, 'no errors', errors.join(' | ')); await close();
   },
   async challenge() {

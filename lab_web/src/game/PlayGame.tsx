@@ -291,7 +291,7 @@ export function PlayGame(p: PlayProps) {
   const [place] = useState(() => placeOf(p));
   // (in the Depot's aisle, whoever comes from Home begins in Home's picture; so does a phone held upright, because it leaves room for the words that ask for it to be turned)
   const [picture] = useState(() => (place && !(place === 'aisle' && (fromHome() || (isHandset() && matchMedia(UPRIGHT).matches))) ? `at-${place}` as const : 'home' as const));
-  const turn = useTurn(started);
+  const turn = useTurn();
   useLayoutEffect(() => {
     const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, place });
     const { renderer, canvas: c } = stage, done = stage.claim();
@@ -670,6 +670,8 @@ export function PlayGame(p: PlayProps) {
   };
   // V10: whoever is here has asked to drive: it begins as soon as it can. A phone gives the whole screen only to a finger: the first one on the world
   useEffect(() => { if (readyToPlay && !started && turn.wait === 'no') begin(); }, [readyToPlay, turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 2026-12-29, landscape only: a phone turned upright during a drive is asked to turn back, and the model pauses behind that screen (STOP stays)
+  useEffect(() => { if (started && turn.wait === 'ask' && !p.paused) openPage('pause'); }, [turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
   // from the picture's place the camera flies in behind COCO: on a phone once the screen has turned, so that it flies in the picture one drives in
   useEffect(() => {
     if (!sceneReady || turn.wait !== 'no') return;
@@ -1283,7 +1285,7 @@ export function PlayGame(p: PlayProps) {
       <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>
       <nav><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load it again</button><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav>
     </section>}
-    {turn.wait === 'no' && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} pad={padOn} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
+    {(turn.wait === 'no' || started) && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} pad={padOn} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
   </main>;
 }
 

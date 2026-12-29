@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 
-/** STOP in Drive, on a phone held upright whose browser does not turn the screen (V10: then the page asks, and offers to go on upright), from Home as a visitor gets there. Evidence class: MODEL (browser model; no ROS 2). */
+/** STOP in Drive, on a phone held upright whose browser does not turn the screen (V10: then the page asks; 2026-12-29: Drive is sideways only, so the phone is turned), from Home as a visitor gets there. Evidence class: MODEL (browser model; no ROS 2). */
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -21,10 +21,12 @@ try {
   if (await page.getByTestId('turn-phone').isVisible()) {
     await page.getByRole('heading', { name: 'Turn your phone sideways' }).waitFor();
     assert.equal(await page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0), 0, 'nothing drives while the page asks');
-    await page.getByTestId('drive-upright').tap();
+    assert.equal(await page.getByTestId('drive-upright').count(), 0, 'there is no way to drive upright (2026-12-29: sideways only)');
+    assert.equal(await page.locator('.dr-hud').evaluate((e) => getComputedStyle(e).visibility), 'hidden', 'no controls while the page asks');
+    await page.setViewportSize({ width: 915, height: 412 });   // the phone is turned sideways
   }
   await stop.waitFor({ timeout: 120000 });
-  report.checks.push('One tap on Home leads into the Depot. Where the screen does not turn, the page asks for it, and one can go on upright.');
+  report.checks.push('One tap on Home leads into the Depot. Where the screen does not turn, the page asks for it, offers no way to drive upright, and the drive begins once the phone is on its side.');
 
   const ticks = () => page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0);
   const first = await ticks();
