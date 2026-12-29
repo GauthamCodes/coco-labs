@@ -20,6 +20,12 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Inspect, the oval: "COCO is inside the oval 95 times in 100" | if the filter judges itself rightly | 100 with the particle filter, 71 with the Kalman filter, which is too sure of itself near corners | `data/filters.txt` |
 | RRT* in the repository's records (`docs/v2/r6/bench`), and whenever a visitor runs it | RRT* | one step of the published method is missing: when a place becomes cheaper to reach, the places beyond it do not. With it, paths are 2.3% shorter on average: on the 280 stored routes shorter on 261, longer on 3 (by up to 9%), the same on 13, and no path more or less | `data/rrt_star_passed_on.txt` |
 | Learn, chapter 6 | "A bog" shows a floor with mud | it broke the whole chapter: "Something went wrong on this page". Repaired here, still so on the public site | `chapters_check.mjs` |
+| Leaderboard: the order of methods that find equally long paths | on the Proving Ground Dijkstra 3rd (67,902 squares), A* 4th (12,105); in "Tight places" and "A cluttered Depot" D* Lite above A* | A* above Dijkstra, and above D* Lite in the other two: the medians differed by 1e-15, and that decided before the squares did | `test_r2_leaderboard.py` |
+| Leaderboard, Theta* "as a ROS 2 node" | 57 of 60 paths, 0 of 5 drives, Nav2's own planner 3 of 5 | on the routes that ROS 2's map has: 39 of 42, 0 of 3 and 3 of 3 | `data/ros2_panel.json` |
+| Leaderboard, driving: "Time" | Regulated Pure Pursuit 85.2 s, DWA 96.9 s, all over the Depot | that is the median of the drives that arrived, 37 and 64. On the 30 routes that both finished: 82.8 and 82.4 s | the stored runs |
+| The Proving Ground: "a test floor with ramps" | one can drive up them | not in the browser: this world is flat, and a ramp stops COCO like a wall | `rest_check.mjs` |
+| Driving with the stick | "0.4 m/s" on the screen | while the stick kept moving the whole world ran up to four times as fast, on a quick computer | `g1_session_pacing.test.ts` |
+| Real ROS 2 on one's own computer | "Your browser asks whether this site may reach your computer: allow it" | Safari's engine blocks it and asks nothing | tried in WebKit 27.2 |
 | Lazy Theta*: "cost … as the grid planners price each step" | the same price | the mean of both squares; the grid planners take the one that is entered. Waits for a yes: the sentence is in a file whose checksum 385 stored runs carry | `checks/planners.py` |
 
 ## Part 1: repaired

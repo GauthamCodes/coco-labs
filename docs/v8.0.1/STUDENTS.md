@@ -131,6 +131,34 @@ Of the other six, five were true too, only older than the repairs. All 28 are re
 | | "five of its paths": on one of the five routes there was no path | "five routes" |
 | These documents | "tried in a running Gazebo", of one name that was not; a sum that counted some findings twice; a list for the paper with three gaps | corrected, or tried |
 
+## The rest of the site
+
+The order's table has fourteen lines, and the site has more pages. In the night to 29 December eight checkers without history held those against something that is not our
+code: the poses, the map and the stored files worked out again, ROS 2's and Nav2's own documentation and source, a rasteriser and a WebSocket server of their own. Each had
+somebody behind it who tried to refute what it found. (A usage limit stopped four of them; they were sent again.) What is right is in [STATUS](STATUS.md). What was
+wrong, each repaired with a test (`v801_sweep.test.ts`, `rest_check.mjs`, and where the last column says so):
+
+| Where | What was wrong | What was done |
+|---|---|---|
+| Driving | Every small movement of the stick started a step of the model at once, and the time was never given back: the whole world ran up to four times as fast on a quick computer, with the right speed on the screen | the game counts how far it is ahead of the clock (0.2 s at most) and gives it back unseen; one press is still answered at once, and STOP waits for nothing (`g1_session_pacing.test.ts`) |
+| | A click on the Depot's raised floor set the goal up to three metres behind | where one clicks |
+| | The ramps of the Proving Ground stop COCO like a wall, half a metre up, and nothing said so | said on its card, in "All pages" and when it happens |
+| | The motor hummed on in Pause; "the goal is right beside it" was up to 1.7 m away | silent; the distance |
+| The games | "Where is COCO?": the small map had the laser's dots at their true places | it hasn't |
+| | The race's clock began a step late (0.1 s); 4 cm off was "0 cm"; the straight lines through the rings left out the way to the first | right |
+| | Safety zones: "COCO may go at full speed" one metre from a wall, where a fourth rule of its real software already slows it | what each zone does by itself, and that there is a fourth |
+| | Parking: 15 cm and 15° read as the tolerance of COCO's software | that has 25 cm and 14°, and it is said |
+| The world editor | A goal inside a box: "COCO can get to the goal". It got stuck | "Goal 1 is in something, or too close to it" (`test_level_check.py`) |
+| | Half a metre between two walls was wide enough in some places and not in others, by the last digit of a sum | everywhere (`test_editor_gaps.py`) |
+| | Remove on a door took the whole wall; a chosen door could "be dragged and turned"; a turned wall wandered off; walls were drawn 7.5 cm too long at each end | right |
+| | A name of more than 80 letters lost the drawing in its link, and a damaged link showed an empty room without a word | cut to 80; told |
+| The leaderboard | Methods that find equal paths stood in the order of the last digit: Dijkstra above A\* | by the rule that the page explains: fewer squares (`test_r2_leaderboard.py`) |
+| | Theta\* as a ROS 2 node still counted the routes on the raised floor; "re-verified on each change"; times of the arrivals only, without a word | as counted now; when it really happens; said |
+| | The sets: "passages" with a wall on one side only, ten rounds of which three are the same, routes "kept back" where there are none, ramps that are not drawn | said |
+| | The guide for sending in a method knew nothing of the secret second set; the datasheets gave the robot's radius as the inflation radius | right |
+| What is said about ROS 2 | Safari cannot reach `localhost` from a website at all. The site said: allow it | said, wherever the site connects to the reader's computer |
+| | "the wheels listen to nothing else"; "a robot usually has three frames"; `base_link` for `base_footprint`; a keepout zone as "very expensive floor"; the browser's map numbers as those of slam_toolbox; AMCL's way of copying guesses; a node as "one running program" | as ROS 2 has them |
+
 ## What they missed first
 
 The first two students' own lists, in their order. For "Test your own method": the modern imports, `random.seed` and `random.choices`, a reason where they asked for one, the true
