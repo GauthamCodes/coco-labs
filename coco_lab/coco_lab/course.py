@@ -333,7 +333,7 @@ def run_code(e: Dict, code: str) -> str:
     lines = src.splitlines(keepends=True)
     given = ''.join(line for i, line in enumerate(lines, 1) if i not in cut)
     return (code.rstrip('\n') + '\n\n\n# -- the given part of the exercise (only '
-            + ', '.join(f'{n}()' for n in yours) + ' above is the answer\'s) --\n' + given)
+            + ', '.join(f'{n}()' for n in yours) + " above is the answer's) --\n" + given)
 
 
 def own_line(code: str, ran: str, line: Optional[int]) -> Optional[int]:

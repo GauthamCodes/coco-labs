@@ -79,11 +79,11 @@ def _run(a, n, events=()):
 
 
 INTERRUPTS = {
-    'stick': [dict(kind='teleop', linear=0.0, angular=0.3)],
-    'stick_at_rest': [dict(kind='teleop', linear=0.0, angular=0.0)],
-    'stop': [dict(kind='stop')],
-    'abort': [dict(kind='config', choice='assist.abort=1')],
-    'goal': [dict(kind='goal', x=46.5, y=4.5)],
+    'stick': [{'kind': 'teleop', 'linear': 0.0, 'angular': 0.3}],
+    'stick_at_rest': [{'kind': 'teleop', 'linear': 0.0, 'angular': 0.0}],
+    'stop': [{'kind': 'stop'}],
+    'abort': [{'kind': 'config', 'choice': 'assist.abort=1'}],
+    'goal': [{'kind': 'goal', 'x': 46.5, 'y': 4.5}],
 }
 
 

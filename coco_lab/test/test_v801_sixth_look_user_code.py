@@ -13,8 +13,10 @@
 # limitations under the License.
 
 """
-v8.0.1, sixth look: ``**`` and ``pow()`` on a file's own objects, ``pow``'s keyword names, and
-``print(sep=None, end=None)``, as Python has them. Numbers keep their exact, same-everywhere powers.
+v8.0.1, sixth look: powers and ``print()`` in a visitor's file are as in Python.
+
+That is ``**`` and ``pow()`` on a file's own objects, ``pow``'s keyword names, and
+``print(sep=None, end=None)``. Numbers keep their exact powers, the same everywhere.
 """
 
 from coco_lab import numerics
@@ -23,7 +25,7 @@ import pytest
 
 END = '\ndef plan(costmap, start, goal, ctx):\n    return None\n'
 
-VEC = '''
+VEC = """
 class V:
     def __init__(self, x):
         self.x = x
@@ -41,7 +43,7 @@ G = 2.0 ** V(1)
 w = V(4)
 w **= 3
 H = w.x
-'''
+"""
 
 
 def names(source):
@@ -55,7 +57,8 @@ def test_own_objects_power_as_in_python():
 
 
 def test_what_cannot_be_powered_says_so_as_python_does():
-    with pytest.raises(TypeError, match=r"unsupported operand type\(s\) for \*\* or pow\(\): 'list' and 'int'"):
+    said = r"unsupported operand type\(s\) for \*\* or pow\(\): 'list' and 'int'"
+    with pytest.raises(TypeError, match=said):
         exact_pow([1], 2)
     with pytest.raises(TypeError):
         exact_pow('a', 2.0)
@@ -75,6 +78,7 @@ def test_numbers_keep_their_exact_powers():
 
 def test_print_takes_none_as_its_defaults():
     m = load('def plan(c, s, g, ctx):\n    print("a", "b", sep=None, end=None)\n'
-             '    print("c", "d", sep="-", end="!\\n")\n    print("e", sep=None)\n    return None\n')
+             '    print("c", "d", sep="-", end="!\\n")\n    print("e", sep=None)\n'
+             '    return None\n')
     m.fn(None, None, None, None)
     assert m.console.text() == 'a b\nc-d!\ne\n'

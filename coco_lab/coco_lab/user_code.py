@@ -126,7 +126,7 @@ _NUMBERS = (int, float, complex)
 
 def exact_pow(base, exp, mod=None):
     """
-    ``base ** exp`` and ``pow()`` as Python's, with the same bits in every runtime.
+    Return ``base ** exp`` as Python's ``pow()`` does, with the same bits in every runtime.
 
     ``**`` is rewritten to this. Integers are Python's own (exact); floats go to
     :func:`coco_lab.numerics.power`, which never calls the C library's ``pow``. A file's own

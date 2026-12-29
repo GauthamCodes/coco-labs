@@ -237,7 +237,8 @@ class SketchMap:
 
     @property
     def dist(self) -> List[float]:
-        """Metres from each cell centre to the nearest blocked cell centre.
+        """
+        Metres from each cell centre to the nearest blocked cell centre.
 
         Worked out the first time it is asked for: the map the LiDAR scans on
         a terrain world only casts rays, and never needs it.
