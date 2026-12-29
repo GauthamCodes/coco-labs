@@ -28,7 +28,7 @@ import { CompareNote, type Comparison } from '../drive/Compare';
 import { ConnectSheet } from '../drive/Connect';
 import { Data, type DataTab } from '../drive/Data';
 import { LaserScale } from '../design/Scale';
-import { ActionButton, Corner, Getting, Instruments, Note } from '../drive/Hud';
+import { ActionButton, Corner, ThumbButton, Getting, Instruments, Note } from '../drive/Hud';
 import { HeldKeys } from '../drive/held';
 import { PadDrive, PadStop, padDrive, pickPad } from '../drive/pad';
 import { avoidWords, framePlan, HeldNotice, touchWords } from '../drive/notices';
@@ -1227,7 +1227,6 @@ export function PlayGame(p: PlayProps) {
     </div>
     {turn.wait === 'ask' && <TurnPhone turn={turn} />}
     <div className="dr-hud" inert={sheet || !!mapOpen || turn.wait !== 'no'} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
-      <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
       <Stick enabled={!latched && !p.paused && !over && !mapOpen} keys={keys} pressed={keysDown} onEngage={() => haptic('tick', hapticsOn)} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
         {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
@@ -1236,12 +1235,13 @@ export function PlayGame(p: PlayProps) {
           live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
       </div>
-      <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} pad={padOn} onPause={() => openPage('pause')}>
+      <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} pad={padOn} onPause={() => openPage('pause')} onData={() => setPanels((x) => !x)} data={panels}>
         {!liveOn && <button type="button" data-testid="r5-live-button" onClick={goLive}>Drive real ROS 2</button>}
       </Corner>
       {!started && !error && <Getting share={modelReady ? 1 : share} slow={slowStart} words={csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
         : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.` : null} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined} onAgain={startAgain} />}
       <div className="dr-notes">
+        <h1 className="dr-obj" data-testid="objective">{!round && !actView && <span className="dr-obj-kind">Free drive</span>}{worldName}</h1>
         {error && <Note testId="dr-error" wide><p role="alert">{started ? 'The model stopped, so COCO cannot move.' : 'It could not start.'} <small>{error}</small></p><nav><button type="button" onClick={startAgain}>Start again</button></nav></Note>}
         {recommend && <Note testId="g2-recommend" wide>
           <p role="status">This phone draws {recommend.fps.toFixed(0)} pictures a second with your settings. Simpler pictures run smoother.</p>
@@ -1259,6 +1259,8 @@ export function PlayGame(p: PlayProps) {
           {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
+      {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'RViz' : cam} onPress={() => { if (view === 'sim') toggleView(); else cycleCam(); }} />}
+      {!over && !racing && <ThumbButton kind="map" keys={keys} onPress={() => setMapOpen(true)} />}
       {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} pad={padOn} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}
         info={world?.game.ros ?? null} stats={(liveOn ? liveStats : stats).current} recorder={(liveOn ? liveRecorder : recorder).current} frame={(liveOn ? liveRecorder : recorder).current.frames.at(-1) ?? null}

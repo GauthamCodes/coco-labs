@@ -96,8 +96,15 @@ every screen where COCO drives and only there, explained behind a tap; MODEL, ST
 ## Drive
 
 - The world is the screen. On a phone it is driven sideways. Over it stand the map with its scale and the speed, the label with Pause, the
-  stick, STOP and **one button** that offers what COCO can do here and now (Set goal, Go, Grab, Drop, Point to it). On a computer the keys stand beside them.
+  stick, STOP, View and Map, and **one main button** that offers what COCO can do here and now (Set goal, Go, Grab, Drop, Point to it). On a computer the keys stand beside them.
 - Whatever stands over the world leaves COCO and the way ahead of it free.
+- **Owner decision, 2026-12-29 (Gautham):** Drive has the game look of G1 again (v4 to v7.1.0, `docs/v2/g1/ART_DIRECTION.md`), in
+  this design's colours and type: glass panels over the world with rounded corners (`--round`, Drive alone), the speed as a
+  dial beside the map, a pill at the top with the world's name while no line is there, round buttons under the right thumb
+  (the main one, View and Map) below STOP, a ROS 2 button beside Pause, and Pause as a game's menu in the middle of the
+  screen, the world dimmed behind it. A phone is held sideways to drive; held upright, the page asks to turn it. Nothing
+  glows and there is no gradient: a press moves or darkens. `test/v10_design.test.ts` and `tools/v9/one_design.mjs` allow
+  `--round` inside Drive only.
 - Everything that is driven uses this one screen. A challenge adds **one line at the top**: in bold what to do, then how it stands,
   then End. When it is over, the same line says how it went, what there was to learn, and which chapter says more.
 - What is waiting to be reached has a pin, in the world and on the map. A second COCO is violet and see-through, and the line says

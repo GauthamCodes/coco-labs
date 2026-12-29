@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * 2026-12-28: pictures of Drive's controls, for a person to look at: at rest, while driving, with a goal, and stopped, on a
- * computer (1440 × 900), a phone on its side (915 × 412) and a phone held upright (412 × 915). Evidence class: MODEL.
+ * computer (1440 × 900) and a phone on its side (915 × 412), and the pause menu (2026-12-29: a phone drives sideways only, so
+ * held upright it only asks to be turned). Evidence class: MODEL.
  * Given two sites, the first is "before" and the second "after", with the same steps in each.
  *
  *   node tools/v10/controls_shots.mjs OUTDIR SITE [SITE2] [--log]          (G1_GPU: g1/gpu.mjs; SwiftShader by default)
@@ -26,7 +27,6 @@ mkdirSync(out, { recursive: true });
 const SHAPES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   side: nothingPhone1(true),
-  tall: nothingPhone1(false),
 };
 const names = sites.length > 1 ? ['before', 'after'] : ['now'];
 const log = [];
@@ -65,6 +65,9 @@ for (const [k, site] of sites.entries()) {
       await page.locator('.dr-stop').click();
       await page.waitForTimeout(500);
       await shot('4-stopped');
+      await page.getByTestId('g1-pause').click();
+      await page.waitForTimeout(500);
+      await shot('5-paused');
       log.push({ tag, site, shots: done });
     } catch (e) {
       await shot('9-failed').catch(() => {});

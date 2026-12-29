@@ -467,4 +467,138 @@
   .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 176px); }
   .dr-hud[data-live] .dr-notes { top: calc(var(--gap) * 2 + var(--map) * .667 + 202px); }
 }
+
+/* -- 2026-12-29, Gautham: the game look of G1 again (docs/v2/g1/ART_DIRECTION.md), in this design's colours and type ----------
+ * Glass panels over the world with rounded corners (--round: Drive alone), the speed as a dial beside the map, the world's name
+ * in a pill at the top while no line is there, round buttons under the right thumb below STOP (the main one, View, Map), a
+ * ROS 2 button beside Pause, and Pause as a game's menu in the middle, the world dimmed behind it. Nothing glows: a press
+ * moves or darkens. COCO and the way ahead of it stay free, as before (tools/g1/chase_hud_check.mjs). */
+.dr, .dr-stop-layer { --goal: var(--stop); }   /* the main button is round, as wide as STOP above it */
+.dr { --glass: rgb(5 8 12 / .66); --dial: 132px; --speed: 46px; --thumb: 60px; }
+
+/* top left: the map, and beside it the dial */
+.dr-gauge { display: grid; grid-template-columns: var(--map) var(--dial); align-items: start; gap: 0 14px; }
+.dr-gauge > :not(.dr-inst) { grid-column: 1; }
+.dr-map { overflow: hidden; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); }
+.dr-gauge .cl-scale { margin-top: 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); }
+.dr-perf { margin-top: 4px; }
+.dr-inst { grid-column: 2; grid-row: 1 / span 4; display: grid; justify-items: center; gap: 6px; width: var(--dial); padding: 0; background: none; }
+.dr-dial { position: relative; width: var(--dial); height: var(--dial); border: 1px solid var(--line); border-radius: 50%; background: var(--glass); }
+.dr-dial svg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); fill: none; stroke-linecap: round; stroke-width: 8; }
+.dr-dial-track { stroke: var(--line); }
+.dr-dial-fill { stroke: var(--go); transition: stroke-dasharray .12s linear; }
+.dr-inst[data-mode='stopped'] .dr-dial-fill { stroke: var(--stop-red); }
+.dr-dial .dr-speed { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 0 6px; background: none; line-height: 1.1; text-align: center; white-space: normal; text-shadow: none; }
+.dr-dial .dr-speed b { font: 600 var(--speed)/.9 var(--sign); }
+.dr-dial .dr-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dr-dial .dr-speed abbr { display: block; color: var(--soft); font-size: var(--t16); }
+.dr-dial .dr-sim { position: absolute; top: calc(100% + 4px); left: 50%; width: max-content; transform: translateX(-50%); text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+.dr-hud[data-live] .dr-read { margin-top: 24px; }
+.dr-read { justify-items: center; text-align: center; }
+.dr-mode { padding: 3px 12px 2px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t16)/1.2 var(--sign); text-transform: uppercase; letter-spacing: .06em; }
+.dr-yaw, .dr-goal { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+
+/* top centre: the world's name, while no line is there */
+.dr-obj { margin: 0; padding: 7px 20px 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t19)/1.2 var(--sign); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.dr-obj-kind { color: var(--soft); }
+.dr-obj-kind::after { content: ' · '; }
+.dr-hud:has(.dr-get, .dr-note, .dr-says p) .dr-obj { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.dr-notes { left: calc(var(--gap) + var(--map) + var(--dial) + 38px); right: calc(var(--gap) + 366px); }
+.dr-note, .dr-says p, .dr-get { border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); }
+.dr-note { overflow: hidden; }
+
+/* top right: the label, ROS 2 and Pause, as glass keys */
+.dr-corner { gap: 14px; }
+.dr-corner .cl-label > button { padding: 0 16px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); text-shadow: none; }
+.dr-pause, .dr-ros { border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); }
+.dr-ros { position: relative; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px; font: 600 var(--t19)/1 var(--sign); text-transform: uppercase; letter-spacing: .05em; transition: transform .06s linear, background-color .1s linear; }
+.dr-ros svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.dr-ros kbd { position: absolute; top: calc(100% + 7px); left: 0; width: 100%; text-align: center; text-shadow: 0 0 8px var(--bg); text-transform: none; }
+.dr-ros:hover, .dr-pause:hover { background: var(--bg); border-color: var(--soft); }
+.dr .dr-ros[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.dr-ros:active { transform: scale(.95); }
+
+/* bottom right: the main button, round and orange, with View and Map beside it on an arc */
+.dr-act { padding: 10px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--go-press); }
+.dr-act > span { font: 600 var(--t21)/1 var(--sign); text-transform: uppercase; letter-spacing: .04em; }
+.dr-act small { max-width: 84%; line-height: 1.05; }
+.dr-act[aria-disabled='true'] { border: 0; background: var(--glass); box-shadow: inset 0 0 0 2px var(--line); }
+.dr-act > i { bottom: 17%; left: 25%; width: 50%; height: 5px; border-radius: var(--round); }
+.dr-thumb { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: var(--thumb); height: var(--thumb); padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--glass);
+  font: 600 var(--t16)/1 var(--sign); text-transform: uppercase; letter-spacing: .05em; transition: transform .06s linear, background-color .1s linear; }
+.dr-thumb svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.dr-thumb kbd { position: absolute; top: -6px; left: -8px; min-width: 22px; padding: 2px 4px 1px; border: 1px solid var(--faint); border-radius: var(--corner); background: var(--bg); text-align: center; text-transform: none; }
+.dr-thumb:hover { border-color: var(--soft); background: var(--bg); }
+.dr-thumb:active { transform: scale(.94); }
+.dr-thumb[data-kind='view'] { right: calc(var(--side) + var(--stop) + 16px); bottom: calc(var(--low) + (var(--stop) - var(--thumb)) / 2); }
+.dr-thumb[data-kind='map'] { right: calc(var(--side) + var(--stop) + 16px + var(--thumb) / 2); bottom: calc(var(--low) + (var(--stop) - var(--thumb)) / 2 + var(--thumb) + 12px); }
+.dr-hud[data-covered] :is(.dr-thumb, .dr-ros) { opacity: .45; }
+.dr-hud[data-map] .dr-ros { display: none; }
+@media (max-width: 760px) and (orientation: portrait) { .dr-hud[data-covered]:not([data-map]) .dr-ros { display: none; } }
+
+/* the stick: a glass ring and an orange knob */
+.dr-joy { border-color: var(--soft); background: rgb(5 8 12 / .35); }
+.dr-joy i { background: var(--go); box-shadow: inset 0 0 0 3px var(--go-press); }
+.dr-joy.is-ghost i { opacity: .85; }
+.dr-joy.is-active i, .dr-joy.is-ghost[data-held] i { opacity: 1; }
+
+/* STOP: a real sign's white edge */
+.dr-stop::before { background: var(--text); }
+.dr-stop::after { inset: 3px; }
+.dr-stop[data-latched]::before { background: var(--stop-red); }
+.dr-stop[data-latched]::after { inset: 4px; }
+
+/* -- Pause and its pages: a game's menu in the middle, the world dimmed behind it, never over STOP -- */
+.dr-scrim { background: rgb(5 8 12 / .58); }
+@media (orientation: landscape) {
+  .dr-sheet { inset: 50% auto auto 50%; width: min(640px, calc(100% - 2 * (var(--stop) + 2 * var(--side)) - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: calc(100% - 2 * var(--gap));
+    padding: 0 28px 22px; border: 1px solid var(--line); border-radius: var(--round); transform: translate(-50%, -50%); }
+  .dr-sheet header { min-height: 72px; }
+  .dr-sheet header h2 { font: 600 var(--t23)/1 var(--sign); text-transform: uppercase; letter-spacing: .06em; }
+  .dr-sheet header .cl-btn { border-radius: var(--round); }
+  .dr-list[data-pause] { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .dr-list[data-pause] > li { border: 0; }
+  .dr-list[data-pause] > li[data-wide] { grid-column: 1 / -1; }
+  .dr-list[data-pause] :is(button:not(.dr-camera button), a), .dr-list[data-pause] .dr-camera { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--round); background: var(--bg); }
+  .dr-list[data-pause] :is(button:not(.dr-camera button), a):hover { border-color: var(--soft); }
+  .dr-list[data-pause] .dr-camera { gap: 6px; }
+  .dr-list[data-pause] .dr-camera b { margin-right: 6px; }
+  .dr-list[data-pause] .dr-camera button { padding: 0 12px; border: 1px solid transparent; border-radius: var(--round); }
+  .dr-list[data-pause] .dr-camera button:hover { border-color: var(--line); }
+  .dr-list[data-pause] .dr-camera button[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--bg); }
+  .dr-foot { margin-top: 10px; }
+}
+
+/* a phone on its side */
+@media (max-height: 480px) and (orientation: landscape) {
+  .dr { --dial: clamp(76px, 22vh, 88px); --speed: 30px; --thumb: clamp(44px, 12.5vh, 52px); }
+  .dr-gauge { gap: 0 10px; }
+  .dr-inst { position: static; width: var(--dial); text-shadow: none; }
+  .dr-dial svg { stroke-width: 9; }
+  .dr-dial .dr-speed abbr { line-height: 1; }
+  .dr-read { gap: 2px; }
+  .dr-mode { padding: 2px 10px 1px; }
+  .dr-notes { left: calc(var(--gap) + var(--map) + var(--dial) + 24px); right: 318px; }
+  .dr-obj { padding: 6px 16px 5px; font-size: var(--t16); }
+  .dr-corner { gap: 10px; }
+  .dr-ros { height: 48px; padding: 0 12px; font-size: var(--t16); }
+  .dr-ros svg { width: 20px; height: 20px; }
+  .dr-act { padding: 6px; }
+  .dr-act > span { font-size: var(--t19); }
+  .dr-thumb svg { width: 20px; height: 20px; }
+  .dr-thumb[data-kind='map'] { bottom: calc(var(--low) + (var(--stop) - var(--thumb)) / 2 + var(--thumb) + 10px); }
+  .dr-sheet { width: min(640px, calc(100% - 2 * (var(--stop) + 2 * var(--side)) - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: calc(100% - 16px); padding: 0 20px 12px; }
+  .dr-sheet header { min-height: clamp(50px, 15vh, 60px); }
+  .dr-list[data-pause] { gap: 6px; margin-top: 8px; }
+  .dr-list[data-pause] :is(button:not(.dr-camera button), a), .dr-list[data-pause] .dr-camera { padding: 3px 12px; }
+  .dr-foot { margin-top: 2px; }
+}
+/* a small phone on its side: ROS 2 as a key with its sign only */
+@media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
+  .dr-ros { justify-content: center; width: 48px; padding: 0; }
+  .dr-ros > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dr-notes { right: 272px; }
+  .dr-act > span { font-size: var(--t16); }
+  .dr-act small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 }

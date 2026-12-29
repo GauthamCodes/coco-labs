@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ActionButton, Corner, goalReadout, Instruments, yawDegrees } from '../src/drive/Hud';
+import { ActionButton, Corner, DIAL_ARC, goalReadout, Instruments, ThumbButton, yawDegrees } from '../src/drive/Hud';
 import { HeldKeys } from '../src/drive/held';
 import { PAD_DEAD, PadDrive, PadStop, padDrive, pickPad, scaledRadial } from '../src/drive/pad';
 import { Stick, stickVector } from '../src/drive/Stick';
@@ -219,5 +219,35 @@ describe('a gamepad drives only what it started (2026-12-29)', () => {
     d.letGo();
     expect(d.step({ forward: 0, turn: 0 }, true)).toBeNull();
     expect(d.driving).toBe(false);
+  });
+});
+
+describe('the G1 game look, back (Gautham, 2026-12-29)', () => {
+  it('the speed is a dial: three quarters of a circle, filled as far as the speed goes, and still a meter for a screen reader', () => {
+    const html = renderToStaticMarkup(<Instruments v={0.25} max={0.5} pose={null} goal={null} mode="manual" />);
+    expect(html).toContain('class="dr-dial" role="meter"');
+    expect(html).toContain('stroke-dasharray="50.0 100"');
+    expect(html).toContain(`d="${DIAL_ARC}"`);
+    const still = renderToStaticMarkup(<Instruments v={0} max={0.5} pose={null} goal={null} mode="idle" />);
+    expect(still).toContain('stroke-dasharray="0.0 100"');
+  });
+  it('View and Map sit under the right thumb, each named for what it does, with its key once there is a keyboard', () => {
+    const view = renderToStaticMarkup(<ThumbButton kind="view" keys cam="tactical" onPress={() => {}} />);
+    expect(view).toContain('aria-label="Change the camera (now above COCO)"');
+    expect(view).toContain('data-testid="dr-view"');
+    expect(view).toContain('<kbd aria-hidden="true">C</kbd>');
+    expect(renderToStaticMarkup(<ThumbButton kind="view" keys pad onPress={() => {}} />)).toContain('>Y</kbd>');
+    const map = renderToStaticMarkup(<ThumbButton kind="map" keys={false} onPress={() => {}} />);
+    expect(map).toContain('aria-label="Open the map to set a goal"');
+    expect(map).not.toContain('<kbd');
+  });
+  it('the ROS 2 button stands beside Pause, says whether the data is open, and names its key', () => {
+    const html = renderToStaticMarkup(<Corner evidence="MODEL" keys onPause={() => {}} onData={() => {}} data />);
+    expect(html).toContain('data-testid="dr-ros"');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toMatch(/ROS 2<span class="cl-sr"> data<\/span>/);
+    expect(html).toContain('<kbd>P</kbd>');
+    expect(html.indexOf('dr-ros')).toBeLessThan(html.indexOf('g1-pause'));
+    expect(renderToStaticMarkup(<Corner evidence="MODEL" keys onPause={() => {}} />)).not.toContain('dr-ros');
   });
 });

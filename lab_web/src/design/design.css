@@ -46,6 +46,7 @@
   --hero: clamp(58px, 8.8vw, 156px); --h1: clamp(44px, 5.8vw, 100px); --h2: clamp(32px, 3.4vw, 60px); --h3: clamp(25px, 2vw, 34px); --num: clamp(46px, 4.6vw, 76px);
 
   --corner: 2px;
+  --round: 14px;   /* Drive's game controls alone (Gautham, 2026-12-29: the G1 game look of before): glass panels over the world. Nowhere else */
   --head: 84px;
   /* the one left edge: header, titles and text all start here, on every page */
   --pad: clamp(20px, 4.6vw, 88px); --edge: var(--pad);
