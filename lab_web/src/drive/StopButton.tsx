@@ -10,6 +10,8 @@ import { STOP_HOLD_MS } from '../game/hold';
 
 export interface StopProps {
   latched: boolean; holding: boolean; heldLongEnough: boolean; keys: boolean;
+  /** a gamepad is in use: B is STOP */
+  pad?: boolean;
   onDown(e: PointerEvent): void; onUp(e: PointerEvent): void; onCancel(): void;
   /** a keyboard press or an assistive click on the button itself */
   onPress(): void;
@@ -25,7 +27,7 @@ export function StopButton(p: StopProps) {
       <i aria-hidden="true" />
       {p.latched && <span className="cl-sr">Stopped. </span>}
       <span>{p.latched ? (ready ? 'Let go' : 'Hold') : 'STOP'}</span>{' '}
-      {p.latched ? <small>{ready ? 'to drive' : p.keys && !p.holding ? 'or press R' : 'to drive'}</small> : p.keys && <kbd>Space</kbd>}
+      {p.latched ? <small>{ready ? 'to drive' : p.pad && !p.holding ? 'B to drive' : p.keys && !p.holding ? 'or press R' : 'to drive'}</small> : p.pad ? <kbd>B</kbd> : p.keys && <kbd>Space</kbd>}
     </button>
   </div>, document.body);
 }

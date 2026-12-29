@@ -68,7 +68,8 @@ export function SettingsSheet({ tier, onTier, planner, onPlanner, onSound, onBac
   </Sheet>;
 }
 
-export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): void; onClose(): void }) {
+/** `objects`: the world has things COCO can pick up (the Proving Ground has none) */
+export function HelpSheet({ keys, objects = true, onBack, onClose }: { keys: boolean; objects?: boolean; onBack(): void; onClose(): void }) {
   const line = 'The path COCO has found. It plans on a grid of squares, so the line has corners even where the floor is empty.';
   const senses = 'The coloured lines are its laser, the dots what it hits: red is a metre away or less, blue five metres or more. Pause has a switch for it.';
   const rows: [string, string][] = keys ? [
@@ -79,6 +80,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['What COCO sees', `${senses} V turns it on and off, too.`],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, G grabs it.'],
     ['Look around', 'Drag to turn the camera, scroll to come closer.'],
+    ['With a gamepad', 'The left stick drives, or the right trigger forward and the left one back. A presses the button, B is STOP (hold it to drive again), X lets COCO drive itself, Y changes the camera, Start pauses.'],
   ] : [
     ['Drive', 'Put your left thumb down anywhere on the left half and drag.'],
     ['Stop', 'Press STOP. Hold it for a moment to drive again.'],
@@ -89,7 +91,7 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer.'],
   ];
   return <Sheet title="How to drive" main testId="dr-help-sheet" onBack={onBack} onClose={onClose}>
-    <dl className="dr-help">{rows.map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
+    <dl className="dr-help">{rows.filter(([what]) => objects || what !== 'Pick something up').map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
     <p><a href={`${BASE}?view=help`}>More questions and answers</a></p>
   </Sheet>;
 }

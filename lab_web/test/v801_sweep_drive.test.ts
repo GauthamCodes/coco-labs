@@ -48,7 +48,7 @@ group('v8.0.1 D1: the Proving Ground’s ramps stop COCO like walls, and the sit
     expect(entry?.says).toMatch(/Depot/);
     expect(RAMP_WORDS).toBe('In this world a ramp stops COCO like a wall.');
     const play = readFileSync('src/game/PlayGame.tsx', 'utf-8');
-    expect(play).toMatch(/rampStops\(t, p\.world, p\.custom, w\?\.radius\) \? RAMP_WORDS : 'COCO touched something\.'/);
+    expect(play).toMatch(/rampStops\(t, p\.world, p\.custom, w\?\.radius\) \? RAMP_WORDS : touchWords\(/);
     expect(play).toMatch(/rampStops\(tick, p\.world, p\.custom, s\.current\?\.world\?\.radius\) \? `\$\{RAMP_WORDS\} Drive the other way, or turn\.`/);
     // only in the browser model of that world: LIVE drives real ramps, and a level from the editor is not the Proving Ground
     expect(play).toMatch(/t\.mode !== 'live' && !custom && world === 'proving' && t\.blocked && stoppedByRamp/);
