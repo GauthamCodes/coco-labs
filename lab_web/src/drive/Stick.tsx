@@ -91,6 +91,6 @@ export function Stick({ onChange, enabled, hint, keys = false, pressed = [], onE
       })()
       : <div className="dr-joy is-ghost" data-held={pressed.length ? true : undefined}>{hint && <span className="dr-joy-hint">{hint}</span>}
         {keys && ['W', 'A', 'S', 'D'].map((k) => <kbd key={k} aria-hidden="true" data-down={pressed.includes(k) || undefined}>{k}</kbd>)}
-        <i style={pressed.length ? { transform: `translate(${26 * ((pressed.includes('D') ? 1 : 0) - (pressed.includes('A') ? 1 : 0))}px, ${26 * ((pressed.includes('S') ? 1 : 0) - (pressed.includes('W') ? 1 : 0))}px)` } : undefined} /></div>}
+        <i style={pressed.length ? { transform: `translate(${13 * ((pressed.includes('D') ? 1 : 0) - (pressed.includes('A') ? 1 : 0))}px, ${13 * ((pressed.includes('S') ? 1 : 0) - (pressed.includes('W') ? 1 : 0))}px)` } : undefined} /></div>}
   </div>;
 }

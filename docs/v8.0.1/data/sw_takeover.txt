@@ -1,0 +1,30 @@
+Does a new version take over an open page? tools/v8/sw_takeover_repro.mjs, MODE=message FOR=1500: the page asks the old service worker for something every 25 ms for the first
+1.5 s after the update began, and is silent for 10.5 s then. Playwright's Chromium on Gautham's laptop, 4 runs at a time, 2026-12-29. A: the old worker, B: the new one.
+
+Before (B asks once to take over):
+{"mode":"message","bInstalledAtMs":3844,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":3847,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":3979,"bActivatedAtMs":4998,"aRestartedWhileStopping":false}
+{"mode":"message","bInstalledAtMs":3961,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":3836,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":4074,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":4159,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":3864,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":3806,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":3978,"bActivatedAtMs":5025,"aRestartedWhileStopping":false}
+{"mode":"message","bInstalledAtMs":3975,"bActivatedAtMs":4999,"aRestartedWhileStopping":false}
+{"mode":"message","bInstalledAtMs":3831,"bActivatedAtMs":null,"aRestartedWhileStopping":true}
+
+With the second ask, 1.5 s after B has been installed:
+{"mode":"message","bInstalledAtMs":4233,"bActivatedAtMs":6754,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":4657,"bActivatedAtMs":7166,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":5227,"bActivatedAtMs":7733,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":4155,"bActivatedAtMs":6683,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":4618,"bActivatedAtMs":5736,"aRestartedWhileStopping":false}
+{"mode":"message","bInstalledAtMs":4972,"bActivatedAtMs":6015,"aRestartedWhileStopping":false}
+{"mode":"message","bInstalledAtMs":4697,"bActivatedAtMs":5781,"aRestartedWhileStopping":false}
+{"mode":"message","bInstalledAtMs":4923,"bActivatedAtMs":7435,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":5412,"bActivatedAtMs":7928,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":4834,"bActivatedAtMs":7357,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":5580,"bActivatedAtMs":8098,"aRestartedWhileStopping":true}
+{"mode":"message","bInstalledAtMs":3613,"bActivatedAtMs":6120,"aRestartedWhileStopping":true}
