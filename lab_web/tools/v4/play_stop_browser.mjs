@@ -77,6 +77,7 @@ try {
   }
   report.checks.push('On a phone on its side, STOP, the main button, View, Map and the ROS 2 button stay clear of the ROS 2 data, which the ROS 2 button opened.');
 
+  await page.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : null));   // (a tap on the world takes the whole screen again)
   await page.setViewportSize({ width: 412, height: 915 });   // and held upright again, to read
   await page.goto(new URL('?view=learn', site).href);
   await page.getByRole('link', { name: 'Start with chapter 1' }).waitFor();
