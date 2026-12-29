@@ -17,7 +17,7 @@
 
     python -m coco_lab.ros2_export algorithm.py --name my_planner --out DIR
 
-:func:`export` returns the package as ``{path: text}``; the browser's "Export as ROS 2 package"
+:func:`export` returns the package as ``{path: text}``; the browser's "Get it as a ROS 2 package"
 button calls the same function in the user-code sandbox and zips it, so both give the same
 files. The package ``coco_user_<name>`` holds the user's ``algorithm.py`` **unchanged**, a node
 (``ros2_package/node.py.tmpl``) that converts the real messages into :mod:`coco_lab.api` types

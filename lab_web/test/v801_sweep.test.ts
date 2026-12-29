@@ -7,6 +7,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { addDoor, addGoal, addSolid, addWall, asLevel, doorRect, History, MOST, move, newLevel, pieceRect, remove, rotate, toSpec, type Level } from '../src/editor/model';
+import { decodeLevel, encodeLevel } from '../src/editor/level_link';
+import { wrongInWords } from '../src/editor/words';
 import { SAFARI } from '../src/live/labels';
 
 const REPO = join(process.cwd(), '..'), read = (file: string) => readFileSync(join(REPO, file), 'utf-8'), page = (file: string) => read(`lab_web/src/${file}`).replace(/<[^>]+>/g, '');
@@ -46,4 +49,65 @@ describe('what the pages say about ROS 2', () => {
     const amcl = read('gazebo_models/config/nav2_params.yaml'); expect([/min_particles: (\d+)/.exec(amcl)![1], /max_particles: (\d+)/.exec(amcl)![1]]).toEqual(['500', '2000']);
   });
   it('a node is no program', () => { expect(read('lab_web/course/glossary.yaml')).toMatch(/term: "Node".*one program can hold several/); });
+});
+
+describe('the world editor', () => {
+  const depot = { robot: { radius: 0.22 }, arena: { resolution: 0.1 } }, room = () => addDoor(addWall(newLevel(), [2, 4], [8, 4])!, [5, 4])!;
+  it('a wall is drawn as long as it is: half a metre between two ends is half a metre on the plan', () => {
+    const l = addWall(addWall(newLevel(), [2, 3], [5, 3])!, [5.5, 3], [8, 3])!, [a, b] = l.pieces.map((p) => pieceRect(p)!);
+    expect([a[0], a[2], b[0], b[2]]).toEqual([2, 5, 5.5, 8]);
+    expect([a[1], a[3]]).toEqual([expect.closeTo(2.925, 9), expect.closeTo(3.075, 9)]);   // across it is 15 cm thick
+    const v = addWall(newLevel(), [3, 2], [3, 5])!.pieces[0]; expect(pieceRect(v)!.map((x) => +x.toFixed(3))).toEqual([2.925, 2, 3.075, 5]);
+  });
+  it('a door has a place of its own to be pressed, in the wall it is in', () => {
+    const l = room(), [wall, door] = l.pieces;
+    expect(doorRect(l, door)!.map((x) => +x.toFixed(3))).toEqual([4.4, 3.925, 5.6, 4.075]);
+    expect(doorRect(l, wall)).toBeNull();
+    expect(remove(l, door.id).pieces).toEqual([wall]);
+  });
+  it('a door neither moves nor turns by itself, and trying leaves nothing to undo', () => {
+    const l = room(), h = new History(l);
+    expect(h.push(move(l, 'door_2', 1, 0))).toBe(false); expect(h.push(rotate(l, 'door_2'))).toBe(false); expect(h.canUndo).toBe(false);
+    expect(h.push(move(l, 'nobody', 1, 0))).toBe(false);
+    expect(h.push(move(l, 'wall_1', 1, 0))).toBe(true);
+  });
+  it('turned twice, a wall is where it was, whatever its length', () => {
+    for (let n = 1; n <= 12; n++) for (const [x, y] of [[2, 3], [2.5, 3], [2, 4.5]]) for (const b of [[x + n / 2, y], [x, y + n / 2]] as [number, number][]) {
+      const l = addWall({ ...newLevel(), w: 20, h: 20 }, [x, y], b)!, once = rotate(l, 'wall_1'), p = once.pieces[0] as { from: number[]; to: number[] };
+      expect(Math.abs(p.to[0] - p.from[0]) + Math.abs(p.to[1] - p.from[1])).toBeCloseTo(n / 2, 9);
+      expect(rotate(once, 'wall_1').pieces).toEqual(l.pieces);
+      // and about its middle, to half a step
+      const mid = (q: { from: number[]; to: number[] }) => [(q.from[0] + q.to[0]) / 2, (q.from[1] + q.to[1]) / 2], [m, was] = [mid(p), mid(l.pieces[0] as { from: number[]; to: number[] })];
+      expect(Math.max(Math.abs(m[0] - was[0]), Math.abs(m[1] - was[1]))).toBeLessThanOrEqual(.25 + 1e-9);
+    }
+  });
+  it('a long name is cut, and takes nothing else with it: older links open again', async () => {
+    const l: Level = { ...addGoal(room(), [9, 7])!, title: 'x'.repeat(93) }, back = asLevel((await decodeLevel(await encodeLevel({ spec: { ...toSpec(l, depot), title: 'x' }, goals: l.goals, editor: l }))).editor)!;
+    expect([back.title.length, back.pieces.length, back.goals.length]).toEqual([80, 2, 1]);
+    expect(read('lab_web/src/editor/WorldEditor.tsx')).toMatch(/data-testid="r5-title" maxLength=\{MOST\.title\}/);
+  });
+  it('a floor takes no more than its link can hold', () => {
+    let l: Level = newLevel(); for (let k = 0; k < MOST.goals; k++) l = addGoal(l, [2 + (k % 8), 2])!;
+    expect(asLevel(l)).not.toBeNull(); expect(addGoal(l, [3, 3])).toBeNull();
+    for (let k = 0; k < MOST.pieces; k++) l = addSolid(l, 'box', [2 + (k % 8), 5])!;
+    expect(asLevel(l)).not.toBeNull(); expect([addSolid(l, 'box', [3, 3]), addWall(l, [2, 2], [4, 2])]).toEqual([null, null]);
+  });
+  it('what is wrong with a goal is said as it is', () => {
+    const l = addGoal(addGoal(newLevel(), [10.5, 7.5])!, [6, 5])!;
+    expect(wrongInWords(l, ['goal 1 (10.5, 7.5) is outside the map'])).toBe('Goal 1 is not on the floor.');
+    expect(wrongInWords(l, ['goal 2 (6.0, 5.0) is inside something or too close to it: the nearest place with room is 0.7 m away'])).toBe('Goal 2 is in something, or too close to it. Move it.');
+    expect(wrongInWords(l, ['goal 2 (6.0, 5.0) is not reachable from the start: no path wide enough for COCO\'s 0.22 m radius'])).toBe('COCO can’t get to goal 2. No way there is wide enough.');
+    expect(wrongInWords(l, ['goal 1 (1, 1) is outside the map', 'goal 2 (2, 2) is outside the map'])).toBe('Goals 1 and 2 are not on the floor.');
+    // the reader's own words
+    const py = read('coco_lab/coco_lab/level_check.py'); for (const w of ['is outside the map', 'is inside something or too close to it', 'is not reachable from the start']) expect(py).toContain(w);
+  });
+  it('a link that is damaged is told, not taken for an empty room', () => {
+    const page = read('lab_web/src/editor/WorldEditor.tsx');
+    expect(page).toContain('The drawing in this link did not open. The link is incomplete, or it was changed. Copy all of it and try again.');
+    expect(page).toMatch(/else if \(has\) setHint\('The drawing in this link did not open/);
+  });
+  it('the packages call the page and its button what they are called', () => {
+    const studio = read('lab_web/src/studio/StudioTab.tsx'); expect(studio).toContain('Get it as a ROS 2 package');
+    for (const f of ['level_package/README.md.tmpl', 'level_package/launch.py.tmpl', 'ros2_package/README.md.tmpl', 'ros2_export.py']) { const t = read(`coco_lab/coco_lab/${f}`); expect([f, /Export as ROS 2 package|Studio export|Lab's Studio/.test(t)]).toEqual([f, false]); }
+  });
 });
