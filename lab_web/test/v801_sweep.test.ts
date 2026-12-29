@@ -192,7 +192,7 @@ describe('the games in the two worlds', () => {
     const straight = way.slice(1).reduce((n, p, k) => n + Math.hypot(p[0] - way[k][0], p[1] - way[k][1]), 0);
     expect(s.done).toBe(true);
     expect(s.result).toMatchObject({ straight_line_m: +straight.toFixed(2), driven_m: +straight.toFixed(2) });   // (this drive was as straight as can be)
-    expect(resultWords(s)).toContain(`Straight lines from the start through the rings would be ${straight.toFixed(2)} m.`);
+    expect(resultWords(s)).toContain(`Straight lines from the start through the middle of each ring would be ${straight.toFixed(2)} m. A ring counts from 30 cm away, so COCO can drive a little less.`);
   });
   it('race: whoever drives exactly as the planner does is just as fast', () => {
     for (const id of ['warm-up', 'into-the-room', 'the-long-way']) {

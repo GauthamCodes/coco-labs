@@ -339,7 +339,7 @@ export interface ActivityState {
   origin?: [number, number];
   // park
   heldSince?: number | null;
-  /** park: COCO stood in the bay when the challenge began ("Do it again" right after parking), and is not yet as far away as the start is */
+  /** park: COCO stood in the bay when the challenge began ("Do it again" right after parking), or nearer to it than the start is, and is not yet as far away as that */
   beganInBay?: boolean;
   // waypoints
   next?: number;
@@ -446,8 +446,9 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     const e = Math.abs(wrap(x.pose[2] - b.heading));
     // The bay is placed from the world's start, not from where COCO is: "Do it again" right after parking began with COCO
     // already there and was scored "Parked in 1 s", and kept as the best. Now the clock starts when COCO moves; and when it
-    // began in the bay, once it is as far away as the start is, so that only a drive like the first one counts (v8.0.1, R2).
-    if (!s.last) n.beganInBay = inBay(b, x.pose);
+    // began in the bay, or nearer to it than the start is, once it is as far away as that, so that only a drive like the first one
+    // counts (v8.0.1, R2; 30 December: begun half a metre outside, 2.2 s became the best). `away` is rounded, hence the 10 cm.
+    if (!s.last) n.beganInBay = d < b.away - 0.1;
     const waiting = n.beganInBay ? d < b.away : s.t0 === null && !moves(x);
     if (waiting) { n.t0 = null; n.driven_m = 0; } else n.beganInBay = false;
     const still = Math.abs(x.v) < 0.02 && Math.abs(x.w) < 0.05;
@@ -456,7 +457,8 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     const held = n.heldSince !== null ? x.t - n.heldSince : 0;
     n.progress = Math.max(0, Math.min(1, inside ? 0.8 + 0.2 * Math.min(1, held / PARK_HOLD_S) : 0.8 * Math.max(0, 1 - d / 3)));
     n.status = inside ? (still ? 'In the bay. Stay still.' : 'In the bay, now stop.') : `${(d * 100).toFixed(0)} cm from the bay, heading ${(e * 180 / Math.PI).toFixed(0)}° off`;
-    if (n.beganInBay) n.status = `COCO is in the bay already. Drive ${b.away} metres away, then park again: the clock starts there.`;
+    if (n.beganInBay) n.status = inBay(b, x.pose) ? `COCO is in the bay already. Drive ${b.away} metres away, then park again: the clock starts there.`
+      : `COCO is too close to the bay. Drive ${b.away} metres away, then park: the clock starts there.`;
     if (held >= PARK_HOLD_S) finish({ position_error_cm: +(d * 100).toFixed(1), heading_error_deg: +(e * 180 / Math.PI).toFixed(1) }, 'Parked');
     return n;
   }
@@ -468,8 +470,8 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.progress = k / pts.length;
     n.status = k < pts.length ? `Ring ${k + 1} of ${pts.length}, ${hyp([x.pose[0], x.pose[1]], pts[k]).toFixed(1)} m away` : 'All rings';
     if (k >= pts.length) {
-      // the shortest possible route through the rings: straight lines (a lower bound; walls make it longer), from where
-      // COCO started, as driven_m counts (v8.0.1 C4)
+      // straight lines through the middles of the rings, from where COCO started, as driven_m counts (v8.0.1 C4). No lower
+      // bound: a ring counts from WAYPOINT_RADIUS_M away, so one can drive a little less, and the sentence says so
       let straight = 0, from: [number, number] = n.origin!;
       for (const p of pts) { straight += hyp(from, p); from = p; }
       finish({ rings: pts.length, straight_line_m: +straight.toFixed(2) }, 'Route complete');

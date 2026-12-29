@@ -22,10 +22,20 @@ export const sameRun = (a: RunRecord, b: RunRecord) => {
   return a.chain === b.chain && a.status === b.status && numbers(a) === numbers(b);
 };
 
-/** What the planner refuses, in its own words and without its program's lines (v8.0.1: the whole traceback stood beside the button). */
+/** The planner's own words for the fields of the form (coco_lab.experiments, coco_lab.rng). */
+const FIELDS: [RegExp, string][] = [[/^n (?=is )/, '“How many” '], [/^min_separation_m (?=is )/, '“At least this long” '], [/^min_clearance_m (?=is )/, '“Free space around each end” '], [/^limits\.max_ticks (?=is )/, '“Stop a run after” '],
+  [/^seed must be an int in .*$/, '“Random seed” is a whole number from 0.']];
+/** What the planner refuses, in its own words and without its program's lines (v8.0.1: the whole traceback stood beside the button), by the name that the form gives a field. */
 export function refusal(message: string): string {
-  const said = pyReason(message).replace(/^(Spec|Scenario)Error: /, '');
+  const said = FIELDS.reduce((s, [is, name]) => s.replace(is, name), pyReason(message).replace(/^(Spec|Scenario|Value)Error: /, ''));
   return why(said.charAt(0).toUpperCase() + said.slice(1));
+}
+
+/** Shows what has come in: at once when the last time was longer than `gap` ago, else as soon as it is, so that the picture is never longer behind than that. */
+export function paced(show: () => void, gap = 250) {
+  let last = -Infinity, late: ReturnType<typeof setTimeout> | undefined;
+  const now = () => { clearTimeout(late); late = undefined; last = performance.now(); show(); };
+  return { call: () => { if (performance.now() - last >= gap) now(); else late ??= setTimeout(now, gap); }, stop: () => { clearTimeout(late); late = undefined; } };
 }
 
 export function useExperiment() {
@@ -50,25 +60,27 @@ export function useExperiment() {
   const run = async (spec: ExperimentSpec, { onPlan, order }: { onPlan?: () => void; order?: number[] } = {}): Promise<Summary | null> => {
     clear();
     const text = JSON.stringify(spec), world = worldId(spec);
+    const got: RunRecord[] = [];
+    // (a slow run left the table at "1 of 4" beside "3 of 4 done": v8.0.1)
+    const soFar = paced(() => setRecords([...got]));
     try {
       setBusy('Starting COCO’s model…');
       const p = await getPool().plan(text, world, order?.length ?? runCount(spec));
       setRan(text); setPlan(p); setBusy(''); onPlan?.();
-      const got: RunRecord[] = [];
       const routes = p.scenarios.length, points = Math.max(1, p.sweep_points.length);
       const h = getPool().run(text, world, order ?? fairOrder(points, p.n_runs / (points * Math.max(1, routes)), routes), {
-        onRecord: (r) => { got.push(r); if (got.length === 1 || got.length % 4 === 0 || got.length === p.n_runs) setRecords([...got]); },
+        onRecord: (r) => { got.push(r); soFar.call(); },
         onProgress: setProgress,
       });
       handle.current = h;
       const all = await h.done;
-      handle.current = null; setRecords(all); setProgress(null);
+      soFar.stop(); handle.current = null; setRecords(all); setProgress(null);
       if (all.length < p.n_runs) return null;   // stop() works out the rest
       setBusy('Working out the statistics…');
       const sum = await getPool().summary(text, world, all) as unknown as Summary;
       setSummary(sum); setBusy('');
       return sum;
-    } catch (e) { handle.current = null; setProgress(null); setBusy(''); setError(refusal(String((e as Error).message))); return null; }
+    } catch (e) { soFar.stop(); handle.current = null; setProgress(null); setBusy(''); setError(refusal(String((e as Error).message))); return null; }
   };
 
   /** Stop now and keep every finished run. */

@@ -76,7 +76,7 @@ const NOT_LOADED = 'COCO’s model did not load. Check your connection, then sta
 
 /** One run driven again, tick by tick. */
 interface Trace { index: number; chain: string; status: string; ticks: (number | boolean | string)[][]; record: unknown }
-interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: Map<number, (m: Extract<FromWorker, { type: 'experiment_done' }>) => void> }
+interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: Map<number, (m: Extract<FromWorker, { type: 'experiment_done' }>) => void>; /** give up waiting for it to start */ fail(e: Error): void }
 
 export class ExperimentPool {
   private slots: Slot[] = [];
@@ -102,7 +102,7 @@ export class ExperimentPool {
         else if (m.type === 'experiment_done') { waiting.get(m.id)?.(m); waiting.delete(m.id); }
       });
     });
-    const slot: Slot = { worker, busy: false, ready, waiting };
+    const slot: Slot = { worker, busy: false, ready, waiting, fail: (e) => failed(e) };
     // a worker that did not start, or that broke, never answers again: the next request gets a new one
     ready.catch(() => { worker.terminate(); this.slots = this.slots.filter((s) => s !== slot); });
     worker.addEventListener('error', (e) => {
@@ -218,8 +218,9 @@ export class ExperimentPool {
       resume: () => { paused = false; wakeAll(); progress(); },
       cancel: () => {
         cancelled = true; paused = false; wakeAll();
-        // busy workers stop now; their runs are dropped, every received record kept
-        this.slots = this.slots.filter((s) => { if (s.busy) { s.worker.terminate(); for (const [id, d] of s.waiting) d({ type: 'experiment_done', id, error: 'cancelled' }); } return !s.busy; });
+        // busy workers stop now; their runs are dropped, every received record kept. One that is still starting has nobody to answer:
+        // whoever waits for it is told, too (v8.0.1: "Stop here" did nothing for a minute, until the worker counted as lost)
+        this.slots = this.slots.filter((s) => { if (s.busy) { s.worker.terminate(); s.fail(new Error('cancelled')); for (const [id, d] of s.waiting) d({ type: 'experiment_done', id, error: 'cancelled' }); } return !s.busy; });
       },
     };
   }

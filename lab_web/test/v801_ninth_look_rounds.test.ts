@@ -92,9 +92,20 @@ describe('R2: Park', () => {
     expect(readActivityBest('depot', 'park')).toBeNull();
     expect(keepActivityBest('depot', outAndBack(2.2))).toBe(true);
     expect(readActivityBest('depot', 'park')).toBeGreaterThan(4);
-    // an honest one stays, also when it was a short way
-    kept['coco.play.best.v1.v6-activity.depot.park'] = JSON.stringify({ position_error_cm: 3, heading_error_deg: 2, time_s: 3.2, driven_m: 0.8 });
-    expect(readActivityBest('depot', 'park')).toBe(3.2);
+    // nor does one that was begun right beside the bay; an honest one stays, also when it was a short way: the nearest bay is 1.5 m from a start
+    kept['coco.play.best.v1.v6-activity.depot.park'] = JSON.stringify({ position_error_cm: 3, heading_error_deg: 2, time_s: 2.2, driven_m: 0.45 });
+    expect(readActivityBest('depot', 'park')).toBeNull();
+    kept['coco.play.best.v1.v6-activity.depot.park'] = JSON.stringify({ position_error_cm: 3, heading_error_deg: 2, time_s: 3.9, driven_m: 1.4 });
+    expect(readActivityBest('depot', 'park')).toBe(3.9);
+  });
+
+  it('30 December: begun half a metre outside the bay, the clock waits as well, and nothing is scored', () => {
+    const from = (d: number) => { let s = startActivity(setup), t = 0; const put = (x: number, v: number) => { s = stepActivity(s, S(t, [b.x - x, b.y, b.heading], v), null, null); t += 0.1; };
+      put(d, 0); const said = s.status; for (let x = d - 0.05; x > -0.001; x -= 0.05) put(Math.max(0, x), 0.5); for (let k = 0; k < 15 && !s.done; k++) put(0, 0); return { said, s }; };
+    const near = from(0.5);
+    expect(near.said).toBe('COCO is too close to the bay. Drive 2 metres away, then park: the clock starts there.');
+    expect([near.s.done, near.s.driven_m]).toEqual([false, 0]);
+    const far = from(b.away); expect([far.said.includes('cm from the bay'), far.s.done]).toEqual([true, true]);   // from where the challenge itself puts COCO
   });
 
   it('a drive from the start into the bay is timed from the first move and kept', () => {

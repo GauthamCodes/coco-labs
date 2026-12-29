@@ -975,7 +975,8 @@ export function PlayGame(p: PlayProps) {
     const f = recorder.current.frames, card = got?.card ?? null, stars = got?.stars ?? null;
     const best = !!card && !!stars && keepRoundBest(me, { stars, net: Number(card.net_deliveries ?? 0), time: Number(card.time_used ?? 0) }) && fullRound(card, got?.reference ?? null);
     sendNowhere(); way.current = []; r.current?.setTarget(null, null); r.current?.setStackGhost(null);
-    setOver({ card, stars, reference: got?.reference ?? null, reference_s: w?.game.round?.reference_time_s ?? null, route_m: w?.game.round ? w.game.round.ghost_m.reduce((a, b) => a + b, 0) : null,
+    setOver({ card, stars, reference: got?.reference ?? null, reference_s: w?.game.round?.reference_time_s ?? null, route_m: w?.game.round && me.planner === 'astar' ? w.game.round.ghost_m.reduce((a, b) => a + b, 0) : null,   // (the stored route is A*'s)
+     
       driven_m: f.reduce((sum, x, k) => sum + (k ? Math.hypot(x.pose[0] - f[k - 1].pose[0], x.pose[1] - f[k - 1].pose[1]) : 0), 0), stack: ghost && { driving_s: ghost.driving_s, driven_m: ghost.driven_m }, best });
   };
   /** Somewhere else in the same world: asking for it was the tap */

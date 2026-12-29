@@ -12,16 +12,16 @@ import { NumberIn, numbers, Typed } from './Typed';
 import { setName } from './sets';
 import { firstValues, oneOf, sweepable, withMethods } from './sweep';
 import {
-  applies, COMMON_PARAMS, defaultSpec, FAMILY_LABEL, label, META, worldId, worldOf,
+  applies, COMMON_PARAMS, defaultSpec, FAMILY_LABEL, label, META, misshapen, worldId, worldOf,
   type AlgorithmSpec, type ExperimentSpec, type Family, type ParamDef, type Scenarios,
 } from './spec';
 
 /** An emptied field: the planner says what is missing. */
 const or = (v: number | undefined) => v ?? NaN;
 type Pairs = Extract<Scenarios, { kind: 'pairs' }>['pairs'];
-/** One route on a line: four or five numbers, and nothing else (a line with a typing error is no route, never a different one). */
-const readPairs = (text: string): Pairs => text.split('\n').map((ln) => ln.split(',').map((t) => (t.trim() === '' ? NaN : Number(t))))
-  .filter((v) => (v.length === 4 || v.length === 5) && v.every(Number.isFinite))
+/** One route on a line: four or five numbers. A line with a typing error is never a different route: it counts as one without places, and the form says which (spec.ts empty). */
+export const readPairs = (text: string): Pairs => text.split('\n').filter((ln) => ln.trim() !== '').map((ln) => ln.split(',').map((t) => (t.trim() === '' ? NaN : Number(t))))
+  .map((v) => ((v.length === 4 || v.length === 5) && v.every(Number.isFinite) ? v : [NaN, NaN, NaN, NaN]))
   .map((v) => (v.length === 4 ? { start: [v[0], v[1], 0], goal: [v[2], v[3]] } : { start: [v[0], v[1], v[2]], goal: [v[3], v[4]] }));
 /** A route to copy: on the floor that is chosen, with free ends and a way between them (coco_lab/test/test_experiments.py drives it). */
 export const EXAMPLE = (world: string | undefined) => (world?.startsWith('coco_arena') ? '-4.5, 0, 5, -4' : '1.5, 1.5, 16, 8');
@@ -158,7 +158,7 @@ function AsText({ spec, onSpec }: { spec: ExperimentSpec; onSpec: (s: Experiment
   const apply = async () => {
     try {
       const parsed = format === 'json' ? JSON.parse(text) : (await import('yaml')).parse(text);
-      if (!parsed || parsed.schema !== 'coco.experiment.v1') throw new Error('The text needs "schema": "coco.experiment.v1".');
+      const slip = misshapen(parsed); if (slip) throw new Error(slip);
       setWrong(''); onSpec(parsed as ExperimentSpec);
     } catch (e) { setWrong(String((e as Error).message)); }
   };

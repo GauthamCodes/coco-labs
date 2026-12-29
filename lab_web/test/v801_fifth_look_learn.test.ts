@@ -66,12 +66,14 @@ describe('L4: a hint or our way opened after passing is not counted as help to p
 });
 
 describe('L5: which wheels run faster goes by how fast, also backwards', () => {
-  it('left -10, right -5: the left wheels are faster, and COCO turns left', () => {
-    expect(told(-10, -5)).toBe('The left wheels run faster and go further, so COCO turns left.');
-    expect(told(-5, -10)).toBe('The right wheels run faster and go further, so COCO turns right.');
+  // (30 December: the way COCO turns was right, but "faster, so it turns left" said the opposite of the chapter's own rule, which holds only forwards)
+  it('left -10, right -5: the left wheels go further, and COCO turns left', () => {
+    expect(told(-10, -5)).toBe('COCO backs up, and its left wheels go further. So its back swings to the right, and its front turns left.');
+    expect(told(-5, -10)).toBe('COCO backs up, and its right wheels go further. So its back swings to the left, and its front turns right.');
     expect(told(30, 22)).toBe('The left wheels run faster and go further, so COCO turns right.');
-    expect(told(0, -5)).toBe('The right wheels run faster and go further, so COCO turns right.');
-    expect(told(5, -10)).toMatch(/^The right wheels run faster and go further/);
+    expect(told(0, -5)).toBe('COCO backs up, and its right wheels go further. So its back swings to the left, and its front turns right.');
+    expect(told(5, -10)).toBe('The left wheels run forwards and the others backwards, so COCO turns right.');
+    expect(told(-7, 5)).toBe('The right wheels run forwards and the others backwards, so COCO turns left.');
   });
 });
 

@@ -291,6 +291,31 @@ describe('G1.13 tick pacing', () => {
   });
 
   // (of the two repairs of this fault the one that gives the time back bit by bit was kept: it lets the game be two steps ahead, where the other one allowed one)
+  it('v8.0.1: a computer too slow for ten steps a second runs as fast at rest as while somebody steers', () => {
+    // GitHub's machine, 30 December: a step took a quarter of a second, and its timers came only between two pictures (here every 180 ms).
+    // At rest each step waited for the next of those, and the world made 3.7 steps a second; with the stick moving, 6.6
+    stepMs = () => 250;
+    const real = window.setInterval.bind(window), slow = vi.spyOn(window, 'setInterval').mockImplementation(((f: () => void) => real(f, 180)) as never);
+    const count = (move: boolean) => {
+      sent.length = 0;
+      const { s, shown } = session(); s.start(); vi.advanceTimersByTime(3000);
+      const from = shown.length;
+      for (let t = 0; t < 10000; t += 20) { if (move) s.drive(.5 + .4 * Math.sin(t / 90), .4 * Math.cos(t / 70)); vi.advanceTimersByTime(20); }
+      s.close(); return shown.length - from;
+    };
+    const rest = count(false), steering = count(true);
+    expect(steering).toBeGreaterThanOrEqual(39);            // one after the other: as fast as it can
+    expect(rest).toBeGreaterThanOrEqual(steering - 1);
+    slow.mockRestore();
+  });
+  it('v8.0.1: and one slow step on a quick computer is not made up for in a hurry', () => {
+    stepMs = (k) => (k === 60 ? 260 : 20);
+    const { s, shown } = session(); s.start(); vi.advanceTimersByTime(9000);
+    const at = shown.find((x) => x.tick === 60)!.at, next = shown.find((x) => x.tick === 61)!.at;
+    expect(next - at).toBeGreaterThanOrEqual(90);
+    s.close();
+  });
+
   it('v8.0.1: letting go always counts, however little was pushed last', () => {
     // changes of less than 0.02 are left out; of a stick that springs back that was now and then the last (0, 0), and COCO crept on at a centimetre a second
     const { s } = session();

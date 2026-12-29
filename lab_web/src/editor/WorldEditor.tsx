@@ -145,7 +145,7 @@ export function WorldEditor() {
   const depot = useRef<Depot | null>(null);
   const client = useRef<ArenaClient | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null), sheet = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ from: Point; pointer: number; id?: string } | null>(null);
+  const drag = useRef<{ from: Point; pointer: number; id?: string; /** where the plan was on the screen when the finger came down */ box: DOMRect; scrolled: number } | null>(null);
   const [preview, setPreview] = useState<Level | null>(null);
   const [ghost, setGhost] = useState<[Point, Point] | null>(null), [first, setFirst] = useState<Point | null>(null);
 
@@ -210,12 +210,13 @@ export function WorldEditor() {
   useEffect(() => {
     if (!canvas.current || room < 40) return;
     const tall = window.innerHeight < 480 ? window.innerHeight * .8 : Math.max(280, Math.min(680, window.innerHeight * .62));
-    scale.current = Math.max(8, Math.min(90, (Math.floor(room) - EDGE - ROOM) / drawn.w, (tall - EDGE - ROOM) / drawn.h));
+    scale.current = Math.max(4, Math.min(90, (Math.floor(room) - EDGE - ROOM) / drawn.w, (tall - EDGE - ROOM) / drawn.h));
     canvas.current.dataset.metre = String(scale.current);
     drawPlan(canvas.current, drawn, scale.current, { chosen: sel, wrong: now && wrongPiece(now.errors), ghost, first, lost: (g) => checked(g)?.reachable === false });
   }, [drawn, sel, ghost, first, check, now, room]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const at = (e: PointerEvent): Point => { const r = canvas.current!.getBoundingClientRect(); return [(e.clientX - r.left - EDGE) / scale.current, h - (e.clientY - r.top - ROOM) / scale.current]; };
+  /** The place under a pointer. The plan may move on the page while a finger is on it (a shorter sentence above it): what counts is where it was when the finger came down (v8.0.1). */
+  const at = (e: PointerEvent): Point => { const now = canvas.current!.getBoundingClientRect(), d = drag.current, r = d ? { left: d.box.left, top: d.box.top + d.scrolled - window.scrollY } : now; return [(e.clientX - r.left - EDGE) / scale.current, h - (e.clientY - r.top - ROOM) / scale.current]; };
   const near = 6 / scale.current;   // a thin wall can be pressed a little beside it
   const within = (r: Rect | null, p: Point) => !!r && p[0] >= r[0] - near && p[0] <= r[2] + near && p[1] >= r[1] - near && p[1] <= r[3] + near;
   /** The piece under a press; with `doorsFirst` (Remove), a door's opening comes before the wall it is in. */
@@ -250,7 +251,7 @@ export function WorldEditor() {
     }
     const id = tool === 'select' ? hit(p)?.id : undefined;
     if (tool === 'select') setSel(id ?? null);
-    drag.current = { from: p, id, pointer: e.pointerId };
+    drag.current = { from: p, id, pointer: e.pointerId, box: canvas.current!.getBoundingClientRect(), scrolled: window.scrollY };
     e.currentTarget.setPointerCapture(e.pointerId);
     setPreview(place(p));
   };
@@ -266,8 +267,8 @@ export function WorldEditor() {
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
-    stopDrag();
     const p = at(e);
+    stopDrag();
     if (!inside(p)) return;
     if (tool === 'wall') {
       const dragged = Math.max(Math.abs(p[0] - d.from[0]), Math.abs(p[1] - d.from[1])) >= SNAP / 2;
@@ -384,7 +385,7 @@ export function WorldEditor() {
         <Metres label="Width (m)" value={w} set={(v) => apply(resize(level, v, h))} />
         <Metres label="Depth (m)" value={h} set={(v) => apply(resize(level, w, v))} />
       </div>
-      {goals.length > 0 && <ol className="ed-list" data-testid="r5-goals" aria-label="Goals">{goals.map((g, k) => { const c = checked(g); return <li key={k}><span><b>Goal {k + 1}</b> {c ? (c.reachable ? `about ${Math.max(1, Math.round(c.path_m ?? 0))} m to drive` : 'can’t be reached') : ''}</span>
+      {goals.length > 0 && <ol className="ed-list" data-testid="r5-goals" aria-label="Goals">{goals.map((g, k) => { const c = checked(g); return <li key={k}><span><b>Goal {k + 1}</b> {c ? (c.reachable ? `${(c.path_m ?? 0) < .5 ? 'less than 1' : `about ${Math.round(c.path_m ?? 0)}`} m to drive` : 'can’t be reached') : ''}</span>
         <button type="button" className="tl-plain" aria-label={`Remove goal ${k + 1}`} onClick={() => apply(removeGoal(level, k))}>Remove</button></li>; })}</ol>}
       <div className="ed-do">
         <button type="button" className="cl-btn cl-btn--line" data-testid="r5-experiment" onClick={() => void experiment()} disabled={!now?.ok}>Compare A* and Dijkstra on it</button>

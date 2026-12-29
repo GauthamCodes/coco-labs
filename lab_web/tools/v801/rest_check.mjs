@@ -4,7 +4,7 @@
  * v8.0.1: what the rest of the site says is so, in a real browser and through the pages' own controls: driving, the world editor, the leaderboard and its sets, the
  * games, "Set up an experiment", Compare and the recordings. Each was wrong until v8.0.1 (docs/v8.0.1/STUDENTS.md, "The rest of the site"); right_check.mjs does the same for "Test your own method" and Build.
  *
- *   node tools/v801/rest_check.mjs SITE OUT.json [--only drive,editor,boards,games,experiments,inside]     (G1_GPU: g1/gpu.mjs)
+ *   node tools/v801/rest_check.mjs SITE OUT.json [--only drive,editor,boards,games,experiments,inside,tools,finger]     (G1_GPU: g1/gpu.mjs)
  */
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
@@ -47,10 +47,12 @@ async function drive() {
   await put(23, 6, 0);
   const pace = async (moving) => {
     const from = await p.evaluate(() => [performance.now(), window.__cocoGame.tick.tick]);
-    for (let k = 0; Date.now() < 1e15; k++) { const now = await p.evaluate(() => performance.now()); if (now - from[0] > 4000) break; if (moving) await p.mouse.move(220 + 40 * Math.sin(k / 3), 640 + 40 * Math.cos(k / 2)); else await p.waitForTimeout(60); }
+    for (let k = 0; Date.now() < 1e15; k++) { const now = await p.evaluate(() => performance.now()); if (now - from[0] > 1800) break; if (moving) await p.mouse.move(220 + 40 * Math.sin(k / 3), 640 + 40 * Math.cos(k / 2)); else await p.waitForTimeout(60); }
     return p.evaluate(([t, n]) => (window.__cocoGame.tick.tick - n) / ((performance.now() - t) / 1000), from);
   };
-  const still = await pace(false); await p.mouse.move(220, 640); await p.mouse.down(); const busy = await pace(true); await p.mouse.up();
+  // (in turns, and the middle of five: how fast a slow computer is changes by half from one stretch to the next)
+  const turns = []; for (let k = 0; k < 5; k++) { const rest = await pace(false); await p.mouse.move(220, 640); await p.mouse.down(); turns.push([rest, await pace(true)]); await p.mouse.up(); }
+  const [still, busy] = [0, 1].map((k) => turns.map((t) => t[k]).sort((a, b) => a - b)[2]);
   // (a computer that is too slow for ten steps a second shows the world in slow motion, and there it cannot be seen: test/g1_session_pacing.test.ts has it with a clock of its own)
   check('the world keeps its pace while the stick moves', still < 10.8 && busy < 11.2 && busy <= 1.2 * still + .5, { steps_a_second: { still, busy } });
   console.log(`     steps a second: ${still.toFixed(1)} with the stick still, ${busy.toFixed(1)} while it moves`);
@@ -176,7 +178,48 @@ async function inside() {
   await p.context().close(); await q.context().close();
 }
 
-const parts = { drive, editor, boards, games, experiments, inside }, queue = only ?? Object.keys(parts);
+/** 30 December: the tools as somebody uses them who makes a slip: links that were changed, an experiment as text, a run that is stopped at once. */
+async function tools() {
+  const lost = /We cannot read this link/, main = (p) => p.locator('main').innerText(), says = (p, words) => p.waitForFunction((w) => new RegExp(w).test(document.querySelector('main')?.innerText ?? ''), words.source, { timeout: 90000 }).then(() => true, () => false);
+  const spec = { schema: 'coco.experiment.v1', title: 'two', world: 'coco_depot_v1', family: 'planning', seed: 1, algorithms: [{ name: 'prm' }, { name: 'rrt_star' }], scenarios: { kind: 'sampled', n: 2, seed: 1, min_separation_m: 5 } }, run = Buffer.from(JSON.stringify(spec)).toString('base64url');
+  // Compare, from a results table
+  const c = await page(`?view=compare&world=depot&xrun=0#xexp=${run}`); await c.waitForFunction(() => document.querySelector('[data-testid=compare-status-1]')?.dataset.status, null, { timeout: 120000 }); await c.waitForTimeout(1500);
+  const pane = await c.getByTestId('compare-pane-1').locator('p').innerText(), table = await c.getByTestId('compare-expansions-1').innerText();
+  check('Compare: a method that counts no squares has no number of them, over its picture as in the table', table === '–' && /^–\s*squares checked/.test(pane), [pane, table]);
+  const from = c.getByTestId('compare-source'), named = await from.evaluate((e) => e.selectedOptions[0].textContent); await from.selectOption('live'); await c.waitForTimeout(800);
+  check('and its route is the experiment’s, until one chooses another', named === 'The route of the experiment' && (await from.evaluate((e) => e.selectedOptions[0].value)) === 'live' && !(await from.locator('option[value=table]').count()), named); await c.context().close();
+  for (const [what, q] of [['a run that is not there', 'world=depot&xrun=9999'], ['another world than its own', 'world=v1&xrun=0']]) { const p = await page(`?view=compare&${q}#xexp=${run}`), ok = await says(p, lost); check(`Compare, a link to ${what}: a broken link, in a sentence`, ok && !/Error/.test(await main(p)), (await main(p)).slice(0, 500)); await p.context().close(); }
+  // a code link that took the full stop of its sentence along
+  const s = await page('?view=workbench&tab=studio#code=q1ZKzk9JVbJSqlDIzCtJLUrMU0hKLFbSUUrLzEkFShkAAA.'); check('a code link with a full stop at its end says that it is damaged', await says(s, /This code link is damaged or was cut/), (await main(s)).slice(0, 400)); await s.context().close();
+  // an experiment as text, with a slip in it
+  const p = await page('?view=workbench&tab=experiments'), go = p.locator('.wb-runbar button[type=submit]'); await p.getByText('The experiment as text').click(); const text = p.locator('.wb-text textarea'), typed = (await text.inputValue()).replace('"scenarios"', '"scenaros"'); await text.fill(typed); await p.getByRole('button', { name: 'Apply the text' }).click();
+  const slip = await p.locator('.wb-text [role=alert]').innerText({ timeout: 10000 }).catch(() => ''); check('a slip in the experiment’s text is named, and the text is still there', /needs "scenarios"/.test(slip) && (await text.inputValue().catch(() => '')) === typed, slip);
+  // stopped while its workers are still starting: twice, because a stop ends the workers, and the next run begins with new ones
+  await p.reload(); await go.waitFor(); await p.getByLabel('How many', { exact: true }).fill('50'); const stop = p.getByRole('button', { name: 'Stop here' }), free = () => p.waitForFunction(() => { const x = document.querySelector('.wb-runbar button[type=submit]'); return x && !x.disabled; }, null, { timeout: 20000 }).then(() => true, () => false);
+  await go.click(); await stop.waitFor({ timeout: 90000 }); await p.waitForFunction(() => /^[1-9]/.test(document.querySelector('.tl-count b')?.textContent ?? ''), null, { timeout: 90000 }); await stop.click(); const first = await free();
+  await go.click(); await stop.waitFor({ timeout: 90000 }); await p.waitForTimeout(300); await stop.click(); check('“Stop here” ends a run also while it is still starting', first && await free(), [first, await p.locator('.wb-runbar').innerText()]);
+  await p.context().close();
+}
+
+/** 30 December: the world editor under a finger, on a phone held upright. */
+async function finger() {
+  const p = await (await b.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block', hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => errors.push(`the editor on a phone: ${e}`)); await p.goto(`${site}?view=workbench&tab=editor`);
+  const plan = p.getByTestId('r5-canvas'), settled = () => p.waitForFunction(() => !/Checking/.test(document.querySelector('[data-testid=r5-check]')?.textContent ?? 'Checking'), null, { timeout: 90000 }); await p.getByTestId('r5-check').waitFor(); await settled();
+  const cdp = await p.context().newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  const spot = async (x, y) => { const q = await plan.boundingBox(), { m, h } = await plan.evaluate((c) => ({ m: Number(c.dataset.metre), h: Number(/by (\d+(?:\.\d+)?) m/.exec(c.getAttribute('aria-label'))[1]) })); return [q.x + 34 + x * m, q.y + 12 + (h - y) * m, m]; };
+  await p.getByTestId('r5-tool-box').tap(); await plan.scrollIntoViewIfNeeded(); const [x, y] = await spot(5, 6); await touch('touchStart', x, y); await touch('touchEnd'); await p.waitForTimeout(400);
+  await p.getByTestId('r5-tool-select').tap(); await p.waitForTimeout(300); await plan.scrollIntoViewIfNeeded(); const [x1, y1, m] = await spot(5, 6), top = (await plan.boundingBox()).y; await touch('touchStart', x1, y1); await p.waitForTimeout(250); const now = (await plan.boundingBox()).y;
+  for (let k = 1; k <= 6; k++) { await touch('touchMove', x1 + k * m / 2, y1); await p.waitForTimeout(40); } await touch('touchEnd'); await p.waitForTimeout(500);
+  // the plan's own colours: the chosen box is drawn at (8, 6), and nothing at (8, 5)
+  const lit = async (a, c) => { const [px, py] = await spot(a, c), q = await plan.boundingBox(); return plan.evaluate((el, [u, v]) => { const d = el.width / el.getBoundingClientRect().width, g = el.getContext('2d').getImageData(Math.round(u * d), Math.round(v * d), 1, 1).data; return Math.max(g[0], g[1], g[2]); }, [px - q.x, py - q.y]); };
+  const there = await lit(8, 6), below = await lit(8, 5.05), floor = await lit(11, 3); check('a piece lands where the finger lets it go, and the plan stays where it is under the finger', top === now && there > floor + 30, { top, now, there, below, floor });
+  // the widest floor there is
+  const wide = p.getByLabel(/^Width/); await wide.fill('60'); await wide.press('Enter'); await p.waitForTimeout(900);
+  const size = await p.evaluate(() => [document.documentElement.scrollWidth, 412, Math.round(document.querySelector('[data-testid=r5-canvas]').getBoundingClientRect().right)]); check('a floor of 60 m fits a phone', size[0] <= size[1] && size[2] <= size[1], size);
+  await p.context().close();
+}
+
+const parts = { drive, editor, boards, games, experiments, inside, tools, finger }, queue = only ?? Object.keys(parts);
 const lane = async () => { for (let k; (k = queue.shift());) await parts[k]().catch((e) => check(`the check of "${k}" itself ran to its end`, false, String(e).slice(0, 500))); };
 await Promise.all([lane(), lane()]);
 check('no error on the pages', !errors.length, errors);

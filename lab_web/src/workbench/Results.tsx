@@ -100,7 +100,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
         <tbody>{groups.map((g) => { const s = byId.get(g.algorithm)!, d = g.metrics[metric]; return <tr key={g.algorithm}>
           <th scope="row"><Key s={s} />{s.label}</th>
           <td>{g.successes} of {g.n}{g.success && <small>{pct(g.success.low)} to {pct(g.success.high)}</small>}</td>
-          <td>{fmt(d.median)}<small>{fmt(d.q1)} to {fmt(d.q3)}{d.n < g.n && `, from ${d.n} runs`}</small></td>
+          <td>{fmt(d.median)}<small>{fmt(d.q1)} to {fmt(d.q3)}{d.n < g.n && `, from ${d.n} run${d.n === 1 ? '' : 's'}`}</small></td>
           {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></Scroll>
       {missed.length > 0 && <p className="rs-note" data-testid="wb-can-miss">Where {missed.join(', ').replace(/, ([^,]*)$/, ' or $1')} found no path there can still be one: {missed.length === 1 ? 'it' : 'each'} can miss a way.</p>}
       {(metric === 'contacts' || (metric === 'min_clearance_m' && spec.family !== 'planning')) && <p className="rs-note" data-testid="wb-stops">{STOPS}</p>}

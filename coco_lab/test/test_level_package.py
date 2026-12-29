@@ -197,3 +197,25 @@ def test_without_the_driver_the_actors_stand_still_and_say_so(files):
     assert not any('/actors/' in k for k in files)
     assert 'HAS_ACTORS = False' in files[f'{PKG}/launch/level.launch.py'].decode()
     assert b'made without their driver, so they stand still' in files[f'{PKG}/README.md']
+
+
+def test_a_world_that_somebody_drew_has_nobody_who_moves():
+    """
+    v8.0.1: actors.json is written for a drawn world too, with an empty list and the rule.
+
+    The README of every such package said that forklifts and people move in it, and asked for a
+    package to drive them.
+    """
+    # (the Depot with nobody in it, as the editor writes a drawn floor: World Spec v3, a kit)
+    drawn = {**DEPOT, 'kit': [k for k in DEPOT['kit'] if k['kind'] != 'actor']}
+    assert len(drawn['kit']) < len(DEPOT['kit'])
+    out = lp.package(
+        drawn, [[26, 6.5]], WORLD, NAV2, CTRL, scenario='x', dump=yaml.safe_dump,
+        actor_driver=DRIVER,
+    )
+    listed = json.loads(out[f'{PKG}/level/gazebo/actors.json'])
+    assert listed['actors'] == [] and 'scenario_rule' in listed
+    assert not any('/actors/' in k for k in out)
+    assert 'HAS_ACTORS = False' in out[f'{PKG}/launch/level.launch.py'].decode()
+    readme = out[f'{PKG}/README.md'].decode()
+    assert 'Actors: this level has none that move.' in readme and 'gz-transport' not in readme

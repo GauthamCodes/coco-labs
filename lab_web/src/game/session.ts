@@ -40,6 +40,9 @@
  * input still starts its tick at once, as long as that is no more than MAX_AHEAD_MS; beyond it joins the next tick
  * of the schedule. Ticks in which nobody asks for anything come GIVE_BACK_MS later than they would, until the time
  * is even again: too little to see. STOP waits for nothing. Pacing only, as above.
+ * And a computer that is too slow for ten steps a second makes as many as it can whether somebody steers or not. It
+ * waited for its next timer after each step at rest, so the world sped up when one took the stick: from 3.7 to 6.6
+ * steps a second on GitHub's machine, which draws a picture four times a second.
  */
 
 import { SPECS } from './files';
@@ -240,11 +243,12 @@ export class GameSession {
     this.ticks += 1;
     // the next tick is due 0.1 s after this one was; after an input's tick, or when the model
     // fell behind (slow motion), 0.1 s after now. What an input's tick gained counts, and a quiet one gives some of it back
-    const anew = this.immediate || now > this.due + STEP_MS;
+    const behind = !this.immediate && now > this.due + STEP_MS, anew = this.immediate || behind;
     if (anew) this.ahead = Math.max(0, this.ahead + this.due - now);
     const back = this.quiet ? Math.min(this.ahead, GIVE_BACK_MS) : 0;
     this.ahead -= back;
-    this.due = (anew ? now : this.due) + STEP_MS + back;
+    // (a computer whose every step takes longer asks for the next one at once, as after an input: see above)
+    this.due = (anew ? now : this.due) + (behind && this.lead() >= MAX_LEAD_MS ? MAX_LEAD_MS : STEP_MS) + back;
     this.immediate = false;
     this.ev.onTick(t, ranges);
     this.presentHook?.(t, now);

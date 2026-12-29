@@ -32,6 +32,13 @@ export function addressFor(params: URLSearchParams): string | null {
   return page ? BASE + (page.path && `${page.path}/`) : null;
 }
 
+/** The page that an address leads to, whatever else it carries (a shared link's ?utm_source=…): by all the words that say which page it is, then by its view alone. */
+export function pageOf(params: URLSearchParams): PublicPage | undefined {
+  const known = new URLSearchParams([...params].filter(([key]) => (SAYS as readonly string[]).includes(key))), view = params.get('view');
+  const kind = addressFor(known) ?? (view ? addressFor(new URLSearchParams({ view })) : null);
+  return kind ? publicPageFor(kind) : undefined;
+}
+
 /** What the browser's tab, a search engine and a shared link call it. */
 export const titleOf = ({ path, title = '' }: Pick<PublicPage, 'path' | 'title'>) => (!path ? `COCO Lab · ${title}` : /COCO Lab/.test(title) ? title : `${title} · COCO Lab`);
 

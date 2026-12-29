@@ -20,7 +20,7 @@ export function resultWords(a: ActivityState): string {
   const touched = bumps(v('contacts') || 0);
   switch (a.id) {
     case 'park': return `Parked in ${n('time_s')} s: ${n('position_error_cm')} cm from the middle of the bay, ${n('heading_error_deg')}° off the arrow.`;
-    case 'waypoints': return `All ${n('rings')} rings in ${n('time_s')} s. COCO drove ${n('driven_m')} m. Straight lines from the start through the rings would be ${n('straight_line_m')} m.`;
+    case 'waypoints': return `All ${n('rings')} rings in ${n('time_s')} s. COCO drove ${n('driven_m')} m. Straight lines from the start through the middle of each ring would be ${n('straight_line_m')} m. A ring counts from 30 cm away, so COCO can drive a little less.`;
     case 'map': return `COCO has seen ${n('floor_seen_pct')} % of the floor, in ${n('time_s')} s and ${n('driven_m')} m of driving.`;
     case 'safety': return `COCO’s laser reached all three zones in ${n('time_s')} s. ${touched}`;
     case 'find': return `Found in ${n('time_s')} s and ${n('driven_m')} m of driving. COCO knows ${n('floor_seen_pct')} % of the floor now.`;

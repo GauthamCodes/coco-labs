@@ -199,11 +199,10 @@ def package(
         'ACTORS_NOTE': 'Actors: this level has none that move.',
     }
     actors = None
-    if (
-        actor_driver is not None
-        and 'gazebo/actors.json' in files
-        and b'"scenario_rule"' in files['gazebo/actors.json']
-    ):
+    # (the file is written for every level of World Spec v3, also for a drawn one, whose list is empty)
+    listed = json.loads(files.get('gazebo/actors.json', b'{}'))
+    moving = bool(listed.get('actors'))
+    if actor_driver is not None and moving and 'scenario_rule' in listed:
         actors = actor_files(actor_driver)
         sub['ACTORS'] = 'True'
         sub['ACTORS_NOTE'] = (
@@ -215,7 +214,7 @@ def package(
             "python3-gz-transport13` (OSRF's Gazebo apt repository). Its log: "
             f'`~/.ros/{pkg}/actors.jsonl`. `actors:=false` keeps them still.'
         )
-    elif 'gazebo/actors.json' in files:
+    elif moving:
         sub['ACTORS_NOTE'] = (
             'Actors: this level has actors, but this package was made without their driver, '
             'so they stand still.'

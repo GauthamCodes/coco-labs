@@ -11,7 +11,7 @@ import type { CompareInflation, CompareResult, LoopFrame, ReplayFrame, SpecFile 
 import { SPEC_FILES } from '../arena/protocol';
 import { boundedJson } from '../links/bounds.mjs';
 import type { RunRecord } from '../workbench/pool';
-import { applies, type ExperimentSpec, type Family as XFamily, type Scenarios } from '../workbench/spec';
+import { applies, misshapen, type ExperimentSpec, type Family as XFamily, type Scenarios } from '../workbench/spec';
 
 export type CompareFamily = 'global' | 'control' | 'localise';
 export const X_FAMILY: Record<CompareFamily, XFamily> = { global: 'planning', control: 'control', localise: 'localisation' };
@@ -123,9 +123,12 @@ export function paneLabels(names: string[], algos: TableAlgorithm[] | null, name
   });
 }
 
+/** How many runs an experiment has: its settings times its methods times its routes. A link may name one that is not there. */
+export const runsOf = (plan: TablePlan) => Math.max(1, plan.sweep_points?.length ?? 1) * plan.spec.algorithms.length * plan.scenarios.length;
+
 /** The spec a `#xexp=` fragment carries (M5's bounded decoder; never an unbounded parse). */
 export const fragmentSpec = (s: string): ExperimentSpec => {
   const spec = boundedJson(s, false) as ExperimentSpec;
-  if (!spec || spec.schema !== 'coco.experiment.v1') throw new Error('the link does not carry a coco.experiment.v1 spec');
+  const slip = misshapen(spec); if (slip) throw new Error(`the link does not carry a coco.experiment.v1 spec: ${slip}`);
   return spec;
 };

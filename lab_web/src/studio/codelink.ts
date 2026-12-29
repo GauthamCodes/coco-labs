@@ -64,10 +64,11 @@ async function inflateCapped(bytes: Uint8Array, max: number): Promise<Uint8Array
   return out;
 }
 
-/** Read `#code=...` (null when the fragment has none); throws on a damaged link. */
+/** Read `#code=...` (null when the fragment has none); throws on a damaged link, also on one that took a full stop or a bracket along when it was copied. */
 export async function readCodeFragment(hash: string): Promise<CodeLink | null> {
+  if (!/^#?code=/.test(hash)) return null;
   const m = /^#?code=([A-Za-z0-9_-]+)$/.exec(hash);
-  if (!m) return null;
+  if (!m) throw new Error(CODE_LINK_CUT);
   if (m[1].length > LINK_LIMIT) throw new Error(TOO_LONG);
   let o: Partial<CodeLink>;
   try {

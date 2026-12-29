@@ -13,6 +13,9 @@ import { holds, latestEstimate, runningSince } from '../src/arena/lens/localise'
 import { MissionPanel } from '../src/arena/lens/mission';
 import '../src/arena/lens/move';
 import type { InputRow, Tick } from '../src/arena/protocol';
+import { nothingYet } from '../src/lesson/About';
+import { why } from '../src/lesson/Grasp';
+import { told } from '../src/lesson/Wheels';
 import { ArenaSession } from '../src/arena/session';
 
 const f64 = (...v: number[]) => new Float64Array(v);
@@ -95,5 +98,25 @@ describe('the key and the words', () => {
   it('the filter begins where COCO really is, so nobody says that the laser found its place', () => {
     const says = renderToStaticMarkup(<LensControls lens="decide" send={() => {}} />);
     expect(says).not.toMatch(/find its place|put it right/); expect(says).toContain('Switched on again, that begins where COCO really is.');
+  });
+});
+
+describe('Learn', () => {
+  it('chapter 1: the way COCO turns, and where its back goes, are those of its two speeds', () => {
+    // a body whose sides move at l and r turns by (r - l) / width, left when that is positive; its back, behind the middle, goes the other way
+    for (const l of [-10, -7, -4, 0, 5, 22, 30]) for (const r of [-10, -5, -4, 0, 5, 22, 30]) {
+      if (l === r) continue;
+      const left = r > l, says = told(l, r);
+      expect([l, r, says.includes(left ? 'turns left' : 'turns right') || says.includes(left ? 'to the left.' : 'to the right.')]).toEqual([l, r, true]);
+      if (/back swings/.test(says)) expect([l, r, l + r < 0, says.includes(left ? 'back swings to the right' : 'back swings to the left')]).toEqual([l, r, true, true]);
+      if (/run faster/.test(says)) expect([l, r, l >= 0 && r >= 0]).toEqual([l, r, true]);   // only there does "towards the slower side" hold
+    }
+  });
+  it('chapter 11 without 3D speaks of no black strip', () => {
+    expect(why('outside_window')).toMatch(/the black strip on the floor/); expect(why('outside_window', false)).not.toMatch(/black/); expect(why('too_wide', false)).toBe(why('too_wide'));
+  });
+  it('who has finished only chapters without an answer is told which those are', () => {
+    expect(nothingYet(false)).toBe('There is no answer to put in the link yet. Chapters 1, 2, 11 and 12 have none that can be tested again. Finish another one, or write something in Python.');
+    expect(nothingYet(true)).toBe('There is no answer to put in the link yet. Finish one first.');
   });
 });

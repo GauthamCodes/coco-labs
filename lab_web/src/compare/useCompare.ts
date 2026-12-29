@@ -13,8 +13,8 @@ import { clearAt } from '../game/activities';
 import type { CompareInflation, CompareResult, LoopFrame, ReplayFrame, World } from '../arena/protocol';
 import { PlanStore } from '../arena/render/planStore';
 import type { RunRecord } from '../workbench/pool';
-import { META, type ExperimentSpec } from '../workbench/spec';
-import { asCompareSide, C_FAMILY, type TableAlgorithm, type TablePlan, fragmentSpec, lockstep, runsLike, scenarioSpec, tableAlgorithms, WORLD_PARAM, worldIdOf, X_FAMILY, type CompareFamily, type Source } from './experiment_mode';
+import { META, worldId as worldOfSpec, type ExperimentSpec } from '../workbench/spec';
+import { asCompareSide, C_FAMILY, type TableAlgorithm, type TablePlan, fragmentSpec, lockstep, runsLike, runsOf, scenarioSpec, tableAlgorithms, WORLD_PARAM, worldIdOf, X_FAMILY, type CompareFamily, type Source } from './experiment_mode';
 import type { Costs } from './pane';
 
 export const METHODS: Record<CompareFamily, readonly string[]> = { global: ['astar', 'dijkstra', 'greedy', 'weighted_astar', 'bfs', 'dstar_lite'], control: ['dwa', 'rpp', 'mppi'], localise: ['mcl', 'mcl_augmented', 'ekf'] };
@@ -137,7 +137,10 @@ export function useCompare() {
         // R1.7: a run from the results table, with the runs that share its route beside it
         const fam = C_FAMILY[x.spec.family];
         if (!fam) { setError('This run cannot be shown here: only searches, controllers and ways to know the place can.'); setBusy(false); return; }
+        const lost = () => { setError(BROKEN_LINK); setBusy(false); };
+        if (worldOfSpec(x.spec) !== worldId) { lost(); return; }   // the address names another world than the experiment in it
         void c.experiment<TablePlan>('plan', JSON.stringify(x.spec), worldIdOf(urlWorld())).then((plan) => {
+          if (x.index >= runsOf(plan)) { lost(); return; }   // no such run
           const indices = runsLike(x.index, plan.spec.algorithms.length, plan.scenarios.length);
           const algos = tableAlgorithms(plan, indices), nm = algos.map((a) => a.name);
           setFamily(fam); setNames(nm); config.current = { ...config.current, names: nm, family: fam };

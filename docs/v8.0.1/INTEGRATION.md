@@ -141,6 +141,33 @@ Each has a test that failed first, most of them in `lab_web/test/v801_joined.tes
 | The service worker | a new version of the site could wait half a minute for an open page (the red "Every run passed" on GitHub) | it asks a second time: 9 of 12 runs hung before, none of 12 now ([sw_takeover.txt](data/sw_takeover.txt)) |
 | CI | each deploy had a group of its own, so an older one could finish last and be the public site | one group: a newer one takes the older one's place |
 
+## What only the laptop could show
+
+The authors of the pull requests had no browser with 3D and no ROS 2. Here two readers drove the joined site in Chromium on the laptop's own graphics chip, each part
+one, and a second reader tried to refute what they reported. Every fault below was made to happen before it was repaired.
+
+| Where | What was wrong | Now |
+|---|---|---|
+| Drive, gamepad | A opened the map, and no button of the gamepad closed it; Start laid Pause over it | Start closes the map first, as Esc does |
+| Drive, a goal that was only set | the first press of a drive key took it away, the next ones left it | it stays, with its arrow; only a drive that COCO does itself ends |
+| Drive, STOP under a finger | sliding off the sign and lifting beside it let COCO drive again | sliding off ends the hold, as with a mouse |
+| Drive, a key held since before STOP | after R it was lit, and COCO stood | dark until it is pressed again. A click on the stick's ring does not end a drive by key |
+| Drive, small phones held upright | in a challenge the STOP sign lay over the sentence that says how to drive again; "5 m" and "3 m" ran together | the sentence stands above the sign; the 3 m is left out |
+| Drive, "How to drive" | "The arrow points to the goal", also with the camera turned round | "seen from COCO: up is straight ahead" |
+| Look inside COCO, any tab | guesses, estimate, moves and a given path stayed on the picture after they had been switched off, or COCO had gone on without them | only what runs is drawn. The model speaks at every tick while it drives, and a filter in the tick that switches it on (measured) |
+| Look inside COCO, COCO dropped against a wall | a Python traceback that stayed | "COCO has no room there, so it was not put down." |
+| Look inside COCO, the search for the rod | the squares of a path search appeared after the first bay, and the ring of an old goal stayed | neither; the ring stands where COCO is going |
+| Look inside COCO, "Let it find its place with the laser" | the filter begins where COCO really is, so nothing was found | "Let it keep track with the laser", and the line above says where it begins |
+| Recordings, a mapping tour | the key named a mark that is never drawn | no such line |
+
+**ROS 2** ([ros2_path_b.txt](data/ros2_path_b.txt)): a planner, a controller and a localiser from the page and the Depot from Drive, built and started exactly as the README of
+#152 says under "On your own ROS 2 Jazzy install". All three brought COCO to the goal, and so did COCO's own Nav2. The README now names the key that opens the
+page with "Download this world".
+
+**The start of a drive** ([start.json](data/start.json)): with #147 COCO drives after 7.0 s on a first visit and 2.7 s on a second one, without it after 7.5 and 3.3 s.
+
+**Not tried:** a real phone, so also not whether it vibrates: none was connected. A real gamepad, and Drive connected to real ROS 2.
+
 ## What a visitor reads now that was different
 
 Beside the sentences of #141, which stand in [STATUS](STATUS.md#sentences-and-numbers-on-the-site-that-changed). Each quoted one was looked up in the code of both versions.

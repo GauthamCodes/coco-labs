@@ -143,17 +143,51 @@ export function worldId(spec: ExperimentSpec): string {
   return spec.world ?? '';
 }
 
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const place = (v: unknown) => Array.isArray(v) && v.length >= 2;
+
+/**
+ * What is wrong with the shape of an experiment that somebody typed as text, or that came in a link; '' when the form can show it. What its values
+ * may be is the planner's to say. (v8.0.1: only the first line was looked at, and "scenaros" for "scenarios" took the whole page away, with the text.)
+ */
+export function misshapen(x: unknown): string {
+  if (!isObject(x) || x.schema !== 'coco.experiment.v1') return 'The text needs "schema": "coco.experiment.v1".';
+  const families = Object.keys(FAMILY_LABEL);
+  if (!families.includes(String(x.family))) return `"family" has to be one of ${families.join(', ')}.`;
+  if (x.world !== undefined && typeof x.world !== 'string') return '"world" has to be the name of a world.';
+  if (!Array.isArray(x.algorithms) || !x.algorithms.length || !x.algorithms.every((a) => isObject(a) && typeof a.name === 'string' && (a.params === undefined || isObject(a.params)))) return '"algorithms" has to be a list with at least one method, each with its "name".';
+  const sc = x.scenarios;
+  if (!isObject(sc)) return 'The text needs "scenarios": which routes or rounds COCO drives.';
+  const kinds: Record<string, [boolean, string]> = {
+    sampled: [typeof sc.n === 'number', 'of the kind sampled need "n", a number'],
+    pairs: [Array.isArray(sc.pairs) && sc.pairs.every((p) => isObject(p) && place(p.start) && place(p.goal)), 'of the kind pairs need "pairs", a list of routes with a "start" and a "goal"'],
+    suite: [typeof sc.id === 'string', 'of the kind suite need the "id" of a set'],
+    inline: [Array.isArray(sc.scenarios), 'of the kind inline need "scenarios", a list'],
+    rounds: [String(sc.game) in META.fulltask && [sc.rounds, sc.colours].every((l) => l === undefined || Array.isArray(l)), `of the kind rounds need a "game": ${Object.keys(META.fulltask).join(' or ')}`],
+  }, [fits, needs] = kinds[String(sc.kind)] ?? [false, `need a "kind": ${Object.keys(kinds).join(', ')}`];
+  if (!fits) return `"scenarios" ${needs}.`;
+  const sweep = x.sweep ?? {}, varied = isObject(sweep) ? sweep.params ?? [] : null;
+  if (!Array.isArray(varied) || !varied.every((q) => isObject(q) && typeof q.name === 'string' && Array.isArray(q.values))) return '"sweep" needs "params", a list of settings, each with its "name" and a list of "values".';
+  const other = ['limits', 'options', 'fidelity'].find((k) => x[k] !== undefined && x[k] !== null && !isObject(x[k]));
+  if (other) return `"${other}" has to be in curly brackets.`;
+  if (x.metrics !== undefined && !Array.isArray(x.metrics)) return '"metrics" has to be a list.';
+  return x.seed !== undefined && typeof x.seed !== 'number' ? '"seed" has to be a number.' : '';
+}
+
 /** What the form calls the numbers under "Make the robot less perfect" (Fidelity.tsx). */
 export const KNOB_NAMES = { lidar_dropout: 'Laser beams that get lost', range_sigma: 'Noise on each laser reading', cmd_latency: 'Wheels answer late by', linear_accel: 'Speeds up by at most', angular_accel: 'Turns faster by at most' } as const;
 
 /** The first field without a number, in a sentence; '' when there is none. The planner cannot say it: a number that is none does not travel to it (v8.0.1). */
 export function empty(spec: ExperimentSpec): string {
-  const none = (v: unknown) => typeof v === 'number' && !Number.isFinite(v), sc = spec.scenarios.kind === 'sampled' ? spec.scenarios : undefined;
+  const none = (v: unknown): boolean => (Array.isArray(v) ? v.some(none) : typeof v === 'number' && !Number.isFinite(v)), sc = spec.scenarios.kind === 'sampled' ? spec.scenarios : undefined;
   const must: [string, unknown][] = [['How many', sc?.n], ['At least this long', sc?.min_separation_m], ['Free space around each end', sc?.min_clearance_m], ['Random seed for the routes', sc?.seed],
     ['Random seed', spec.seed], ['Stop a run after', spec.limits?.max_ticks]];
   const may: [string, unknown][] = [['Move COCO without telling it', spec.options?.kidnap_at_s], ...(Object.keys(KNOB_NAMES) as (keyof typeof KNOB_NAMES)[]).map((k): [string, unknown] => [KNOB_NAMES[k], spec.fidelity?.[k]]), ...spec.algorithms.flatMap((a) => Object.entries(a.params ?? {}))];
   const field = must.find(([, v]) => none(v)), other = may.find(([, v]) => none(v));
-  return field ? `“${field[0]}” needs a number.` : other ? `“${other[0]}” needs a number, or nothing.` : '';
+  // what was typed and cannot be read is said, never left out (v8.0.1: "5, 1o, 20" ran with two values, and a line with a slip in it was no route)
+  const value = spec.sweep?.params?.find((q) => none(q.values)), route = spec.scenarios.kind === 'pairs' ? spec.scenarios.pairs.findIndex((q) => none([...q.start, ...q.goal])) : -1;
+  return field ? `“${field[0]}” needs a number.` : route >= 0 ? `Route ${route + 1} needs four or five numbers, with commas between them.` : value ? `One of the values of ${value.name} is not a number.`
+    : other ? `“${other[0]}” needs a number, or nothing.` : '';
 }
 
 /** How many runs a spec makes, from its own fields (before the worker has planned it). */

@@ -78,7 +78,7 @@ export function Experiments() {
   const writing = !!x.saving && !x.saving.wrong;
   const change = (next: ExperimentSpec, now = '') => { if (running || writing) return; setSpec(next); setFrom(now); x.clear(); setCopied(null); setCheck(null); };
 
-  const n = runCount(spec), points = (spec.sweep?.params ?? []).reduce((all, q) => all * Math.max(1, q.values.length), 1), methods = spec.algorithms.length;
+  const all = runCount(spec), n = Number.isInteger(all) && all > 0 ? all : 0, points = (spec.sweep?.params ?? []).reduce((all, q) => all * Math.max(1, q.values.length), 1), methods = spec.algorithms.length;
   const load = heavy(spec, onPhone());
   const seconds = PRESETS.includes(from as PlanningPreset) ? Math.ceil(SECONDS_200() * n / 200) : null;
   const left = p && (p.paused ? 'paused' : timeLeft(p.etaMs));
@@ -98,7 +98,7 @@ export function Experiments() {
         <optgroup label="A question from the list">{QUESTIONS.map((q) => <option key={q.id} value={q.id}>{q.question}</option>)}</optgroup>
       </select></label>}
       run={<>
-        <p className="tl-count"><b>{p ? p.done : Number.isFinite(n) ? n : 0}</b> {p ? `of ${p.total} done` : n === 1 ? 'run' : 'runs'}</p>
+        <p className="tl-count"><b>{p ? p.done : n}</b> {p ? `of ${p.total} done` : n === 1 ? 'run' : 'runs'}</p>
         {p ? <>
           <div className="rs-bar" role="progressbar" aria-label="Runs finished" aria-valuemin={0} aria-valuemax={p.total} aria-valuenow={p.done}><span style={{ width: `${100 * p.done / Math.max(1, p.total)}%` }} /></div>
           <p className="tl-run-says" role="status">{left}</p>

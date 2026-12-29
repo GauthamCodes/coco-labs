@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { addressFor, entryRoute, pageTitle, publicPageFor } from './publicPages';
+import { addressFor, entryRoute, pageOf, pageTitle, publicPageFor } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { askFor, withoutChip } from './game/files';
@@ -80,7 +80,7 @@ async function display(hops = 0) {
     }
     screen = screenOf(destination.app, params);
     // a page that has an address of its own shows it, whichever way somebody came: that is the one worth copying
-    const own = addressFor(params), view = params.get('view'), kind = own ?? (view ? addressFor(new URLSearchParams({ view })) : null), page = kind ? publicPageFor(kind) : undefined;
+    const own = addressFor(params), page = pageOf(params);
     if (own && own !== window.location.pathname) window.history.replaceState(window.history.state, '', own + window.location.hash);
     document.title = pageTitle(destination.app, params, page, destination.app === 'learn' ? learnTitle(params) : null);   // a page about one thing among many says which one itself
     switch (destination.app) {

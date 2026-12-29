@@ -90,7 +90,7 @@ function Pane({ m, k, layer, alone, view, onUnder }: { m: CompareModel; k: numbe
     pane.current.draw(shown);
   }, [data, cursor, layer, alone, view, m.goal, m.route, family, size]);
   const off = frame ? Math.hypot(frame.pose[0] - frame.truth[0], frame.pose[1] - frame.truth[1]) : null;
-  const [count, says, then] = family === 'global' ? [N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status, side.planner)) : '']
+  const [count, says, then] = family === 'global' ? [over && side && side.summary.expansions == null ? '–' : N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status, side.planner)) : '']
     : family === 'control' ? [num(frame?.summary.path_length_m ?? (side && metres(side)), 1), 'metres driven', over && side ? ended(side.status) : ''] : [num(off, 2), 'metres wrong', over && side ? ended(side.status) : ''];
   const under = (e: { clientX: number; clientY: number }) => pane.current?.under(e.clientX, e.clientY) ?? null, label = labelsOf(m)[k];
   return <section aria-label={`${NTH[k]}: ${label}`} data-testid={`compare-pane-${k}`} data-method={names[k]}>
@@ -125,8 +125,9 @@ function From({ m }: { m: CompareModel }) {
   const step = (d: number) => { if (source.kind === 'random') m.runSource({ kind: 'random', seed: Math.max(0, source.seed + d) }); else if (source.kind === 'suite') { const n = set?.n ?? 1; m.runSource({ ...source, index: (source.index + d + n) % n }); } };
   const put = (k: number, v: number) => { if (source.kind !== 'hand' || !Number.isFinite(v)) return; const start: [number, number, number] = [...source.start], to: [number, number] = [...source.goal]; if (k < 2) start[k] = v; else to[k - 2] = v; m.setSource({ kind: 'hand', start, goal: to }); };
   return <>
-    <label className="cl-field">Start and goal<select value={source.kind} data-testid="compare-source" onChange={(e) => { const k = e.target.value as Source['kind'];
+    <label className="cl-field">Start and goal<select value={m.table ? 'table' : source.kind} data-testid="compare-source" onChange={(e) => { const k = e.target.value as Source['kind'];
       m.runSource(k === 'random' ? { kind: 'random', seed: 1 } : k === 'suite' && suites.length ? { kind: 'suite', id: suites[0].id, index: 0 } : k === 'hand' ? { kind: 'hand', start: [goal[0] - 2, goal[1], 0], goal } : { kind: 'live' }); }}>
+      {m.table && <option value="table" disabled>The route of the experiment</option>}
       <option value="live">COCO’s place, and a goal you choose</option><option value="random">A random route</option><option value="suite" disabled={!suites.length}>A route from a fixed set</option><option value="hand">Two places you type in</option></select></label>
     {source.kind === 'random' && <label className="cl-field">Its number<input type="number" min={0} step={1} value={source.seed} onChange={(e) => m.runSource({ kind: 'random', seed: Math.max(0, Math.floor(+e.target.value)) })} /></label>}
     {source.kind === 'suite' && <label className="cl-field">The set<select value={source.id} data-testid="compare-suite" onChange={(e) => m.runSource({ kind: 'suite', id: e.target.value, index: 0 })}>{suites.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</select></label>}

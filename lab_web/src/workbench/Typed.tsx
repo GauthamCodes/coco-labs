@@ -23,5 +23,5 @@ export function Typed<T>({ value, show, read, onChange, rows, ...rest }: Rest & 
 export function NumberIn({ value, set, ...rest }: Rest & { value: number | undefined; set: (v: number | undefined) => void }) {
   return <Typed inputMode="decimal" {...rest} value={value} show={(v) => (v === undefined || Number.isNaN(v) ? '' : String(v))} read={(t) => (t.trim() === '' ? undefined : Number(t))} onChange={set} />;
 }
-/** Numbers with commas between them: only what is a number yet. */
-export const numbers = (text: string) => text.split(',').map((x) => x.trim()).filter((x) => x !== '').map(Number).filter(Number.isFinite);
+/** Numbers with commas between them. What cannot be read is NaN, and the form says so before it runs (spec.ts empty). */
+export const numbers = (text: string) => text.split(',').map((x) => x.trim()).filter((x) => x !== '').map(Number);

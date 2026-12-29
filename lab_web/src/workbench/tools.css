@@ -212,6 +212,7 @@ tr:has(+ .tl-opened:not([hidden])) > * { border-bottom-color: transparent; }
 .rs-fold > .ed-list { border-top: 0; }
 .ed-more .rs-table :is(th, td) { padding-right: 12px; }
 @media (max-width: 699px) {
+  .ed-how { min-height: 58px; }   /* two lines: the plan below stays where it is when the sentence gets shorter */
   .ed canvas { margin-left: -18px; }
   .ed-tools > div:nth-child(1) { grid-template-columns: repeat(6, 1fr); }
   .ed-tools > div:nth-child(2) { grid-template-columns: repeat(4, 1fr); }
