@@ -43,7 +43,9 @@ export function parseXml(src: string, maxNodes = 200_000): XmlNode {
   let i = 0, line = 1, nodes = 0;
   const adv = (n: number) => { for (let k = 0; k < n; k++) if (src.charCodeAt(i + k) === 10) line++; i += n; };
   const stack: XmlNode[] = [];
-  let root: XmlNode | null = null;
+  let root: XmlNode | null = null, comment = false;
+  /** an open element, as its own first line shows it */
+  const says = (n: XmlNode) => `<${n.tag}${n.attrs.name ? ` name="${n.attrs.name}"` : ''}>`;
   const skipWs = () => { while (i < src.length && /\s/.test(src[i])) adv(1); };
   if (src.charCodeAt(0) === 0xfeff) i = 1;
   while (i < src.length) {
@@ -61,6 +63,7 @@ export function parseXml(src: string, maxNodes = 200_000): XmlNode {
       if (e < 0) throw new XmlError('unclosed comment', line);
       // XML forbids "--" inside a comment; browsers (and urdf-loader, which uses the browser's parser) refuse it
       if (src.slice(i + 4, e).includes('--') || src[e - 1] === '-') throw new XmlError('"--" is not allowed inside an XML comment <!-- ... -->', line);
+      comment = true;
       adv(e + 3 - i); continue;
     }
     if (src.startsWith('<![CDATA[', i)) {
@@ -74,13 +77,16 @@ export function parseXml(src: string, maxNodes = 200_000): XmlNode {
       const e = src.indexOf('?>', i);
       if (e < 0) throw new XmlError('unclosed processing instruction', line);
       if (!/^<\?xml[\s?]/.test(src.slice(i, e + 2)) || root || stack.length) throw new XmlError('only the <?xml ...?> declaration is allowed', line);
+      if (comment) throw new XmlError('<?xml ...?> has to come first, before any comment', line);
       adv(e + 2 - i); continue;
     }
     if (src[i + 1] === '/') {
       const m = NAME.exec(src.slice(i + 2));
       if (!m) throw new XmlError('bad closing tag', line);
       const top = stack.pop();
-      if (!top || top.tag !== m[0]) throw new XmlError(`</${m[0]}> does not close <${top?.tag ?? 'nothing'}>`, line);
+      if (!top) throw new XmlError(`</${m[0]}> closes nothing`, line);
+      // which of the two is the mistake: a closing tag that was forgotten (it stands at the line it belongs to), or one that is spelt wrong
+      if (top.tag !== m[0]) throw stack.some((n) => n.tag === m[0]) ? new XmlError(`${says(top)} is never closed: </${m[0]}> comes first, on line ${line}`, top.line) : new XmlError(`</${m[0]}> closes nothing: ${says(top)} from line ${top.line} is still open`, line);
       adv(2 + m[0].length); skipWs();
       if (src[i] !== '>') throw new XmlError(`bad closing tag </${m[0]}>`, line);
       adv(1); top.end = i;
@@ -118,7 +124,7 @@ export function parseXml(src: string, maxNodes = 200_000): XmlNode {
     else root = node;
     if (node.end < 0) stack.push(node);
   }
-  if (stack.length) throw new XmlError(`<${stack[stack.length - 1].tag}> is never closed`, stack[stack.length - 1].line);
+  if (stack.length) throw new XmlError(`${says(stack[stack.length - 1])} is never closed`, stack[stack.length - 1].line);
   if (!root) throw new XmlError('no root element', 1);
   return root;
 }

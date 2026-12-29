@@ -97,6 +97,25 @@ export function ground(look: WorldLook): Ground {
       }
       return best;
     },
+    hit([ox, oy, oz], [dx, dy, dz]) {
+      let first = dz < 0 ? -oz / dz : Infinity;   // the floor
+      for (const { min, max, climb } of up) {
+        // between which two moments is the line over (or in) this piece?
+        let from = 0, to = Infinity;
+        for (const [o, d, lo, hi] of [[ox, dx, min[0], max[0]], [oy, dy, min[1], max[1]]]) {
+          if (!d) { if (o < lo || o > hi) to = -1; continue; }
+          const [a, b] = [(lo - o) / d, (hi - o) / d];
+          from = Math.max(from, Math.min(a, b)); to = Math.min(to, Math.max(a, b));
+        }
+        if (from > to) continue;
+        // how high it is above the piece there: first above, then below it is where it meets the top; below from the start, its side
+        const above = (t: number) => { const x = ox + t * dx; return oz + t * dz - (climb > 0 ? (x - min[0]) * climb : climb < 0 ? (x - max[0]) * climb : max[2]); };
+        const a = above(from), b = to === Infinity ? (dz < 0 ? -1 : 1) : above(to);
+        const at = a <= 0 ? from : b <= 0 ? (to === Infinity ? from + a / -(dz - climb * dx) : from + ((to - from) * a) / (a - b)) : Infinity;
+        if (at < first) first = at;
+      }
+      return first < Infinity && first >= 0 ? [ox + first * dx, oy + first * dy] : null;
+    },
   };
 }
 

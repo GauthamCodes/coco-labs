@@ -121,7 +121,7 @@ describe('V10 design: the typefaces', () => {
 
   it('every licence text the site carries is linked from the licences page', () => {
     const page = renderToStaticMarkup(createElement(Licences));
-    expect([...page.matchAll(/licenses\/([\w-]+\.txt)"/g)].map((m) => m[1]).sort()).toEqual(readdirSync(join(LAB_WEB, 'public/licenses')).sort());
+    expect([...new Set([...page.matchAll(/licenses\/([\w-]+\.txt)"/g)].map((m) => m[1]))].sort()).toEqual(readdirSync(join(LAB_WEB, 'public/licenses')).sort());
   });
 });
 

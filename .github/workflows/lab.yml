@@ -351,6 +351,16 @@ jobs:
       - name: Studio starter downloads the same ROS 2 package as the sandbox (V4)
         working-directory: lab_web
         run: node tools/v4/studio_starter.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-studio-starter.json"
+      # v8.0.1: the faults of v8.0.0, each on the page itself: a file that empties its map, the numbers under the picture, broken robot files
+      - name: Test your own method and Build say what is so
+        working-directory: lab_web
+        run: node tools/v801/right_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-right.json"
+      - name: Driving, the world editor, the leaderboard, the games, the experiments and the recordings are what they say
+        working-directory: lab_web
+        run: node tools/v801/rest_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-rest.json"
+      - name: Every slider and button of the chapters, and the numbers beside them
+        working-directory: lab_web
+        run: node tools/v801/chapters_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-chapters.json"
       - name: Drive held upright, from Home; STOP latches, a hold releases it (V4, V9)
         working-directory: lab_web
         run: node tools/v4/play_stop_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-play-stop.json"

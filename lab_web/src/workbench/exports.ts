@@ -65,7 +65,7 @@ export async function traceMcap(ticks: (number | boolean | string)[][], meta: Re
   return buf.get();
 }
 
-export async function exportZip(pool: ExperimentPool, spec: ExperimentSpec, records: RunRecord[], host: Record<string, unknown>, traces = false): Promise<{ name: string; bytes: Uint8Array; checked?: { traced: number; bad: number[] } }> {
+export async function exportZip(pool: ExperimentPool, spec: ExperimentSpec, records: RunRecord[], host: Record<string, unknown>, traces = false, onDone?: (n: number) => void): Promise<{ name: string; bytes: Uint8Array; checked?: { traced: number; bad: number[] } }> {
   const text = JSON.stringify(spec), world = worldId(spec);
   const files = await pool.exportFiles(text, world, records, host);
   const enc = new TextEncoder();
@@ -74,7 +74,7 @@ export async function exportZip(pool: ExperimentPool, spec: ExperimentSpec, reco
   let checked: { traced: number; bad: number[] } | undefined;
   if (traces && spec.family !== 'planning') {
     const want = new Map(records.map((r) => [r.index, r]));
-    const got = await pool.traces(text, world, records.map((r) => r.index));
+    const got = await pool.traces(text, world, records.map((r) => r.index), onDone);
     const bad = got.filter((g) => g.chain !== want.get(g.index)?.chain).map((g) => g.index);
     for (const g of got) {
       const base = `coco_experiment_${id}/runs/run_${String(g.index).padStart(5, '0')}`;
@@ -86,8 +86,8 @@ export async function exportZip(pool: ExperimentPool, spec: ExperimentSpec, reco
   return { name: `coco_experiment_${id}${traces ? '_traces' : ''}.zip`, bytes: zipFiles(out), checked };
 }
 
-export async function downloadExport(pool: ExperimentPool, spec: ExperimentSpec, records: RunRecord[], host: Record<string, unknown>, traces: boolean): Promise<void> {
-  const z = await exportZip(pool, spec, records, host, traces);
+export async function downloadExport(pool: ExperimentPool, spec: ExperimentSpec, records: RunRecord[], host: Record<string, unknown>, traces: boolean, onDone?: (n: number) => void): Promise<void> {
+  const z = await exportZip(pool, spec, records, host, traces, onDone);
   if (z.checked?.bad.length) throw new Error(`traces of runs ${z.checked.bad.join(', ')} did not reproduce their hash chains; nothing saved`);
   saveBytes(z.name, z.bytes);
 }

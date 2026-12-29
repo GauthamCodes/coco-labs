@@ -49,7 +49,34 @@ def test_package_is_complete(tmpl, kind):
         assert 'server_name="user_follow_path"' in bt and "'/cmd_vel_nav'" in node
     else:
         assert bt is None and 'navigation_launch.py' in launch and 'map_server' in launch
-    ET.fromstring(bt) if bt else None
+    if bt:
+        # Nav2 gives a server 20 ms to say that it has taken a goal, and a Python node on a busy
+        # computer needs longer now and then: two of two drives ended like that (v8.0.1)
+        asks, = [e for e in ET.fromstring(bt).iter() if 'server_name' in e.attrib]
+        assert asks.get('server_timeout') == '2000'
+
+
+ALL = [('planner_astar', 'planner'), ('controller_pure_pursuit', 'controller'),
+       ('localiser_particle_filter', 'localiser')]
+
+
+@pytest.mark.parametrize('tmpl,kind', ALL)
+def test_the_package_s_words_are_true(tmpl, kind):
+    """What a student read in the package and could not use (docs/v8.0.1/STUDENTS.md)."""
+    files = export((TEMPLATES / f'{tmpl}.py').read_text(), 'mine')
+    readme = files['coco_user_mine/README.md']
+    # a shell writes out ~ only at the start of a word: map:=~/gen/... is looked for as it stands
+    assert ':=~' not in readme and 'map:=$HOME/gen/coco_depot_v1/nav2/coco_depot_v1.yaml' in readme
+    # whichever kind this is, the comments give each action its own name
+    for rel in ('coco_user_mine/node.py', 'launch/coco_user_mine.launch.py'):
+        lines = files[f'coco_user_mine/{rel}'].splitlines()
+        for word, action in (('planner', 'user_compute_path_to_pose'),
+                             ('controller', 'user_follow_path')):
+            said = next(i for i, x in enumerate(lines) if x.startswith(f'  {word}  '))
+            assert action in ' '.join(lines[said:said + 2]), (rel, word)
+    # Nav2 plans anew every second, and what a controller kept from its first call is then old
+    if kind == 'controller':
+        assert 'once a second' in readme and 'ctx.memory' in readme
 
 
 def test_controller_feeds_the_arbiter_never_the_wheels():

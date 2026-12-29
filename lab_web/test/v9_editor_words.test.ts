@@ -8,13 +8,13 @@ import { pieceName, wrongInWords, wrongPiece } from '../src/editor/words';
 
 const python = (f: string) => readFileSync(new URL(`../../coco_lab/coco_lab/${f}`, import.meta.url), 'utf8');
 let floor = addWall(newLevel(), [6, 0], [6, 9])!;              // wall_1
-floor = addSolid(addSolid(floor, 'rack', [3, 6.5]), 'box', [3, 7.5]);   // rack_2, box_3
+floor = addSolid(addSolid(floor, 'rack', [3, 6.5])!, 'box', [3, 7.5])!;   // rack_2, box_3
 
 describe('the world editor names pieces as a person counts them', () => {
   it('counts within one kind, and says what the edge of the floor is', () => {
     expect(pieceName(floor, 'rack_2')).toBe('Rack 1');
-    expect(pieceName(addSolid(floor, 'rack', [9, 3]), 'rack_4')).toBe('Rack 2');
-    expect(pieceName(remove(addSolid(floor, 'rack', [9, 3]), 'rack_2'), 'rack_4')).toBe('Rack 1');
+    expect(pieceName(addSolid(floor, 'rack', [9, 3])!, 'rack_4')).toBe('Rack 2');
+    expect(pieceName(remove(addSolid(floor, 'rack', [9, 3])!, 'rack_2'), 'rack_4')).toBe('Rack 1');
     expect(pieceName(floor, 'outer_n')).toBe('The outer wall');
   });
 });
@@ -30,7 +30,9 @@ describe('the reader’s refusals in words', () => {
   ];
   it.each(said)('%s', (python_says, words) => expect(wrongInWords(floor, [python_says])).toBe(words));
   it('names every goal COCO cannot reach, and the floor’s own fault before a goal', () => {
-    expect(wrongInWords(floor, ['goal 1 (1, 1) is not reachable', 'goal 3 (2, 2) is not reachable', 'goal 4 (99, 2) is outside the map'])).toMatch(/^COCO can’t get to goals 1, 3 and 4\./);
+    expect(wrongInWords(floor, ['goal 1 (1, 1) is not reachable', 'goal 3 (2, 2) is not reachable', 'goal 4 (9, 2) is not reachable'])).toMatch(/^COCO can’t get to goals 1, 3 and 4\./);
+    // one reason at a time: nothing is too narrow for a goal that is not on the floor (v8.0.1)
+    expect(wrongInWords(floor, ['goal 1 (1, 1) is not reachable', 'goal 4 (99, 2) is outside the map'])).toBe('Goal 4 is not on the floor.');
     expect(wrongInWords(floor, ['goal 1 (1, 1) is not reachable', said[2][0]])).toBe(said[2][1]);
   });
   it('says anything else as the reader says it', () => {

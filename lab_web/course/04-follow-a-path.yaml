@@ -42,9 +42,9 @@ lessons:
       label: SIMULATION RESULT
       text: >-
         On the full stack in Gazebo, around a wall end and into a room, DWB failed 5 of 5 with
-        FAILED_TO_MAKE_PROGRESS while RPP and MPPI succeeded 5 of 5. Across the benchmark, the model's
-        controllers agreed with Nav2's on 25-39 of 70 control scenarios: the model's RPP is
-        pessimistic (more model-only failures than stack-only).
+        FAILED_TO_MAKE_PROGRESS while RPP and MPPI succeeded 5 of 5. Across the benchmark, Nav2's
+        controllers arrived on 50-54 of 54 control scenarios and the model's on 21-38: the model
+        is pessimistic.
       claims: [hairpin, r3-control-gap]
   - id: choose-lookahead
     track: builder
@@ -148,7 +148,8 @@ claims:
   - id: r3-control-gap
     label: SIMULATION RESULT
     text: >-
-      Three Gazebo repeats (STACK success = the majority): on 70 control scenarios the model
-      and Nav2 agreed on the outcome for RPP 25, DWB vs DWA 37, MPPI 39; the model's RPP failed
-      where the stack succeeded 33 times, the reverse 12 times.
-    evidence: ['docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']
+      Three Gazebo repeats (STACK success = the majority): of 54 control scenarios Nav2's RPP
+      arrived on 54, DWB on 52 and MPPI on 50; the model's RPP on 21, DWA on 33 and MPPI on 38. 16
+      more begin or end on the Depot's raised floor, which Nav2's flat map does not have (counted
+      until v8.0.1: the outcome agreed on 25, 37 and 39 of 70).
+    evidence: ['docs/v8.0.1/data/ros2_ends.txt', 'docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']

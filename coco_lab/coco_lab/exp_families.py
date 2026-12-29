@@ -269,7 +269,7 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
                       sink=None, on_event=None) -> Dict:
     """Plan once with an API algorithm on the planning family's costmap; return the record."""
     from . import api
-    from .exp_user import _call, _finish_report, _plain, costmap_of, FatalUserError, Report
+    from .exp_user import _call, _finish_report, _plain, _read, costmap_of, FatalUserError, Report
     from .exp_user import BUDGETS, robot_of
     from .rng import Rng
     report = Report()
@@ -334,15 +334,22 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
                             'frames': []}
             status = 'error'
         metrics['compute_ms'] = (perf_counter() - started) * 1000
-        cells = None
+        cells = given = None
         if status is None:
             if out is None:
                 status = 'no_path'
+                report.notes.append('plan() gave back None, which means that there is no path. If '
+                                    'your code did find one, look for a missing return.')
             else:
-                cells, why = _path_cells(m, out, s, t)
-                if why:
-                    report.problem(why)
-                    status = 'invalid_output'
+                try:
+                    path, why = _read(alg, report, _path_cells, m, out, s, t)
+                    if why:
+                        report.problem(why)
+                        status = 'invalid_output'
+                    else:
+                        cells, given = path
+                except FatalUserError:
+                    status = 'error'
         # None, not 0, when the algorithm reports none (D* Lite has no pushes)
         metrics['expansions'] = counts['expand'] or None
         metrics['pushes'] = counts['push'] or None
@@ -359,13 +366,27 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
             else:
                 status = 'found'
                 metrics['path_length_m'] = mp['length'] * res
+                points = [m.cell_centre(r, c) for r, c in cells]
+                if any(math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6
+                       for p, q in zip(given, points)):
+                    # a smoothed path: its own length and turns, not those of the squares it is
+                    # in, which made it look longer than it is (v8.0.1)
+                    points = given
+                    metrics['path_length_m'] = math.fsum(
+                        math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(given, given[1:]))
+                    if mp['cost'] is not None:
+                        report.notes.append(
+                            'The length is that of the path itself. The cost is that of the '
+                            f'squares it goes through, {mp["length"] * res:.2f} m from middle to '
+                            'middle.')
+                if mp['cost'] is None:
+                    report.notes.append(_why_no_cost(cells, params['connectivity']))
                 metrics['path_cost'] = mp['cost']
                 metrics['path_steps'] = mp['steps']
                 cl = mp['clearance']
                 metrics['min_clearance_m'] = min(cl)
                 metrics['mean_clearance_m'] = math.fsum(cl) / len(cl)
-                metrics['heading_change_rad'] = _heading_change([m.cell_centre(r, c)
-                                                                 for r, c in cells])
+                metrics['heading_change_rad'] = _heading_change(points)
                 if sink is not None:
                     prev = NO_PARENT
                     for r, c in cells:
@@ -377,15 +398,27 @@ def run_user_planning(world, scenario: Dict, alg, params: Dict, descriptor: Dict
                 'report': _finish_report(alg, report)}
 
 
+def _why_no_cost(cells, connectivity: int) -> str:
+    """Say why a path that was found has no cost (:func:`measure_path`)."""
+    if any(max(abs(a[0] - b[0]), abs(a[1] - b[1])) > 1 for a, b in zip(cells, cells[1:])):
+        return ('The path has no cost: a cost is only added up for a path that goes from one '
+                'square to the next.')
+    if connectivity == 4:
+        return ('The path has no cost: it has diagonal steps, and this test only counts steps to '
+                'the four nearest squares (connectivity 4).')
+    return ('The path has no cost: it passes the corner of a blocked square diagonally, where '
+            "COCO Lab's own planners do not go.")
+
+
 def _path_cells(m, out, s, t):
-    """Return ``(cells, None)`` for a valid returned path, else ``(None, why)``."""
+    """Return ``((cells, points), None)`` for a valid returned path, else ``(None, why)``."""
     if not isinstance(out, (list, tuple)):
         return None, f'plan() returned {type(out).__name__}; a list of Pose2D (or None) was due'
     if not out:
         return None, 'plan() returned an empty path; return None when there is no path'
     if len(out) > MAX_PATH:
         return None, f'plan() returned {len(out)} poses; at most {MAX_PATH}'
-    cells = []
+    cells, points = [], []
     for i, p in enumerate(out):
         try:
             x, y = float(p.x), float(p.y)
@@ -393,15 +426,24 @@ def _path_cells(m, out, s, t):
             return None, f'path[{i}] is {type(p).__name__}, not a Pose2D'
         if not (math.isfinite(x) and math.isfinite(y)):
             return None, f'path[{i}] is not finite: ({x}, {y})'
+        th = getattr(p, 'theta', None)
+        try:
+            th = 0.0 if th is None else float(th)
+        except (TypeError, ValueError):
+            return None, (f'path[{i}].theta is {type(th).__name__}, not a number; leave it out if '
+                          'the heading does not matter')
+        if not math.isfinite(th):
+            return None, f'path[{i}].theta is {th}; leave it out if the heading does not matter'
         c = m.cell_at(x, y)
         if c is None:
             return None, f'path[{i}] ({x:.3f}, {y:.3f}) is off the map'
         cells.append(c)
+        points.append((x, y))
     if cells[0] != tuple(s):
         return None, 'the path does not start in the start cell'
     if cells[-1] != tuple(t):
         return None, 'the path does not end in the goal cell'
-    return cells, None
+    return (cells, points), None
 
 
 # -- runs in the Arena ---------------------------------------------------------------------------

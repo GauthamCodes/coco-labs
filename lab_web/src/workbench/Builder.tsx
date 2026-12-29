@@ -9,6 +9,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { FidelityEditor } from './Fidelity';
 import { NumberIn, numbers, Typed } from './Typed';
 import { setName } from './sets';
+import { firstValues, oneOf, withMethods } from './sweep';
 import {
   applies, COMMON_PARAMS, defaultSpec, FAMILY_LABEL, label, META, worldId, worldOf,
   type AlgorithmSpec, type ExperimentSpec, type Family, type ParamDef, type Scenarios,
@@ -21,6 +22,8 @@ type Pairs = Extract<Scenarios, { kind: 'pairs' }>['pairs'];
 const readPairs = (text: string): Pairs => text.split('\n').map((ln) => ln.split(',').map((t) => (t.trim() === '' ? NaN : Number(t))))
   .filter((v) => (v.length === 4 || v.length === 5) && v.every(Number.isFinite))
   .map((v) => (v.length === 4 ? { start: [v[0], v[1], 0], goal: [v[2], v[3]] } : { start: [v[0], v[1], v[2]], goal: [v[3], v[4]] }));
+/** A route to copy: on the floor that is chosen, with free ends and a way between them (coco_lab/test/test_experiments.py drives it). */
+export const EXAMPLE = (world: string | undefined) => (world?.startsWith('coco_arena') ? '-4.5, 0, 5, -4' : '1.5, 1.5, 16, 8');
 const zoneName = (z: string) => z.replace('zone_', '').replace(/_/g, ' ');
 
 export const Part = ({ title, children }: { title: string; children: ReactNode }) =>
@@ -118,7 +121,7 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
       const set = sets.find((s) => key(s.id, s.version) === e.target.value); if (set) onChange(pick(set));
     }}>{sets.map((s) => <option key={key(s.id, s.version)} value={key(s.id, s.version)}>{setName(s.id)} ({s.n}){s.version === 0 ? ', older' : ''}</option>)}</select></label>}
     {sc.kind === 'pairs' && <label className="cl-field">One route on each line: start x, y, goal x, y, in metres on the map
-      <Typed rows={5} placeholder="-4.5, 0, 6, 2.5" value={sc.pairs} show={(ps) => ps.map((p) => [...p.start, ...p.goal].join(', ')).join('\n')} read={readPairs} onChange={(pairs) => onChange({ kind: 'pairs', pairs })} /></label>}
+      <Typed rows={5} placeholder={EXAMPLE(spec.world)} value={sc.pairs} show={(ps) => ps.map((p) => [...p.start, ...p.goal].join(', ')).join('\n')} read={readPairs} onChange={(pairs) => onChange({ kind: 'pairs', pairs })} /></label>}
   </>;
 }
 
@@ -126,7 +129,8 @@ function Routes({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Scenar
 const varied = (spec: ExperimentSpec) => Object.keys(META.params[spec.family]).filter((k) => spec.algorithms.some((a) => applies(spec.family, a.name, k)) && META.params[spec.family][k].type !== 'list' && META.params[spec.family][k].type !== 'str');
 
 function Sweep({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: ExperimentSpec['sweep']) => void }) {
-  const params = spec.sweep?.params ?? [], keys = varied(spec);
+  const params = spec.sweep?.params ?? [], keys = varied(spec), other = oneOf(keys, params);
+  const begin = (name: string) => ({ name, values: firstValues(META.params[spec.family][name]) });
   const set = (i: number, p: { name: string; values: (number | string)[] } | null) => {
     const next = [...params];
     if (p === null) next.splice(i, 1); else next[i] = p;
@@ -135,11 +139,11 @@ function Sweep({ spec, onChange }: { spec: ExperimentSpec; onChange: (s: Experim
   return <details className="rs-fold" open={params.length > 0}><summary>Vary a setting</summary><div className="tl-in">
     <p className="rs-note">One setting gives a line, two give a grid. The value you vary replaces that setting in every method that has it.</p>
     {params.map((p, i) => <div className="tl-fields" key={i}>
-      <label className="cl-field">Setting<select value={p.name} onChange={(e) => set(i, { ...p, name: e.target.value })}>{keys.map((k) => <option key={k}>{k}</option>)}</select></label>
+      <label className="cl-field">Setting<select value={p.name} onChange={(e) => set(i, begin(e.target.value))}>{keys.filter((k) => k === p.name || !params.some((q) => q.name === k)).map((k) => <option key={k}>{k}</option>)}</select></label>
       <label className="cl-field">Values, with commas between<Typed inputMode="decimal" value={p.values} show={(v) => v.join(', ')} read={numbers} onChange={(values) => set(i, { ...p, values })} /></label>
       <button type="button" className="tl-plain" onClick={() => set(i, null)}>Remove</button>
     </div>)}
-    {params.length < 2 && <button type="button" className="cl-btn cl-btn--line" onClick={() => { const k = keys[0], d = Number(META.params[spec.family][k].default); set(params.length, { name: k, values: [d * 0.8, d, d * 1.2].map((x) => +x.toPrecision(3)) }); }}>{params.length ? 'Vary a second one' : 'Choose a setting to vary'}</button>}
+    {params.length < 2 && other && <button type="button" className="cl-btn cl-btn--line" onClick={() => set(params.length, begin(other))}>{params.length ? 'Vary a second one' : 'Choose a setting to vary'}</button>}
   </div></details>;
 }
 
@@ -170,7 +174,7 @@ function AsText({ spec, onSpec }: { spec: ExperimentSpec; onSpec: (s: Experiment
 
 export function Builder({ spec, onSpec, onRun, start, run }: { spec: ExperimentSpec; onSpec: (s: ExperimentSpec) => void; onRun: () => void; start: ReactNode; run: ReactNode }) {
   const family = spec.family, timed = family === 'control' || family === 'localisation';
-  const setMethod = (i: number, a: AlgorithmSpec) => onSpec({ ...spec, algorithms: spec.algorithms.map((x, j) => (j === i ? a : x)) });
+  const setMethod = (i: number, a: AlgorithmSpec) => onSpec(withMethods(spec, spec.algorithms.map((x, j) => (j === i ? a : x))));
   return <form className="tl-build wb-builder" aria-label="Your experiment" onSubmit={(e) => { e.preventDefault(); onRun(); }}>
     <div className="tl-form">
       <Part title="Kind of experiment"><div className="tl-fields">
@@ -178,7 +182,7 @@ export function Builder({ spec, onSpec, onRun, start, run }: { spec: ExperimentS
         <label className="cl-field">Methods for<select value={family} onChange={(e) => onSpec(defaultSpec(e.target.value as Family))}>{META.families.map((f) => <option key={f} value={f}>{FAMILY_LABEL[f]}</option>)}</select></label>
       </div></Part>
       <Part title="Methods">
-        {spec.algorithms.map((a, i) => <Method key={i} family={family} a={a} index={i} onChange={(x) => setMethod(i, x)} onRemove={spec.algorithms.length > 1 ? () => onSpec({ ...spec, algorithms: spec.algorithms.filter((_, j) => j !== i) }) : undefined} />)}
+        {spec.algorithms.map((a, i) => <Method key={i} family={family} a={a} index={i} onChange={(x) => setMethod(i, x)} onRemove={spec.algorithms.length > 1 ? () => onSpec(withMethods(spec, spec.algorithms.filter((_, j) => j !== i))) : undefined} />)}
         {spec.algorithms.length < META.limits.algorithms && <button type="button" className="cl-btn cl-btn--line" onClick={() => onSpec({ ...spec, algorithms: [...spec.algorithms, { name: META.algorithms[family].find((n) => !spec.algorithms.some((a) => a.name === n)) ?? META.algorithms[family][0] }] })}>Add a method</button>}
         {family === 'fulltask' && <p className="rs-note">The method plans the route; the arm’s own approach is planned with A* each time, as in Drive.</p>}
       </Part>

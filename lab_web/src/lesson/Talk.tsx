@@ -123,7 +123,7 @@ function Watch() {
 type Frame = 'base_link' | 'odom' | 'map';
 const POSES: Record<Frame, Pose> = { base_link: [0, 0, 0], odom: WHEELS, map: MAP };
 const FRAMES: Record<Frame, { name: string; says: string }> = {
-  base_link: { name: 'COCO', says: 'This is how the laser measures: from COCO, forwards and to the left. One metre ahead is always 1, 0. But that is a different place every moment.' },
+  base_link: { name: 'COCO', says: 'This is how COCO counts: from its own middle, forwards and to the left. One metre ahead is always 1, 0. But that is a different place every moment. (The laser sits 13 centimetres from there. That is already taken into account.)' },
   odom: { name: 'Where it was switched on', says: `This is how the wheels count. That goes smoothly, but it drifts: after ${TALK.driven} seconds they were ${TALK.off} metres off, and COCO seemed to have driven through a wall.` },
   map: { name: 'The map', says: 'Here the path is drawn. AMCL shifts and turns the whole count of the wheels, until the dots fit the walls again, or very nearly.' },
 };
@@ -165,9 +165,9 @@ export default function Talk({ at }: { at?: string | null }) {
       <Parts>
         <Part id="why">
           <p>The laser says: there is something, 40 centimetres away. But from where? From COCO. The path, on the other hand, is drawn on the map. Before a program can use both, someone has to translate.</p>
-          <p>Each way of counting has a name in ROS 2: a frame. A robot usually has <Shown by="rep105">three of them</Shown>.</p>
+          <p>Each way of counting has a name in ROS 2: a frame. Every part of a robot has one, and <Shown by="rep105">three of them</Shown> say where the robot is.</p>
           <Frames />
-          <p>Why not only the map? Because AMCL’s corrections jump, and a controller that jumps is no good. So the wheels say how to get <Shown file="gazebo_models/urdf/coco_controllers.yaml">from <code>odom</code> to <code>base_link</code></Shown>, many times a second and without a jump, and AMCL says <Shown by="amcl-defaults">how to get from <code>map</code> to <code>odom</code></Shown>. A library called TF puts the two together.</p>
+          <p>Why not only the map? Because AMCL’s corrections jump, and a controller that jumps is no good. So the wheels say how to get <Shown file="gazebo_models/urdf/coco_controllers.yaml">from <code>odom</code> to <code>base_link</code></Shown>, many times a second and without a jump (COCO’s own file calls it <code>base_footprint</code>, the point on the floor under it), and AMCL says <Shown by="amcl-defaults">how to get from <code>map</code> to <code>odom</code></Shown>. A library called TF puts the two together.</p>
         </Part>
         <Part id="again">
           <OneMore ask={{ counts: true, title: 'Someone writes a new planner. It has to know what each square of the floor costs. Which message does it listen to?', answer: 1, order: [0, 3, 1, 2], options: [

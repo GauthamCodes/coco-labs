@@ -83,7 +83,10 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
   if (!tilt.length) pose3d = false;
   if (!gt.t.length) throw new Error('a Case File with no ground truth');
   const t0 = typeof spec.adapter?.t0 === 'number' ? Math.min(spec.adapter.t0, gt.t[0]) : gt.t[0];
-  const tickOf = (t: number) => Math.max(1, Math.floor((t - t0) / DT + 1e-9) + 1);
+  // 26 recordings hold one message from long before: AMCL's last, sent again when the recorder began 45 to 50 s later. Nothing else is known of that time, so the replay
+  // begins with the first true place; what came before is known at that step, and the steps keep their numbers, because links and the book name moments by them (v8.0.1)
+  const first = gt.t[0] - t0 > 1 ? Math.ceil((gt.t[0] - t0) / DT - 1e-9) + 1 : 1;
+  const tickOf = (t: number) => Math.max(first, Math.floor((t - t0) / DT + 1e-9) + 1);
 
   // the recorded scans, when the file holds them (a Case File's first part does not: D6)
   const { lidar, scans } = readScans(on(SCAN_CHANNEL));
@@ -116,7 +119,7 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
   const tEnd = gt.t[gt.t.length - 1];
   let ig = 0; let ib = -1; let ip = -1; let iact = 0;
   const actorsNow = new Map<string, [number, number, number]>();
-  for (let k = 1; t0 + (k - 1) * DT <= tEnd + 1e-9; k += 1) {
+  for (let k = first; t0 + (k - 1) * DT <= tEnd + 1e-9; k += 1) {
     const t = t0 + (k - 1) * DT;
     while (ig + 1 < gt.t.length && gt.t[ig + 1] <= t) ig += 1;
     while (ib + 1 < belief.t.length && belief.t[ib + 1] <= t) ib += 1;

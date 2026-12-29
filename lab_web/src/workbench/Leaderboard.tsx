@@ -13,7 +13,7 @@ import { useNarrow } from '../design/useMedia';
 import { Lost } from '../design/Lost';
 import { fmt } from './charts';
 import { KIND, SETS, SetPages, setName, useChoice, useJson, type Choices } from './sets';
-import type { Family } from './spec';
+import { STOPS, type Family } from './spec';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -34,25 +34,25 @@ interface Entry {
 }
 interface Index { boards: Record<string, Entry[]>; verifier: number }
 
-/** V3 (Gautham, 2026-12-01): how much of an entry each change re-verifies, and the weekly full run. */
+/** V3 (Gautham, 2026-12-01): how much of an entry is run again when something changes that it depends on, and the weekly full run. */
 export interface Verification { per_change: 'full' | 'sample'; checked: number | null; total: number | null; weekly_full: boolean }
 export function verificationText(v: Verification): string {
-  const weekly = v.weekly_full ? '; every run re-verified weekly' : '';
-  if (v.per_change === 'sample') return `sample-verified (${v.checked} of ${v.total} runs) on each change${weekly}`;
-  return `fully re-verified${v.total ? ` (${v.total} runs)` : ''} on each change${weekly}`;
+  // (tools/r2/reverify_plan.py: not at every change, but at one that touches this entry)
+  const runs = v.per_change === 'sample' ? `${v.checked} of its ${v.total} runs are` : `${v.total ? `All ${v.total} runs are` : 'All its runs are'}`;
+  return `${runs} done again whenever its routes, its floor, its file or the version of the model changes${v.weekly_full ? `, and ${v.per_change === 'sample' ? 'all of them' : 'all'} once a week` : ''}.`;
 }
 
 type Column = { key: keyof Score; label: string; says?: string; digits: number };
 const COLUMNS: Record<string, Column[]> = {
-  planning: [{ key: 'path_ratio', label: 'Path length', says: 'against the shortest from square to square', digits: 3 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
+  planning: [{ key: 'path_ratio', label: 'Path length', says: 'against the shortest from square to square', digits: 3 }, { key: 'min_clearance_m', label: 'Least room', says: 'beside COCO’s body, m, more is better', digits: 2 }, { key: 'expansions', label: 'Squares checked', says: 'less is better', digits: 0 }],
   // R3.2: contacts beside success -- a driver that pushes through others can still arrive
-  control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Tightest gap', says: 'm, more is better', digits: 2 }, { key: 'contacts', label: 'Touched something', says: 'times in all, less is better', digits: 0 }],
+  control: [{ key: 'time_s', label: 'Time', says: 's, less is better', digits: 1 }, { key: 'min_clearance_m', label: 'Least room', says: 'beside COCO’s body, m, more is better', digits: 2 }, { key: 'contacts', label: 'Stopped by something', says: 'times in all, less is better', digits: 0 }],
   localisation: [{ key: 'final_err_xy_m', label: 'Off at the end', says: 'm, less is better', digits: 2 }, { key: 'mean_err_xy_m', label: 'Off on the way', says: 'm, less is better', digits: 2 }],
 };
 /** What decides the place: tools/r2/leaderboard.py ranks, this says it. */
 export const RULE: Record<string, string> = {
-  planning: 'The method that found a path on the most routes comes first. If that is equal, the shorter path counts, then the wider gap, then fewer squares checked.',
-  control: 'The method that arrived most often comes first. If that is equal, the shorter time counts, then the wider gap.',
+  planning: 'The method that found a path on the most routes comes first. If that is equal, the shorter path counts, then more room beside COCO, then fewer squares checked.',
+  control: 'The method that arrived most often comes first. If that is equal, the shorter time counts, then more room beside COCO.',
   localisation: 'The method that arrived most often, and knew where it was, comes first. If that is equal, the smaller error at the end counts.',
 };
 const MAKER = 'Gautham Anil';
@@ -85,7 +85,7 @@ function Boards({ idx }: { idx: Index }) {
     <section key={at} aria-labelledby="set-name">
       <h2 id="set-name">{KIND[fam as Family]}: {setName(suite).replace(/^(All|Long|Tight|A|The|Many|Forklifts|From|Unknown|Picked) /, (w) => w.toLowerCase())}</h2>
       <p className="tl-says">{SETS[suite]?.says} <a href={`${BASE}?view=workbench&tab=benchmarks#${suite}`}>See the routes on the map</a></p>
-      <p className="rs-note">{RULE[fam]}</p>
+      <p className="rs-note">{RULE[fam]}{fam === 'control' && ` ${STOPS}`}</p>
       <p className="rs-buttons"><button type="button" className="tl-plain" onClick={() => { const d = add.current!; d.open = true; d.scrollIntoView({ block: 'start' }); }}>Add your own method</button></p>
       <table className="rs-table tl-ranking" data-testid={at}>
         <thead><tr><th scope="col"><span className="cl-sr">Place</span></th><th scope="col">Method</th><th scope="col">{GOOD[fam][0].toUpperCase() + GOOD[fam].slice(1)}<small>of {n}</small></th>
@@ -93,7 +93,7 @@ function Boards({ idx }: { idx: Index }) {
           <th scope="col" className="tl-side">On new routes<small>it had not seen</small></th><th scope="col"><span className="cl-sr">More</span></th></tr></thead>
         <tbody>{entries.map((e) => <Row key={e.entry.name} e={e} place={e.entry.reference ? null : ++place} cols={cols} good={GOOD[fam]} />)}</tbody>
       </table>
-      <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'planning' && ' On each route the path is measured against the shortest one that goes from square to square. A method that cuts across the squares can be shorter still.'} COCO’s browser model did all of these runs.</p>
+      <p className="rs-note">Numbers are medians; the small range is the 95% interval.{fam === 'control' && ' Time and least room count only the drives that arrived, so a method that arrives on fewer and shorter routes can look quicker.'}{fam === 'planning' && ' They count the routes on which a method found a path.'}{fam === 'planning' && ' On each route the path is measured against the shortest one that goes from square to square. A method that cuts across the squares can be shorter still.'} COCO’s browser model did all of these runs.</p>
       <details className="rs-fold" data-testid="lb-submit" ref={add}><summary>Add your own method</summary><div className="tl-in"><ol className="tl-steps">
         <li>Write a planner, a controller or a localiser. <a href={`${BASE}?view=workbench&tab=studio`}>The editor</a> has a starter for each.</li>
         <li>Choose the set of routes it is for, from the list on this page.</li>

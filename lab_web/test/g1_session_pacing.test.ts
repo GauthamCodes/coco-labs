@@ -193,4 +193,76 @@ describe('G1.13 tick pacing', () => {
     expect((sent[0].inputs as { kind: string }[]).map((r) => r.kind)).toEqual(['config', 'stop']);
     s.close();
   });
+
+  // v8.0.1: every small movement of the stick started a step of 0.1 s at once, and nothing gave that time back: the whole world ran up to four times as fast while somebody steered
+  describe('the world keeps its pace, however busy the stick is', () => {
+    const steer = (s: InstanceType<typeof GameSession>, ms: number, every = 16) => { for (let t = 0; t < ms; t += every) { s.drive(Math.sin(t / 300), Math.cos(t / 170)); vi.advanceTimersByTime(every); } };
+    it.each([10, 20, 35, 60])('steering all the time, steps of %i ms: ten steps a second, and never more than two ahead', (ms) => {
+      stepMs = () => ms;
+      const { s, shown } = session();
+      s.start();
+      vi.advanceTimersByTime(1000);
+      const from = shown.length, t0 = performance.now();
+      for (let k = 1; k <= 8; k++) { steer(s, 1000); expect(Math.abs(shown.length - from - (performance.now() - t0) / 100)).toBeLessThanOrEqual(3); }
+      s.close();
+    });
+    it('and gives the time back when nobody steers, without a jump that one could see', () => {
+      stepMs = (k) => (k % 2 ? 45 : 20);
+      const { s, shown } = session();
+      s.start();
+      vi.advanceTimersByTime(1000);
+      const from = shown.length, t0 = performance.now();
+      steer(s, 2000);
+      vi.advanceTimersByTime(4000);
+      expect(Math.abs(shown.length - from - (performance.now() - t0) / 100)).toBeLessThanOrEqual(1.5);
+      const gaps = shown.slice(from + 1).map((x, i) => x.at - shown[from + i].at);
+      expect(Math.max(...gaps)).toBeLessThanOrEqual(125);                               // a tenth of a second, and a little
+      expect(gaps.slice(5, 18).every((g) => g >= 85 && g <= 115)).toBe(true);           // an even beat while the stick moves
+      expect(shown.map((x) => x.tick)).toEqual(shown.map((_, i) => i));
+      s.close();
+    });
+    it('one press after another is still answered at once', () => {
+      stepMs = () => 20;
+      const { s } = session();
+      s.start();
+      vi.advanceTimersByTime(1000);
+      for (let k = 0; k < 12; k++) {
+        const t0 = performance.now(), before = sent.length;
+        s.drive(k % 2 ? 0 : 1, 0);
+        for (let i = 0; i < 40 && !sent.slice(before).some((x) => x.at >= t0); i++) vi.advanceTimersByTime(1);
+        expect(sent[sent.length - 1].at - t0).toBeLessThanOrEqual(30);                    // (at most the step that is under way)
+        vi.advanceTimersByTime(500);
+      }
+      s.close();
+    });
+    it('STOP waits for nothing, also in the middle of it', () => {
+      stepMs = () => 20;
+      const { s } = session();
+      s.start();
+      vi.advanceTimersByTime(1000);
+      steer(s, 3000);
+      for (let i = 0; i < 200 && (s as unknown as { inFlight: boolean }).inFlight; i++) vi.advanceTimersByTime(1);
+      const t0 = performance.now();
+      s.stop();
+      expect(sent[sent.length - 1].at).toBe(t0);
+      expect((sent[sent.length - 1].inputs as { kind: string }[]).at(-1)!.kind).toBe('stop');
+      s.release(); steer(s, 1000);
+      for (let i = 0; i < 200 && !(s as unknown as { inFlight: boolean }).inFlight; i++) vi.advanceTimersByTime(1);
+      const k = sent.length - 1, t1 = performance.now();
+      s.stop();                                                                           // while a step is under way
+      vi.advanceTimersByTime(25);
+      expect(sent[k + 1].at - t1).toBeLessThanOrEqual(20);
+      s.close();
+    });
+    it('of the stick’s places within one step only the last is sent', () => {
+      stepMs = () => 20;
+      const { s } = session();
+      s.start();
+      vi.advanceTimersByTime(1000);
+      const before = sent.length;
+      steer(s, 3000);
+      expect(Math.max(...sent.slice(before).map((x) => x.inputs.length))).toBe(1);
+      s.close();
+    });
+  });
 });

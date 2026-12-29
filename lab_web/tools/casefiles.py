@@ -209,10 +209,12 @@ def result(entry) -> dict:
         r = next(x for x in _data(f"docs/data/lab5/drive/{c['scenario']}/manifest.json")['runs']
                  if x['record']['run'] == c['run'])
         m = r.get('metrics') or {}
-        tr, cl = m.get('tracking_m') or {}, m.get('clearance') or {}
+        tr, cl, all_ = m.get('tracking_m') or {}, m.get('clearance') or {}, r['record'].get('actor_whole') or {}
         return {'controller': r['controller'], 'outcome': r['outcome'], 'error_code': r['record'].get('error_code'),
                 'beside_mean_m': tr.get('mean'), 'beside_max_m': tr.get('max'), 'samples': tr.get('n'),
-                'nearest_m': cl.get('min_m'), 'contact': bool(cl.get('contact'))}
+                'nearest_m': cl.get('min_m'), 'contact': bool(cl.get('contact')),
+                # the measuring ends when Nav2 does; the recording goes on, and so did the person (v8.0.1)
+                'through_later': all_.get('min_m') == 0 and bool(all_.get('after_window'))}
     if lab == 2 and c.get('session'):
         t = next(t for t in _data(CARRIED)['trials'] if t['session'] == c['session'] and not t.get('void'))
         return {'arm': t['arm'], 'target': t['target'], 'to_map': t['to_map'], 'recovered': t['recovered'],
@@ -267,7 +269,8 @@ def facts(entry) -> List[dict]:
         if (r['samples'] or 0) > 1:
             out.append(f"COCO was {_far(r['beside_mean_m'])} off its path on average, and {_far(r['beside_max_m'])} at most.")
             out.append('The person walked through it: in Gazebo they have no body.' if r['contact']
-                       else f"The closest it came to anything was {_far(r['nearest_m'])}.")
+                       else f"Until then, the closest it came to anything was {_far(r['nearest_m'])}. After that the person walked through it: in Gazebo they have no body."
+                       if r['through_later'] else f"The closest it came to anything was {_far(r['nearest_m'])}.")
     elif lab == 2 and c.get('session'):
         src, (x, y, _) = CARRIED, r['to_map']
         how = 'with random guesses added' if r['arm'] == 'recovery' else 'as COCO is set up'

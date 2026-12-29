@@ -16,7 +16,7 @@ const BASE = import.meta.env.BASE_URL;
 const WORLDS = [
   { id: 'depot', name: 'Depot', says: 'A warehouse with racks, people and forklifts', size: [1800, 1240],
     alt: 'COCO in the warehouse. A forklift crosses in front of it, and its laser measures the forklift. An orange path leads round it into the racks.' },
-  { id: 'proving', name: 'Proving Ground', says: 'Ramps and tight corners', size: [1300, 1240],
+  { id: 'proving', name: 'Proving Ground', says: 'Tight corners, with ramps in the way', size: [1300, 1240],
     alt: 'COCO between two walls at the foot of a ramp. Its laser draws both walls and the ramp.' },
 ] as const;
 

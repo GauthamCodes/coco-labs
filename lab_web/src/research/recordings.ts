@@ -71,7 +71,7 @@ export function inWords(test: TestId, f: CaseEntry): Run {
       return { ...at, row: { astar: 'A*', dijkstra: 'Dijkstra', greedy: 'Greedy best-first' }[which]!, name: { astar: 'The path A* found', dijkstra: 'The path Dijkstra’s algorithm found', greedy: 'The path greedy best-first found' }[which]!, says: ok ? 'COCO arrived.' : 'COCO got stuck, and Nav2 gave up.', outcome: ok ? 'ok' : 'not' };
     }
     case 'lab3-slam': return { ...at, row: 'Two tours', name: f.id === 'lab3_s1_tour' ? 'First tour' : 'Second tour', says: 'The drive itself. The maps drawn from it are below.', outcome: 'plain' };
-    case 'lab2-rl-tour': return { ...at, row: 'One tour', name: 'A long drive', says: 'The outline is where COCO really was.', outcome: 'plain' };
+    case 'lab2-rl-tour': return { ...at, row: 'One tour', name: 'A long drive', says: 'The outline is where COCO believed it was, and that was wrong from the start. Both estimates are drawn from there, so the distances below cannot be read from the picture.', outcome: 'plain' };
   }
 }
 /** Every recording of the tests, in the order of their rows; what is not counted stands last in its row. */

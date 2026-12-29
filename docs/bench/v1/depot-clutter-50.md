@@ -73,7 +73,7 @@ Feature definitions: `coco_lab/coco_lab/bench_v1.py` (module docstring).
 ## Known biases and limitations
 
 - **MODEL, kinematic.** Differential-drive planar kinematics with terrain following; no dynamics, contact forces, friction or tipping (AGENTS.md invariants). A success here is not a success on hardware; the R3 Gazebo + Nav2 subsets measure how far it carries to a full ROS 2 stack in simulation (STACK), still not hardware.
-- **One robot, one robot model** (COCO: radius 0.22 m; inflation radius 0.25 m in the planning costmap). No multi-robot interaction.
+- **One robot, one robot model** (COCO: radius 0.22 m; in the planning costmap robot radius 0.25 m, inflation radius 0.5 m, cost scaling factor 10). No multi-robot interaction.
 - **No hardware.** No physical robot exists; nothing here is a REAL ROBOT RESULT.
 - **Synthetic worlds.** The Proving Ground and the Depot are authored worlds (World Spec), not scans of real buildings.
 - **Generator bias.** Scenarios are drawn from free cells with clearance > 0.35 m and must be connected on the planning grid; start or goal in tight spots and unreachable goals are therefore absent by construction. Filtered suites keep a scenario only if the reference A* path passes the filter, which biases them towards what A* finds.

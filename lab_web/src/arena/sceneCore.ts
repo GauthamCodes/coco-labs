@@ -128,6 +128,7 @@ export function useArenaScene() {
   lensRef.current = lens;
   const [planner, setPlanner] = useState('astar');
   const [runCard, setRunCard] = useState<PlanInfo | null>(null);
+  const [asked, setAsked] = useState<number | null>(0);   // how far the goal lies from the place one asked for; null: no room anywhere near it
   const [share, setShare] = useState<string | null>(null);
   const [replay, setReplay] = useState<{ run: SharedRun | null; status: string }>({ run: null, status: '' });
   const [converted, setConverted] = useState<ConvertedRun | null>(null);
@@ -243,6 +244,7 @@ export function useArenaScene() {
   const goal = useCallback((px: number, py: number) => {
     if (!Number.isFinite(px) || !Number.isFinite(py) || latchedRef.current) return;   // STOP is latched: R releases it (M4.5)
     const w = client.current?.world, place = w && occupancy.current ? roomNear(w, occupancy.current, px, py) : [px, py] as const;   // where COCO fits
+    setAsked(place ? Math.hypot(place[0] - px, place[1] - py) : null);
     if (!place) return;
     const [x, y] = place;
     takeOver();
@@ -833,7 +835,7 @@ export function useArenaScene() {
 
   return {
     params, showPerf, recId, caseId, runParam, gaps, cfgInitial, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
-    layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, share, replay, converted, r, client, queue, log, occupancy, lastTick,
+    layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, asked, share, replay, converted, r, client, queue, log, occupancy, lastTick,
     qualityNote, coarse, camera, latched, setLatched, latchedRef, bindings, takeOver, sendConfig, toggle, choosePlanner, chooseCamera, makeShare,
     tick, lensesAvailable, plan, res, evidence, note, stats, showLive, goal,
   };

@@ -14,7 +14,9 @@ import { canvas, texture } from './textures';
 export type XY = readonly [number, number];
 type UV = readonly [number, number, number, number];
 /** What a Flat lies on: how high it is at a place and how steeply it climbs there along x, and the lines it folds at. */
-export interface Ground { on(x: number, y: number): readonly [height: number, climb: number]; x: readonly number[]; y: readonly number[] }
+export interface Ground { on(x: number, y: number): readonly [height: number, climb: number]; x: readonly number[]; y: readonly number[];
+  /** where a line of sight first meets the floor or something that stands on it and can be driven on (from `eye`, along `way`) */
+  hit(eye: readonly [number, number, number], way: readonly [number, number, number]): XY | null }
 /** Room around a piece for the pixels its edge is blended over (m); a mark needs more: far away its two pixels are wide. */
 const PAD = 0.1, FAR = 0.3;
 /** The corner of the lettering picture that is plain white: what a piece without words shows. */

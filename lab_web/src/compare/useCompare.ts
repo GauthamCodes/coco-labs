@@ -7,6 +7,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { ArenaClient } from '../arena/client';
+import { pyReason } from '../arena/py_error';
+import { clearAt } from '../game/activities';
 import type { CompareInflation, CompareResult, LoopFrame, ReplayFrame, World } from '../arena/protocol';
 import { PlanStore } from '../arena/render/planStore';
 import type { RunRecord } from '../workbench/pool';
@@ -55,6 +57,7 @@ export function useCompare() {
   const [params, setParams] = useState<CompareInflation>({ inflation_radius: .5, cost_scaling_factor: 10, robot_radius: .25 });
   const [chosen, setChosen] = useState<[number, number] | null>(urlGoal), goal = chosen ?? GOAL[family];
   const [result, setResult] = useState<CompareResult>(), [busy, setBusy] = useState(true), [error, setError] = useState('');
+  const [nowhere, setNowhere] = useState(false);   // asked to put COCO down where its body has no room
   const cursorRef = useRef(0), [cursor, setCursor] = useState(0), [playing, setPlaying] = useState(false);
   const worldId = worldIdOf(urlWorld()), opened = useRef(urlRun());
   const [source, setSource] = useState<Source>({ kind: 'live' }), [route, setRoute] = useState<Route | null>(null);
@@ -93,9 +96,11 @@ export function useCompare() {
         }
         setBusy(false);
       })
-      .catch((e: Error) => { setError(e.message); setBusy(false); });
+      .catch((e: Error) => { setError(pyReason(e.message)); setBusy(false); });
   };
-  const goalOf = (f: CompareFamily) => chosen ?? GOAL[f];
+  /** COCO can be put down only where its body has room; the model refuses anything else. */
+  const fits = ([x, y]: [number, number]) => !state.current || clearAt(state.current.world, state.current.occupancy, x, y, .15);
+  const goalOf = (f: CompareFamily) => (chosen && (f !== 'localise' || fits(chosen)) ? chosen : GOAL[f]);
   const runSource = (src: Source, nextNames = names, nextParams = params, nextFamily = family) => {
     setSource(src);
     if (src.kind === 'live') { setRoute(null); run(nextNames, nextParams, goalOf(nextFamily), nextFamily); return; }
@@ -119,7 +124,7 @@ export function useCompare() {
           const nm = indices.map((i) => plan.spec.algorithms[Math.floor(i / plan.scenarios.length) % plan.spec.algorithms.length].name);
           setFamily(fam); setNames(nm); config.current = { ...config.current, names: nm, family: fam };
           replay(x.spec, indices, fam, x.tick);
-        }).catch((e: Error) => { setError(e.message); setBusy(false); });
+        }).catch((e: Error) => { setError(pyReason(e.message)); setBusy(false); });
       },
       onFamily(message) {
         const d = state.current, columns = message.columns;
@@ -150,7 +155,7 @@ export function useCompare() {
         setCursor(Math.max(...d.stores.map((s) => s.received))); setData({ ...d }); setResult(done); setBusy(false);
       },
       onExperimentFrames(side, frames) { replayFrames.current[KEYS.indexOf(side)] = frames; },
-      onError(_stage, message) { setError(message); setBusy(false); },
+      onError(_stage, message) { setError(pyReason(message)); setBusy(false); },
     }, { seed: 1, hashVersion: 3, spec: urlWorld() });
     client.current = c; return () => { c.close(); client.current = undefined; };
   }, []);
@@ -168,13 +173,14 @@ export function useCompare() {
   }, [playing, end, family]);
 
   return {
-    data, family, names, params, goal, steps, source, setSource, route, suites, result, busy, error, cursor, end, playing, loopCount, worldId, opened: opened.current,
+    data, family, names, params, goal, steps, nowhere, source, setSource, route, suites, result, busy, error, cursor, end, playing, loopCount, worldId, opened: opened.current,
     history: history.current, runSource,
     /** the controls wait for a search or a replay; a drive that is under way can be changed at any time */
     locked: busy && (family === 'global' || source.kind !== 'live' || !data),
     play: () => { following.current = false; if (cursor === end) show(0); setPlaying(!playing); },
     seek: (value: number) => { following.current = value === end; setPlaying(false); show(value); },
     chooseFamily: (next: CompareFamily) => {
+      setNowhere(false); if (next === 'localise' && chosen && !fits(chosen)) setChosen(null);
       const values = methodsFor(next, names.length), kept = source.kind !== 'suite' || META.suites.find((s) => s.id === source.id)?.families.includes(X_FAMILY[next]);
       setFamily(next); setNames(values); setSteps(STEPS[next]);
       if (source.kind === 'live' || !kept) { setSource({ kind: 'live' }); setRoute(null); run(values, params, goalOf(next), next, STEPS[next]); } else runSource(source, values, params, next);
@@ -187,7 +193,7 @@ export function useCompare() {
       setParams(next); again(names, next);
     },
     chooseSteps: (n: number) => { setSteps(n); run(names, params, goal, family, n); },
-    chooseGoal: (xy: [number, number]) => { if ((busy && family === 'global') || source.kind !== 'live') return; setChosen(xy); run(names, params, xy); },
+    chooseGoal: (xy: [number, number]) => { if ((busy && family === 'global') || source.kind !== 'live') return; const no = family === 'localise' && !fits(xy); setNowhere(no); if (no) return; setChosen(xy); run(names, params, xy); },
   };
 }
 export type CompareModel = ReturnType<typeof useCompare>;

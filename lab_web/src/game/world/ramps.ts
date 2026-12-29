@@ -9,6 +9,8 @@ import type { Mat, Part, WorldLook } from './describe';
  * (test/v9_day_look.test.ts compares them with the file): up, along the top, down.
  */
 export const RAMPS = { world: 'coco_arena_v1', foot: 3, run: 2, top: 1.2, rise: 2 * Math.tan(Math.PI / 10), width: 2.5, middles: [-6, -2, 2, 6] };
+/** Is this place on one of them? The browser's Proving Ground is flat (World Spec v1): a ramp stops COCO there like a wall, half a metre up, where it is as high as the laser. */
+export const onRamp = (x: number, y: number): boolean => x > RAMPS.foot && x < RAMPS.foot + 2 * RAMPS.run + RAMPS.top && RAMPS.middles.some((m) => Math.abs(y - m) < RAMPS.width / 2);
 export function rampParts(look: WorldLook): Part[] {
   if (look.id !== RAMPS.world) return [];
   const { foot, run, top, rise, width } = RAMPS, part = (id: string, mat: Mat, x0: number, x1: number, y: number, yaw?: number): Part =>

@@ -16,6 +16,8 @@ import copy
 from pathlib import Path
 
 from coco_lab.level_check import check
+from coco_lab.sketch import WAYPOINT_TOL
+import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[2]
@@ -133,3 +135,25 @@ def test_the_validators_refusals_come_through_in_its_words():
     assert not r['ok'] and r['errors'] and r['goals'] == []
     off = check(small(), [[30, 30]])
     assert not off['ok'] and 'outside the map' in off['errors'][0]
+
+
+BOX = {'id': 'b', 'kind': 'box', 'center': [6.0, 5.0], 'size': [1.0, 1.0], 'height': 1.0}
+
+
+@pytest.mark.parametrize('goal,why', [
+    ((6.0, 5.0), 'inside'),    # in the middle of the box
+    ((6.0, 8.0), 'inside'),    # on the outer wall
+    ((5.4, 5.0), 'inside')])   # beside the box, where COCO's body has no room
+def test_a_goal_inside_something_is_no_goal(goal, why):
+    """COCO drove against the box and got stuck, after the page had said that it can get there."""
+    r = check(small([BOX]), [goal, (3.0, 3.0)])
+    assert not r['ok'] and [g['reachable'] for g in r['goals']] == [False, True]
+    assert len(r['errors']) == 1
+    assert r['errors'][0].startswith('goal 1 (') and why in r['errors'][0]
+    assert r['goals'][0]['snapped_m'] > WAYPOINT_TOL
+
+
+def test_a_goal_one_square_from_room_is_reached_where_it_is():
+    """A square is 10 cm, and COCO has arrived within 12 cm of its goal."""
+    r = check(small([BOX]), [(5.32, 5.0)])
+    assert r['goals'][0]['snapped_m'] <= WAYPOINT_TOL and r['ok']
