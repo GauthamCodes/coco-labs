@@ -13,3 +13,5 @@ New in 8.0: the whole site is the simulator. You are in the warehouse as soon as
 Still not good: whoever comes by a link straight into a drive sees the warehouse after 2 s, but can drive only after 7.3 s on that line. On GitHub's free computer real ROS 2 runs at about half of real time; with the new look it was tried on a laptop only. The browser model is not ROS 2: with the same planning code they agree on 77 of 80 routes, but in driving only on 25 to 39 of 70. Nobody who is new to the site has tried it yet.
 
 [Everything that changed](https://github.com/GauthamCodes/coco-labs/blob/v8.0.0/CHANGELOG.md) · [User guide](https://github.com/GauthamCodes/coco-labs/blob/v8.0.0/docs/guide/README.md) · Nobody has built COCO: all of this is simulation.
+
+<!-- v8.0.1, 27 December 2026: "77 of 80" and "25 to 39 of 70" compare routes that ROS 2's map does not have. Right: docs/v8.0.1/data/ros2_ends.txt -->

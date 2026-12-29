@@ -277,7 +277,7 @@ groups:
         text: >-
           Told that it was 3.4 metres from where it stood, COCO did not set off: with every
           controller Nav2 gave up at once with INVALID_PATH, 9 times out of 9. Run 15 was lost by
-          the same distance, but its log reads differently, so how exactly it failed stays open.
+          nearly the same distance, but its log reads differently, so how exactly it failed stays open.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     unresolved:
       - text: >-
@@ -302,7 +302,7 @@ groups:
         text: >-
           In run 15 of an earlier test COCO picked up the rod and held it, and then could not be
           driven home. It believed that it was at (7.252, -2.962), but it stood at (8.747, 0.149),
-          3.4 metres away. It had come through a corridor that was blank on its map, with only the
+          3.5 metres away. It had come through a corridor that was blank on its map, with only the
           count of its wheels to go by.
         evidence: ['docs/RESULTS.md "The one failure: run 15, and it is a localisation failure"']
       - label: SIMULATION RESULT

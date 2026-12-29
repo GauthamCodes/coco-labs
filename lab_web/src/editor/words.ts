@@ -18,8 +18,13 @@ export const wrongPiece = (errors: string[]) => errors.map((e) => /^kit '(\w+)':
 
 /** The reader's refusals (coco_lab.worldspec and coco_lab.level_check) as one sentence or two; what it says itself if it is none of these. */
 export function wrongInWords(l: Level, errors: string[]): string {
-  const goals = errors.map((e) => /^goal (\d+) /.exec(e)?.[1]).filter((k): k is string => !!k), other = errors.find((e) => !/^goal \d+ /.test(e));
-  if (!other) return `COCO can’t get to goal${goals.length > 1 ? 's' : ''} ${and(goals)}. No way there is wide enough.`;
+  const about = (what: RegExp) => errors.filter((e) => what.test(e)).map((e) => /^goal (\d+) /.exec(e)?.[1]).filter((k): k is string => !!k), other = errors.find((e) => !/^goal \d+ /.test(e));
+  if (!other) {   // one reason at a time: the one that has to be put right first
+    const off = about(/ is outside the map/), within = about(/ is inside something/), goals = about(/./), many = (g: string[]) => g.length > 1;
+    if (off.length) return `Goal${many(off) ? 's' : ''} ${and(off)} ${many(off) ? 'are' : 'is'} not on the floor.`;
+    if (within.length) return `Goal${many(within) ? 's' : ''} ${and(within)} ${many(within) ? 'are' : 'is'} in something, or too close to it. Move ${many(within) ? 'them' : 'it'}.`;
+    return `COCO can’t get to goal${many(goals) ? 's' : ''} ${and(goals)}. No way there is wide enough.`;
+  }
   if (/fit at the start/.test(other)) return 'COCO doesn’t fit where it starts.';
   const [, id, what] = /^kit '(\w+)': (.*)$/.exec(other) ?? [];
   if (!id) return other;

@@ -50,15 +50,20 @@ export function Legend({ series }: { series: Series[] }) {
   return <ul className="tl-legend" aria-label="Methods">{series.map((s) => <li key={s.id}><Key s={s} />{s.label}</li>)}</ul>;
 }
 
+/** Two methods add up the same path in another order: what differs in the last digits only is one value (as in the paired tests, coco_lab.exp_stats). */
+const alike = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
+
 /** Round, readable ticks covering [lo, hi]. */
 export function ticks(lo: number, hi: number, n = 5): number[] {
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [];
-  if (hi === lo) { hi = lo + 1; }
+  if (alike(lo, hi)) hi = lo + Math.max(1, Math.abs(lo) * 1e-6);
   const step0 = (hi - lo) / n;
   const mag = 10 ** Math.floor(Math.log10(step0));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0) ?? 10 * mag;
-  const out: number[] = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+  if (!(step > 0)) return [lo, hi];
+  const out: number[] = [], first = Math.ceil(lo / step);
+  // counted, not added up: a step too small to change its number would never come to an end (v8.0.1)
+  for (let i = 0; i <= 2 * n && (first + i) * step <= hi + step * 1e-9; i++) out.push(+((first + i) * step).toPrecision(12));
   return out;
 }
 
@@ -114,7 +119,7 @@ export function BoxPlot({ rows, unit, title }: { rows: { series: Series; stats: 
   const vals = rows.flatMap((r) => [r.stats.min, r.stats.max]).filter((v): v is number => v !== null);
   if (!vals.length) return <p className="rs-note">No run has a value for this.</p>;
   let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (lo === hi) { lo -= 1; hi += 1; }
+  if (alike(lo, hi)) { lo -= 1; hi += 1; }
   return <Rows title={title} scale={cover(lo, hi)} at={(t) => fmt(t)} rows={rows.map(({ series, stats: s }) => ({ series, says: s.median === null ? 'no value' : `${fmt(s.median)}${unit && unit !== '-' ? ` ${unit}` : ''}`,
     draw: (x, y) => s.median !== null && s.q1 !== null && s.q3 !== null && s.min !== null && s.max !== null && <g>
       <line x1={x(s.min)} x2={x(s.max)} y1={y} y2={y} stroke={seriesColour(series.slot)} strokeWidth={2} />
@@ -165,7 +170,8 @@ export function SweepLine({ lines, xLabel, yLabel, title }: { lines: { series: S
   const xs = lines.flatMap((l) => l.pts.map((p) => p.x));
   if (!all.length || !xs.length) return <p className="rs-note">No run has a value for this.</p>;
   return <Plane xs={xs} ys={all} xLabel={xLabel} yLabel={yLabel} title={title}>{(sx, sy) => lines.map((l) => {
-    const pts = l.pts.filter((p) => p.median !== null && p.q1 !== null && p.q3 !== null), c = seriesColour(l.series.slot);
+    // in the order of the scale, however the values were typed
+    const pts = l.pts.filter((p) => p.median !== null && p.q1 !== null && p.q3 !== null).sort((a, b) => a.x - b.x), c = seriesColour(l.series.slot);
     const band = pts.map((p) => `${sx(p.x)},${sy(p.q3!)}`).concat([...pts].reverse().map((p) => `${sx(p.x)},${sy(p.q1!)}`)).join(' ');
     return <g key={l.series.id}>
       {pts.length > 1 && <polygon points={band} fill={c} fillOpacity={0.16} />}
@@ -181,7 +187,7 @@ export function Heatmap({ xs, ys, cell, xLabel, yLabel, title, better }: { xs: (
   const vals: number[] = [];
   xs.forEach((_, i) => ys.forEach((__, j) => { const c = cell(i, j); if (c.v !== null) vals.push(c.v); }));
   const lo = Math.min(...vals), hi = Math.max(...vals);
-  const t = (v: number) => (hi === lo ? 0.5 : (v - lo) / (hi - lo));
+  const t = (v: number) => (alike(lo, hi) ? 0.5 : (v - lo) / (hi - lo));
   return <Frame height={H} title={title}>{(W) => {
     const cw = Math.min(96, (W - left) / xs.length);
     return <>

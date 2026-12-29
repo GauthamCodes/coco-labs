@@ -64,14 +64,22 @@ export const SUCCESS_MEANS: Record<Family, string> = {
   multirobot: 'every robot reaches its goal, with no deadlock and nobody stuck',
 };
 
+/** What the two measures of a drive that speak of walls really count (docs/v8.0.1/checks/walls.py): said wherever they stand. */
+export const STOPS = 'A wall stops COCO in this model only when COCO’s middle is 11 cm away from it, so its body can be in the wall before that is counted. The least room is measured to the middle of the nearest blocked square: the true room can be up to 10 cm less.';
+
 /** The measures whose own names only a planner's author would know. */
 const PLAIN: Record<string, string> = {
-  expansions: 'Squares checked (expansions)', min_clearance_m: 'Tightest gap', makespan_s: 'Time until the last one arrives',
+  contacts: 'Times something stopped it',
+  expansions: 'Squares checked (expansions)', min_clearance_m: 'Least room beside COCO’s body', makespan_s: 'Time until the last one arrives',
   makespan_steps: 'Steps until the last one arrives, as planned', soc_steps: 'Steps of all plans together',
 };
 /** A measure's name for a reader, and its unit when it has one ("count" and "ratio" are not units). */
 export const measure = (m: MetricDef) => PLAIN[m.id] ?? m.label;
 export const unitOf = (m: MetricDef) => (['', '-', 'count', 'ratio', 'cost'].includes(m.unit) ? '' : ` (${m.unit})`);
+
+/** Three try places by chance and one drives like a car that cannot reverse: each can miss a way that is there (docs/v8.0.1/data/planners.txt). */
+const CAN_MISS = ['rrt', 'rrt_star', 'prm', 'hybrid_astar'];
+export const canMiss = (name: string) => CAN_MISS.includes(name);
 
 export const label = (name: string) => META.labels[name] ?? name;
 export const worldOf = (id: string | undefined) => META.worlds.find((w) => w.id === id);
@@ -105,7 +113,7 @@ export function defaultSpec(family: Family = 'planning'): ExperimentSpec {
   const base = { schema: 'coco.experiment.v1' as const, seed: 1 };
   if (family === 'planning') return { ...base, title: 'How many squares do A* and Dijkstra check?', world: 'coco_depot_v1', family,
     algorithms: [{ name: 'astar' }, { name: 'dijkstra' }], scenarios: { kind: 'sampled', n: 20, seed: 1, min_separation_m: 5 } };
-  if (family === 'control') return { ...base, title: 'How long do DWA and Regulated Pure Pursuit take to arrive?', world: 'coco_arena_v1', family,
+  if (family === 'control') return { ...base, title: 'How long do drives with DWA and with Regulated Pure Pursuit last?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'dwa' }, { name: 'rpp' }], scenarios: { kind: 'sampled', n: 10, seed: 1, min_separation_m: 3 }, limits: { max_ticks: 1500 } };
   if (family === 'localisation') return { ...base, title: 'How far off are a particle filter and a Kalman filter?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'mcl', params: { 'mcl.particles': 60, 'mcl.beams': 12 } }, { name: 'ekf', params: { 'ekf.beams': 12 } }],
@@ -133,6 +141,16 @@ export function worldId(spec: ExperimentSpec): string {
   const sc = spec.scenarios;
   if (sc.kind === 'suite') return (sc.version === 1 ? META.suitesV1 : META.suites).find(s => s.id === sc.id)?.world ?? spec.world ?? '';
   return spec.world ?? '';
+}
+
+/** The first field without a number, in a sentence; '' when there is none. The planner cannot say it: a number that is none does not travel to it (v8.0.1). */
+export function empty(spec: ExperimentSpec): string {
+  const none = (v: unknown) => typeof v === 'number' && !Number.isFinite(v), sc = spec.scenarios.kind === 'sampled' ? spec.scenarios : undefined;
+  const must: [string, unknown][] = [['How many', sc?.n], ['At least this long', sc?.min_separation_m], ['Free space around each end', sc?.min_clearance_m], ['Random seed for the routes', sc?.seed],
+    ['Random seed', spec.seed], ['Stop a run after', spec.limits?.max_ticks]];
+  const may: [string, unknown][] = [['Move COCO without telling it', spec.options?.kidnap_at_s], ...spec.algorithms.flatMap((a) => Object.entries(a.params ?? {}))];
+  const field = must.find(([, v]) => none(v)), other = may.find(([, v]) => none(v));
+  return field ? `“${field[0]}” needs a number.` : other ? `“${other[0]}” needs a number, or nothing.` : '';
 }
 
 /** How many runs a spec makes, from its own fields (before the worker has planned it). */

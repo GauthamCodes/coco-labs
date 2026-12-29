@@ -22,7 +22,7 @@ import { buildActor, buildWorld, type BuiltWorld, type Tier } from '../world/bui
 import { GameCamera, type CamMode } from './camera';
 import { DAY_FOG, ground, NIGHT, seenFromFar } from '../world/day';
 import { byHallLight, GLOW, HallLight, lampGlow, Mirror, nearLamps, setLight } from '../world/light';
-import { ORDER, SIGN } from '../world/flat';
+import { ORDER, SIGN, type Ground } from '../world/flat';
 import { DayView } from './day_view';
 import { canvas as picture } from '../world/textures';
 import { axesMesh, nothing, SIM_BACKGROUND, SimView } from './simview';
@@ -429,7 +429,8 @@ export class GameRenderer {
     this.world = buildWorld(look, this.tier, light, !!this.day, this.soft);
     if (this.day) this.world.group.add(lampGlow(look));
     this.scene.add(this.world.group);
-    if (this.day) this.day.ground = ground(look);
+    this.surface = ground(look);
+    if (this.day) this.day.ground = this.surface;
     this.cam.colliders = this.world.colliders;
     this.fogDensity = this.day ? DAY_FOG[look.theme] : look.theme === 'lab' ? 0.008 : 0.014;
     this.scene.fog = new THREE.FogExp2(this.day ? NIGHT : look.theme === 'lab' ? 0x1a2230 : 0x0b1018, this.fogDensity);
@@ -1069,14 +1070,16 @@ export class GameRenderer {
     return performance.now() - from;
   }
 
-  /** Floor point under a canvas pixel (for a tap or click goal), or null. */
+  /** Where the world can be driven on, and how high it is there. */
+  private surface: Ground | null = null;
+  /** The place under a canvas pixel (for a tap or click goal), on the floor or on what is raised above it; null for the sky. */
   pick(px: number, py: number): [number, number] | null {
     const r = this.canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1);
     const ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, this.cam.camera);
-    const hit = new THREE.Vector3();
-    return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit) ? [hit.x, hit.y] : null;
+    const { origin: o, direction: d } = ray.ray, at = this.surface?.hit([o.x, o.y, o.z], [d.x, d.y, d.z]);
+    return at ? [at[0], at[1]] : null;
   }
 
   dispose() {

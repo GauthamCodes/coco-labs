@@ -5,6 +5,9 @@
  * The builder and the answer pages share this. Nothing here computes a result: coco_lab does, in the workers.
  */
 import { useEffect, useRef, useState } from 'react';
+import { pyReason } from '../arena/py_error';
+import { why } from '../design/Lost';
+import { downloadExport } from './exports';
 import type { DiagnoseRun } from './FailureReason';
 import { defaultPoolSize, ExperimentPool, type PlanInfo, type Progress, type RunRecord } from './pool';
 import type { Summary } from './Results';
@@ -19,6 +22,12 @@ export const sameRun = (a: RunRecord, b: RunRecord) => {
   return a.chain === b.chain && a.status === b.status && numbers(a) === numbers(b);
 };
 
+/** What the planner refuses, in its own words and without its program's lines (v8.0.1: the whole traceback stood beside the button). */
+export function refusal(message: string): string {
+  const said = pyReason(message).replace(/^(Spec|Scenario)Error: /, '');
+  return why(said.charAt(0).toUpperCase() + said.slice(1));
+}
+
 export function useExperiment() {
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [records, setRecords] = useState<RunRecord[]>([]);
@@ -26,13 +35,14 @@ export function useExperiment() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState<{ says: string; wrong?: boolean } | null>(null);   // the files being written, or why they were not
   const pool = useRef<ExperimentPool | null>(null);
   const handle = useRef<ReturnType<ExperimentPool['run']> | null>(null);
   const [ran, setRan] = useState('');   // the spec these records belong to, as text
   const getPool = () => (pool.current ??= new ExperimentPool(defaultPoolSize(navigator as Navigator & { deviceMemory?: number }, onPhone())));
   useEffect(() => () => pool.current?.close(), []);
 
-  const clear = () => { setPlan(null); setRecords([]); setSummary(null); setError(''); };
+  const clear = () => { setPlan(null); setRecords([]); setSummary(null); setError(''); setSaving(null); };
 
   /** Run the whole spec, in the given order if there is one. Resolves with the statistics, or null when it stopped early or failed. */
   const run = async (spec: ExperimentSpec, { onPlan, order }: { onPlan?: () => void; order?: number[] } = {}): Promise<Summary | null> => {
@@ -55,7 +65,7 @@ export function useExperiment() {
       const sum = await getPool().summary(text, world, all) as unknown as Summary;
       setSummary(sum); setBusy('');
       return sum;
-    } catch (e) { handle.current = null; setProgress(null); setBusy(''); setError(String((e as Error).message)); return null; }
+    } catch (e) { handle.current = null; setProgress(null); setBusy(''); setError(refusal(String((e as Error).message))); return null; }
   };
 
   /** Stop now and keep every finished run. */
@@ -64,13 +74,19 @@ export function useExperiment() {
     h.cancel(); handle.current = null;
     const partial = await h.done; setRecords(partial); setProgress(null);
     if (!partial.length) return;
-    try { setSummary(await getPool().summary(JSON.stringify(spec), worldId(spec), partial) as unknown as Summary); } catch (e) { setError(String((e as Error).message)); }
+    try { setSummary(await getPool().summary(JSON.stringify(spec), worldId(spec), partial) as unknown as Summary); } catch (e) { setError(refusal(String((e as Error).message))); }
   };
 
+  /** The files of these runs, saved. With `traces` every run is driven again, which takes a while: it says how far it is, and what went wrong. */
+  const save = async (spec: ExperimentSpec, traces = false) => {
+    const again = (done: number) => setSaving({ says: `Driving every run again for its trace: ${done} of ${records.length} done. Stay on this page until the file is saved.` });
+    if (traces) again(0); else setSaving({ says: 'Writing the files…' });
+    try { await downloadExport(getPool(), spec, records, hostInfo(getPool().size), traces, again); setSaving(null); } catch (e) { setSaving({ says: `Nothing was saved. ${refusal(String((e as Error).message))}`, wrong: true }); }
+  };
   const specRan = () => JSON.parse(ran) as ExperimentSpec;
   const diagnose: DiagnoseRun | undefined = summary && ran ? (record) => getPool().diagnose(ran, worldId(specRan()), record) : undefined;
   return {
-    plan, records, summary, progress, busy, error, ran, diagnose, getPool, clear, run, stop, setBusy, setError,
+    plan, records, summary, progress, busy, error, saving, ran, diagnose, getPool, clear, run, stop, save, setBusy, setError,
     running: progress !== null || busy !== '',
     pause: () => handle.current?.pause(), resume: () => handle.current?.resume(),
   };

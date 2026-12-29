@@ -1,0 +1,7 @@
+50 pairs on Nav2's own costmap, 500 by 380 squares
+our A* costs what SciPy says is the cheapest: 50 of 50
+Nav2's A* reached the goal's square in 36; there it costs the cheapest: 36
+it stopped before the goal in 14, by [1, 2] squares; as far as it went it is the cheapest: 14
+largest difference to SciPy: 2.0e-15 of the cost (Nav2 calculates with 32 bits)
+
+The drive's own path: SciPy 160.041631; C1_astar 160.041631 after 7,100 squares; C1_dijkstra 160.041631 after 33,374 squares

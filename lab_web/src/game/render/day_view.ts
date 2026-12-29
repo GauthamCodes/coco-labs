@@ -91,7 +91,7 @@ export class DayView {
   readonly group = new THREE.Group();
   readonly onCoco = new THREE.Group();
   /** what the marks lie on (GameRenderer.loadWorld) */
-  ground: Ground = { on: () => [0, 0], x: [], y: [] };
+  ground: Ground = { on: () => [0, 0], x: [], y: [], hit: () => null };
   /** all that lies on it, which a view from above flattens with the world */
   readonly laid = new THREE.Group();
   /** what COCO's laser hits and its map, when Sensors is on */

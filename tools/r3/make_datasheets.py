@@ -65,8 +65,8 @@ COMMON_LIMITS = [
     'dynamics, contact forces, friction or tipping (AGENTS.md invariants). A success here is not a '
     'success on hardware; the R3 Gazebo + Nav2 subsets measure how far it carries to a full ROS 2 '
     'stack in simulation (STACK), still not hardware.',
-    '**One robot, one robot model** (COCO: radius 0.22 m; inflation radius 0.25 m in the planning '
-    'costmap). No multi-robot interaction.',
+    '**One robot, one robot model** (COCO: radius 0.22 m; in the planning costmap robot radius '
+    '0.25 m, inflation radius 0.5 m, cost scaling factor 10). No multi-robot interaction.',
     '**No hardware.** No physical robot exists; nothing here is a REAL ROBOT RESULT.',
     '**Synthetic worlds.** The Proving Ground and the Depot are authored worlds (World Spec), not '
     'scans of real buildings.',

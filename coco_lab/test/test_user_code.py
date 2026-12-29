@@ -85,16 +85,15 @@ def test_math_shim_is_deterministic_numerics():
              '    return [math.sin(0.5), math.atan2(1.0, 2.0), math.hypot(3.0, 4.0)]\n')
     out = m.fn(None, None, None, ctx())
     assert out == [numerics.sin(0.5), numerics.atan2(1.0, 2.0), numerics.hypot(3.0, 4.0)]
-    refused_tanh = load('import math\ndef plan(c, s, g, ctx):\n    return math.sinh\n')
-    with pytest.raises(AttributeError):
-        refused_tanh.fn(None, None, None, ctx())
+    # what has no version with the same bits everywhere is refused, by its line
+    assert 'line 3' in refused('import math\ndef plan(c, s, g, ctx):\n    return math.erf(1.0)\n')
 
 
 def test_pow_is_rewritten_and_exact():
     m = load('def plan(c, s, g, ctx):\n    x = 1.1\n    x **= 2\n'
              '    return [2 ** 10, 1.1 ** 2, x, 2.0 ** 0.5, pow(3, 2), 2 ** -1]\n')
     assert m.fn(None, None, None, ctx()) == [1024, 1.1 * 1.1, 1.1 * 1.1, 2.0 ** 0.5, 9, 0.5]
-    assert exact_pow(2.0, 0.25) == numerics.exp(0.25 * numerics.log(2.0))
+    assert exact_pow(2.0, 0.25) == numerics.power(2.0, 0.25) == 1.189207115002721
     with pytest.raises(ZeroDivisionError):
         exact_pow(0.0, -1.0)
 
@@ -107,6 +106,140 @@ def test_random_follows_ctx_rng():
     assert a == [want.random(), want.random()]
     with pytest.raises(RuntimeError):
         load(src).fn(None, None, None, ctx())   # outside a call: no generator
+
+
+def test_a_clock_can_run_while_a_visitor_s_code_runs_and_only_then(monkeypatch):
+    """The browser's limit is for that code: until v8.0.1 it counted the model's own work too."""
+    from coco_lab import course, user_code
+    seen = []
+    monkeypatch.setattr(user_code, 'ON_ENTER', lambda: seen.append('in'))
+    monkeypatch.setattr(user_code, 'ON_LEAVE', lambda: seen.append('out'))
+    ctx = api.Context(Rng(1), api.Robot())
+    m = load('def plan(costmap, start, goal, ctx):\n    return 1 / costmap\n')
+    assert seen == ['in', 'out']                         # the file's own first level
+    assert m.call(ctx, 2, None, None) == 0.5 and seen == ['in', 'out'] * 2
+    with pytest.raises(ZeroDivisionError):
+        m.call(ctx, 0, None, None)
+    assert seen == ['in', 'out'] * 3
+    # the course calls a function of the file by itself
+    cost, = course._load(course.file_text('m2_inflation_solution'), ['inflation_cost'])
+    seen.clear()
+    assert cost(0.0, 0.22, 0.55, 10.0) == 254 and seen == ['in', 'out']
+    # and what it gave back is compared within the same time: that can run code of the file too
+    seen.clear()
+    with cost.running():
+        assert cost(0.0, 0.22, 0.55, 10.0) == 254 and seen == ['in', 'in']
+    assert seen == ['in', 'in', 'out']
+
+
+def test_an_exercise_s_answer_is_compared_within_the_file_s_time(monkeypatch):
+    from coco_lab import course, user_code
+    whose, when = ['ours'], []
+    monkeypatch.setattr(user_code, 'ON_ENTER', lambda: whose.append('theirs'))
+    monkeypatch.setattr(user_code, 'ON_LEAVE', lambda: whose.append('ours'))
+    monkeypatch.setattr(Console, 'write', lambda self, t: when.append(whose[-1]))
+    r = course.grade('m2-inflation', {'code': """class Cost(int):
+    def __float__(self):
+        print('read')
+        return 0.0
+    def __eq__(self, other):
+        print('read')
+        return False
+    def __sub__(self, other):
+        print('read')
+        return 0
+    def __repr__(self):
+        print('read')
+        return 'a cost'
+def inflation_cost(*a):
+    return Cost(3)
+"""})
+    assert not r['passed'] and len(when) > 0 and set(when) == {'theirs'} and whose[-1] == 'ours'
+
+
+#: files whose answers run code of theirs while they are read; each says so on its console
+READS = {
+    'planning': """from coco_lab.api import Pose2D
+class P:
+    def __init__(self, p):
+        self.p = p
+    @property
+    def x(self):
+        print('read')
+        return self.p.x WRONG
+    @property
+    def y(self):
+        return self.p.y
+def plan(costmap, start, goal, ctx):
+    return [P(start), P(goal)]
+""", 'control': """class T:
+    @property
+    def linear(self):
+        print('read')
+        return self WRONG
+    x, y, z = 0.1, 0.0, 0.0
+class A:
+    x = y = z = 0.0
+def control(state, scan, path, ctx):
+    t = T()
+    t.angular = A()
+    ctx.emit('candidate', points=[(0.0, 0.0), (1.0, 0.0)], cost=1.0, valid=True)
+    return t
+""", 'localisation': """from coco_lab.api import PoseWithCovariance
+class C(list):
+    def __iter__(self):
+        print('read')
+        return iter([0.01 * (i % 7 == 0) for i in range(36)] WRONG)
+def localise(odom, scan, map, ctx):
+    p = ctx.initial_pose
+    got = PoseWithCovariance.of(p.x, p.y, p.theta, 0.1, 0.1, 0.1)
+    got.covariance = C()
+    return got
+"""}
+
+
+@pytest.fixture
+def one_run(monkeypatch):
+    """Run a file of :data:`READS` once; return its record and whose time each print fell in."""
+    from coco_lab import exp_user, experiments as E, user_code
+    monkeypatch.setenv('COCO_WORLDS', str(Path(__file__).resolve().parents[2] / 'worlds'))
+    whose, when = ['ours'], []
+    monkeypatch.setattr(user_code, 'ON_ENTER', lambda: whose.append('theirs'))
+    monkeypatch.setattr(user_code, 'ON_LEAVE', lambda: whose.append('ours'))
+    write = Console.write
+    monkeypatch.setattr(Console, 'write', lambda self, t: (when.append(whose[-1]), write(self, t)))
+
+    def run(family, wrong=''):
+        source = READS[family].replace(' WRONG', wrong)
+        p = E.plan({'schema': E.SCHEMA, 'family': family,
+                    'world': E.suite('arena-nav-50')['world'],
+                    'algorithms': [{'name': 'user', 'id': 'v',
+                                    'code_sha256': exp_user.register(source)}],
+                    'scenarios': {'kind': 'suite', 'id': 'arena-nav-50'},
+                    'limits': {'max_ticks': 10}})
+        r = E.run_one(p['runs'][0], twice=False)
+        assert whose[-1] == 'ours'
+        return r, when, source
+    return run
+
+
+@pytest.mark.parametrize('family', list(READS))
+def test_reading_an_answer_counts_as_the_file_s_time(family, one_run):
+    """
+    An endless loop in what a file gives back was stopped after 15 minutes, not after 5 s.
+
+    The limit held for the call alone, and a property of the answer is code of the file too.
+    """
+    r, when, _ = one_run(family)
+    assert r['status'] != 'error' and len(when) > 0 and set(when) == {'theirs'}
+
+
+@pytest.mark.parametrize('family', list(READS))
+def test_an_answer_that_fails_when_it_is_read_is_the_file_s_error(family, one_run):
+    r, _, source = one_run(family, ' + 1 / 0' if family == 'planning' else ' if 1 / 0 else 0')
+    error = r['report']['error']
+    assert r['status'] == 'error' and error['type'] == 'ZeroDivisionError'
+    assert '1 / 0' in source.splitlines()[error['line'] - 1]
 
 
 def test_print_is_bounded():

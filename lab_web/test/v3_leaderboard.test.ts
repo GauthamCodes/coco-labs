@@ -4,15 +4,14 @@
 import { describe, expect, it } from 'vitest';
 import { verificationText } from '../src/workbench/Leaderboard';
 
-describe('the verification label', () => {
-  it('names a sampled entry "sample-verified (k of n runs)" and the weekly full re-verify', () => {
-    expect(verificationText({ per_change: 'sample', checked: 12, total: 65, weekly_full: true }))
-      .toBe('sample-verified (12 of 65 runs) on each change; every run re-verified weekly');
+describe('how an entry is checked', () => {
+  // v8.0.1: it said "on each change", and most changes re-run nothing (tools/r2/reverify_plan.py)
+  const when = 'whenever its routes, its floor, its file or the version of the model changes';
+  it('a sample of a large one, and all of it once a week', () => {
+    expect(verificationText({ per_change: 'sample', checked: 12, total: 65, weekly_full: true })).toBe(`12 of its 65 runs are done again ${when}, and all of them once a week.`);
   });
-  it('says "fully re-verified" for an entry each change re-runs in full', () => {
-    expect(verificationText({ per_change: 'full', checked: 65, total: 65, weekly_full: true }))
-      .toBe('fully re-verified (65 runs) on each change; every run re-verified weekly');
-    expect(verificationText({ per_change: 'full', checked: null, total: null, weekly_full: true }))
-      .toBe('fully re-verified on each change; every run re-verified weekly');
+  it('every run of a small one', () => {
+    expect(verificationText({ per_change: 'full', checked: 65, total: 65, weekly_full: true })).toBe(`All 65 runs are done again ${when}, and all once a week.`);
+    expect(verificationText({ per_change: 'full', checked: null, total: null, weekly_full: false })).toBe(`All its runs are done again ${when}.`);
   });
 });

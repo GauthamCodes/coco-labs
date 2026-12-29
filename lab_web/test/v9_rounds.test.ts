@@ -99,12 +99,12 @@ describe('V9 the challenges that hide something, and the race', () => {
     const race = races[0], from: [number, number, number] = [...race.ghost_track[0]];
     let s = startActivity(setupActivity('race', m, occ, from, 0, race), m);
     const still = (x: ActivityState, t: number) => stepActivity(x, { t, pose: from, v: 0, w: 0, blocked: false }, null, null);
-    s = still(still(s, 0), 4);
+    s = still(still(s, 0), 4.9);
     expect([s.t0, s.status, ghostAt(s)]).toEqual([null, 'The clock starts when you move', race.ghost_track[0]]);
-    s = stepActivity(s, { t: 5, pose: from, v: 0.2, w: 0, blocked: false }, null, null);
+    s = stepActivity(s, { t: 5, pose: from, v: 0.2, w: 0, blocked: false }, null, null);   // the first step that moves: 0.1 s have gone by since it stood still (v8.0.1)
     s = stepActivity(s, { t: 7, pose: [from[0] + 0.5, from[1], 0], v: 0.4, w: 0, blocked: true }, null, null);
-    expect(ghostAt(s)).toEqual(race.ghost_track[20]);
-    s = stepActivity(s, { t: 5 + race.reference.ghost.time_s - 1, pose: [race.goal[0], race.goal[1], 0], v: 0.4, w: 0, blocked: false }, null, null);
+    expect(ghostAt(s)).toEqual(race.ghost_track[21]);
+    s = stepActivity(s, { t: 4.9 + race.reference.ghost.time_s - 1, pose: [race.goal[0], race.goal[1], 0], v: 0.4, w: 0, blocked: false }, null, null);
     expect(s.done).toBe(true);
     expect(resultWords(s)).toBe('6.3 s. COCO’s planner needs 7.3, so you won by 1.0. COCO bumped into something once.');
     expect(setupActivity('race', m, occ, start).unavailable).toBeTruthy();

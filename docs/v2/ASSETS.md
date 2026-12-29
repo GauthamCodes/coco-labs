@@ -85,8 +85,9 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 | Barlow | text (V9) | 5.3.1 | OFL-1.1 | https://fontsource.org/fonts/barlow |
 | Barlow Condensed | wordmark, signs and large numerals (V9) | 5.3.1 | OFL-1.1 | https://fontsource.org/fonts/barlow-condensed |
 | IBM Plex Mono | code, topics and measured values (V9) | 5.3.2 | OFL-1.1 | https://fontsource.org/fonts/ibm-plex-mono |
-| CodeMirror 6 | Algorithm Studio editor (R2) | @codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8 | MIT | https://codemirror.net |
+| CodeMirror 6 | Algorithm Studio editor (R2) | @codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, @marijn/find-cluster-break@1.0.4, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8 | MIT | https://codemirror.net |
 | urdf-loader | URDF Studio: builds the 3D robot from URDF (V6.3) | 0.13.1 | Apache-2.0 | https://github.com/gkjohnson/urdf-loaders |
+| Libraries | pages, 3D, recordings and descriptions of experiments | react@19.3.0, react-dom@19.3.0, scheduler@0.28.0, three@0.186.0, @mcap/core@2.2.2, @foxglove/crc@0.0.3, heap-js@2.7.1, fzstd@0.1.1, yaml@2.8.1, @bufbuild/protobuf@2.15.0, tslib@2.8.1 | MIT, ISC, BSD-3-Clause, Apache-2.0, 0BSD | lab_web/package-lock.json |
 | COCO Lab app icon | browser tab and installable app | 2.0 | Apache-2.0 | lab_web/public/icons/coco.svg (original repository artwork; tools/v9/render_icons.mjs) |
 
 **Barlow**
@@ -109,13 +110,18 @@ Source of full checksums: [DESIGN_ASSETS.json](DESIGN_ASSETS.json). Packages are
 
 **CodeMirror 6**
 
-- complete distributed CodeMirror 6 JavaScript (17 packages): `5f7fd4d1af5f29ea2903290bd542ba74a62d48ef45140271c5a1594bbc00e762`
-- Licence checksum: `de1eaa6d31da726f8a0105b47a2a0203c8ca89a601d2cc88387ae79f7a996f91`
+- complete distributed CodeMirror 6 JavaScript (18 packages): `959401f81d7b8a5cd3a972e5eb1d82b3219ee71c0278ec4d4bca39610198d9d4`
+- Licence checksum: `872cfce0a52b39e295073777194d217aa5796b183580a29c5a9376bf819dad2d`
 
 **urdf-loader**
 
 - urdf-loader src JavaScript: `725cebc4d2b3b1c9f536a5b2c304a632f5f380d478b46b58b67bc30202bc47ab`
 - Licence checksum: `05182b705e0d40f8a0ee7033488ea676c0d8c680656fd80a05dbda6f9cc37301`
+
+**Libraries**
+
+- 11 packages, by their npm checksums: `e55ac29cd29481580613698f2f968549ddd74aae3654fd560668e60757178d21`
+- Licence checksum: `bcbe399e86daccb9229d6d10e291d5c5de4d6503ec96b7605b915e16abceb5e5`
 
 **COCO Lab app icon**
 

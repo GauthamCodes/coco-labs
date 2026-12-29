@@ -4,7 +4,7 @@
    warehouse with racks and forklifts. On a phone the screen turns sideways; if it does not, turn the phone. The first time, one line may say what is still
    loading: Python and COCO's model start in your browser.
 2. Drive with **W A S D** or the arrow keys. On a phone, use the stick. The **space bar** or the red button is **STOP**: COCO stands
-   still until you hold that button, or **R**, for a moment.
+   still until you press **R**, or hold that button for a moment.
 3. The coloured lines are COCO's **laser**, measured from where it stands. Red is near, a metre away or less; blue is five metres away or more. **V** turns it off
    and on.
 4. Press **Set goal** (or **G**), click somewhere on the floor and press **Go**. COCO finds the way by itself. Orange is always the way it

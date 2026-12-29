@@ -4,14 +4,15 @@
  * V9: Compare (?view=compare): the same floor, start and goal for two to four methods, side by side, on one timeline.
  * `&world=`, `&goal=x,y`, and `#xexp=…&xrun=i` for a run of an experiment (its row in the results leads here).
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompareSide } from '../arena/protocol';
 import { alongTabs, tab } from '../design/tabs';
 import { Scale } from '../design/Scale';
 import { Swatch, type Shape } from '../design/Swatch';
+import { roomNear } from '../game/activities';
 import { fidelityText } from '../workbench/Fidelity';
 import { experimentLink } from '../workbench/links';
-import { META } from '../workbench/spec';
+import { canMiss, META, STOPS } from '../workbench/spec';
 import { experimentFromCompare, WORLD_NAME, type CompareFamily, type Source } from './experiment_mode';
 import { closeUp, floorPixels, PlanPane, wholeFloor, type CostLayer, type Shown, type View } from './pane';
 import { KEYS, METHODS, useCompare, type CompareModel } from './useCompare';
@@ -35,17 +36,21 @@ const ENDED: Record<string, string> = {
   succeeded: 'It arrived', invalid_path: 'There was no path to follow', no_valid_control: 'It saw no safe move', failed_to_make_progress: 'It got stuck', timeout: 'It ran out of time', stopped: 'It was stopped', window_incomplete: 'It was still driving', running: 'It was still driving',
   localized: 'Right to half a metre', localised: 'Right to half a metre', not_localized: 'Wrong about where it is', not_localised: 'Wrong about where it is',
 };
-export const ended = (status: string) => ENDED[status] ?? status.replace(/_/g, ' ');
+/** `name`: the method; some can miss a way that is there. */
+export const ended = (status: string, name = '') => (status === 'no_path' && canMiss(name) ? 'It found none, but it can miss one' : ENDED[status] ?? status.replace(/_/g, ' '));
 const LAYERS: readonly (readonly [CostLayer, string])[] = [['combined', 'All together'], ['static', 'The walls'], ['inflation', 'The floor near them'], ['obstacle', 'What its laser sees']];
 const NTH = ['First', 'Second', 'Third', 'Fourth'];
 const N = (n: number) => n.toLocaleString('en');
 const num = (v: unknown, digits: number, unit = '') => (typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(digits)}${unit}` : '–');
 const metres = (s: CompareSide) => (s.summary.path_length_m != null ? Number(s.summary.path_length_m) : s.summary.path_length != null ? Number(s.summary.path_length) * s.resolution : null);
 
-/** What each plan's marks mean. */
-function Key({ family, alone, costs }: { family: CompareFamily; alone: boolean; costs: boolean }) {
+/** Said when the paths, or the drives, cannot end where one asked: `by` metres lie between the two. */
+export const noRoom = (by: number | null, family: CompareFamily = 'global') => (by === null || by <= .25 ? '' : `COCO has no room at that goal. ${family === 'global' ? 'The paths end at the nearest place that has,' : 'The nearest place that has is'} ${by.toFixed(1)} metres away.`);
+
+/** What each plan's marks mean. `lite`: D* Lite is one of them. */
+export function Key({ family, alone, costs, lite }: { family: CompareFamily; alone: boolean; costs: boolean; lite: boolean }) {
   const floor: [Shape, string, string][] = [...(costs ? [['square', 'var(--near)', 'Costs more, near a wall'], ['square', 'var(--taken)', 'Too close to a wall']] as [Shape, string, string][] : []), ['square', 'var(--wall)', 'Wall']];
-  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', NEXT, 'Next to check']] as [Shape, string, string][]), ['line', OVER, 'Its path'], ...floor]
+  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', NEXT, 'Next to check'], ...(lite ? [['square', 'var(--checked)', 'D* Lite checked it. It counts from the goal, so what it cost from COCO is not known']] : [])] as [Shape, string, string][]), ['line', OVER, 'Its path'], ...floor]
     : family === 'control' ? [['line', 'var(--orange)', 'Where it drove'], ['line', 'var(--live-ink)', 'The move it chose'], ...floor]
       : [['square', 'var(--live-ink)', 'Where COCO is'], ['outline', 'var(--known)', 'Where it believes it is'], ['dots', 'var(--known)', 'Its guesses'], ['line', 'var(--live-quiet)', 'Where it really drove']];
   return <ul className="race-key cmp-key">{marks.map(([shape, colour, says]) => <li key={says}><Swatch shape={shape} colour={colour} />{says}</li>)}</ul>;
@@ -81,7 +86,7 @@ function Pane({ m, k, layer, alone, view, onUnder }: { m: CompareModel; k: numbe
     pane.current.draw(shown);
   }, [data, cursor, layer, alone, view, m.goal, m.route, family, size]);
   const off = frame ? Math.hypot(frame.pose[0] - frame.truth[0], frame.pose[1] - frame.truth[1]) : null;
-  const [count, says, then] = family === 'global' ? [N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status)) : '']
+  const [count, says, then] = family === 'global' ? [N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status, side.planner)) : '']
     : family === 'control' ? [num(frame?.summary.path_length_m ?? (side && metres(side)), 1), 'metres driven', over && side ? ended(side.status) : ''] : [num(off, 2), 'metres wrong', over && side ? ended(side.status) : ''];
   const under = (e: { clientX: number; clientY: number }) => pane.current?.under(e.clientX, e.clientY) ?? null;
   return <section aria-label={`${NTH[k]}: ${named(names[k])}`} data-testid={`compare-pane-${k}`} data-method={names[k]}>
@@ -99,15 +104,15 @@ function Numbers({ m }: { m: CompareModel }) {
     ...(m.family === 'localise' ? [['wrong', 'Wrong at the end', (s: CompareSide) => num(s.summary.pose_error_m, 2, ' m')]] as [string, string, (s: CompareSide) => string][] : []),
     ['length', m.family === 'global' ? 'Length of its path' : 'Driven', (s) => num(metres(s), 2, ' m')],
     ...(m.family === 'global' ? [['cost', 'Cost of its path', (s: CompareSide) => (s.summary.path_cost == null ? '–' : num(Number(s.summary.path_cost), 2))]] as [string, string, (s: CompareSide) => string][] : []),
-    ['clearance', 'Nearest to a wall', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
+    ['clearance', 'Least room beside COCO’s body', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
     ['ms', 'Time on this device', (s) => num(s.summary.compute_ms, 1, ' ms')],
-    ['status', 'How it ended', (s) => ended(s.status)],
+    ['status', 'How it ended', (s) => ended(s.status, s.planner)],
   ];
   return <section className="rs-group" aria-labelledby="cmp-numbers"><h2 id="cmp-numbers">The numbers</h2>
     <div className="rs-scroll" role="region" aria-label="The table of numbers" tabIndex={0}><table className="rs-table cmp-table" data-testid="compare-numbers">
       <thead><tr><td />{m.names.map((n, k) => <th key={k} scope="col">{named(n)}</th>)}</tr></thead>
       <tbody>{rows.map(([id, name, of]) => <tr key={id}><th scope="row">{name}</th>{m.names.map((_, k) => <td key={k} data-testid={`compare-${id}-${k}`} data-status={id === 'status' ? side(k)?.status : undefined}>{side(k) ? of(side(k)!) : '…'}</td>)}</tr>)}</tbody>
-    </table></div></section>;
+    </table></div>{m.family !== 'global' && <p className="rs-note">{STOPS}</p>}</section>;
 }
 
 /** Where from and where to. */
@@ -174,6 +179,14 @@ export function CompareWorkspace() {
   if (!now || !kept.current || (['x', 'y', 'w', 'h'] as const).some((k) => Math.abs(now[k] - kept.current![k]) > .01)) kept.current = now;   // the same view stays the same object, so that nothing is drawn twice
   const view = kept.current;
   const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
+  const most = data ? Math.max(...data.stores.map((s) => s.most)) : 0;
+  // the paths end at the nearest free square when the goal is none (coco_lab.sketch), and nobody said so
+  const away = useMemo(() => {
+    if (m.nowhere) return 'COCO has no room there, so it was not put down. Choose a place with more room around it.';
+    const e = ends(m); if (!e || !m.result || !data || drives && family !== 'control') return '';
+    const place = drives ? roomNear(data.world, data.occupancy, e.goal[0], e.goal[1], m.params.robot_radius) : null;
+    return noRoom(drives ? (place ? Math.hypot(place[0] - e.goal[0], place[1] - e.goal[1]) : null) : data.stores.reduce<number | null>((d, s) => s.pathTo(e.goal, data.world) ?? d, null), family);
+  }, [m.result, m.nowhere, family]);
   const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
   return <main className="rs cmp" data-tool="compare" data-bench="" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
     <div className="rs-top"><Runs evidence={family === 'global' ? null : 'MODEL'} /><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>Same floor, same start, same goal. Watch where they differ.</p></div>
@@ -185,8 +198,9 @@ export function CompareWorkspace() {
       <div className="race-bar"><button type="button" className="cl-btn cl-btn--line" disabled={locked || !end} data-testid="compare-play" onClick={m.play}>{m.playing ? 'Pause' : cursor === end ? 'Play again' : 'Play'}</button>
         <input aria-label="Time" type="range" min={0} max={end || 1} value={cursor} disabled={locked} style={{ '--done': `${end ? (100 * cursor) / end : 0}%` } as CSSProperties} data-testid="compare-time" onChange={(e) => m.seek(+e.target.value)} />
         <output>{locked ? 'Working …' : busy ? `${(cursor / 10).toFixed(1)} s, driving …` : time}</output></div>
-      {family === 'global' && !alone && data && <CostScale most={Math.max(...data.stores.map((s) => s.most))} />}
-      <Key family={family} alone={alone && family === 'global'} costs={!!data?.costs} />
+      {family === 'global' && !alone && most > 0 && <CostScale most={most} />}
+      {away && <p role="note" className="cmp-now" data-testid="compare-moved">{away}</p>}
+      <Key family={family} alone={alone && family === 'global'} costs={!!data?.costs} lite={m.names.includes('dstar_lite')} />
       <p className="cmp-now" data-testid="compare-under">{cell !== null && data?.costs && family !== 'localise' ? `This square costs ${data.costs[layer][cell]}. 254 is a wall.` : m.source.kind !== 'live' ? '' : family === 'localise' ? 'Choose a place on a floor, and COCO is put down there. It hardly ever finds out where it is in this hall: the four bays look alike.' : 'Choose a place on a floor: it becomes the goal for all of them.'}{drives && <> <button type="button" className="tl-plain" data-testid="compare-whole" onClick={() => setWhole(!whole)}>{whole ? 'Show it from closer' : 'Show the whole floor'}</button></>}</p>
     </section>
     <Change m={m} layer={layer} setLayer={setLayer} alone={alone} setAlone={setAlone} />
