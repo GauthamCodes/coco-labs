@@ -11,6 +11,10 @@ import { addDoor, addGoal, addSolid, addWall, asLevel, doorRect, History, MOST, 
 import { decodeLevel, encodeLevel } from '../src/editor/level_link';
 import { wrongInWords } from '../src/editor/words';
 import { SAFARI } from '../src/live/labels';
+import { goalSays } from '../src/game/activities';
+import { ground } from '../src/game/world/day';
+import { onRamp } from '../src/game/world/ramps';
+import { describe as describeWorld } from '../src/game/world/describe';
 
 const REPO = join(process.cwd(), '..'), read = (file: string) => readFileSync(join(REPO, file), 'utf-8'), page = (file: string) => read(`lab_web/src/${file}`).replace(/<[^>]+>/g, '');
 
@@ -110,4 +114,33 @@ describe('the world editor', () => {
     const studio = read('lab_web/src/studio/StudioTab.tsx'); expect(studio).toContain('Get it as a ROS 2 package');
     for (const f of ['level_package/README.md.tmpl', 'level_package/launch.py.tmpl', 'ros2_package/README.md.tmpl', 'ros2_export.py']) { const t = read(`coco_lab/coco_lab/${f}`); expect([f, /Export as ROS 2 package|Studio export|Lab's Studio/.test(t)]).toEqual([f, false]); }
   });
+});
+
+describe('driving', () => {
+  const look = (id: string) => describeWorld(JSON.parse(read(`worlds/${id}.json`)));
+  const click = (id: string, eye: readonly [number, number, number], at: readonly [number, number, number]) => { const d = at.map((v, k) => v - eye[k]) as [number, number, number]; return ground(look(id)).hit(eye, d)?.map((v) => +v.toFixed(3)) ?? null; };
+  it('a click lands where one clicks: on the raised floor, on its ramp, on the floor below it and behind it', () => {
+    const eye = [36.84, 27.97, 1.46] as const, top = .649839392466;                                  // behind COCO at (38, 28), up there
+    expect(click('coco_depot_v1', eye, [40.69, 28.08, top])).toEqual([40.69, 28.08]);               // (cut with the floor it was (43.78, 28.18), three metres on)
+    expect(click('coco_depot_v1', [30, 27.85, 1.5], [35, 27.85, top / 2])).toEqual([35, 27.85]);    // half way up the ramp
+    expect(click('coco_depot_v1', [30, 20, 3], [32, 21, 0])).toEqual([32, 21]);                      // the floor, with nothing in between
+    expect(click('coco_depot_v1', [44, 20, 1], [44, 24, .3])).toEqual([44, 24]);                     // the side of the raised floor: its edge
+    expect(ground(look('coco_depot_v1')).hit([30, 20, 1], [1, 0, .2])).toBeNull();                   // the sky
+    // over the raised floor to the floor behind it: the line passes above, and nothing is in the way
+    expect(click('coco_depot_v1', [42, 26, 9], [42, 20, 0])).toEqual([42, 20]);
+  });
+  it('a goal that had to be moved: right beside, or how far', () => {
+    expect([.0, .15, .4, .5].map(goalSays)).toEqual(['Goal set. Press Go.', 'Goal set. Press Go.', ...Array(2).fill('COCO has no room just there, so the goal is right beside it. Press Go.')]);
+    expect(goalSays(1.68)).toBe('COCO has no room there. The nearest place that has is 1.7 metres away. Press Go.');
+  });
+  it('the ramps of the browser’s Proving Ground stop COCO, and that is said before and when it happens', () => {
+    const flat = JSON.parse(read('worlds/coco_arena_v1.json')) as { ramps: { foot_x: number; run: number; platform_length: number; width: number; centres_y: number[] }; world_to_map: [number, number]; elevation?: unknown };
+    expect(flat.elevation).toBeUndefined();                                                          // (this world has no heights: the model cannot drive up)
+    const { foot_x, run, platform_length, width, centres_y } = flat.ramps, x0 = foot_x + flat.world_to_map[0], x1 = x0 + 2 * run + platform_length;
+    for (const y of centres_y) { expect([onRamp(x0 + .55, y), onRamp((x0 + x1) / 2, y + width / 2 - .01), onRamp(x0 - .01, y), onRamp(x1 + .01, y), onRamp(x0 + 1, y + width / 2 + .01)]).toEqual([true, true, false, false, false]); }
+    expect(read('lab_web/src/drive/Worlds.tsx')).toContain('Tight corners, with ramps in the way');
+    expect(read('lab_web/src/pages/AllPages.tsx')).toContain('Its ramps are only in the way');
+    expect(JSON.parse(read('worlds/coco_depot_v1.json')).elevation.map((e: { kind: string }) => e.kind)).toEqual(['wedge', 'platform']);   // (and the Depot's can be driven)
+  });
+  it('and on the Proving Ground’s ramps, in the frame of its map', () => { expect(click('coco_arena_v1', [1, 2, 1.6], [5.4, 2.2, .649839])).toEqual([5.4, 2.2]); });
 });

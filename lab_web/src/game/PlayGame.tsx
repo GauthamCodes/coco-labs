@@ -20,7 +20,8 @@ import { keepOfflineCopy } from '../offline/register';
 import { UpdateNotice } from '../shell/UpdateNotice';
 import { pyReason } from '../arena/py_error';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ACTIVITY_INFO, COLLISION_ZONES, ghostAt, pointTo, roomNear, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState, type RaceLevel } from './activities';
+import { ACTIVITY_INFO, COLLISION_ZONES, ghostAt, goalSays, pointTo, roomNear, setupActivity, startActivity, stepActivity, type ActivityId, type ActivityState, type RaceLevel } from './activities';
+import { onRamp } from './world/ramps';
 import { driveAction } from '../drive/action';
 import { keepActivityBest, keepRoundBest, readActivityBest, type RoundId } from '../drive/best';
 import { ChallengeNote, ChallengeSheet } from '../drive/Challenges';
@@ -112,6 +113,7 @@ const waitWords = (av: AvoidState | undefined): string | null => {
   return av.state === 'waiting' ? `COCO is waiting for the ${who}.` : `A ${who} has stopped for COCO and stands in its way. Drive round ${person ? 'them' : 'it'} yourself.`;
 };
 /** Where every third beam of a scan ends, in the map's frame. */
+const RAMP_STOPS = 'In this world a ramp stops COCO like a wall';
 const lookedAt = (ranges: Float32Array, w: World | null | undefined, [x, y, th]: readonly number[]) => {
   if (!w) return [];
   const { angle_min, angle_max, samples, range_max, mount } = w.lidar, out = [], step = (angle_max - angle_min) / Math.max(1, samples - 1);
@@ -203,6 +205,8 @@ export function PlayGame(p: PlayProps) {
     const timer = window.setTimeout(() => setSlowStart(true), 15000);
     return () => window.clearTimeout(timer);
   }, [readyToPlay]);
+  /** the browser's Proving Ground has its ramps as obstacles, and what looks like open floor has to be explained */
+  const onItsRamp = ([x, y]: readonly number[]) => p.world === 'proving' && !p.custom && !liveNow() && onRamp(x, y);
   const [started, setStarted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [world, setWorld] = useState<(World & { game: GameInfo }) | null>(null);
@@ -387,7 +391,10 @@ export function PlayGame(p: PlayProps) {
     return { name: `coco-${p.game}-${p.world}-${p.game === 'fetch_colour' ? p.colour ?? 'red' : `seed-${p.seed}`}-run.json`, data: await g.query('record') };
   }), [p.game, p.world, p.seed, p.colour]);
   // while LIVE the model always stands still: a sheet closed during connecting had set it going again
-  useEffect(() => { if (liveOn || p.paused || over) s.current?.pause(); else if (started) s.current?.resume(); }, [p.paused, started, liveOn, over]);
+  useEffect(() => {
+    if (liveOn || p.paused || over) { s.current?.pause(); sound.current.motor(0, 1); }   // (no step comes that would say that it stands still)
+    else if (started) s.current?.resume();
+  }, [p.paused, started, liveOn, over]);
   // G2.5: "Save as rosbag2 (MCAP)" (pause menu, results): this run's model messages, written in the browser
   useEffect(() => registerBagSource(async () => {
     const w = s.current?.world;
@@ -525,7 +532,7 @@ export function PlayGame(p: PlayProps) {
     const contact = (f && bf && f.contacts > bf.contacts) || (t.blocked && !before?.blocked);
     if (contact) {
       sound.current.contact(); haptic('contact', hapticsOn);
-      const touched = (g?.clearance ?? 9) < 0.25 ? (nearestActor(g!.actors ?? [], t.pose)?.startsWith('walker') ? 'COCO and a person touched.' : 'COCO and a forklift touched.') : 'COCO touched something.';
+      const touched = (g?.clearance ?? 9) < 0.25 ? (nearestActor(g!.actors ?? [], t.pose)?.startsWith('walker') ? 'COCO and a person touched.' : 'COCO and a forklift touched.') : onItsRamp(t.pose) ? `${RAMP_STOPS}.` : 'COCO touched something.';
       say(f ? `${touched} That takes one delivery away.` : touched);
     }
     const a = g?.assist, ba = before?.game?.assist;
@@ -876,7 +883,7 @@ export function PlayGame(p: PlayProps) {
   const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
 
   /** Why COCO stands still although it is on its way, or somebody pushes it: said for as long as that lasts. */
-  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? 'Something is in the way. Drive the other way, or turn.' : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
+  const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? `${onItsRamp(tick.pose) ? RAMP_STOPS : 'Something is in the way'}. Drive the other way, or turn.` : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
 
   const doPrimary = () => {
     const ss = s.current;
@@ -927,7 +934,7 @@ export function PlayGame(p: PlayProps) {
     setGoal([x, y]);
     r.current?.setGoal([x, y]);
     if (mapOpen === 'package') { void downloadPackage([x, y]); return; }
-    say(latched ? `Goal set. ${stoppedWords}` : Math.hypot(x - px, y - py) > 0.15 ? 'COCO has no room just there, so the goal is right beside it. Press Go.' : 'Goal set. Press Go.');
+    say(latched ? `Goal set. ${stoppedWords}` : goalSays(Math.hypot(x - px, y - py)));
   };
 
   /** V9: what the rows behind Pause do */
