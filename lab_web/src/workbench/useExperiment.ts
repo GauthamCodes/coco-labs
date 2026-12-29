@@ -9,7 +9,7 @@ import { pyReason } from '../arena/py_error';
 import { why } from '../design/Lost';
 import { downloadExport } from './exports';
 import type { DiagnoseRun } from './FailureReason';
-import { defaultPoolSize, ExperimentPool, type PlanInfo, type Progress, type RunRecord } from './pool';
+import { defaultPoolSize, ExperimentPool, fairOrder, type PlanInfo, type Progress, type RunRecord } from './pool';
 import type { Summary } from './Results';
 import { runCount, worldId, type ExperimentSpec } from './spec';
 
@@ -42,7 +42,9 @@ export function useExperiment() {
   const getPool = () => (pool.current ??= new ExperimentPool(defaultPoolSize(navigator as Navigator & { deviceMemory?: number }, onPhone())));
   useEffect(() => () => pool.current?.close(), []);
 
-  const clear = () => { setPlan(null); setRecords([]); setSummary(null); setError(''); setSaving(null); };
+  /** Which run is on the page: an answer that comes for an earlier one (a stopped run's statistics) is dropped (QA 2026-12-29). */
+  const current = useRef(0);
+  const clear = () => { current.current++; setPlan(null); setRecords([]); setSummary(null); setError(''); setSaving(null); };
 
   /** Run the whole spec, in the given order if there is one. Resolves with the statistics, or null when it stopped early or failed. */
   const run = async (spec: ExperimentSpec, { onPlan, order }: { onPlan?: () => void; order?: number[] } = {}): Promise<Summary | null> => {
@@ -53,7 +55,8 @@ export function useExperiment() {
       const p = await getPool().plan(text, world, order?.length ?? runCount(spec));
       setRan(text); setPlan(p); setBusy(''); onPlan?.();
       const got: RunRecord[] = [];
-      const h = getPool().run(text, world, order ?? [...Array(p.n_runs).keys()], {
+      const routes = p.scenarios.length, points = Math.max(1, p.sweep_points.length);
+      const h = getPool().run(text, world, order ?? fairOrder(points, p.n_runs / (points * Math.max(1, routes)), routes), {
         onRecord: (r) => { got.push(r); if (got.length === 1 || got.length % 4 === 0 || got.length === p.n_runs) setRecords([...got]); },
         onProgress: setProgress,
       });
@@ -72,9 +75,16 @@ export function useExperiment() {
   const stop = async (spec: ExperimentSpec) => {
     const h = handle.current; if (!h) return;
     h.cancel(); handle.current = null;
+    const mine = current.current;
     const partial = await h.done; setRecords(partial); setProgress(null);
     if (!partial.length) return;
-    try { setSummary(await getPool().summary(JSON.stringify(spec), worldId(spec), partial) as unknown as Summary); } catch (e) { setError(refusal(String((e as Error).message))); }
+    // stopping ended every busy worker: the statistics wait for a new one, and meanwhile nothing else starts
+    setBusy('Working out the statistics…');
+    try {
+      const sum = await getPool().summary(JSON.stringify(spec), worldId(spec), partial) as unknown as Summary;
+      if (mine === current.current) setSummary(sum);
+    } catch (e) { if (mine === current.current) setError(refusal(String((e as Error).message))); }
+    setBusy('');
   };
 
   /** The files of these runs, saved. With `traces` every run is driven again, which takes a while: it says how far it is, and what went wrong. */

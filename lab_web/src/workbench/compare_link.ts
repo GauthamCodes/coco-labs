@@ -15,6 +15,9 @@ const COMPARE_WORLD: Record<string, string> = { coco_depot_v1: 'depot', coco_dep
 
 const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
+/** Whether a run of this family can be watched again: Compare has no full task (fetch and deliver), so its runs get no link (QA 2026-12-29). */
+export const replayable = (family: ExperimentSpec['family']) => family !== 'fulltask';
+
 export function compareHrefFor(spec: ExperimentSpec, r: RunRecord): string {
   // R6.B3: a fleet run opens in the Fleet view's Compare, which replays that very run
   if (spec.family === 'multirobot') return `${BASE}?${new URLSearchParams({ view: 'workbench', tab: 'fleet', xrun: String(r.index) }).toString()}#xexp=${b64(JSON.stringify(spec))}`;

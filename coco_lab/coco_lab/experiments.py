@@ -595,6 +595,8 @@ def _inline(w, scen) -> List[Dict]:
 def _rounds(sc: Dict) -> List[Dict]:
     game = sc.get('game')
     if game == 'fetch_rush':
+        if sc.get('rounds') == []:   # QA 2026-12-29: no round ticked played all twelve
+            raise SpecError('choose at least one Fetch Rush round')
         rounds = sc.get('rounds') or [{'seed': s, 'mode': m}
                                       for m in FETCH_RUSH_MODES for s in FETCH_RUSH_SEEDS]
         out = []
@@ -606,6 +608,8 @@ def _rounds(sc: Dict) -> List[Dict]:
                         'mode': r['mode'], 'rules': FETCH_RUSH_RULES})
         return out
     if game == 'fetch_colour':
+        if sc.get('colours') == []:   # QA 2026-12-29: no rod ticked fetched all four
+            raise SpecError('choose at least one rod to fetch')
         colours = sc.get('colours') or list(FETCH_COLOURS)
         if any(c not in FETCH_COLOURS for c in colours):
             raise SpecError(f'Fetch by colour has rods {list(FETCH_COLOURS)}')
@@ -706,6 +710,11 @@ def plan(spec: Dict) -> Dict:
                                               or API_BUILTIN_LABELS[name]),
                                     'params': per_point[0] if not sp else given,
                                     '_per_point': per_point}, **user))
+    for n in [p['name'] for p in sp]:
+        # QA 2026-12-29: a swept parameter that no method has made identical copies of every run
+        has = any(_applies(family, a['name'], n) for a in resolved_algos)
+        if not has and not str(n).startswith('user.'):
+            raise SpecError(f'no algorithm here has the parameter {n!r} to sweep')
     seed = spec.get('seed', 1)
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < (1 << 63):
         raise SpecError('seed is an integer in [0, 2**63)')
@@ -723,9 +732,9 @@ def plan(spec: Dict) -> Dict:
             if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= LIMITS['scenarios']:
                 raise SpecError(f'n is 1 to {LIMITS["scenarios"]}')
             for k, usual in (('min_separation_m', 2.0), ('min_clearance_m', 0.35)):
-                v = sc.get(k, usual)
-                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
-                    raise SpecError(f'{k} is a number of metres')
+                v = sc.get(k, usual)   # an emptied field comes as null
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1000:
+                    raise SpecError(f'{k} is a number of metres, 0 to 1000')
             got = sample_pairs(w, n, sc.get('seed', seed), sc.get('min_separation_m', 2.0),
                                sc.get('min_clearance_m', 0.35), sc.get('zones'),
                                sc.get('stratify', 'none'), sc.get('require_reachable', True))

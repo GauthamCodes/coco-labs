@@ -10,6 +10,7 @@
  * handing out runs (those in flight finish); cancel stops at once, terminating busy
  * workers, and keeps every record already received. Nothing here computes a result.
  */
+import { pyReason } from '../arena/py_error';
 import { claimWarmWorker } from '../arena/worker_pool';
 import { pinnedBase } from '../offline/updates';
 import type { Diagnosis } from './FailureReason';
@@ -50,6 +51,20 @@ export function etaMs(durations: number[], remaining: number, workers: number): 
   const mid = recent.length >> 1;
   const median = recent.length % 2 ? recent[mid] : (recent[mid - 1] + recent[mid]) / 2;
   return (median * remaining) / Math.max(1, workers);
+}
+
+/**
+ * The order to run an experiment's runs in: route by route, every method in turn (QA 2026-12-29). coco_lab.experiments.plan numbers a
+ * run (point × methods + method) × routes + route, so in its own order every A* run came before any Dijkstra run: the time left was
+ * worked out from the quick ones only, and a stopped experiment had one method and not the other. Any count that does not
+ * multiply out keeps the planner's order.
+ */
+export function fairOrder(points: number, methods: number, routes: number): number[] {
+  const all = points * methods * routes;
+  if (![points, methods, routes].every((n) => Number.isInteger(n) && n > 0)) return [...Array(Math.max(0, Math.ceil(all))).keys()];
+  const out: number[] = [];
+  for (let p = 0; p < points; p++) for (let r = 0; r < routes; r++) for (let m = 0; m < methods; m++) out.push((p * methods + m) * routes + r);
+  return out;
 }
 
 /** That estimate in words. */
@@ -114,7 +129,8 @@ export class ExperimentPool {
     const reply = new Promise<Extract<FromWorker, { type: 'experiment_done' }>>((resolve) => slot.waiting.set(id, resolve));
     slot.worker.postMessage({ type: 'experiment', id, op, spec, world, arg } satisfies ExperimentRequest);
     const m = await reply;
-    if (m.error !== undefined || m.result === undefined) throw new Error(m.error ?? 'no answer');
+    // a refusal from Python comes as its whole traceback: the visitor reads its last line, the reason (the frames go to the console)
+    if (m.error !== undefined || m.result === undefined) { const why = pyReason(m.error ?? 'no answer'); if (why !== m.error && m.error) console.warn(m.error); throw new Error(why); }
     return { result: m.result, ms: m.ms ?? 0 };
   }
 

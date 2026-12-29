@@ -16,7 +16,7 @@ const key = (world: string, id: ActivityId, level?: string) => `coco.play.best.v
 const measure = (id: ActivityId) => (id === 'lost' ? 'off_m' : 'time_s');
 
 /** v8.0.0 kept a Park of one second that was begun in the bay: that was no drive, and no drive can beat it (v8.0.1). */
-const noDrive = (id: ActivityId, r: Record<string, number>) => id === 'park' && !(r.driven_m >= 0.2);
+const noDrive = (id: ActivityId, r: Record<string, number>) => id === 'park' && r.driven_m < 0.2;
 export function readActivityBest(world: string | null, id: ActivityId, level?: string): number | null {
   const r = world ? read<Record<string, number>>(key(world, id, level)) : null, v = r && !noDrive(id, r) ? r[measure(id)] : null;
   return typeof v === 'number' ? v : null;

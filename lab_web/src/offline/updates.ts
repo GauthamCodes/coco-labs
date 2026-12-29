@@ -74,9 +74,14 @@ async function hello(worker: ServiceWorker | null) {
   const ch = new MessageChannel();
   const reply = new Promise<unknown>((resolve) => { ch.port1.onmessage = (e) => resolve(e.data); window.setTimeout(() => resolve(null), 3000); });
   worker.postMessage({ type: 'hello', build }, [ch.port2]);
-  const d = await reply as { version?: unknown; pins?: unknown } | string | null;
+  const d = await reply as { version?: unknown; pins?: unknown; retained?: unknown } | string | null;
   // a worker from before G1.8 answers nothing (or a bare version) and knows no pinned paths
-  if (d && typeof d === 'object') { if (d.pins === true) pins = true; saw(d.version); }
+  if (d && typeof d === 'object') {
+    if (d.pins === true) pins = true;
+    // QA 2026-12-29: a worker without this page's build passed the page on from the server: the page is the newer one, and the
+    // worker's own build no update. (It said "New version ready" until the new worker had fetched its copy, and for good if that failed.)
+    if (!(d.retained === false && d.version !== build)) saw(d.version);
+  }
 }
 
 /** Start: say which build this page is, listen for newer ones, look for one when the page comes back. */
