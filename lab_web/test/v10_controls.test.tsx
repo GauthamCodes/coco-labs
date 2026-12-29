@@ -255,4 +255,10 @@ describe('the G1 game look, back (Gautham, 2026-12-29)', () => {
     const upper = [...css.matchAll(/([^{}]+)\{[^}]*text-transform: uppercase/g)].map((m) => m[1].trim().split('\n').pop()!.trim());
     expect(upper.sort()).toEqual(['.dr-ros', '.dr-thumb']);
   });
+  it('View, Map and ROS 2 darken when pressed and keep their size, as the other buttons do on integrate/overnight', () => {
+    const css = readFileSync(new URL('../src/drive/drive.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.dr-ros:active \{ filter: brightness\(\.8\); \}/);
+    expect(css).toMatch(/\.dr-thumb:active \{ filter: brightness\(\.8\); \}/);
+    expect(css).not.toMatch(/\.dr-(ros|thumb):active[^{]*\{[^}]*scale/);
+  });
 });

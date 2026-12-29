@@ -8,3 +8,4 @@ v4 to v7.1.0 back in V10's colours and type (Gautham, 2026-12-29). The same step
 pictured: Drive is driven sideways only, and upright the page asks to turn the phone.
 Evidence class: MODEL. They are for a person to look at; they pass or fail nothing.
 (The pictures of 2026-12-28, of the first redesign, are in this file's history at commit ccecaaf.)
+(Since commit after 084ec6c the stick's knob is light, not orange, as integrate/overnight decided: orange is COCO, its path and the main button. View, Map and ROS 2 darken when pressed instead of shrinking.)
