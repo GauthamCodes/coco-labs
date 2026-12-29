@@ -15,6 +15,7 @@
 """R2.7: "Run in ROS 2" -- the exported package (coco_lab.ros2_export; no ROS needed here)."""
 
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 from coco_lab.ros2_export import export, ExportError, main
@@ -66,7 +67,7 @@ def test_the_package_s_words_are_true(tmpl, kind):
     files = export((TEMPLATES / f'{tmpl}.py').read_text(), 'mine')
     readme = files['coco_user_mine/README.md']
     # a shell writes out ~ only at the start of a word: map:=~/gen/... is looked for as it stands
-    assert ':=~' not in readme and 'map:=$HOME/gen/coco_depot_v1/nav2/coco_depot_v1.yaml' in readme
+    assert ':=~' not in readme
     # whichever kind this is, the comments give each action its own name
     for rel in ('coco_user_mine/node.py', 'launch/coco_user_mine.launch.py'):
         lines = files[f'coco_user_mine/{rel}'].splitlines()
@@ -96,3 +97,51 @@ def test_refusals(tmp_path):
     f.write_text('def plan(c, s, g, ctx):\n    return None\n')
     assert main([str(f), '--name', 'tiny', '--out', str(tmp_path / 'out')]) == 0
     assert (tmp_path / 'out' / 'coco_user_tiny' / 'setup.py').exists()
+
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize('tmpl,kind', ALL)
+def test_path_b_brings_coco_up_as_the_stack_runs_did(tmpl, kind):
+    """v8.0.1: path B started COCO at Gazebo's spawn, outside the Depot, uncalibrated."""
+    files = export((TEMPLATES / f'{tmpl}.py').read_text(), 'mine')
+    readme = files['coco_user_mine/README.md']
+    b = readme.split('### B.')[1].split('\n## ')[0]
+    # the level package's bring-up puts COCO at the level's start, loads the odometry calibration
+    # and gives a localiser its start (COCO_INITIAL_POSE), as tools/m6/m6f8_run.sh did
+    assert 'ros2 launch coco_level_<level> level.launch.py user_package:=coco_user_mine' in b
+    assert 'full_world_robo' not in b
+    level_launch = (REPO / 'coco_lab/coco_lab/level_package/launch.py.tmpl').read_text()
+    bringup = (REPO / 'coco_lab/coco_lab/level_package/bringup.py.tmpl').read_text()
+    assert "os.environ['COCO_INITIAL_POSE']" in level_launch
+    assert 'set_pose' in bringup and 'wheel_separation_multiplier' in bringup
+    # gen_level.py writes a level to <out>/<id>/: any path the README names after it is there
+    for m in re.finditer(r'gen_level\.py \S*?(\w+)\.yaml --out (\S+)', readme):
+        lid, out = m.group(1), m.group(2).replace('~', '$HOME').rstrip('/')
+        for path in re.findall(r'\$HOME/gen\S*', readme[m.end():]):
+            assert path.startswith(f'{out}/{lid}/'), path
+
+
+def test_the_readme_names_the_site_s_own_buttons():
+    files = export((TEMPLATES / 'planner_astar.py').read_text(), 'mine')
+    readme = files['coco_user_mine/README.md']
+    named = set(re.findall(r'\("([^"]+)"\)', readme))
+    pages = {'lab_web/src/editor/WorldEditor.tsx', 'lab_web/src/drive/Data.tsx',
+             'lab_web/src/studio/StudioTab.tsx'}
+    site = ''.join((REPO / p).read_text(encoding='utf-8') for p in pages)
+    assert named, 'the README names no button'
+    for label in named:
+        assert f'>{label}</button>' in site, label
+
+
+@pytest.mark.parametrize('tmpl,kind', ALL)
+def test_package_xml_names_what_the_package_runs(tmpl, kind):
+    files = export((TEMPLATES / f'{tmpl}.py').read_text(), 'mine')
+    text = files['coco_user_mine/package.xml']
+    assert 'schematypens="http://www.w3.org/2001/XMLSchema"' in text
+    deps = {e.text for e in ET.fromstring(text).findall('exec_depend')}
+    for need in ('launch', 'launch_ros', 'ament_index_python', 'nav2_common', 'nav2_bringup'):
+        assert need in deps, need
+    if kind == 'localiser':
+        assert {'nav2_map_server', 'nav2_lifecycle_manager'} <= deps
