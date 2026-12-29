@@ -114,7 +114,7 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Build, the button beside a changed COCO | "Undo" | "Undo all" |
 | The ROS 2 package's README | – | a blocked start or goal moves by 0.5 m at most and the log says so; Nav2's map leaves out what stands above the laser |
 
-## The sweep and the looks after it (draft PRs #144 to #152, 28 and 29 December)
+## The sweep and the looks after it (draft PRs #144 to #153, 28 and 29 December)
 
 Each side was checked read-only against something independent (the real coco_lab modules and arena glue run natively,
 the committed data, recomputed numbers, Nav2 Jazzy and gz-math sources), every finding was tried for refutation, and
@@ -129,6 +129,7 @@ each fix has a test. Stored results, recordings, golden traces and state hashes 
 | Sixth | Fleet, Compare, Test your own method, Live ROS 2 | 15 | #150: 15 | Fleet's start pose; a swept table run's settings |
 | Seventh | shared links and old addresses, the course grader and missions | 11 | #151: 11 | |
 | Eighth | the ROS 2 packages for download, the Codespace script | 7 | #152: 6 | Jazzy's bt_navigator key in the frozen nav2_params |
+| Ninth | Case Files, the delivery rounds and Park in depth | 12 | #153: 11 | the Case Files' timeline start (moves committed ticks) |
 
 The faults left in other PRs' files are written up with evidence for those PRs.
 
