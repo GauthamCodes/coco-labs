@@ -883,7 +883,10 @@ def _fleet_op(op, p, arg_json):
                            'world_to_map': list(w.spec['world_to_map']),
                            'lidar_mount': list(w.spec['robot']['lidar'].get('mount', [0.0, 0.0, 0.0]))})
     if op == 'fleet_replay':
-        d = p['runs'][int(a['index'])]
+        index = a.get('index')
+        if type(index) is not int or not 0 <= index < len(p['runs']):
+            raise ValueError('Invalid run index')
+        d = p['runs'][index]
         frames, plan = [], {}
 
         def on_tick(f, ticks):

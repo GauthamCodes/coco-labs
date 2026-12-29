@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { ArenaClient } from '../arena/client';
+import { BROKEN_LINK } from '../design/Lost';
 import type { CompareInflation, CompareResult, LoopFrame, ReplayFrame, World } from '../arena/protocol';
 import { PlanStore } from '../arena/render/planStore';
 import type { RunRecord } from '../workbench/pool';
@@ -36,12 +37,15 @@ export const KEYS = ['A', 'B', 'C', 'D'] as const;
 
 /** G1.6: `?world=depot` compares on the COCO Depot (World Spec v3); R1.7: every shipped world (v1, v2, depot, depot_colours); `&goal=x,y` (map frame) sets the goal. */
 const urlWorld = () => WORLD_PARAM[new URLSearchParams(location.search).get('world') ?? ''] ?? undefined;
-/** R1.7: a run opened from the results table: its spec in the fragment, its index and failing tick in the query. */
-const urlRun = (): { spec: ExperimentSpec; index: number; tick: number | null } | null => {
-  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
-  const x = h.get('xexp'), i = Number(q.get('xrun')), t = q.get('t');
-  if (!x || !Number.isInteger(i) || i < 0) return null;
-  try { return { spec: fragmentSpec(x), index: i, tick: t !== null && Number.isInteger(Number(t)) ? Number(t) : null }; } catch { return null; }
+/** R1.7: a run opened from the results table: its spec in the fragment, its index and failing tick in the query. `'broken'`: the
+ * address carries a run (`#xexp=` or `xrun=`) that cannot be read, which the page says before it opens its own comparison (v8.0.1). */
+export const urlRun = (search = location.search, hash = location.hash): { spec: ExperimentSpec; index: number; tick: number | null } | 'broken' | null => {
+  const q = new URLSearchParams(search), h = new URLSearchParams(hash.replace(/^#/, ''));
+  const x = h.get('xexp'), r = q.get('xrun'), t = q.get('t');
+  if (x === null && r === null) return null;
+  const i = r !== null && /^\d+$/.test(r) ? Number(r) : NaN;
+  if (!x || !Number.isSafeInteger(i)) return 'broken';
+  try { return { spec: fragmentSpec(x), index: i, tick: t !== null && Number.isInteger(Number(t)) ? Number(t) : null }; } catch { return 'broken'; }
 };
 const urlGoal = (): [number, number] | null => {
   const g = (new URLSearchParams(location.search).get('goal') ?? '').split(',').map(Number);
@@ -65,7 +69,7 @@ export function useCompare() {
   const [chosen, setChosen] = useState<[number, number] | null>(urlGoal), goal = chosen ?? GOAL[family];
   const [result, setResult] = useState<CompareResult>(), [busy, setBusy] = useState(true), [error, setError] = useState('');
   const cursorRef = useRef(0), [cursor, setCursor] = useState(0), [playing, setPlaying] = useState(false);
-  const worldId = worldIdOf(urlWorld()), opened = useRef(urlRun());
+  const worldId = worldIdOf(urlWorld()), asked = useRef(urlRun()), broken = asked.current === 'broken', opened = useRef(broken ? null : asked.current as Exclude<ReturnType<typeof urlRun>, 'broken'>);
   const [source, setSource] = useState<Source>({ kind: 'live' }), [route, setRoute] = useState<Route | null>(null);
   /** v8.0.1: the set-ups of a run opened from the results table, pane by pane, while it is shown (its own ids and settings, not the sliders') */
   const [table, setTable] = useState<TableAlgorithm[] | null>(null);
@@ -124,7 +128,7 @@ export function useCompare() {
       onWorld(world, occupancy) {
         state.current = fresh(world, occupancy, config.current.names.length); setData(state.current);
         const x = opened.current;
-        if (!x) { const cfg = config.current; c.compareMany(cfg.names, ...cfg.goal, cfg.params); return; }
+        if (!x) { if (broken) setError(BROKEN_LINK); const cfg = config.current; c.compareMany(cfg.names, ...cfg.goal, cfg.params); return; }
         // R1.7: a run from the results table, with the runs that share its route beside it
         const fam = C_FAMILY[x.spec.family];
         if (!fam) { setError('This run cannot be shown here: only searches, controllers and ways to know the place can.'); setBusy(false); return; }

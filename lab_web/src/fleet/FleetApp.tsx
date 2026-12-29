@@ -15,7 +15,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { css, DARK, LIVE } from '../design/brush';
 import { setLive } from '../design/evidence';
-import { Lost } from '../design/Lost';
+import { BROKEN_LINK, Lost } from '../design/Lost';
+import { fragmentSpec } from '../compare/experiment_mode';
 import { Scroll } from '../design/Scroll';
 import { reducedMotion } from '../prefs';
 import { defaultPoolSize, ExperimentPool } from '../workbench/pool';
@@ -32,18 +33,21 @@ const BASE = import.meta.env.BASE_URL;
 const SPEC = JSON.stringify(fleetSpec([...FLEET_ALGORITHMS]));
 const wrong = (e: unknown) => String((e as Error).message ?? e);
 
-function linkSpec(): { spec: ExperimentSpec; run: number } | null {
-  const q = new URLSearchParams(window.location.search);
-  const m = /(?:^|[#&])xexp=([^&]+)/.exec(window.location.hash);
-  if (!m || !q.has('xrun')) return null;
+/** The run a results-table row links to (`?xrun=i#xexp=..`): null when the address carries none, `'broken'` when it carries one
+ * that cannot be read (cut, changed, not a fleet experiment, not a run number): the page says so and opens as it does without
+ * one (v8.0.1). The spec goes through M5's bounded decoder, as Compare's does. Exported for the tests. */
+export function fleetLink(search = window.location.search, hash = window.location.hash): { spec: ExperimentSpec; run: number } | 'broken' | null {
+  const q = new URLSearchParams(search), r = q.get('xrun');
+  const m = /(?:^|[#&])xexp=([^&]*)/.exec(hash);
+  if (!m && r === null) return null;
+  if (!m || r === null || !/^\d+$/.test(r) || !Number.isSafeInteger(Number(r))) return 'broken';
   try {
-    const raw = m[1].replace(/-/g, '+').replace(/_/g, '/');
-    const text = new TextDecoder().decode(Uint8Array.from(atob(raw + '='.repeat((4 - raw.length % 4) % 4)), (c) => c.charCodeAt(0)));
-    const spec = JSON.parse(text) as ExperimentSpec;
-    if (spec.family !== 'multirobot') return null;
-    return { spec, run: Number(q.get('xrun')) };
-  } catch { return null; }
+    const spec = fragmentSpec(m[1]);
+    return spec.family === 'multirobot' ? { spec, run: Number(r) } : 'broken';
+  } catch { return 'broken'; }
 }
+/** The worker refuses a run the experiment does not have (arena_glue._fleet_op): that too is a link that was changed. */
+const NO_SUCH_RUN = /Invalid run index/;
 
 /** The floor, and its picture: one point for each square of the map, drawn once and then only copied (in ordinary memory: see game/world/textures.ts). */
 interface Floor { map: FleetMap; occ: Uint8Array; picture: HTMLCanvasElement }
@@ -237,7 +241,7 @@ function Linked({ pool, floor, link, onBusy }: { pool: Ask; floor: Floor | null;
     let on = true;
     onBusy(true);
     pool().fleet<FleetReplay>('fleet_replay', JSON.stringify(link.spec), link.spec.world ?? FLEET_WORLD, { index: link.run })
-      .then((r) => { if (on) setReplay(r); }, (e) => { if (on) setError(wrong(e)); }).finally(() => { if (on) onBusy(false); });
+      .then((r) => { if (on) setReplay(r); }, (e) => { if (on) setError(NO_SUCH_RUN.test(wrong(e)) ? BROKEN_LINK : wrong(e)); }).finally(() => { if (on) onBusy(false); });
     return () => { on = false; };
   }, [pool, link, onBusy]);
   const none = useMemo(() => [], []), sides = [{ title: `Run ${link.run}`, replay }];
@@ -353,7 +357,7 @@ function Drive({ pool, floor, round, start, blocked }: { pool: Ask; floor: Floor
 }
 
 export function FleetApp() {
-  const [link] = useState(linkSpec), workers = useRef<ExperimentPool | null>(null);
+  const [asked] = useState(fleetLink), link = asked === 'broken' ? null : asked, workers = useRef<ExperimentPool | null>(null);
   const pool = useCallback(() => (workers.current ??= new ExperimentPool(Math.min(1, defaultPoolSize()))), []);
   const [floor, setFloor] = useState<Floor | null>(null), [rounds, setRounds] = useState<Round[]>([]), [round, setRound] = useState(2), [busy, setBusy] = useState(false), [error, setError] = useState('');
   useEffect(() => {
@@ -370,6 +374,7 @@ export function FleetApp() {
   const start = useMemo<Shown[]>(() => (rounds[round]?.robots ?? []).map(({ start: [x, y, theta], goal }) => ({ x, y, theta, goal })), [rounds, round]);
   const n = start.length || 4, frames = ['map', ...Array.from({ length: n }, (_, i) => ['odom', 'base_link', 'laser'].map((f) => `robot_${i + 1}/${f}`)).flat()];
   return <>
+    {asked === 'broken' && <Lost error={BROKEN_LINK} />}
     {error ? <Lost error={error}>The Depot did not load.</Lost> : link ? <Linked pool={pool} floor={floor} link={link} onBusy={setBusy} />
       : <><Compare pool={pool} floor={floor} rounds={rounds} round={round} pick={setRound} start={start} onBusy={setBusy} />
         <Drive pool={pool} floor={floor} round={round} start={start} blocked={busy} /></>}
