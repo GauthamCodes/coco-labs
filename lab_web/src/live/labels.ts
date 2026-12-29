@@ -140,6 +140,7 @@ export function localisationNote(t: Telemetry | null): string | null {
 export function endsIn(seconds: number | null | undefined): string {
   if (seconds == null) return '';
   const minutes = Math.floor(seconds / 60);
+  if (minutes < 1) return ' The session ends in less than a minute.';
   return minutes >= 120 ? ` The session ends in ${Math.floor(minutes / 60)} hours.` : ` The session ends in ${minutes === 1 ? '1 minute' : `${minutes} minutes`}.`;
 }
 

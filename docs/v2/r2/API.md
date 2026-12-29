@@ -119,7 +119,8 @@ No attribute names starting with `_`, except `x.__name__` and a call of `super()
 
 **Numbers.** Python's `math`, with the same bits in every browser and natively: each function is within 2 units in the last place of
 the true value, `log10` and `log2` are exact for every power of ten and two, and a whole or half power (`x ** 3`, `x ** -2`,
-`x ** 1.5`) is the float nearest to the true value. Not offered, because no version here gives the same bits everywhere: `acosh`,
+`x ** 1.5`) is the float nearest to the true value. `sin`, `cos` and `tan` are exact only for angles up to about a million
+radians (past about 1.6 million they are wrong), so wrap a heading into -pi..pi before you take its sine. Not offered, because no version here gives the same bits everywhere: `acosh`,
 `asinh`, `atanh`, `cbrt`, `erf`, `erfc`, `exp2`, `gamma`, `lgamma`, `sumprod`. A negative number to a fractional power is an error
 here, where Python gives a complex number. (Until v8.0.1 `log10(1000)` was 2.9999999999999996, `tanh` was wrong for small numbers,
 and powers were off in the last digits; a file that uses them can give slightly different numbers now.)
