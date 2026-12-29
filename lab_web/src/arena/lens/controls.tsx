@@ -71,13 +71,13 @@ function MoveControls({ send, initial }: { send: Send; initial?: Initial }) {
 
 function DecideControls({ send, initial }: { send: Send; initial?: Initial }) {
   const [colour, setColour] = useState(str(initial, 'mission.start', 'red')), [truth, setTruth] = useState(str(initial, 'mission.truth', 'layout')), [detect, setDetect] = useState(num(initial, 'mission.detect', 0.9));
-  return <><Box testId="decide-controls" hint="COCO is told the colour, never where the rod stands. It assumes that its camera sees the rod 9 times in 10. Making it believe it is elsewhere switches its localisation off, or the laser would put it right.">
+  return <><Box testId="decide-controls" hint="COCO is told the colour, never where the rod stands. It assumes that its camera sees the rod 9 times in 10. Making it believe it is elsewhere switches its localisation off. Switched on again, that begins where COCO really is.">
     <Choice name="Fetch the rod that is" value={colour} testId="decide-colour" of={['red', 'green', 'blue', 'yellow'].map((c) => [c, c] as const)} onChange={setColour} />
     <Choice name="It really stands in" value={truth} testId="decide-truth" of={[['layout', 'the bay of its colour'], ...['1', '2', '3', '4'].map((b) => [`bay_${b}`, `bay ${b}`] as const)]} onChange={(v) => { setTruth(v); all(send, SENDS.truth(v)); }} />
     <Slide name="The camera really sees it" value={detect} min={0.3} max={1} step={0.05} says={`${Math.round(100 * detect)} times in 100`} testId="decide-detect" onChange={setDetect} onSend={() => send(`mission.detect=${detect}`)} />
   </Box><p className="rs-buttons">
     <button type="button" className="cl-btn" data-testid="decide-start" onClick={() => send(`mission.start=${colour}`)}>Fetch it</button>
-    <button type="button" className="cl-btn cl-btn--line" data-testid="decide-mcl" onClick={() => { send('arena.range_sigma=0.02'); send('localise.filter=mcl'); }}>Let it find its place with the laser</button>
+    <button type="button" className="cl-btn cl-btn--line" data-testid="decide-mcl" onClick={() => { send('arena.range_sigma=0.02'); send('localise.filter=mcl'); }}>Let it keep track with the laser</button>
     <button type="button" className="cl-btn cl-btn--line" data-testid="decide-mislocalise" onClick={() => all(send, SENDS.mislocalise())}>Make it believe it is 4 metres south</button>
     <button type="button" className="tl-plain" data-testid="decide-abort" onClick={() => send('mission.abort=1')}>Give up</button></p></>;
 }

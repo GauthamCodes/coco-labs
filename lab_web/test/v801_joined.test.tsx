@@ -87,6 +87,8 @@ describe('Drive’s instruments, held against docs/v10/DESIGN.md', () => {
     vi.stubGlobal('document', { activeElement: null });
     const help = (keys: boolean) => renderToStaticMarkup(h(HelpSheet, { keys, onBack: () => {}, onClose: () => {} }));
     expect(help(true)).toMatch(/Yaw is which way COCO faces/);
+    expect(help(true)).toMatch(/The arrow shows where the goal is, seen from COCO: up is straight ahead\./);   // (not from the camera)
+    expect(help(true)).toMatch(/Start pauses, and closes the map\./);
     expect(help(false)).not.toMatch(/Yaw/);
     vi.unstubAllGlobals();
     expect(css).toMatch(/@media \(pointer: coarse\) \{ \.dr-yaw \{ display: none; \} \}/);

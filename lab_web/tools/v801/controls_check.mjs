@@ -4,14 +4,14 @@
  * v8.0.1: Drive's controls in a real browser: the keys, a gamepad (this script's own, put in the place of the browser's), STOP, Pause, and that the instruments
  * leave the stick free, in windows from a phone's to a large screen's. The rules behind them are in test/v10_controls.test.tsx and test/v801_joined.test.tsx.
  *
- *   node tools/v801/controls_check.mjs SITE OUT.json [--pictures DIR]     (G1_GPU: g1/gpu.mjs)
+ *   node tools/v801/controls_check.mjs SITE OUT.json [--pictures DIR] [--only drive|sizes]     (G1_GPU: g1/gpu.mjs)
  */
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchOptions } from '../g1/gpu.mjs';
 import { begin } from '../v10/begin.mjs';
 
-const [site, out, ...rest] = process.argv.slice(2), dir = rest.includes('--pictures') ? rest[rest.indexOf('--pictures') + 1] : null;
+const [site, out, ...rest] = process.argv.slice(2), only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1] : null, dir = rest.includes('--pictures') ? rest[rest.indexOf('--pictures') + 1] : null;
 if (dir) mkdirSync(dir, { recursive: true });
 const b = await chromium.launch(launchOptions()), found = [], errors = [], t0 = Date.now();
 const check = (what, ok, saw) => { found.push({ what, ok: !!ok, saw, s: Number(((Date.now() - t0) / 1000).toFixed(1)) }); console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: ${JSON.stringify(saw)}`}`); };
@@ -32,9 +32,17 @@ const pad = (p, index, axes = [0, 0], down = []) => p.evaluate(([index, axes, do
   window.pads[index] = { index, id: `pad ${index}`, connected: true, mapping: 'standard', timestamp: performance.now(), axes, buttons: Array.from({ length: 17 }, (_, k) => ({ pressed: down.includes(k), touched: false, value: down.includes(k) ? 1 : 0 })) };
 }, [index, axes, down]);
 const gone = (p, index) => p.evaluate((i) => { window.pads[i] = null; }, index);
+/** Click the floor at (x, y), once the camera stands still. */
+const aim = async (p, x, y) => {
+  const where = () => p.evaluate(([x, y]) => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(x, y, 0).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height]; }, [x, y]);
+  let spot = await where(); for (let k = 0; k < 60; k++) { await wait(p, 300); const now = await where(), still = Math.hypot(now[0] - spot[0], now[1] - spot[1]) < .5; spot = now; if (still) break; }
+  await p.mouse.click(...spot);
+};
+const lit = (p) => p.evaluate(() => [...document.querySelectorAll('.dr-joy kbd[data-down]')].map((k) => k.textContent).join('')), goalAt = (p) => p.evaluate(() => window.__cocoGame.renderer.goalAt);
+const tap = async (p, key, ms = 150) => { await p.keyboard.down(key); await wait(p, ms); await p.keyboard.up(key); await wait(p, 400); };
 
 // -- the keys -----------------------------------------------------------------------------------------------------------
-{
+if (only !== 'sizes') {
   const p = await open();
   await p.keyboard.down('KeyW'); await wait(p, 1200);
   const held = await p.evaluate(() => ({ lit: [...document.querySelectorAll('.dr-joy kbd[data-down]')].map((k) => k.textContent), bar: Number(document.querySelector('.dr-bar').getAttribute('aria-valuenow')), v: window.__cocoGame.tick.v }));
@@ -54,9 +62,7 @@ const gone = (p, index) => p.evaluate((i) => { window.pads[i] = null; }, index);
   check('and what was held behind it does not drive on', (await moved(p, 500)) === 0, await mode(p));
   await p.keyboard.up('KeyW');
   // a goal: how far and which way, and Go
-  const where = () => p.evaluate(() => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(26, 6, 0).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height]; });
-  let spot = await where(); for (let k = 0; k < 60; k++) { await wait(p, 300); const now = await where(), still = Math.hypot(now[0] - spot[0], now[1] - spot[1]) < .5; spot = now; if (still) break; }   // (until the camera stands still)
-  await p.mouse.click(...spot); await wait(p, 500);
+  await aim(p, 26, 6); await wait(p, 500);
   const told = await p.getByTestId('goal-readout').innerText().catch(() => ''); await picture(p, 'desktop-goal');
   const far = await p.evaluate(() => { const g = window.__cocoGame, [x, y] = g.renderer.goalAt; return Math.hypot(x - g.tick.pose[0], y - g.tick.pose[1]); });
   check('a goal says how far it is, and which way', Math.abs(Number(/([\d.]+)\s*m/.exec(told)?.[1]) - far) < .06 && /ahead/.test(told), [told, far]);
@@ -65,8 +71,23 @@ const gone = (p, index) => p.evaluate((i) => { window.pads[i] = null; }, index);
   await p.context().close();
 }
 
+// -- a goal and the keys together, from the first press on ------------------------------------------------------------------
+if (only !== 'sizes') {
+  const p = await open();
+  await aim(p, 26, 6); await wait(p, 500); await tap(p, 'KeyA');
+  check('a goal that was only set stays while one drives oneself', !!(await goalAt(p)) && /^Go/.test(await p.getByTestId('hud-primary').innerText()), [await goalAt(p), await p.getByTestId('play-message').innerText().catch(() => '')]);
+  await p.getByTestId('hud-primary').click(); await wait(p, 2000); const itself = await mode(p); await tap(p, 'KeyW');
+  check('who takes over from COCO ends its drive, and its goal goes', itself === 'auto' && !(await goalAt(p)) && (await mode(p)) === 'manual', [itself, await goalAt(p), await mode(p)]);
+  await p.keyboard.down('KeyW'); await wait(p, 500); await p.keyboard.press('Space'); await wait(p, 300); await p.keyboard.press('KeyR'); await wait(p, 400);
+  check('a key held since before STOP does not drive on after R, and is not lit', (await lit(p)) === '' && (await moved(p, 400)) === 0, await lit(p));
+  await p.keyboard.up('KeyW'); await p.keyboard.down('KeyW'); await wait(p, 500); const ring = await p.locator('.dr-joy').boundingBox();
+  await p.mouse.click(ring.x + ring.width / 2, ring.y + ring.height / 2); await wait(p, 300);
+  check('a click on the ring does not end a drive by a key that is still held', (await lit(p)) === 'W' && (await moved(p, 400)) > .1, await lit(p));
+  await p.keyboard.up('KeyW'); await p.context().close();
+}
+
 // -- a gamepad ----------------------------------------------------------------------------------------------------------
-{
+if (only !== 'sizes') {
   const p = await open(), says = () => p.getByTestId('play-message').innerText().catch(() => '');
   await pad(p, 0); await wait(p, 200); await pad(p, 0, [0, -1]); await wait(p, 900);
   check('the stick of a gamepad drives', (await moved(p, 400)) > .1 && /Gamepad: the left stick drives/.test(await says()), await says());
@@ -90,11 +111,14 @@ const gone = (p, index) => p.evaluate((i) => { window.pads[i] = null; }, index);
   check('B held and let go lets it drive again', (await mode(p)) !== 'stopped', await mode(p));
   await pad(p, 0, [0, 0], [9]); await wait(p, 150); await pad(p, 0); await wait(p, 300);
   check('Start opens Pause', await p.locator('[data-testid=dr-pause-sheet], .dr-sheet').first().isVisible(), '');
+  const button = async (i) => { await pad(p, 0, [0, 0], [i]); await wait(p, 150); await pad(p, 0); await wait(p, 400); }, open_ = () => p.evaluate(() => [document.querySelector('.dr-sheet') ? 'pause' : '', document.querySelector('.dr-plan') ? 'map' : ''].join(''));
+  await button(9); await button(0); const withA = await open_(); await button(9);
+  check('A opens the map, and Start closes it again', withA === 'map' && (await open_()) === '', [withA, await open_()]);
   await p.context().close();
 }
 
 // -- what stands over the world leaves the stick and the world free ---------------------------------------------------------
-for (const [name, width, height, touch] of [['large', 1440, 900], ['laptop', 1366, 620], ['low', 1280, 560], ['lower', 1024, 500], ['phone-sideways', 915, 412, true], ['small-phone', 740, 360, true], ['phone-upright', 412, 915, true]]) {
+if (only !== 'drive') for (const [name, width, height, touch] of [['large', 1440, 900], ['laptop', 1366, 620], ['low', 1280, 560], ['lower', 1024, 500], ['phone-sideways', 915, 412, true], ['small-phone', 740, 360, true], ['phone-upright', 412, 915, true]]) {
   const p = await open({ viewport: { width, height }, ...(touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) });
   await p.evaluate(() => window.__cocoGame.session.send([{ kind: 'goal', x: 26, y: 6 }])); await wait(p, 700);
   const boxes = await p.evaluate(() => {
@@ -106,6 +130,26 @@ for (const [name, width, height, touch] of [['large', 1440, 900], ['laptop', 136
   const outside = all.flatMap(([k, list]) => list.filter((x) => x[0] < 0 || x[1] < 0 || x[2] > width || x[3] > height).map((x) => `${k} ${x} outside`));
   await picture(p, `size-${name}`);
   check(`${width} x ${height}: nothing over the stick, STOP or the button, nothing outside`, !clash.length && !outside.length && boxes.panel.length > 1, [...clash, ...outside]);
+  await p.context().close();
+}
+// -- a small phone held upright, in a challenge: what STOP says can be read, and a finger that slides off it lets nothing drive ----
+if (only !== 'drive') for (const [width, height] of [[360, 640], [320, 568]]) {
+  const p = await (await b.newContext({ viewport: { width, height }, serviceWorkers: 'block', hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => errors.push(String(e)));
+  await p.goto(`${site}?view=play&game=free&world=proving&activity=lost`); await begin(p); await wait(p, 600);
+  const cdp = await p.context().newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  const at = await p.locator('.dr-stop').boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;
+  await touch('touchStart', x, y); await wait(p, 120); await touch('touchEnd'); await wait(p, 500);
+  const boxes = await p.evaluate(() => {
+    const of = (s) => [...document.querySelectorAll(s)].filter((e) => { const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && e.getClientRects().length; }).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+    return { notes: [...of('.dr-notes .dr-note'), ...of('.dr-says p')], stop: of('.dr-stop')[0], scale: of('.dr-gauge .cl-scale li') };
+  });
+  await picture(p, `upright-${width}`);
+  check(`${width} x ${height}: what STOP says is not under the sign, and the scale's numbers stand apart`, boxes.notes.length > 0 && boxes.notes.every((n) => n[3] <= boxes.stop[1] || n[2] <= boxes.stop[0]) && boxes.scale.length > 1 && boxes.scale.slice(1).every((c, k) => c[0] - boxes.scale[k][2] >= 4), boxes);
+  await touch('touchStart', x, y); await wait(p, 900); const ready = await p.locator('.dr-stop').innerText();
+  for (let k = 1; k <= 5; k++) { await touch('touchMove', x - 30 * k, y); await wait(p, 40); } await touch('touchEnd'); await wait(p, 400);
+  check(`${width} x ${height}: a finger that slides off the sign lets nothing drive`, /let go/i.test(ready) && (await p.locator('main.dr').getAttribute('data-stopped')) === 'true', [ready, await p.locator('.dr-stop').innerText()]);
+  await touch('touchStart', x, y); await wait(p, 900); await touch('touchMove', x + 6, y + 4); await wait(p, 60); await touch('touchEnd'); await wait(p, 400);
+  check(`${width} x ${height}: one that stays on it, and lifts, does`, (await p.locator('main.dr').getAttribute('data-stopped')) === null, await p.locator('.dr-stop').innerText());
   await p.context().close();
 }
 await b.close();

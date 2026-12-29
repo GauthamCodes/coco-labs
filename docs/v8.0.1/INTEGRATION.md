@@ -97,6 +97,9 @@ None.
 | `Small.tsx` | #145's keyboard place with #141's sentence | |
 | `qa_2026_12_29.test.tsx` | its two tests that read the source now read the place the code moved to | none removed |
 
+The two faults that #145 left in `Results.tsx` for #141: the line of a sweep joins its values in the order of the scale (#141, `charts.tsx`), and a fleet's failed run offers
+"Replay", not "Replay from … s" (repaired here).
+
 ### #142 (Drive's controls; 1 file)
 | Files | Kept | Why |
 |---|---|---|

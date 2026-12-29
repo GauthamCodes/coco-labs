@@ -19,10 +19,12 @@ export interface StopProps {
 
 export function StopButton(p: StopProps) {
   const ready = p.holding && p.heldLongEnough;
+  // a finger belongs to what it began on (the word in the sign), so it would never leave: given free, it slides off as a mouse does, and that ends the hold
+  const down = (e: PointerEvent) => { const on = e.target as Element; if (on.hasPointerCapture?.(e.pointerId)) on.releasePointerCapture(e.pointerId); p.onDown(e); };
   return createPortal(<div className="dr-stop-layer">
     <button type="button" className="dr-stop" data-latched={p.latched || undefined} data-holding={p.holding || undefined} data-testid={p.latched ? 'hud-release' : 'hud-stop'}
       style={{ '--hold': `${STOP_HOLD_MS}ms` } as CSSProperties}
-      onPointerDown={p.onDown} onPointerUp={p.onUp} onPointerCancel={p.onCancel} onPointerLeave={p.onCancel} onContextMenu={(e) => e.preventDefault()}
+      onPointerDown={down} onPointerUp={p.onUp} onPointerCancel={p.onCancel} onPointerLeave={p.onCancel} onContextMenu={(e) => e.preventDefault()}
       onClick={(e) => { if (e.detail === 0) p.onPress(); }}>
       <i aria-hidden="true" />
       {p.latched && <span className="cl-sr">Stopped. </span>}

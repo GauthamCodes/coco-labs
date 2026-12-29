@@ -518,7 +518,8 @@ export function PlayGame(p: PlayProps) {
     // V5.5 audit D7: reaching a goal the visitor set was silent (COCO just went IDLE)
     // (not when its arm has driven it the last few centimetres to a thing)
     if (t.arrived && !before?.arrived && planGoal.current && auto) say('COCO is there.');
-    if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop')) {
+    // (somebody takes over from a drive COCO does itself: its goal goes. One that was only set stays: one drives there oneself, by the arrow)
+    if (t.arrived || (t.source === 'teleop' && before?.source !== 'teleop' && (sent || planGoal.current))) {
       if (!t.arrived && goal) say(round ? 'You drive now.' : 'You drive now, and the goal is gone.');
       sendNowhere(); showWay();
     }
@@ -710,6 +711,8 @@ export function PlayGame(p: PlayProps) {
   const release = useCallback(() => {
     holdDownTs.current = null;
     setHoldStart(null);
+    // a key held since before STOP does not drive on, and is not lit as if it did, until it is pressed again
+    held.current.drop(); lastKeys.current = ''; showKeys();
     const L = liveNow();
     if (L) { L.manual(); return; }
     stopFirst.current = false;
@@ -1060,7 +1063,7 @@ export function PlayGame(p: PlayProps) {
     if ((f || t) && !stick.current[0] && !stick.current[1]) perf.driveInput(); else if (!f && !t) perf.driveRelease();
     stick.current = [f, t];
     if (!started) { early.current = !!(f || t); return; }
-    if (f || t) setAuto(false);
+    if (f || t) setAuto(false); else lastKeys.current = '';   // the stick is let go: a key that is still down drives on (applyHeld)
     driveCmd(f, t);
   };
   /** a thumb was on the stick before the model was there */
@@ -1124,7 +1127,8 @@ export function PlayGame(p: PlayProps) {
     if (edge(1)) { if (P.b.press(performance.now(), isStopped()) === 'stop') stop(); else setHoldStart(performance.now()); }
     else if (!b[1] && P.was[1]) { const go = P.b.lift(performance.now(), isStopped()) === 'release'; setHoldStart(null); if (go) release(); }
     if (!s.current || !started) { P.was = b; return; }
-    if (edge(9)) { if (!p.paused) holdModel(); p.onPause(); }
+    // Start is what Esc is: it closes the map, which A opens, and the data, before it opens Pause
+    if (edge(9)) { if (!p.paused && mapOpen) setMapOpen(false); else if (!p.paused && panels) setPanels(false); else { if (!p.paused) holdModel(); p.onPause(); } }
     if (!p.paused && !mapOpen) {
       if (edge(0)) { doPrimary(); haptic('tick', hapticsOn); }
       if (edge(2)) void toggleAuto();

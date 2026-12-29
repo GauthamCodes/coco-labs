@@ -13,6 +13,7 @@
 
 import { registerDrawer, registerHover, type DrawContext } from './draw';
 import { LENS_BY_ID, layerMeaning } from './registry';
+import type { FamilyBatch } from './store';
 
 type Num = ArrayLike<number>;
 /** The model's local window (coco_lab.control.WindowParams). */
@@ -34,10 +35,16 @@ function trajSegments(cols: Record<string, unknown>, rows: number[]): number[] {
   return out;
 }
 
+/**
+ * The model's controller speaks at every tick while it drives (v8.0.1, measured: gaps of one tick). What it last said is not what it does next once
+ * COCO has arrived, somebody else drives, or another way was chosen. The stack's comes at its own pace, so a recording keeps the latest.
+ */
+const now = (c: DrawContext, b: FamilyBatch | null) => (b && (c.stack || b.tick >= c.tick - 1) ? b : null);
+
 /** The latest candidate batch at or before the tick that `keep` accepts (a recorded drive interleaves two kinds). */
 function latestWhere(c: DrawContext, keep: (controller: string) => boolean) {
   const all = c.session.families.before('coco.control.local.candidates.v1', c.tick);
-  for (let i = all.length - 1; i >= 0; i -= 1) if (keep(String(all[i].scalars.controller_id ?? ''))) return all[i];
+  for (let i = all.length - 1; i >= 0; i -= 1) if (keep(String(all[i].scalars.controller_id ?? ''))) return now(c, all[i]);
   return null;
 }
 
@@ -47,7 +54,7 @@ function drawMove(c: DrawContext) {
   // a STACK drive (M2.7) sends Nav2's sampled candidates and, as "<run>/chosen", the trajectory it chose each cycle
   const cand = latestWhere(c, (id) => !id.endsWith('/chosen'));
   const stackChosen = latestWhere(c, (id) => id.endsWith('/chosen'));
-  const cmd = c.session.families.latest('coco.control.local.command.v1', c.tick);
+  const cmd = now(c, c.session.families.latest('coco.control.local.command.v1', c.tick));
   if (cand) {
     const cols = cand.columns; const valid = cols.valid as ArrayLike<boolean | number>; const cost = cols.cost as Num;
     const chosen = cmd ? (cmd.columns.chosen as Num)[0] : -1;
@@ -84,7 +91,7 @@ function drawMove(c: DrawContext) {
   if (actors.length) {
     L.points('actors', actors.map((a) => a[0]), actors.map((a) => a[1]), 'actor', 0.85, 0.15, actors.map((a) => a[2]));
   } else L.remove('actors');
-  const given = c.session.givenPaths.filter((p) => p.tick <= c.tick).at(-1);
+  const given = c.session.givenAt(c.tick);
   if (given) {
     const xy = given.xy; const seg: number[] = [];
     for (let i = 2; i < xy.length; i += 2) seg.push(xy[i - 2], xy[i - 1], xy[i], xy[i + 1]);

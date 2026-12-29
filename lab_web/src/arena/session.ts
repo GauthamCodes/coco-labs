@@ -51,6 +51,9 @@ export class ArenaSession {
   readonly headers = new Map<string, Record<string, unknown>>();
   /** M2.5: a global path handed to the robot whole (a Lab 5 scenario's frozen path), from the tick it was given. */
   readonly givenPaths: { tick: number; xy: number[] }[] = [];
+  /** What was chosen, and the tick from which on it holds (`localise.filter`: `off`, ...). A recording holds nothing of the kind. */
+  private readonly chosen: { tick: number; key: string; value: string }[] = [];
+  private readonly goals: number[] = [];
   /** Search started at each tick (tick -> search ids), for the computation track. */
   private searchesAt: [number, number][] = [];
   /** null: follow the live head. Otherwise the tick being shown. */
@@ -77,6 +80,10 @@ export class ArenaSession {
     this.history.push({ tick: t.tick, t_world: t.t_world, pose: t.pose, truth: t.truth, v: t.v, w: t.w, mode: t.mode, hash: t.hash,
       ranges, scan_pose: t.scan_pose, plans: t.plans, actors: t.actors, tilt: t.tilt, wheels: t.wheels, source: t.source, grasp: t.grasp,
       blocked: t.blocked, truth_tilt: t.truth_tilt });
+    for (const i of t.inputs ?? []) {
+      if (i.kind === 'goal') this.goals.push(t.tick);
+      else if (i.kind === 'config' && i.choice) { const cut = i.choice.indexOf('='); this.chosen.push({ tick: t.tick, key: i.choice.slice(0, cut), value: i.choice.slice(cut + 1) }); }
+    }
     if (t.path) this.givenPaths.push({ tick: t.tick, xy: t.path });
     const drop = this.history.length - 1 - KEEP_RANGES;
     if (drop >= 0) this.history[drop].ranges = null;
@@ -121,6 +128,20 @@ export class ArenaSession {
   recordAt(tick: number): TickRecord | null {
     const first = this.history[0]?.tick ?? 0;
     return this.history[tick - first] ?? null;
+  }
+
+  /** What `key` was set to last, at or before `tick`, and since when; null: nobody chose anything. */
+  chosenAt(key: string, tick: number): { tick: number; value: string } | null {
+    for (let i = this.chosen.length - 1; i >= 0; i -= 1) if (this.chosen[i].tick <= tick && this.chosen[i].key === key) return this.chosen[i];
+    return null;
+  }
+
+  /** The path COCO was given whole and still follows at `tick`: until it is sent somewhere, or another way is chosen. */
+  givenAt(tick: number): { tick: number; xy: number[] } | null {
+    const given = this.givenPaths.filter((p) => p.tick <= tick).at(-1);
+    if (!given) return null;
+    const goal = this.goals.filter((g) => g <= tick).at(-1) ?? 0, other = this.chosenAt('move.scenario', tick)?.tick ?? 0;
+    return given.tick >= Math.max(goal, other) ? given : null;
   }
 
   /**

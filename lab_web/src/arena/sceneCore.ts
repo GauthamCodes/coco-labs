@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-import { roomNear } from '../game/activities';
+import { clearAt, roomNear } from '../game/activities';
 import { registerRunSaver } from '../offline/updates';
 import { BROKEN_LINK, why } from '../design/Lost';
 import { urlFieldError } from '../links/bounds.mjs';
@@ -131,6 +131,7 @@ export function useArenaScene() {
   lensRef.current = lens;
   const [planner, setPlanner] = useState('astar');
   const [runCard, setRunCard] = useState<PlanInfo | null>(null);
+  const [nowhere, setNowhere] = useState(false);   // COCO was let go where its body has no room
   const [asked, setAsked] = useState<number | null>(0);   // how far the goal lies from the place one asked for; null: no room anywhere near it
   const [share, setShare] = useState<string | null>(null);
   const [replay, setReplay] = useState<{ run: SharedRun | null; status: string }>({ run: null, status: '' });
@@ -253,7 +254,7 @@ export function useArenaScene() {
   const goal = useCallback((px: number, py: number) => {
     if (!Number.isFinite(px) || !Number.isFinite(py) || latchedRef.current) return;   // STOP is latched: R releases it (M4.5)
     const w = client.current?.world, place = w && occupancy.current ? roomNear(w, occupancy.current, px, py) : [px, py] as const;   // where COCO fits
-    setAsked(place ? Math.hypot(place[0] - px, place[1] - py) : null);
+    setAsked(place ? Math.hypot(place[0] - px, place[1] - py) : null); setNowhere(false);
     if (!place) return;
     const [x, y] = place;
     takeOver();
@@ -542,8 +543,11 @@ export function useArenaScene() {
         if (t.arrived && modeRef.current === 'live') {
           const p = [...(live.current?.history ?? [])].reverse().find((h) => h.plans.length)?.plans.at(-1) ?? null;
           setRunCard(p);
-          setLayers((l) => ({ ...l, heatmap: true }));
+          if (lensRef.current === 'plan') setLayers((l) => ({ ...l, heatmap: true }));   // (the squares of the search belong to its own tab: elsewhere the key does not name them)
         }
+        // the ring stands where COCO is going, also when nobody chose the place: a bay, the way home, the end of a path it was given
+        const to = t.plans.at(-1)?.goal ?? (t.path ? [t.path.at(-2)!, t.path.at(-1)!] as [number, number] : null);
+        if (to && ['live', 'replay'].includes(modeRef.current)) r.current?.setGoal(to);
         if (modeRef.current === 'replay' && replayRun && t.tick >= replayRun.ticks) {
           live.current!.playing = false;
           setReplay({ run: replayRun, status: t.chain === replayRun.chain
@@ -592,9 +596,12 @@ export function useArenaScene() {
         kidnapping = false;
         down = null;
         const [x, y] = rr.toWorld(e.clientX, e.clientY);
-        const t = lastTick.current;
+        const t = lastTick.current, w = client.current?.world;
         const th = (t?.truth ?? t?.pose ?? [0, 0, 0])[2];
-        queue.current.push({ kind: 'kidnap', x, y, theta: th, has_theta: true });
+        // (the model refuses a place against a wall; Compare asks the same before it sends it there)
+        const room = !w || !occupancy.current || clearAt(w, occupancy.current, x, y, .15);
+        setNowhere(!room);
+        if (room) queue.current.push({ kind: 'kidnap', x, y, theta: th, has_theta: true });
         return;
       }
       kidnapping = false;
@@ -845,7 +852,7 @@ export function useArenaScene() {
 
   return {
     params, showPerf, recId, caseId, runParam, gaps, told: told.current, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
-    layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, asked, share, replay, converted, r, client, queue, log, occupancy, lastTick,
+    layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, asked, nowhere, share, replay, converted, r, client, queue, log, occupancy, lastTick,
     qualityNote, coarse, camera, latched, setLatched, latchedRef, bindings, takeOver, sendConfig, toggle, choosePlanner, chooseCamera, makeShare,
     tick, lensesAvailable, plan, res, evidence, note, stats, showLive, goal,
   };

@@ -20,6 +20,7 @@ import { evidenceHref } from '../learn/evidence';
 import { costWords, searchedWords } from './inspect_words';
 import { lately } from './lens/captions';
 import { LensControls } from './lens/controls';
+import { holds } from './lens/localise';
 import { MissionPanel } from './lens/mission';
 import { EventLog, LensCharts, LensInspector } from './lens/panels';
 import { NoWebGL } from '../pages/Errors';
@@ -58,7 +59,7 @@ const NEEDS: Partial<Record<string, string>> = { particles: 'localise.particles.
 /** What the marks mean. Each can be switched off. The first are what one needs to follow the picture; the rest waits below them. */
 function Key({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
   const p = PLAN, recording = m.mode === 'recording', channels = m.session?.families.channels().join(' ') ?? '', headers = [...(m.session?.headers.keys() ?? [])].join(' ');
-  const has = (l: LayerDef) => !recording || (l.id === 'given_path' ? !!m.session?.givenPaths.length : l.id === 'actors' ? m.session!.history.some((t) => t.actors?.length) : !NEEDS[l.id] || `${channels} ${headers}`.includes(NEEDS[l.id]!));
+  const has = (l: LayerDef) => !recording || (l.id === 'given_path' ? !!m.session?.givenPaths.length : l.id === 'actors' ? m.session!.history.some((t) => t.actors?.length) : l.id === 'estimate' || l.id === 'covariance' ? !!m.session && holds({ session: m.session }, 'estimate') : l.id === 'odometry' ? !!m.session && holds({ session: m.session }, 'odometry') : !NEEDS[l.id] || `${channels} ${headers}`.includes(NEEDS[l.id]!));
   const inPlan = lens === 'plan', own = LENS_BY_ID[lens].layers.filter(has), trace = recording && m.evidence === 'MODEL';
   const row = (id: string, label: string, meaning: string, colour: Colour, scale: readonly [string, string | null] | undefined, sign: Shape, on: boolean, flip: () => void) => <li key={id}><label title={meaning}><input type="checkbox" checked={on} onChange={flip} data-testid={`layer-${id}`} />
     {scaled(colour) ? <i className="in-heat" style={{ background: SCALE_CSS }} /> : <Swatch shape={sign} colour={p[colour] as string} />}
@@ -89,6 +90,7 @@ function Now({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
     const c = m.picked;
     return <p data-testid="inspector"><b>The square in row {c.row}, column {c.col}</b> {c.expansion === null || c.expansion === undefined ? `is ${c.state === 'none' ? 'one the search never checked' : c.state === 'frontier' ? 'one it would check next' : c.state}` : <>was checked as number <span data-testid="inspector-order">{N(c.expansion)}</span></>}.{c.g != null && <> The way there costs <span data-testid="inspector-g">{c.g.toFixed(2)}</span>{costWords(c, m.session?.shownSearch?.planner || m.plan?.planner || '')}</>}{c.parent && ` It was reached from row ${c.parent[0]}, column ${c.parent[1]}.`}</p>;
   }
+  if (m.nowhere) return <p>COCO has no room there, so it was not put down. Choose a place with more room around it.</p>;
   return <p>{said ?? (lens === 'plan' ? searched(m) : null) ?? (m.asked === null ? '' : null) ?? (m.mode === 'attract' ? 'This is a recording of the model. Choose a place on the map, and COCO goes there.' : m.showLive && m.mode === 'live' ? 'Choose a place on the map, and COCO goes there.' : '')}{m.mode === 'live' && movedBy(m.asked)}</p>;
 }
 
