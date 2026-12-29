@@ -30,7 +30,7 @@ import { Data, type DataTab } from '../drive/Data';
 import { LaserScale } from '../design/Scale';
 import { ActionButton, Corner, Getting, Instruments, Note } from '../drive/Hud';
 import { HeldKeys } from '../drive/held';
-import { PadStop, padDrive, pickPad } from '../drive/pad';
+import { PadDrive, PadStop, padDrive, pickPad } from '../drive/pad';
 import { avoidWords, framePlan, HeldNotice, touchWords } from '../drive/notices';
 import { Picture } from '../drive/Picture';
 import { HelpSheet, PauseSheet, SettingsSheet, type Page } from '../drive/PauseSheet';
@@ -1062,13 +1062,13 @@ export function PlayGame(p: PlayProps) {
   useEffect(() => {
     if (!(p.paused || mapOpen || panels || over)) return;
     if (!held.current.size && !stick.current[0] && !stick.current[1]) return;   // nothing held: leave a drive COCO does itself alone
-    held.current.drop(); lastKeys.current = ''; showKeys(); pad.current.neutral = true;
+    held.current.drop(); lastKeys.current = ''; showKeys(); pad.current.drive.letGo(true);
     steer(0, 0);
   }, [p.paused, mapOpen, panels, over]); // eslint-disable-line react-hooks/exhaustive-deps
   // V9: a window that loses the focus is never sent the key's release, and COCO drove on. Let go of the keys, as the stick does (drive/Stick)
   useEffect(() => {
     // (V10: and of a gamepad's stick, which is only read while pictures are drawn)
-    const away = () => { if (!held.current.size && !stick.current[0] && !stick.current[1]) return; held.current.clear(); lastKeys.current = ''; showKeys(); stick.current = [0, 0]; perf.driveRelease(); driveCmd(0, 0); };
+    const away = () => { if (!held.current.size && !stick.current[0] && !stick.current[1]) return; held.current.clear(); lastKeys.current = ''; showKeys(); pad.current.drive.letGo(); stick.current = [0, 0]; perf.driveRelease(); driveCmd(0, 0); };
     window.addEventListener('blur', away);
     document.addEventListener('visibilitychange', away);
     return () => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); };
@@ -1094,13 +1094,18 @@ export function PlayGame(p: PlayProps) {
   // gamepad: left stick drives, triggers scale throttle and brake; A grab, X auto, Y camera, B STOP, Start pause
   // 2026-12-28: a scaled radial dead zone and the pad used last (drive/pad.ts). A page, the map or the data that opens lets go of
   // the stick as of the keys: it drives again once it has been back in the middle. A pad that is plugged in says so once.
-  const pad = useRef<{ was: boolean[]; neutral: boolean; told: boolean; b: PadStop }>({ was: [], neutral: false, told: false, b: new PadStop() });
+  const pad = useRef<{ was: boolean[]; told: boolean; b: PadStop; drive: PadDrive }>({ was: [], told: false, b: new PadStop(), drive: new PadDrive() });
   /** the gamepad was used last, so the buttons name its buttons; a key or a touch gives them back */
   const [padOn, setPadOn] = useState(false);
   const padShown = useRef(false); padShown.current = padOn;
   const pollGamepad = () => {
     const gp = pickPad(navigator.getGamepads?.());
-    if (!gp) return;
+    const send = (c: [number, number] | null) => {   // (drive/pad.ts: the pad sends only for a drive it started)
+      if (!c) return;
+      if (c[0] || c[1]) { if (!stick.current[0] && !stick.current[1]) perf.driveInput(); } else perf.driveRelease();
+      stick.current = c; driveCmd(c[0], c[1]);
+    };
+    if (!gp) { send(pad.current.drive.step(null, true)); return; }
     const { forward, turn, pressed: b } = padDrive(gp), P = pad.current;
     const edge = (i: number) => b[i] && !P.was[i];
     if ((b.some(Boolean) || forward || turn) && !padShown.current) { padShown.current = true; setPadOn(true); }
@@ -1115,12 +1120,8 @@ export function PlayGame(p: PlayProps) {
       if (edge(0)) { doPrimary(); haptic('tick', hapticsOn); }
       if (edge(2)) void toggleAuto();
       if (edge(3)) cycleCam();
-      const moving = !!(forward || turn);
-      if (P.neutral && moving) { P.was = b; return; }
-      P.neutral = false;
-      if (moving) { if (!stick.current[0] && !stick.current[1]) perf.driveInput(); stick.current = [forward, turn]; driveCmd(forward, turn); }
-      else if (stick.current[0] || stick.current[1]) { stick.current = [0, 0]; perf.driveRelease(); driveCmd(0, 0); }
     }
+    send(P.drive.step({ forward, turn }, !p.paused && !mapOpen));
     P.was = b;
   };
 

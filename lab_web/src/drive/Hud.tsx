@@ -30,6 +30,12 @@ export function goalReadout(pose: readonly number[] | null, goal: readonly numbe
   return { metres: Math.hypot(dx, dy), turn: turn + 0 };
 }
 
+/** The speed bar for a screen reader, in words a person would say (the number itself is read just before it). */
+export function shareWords(share: number): string {
+  const n = Math.round(100 * share);
+  return n >= 100 ? 'COCO’s top speed' : n <= 0 ? 'standing still' : n === 50 ? 'half of COCO’s top speed' : `${n} percent of COCO’s top speed`;
+}
+
 export type Mode = 'stopped' | 'manual' | 'auto' | 'idle';
 const MODE_WORDS: Record<Mode, string> = { stopped: 'Stopped', manual: 'You drive', auto: 'COCO drives', idle: 'Standing' };
 
@@ -42,7 +48,7 @@ export function Instruments({ v, max, pose, goal, mode, live = '' }: { v: number
   const share = Math.max(0, Math.min(1, Math.abs(v) / Math.max(1e-6, max))), g = goalReadout(pose, goal);
   return <div className="dr-inst">
     <Speed v={v} live={live} />
-    <div className="dr-bar" role="meter" aria-label="Speed against COCO’s top speed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * share)}>
+    <div className="dr-bar" role="meter" aria-label="Speed against COCO’s top speed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * share)} aria-valuetext={shareWords(share)}>
       <i style={{ transform: `scaleX(${share})` }} />
     </div>
     <ul className="dr-read">

@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ActionButton, Corner, goalReadout, Instruments, yawDegrees } from '../src/drive/Hud';
 import { HeldKeys } from '../src/drive/held';
-import { PAD_DEAD, PadStop, padDrive, pickPad, scaledRadial } from '../src/drive/pad';
+import { PAD_DEAD, PadDrive, PadStop, padDrive, pickPad, scaledRadial } from '../src/drive/pad';
 import { Stick, stickVector } from '../src/drive/Stick';
 
 type Pad = Parameters<typeof padDrive>[0];
@@ -134,6 +134,7 @@ describe('the instruments over the world', () => {
     expect(html).toContain('data-testid="speed"');
     expect(html).toContain('0.25');
     expect(html).toMatch(/aria-valuenow="50"/);
+    expect(html).toContain('aria-valuetext="half of COCO’s top speed"');
     expect(html).toContain('90°');
     expect(html).toMatch(/You drive/);
     expect(html).toMatch(/2\.0\s*m/);
@@ -149,6 +150,7 @@ describe('the instruments over the world', () => {
   it('a speed past the limit (a slope, LIVE) fills the bar and no more', () => {
     const html = renderToStaticMarkup(<Instruments v={-0.9} max={0.5} pose={null} goal={null} mode="manual" />);
     expect(html).toMatch(/aria-valuenow="100"/);
+    expect(html).toContain('aria-valuetext="COCO’s top speed"');
     expect(html).toMatch(/back/);
   });
 });
@@ -181,5 +183,41 @@ describe('the buttons name the gamepad’s buttons once a gamepad is used (Apple
     expect(pad).toContain('<kbd>A</kbd>');
     expect(pad).not.toContain('<kbd>G</kbd>');
     expect(renderToStaticMarkup(<Corner evidence="MODEL" keys={false} pad onPause={() => {}} />)).toContain('<kbd>Start</kbd>');
+  });
+});
+
+describe('a gamepad drives only what it started (2026-12-29)', () => {
+  it('a pad lying idle never stops a drive by the touch stick or the keys: it sends nothing', () => {
+    const d = new PadDrive();
+    for (let k = 0; k < 5; k++) expect(d.step({ forward: 0, turn: 0 }, true)).toBeNull();   // used to send (0, 0) each picture
+  });
+  it('its own drive ends when its stick comes back to the middle', () => {
+    const d = new PadDrive();
+    expect(d.step({ forward: 0.8, turn: 0 }, true)).toEqual([0.8, 0]);
+    expect(d.step({ forward: 0.8, turn: 0.1 }, true)).toEqual([0.8, 0.1]);
+    expect(d.step({ forward: 0, turn: 0 }, true)).toEqual([0, 0]);
+    expect(d.step({ forward: 0, turn: 0 }, true)).toBeNull();
+  });
+  it('a pad that is lost while it drives (unplugged, its battery flat) stops COCO, once', () => {
+    const d = new PadDrive();
+    d.step({ forward: 1, turn: 0 }, true);
+    expect(d.step(null, true)).toEqual([0, 0]);   // used to leave the last command running
+    expect(d.step(null, true)).toBeNull();
+  });
+  it('a page or the map that opens stops its drive, and its stick has to come back to the middle first', () => {
+    const d = new PadDrive();
+    d.step({ forward: 1, turn: 0 }, true);
+    expect(d.step({ forward: 1, turn: 0 }, false)).toEqual([0, 0]);
+    expect(d.step({ forward: 1, turn: 0 }, false)).toBeNull();
+    expect(d.step({ forward: 1, turn: 0 }, true)).toBeNull();      // still held from before: not yet
+    expect(d.step({ forward: 0, turn: 0 }, true)).toBeNull();
+    expect(d.step({ forward: 0.5, turn: 0 }, true)).toEqual([0.5, 0]);
+  });
+  it('let go (the window lost the focus) forgets its drive, so a pad at rest sends nothing after', () => {
+    const d = new PadDrive();
+    d.step({ forward: 1, turn: 0 }, true);
+    d.letGo();
+    expect(d.step({ forward: 0, turn: 0 }, true)).toBeNull();
+    expect(d.driving).toBe(false);
   });
 });

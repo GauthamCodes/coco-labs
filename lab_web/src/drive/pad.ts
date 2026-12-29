@@ -63,3 +63,33 @@ export class PadStop {
   held(now: number): boolean { return this.down !== null && now - this.down >= this.holdMs; }
   get holding() { return this.down !== null; }
 }
+
+/**
+ * 2026-12-29: what the gamepad's stick sends, once a picture. It drives only what it started: a pad lying idle used to send
+ * (0, 0) at every picture and so stopped a drive by the touch stick or the keys; a pad that was lost while it drove (unplugged,
+ * its battery flat) left its last command running. A page or the map stops its drive, and the stick has to come back to the
+ * middle before it drives again (as a held key has to be lifted, drive/held.ts).
+ */
+export class PadDrive {
+  driving = false;
+  private neutral = false;
+  /** `d`: the pad's (forward, turn), or null when there is no pad; `allowed`: nothing is open over the world. A command to send, or null. */
+  step(d: { forward: number; turn: number } | null, allowed: boolean): [number, number] | null {
+    const moving = !!d && !!(d.forward || d.turn);
+    if (!d || !allowed) {
+      if (d && moving) this.neutral = true;
+      return this.stop();
+    }
+    if (!moving) { this.neutral = false; return this.stop(); }
+    if (this.neutral) return null;
+    this.driving = true;
+    return [d.forward, d.turn];
+  }
+  /** the window lost the focus, or a page let go of everything: forget the drive without sending */
+  letGo(needsCentre = false) { this.driving = false; if (needsCentre) this.neutral = true; }
+  private stop(): [number, number] | null {
+    if (!this.driving) return null;
+    this.driving = false;
+    return [0, 0];
+  }
+}
