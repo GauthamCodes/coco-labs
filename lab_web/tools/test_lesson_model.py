@@ -216,6 +216,25 @@ def test_dwa_goes_round_the_crate():
     assert len(crate['touching']) > len(free['touching'])
 
 
+def test_a_grey_move_is_as_near_as_the_page_says_and_no_free_one_is():
+    """
+    Measured from the moves that the page draws to the squares that it draws, and not from the 25.5 cm in the controller's settings.
+
+    That is the distance between two squares of its 5 cm grid, so on the floor it can be a few centimetres more (v8.0.1).
+    """
+    says = re.search(r'less than about (\d+)&nbsp;cm from COCO’s middle', page('Follow'))
+    crate, shut = ask('moves', crate=True), model.room_of([*model.UNKNOWN_ROOM, (4, 6)])
+    solid = [(c * .5, r * .5) for r in range(shut.height) for c in range(shut.width) if shut.blocked[r * shut.width + c]]   # (its rows run upwards)
+
+    def near(move):
+        return min(math.hypot(max(x0 - x, 0, x - x0 - .5), max(y0 - y, 0, y - y0 - .5)) for x, y, *_ in move for x0, y0 in solid)
+
+    grey, free = [near(m) for m in crate['touching']], [near(m) for m in crate['free']]
+    assert len(grey) > 100 and len(free) > 100
+    assert max(grey) < float(says[1]) / 100 < min(free)
+    assert sum(d > .27 for d in grey) > 10   # (25 would be wrong for a good many of them)
+
+
 def test_the_line_can_be_reached_within_the_limits_but_not_with_the_first_setting():
     limits = constant('LINE', page('Follow'))
     first = dict(zip(('kp', 'ki', 'kd'), map(float, re.search(r'\{ kp: ([\d.]+), ki: ([\d.]+), kd: ([\d.]+) \}', page('Follow')).groups())))

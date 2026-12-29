@@ -15,15 +15,16 @@ const key = (world: string, id: ActivityId, level?: string) => `coco.play.best.v
 /** For "Where is COCO?" the best is how close it was, not how fast. */
 const measure = (id: ActivityId) => (id === 'lost' ? 'off_m' : 'time_s');
 
+/** v8.0.0 kept a Park of one second that was begun in the bay: that was no drive, and no drive can beat it (v8.0.1). */
+const noDrive = (id: ActivityId, r: Record<string, number>) => id === 'park' && !(r.driven_m >= 0.2);
 export function readActivityBest(world: string | null, id: ActivityId, level?: string): number | null {
-  const v = world && read<Record<string, number>>(key(world, id, level))?.[measure(id)];
+  const r = world ? read<Record<string, number>>(key(world, id, level)) : null, v = r && !noDrive(id, r) ? r[measure(id)] : null;
   return typeof v === 'number' ? v : null;
 }
-/** Keep a finished challenge when it beats the best (worlds from the editor keep none, nor a Park that began in the bay). True: a new best. */
+/** Keep a finished challenge when it beats the best (worlds from the editor keep none). True: a new best. */
 export function keepActivityBest(world: string | null, a: ActivityState): boolean {
   const level = a.setup.race?.id, now = a.result?.[measure(a.id)];
   if (!world || typeof now !== 'number') return false;
-  if (a.id === 'park' && a.beganInBay) return false;   // it began in the bay: no drive to compare (v8.0.1 ninth look R2)
   const old = readActivityBest(world, a.id, level);
   if (old !== null && old <= now) return false;
   return writeRaw(key(world, a.id, level), JSON.stringify(a.result));

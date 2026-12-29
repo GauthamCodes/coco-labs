@@ -3,8 +3,8 @@
 
 // v8.0.1 ninth look, Drive's rounds and challenges.
 // R2: Park's bay is placed from the world's start, so "Do it again" right after parking (or a start in the bay)
-//     was scored "Parked in 1 s" and kept as the best. The clock now starts when COCO moves, and a run that began
-//     in the bay keeps no best.
+//     was scored "Parked in 1 s" and kept as the best. The clock now starts when COCO moves; and when it began in the
+//     bay, only once it is as far from it as the start is.
 // R3: DROP was offered while COCO's centre was in the drop zone, but the object is put down 0.154 m ahead
 //     (grasp.py's window middle), maybe outside it, where the delivery does not count. DROP now asks about that point.
 // (R1 and R4, the release in the model, are tested in coco_lab/test/test_grasp_assist_release.py.)
@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { keepActivityBest, readActivityBest } from '../src/drive/best';
-import { PARK_HOLD_S, inBay, setupActivity, startActivity, stepActivity, type ActivityState, type GridMap, type Sample } from '../src/game/activities';
+import { inBay, setupActivity, startActivity, stepActivity, type ActivityState, type GridMap, type Sample } from '../src/game/activities';
 import { PUT_DOWN_AHEAD, primaryAction, putDownPoint } from '../src/game/rules_view';
 import type { GameTick, GameZone } from '../src/game/session';
 
@@ -50,14 +50,51 @@ describe('R2: Park', () => {
     expect(s.status).toMatch(/in the bay already/);
   });
 
-  it('its clock starts when COCO moves, and it is kept as no best', () => {
-    const s = again(10);
-    expect(s.done).toBe(true);
-    expect(s.result!.time_s).toBeGreaterThanOrEqual(PARK_HOLD_S + 0.2);
+  const store = () => {
     const kept: Record<string, string> = {};
     vi.stubGlobal('window', { localStorage: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => { kept[k] = v; }, removeItem: () => undefined } });
-    expect(keepActivityBest('depot', s)).toBe(false);
+    return kept;
+  };
+  /** out of the bay in a straight line, so many metres, and back again, at 0.5 m/s; then it stands still */
+  const outAndBack = (metres: number) => {
+    let s = startActivity(setup), t = 100;
+    const put = (d: number, v: number) => { s = stepActivity(s, S(t, [b.x + d, b.y, b.heading], v), null, null); t += 0.1; };
+    for (let k = 0; k < 10; k++) put(0, 0);
+    const n = Math.round(metres / 0.05);
+    for (let k = 1; k <= n; k++) put(k * 0.05, 0.5);
+    for (let k = n - 1; k >= 0; k--) put(k * 0.05, -0.5);
+    for (let k = 0; k < 15 && !s.done; k++) put(0, 0);
+    return s;
+  };
+
+  it('turning a little in the bay, or a few steps out of it, is no drive: nothing is scored', () => {
+    for (const s of [again(10, 60), outAndBack(0.5), outAndBack(1.5)]) {
+      expect([s.done, s.t0, s.driven_m]).toEqual([false, null, 0]);
+      expect(s.status).toBe('COCO is in the bay already. Drive 2 metres away, then park again: the clock starts there.');
+    }
+  });
+
+  it('as far away as the first time the clock starts, and that drive can be the best', () => {
+    expect(b.away).toBe(2);   // (from the start of this room to its bay)
+    const kept = store(), s = outAndBack(2.2);
+    expect(s.done).toBe(true);
+    // from the step that brought it 2 m away: 0.2 m more, 2.2 m back, all in steps of 5 cm, and a second still
+    expect(s.result!.driven_m).toBeCloseTo(0.05 + 0.2 + 2.2, 6);
+    expect(s.result!.time_s).toBeCloseTo((0.05 + 0.2 + 2.2) / 0.5 + 1, 0);
+    expect(keepActivityBest('depot', s)).toBe(true);
+    expect(readActivityBest('depot', 'park')).toBe(s.result!.time_s);
+    expect(Object.keys(kept)).toEqual(['coco.play.best.v1.v6-activity.depot.park']);
+  });
+
+  it('a best of one second, which v8.0.0 kept without a drive, no longer stands in the way', () => {
+    const kept = store();
+    kept['coco.play.best.v1.v6-activity.depot.park'] = JSON.stringify({ position_error_cm: 3, heading_error_deg: 2, time_s: 1, driven_m: 0 });
     expect(readActivityBest('depot', 'park')).toBeNull();
+    expect(keepActivityBest('depot', outAndBack(2.2))).toBe(true);
+    expect(readActivityBest('depot', 'park')).toBeGreaterThan(4);
+    // an honest one stays, also when it was a short way
+    kept['coco.play.best.v1.v6-activity.depot.park'] = JSON.stringify({ position_error_cm: 3, heading_error_deg: 2, time_s: 3.2, driven_m: 0.8 });
+    expect(readActivityBest('depot', 'park')).toBe(3.2);
   });
 
   it('a drive from the start into the bay is timed from the first move and kept', () => {
@@ -75,8 +112,7 @@ describe('R2: Park', () => {
     expect(s.done).toBe(true);
     expect(s.beganInBay).toBe(false);
     expect(s.t0).toBeCloseTo(moveFrom - 0.1, 6);                                              // the tick before the first move, as the race
-    const kept: Record<string, string> = {};
-    vi.stubGlobal('window', { localStorage: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => { kept[k] = v; }, removeItem: () => undefined } });
+    store();
     expect(keepActivityBest('depot', s)).toBe(true);
     expect(readActivityBest('depot', 'park')).toBe(s.result!.time_s);
   });

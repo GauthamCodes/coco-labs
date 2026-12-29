@@ -48,7 +48,7 @@ export function modelWorld(grid: OccupancyGridIn, start: Planar, robot: unknown,
   }
   for (const rect of waiting.values()) box(rect);
   return toSpec({ title: 'ROS 2 comparison', w, h, start: { x: start[0], y: start[1], theta: start[2] },
-    pieces, goals: [], seq: pieces.length + 1 }, { robot, arena: { ...arena, resolution: Math.max(0.05, size) } });
+    pieces, goals: [], seq: pieces.length + 1 }, { robot, arena: { ...arena, resolution: Math.max(0.05, size) } }, { trim: true });   // (each obstacle on its own squares)
 }
 
 export async function compareModel(grid: OccupancyGridIn, start: Planar, goal: GroundPoint): Promise<Side | null> {

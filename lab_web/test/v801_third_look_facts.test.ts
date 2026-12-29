@@ -55,10 +55,10 @@ describe('Lab 3 · Map: Cartographer with loop closure and without', () => {
 });
 
 describe('Follow the path', () => {
-  it('a move too close comes within about 25 cm of COCO’s middle: Nav2’s inscribed radius', () => {
+  // (how near a grey move of the figure comes is measured in tools/test_lesson_model.py: 30 cm)
+  it('COCO cannot come closer to a wall than 25 cm: Nav2’s inscribed radius', () => {
     const control = read(REPO, 'coco_lab', 'coco_lab', 'control.py');
     expect(control).toMatch(/inscribed \(253\)\s+within \(robot_radius \+ padding\) cos\(pi\/16\) = 0\.255 m/);
-    expect(lesson('Follow')).toContain('less than about 25 cm from COCO’s middle');
     expect(lesson('Walls')).toContain('can’t come closer than 25 cm');
   });
 

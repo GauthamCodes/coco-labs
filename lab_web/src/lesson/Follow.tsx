@@ -104,7 +104,7 @@ function Moves() {
         for (const i of byPrice) s.line(data.free[i], [[1.4, heat((most - data.costs[i]) / Math.max(1e-9, most - least))]]);
         s.line(data.chosen, PATH_OVER);
       }} />}
-      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than about 25&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than about 30&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
       <Key says="What a free move costs, in points" from={Math.round(most).toLocaleString('en-US')} to={Math.round(least).toLocaleString('en-US')} />
     </figure>
     <div className="lesson-dial">

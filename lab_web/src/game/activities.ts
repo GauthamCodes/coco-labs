@@ -162,8 +162,8 @@ export function inBay(b: { x: number; y: number; heading: number; length: number
 
 export interface ActivitySetup {
   id: ActivityId;
-  /** park: the bay's centre and the heading to face */
-  bay?: { x: number; y: number; heading: number; length: number; width: number };
+  /** park: the bay's centre and the heading to face; `away`: how far the start is from it (m) */
+  bay?: { x: number; y: number; heading: number; length: number; width: number; away: number };
   /** waypoints: in order */
   points?: [number, number][];
   /** map: the cells to see (index r * width + c), and the room's radius about the start */
@@ -223,7 +223,7 @@ export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>
     // the bay faces across the line from the start: the driver has to turn, not just roll forward
     const [x, y] = c[0];
     const heading = wrap(Math.atan2(y - start[1], x - start[0]) + Math.PI / 2);
-    return { id, bay: { x, y, heading, length: 0.7, width: 0.55 } };
+    return { id, bay: { x, y, heading, length: 0.7, width: 0.55, away: +hyp([x, y], [start[0], start[1]]).toFixed(1) } };
   }
   if (id === 'waypoints') {
     const c = candidates(m, occ, start, [1.5, 2.0, 2.5, 3.0, 3.5], reach);
@@ -339,7 +339,7 @@ export interface ActivityState {
   origin?: [number, number];
   // park
   heldSince?: number | null;
-  /** park: COCO stood in the bay when the challenge began ("Do it again" right after parking): its time is kept as no best */
+  /** park: COCO stood in the bay when the challenge began ("Do it again" right after parking), and is not yet as far away as the start is */
   beganInBay?: boolean;
   // waypoints
   next?: number;
@@ -444,19 +444,19 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     const b = s.setup.bay;
     const d = hyp([x.pose[0], x.pose[1]], [b.x, b.y]);
     const e = Math.abs(wrap(x.pose[2] - b.heading));
-    // The bay is placed from the world's start, not from where COCO is: "Do it again" right after parking, or a start beside the
-    // bay, began with COCO already there and was scored "Parked in 1 s", and kept as the best. Now the clock starts when COCO
-    // moves, and a run that began in the bay keeps no best (best.ts) (v8.0.1 ninth look R2).
+    // The bay is placed from the world's start, not from where COCO is: "Do it again" right after parking began with COCO
+    // already there and was scored "Parked in 1 s", and kept as the best. Now the clock starts when COCO moves; and when it
+    // began in the bay, once it is as far away as the start is, so that only a drive like the first one counts (v8.0.1, R2).
     if (!s.last) n.beganInBay = inBay(b, x.pose);
-    const waiting = s.t0 === null && !moves(x);
-    if (waiting) { n.t0 = null; n.driven_m = 0; }
+    const waiting = n.beganInBay ? d < b.away : s.t0 === null && !moves(x);
+    if (waiting) { n.t0 = null; n.driven_m = 0; } else n.beganInBay = false;
     const still = Math.abs(x.v) < 0.02 && Math.abs(x.w) < 0.05;
     const inside = d <= PARK_TOL_M && e <= PARK_TOL_RAD;
     n.heldSince = inside && still && !waiting ? (s.heldSince ?? x.t) : null;
     const held = n.heldSince !== null ? x.t - n.heldSince : 0;
     n.progress = Math.max(0, Math.min(1, inside ? 0.8 + 0.2 * Math.min(1, held / PARK_HOLD_S) : 0.8 * Math.max(0, 1 - d / 3)));
     n.status = inside ? (still ? 'In the bay. Stay still.' : 'In the bay, now stop.') : `${(d * 100).toFixed(0)} cm from the bay, heading ${(e * 180 / Math.PI).toFixed(0)}° off`;
-    if (waiting && inside) n.status = 'COCO is in the bay already. Drive out and park again: the clock starts when you move.';
+    if (n.beganInBay) n.status = `COCO is in the bay already. Drive ${b.away} metres away, then park again: the clock starts there.`;
     if (held >= PARK_HOLD_S) finish({ position_error_cm: +(d * 100).toFixed(1), heading_error_deg: +(e * 180 / Math.PI).toFixed(1) }, 'Parked');
     return n;
   }

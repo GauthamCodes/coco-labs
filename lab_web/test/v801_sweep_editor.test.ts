@@ -24,7 +24,7 @@ describe('E2: the editor writes each drawn piece a millionth of a metre smaller,
   floor = addWall(floor, [0, 6], [5, 6])!;                             // wall_3, along x
   floor = addSolid(addDoor(floor, [2.5, 6])!, 'box', [9, 2]);          // door_4 in wall_3, box_5
 
-  it('without trim, as before (the ROS 2 comparison keeps its numbers)', () => {
+  it('without trim, the numbers as they are drawn', () => {
     const kit = kitOf(floor, false);
     expect(kit.find((k) => k.id === 'wall_1')).toMatchObject({ from: [6.5, 0], to: [6.5, 4] });
     expect(kit.find((k) => k.id === 'door_4')).toMatchObject({ at: 2.5, width: 1.2 });

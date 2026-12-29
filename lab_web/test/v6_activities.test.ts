@@ -87,9 +87,11 @@ describe('park', () => {
   const { m, occ } = room(120, 120);
   const setup = setupActivity('park', m, occ, [3, 3, 0]);
   const b = setup.bay!;
+  /** COCO comes from the start (v8.0.1: begun in the bay, it would first have to drive away from it) */
+  const coming = () => stepActivity(startActivity(setup), S(-0.1, [3, 3, 0], 0.3), null, null);
 
   it('needs position AND heading within tolerance, held still for a second', () => {
-    let s = startActivity(setup);
+    let s = coming();
     s = stepActivity(s, S(0, [b.x, b.y, b.heading + Math.PI / 2]), null, null);   // right place, wrong heading
     expect(s.status).toMatch(/heading 90° off/);
     for (let t = 0.1; t < 3; t += 0.1) s = stepActivity(s, S(t, [b.x, b.y, b.heading + Math.PI / 2]), null, null);
@@ -104,7 +106,7 @@ describe('park', () => {
   });
 
   it('just outside the tolerance never finishes', () => {
-    let s = startActivity(setup);
+    let s = coming();
     for (let t = 0; t < 5; t += 0.1) s = stepActivity(s, S(t, [b.x + PARK_TOL_M + 0.01, b.y, b.heading]), null, null);
     expect(s.done).toBe(false);
   });

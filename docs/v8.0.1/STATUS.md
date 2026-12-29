@@ -107,7 +107,7 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Chapter 1, the two tracks on the floor | 30.5 cm apart | 27.4 cm, as far apart as the wheels: a track is as long as its side has rolled |
 | Chapter 2, the best place for one scan | "No place in this room shows more than 80%" (the page itself could show 81%) | "Even the best place in this room shows only about 80%" |
 | Chapter 6, the floors with mud | "A bog" replaced the whole chapter with "Something went wrong on this page" | works |
-| Chapter 7, moves that DWA discards | "would touch something" | "come too close to something: less than about 25 cm from COCO's middle" (25 cm since the third look; the inscribed radius is 0.255 m) |
+| Chapter 7, moves that DWA discards | "would touch something" | "come too close to something: less than about 30 cm from COCO's middle" (measured from the moves drawn: up to 29 cm, and the free ones from 32.5 cm on) |
 | Chapter 7, the PID sliders | "Brake more", "Push less", whatever was added up; "Push harder, or brake less", also with the slider at its end | first "Add up less", and always one thing that can be done |
 | Chapter 7, the weight on the line | up to 1.6 cm and 0.8 s off (coarse steps) | as the equation says |
 | Chapter 9 | "If only one of them gives way, neither gets through", at the crossing too, where COCO gets through | there: "The forklift looks only ahead, and COCO comes from the side. So it does not stop, and they touch." |
@@ -132,8 +132,8 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Build, a robot without shapes | "The files with its shape are not here" | "This robot's file gives no <visual> …" |
 | Build, a copy for Gazebo | "this copy leaves nothing out" | and where its shape files have to be, that a joint does not follow another there, and that ROS will warn about a mass on the first part |
 | Build, the button beside a changed COCO | "Undo" | "Undo all" |
-| Leaderboard | the order above; "Theta* … 57 of 60 paths"; "re-verified on each change"; time without a word | fewer squares first; 39 of 42; "whenever its routes, its floor, its file or the version of the model changes"; "Time and least room count only the drives that arrived" |
-| The sets of routes | "passages", "Ten rounds", routes "kept back" where there are none | "Long stretches along walls", "of which three are the same round", "Nothing: these are all there are" |
+| Leaderboard | the order above; "Theta* … 57 of 60 paths"; "re-verified on each change"; time without a word | fewer squares first; 39 of 42; "whenever its routes, its floor, its file or the version of the model or the verifier changes"; "Time and least room count only the drives that arrived" |
+| The sets of routes | "passages", "Ten rounds", routes "kept back" where there are none | "Long stretches along walls", "Three of the six are the same round, so there are eight different ones", "Nothing: these are all there are" |
 | Drive, the Proving Ground | nothing about its ramps | "In this world a ramp stops COCO like a wall." |
 | Drive, a goal where COCO has no room | "the goal is right beside it", up to 1.7 m away | "The nearest place that has is … metres away" |
 | The challenges | "0 cm" for 4 cm; 15 cm and 15° as if they were the real software's; "COCO may go at full speed" a metre from a wall | to the centimetre; "COCO's real software calls a goal reached only when both are close enough: within 25 cm and 14°. This challenge asks for 15 cm and 15°"; what each zone does by itself |

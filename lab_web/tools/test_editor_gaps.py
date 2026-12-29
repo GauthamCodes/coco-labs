@@ -46,3 +46,39 @@ def test_a_piece_is_as_large_in_the_file_as_it_was_drawn():
     for name, spec in specs()[:4]:
         for e in spec['kit'][4:]:
             assert e['kind'] == 'wall' and all(v == pytest.approx(round(v * 2) / 2, abs=1.1e-6) for v in e['from'] + e['to']), (name, e)
+
+
+OWN = """
+import { toSpec } from './src/editor/model.ts';
+import { readFileSync } from 'node:fs';
+const depot = JSON.parse(readFileSync('../worlds/coco_depot_v1.json', 'utf-8')), out = [];
+// a visitor's map as "Connect your own robot" hands it over (src/ros/external_comparison.ts, held in test/odom_leg.test.ts): a wall three squares thick
+// from side to side, with a passage of half a metre in it
+for (const size of [.05, .1]) for (let k = 0; k < 20; k++) {
+  const w = 6, h = 8, from = Math.round((1 + .3 * k) / size) + k % 3, gap = Math.round(.5 / size), at = Math.round(3 / size);
+  const box = (id, row, end) => ({ kind: 'box', id, height: 1, center: [(2 * at + 3) * size / 2, (row + end) * size / 2], size: [3 * size, (end - row) * size] });
+  out.push([`${size} m, passage ${k}`, size, gap, toSpec({ title: 'x', w, h, start: { x: 1.5, y: 1, theta: 0 }, pieces: [box('a_1', 0, from), box('a_2', from + gap, Math.round(h / size))], goals: [], seq: 3 },
+    { robot: depot.robot, arena: { ...depot.arena, resolution: size } }, { trim: true })]);
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def test_a_map_of_ones_own_has_its_walls_where_they_were():
+    """
+    "Connect your own robot" gives the browser model the visitor's map.
+
+    Each obstacle ends on a line between two squares, so rounding decided whether it filled one more, and a passage was narrower in one place than in another (v8.0.1).
+    """
+    from coco_lab.maps import OCCUPIED
+    from coco_lab.worldspec import arena_map, normalize
+    r = subprocess.run(['node', '--experimental-transform-types', '--disable-warning=ExperimentalWarning', '--input-type=module', '-e', OWN], cwd=REPO / 'lab_web', capture_output=True, text=True, check=True)
+    maps = json.loads(r.stdout)
+    assert len(maps) == 40
+    for name, size, gap, spec in maps:
+        m = arena_map(normalize(spec))
+        assert m.resolution == size
+        (ox, oy), high = m.origin, m.height
+        left, right, low, top = (round(v / size) for v in (2.5 - ox, 4 - ox, .5 - oy, 7.5 - oy))   # (round it, and away from the walls of the room)
+        filled = [sum(m.occupancy[(high - 1 - y) * m.width + x] == OCCUPIED for x in range(left, right)) for y in range(low, top)]
+        assert (filled.count(0), set(filled)) == (gap, {0, 3}), name     # the passage as wide, and the wall as thick, as they were
