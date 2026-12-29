@@ -25,6 +25,8 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Leaderboard, driving: "Time" | Regulated Pure Pursuit 85.2 s, DWA 96.9 s, all over the Depot | that is the median of the drives that arrived, 37 and 64. On the 30 routes that both finished: 82.8 and 82.4 s | the stored runs |
 | The Proving Ground: "a 24 by 18 metre test floor with ramps" | nothing more. They are drawn like the one in the Depot, with arrows pointing up | not in the browser: this world is flat, and a ramp stops COCO like a wall | `rest_check.mjs` |
 | Driving with the stick | "0.4 m/s" on the screen | while the stick kept moving the whole world ran up to four times as fast, on a quick computer | `g1_session_pacing.test.ts` |
+| Recordings, "A long drive" | "The outline is where COCO really was." | it is where COCO believed it was, and that was wrong from the start: 7 m with the first message, 11.6 m at the end | `v801_inside.test.ts` |
+| Data to download: `summary.json` of COCO's three November sets for searches | A*, Dijkstra and D* Lite find paths of "significantly different" length or cost (100 routes in the Depot, A* against Dijkstra: p = 0.0000001) | they are equal. Rounding counted as a difference until 11 December. The files stay, the page beside them says it | today's program on the same runs: "all paired differences are 0" |
 | Real ROS 2 on one's own computer | "Your browser asks whether this site may reach your computer: allow it" | Safari's engine blocks it and asks nothing | tried in WebKit 27.2 |
 | Lazy Theta*: "cost … as the grid planners price each step" | the same price | the mean of both squares; the grid planners take the one that is entered. Waits for a yes: the sentence is in a file whose checksum 385 stored runs carry | `checks/planners.py` |
 
@@ -64,7 +66,16 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Edited COCO | loaded in Gazebo with its own controllers, watched, driven, the arm raised | 6 variants | right: nothing moves by itself (0.0 mm in 14 s), all drive and hold the arm |
 | Chapters | each scene again with formulas; every slider and button moved in a browser | 14 chapters | right after repairs: chapters 1, 2, 6, 7, 9 and 12 changed |
 | The time limit of "Test your own method" (found by accident) | COCO's own starter controller on a computer made slow: one core, shared with three busy loops | the build before, and now | repaired: before it was stopped after 44 s, "a call to your algorithm ran longer than 5 s", and no call had begun. Now it drives on. Endless loops are still stopped, also one that hides in what a file gives back (`escape_check.mjs`, `right_check.mjs`) |
-| Four students and eight reviewers without history | an hour or 40 minutes each on "Test your own method" and on Build; the reviewers read the change, in two rounds | 81 Python files, 288 robot files of the students' own | 143 findings, 138 of them right and repaired, some found by two: [STUDENTS](STUDENTS.md) |
+| **The rest of the site**: driving | eight checkers without history, each with programs of its own, and somebody behind each who tried to refute it. Poses, beams, the small map and the 3D picture from the world's file | 359 steps, 14,400 beams, 23 goals, 89,500 pixels | right after five repairs. STOP holds at the next step, no speed text is off, goals are where one clicks |
+| The challenges and older games | clocks, rings, tolerances and opponents worked out again | 17 addresses, 4 rounds, 3 races, 2,811 poses | right after six repairs: deliveries, times and opponents as they are stored |
+| The world editor | a rasteriser and a path search of its own; the files of the ROS 2 package | 400 random drawings, 2,244,025 squares, 441 goals, 60 packages | right after ten repairs: no wall is missing in what COCO gets, no goal is called reachable that has no way |
+| Leaderboard, sets of routes, data, the browser model beside ROS 2 | every number again from the stored runs, with NumPy and SciPy | 84 entries, 449 numbers in tables, 500 routes, 750 rows, 52 files | the numbers right, 0 differ. Eleven repairs in the order of ties and in the words |
+| "Set up an experiment" | SciPy and NumPy on the runs; the command line beside the browser | 13 experiments, 1,592 numbers on the pages, 120 made-up cases | the numbers right, 0 differ, and the same in the browser and on the command line. Ten repairs around them |
+| Compare, "Look inside COCO", the fleet, the teachers' page | SciPy's shortest paths on a floor made from Nav2's formula; a look at every step | 40 paths, 14 floors, 13 fleet rounds, 9 links | right after three repairs |
+| The recordings | the raw bags once more: distances, SciPy on Nav2's own costmap, the maps laid over the world's file | 45 drives, 50 pairs of places, 20 maps, one long drive | the numbers right: [distances](data/recorded_drives.txt) to 0.0 mm, [paths](data/nav2_same_path.txt) 50 of 50, [maps](data/slam_maps.txt) 20 of 20. Four sentences repaired. "Within 10 cm" of a wall counts two squares: measured exactly, the maps get up to 5.5 points of 100 less |
+| What is said about ROS 2 and about methods | ROS 2's and Nav2's documentation and source, WebKit | 59 terms, about 165 sentences | right but for eight, repaired |
+| Privacy, Licences, Help, README and the guides | what the browser itself records; every package in the build; the commands typed | 71 addresses, 165 links, 28 packages, README's start without ROS | right: nothing leaves the page, no cookie, works without a connection. Six repairs |
+| Four students and eight reviewers without history | an hour or 40 minutes each on "Test your own method" and on Build; the reviewers read the change, in two rounds | 81 Python files, 288 robot files of the students' own | 143 findings, 138 of them right and repaired, some found by two: [STUDENTS](STUDENTS.md). The checkers of the rest of the site: 63 and 60 |
 
 **No stored result has changed.** All 660 runs behind the seven questions and 645 more, drawn from every set of the two benchmarks, were done again with today's code: 1,305 of
 1,305 came out as they are stored ([record](data/stored_again.txt)). No golden file was touched.
@@ -121,6 +132,19 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | Build, a robot without shapes | "The files with its shape are not here" | "This robot's file gives no <visual> …" |
 | Build, a copy for Gazebo | "this copy leaves nothing out" | and where its shape files have to be, that a joint does not follow another there, and that ROS will warn about a mass on the first part |
 | Build, the button beside a changed COCO | "Undo" | "Undo all" |
+| Leaderboard | the order above; "Theta* … 57 of 60 paths"; "re-verified on each change"; time without a word | fewer squares first; 39 of 42; "whenever its routes, its floor, its file or the version of the model changes"; "Time and least room count only the drives that arrived" |
+| The sets of routes | "passages", "Ten rounds", routes "kept back" where there are none | "Long stretches along walls", "of which three are the same round", "Nothing: these are all there are" |
+| Drive, the Proving Ground | nothing about its ramps | "In this world a ramp stops COCO like a wall." |
+| Drive, a goal where COCO has no room | "the goal is right beside it", up to 1.7 m away | "The nearest place that has is … metres away" |
+| The challenges | "0 cm" for 4 cm; 15 cm and 15° as if they were the real software's; "COCO may go at full speed" a metre from a wall | to the centimetre; "COCO's real software calls a goal reached only when both are close enough: within 25 cm and 14°. This challenge asks for 15 cm and 15°"; what each zone does by itself |
+| The world editor | "COCO can get to the goal", with the goal inside a box | "Goal 1 is in something, or too close to it" |
+| Real ROS 2, wherever the site connects to the reader's computer | "allow it" | and: "Safari never lets a website do that: use Chrome, Edge or Firefox." |
+| Learn, about ROS 2 | "the wheels listen to nothing else", "usually three frames", "very expensive floor", a node as "one running program" | an agreement between COCO's programs, which ROS 2 does not enforce; every part has a frame; "as closed as a wall"; one program can hold several |
+| "Set up an experiment" | "How long do DWA and Regulated Pure Pursuit take to arrive?" | "How long do drives with DWA and with Regulated Pure Pursuit last?", and "A drive that never arrives counts with the time at which it ended." |
+| Compare, "Look inside COCO" | "It found a path", to another place | "COCO has no room at that goal. The paths end at the nearest place that has, … metres away." |
+| Recordings | "The outline is where COCO really was."; "3.4 metres away" (run 15); five drives without their end | "… where COCO believed it was, and that was wrong from the start"; 3.5; "After that the person walked through it" |
+| Data to download | – | "The tests in their summary.json still counted rounding as a difference: they call the paths of A*, Dijkstra and D* Lite significantly different …, although they are equal." |
+| Privacy, Licences | "The next page you open begins a new copy."; "Pictures, sounds and 3D files" | "A new copy is fetched when you next drive or open a page that runs COCO's model."; seven more libraries, and where the pictures are listed |
 | The ROS 2 package's README | – | a blocked start or goal moves by 0.5 m at most and the log says so; Nav2's map leaves out what stands above the laser |
 
 ## Not checked
@@ -128,9 +152,12 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 | What | Why |
 |---|---|
 | `docs/paper` | its section on ROS 2 rests on the old count. Not changed; what has to be written again stands in [ARXIV.md](../paper/ARXIV.md) |
-| What is not in the order's table: the three challenges, the world editor, the recordings, the pages on benchmarks and datasets | their tests pass, but nothing independent was held against them |
-| Real ROS 2 in a Codespace | no Codespace runs without Gautham |
-| Safari by hand, a real phone | Safari's engine was used for "all 50 routes" only |
+| Real ROS 2 in a Codespace, and the times said for it and for Docker | no Codespace runs without Gautham |
+| Apple's own Safari, a real phone, a gamepad | Safari's engine was used for "all 50 routes" and for the connection to one's own computer |
+| Drive: how COCO waits for forklifts and people and what it says then, picking up by hand, the engineer's view | driven through by our own tests; nothing independent was held against them |
+| "Look inside COCO": the live pictures of the filters, the map, the controllers and the search for the rod | the calculations behind them are the ones in Part 2; that each mark sits right was seen only for the search of a path |
+| "Deliver three things" to its end by hand, the challenges in a drawn world | only its stored rounds were calculated again |
+| The notebook in Colab itself | its cells ran here on all eight files |
 
 ## When Gautham writes "release"
 

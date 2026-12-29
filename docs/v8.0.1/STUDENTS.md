@@ -135,8 +135,9 @@ Of the other six, five were true too, only older than the repairs. All 28 are re
 
 The order's table has fourteen lines, and the site has more pages. In the night to 29 December eight checkers without history held those against something that is not our
 code: the poses, the map and the stored files worked out again, ROS 2's and Nav2's own documentation and source, a rasteriser and a WebSocket server of their own. Each had
-somebody behind it who tried to refute what it found. (A usage limit stopped four of them; they were sent again.) What is right is in [STATUS](STATUS.md). What was
-wrong, each repaired with a test (`v801_sweep.test.ts`, `rest_check.mjs`, and where the last column says so):
+somebody behind it who tried to refute what it found. (A usage limit stopped four of them; they were sent again.) They held 117 things against something and reported 63
+faults; 60 were right. What is right is in [STATUS](STATUS.md). What was wrong, each repaired with a test (`v801_sweep.test.ts`, `v801_experiments.test.ts`,
+`v801_inside.test.ts`, `rest_check.mjs`, and where the last column says so):
 
 | Where | What was wrong | What was done |
 |---|---|---|
@@ -156,6 +157,20 @@ wrong, each repaired with a test (`v801_sweep.test.ts`, `rest_check.mjs`, and wh
 | | Theta\* as a ROS 2 node still counted the routes on the raised floor; "re-verified on each change"; times of the arrivals only, without a word | as counted now; when it really happens; said |
 | | The sets: "passages" with a wall on one side only, ten rounds of which three are the same, routes "kept back" where there are none, ramps that are not drawn | said |
 | | The guide for sending in a method knew nothing of the secret second set; the datasheets gave the robot's radius as the inflation radius | right |
+| "Set up an experiment" | An experiment with one route could hang for half a minute and lose its results: two methods add up one path in another order, the lengths differ in the last digit, and the scale of the drawing never came to an end | such lengths are one length |
+| | "Name in the results" never appeared there; "Vary a second one" offered the first setting again; the values to begin with were refused; a setting that no method has went on being varied; values not in order gave a line that ran back | right |
+| | Whatever the form refuses stood there as a Python traceback; the example of a route was one of another floor | one sentence; one that works on the floor chosen |
+| | "How long do … take to arrive?" counted drives that gave up as quick ones; "Export with traces" worked for minutes without a sign, on one processor | said; it says how far it is, and uses all |
+| | `verify` called a download with 20 runs turned into failures "20 match, 0 differ" | it compares the files with their checksums, the number of runs and every outcome (`test_experiments.py`) |
+| Compare, "Look inside COCO" | D\* Lite counts from the goal and does not know what a square cost from COCO. It was painted as nothing | a colour without a meaning on that scale, and why |
+| | A goal inside a shelf: "It found a path", to a place 1.25 m away | how far away the paths end, or that COCO goes somewhere else |
+| The recordings | "A long drive": "The outline is where COCO really was" | where it believed it was |
+| | 26 recordings began with 45 to 50 s in which nothing had been recorded, and COCO was drawn there all the same | they begin where the recording does |
+| | Found on the way: in five drives the person walks through COCO after Nav2 has given up, and the text stopped before that; run 15 stood 3.45 m from where it believed it was, said as 3.4 | said; 3.5 (`test_casefiles.py`) |
+| Data to download | Found on the way: the tests in three sets of November count rounding as a difference, so A\*, Dijkstra and D\* Lite "differ significantly" where their paths are equal | the files stay; the page beside them says it |
+| Privacy, Licences, guides | "The next page you open begins a new copy": nothing is fetched until one drives or runs the model | said |
+| | React, three.js and nine smaller libraries were in the site without their licence texts, and most of the smaller ones were not named; the list of pictures was not where the page said | [one file](../../lab_web/public/licenses/libraries.txt) with all texts, held to `package-lock.json` by a test |
+| | Two commands that fail as written, a button that is called otherwise, "hold R" where a tap is enough | right |
 | What is said about ROS 2 | Safari cannot reach `localhost` from a website at all. The site said: allow it | said, wherever the site connects to the reader's computer |
 | | "the wheels listen to nothing else"; "a robot usually has three frames"; `base_link` for `base_footprint`; a keepout zone as "very expensive floor"; the browser's map numbers as those of slam_toolbox; AMCL's way of copying guesses; a node as "one running program" | as ROS 2 has them |
 
