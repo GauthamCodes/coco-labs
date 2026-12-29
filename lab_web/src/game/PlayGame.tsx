@@ -1209,7 +1209,7 @@ export function PlayGame(p: PlayProps) {
       <p className="cl-sr" data-testid="mode-chip" data-mode={mode}>{mode === 'stopped' ? 'COCO is stopped' : mode === 'manual' ? 'You are driving' : mode === 'auto' ? 'COCO is driving itself' : 'COCO is standing still'}</p>
       <Stick enabled={!latched && !p.paused && !over} keys={keys} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
-        {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
+        {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors && !lost ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
         {sensors && view === 'game' && <LaserScale />}
         <Speed v={v} live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}

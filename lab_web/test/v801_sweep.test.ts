@@ -13,11 +13,13 @@ import { wrongInWords } from '../src/editor/words';
 import { SAFARI } from '../src/live/labels';
 import { kept } from '../src/workbench/Benchmarks';
 import { SETS } from '../src/workbench/sets';
-import { goalSays } from '../src/game/activities';
+import { ACTIVITY_INFO, ghostAt, goalSays, pointTo, setupActivity, startActivity, stepActivity, type ActivitySetup, type Lidar, type RaceLevel, type Sample } from '../src/game/activities';
+import { resultWords } from '../src/drive/Challenges';
 import { ground } from '../src/game/world/day';
 import { onRamp } from '../src/game/world/ramps';
 import { describe as describeWorld } from '../src/game/world/describe';
 
+const LEVELS = JSON.parse(readFileSync('play/levels.json', 'utf-8')).challenges['race-the-ghost'].levels as RaceLevel[];
 const REPO = join(process.cwd(), '..'), read = (file: string) => readFileSync(join(REPO, file), 'utf-8'), page = (file: string) => read(`lab_web/src/${file}`).replace(/<[^>]+>/g, '');
 
 describe('what the pages say about ROS 2', () => {
@@ -177,5 +179,47 @@ describe('the leaderboard and its sets of routes', () => {
   });
   it('the datasheets have Nav2’s two radii apart', () => {
     const sheets = read('docs/bench/v1/depot-nav-100.md'); expect(sheets).toContain('robot radius 0.25 m, inflation radius 0.5 m, cost scaling factor 10'); expect(sheets).not.toMatch(/inflation radius 0\.25/);
+  });
+});
+
+describe('the games in the two worlds', () => {
+  const at = (t: number, x: number, y: number, v = 0, th = 0): Sample => ({ t, pose: [x, y, th], v, w: 0, blocked: false }), nav2 = read('gazebo_models/config/nav2_params.yaml');
+  it('waypoints: the straight lines begin where COCO begins, as the metres it drove do', () => {
+    const points: [number, number][] = [[24.73, 5], [26, 6], [27, 8], [25, 9], [24, 7]], way = [[23, 6], ...points] as [number, number][];
+    let s = startActivity({ id: 'waypoints', points });
+    for (const [k, [x, y]] of way.entries()) s = stepActivity(s, at(k, x, y, .5), null, null);
+    const straight = way.slice(1).reduce((n, p, k) => n + Math.hypot(p[0] - way[k][0], p[1] - way[k][1]), 0);
+    expect(s.done).toBe(true);
+    expect(s.result).toMatchObject({ straight_line_m: +straight.toFixed(2), driven_m: +straight.toFixed(2) });   // (this drive was as straight as can be)
+    expect(resultWords(s)).toContain(`Straight lines from the start through the rings would be ${straight.toFixed(2)} m.`);
+  });
+  it('race: whoever drives exactly as the planner does is just as fast', () => {
+    for (const id of ['warm-up', 'into-the-room', 'the-long-way']) {
+      const level = LEVELS.find((l) => l.id === id)!, track = level.ghost_track;
+      let s = startActivity({ id: 'race', race: level, from: track[0] } as ActivitySetup);
+      for (let k = 0; k < 5; k++) s = stepActivity(s, at(k / 10, track[0][0], track[0][1], 0, track[0][2]), null, null);      // it waits at the start
+      for (let k = 1; k < track.length && !s.done; k++) {
+        s = stepActivity(s, at(.4 + k / 10, track[k][0], track[k][1], .3, track[k][2]), null, null);
+        expect(ghostAt(s)).toEqual(track[k]);                                                                                       // side by side all the way
+      }
+      expect([id, s.done, s.result!.time_s]).toEqual([id, true, s.result!.ghost_time_s]);
+      expect(resultWords(s)).toContain('you were just as fast');
+    }
+  });
+  it('“Where is COCO?”: to the centimetre, and the small map keeps it to itself', () => {
+    const off = (m: number) => { let s = startActivity({ id: 'lost' }); s = stepActivity(s, at(0, 10, 10), null, null); s = pointTo(s, [10 + m, 10]); return resultWords(s); };
+    expect([.04, .05, .12, .3, .994, 3.456].map(off).map((w) => /You were (.*) off/.exec(w)![1])).toEqual(['4 cm', '5 cm', '12 cm', '30 cm', '99 cm', '3.5 m']);
+    expect(read('lab_web/src/game/PlayGame.tsx')).toMatch(/marks=\{sensors && !lost \? \{ \.\.\.marks, hits: hits\.current \} : marks\}/);
+  });
+  it('safety zones: what a zone does by itself, and that there is a fourth rule', () => {
+    expect(nav2).toMatch(/FootprintApproach:[\s\S]*?action_type: "approach"[\s\S]*?time_before_collision: 2\.0[\s\S]*?enabled: true/);
+    expect(ACTIVITY_INFO.safety.learn).toMatch(/fourth rule.*not drawn.*within 2 seconds/);
+    const lidar: Lidar = { angle_min: -.2, angle_max: .2, samples: 41, range_max: 12, mount: [0, 0, 0] }, wall = (d: number) => new Float32Array(41).fill(d), says = (d: number, v: number) => stepActivity(startActivity(setupActivity('safety', { width: 1, height: 1, resolution: 1, origin: [0, 0] }, new Uint8Array(1), [0, 0, 0])), at(0, 0, 0, v), wall(d), lidar).status;
+    // one metre ahead at 0.5 m/s: that rule slows COCO already (0.5 · (1 − 0.25) / 0.5 / 2 = 0.375 m/s), so nobody may say "full speed"
+    expect(says(1, .5)).toBe('Nothing is in a zone'); expect(says(.5, .5)).toMatch(/^LIMIT zone: by itself it would allow at most 0\.4 m\/s/); expect(says(.35, .5)).toMatch(/^SLOW zone: by itself it would slow COCO from 0\.50 to 0\.15 m\/s/);
+  });
+  it('parking: whose tolerance is whose', () => {
+    const [xy, yaw] = [/xy_goal_tolerance: ([\d.]+)/, /yaw_goal_tolerance: ([\d.]+)/].map((r) => Number(r.exec(nav2)![1]));
+    expect(ACTIVITY_INFO.park.learn).toContain(`within ${100 * xy} cm and ${Math.round((yaw * 180) / Math.PI)}°. This challenge asks for 15 cm and 15°.`);
   });
 });

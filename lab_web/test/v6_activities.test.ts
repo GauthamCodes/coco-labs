@@ -122,7 +122,8 @@ describe('waypoints', () => {
     let t = 1;
     for (const q of p) { s = stepActivity(s, S(t, [q[0] + 0.2, q[1], 0]), null, null); t += 5; }
     expect(s.done).toBe(true);
-    let straight = 0; for (let i = 1; i < p.length; i++) straight += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    // from where COCO began, as the metres it drove are counted (v8.0.1)
+    let straight = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); for (let i = 1; i < p.length; i++) straight += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     expect(s.result!.straight_line_m).toBeCloseTo(straight, 1);
     expect(s.result!.rings).toBe(p.length);
   });
