@@ -495,11 +495,11 @@
 .dr-dial .dr-sim { position: absolute; top: calc(100% + 4px); left: 50%; width: max-content; transform: translateX(-50%); text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 .dr-hud[data-live] .dr-read { margin-top: 24px; }
 .dr-read { justify-items: center; text-align: center; }
-.dr-mode { padding: 3px 12px 2px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t16)/1.2 var(--sign); text-transform: uppercase; letter-spacing: .06em; }
+.dr-mode { white-space: nowrap; padding: 3px 12px 2px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t16)/1.2 var(--sign); text-transform: uppercase; letter-spacing: .06em; }
 .dr-yaw, .dr-goal { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 
 /* top centre: the world's name, while no line is there */
-.dr-obj { margin: 0; padding: 7px 20px 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t19)/1.2 var(--sign); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.dr-obj { pointer-events: none; margin: 0; padding: 7px 20px 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t19)/1.2 var(--sign); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 .dr-obj-kind { color: var(--soft); }
 .dr-obj-kind::after { content: ' · '; }
 .dr-hud:has(.dr-get, .dr-note, .dr-says p) .dr-obj { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
@@ -600,5 +600,12 @@
   .dr-notes { right: 272px; }
   .dr-act > span { font-size: var(--t16); }
   .dr-act small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* a phone with the browser's bars round it, on its side: a smaller dial, so that what is under it ends above the stick */
+@media (max-height: 340px) and (orientation: landscape) {
+  .dr { --dial: 60px; --speed: 25px; }
+  .dr-dial svg { stroke-width: 10; }
+  .dr-dial .dr-speed { padding: 0; }
+  .dr-inst { gap: 3px; }
 }
 }
