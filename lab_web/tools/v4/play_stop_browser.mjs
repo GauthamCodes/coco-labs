@@ -23,7 +23,13 @@ try {
     assert.equal(await page.evaluate(() => window.__cocoGame?.tick?.tick ?? 0), 0, 'nothing drives while the page asks');
     assert.equal(await page.getByTestId('drive-upright').count(), 0, 'there is no way to drive upright (2026-12-29: sideways only)');
     assert.equal(await page.locator('.dr-hud').evaluate((e) => getComputedStyle(e).visibility), 'hidden', 'no controls while the page asks');
+    // (the tap gave the page the whole screen, and a headless browser resizes only a window that has not: a phone turns either way)
+    await page.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : null));
     await page.setViewportSize({ width: 915, height: 412 });   // the phone is turned sideways
+    await page.waitForTimeout(400);
+    // (leaving the whole screen is a phone's way back: once COCO can move, it waits behind Pause)
+    const keep = page.locator('.dr-sheet button', { hasText: 'Keep driving' });
+    if (await keep.isVisible()) await keep.tap();
   }
   await stop.waitFor({ timeout: 120000 });
   report.checks.push('One tap on Home leads into the Depot. Where the screen does not turn, the page asks for it, offers no way to drive upright, and the drive begins once the phone is on its side.');
@@ -39,7 +45,8 @@ try {
   await stop.tap();
   const release = page.getByTestId('hud-release');
   await release.waitFor();
-  await page.keyboard.press('KeyP');   // (the ROS 2 data has left Pause in V10; its key is still there)
+  await page.getByTestId('dr-ros').tap();   // (the ROS 2 data has left Pause in V10; 2026-12-29: its button stands beside Pause)
+  assert.equal(await page.getByTestId('dr-ros').getAttribute('aria-pressed'), 'true');
   await page.getByTestId('g2-tab-log').tap();
   const log = page.getByTestId('g2-rosout');
   await log.getByText('STOP latched: zero to the wheels', { exact: false }).waitFor();
@@ -63,12 +70,14 @@ try {
   report.checks.push('Holding STOP releases the model and records the release.');
 
   const panel = await page.getByTestId('g2-panels').boundingBox();
-  for (const [name, at] of [['STOP', stop], ['the action button', page.getByTestId('hud-primary')], ['the stick', page.locator('.dr-joy')]]) {
+  // sideways the data stands at the left, over the stick: what stops, acts and closes it stays clear of it
+  for (const [name, at] of [['STOP', stop], ['the action button', page.getByTestId('hud-primary')], ['View', page.getByTestId('dr-view')], ['Map', page.getByTestId('dr-map')], ['the ROS 2 button', page.getByTestId('dr-ros')]]) {
     const control = await at.boundingBox();
     assert.ok(control.y >= panel.y + panel.height || control.x >= panel.x + panel.width, name + ' is under the ROS 2 data');
   }
-  report.checks.push('The portrait controls stay clear of the ROS 2 data.');
+  report.checks.push('On a phone on its side, STOP, the main button, View, Map and the ROS 2 button stay clear of the ROS 2 data, which the ROS 2 button opened.');
 
+  await page.setViewportSize({ width: 412, height: 915 });   // and held upright again, to read
   await page.goto(new URL('?view=learn', site).href);
   await page.getByRole('link', { name: 'Start with chapter 1' }).waitFor();
   report.checks.push('Learn opens upright, and says where to start.');
