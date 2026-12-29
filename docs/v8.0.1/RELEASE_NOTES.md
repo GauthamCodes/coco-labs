@@ -1,6 +1,6 @@
 **Open it: https://gauthamcodes.github.io/coco-labs/**
 
-8.0.1 is about being right. The algorithms, the robot, the answers, the chapters and Build were held against something that is not our own code: formulas, small solvers, SciPy, ROS 2's and Gazebo's own programs. Four students who had never seen the site brought their own programs and robots, and eight checkers went over the other pages.
+8.0.1 is about being right. The algorithms, the robot, the answers, the chapters and Build were held against something that is not our own code: formulas, small solvers, SciPy, ROS 2's and Gazebo's own programs. Four students who had never seen the site brought their own programs and robots, eight checkers went over the other pages, and six testers used it all in a real browser, on a desk and as on a phone.
 
 What the site said wrong until now:
 

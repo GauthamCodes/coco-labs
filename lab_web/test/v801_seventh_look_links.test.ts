@@ -92,7 +92,7 @@ describe('Algorithm Studio: code links', () => {
 });
 
 describe('Compare and Fleet: a run of an experiment in the link', () => {
-  const spec = { schema: 'coco.experiment.v1', family: 'global', world: 'coco_arena_v1', algorithms: [{ name: 'astar' }], scenarios: { kind: 'suite', id: 'arena-nav-50' } };
+  const spec = { schema: 'coco.experiment.v1', family: 'planning' /* (a family that an experiment can have: the link's reader looks at it) */, world: 'coco_arena_v1', algorithms: [{ name: 'astar' }], scenarios: { kind: 'suite', id: 'arena-nav-50' } };
   it('K3: a cut #xexp or a bad xrun says BROKEN_LINK before Compare opens its own comparison', () => {
     expect(urlRun('?view=compare', '')).toBeNull();
     expect(urlRun('?view=compare&xrun=3&t=40', `#xexp=${b64(JSON.stringify(spec))}`)).toEqual({ spec, index: 3, tick: 40 });

@@ -143,8 +143,9 @@ Each has a test that failed first, most of them in `lab_web/test/v801_joined.tes
 
 ## What only the laptop could show
 
-The authors of the pull requests had no browser with 3D and no ROS 2. Here two readers drove the joined site in Chromium on the laptop's own graphics chip, each part
-one, and a second reader tried to refute what they reported. Every fault below was made to happen before it was repaired.
+The authors of the pull requests had no browser with 3D and no ROS 2. Here six testers used the joined site as visitors do, one part each, in Chromium on the laptop's
+own graphics chip, and a second reader tried to refute what they reported. 34 faults held, and one of my own checks on GitHub found the last one in the table. Each was made to happen again before it was repaired, and has a test or a browser
+check that failed first. Most of them were in v8.0.0 already.
 
 | Where | What was wrong | Now |
 |---|---|---|
@@ -159,6 +160,27 @@ one, and a second reader tried to refute what they reported. Every fault below w
 | Look inside COCO, the search for the rod | the squares of a path search appeared after the first bay, and the ring of an old goal stayed | neither; the ring stands where COCO is going |
 | Look inside COCO, "Let it find its place with the laser" | the filter begins where COCO really is, so nothing was found | "Let it keep track with the laser", and the line above says where it begins |
 | Recordings, a mapping tour | the key named a mark that is never drawn | no such line |
+| Learn, chapter 1 | for wheels that run backwards: "The left wheels run faster and go further, so COCO turns left", above "COCO turns towards its slower side" | "COCO backs up, and its left wheels go further. So its back swings to the right, and its front turns left." The rule is for driving forwards |
+| Learn, chapter 11 in a browser without 3D | the picture never changed, without a word, and a black strip was named that it does not show | it says that the picture stands still, and speaks of no black strip |
+| Learn, the link with one's answers | "There is nothing to show yet. Finish one first", also to who had finished chapter 1, 2, 11 or 12 | those four have no answer that can be tested again, and it is said |
+| Park, begun half a metre outside the bay | 2.2 seconds became the best | the clock starts when COCO is as far away as the start is |
+| Follow the waypoints | "Straight lines would be 9.21 m", and COCO drove 8.5 | and that a ring counts from 30 cm away |
+| The end of a round, with another planner than A* | A*'s route as "Its planner's route" | nothing |
+| Set up an experiment, "Stop here" | did nothing for a minute when the workers were still starting | ends the run at once |
+| Set up an experiment, as text | a slip such as "scenaros" took the whole page away, and the text | the slip is named, and the text is still there. The same check reads links |
+| Set up an experiment, typed values and routes | "5, 1o, 20" ran with two values, and a line with a slip in it was left out | "One of the values of … is not a number.", "Route 2 needs four or five numbers" |
+| Set up an experiment, refusals | "N is 1 to 1000.", "-6 runs" | "“How many” is 1 to 1000.", 0 runs |
+| Set up an experiment, while it runs | the table stood at "1 of 4" beside "3 of 4 done"; "from 1 runs" | never more than a quarter of a second behind; "from 1 run" |
+| Test your own method, a link with a full stop or a bracket at its end | opened other code without a word | "This code link is damaged or was cut." |
+| Compare, a link to a run that is not there | "IndexError: list index out of range." | "We cannot read this link." |
+| Compare, RRT* | "0 squares checked" | "–", as in the table below it |
+| Compare, a run from an experiment | "COCO's place, and a goal you choose" over the experiment's route | "The route of the experiment" |
+| Research, a question's link with something added to it | the tab had another page's title | the question's own |
+| World editor, on a phone held upright | the plan jumped up under the finger, and a piece landed a metre lower than where it was let go | it lands under the finger |
+| World editor, a floor over 45 m on a phone | made the whole page wider than the screen | fits |
+| World editor, a goal where COCO stands | "about 1 m to drive" | "less than 1 m to drive" |
+| The ROS 2 package of a drawn world | "the forklifts and people move", and a package to install for them | "this level has none that move" |
+| Drive, on a computer too slow for ten steps a second | the world ran slower at rest than while somebody steered (3.7 and 6.6 steps a second on GitHub's machine) | the same pace in both |
 
 **ROS 2** ([ros2_path_b.txt](data/ros2_path_b.txt)): a planner, a controller and a localiser from the page and the Depot from Drive, built and started exactly as the README of
 #152 says under "On your own ROS 2 Jazzy install". All three brought COCO to the goal, and so did COCO's own Nav2. The README now names the key that opens the

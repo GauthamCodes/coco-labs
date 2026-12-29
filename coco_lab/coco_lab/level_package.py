@@ -199,7 +199,7 @@ def package(
         'ACTORS_NOTE': 'Actors: this level has none that move.',
     }
     actors = None
-    # (the file is written for every level of World Spec v3, also for a drawn one, whose list is empty)
+    # (every level of World Spec v3 has the file, also a drawn one, whose list is empty)
     listed = json.loads(files.get('gazebo/actors.json', b'{}'))
     moving = bool(listed.get('actors'))
     if actor_driver is not None and moving and 'scenario_rule' in listed:

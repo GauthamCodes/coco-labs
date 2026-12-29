@@ -62,7 +62,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 | The seven questions of Research | SciPy and counting from the stored runs | 152 numbers, 1,650 cells of tables, 8 sets of routes | right, except what the touches mean and what was compared with ROS 2: see above |
 | "Test it on all 50 routes" | the page in three browsers, twice, in another order, and one route at a time, against Python here | 900 runs | right: 0 differ |
 | Starters and the ten Python pages | each of the 19 files as it is delivered; right answers written another way, plausible wrong ones, each with other hidden trips every time | 100 runs and 10 gradings; 312 and 108 gradings | right: every file runs, the same twice, and does what its first lines say: the A* files find the cheapest or the shortest path, greedy checks fewer squares and pays more (`data/starters.txt`). After two repairs 0 answers judged wrongly |
-| ROS 2 package from the page | fetched from the page, built with colcon, run in COCO's stack in Gazebo | 20 routes, 5 drives, one round | right after three repairs: the planner finds the 14 routes that the map has, as the page and Nav2 do, and refuses the other 6 as Nav2 does; the controller reaches all 3 goals that exist there (on one of them the page itself had got stuck after 0.12 m), the localiser both, off by 4 and 20 cm. Tried again after the last repairs, because the real stack finds what a stand-in in our tests does not |
+| ROS 2 package from the page | fetched from the page, built with colcon, run in COCO's stack in Gazebo | 20 routes, 5 drives, one round | right after three repairs: the planner finds the 14 routes that the map has, as the page and Nav2 do, and refuses the other 6 as Nav2 does; the controller reaches all 3 goals that exist there (on one of them the page itself had got stuck after 0.12 m), the localiser both, off by 4 and 20 cm. Tried again after the last repairs, because the real stack finds what a stand-in in our tests does not. And once more from the joined version, [by the README's path B](data/ros2_path_b.txt): the page's planner, controller and localiser in the Depot from Drive, 3 of 3 goals |
 | Build with other robots | twelve public robots; links and joints from the file, every part's place multiplied out here; `check_urdf`, `gz sdf` | 12 robots, 12 settings of all joints each, as a file and as a ZIP | right after repairs, 12 of 12: every part where the file puts it (to 1e-15 m), joints stop at their ends (`data/robots.txt`) |
 | Edited COCO | loaded in Gazebo with its own controllers, watched, driven, the arm raised | 6 variants | right: nothing moves by itself (0.0 mm in 14 s), all drive and hold the arm |
 | Chapters | each scene again with formulas; every slider and button moved in a browser | 14 chapters | right after repairs: chapters 1, 2, 6, 7, 9 and 12 changed |
@@ -77,13 +77,14 @@ Found by these checks. Stored results are not changed; what the page says about 
 | What is said about ROS 2 and about methods | ROS 2's and Nav2's documentation and source, WebKit | 59 terms, about 165 sentences | right but for eight, repaired |
 | Privacy, Licences, Help, README and the guides | what the browser itself records; every package in the build; the commands typed | 71 addresses, 165 links, 28 packages, README's start without ROS | right: nothing leaves the page, no cookie, works without a connection. Six repairs |
 | Four students and eight reviewers without history | an hour or 40 minutes each on "Test your own method" and on Build; the reviewers read the change, in two rounds | 81 Python files, 288 robot files of the students' own | 143 findings, 138 of them right and repaired, some found by two: [STUDENTS](STUDENTS.md). The checkers of the rest of the site: 63 and 60 |
+| The joined site in a real browser with 3D, 29 and 30 December | six testers without history, one part each, as visitors: phone and desk, touch, keys, a gamepad that a script plays; the numbers on the pages against the state behind them, the stored runs and sums of their own. A second reader for each | 98 checks | 34 faults, [all repaired](INTEGRATION.md#what-only-the-laptop-could-show); most were in v8.0.0 already |
 
 **No stored result has changed.** All 660 runs behind the seven questions and 645 more, drawn from every set of the two benchmarks, were done again with today's code: 1,305 of
 1,305 came out as they are stored ([record](data/stored_again.txt)). No golden file was touched.
 
 **The look and the speed of V10 stayed.** `look.mjs` has no finding on 190 pages upright, 190 sideways and 187 on a desk. Measured one after the other on 28 December, 19:41
 to 19:50, on mains, five times each, the middle value ([v8.0.0](data/times_v8.0.0.json), [now](data/times_v8.0.1.json)): Home's first scene 0.55 and 0.55 s, from the press on Home until COCO
-moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and 3.7 s.
+moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and 3.7 s. With #147 both got faster: 7.0 instead of 7.5 s and 2.7 instead of 3.3 s, [measured in turns](data/start.json) on 29 December.
 
 ## Sentences and numbers on the site that changed
 
@@ -175,8 +176,8 @@ Two further readers went over each of these pull requests. What they found was r
 | Real ROS 2 in a Codespace, and the times said for it and for Docker | no Codespace runs without Gautham |
 | Apple's own Safari; this version on a real phone, its short vibration too; a gamepad in the hand | no phone was connected. Safari's engine was used for "all 50 routes" and for the connection to one's own computer, and a script played the gamepad (`controls_check.mjs`) |
 | Drive: how COCO waits for forklifts and people and what it says then, picking up by hand, the engineer's view | driven through by our own tests; nothing independent was held against them |
-| "Look inside COCO": the live pictures of the filters, the map, the controllers and the search for the rod | the calculations behind them are the ones in Part 2; that each mark sits right was seen only for the search of a path |
-| "Deliver three things" to its end by hand, the challenges in a drawn world | only its stored rounds were calculated again |
+| "Look inside COCO": the squares of weighted A*, greedy and breadth-first when pressed, the way home with the rod | the other tabs were held against the state behind them on 30 December |
+| "Deliver three things" to its end by hand, the challenges in a drawn world, Drive connected to real ROS 2 with the new controls | only the stored rounds were calculated again; one thing at a time was delivered by hand |
 | The notebook in Colab itself | its cells ran here on all eight files |
 
 ## When Gautham writes "release"
