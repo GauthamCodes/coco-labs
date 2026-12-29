@@ -162,7 +162,7 @@ export default function Moving({ at }: { at?: string | null }) {
           <Find />
         </Part>
         <Part id="ros2">
-          <p>In ROS 2, any program can send a command to the wheels. That is handy for trying things out and bad for safety. So COCO has one separate program as a switch, and the wheels listen to nothing else.</p>
+          <p>In ROS 2, any program can send a command to the wheels. That is handy for trying things out and bad for safety. So COCO has one separate program as a switch, and none of COCO’s other programs sends anything to the wheels. ROS 2 itself does not enforce that.</p>
           <p>We tried its STOP in Gazebo, while COCO was driving. It was on after <Shown file="docs/v9/data/live/live_drive.json">0.1 to 0.2 seconds</Shown>, and COCO rolled another {STOPS.cm[0]} to {STOPS.cm[1]}&nbsp;centimetres.</p>
           <p>We also let a person walk straight at COCO, with each of the three controllers from chapter&nbsp;7. <Shown by="head-on">Nobody swerved.</Shown> Pure pursuit stopped and gave up. The other two “arrived” ten times out of ten, but only because a person in our Gazebo world is <Shown by="actor">like a ghost</Shown>: the laser sees them, and then they walk right through COCO.</p>
         </Part>

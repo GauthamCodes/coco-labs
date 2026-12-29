@@ -18,10 +18,10 @@ lessons:
       diagram: ros-graph
       text: >-
         ROS 2 programs are nodes that talk over named topics. A topic carries one message type:
-        sensor_msgs/LaserScan on /scan, nav_msgs/Odometry on /odom, geometry_msgs/Twist on
+        sensor_msgs/LaserScan on /scan, nav_msgs/Odometry on /odom, geometry_msgs/TwistStamped on
         /cmd_vel. Any node can publish or subscribe; nobody calls anybody directly.
 
-        Positions need a frame: "1 m ahead" of what? REP 105 names three. base_link is the robot
+        Positions need a frame: "1 m ahead" of what? REP 105 names three that say where a robot is. base_link is the robot
         itself. odom is where wheel odometry started: continuous, but it drifts without bound.
         map is the world: it can jump when localisation corrects itself, but should not drift.
         TF, the transform library, keeps the tree map -> odom -> base_link. Odometry publishes

@@ -112,7 +112,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
     tests: { resample: 'As many guesses as before, each about as often as its weight says' },
     hints: [<>Lay the weights end to end: the first guess owns the piece from 0 to <code>weights[0]</code>, the second the piece after that, and so on.</>, <>With <code>n = len(particles)</code>, begin at <code>r = rng.random() / n</code>. The next places are <code>r + 1/n</code>, <code>r + 2/n</code> and so on.</>,
       <>Keep adding weights up while the sum is still smaller than your place: <code>while u &gt; c and i &lt; n - 1: i += 1; c += weights[i]</code>. Then copy <code>particles[i]</code>.</>],
-    ros2: <p>AMCL does this after some of its scans. Our own filter, whose file you can open in Research, has also run in Gazebo in AMCL’s place. We tried both on 20 drives. Five of them begin or end on a floor that ROS 2’s map leaves out. On <Shown by="r3-loc-gap">the other 15</Shown> COCO reached the goal with either.</p>,
+    ros2: <p>AMCL copies its good guesses too, after some of its scans. But it draws lots for every copy, and it changes how many guesses there are. Our own filter, whose file you can open in Research, has also run in Gazebo in AMCL’s place. We tried both on 20 drives. Five of them begin or end on a floor that ROS 2’s map leaves out. On <Shown by="r3-loc-gap">the other 15</Shown> COCO reached the goal with either.</p>,
   },
   'log-odds': {
     exercise: 'm6-logodds', family: 'planning', drawing: 'sure',
@@ -123,7 +123,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
     </>,
     tests: { function_cases: 'It ends with the same number as COCO’s own map' },
     hints: ['Go through the beams one by one.', <>True means that the beam ended here, so add <code>L_OCC</code>. False means that it passed through: add <code>L_FREE</code>, which is already negative.</>, <>Still inside the loop: <code>l = max(L_MIN, min(L_MAX, l))</code></>],
-    ros2: <p>These are <Shown by="occgrid-params">COCO’s real numbers</Shown>. When Nav2 saves a finished map, it keeps only three kinds of squares: wall, free, and not known. Everything above 65% becomes a wall, and everything below 25% free floor.</p>,
+    ros2: <p>These are the numbers of <Shown by="occgrid-params">COCO’s map in the browser</Shown>. In ROS 2, COCO draws its map with slam_toolbox, which counts instead: how many of the beams that reached a square ended there. When Nav2 saves a finished map, it keeps only three kinds of squares: wall, free, and not known. Everything above 65% becomes a wall, and everything below 25% free floor.</p>,
   },
   'export-a-node': {
     exercise: 'm10-export', family: 'planning', drawing: 'floor',

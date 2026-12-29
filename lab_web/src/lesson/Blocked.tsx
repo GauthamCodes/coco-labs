@@ -180,7 +180,7 @@ export default function Blocked({ at }: { at?: string | null }) {
         </Part>
         <Part id="ros2">
           <p>Nav2 does the simple thing: it runs its planner again, from the beginning, once a second. With a quick planner that is good enough, and there are no old notes that could be wrong.</p>
-          <p>Some obstacles no laser can see, such as an aisle that is closed for the day. For those, Nav2 takes a <Shown by="keepout-source">second map with forbidden zones</Shown> and writes them into the costs. The planner needs no change at all: to it, a zone is just very expensive floor.</p>
+          <p>Some obstacles no laser can see, such as an aisle that is closed for the day. For those, Nav2 takes a <Shown by="keepout-source">second map with forbidden zones</Shown> and writes them into the costs. The planner needs no change at all: to it, a zone is as closed as a wall.</p>
         </Part>
         <End />
       </Parts>

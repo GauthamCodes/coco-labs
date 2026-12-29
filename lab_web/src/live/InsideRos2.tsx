@@ -20,7 +20,7 @@ import { DOCKER_COMMAND } from './container';
 import { isZero, keysVelocity, KEYS, stickVelocity, type Velocity } from './drive';
 import { loadFrameDecoder, type DecodedFrame } from './frame';
 import { openWhenReachable, type ProbeReport } from './gate';
-import { autonomousLabel, controlHolder, endsIn, fallbackWarning, idleLine, isLocal, localisationNote, overriding, refusalWords, role, searchLine, sourceWords } from './labels';
+import { autonomousLabel, controlHolder, endsIn, fallbackWarning, idleLine, isLocal, localisationNote, overriding, refusalWords, role, searchLine, sourceWords, SAFARI } from './labels';
 import { draw, gridImage, toCanvas, toMap, type View } from './mapdraw';
 import type { Intent, MapFrame, Telemetry, Welcome } from './protocol';
 import '../workbench/tools.css';
@@ -337,7 +337,7 @@ function Connect({ url, onUrl, now, onConnect }: { url: string; onUrl: (v: strin
         <button type="submit" className="cl-btn" data-testid="live-connect">Connect</button>
       </form>
       <p className="lv-says" role="status" data-testid="live-conn" data-state={now.state}>{now.says}</p>
-      <p className="tl-quiet">Your browser may ask whether this site may reach your computer: allow it. If you started COCO’s programs with <code>ros2 launch coco_web platform.launch.py</code>, its address is <code>ws://localhost:8080/ws</code>.</p>
+      <p className="tl-quiet">Your browser may ask whether this site may reach your computer: allow it. {SAFARI} If you started COCO’s programs with <code>ros2 launch coco_web platform.launch.py</code>, its address is <code>ws://localhost:8080/ws</code>.</p>
     </div></li>
   </ol>;
 }

@@ -9,6 +9,7 @@
 import { useState, type ReactNode } from 'react';
 import { CODESPACE_WAIT_SEARCH, codespaceNewUrl, firstVisitIssueUrl } from '../live/codespace';
 import { READY_IN } from '../live/codespace_times';
+import { SAFARI } from '../live/labels';
 import VSCODE_PICTURES from './vscode_pictures.json';
 import { Picture } from '../drive/Picture';
 import { AGREED } from './agreed';
@@ -132,7 +133,7 @@ export function RunRealRos2Page() {
     <section className="rs-group" aria-labelledby="r2-own">
       <h2 id="r2-own">On your own computer</h2>
       <div>
-        <p className="r2-p">If you have Docker, the same software runs there too. The first time it downloads about 900 MB. When it is ready it prints a code, which you type in on the Drive page. Your browser asks whether this site may reach your computer: allow it.</p>
+        <p className="r2-p">If you have Docker, the same software runs there too. The first time it downloads about 900 MB. When it is ready it prints a code, which you type in on the Drive page. Your browser asks whether this site may reach your computer: allow it. {SAFARI}</p>
         <Docker />
       </div>
     </section>

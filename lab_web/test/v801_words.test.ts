@@ -38,12 +38,15 @@ describe('what the pages say about COCO’s own methods', () => {
   });
 
   it('what counts as a touch, and how much less room there can be', () => {
-    const drives = data('walls.jsonl').trim().split('\n').map((l) => JSON.parse(l) as { name: string; same: boolean; contacts: number; said_room: number; room: number });
-    expect(drives.length === 740 && drives.every((d) => d.same)).toBe(true);
-    // the body is in a wall in most drives of the waypoint driver, and on the boards without moving things nothing was counted
-    expect(drives.filter((d) => d.name === 'builtin' && d.room < 0).length).toBeGreaterThan(300);
+    const drives = data('walls.jsonl').trim().split('\n').map((l) => JSON.parse(l) as { name: string; same: boolean; contacts: number; said_room: number; room: number; room_drawn?: number });
+    expect(drives.length === 1480 && drives.every((d) => d.same)).toBe(true);
+    // the waypoint driver's body is in a wall in most of its drives; of the methods that look out, only DWA's touches a square of the map, and no drawn wall
+    const within = (name: string) => drives.filter((d) => d.name === name && d.room < 0);
+    expect(within('builtin').length).toBeGreaterThan(300);
+    expect([within('rpp').length, within('dwa').length, within('mppi').length]).toEqual([0, 4, 0]);
+    expect(within('dwa').every((d) => d.room > -.02 && d.room_drawn! > 0)).toBe(true);
     const most = Math.max(...drives.filter((d) => d.room < 0.7).map((d) => d.said_room - d.room));
-    expect(most).toBeLessThanOrEqual(0.1); expect(most).toBeGreaterThan(0.09);
+    expect(most).toBeLessThanOrEqual(0.1 + 1e-9); expect(most).toBeGreaterThan(0.09);
     expect(STOPS).toMatch(/middle is 11 cm away.*up to 10 cm less/);
   });
 });

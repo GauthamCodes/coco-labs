@@ -10,6 +10,7 @@ import { READY_IN } from '../live/codespace_times';
 import { DEFAULT_BRIDGE, dockerCommand } from '../live/container';
 import type { HostedPhase } from '../live/hosted';
 import { SAMPLE_CART } from '../live/sample_cart';
+import { SAFARI } from '../live/labels';
 import { isLocalHost } from '../ros/foxglove';
 import { Sheet } from './Sheet';
 
@@ -57,7 +58,7 @@ function OwnComputer({ world, onConnect }: Pick<ConnectProps, 'world' | 'onConne
     <p>This starts COCO’s software in Docker, in the same world as this page:</p>
     <pre className="dr-code" tabIndex={0} data-testid="r5-docker-command">{dockerCommand(world === 'depot' ? 'depot' : 'arena')}</pre>
     <p>When it is ready it prints a control code. With the code you drive. Without it you only watch, and STOP will not work for you either. Ctrl+C in that terminal ends everything.</p>
-    {window.location.protocol === 'https:' && !isLocalHost(window.location.hostname) && <p data-testid="r5-live-lna">Your browser may ask if this site may reach devices on your local network. Choose Allow: the device is your own computer.</p>}
+    {window.location.protocol === 'https:' && !isLocalHost(window.location.hostname) && <p data-testid="r5-live-lna">Your browser may ask if this site may reach devices on your local network. Choose Allow: the device is your own computer. {SAFARI}</p>}
     <form className="dr-form" onSubmit={(e) => { e.preventDefault(); onConnect(url, code.trim()); }}>
       <label className="cl-field">Control code<input type="password" data-testid="r5-live-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="8 characters" spellCheck={false} autoComplete="off" /></label>
       <label className="cl-field">Address<input data-testid="r5-live-url" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} autoComplete="off" /></label>

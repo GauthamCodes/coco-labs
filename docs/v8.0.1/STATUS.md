@@ -14,7 +14,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Published | Said | Right | Evidence |
 |---|---|---|---|
 | **The browser model beside ROS 2**: Real ROS 2, the comparison page, five answers of Research, chapter 7, two writing pages, the changelog of v8.0.0 | they agree on 77 of 80 planned routes and in 25 to 39 of 70 drives; A* found a path for "60 of 60 goals" | 35 of the 155 routes begin or end on the Depot's raised floor. ROS 2 steers by a flat map that does not have it, so it could not do them. On the others both find a path on **62 of 62**; COCO arrives on **50 to 54 of 54** drives in ROS 2 and on 21 to 38 in the browser; with AMCL on **15 of 15**, with the browser's filter on 11 | `data/ros2_ends.txt` |
-| Leaderboard, driving: how often the waypoint driver touched something | walls: 0 times on every board | COCO's body is inside a wall as it is drawn in 227 of its 370 stored drives, up to 4.2 cm deep (against the map's squares: 318, 5.8 cm). The model counts a wall only when COCO's middle is 11 cm from it. Regulated Pure Pursuit: in none | `data/walls.txt` |
+| Leaderboard, driving: how often the waypoint driver touched something | walls: 0 times on every board | COCO's body is inside a wall as it is drawn in 227 of its 370 stored drives, up to 4.2 cm deep (against the map's squares: 318, 5.8 cm). The model counts a wall only when COCO's middle is 11 cm from it. Regulated Pure Pursuit, DWA and MPPI, 370 drives each: in none (DWA is up to 1.9 cm in a square of the map in 4) | `data/walls.txt` |
 | Leaderboard, driving: least room | measured to the middle of the nearest blocked square | about 3 cm less on average, up to 10 cm less | `data/walls.txt` |
 | Research, "near forklifts": touches of DWA and Regulated Pure Pursuit | 20 and 8 | 13 and 6 with everybody's true shape. The model draws circles round a forklift that reach 25 cm beyond it. The answer stays: Regulated Pure Pursuit bumps into less | `data/forklifts.txt` |
 | Inspect, the oval: "COCO is inside the oval 95 times in 100" | if the filter judges itself rightly | 100 with the particle filter, 71 with the Kalman filter, which is too sure of itself near corners | `data/filters.txt` |
@@ -59,6 +59,9 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Chapters | each scene again with formulas; every slider and button moved in a browser | 14 chapters | right after repairs: chapters 1, 2, 6, 7, 9 and 12 changed |
 | The time limit of "Test your own method" (found by accident) | COCO's own starter controller on a computer made slow: one core, shared with three busy loops | the build before, and now | repaired: before it was stopped after 44 s, "a call to your algorithm ran longer than 5 s", and no call had begun. Now it drives on. Endless loops are still stopped, also one that hides in what a file gives back (`escape_check.mjs`, `right_check.mjs`) |
 | Four students and eight reviewers without history | an hour or 40 minutes each on "Test your own method" and on Build; the reviewers read the change, in two rounds | 81 Python files, 288 robot files of the students' own | 143 findings, 138 of them right and repaired, some found by two: [STUDENTS](STUDENTS.md) |
+
+**No stored result has changed.** All 660 runs behind the seven questions and 645 more, drawn from every set of the two benchmarks, were done again with today's code: 1,305 of
+1,305 came out as they are stored ([record](data/stored_again.txt)). No golden file was touched.
 
 **The look and the speed of V10 stayed.** `look.mjs` has no finding on 190 pages upright, 190 sideways and 187 on a desk. Measured one after the other on 28 December, 19:41
 to 19:50, on mains, five times each, the middle value ([v8.0.0](data/times_v8.0.0.json), [now](data/times_v8.0.1.json)): Home's first scene 0.55 and 0.55 s, from the press on Home until COCO
@@ -118,7 +121,6 @@ moves 0.25 and 0.25 s, by a direct link 8.0 and 8.1 s, on a second visit 3.7 and
 
 | What | Why |
 |---|---|
-| How often COCO's body was inside a wall in the stored drives of DWA and MPPI | only the waypoint driver and Regulated Pure Pursuit were worked out (740 drives); the others need a night of computing |
 | `docs/paper` | its section on ROS 2 rests on the old count. Not changed; what has to be written again stands in [ARXIV.md](../paper/ARXIV.md) |
 | What is not in the order's table: the three challenges, the world editor, the recordings, the pages on benchmarks and datasets | their tests pass, but nothing independent was held against them |
 | Real ROS 2 in a Codespace | no Codespace runs without Gautham |

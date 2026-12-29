@@ -20,7 +20,7 @@ Open **[Drive, connected to your computer](https://gauthamcodes.github.io/coco-l
 computer**. The Depot is the world you started with `--level depot`.
 
 **Your browser will ask** whether this site may reach devices on your network: allow it. The site has to reach your own computer (`localhost`). Chromium
-asks in a small window; Firefox waits until you answer.
+asks in a small window; Firefox waits until you answer. **Safari never lets a website do that**: for this, use Chrome, Edge or Firefox.
 
 ## Drive
 
