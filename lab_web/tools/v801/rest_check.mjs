@@ -1,0 +1,134 @@
+// Copyright 2026 Gautham Anil
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * v8.0.1: what the rest of the site says is so, in a real browser and through the pages' own controls: driving, the world editor, the leaderboard and its sets, the
+ * games. Each was wrong until v8.0.1 (docs/v8.0.1/STUDENTS.md, "The rest of the site"); right_check.mjs does the same for "Test your own method" and Build.
+ *
+ *   node tools/v801/rest_check.mjs SITE OUT.json [--only drive,editor,boards,games]     (G1_GPU: g1/gpu.mjs)
+ */
+import { chromium } from 'playwright';
+import { writeFileSync } from 'node:fs';
+import { launchOptions } from '../g1/gpu.mjs';
+import { begin } from '../v10/begin.mjs';
+
+const [site, out, ...rest] = process.argv.slice(2), only = rest.includes('--only') ? rest[rest.indexOf('--only') + 1].split(',') : null;
+const options = launchOptions(); options.args.push('--autoplay-policy=no-user-gesture-required');
+const b = await chromium.launch(options), found = [], errors = [], t0 = Date.now();
+const check = (what, ok, saw) => { found.push({ what, ok: !!ok, saw, s: Number(((Date.now() - t0) / 1000).toFixed(1)) }); console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: ${JSON.stringify(saw)}`}`); };
+const page = async (path, init) => {
+  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })).newPage();
+  p.setDefaultTimeout(60000); p.on('pageerror', (e) => errors.push(`${path}: ${e}`)); if (init) await p.addInitScript(init);
+  await p.goto(site + path); return p;
+};
+
+/** Driving: the world's pace while the stick moves, a click on the raised floor, the motor in Pause, the ramps of the Proving Ground. */
+async function drive() {
+  // what the motor's hum was told last, and when
+  const p = await page('?view=play&game=free&world=depot', () => {
+    const set = AudioParam.prototype.setTargetAtTime, gain = AudioContext.prototype.createGain; window.gains = [];
+    AudioContext.prototype.createGain = function (...a) { const g = gain.apply(this, a); window.gains.push(g.gain); return g; };
+    AudioParam.prototype.setTargetAtTime = function (v, ...a) { this.told = v; return set.call(this, v, ...a); };
+    try { localStorage.setItem('coco.prefs.v1.sound', 'true'); } catch { /* the setting is pressed below */ }
+  });
+  await begin(p);
+  const put = async (x, y, theta) => { await p.evaluate((a) => window.__cocoGame.session.send([{ kind: 'kidnap', x: a[0], y: a[1], theta: a[2], has_theta: true }]), [x, y, theta]); await p.waitForTimeout(1500); };
+  const says = () => p.getByTestId('play-message').innerText().catch(() => '');
+  // the camera stands behind COCO on the raised floor: click the pixel of a place up there, and one of the floor far below it
+  await put(38, 28, 0);
+  const click = async (x, y, z) => {
+    const at = await p.evaluate(([x, y, z]) => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(x, y, z).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height, v.z]; }, [x, y, z]);
+    await p.mouse.click(at[0], at[1]); await p.waitForTimeout(400); return p.evaluate(() => window.__cocoGame.renderer.goalAt);
+  };
+  const up = await click(40.7, 28.1, .649839);
+  check('a click on the raised floor sets the goal where one clicked', up && Math.hypot(up[0] - 40.7, up[1] - 28.1) < .15, up);
+  // the stick, moved all the time: the model takes ten steps a second, no more
+  await put(23, 6, 0);
+  const pace = async (moving) => {
+    const from = await p.evaluate(() => [performance.now(), window.__cocoGame.tick.tick]);
+    for (let k = 0; Date.now() < 1e15; k++) { const now = await p.evaluate(() => performance.now()); if (now - from[0] > 4000) break; if (moving) await p.mouse.move(220 + 40 * Math.sin(k / 3), 640 + 40 * Math.cos(k / 2)); else await p.waitForTimeout(60); }
+    return p.evaluate(([t, n]) => (window.__cocoGame.tick.tick - n) / ((performance.now() - t) / 1000), from);
+  };
+  const still = await pace(false); await p.mouse.move(220, 640); await p.mouse.down(); const busy = await pace(true); await p.mouse.up();
+  // (a computer that is too slow for ten steps a second shows the world in slow motion, and there it cannot be seen: test/g1_session_pacing.test.ts has it with a clock of its own)
+  check('the world keeps its pace while the stick moves', still < 10.8 && busy < 11.2 && busy <= 1.2 * still + .5, { steps_a_second: { still, busy } });
+  console.log(`     steps a second: ${still.toFixed(1)} with the stick still, ${busy.toFixed(1)} while it moves`);
+  // the motor
+  if (!(await p.evaluate(() => window.gains.length))) { await p.keyboard.press('Escape'); await p.getByTestId('dr-settings').click(); await p.getByRole('switch', { name: /sound/i }).or(p.getByLabel(/sound/i)).first().click(); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); }
+  await put(23, 6, 0); await p.keyboard.down('KeyW'); await p.waitForTimeout(1500);
+  const hum = () => p.evaluate(() => Math.max(0, ...window.gains.map((g) => g.told ?? 0)));
+  const loud = await hum(); await p.keyboard.press('Escape'); await p.keyboard.up('KeyW'); await p.waitForTimeout(500);
+  check('the motor is silent in Pause', loud > .02 && (await hum()) === 0, [loud, await hum()]);
+  await p.context().close();
+
+  const q = await page('?view=play&game=free&world=proving'); await begin(q);
+  await q.evaluate(() => window.__cocoGame.session.send([{ kind: 'kidnap', x: 2.4, y: 2, theta: 0, has_theta: true }])); await q.waitForTimeout(1200);
+  const heard = new Set(), end = Date.now() + 25000, line = q.getByTestId('play-message');
+  await q.keyboard.down('KeyW'); while (Date.now() < end && ![...heard].some((w) => /a ramp stops COCO/.test(w))) { heard.add(await line.innerText().catch(() => '')); await q.waitForTimeout(60); } await q.keyboard.up('KeyW');
+  check('a ramp that stops COCO is explained', [...heard].some((w) => /In this world a ramp stops COCO like a wall/.test(w)), [[...heard], await q.evaluate(() => window.__cocoGame.tick.pose)]);
+  await q.context().close();
+}
+
+/** The world editor: what is drawn is what is there, and what is said about it is so. */
+async function editor() {
+  const p = await page('?view=workbench&tab=editor'), plan = p.getByTestId('r5-canvas'), verdict = () => p.getByTestId('r5-check').innerText(), tool = (t) => p.getByTestId(`r5-tool-${t}`).click();
+  const settled = () => p.waitForFunction(() => !/Checking/.test(document.querySelector('[data-testid=r5-check]')?.textContent ?? 'Checking'), null, { timeout: 90000 });
+  await p.getByTestId('r5-check').waitFor(); await settled(); await plan.scrollIntoViewIfNeeded();
+  const spot = async (x, y) => { const q = await plan.boundingBox(), { m, h } = await plan.evaluate((c) => ({ m: Number(c.dataset.metre), h: Number(/by (\d+(?:\.\d+)?) m/.exec(c.getAttribute('aria-label'))[1]) })); return [q.x + 34 + x * m, q.y + 12 + (h - y) * m]; };
+  const drag = async (a, c) => { await p.mouse.move(...await spot(...a)); await p.mouse.down(); await p.mouse.move(...await spot(...c), { steps: 6 }); await p.mouse.up(); }, press = async (x, y) => p.mouse.click(...await spot(x, y)), pieces = async () => Number(/with (\d+) pieces/.exec(await plan.getAttribute('aria-label'))[1]);
+  await drag([2, 4], [5, 4]);
+  // how long the wall is on the plan: from its first white point to its last, along its middle
+  const long = await plan.evaluate((c) => { const m = Number(c.dataset.metre), d = c.width / c.getBoundingClientRect().width, g = c.getContext('2d'), h = Number(/by (\d+(?:\.\d+)?) m/.exec(c.getAttribute('aria-label'))[1]), y = Math.round((12 + (h - 4) * m) * d), row = g.getImageData(0, y, c.width, 1).data; let a = -1, z = -1; for (let x = Math.round(38 * d); x < c.width - 20 * d; x++) if (row[4 * x] > 215 && row[4 * x + 1] > 215) { if (a < 0) a = x; z = x; } return (z - a) / d / m; });
+  check('a wall of 3 m is 3 m long on the plan', Math.abs(long - 3) < .08, long);
+  await tool('door'); await press(3.5, 4); const two = await pieces(); await tool('erase'); await press(3.5, 4);
+  check('Remove on a door takes the door, and leaves its wall', two === 2 && (await pieces()) === 1, [two, await pieces()]);
+  await tool('box'); await press(8, 5); await tool('goal'); await press(8, 5); await p.waitForTimeout(600); await settled();
+  check('a goal inside a box is no goal', /Goal 1 is in something, or too close to it\. Move it\./.test(await verdict()) && await p.getByTestId('r5-play').isDisabled(), await verdict());
+  await p.getByTestId('r5-goals').getByRole('button', { name: 'Remove goal 1' }).click(); await tool('goal'); await press(10, 7); await p.waitForTimeout(600); await settled();
+  check('one beside it is', /COCO can get to the goal/.test(await verdict()), await verdict());
+  await p.getByTestId('r5-title').fill('A long name '.repeat(9)); await p.evaluate(() => { navigator.clipboard.writeText = (t) => { window.copied = t; return Promise.resolve(); }; });
+  await p.getByTestId('r5-share').click(); await p.waitForFunction(() => window.copied); const link = await p.evaluate(() => window.copied);
+  const seen = async (hash) => { const q = await page(`?view=workbench&tab=editor${hash}`); await q.waitForFunction(() => !/Checking/.test(document.querySelector('[data-testid=r5-check]')?.textContent ?? 'Checking'), null, { timeout: 90000 }); const r = [await q.getByTestId('r5-canvas').getAttribute('aria-label'), await q.getByTestId('r5-how').innerText(), (await q.getByTestId('r5-title').inputValue()).length]; await q.context().close(); return r; };
+  const hash = link.slice(link.indexOf('#')), whole = await seen(hash), cut = await seen(hash.slice(0, -60));
+  check('a floor with a long name opens again from its link, whole', /with 2 pieces and 1 goal/.test(whole[0]) && whole[2] === 80, whole);
+  check('a link that was cut short is told', /did not open\. The link is incomplete/.test(cut[1]), cut);
+  await p.context().close();
+}
+
+/** The leaderboard: the order that its rule gives, and what its numbers count. */
+async function boards() {
+  const p = await page('?view=workbench&tab=leaderboard#board-arena-nav-50-planning'); await p.getByTestId('board-arena-nav-50-planning').waitFor();
+  const rows = await p.locator('table.tl-ranking tbody tr[data-testid^=entry-]').evaluateAll((l) => l.filter((r) => /^\d+$/.test(r.cells[0].textContent)).map((r) => ({ name: r.dataset.testid.slice(6), found: Number(/^\d+/.exec(r.cells[2].textContent)[0]), path: r.cells[3].textContent, room: Number(r.cells[4].textContent), squares: Number(r.cells[5].textContent.replaceAll(',', '')) })));
+  const wrong = rows.slice(1).filter((r, i) => { const a = rows[i]; return a.found === r.found && a.path === r.path && a.room === r.room && a.squares > r.squares; }), at = (n) => rows.findIndex((r) => r.name === n);
+  check('among equal paths fewer squares come first: A* stands above Dijkstra', rows.length > 4 && !wrong.length && at('astar') >= 0 && at('astar') < at('dijkstra'), rows);
+  await p.evaluate(() => { location.hash = 'board-depot-nav-100-planning'; }); await p.getByTestId('board-depot-nav-100-planning').waitFor();
+  const theta = p.getByTestId('entry-theta_star'); await theta.getByRole('button', { name: /^More/ }).click(); const more = await p.locator('#more-theta_star').innerText();
+  check('Theta* as a ROS 2 node: the routes that ROS 2 has a map of', /on 14 depot-nav-100 scenarios/.test(more) && /0\/3/.test(more) && !/57\/60/.test(more), more.slice(0, 900));
+  check('and how it is checked is what happens', /whenever its routes, its floor, its file or the version of the model changes/.test(more) && !/on each change/.test(more), more.slice(-600));
+  await p.evaluate(() => { location.hash = 'board-depot-nav-100-control'; }); await p.getByTestId('board-depot-nav-100-control').waitFor();
+  check('the time counts the drives that arrived, and the page says so', /Time and least room count only the drives that arrived/.test(await p.locator('main').innerText()), '');
+  const q = await page('?view=workbench&tab=benchmarks#task-fetch-10'); const kept = async (id, words) => { await q.evaluate((h) => { location.hash = h; }, id); await q.getByTestId(`suite-${id}`).waitFor(); await q.waitForFunction(() => !/^…$/.test([...document.querySelectorAll('[data-testid=bench-v1] dt')].find((d) => d.textContent === 'Kept back')?.nextSibling.textContent ?? '…'), null, { timeout: 60000 }); const t = await q.locator('main').innerText(); return [words.test(t), t.slice(0, 1200)]; };
+  const a = await kept('task-fetch-10', /three are the same round[\s\S]*Nothing: these are all there are/), c = await kept('multi-depot-30', /9 more like these\. They are not in use/), d = await kept('arena-nav-50', /The four ramps are not drawn, and A\* goes round them/);
+  check('the sets say what is in them, what is kept back and what is not drawn', a[0] && c[0] && d[0], [a, c, d]);
+  const r = await page('?view=ros2'); await r.locator('#r2-own').waitFor(); check('Safari is told that it cannot reach the reader’s own computer', /Safari never lets a website do that/.test(await r.locator('main').innerText()), '');
+  await p.context().close(); await q.context().close(); await r.context().close();
+}
+
+/** The games: the small map keeps to itself what it is asked for, and the race's clock. */
+async function games() {
+  const p = await page('?view=play&game=free&world=proving&activity=lost'); await begin(p); await p.waitForFunction(() => window.__cocoGame.activity?.id === 'lost'); await p.waitForTimeout(1500);
+  /** points of a strong colour on the small map (the laser's, red to blue) */
+  const loud = () => p.locator('.dr-gauge canvas').first().evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 90 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 120) n++; return n; });
+  const hidden = await loud(); await p.getByRole('button', { name: 'End the challenge' }).click(); await p.waitForTimeout(1200); const shown = await loud();
+  check('“Where is COCO?”: the small map does not show it', hidden < 5 && shown > 15, { hidden, shown });
+  await p.context().close();
+}
+
+const parts = { drive, editor, boards, games }, queue = only ?? Object.keys(parts);
+const lane = async () => { for (let k; (k = queue.shift());) await parts[k]().catch((e) => check(`the check of "${k}" itself ran to its end`, false, String(e).slice(0, 500))); };
+await Promise.all([lane(), lane()]);
+check('no error on the pages', !errors.length, errors);
+await b.close();
+const ok = found.every((f) => f.ok);
+writeFileSync(out, JSON.stringify({ site, when: new Date().toISOString(), ok, found }, null, 1));
+console.log(`${found.filter((f) => f.ok).length} of ${found.length} right, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+process.exit(ok ? 0 : 1);

@@ -512,7 +512,8 @@ export function PlayGame(p: PlayProps) {
     hits.current = lookedAt(ranges, w, t.pose);
     rr.setScan(ranges, { min: w?.lidar.angle_min ?? -2.09, max: w?.lidar.angle_max ?? 2.09, samples: w?.lidar.samples ?? ranges.length }, (w?.lidar.mount ?? [0, 0, 0]) as [number, number, number], w?.lidar.range_max ?? 12,
       { tf: t.ros?.tf ?? null, tickPose: t.pose, v: t.v, w: t.w, goal: planGoal.current });
-    sound.current.motor(t.v, (w?.limits as Record<string, number> | undefined)?.teleop_linear ?? 0.5);
+    // (a step that was under way when Pause was pressed still arrives, and it is no reason to hum)
+    sound.current.motor(!isLive && s.current?.paused ? 0 : t.v, (w?.limits as Record<string, number> | undefined)?.teleop_linear ?? 0.5);
     // V6.2: step the activity on this tick (the paused clock sends no ticks, so time is simulated time)
     const a0 = act.current;
     if (a0 && !a0.done && w) {
