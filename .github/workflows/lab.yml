@@ -355,6 +355,9 @@ jobs:
       - name: Test your own method and Build say what is so
         working-directory: lab_web
         run: node tools/v801/right_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-right.json"
+      - name: Driving, the world editor, the leaderboard and the games are what they say
+        working-directory: lab_web
+        run: node tools/v801/rest_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-rest.json"
       - name: Every slider and button of the chapters, and the numbers beside them
         working-directory: lab_web
         run: node tools/v801/chapters_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-chapters.json"
