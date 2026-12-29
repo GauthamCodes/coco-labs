@@ -149,6 +149,13 @@ export function reachable(m: GridMap, occ: ArrayLike<number>, x: number, y: numb
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const hyp = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** COCO is moving: what starts a race's clock, and Park's */
+const moves = (x: Sample) => Math.abs(x.v) > 1e-3 || Math.abs(x.w) > 1e-3;
+/** COCO's centre is inside the bay's rectangle (its length along the heading to face), whichever way it faces */
+export function inBay(b: { x: number; y: number; heading: number; length: number; width: number }, pose: readonly number[]): boolean {
+  const dx = pose[0] - b.x, dy = pose[1] - b.y;
+  return Math.abs(dx * Math.cos(b.heading) + dy * Math.sin(b.heading)) <= b.length / 2 && Math.abs(-dx * Math.sin(b.heading) + dy * Math.cos(b.heading)) <= b.width / 2;
+}
 
 // ---------------------------------------------------------------------------------------------------
 // placing targets
@@ -330,6 +337,8 @@ export interface ActivityState {
   origin?: [number, number];
   // park
   heldSince?: number | null;
+  /** park: COCO stood in the bay when the challenge began ("Do it again" right after parking): its time is kept as no best */
+  beganInBay?: boolean;
   // waypoints
   next?: number;
   // map, find
@@ -420,8 +429,9 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
   if (s.done) return s;
   if (s.setup.from && !s.last && hyp([x.pose[0], x.pose[1]], [s.setup.from[0], s.setup.from[1]]) > 0.35) return s;   // COCO has not been put there yet
   const n: ActivityState = { ...s };
-  // a race's clock counts the step that first moved COCO, as coco_lab/race.py does: it starts at the tick before (v8.0.1 C1)
-  if (n.t0 === null) n.t0 = s.id === 'race' ? (s.last?.t ?? x.t - 0.1) : x.t;
+  // a race's clock counts the step that first moved COCO, as coco_lab/race.py does: it starts at the tick before (v8.0.1 C1);
+  // so does Park's, which also waits for COCO to move (v8.0.1 ninth look R2)
+  if (n.t0 === null) n.t0 = s.id === 'race' || s.id === 'park' ? (s.last?.t ?? x.t - 0.1) : x.t;
   if (!n.origin) n.origin = [x.pose[0], x.pose[1]];
   if (n.last) n.driven_m += hyp([x.pose[0], x.pose[1]], [n.last.pose[0], n.last.pose[1]]);
   n.last = x;
@@ -432,12 +442,19 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     const b = s.setup.bay;
     const d = hyp([x.pose[0], x.pose[1]], [b.x, b.y]);
     const e = Math.abs(wrap(x.pose[2] - b.heading));
+    // The bay is placed from the world's start, not from where COCO is: "Do it again" right after parking, or a start beside the
+    // bay, began with COCO already there and was scored "Parked in 1 s", and kept as the best. Now the clock starts when COCO
+    // moves, and a run that began in the bay keeps no best (best.ts) (v8.0.1 ninth look R2).
+    if (!s.last) n.beganInBay = inBay(b, x.pose);
+    const waiting = s.t0 === null && !moves(x);
+    if (waiting) { n.t0 = null; n.driven_m = 0; }
     const still = Math.abs(x.v) < 0.02 && Math.abs(x.w) < 0.05;
     const inside = d <= PARK_TOL_M && e <= PARK_TOL_RAD;
-    n.heldSince = inside && still ? (s.heldSince ?? x.t) : null;
+    n.heldSince = inside && still && !waiting ? (s.heldSince ?? x.t) : null;
     const held = n.heldSince !== null ? x.t - n.heldSince : 0;
     n.progress = Math.max(0, Math.min(1, inside ? 0.8 + 0.2 * Math.min(1, held / PARK_HOLD_S) : 0.8 * Math.max(0, 1 - d / 3)));
     n.status = inside ? (still ? 'In the bay. Stay still.' : 'In the bay, now stop.') : `${(d * 100).toFixed(0)} cm from the bay, heading ${(e * 180 / Math.PI).toFixed(0)}° off`;
+    if (waiting && inside) n.status = 'COCO is in the bay already. Drive out and park again: the clock starts when you move.';
     if (held >= PARK_HOLD_S) finish({ position_error_cm: +(d * 100).toFixed(1), heading_error_deg: +(e * 180 / Math.PI).toFixed(1) }, 'Parked');
     return n;
   }
@@ -475,8 +492,8 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
   }
   if (s.id === 'lost') { n.status = s.driven_m < 0.5 ? 'Look around, or drive a little' : 'Do you know where it is? Point to it on the map.'; return n; }
   if (s.id === 'race' && s.setup.race) {
-    const { goal, finish_m, reference: { ghost } } = s.setup.race, d = hyp([x.pose[0], x.pose[1]], goal), moves = Math.abs(x.v) > 1e-3 || Math.abs(x.w) > 1e-3;
-    if (s.t0 === null && !moves) { n.t0 = null; n.driven_m = 0; n.status = 'The clock starts when you move'; return n; }
+    const { goal, finish_m, reference: { ghost } } = s.setup.race, d = hyp([x.pose[0], x.pose[1]], goal);
+    if (s.t0 === null && !moves(x)) { n.t0 = null; n.driven_m = 0; n.status = 'The clock starts when you move'; return n; }
     n.contacts = (s.contacts ?? 0) + (x.blocked && !s.last?.blocked ? 1 : 0);
     n.progress = Math.max(0, Math.min(1, 1 - d / hyp([s.setup.from![0], s.setup.from![1]], goal)));
     n.status = `${elapsed.toFixed(1)} s, ${d.toFixed(1)} m to the ring`;
