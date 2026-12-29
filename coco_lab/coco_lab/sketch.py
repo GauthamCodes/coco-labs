@@ -43,15 +43,20 @@ frame. The LiDAR is mounted at :attr:`LidarSpec.mount` in
 ``base_footprint``; a scan is cast from there.
 """
 
+from array import array
 from dataclasses import dataclass, field
 import random
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .maps import FREE, LabMap, MapError
-from .numerics import math
+from .numerics import deterministic, math
 
 TWO_PI = 2.0 * math.pi
 INF = float('inf')
+#: bytes.translate's table: FREE -> 0, anything else -> 1
+_BLOCKED = bytes(0 if v == FREE else 1 for v in range(256))
+#: and 0 -> 0, anything else -> 1
+_TRUTH = bytes(0 if v == 0 else 1 for v in range(256))
 
 
 def wrap(a: float) -> float:
@@ -126,6 +131,13 @@ UPDATE_MIN_D = 0.25
 UPDATE_MIN_A = 0.2
 
 
+#: edt's last answers, by (blocked, width, height, numerics): an Arena built
+#: again on the same map (Start again, an experiment's next run, a second
+#: SketchMap on a flat world) gets a copy of the same distances at once
+_EDT_KEPT: Dict[tuple, array] = {}
+_EDT_KEEP = 4
+
+
 def edt(blocked: Sequence[int], width: int, height: int) -> List[float]:
     """
     Exact Euclidean distance transform, in cells, row-major.
@@ -133,23 +145,38 @@ def edt(blocked: Sequence[int], width: int, height: int) -> List[float]:
     Each value is the distance from the cell's centre to the centre of the
     nearest blocked cell (0 for a blocked cell; ``inf`` if there is none).
     Felzenszwalb and Huttenlocher's linear-time lower-envelope algorithm,
-    once along rows and once along columns.
+    once along rows and once along columns. A line equal to one already
+    transformed in the same pass gets that line's answer, and a whole map
+    equal to a recent one gets its answer: the same arithmetic in the same
+    order, so the same bits, only not done twice.
     """
+    marks = blocked.translate(_TRUTH) if isinstance(blocked, (bytes, bytearray)) \
+        else bytes(map(bool, blocked))   # only whether each cell is blocked counts
+    key = (marks, width, height, deterministic())
+    kept = _EDT_KEPT.get(key)
+    if kept is not None:
+        return list(kept)
     big = 1e20
     f = [0.0 if b else big for b in blocked]
+    seen: Dict[tuple, List[float]] = {}
 
     def dt1(vals: List[float]) -> List[float]:
+        line = tuple(vals)
+        got = seen.get(line)
+        if got is not None:
+            return got
         n = len(vals)
+        h = [vals[i] + i * i for i in range(n)]   # each parabola's height at 0
         v = [0] * n
         z = [0.0] * (n + 1)
         k = 0
         z[0] = -INF
         z[1] = INF
         for q in range(1, n):
-            fq = vals[q] + q * q
+            fq = h[q]
             while True:
                 p = v[k]
-                s = (fq - (vals[p] + p * p)) / (2 * (q - p))
+                s = (fq - h[p]) / (2 * (q - p))
                 if s > z[k]:
                     break
                 k -= 1  # z[0] is -inf, so k never goes below 0
@@ -164,17 +191,22 @@ def edt(blocked: Sequence[int], width: int, height: int) -> List[float]:
                 k += 1
             p = v[k]
             out[q] = (q - p) * (q - p) + vals[p]
+        seen[line] = out
         return out
 
     # rows
     for r in range(height):
-        row = f[r * width:(r + 1) * width]
-        f[r * width:(r + 1) * width] = dt1(row)
+        f[r * width:(r + 1) * width] = dt1(f[r * width:(r + 1) * width])
+    seen.clear()
     # columns
     for c in range(width):
-        col = f[c::width]
-        f[c::width] = dt1(col)
-    return [math.sqrt(v) if v < big / 2 else INF for v in f]
+        f[c::width] = dt1(f[c::width])
+    sqrt, half = math.sqrt, big / 2
+    out = [sqrt(v) if v < half else INF for v in f]
+    if len(_EDT_KEPT) >= _EDT_KEEP:
+        del _EDT_KEPT[next(iter(_EDT_KEPT))]
+    _EDT_KEPT[key] = array('d', out)   # kept as plain doubles: 8 bytes a cell
+    return out
 
 
 class SketchMap:
@@ -197,16 +229,23 @@ class SketchMap:
         self.resolution = lab_map.resolution
         self.origin = lab_map.origin
         occ = lab_map.occupancy
-        blocked = bytearray(w * h)
-        for iy in range(h):
-            row = h - 1 - iy
-            for ix in range(w):
-                if occ[row * w + ix] != FREE:
-                    blocked[iy * w + ix] = 1
-        self.blocked = bytes(blocked)
-        #: metres from each cell centre to the nearest blocked cell centre
-        self.dist = [d * self.resolution for d in edt(self.blocked, w, h)]
+        # 1 where the cell is not FREE, rows turned bottom-up
+        self.blocked = b''.join(occ[row * w:(row + 1) * w].translate(_BLOCKED)
+                                for row in range(h - 1, -1, -1))
+        self._dist: Optional[List[float]] = None
         self._free = None
+
+    @property
+    def dist(self) -> List[float]:
+        """Metres from each cell centre to the nearest blocked cell centre.
+
+        Worked out the first time it is asked for: the map the LiDAR scans on
+        a terrain world only casts rays, and never needs it.
+        """
+        if self._dist is None:
+            self._dist = [d * self.resolution
+                          for d in edt(self.blocked, self.width, self.height)]
+        return self._dist
 
     def grid(self, x: float, y: float) -> Tuple[int, int]:
         """Return ``(ix, iy)`` of the cell containing ``(x, y)``."""
