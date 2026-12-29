@@ -5,7 +5,8 @@
  * from what the build publishes about it (generated/casefiles/cases.json, made and checked by tools/casefiles.py); an
  * outcome that is not in there is not guessed (test/v9_recordings.test.ts goes through all of them).
  */
-export interface Fact { label: string; text: string; evidence: string[] }
+/** A sentence about one drive; `resolved` is its evidence as tools/casefiles.py resolved it (a RESULTS heading found), for the link. */
+export interface Fact { label: string; text: string; evidence: string[]; resolved: string[] }
 /** What was measured of one drive (tools/casefiles.py, result()); empty for one that is not counted. */
 export interface Result { controller?: string; outcome?: string; error_code?: number | null; contact?: boolean; colour?: string; looked?: string[]; found?: string | null; recovered?: boolean; recovery_s?: number | null; duration_s?: number; off_m?: number }
 export interface CaseEntry { id: string; title: string; bytes: number; void: boolean; compare: string; facts: Fact[]; result: Result; bags?: string[]; run_id?: string; metadata?: Record<string, unknown>;
@@ -71,7 +72,8 @@ export function inWords(test: TestId, f: CaseEntry): Run {
       return { ...at, row: { astar: 'A*', dijkstra: 'Dijkstra', greedy: 'Greedy best-first' }[which]!, name: { astar: 'The path A* found', dijkstra: 'The path Dijkstra’s algorithm found', greedy: 'The path greedy best-first found' }[which]!, says: ok ? 'COCO arrived.' : 'COCO got stuck, and Nav2 gave up.', outcome: ok ? 'ok' : 'not' };
     }
     case 'lab3-slam': return { ...at, row: 'Two tours', name: f.id === 'lab3_s1_tour' ? 'First tour' : 'Second tour', says: 'The drive itself. Two mapping programs drew maps from it.', outcome: 'plain' };
-    case 'lab2-rl-tour': return { ...at, row: 'One tour', name: 'A long drive', says: 'The outline is where COCO really was.', outcome: 'plain' };
+    case 'lab2-rl-tour': return { ...at, row: 'One tour', name: 'A long drive', says: 'The solid COCO is where it really was. The outline is where AMCL believed it was, and AMCL was lost on this drive. '
+      + 'The line of the filter with the gyroscope, as drawn here, is moved by that lost correction. Its own result, 0.078 metres off at the end, is measured from the drive’s first pose.', outcome: 'plain' };
   }
 }
 /** Every recording of the tests, in the order of their rows; what is not counted stands last in its row. */

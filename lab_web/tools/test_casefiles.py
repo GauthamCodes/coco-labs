@@ -118,3 +118,56 @@ def test_the_model_side_names_the_same_scenario(loaded):
     lab4 = next(g for g in site['groups'] if g['id'] == 'lab4-search')
     c = next(c for c in lab4['casefiles'] if c['id'] == 'lab4_a1_fixed_red')
     assert 'cfg=mission.truth=bay_1' in c['compare'] and 'cfg=mission.start=red' in c['compare']
+
+
+# -- v8.0.1, the ninth look ----------------------------------------------------------
+
+VOID = ('lab2_kidnap_recovery_k1_void1', 'lab2_kidnap_recovery_k2_void2', 'lab2_kidnap_shipped_k1_void1',
+        'lab4_b3_colours_s7_red_void_1')
+
+
+def _site_cases(loaded):
+    return {c['id']: c for g in C.site_json(*loaded)['groups'] for c in g['casefiles']}
+
+
+def test_every_fact_on_the_site_carries_its_resolved_evidence(loaded):
+    """C2: the page links a fact's evidence; a RESULTS heading must reach the site resolved, as explain's do."""
+    heads = missions.headings()
+    cases = _site_cases(loaded)
+    for cid in VOID:
+        assert cases[cid]['facts'], cid
+        for f in cases[cid]['facts']:
+            assert f['resolved'] and all(r.startswith('docs/RESULTS.md > ') for r in f['resolved']), (cid, f)
+    for cid, c in cases.items():
+        for f in c['facts']:
+            assert f['resolved'] == [missions.resolve(r, heads) for r in f['evidence']], cid
+
+
+def test_a_fact_whose_evidence_does_not_resolve_fails_the_check(loaded, monkeypatch):
+    """C2: the check reads the generated facts too, not only the text of cases.yaml."""
+    doc, index = loaded
+    assert C.text_problems(doc, index) == []
+    real = C.facts
+    monkeypatch.setattr(C, 'facts', lambda e: [dict(f, evidence=['docs/RESULTS.md "No such heading anywhere"']) for f in real(e)])
+    assert any('facts' in p and '0 headings' in p for p in C.text_problems(doc, index))
+    monkeypatch.setattr(C, 'facts', lambda e: [dict(f, label='PROVEN') for f in real(e)])
+    assert any('facts' in p and 'not a learner label' in p for p in C.text_problems(doc, index))
+
+
+def test_the_model_side_of_a_kidnap_has_its_own_arms_setting(loaded):
+    """C3: the shipped arm runs with no random guesses, the recovery arm with them."""
+    cases = _site_cases(loaded)
+    for cid, c in cases.items():
+        if not cid.startswith('lab2_kidnap_'):
+            continue
+        cfg = [x for x in c['compare'].split('&') if x.startswith('cfg=localise.mcl.injection=')]
+        want = 'none' if '_shipped_' in cid else 'augmented'
+        assert cfg == [f'cfg=localise.mcl.injection={want}'], (cid, c['compare'])
+
+
+def test_the_model_side_of_a_lab1_drive_uses_its_own_planner(loaded):
+    """C3: the Arena would plan with A* by default; each drive names the planner it was driven with."""
+    cases = _site_cases(loaded)
+    for planner in ('astar', 'dijkstra', 'greedy'):
+        q = cases[f'lab1_run_{planner}']['compare']
+        assert f'&planner={planner}' in q and 'goal=2.5,6.0' in q, q
