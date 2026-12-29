@@ -54,7 +54,8 @@ const gone = (p, index) => p.evaluate((i) => { window.pads[i] = null; }, index);
   check('and what was held behind it does not drive on', (await moved(p, 500)) === 0, await mode(p));
   await p.keyboard.up('KeyW');
   // a goal: how far and which way, and Go
-  const spot = await p.evaluate(() => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(26, 6, 0).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height]; });
+  const where = () => p.evaluate(() => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(26, 6, 0).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height]; });
+  let spot = await where(); for (let k = 0; k < 60; k++) { await wait(p, 300); const now = await where(), still = Math.hypot(now[0] - spot[0], now[1] - spot[1]) < .5; spot = now; if (still) break; }   // (until the camera stands still)
   await p.mouse.click(...spot); await wait(p, 500);
   const told = await p.getByTestId('goal-readout').innerText().catch(() => ''); await picture(p, 'desktop-goal');
   const far = await p.evaluate(() => { const g = window.__cocoGame, [x, y] = g.renderer.goalAt; return Math.hypot(x - g.tick.pose[0], y - g.tick.pose[1]); });

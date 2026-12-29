@@ -36,7 +36,9 @@ async function drive() {
   // the camera stands behind COCO on the raised floor: click the pixel of a place up there, and one of the floor far below it
   await put(38, 28, 0);
   const click = async (x, y, z) => {
-    const at = await p.evaluate(([x, y, z]) => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(x, y, z).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height, v.z]; }, [x, y, z]);
+    const where = () => p.evaluate(([x, y, z]) => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(x, y, z).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height]; }, [x, y, z]);
+    // (a computer that draws slowly still has the camera on its way there: aim when the picture stands still)
+    let at = await where(); for (let k = 0; k < 60; k++) { await p.waitForTimeout(300); const now = await where(), still = Math.hypot(now[0] - at[0], now[1] - at[1]) < .5; at = now; if (still) break; }
     await p.mouse.click(at[0], at[1]); await p.waitForTimeout(400); return p.evaluate(() => window.__cocoGame.renderer.goalAt);
   };
   const up = await click(40.7, 28.1, .649839);
@@ -107,7 +109,7 @@ async function boards() {
   await p.evaluate(() => { location.hash = 'board-depot-nav-100-control'; }); await p.getByTestId('board-depot-nav-100-control').waitFor();
   check('the time counts the drives that arrived, and the page says so', /Time and least room count only the drives that arrived/.test(await p.locator('main').innerText()), '');
   const q = await page('?view=workbench&tab=benchmarks#task-fetch-10'); const kept = async (id, words) => { await q.evaluate((h) => { location.hash = h; }, id); await q.getByTestId(`suite-${id}`).waitFor(); await q.waitForFunction(() => !/^…$/.test([...document.querySelectorAll('[data-testid=bench-v1] dt')].find((d) => d.textContent === 'Kept back')?.nextSibling.textContent ?? '…'), null, { timeout: 60000 }); const t = await q.locator('main').innerText(); return [words.test(t), t.slice(0, 1200)]; };
-  const a = await kept('task-fetch-10', /Three of the six are the same round[\s\S]*Nothing: these are all there are/), c = await kept('multi-depot-30', /9 more like these\. They are not in use/), d = await kept('arena-nav-50', /The four ramps are not drawn, and A\* goes round them/);
+  const a = await kept('task-fetch-10', /Three of the six are the same round[\s\S]*Nothing: these are all there are/), c = await kept('multi-depot-30', /9 more like these\. They are not in use/), d = await kept('arena-nav-50', /The four ramps are not drawn; A\* may not use them and goes round/);
   check('the sets say what is in them, what is kept back and what is not drawn', a[0] && c[0] && d[0], [a, c, d]);
   const r = await page('?view=ros2'); await r.locator('#r2-own').waitFor(); check('Safari is told that it cannot reach the reader’s own computer', /Safari never lets a website do that/.test(await r.locator('main').innerText()), '');
   await p.context().close(); await q.context().close(); await r.context().close();
@@ -148,7 +150,7 @@ async function experiments() {
   await p.getByRole('radio', { name: 'My own' }).check(); const lines = p.getByLabel(/^One route on each line/); await lines.fill(await lines.getAttribute('placeholder')); await go.click();
   check('the example of a route is one of this floor', await finished(), await p.locator('.wb-runbar').innerText());
   // drives that end early, and their files
-  await p.getByLabel('Methods for').selectOption({ index: 1 }); await field('How many').fill('1'); await p.getByText('Name, seed and time limit').click(); await field('Stop a run after (steps of 0.1 s)').fill('60'); await go.click(); await finished();
+  await p.getByLabel('Methods for').selectOption({ index: 1 }); await field('How many').fill('1'); await p.getByText('Name and time limit').click(); await field('Stop a run after (steps of 0.1 s)').fill('60'); await go.click(); await finished();
   check('a drive that never arrives is not called quick without a word', /never arrives counts with the time at which it ended/.test(await p.getByTestId('wb-ended').innerText().catch(() => '')), '');
   const file = p.waitForEvent('download', { timeout: 150000 }).catch(() => null), press = p.getByRole('button', { name: 'Export with traces' }); await press.click();
   const said = await p.getByTestId('wb-saving').innerText().catch(() => ''), off = await press.isDisabled(), got = await file;
