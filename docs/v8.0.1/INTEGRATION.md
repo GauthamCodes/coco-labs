@@ -144,7 +144,7 @@ Each has a test that failed first, most of them in `lab_web/test/v801_joined.tes
 ## What only the laptop could show
 
 The authors of the pull requests had no browser with 3D and no ROS 2. Here six testers used the joined site as visitors do, one part each, in Chromium on the laptop's
-own graphics chip, and a second reader tried to refute what they reported. 34 faults held, and one of my own checks on GitHub found the last one in the table. Each was made to happen again before it was repaired, and has a test or a browser
+own graphics chip, and a second reader tried to refute what they reported. 34 faults held, and my own checks on GitHub's slow machine found the last two in the table. Each was made to happen again before it was repaired, and has a test or a browser
 check that failed first. Most of them were in v8.0.0 already.
 
 | Where | What was wrong | Now |
@@ -180,7 +180,8 @@ check that failed first. Most of them were in v8.0.0 already.
 | World editor, a floor over 45 m on a phone | made the whole page wider than the screen | fits |
 | World editor, a goal where COCO stands | "about 1 m to drive" | "less than 1 m to drive" |
 | The ROS 2 package of a drawn world | "the forklifts and people move", and a package to install for them | "this level has none that move" |
-| Drive, on a computer too slow for ten steps a second | the world ran slower at rest than while somebody steered (3.7 and 6.6 steps a second on GitHub's machine) | the same pace in both |
+| Drive, on a computer too slow for ten steps a second | when it was late, it still waited for its next timer before it asked for a step, unless somebody steered: 3.7 and 6.6 steps a second on GitHub's machine | it asks at once. One that draws only a picture a second still shows the world in slow motion |
+| Drive, a click on the floor on such a computer | did nothing when a picture came between press and release: the time was read when the page got round to it | the input's own times count |
 
 **ROS 2** ([ros2_path_b.txt](data/ros2_path_b.txt)): a planner, a controller and a localiser from the page and the Depot from Drive, built and started exactly as the README of
 #152 says under "On your own ROS 2 Jazzy install". All three brought COCO to the goal, and so did COCO's own Nav2. The README now names the key that opens the

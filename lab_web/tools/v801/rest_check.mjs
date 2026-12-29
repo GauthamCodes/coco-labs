@@ -37,8 +37,9 @@ async function drive() {
   await put(38, 28, 0);
   const click = async (x, y, z) => {
     const where = () => p.evaluate(([x, y, z]) => { const r = window.__cocoGame.renderer, c = r.cam.camera; c.updateMatrixWorld(); const v = c.position.clone().set(x, y, z).project(c), q = r.canvas.getBoundingClientRect(); return [q.left + (v.x + 1) / 2 * q.width, q.top + (1 - v.y) / 2 * q.height]; }, [x, y, z]);
-    // (a computer that draws slowly still has the camera on its way there: aim when the picture stands still)
-    let at = await where(); for (let k = 0; k < 60; k++) { await p.waitForTimeout(300); const now = await where(), still = Math.hypot(now[0] - at[0], now[1] - at[1]) < .5; at = now; if (still) break; }
+    // (a computer that draws slowly still has the camera on its way there: aim when the place has been in the window, and in one spot, for two seconds)
+    let at = await where(), since = Date.now();
+    for (const end = Date.now() + 60000; Date.now() < end && (Date.now() - since < 2000 || !(at[0] > 0 && at[0] < 1440 && at[1] > 0 && at[1] < 900));) { await p.waitForTimeout(200); const now = await where(); if (Math.hypot(now[0] - at[0], now[1] - at[1]) >= .5) since = Date.now(); at = now; }
     await p.mouse.click(at[0], at[1]); await p.waitForTimeout(400); return p.evaluate(() => window.__cocoGame.renderer.goalAt);
   };
   const up = await click(40.7, 28.1, .649839);
@@ -53,8 +54,11 @@ async function drive() {
   // (in turns, and the middle of five: how fast a slow computer is changes by half from one stretch to the next)
   const turns = []; for (let k = 0; k < 5; k++) { const rest = await pace(false); await p.mouse.move(220, 640); await p.mouse.down(); turns.push([rest, await pace(true)]); await p.mouse.up(); }
   const [still, busy] = [0, 1].map((k) => turns.map((t) => t[k]).sort((a, b) => a - b)[2]);
-  // (a computer that is too slow for ten steps a second shows the world in slow motion, and there it cannot be seen: test/g1_session_pacing.test.ts has it with a clock of its own)
-  check('the world keeps its pace while the stick moves', still < 10.8 && busy < 11.2 && busy <= 1.2 * still + .5, { steps_a_second: { still, busy } });
+  // never more than ten steps a second, and where the computer can hold that pace, the same with the stick as without. One that cannot (GitHub's, without a graphics chip)
+  // makes a step or two for each picture and shows the world in slow motion: how fast then depends on the picture, not on the stick. What the session itself does on such a
+  // computer is held with a clock of its own in test/g1_session_pacing.test.ts
+  const holds = still >= 9;
+  check('the world keeps its pace while the stick moves', still < 10.8 && busy < 11.2 && (!holds || Math.abs(busy - still) <= 1), { steps_a_second: { still, busy } });
   console.log(`     steps a second: ${still.toFixed(1)} with the stick still, ${busy.toFixed(1)} while it moves`);
   // the motor
   if (!(await p.evaluate(() => window.gains.length))) { await p.keyboard.press('Escape'); await p.getByTestId('dr-settings').click(); await p.getByRole('switch', { name: /sound/i }).or(p.getByLabel(/sound/i)).first().click(); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); }

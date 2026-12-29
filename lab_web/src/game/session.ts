@@ -40,9 +40,8 @@
  * input still starts its tick at once, as long as that is no more than MAX_AHEAD_MS; beyond it joins the next tick
  * of the schedule. Ticks in which nobody asks for anything come GIVE_BACK_MS later than they would, until the time
  * is even again: too little to see. STOP waits for nothing. Pacing only, as above.
- * And a computer that is too slow for ten steps a second makes as many as it can whether somebody steers or not. It
- * waited for its next timer after each step at rest, so the world sped up when one took the stick: from 3.7 to 6.6
- * steps a second on GitHub's machine, which draws a picture four times a second.
+ * And a computer that is too slow for ten steps a second waits for nothing when it is late. It waited for its next timer
+ * after each step, unless somebody steered: 3.7 and 6.6 steps a second on GitHub's machine.
  */
 
 import { SPECS } from './files';

@@ -1151,7 +1151,7 @@ export function PlayGame(p: PlayProps) {
   // canvas: mouse drag orbits, wheel zooms, a click on the floor sets a goal (desktop); two fingers orbit and pinch
   const onCanvasDown = (e: React.PointerEvent) => {
     canvas.current!.setPointerCapture(e.pointerId);
-    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp });
   };
   const onCanvasMove = (e: React.PointerEvent) => {
     const t = touches.current.get(e.pointerId);
@@ -1181,8 +1181,9 @@ export function PlayGame(p: PlayProps) {
     touches.current.delete(e.pointerId);
     if (!t || !r.current || !started || over || lost || racing) return;
     // V3 (audit A-P1-4): a short tap sets a goal with a finger or a pen too (it was mouse only; a drag still looks around)
+    // (how long it took by the input's own times, as for STOP: on a computer that draws slowly a picture came between press and release, and the click did nothing)
     const slop = e.pointerType === 'mouse' ? 5 : 10;
-    if (touches.current.size === 0 && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < slop && performance.now() - t.t0 < 400) {
+    if (touches.current.size === 0 && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < slop && e.timeStamp - t.t0 < 400) {
       const at = r.current.pick(e.clientX, e.clientY);
       if (at) setGoalAt(at[0], at[1]);
     }

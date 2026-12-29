@@ -23,7 +23,7 @@ export const sameRun = (a: RunRecord, b: RunRecord) => {
 };
 
 /** The planner's own words for the fields of the form (coco_lab.experiments, coco_lab.rng). */
-const FIELDS: [RegExp, string][] = [[/^n (?=is )/, '“How many” '], [/^min_separation_m (?=is )/, '“At least this long” '], [/^min_clearance_m (?=is )/, '“Free space around each end” '], [/^limits\.max_ticks (?=is )/, '“Stop a run after” '],
+const FIELDS: [RegExp, string][] = [[/^n\b/, '“How many”'], [/^min_separation_m\b/, '“At least this long”'], [/^min_clearance_m\b/, '“Free space around each end”'], [/^limits\.max_ticks\b/, '“Stop a run after”'],
   [/^seed must be an int in .*$/, '“Random seed” is a whole number from 0.']];
 /** What the planner refuses, in its own words and without its program's lines (v8.0.1: the whole traceback stood beside the button), by the name that the form gives a field. */
 export function refusal(message: string): string {
