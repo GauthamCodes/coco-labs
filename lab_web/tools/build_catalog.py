@@ -42,10 +42,12 @@ Usage (from the repository root; ``coco_lab`` importable, no ROS)::
 """
 
 import argparse
+import concurrent.futures
 import datetime
 import hashlib
 import importlib.util
 import json
+import multiprocessing
 import os
 import shutil
 import subprocess
@@ -609,43 +611,47 @@ def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
         'footprint': robot_footprint(),
         'exhibit': 'exhibit.json',  # fetched only when the exhibit is opened
     }
-    if with_localise:
-        # 1.2 (additive): Lab 2, Localise -- bundles coco_lab computed and
-        # replayed here, and the evidence its exhibits cite
-        catalog['version'] = '1.2'
-        catalog['localise'] = build_localise.localise_block(out)
-    if with_map:
-        # 1.3 (additive): Lab 3, Map -- map bundles coco_lab computed (or
-        # the committed recorded drive) and replayed here, and the evidence
-        catalog['version'] = '1.3'
-        catalog['map'] = build_map.map_block(out)
-    if with_search:
-        # 1.4 (additive): Lab 4, Search -- the robot's search problem and
-        # Sketch searches coco_lab computed, the Gazebo searches replayed
-        # from their looks, and the evidence every claim cites
-        catalog['version'] = '1.4'
-        catalog['search'] = build_search.search_block(out)
-    if with_move:
-        # 1.5 (additive): Lab 5, Move -- D* Lite episodes coco_lab computed
-        # and replayed here, the controller runs recorded in Gazebo with
-        # every metric recomputed, and the evidence every claim cites
-        catalog['version'] = '1.5'
-        catalog['move'] = build_move.move_block(out)
-    # M2.8: the missions' claims, refused here if any claim's evidence does
-    # not resolve or any v1 claim has no mission carrying it (V9: the course
-    # and the chapters cite them; no page reads the missions themselves)
-    ms = missions.load()
-    bad = missions.evidence_problems(ms)
-    _, uncovered, unknown = missions.coverage(ms)
-    if bad or uncovered or unknown:
-        raise SystemExit('missions: ' + '; '.join(bad + uncovered + unknown))
-    # R4: the Learn course (coco.lesson.v1), refused here if any claim's evidence does not resolve
+    # 1.2 (additive): Lab 2, Localise -- bundles coco_lab computed and replayed here, and the
+    # evidence its exhibits cite. 1.3: Lab 3, Map -- map bundles coco_lab computed (or the
+    # committed recorded drive) and replayed here. 1.4: Lab 4, Search -- the robot's search
+    # problem and Sketch searches coco_lab computed, the Gazebo searches replayed from their
+    # looks. 1.5: Lab 5, Move -- D* Lite episodes coco_lab computed and replayed here, the
+    # controller runs recorded in Gazebo with every metric recomputed. Each also carries the
+    # evidence every claim cites.
+    # The four blocks share nothing: each writes its own files under `out` and returns its part
+    # of the catalog. With the Learn course's site_json below they were 479 of this build's 519 s
+    # (2026-12-29, one core, under cProfile), and CI builds the site data in six jobs of every
+    # run, so all five run side by side in forked processes and are taken back in this order,
+    # failures included: the files and the catalog are those of one process
+    # (docs/ci/build_catalog_parallel.txt).
+    labs = [(key, version, block) for key, version, block, wanted in (
+        ('localise', '1.2', build_localise.localise_block, with_localise),
+        ('map', '1.3', build_map.map_block, with_map),
+        ('search', '1.4', build_search.search_block, with_search),
+        ('move', '1.5', build_move.move_block, with_move)) if wanted]
     import course
-    mods = course.load()
-    bad = course.evidence_problems(mods)
-    if bad:
-        raise SystemExit('course: ' + '; '.join(bad))
-    full_course = course.site_json(mods)
+    with concurrent.futures.ProcessPoolExecutor(
+            max_workers=max(1, min(len(labs) + 1, os.cpu_count() or 1)),
+            mp_context=multiprocessing.get_context('fork')) as pool:
+        running = [(key, version, pool.submit(block, out)) for key, version, block in labs]
+        # M2.8: the missions' claims, refused here if any claim's evidence does
+        # not resolve or any v1 claim has no mission carrying it (V9: the course
+        # and the chapters cite them; no page reads the missions themselves)
+        ms = missions.load()
+        _, uncovered, unknown = missions.coverage(ms)
+        bad_missions = missions.evidence_problems(ms) + uncovered + unknown
+        # R4: the Learn course (coco.lesson.v1), refused here if any claim's evidence does not resolve
+        mods = course.load()
+        bad_course = course.evidence_problems(mods)
+        learn = None if bad_missions or bad_course else pool.submit(course.site_json, mods)
+        for key, version, job in running:
+            catalog['version'] = version
+            catalog[key] = job.result()
+        if bad_missions:
+            raise SystemExit('missions: ' + '; '.join(bad_missions))
+        if bad_course:
+            raise SystemExit('course: ' + '; '.join(bad_course))
+        full_course = learn.result()
     with open(os.path.join(out, 'course.json'), 'w') as f:
         f.write(json.dumps(full_course, indent=1, sort_keys=True) + '\n')
     with open(os.path.join(out, 'glossary.json'), 'w') as f:
