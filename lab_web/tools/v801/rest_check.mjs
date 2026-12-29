@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * v8.0.1: what the rest of the site says is so, in a real browser and through the pages' own controls: driving, the world editor, the leaderboard and its sets, the
- * games, and "Set up an experiment". Each was wrong until v8.0.1 (docs/v8.0.1/STUDENTS.md, "The rest of the site"); right_check.mjs does the same for "Test your own method" and Build.
+ * games, "Set up an experiment", Compare and the recordings. Each was wrong until v8.0.1 (docs/v8.0.1/STUDENTS.md, "The rest of the site"); right_check.mjs does the same for "Test your own method" and Build.
  *
- *   node tools/v801/rest_check.mjs SITE OUT.json [--only drive,editor,boards,games,experiments]     (G1_GPU: g1/gpu.mjs)
+ *   node tools/v801/rest_check.mjs SITE OUT.json [--only drive,editor,boards,games,experiments,inside]     (G1_GPU: g1/gpu.mjs)
  */
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
@@ -156,7 +156,25 @@ async function experiments() {
   await p.context().close();
 }
 
-const parts = { drive, editor, boards, games, experiments }, queue = only ?? Object.keys(parts);
+/** Compare, "Look inside COCO" and the recordings: a cost that is not known, a goal without room, and a recording that begins where it was recorded. */
+async function inside() {
+  const p = await page('?view=compare&world=depot&goal=19.5,19.5'), ready = () => p.waitForFunction(() => document.querySelector('[data-testid=compare-workspace]')?.dataset.ready === 'true', null, { timeout: 120000 });
+  await p.getByTestId('compare-workspace').waitFor(); await ready();
+  const moved = await p.getByTestId('compare-moved').innerText().catch(() => ''); check('a goal inside a shelf: the page says where the paths end', /^COCO has no room at that goal\. The paths end at the nearest place that has, 1\.\d metres away\.$/.test(moved), moved);
+  await p.goto(`${site}?view=compare&goal=6,-3`); await p.getByTestId('compare-workspace').waitFor(); await ready(); await p.getByTestId('compare-method-0').selectOption({ label: 'Dijkstra' }); await p.waitForTimeout(500); await ready(); await p.getByTestId('compare-method-1').selectOption({ label: 'D* Lite' }); await p.waitForTimeout(500); await ready();
+  /** how many squares of a pane have a colour of the scale's blue end, and how many the plain colour of a square that was checked */
+  const colours = (k) => p.getByTestId(`compare-pane-${k}`).locator('canvas').evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let strong = 0, all = 0; for (let i = 0; i < d.length; i += 4) { const hi = Math.max(d[i], d[i + 1], d[i + 2]), lo = Math.min(d[i], d[i + 1], d[i + 2]); all++; if (hi > 120 && hi - lo > 90) strong++; } return strong / all; });
+  const [all, lite] = [await colours(0), await colours(1)], key = await p.locator('.cmp-key').innerText();
+  check('D* Lite’s squares have no colour of a cost, and the key says why', all > .1 && lite < all / 5 && /counts from the goal/.test(key), { all, lite, key });
+  await p.getByTestId('compare-family-localise').click(); await ready(); await p.getByText('Type in where it is put down').click(); await p.locator('form input[name=x]').fill('6'); await p.locator('form input[name=y]').fill('-5'); await p.getByRole('button', { name: 'Use this goal' }).click(); await p.waitForTimeout(1500);
+  const down = await p.locator('main').innerText(); check('COCO is not put down inside something, and the page says so', /has no room there, so it was not put down/.test(down) && !/Traceback|Error/.test(down), down.slice(0, 1500));
+  const q = await page('?view=research&casefile=lab1_run_astar'), of = () => q.locator('[data-testid=timeline] output').first().innerText(); await q.getByTestId('timeline').waitFor(); await q.waitForFunction(() => / of [1-9]/.test(document.querySelector('[data-testid=timeline] output')?.textContent ?? ''), null, { timeout: 60000 });
+  const whole = Number(/of ([\d.]+) s/.exec(await of())?.[1]); check('a recording begins where it was recorded', whole > 60 && whole < 90, await of());
+  await q.goto(`${site}?view=research&casefile=lab2_rl_fidelity_1_tour`); await q.getByText('The outline is where COCO believed it was, and that was wrong from the start.').waitFor({ timeout: 60000 }).then(() => check('the outline is what COCO believed', true, ''), async () => check('the outline is what COCO believed', false, (await q.locator('main').innerText()).slice(0, 300)));
+  await p.context().close(); await q.context().close();
+}
+
+const parts = { drive, editor, boards, games, experiments, inside }, queue = only ?? Object.keys(parts);
 const lane = async () => { for (let k; (k = queue.shift());) await parts[k]().catch((e) => check(`the check of "${k}" itself ran to its end`, false, String(e).slice(0, 500))); };
 await Promise.all([lane(), lane()]);
 check('no error on the pages', !errors.length, errors);

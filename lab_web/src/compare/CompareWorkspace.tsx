@@ -4,11 +4,12 @@
  * V9: Compare (?view=compare): the same floor, start and goal for two to four methods, side by side, on one timeline.
  * `&world=`, `&goal=x,y`, and `#xexp=…&xrun=i` for a run of an experiment (its row in the results leads here).
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompareSide } from '../arena/protocol';
 import { alongTabs, tab } from '../design/tabs';
 import { Scale } from '../design/Scale';
 import { Swatch, type Shape } from '../design/Swatch';
+import { roomNear } from '../game/activities';
 import { fidelityText } from '../workbench/Fidelity';
 import { experimentLink } from '../workbench/links';
 import { canMiss, META, STOPS } from '../workbench/spec';
@@ -43,10 +44,13 @@ const N = (n: number) => n.toLocaleString('en');
 const num = (v: unknown, digits: number, unit = '') => (typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(digits)}${unit}` : '–');
 const metres = (s: CompareSide) => (s.summary.path_length_m != null ? Number(s.summary.path_length_m) : s.summary.path_length != null ? Number(s.summary.path_length) * s.resolution : null);
 
-/** What each plan's marks mean. */
-function Key({ family, alone, costs }: { family: CompareFamily; alone: boolean; costs: boolean }) {
+/** Said when the paths, or the drives, cannot end where one asked: `by` metres lie between the two. */
+export const noRoom = (by: number | null, family: CompareFamily = 'global') => (by === null || by <= .25 ? '' : `COCO has no room at that goal. ${family === 'global' ? 'The paths end at the nearest place that has,' : 'The nearest place that has is'} ${by.toFixed(1)} metres away.`);
+
+/** What each plan's marks mean. `lite`: D* Lite is one of them. */
+export function Key({ family, alone, costs, lite }: { family: CompareFamily; alone: boolean; costs: boolean; lite: boolean }) {
   const floor: [Shape, string, string][] = [...(costs ? [['square', 'var(--near)', 'Costs more, near a wall'], ['square', 'var(--taken)', 'Too close to a wall']] as [Shape, string, string][] : []), ['square', 'var(--wall)', 'Wall']];
-  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', NEXT, 'Next to check']] as [Shape, string, string][]), ['line', OVER, 'Its path'], ...floor]
+  const marks: [Shape, string, string][] = family === 'global' ? [...(alone ? [['square', 'var(--known)', 'Only this one checked it'], ['square', 'var(--checked)', 'Another did too']] as [Shape, string, string][] : [['square', NEXT, 'Next to check'], ...(lite ? [['square', 'var(--checked)', 'D* Lite checked it. It counts from the goal, so what it cost from COCO is not known']] : [])] as [Shape, string, string][]), ['line', OVER, 'Its path'], ...floor]
     : family === 'control' ? [['line', 'var(--orange)', 'Where it drove'], ['line', 'var(--live-ink)', 'The move it chose'], ...floor]
       : [['square', 'var(--live-ink)', 'Where COCO is'], ['outline', 'var(--known)', 'Where it believes it is'], ['dots', 'var(--known)', 'Its guesses'], ['line', 'var(--live-quiet)', 'Where it really drove']];
   return <ul className="race-key cmp-key">{marks.map(([shape, colour, says]) => <li key={says}><Swatch shape={shape} colour={colour} />{says}</li>)}</ul>;
@@ -175,6 +179,14 @@ export function CompareWorkspace() {
   if (!now || !kept.current || (['x', 'y', 'w', 'h'] as const).some((k) => Math.abs(now[k] - kept.current![k]) > .01)) kept.current = now;   // the same view stays the same object, so that nothing is drawn twice
   const view = kept.current;
   const { family, data, end, cursor, busy, locked } = m, time = family === 'global' ? `${N(cursor)} of ${N(end)} steps` : `${(cursor / 10).toFixed(1)} of ${(end / 10).toFixed(1)} s`, fidelity = m.opened?.spec.fidelity;
+  const most = data ? Math.max(...data.stores.map((s) => s.most)) : 0;
+  // the paths end at the nearest free square when the goal is none (coco_lab.sketch), and nobody said so
+  const away = useMemo(() => {
+    if (m.nowhere) return 'COCO has no room there, so it was not put down. Choose a place with more room around it.';
+    const e = ends(m); if (!e || !m.result || !data || drives && family !== 'control') return '';
+    const place = drives ? roomNear(data.world, data.occupancy, e.goal[0], e.goal[1], m.params.robot_radius) : null;
+    return noRoom(drives ? (place ? Math.hypot(place[0] - e.goal[0], place[1] - e.goal[1]) : null) : data.stores.reduce<number | null>((d, s) => s.pathTo(e.goal, data.world) ?? d, null), family);
+  }, [m.result, m.nowhere, family]);
   const toExperiment = () => { window.location.href = experimentLink(experimentFromCompare(family, m.worldId, [...new Set(m.names)], m.params, m.source), new URL(BASE, location.href).href); };
   return <main className="rs cmp" data-tool="compare" data-bench="" data-testid="compare-workspace" data-ready={!!m.result && !busy} data-family={family}>
     <div className="rs-top"><Runs evidence={family === 'global' ? null : 'MODEL'} /><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Compare</h1><p>Same floor, same start, same goal. Watch where they differ.</p></div>
@@ -186,8 +198,9 @@ export function CompareWorkspace() {
       <div className="race-bar"><button type="button" className="cl-btn cl-btn--line" disabled={locked || !end} data-testid="compare-play" onClick={m.play}>{m.playing ? 'Pause' : cursor === end ? 'Play again' : 'Play'}</button>
         <input aria-label="Time" type="range" min={0} max={end || 1} value={cursor} disabled={locked} style={{ '--done': `${end ? (100 * cursor) / end : 0}%` } as CSSProperties} data-testid="compare-time" onChange={(e) => m.seek(+e.target.value)} />
         <output>{locked ? 'Working …' : busy ? `${(cursor / 10).toFixed(1)} s, driving …` : time}</output></div>
-      {family === 'global' && !alone && data && <CostScale most={Math.max(...data.stores.map((s) => s.most))} />}
-      <Key family={family} alone={alone && family === 'global'} costs={!!data?.costs} />
+      {family === 'global' && !alone && most > 0 && <CostScale most={most} />}
+      {away && <p role="note" className="cmp-now" data-testid="compare-moved">{away}</p>}
+      <Key family={family} alone={alone && family === 'global'} costs={!!data?.costs} lite={m.names.includes('dstar_lite')} />
       <p className="cmp-now" data-testid="compare-under">{cell !== null && data?.costs && family !== 'localise' ? `This square costs ${data.costs[layer][cell]}. 254 is a wall.` : m.source.kind !== 'live' ? '' : family === 'localise' ? 'Choose a place on a floor, and COCO is put down there. It hardly ever finds out where it is in this hall: the four bays look alike.' : 'Choose a place on a floor: it becomes the goal for all of them.'}{drives && <> <button type="button" className="tl-plain" data-testid="compare-whole" onClick={() => setWhole(!whole)}>{whole ? 'Show it from closer' : 'Show the whole floor'}</button></>}</p>
     </section>
     <Change m={m} layer={layer} setLayer={setLayer} alone={alone} setAlone={setAlone} />

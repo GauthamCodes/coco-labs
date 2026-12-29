@@ -104,7 +104,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
           {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></Scroll>
       {missed.length > 0 && <p className="rs-note" data-testid="wb-can-miss">Where {missed.join(', ').replace(/, ([^,]*)$/, ' or $1')} found no path there can still be one: {missed.length === 1 ? 'it' : 'each'} can miss a way.</p>}
       {(metric === 'contacts' || (metric === 'min_clearance_m' && spec.family !== 'planning')) && <p className="rs-note" data-testid="wb-stops">{STOPS}</p>}
-      {metric === 'time_s' && groups.some((g) => g.successes < g.n) && <p className="rs-note" data-testid="wb-ended">A drive that never arrives counts with the time at which it ended. So a method that gives up early looks quick here.</p>}
+      {(metric === 'time_s' || (metric === 'path_length_m' && family !== 'planning')) && groups.some((g) => g.successes < g.n) && <p className="rs-note" data-testid="wb-ended">{metric === 'time_s' ? 'A drive that never arrives counts with the time at which it ended. So a method that gives up early looks quick here.' : 'A drive that never arrives counts with the metres it drove. So a method that gives up early looks short here.'}</p>}
       <p className="rs-note">Typical is the median. Under it is the range of the middle half of the runs; under “Succeeded”, the 95% interval.</p>
 
       <div className="tl-charts wb-charts">

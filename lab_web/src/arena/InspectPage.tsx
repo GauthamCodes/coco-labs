@@ -73,6 +73,8 @@ function Key({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
 }
 
 const N = (n: number) => n.toLocaleString('en');
+/** What is said when COCO goes somewhere else than one asked, because its body has no room there (v8.0.1: nothing was). */
+export const movedBy = (by: number | null) => (by === null ? ' COCO has no room there, nor anywhere within two metres of it.' : by <= .15 ? '' : ` COCO has no room where you wanted it, so it goes to the nearest place that has, ${by.toFixed(1)} metres away.`);
 /** What the search found, in a sentence. */
 function searched(m: ArenaSceneModel): string | null {
   const p = m.plan;
@@ -90,7 +92,7 @@ function Now({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
     const c = m.picked;
     return <p data-testid="inspector"><b>The square in row {c.row}, column {c.col}</b> {c.expansion === null || c.expansion === undefined ? `is ${c.state === 'none' ? 'one the search never checked' : c.state === 'frontier' ? 'one it would check next' : c.state}` : <>was checked as number <span data-testid="inspector-order">{N(c.expansion)}</span></>}.{c.g != null && <> The way there costs <span data-testid="inspector-g">{c.g.toFixed(2)}</span>; from there it guesses {(c.h ?? 0).toFixed(2)} more, {(c.f ?? 0).toFixed(2)} in all.</>}{c.parent && ` It was reached from row ${c.parent[0]}, column ${c.parent[1]}.`}</p>;
   }
-  return <p>{said ?? (lens === 'plan' ? searched(m) : null) ?? (m.mode === 'attract' ? 'This is a recording of the model. Choose a place on the map, and COCO goes there.' : m.showLive && m.mode === 'live' ? 'Choose a place on the map, and COCO goes there.' : '')}</p>;
+  return <p>{said ?? (lens === 'plan' ? searched(m) : null) ?? (m.asked === null ? '' : null) ?? (m.mode === 'attract' ? 'This is a recording of the model. Choose a place on the map, and COCO goes there.' : m.showLive && m.mode === 'live' ? 'Choose a place on the map, and COCO goes there.' : '')}{m.mode === 'live' && movedBy(m.asked)}</p>;
 }
 
 /** COCO's stop: always there while the model runs, and with the space bar. */

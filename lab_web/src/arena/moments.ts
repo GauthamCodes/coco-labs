@@ -109,5 +109,5 @@ export function findMoments(rec: MomentsInput): Moments {
       }
     }
   }
-  return { ticks: rec.ticks.length, belief_source, beliefs: beliefs.length, divergence, refusal };
+  return { ticks: rec.ticks.at(-1)?.tick ?? 0, belief_source, beliefs: beliefs.length, divergence, refusal };
 }
