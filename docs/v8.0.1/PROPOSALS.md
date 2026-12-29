@@ -9,12 +9,12 @@ large one to two days. Where stored results have to be calculated again, the com
 | 2 | **NumPy in "Test your own method"** | It is the first line of most people's file. Now they have to rewrite it with lists | medium | The page loads about 7 MB more for those who use it. The same result in every browser and in Python has to be proven for each function that is allowed |
 | 3 | **Settings beside the code**: a file names its numbers (`ctx.params`), the page shows a slider for each and can try a row of values on all routes | People tune by changing one number and running again. Research can already do it, but only by hand | medium | One more thing on a page that you want calm |
 | 4 | **A map of one's own as a route set**: draw walls or load a ROS map (`.pgm` and `.yaml`) and test on it | "Does it work in my building?" | medium | Files from strangers have to be checked like robot files |
-| 5 | **RRT\* with its missing step** ([the difference](data/rrt_star_passed_on.txt) on all 280 stored routes) | An RRT* that is one: 2.3% shorter paths on average | small, and an hour of computing | The stored RRT* runs in `docs/v2/r6/bench` change |
-| 6 | **A Kalman filter that knows when it doesn't know**: ignore beams that brush a corner | The oval would be honest: today COCO is inside it 71 times in 100 instead of 95 | small, then the answer on position errors again | That answer and the localisation boards change |
-| 7 | **`.gltf` and `.glb` shapes in Build** | Newer robot files (Drake, Isaac) show their real shape instead of a blue one | small | Larger downloads for that page only |
-| 8 | **Upload a `.xacro`** | Most ROS robots are written in it; today the page asks people to expand it first | medium | xacro can run Python expressions: only a safe part of it could be read |
-| 9 | **Drive an edited COCO** (first question below) | Build would lead somewhere: change the wheels, then feel it | large | The game's robot is fixed in many places; boards must stay with the original |
-| 10 | **A link to one run in Python**: "the same on your computer" with the command | Trust, and a way out of the browser | small | Nothing |
+| 5 | **Ramps on the Proving Ground that one can drive up.** The world file with their heights is there (`coco_arena_v2`); the game uses the flat one | What looks like a ramp is one. Today it stops COCO like a wall half a metre up, and the page has to say so | medium | The race's three levels and best times, the baked light and the comparison with ROS 2 belong to the flat world: made again, or left with it |
+| 6 | **RRT\* with its missing step** ([the difference](data/rrt_star_passed_on.txt) on all 280 stored routes) | An RRT* that is one: 2.3% shorter paths on average | small, and an hour of computing | The stored RRT* runs in `docs/v2/r6/bench` change |
+| 7 | **A Kalman filter that knows when it doesn't know**: ignore beams that brush a corner | The oval would be honest: today COCO is inside it 71 times in 100 instead of 95 | small, then the answer on position errors again | That answer and the localisation boards change |
+| 8 | **`.gltf` and `.glb` shapes in Build** | Newer robot files (Drake, Isaac) show their real shape instead of a blue one | small | Larger downloads for that page only |
+| 9 | **Upload a `.xacro`** | Most ROS robots are written in it; today the page asks people to expand it first | medium | xacro can run Python expressions: only a safe part of it could be read |
+| 10 | **Drive an edited COCO** (first question below) | Build would lead somewhere: change the wheels, then feel it | large | The game's robot is fixed in many places; boards must stay with the original |
 
 ## Could COCO be driven in the browser with the changes made in Build?
 
