@@ -955,7 +955,7 @@ export function PlayGame(p: PlayProps) {
     data: () => { closePage(); setPanels(true); },
   };
 
-  const cycleCam = () => { const m = r.current!.cam.next(); setCam(m); say(m === 'chase' ? 'Camera behind COCO' : m === 'tactical' ? 'Camera above COCO' : 'Camera free: drag to look around'); };
+  const cycleCam = () => { if (!r.current) return; const m = r.current.cam.next(); setCam(m); say(m === 'chase' ? 'Camera behind COCO' : m === 'tactical' ? 'Camera above COCO' : 'Camera free: drag to look around'); };
 
   const me: RoundId = { game: p.game, seed: p.seed, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour };
   /** The round is over: the model's own card, the reference bot's (the round carries it) and, in a race, the recording */
