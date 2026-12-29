@@ -42,10 +42,12 @@ Usage (from the repository root; ``coco_lab`` importable, no ROS)::
 """
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import datetime
 import hashlib
 import importlib.util
 import json
+import multiprocessing
 import os
 import shutil
 import subprocess
@@ -538,12 +540,66 @@ def level_templates(path):
         f.write(json.dumps(doc, indent=1) + '\n')
 
 
+def _course_json():
+    """Load the Learn course, refuse it on any unresolved claim, and return its site JSON."""
+    import course
+    mods = course.load()
+    bad = course.evidence_problems(mods)
+    if bad:
+        raise SystemExit('course: ' + '; '.join(bad))
+    return course.site_json(mods)
+
+
+class _Inline:
+    """The same calls as a process pool's, run here, one after the other (COCO_CATALOG_JOBS=1)."""
+
+    def submit(self, fn, *args):
+        class Done:
+            def __init__(self, value):
+                self.value = value
+
+            def result(self):
+                return self.value
+        return Done(fn(*args))
+
+    def shutdown(self, cancel_futures=False):
+        pass
+
+
+def _workers():
+    """Run the long blocks in processes of their own, one per core (at most five), or inline."""
+    jobs = int(os.environ.get('COCO_CATALOG_JOBS', '0')) or min(5, os.cpu_count() or 1)
+    if jobs <= 1:
+        return _Inline()
+    # fork: each worker starts as this process is, with the same imports and paths
+    return ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context('fork'))
+
+
 def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
           with_map=True, with_search=True, with_move=True):
     """Build the site data under ``out``; return the catalog."""
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, 'bundles'))
+    # The four labs' blocks and the course are independent and write to their own folders
+    # (loc/, map/, search/, move/; the course returns its JSON): they run beside the rest,
+    # each a pure function of the repository, so their files are the ones a single process writes
+    pool = _workers()
+    try:
+        return _build(out, wheel, with_benchmark, with_localise, with_map, with_search,
+                      with_move, pool)
+    finally:
+        pool.shutdown(cancel_futures=True)
+
+
+def _build(out, wheel, with_benchmark, with_localise, with_map, with_search, with_move,
+           pool):
+    blocks = {name: pool.submit(fn, out) for name, fn, wanted in (
+        ('map', build_map.map_block, with_map),
+        ('move', build_move.move_block, with_move),
+        ('localise', build_localise.localise_block, with_localise),
+        ('search', build_search.search_block, with_search)) if wanted}
+    course_json = pool.submit(_course_json)
     entries = []
     os.makedirs(os.path.join(out, 'tracking'))
     for bid, rel, title, group, cite in SERVED_INFO:
@@ -613,24 +669,24 @@ def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
         # 1.2 (additive): Lab 2, Localise -- bundles coco_lab computed and
         # replayed here, and the evidence its exhibits cite
         catalog['version'] = '1.2'
-        catalog['localise'] = build_localise.localise_block(out)
+        catalog['localise'] = blocks['localise'].result()
     if with_map:
         # 1.3 (additive): Lab 3, Map -- map bundles coco_lab computed (or
         # the committed recorded drive) and replayed here, and the evidence
         catalog['version'] = '1.3'
-        catalog['map'] = build_map.map_block(out)
+        catalog['map'] = blocks['map'].result()
     if with_search:
         # 1.4 (additive): Lab 4, Search -- the robot's search problem and
         # Sketch searches coco_lab computed, the Gazebo searches replayed
         # from their looks, and the evidence every claim cites
         catalog['version'] = '1.4'
-        catalog['search'] = build_search.search_block(out)
+        catalog['search'] = blocks['search'].result()
     if with_move:
         # 1.5 (additive): Lab 5, Move -- D* Lite episodes coco_lab computed
         # and replayed here, the controller runs recorded in Gazebo with
         # every metric recomputed, and the evidence every claim cites
         catalog['version'] = '1.5'
-        catalog['move'] = build_move.move_block(out)
+        catalog['move'] = blocks['move'].result()
     # M2.8: the missions' claims, refused here if any claim's evidence does
     # not resolve or any v1 claim has no mission carrying it (V9: the course
     # and the chapters cite them; no page reads the missions themselves)
@@ -640,12 +696,7 @@ def build(out=OUT, wheel='build', with_benchmark=True, with_localise=True,
     if bad or uncovered or unknown:
         raise SystemExit('missions: ' + '; '.join(bad + uncovered + unknown))
     # R4: the Learn course (coco.lesson.v1), refused here if any claim's evidence does not resolve
-    import course
-    mods = course.load()
-    bad = course.evidence_problems(mods)
-    if bad:
-        raise SystemExit('course: ' + '; '.join(bad))
-    full_course = course.site_json(mods)
+    full_course = course_json.result()
     with open(os.path.join(out, 'course.json'), 'w') as f:
         f.write(json.dumps(full_course, indent=1, sort_keys=True) + '\n')
     with open(os.path.join(out, 'glossary.json'), 'w') as f:
