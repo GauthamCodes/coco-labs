@@ -19,6 +19,15 @@ A pip-installed run and a colcon run must not be confused with a run of the
 source tree, and the pins in requirements-test.txt are only evidence if
 the run shows the versions it actually used.
 """
+import os
+from pathlib import Path
+
+# Tests that read a World Spec from worlds/ (test_diagnosis.py, for one) found it only
+# because another module of the same run set COCO_WORLDS when it was imported (test_course,
+# test_r6_multirobot, test_v3_shards). Run alone, or in a CI part without those modules, 11
+# tests of test_diagnosis.py failed: "world 'coco_arena_v1' not found" (2026-12-29). Every
+# test now gets the same worlds/ directory, whatever runs with it; a test may still change it.
+os.environ.setdefault('COCO_WORLDS', str(Path(__file__).resolve().parents[2] / 'worlds'))
 
 
 def pytest_report_header(config):
