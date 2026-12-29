@@ -15,6 +15,7 @@
 """R1: experiment specs, scenarios, runs, digests, the golden experiment and the CLI."""
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 
@@ -235,3 +236,106 @@ def test_bad_fidelity_is_refused_in_words(fid, why):
 def test_planning_has_no_knobs_to_turn():
     with pytest.raises(ex.SpecError, match='motion and sensing'):
         ex.plan(_spec(fidelity={'lidar_dropout': 0.1}))
+
+
+# -- v8.0.1: what a checker without history found (docs/v8.0.1/STUDENTS.md) ----------------------
+
+@pytest.mark.parametrize('change, words', [
+    ({'scenarios': {'kind': 'sampled', 'n': 2, 'min_separation_m': None}}, 'min_separation_m is'),
+    ({'scenarios': {'kind': 'sampled', 'n': 2, 'min_clearance_m': 'x'}}, 'min_clearance_m is'),
+    ({'scenarios': {'kind': 'sampled', 'n': 2, 'seed': None}}, 'seed of the scenarios'),
+    ({'scenarios': {'kind': 'sampled', 'n': 2, 'seed': 1.5}}, 'seed of the scenarios'),
+    ({'seed': None}, 'seed is an integer'),
+    ({'limits': {'max_ticks': None}}, 'max_ticks is'),
+    ({'sweep': {'params': [{'name': 'inflation_radius', 'values': [0.3, 0.5]},
+                           {'name': 'inflation_radius', 'values': [0.4, 0.6]}]}}, 'varied twice'),
+])
+def test_an_empty_field_is_refused_in_words(change, words):
+    """The form sent null for an emptied field, and Python's own TypeError stood on the page."""
+    with pytest.raises(ex.SpecError, match=words):
+        ex.plan(_spec(**change))
+
+
+@pytest.mark.parametrize('world, route', [
+    ('coco_arena_v1', (-4.5, 0, 5, -4)), ('coco_arena_v2', (-4.5, 0, 5, -4)),
+    ('coco_depot_v1', (1.5, 1.5, 16, 8)), ('coco_depot_colours_v1', (1.5, 1.5, 16, 8)),
+    ('coco_depot_clutter_v1', (1.5, 1.5, 16, 8))])
+def test_the_forms_example_route_exists_on_its_floor(world, route):
+    """The example under "My own" was the Proving Ground's, and the form opens on the Depot."""
+    form = (WORLDS.parent / 'lab_web' / 'src' / 'workbench' / 'Builder.tsx').read_text()
+    assert "'" + ', '.join(f'{v:g}' for v in route) + "'" in form
+    x, y, gx, gy = route
+    p = ex.plan(_spec(world=world, algorithms=[{'name': 'astar'}], scenarios={
+        'kind': 'pairs', 'pairs': [{'start': [x, y, 0], 'goal': [gx, gy]}]}))
+    r = ex.run_all(p)[0]
+    assert r['success'] and r['metrics']['start_snap_m'] == r['metrics']['goal_snap_m'] == 0.0
+
+
+def _exported(tmp_path, name='out'):
+    d = tmp_path / name
+    p = ex.plan(_spec())
+    for f, data in ex.export(p, ex.run_all(p), {'runner': 'test'}).items():
+        d.mkdir(exist_ok=True)
+        (d / f).write_bytes(data)
+    return d
+
+
+def _rows(d, change):
+    f = d / 'runs.jsonl'
+    rows = change([json.loads(ln) for ln in f.read_text().splitlines()])
+    f.write_text(''.join(json.dumps(r, sort_keys=True, separators=(',', ':')) + '\n'
+                         for r in rows))
+
+
+def _sealed(d):
+    """Somebody who changes a file and also its checksum."""
+    m = json.loads((d / 'manifest.json').read_text())
+    for name in m['files']:
+        m['files'][name]['sha256'] = hashlib.sha256((d / name).read_bytes()).hexdigest()
+    (d / 'manifest.json').write_text(json.dumps(m))
+
+
+def test_verify_says_what_was_changed_in_an_export(tmp_path, capsys):
+    """It compared chains and counts only: 20 runs turned into failures were "20 match"."""
+    def verify(d):
+        code = ex.main(['verify', str(d), '--workers', '1', '--worlds', str(WORLDS)])
+        return code, capsys.readouterr().out
+    assert verify(_exported(tmp_path)) == (0, '\r1/6\r2/6\r3/6\r4/6\r5/6\r6/6verified 6 run(s): '
+                                              '6 match, 0 differ\n')
+
+    d = _exported(tmp_path, 'summary')
+    s = json.loads((d / 'summary.json').read_text())
+    s['groups'][0]['successes'] = 0
+    (d / 'summary.json').write_text(json.dumps(s))
+    code, said = verify(d)
+    assert code == 1 and 'summary.json' in said and 'results.csv' not in said
+
+    d = _exported(tmp_path, 'failed')
+    _rows(d, lambda rows: [dict(r, status='no_path', success=False) for r in rows])
+    code, said = verify(d)
+    assert code == 1 and 'runs.jsonl' in said
+    _sealed(d)
+    code, said = verify(d)
+    assert code == 1 and '0 match, 6 differ' in said
+
+    d = _exported(tmp_path, 'fewer')
+    _rows(d, lambda rows: rows[:2])
+    _sealed(d)
+    code, said = verify(d)
+    assert code == 1 and '2 of the 6 runs' in said
+
+    d = _exported(tmp_path, 'bare')
+    (d / 'manifest.json').unlink()
+    code, said = verify(d)
+    assert code == 1 and 'manifest.json is missing' in said
+
+
+def test_verify_takes_an_experiment_that_was_stopped(tmp_path, capsys):
+    """A stopped experiment is exported with the runs it has, and says so itself."""
+    p = ex.plan(_spec())
+    d = tmp_path / 'stopped'
+    d.mkdir()
+    for f, data in ex.export(p, ex.run_all(p)[:4], {'runner': 'test'}).items():
+        (d / f).write_bytes(data)
+    assert ex.main(['verify', str(d), '--workers', '1', '--worlds', str(WORLDS)]) == 0
+    assert '4 match, 0 differ' in capsys.readouterr().out

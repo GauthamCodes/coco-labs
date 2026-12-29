@@ -14,7 +14,7 @@ import { Lost } from '../design/Lost';
 import { REPO_BLOB_URL } from '../../site.config';
 import { chance, leftOut, luck, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
 import { compareHrefFor } from './compare_link';
-import { downloadExport, saveBytes } from './exports';
+import { saveBytes } from './exports';
 import { drawn, Mark, PairChart, type Pair } from './PairChart';
 import type { PlanInfo, RunRecord } from './pool';
 import type { questionFor } from './questions';
@@ -24,7 +24,7 @@ import { addressFor } from '../publicPages';
 import type { Summary } from './Results';
 import { PICTURED, TwoPictures } from './TwoPictures';
 import { runCount, SUCCESS_MEANS, worldId, type Family } from './spec';
-import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
+import { onPhone, sameRun, useExperiment } from './useExperiment';
 import './pages.css';
 
 const Results = lazy(() => import('./Results').then((m) => ({ default: m.Results })));
@@ -131,8 +131,9 @@ function Again({ q, x, stored, order, chosen, checked, onChecked }: {
         {long ? !(complete && (whole || checked.has(chosen))) && <button type="button" className="cl-btn" onClick={() => start(two)} disabled={!stored} data-testid="rs-again-start">Run {one} {chosen + 1} again here</button>
           : !(complete && whole) && <button type="button" className={started ? 'cl-btn cl-btn--line' : 'cl-btn'} onClick={() => start(order)} disabled={!stored} data-testid="rs-again-start">{started ? 'Start over' : 'Run it again here'}</button>}
         {long && !(complete && whole) && <button type="button" className="tl-plain" onClick={() => start(order)} disabled={!stored} data-testid="rs-again-all">Run all {all}</button>}
-        {x.records.length > 0 && <button type="button" className={long ? 'tl-plain' : 'cl-btn cl-btn--line'} onClick={() => void downloadExport(x.getPool(), q.spec, x.records, hostInfo(x.getPool().size), false)}>Download your runs</button>}
+        {x.records.length > 0 && <button type="button" className={long ? 'tl-plain' : 'cl-btn cl-btn--line'} onClick={() => void x.save(q.spec)} disabled={!!x.saving && !x.saving.wrong}>Download your runs</button>}
       </div>}
+    {x.saving?.wrong && <p role="alert" className="tl-wrong">{x.saving.says}</p>}
     {!started && <p>{long ? <>Your browser does this {one} twice, once {w.one === 'round' ? 'each way' : 'with each method'}, and checks that both come out exactly as ours did. {took(q.id, one)}All {all} runs take much longer.</>
       : <>Your browser repeats all {all} runs and checks that each comes out exactly as ours did. {took(q.id)}</>}</p>}
     {x.summary && whole && <p className="rs-note">Digest <code data-testid="wb-digest">{x.summary.digest.slice(0, 16)}…</code>{complete ? ', the same as the stored runs’' : ''}</p>}

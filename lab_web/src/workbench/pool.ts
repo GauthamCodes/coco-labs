@@ -59,6 +59,8 @@ export const timeLeft = (ms: number | null) => (ms === null ? '' : ms < 1000 ? '
 export const QUIET_MS = 60_000;
 const NOT_LOADED = 'COCO’s model did not load. Check your connection, then start again.';
 
+/** One run driven again, tick by tick. */
+interface Trace { index: number; chain: string; status: string; ticks: (number | boolean | string)[][]; record: unknown }
 interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: Map<number, (m: Extract<FromWorker, { type: 'experiment_done' }>) => void> }
 
 export class ExperimentPool {
@@ -135,9 +137,16 @@ export class ExperimentPool {
     return JSON.parse((await this.ask(this.ensure(1)[0], 'diagnosis', spec, world, args)).result);
   }
 
-  /** R1.6: re-run the given runs capturing every tick (and a full task's game record), each checked against its chain. */
-  async traces(spec: string, world: string, indices: number[]): Promise<{ index: number; chain: string; status: string; ticks: (number | boolean | string)[][]; record: unknown }[]> {
-    return JSON.parse((await this.ask(this.ensure(1)[0], 'trace', spec, world, JSON.stringify(indices))).result);
+  /** R1.6: re-run the given runs, one at a time on every worker, capturing every tick (and a full task's game record), each checked against its chain. */
+  async traces(spec: string, world: string, indices: number[], onDone?: (n: number) => void): Promise<Trace[]> {
+    const queue = [...indices], got: Trace[] = [];
+    await Promise.all(this.ensure(Math.min(this.size, Math.max(1, indices.length))).map(async (slot) => {
+      for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
+        try { got.push(...JSON.parse((await this.ask(slot, 'trace', spec, world, JSON.stringify([i]))).result) as Trace[]); } catch (e) { queue.length = 0; throw e; }
+        onDone?.(got.length);
+      }
+    }));
+    return got.sort((a, b) => a.index - b.index);
   }
 
   /** R6.B3: the Fleet view's ops (one worker, so Free Drive's session stays on it). */

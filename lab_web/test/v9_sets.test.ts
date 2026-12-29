@@ -25,7 +25,8 @@ const ends = (s: Scenario) => JSON.stringify([s.start, s.goal]);
 
 describe('V9: the leaderboard', () => {
   it('says how methods are placed as the ranking does it (tools/r2/leaderboard.py)', () => {
-    const rank = /def rank\(r\):([\s\S]*?)for k in boards/.exec(readFileSync(join(REPO, 'tools/r2/leaderboard.py'), 'utf-8'))![1].split('return').slice(1);
+    // the first `return` is the one of its helper, which rounds a median (v8.0.1)
+    const rank = /def rank\(r\):([\s\S]*?)\ndef index/.exec(readFileSync(join(REPO, 'tools/r2/leaderboard.py'), 'utf-8'))![1].split('return ').slice(2);
     const words: Record<string, RegExp> = { success_rate: /most|most often/, path_ratio: /shorter path/, time_s: /shorter time/, min_clearance_m: /more room/, expansions: /fewer squares/, final_err_xy_m: /smaller error at the end/ };
     for (const [i, fam] of ['planning', 'control', 'localisation'].entries()) {
       const by = [...rank[i].matchAll(/'(success_rate|path_ratio|time_s|min_clearance_m|expansions|final_err_xy_m)'/g)].map((m) => m[1]);
@@ -85,7 +86,8 @@ describe('V9: the words for each set of routes', () => {
     expect([against.length > 15, says('multi-depot-30')]).toEqual([true, expect.stringContaining('often against each other')]);
     const jobs = of('task-fetch-10');
     expect([jobs.filter((s) => s.game === 'fetch_rush').length, jobs.filter((s) => s.game === 'fetch_colour').length]).toEqual([6, 4]);
-    expect(says('task-fetch-10')).toBe('Ten rounds of finding something and delivering it: six deliveries of two things, and the four coloured rods.');
+    // that three are the same is counted in v801_sweep.test.ts
+    expect(says('task-fetch-10')).toBe('Ten rounds of finding something and delivering it: six deliveries of two things, of which three are the same round, and the four coloured rods.');
   });
 });
 

@@ -48,6 +48,7 @@ export function DatasetsTab() {
     </section>
     <section className="rs-group" aria-labelledby="ds-sets">
       <h2 id="ds-sets">COCO’s own methods on the fixed sets</h2>
+      <p>These files are from November 2026. The tests in their <code>summary.json</code> still counted rounding as a difference: they call the paths of A*, Dijkstra and D* Lite significantly different in length or cost, although they are equal. The runs are right, and if you run a set again, its tests are too.</p>
       <ul className="tl-data">{sets.map((d) => { const [, set, fam] = of(d), runs = /^(\d+) runs/.exec(d.description)?.[1]; return <li key={d.id} data-dataset={d.id}>
         <h3>{set === 'colour-fetch-4' ? 'Fetch by colour' : setName(set)}<small>{KIND[fam as Family].toLowerCase()}{runs && `, ${runs} runs`}</small></h3><Files files={d.files} /></li>; })}</ul>
     </section>

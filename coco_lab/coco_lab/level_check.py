@@ -19,11 +19,11 @@ start, and every goal is reachable from there.
 
 ``check(spec, goals)`` returns ``{'ok', 'errors': [...], 'start': {...}, 'goals': [...]}``. Errors
 are the validator's (``coco_lab.worldspec.normalize``: every refusal names its reason) or this
-module's: the start or a goal off the map, COCO not fitting at the start (its inflated footprint is
-blocked there), a goal not reachable (A* on the Arena's own planning grid, the robot's radius
-inflated, as Play's planner sees the level), or a goal inside an obstacle. Play plans to the nearest
-free cell then, but COCO drives on to the goal itself and gets stuck (v8.0.1: until then such a goal
-was called reachable); how far that cell is away is reported. A cell is 10 cm and COCO has arrived
+module's: the start or a goal off the map, COCO not fitting at the start (its inflated footprint
+is blocked there), a goal not reachable (A* on the Arena's own planning grid, the robot's radius
+inflated, as Play's planner sees the level), or a goal inside an obstacle. Play plans to the
+nearest free cell then, but COCO drives on to the goal itself and gets stuck (v8.0.1: until then
+such a goal was called reachable); how far that cell is away is reported. A cell is 10 cm and COCO has arrived
 within ``WAYPOINT_TOL``, so a goal that is that near is one. Deterministic and pure (runs in the
 browser's worker).
 """

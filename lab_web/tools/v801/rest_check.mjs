@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * v8.0.1: what the rest of the site says is so, in a real browser and through the pages' own controls: driving, the world editor, the leaderboard and its sets, the
- * games. Each was wrong until v8.0.1 (docs/v8.0.1/STUDENTS.md, "The rest of the site"); right_check.mjs does the same for "Test your own method" and Build.
+ * games, and "Set up an experiment". Each was wrong until v8.0.1 (docs/v8.0.1/STUDENTS.md, "The rest of the site"); right_check.mjs does the same for "Test your own method" and Build.
  *
- *   node tools/v801/rest_check.mjs SITE OUT.json [--only drive,editor,boards,games]     (G1_GPU: g1/gpu.mjs)
+ *   node tools/v801/rest_check.mjs SITE OUT.json [--only drive,editor,boards,games,experiments]     (G1_GPU: g1/gpu.mjs)
  */
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
@@ -123,7 +123,40 @@ async function games() {
   await p.context().close();
 }
 
-const parts = { drive, editor, boards, games }, queue = only ?? Object.keys(parts);
+/** "Set up an experiment": a scale that never ended, the names one gives, a second setting, refusals in words, an example that works, and files that take a while. */
+async function experiments() {
+  const p = await page('?view=workbench&tab=experiments'), go = p.locator('.wb-runbar button[type=submit]'), alert = () => p.locator('.wb-runbar [role=alert]').innerText({ timeout: 20000 }).catch(() => '');
+  const field = (name) => p.getByLabel(name, { exact: true }), finished = () => p.getByTestId('wb-digest').waitFor({ timeout: 150000 }).then(() => true, () => false);
+  const rows = () => p.getByTestId('wb-summary').locator('tbody th').allInnerTexts();
+  await field('How many').fill('1'); await p.getByText('More about the routes').click();
+  // A* and Dijkstra add up one path in another order: the lengths of these two routes differ in their last digit, and the page hung
+  const drawn = [];
+  for (const seed of ['9', '2']) { await field('Random seed for the routes').fill(seed); await go.click(); drawn.push(await finished() && await p.locator('.wb-charts svg').count()); }
+  check('one route whose two lengths differ by rounding is drawn', drawn.every((n) => n >= 3), drawn);
+  const cost = await p.getByLabel('Compare by').selectOption({ label: 'Path cost' }).then(() => p.locator('.wb-charts svg').count()); check('and its cost too', cost >= 3, cost);
+  // names
+  await p.locator('.tl-method').nth(1).locator('select').first().selectOption({ label: 'A*' }); await go.click();
+  const twice = await alert(); check('two methods of one name are refused in a sentence', /^Two algorithms are called 'astar': give each an id\.$/.test(twice), twice);
+  for (const [i, name] of [[0, 'narrow'], [1, 'wide']]) { const m = p.locator('.tl-method').nth(i); await m.locator('summary').first().click(); await m.getByLabel('Name in the results').fill(name); await m.getByLabel(/^inflation_radius/).fill(i ? '1.2' : '0.3'); }
+  await go.click(); await finished(); const names = await rows(); check('the names one gives are the names in the results', names.join() === 'narrow,wide', names);
+  await field('How many').fill(''); await go.click(); const none = await alert(); check('an emptied field is named', none === '“How many” needs a number.', none); await field('How many').fill('1');
+  // a setting that is varied, and a second one
+  await p.getByText('Vary a setting').click(); await p.getByRole('button', { name: 'Choose a setting to vary' }).click(); await p.getByRole('button', { name: 'Vary a second one' }).click();
+  const varied = await p.locator('details', { hasText: 'Vary a setting' }).locator('select').evaluateAll((all) => all.map((s) => s.value)); await go.click(); const ran = await finished();
+  check('two settings to vary are two, with values they can take', ran && new Set(varied).size === 2 && !/—/.test(await p.locator('.wb-charts figure').filter({ hasText: 'for each pair of settings' }).innerText()), [varied, ran, await p.locator('.wb-runbar').innerText()]);
+  for (let i = 0; i < 2; i++) await p.locator('details', { hasText: 'Vary a setting' }).getByRole('button', { name: 'Remove' }).first().click();
+  await p.getByRole('radio', { name: 'My own' }).check(); const lines = p.getByLabel(/^One route on each line/); await lines.fill(await lines.getAttribute('placeholder')); await go.click();
+  check('the example of a route is one of this floor', await finished(), await p.locator('.wb-runbar').innerText());
+  // drives that end early, and their files
+  await p.getByLabel('Methods for').selectOption({ index: 1 }); await field('How many').fill('1'); await p.getByText('Name, seed and time limit').click(); await field('Stop a run after (steps of 0.1 s)').fill('60'); await go.click(); await finished();
+  check('a drive that never arrives is not called quick without a word', /never arrives counts with the time at which it ended/.test(await p.getByTestId('wb-ended').innerText().catch(() => '')), '');
+  const file = p.waitForEvent('download', { timeout: 150000 }).catch(() => null), press = p.getByRole('button', { name: 'Export with traces' }); await press.click();
+  const said = await p.getByTestId('wb-saving').innerText().catch(() => ''), off = await press.isDisabled(), got = await file;
+  check('files that take a while say so', /of 2 done/.test(said) && off && /_traces\.zip$/.test(got?.suggestedFilename() ?? ''), [said, off, got?.suggestedFilename()]);
+  await p.context().close();
+}
+
+const parts = { drive, editor, boards, games, experiments }, queue = only ?? Object.keys(parts);
 const lane = async () => { for (let k; (k = queue.shift());) await parts[k]().catch((e) => check(`the check of "${k}" itself ran to its end`, false, String(e).slice(0, 500))); };
 await Promise.all([lane(), lane()]);
 check('no error on the pages', !errors.length, errors);

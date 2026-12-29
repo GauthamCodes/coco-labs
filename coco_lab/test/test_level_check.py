@@ -148,7 +148,8 @@ def test_a_goal_inside_something_is_no_goal(goal, why):
     """COCO drove against the box and got stuck, after the page had said that it can get there."""
     r = check(small([BOX]), [goal, (3.0, 3.0)])
     assert not r['ok'] and [g['reachable'] for g in r['goals']] == [False, True]
-    assert len(r['errors']) == 1 and r['errors'][0].startswith('goal 1 (') and why in r['errors'][0]
+    assert len(r['errors']) == 1
+    assert r['errors'][0].startswith('goal 1 (') and why in r['errors'][0]
     assert r['goals'][0]['snapped_m'] > WAYPOINT_TOL
 
 

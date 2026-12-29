@@ -28,6 +28,8 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? '
 const pval = (p: number | null | undefined) => (p === null || p === undefined ? '—' : p < 1e-4 ? p.toExponential(1) : p.toFixed(4));
 const words = (status: string) => status.replaceAll('_', ' ');
 
+/** A method's name in the results: the one it was given, or its own. The planner fills an empty label with the method's own name. */
+export const called = (a: { id: string; name: string; label: string }) => (a.label && a.label !== label(a.name) ? a.label : a.id !== a.name ? a.id : a.label || label(a.name));
 /** `inside`: under a heading that already says what these runs are (an answer's last fold). */
 /** The random routes that were drawn and not used, and why. */
 export function leftOut(closed: number, short: number): string {
@@ -40,8 +42,8 @@ export function leftOut(closed: number, short: number): string {
 export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside, whose }: { /** what these runs are about, when the page has gone on to something else */ whose?: string; spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref?: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
   const family = spec.family;
   const metrics = META.metrics[family];
-  const algos = (plan.spec.algorithms as { id: string; label: string }[]);
-  const series: Series[] = algos.map((a, i) => ({ id: a.id, label: a.label || label(a.id), slot: i }));
+  const algos = (plan.spec.algorithms as { id: string; name: string; label: string }[]);
+  const series: Series[] = algos.map((a, i) => ({ id: a.id, label: called(a), slot: i }));
   const byId = new Map(series.map((s) => [s.id, s]));
   const [metric, setMetric] = useState(metrics.find((m) => m.test && !m.timing)?.id ?? metrics[0].id);
   const [point, setPoint] = useState(0);
@@ -102,6 +104,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
           {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></Scroll>
       {missed.length > 0 && <p className="rs-note" data-testid="wb-can-miss">Where {missed.join(', ').replace(/, ([^,]*)$/, ' or $1')} found no path there can still be one: {missed.length === 1 ? 'it' : 'each'} can miss a way.</p>}
       {(metric === 'contacts' || (metric === 'min_clearance_m' && spec.family !== 'planning')) && <p className="rs-note" data-testid="wb-stops">{STOPS}</p>}
+      {metric === 'time_s' && groups.some((g) => g.successes < g.n) && <p className="rs-note" data-testid="wb-ended">A drive that never arrives counts with the time at which it ended. So a method that gives up early looks quick here.</p>}
       <p className="rs-note">Typical is the median. Under it is the range of the middle half of the runs; under “Succeeded”, the 95% interval.</p>
 
       <div className="tl-charts wb-charts">
@@ -167,5 +170,5 @@ function HeatmapBlock({ summary, plan, series, sweepNames, metric }: { summary: 
   };
   return <figure className="tl-wide"><figcaption>The median of {measure(metric).toLowerCase()}{unit(metric)} for each pair of settings
     {series.length > 1 && <label className="cl-field">Method<select value={algo} onChange={(e) => setAlgo(e.target.value)}>{series.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>}</figcaption>
-    <Heatmap xs={xs} ys={ys} cell={cell} xLabel={sweepNames[0]} yLabel={sweepNames[1]} title={`${metric.label} for ${label(algo)}`} better={metric.better} /></figure>;
+    <Heatmap xs={xs} ys={ys} cell={cell} xLabel={sweepNames[0]} yLabel={sweepNames[1]} title={`${metric.label} for ${series.find((s) => s.id === algo)!.label}`} better={metric.better} /></figure>;
 }

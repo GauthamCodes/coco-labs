@@ -113,7 +113,7 @@ export function defaultSpec(family: Family = 'planning'): ExperimentSpec {
   const base = { schema: 'coco.experiment.v1' as const, seed: 1 };
   if (family === 'planning') return { ...base, title: 'How many squares do A* and Dijkstra check?', world: 'coco_depot_v1', family,
     algorithms: [{ name: 'astar' }, { name: 'dijkstra' }], scenarios: { kind: 'sampled', n: 20, seed: 1, min_separation_m: 5 } };
-  if (family === 'control') return { ...base, title: 'How long do DWA and Regulated Pure Pursuit take to arrive?', world: 'coco_arena_v1', family,
+  if (family === 'control') return { ...base, title: 'How long do drives with DWA and with Regulated Pure Pursuit last?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'dwa' }, { name: 'rpp' }], scenarios: { kind: 'sampled', n: 10, seed: 1, min_separation_m: 3 }, limits: { max_ticks: 1500 } };
   if (family === 'localisation') return { ...base, title: 'How far off are a particle filter and a Kalman filter?', world: 'coco_arena_v1', family,
     algorithms: [{ name: 'mcl', params: { 'mcl.particles': 60, 'mcl.beams': 12 } }, { name: 'ekf', params: { 'ekf.beams': 12 } }],
@@ -141,6 +141,16 @@ export function worldId(spec: ExperimentSpec): string {
   const sc = spec.scenarios;
   if (sc.kind === 'suite') return (sc.version === 1 ? META.suitesV1 : META.suites).find(s => s.id === sc.id)?.world ?? spec.world ?? '';
   return spec.world ?? '';
+}
+
+/** The first field without a number, in a sentence; '' when there is none. The planner cannot say it: a number that is none does not travel to it (v8.0.1). */
+export function empty(spec: ExperimentSpec): string {
+  const none = (v: unknown) => typeof v === 'number' && !Number.isFinite(v), sc = spec.scenarios.kind === 'sampled' ? spec.scenarios : undefined;
+  const must: [string, unknown][] = [['How many', sc?.n], ['At least this long', sc?.min_separation_m], ['Free space around each end', sc?.min_clearance_m], ['Random seed for the routes', sc?.seed],
+    ['Random seed', spec.seed], ['Stop a run after', spec.limits?.max_ticks]];
+  const may: [string, unknown][] = [['Move COCO without telling it', spec.options?.kidnap_at_s], ...spec.algorithms.flatMap((a) => Object.entries(a.params ?? {}))];
+  const field = must.find(([, v]) => none(v)), other = may.find(([, v]) => none(v));
+  return field ? `“${field[0]}” needs a number.` : other ? `“${other[0]}” needs a number, or nothing.` : '';
 }
 
 /** How many runs a spec makes, from its own fields (before the worker has planned it). */
