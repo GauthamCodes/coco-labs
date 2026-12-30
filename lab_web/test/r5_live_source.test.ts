@@ -188,10 +188,9 @@ describe('LIVE ticks', () => {
       at(550); says(false, 'teleop');
       expect(live.drive(0.3, 0)).toBe(true);
       expect(sent()).toEqual(['drive']);
-      // it never comes on (somebody else drives): after two seconds of the gateway's reports the stick counts again
-      live.stop();
-      for (let ms = 750; ms <= 2350; ms += 200) { at(ms); says(false, 'teleop'); expect(live.drive(0.3, 0)).toBe(false); }
-      at(2550); says(false, 'teleop'); expect(live.drive(0.3, 0)).toBe(true);
+      // refused (somebody else drives): the stick counts again at once
+      live.stop(); gateway.receive({ type: 'error', id: JSON.parse(gateway.send.mock.calls.at(-1)![0]).id, code: 'driver_required', message: 'Only the driver can STOP.' });
+      expect(live.drive(0.3, 0)).toBe(true);
     } finally {
       clock.mockRestore();
       live.close();
@@ -199,24 +198,85 @@ describe('LIVE ticks', () => {
     }
   });
 
+  /** A page connected to a gateway that says what the test lets it say. */
+  const wired = () => {
+    const sockets: { readyState: number; onopen?: () => void; onclose?: () => void; onmessage?: (event: { data: string }) => void; send: ReturnType<typeof vi.fn> }[] = [];
+    vi.stubGlobal('WebSocket', class { static readonly OPEN = 1; readyState = 1; onopen?: () => void; onclose?: () => void; onmessage?: (event: { data: string }) => void; send = vi.fn(); constructor() { sockets.push(this); } close() {} });
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000), told: boolean[] = [], said: string[] = [];
+    const live = new LiveSource('ws://localhost:8765', 'CODE0000', { onTick() {}, onStop: (on) => told.push(on), onControl: (w) => said.push(w) });
+    live.control.connect(); sockets[0].onopen?.();
+    const seen = new Map<object, number>(), now = () => sockets.at(-1)!, get = (f: ServerFrame) => now().onmessage?.({ data: JSON.stringify(f) });
+    return {
+      live, told, said, sockets, at: (ms: number) => { clock.mockReturnValue(1000 + ms); },
+      reports: (latched: boolean, mode = 'auto') => get(telemetry({ arbiter: { mode, active: mode, online: true }, stop: { latched, since: null, violations: 0 } })),
+      /** the gateway's answer to the last STOP */
+      answers: (code?: string) => { const { id } = now().send.mock.calls.map((c) => JSON.parse(c[0])).findLast((m) => m.type === 'stop'); get(code ? { type: 'error', id, code, message: code } : { type: 'ack', id, command: 'stop', ok: true }); },
+      welcome: () => get({ type: 'welcome', protocol: 'coco.v1', config: {}, you: 'me' } as unknown as ServerFrame),
+      /** what went out on this line since the last look */
+      sent: () => { const all = now().send.mock.calls.map((c) => JSON.parse(c[0]).type as string), from = seen.get(now()) ?? 0; seen.set(now(), all.length); return all.slice(from).filter((t) => t !== 'hello' && t !== 'ping'); },
+      end: () => { clock.mockRestore(); live.close(); vi.unstubAllGlobals(); },
+    };
+  };
   it('v8.0.1: a page that stood still for three seconds after STOP hears the thumb before it hears the gateway, and STOP still wins', () => {
-    const sockets: { onmessage?: (event: { data: string }) => void; send: ReturnType<typeof vi.fn> }[] = [];
-    vi.stubGlobal('WebSocket', class { static readonly OPEN = 1; readonly readyState = 1; onmessage?: (event: { data: string }) => void; send = vi.fn(); constructor() { sockets.push(this); } close() {} });
-    const live = new LiveSource('ws://localhost:8765', '', { onTick() {} }), clock = vi.spyOn(performance, 'now');
+    const w = wired();
     try {
-      clock.mockReturnValue(1000); live.control.connect();
-      const says = (latched: boolean, mode: string) => sockets[0].onmessage?.({ data: JSON.stringify(telemetry({ arbiter: { mode, active: mode, online: true }, stop: { latched, since: null, violations: 0 } })) });
-      says(false, 'auto'); live.drive(0.3, 0); live.stop(); sockets[0].send.mockClear();
-      clock.mockReturnValue(4400);                              // the page did not get round to anything for 3.4 s; a thumb that is still on the stick comes first
-      expect(live.drive(0.4, 0)).toBe(false);
-      for (let k = 0; k < 4; k++) { says(false, 'auto'); expect(live.drive(0.3 + k / 100, 0)).toBe(false); }   // then what the gateway said meanwhile, one after the other: not yet
-      says(true, 'stop'); expect(live.drive(0.4, 0)).toBe(false);   // and that it is on
-      expect(sockets[0].send).not.toHaveBeenCalled();
-    } finally {
-      clock.mockRestore();
-      live.close();
-      vi.unstubAllGlobals();
-    }
+      w.reports(false); w.live.drive(0.3, 0); w.live.stop(); expect(w.sent().at(-1)).toBe('stop');
+      w.at(3400);                                               // the page did not get round to anything; a thumb that is still on the stick comes first
+      expect(w.live.drive(0.4, 0)).toBe(false);
+      for (let k = 0; k < 4; k++) { w.reports(false); expect(w.live.drive(0.3 + k / 100, 0)).toBe(false); }   // then what the gateway said meanwhile, one after the other: not yet
+      w.reports(true, 'stop'); expect(w.live.drive(0.4, 0)).toBe(false);
+      expect(w.sent()).toEqual([]); expect(w.told).toEqual([true]);
+    } finally { w.end(); }
+  });
+  it('v8.0.1: on a slow line the reports that come first are from before the STOP: they do not end the wait, however many they are', () => {
+    const w = wired();
+    try {
+      w.reports(false); w.live.stop();
+      for (let ms = 200; ms <= 5200; ms += 200) { w.at(ms); w.reports(false); expect(w.live.drive(0.3, 0)).toBe(false); }   // everything comes five seconds late
+      w.answers(); w.reports(true, 'stop');
+      expect([w.live.latched, w.live.drive(0.3, 0)]).toEqual([true, false]);
+      expect(w.sent()).toEqual(['stop']);
+    } finally { w.end(); }
+  });
+  it('v8.0.1: a STOP that does not come on although it was answered, or is never answered, does not lock the stick for good', () => {
+    const w = wired();
+    try {
+      w.reports(false); w.live.stop(); w.answers();
+      for (let k = 0; k < 19; k++) { w.reports(false); expect(w.live.drive(0.3, 0)).toBe(false); }
+      w.reports(false); expect(w.live.drive(0.3, 0)).toBe(true);
+      w.live.stop(); w.at(1600); expect(w.live.trouble).toBe('stop');
+      for (let k = 0; k < 69; k++) w.reports(false);
+      expect(w.live.drive(0.3, 0)).toBe(false); w.reports(false); expect(w.live.drive(0.3, 0)).toBe(true); expect(w.live.trouble).toBeNull();
+    } finally { w.end(); }
+  });
+  it('v8.0.1: STOP while the line is gone: the page can say so, nothing drives, and STOP goes out first when the gateway is back', () => {
+    const w = wired();
+    try {
+      w.welcome(); w.reports(false); w.sent();
+      w.sockets[0].readyState = 3; w.sockets[0].onclose?.();
+      w.live.stop(); expect(w.sent()).toEqual([]);
+      w.at(1600); expect(w.live.trouble).toBe('stop'); expect(w.live.drive(0.3, 0)).toBe(false);
+      w.live.control.connect(); w.sockets[1].onopen?.(); w.welcome();
+      expect(w.sent()).toEqual(['claim', 'stop']);
+      w.reports(false); expect(w.live.drive(0.3, 0)).toBe(false);   // (a report from the moment it came back)
+      w.answers(); w.reports(true, 'stop');
+      expect([w.live.trouble, w.live.latched, w.told]).toEqual([null, true, [true]]);
+    } finally { w.end(); }
+  });
+  it('v8.0.1: STOP pressed right after it was let go counts, and what the gateway says of the letting go does not undo it', () => {
+    const w = wired();
+    try {
+      w.reports(false); w.live.stop(); w.answers(); w.reports(true, 'stop'); expect(w.live.releasing).toBe(false); w.sent();
+      w.live.manual(); expect(w.live.releasing).toBe(true); w.at(80);
+      w.live.stop(); expect(w.sent()).toEqual(['set_mode', 'stop']); expect(w.live.releasing).toBe(false);
+      w.reports(true, 'stop'); w.reports(false, 'teleop');      // from before: still on, and let go
+      expect(w.live.drive(0.3, 0)).toBe(false);
+      w.answers(); w.reports(true, 'stop');
+      expect(w.live.drive(0.3, 0)).toBe(false); expect(w.told).toEqual([true]); expect(w.live.latched).toBe(true);
+      // and let go for good: what is pressed meanwhile is refused quietly, and counts once the gateway has said it
+      w.live.manual(); expect([w.live.releasing, w.live.drive(0.3, 0)]).toEqual([true, false]);
+      w.reports(false, 'teleop'); expect([w.live.releasing, w.live.drive(0.3, 0), w.told]).toEqual([false, true, [true, false]]);
+    } finally { w.end(); }
   });
 
   it('V9: goes LIVE only once the gateway has said whether STOP is on and has taken the code; without that, after a second', () => {

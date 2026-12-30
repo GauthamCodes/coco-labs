@@ -227,6 +227,8 @@ export function PlayGame(p: PlayProps) {
   const [displays, setDisplays] = useState<Displays>(() => parseDisplays(readPref<unknown>('displays', null, (_v): _v is unknown => true), isPhone()));
   // G2.4: the panels (Displays, ROS 2 graph, Topic echo, Plot), the run's frames and each topic's rate
   const [panels, setPanels] = useState(false);
+  /** the gamepad was used last, so the buttons name its buttons; a key or a touch gives them back */
+  const [padOn, setPadOn] = useState(false);
   const [panelTab, setPanelTab] = useState<DataTab>('graph');
   const [echo, setEcho] = useState('/scan');
   const recorder = useRef(new Recorder());
@@ -703,10 +705,10 @@ export function PlayGame(p: PlayProps) {
   }, [hapticsOn]);
   /** V10: the controls stand there before COCO can move, and what is held then drives as soon as it can. So STOP counts then, too: the drive begins with it on. */
   const stopFirst = useRef(false);
-  const isStopped = () => liveNow()?.latched ?? (stopFirst.current || !!s.current?.latched);
+  const isStopped = () => { const L = liveNow(); return L ? L.latched && !L.releasing : stopFirst.current || !!s.current?.latched; };   // (let go of, but not yet reported by Gazebo: a new STOP counts)
   const stop = useCallback(() => {
     const L = liveNow();
-    if (L) { L.stop(); return; }
+    if (L) { L.stop(); setToast(null); return; }
     if (live.current.running) s.current!.stop(); else stopFirst.current = true;
     showStop();
   }, [showStop]);
@@ -714,7 +716,7 @@ export function PlayGame(p: PlayProps) {
     holdDownTs.current = null;
     setHoldStart(null);
     // a key held since before STOP does not drive on, and is not lit as if it did, until it is pressed again
-    held.current.drop(); lastKeys.current = ''; showKeys();
+    held.current.drop(); lastKeys.current = ''; heldBack.current = false; showKeys();
     const L = liveNow();
     if (L) { L.manual(); return; }
     stopFirst.current = false;
@@ -900,7 +902,7 @@ export function PlayGame(p: PlayProps) {
     if (L) { L.goal(to[0], to[1]); startCompare(to); } else s.current?.goal(to[0], to[1]);
     setSent(to); setAuto(true);
   };
-  const stoppedWords = desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
+  const stoppedWords = padOn ? 'COCO is stopped. Hold B for a moment to drive again.' : desktop ? 'COCO is stopped. Press R, or hold the button for a moment, to drive again.' : 'COCO is stopped. Hold the button for a moment to drive again.';
 
   /** Why COCO stands still although it is on its way, or somebody pushes it: said for as long as that lasts. */
   const standing = !tick ? null : !auto ? (tick.blocked && tick.source === 'teleop' ? (rampStops(tick, p.world, p.custom, s.current?.world?.radius) ? `${RAMP_WORDS} Drive the other way, or turn.` : 'Something is in the way. Drive the other way, or turn.') : null) : hung.current >= 10 ? 'COCO is stuck on something. Drive it free yourself.' : waitWords(tick.game?.avoid);
@@ -1012,7 +1014,7 @@ export function PlayGame(p: PlayProps) {
         if (at?.closest('button,summary') && still) return;
         e.preventDefault();
         spaceTaken.current = true;
-        if (!latched) stop();
+        if (!latched || !isStopped()) stop();
         return;
       }
       if (asked) return;
@@ -1025,6 +1027,7 @@ export function PlayGame(p: PlayProps) {
         else { holdModel(); p.onPause(); }
         return;
       }
+      if (e.code === 'KeyR' && started && latched) { if (!e.repeat) { release(); if (!p.paused) say('You can drive again.'); } return; }   // (the sign names it, also beside an open page)
       if (started && p.paused && page === 'pause' && !e.repeat) {   // the keys Pause lists work while it is open
         const row = { KeyF: rows.auto, KeyN: liveOn ? undefined : rows.again, KeyX: rows.senses, KeyP: rows.data }[e.code];
         if (row) { e.preventDefault(); row(); }
@@ -1041,7 +1044,6 @@ export function PlayGame(p: PlayProps) {
       else if (e.code === 'KeyC') changeView();
       else if (e.code === 'KeyV') toggleSensors();
       else if (e.code === 'KeyX') toggleView();
-      else if (e.code === 'KeyR' && latched) { release(); say('You can drive again.'); }
       else if (e.code === 'KeyP') setPanels((x) => !x);
       else if (e.code === 'KeyM') { if (racing) say('This is a race: you drive.'); else setMapOpen((m) => !m); }
     };
@@ -1057,12 +1059,14 @@ export function PlayGame(p: PlayProps) {
   /** R5.2: every drive input, to the model or (LIVE) to COCO's coco.v1 gateway, scaled to the robot's teleop limits */
   const driveCmd = (f: number, t: number) => {
     const L = liveNow();
-    if (!L) { s.current?.drive(f, t); return; }
+    if (!L) { heldBack.current = false; s.current?.drive(f, t); return; }
     const lim = (s.current?.world?.limits ?? {}) as Record<string, number>;
     const sent = L.drive(f * (lim.teleop_linear ?? 0.5), t * (lim.teleop_angular ?? 1.2));
-    // STOP latched in Gazebo (yours, or the gateway's when the last driver left): say how to release, at most every 4 s
-    if (!sent && (f || t) && performance.now() - stopHint.current > 4000) { stopHint.current = performance.now(); say(stoppedWords); }
+    heldBack.current = !sent && !!(f || t);   // it is tried again at every picture (applyHeld): what is held drives as soon as Gazebo says that STOP is off
+    // STOP latched in Gazebo (yours, or the gateway's when the last driver left): say how to release, at most every 4 s. Not while it is only asked for, or being let go
+    if (!sent && (f || t) && L.latched && !L.releasing && performance.now() - stopHint.current > 4000) { stopHint.current = performance.now(); say(stoppedWords); }
   };
+  const heldBack = useRef(false);
   const stopHint = useRef(-1e9);
   /** the stick, or the keys that mean the same */
   const steer = (f: number, t: number) => {
@@ -1098,6 +1102,7 @@ export function PlayGame(p: PlayProps) {
     const h = held.current, ss = s.current;
     if (!ss || !started) return;
     if (early.current) { early.current = false; if (stick.current[0] || stick.current[1]) { setAuto(false); driveCmd(...stick.current); return; } }
+    if (heldBack.current) { if (stick.current[0] || stick.current[1]) { driveCmd(...stick.current); return; } lastKeys.current = ''; }
     const k = h.key();
     if (k === lastKeys.current && stick.current[0] === 0 && stick.current[1] === 0) return;
     if (stick.current[0] !== 0 || stick.current[1] !== 0) return;
@@ -1111,8 +1116,6 @@ export function PlayGame(p: PlayProps) {
   // 2026-12-28: a scaled radial dead zone and the pad used last (drive/pad.ts). A page, the map or the data that opens lets go of
   // the stick as of the keys: it drives again once it has been back in the middle. A pad that is plugged in says so once.
   const pad = useRef<{ use: PadInUse; was: boolean[]; told: boolean; b: PadStop; drive: PadDrive }>({ use: new PadInUse(), was: [], told: false, b: new PadStop(), drive: new PadDrive() });
-  /** the gamepad was used last, so the buttons name its buttons; a key or a touch gives them back */
-  const [padOn, setPadOn] = useState(false);
   const padShown = useRef(false); padShown.current = padOn;
   const pollGamepad = () => {
     const { pad: gp, other } = pad.current.use.pick(navigator.getGamepads?.()), P = pad.current;
@@ -1220,8 +1223,9 @@ export function PlayGame(p: PlayProps) {
     return () => clearTimeout(t);
   }, [holdStart]);
 
-  const v = tick?.v ?? 0;
-  const mode = latched || tick?.source === 'stop' ? 'stopped' : tick?.source === 'teleop' ? 'manual' : tick?.source === 'planner' || tick?.source === 'mission' ? 'auto' : 'idle';
+  // (the model stands still when it is stopped and when a round is over; its last tick may be from before. Gazebo's own speed is said as it is)
+  const v = !liveOn && (latched || over) ? 0 : tick?.v ?? 0;
+  const mode = latched || tick?.source === 'stop' ? 'stopped' : over && !liveOn ? 'idle' : tick?.source === 'teleop' ? 'manual' : tick?.source === 'planner' || tick?.source === 'mission' ? 'auto' : 'idle';
   const cargo = order?.[0] ? tick?.game?.objects?.find((x) => x[0] === order[0]) : null, dock = order?.[1];
   const marks: PlanMarks = {
     pose: lost ? null : tick?.pose ?? null,   // that is the question
@@ -1239,13 +1243,18 @@ export function PlayGame(p: PlayProps) {
 
   // V9: the world is the screen: the map and the instruments, the label with ROS 2 and Pause, the stick, the main button with View and Map, STOP
   const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
+  /** With real ROS 2: that COCO does not answer. It stands above every other message, for as long as that lasts */
+  const unheard = !liveOn ? null : liveSrc.current?.trouble === 'stop' ? 'COCO has not answered STOP. It is sent again when the connection is back. If the connection is gone, COCO’s own software stops it.'
+    : liveSrc.current?.trouble === 'line' ? 'COCO does not answer. What you see is its last report. If the connection is gone, its own software stops it.' : null;
+  /** ... and what goes on in Gazebo behind an open page, or while a phone is to be turned */
+  const goesOn = !liveOn ? null : unheard ?? (latched ? 'COCO is stopped in Gazebo, and stays so until you hold the button.' : `COCO keeps going in Gazebo while this page is open. ${watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}`);
   return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} data-wait={turn.wait === 'no' ? undefined : turn.wait} onPointerDown={() => sound.current.unlock()} onPointerUp={lifted}>
     <div ref={holder} className="dr-world" onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}>
       {(place || turn.wait !== 'no') && <Picture of={picture} />}
     </div>
-    {turn.wait === 'ask' && <TurnPhone turn={turn} />}
+    {turn.wait === 'ask' && <TurnPhone turn={turn} note={started ? goesOn : null} />}
     <div className="dr-hud" inert={sheet || !!mapOpen || turn.wait !== 'no'} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
-      <Stick enabled={!latched && !p.paused && !over && !mapOpen} keys={keys} pressed={keysDown} onEngage={() => haptic('tick', hapticsOn)} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
+      <Stick enabled={(!latched || !!liveNow()?.releasing) && !p.paused && !over && !mapOpen} keys={keys} pressed={keysDown} onEngage={() => haptic('tick', hapticsOn)} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
         {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors && !lost ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
         {sensors && view === 'game' && <LaserScale />}
@@ -1274,7 +1283,7 @@ export function PlayGame(p: PlayProps) {
         <SentNote />
         {view === 'sim' && <Note testId="g2-sim-caption"><p>As RViz shows it</p><button type="button" data-testid="g2-view-game" onClick={toggleView}>Normal view</button></Note>}
         <div className="dr-says" role="status" data-testid="play-message">
-          {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
+          {unheard ? <p data-testid="live-unheard">{unheard}</p> : busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
       {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'sim' : cam} onPress={changeView} />}
@@ -1288,7 +1297,7 @@ export function PlayGame(p: PlayProps) {
     </div>
     {mapOpen && world && occ.current && <FullPlan world={world} occupancy={occ.current} marks={marks} touch={!keys} asks={lost ? 'the place where COCO is now' : mapOpen === 'package' ? 'the goal to put in the package' : 'where COCO should go'} onGoal={setGoalAt} onClose={() => setMapOpen(false)} />}
     {sheet && <div className="dr-scrim" onPointerDown={keys ? closePage : undefined} />}
-    {sheet && page === 'pause' && <PauseSheet live={liveOn} watching={watching} keys={keys} round={round} cam={cam} senses={view === 'sim'} waiting={!!csWait} sensors={sensors} onSensors={setSensors}
+    {sheet && page === 'pause' && <PauseSheet live={liveOn} note={goesOn} keys={keys} round={round} cam={cam} senses={view === 'sim'} waiting={!!csWait} sensors={sensors} onSensors={setSensors}
       onPage={(to) => (to === 'connect' ? goLive() : setPage(to))} onClose={closePage} onAgain={rows.again} onSenses={rows.senses}
       onCamera={(m) => { if (view === 'sim') setView('game'); r.current?.cam.setMode(m); setCam(m); }} />}
     {sheet && page === 'challenges' && <ChallengeSheet world={p.world} custom={!!p.custom} live={liveOn} planner={p.planner ?? 'astar'} current={actView && !actView.done ? actView.id : null} onBack={() => setPage('pause')} onClose={closePage}

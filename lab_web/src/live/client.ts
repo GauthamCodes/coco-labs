@@ -21,6 +21,8 @@ export interface LiveEvents {
   onMap?(m: MapFrame): void;
   onSensor?(f: DecodedFrame): void;
   onError?(code: string, message: string, id: string | number | null): void;
+  /** v8.0.1: the gateway has done what the message with this id asked for. What it reports after this is newer than that message */
+  onAck?(id: string | number | null): void;
   /** V7.2: a spawn_urdf's outcome */
   onSpawn?(r: SpawnResult): void;
   /**
@@ -136,6 +138,7 @@ export class LiveClient {
       case 'map': this.ev.onMap?.(f); break;
       case 'pong': this.rttMs = performance.now() - f.t; break;
       case 'error': this.ev.onError?.(f.code, f.message, f.id); break;
+      case 'ack': this.ev.onAck?.(f.id); break;
       case 'spawn_result': this.ev.onSpawn?.(f); break;
       default: break;
     }

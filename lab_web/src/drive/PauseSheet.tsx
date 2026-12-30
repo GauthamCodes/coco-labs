@@ -20,8 +20,8 @@ const CAMERAS: [CamMode, string][] = [['chase', 'Behind'], ['tactical', 'Above']
 
 export interface PauseProps {
   live: boolean;
-  /** LIVE without the control code: someone else, or nobody, drives */
-  watching: boolean; keys: boolean; cam: CamMode; senses: boolean; waiting: boolean;
+  /** what goes on in Gazebo while this page is open */
+  note: string | null; keys: boolean; cam: CamMode; senses: boolean; waiting: boolean;
   /** a round with things to carry */
   round: boolean;
   onPage(p: Page): void; onClose(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void;
@@ -32,7 +32,7 @@ export interface PauseProps {
 export function PauseSheet(p: PauseProps) {
   const k = (key: string) => (p.keys ? key : undefined);
   return <Sheet title="Paused" main testId="g1-pause-menu" onClose={p.onClose}>
-    {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
+    {p.note && <p className="dr-state" role="note">{p.note}</p>}
     <ul className="dr-list" data-pause="">
       {(p.live || p.waiting) && <Row name={p.live ? 'The connection to ROS 2' : 'Real ROS 2 is starting'} says={p.live ? 'Disconnect, or add a robot' : 'See how far it is'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting ? 'waiting' : 'connect')} />}
       <Row name="Challenges" says="Fetch a rod, dodge the forklifts, race COCO" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
@@ -75,7 +75,7 @@ export function HelpSheet({ keys, objects = true, onBack, onClose }: { keys: boo
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
     ['Stop', 'Space. Press R, or hold the same button for a moment, to drive again.'],
-    ['Go somewhere', 'Click the floor, or press M for the map. Then press G, and COCO plans a path and drives there.'],
+    ['Go somewhere', 'Click the floor, or press M and choose a place on the map: with a click, or with the arrow keys and Enter. Then press G, and COCO plans a path and drives there.'],
     ['The orange line', line],
     ['What COCO sees', `${senses} V turns it on and off, too.`],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, G grabs it.'],

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Instruments, ThumbButton } from '../src/drive/Hud';
 import { HelpSheet } from '../src/drive/PauseSheet';
 import { TurnPhone } from '../src/drive/Turn';
+import { linesFor } from '../src/ros/rosout';
 
 const src = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf-8');
 const css = src('drive/drive.css'), game = src('game/PlayGame.tsx');
@@ -65,7 +66,7 @@ describe('the second round of Drive’s look, joined', () => {
     expect(html).toMatch(/<abbr title="metres a second" aria-hidden="true">m\/s<\/abbr>/);
   });
   it('while a phone is to be turned only STOP does anything: Esc and Start opened the drive again behind the words', () => {
-    expect(game).toMatch(/if \(!latched\) stop\(\);\n\s+return;\n\s+\}\n\s+if \(asked\) return;\n\s+if \(e\.code === 'Escape'\)/);
+    expect(game).toMatch(/stop\(\);\n\s+return;\n\s+\}\n\s+if \(asked\) return;\n\s+if \(e\.code === 'Escape'\)/);
     expect(game).toMatch(/if \(edge\(9\) && !asked\)/);
     expect(game).toMatch(/turn\.wait === 'ask' && !p\.paused\) openPage\('pause'\); \}, \[turn\.wait, p\.paused, started\]\)/);
   });
@@ -86,5 +87,47 @@ describe('the second round of Drive’s look, joined', () => {
   });
   it('Help says how a phone is held', () => {
     expect(src('pages/Help.tsx')).toContain('Hold a phone sideways, put your left thumb down on the left half of the screen and drag.');
+  });
+
+  // what the testers found: with real ROS 2, by keyboard, and on enlarged pages (31 December)
+  it('with real ROS 2 the page says that COCO does not answer, above every other message, in Pause and while a phone is to be turned', () => {
+    expect(game).toMatch(/unheard \? <p data-testid="live-unheard">\{unheard\}<\/p> : busy \?/);
+    expect(game).toContain('COCO has not answered STOP. It is sent again when the connection is back.');
+    expect(game).toMatch(/<PauseSheet live=\{liveOn\} note=\{goesOn\}/);
+    const upright = renderToStaticMarkup(h(TurnPhone, { turn: { wait: 'ask', refused: false, again: () => {} }, note: 'COCO keeps going in Gazebo while this page is open. Press STOP to stop it.' }));
+    expect(upright).toContain('<p role="note">COCO keeps going in Gazebo');
+  });
+  it('STOP pressed right after it was let go is sent, and what is held then drives as soon as Gazebo says that it is off', () => {
+    expect(game).toMatch(/return L \? L\.latched && !L\.releasing : stopFirst\.current/);
+    expect(game).toMatch(/if \(!latched \|\| !isStopped\(\)\) stop\(\);/);
+    expect(game).toMatch(/if \(heldBack\.current\) \{ if \(stick\.current\[0\]/);
+    expect(game).toMatch(/L\.latched && !L\.releasing && performance\.now\(\) - stopHint/);   // ("COCO is stopped" only when it is)
+  });
+  it('one path of Nav2’s is one line in the log, however many ticks carry it', () => {
+    const way: [number, number][] = [[0, 0], [1, 0]], plan = { search_id: 0, planner: 'Nav2', goal: [1, 0] as [number, number], tick: 0, status: 'found', summary: {}, waypoints: way };
+    const at = (k: number, plans: (typeof plan)[]) => ({ tick: k, t_world: k / 10, source: 'planner', blocked: false, arrived: false, stopLatched: false, plans, pose: [0, 0, 0] as [number, number, number] });
+    const found = (prev: Parameters<typeof linesFor>[0], cur: Parameters<typeof linesFor>[1]) => linesFor(prev, cur, null, null, { resolution: 0.05 }).filter((l) => /path found/.test(l.msg)).length;
+    expect(found(null, at(0, [plan]))).toBe(1);
+    expect(found(at(0, [plan]), at(1, [{ ...plan, tick: 1 }]))).toBe(0);
+    expect(found(at(1, [plan]), at(2, [{ ...plan, waypoints: [[0, 0], [2, 0]] }]))).toBe(1);
+  });
+  it('the dial says 0 while COCO is stopped and after a round, and the words name the gamepad’s own button', () => {
+    expect(game).toMatch(/const v = !liveOn && \(latched \|\| over\) \? 0 : tick\?\.v \?\? 0;/);
+    expect(game).toContain("padOn ? 'COCO is stopped. Hold B for a moment to drive again.'");
+  });
+  it('R lets COCO drive again beside an open page too, as the sign says', () => {
+    expect(game.indexOf("if (e.code === 'KeyR' && started && latched)")).toBeGreaterThan(0);
+    expect(game.indexOf("if (e.code === 'KeyR' && started && latched)")).toBeLessThan(game.indexOf("if (started && p.paused && page === 'pause' && !e.repeat)"));
+  });
+  it('the map can be used without a mouse, and how is said', () => {
+    const plan = src('drive/Plan.tsx');
+    expect(plan).toMatch(/tabIndex=\{0\} role="application" aria-label="[^"]*With the arrow keys a cross moves, and Enter chooses its place"/);
+    expect(plan).toMatch(/e\.preventDefault\(\); e\.stopPropagation\(\);/);
+    vi.stubGlobal('document', { activeElement: null });
+    expect(renderToStaticMarkup(h(HelpSheet, { keys: true, onBack: () => {}, onClose: () => {} }))).toMatch(/with a click, or with the arrow keys and Enter\. Then press G/);
+  });
+  it('no key of Pause is wider than its page: its columns may shrink, and the cameras go on in a second row', () => {
+    expect(css).not.toMatch(/\.dr-list\[data-pause\] \{[^}]*1fr 1fr/);
+    expect(css).toMatch(/\.dr-list\[data-pause\] \.dr-camera \{ flex-wrap: wrap;/);
   });
 });

@@ -32,7 +32,8 @@ export function useTurn(): Turn {
   };
 }
 
-export function TurnPhone({ turn }: { turn: Turn }) {
+/** `note`: with real ROS 2 COCO goes on in Gazebo meanwhile */
+export function TurnPhone({ turn, note = null }: { turn: Turn; note?: string | null }) {
   const box = useRef<HTMLElement>(null);
   // it takes the place of what one was doing: a screen reader hears it, and goes on in the open page when the phone is back on its side
   useEffect(() => { box.current?.focus({ preventScroll: true }); return () => document.querySelector<HTMLElement>('.dr-sheet')?.focus({ preventScroll: true }); }, []);
@@ -40,6 +41,7 @@ export function TurnPhone({ turn }: { turn: Turn }) {
     <h1 id="turn-title">Turn your phone sideways</h1>
     {turn.refused && <p role="status">This browser does not turn the screen by itself. If the picture stays upright, the phone’s own rotation is switched off.</p>}
     <p id="turn-says">COCO is driven with the phone on its side, as a game is: the world is wide, and your thumbs have room on both sides.</p>
+    {note && <p role="note">{note}</p>}
     <button type="button" className="cl-go" data-testid="turn-again" onClick={turn.again}>Turn the screen</button>
   </section>;
 }

@@ -45,7 +45,7 @@
 .dr-gauge .cl-scale { box-sizing: border-box; width: 100%; padding: 8px 10px 9px; background: var(--plate); font-size: var(--t16); }
 .dr-gauge .cl-scale i { height: 6px; margin: 6px 0 4px; }
 .dr-speed abbr { display: none; text-decoration: none; }
-.dr-sim { color: var(--soft); text-wrap: balance; }
+.dr-sim { padding: 5px 10px 4px; border-radius: var(--round); background: var(--glass); color: var(--read); text-wrap: balance; }
 .dr-perf { display: block; color: var(--soft); }
 
 /* top centre, until the model is there: how much of it is */
@@ -327,7 +327,7 @@
   .dr-sheet-body > .dr-foot { margin: 4px 0 0; }
   .dr-sheet header { min-height: clamp(50px, 15vh, 60px); }
   .dr-list :is(button:not(.dr-camera button), a), .dr-camera { min-height: clamp(48px, 15vh, 62px); padding-block: 3px; }
-  .dr-list[data-pause] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .dr-list[data-pause] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
   .dr-list[data-pause] > li[data-wide] { grid-column: 1 / -1; }
   .dr-corner .cl-says { right: calc(var(--stop) + var(--side)); }
   .dr-plan header { top: calc(12px + env(safe-area-inset-top)); left: calc(20px + env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; gap: 10px; width: 140px; }
@@ -491,7 +491,7 @@
 .dr-dial .dr-speed abbr { display: block; color: var(--soft); font-size: var(--t16); }
 .dr-read { justify-items: center; text-align: center; }
 .dr-mode { white-space: nowrap; padding: 3px 12px 2px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t16)/1.2 var(--sign); letter-spacing: .04em; }
-.dr-yaw, .dr-goal, .dr-sim { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+.dr-yaw, .dr-goal { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 
 /* top centre: the world's name, while no line is there */
 .dr-obj { pointer-events: none; box-sizing: border-box; max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; padding: 7px 20px 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t19)/1.2 var(--sign); letter-spacing: .04em; white-space: nowrap; }
@@ -510,6 +510,7 @@
 .dr-ros kbd { position: absolute; top: calc(100% + 7px); left: 0; width: 100%; text-align: center; text-shadow: 0 0 8px var(--bg); text-transform: none; }
 .dr-ros:hover, .dr-pause:hover { background: var(--bg); border-color: var(--soft); }
 .dr .dr-ros[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.dr .dr-ros[aria-pressed='true'] kbd { color: var(--text); }
 .dr-ros:active { filter: brightness(.8); }   /* its size stays: a mouse at its edge would let go beside it */
 
 /* bottom right: the main button, round and orange, with View and Map beside it on an arc */
@@ -552,12 +553,12 @@
   .dr-sheet header { min-height: 72px; }
   .dr-sheet header h2 { font: 600 var(--t23)/1 var(--sign); letter-spacing: .02em; }
   .dr-sheet header .cl-btn { border-radius: var(--round); }
-  .dr-list[data-pause] { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .dr-list[data-pause] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
   .dr-list[data-pause] > li { display: grid; border: 0; }
   .dr-list[data-pause] > li[data-wide] { grid-column: 1 / -1; }
   .dr-list[data-pause] :is(button:not(.dr-camera button), a), .dr-list[data-pause] .dr-camera { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--round); background: var(--bg); }
   .dr-list[data-pause] :is(button:not(.dr-camera button), a):hover { border-color: var(--soft); }
-  .dr-list[data-pause] .dr-camera { gap: 6px; }
+  .dr-list[data-pause] .dr-camera { flex-wrap: wrap; gap: 6px; }
   .dr-list[data-pause] .dr-camera b { margin-right: 6px; }
   .dr-list[data-pause] .dr-camera button { padding: 0 12px; border: 1px solid transparent; border-radius: var(--round); }
   .dr-list[data-pause] .dr-camera button:hover { border-color: var(--line); }
@@ -612,6 +613,20 @@
   .dr-list[data-pause] :is(button:not(.dr-camera button), a), .dr-list[data-pause] .dr-camera { min-height: 46px; padding-block: 0; }
   .dr-foot { margin-top: 0; }
 }
+/* the smallest, and a page that is enlarged: Pause has all the room that STOP leaves; what the label explains, too */
+@media (max-height: 480px) and (max-width: 680px) and (orientation: landscape) {
+  .dr-sheet { left: 8px; width: calc(100% - var(--stop) - 2 * var(--side) - 16px); transform: translateY(-50%); }
+  .dr-corner .cl-says { position: fixed; top: 68px; right: calc(var(--stop) + 2 * var(--side)); left: 8px; width: auto; max-height: calc(100% - 76px); overflow: auto; }
+}
+@media (max-height: 480px) and (max-width: 480px) and (orientation: landscape) {
+  .dr-map, .dr-gauge .cl-scale { display: none; }
+  .dr-gauge { grid-template-columns: var(--inst); }
+  .dr-inst { grid-column: 1; }
+  .dr-corner { flex-wrap: wrap-reverse; justify-content: flex-end; width: 160px; gap: 4px 10px; }
+  .dr-sheet { padding-inline: 10px; }
+  .dr-sheet header { position: static; flex-wrap: wrap; }
+  .dr-list[data-pause] { grid-template-columns: minmax(0, 1fr); }
+}
 /* the smallest: the line under the label, not between it and the dial */
 @media (max-height: 480px) and (max-width: 680px) and (orientation: landscape) { .dr { --mid-top: 66px; --mid-right: calc(var(--side) + var(--stop) + 12px); } }
 
@@ -659,5 +674,10 @@
 @media (max-width: 1130px) and (min-height: 481px) and (orientation: landscape) {
   .dr-plan canvas { --b: calc(58px + env(safe-area-inset-bottom)); }
   .dr-legend { top: auto; right: auto; bottom: calc(8px + env(safe-area-inset-bottom)); left: calc(24px + env(safe-area-inset-left)); }
+}
+/* colours that the system sets: what is chosen shows it, and the laser's scale keeps its own */
+@media (forced-colors: active) {
+  .dr [aria-pressed='true'], .dr .dr-data [role='tab'][aria-selected='true'] { outline: 3px solid; outline-offset: -4px; }
+  .dr .cl-scale i { forced-color-adjust: none; }
 }
 }

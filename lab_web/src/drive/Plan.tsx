@@ -11,6 +11,7 @@ import { css, DARK, EDGE, NIGHT } from '../design/brush';
 import { near, turboCss } from '../design/turbo';
 import { useMedia } from '../design/useMedia';
 import type { GameZone } from '../game/session';
+import { useFocusBack } from './focus';
 import { clampView, levelBounds, onLevel, type MapView } from './view';
 
 const FLOOR = [22, 31, 41] as const, WALL = [104, 130, 156], INSIDE = [40, 54, 69], UNSEEN = [5, 8, 12];   // INSIDE: of a ramp
@@ -142,7 +143,9 @@ export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose
   const fingers = useRef(new Map<number, { x: number; y: number; x0: number; y0: number }>());
   const pinch = useRef<{ d: number; mpp: number } | null>(null);
   const close = useRef<HTMLButtonElement>(null);
-  useEffect(() => { close.current?.focus({ preventScroll: true }); }, []);
+  useFocusBack(close);
+  /** the cross that the arrow keys move, for whoever has no mouse; Enter chooses its place */
+  const [cross, setCross] = useState<[number, number] | null>(null);
   useEffect(() => { setView(whole); }, [turned]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const again = () => setView((v) => v); window.addEventListener('resize', again); return () => window.removeEventListener('resize', again); });
   useEffect(() => {
@@ -158,6 +161,10 @@ export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose
     g.imageSmoothingEnabled = k < 1; g.imageSmoothingQuality = 'high';
     g.drawImage(im, 0, 0);
     drawMarks(g, world, marks, dpr / k, true, turned);
+    if (cross) {
+      const [x, y] = cell(world, ...cross), r = 16 * dpr / k;
+      for (const [width, colour] of [[7, LIVE], [3, INK]] as const) { g.strokeStyle = colour; g.lineWidth = width * dpr / k; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); g.stroke(); }
+    }
   });
   // a native listener that may prevent it: the wheel and a touchpad pinch zoom the plan, never the page
   useEffect(() => {
@@ -193,13 +200,25 @@ export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose
     const [dx, dy] = over(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2), x = cx + dx * mpp, y = cy - dy * mpp;
     if (onLevel(world, x, y)) onGoal(x, y);
   };
-  return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label={`Map: ${touch ? 'tap' : 'click'} ${asks}`}>
+  const key = (e: React.KeyboardEvent) => {
+    const way = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[e.key], onPlan = e.target === ref.current;
+    if (!way && !(e.key === 'Enter' && onPlan && cross)) return;
+    e.preventDefault(); e.stopPropagation();   // (beside the map the arrows drive COCO)
+    if (!way) { if (onLevel(world, ...cross!)) onGoal(...cross!); return; }
+    const b = levelBounds(world), now = view ?? clampView(whole(), world, ...size()), step = e.shiftKey ? 1 : 0.25, [x, y] = cross ?? [now.cx, now.cy];
+    const to: [number, number] = [Math.min(b.x1, Math.max(b.x0, x + way[0] * step)), Math.min(b.y1, Math.max(b.y0, y + way[1] * step))];
+    setCross(to); if (!onPlan) ref.current!.focus({ preventScroll: true });
+    const [w, h] = size(), edge = 30 * now.mpp, sx = w / 2 * now.mpp - edge, sy = h / 2 * now.mpp - edge;   // it stays in sight when the plan is enlarged
+    setView((v) => ({ ...v, cx: Math.min(to[0] + sx, Math.max(to[0] - sx, v.cx)), cy: Math.min(to[1] + sy, Math.max(to[1] - sy, v.cy)) }));
+  };
+  return <section className="dr-plan" data-testid="tactical-map" role="dialog" aria-label={`Map: ${touch ? 'tap' : 'click'} ${asks}`} onKeyDown={key}>
     <header><h2>{touch ? 'Tap' : 'Click'} {asks}</h2><button ref={close} type="button" className="cl-btn cl-btn--line" data-testid="tactical-close" onClick={onClose}>Close</button></header>
     <ul className="dr-legend">
       {(marks.goal || marks.targets?.some((t) => t.state === 'next')) && <li><i data-k="aim" />Where COCO is to go</li>}
       {marks.actors.length > 0 && <li><i data-k="traffic" />Forklifts and people</li>}
       {!!marks.bays?.length && <li><i data-k="bay" />Where COCO puts things down</li>}
     </ul>
-    <canvas ref={ref} data-turned={turned || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Floor plan. Tap to choose a place, drag to move the plan, pinch to zoom" />
+    <canvas ref={ref} data-turned={turned || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} tabIndex={0} role="application" aria-label="Floor plan. Tap to choose a place, drag to move the plan, pinch to zoom. With the arrow keys a cross moves, and Enter chooses its place" />
+    <p className="cl-sr" role="status">{cross && `The cross is ${cross[0].toFixed(2)} metres to the right and ${cross[1].toFixed(2)} metres up${onLevel(world, ...cross) ? '' : ', outside the floor'}`}</p>
   </section>;
 }

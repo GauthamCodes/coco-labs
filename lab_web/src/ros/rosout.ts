@@ -63,7 +63,9 @@ const SOURCE: Record<string, string> = { teleop: 'teleop (/cmd_vel_teleop)', pla
 export function linesFor(prev: TickFacts | null, cur: TickFacts, ranges: ArrayLike<number> | null, scan: ScanFacts | null, grid: GridFacts): LogLine[] {
   const out: LogLine[] = [];
   const line = (level: Level, node: string, msg: string) => out.push({ level, t: cur.t_world, node, msg, tick: cur.tick });
+  const told = new Set(prev?.plans.map((p) => p.waypoints));   // (with real ROS 2 every tick carries Nav2's last path: it is one line, not one for every tick)
   for (const p of cur.plans) {
+    if (told.has(p.waypoints)) continue;
     const s = p.summary as Record<string, number | string | null>;
     const len = typeof s.path_length === 'number' ? s.path_length * grid.resolution : null;
     const exp = typeof s.expansions === 'number' ? s.expansions : null;

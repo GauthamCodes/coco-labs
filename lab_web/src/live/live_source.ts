@@ -67,12 +67,22 @@ export class LiveSource {
   lastTick: GameTick | null = null;
   latched = false;
   /**
-   * V10: STOP is asked for, and the gateway has not said yet that it is on (it reports five times a second). Choosing a mode is what releases STOP there, so a thumb that is
-   * still on the stick, a goal or a key would undo it meanwhile. If it never comes on (somebody else drives), they count again after two seconds, in which ten reports were heard.
-   * v8.0.1: not by the clock alone. A page that stood still for three seconds gets the thumb's moves first, and only then what the gateway has said meanwhile.
+   * V10: STOP as this page asked for it last, until the gateway has said that it is on. Choosing a mode is what releases STOP there, so a thumb that is still on the stick, a goal or a key
+   * would undo it meanwhile. v8.0.1: the gateway's own answer to this very STOP counts, not a clock: a page may stand still for seconds and a line may be slow, and then the reports it
+   * reads are from before the STOP. `id`: null while no line is there; then it goes out as soon as one is. `after`: reports that are newer than it. (The gateway reports five times a second.)
    */
-  private askedToStop: { at: number; heard: number } | null = null;
-  private get stopping() { return this.latched || this.askedToStop !== null; }
+  private asked: { id: number | null; at: number; answered: boolean; heard: number; after: number } | null = null;
+  private get stopping() { return this.latched || this.asked !== null; }
+  /** This page has let go of STOP, and the gateway has not reported it yet: what is pressed from now on counts, a new STOP before all. */
+  private letGo = -Infinity;
+  get releasing() { return this.latched && performance.now() - this.letGo < 3000; }
+  /** when the bridge last sent anything of COCO's */
+  private heard = -Infinity;
+  /** What the visitor has to know while COCO does not answer: 'stop': a STOP of this page has no answer; 'line': for four seconds nothing has come from COCO's gateway, or nothing from its ROS 2 topics. */
+  get trouble(): 'stop' | 'line' | null {
+    if (this.asked && !this.asked.answered && performance.now() - this.asked.at > 1500) return 'stop';
+    return this.k > 0 && (this.control.state !== 'open' || performance.now() - this.heard > 4000) ? 'line' : null;
+  }
   /** the stick as last set: coco_web zeroes a driver whose drive frames stop (its dead-man), so it is re-sent at 10 Hz */
   private held: [number, number] = [0, 0];
   private arrivedFor: string | null = null;
@@ -82,6 +92,7 @@ export class LiveSource {
     this.bridge = new FoxgloveClient(normaliseUrl(url), {
       onOpen: () => ev.onPhase?.('connecting', 'connected to the bridge; waiting for COCO\'s pose'),
       onMessage: (topic, type, payload) => {
+        this.heard = performance.now();
         try { apply(this.state, topic, type, payload); } catch (e) { ev.onControl?.(`could not decode ${topic}: ${String(e)}`); }
       },
       onTime: (ns) => { this.state.clockNs = ns; },
@@ -93,16 +104,23 @@ export class LiveSource {
         this.welcome = w;
         if (w.protocol !== 'coco.v1') ev.onFailure?.({ kind: 'control', detail: `the gateway speaks ${w.protocol}, not coco.v1` });
         if (this.code) this.control.send({ type: 'claim', code: this.code });
+        if (this.asked) this.stop();   // the line was gone when STOP was pressed, or went before the answer came
       },
       onTelemetry: (t) => {
         this.state.telemetry = t;
-        const latched = !!t.platform.stop?.latched;
-        if (latched || (this.askedToStop && ++this.askedToStop.heard >= 10 && performance.now() - this.askedToStop.at >= 2000)) this.askedToStop = null;
+        const latched = !!t.platform.stop?.latched, q = this.asked;
+        if (q) {
+          // a report from before the answer says nothing about this STOP, unless it says that a STOP is on that was not (without any answer at all: for ten seconds of reports)
+          if (!q.answered && !(latched && !this.latched) && ++q.heard <= 50) return;
+          if (!latched && ++q.after < 20) return;
+          this.asked = null;
+        }
         if (this.latched === latched) return;
-        this.latched = latched;
+        this.latched = latched; this.letGo = -Infinity;
         this.ev.onStop?.(latched);
       },
-      onError: (code, message) => ev.onControl?.(`${code}: ${message}`),
+      onAck: (id) => { if (this.asked && id === this.asked.id) this.asked.answered = true; },
+      onError: (code, message, id) => { if (this.asked && id !== null && id === this.asked.id) this.asked = null; ev.onControl?.(`${code}: ${message}`); },   // (refused: whoever only watches cannot stop COCO)
       onSpawn: (r) => ev.onSpawn?.(r),
     });
   }
@@ -162,7 +180,12 @@ export class LiveSource {
     if (moving || was[0] || was[1]) this.control.send({ type: 'drive', linear, angular });
     return true;
   }
-  stop() { this.held = [0, 0]; if (!this.latched) this.askedToStop = { at: performance.now(), heard: 0 }; this.control.send({ type: 'stop' }); }
+  stop() {
+    const on = this.latched && !this.releasing, since = this.asked?.at ?? performance.now();
+    this.held = [0, 0]; this.letGo = -Infinity;
+    const id = this.control.send({ type: 'stop' });
+    if (!on) this.asked = { id, at: since, answered: false, heard: 0, after: 0 };
+  }
   /**
    * V9: may this page drive and STOP? The gateway names its one driver by connection; everyone else watches. Before it
    * has said so (and with a gateway too old to say), a control code means this page asked to drive.
@@ -173,7 +196,7 @@ export class LiveSource {
     return c.access === 'open' || (!!c.driver_id && c.driver_id === this.welcome?.you);
   }
   /** Picking a mode is what releases a latched STOP (coco_web stop_latch). */
-  manual() { if (this.latched || !this.stopping) this.control.send({ type: 'set_mode', mode: 'teleop' }); }
+  manual() { if (this.asked) return; if (this.control.send({ type: 'set_mode', mode: 'teleop' }) !== null && this.latched) this.letGo = performance.now(); }
   goal(x: number, y: number) { if (this.stopping) return; this.control.send({ type: 'set_mode', mode: 'auto' }); this.control.send({ type: 'nav_goal', x, y }); }
   claim(code: string) { this.code = code; this.control.send({ type: 'claim', code }); }
 
