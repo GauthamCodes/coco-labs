@@ -472,7 +472,7 @@ jobs:
       - name: Every slider and button of the chapters, and the numbers beside them
         working-directory: lab_web
         run: node tools/v801/chapters_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-chapters.json"
-      - name: Drive's keys, a gamepad, STOP and Pause, and nothing over anything else in twenty windows
+      - name: Drive's keys, a gamepad, STOP and Pause, and nothing over anything else in twenty-one windows
         working-directory: lab_web
         run: node tools/v801/controls_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-controls.json"
 

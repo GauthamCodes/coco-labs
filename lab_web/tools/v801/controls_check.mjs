@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * v8.0.1: Drive's controls in a real browser: the keys, a gamepad (this script's own, put in the place of the browser's), STOP, Pause, and that nothing which stands
- * over the world lies over anything else or is cut off, in twenty windows from a small phone's to a large screen's. The rules behind them are in test/v10_controls.test.tsx and test/v801_joined.test.tsx.
+ * over the world lies over anything else, over COCO or is cut off, in twenty-one windows from a small phone's to a large screen's. The rules behind them are in test/v10_controls.test.tsx and test/v801_joined.test.tsx.
  *
  *   node tools/v801/controls_check.mjs SITE OUT.json [--pictures DIR] [--only drive|sizes]     (G1_GPU: g1/gpu.mjs)
  */
@@ -137,12 +137,15 @@ const lies = (p, page, under) => p.evaluate(([PARTS, page, under, MAP]) => {
     if (/line|says/.test(a.name) && a.r - a.l < 150) bad.push(`${a.name} is ${a.r - a.l} wide`);
     for (const c of all.slice(i + 1)) if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 5 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 5 && !a.e.contains(c.e) && !open(a, c) && !open(c, a)) bad.push(`${a.name} over ${c.name}`);
   });
+  // COCO itself, a little smaller than the box round it, whose corners are empty: no button and no line stands on it while one drives (a result may, on the smallest screens)
+  const c = !page && !plan && window.__cocoGame?.tick && window.__cocoGame.renderer.robotScreenRect();
+  if (c) { const x = .1 * (c.right - c.left), y = .1 * (c.bottom - c.top); for (const a of all) if (/thumb|main|name|line|loading/.test(a.name) && !a.e.matches('[data-done=true]') && Math.min(a.r, c.right - x) - Math.max(a.l, c.left + x) > 5 && Math.min(a.b, c.bottom - y) - Math.max(a.t, c.top + y) > 5) bad.push(`${a.name} stands on COCO`); }
   const shut = document.querySelector('.dr-plan header button'); if (shut) { const r = shut.getBoundingClientRect(); for (const x of [.1, .5, .9]) if (document.elementFromPoint(r.left + x * r.width, r.top + r.height / 2) !== shut) bad.push('something lies over Close'); }
   return bad;
 }, [PARTS, page, under, MAP]);
 const TOUCH = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, LEFT = ['map', 'scale', 'dial', 'words', 'stick', 'hint'], ALL = Object.keys(PARTS).filter((n) => n !== 'STOP');
 if (only !== 'drive') for (const [kind, o, sizes] of [
-  ['computer', {}, [[1920, 1080], [1440, 900], [1366, 620], [1280, 560], [1024, 500], [900, 700], [700, 900], [500, 800]]],
+  ['computer', {}, [[1920, 1080], [1440, 900], [1366, 620], [1280, 560], [1024, 500], [900, 700], [700, 900], [500, 800], [400, 700]]],
   ['tablet', TOUCH, [[1180, 820], [1024, 768], [820, 1180], [768, 1024], [744, 1133], [600, 960]]],
   ['phone', TOUCH, [[915, 412], [844, 390], [740, 360], [667, 375], [710, 269], [568, 320]]],
 ]) {
@@ -164,8 +167,27 @@ if (only !== 'drive') for (const [kind, o, sizes] of [
   p = await page(`${DEPOT}&activity=park`); await begin(p); await p.getByTestId('v6-activity-status').waitFor(); await measure(p, 'challenge'); await p.context().close();
   p = await page('?view=play&game=free&world=proving&activity=lost'); await begin(p); await p.waitForFunction(() => window.__cocoGame.activity?.id === 'lost'); await run(p, 500); await press(p, '[data-testid=hud-primary]');
   const c = await p.locator('.dr-plan canvas').boundingBox(); if (o.hasTouch) await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); else await p.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
-  await p.getByTestId('v6-activity-result').waitFor(); await measure(p, 'result'); await p.context().close();
-  check(`${sizes.length} windows of a ${kind}, in eight states: nothing lies over anything else, nothing is cut off, and the map can be closed`, !bad.length, bad.slice(0, 12));
+  await p.getByTestId('v6-activity-result').waitFor(); await measure(p, 'result'); await press(p, '.dr-ros'); await p.locator('.dr-data').waitFor(); await measure(p, 'result and data', 'data', LEFT); await p.context().close();
+  check(`${sizes.length} windows of a ${kind}, in nine states: nothing lies over anything else, nothing is cut off, and the map can be closed`, !bad.length, bad.slice(0, 12));
+}
+// -- both thumbs at once: the left one holds the stick, and the buttons under the right one work (a browser makes no click of a second finger) ------------------------
+if (only !== 'drive') {
+  const p = await open({ viewport: { width: 915, height: 412 }, screen: { width: 915, height: 412 }, ...TOUCH }), cdp = await p.context().newCDPSession(p), left = [120, 290];
+  await p.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('not here')); });
+  const fingers = (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id]) => ({ x, y, id })) }), thumb = [left[0], left[1] - 45, 1];
+  const both = async (q) => {
+    await fingers('touchStart', [...left, 1]); await fingers('touchMove', thumb); await run(p, 500);
+    const v = await p.evaluate(() => window.__cocoGame.tick.v), at = await p.locator(q).boundingBox(), second = [at.x + at.width / 2, at.y + at.height / 2, 2];
+    await fingers('touchStart', thumb, second); await wait(p, 70); await fingers('touchEnd', second); await wait(p, 350); return v > .1;   // (a "touchEnd" names the finger that lifts)
+  };
+  const did = {}; const cam = () => p.evaluate(() => window.__cocoGame.renderer.cam.mode);
+  const was = await cam(); did.View = await both('.dr-thumb[data-kind=view]') && (await cam()) !== was && (await moved(p, 300)) > .05; await fingers('touchEnd');
+  for (const [name, q, opens] of [['ROS 2', '.dr-ros', '.dr-data'], ['Map', '.dr-thumb[data-kind=map]', '.dr-plan'], ['the main button', '.dr-act', '.dr-plan'], ['Pause', '.dr-pause', '.dr-sheet']]) {
+    did[name] = await both(q) && await p.locator(opens).isVisible(); await fingers('touchEnd'); await wait(p, 150);
+    if (opens === '.dr-data') await p.locator('.dr-data-close').tap(); else if (opens === '.dr-plan') await p.locator('.dr-plan header button').tap(); await wait(p, 250);
+  }
+  check('with the left thumb on the stick, a second finger works View, ROS 2, Map, the main button and Pause', Object.values(did).every(Boolean), did);
+  await p.context().close();
 }
 // -- a phone that is turned upright while one drives: only the words that ask to turn it back, and STOP ---------------------------------------------------------
 if (only !== 'drive') {

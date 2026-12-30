@@ -38,7 +38,7 @@ export function Data(p: DataProps) {
       <div role="tablist" aria-label="ROS 2 data">{TABS.map(([id, name]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`g2-tab-${id}`} onClick={() => p.onTab(id)}>{name}</button>)}</div>
       <button type="button" className="cl-btn cl-btn--line dr-data-close" aria-label="Close the ROS 2 data" onClick={(e) => { p.onClose(); if (e.detail === 0) setTimeout(() => document.querySelector<HTMLElement>('.dr-ros')?.focus(), 0); /* (by keyboard: on to the button that opens it) */ }}>Close</button>
     </header>
-    <div className="dr-data-body" role="tabpanel" tabIndex={0}>
+    <div key={tab} className="dr-data-body" role="tabpanel" tabIndex={0}>{/* (each part begins at its top) */}
       <p data-testid={live ? 'r5-panel-tag-live' : 'g2-panel-tag'}>{live ? 'This comes from COCO’s ROS 2 software, running in Gazebo now.' : 'These are the model’s own messages, in the same format as in ROS 2. ROS 2 is not running.'}</p>
       {tab === 'displays' && <DisplaysPanel displays={p.displays} onDisplays={p.onDisplays} />}
       {tab === 'graph' && live && <LiveGraphPanel graph={live.graph} />}
@@ -53,7 +53,7 @@ export function Data(p: DataProps) {
         {!live && <SaveRun />}
         <li><button type="button" data-testid="r5-menu-package" onClick={p.onPackage}>Download this world</button><span>With your goal, for a computer that has ROS 2</span></li>
       </ul>
-      <details key={tab}><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : live && LEARN[tab].live || LEARN[tab].text}</p></details>
+      <details><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : live && LEARN[tab].live || LEARN[tab].text}</p></details>
     </div>
   </aside>;
 }

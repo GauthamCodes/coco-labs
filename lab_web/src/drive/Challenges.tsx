@@ -20,7 +20,7 @@ export function resultWords(a: ActivityState): string {
   const touched = bumps(v('contacts') || 0);
   switch (a.id) {
     case 'park': return `Parked in ${n('time_s')} s: ${n('position_error_cm')} cm from the middle of the bay, ${n('heading_error_deg')}° off the arrow.`;
-    case 'waypoints': return `All ${n('rings')} rings in ${n('time_s')} s. COCO drove ${n('driven_m')} m. Straight lines from the start through the middle of each ring would be ${n('straight_line_m')} m. A ring counts from 30 cm away, so COCO can drive a little less.`;
+    case 'waypoints': return `All ${n('rings')} rings in ${n('time_s')} s. COCO drove ${n('driven_m')} m.`;
     case 'map': return `COCO has seen ${n('floor_seen_pct')} % of the floor, in ${n('time_s')} s and ${n('driven_m')} m of driving.`;
     case 'safety': return `COCO’s laser reached all three zones in ${n('time_s')} s. ${touched}`;
     case 'find': return `Found in ${n('time_s')} s and ${n('driven_m')} m of driving. COCO knows ${n('floor_seen_pct')} % of the floor now.`;
@@ -28,6 +28,8 @@ export function resultWords(a: ActivityState): string {
     case 'race': { const by = v('ghost_time_s') - v('time_s'); return `${n('time_s')} s. COCO’s planner needs ${n('ghost_time_s')}, so ${Math.abs(by) < 0.05 ? 'you were just as fast' : by > 0 ? `you won by ${by.toFixed(1)}` : `it won by ${(-by).toFixed(1)}`}. ${touched}`; }
   }
 }
+/** What puts a number into proportion. A small phone leaves it out, or it would reach down to COCO. */
+export const resultMore = (a: ActivityState) => (a.id === 'waypoints' ? `Straight lines from the start through the middle of each ring would be ${a.result?.straight_line_m ?? '?'} m. A ring counts from 30 cm away, so COCO can drive a little less.` : '');
 /** Where a chapter of Learn says more about it. */
 const MORE: Partial<Record<ActivityId, [chapter: string, words: string]>> = { find: ['chicken-and-egg#explore', 'Chapter 3 of Learn does it by a rule'], lost: ['drift-and-kidnap#why', 'Chapter 4 of Learn shows how'], race: ['what-controllers-optimise#aim', 'Chapter 7 of Learn shows how it steers'] };
 
@@ -36,7 +38,7 @@ export function ChallengeNote({ a, live, best, onAgain, onEnd, onMore }: { a: Ac
   return <section className="dr-note" data-testid="v6-activity" data-activity={a.id} data-done={a.done ? 'true' : 'false'} data-wide={a.done || undefined} aria-label={`Challenge: ${info.title}`}>
     {a.done
       ? <>
-        <p role="status" data-testid="v6-activity-result"><b>{resultWords(a)}</b>{best !== null && best === a.result?.[a.id === 'lost' ? 'off_m' : 'time_s'] && ' Your best here.'}</p>
+        <p role="status" data-testid="v6-activity-result"><b>{resultWords(a)}</b>{resultMore(a) && <span className="dr-extra"> {resultMore(a)}</span>}{best !== null && best === a.result?.[a.id === 'lost' ? 'off_m' : 'time_s'] && ' Your best here.'}</p>
         <p className="dr-extra" data-testid="v6-activity-why">{info.learn}{a.id === 'safety' && !live && ' In this model nothing slows COCO down; it only stops when it would touch something.'}{more && <> <a href={`${BASE}?view=learn&lesson=${more[0]}`}>{more[1]}</a>.</>}</p>
         <nav><button type="button" className="dr-extra" onClick={onMore}>Another challenge</button><button type="button" onClick={onAgain}>{a.id === 'find' || a.id === 'lost' ? 'Another place' : 'Do it again'}</button><button type="button" onClick={onEnd}>Close</button></nav>
       </>

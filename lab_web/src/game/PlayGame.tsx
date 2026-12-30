@@ -1287,7 +1287,7 @@ export function PlayGame(p: PlayProps) {
         </div>
       </div>
       {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'sim' : cam} onPress={changeView} />}
-      {!over && !racing && <ThumbButton kind="map" keys={keys} onPress={() => setMapOpen(true)} />}
+      {!over && !racing && <ThumbButton kind="map" keys={keys} onPress={() => { if (started) setMapOpen(true); /* (while COCO is getting ready there is no map yet) */ }} />}
       {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} pad={padOn} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}
         info={world?.game.ros ?? null} stats={(liveOn ? liveStats : stats).current} recorder={(liveOn ? liveRecorder : recorder).current} frame={(liveOn ? liveRecorder : recorder).current.frames.at(-1) ?? null}

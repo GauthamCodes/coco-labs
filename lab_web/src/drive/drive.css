@@ -210,6 +210,7 @@
 /* -- ROS 2 data: a running thing, so dark, beside the world --------------------------------------------------------------- */
 .dr { --dock: min(560px, 44vw); }
 .dr-hud[data-dock] .dr-notes { left: calc(var(--dock) + var(--gap)); }
+.dr-hud[data-dock] .dr-gauge { visibility: hidden; }   /* the data stands where they are: whole or not at all */
 .dr-data { position: absolute; z-index: 9; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; width: var(--dock); background: var(--live); -webkit-user-select: text; user-select: text; touch-action: pan-x pan-y; }
 .dr-data header { display: flex; align-items: stretch; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--live-rule); }
 .dr-data [role='tablist'] { display: flex; flex: 1; gap: 20px; overflow-x: auto; scrollbar-width: none; }
@@ -591,6 +592,8 @@
 }
 /* how it went, on a large phone: under the label, wide and short, so that it ends above COCO */
 @media (max-height: 480px) and (min-width: 861px) and (orientation: landscape) { .dr-notes:has(.dr-note[data-wide]) { top: 68px; right: calc(var(--side) + var(--stop) + 16px); } }
+/* a result is read: no passing message stands under it, where there is no room for both */
+@media (max-height: 480px) and (orientation: landscape) { .dr-notes:has([data-done='true']) .dr-says { display: none; } }
 /* a small phone on its side: ROS 2 as a key with its sign only */
 @media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
   .dr { --mid-right: 272px; }
@@ -637,6 +640,9 @@
 /* with a keyboard, under the names of its keys; in a low window, beside STOP */
 @media (min-width: 761px) and (max-width: 1180px) and (min-height: 481px) { .dr:has(.dr-pause kbd) { --mid-top: calc(var(--gap) + 88px); } }
 @media (max-width: 1180px) and (min-height: 481px) and (max-height: 640px) { .dr { --mid-right: calc(var(--side) + var(--stop) + 16px); } }
+/* the data beside a narrow world: all of its five parts in sight, and the short half of a result */
+@media (max-width: 1180px) and (min-height: 481px) { .dr-hud[data-dock] .dr-note[data-wide] .dr-extra { display: none; } }
+@media (min-width: 761px) and (max-width: 900px) { .dr-data header { gap: 10px; padding: 0 12px; } .dr-data [role='tablist'] { gap: 9px; } }
 /* a low window on a computer: the instruments end above the stick */
 @media (min-height: 481px) and (max-height: 720px) and (orientation: landscape) {
   .dr, .dr-stop-layer { --gap: 16px; }
@@ -659,9 +665,20 @@
   .dr-ros { justify-content: center; width: 48px; height: 48px; padding: 0; }
   .dr-ros > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* and View and Map above STOP, not beside it, where COCO stands */
+@media (max-width: 640px) and (orientation: portrait) {
+  .dr-thumb[data-kind='view'] { right: calc(var(--side) + (var(--stop) - var(--thumb)) / 2); bottom: calc(var(--foot) + 14px); }
+  .dr-thumb[data-kind='map'] { right: calc(var(--side) + (var(--stop) - var(--thumb)) / 2); bottom: calc(var(--foot) + 14px + var(--thumb) + 12px); }
+  .dr-hud[data-dock] .dr-thumb[data-kind='map'] { display: none; }   /* (the data reaches down to there: Set goal and M open the map) */
+}
 /* narrower than any tablet: the dial under the map, the label under ROS 2 and Pause */
 @media (max-width: 560px) and (orientation: portrait) {
-  .dr { --mid-top: calc(var(--gap) * 2 + var(--map) * .667 + var(--dial) + 118px); }
+  /* the line beside the instruments and under the label, so that COCO and the way ahead of it stay free */
+  .dr { --mid-top: calc(var(--gap) + 114px); --mid-left: calc(var(--gap) * 2 + var(--map)); }
+  .dr:has(.dr-pause kbd) { --mid-top: calc(var(--gap) + 136px); }
+  .dr-hud[data-live] .dr-notes { margin-top: 0; }
+  .dr-note:not([data-wide]) { flex-wrap: wrap; gap: 0 14px; }
+  .dr-note[data-wide] .dr-extra { display: none; }
   .dr-gauge { grid-template-columns: var(--map); }
   .dr-inst { grid-column: 1; grid-row: auto; justify-self: center; margin-top: 8px; }
   .dr-hud:not([data-covered]) .dr-corner { flex-wrap: wrap-reverse; justify-content: flex-end; gap: 6px 10px; max-width: calc(100% - var(--map) - 3 * var(--gap)); }

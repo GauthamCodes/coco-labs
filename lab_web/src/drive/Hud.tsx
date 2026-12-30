@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import type { Evidence } from '../design/evidence';
 import { EvidenceLabel } from '../design/EvidenceLabel';
 import type { Action } from './action';
+import { press } from './press';
 
 export function Speed({ v }: { v: number }) {
   return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span><span className="dr-unit">metres a second{v < -0.002 && ', back'}</span><abbr title="metres a second" aria-hidden="true">m/s</abbr></span></p>;
@@ -81,9 +82,9 @@ export function Getting({ share, slow, words, testId, onAgain }: { share: number
 export function Corner({ evidence, keys, pad = false, onPause, onData, data = false, children }: { evidence: Evidence | readonly Evidence[]; keys: boolean; pad?: boolean; onPause(): void; onData?(): void; /** the ROS 2 data is open */ data?: boolean; children?: ReactNode }) {
   return <div className="dr-corner">
     <EvidenceLabel evidence={evidence}>{children}</EvidenceLabel>
-    {onData && <button type="button" className="dr-ros" data-testid="dr-ros" aria-pressed={data} onClick={onData}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.6" /><circle cx="19" cy="6" r="2.6" /><circle cx="12" cy="18" r="2.6" /><path d="M7.4 7.3 10 15.6M16.6 7.3 14 15.6M7.6 6h8.8" /></svg>
+    {onData && <button type="button" className="dr-ros" data-testid="dr-ros" aria-pressed={data} {...press(onData)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.6" /><circle cx="19" cy="6" r="2.6" /><circle cx="12" cy="18" r="2.6" /><path d="M7.4 7.3 10 15.6M16.6 7.3 14 15.6M7.6 6h8.8" /></svg>
       <span>ROS 2<span className="cl-sr"> data</span></span>{keys && !pad && <kbd>P</kbd>}</button>}
-    <button type="button" className="dr-pause" data-testid="g1-pause" onClick={onPause}><i aria-hidden="true" /><span className="cl-sr">Pause </span>{pad ? <kbd>Start</kbd> : keys && <kbd>Esc</kbd>}</button>
+    <button type="button" className="dr-pause" data-testid="g1-pause" {...press(onPause)}><i aria-hidden="true" /><span className="cl-sr">Pause </span>{pad ? <kbd>Start</kbd> : keys && <kbd>Esc</kbd>}</button>
   </div>;
 }
 
@@ -101,14 +102,14 @@ const CAM_WORDS: Record<string, string> = { chase: 'behind COCO', tactical: 'abo
 export function ThumbButton({ kind, keys, pad = false, cam, onPress }: { kind: Thumb; keys: boolean; pad?: boolean; /** the camera now, for View's name */ cam?: string; onPress(): void }) {
   const t = THUMB[kind], label = kind === 'view' ? `View: change the camera (now ${CAM_WORDS[cam ?? 'chase'] ?? cam})` : 'Map: choose a place on it';
   const key = pad ? t.pad : keys ? t.key : undefined;
-  return <button type="button" className="dr-thumb" data-kind={kind} data-testid={`dr-${kind}`} aria-label={label} onClick={onPress}>
+  return <button type="button" className="dr-thumb" data-kind={kind} data-testid={`dr-${kind}`} aria-label={label} {...press(onPress)}>
     <svg viewBox="0 0 24 24" aria-hidden="true">{t.icon}</svg><span aria-hidden="true">{t.caption}</span>{key && <kbd aria-hidden="true">{key}</kbd>}
   </button>;
 }
 
 export function ActionButton({ a, keys, quiet, pad = false, onPress }: { a: Action; keys: boolean; /** a page is open over the world, and has the main action */ quiet: boolean; /** a gamepad is in use */ pad?: boolean; onPress(): void }) {
   const now = a.can && a.kind !== 'set' && !quiet;   // orange only when COCO can do something here and now
-  return <button type="button" className="dr-act" data-now={now || undefined} data-kind={a.kind} data-testid="hud-primary" aria-disabled={!a.can} onClick={onPress}>
+  return <button type="button" className="dr-act" data-now={now || undefined} data-kind={a.kind} data-testid="hud-primary" aria-disabled={!a.can} {...press(onPress)}>
     <span>{a.label}</span>
     {a.why && <>{' '}<small>{a.why}</small></>}
     {(keys || pad) && !a.why && <>{' '}<kbd>{pad ? 'A' : 'G'}</kbd></>}

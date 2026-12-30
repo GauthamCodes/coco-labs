@@ -138,7 +138,9 @@ export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose
   /** a way on the screen as a way over the picture */
   const over = (dx: number, dy: number) => (turned ? [-dy, dx] : [dx, dy]);
   const [view, setRaw] = useState<MapView | null>(null);
-  const setView = (f: (v: MapView) => MapView) => setRaw((v) => { const [w, h] = size(); return clampView(f(v ?? whole()), world, w, h); });
+  /** the whole floor is in sight, so it stays so when the window changes */
+  const all = useRef(true);
+  const setView = (f: (v: MapView) => MapView) => setRaw((v) => { const [w, h] = size(), now = clampView(f(v ?? whole()), world, w, h); all.current = now.mpp >= 0.999 * clampView(whole(), world, w, h).mpp; return now; });
   const im = usePlanImage(world, occupancy, marks.fog);
   const fingers = useRef(new Map<number, { x: number; y: number; x0: number; y0: number }>());
   const pinch = useRef<{ d: number; mpp: number } | null>(null);
@@ -147,7 +149,7 @@ export function FullPlan({ world, occupancy, marks, touch, asks, onGoal, onClose
   /** the cross that the arrow keys move, for whoever has no mouse; Enter chooses its place */
   const [cross, setCross] = useState<[number, number] | null>(null);
   useEffect(() => { setView(whole); }, [turned]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const again = () => setView((v) => v); window.addEventListener('resize', again); return () => window.removeEventListener('resize', again); });
+  useEffect(() => { const again = () => { const was = all.current; setView((v) => (was ? whole() : v)); }; window.addEventListener('resize', again); return () => window.removeEventListener('resize', again); });
   useEffect(() => {
     const c = ref.current;
     if (!c || !view) return;

@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Instruments, ThumbButton } from '../src/drive/Hud';
 import { HelpSheet } from '../src/drive/PauseSheet';
+import { press } from '../src/drive/press';
 import { TurnPhone } from '../src/drive/Turn';
 import { linesFor } from '../src/ros/rosout';
 
@@ -129,5 +130,37 @@ describe('the second round of Drive’s look, joined', () => {
   it('no key of Pause is wider than its page: its columns may shrink, and the cameras go on in a second row', () => {
     expect(css).not.toMatch(/\.dr-list\[data-pause\] \{[^}]*1fr 1fr/);
     expect(css).toMatch(/\.dr-list\[data-pause\] \.dr-camera \{ flex-wrap: wrap;/);
+  });
+
+  // what the phone's tester found (31 December)
+  it('a second finger presses a button while the first one holds the stick: it counts when it lifts on the button it went down on, once', () => {
+    let hits = 0; const b = press(() => { hits += 1; }), stopped = vi.fn();
+    const lift = (x: number, y: number) => b.onTouchEnd({ changedTouches: [{ clientX: x, clientY: y }], currentTarget: { getBoundingClientRect: () => ({ left: 100, top: 50, right: 160, bottom: 110 }) }, cancelable: true, preventDefault: stopped } as unknown as Parameters<typeof b.onTouchEnd>[0]);
+    lift(130, 80); expect([hits, stopped.mock.calls.length]).toEqual([1, 1]);   // (and the browser makes no click of it)
+    lift(170, 80); lift(130, 120); expect([hits, stopped.mock.calls.length]).toEqual([1, 1]);   // slid off
+    b.onClick(); expect(hits).toBe(2);   // a mouse, a key, an assistive click
+    const hud = src('drive/Hud.tsx');
+    for (const act of ['onData', 'onPause', 'onPress']) expect(hud).toContain(`{...press(${act})}`);
+    expect(hud.match(/onClick=\{(\w+)\}/g)).toEqual(['onClick={onAgain}']);   // ("Start again" when a start takes long: nobody drives then)
+  });
+  it('Map does nothing while COCO is getting ready: there is no map yet, and a start that fails has to be seen', () => {
+    expect(game).toMatch(/kind="map" keys=\{keys\} onPress=\{\(\) => \{ if \(started\) setMapOpen\(true\);/);
+  });
+  it('each part of the ROS 2 data begins at its top, and a small phone leaves the long half of a result out', () => {
+    expect(src('drive/Data.tsx')).toMatch(/<div key=\{tab\} className="dr-data-body"/);
+    expect(src('drive/Challenges.tsx')).toMatch(/<span className="dr-extra"> \{resultMore\(a\)\}<\/span>/);
+  });
+
+  // what the tester of tablets and small windows found (31 December); measured at twenty-one sizes by tools/v801/controls_check.mjs
+  it('the data beside the world covers the instruments whole, shows all its five parts on a tablet, and a result beside it is short', () => {
+    expect(css).toMatch(/\.dr-hud\[data-dock\] \.dr-gauge \{ visibility: hidden; \}/);
+    expect(css).toMatch(/@media \(min-width: 761px\) and \(max-width: 900px\) \{ \.dr-data header \{ gap: 10px; padding: 0 12px; \} \.dr-data \[role='tablist'\] \{ gap: 9px; \} \}/);
+    expect(css).toMatch(/\.dr-hud\[data-dock\] \.dr-note\[data-wide\] \.dr-extra \{ display: none; \}/);
+  });
+  it('in a narrow window View and Map stand above STOP, not on COCO', () => {
+    expect(css).toMatch(/@media \(max-width: 640px\) and \(orientation: portrait\) \{\n\s+\.dr-thumb\[data-kind='view'\] \{[^}]*bottom: calc\(var\(--foot\) \+ 14px\);/);
+  });
+  it('a map that showed the whole floor shows the whole floor when the window gets smaller', () => {
+    expect(src('drive/Plan.tsx')).toMatch(/const again = \(\) => \{ const was = all\.current; setView\(\(v\) => \(was \? whole\(\) : v\)\); \};/);
   });
 });

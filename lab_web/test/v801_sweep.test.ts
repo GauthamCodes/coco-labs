@@ -14,7 +14,7 @@ import { SAFARI } from '../src/live/labels';
 import { kept } from '../src/workbench/Benchmarks';
 import { notDrawn, SETS } from '../src/workbench/sets';
 import { ACTIVITY_INFO, ghostAt, movedWords, pointTo, setupActivity, startActivity, stepActivity, type ActivitySetup, type Lidar, type RaceLevel, type Sample } from '../src/game/activities';
-import { resultWords } from '../src/drive/Challenges';
+import { resultMore, resultWords } from '../src/drive/Challenges';
 import { floorHit, surfaces } from '../src/game/world/day';
 import { stoppedByRamp } from '../src/game/world/ramps';
 import { describe as describeWorld } from '../src/game/world/describe';
@@ -192,7 +192,7 @@ describe('the games in the two worlds', () => {
     const straight = way.slice(1).reduce((n, p, k) => n + Math.hypot(p[0] - way[k][0], p[1] - way[k][1]), 0);
     expect(s.done).toBe(true);
     expect(s.result).toMatchObject({ straight_line_m: +straight.toFixed(2), driven_m: +straight.toFixed(2) });   // (this drive was as straight as can be)
-    expect(resultWords(s)).toContain(`Straight lines from the start through the middle of each ring would be ${straight.toFixed(2)} m. A ring counts from 30 cm away, so COCO can drive a little less.`);
+    expect(resultMore(s)).toContain(`Straight lines from the start through the middle of each ring would be ${straight.toFixed(2)} m. A ring counts from 30 cm away, so COCO can drive a little less.`);
   });
   it('race: whoever drives exactly as the planner does is just as fast', () => {
     for (const id of ['warm-up', 'into-the-room', 'the-long-way']) {
