@@ -188,10 +188,30 @@ describe('LIVE ticks', () => {
       at(550); says(false, 'teleop');
       expect(live.drive(0.3, 0)).toBe(true);
       expect(sent()).toEqual(['drive']);
-      // no word comes (somebody else drives, or the line is gone): after two seconds the stick counts again
+      // it never comes on (somebody else drives): after two seconds of the gateway's reports the stick counts again
       live.stop();
-      at(1000); expect(live.drive(0.3, 0)).toBe(false);
-      at(2600); expect(live.drive(0.3, 0)).toBe(true);
+      for (let ms = 750; ms <= 2350; ms += 200) { at(ms); says(false, 'teleop'); expect(live.drive(0.3, 0)).toBe(false); }
+      at(2550); says(false, 'teleop'); expect(live.drive(0.3, 0)).toBe(true);
+    } finally {
+      clock.mockRestore();
+      live.close();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('v8.0.1: a page that stood still for three seconds after STOP hears the thumb before it hears the gateway, and STOP still wins', () => {
+    const sockets: { onmessage?: (event: { data: string }) => void; send: ReturnType<typeof vi.fn> }[] = [];
+    vi.stubGlobal('WebSocket', class { static readonly OPEN = 1; readonly readyState = 1; onmessage?: (event: { data: string }) => void; send = vi.fn(); constructor() { sockets.push(this); } close() {} });
+    const live = new LiveSource('ws://localhost:8765', '', { onTick() {} }), clock = vi.spyOn(performance, 'now');
+    try {
+      clock.mockReturnValue(1000); live.control.connect();
+      const says = (latched: boolean, mode: string) => sockets[0].onmessage?.({ data: JSON.stringify(telemetry({ arbiter: { mode, active: mode, online: true }, stop: { latched, since: null, violations: 0 } })) });
+      says(false, 'auto'); live.drive(0.3, 0); live.stop(); sockets[0].send.mockClear();
+      clock.mockReturnValue(4400);                              // the page did not get round to anything for 3.4 s; a thumb that is still on the stick comes first
+      expect(live.drive(0.4, 0)).toBe(false);
+      for (let k = 0; k < 4; k++) { says(false, 'auto'); expect(live.drive(0.3 + k / 100, 0)).toBe(false); }   // then what the gateway said meanwhile, one after the other: not yet
+      says(true, 'stop'); expect(live.drive(0.4, 0)).toBe(false);   // and that it is on
+      expect(sockets[0].send).not.toHaveBeenCalled();
     } finally {
       clock.mockRestore();
       live.close();

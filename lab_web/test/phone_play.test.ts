@@ -77,12 +77,6 @@ describe('V10: driving on a phone held sideways', () => {
     await expect(play.enterPhonePlay()).resolves.toBe(true);
     expect(desk.asked).toEqual([]);
   });
-  it('who would rather drive upright is not turned any more', async () => {
-    const p = phone();
-    play.driveUpright();
-    await expect(play.enterPhonePlay()).resolves.toBe(true);
-    expect([p.asked, p.upright()]).toEqual([['whole screen'], true]);
-  });
   it('a page to read gives both back, and one where nobody has driven asks for nothing', async () => {
     const p = phone();
     await play.leavePhonePlay();

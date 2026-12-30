@@ -12,11 +12,6 @@ type Turnable = ScreenOrientation & { lock?: (to: string) => Promise<void> };
 export const UPRIGHT = '(orientation: portrait)';
 const sideways = () => !matchMedia(UPRIGHT).matches;
 
-/** Somebody would rather drive with the phone upright: for this visit nobody asks again. */
-let upright = false;
-export const drivesUpright = () => upright;
-export const driveUpright = () => { upright = true; };
-
 /** The last start or end of a drive: what is still on its way for an earlier one has to give way. */
 let now = 0, turning: Promise<boolean> | null = null;
 /** While the screen is on its way, after a tap: whether it will stand sideways. */
@@ -34,7 +29,7 @@ const turned = () => sideways() ? Promise.resolve(true) : new Promise<boolean>((
  */
 export function enterPhonePlay(): Promise<boolean> {
   if (!isPhone()) return Promise.resolve(true);
-  const mine = ++now, turn = isHandset() && !upright;
+  const mine = ++now, turn = isHandset();
   const on = (async () => {
     let locked = false;
     try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { /* the browser refuses */ }

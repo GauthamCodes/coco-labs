@@ -96,7 +96,7 @@ describe('Drive’s instruments, held against docs/v10/DESIGN.md', () => {
   });
   it('the design has them in its list of what stands over the world', () => {
     const drive = readFileSync(new URL('../../docs/v10/DESIGN.md', import.meta.url), 'utf-8');
-    expect(drive).toMatch(/speed with its bar, who drives, yaw \(with a keyboard\) and how far the goal is and which way/);
+    expect(drive).toMatch(/speed on a dial, who drives, yaw \(with a keyboard\) and how far the goal is and which way/);
   });
 });
 

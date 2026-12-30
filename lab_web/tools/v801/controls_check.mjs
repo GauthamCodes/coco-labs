@@ -1,8 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * v8.0.1: Drive's controls in a real browser: the keys, a gamepad (this script's own, put in the place of the browser's), STOP, Pause, and that the instruments
- * leave the stick free, in windows from a phone's to a large screen's. The rules behind them are in test/v10_controls.test.tsx and test/v801_joined.test.tsx.
+ * v8.0.1: Drive's controls in a real browser: the keys, a gamepad (this script's own, put in the place of the browser's), STOP, Pause, and that nothing which stands
+ * over the world lies over anything else or is cut off, in twenty windows from a small phone's to a large screen's. The rules behind them are in test/v10_controls.test.tsx and test/v801_joined.test.tsx.
  *
  *   node tools/v801/controls_check.mjs SITE OUT.json [--pictures DIR] [--only drive|sizes]     (G1_GPU: g1/gpu.mjs)
  */
@@ -51,9 +51,9 @@ const tap = async (p, key, ms = 200) => { await p.keyboard.down(key); await run(
 if (only !== 'sizes') {
   const p = await open();
   await p.keyboard.down('KeyW'); await run(p, 1200);
-  const held = await p.evaluate(() => ({ lit: [...document.querySelectorAll('.dr-joy kbd[data-down]')].map((k) => k.textContent), bar: Number(document.querySelector('.dr-bar').getAttribute('aria-valuenow')), v: window.__cocoGame.tick.v }));
+  const held = await p.evaluate(() => ({ lit: [...document.querySelectorAll('.dr-joy kbd[data-down]')].map((k) => k.textContent), dial: Number(document.querySelector('.dr-dial').getAttribute('aria-valuenow')), v: window.__cocoGame.tick.v }));
   await picture(p, 'desktop-keys');
-  check('W drives, is lit, and the bar shows the speed', (await moved(p, 400)) > .1 && held.lit.join() === 'W' && held.bar > 90 && (await mode(p)) === 'manual', held);
+  check('W drives, is lit, and the dial shows the speed', (await moved(p, 400)) > .1 && held.lit.join() === 'W' && held.dial > 90 && (await mode(p)) === 'manual', held);
   await p.keyboard.up('KeyW'); await run(p, 500);
   check('let go, COCO stands', (await moved(p, 700)) === 0, await p.evaluate(() => window.__cocoGame.tick.v));
   await p.keyboard.down('KeyW'); await run(p, 500); await p.keyboard.press('Space'); await run(p, 300);
@@ -124,23 +124,58 @@ if (only !== 'sizes') {
   await p.context().close();
 }
 
-// -- what stands over the world leaves the stick and the world free ---------------------------------------------------------
-if (only !== 'drive') for (const [name, width, height, touch] of [['large', 1440, 900], ['laptop', 1366, 620], ['low', 1280, 560], ['lower', 1024, 500], ['phone-sideways', 915, 412, true], ['small-phone', 740, 360, true], ['phone-upright', 412, 915, true]]) {
-  const p = await open({ viewport: { width, height }, ...(touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) });
-  await p.evaluate(() => window.__cocoGame.session.send([{ kind: 'goal', x: 26, y: 6 }])); await wait(p, 700);
-  const boxes = await p.evaluate(() => {
-    const seen = (s) => [...document.querySelectorAll(s)].filter((e) => { const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && e.getClientRects().length; }).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v)); });
-    return { panel: [...seen('.dr-map'), ...seen('.dr-inst'), ...seen('.dr-gauge .cl-scale')], stick: [...seen('.dr-joy'), ...seen('.dr-joy kbd')], stop: seen('.dr-stop'), act: seen('.dr-act'), corner: seen('.dr-pause'), wide: document.documentElement.scrollWidth };
+// -- what stands over the world: nothing lies over anything else and nothing is cut off, whatever the window is and whatever is open -------------------------
+const PARTS = { map: '.dr-map', scale: '.dr-gauge .cl-scale', dial: '.dr-dial', words: '.dr-read li', loading: '.dr-get', name: '.dr-obj', line: '.dr-note', says: '.dr-says p', label: '.dr-corner .cl-label > button', ros: '.dr-ros', pause: '.dr-pause', keys: '.dr-corner kbd',
+  stick: '.dr-joy', hint: '.dr-joy-hint', STOP: '.dr-stop', main: '.dr-act', thumb: '.dr-thumb', data: '.dr-data', sheet: '.dr-sheet' };
+/** `under`: what an open page may cover, and `page`, which covers it */
+const lies = (p, page, under) => p.evaluate(([PARTS, page, under]) => {
+  const all = Object.entries(PARTS).flatMap(([name, q]) => [...document.querySelectorAll(q)].filter((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 2 && r.height > 2; }).map((e) => { const r = e.getBoundingClientRect(); return { name, e, l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; }));
+  const bad = document.documentElement.scrollWidth > innerWidth ? ['the page is wider than the window'] : [], open = (a, c) => a.name === page && under.includes(c.name);
+  all.forEach((a, i) => {
+    if (a.l < 0 || a.t < 0 || a.r > innerWidth || a.b > innerHeight) bad.push(`${a.name} is cut off`);
+    if (/line|says/.test(a.name) && a.r - a.l < 150) bad.push(`${a.name} is ${a.r - a.l} wide`);
+    for (const c of all.slice(i + 1)) if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 5 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 5 && !a.e.contains(c.e) && !open(a, c) && !open(c, a)) bad.push(`${a.name} over ${c.name}`);
   });
-  const over = (a, c) => a[0] < c[2] && c[0] < a[2] && a[1] < c[3] && c[1] < a[3], all = Object.entries(boxes).filter(([k]) => k !== 'wide');
-  const clash = all.flatMap(([k, list], i) => all.slice(i + 1).flatMap(([l, more]) => list.flatMap((x) => more.filter((y) => over(x, y)).map((y) => `${k} ${x} over ${l} ${y}`))));
-  const outside = all.flatMap(([k, list]) => list.filter((x) => x[0] < 0 || x[1] < 0 || x[2] > width || x[3] > height).map((x) => `${k} ${x} outside`));
-  await picture(p, `size-${name}`);
-  check(`${width} x ${height}: nothing over the stick, STOP or the button, nothing outside`, !clash.length && !outside.length && boxes.panel.length > 1, [...clash, ...outside]);
+  return bad;
+}, [PARTS, page, under]);
+const TOUCH = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, LEFT = ['map', 'scale', 'dial', 'words', 'stick', 'hint'], ALL = Object.keys(PARTS).filter((n) => n !== 'STOP');
+if (only !== 'drive') for (const [kind, o, sizes] of [
+  ['computer', {}, [[1920, 1080], [1440, 900], [1366, 620], [1280, 560], [1024, 500], [900, 700], [700, 900], [500, 800]]],
+  ['tablet', TOUCH, [[1180, 820], [1024, 768], [820, 1180], [768, 1024], [744, 1133], [600, 960]]],
+  ['phone', TOUCH, [[915, 412], [844, 390], [740, 360], [667, 375], [710, 269], [568, 320]]],
+]) {
+  const bad = [], [width, height] = sizes[0];
+  const page = async (query, holds) => {
+    const p = await (await b.newContext({ viewport: { width, height }, screen: { width, height }, serviceWorkers: 'block', ...o })).newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => errors.push(String(e)));
+    await p.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('this check changes the size of the window')); });
+    if (holds) await p.route(/\.wasm(\?|$)/, () => {});   // (the model never comes: what stands there while it loads stays)
+    await p.goto(site + query); return p;
+  };
+  const measure = async (p, state, open = '', under = []) => { for (const [w, h] of sizes) { await p.setViewportSize({ width: w, height: h }); await wait(p, 250); for (const x of await lies(p, open, under)) bad.push(`${w} x ${h}, ${state}: ${x}`); await picture(p, `${kind}-${w}x${h}-${state}`); } await p.setViewportSize({ width, height }); };
+  const press = (p, q) => (o.hasTouch ? p.locator(q).tap() : p.locator(q).click());
+  let p = await page(DEPOT, true); await p.locator('.dr-get').waitFor(); await measure(p, 'loading'); await p.context().close();
+  p = await page(DEPOT); await begin(p); await p.evaluate(() => window.__cocoGame.session.send([{ kind: 'kidnap', x: 23, y: 6, theta: 0, has_theta: true }])); await run(p, 300); await measure(p, 'free');
+  await press(p, '.dr-ros'); await p.locator('.dr-data').waitFor(); await measure(p, 'data', 'data', LEFT); await press(p, '.dr-data-close');
+  await press(p, '.dr-pause'); await p.locator('.dr-sheet').waitFor(); await measure(p, 'pause', 'sheet', ALL); await p.context().close();
+  p = await page(`${DEPOT}&activity=park`); await begin(p); await p.getByTestId('v6-activity-status').waitFor(); await measure(p, 'challenge'); await p.context().close();
+  p = await page('?view=play&game=free&world=proving&activity=lost'); await begin(p); await p.waitForFunction(() => window.__cocoGame.activity?.id === 'lost'); await run(p, 500); await press(p, '[data-testid=hud-primary]');
+  const c = await p.locator('.dr-plan canvas').boundingBox(); if (o.hasTouch) await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); else await p.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
+  await p.getByTestId('v6-activity-result').waitFor(); await measure(p, 'result'); await p.context().close();
+  check(`${sizes.length} windows of a ${kind}, in six states: nothing lies over anything else, nothing is cut off`, !bad.length, bad.slice(0, 12));
+}
+// -- a phone that is turned upright while one drives: only the words that ask to turn it back, and STOP ---------------------------------------------------------
+if (only !== 'drive') {
+  const p = await open({ viewport: { width: 915, height: 412 }, screen: { width: 915, height: 412 }, ...TOUCH });
+  await p.setViewportSize({ width: 412, height: 915 }); await p.getByTestId('turn-phone').waitFor(); await wait(p, 600);
+  const seen_ = () => p.evaluate(() => ['.dr-turn', '.dr-stop', '.dr-sheet', '.dr-scrim', '.dr-joy', '.dr-act', '.dr-corner .cl-label'].filter((q) => { const e = document.querySelector(q); if (!e) return false; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.opacity === '0') return false; } return getComputedStyle(e).visibility !== 'hidden'; }));
+  const saw = await seen_(), at = await p.evaluate(() => window.__cocoGame.tick.tick); await wait(p, 900); await picture(p, 'turned-upright');
+  check('a phone turned upright: the page asks to turn it back, nothing shows through but STOP, and the model stands still', saw.join() === '.dr-turn,.dr-stop' && (await p.evaluate(() => window.__cocoGame.tick.tick)) - at <= 1, saw);
+  await p.setViewportSize({ width: 915, height: 412 }); await p.getByTestId('dr-resume').tap(); await run(p, 300);
+  check('turned back, “Keep driving” goes on', !(await p.locator('.dr-sheet').count()) && !(await p.getByTestId('turn-phone').count()), await seen_());
   await p.context().close();
 }
-// -- a small phone held upright, in a challenge: what STOP says can be read, and a finger that slides off it lets nothing drive ----
-if (only !== 'drive') for (const [width, height] of [[360, 640], [320, 568]]) {
+// -- a small phone, in a challenge: what STOP says can be read, and a finger that slides off it lets nothing drive ----
+if (only !== 'drive') for (const [width, height] of [[640, 360], [568, 320]]) {
   const p = await (await b.newContext({ viewport: { width, height }, serviceWorkers: 'block', hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => errors.push(String(e)));
   await p.goto(`${site}?view=play&game=free&world=proving&activity=lost`); await begin(p); await wait(p, 600);
   const cdp = await p.context().newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
@@ -150,7 +185,7 @@ if (only !== 'drive') for (const [width, height] of [[360, 640], [320, 568]]) {
     const of = (s) => [...document.querySelectorAll(s)].filter((e) => { const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && e.getClientRects().length; }).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
     return { notes: [...of('.dr-notes .dr-note'), ...of('.dr-says p')], stop: of('.dr-stop')[0], scale: of('.dr-gauge .cl-scale li') };
   });
-  await picture(p, `upright-${width}`);
+  await picture(p, `stopped-${width}`);
   check(`${width} x ${height}: what STOP says is not under the sign, and the scale's numbers stand apart`, boxes.notes.length > 0 && boxes.notes.every((n) => n[3] <= boxes.stop[1] || n[2] <= boxes.stop[0]) && boxes.scale.length > 1 && boxes.scale.slice(1).every((c, k) => c[0] - boxes.scale[k][2] >= 4), boxes);
   // held until the sign says that it is long enough (at least 0.6 s; a slow computer says it later)
   const longEnough = () => p.waitForFunction(() => /let go/i.test(document.querySelector('.dr-stop')?.innerText ?? ''), null, { timeout: 30000 }).then(() => true, () => false);

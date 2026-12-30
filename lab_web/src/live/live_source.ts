@@ -68,10 +68,11 @@ export class LiveSource {
   latched = false;
   /**
    * V10: STOP is asked for, and the gateway has not said yet that it is on (it reports five times a second). Choosing a mode is what releases STOP there, so a thumb that is
-   * still on the stick, a goal or a key would undo it meanwhile. If no word comes at all (a lost line, somebody else drives), they count again after two seconds.
+   * still on the stick, a goal or a key would undo it meanwhile. If it never comes on (somebody else drives), they count again after two seconds, in which ten reports were heard.
+   * v8.0.1: not by the clock alone. A page that stood still for three seconds gets the thumb's moves first, and only then what the gateway has said meanwhile.
    */
-  private askedToStop = -Infinity;
-  private get stopping() { return this.latched || performance.now() - this.askedToStop < 2000; }
+  private askedToStop: { at: number; heard: number } | null = null;
+  private get stopping() { return this.latched || this.askedToStop !== null; }
   /** the stick as last set: coco_web zeroes a driver whose drive frames stop (its dead-man), so it is re-sent at 10 Hz */
   private held: [number, number] = [0, 0];
   private arrivedFor: string | null = null;
@@ -96,7 +97,7 @@ export class LiveSource {
       onTelemetry: (t) => {
         this.state.telemetry = t;
         const latched = !!t.platform.stop?.latched;
-        if (latched) this.askedToStop = -Infinity;
+        if (latched || (this.askedToStop && ++this.askedToStop.heard >= 10 && performance.now() - this.askedToStop.at >= 2000)) this.askedToStop = null;
         if (this.latched === latched) return;
         this.latched = latched;
         this.ev.onStop?.(latched);
@@ -161,7 +162,7 @@ export class LiveSource {
     if (moving || was[0] || was[1]) this.control.send({ type: 'drive', linear, angular });
     return true;
   }
-  stop() { this.held = [0, 0]; if (!this.latched) this.askedToStop = performance.now(); this.control.send({ type: 'stop' }); }
+  stop() { this.held = [0, 0]; if (!this.latched) this.askedToStop = { at: performance.now(), heard: 0 }; this.control.send({ type: 'stop' }); }
   /**
    * V9: may this page drive and STOP? The gateway names its one driver by connection; everyone else watches. Before it
    * has said so (and with a gateway too old to say), a control code means this page asked to drive.

@@ -1,8 +1,8 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V10: what stays on the world while driving: the map with the speed under it, the label with Pause, the stick, one action
- * button, and STOP. Everything else is behind Pause or comes only when it is needed.
+ * V10: what stays on the world while driving: the map with the instruments beside it, the label with ROS 2 and Pause, the stick, one main
+ * button with View and Map beside it, and STOP. Everything else is behind Pause or comes only when it is needed.
  * A button is called what is written on it, for voice control and screen readers too.
  */
 import type { ReactNode } from 'react';
@@ -10,9 +10,8 @@ import type { Evidence } from '../design/evidence';
 import { EvidenceLabel } from '../design/EvidenceLabel';
 import type { Action } from './action';
 
-export function Speed({ v, live }: { v: number; live: string }) {
-  return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span><span className="dr-unit">metres a second{v < -0.002 && ', back'}</span><abbr title="metres a second">m/s</abbr></span>
-    {live && <span className="dr-sim" data-testid="v8-sim-speed">{live}</span>}</p>;
+export function Speed({ v }: { v: number }) {
+  return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span><span className="dr-unit">metres a second{v < -0.002 && ', back'}</span><abbr title="metres a second">m/s</abbr></span></p>;
 }
 
 /** ROS's yaw, in whole degrees from 0 to 359: 0° along the map's x axis, counter-clockwise positive (REP 103). */
@@ -30,7 +29,7 @@ export function goalReadout(pose: readonly number[] | null, goal: readonly numbe
   return { metres: Math.hypot(dx, dy), turn: turn + 0 };
 }
 
-/** The speed bar for a screen reader, in words a person would say (the number itself is read just before it). */
+/** The dial for a screen reader, in words a person would say (the number itself is read just before it). */
 export function shareWords(share: number): string {
   const n = Math.round(100 * share);
   return n >= 100 ? 'COCO’s top speed' : n <= 0 ? 'standing still' : n === 50 ? 'half of COCO’s top speed' : `${n} percent of COCO’s top speed`;
@@ -52,10 +51,11 @@ export function Instruments({ v, max, pose, goal, mode, live = '' }: { v: number
   return <div className="dr-inst" data-mode={mode}>
     <div className="dr-dial" role="meter" aria-label="Speed against COCO’s top speed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 * share)} aria-valuetext={shareWords(share)}>
       <svg viewBox="0 0 100 100" aria-hidden="true"><path className="dr-dial-track" d={DIAL_ARC} pathLength={100} /><path className="dr-dial-fill" d={DIAL_ARC} pathLength={100} strokeDasharray={`${(100 * share).toFixed(1)} 100`} /></svg>
-      <Speed v={v} live={live} />
+      <Speed v={v} />
     </div>
     <ul className="dr-read">
       <li className="dr-mode" data-testid="mode-chip" data-mode={mode}><i aria-hidden="true" />{MODE_WORDS[mode]}</li>
+      {live && <li className="dr-sim" data-testid="v8-sim-speed">{live}</li>}
       {pose && <li className="dr-yaw" title="Yaw: which way COCO faces. 0° is along the map’s x axis, and it grows counter-clockwise, as in ROS.">Yaw <b>{yawDegrees(pose[2] ?? 0)}°</b></li>}
       {g && <li className="dr-goal" data-testid="goal-readout"><i aria-hidden="true" style={{ transform: `rotate(${(-g.turn).toFixed(1)}deg)` }} />Goal <b>{g.metres.toFixed(1)}{'\u00a0'}m</b>
         <span className="cl-sr">, {Math.abs(g.turn) < 15 ? 'ahead' : Math.abs(g.turn) > 150 ? 'behind' : g.turn > 0 ? 'to the left' : 'to the right'}</span></li>}

@@ -966,6 +966,8 @@ export function PlayGame(p: PlayProps) {
   };
 
   const cycleCam = () => { if (!r.current) return; const m = r.current.cam.next(); setCam(m); say(m === 'chase' ? 'Camera behind COCO' : m === 'tactical' ? 'Camera above COCO' : 'Camera free: drag to look around'); };
+  /** What View, C and a gamepad's Y do: the next camera; from RViz's view back to the usual one. */
+  const changeView = () => { if (view === 'sim') toggleView(); else cycleCam(); };
 
   const me: RoundId = { game: p.game, seed: p.seed, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour };
   /** The round is over: the model's own card, the reference bot's (the round carries it) and, in a race, the recording */
@@ -1035,7 +1037,7 @@ export function PlayGame(p: PlayProps) {
       if (e.code === 'KeyN' && !liveOn) startAgain();
       else if (e.code === 'KeyG' || e.code === 'KeyE') doPrimary();
       else if (e.code === 'KeyF') void toggleAuto();
-      else if (e.code === 'KeyC') { if (view === 'game') cycleCam(); }
+      else if (e.code === 'KeyC') changeView();
       else if (e.code === 'KeyV') toggleSensors();
       else if (e.code === 'KeyX') toggleView();
       else if (e.code === 'KeyR' && latched) { release(); say('You can drive again.'); }
@@ -1135,7 +1137,7 @@ export function PlayGame(p: PlayProps) {
     if (!p.paused && !mapOpen) {
       if (edge(0)) { doPrimary(); haptic('tick', hapticsOn); }
       if (edge(2)) void toggleAuto();
-      if (edge(3)) cycleCam();
+      if (edge(3)) changeView();
     }
     send(P.drive.step({ forward, turn }, !p.paused && !mapOpen));
     P.was = b;
@@ -1234,7 +1236,7 @@ export function PlayGame(p: PlayProps) {
 
   const best = useMemo(() => (actView?.done && !liveOn ? readActivityBest(p.custom ? null : p.world, actView.id, actView.setup.race?.id) : null), [actView?.id, actView?.done, liveOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // V9: the world is the screen: the map and speed, the label and Pause, the stick, one action button, STOP
+  // V9: the world is the screen: the map and the instruments, the label with ROS 2 and Pause, the stick, the main button with View and Map, STOP
   const keys = !!desktop, sheet = started && p.paused, watching = liveOn && liveSrc.current?.driving === false;
   return <main className="dr" data-g1="play" data-testid="arena" data-ready="false" data-view={view} data-stopped={latched || undefined} data-wait={turn.wait === 'no' ? undefined : turn.wait} onPointerDown={() => sound.current.unlock()} onPointerUp={lifted}>
     <div ref={holder} className="dr-world" onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onContextMenu={(e) => e.preventDefault()}>
@@ -1274,7 +1276,7 @@ export function PlayGame(p: PlayProps) {
           {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
-      {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'RViz' : cam} onPress={() => { if (view === 'sim') toggleView(); else cycleCam(); }} />}
+      {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'RViz' : cam} onPress={changeView} />}
       {!over && !racing && <ThumbButton kind="map" keys={keys} onPress={() => setMapOpen(true)} />}
       {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} pad={padOn} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}

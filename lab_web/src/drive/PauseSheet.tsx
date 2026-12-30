@@ -79,8 +79,9 @@ export function HelpSheet({ keys, objects = true, onBack, onClose }: { keys: boo
     ['The orange line', line],
     ['What COCO sees', `${senses} V turns it on and off, too.`],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, G grabs it.'],
-    ['Look around', 'Drag to turn the camera, scroll to come closer.'],
-    ['The numbers', 'Under the map stand COCO’s speed, with a bar up to its top speed, and who drives. Yaw is which way COCO faces: 0° is along the map, to the right, and it grows as COCO turns left. The arrow shows where the goal is, seen from COCO: up is straight ahead.'],
+    ['Look around', 'Drag to turn the camera, scroll to come closer. View, or C, looks from behind COCO, from above, or freely.'],
+    ['The numbers', 'Beside the map is COCO’s speed, on a dial that is full at its top speed, and under it who drives. Yaw is which way COCO faces: 0° is along the map, to the right, and it grows as COCO turns left. The arrow shows where the goal is, seen from COCO: up is straight ahead.'],
+    ['ROS 2', 'What COCO’s programs send each other while it drives, in the format of ROS 2. P opens it, too.'],
     ['With a gamepad', 'The left stick drives, or the right trigger forward and the left one back. A presses the button, B is STOP (hold it to drive again), X lets COCO drive itself, Y changes the camera, Start pauses, and closes the map.'],
   ] : [
     ['Drive', 'Put your left thumb down anywhere on the left half and drag.'],
@@ -89,7 +90,8 @@ export function HelpSheet({ keys, objects = true, onBack, onClose }: { keys: boo
     ['The orange line', line],
     ['What COCO sees', senses],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, the button says Grab.'],
-    ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer.'],
+    ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer. View looks from behind COCO, from above, or freely.'],
+    ['ROS 2', 'What COCO’s programs send each other while it drives, in the format of ROS 2.'],
   ];
   return <Sheet title="How to drive" main testId="dr-help-sheet" onBack={onBack} onClose={onClose}>
     <dl className="dr-help">{rows.filter(([what]) => objects || what !== 'Pick something up').map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
