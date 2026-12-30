@@ -59,10 +59,10 @@ describe('the second round of Drive’s look, joined', () => {
 
   // what two readers found who had not seen it before (31 December)
   it('View, Map and ROS 2 are called what is written on them, for whoever steers by voice, and the camera has the name that Pause gives it', () => {
-    const name = (kind: 'view' | 'map', cam?: string) => /aria-label="([^"]*)"/.exec(renderToStaticMarkup(h(ThumbButton, { kind, keys: true, cam, onPress: () => {} })))![1];
-    expect(name('view')).toBe('View: change the camera (now behind COCO)');
-    expect(name('view', 'sim')).toBe('View: change the camera (now the engineer’s view)');
-    expect(name('map')).toMatch(/^Map: /);
+    const name = (kind: 'view' | 'map', keys: boolean, cam?: string) => renderToStaticMarkup(h(ThumbButton, { kind, keys, cam, onPress: () => {} })).replace(/<svg.*?<\/svg>|<!--.*?-->|<[^>]+>/g, '');
+    expect(name('view', false)).toBe('View: change the camera (now behind COCO)');
+    expect(name('view', true, 'sim')).toBe('View C: change the camera (now the engineer’s view)');   // (its key stands on it, too)
+    expect(name('map', false)).toMatch(/^Map: /);
   });
   it('the unit of the speed is said once', () => {
     const html = renderToStaticMarkup(h(Instruments, { v: 0, max: 0.5, pose: null, goal: null, mode: 'idle' }));

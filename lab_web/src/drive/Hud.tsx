@@ -100,10 +100,10 @@ const CAM_WORDS: Record<string, string> = { chase: 'behind COCO', tactical: 'abo
  * controls: what is pressed often is near where the thumb rests). View changes the camera; Map opens the map to set a goal.
  */
 export function ThumbButton({ kind, keys, pad = false, cam, onPress }: { kind: Thumb; keys: boolean; pad?: boolean; /** the camera now, for View's name */ cam?: string; onPress(): void }) {
-  const t = THUMB[kind], label = kind === 'view' ? `View: change the camera (now ${CAM_WORDS[cam ?? 'chase'] ?? cam})` : 'Map: choose a place on it';
+  const t = THUMB[kind], does = kind === 'view' ? `change the camera (now ${CAM_WORDS[cam ?? 'chase'] ?? cam})` : 'choose a place on it';
   const key = pad ? t.pad : keys ? t.key : undefined;
-  return <button type="button" className="dr-thumb" data-kind={kind} data-testid={`dr-${kind}`} aria-label={label} {...press(onPress)}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">{t.icon}</svg><span aria-hidden="true">{t.caption}</span>{key && <kbd aria-hidden="true">{key}</kbd>}
+  return <button type="button" className="dr-thumb" data-kind={kind} data-testid={`dr-${kind}`} {...press(onPress)}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">{t.icon}</svg><span>{t.caption}</span>{key && <>{' '}<kbd>{key}</kbd></>}<span className="cl-sr">: {does}</span>
   </button>;
 }
 

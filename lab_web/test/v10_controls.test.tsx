@@ -233,12 +233,12 @@ describe('the G1 game look, back (Gautham, 2026-12-29)', () => {
   });
   it('View and Map sit under the right thumb, each named for what it does, with its key once there is a keyboard', () => {
     const view = renderToStaticMarkup(<ThumbButton kind="view" keys cam="tactical" onPress={() => {}} />);
-    expect(view).toContain('aria-label="View: change the camera (now above COCO)"');
+    expect(view.replace(/<svg.*?<\/svg>|<!--.*?-->|<[^>]+>/g, '')).toBe('View C: change the camera (now above COCO)');
     expect(view).toContain('data-testid="dr-view"');
-    expect(view).toContain('<kbd aria-hidden="true">C</kbd>');
+    expect(view).toContain('<kbd>C</kbd>');
     expect(renderToStaticMarkup(<ThumbButton kind="view" keys pad onPress={() => {}} />)).toContain('>Y</kbd>');
     const map = renderToStaticMarkup(<ThumbButton kind="map" keys={false} onPress={() => {}} />);
-    expect(map).toContain('aria-label="Map: choose a place on it"');
+    expect(map.replace(/<svg.*?<\/svg>|<!--.*?-->|<[^>]+>/g, '')).toBe('Map: choose a place on it');
     expect(map).not.toContain('<kbd');
   });
   it('the ROS 2 button stands beside Pause, says whether the data is open, and names its key', () => {

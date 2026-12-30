@@ -258,12 +258,14 @@ export function measure() {
   // what stays in place while the page goes by under it is not beside what passes
   const stuck = (e) => { for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return a; return null; };
   const passing = (c, d) => scrolls && stuck(c.el) !== stuck(d.el);
+  // what waits behind an open page cannot be pressed: it is not beside what stands on that page
+  const behind = (c, d) => inert.some((e) => e.contains(c.el)) !== inert.some((e) => e.contains(d.el));
   // the squares of a board are meant to touch
   const board = (c, d) => c.el.parentElement === d.el.parentElement && c.el.parentElement.children.length > 12 && Math.abs(c.b.r - c.b.l - d.b.r + d.b.l) < 1 && Math.abs(c.b.b - c.b.t - d.b.b + d.b.t) < 1;
   for (const c of shown.filter((x) => boxed(x.el))) {
     for (const t of flat) { const at = c.el.contains(t.el) ? null : shared(c.b, t.b);
       if (at && bothSeen(...at, c.el, t.el)) overlap.push(`the control "${label(c.el)}" and "${t.says.slice(0, 36)}"`); }
-    for (const d of shown) { if (d === c || c.el.contains(d.el) || d.el.contains(c.el) || !boxed(d.el) || c.el.compareDocumentPosition(d.el) & 2 || board(c, d) || passing(c, d)) continue;
+    for (const d of shown) { if (d === c || c.el.contains(d.el) || d.el.contains(c.el) || !boxed(d.el) || c.el.compareDocumentPosition(d.el) & 2 || board(c, d) || passing(c, d) || behind(c, d)) continue;
       const w = Math.min(c.b.r, d.b.r) - Math.max(c.b.l, d.b.l), h = Math.min(c.b.b, d.b.b) - Math.max(c.b.t, d.b.t);
       if ((w > 4 && h > -4) || (h > 4 && w > -4)) touching.push(`"${label(c.el)}" and "${label(d.el)}" are ${Math.round(Math.max(-w, -h, 0) * 10) / 10} px apart`); }
   }

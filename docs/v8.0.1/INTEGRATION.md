@@ -211,7 +211,7 @@ driven sideways only. Gautham: "B and resolve all conflicts".
 
 It had been tried on a computer and on a phone on its side. Measured at 24 window sizes, parts of the screen lay over each other at 19. Then six readers and testers who had not seen it before went over it
 (the code, a phone, a computer with keys and a gamepad, tablets and small windows, a stand-in for the ROS 2 gateway, the words and documents), and a second one tried to refute each finding: 49 of 52 held,
-44 different ones, 22 of which v8.0.0 has too. All are repaired but one half: at 400 % zoom the map has no room.
+44 different ones, 22 of which v8.0.0 has too. All are repaired.
 
 | Where | What was wrong | Now |
 |---|---|---|
@@ -224,7 +224,7 @@ It had been tried on a computer and on a phone on its side. Measured at 24 windo
 | STOP with real ROS 2 (all of it in v8.0.0 too) | a page that stood still for over two seconds, or reports that came later than that, let a thumb on the stick undo STOP. A STOP that could not be sent was not told. STOP right after letting go did nothing | the gateway's own answer to this STOP counts, not a clock. The page says when COCO does not answer, and sends STOP again when the line is back |
 | Real ROS 2, letting go of STOP | a key pressed at once afterwards did nothing for as long as it was held | it drives as soon as Gazebo says that STOP is off |
 | By keyboard | no goal could be set on the map, "Where is COCO?" could not be finished, and the keyboard's place was lost when something closed | the arrow keys move a cross, Enter chooses; the place comes back |
-| A page enlarged to 200 % and 400 % | Pause was wider than its box, or a strip of 100 px | it uses the room that STOP leaves |
+| A page enlarged to 200 % and 400 % | Pause was wider than its box, or a strip of 100 px; the map and the data had no room at all | they use the room that STOP leaves |
 | The start of a drive without a graphics chip | from the press on Home until COCO moved 0.95 s, because the first picture had too much to draw at once; before the new look 0.3 to 0.9 s | [0.24 s](data/start_look.json), each time: the dial is drawn on a sheet of its own, the little map in ordinary memory |
 | "How to drive", Help, the first-visit guide, `docs/DOCKER.md` | a bar for the speed, cameras behind Pause only, a way to real ROS 2 that is not there | what stands on the screen |
 

@@ -622,8 +622,14 @@
   .dr-list[data-pause] :is(button:not(.dr-camera button), a), .dr-list[data-pause] .dr-camera { min-height: 46px; padding-block: 0; }
   .dr-foot { margin-top: 0; }
 }
+/* a small phone: the two answers of "Sensors" stay in one row, and all of Pause on the screen */
+@media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
+  .dr-list[data-pause] .dr-camera { gap: 0 2px; padding-inline: 10px; }
+  .dr-list[data-pause] .dr-camera b { margin-right: 2px; }
+  .dr-list[data-pause] .dr-camera button { padding: 0 7px; }
+}
 /* the smallest, and a page that is enlarged: Pause has all the room that STOP leaves; what the label explains, too */
-@media (max-height: 480px) and (max-width: 680px) and (orientation: landscape) {
+@media (max-height: 480px) and (max-width: 720px) and (orientation: landscape) {
   .dr-sheet { left: 8px; width: calc(100% - var(--stop) - 2 * var(--side) - 16px); transform: translateY(-50%); }
   .dr-corner .cl-says { position: fixed; top: 68px; right: calc(var(--stop) + 2 * var(--side)); left: 8px; width: auto; max-height: calc(100% - 76px); overflow: auto; }
 }
@@ -631,10 +637,15 @@
   .dr-map, .dr-gauge .cl-scale { display: none; }
   .dr-gauge { grid-template-columns: var(--inst); }
   .dr-inst { grid-column: 1; }
-  .dr-corner { flex-wrap: wrap-reverse; justify-content: flex-end; width: 160px; gap: 4px 10px; }
+  .dr-corner { flex-wrap: wrap-reverse; justify-content: flex-end; width: 252px; gap: 4px 10px; }
   .dr-sheet { padding-inline: 10px; }
   .dr-sheet header { position: static; flex-wrap: wrap; }
   .dr-list[data-pause] { grid-template-columns: minmax(0, 1fr); }
+  .dr-hud:not([data-map]) .cl-label { margin-right: 92px; }   /* beside STOP, not under it */
+  .dr-read, .dr-joy-hint, .dr-thumb, .dr-legend, .dr-plan h2 { display: none; }   /* (whoever enlarges a page this far has the keys for View and Map; the map's name is read out) */
+  .dr-plan canvas { --t: calc(68px + env(safe-area-inset-top)); --l: 10px; --r: calc(var(--stop) + 2 * var(--side)); --b: 8px; }
+  .dr-data { right: calc(var(--stop) + 2 * var(--side)); }
+  .dr-hud[data-dock] .dr-corner { visibility: hidden; }
 }
 /* the smallest: the line under the label, not between it and the dial */
 @media (max-height: 480px) and (max-width: 680px) and (orientation: landscape) { .dr { --mid-top: 66px; --mid-right: calc(var(--side) + var(--stop) + 12px); } }
