@@ -45,7 +45,7 @@ const sendTo = (ahead, left) => async (p) => {
 /** A drive begins by itself; a phone that is held upright is asked to turn, and goes on upright here when it is told to. */
 const start = async (p) => {
   await p.locator('[data-testid=turn-phone], .dr-hud').first().waitFor({ timeout: 60000 });
-  if (await p.getByTestId('turn-phone').isVisible()) await p.getByTestId('drive-upright').click();
+  if (await p.getByTestId('turn-phone').isVisible()) { const v = p.viewportSize(); if (v && v.height > v.width) await p.setViewportSize({ width: v.height, height: v.width }); }   // sideways only (2026-12-29)
   await p.waitForFunction(() => (window.__cocoGame?.tick?.tick ?? 0) > 8 || window.__cocoGame?.session?.waits, null, { timeout: 120000 });
 };
 /** A recording, stopped at one of its ticks. */

@@ -126,7 +126,7 @@ try {
   for (const role of ['spectator', 'driver']) {
     sim = { x: 23, latched: false, authorize: role === 'driver', releaseRequested: false };
     history = [];
-    const context = await browser.newContext(nothingPhone1(false));
+    const context = await browser.newContext(nothingPhone1(true));   // 2026-12-29: Drive is sideways only
     await context.grantPermissions(['local-network-access'], { origin: new URL(site).origin });
     const p = await context.newPage();
     // V8 close: the driver's touch-hold failed 3 times in CI (false !== true, which assertion unknown) and never locally.
@@ -152,10 +152,9 @@ try {
     }));
     p.on('pageerror', error => r.errors.push(String(error)));
     try {
-      // V10: the page that connects opens with the drive (Pause no longer leads there); a phone held upright goes on upright
+      // V10: the page that connects opens with the drive (Pause no longer leads there); 2026-12-29: on a phone on its side
       await p.goto(new URL('?view=play&game=free&world=depot&live=1', site).href, { waitUntil: 'domcontentloaded' });
       r.build = await p.locator('meta[name=coco-build]').getAttribute('content');
-      await test('drive-upright').tap({ timeout: 60000 });
       await test('r5-live-sheet').waitFor({ timeout: 120000 });
       assert.equal(await test('r5-live-docker').evaluate((e) => e.closest('details').open), true, 'the part for one’s own computer is open');
       await test('r5-live-url').fill('ws://' + host + ':' + bridgePort);

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** V9: what stays on the world while driving, and where it is. Shared by the checks of Drive's layout. */
 
-/** Everything drawn over the world while driving; the passing messages aside. The map stands with the laser's scale and the speed (V10). */
-export const DRIVE_HUD = { map: '.dr-gauge', label: '.dr-corner', stick: '.dr-joy', action: '[data-testid="hud-primary"]', STOP: '.dr-stop', note: '.dr-note' };
+/** Everything drawn over the world while driving; the passing messages aside. The map stands with the laser's scale and the speed (V10); View and Map stand by the main button (2026-12-29). */
+export const DRIVE_HUD = { map: '.dr-gauge', label: '.dr-corner', stick: '.dr-joy', action: '[data-testid="hud-primary"]', thumbs: '.dr-thumb', STOP: '.dr-stop', note: '.dr-note' };
 
 /** In the page: each part's box, the pairs that overlap, and the parts that are cut off by the edge of the screen. */
 export const hudGeometry = (page, hud = DRIVE_HUD) => page.evaluate((hud) => {

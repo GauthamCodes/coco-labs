@@ -28,7 +28,7 @@ import { CompareNote, type Comparison } from '../drive/Compare';
 import { ConnectSheet } from '../drive/Connect';
 import { Data, type DataTab } from '../drive/Data';
 import { LaserScale } from '../design/Scale';
-import { ActionButton, Corner, Getting, Instruments, Note } from '../drive/Hud';
+import { ActionButton, Corner, ThumbButton, Getting, Instruments, Note } from '../drive/Hud';
 import { HeldKeys } from '../drive/held';
 import { PadDrive, PadInUse, PadStop, padDrive } from '../drive/pad';
 import { assistWords, avoidWords, framePlan, HeldNotice, touchWords } from '../drive/notices';
@@ -295,7 +295,7 @@ export function PlayGame(p: PlayProps) {
   const [place] = useState(() => placeOf(p));
   // (in the Depot's aisle, whoever comes from Home begins in Home's picture; so does a phone held upright, because it leaves room for the words that ask for it to be turned)
   const [picture] = useState(() => (place && !(place === 'aisle' && (fromHome() || (isHandset() && matchMedia(UPRIGHT).matches))) ? `at-${place}` as const : 'home' as const));
-  const turn = useTurn(started);
+  const turn = useTurn();
   useLayoutEffect(() => {
     const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, place });
     const { renderer, canvas: c } = stage, done = stage.claim();
@@ -678,6 +678,8 @@ export function PlayGame(p: PlayProps) {
   };
   // V10: whoever is here has asked to drive: it begins as soon as it can. A phone gives the whole screen only to a finger: the first one on the world
   useEffect(() => { if (readyToPlay && !started && turn.wait === 'no') begin(); }, [readyToPlay, turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 2026-12-29, landscape only: a phone turned upright during a drive is asked to turn back, and the model pauses behind that screen (STOP stays)
+  useEffect(() => { if (started && turn.wait === 'ask' && !p.paused) openPage('pause'); }, [turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
   // from the picture's place the camera flies in behind COCO: on a phone once the screen has turned, so that it flies in the picture one drives in
   useEffect(() => {
     if (!sceneReady || turn.wait !== 'no') return;
@@ -963,7 +965,7 @@ export function PlayGame(p: PlayProps) {
     data: () => { closePage(); setPanels(true); },
   };
 
-  const cycleCam = () => { const m = r.current!.cam.next(); setCam(m); say(m === 'chase' ? 'Camera behind COCO' : m === 'tactical' ? 'Camera above COCO' : 'Camera free: drag to look around'); };
+  const cycleCam = () => { if (!r.current) return; const m = r.current.cam.next(); setCam(m); say(m === 'chase' ? 'Camera behind COCO' : m === 'tactical' ? 'Camera above COCO' : 'Camera free: drag to look around'); };
 
   const me: RoundId = { game: p.game, seed: p.seed, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour };
   /** The round is over: the model's own card, the reference bot's (the round carries it) and, in a race, the recording */
@@ -1240,7 +1242,6 @@ export function PlayGame(p: PlayProps) {
     </div>
     {turn.wait === 'ask' && <TurnPhone turn={turn} />}
     <div className="dr-hud" inert={sheet || !!mapOpen || turn.wait !== 'no'} data-covered={sheet || !!mapOpen || undefined} data-dock={panels || undefined} data-map={mapOpen || undefined} data-live={liveOn || undefined}>
-      <h1 className="cl-sr" data-testid="objective">{worldName}</h1>
       <Stick enabled={!latched && !p.paused && !over && !mapOpen} keys={keys} pressed={keysDown} onEngage={() => haptic('tick', hapticsOn)} hint={driven || over ? undefined : keys ? 'Hold W to drive, or drag here' : 'Drag to drive'} onChange={steer} />
       <div className="dr-gauge">
         {world && occ.current ? <MiniPlan world={world} occupancy={occ.current} marks={sensors && !lost ? { ...marks, hits: hits.current } : marks} /> : <div className="dr-map" data-empty="" />}
@@ -1249,12 +1250,13 @@ export function PlayGame(p: PlayProps) {
           live={liveOn ? simSpeedText(clock.current.rtf()) : ''} />
         {p.showPerf && <span className="dr-perf" data-testid="g1-perf">{perfText}</span>}
       </div>
-      <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} pad={padOn} onPause={() => openPage('pause')}>
+      <Corner evidence={liveOn ? 'LIVE' : 'MODEL'} keys={keys} pad={padOn} onPause={() => openPage('pause')} onData={() => setPanels((x) => !x)} data={panels}>
         {!liveOn && <button type="button" data-testid="r5-live-button" onClick={goLive}>Drive real ROS 2</button>}
       </Corner>
       {!started && !error && <Getting share={modelReady ? 1 : share} slow={slowStart} words={csHandedOff ? 'Your other COCO Lab tab has it now and changes over to real ROS 2 by itself. You can close this tab.'
         : csWait ? `${STAGE_WORDS[csWait.w.stage]}. Until it is there you can drive the model.` : null} testId={csHandedOff ? 'v8-handed' : csWait ? 'v8-wait-title' : undefined} onAgain={startAgain} />}
       <div className="dr-notes">
+        <h1 className="dr-obj" data-testid="objective">{!round && !actView && <span className="dr-obj-kind">Free drive</span>}{worldName}</h1>
         {error && <Note testId="dr-error" wide><p role="alert">{started ? 'The model stopped, so COCO cannot move.' : 'It could not start.'} <small>{error}</small></p><nav><button type="button" onClick={startAgain}>Start again</button></nav></Note>}
         {recommend && <Note testId="g2-recommend" wide>
           <p role="status">This phone draws {recommend.fps.toFixed(0)} pictures a second with your settings. Simpler pictures run smoother.</p>
@@ -1272,6 +1274,8 @@ export function PlayGame(p: PlayProps) {
           {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
+      {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'RViz' : cam} onPress={() => { if (view === 'sim') toggleView(); else cycleCam(); }} />}
+      {!over && !racing && <ThumbButton kind="map" keys={keys} onPress={() => setMapOpen(true)} />}
       {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} pad={padOn} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}
         info={world?.game.ros ?? null} stats={(liveOn ? liveStats : stats).current} recorder={(liveOn ? liveRecorder : recorder).current} frame={(liveOn ? liveRecorder : recorder).current.frames.at(-1) ?? null}
@@ -1298,7 +1302,7 @@ export function PlayGame(p: PlayProps) {
       <p>Your browser took the graphics card away from this page. It usually comes back by itself in a moment. If it does not, load the page again: the drive starts from the beginning.</p>
       <nav><button type="button" className="cl-btn" onClick={() => window.location.reload()}>Load it again</button><a className="cl-link" href={`${BASE}?view=play`}>Choose another world</a></nav>
     </section>}
-    {turn.wait === 'no' && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} pad={padOn} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
+    {(turn.wait === 'no' || started) && <StopButton latched={latched} holding={holdStart !== null} heldLongEnough={holdReady} keys={keys} pad={padOn} onDown={stopDown} onUp={stopUp} onCancel={stopCancel} onPress={() => { if (latched) release(); else stop(); }} />}
   </main>;
 }
 

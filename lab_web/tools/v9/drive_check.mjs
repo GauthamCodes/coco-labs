@@ -239,9 +239,10 @@ const phone = () => run('phone, on its side', nothingPhone1(true), async ({ p, i
   // whole, on the screen, and apart
   const g = await hudGeometry(p);
   assert.deepEqual(g.clashes, [], 'overlaps'); assert.deepEqual(g.cut, [], 'cut off');
-  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'stick'], 'what is on the world');
+  assert.deepEqual(g.parts.map((x) => x.name).sort(), ['STOP', 'action', 'label', 'map', 'stick', 'thumbs', 'thumbs'], 'what is on the world');
   for (const x of g.parts) if (x.name === 'STOP' || x.name === 'action') assert.ok(x.right - x.left >= 64 && x.bottom - x.top >= 64, `${x.name} is small`);
-  pass('The map, the label with Pause, the stick, the action button and STOP are whole and apart.');
+  for (const x of g.parts) if (x.name === 'thumbs') assert.ok(x.right - x.left >= 44 && x.bottom - x.top >= 44, 'View or Map is smaller than a finger');
+  pass('The map, the label with ROS 2 and Pause, the stick, the action button with View and Map, and STOP are whole and apart (2026-12-29).');
 
   // a thumb on the stick when the page goes away (another app, a call): the phone never tells the page that it was lifted
   const s0 = await centre(p.locator('.dr-joy'));
