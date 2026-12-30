@@ -3,7 +3,7 @@
 /**
  * G1.12: the chase camera never puts COCO under the HUD (Gautham, 2026-10-22).
  *
- * V9: Drive's own HUD (tools/v9/hud.mjs): the map, the label with Pause, the stick, the action button and STOP.
+ * V9: Drive's own HUD (tools/v9/hud.mjs): the map, the label with ROS 2 and Pause, the stick, the main button with View and Map, and STOP.
  *
  * The real game page (Drive in the Depot, chase camera), phone landscape (the
  * Nothing Phone (1) profile, emulated) and desktop (1280 x 720). COCO is moved to 20

@@ -12,7 +12,7 @@ import { PAGES } from '../src/pages/AllPages';
 import { pageTitle, publicPageFor } from '../src/publicPages';
 import { Builder } from '../src/workbench/Builder';
 import { fidelityText, setKnob } from '../src/workbench/Fidelity';
-import { otherChoices, verifyWords } from '../src/workbench/form_rules';
+import { linkDiffers, otherChoices, verifyWords } from '../src/workbench/form_rules';
 import { firstValues, oneOf, sweepable } from '../src/workbench/sweep';
 import { ExperimentPool, fairOrder } from '../src/workbench/pool';
 import { replayable } from '../src/workbench/compare_link';
@@ -23,6 +23,16 @@ import { TABS } from '../src/workbench/tabs';
 const BASE = import.meta.env.BASE_URL;
 const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const FAMILIES = ['planning', 'control', 'localisation'] as const satisfies readonly Family[];
+
+describe('Set up an experiment: a link whose numbers come out differently', () => {
+  it('is to be reported, and with a file of one’s own in it says that v8.0.1 repaired how those are run (Codex on #154)', () => {
+    const spec = defaultSpec('planning');
+    expect(linkDiffers(spec)).toBe('Please report this.');
+    const own = { ...spec, algorithms: [...spec.algorithms, { name: 'user', id: 'mine', code_sha256: 'a'.repeat(64) }] } as ExperimentSpec;
+    expect(linkDiffers(own)).toMatch(/^A file of your own is in it\. Version 8\.0\.1 repaired how such files are run, so a link from before can differ\./);
+    expect(src('workbench/Experiments.tsx')).toContain('in the link. ${linkDiffers(spec)}`');
+  });
+});
 
 describe('Set up an experiment: a setting with a few values', () => {
   it('lists the usual value once ("8 (as usual)", "4", not a second "8")', () => {

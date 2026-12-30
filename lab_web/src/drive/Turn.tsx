@@ -6,7 +6,7 @@
  * Gautham, 2026-12-29: "play mode only needs to be in landscape". A phone that is turned upright during a drive is asked again (the drive pauses, and
  * STOP stays), and there is no "Drive upright".
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMedia } from '../design/useMedia';
 import { enterPhonePlay, isHandset, isTurning, UPRIGHT } from '../play/phone';
 
@@ -33,10 +33,13 @@ export function useTurn(): Turn {
 }
 
 export function TurnPhone({ turn }: { turn: Turn }) {
-  return <section className="dr-turn" aria-labelledby="turn-title" data-testid="turn-phone">
+  const box = useRef<HTMLElement>(null);
+  // it takes the place of what one was doing: a screen reader hears it, and goes on in the open page when the phone is back on its side
+  useEffect(() => { box.current?.focus({ preventScroll: true }); return () => document.querySelector<HTMLElement>('.dr-sheet')?.focus({ preventScroll: true }); }, []);
+  return <section ref={box} className="dr-turn" role="dialog" tabIndex={-1} aria-labelledby="turn-title" aria-describedby="turn-says" data-testid="turn-phone">
     <h1 id="turn-title">Turn your phone sideways</h1>
     {turn.refused && <p role="status">This browser does not turn the screen by itself. If the picture stays upright, the phone’s own rotation is switched off.</p>}
-    <p>COCO is driven with the phone on its side, as a game is: the world is wide, and your thumbs have room on both sides.</p>
+    <p id="turn-says">COCO is driven with the phone on its side, as a game is: the world is wide, and your thumbs have room on both sides.</p>
     <button type="button" className="cl-go" data-testid="turn-again" onClick={turn.again}>Turn the screen</button>
   </section>;
 }

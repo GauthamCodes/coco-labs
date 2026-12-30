@@ -88,9 +88,11 @@ const parts = {
   async back() {
     const { page, errors, said, close } = await phone();
     await page.goto(site); await page.waitForFunction(() => window.__cocoStage?.session?.lastTick, null, { timeout: 40000 }); await page.getByTestId('home-drive').tap(); await drives(page); await said();
-    await page.evaluate(() => window.v10back()); await page.locator('.dr-sheet').waitFor(); await page.waitForTimeout(300); say(await shape(page) === held, 'the phone’s way back: out of the whole screen, and COCO waits behind Pause', await said()); await page.screenshot({ path: join(out, 'back-1-pause.png') });
-    await page.locator('.dr-sheet button', { hasText: 'Keep driving' }).first().tap(); await page.waitForTimeout(900); say(await shape(page) === sideways, 'Keep driving turns it again', await said());
-    await page.evaluate(() => window.v10back()); await page.locator('.dr-sheet').waitFor(); await page.goBack(); await page.getByTestId('home-drive').waitFor(); await page.waitForTimeout(500); say(await shape(page) === held, 'back twice leads Home, upright', await said());
+    // 2026-12-30: Drive is sideways only, so an upright phone is asked to turn before anything else can be pressed; Pause waits behind that
+    await page.evaluate(() => window.v10back()); await page.getByTestId('turn-phone').waitFor(); await page.waitForTimeout(400); say(await shape(page) === held && await page.evaluate(() => !!document.querySelector('.dr-stop') && getComputedStyle(document.querySelector('.dr-sheet')).visibility === 'hidden'), 'the phone’s way back: out of the whole screen; COCO waits, STOP stays, and the page asks for the phone to be turned', await said()); await page.screenshot({ path: join(out, 'back-1-asks.png') });
+    await page.getByTestId('turn-again').tap(); await page.locator('.dr-sheet').waitFor(); await page.waitForTimeout(600); say(await shape(page) === sideways, 'its button turns it again, and Pause is there', await said()); await page.screenshot({ path: join(out, 'back-2-pause.png') });
+    await page.locator('.dr-sheet button', { hasText: 'Keep driving' }).first().tap(); await page.waitForTimeout(900); say(await shape(page) === sideways && !(await page.locator('.dr-sheet').count()), 'Keep driving goes on', await said());
+    await page.evaluate(() => window.v10back()); await page.getByTestId('turn-phone').waitFor(); await page.goBack(); await page.getByTestId('home-drive').waitFor(); await page.waitForTimeout(500); say(await shape(page) === held, 'back twice leads Home, upright', await said());
     say(!errors.length, 'no errors', errors.join(' | ')); await close();
   },
 };

@@ -359,7 +359,7 @@ jobs:
       - name: Studio starter downloads the same ROS 2 package as the sandbox (V4)
         working-directory: lab_web
         run: node tools/v4/studio_starter.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-studio-starter.json"
-      - name: Drive held upright, from Home; STOP latches, a hold releases it (V4, V9)
+      - name: Drive from Home on a phone, which held upright is asked to turn; STOP latches, a hold releases it (V4, V9)
         working-directory: lab_web
         run: node tools/v4/play_stop_browser.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v4-play-stop.json"
       - name: V9 Drive, STOP with every page open, the keyboard, a goal on the map
@@ -415,8 +415,8 @@ jobs:
       - name: Chase camera keeps COCO clear of the HUD (20 poses, phone landscape and desktop)
         working-directory: lab_web
         run: node tools/g1/chase_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/chase_hud.json"
-      # V6.6: the same HUD on a portrait phone (412 x 915 and 360 x 740, Park challenge running): no overlaps, no overflow
-      - name: Portrait phone HUD has no overlaps (V6.6)
+      # V6.6: a phone held upright (412 x 915 and 360 x 740) is asked to turn, and nothing drives; turned, with the Park challenge running: no overlaps, no overflow
+      - name: A phone held upright is asked to turn; on its side nothing overlaps (V6.6)
         working-directory: lab_web
         run: node tools/v6/portrait_hud_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/portrait_hud.json"
       - name: Every chapter of Learn on desktop and phone, code that passes, old links (V9)
@@ -472,7 +472,7 @@ jobs:
       - name: Every slider and button of the chapters, and the numbers beside them
         working-directory: lab_web
         run: node tools/v801/chapters_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-chapters.json"
-      - name: Drive's keys, a gamepad, STOP and Pause, and the instruments clear of the stick at seven sizes
+      - name: Drive's keys, a gamepad, STOP and Pause, and nothing over anything else in twenty windows
         working-directory: lab_web
         run: node tools/v801/controls_check.mjs http://127.0.0.1:4174/coco-labs/ "$RUNNER_TEMP/v801-controls.json"
 

@@ -8,8 +8,9 @@ import { createElement as h } from 'react';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Instruments } from '../src/drive/Hud';
+import { Instruments, ThumbButton } from '../src/drive/Hud';
 import { HelpSheet } from '../src/drive/PauseSheet';
+import { TurnPhone } from '../src/drive/Turn';
 
 const src = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf-8');
 const css = src('drive/drive.css'), game = src('game/PlayGame.tsx');
@@ -49,5 +50,41 @@ describe('the second round of Drive’s look, joined', () => {
     expect(help(true)).toMatch(/<dt>ROS 2<\/dt><dd>[^<]*P opens it, too\./);
     for (const said of [help(true), help(false)]) { expect(said).not.toMatch(/with a bar|upright/i); expect(said).toMatch(/View/); expect(said).toMatch(/<dt>ROS 2<\/dt>/); }
     expect(help(false)).not.toMatch(/P opens it/);
+  });
+
+  // what two readers found who had not seen it before (31 December)
+  it('View, Map and ROS 2 are called what is written on them, for whoever steers by voice, and the camera has the name that Pause gives it', () => {
+    const name = (kind: 'view' | 'map', cam?: string) => /aria-label="([^"]*)"/.exec(renderToStaticMarkup(h(ThumbButton, { kind, keys: true, cam, onPress: () => {} })))![1];
+    expect(name('view')).toBe('View: change the camera (now behind COCO)');
+    expect(name('view', 'sim')).toBe('View: change the camera (now the engineer’s view)');
+    expect(name('map')).toMatch(/^Map: /);
+  });
+  it('the unit of the speed is said once', () => {
+    const html = renderToStaticMarkup(h(Instruments, { v: 0, max: 0.5, pose: null, goal: null, mode: 'idle' }));
+    expect(html).toContain('metres a second</span>');
+    expect(html).toMatch(/<abbr title="metres a second" aria-hidden="true">m\/s<\/abbr>/);
+  });
+  it('while a phone is to be turned only STOP does anything: Esc and Start opened the drive again behind the words', () => {
+    expect(game).toMatch(/if \(!latched\) stop\(\);\n\s+return;\n\s+\}\n\s+if \(asked\) return;\n\s+if \(e\.code === 'Escape'\)/);
+    expect(game).toMatch(/if \(edge\(9\) && !asked\)/);
+    expect(game).toMatch(/turn\.wait === 'ask' && !p\.paused\) openPage\('pause'\); \}, \[turn\.wait, p\.paused, started\]\)/);
+  });
+  it('and a screen reader hears that the phone is to be turned', () => {
+    const html = renderToStaticMarkup(h(TurnPhone, { turn: { wait: 'ask', refused: false, again: () => {} } }));
+    expect(html).toMatch(/<section class="dr-turn" role="dialog" tabindex="-1" aria-labelledby="turn-title" aria-describedby="turn-says"/);
+    expect(src('drive/Turn.tsx')).toMatch(/box\.current\?\.focus/);
+  });
+  it('a race takes no goal, by M neither', () => {
+    expect(game).toMatch(/e\.code === 'KeyM'\) \{ if \(racing\) say\('This is a race: you drive\.'\); else setMapOpen/);
+  });
+  it('a long name of one’s own world stays between the dial and the label', () => {
+    expect(css).toMatch(/\.dr-obj \{ pointer-events: none; box-sizing: border-box; max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis;/);
+  });
+  it('the map can be closed with its button on every tablet: the legend takes no presses, and stands under the map where there is no room beside it', () => {
+    expect(css).toMatch(/\.dr-legend \{ pointer-events: none;/);
+    expect(css).toMatch(/@media \(max-width: 1130px\) and \(min-height: 481px\) and \(orientation: landscape\) \{[^@]*\.dr-legend \{ top: auto;/);
+  });
+  it('Help says how a phone is held', () => {
+    expect(src('pages/Help.tsx')).toContain('Hold a phone sideways, put your left thumb down on the left half of the screen and drag.');
   });
 });

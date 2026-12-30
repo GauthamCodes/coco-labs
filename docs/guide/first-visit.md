@@ -12,8 +12,9 @@
 
 ![COCO on its way through the Depot, with its laser in the colour of the distance, and its path in orange](img/drive.jpg)
 
-Everything else is behind **Pause** (or **Esc**): three challenges, starting again, other cameras (one of them shows what a robot engineer looks at), and the
-switch of the laser.
+**View** (or **C**) looks from above, or freely. **Map** (or **M**) opens the map. **ROS 2** (or **P**) shows what COCO's programs send each other.
+Everything else is behind **Pause** (or **Esc**): three challenges, starting again, the view of a robot engineer, and the switch of the laser. On a phone COCO is
+driven with the phone held sideways.
 
 **Then?** [How a robot finds its way](https://gauthamcodes.github.io/coco-labs/learn/) explains, in fourteen short chapters, what you just saw. **Help**, at the end of every
 page, has a list of everything else on the site.

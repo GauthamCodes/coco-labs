@@ -295,7 +295,7 @@ export function PlayGame(p: PlayProps) {
   const [place] = useState(() => placeOf(p));
   // (in the Depot's aisle, whoever comes from Home begins in Home's picture; so does a phone held upright, because it leaves room for the words that ask for it to be turned)
   const [picture] = useState(() => (place && !(place === 'aisle' && (fromHome() || (isHandset() && matchMedia(UPRIGHT).matches))) ? `at-${place}` as const : 'home' as const));
-  const turn = useTurn();
+  const turn = useTurn(), asked = turn.wait !== 'no';   // (asked: a phone has to be turned first; until then only STOP does anything)
   useLayoutEffect(() => {
     const stage = stageFor({ world: p.world, game: p.game, seed: p.seed, tier: p.tier, mode: p.mode ?? 'phone', planner: p.race ? 'astar' : p.planner ?? 'astar', colour: p.colour ?? 'red', race: !!p.race, custom: p.custom, place });
     const { renderer, canvas: c } = stage, done = stage.claim();
@@ -679,7 +679,7 @@ export function PlayGame(p: PlayProps) {
   // V10: whoever is here has asked to drive: it begins as soon as it can. A phone gives the whole screen only to a finger: the first one on the world
   useEffect(() => { if (readyToPlay && !started && turn.wait === 'no') begin(); }, [readyToPlay, turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
   // 2026-12-29, landscape only: a phone turned upright during a drive is asked to turn back, and the model pauses behind that screen (STOP stays)
-  useEffect(() => { if (started && turn.wait === 'ask' && !p.paused) openPage('pause'); }, [turn.wait]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (started && turn.wait === 'ask' && !p.paused) openPage('pause'); }, [turn.wait, p.paused, started]); // eslint-disable-line react-hooks/exhaustive-deps
   // from the picture's place the camera flies in behind COCO: on a phone once the screen has turned, so that it flies in the picture one drives in
   useEffect(() => {
     if (!sceneReady || turn.wait !== 'no') return;
@@ -1015,6 +1015,7 @@ export function PlayGame(p: PlayProps) {
         if (!latched) stop();
         return;
       }
+      if (asked) return;
       if (e.code === 'Escape') {
         if (!started) return;
         e.preventDefault();
@@ -1042,7 +1043,7 @@ export function PlayGame(p: PlayProps) {
       else if (e.code === 'KeyX') toggleView();
       else if (e.code === 'KeyR' && latched) { release(); say('You can drive again.'); }
       else if (e.code === 'KeyP') setPanels((x) => !x);
-      else if (e.code === 'KeyM') setMapOpen((m) => !m);
+      else if (e.code === 'KeyM') { if (racing) say('This is a race: you drive.'); else setMapOpen((m) => !m); }
     };
     const up = (e: KeyboardEvent) => { if (e.code === 'Space' && spaceTaken.current) { spaceTaken.current = false; e.preventDefault(); } if (keyMap[e.code]) { held.current.release(e.code); showKeys(); if (!held.current.size) perf.driveRelease(); live.current.applyHeld(); } };
     // drive.css: keys steer here, so what a mouse pressed last would get the keyboard's ring as soon as COCO is driven
@@ -1133,7 +1134,7 @@ export function PlayGame(p: PlayProps) {
     else if (!b[1] && P.was[1]) { const go = P.b.lift(performance.now(), isStopped()) === 'release'; setHoldStart(null); if (go) release(); }
     if (!s.current || !started) { P.was = b; return; }
     // Start is what Esc is: it closes the map, which A opens, and the data, before it opens Pause
-    if (edge(9)) { if (!p.paused && mapOpen) setMapOpen(false); else if (!p.paused && panels) setPanels(false); else { if (!p.paused) holdModel(); p.onPause(); } }
+    if (edge(9) && !asked) { if (!p.paused && mapOpen) setMapOpen(false); else if (!p.paused && panels) setPanels(false); else { if (!p.paused) holdModel(); p.onPause(); } }
     if (!p.paused && !mapOpen) {
       if (edge(0)) { doPrimary(); haptic('tick', hapticsOn); }
       if (edge(2)) void toggleAuto();
@@ -1276,7 +1277,7 @@ export function PlayGame(p: PlayProps) {
           {busy ? <p data-testid="g1-busy">COCO is planning its path. The clock waits for it.</p> : !p.paused && !over && (toast ? <p key={toast.key}>{toast.text}</p> : latched ? <p>{stoppedWords}</p> : standing && <p>{standing}</p>)}
         </div>
       </div>
-      {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'RViz' : cam} onPress={changeView} />}
+      {!over && <ThumbButton kind="view" keys={keys} pad={padOn} cam={view === 'sim' ? 'sim' : cam} onPress={changeView} />}
       {!over && !racing && <ThumbButton kind="map" keys={keys} onPress={() => setMapOpen(true)} />}
       {!over && !racing && <ActionButton a={action} keys={keys} quiet={p.paused} pad={padOn} onPress={() => { if (action.can) { sound.current.click(); haptic('tick', hapticsOn); } doPrimary(); }} />}
       {panels && <Data tab={panelTab} onTab={setPanelTab} onClose={() => setPanels(false)} displays={displays} onDisplays={changeDisplays}

@@ -100,6 +100,13 @@ ALGORITHMS = {
 USER = 'user'
 USER_FAMILIES = ('planning', 'control', 'localisation')
 API_VERSION = 1
+#: How somebody's own file is run and measured, in the manifest of an export that has one. 2 since
+#: v8.0.1: ``**`` and ``math`` calculate as Python's do, a localiser's speed has the wheels' own
+#: error, a smoothed path its own length. An export without this number is from before.
+OWN_FILES = 2
+FROM_BEFORE = ('These runs are of a file of your own, exported before COCO Lab 8.0.1. That version '
+               'repaired how such files are run and measured, so some numbers can come out '
+               'differently. The version that made them still repeats them: git checkout v8.0.0')
 LABELS = {'user': 'Your algorithm',
           'bfs': 'BFS', 'dijkstra': 'Dijkstra', 'astar': 'A*', 'greedy': 'Greedy best-first',
           'weighted_astar': 'Weighted A*', 'dstar_lite': 'D* Lite', 'builtin': 'Waypoint driver',
@@ -1053,9 +1060,14 @@ def results_csv(p: Dict, records: List[Dict]) -> str:
     return '\n'.join(rows) + '\n'
 
 
+def _own(spec: Dict) -> bool:
+    return any(a.get('name') == USER for a in spec['algorithms'])
+
+
 def manifest(p: Dict, records: List[Dict], files: Dict[str, bytes], host: Dict) -> Dict:
     """Return manifest.json: versions, hashes, checksums of the files, device and conditions."""
-    return {'schema': 'coco.experiment.manifest.v1', 'experiment': p['id'],
+    own = {'own_files': OWN_FILES} if _own(p['spec']) else {}
+    return {'schema': 'coco.experiment.manifest.v1', 'experiment': p['id'], **own,
             'spec_sha256': hashlib.sha256(canonical(p['spec'])).hexdigest(),
             'digest': digest(records), 'model': dict(MODEL), 'evidence': 'MODEL',
             'world': p['spec']['world'], 'world_sha256': p['world_sha256'],
@@ -1301,6 +1313,9 @@ def main(argv: Optional[List[str]] = None) -> int:
            or any(g[k] != want[g['index']].get(k) for k in ('chain', 'status', 'success'))]
     print(f'verified {len(got)} run(s): {len(got) - len(bad)} match, {len(bad)} differ'
           + (f' {bad[:10]}' if bad else ''))
+    m = d / 'manifest.json'
+    if bad and _own(spec) and not (m.exists() and json.loads(m.read_text()).get('own_files')):
+        print(FROM_BEFORE)
     return 1 if bad or changed else 0
 
 

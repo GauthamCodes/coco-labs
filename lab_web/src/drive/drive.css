@@ -29,6 +29,7 @@
 .dr[data-wait] :is(.dr-hud, .dr-scrim, .dr-sheet, .dr-plan) { visibility: hidden; opacity: 0; }   /* (opacity: parts of the HUD show themselves beside an open page) */
 .dr-hud, .dr-stop-layer { animation: dr-late .25s backwards; }
 .dr-turn { position: absolute; z-index: 30; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: calc(40px + env(safe-area-inset-top)) var(--pad) calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgb(5 8 12 / .92), rgb(5 8 12 / .6) 30%, transparent 48%, transparent 70%, rgb(5 8 12 / .8)); touch-action: manipulation; }
+.dr-turn:focus-visible { outline: none; }
 .dr-turn h1 { font: 600 clamp(40px, 15vw, 96px)/.96 var(--sign); letter-spacing: -.012em; text-wrap: balance; }
 .dr-turn > p { max-width: 34em; margin-top: 14px; color: var(--bright); font-size: var(--t19); line-height: 1.42; }
 .dr-turn .cl-go { width: 100%; margin-top: auto; }
@@ -197,7 +198,7 @@
 .dr-plan header { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(24px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 20px; }
 .dr-plan h2 { font-size: var(--t19); }
 /* what the marks on the map are */
-.dr-legend { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: calc(212px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; padding: 0; color: var(--live-quiet); font-size: var(--t16); line-height: 1.25; list-style: none; }
+.dr-legend { pointer-events: none; position: absolute; top: calc(16px + env(safe-area-inset-top)); right: calc(212px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; padding: 0; color: var(--live-quiet); font-size: var(--t16); line-height: 1.25; list-style: none; }
 .dr-legend li { display: flex; align-items: center; gap: 9px; }
 .dr-legend i { box-sizing: border-box; flex: none; width: 15px; height: 11px; border: 1.5px solid var(--live-ink); }
 .dr-legend [data-k='aim'] { display: grid; place-content: center; width: 15px; height: 15px; border-radius: 50%; }
@@ -493,7 +494,7 @@
 .dr-yaw, .dr-goal, .dr-sim { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 
 /* top centre: the world's name, while no line is there */
-.dr-obj { pointer-events: none; margin: 0; padding: 7px 20px 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t19)/1.2 var(--sign); letter-spacing: .04em; white-space: nowrap; }
+.dr-obj { pointer-events: none; box-sizing: border-box; max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; padding: 7px 20px 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); font: 600 var(--t19)/1.2 var(--sign); letter-spacing: .04em; white-space: nowrap; }
 .dr-obj-kind { color: var(--soft); }
 .dr-obj-kind::after { content: ' · '; }
 .dr-hud:has(.dr-get, .dr-note, .dr-says p) .dr-obj { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
@@ -530,6 +531,7 @@
 @media (max-height: 480px) and (orientation: landscape) {
   .dr-hud[data-dock] .dr-corner { flex-wrap: wrap-reverse; justify-content: flex-end; width: 216px; gap: 6px 10px; }
   .dr-hud[data-dock] .cl-label { display: flex; flex: 1 0 100%; justify-content: flex-end; }
+  .dr-hud[data-dock] .dr-corner:has(kbd) { row-gap: 28px; }   /* room for the names of the keys */
 }
 @media (max-width: 760px) and (orientation: portrait) { .dr-hud[data-covered]:not([data-map]) .dr-ros { display: none; } }
 
@@ -642,11 +644,20 @@
   .dr-ros { justify-content: center; width: 48px; height: 48px; padding: 0; }
   .dr-ros > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* narrower than any tablet: the dial under the map; the ROS 2 data has its key */
+/* narrower than any tablet: the dial under the map, the label under ROS 2 and Pause */
 @media (max-width: 560px) and (orientation: portrait) {
   .dr { --mid-top: calc(var(--gap) * 2 + var(--map) * .667 + var(--dial) + 118px); }
   .dr-gauge { grid-template-columns: var(--map); }
   .dr-inst { grid-column: 1; grid-row: auto; justify-self: center; margin-top: 8px; }
-  .dr-ros { display: none; }
+  .dr-hud:not([data-covered]) .dr-corner { flex-wrap: wrap-reverse; justify-content: flex-end; gap: 6px 10px; max-width: calc(100% - var(--map) - 3 * var(--gap)); }
+  .dr-hud:not([data-covered]) .cl-label { display: flex; flex: 1 0 100%; justify-content: flex-end; }
+  .dr-hud:not([data-covered]) .dr-corner:has(kbd) { row-gap: 28px; }
+  .dr-data { top: calc(var(--gap) * 2 + 102px); }
+  .dr-hud:has(.dr-pause kbd) .dr-data { top: calc(var(--gap) * 2 + 124px); }
+}
+/* the map's page, where its title, the legend and the label do not fit side by side: the legend under the map */
+@media (max-width: 1130px) and (min-height: 481px) and (orientation: landscape) {
+  .dr-plan canvas { --b: calc(58px + env(safe-area-inset-bottom)); }
+  .dr-legend { top: auto; right: auto; bottom: calc(8px + env(safe-area-inset-bottom)); left: calc(24px + env(safe-area-inset-left)); }
 }
 }

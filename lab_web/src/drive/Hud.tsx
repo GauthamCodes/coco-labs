@@ -11,7 +11,7 @@ import { EvidenceLabel } from '../design/EvidenceLabel';
 import type { Action } from './action';
 
 export function Speed({ v }: { v: number }) {
-  return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span><span className="dr-unit">metres a second{v < -0.002 && ', back'}</span><abbr title="metres a second">m/s</abbr></span></p>;
+  return <p className="dr-speed" data-testid="speed"><b className="v">{Math.abs(v).toFixed(2)}</b> <span><span className="dr-unit">metres a second{v < -0.002 && ', back'}</span><abbr title="metres a second" aria-hidden="true">m/s</abbr></span></p>;
 }
 
 /** ROS's yaw, in whole degrees from 0 to 359: 0° along the map's x axis, counter-clockwise positive (REP 103). */
@@ -92,14 +92,14 @@ const THUMB: Record<Thumb, { caption: string; key: string; pad?: string; icon: R
   view: { caption: 'View', key: 'C', pad: 'Y', icon: <><path d="M3 8.5h12.5v9H3z" /><path d="m15.5 11.5 5.5-3v9l-5.5-3" /></> },
   map: { caption: 'Map', key: 'M', icon: <><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z" /><path d="M9 4v13.5M15 6.5V20" /></> },
 };
-const CAM_WORDS: Record<string, string> = { chase: 'behind COCO', tactical: 'above COCO', orbit: 'free', scene: 'on the scene' };
+const CAM_WORDS: Record<string, string> = { chase: 'behind COCO', tactical: 'above COCO', orbit: 'free', scene: 'on the scene', sim: 'the engineer’s view' };
 
 /**
  * 2026-12-29: the two round buttons beside the main one, under the right thumb, as the G1 look had them (Apple HIG, Game
  * controls: what is pressed often is near where the thumb rests). View changes the camera; Map opens the map to set a goal.
  */
 export function ThumbButton({ kind, keys, pad = false, cam, onPress }: { kind: Thumb; keys: boolean; pad?: boolean; /** the camera now, for View's name */ cam?: string; onPress(): void }) {
-  const t = THUMB[kind], label = kind === 'view' ? `Change the camera (now ${CAM_WORDS[cam ?? 'chase'] ?? cam})` : 'Open the map to set a goal';
+  const t = THUMB[kind], label = kind === 'view' ? `View: change the camera (now ${CAM_WORDS[cam ?? 'chase'] ?? cam})` : 'Map: choose a place on it';
   const key = pad ? t.pad : keys ? t.key : undefined;
   return <button type="button" className="dr-thumb" data-kind={kind} data-testid={`dr-${kind}`} aria-label={label} onClick={onPress}>
     <svg viewBox="0 0 24 24" aria-hidden="true">{t.icon}</svg><span aria-hidden="true">{t.caption}</span>{key && <kbd aria-hidden="true">{key}</kbd>}

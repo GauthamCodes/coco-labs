@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: the ROS 2 data behind Pause: what each topic carries, the nodes, a plot and the log (G2.4). It shows a running
+ * V9: the ROS 2 data (the ROS 2 button, or P): what each topic carries, the nodes, a plot and the log (G2.4). It shows a running
  * thing, so it is dark, COCO keeps driving beside it, and it never reaches STOP. One sentence says whose data it is.
  */
 import { useState } from 'react';

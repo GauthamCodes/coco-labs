@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BROKEN_LINK } from '../design/Lost';
 import { reducedMotion } from '../prefs';
 import { Builder } from './Builder';
-import { verifyWords } from './form_rules';
+import { linkDiffers, verifyWords } from './form_rules';
 import { compareHrefFor, replayable } from './compare_link';
 import { experimentLink, readExperimentLink } from './links';
 import { ownSpec, QUESTIONS } from './questions';
@@ -87,7 +87,7 @@ export function Experiments() {
     {opened.link && <p role="note" className="tl-note">This experiment came with the link. Your browser is running it again{opened.link.digest ? ' and will say whether every number is the same' : ''}.</p>}
     {check?.kind === 'link' && <p className={check.ok ? 'tl-note' : 'tl-wrong'} role="status" data-testid="wb-link-check">{check.ok
       ? `Reproduced exactly: every outcome, hash chain and count is the same as in the link (digest ${check.digest.slice(0, 16)}…).`
-      : `DIFFERS from the link: the digest is ${check.digest.slice(0, 16)}… here and ${check.expected.slice(0, 16)}… in the link. Please report this.`}</p>}
+      : `DIFFERS from the link: the digest is ${check.digest.slice(0, 16)}… here and ${check.expected.slice(0, 16)}… in the link. ${linkDiffers(spec)}`}</p>}
     <Builder spec={spec} onSpec={(next) => change(next)} onRun={() => void run()}
       start={<label className="cl-field">Start from<select value={from} onChange={(e) => {
         const id = e.target.value, q = QUESTIONS.find((z) => z.id === id);
