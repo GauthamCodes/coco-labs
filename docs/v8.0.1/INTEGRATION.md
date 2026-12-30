@@ -190,6 +190,9 @@ page with "Download this world".
 
 **The start of a drive** ([start.json](data/start.json)): with #147 COCO drives after 7.0 s on a first visit and 2.7 s on a second one, without it after 7.5 and 3.3 s.
 
+**The suites on the joined version** (Node 24.21.0, Python 3.12.3): 1,778 tests of the web part, 1,794 of the model and 531 of the tools pass, none is skipped. Python and Pyodide give
+the same value everywhere (`native_gate.mjs`, `r1/parity.mjs`, `r2/parity.mjs`). 783 stored runs, among them all 660 behind the seven questions, came out [as they are stored](data/stored_again.txt).
+
 **Not tried:** a real phone, so also not whether it vibrates: none was connected. A real gamepad, and Drive connected to real ROS 2.
 
 ## What a visitor reads now that was different

@@ -80,7 +80,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 | The joined site in a real browser with 3D, 29 and 30 December | six testers without history, one part each, as visitors: phone and desk, touch, keys, a gamepad that a script plays; the numbers on the pages against the state behind them, the stored runs and sums of their own. A second reader for each | 98 checks | 34 faults, [all repaired](INTEGRATION.md#what-only-the-laptop-could-show); most were in v8.0.0 already |
 
 **No stored result has changed.** All 660 runs behind the seven questions and 645 more, drawn from every set of the two benchmarks, were done again with today's code: 1,305 of
-1,305 came out as they are stored ([record](data/stored_again.txt)). No golden file was touched.
+1,305 came out as they are stored ([record](data/stored_again.txt)). With the joined version the 660 and 123 others were done once more, and all came out the same. No golden file was touched.
 
 **The look and the speed of V10 stayed.** `look.mjs` has no finding on 190 pages upright, 190 sideways and 187 on a desk, on 28 December and again on the joined version. Measured one after the other on 28 December, 19:41
 to 19:50, on mains, five times each, the middle value ([v8.0.0](data/times_v8.0.0.json), [now](data/times_v8.0.1.json)): Home's first scene 0.55 and 0.55 s, from the press on Home until COCO
