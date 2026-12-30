@@ -93,3 +93,18 @@ No force-push, no git reset --hard, no git clean, nothing in the COCO robot repo
 30 December, noon: Parts 2 and 3. If something isn't finished, list it as not checked.
 
 At the end send me: a table of all parts with "right", "repaired" or "not checked" and the evidence for each, every sentence or number on the site that had to change, the ten proposals, and what I should try myself in five minutes. Prepare v8.0.1 with its changelog entry, and wait for "release".
+
+## 30 December 2026: the decisions, and "release"
+
+1. Keep it: Run refuses and names the field.
+2. Keep all eleven licences.
+3. Pin three at 0.186. Close #137 with that reason.
+4. Don't touch planner_theta_star.py. Its checksum has to go on matching the 385 stored runs. Put the correction where its entry is described on the leaderboard: it takes the mean of both squares, the grid planners take the square that is entered.
+
+After the release this version is frozen. No more looks, no new branches. Only a fault that a visitor meets gets repaired. Close the pull requests that went in with #154.
+
+Release date: today, 30 December 2026. If the check of the public site fails, don't tag. Repair it, deploy once more and tell me.
+
+When it is live, tell me in five lines what you checked on the public address.
+
+release

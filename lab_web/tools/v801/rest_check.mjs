@@ -111,6 +111,7 @@ async function boards() {
   await p.evaluate(() => { location.hash = 'board-depot-nav-100-planning'; }); await p.getByTestId('board-depot-nav-100-planning').waitFor();
   const theta = p.getByTestId('entry-theta_star'); await theta.getByRole('button', { name: /^More/ }).click(); const more = await p.locator('#more-theta_star').innerText();
   check('Theta* as a ROS 2 node: the routes that ROS 2 has a map of', /on 14 depot-nav-100 scenarios/.test(more) && /0\/3/.test(more) && !/57\/60/.test(more), more.slice(0, 900));
+  check('and what its own file says wrong about the price of a step is put right', /What a step costs\s*It takes the mean of both squares\./.test(more) && /take the square that is entered/.test(more), more.slice(0, 900));
   check('and how it is checked is what happens', /whenever its routes, its floor, its file or the version of the model or the verifier changes/.test(more) && !/on each change/.test(more), more.slice(-600));
   await p.evaluate(() => { location.hash = 'board-depot-nav-100-control'; }); await p.getByTestId('board-depot-nav-100-control').waitFor();
   check('the time counts the drives that arrived, and the page says so', /Time and least room count only the drives that arrived/.test(await p.locator('main').innerText()), '');

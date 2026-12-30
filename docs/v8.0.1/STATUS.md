@@ -2,7 +2,7 @@
 
 The order, word for word: [PROMPT](PROMPT.md). It was worked on in `v8/correctness` (PR #141). Since 29 December everything stands together in
 `integrate/overnight` (PR #154, from main `73114fdb`), with the pull requests #142 to #153 of those two days: [INTEGRATION](INTEGRATION.md) says what went in,
-how each conflict was resolved and what was repaired there. Nothing is merged or deployed until Gautham says so.
+how each conflict was resolved and what was repaired there. **Released on 30 December 2026** ([his words](#the-release)).
 
 A check counts here only if the right answer comes from somewhere else than the code that is checked. The scripts in `checks/` can be run
 again. `data/` holds what came out, for most of them as a summary of their rows. Those about ROS 2 read recorded sessions of `~/coco_lab_runs`,
@@ -29,7 +29,7 @@ Found by these checks. Stored results are not changed; what the page says about 
 | Recordings, "A long drive" | "The outline is where COCO really was." | it is where COCO believed it was, and that was wrong from the start: 7 m with the first message, 11.7 m at the end | `v801_inside.test.ts` |
 | Data to download: `summary.json` of COCO's three November sets for searches | A*, Dijkstra and D* Lite find paths of "significantly different" length or cost (100 routes in the Depot, A* against Dijkstra: p = 0.0000001) | they are equal. Rounding counted as a difference until 11 December. The files stay, the page beside them says it | today's program on the same runs: "all paired differences are 0" |
 | Real ROS 2 on one's own computer | "Your browser asks whether this site may reach your computer: allow it" | Safari's engine blocks it and asks nothing | tried in WebKit 27.2 |
-| Lazy Theta*: "cost … as the grid planners price each step" | the same price | the mean of both squares; the grid planners take the one that is entered. Waits for a yes: the sentence is in a file whose checksum 385 stored runs carry | `checks/planners.py` |
+| Lazy Theta*: "cost … as the grid planners price each step" | the same price | the mean of both squares; the grid planners take the one that is entered. The file stays as it is, because 385 stored runs carry its checksum (Gautham, 30 December). The Leaderboard says it under "More" of Theta* | `checks/planners.py` |
 
 ## Part 1: repaired
 
@@ -180,10 +180,13 @@ Two further readers went over each of these pull requests. What they found was r
 | "Deliver three things" to its end by hand, the challenges in a drawn world, Drive connected to real ROS 2 with the new controls | only the stored rounds were calculated again; one thing at a time was delivered by hand |
 | The notebook in Colab itself | its cells ran here on all eight files |
 
-## When Gautham writes "release"
+## The release
 
-1. One commit: the day in [CHANGELOG](../../CHANGELOG.md), `CITATION.cff`, `AGENTS.md`, `docs/STATUS.md` and `docs/OVERVIEW.md`.
-2. CI green on that commit, then PR #154 is merged with a merge commit, and with it #141 to #153, and deployed (`gh workflow run lab.yml --ref main -f confirmation=DEPLOY`).
-3. The public address is checked: Home, one drive with STOP, one challenge, one chapter, Build, one research question, "Real ROS 2" up to its button, and what this version repairs:
-   `right_check.mjs`, `rest_check.mjs`, `chapters_check.mjs`, `controls_check.mjs`.
-4. Only if all of that is right: the tag v8.0.1 and the release with [these notes](RELEASE_NOTES.md). If not: repair, deploy once more, and tell him.
+Gautham wrote "release" on 30 December 2026, with these decisions: an unreadable number under "Move COCO without telling it" is refused with the field's name, as it is; the eleven licences stay; three stays
+at 0.186 and [#137](https://github.com/GauthamCodes/coco-labs/pull/137) is closed; `planner_theta_star.py` is not touched. After the release this version is frozen: no more looks, no new branches, and only a
+fault that a visitor meets gets repaired.
+
+1. CI green on the exact commit, then [#154](https://github.com/GauthamCodes/coco-labs/pull/154) into main with a merge commit, and with it #141 to #153. Deployed with `gh workflow run lab.yml --ref main -f confirmation=DEPLOY`.
+2. The public address is checked: Home, one drive with STOP, one challenge, one chapter, Build, one research question, "Real ROS 2" up to its button, and what this version repairs: `right_check.mjs`,
+   `rest_check.mjs`, `chapters_check.mjs`, `controls_check.mjs`. What came out stands in a comment on #154.
+3. Only if all of that is right: the tag v8.0.1 and the release with [these notes](RELEASE_NOTES.md). If not: repair, deploy once more, and tell him.

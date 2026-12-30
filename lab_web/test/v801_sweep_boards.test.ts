@@ -5,9 +5,11 @@
  * the rounds and the runs it describes (B3, B5, B6, B7, B9; the ranking B1 and the guide B8/B11 in lab_web/tools/).
  */
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { kept } from '../src/workbench/Benchmarks';
+import { CORRECTED } from '../src/workbench/Leaderboard';
 import { SETS, notDrawn } from '../src/workbench/sets';
 import { LAB_WEB, REPO } from './helpers';
 
@@ -54,5 +56,19 @@ describe('v8.0.1: Kept back on the Benchmarks page (B7)', () => {
     expect(json('coco_lab/coco_lab/benchmarks/multi-depot-30.v1.json').families).toEqual(['multirobot']);   // (no board, so nothing is promised)
     expect(kept(n('multi-depot-30'), false)).not.toMatch(/drawn afresh|sends in a method/);
     expect(kept(n('depot-nav-100'), true)).toMatch(/drawn afresh when somebody sends in a method/);
+  });
+});
+
+describe('Theta*: what its own file says wrong is put right beside it, and the file stays as it is (Gautham, 2026-12-30)', () => {
+  const file = readFileSync(new URL('../../leaderboard/submissions/depot-nav-100/theta_star/algorithm.py', import.meta.url), 'utf-8'), grid = readFileSync(new URL('../../coco_lab/coco_lab/grid.py', import.meta.url), 'utf-8');
+  const stored = JSON.parse(readFileSync(new URL('../../leaderboard/results/depot-nav-100/theta_star/result.json', import.meta.url), 'utf-8'));
+  it('its file has the checksum that the stored runs carry', () => {
+    expect(createHash('sha256').update(file).digest('hex')).toBe(stored.entry.code_sha256);
+  });
+  it('it takes the mean of both squares, the grid planners the one that is entered, and the page says so', () => {
+    expect(file).toContain('weight * (cost(*a) + cost(*b))'); expect(file).toContain('/ 2.0 / 252.0');
+    expect(grid).toContain('edge_cost(a -> b) = base_cost(move) * (1 + cost_weight * cost[b] / cost_scale)');
+    expect(file).toContain('as the grid planners price each step');   // the sentence that is wrong
+    expect(CORRECTED['depot-nav-100/theta_star']).toMatch(/^It takes the mean of both squares\. .* take the square that is entered\. The comment in its file, that both do the same, is wrong\.$/);
   });
 });

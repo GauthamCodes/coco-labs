@@ -104,6 +104,14 @@ function Boards({ idx }: { idx: Index }) {
   </SetPages>;
 }
 
+/**
+ * What an entry's own file says wrong about itself. The file stays as it is, because the stored runs carry its checksum (Gautham, 2026-12-30), so it is
+ * put right here: the comment in Theta*'s file says "as the grid planners price each step" (docs/v8.0.1/checks/planners.py).
+ */
+export const CORRECTED: Record<string, string> = {
+  'depot-nav-100/theta_star': 'It takes the mean of both squares. The planners that go from square to square, such as A* and Dijkstra, take the square that is entered. The comment in its file, that both do the same, is wrong.',
+};
+
 function Row({ e, place, cols, good }: { e: Entry; place: number | null; cols: Column[]; good: string }) {
   const [open, setOpen] = useState(false), narrow = useNarrow();
   const s = e.public.score, h = e.held_out.score, sub = e.entry.kind === 'submission', worst = e.public.worst, t = e.public.tiers;
@@ -122,6 +130,7 @@ function Row({ e, place, cols, good }: { e: Entry; place: number | null; cols: C
       <dl className="tl-facts">
         {cols.slice(1).map((c) => <div key={c.key} className="tl-small"><dt>{c.label}{c.says && ` (${c.says})`}</dt><dd>{value(s, c)}</dd></div>)}
         <div className="tl-small"><dt>On new routes</dt><dd>{h.successes} of {h.n}</dd></div>
+        {CORRECTED[`${e.entry.suite}/${e.entry.name}`] && <div><dt>What a step costs</dt><dd data-testid="lb-corrected">{CORRECTED[`${e.entry.suite}/${e.entry.name}`]}</dd></div>}
         {t && <div><dt>By difficulty</dt><dd data-testid="lb-tiers">{(['easy', 'medium', 'hard'] as const).map((k) => `${t[k].successes} of ${t[k].n} ${k}`).join(', ')}</dd></div>}
         {s.failures.length > 0 && <div><dt>Not on</dt><dd>{s.failures.slice(0, 50).map((f, i) => <Fragment key={f.scenario}>{i > 0 && ', '}{f.scenario} <span className="tl-quiet">({f.status.replace(/_/g, ' ')})</span></Fragment>)}</dd></div>}
         <div><dt>Thinking time</dt><dd>{fmt(s.compute_ms.median, 2)} ms, {e.host?.cpu?.replace(/\s+/g, ' ') ?? 'on a computer we did not record'}. It does not count, because it depends on the computer.</dd></div>
