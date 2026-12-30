@@ -49,7 +49,7 @@
 .dr-perf { display: block; color: var(--soft); }
 
 /* top centre, until the model is there: how much of it is */
-.dr-get { position: absolute; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; box-sizing: border-box; max-width: 340px; margin: 0 auto; padding: 14px 18px 16px; background: var(--plate); animation: dr-late .2s .3s backwards; }   /* not for a moment only */
+.dr-get { will-change: transform; position: absolute; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; box-sizing: border-box; max-width: 340px; margin: 0 auto; padding: 14px 18px 16px; background: var(--plate); animation: dr-late .2s .3s backwards; }   /* not for a moment only */
 @keyframes dr-late { from { opacity: 0; } }
 .dr-get > div { grid-column: 1 / -1; height: 4px; background: var(--line); overflow: hidden; }
 .dr-get > p { grid-area: 1 / 1; }
@@ -481,7 +481,8 @@
 .dr-gauge .cl-scale { margin-top: 6px; border: 1px solid var(--line); border-radius: var(--round); background: var(--glass); }
 .dr-perf { margin-top: 4px; }
 .dr-inst { grid-column: 2; grid-row: 1 / span 4; display: grid; justify-items: center; gap: 6px; width: var(--inst); padding: 0; background: none; }
-.dr-dial { position: relative; width: var(--dial); height: var(--dial); border: 1px solid var(--line); border-radius: 50%; background: var(--glass); }
+/* on a sheet of its own: when its needle moves nothing else is drawn again, and the first picture of a drive took 0.3 s without it, 0.1 s with it (no graphics chip; the old bar 0.2) */
+.dr-dial { will-change: transform; position: relative; width: var(--dial); height: var(--dial); border: 1px solid var(--line); border-radius: 50%; background: var(--glass); }
 .dr-dial svg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); fill: none; stroke-linecap: round; stroke-width: 8; }
 .dr-dial-track { stroke: var(--line); }
 .dr-dial-fill { stroke: var(--go); transition: stroke-dasharray .12s linear; }
@@ -594,6 +595,11 @@
 @media (max-height: 480px) and (min-width: 861px) and (orientation: landscape) { .dr-notes:has(.dr-note[data-wide]) { top: 68px; right: calc(var(--side) + var(--stop) + 16px); } }
 /* a result is read: no passing message stands under it, where there is no room for both */
 @media (max-height: 480px) and (orientation: landscape) { .dr-notes:has([data-done='true']) .dr-says { display: none; } }
+/* how fast Gazebo runs, in one line, where the words would reach down to the stick or the line */
+@media (max-height: 480px) and (orientation: landscape), (max-width: 760px) and (orientation: portrait) {
+  .dr-sim { padding: 3px 6px 2px; white-space: nowrap; }
+  .dr-sim > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 /* a small phone on its side: ROS 2 as a key with its sign only */
 @media (max-height: 480px) and (max-width: 860px) and (orientation: landscape) {
   .dr { --mid-right: 272px; }
@@ -661,7 +667,7 @@
 @media (max-width: 760px) and (orientation: portrait) {
   .dr { --map: min(38vw, 156px); --dial: 100px; --inst: 118px; --speed: 36px; --thumb: 52px; --mid-top: calc(var(--gap) * 2 + max(var(--map) * .667 + 52px, var(--dial) + 58px)); --mid-left: var(--gap); }
   .dr-gauge { gap: 0 10px; }
-  .dr-hud[data-live] .dr-notes { margin-top: 48px; }   /* the simulator's speed stands there too */
+  .dr-hud[data-live] .dr-notes { margin-top: 26px; }   /* the simulator's speed stands there too */
   .dr-ros { justify-content: center; width: 48px; height: 48px; padding: 0; }
   .dr-ros > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

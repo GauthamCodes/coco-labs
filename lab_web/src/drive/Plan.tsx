@@ -114,7 +114,8 @@ export function MiniPlan({ world, occupancy, marks }: { world: World; occupancy:
     const W = c.clientWidth, H = c.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
     if (!W || !H) return;
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-    const g = c.getContext('2d')!, k = c.width / world.width;
+    // in ordinary memory (textures.ts): drawn ten times a second by the graphics chip, it made the page wait until the 3D picture was done, 0.7 s at the start of a drive without such a chip
+    const g = c.getContext('2d', { willReadFrequently: true })!, k = c.width / world.width;
     g.setTransform(k, 0, 0, k, 0, 0);
     g.imageSmoothingEnabled = k < 1; g.imageSmoothingQuality = 'high';
     g.drawImage(im, 0, 0);

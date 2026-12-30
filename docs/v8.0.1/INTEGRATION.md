@@ -1,10 +1,11 @@
-# How the pull requests of 28 and 29 December were put together
+# How the pull requests of 28 to 30 December were put together
 
 Branch `integrate/overnight` from main `73114fdb`, PR #154. Merged in Gautham's order, with the tests of each part after each merge:
 #141, #144, #146, #148, #149, #150, #151, #152, #153, #145, #142, #147, #143. #153 is newer than his list and stands on #152.
+On 31 December the [second round of #142](#the-second-round-of-142) followed: ten more commits, which had come after the first ten.
 
-Each pull request was read by a second reader against the plan (no new features, no redesign, no stored result changed) and the rules of
-[V10's design](../v10/DESIGN.md), and what that reader flagged was checked by a third. No stored result, golden file or recording changes in any of them.
+Each pull request was read by a second reader against the plan (no new features, no redesign but for Drive's, which Gautham asked for, no stored result changed) and the
+rules of [V10's design](../v10/DESIGN.md), and what that reader flagged was checked by a third. No stored result, golden file or recording changes in any of them.
 
 ## What went in
 
@@ -20,7 +21,7 @@ Each pull request was read by a second reader against the plan (no new features,
 | #152 | 6: the ROS 2 packages, the record | good |
 | #153 | 11: delivery rounds, Case Files | good, but a second try at Park could never be a best |
 | #145 | 29 faults outside Drive | good. It was cut from main, and #141 rewrites the same pages |
-| #142 | Drive's controls: instruments, stick, gamepad; 20 repairs | good. Gautham asked for it on 28 December. Orange went back to what V10 keeps it for |
+| #142 | Drive's controls: instruments, stick, gamepad; 20 repairs. Then Drive in the game look of v4 to v7.1.0, and on a phone sideways only | good. Gautham asked for both. Orange went back to what V10 keeps it for. The new look had to be repaired for tablets and small windows |
 | #147 | the model starts faster | good. Bit for bit the same maps, distances and hashes |
 | #143 | the Lab workflow in parallel jobs | good. No check is lost; two deploys can no longer run side by side |
 
@@ -109,6 +110,13 @@ The two faults that #145 left in `Results.tsx` for #141: the line of a sweep joi
 **Left out of #142:** the step "Pictures of Drive's controls, before and after (for review only)" in `lab.yml`. It passes or fails nothing, opens the public site in every
 pull request run and may take 8 minutes in the longest job, which #143 has just made shorter. The tool (`tools/v10/controls_shots.mjs`) and its pictures are in.
 
+### #142, the second round (1 file)
+| Files | Kept | Why |
+|---|---|---|
+| `docs/v10/DESIGN.md` (what stands over the world) | both: the instruments with who drives, the goal's distance and direction; now the speed on a dial, and ROS 2, View and Map | neighbouring sentences |
+
+What git did not see stands [below](#the-second-round-of-142).
+
 ### #147 (faster start of the model, parallel site data)
 None. Checked here: the site data of the old and the new builder are the same in all 357 files but for the build time in 13 manifests.
 
@@ -125,7 +133,7 @@ Each has a test that failed first, most of them in `lab_web/test/v801_joined.tes
 |---|---|---|
 | Drive, every stick | let go, it could leave a last small push behind: COCO crept on at about 1 cm/s after 1 in 10 releases of a gamepad's stick | letting go always counts |
 | Drive, gamepad | a second one took the wheel by trembling; one that dropped out while B was held let COCO drive when it came back | the one in use keeps the wheel; a lost one holds nothing |
-| Drive, low windows | the instruments covered the top of the stick between 480 and 650 px | they end above it (`tools/v801/controls_check.mjs`, seven sizes) |
+| Drive, low windows | the instruments covered the top of the stick between 480 and 650 px | they end above it (`tools/v801/controls_check.mjs`) |
 | Drive, buttons | shrank under the mouse, so a press at the edge was let go beside them | they darken |
 | Drive, the look | orange for the arrow to the goal, held keys and the stick's knob | light. Orange is COCO, its path and the main button |
 | Drive, putting down | broken off by STOP it said "COCO has it.", with the sound of a grab | nothing after STOP; "COCO still holds it." after a drive key |
@@ -153,7 +161,7 @@ check that failed first. Most of them were in v8.0.0 already.
 | Drive, a goal that was only set | the first press of a drive key took it away, the next ones left it | it stays, with its arrow; only a drive that COCO does itself ends |
 | Drive, STOP under a finger | sliding off the sign and lifting beside it let COCO drive again | sliding off ends the hold, as with a mouse |
 | Drive, a key held since before STOP | after R it was lit, and COCO stood | dark until it is pressed again. A click on the stick's ring does not end a drive by key |
-| Drive, small phones held upright | in a challenge the STOP sign lay over the sentence that says how to drive again; "5 m" and "3 m" ran together | the sentence stands above the sign; the 3 m is left out |
+| Drive, small phones held upright | in a challenge the STOP sign lay over the sentence that says how to drive again; "5 m" and "3 m" ran together | the sentence stands above the sign; the 3 m is left out. (Since the second round of #142 a phone is only driven on its side) |
 | Drive, "How to drive" | "The arrow points to the goal", also with the camera turned round | "seen from COCO: up is straight ahead" |
 | Look inside COCO, any tab | guesses, estimate, moves and a given path stayed on the picture after they had been switched off, or COCO had gone on without them | only what runs is drawn. The model speaks at every tick while it drives, and a filter in the tick that switches it on (measured) |
 | Look inside COCO, COCO dropped against a wall | a Python traceback that stayed | "COCO has no room there, so it was not put down." |
@@ -193,7 +201,38 @@ page with "Download this world".
 **The suites on the joined version** (Node 24.21.0, Python 3.12.3): 1,778 tests of the web part, 1,794 of the model and 531 of the tools pass, none is skipped. Python and Pyodide give
 the same value everywhere (`native_gate.mjs`, `r1/parity.mjs`, `r2/parity.mjs`). 783 stored runs, among them all 660 behind the seven questions, came out [as they are stored](data/stored_again.txt).
 
-**Not tried:** a real phone, so also not whether it vibrates: none was connected. A real gamepad, and Drive connected to real ROS 2.
+**Not tried:** a real phone, so also not whether it vibrates: none was connected. A real gamepad. (Drive connected to real ROS 2 was, on 31 December: [below](#the-second-round-of-142).)
+
+## The second round of #142
+
+On 30 December, just before the merge, a check of every pull request showed that #142 was not all in: ten commits of 29 December (`57c7c197` to `cb6c34ac`) had come after it had been read. They bring
+Drive back in the game look of v4 to v7.1.0, in V10's colours: a dial for the speed, round buttons under the right thumb, a button for the ROS 2 data, Pause as a menu in the middle, and a phone that is
+driven sideways only. Gautham: "B and resolve all conflicts".
+
+It had been tried on a computer and on a phone on its side. Measured at 24 window sizes, parts of the screen lay over each other at 19. Then six readers and testers who had not seen it before went over it
+(the code, a phone, a computer with keys and a gamepad, tablets and small windows, a stand-in for the ROS 2 gateway, the words and documents), and a second one tried to refute each finding: 49 of 52 held,
+44 different ones, 22 of which v8.0.0 has too. All are repaired but one half: at 400 % zoom the map has no room.
+
+| Where | What was wrong | Now |
+|---|---|---|
+| Tablets held upright, small windows | the world's name lay over "Browser model", a challenge's text over the dial, the instruments over the label | one line, in one place; where three things do not fit side by side it stands one row lower |
+| Every phone | what loads, and the open ROS 2 data, covered the label that says what drives COCO | clear of it |
+| Phone, turned upright while driving | the Pause page showed through "Turn your phone sideways"; Esc or a gamepad's Start closed it, and COCO drove on behind the words | only the words and STOP; nothing else does anything |
+| Phone, both thumbs | View, Map, ROS 2, the main button and Pause did nothing while the other thumb held the stick (v8.0.0 has it too) | they count when the finger lifts |
+| Phone, a slow start | Map locked the controls, and hid "It could not start" | it does nothing until there is a map |
+| Tablet, the map with a goal on it | the legend lay over Close, and Close did not work (v8.0.0 has it too) | the legend stands under the map |
+| STOP with real ROS 2 (all of it in v8.0.0 too) | a page that stood still for over two seconds, or reports that came later than that, let a thumb on the stick undo STOP. A STOP that could not be sent was not told. STOP right after letting go did nothing | the gateway's own answer to this STOP counts, not a clock. The page says when COCO does not answer, and sends STOP again when the line is back |
+| Real ROS 2, letting go of STOP | a key pressed at once afterwards did nothing for as long as it was held | it drives as soon as Gazebo says that STOP is off |
+| By keyboard | no goal could be set on the map, "Where is COCO?" could not be finished, and the keyboard's place was lost when something closed | the arrow keys move a cross, Enter chooses; the place comes back |
+| A page enlarged to 200 % and 400 % | Pause was wider than its box, or a strip of 100 px | it uses the room that STOP leaves |
+| The start of a drive without a graphics chip | from the press on Home until COCO moved 0.95 s, because the first picture had too much to draw at once; before the new look 0.3 to 0.9 s | [0.24 s](data/start_look.json), each time: the dial is drawn on a sheet of its own, the little map in ordinary memory |
+| "How to drive", Help, the first-visit guide, `docs/DOCKER.md` | a bar for the speed, cameras behind Pause only, a way to real ROS 2 that is not there | what stands on the screen |
+
+And from the review that Codex left on this pull request: an export of an experiment with a visitor's own file did not say by which rules it had been run, and v8.0.1 repaired those. It carries their number now, and
+one from before that comes out differently is told why. The number of the interface itself could not be raised: 385 stored runs carry it.
+
+**On COCO's real ROS 2 software** in Gazebo, [31 December](data/live/README.md): four goals with Nav2, STOP by key, by finger and with Pause open (on after 0.10 to 0.21 s, 3 to 10 cm further, then no movement at all), and
+the cases above that a stand-in had shown first. This run found one more: on a phone the sentence about Gazebo's speed took four lines and reached the stick. It says the number only there.
 
 ## What a visitor reads now that was different
 

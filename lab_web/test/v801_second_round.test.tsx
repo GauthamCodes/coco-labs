@@ -40,9 +40,12 @@ describe('the second round of Drive’s look, joined', () => {
     expect(game).toMatch(/kind="view"[^\n]*onPress=\{changeView\}/);
   });
   it('how fast Gazebo runs stands under who drives, not in the dial, where it ran into the map', () => {
-    const html = renderToStaticMarkup(h(Instruments, { v: 0.1, max: 0.5, pose: [0, 0, 0], goal: null, mode: 'manual', live: 'Simulation running at 0.5× real time' }));
+    const html = renderToStaticMarkup(h(Instruments, { v: 0.1, max: 0.5, pose: [0, 0, 0], goal: null, mode: 'manual', live: 'Simulation running at 0.5× real time' })).replace(/<!--.*?-->/g, '');
     expect(html.indexOf('data-testid="v8-sim-speed"')).toBeGreaterThan(html.indexOf('data-testid="mode-chip"'));
     expect(html.slice(html.indexOf('class="dr-dial"'), html.indexOf('class="dr-read"'))).not.toContain('Simulation running');
+    // the real stack showed it: on a phone the whole sentence took four lines and reached the stick
+    expect(html).toContain('<span>Simulation running at </span>0.5× real time</li>');
+    expect(css).toMatch(/\.dr-sim > span \{ position: absolute; width: 1px;/);
   });
   it('“How to drive” names what stands on the screen now: the dial beside the map, View, and ROS 2', () => {
     vi.stubGlobal('document', { activeElement: null });
@@ -162,5 +165,11 @@ describe('the second round of Drive’s look, joined', () => {
   });
   it('a map that showed the whole floor shows the whole floor when the window gets smaller', () => {
     expect(src('drive/Plan.tsx')).toMatch(/const again = \(\) => \{ const was = all\.current; setView\(\(v\) => \(was \? whole\(\) : v\)\); \};/);
+  });
+
+  it('the new look costs no time at the start of a drive: the dial is drawn on a sheet of its own, and the little map in ordinary memory', () => {
+    expect(css).toMatch(/\.dr-dial \{ will-change: transform;/);
+    const plan = src('drive/Plan.tsx'), mini = plan.slice(plan.indexOf('export function MiniPlan'), plan.indexOf('export function FullPlan'));
+    expect(mini).toContain("c.getContext('2d', { willReadFrequently: true })");
   });
 });

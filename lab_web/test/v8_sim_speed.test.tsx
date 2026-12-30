@@ -46,7 +46,7 @@ describe('V8 close: simulation speed in LIVE', () => {
   it('appears while real ROS 2 is connected, never on the model', () => {
     expect(readFileSync(new URL('../src/game/PlayGame.tsx', import.meta.url), 'utf8')).toContain("live={liveOn ? simSpeedText(clock.current.rtf()) : ''}");
     const at = (live: string) => renderToStaticMarkup(<Instruments v={0} max={0.5} pose={null} goal={null} mode="idle" live={live} />);
-    expect(at(simSpeedText(0.51))).toContain('Simulation running at 0.5× real time');
+    expect(at(simSpeedText(0.51)).replace(/<[^>]+>/g, '')).toContain('Simulation running at 0.5× real time');
     expect(at('')).not.toContain('Simulation running');
   });
 });

@@ -108,3 +108,9 @@ Release date: today, 30 December 2026. If the check of the public site fails, do
 When it is live, tell me in five lines what you checked on the public address.
 
 release
+
+### Before the merge: the ten newer commits of #142 (30 December)
+
+Asked: release at once without them (A), or take them in first and release then (B)?
+
+B and resolve all conflicts

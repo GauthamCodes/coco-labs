@@ -1,0 +1,63 @@
+{
+ "schema": "coco_lab.v801_live_stop",
+ "evidence_class": "LIVE (COCO's ROS 2 stack in Gazebo on this computer)",
+ "site": "http://localhost:4192/coco-labs/",
+ "started": "2026-12-30T21:20:25.611Z",
+ "steps": [
+  {
+   "name": "connected",
+   "live": true,
+   "says": "Real ROS 2 is connected. Hold the button for a moment, then drive."
+  },
+  {
+   "name": "the page stood still for 2.5 s after STOP, W held",
+   "stop_on": true,
+   "rolled_on_m": 0.135,
+   "moved_after_m": 0,
+   "sent": "stop"
+  },
+  {
+   "name": "the page stood still for 4.5 s after STOP, W held",
+   "stop_on": true,
+   "rolled_on_m": 0.115,
+   "moved_after_m": 0,
+   "sent": "stop"
+  },
+  {
+   "name": "STOP let go and pressed again 60 ms later",
+   "stop_on": true,
+   "sent": "set_mode:teleop stop",
+   "says": "COCO is stopped. Press R, or hold the button for a moment, to drive again."
+  },
+  {
+   "name": "STOP let go and pressed again 120 ms later",
+   "stop_on": true,
+   "sent": "set_mode:teleop stop",
+   "says": "COCO is stopped. Press R, or hold the button for a moment, to drive again."
+  },
+  {
+   "name": "STOP let go and pressed again 250 ms later",
+   "stop_on": true,
+   "sent": "set_mode:teleop stop",
+   "says": "COCO is stopped. Press R, or hold the button for a moment, to drive again."
+  },
+  {
+   "name": "let go, and W 40 ms later, held for 2.6 s",
+   "drove_m": 0.646,
+   "says": ""
+  },
+  {
+   "name": "let go, and W 120 ms later, held for 2.6 s",
+   "drove_m": 0.72,
+   "says": ""
+  },
+  {
+   "name": "Pause, stopped",
+   "says": "COCO is stopped in Gazebo, and stays so until you hold the button."
+  },
+  {
+   "name": "Pause, let go with R",
+   "says": "COCO keeps going in Gazebo while this page is open. Press STOP to stop it."
+  }
+ ]
+}

@@ -56,7 +56,7 @@ export function Instruments({ v, max, pose, goal, mode, live = '' }: { v: number
     </div>
     <ul className="dr-read">
       <li className="dr-mode" data-testid="mode-chip" data-mode={mode}><i aria-hidden="true" />{MODE_WORDS[mode]}</li>
-      {live && <li className="dr-sim" data-testid="v8-sim-speed">{live}</li>}
+      {live && <li className="dr-sim" data-testid="v8-sim-speed">{/* (a phone shows the number: the whole sentence would reach down to the stick) */}<span>{live.slice(0, live.indexOf(' at ') + 4)}</span>{live.slice(live.indexOf(' at ') + 4)}</li>}
       {pose && <li className="dr-yaw" title="Yaw: which way COCO faces. 0° is along the map’s x axis, and it grows counter-clockwise, as in ROS.">Yaw <b>{yawDegrees(pose[2] ?? 0)}°</b></li>}
       {g && <li className="dr-goal" data-testid="goal-readout"><i aria-hidden="true" style={{ transform: `rotate(${(-g.turn).toFixed(1)}deg)` }} />Goal <b>{g.metres.toFixed(1)}{'\u00a0'}m</b>
         <span className="cl-sr">, {Math.abs(g.turn) < 15 ? 'ahead' : Math.abs(g.turn) > 150 ? 'behind' : g.turn > 0 ? 'to the left' : 'to the right'}</span></li>}
