@@ -42,6 +42,13 @@ export interface LayerDef {
   from: Level;
   /** What it shows, for the legend and the Explain-level tooltip. */
   meaning: string;
+  /** What it shows when COCO's model drives (live, its recordings, a shared run), where that differs (v8.0.1). */
+  inModel?: string;
+}
+
+/** A layer's meaning: a Gazebo recording's (`stack`), or the model's. */
+export function layerMeaning(l: LayerDef, stack: boolean): string {
+  return stack ? l.meaning : l.inModel ?? l.meaning;
 }
 
 export interface Lens {
@@ -80,7 +87,7 @@ export const LENSES: readonly Lens[] = [
     layers: [
       { id: 'particles', label: 'Its guesses', role: 'uncertainty', colour: 'particles', from: 'watch', scale: ['0', '1, the best'], meaning: 'Places where COCO could be. The larger and redder the dot, the better it fits.' },
       { id: 'estimate', label: 'What it settles on', role: 'computation', colour: 'estimate', from: 'watch', meaning: 'Where the filter puts COCO, and which way it faces.' },
-      { id: 'covariance', label: 'How sure it is', role: 'uncertainty', colour: 'covariance', from: 'explain', meaning: 'If the filter judges itself rightly, COCO is inside the oval 95 times in 100.' },
+      { id: 'covariance', label: 'How sure it is', role: 'uncertainty', colour: 'covariance', from: 'explain', meaning: 'If the filter judges itself rightly, COCO is inside the oval 95 times in 100. On 50 drives we tried, it was 100 with the particle filter, and only 71 with the Kalman filter: that one is too sure of itself.' },
       { id: 'odometry', label: 'Its wheels alone', role: 'computation', colour: 'odometry', from: 'inspect', meaning: 'Where COCO would think it is if it only counted its wheels.' },
     ],
   },
@@ -93,7 +100,7 @@ export const LENSES: readonly Lens[] = [
       { id: 'slam_pose', label: 'Where it thinks it drove', role: 'computation', colour: 'estimate', from: 'watch', meaning: 'The drive as the mapping program sees it.' },
       { id: 'landmarks', label: 'Corners it knows', role: 'uncertainty', colour: 'landmark', from: 'explain', meaning: 'Each with an oval for how sure it is. This method gets them from a perfect sensor that COCO does not have.' },
       { id: 'slam_particles', label: 'Its guesses', role: 'uncertainty', colour: 'particles', from: 'explain', scale: ['0', '1, the best'], meaning: 'Each is a whole drive, by how well it fits. Shown is where it ends.' },
-      { id: 'graph', label: 'Places it remembers', role: 'computation', colour: 'graphNode', from: 'inspect', meaning: 'The lines are the drives between them. Yellow: it recognised a place.' },
+      { id: 'graph', label: 'Places it remembers', role: 'computation', colour: 'graphEdge', from: 'inspect', meaning: 'The lines are the drives between them. Yellow: it recognised a place.' },
     ],
   },
   {
@@ -107,7 +114,8 @@ export const LENSES: readonly Lens[] = [
       { id: 'local_window', label: 'The floor it looks at', role: 'computation', colour: 'localWindow', from: 'explain', meaning: 'The controller takes no notice of anything outside it.' },
       { id: 'lookahead', label: 'Its aim', role: 'computation', colour: 'lookahead', from: 'inspect', meaning: 'The point on its path that it steers for.' },
       { id: 'given_path', label: 'Its path', role: 'world', colour: 'given', from: 'watch', meaning: 'The path it was given to follow.' },
-      { id: 'actors', label: 'People', role: 'world', colour: 'actor', from: 'watch', meaning: 'In Gazebo they have no body: the laser sees them, but COCO can drive through them.' },
+      { id: 'actors', label: 'People', role: 'world', colour: 'actor', from: 'watch', meaning: 'In Gazebo they have no body: the laser sees them, but COCO can drive through them.',
+        inModel: 'Here they have a body: the laser sees them, and COCO cannot drive through them.' },
     ],
   },
   {

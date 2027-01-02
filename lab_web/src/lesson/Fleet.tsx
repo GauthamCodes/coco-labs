@@ -102,7 +102,7 @@ export default function Fleet({ at: part }: { at?: string | null }) {
           <p>For one robot, a path is a line on the floor. For two, that isn’t enough: two lines may well cross, as long as the robots don’t get there at the same moment. So a plan for several robots says where each one is at every step.</p>
           <Times />
           <p>The simple way is to plan one after another. The first robot gets its shortest path. The second plans around the first, the third around both. That is quick, but whoever comes last may find no path at all.</p>
-          <p>The careful way is to let everyone plan alone, find the first place where two would collide, and forbid it, first to the one and then to the other. The cheaper result is kept, and the search for the next collision goes on. This is conflict-based search, CBS, and it finds the plan with the least driving for all of them together, if it has the time to finish.</p>
+          <p>The careful way is to let everyone plan alone, find the first place where two would collide, and forbid it, first to the one and then to the other. The search goes on with the cheaper result, and comes back to the other if that turns out better. This is conflict-based search, CBS. If it has the time to finish, no other plan needs fewer steps for all of them together, waiting included.</p>
         </Part>
         <Part id="ros2">
           <p>We gave both ways {PASSED.jobs} jobs in the Depot, with two to four robots each. Planned alone, the robots <a href={`${BASE}?view=workbench&question=fleet-deadlocks`}>got stuck in {PASSED.stuck} of {PASSED.jobs}</a>. Planned together, never.</p>

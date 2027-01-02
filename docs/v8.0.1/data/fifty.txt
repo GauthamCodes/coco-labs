@@ -1,0 +1,12 @@
+"Test it on all 50 routes". 2026-12-27, lab_web/tools/v801/fifty_check.mjs and docs/v8.0.1/checks/fifty.py
+150 runs on the page (a file of a visitor's own, A* and Dijkstra on 50 routes), 150 in Python on this computer, one at a time and in the opposite order
+check codes that differ from Python here: 0
+chromium, the first time (mine, A*, Dijkstra): 0 of 150 runs differ from chromium's first round, in the check code or in what the table shows
+chromium, the second time (mine, A*, Dijkstra): 0 of 150 runs differ from chromium's first round, in the check code or in what the table shows
+chromium, with the methods in the other order (mine, Dijkstra, A*): 0 of 150 runs differ from chromium's first round, in the outcome or a number
+chromium, route 1 by itself: length, cost and squares of both methods as in all the others
+chromium, route 8 by itself: length, cost and squares of both methods as in all the others
+chromium, route 23 by itself: length, cost and squares of both methods as in all the others
+chromium, route 50 by itself: length, cost and squares of both methods as in all the others
+firefox, the first time (mine, A*, Dijkstra): 0 of 150 runs differ from chromium's first round, in the check code or in what the table shows
+webkit, the first time (mine, A*, Dijkstra): 0 of 150 runs differ from chromium's first round, in the check code or in what the table shows

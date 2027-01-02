@@ -1,0 +1,6 @@
+Particle filter (MCL) and Kalman filter (EKF) against a second implementation, and how honest their uncertainty is. 2026-12-27, docs/v8.0.1/checks/filters.py
+a. the same drives, scans and chance through both: 50 drives, 4021 updates; largest difference particle filter 4.1e-14 (place, heading), 1.8e-15 (covariance), Kalman filter 1.4e-12 and 6.0e-15; drives that part: 0 and 0
+b. from the 11th update on, 3521 estimates. How often COCO is inside the oval that Inspect draws (95 of 100 would be honest; chi-square with two degrees of freedom, 5.991): particle filter 100.0%, Kalman filter 70.8%
+   the normalised error squared of the place (2 on average would fit): particle filter mean 0.48, median 0.33; Kalman filter mean 11971, median 1.47 (median that fits: 1.39)
+   of place and heading (3 would fit): Kalman filter mean 19149, median 4.96, inside its 95% region 54.7%
+c. how far off (m): particle filter mean 0.085, median 0.080, worst 0.33; Kalman filter mean 0.093, median 0.022, 95 of 100 under 0.13, worst 5.41

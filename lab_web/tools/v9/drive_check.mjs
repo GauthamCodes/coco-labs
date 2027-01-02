@@ -112,9 +112,10 @@ const desktop = () => run('desktop', { viewport: { width: 1440, height: 900 } },
   await until('W drives again', (s) => s.v > 0.05);
   await p.keyboard.press('Escape');
   await id('g1-pause-menu').waitFor();
+  await p.waitForTimeout(300);   // a tick or two may still be on their way from the model (on GitHub's computers it was two)
   const paused = await until('paused', () => true);
   await p.waitForTimeout(500);
-  assert.ok((await until('x', () => true)).tick <= paused.tick + 1, 'the model went on behind the page');
+  assert.equal((await until('x', () => true)).tick, paused.tick, 'the model went on behind the page');
   await p.keyboard.up('KeyW');
   await p.keyboard.press('Escape');
   await id('g1-pause-menu').waitFor({ state: 'detached' });
