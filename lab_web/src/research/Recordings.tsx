@@ -8,8 +8,8 @@
 import { useEffect } from 'react';
 import { Lost } from '../design/Lost';
 import { evidenceHref } from '../learn/evidence';
-import { checked, Marks, runHref, Sentences, Sign, sourceName, useGroups } from './parts';
-import { linesOf, runsOf, SEARCHES, testOf, TESTS, type CaseGroup, type Run, type TestId } from './recordings';
+import { checked, Marks, runHref, Sentences, Sign, sourceName, useEvidence, useGroups } from './parts';
+import { linesOf, runsOf, searchSays, SEARCHES, testOf, TESTS, type CaseGroup, type Run, type TestId } from './recordings';
 import '../workbench/tools.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -18,9 +18,9 @@ export function tally(runs: readonly Run[]): string | null {
   const counted = runs.filter((r) => r.outcome === 'ok' || r.outcome === 'not' || r.outcome === 'through');
   return counted.length ? `${counted.filter((r) => r.outcome === 'ok').length} of ${counted.length}` : null;
 }
-/** What these drives answered, although none of them was made for it. */
-const QUESTIONS: readonly { id: string; name: string; says: string }[] = [
-  { id: 'astar-myth', name: 'Does Nav2 find the same path as the textbook?', says: 'Its planner and ours, on the same costmap.' },
+/** What these drives answered, although none of them was made for it. Nav2's path was held to ours by its cost only (docs/RESULTS.md, Conformance). */
+export const QUESTIONS: readonly { id: string; name: string; says: string }[] = [
+  { id: 'astar-myth', name: 'Does Nav2’s planner find a path as cheap as the textbook’s?', says: 'Its planner and ours, on the same costmap.' },
   { id: 'run15', name: 'What happened in run 15?', says: 'COCO had picked up the rod and could not get home.' },
 ];
 
@@ -29,6 +29,13 @@ function Key({ runs }: { runs: readonly Run[] }) {
   const all = [['ok', 'It worked'], ['through', 'It arrived, but a person walked through it'], ['not', 'It failed'], ['void', 'Not counted: the test itself went wrong'], ['plain', 'A drive without a goal']] as const, has = all.filter(([o]) => runs.some((r) => r.outcome === o));
   return has.length > 1 ? <ul className="rc-key">{has.map(([o, says]) => <li key={o}><Sign outcome={o} />{says}</li>)}</ul> : null;
 }
+/** The page's first lines: every recording, and how many of them are not counted. */
+export function intro(runs: readonly Run[]): string {
+  const voids = runs.filter((r) => r.outcome === 'void').length;
+  return `${runs.length} recordings of COCO’s ROS 2 software in the Gazebo simulator, good and bad.${voids ? ` ${voids} of them ${voids === 1 ? 'is' : 'are'} not counted, because the test itself went wrong.` : ''} Each mark is one recording. Open one to watch it again.`;
+}
+/** A round of the maps (docs/RESULTS.md, Lab 3): two with slam_toolbox's usual node, and one with the node that uses every scan. */
+export const roundName = (round: string) => ({ r1: '1', r2: '2', sync: '3, every scan' })[round] ?? round;
 function Rows({ test, runs }: { test: TestId; runs: readonly Run[] }) {
   return <div className="rc-rows">{testOf(test)!.rows.map((row) => { const own = runs.filter((r) => r.row === row), lines = linesOf(test, own); return <div key={row} className="rc-row" data-lone={lines.length === 1 || undefined}>
     <h3>{row}</h3>
@@ -37,10 +44,10 @@ function Rows({ test, runs }: { test: TestId; runs: readonly Run[] }) {
 }
 
 function Library({ groups }: { groups: readonly CaseGroup[] }) {
-  const runs = runsOf(groups);
+  const runs = runsOf(groups), evidence = useEvidence();
   return <>
     <div className="rs-top"><p className="rs-up"><a href={`${BASE}?view=workbench`}>Research</a></p><h1>Recordings</h1>
-      <p>{runs.length} drives of COCO’s ROS&nbsp;2 software in the Gazebo simulator, good and bad. Each mark is one drive. Open one to watch it again.</p>
+      <p>{intro(runs).replace('ROS 2', 'ROS\u00a02')}</p>
       <Key runs={runs} />
     </div>
     {TESTS.map((t) => <section key={t.id} className="rs-group rc-test" aria-labelledby={t.id} data-testid={`test-${t.id}`}>
@@ -51,7 +58,7 @@ function Library({ groups }: { groups: readonly CaseGroup[] }) {
       <ul className="rs-list">{QUESTIONS.map((q) => <li key={q.id}><a href={`${BASE}?view=research&case=${q.id}`}><span className="rs-q">{q.name}</span><span className="rs-says">{q.says}</span></a></li>)}</ul>
     </section>
     <section className="rs-group" aria-labelledby="rc-search"><h2 id="rc-search">Searches, square by square</h2>
-      <ul className="rs-list" data-testid="recorded-runs">{SEARCHES.map((s) => <li key={s.id}><a href={`${BASE}?view=research&replay=${s.id}`}><span className="rs-q">{s.name}</span><span className="rs-says">{s.says}</span></a></li>)}</ul>
+      <ul className="rs-list" data-testid="recorded-runs">{SEARCHES.map((s) => <li key={s.id}><a href={`${BASE}?view=research&replay=${s.id}`}><span className="rs-q">{s.name}</span><span className="rs-says">{searchSays(s.says, evidence.get(s.id))}</span></a></li>)}</ul>
     </section>
   </>;
 }
@@ -59,8 +66,8 @@ function Library({ groups }: { groups: readonly CaseGroup[] }) {
 /** The maps of the two tours as the mapping programs drew them, with their scores (Lab 3). */
 function Maps({ of }: { of: readonly Record<string, unknown>[] }) {
   return <section className="rs-group" aria-labelledby="rc-maps" data-testid="backends"><h2 id="rc-maps">The maps they drew</h2><div className="rs-scroll" role="region" aria-label="The table of maps" tabIndex={0}>
-    <table className="rs-table"><thead><tr><th>Program</th><th>Tour</th><th>May recognise places</th><th>Score of its map</th><th>Its place was off by</th></tr></thead>
-      <tbody>{of.map((b, i) => <tr key={i}><td>{b.backend === 'cartographer' ? 'Cartographer' : 'slam_toolbox'}</td><td>{b.drive === 's1_tour' ? 'first' : 'second'}</td><td>{b['loop closure'] === 'on' ? 'yes' : 'no'}</td><td>{Math.round(100 * Number(b['map F1']))} of 100</td><td>{(100 * Number(b['ATE RMSE (m)'])).toFixed(0)} cm</td></tr>)}</tbody></table>
+    <table className="rs-table"><thead><tr><th>Program</th><th>Tour</th><th>Round</th><th>May recognise places</th><th>Score of its map</th><th>Its place was off by</th></tr></thead>
+      <tbody>{of.map((b, i) => <tr key={i}><td>{b.backend === 'cartographer' ? 'Cartographer' : 'slam_toolbox'}</td><td>{b.drive === 's1_tour' ? 'first' : 'second'}</td><td>{roundName(String(b.round))}</td><td>{b['loop closure'] === 'on' ? 'yes' : 'no'}</td><td>{Math.round(100 * Number(b['map F1']))} of 100</td><td>{(100 * Number(b['ATE RMSE (m)'])).toFixed(0)} cm</td></tr>)}</tbody></table>
   </div></section>;
 }
 

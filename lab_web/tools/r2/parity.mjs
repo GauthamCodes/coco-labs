@@ -33,6 +33,7 @@ for (const id of ['coco_arena_v1', 'coco_arena_v2', 'coco_depot_v1', 'coco_depot
 }
 const templates = {};
 for (const f of readdirSync(tdir).filter((n) => n.endsWith('.py')).sort()) if (!only || only.has(f)) templates[f] = readFileSync(join(tdir, f), 'utf-8');
+if (!only || only.has('numbers.py')) templates['numbers.py'] = readFileSync(join(here, 'numbers.py'), 'utf-8');   // v8.0.1: every function a file may calculate with
 const inputs = { templates_json: JSON.stringify(templates), worlds_json: JSON.stringify(worlds) };
 const code = readFileSync(join(here, 'parity_cases.py'), 'utf-8');
 

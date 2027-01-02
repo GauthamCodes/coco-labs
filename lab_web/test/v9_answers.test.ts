@@ -14,7 +14,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { AnswerPage } from '../src/workbench/AnswerPage';
-import { chance, luck, NUMBERS, tally, WORDS, type Counted } from '../src/workbench/answers';
+import { chance, leftOut, luck, NUMBERS, tally, TRUE_TOUCHES, WORDS, type Counted } from '../src/workbench/answers';
+import { many } from '../src/workbench/ModelVsRos2';
 import { drawn, same } from '../src/workbench/PairChart';
 import { PICTURED } from '../src/workbench/TwoPictures';
 import { QUESTIONS } from '../src/workbench/questions';
@@ -129,8 +130,10 @@ describe('V9 answers: the bars and the pictures', () => {
   it.each(ids)('%s: the bar in the list counts who did better in the runs', (id) => {
     const { two, v, w } = answer(id), t = { first: 0, second: 0, none: 0 };
     for (const [x, y] of two) {
-      if (!apart(v(x), v(y)) || (w.bothOnly && !(x.success && y.success))) t.none++;
-      else if (v(x) < v(y) !== !!w.second) t.first++;
+      // where only finished drives can be held against each other, a drive that only one method finished counts for that one (v8.0.1)
+      const xWon = w.bothOnly && x.success !== y.success ? x.success : !apart(v(x), v(y)) || (w.bothOnly && !(x.success && y.success)) ? null : v(x) < v(y);
+      if (xWon === null) t.none++;
+      else if (xWon !== !!w.second) t.first++;
       else t.second++;
     }
     expect(tally(id)).toEqual(t);
@@ -201,6 +204,11 @@ describe('V9 answers: what the sentences say', () => {
     expect(says).toContain(`DWA touched something ${sum(a.map((r) => v(r)))} times and Regulated Pure Pursuit ${sum(b.map((r) => v(r)))} times`);
     expect(says).toContain(`Regulated Pure Pursuit, on ${two.filter(([x, y]) => v(x) > v(y)).length} of ${two.length} drives.`);
     expect(says).toContain('fewer than half of the drives arrived');
+    // with everybody's true shape instead of the model's circles (docs/v8.0.1/checks/forklifts.py), on the same drives
+    const shapes = lines<{ name: string; same: boolean; forklift: number; walker: number; wall: number }>(join(REPO, 'docs/v8.0.1/data/forklifts.jsonl'));
+    expect(shapes.length === 60 && shapes.every((r) => r.same)).toBe(true);
+    expect(['dwa', 'rpp'].map((n) => sum(shapes.filter((r) => r.name === n).map((r) => r.forklift + r.walker + r.wall)))).toEqual([...TRUE_TOUCHES]);
+    expect(says).toContain(`With everybody’s true shape it is ${TRUE_TOUCHES[0]} and ${TRUE_TOUCHES[1]}.`);
     for (const m of [a, b]) expect(won(m)).toBeLessThan(m.length / 2);
     expect([new Set(places.map((p) => p.pair)).size, places.filter((p) => p.actor_rule === 'yield').length]).toEqual([15, 15]);       // 15 routes, each driven twice
     expect(w.tried).toMatch(/^15 routes .* each driven twice/);
@@ -261,58 +269,73 @@ function lasts(spec: { limits: { max_ticks: number } }, runs: Run[], seconds: nu
 }
 
 describe('V9 answers: the same routes in ROS 2', () => {
-  const R35 = join(REPO, 'docs/v2/r3/data/r35'), gap = json(join(R35, 'gap.json'));
-  interface Paired { scenario: string; suite: string; pair: string; model: { success: boolean; time_s?: number; path_length_m?: number }; stack: { status: string }[] }
-  const KEEP = 'ctrl-dynamic-30 (actors keep schedule)';
+  // v8.0.1: only the routes that ROS 2's flat map has. The Depot's raised floor is not on it (docs/v8.0.1/checks/ros2_ends.py)
+  const R35 = join(REPO, 'docs/v2/r3/data/r35'), gap = json(join(R35, 'gap.json')), same = json(join(REPO, 'docs/v8.0.1/data/ros2_same_ends.json'));
+  interface Paired { scenario: string; suite: string; pair: string; model: { success: boolean }; stack: { status: string; truth_to_goal_m?: number }[] }
+  const KEEP = 'ctrl-dynamic-30 (actors keep schedule)', families = ['planning', 'control', 'localisation'] as const;
   /** What the page adds up for one row. */
-  const row = (family: string, suites: string[], key: string): Counted => { const at = suites.map((s) => gap[family][s][key]); return { n: sum(at.map((p) => p.n)), both: sum(at.map((p) => p.confusion.both)), model_only: sum(at.map((p) => p.confusion.model_only)), stack_only: sum(at.map((p) => p.confusion.stack_only)) }; };
-  const told = (id: string) => { const { q, w } = answer(id), suites = [q.spec.scenarios.kind === 'suite' ? q.spec.scenarios.id : '', ...(w.ros2Too ? [w.ros2Too] : [])], rows = w.ros2!.map(([k]) => row(q.spec.family, suites, k)); return { suites, rows, says: w.agrees(rows, (k) => row(q.spec.family, suites, k)) }; };
+  const row = (family: string, suites: string[], key: string): Counted => { const at = suites.map((s) => same[family][s][key]); return { n: sum(at.map((p) => p.n)), both: sum(at.map((p) => p.confusion.both)), model_only: sum(at.map((p) => p.confusion.model_only)), stack_only: sum(at.map((p) => p.confusion.stack_only)) }; };
+  const told = (id: string) => { const { q, w } = answer(id), suites = [q.spec.scenarios.kind === 'suite' ? q.spec.scenarios.id : '', ...(w.ros2Too ? [w.ros2Too] : [])], rows = w.ros2!.map(([k]) => row(q.spec.family, suites, k)); return { suites, rows, left: sum(suites.map((s) => same.left_out[q.spec.family][s].length)), says: w.agrees(rows) }; };
   const inRos2 = (r: Counted) => r.both + r.stack_only, inBrowser = (r: Counted) => r.both + r.model_only;
 
-  it('the site carries the committed comparison, and every one that an answer names is in it', () => {
-    expect(json(join(LAB_WEB, 'public/generated/r3/gap.json')).planning).toEqual(gap.planning);
-    for (const id of ids) { const { q, w } = answer(id); for (const [key] of w.ros2 ?? []) for (const s of told(id).suites) expect(gap[q.spec.family][s]).toHaveProperty([key]); }
+  it('the site carries the comparison, and every one that an answer names is in it', () => {
+    expect(json(join(LAB_WEB, 'public/generated/r3/same_ends.json'))).toEqual(same);
+    for (const id of ids) { const { q, w } = answer(id); for (const [key] of w.ros2 ?? []) for (const s of told(id).suites) expect(same[q.spec.family][s]).toHaveProperty([key]); }
   });
 
-  it('searches: Nav2 found no path exactly where the goal was blocked on its own map, and found one when the goal was moved', () => {
-    for (const id of ['depot-search', 'narrow-search']) {
-      const { rows, says, suites } = told(id), refused = rows[1].n - inRos2(rows[1]);
-      expect(says).toContain(`On ${refused} of them the goal was blocked on Nav2’s own map, so NavFn found no path.`);
-      expect(says).toContain(`it found all ${rows[1].n}.`);
-      const seen = new Map<string, { given: boolean; start: number; goal: number }>();
-      for (const s of readdirSync(join(REPO, 'docs/v2/r3/data/r34/sessions')).filter((x) => x.startsWith(`${suites[0]}_plan`))) for (const r of lines<{ id: string; server: string; status: string; start_snap_m?: number; goal_snap_m?: number }>(join(REPO, 'docs/v2/r3/data/r34/sessions', s, 'results.jsonl'))) {
-        const at = seen.get(r.id) ?? { given: true, start: 0, goal: 0 };
-        if (r.server === 'compute_path_to_pose@NavFn') at.given &&= r.status === 'SUCCEEDED';
-        if (r.server === 'compute_path_to_pose@NavFn+snapped') { at.start = Math.max(at.start, r.start_snap_m!); at.goal = Math.max(at.goal, r.goal_snap_m!); expect(r.status).toBe('SUCCEEDED'); }
-        seen.set(r.id, at);
+  it('it is the stored comparison without the routes that begin or end on the raised floor, counted here once more', () => {
+    for (const family of families) {
+      const pairs = lines<Paired>(join(R35, `paired/${family}.jsonl`)), home = (s: Paired['stack'][number]) => s.status === 'SUCCEEDED' && (family !== 'localisation' || (s.truth_to_goal_m ?? 9) <= .75);
+      for (const [suite, of] of Object.entries<Record<string, { n: number; confusion: Record<string, number> }>>(same[family])) for (const [key, told] of Object.entries(of)) {
+        const name = family === 'localisation' ? key.split(':').reverse().join(' | ') : `${gap[family][suite][key].model} | ${key}`, rows = pairs.filter((r) => r.suite === suite && r.pair === name);
+        const count = (these: Paired[]) => { const c: Record<string, number> = { both: 0, model_only: 0, stack_only: 0, neither: 0 }; for (const r of these) { const ok = r.stack.filter(home).length * 2 > r.stack.length; c[r.model.success ? (ok ? 'both' : 'model_only') : ok ? 'stack_only' : 'neither']++; } return c; };
+        expect(count(rows)).toEqual(gap[family][suite][key].confusion);
+        const counted = rows.filter((r) => !same.left_out[family][suite].includes(r.scenario));
+        expect([suite, key, counted.length, count(counted)]).toEqual([suite, key, told.n, told.confusion]);
       }
-      expect([seen.size, [...seen.values()].filter((x) => !x.given).length]).toEqual([rows[1].n, refused]);
-      for (const x of seen.values()) { expect(x.given).toBe(x.goal < .1); expect(x.start).toBeLessThan(.1); }                         // a cell is 0.1 m: moved, or only to its middle
     }
   });
 
-  it('near forklifts: more drives arrive in ROS 2, and one more in the longer browser drives', () => {
-    const { rows, says, suites } = told('forklift-contacts'), { a, b, won } = answer('forklift-contacts');
-    for (const r of rows) expect(inRos2(r)).toBeGreaterThan(inBrowser(r));
-    expect(says).toContain('in ROS 2 both methods arrive more often');
-    expect(rows.map((r) => r.n)).toEqual([30, 30]);
-    expect([sum(rows.map(inBrowser)) - won(a) - won(b), says]).toEqual([1, expect.stringContaining('five minutes instead of two and a half, so one more arrived')]);
-    const longer = lines<Paired>(join(R35, 'paired/control.jsonl')).filter((r) => suites.includes(r.suite) && /dwb|rpp/.test(r.pair) && r.model.success && r.model.time_s! > 150);
-    expect(longer.length).toBe(1);
+  it('those left out are the ones for which ROS 2 had to be given another start or goal, and which it never drove', () => {
+    for (const [suite, left] of Object.entries<string[]>(same.left_out.planning)) {
+      const moved = new Set<string>();
+      for (const s of readdirSync(join(REPO, 'docs/v2/r3/data/r34/sessions')).filter((x) => x.startsWith(`${suite}_plan`))) for (const r of lines<{ id: string; start_snap_m?: number; goal_snap_m?: number }>(join(REPO, 'docs/v2/r3/data/r34/sessions', s, 'results.jsonl'))) if (Math.max(r.start_snap_m ?? 0, r.goal_snap_m ?? 0) > .1) moved.add(r.id);
+      expect([suite, [...moved].sort()]).toEqual([suite, left]);   // a square is 0.1 m: moved, or only to its middle
+    }
+    for (const family of ['control', 'localisation'] as const) for (const r of lines<Paired>(join(R35, `paired/${family}.jsonl`))) if (same.left_out[family][r.suite].includes(r.scenario)) expect([r.scenario, r.stack.some((s) => s.status === 'SUCCEEDED' && s.truth_to_goal_m! <= .75)]).toEqual([r.scenario, false]);
+  });
+
+  it('a route that was driven among forklifts in two ways is one route', () => {
+    const at = new Set(families.flatMap((f) => Object.entries<string[]>(same.left_out[f]).flatMap(([suite, ids]) => ids.map((id) => `${f} ${suite.split(' ')[0]} ${id.split('_')[0]}`))));
+    expect([sum(families.map((f) => many(same.left_out[f]))), at.size]).toEqual([35, 35]);
+  });
+
+  it('searches: both found a path on every route that is counted, and the page says what is not', () => {
+    for (const id of ['depot-search', 'narrow-search']) {
+      const { rows, says, left } = told(id);
+      for (const r of rows) expect([id, inRos2(r), inBrowser(r)]).toEqual([id, r.n, r.n]);
+      expect([says, leftOut(left, 'route')]).toEqual(['', `${left} more routes begin or end on the Depot’s raised floor. ROS 2 steers by a flat map that does not have it, so they are not counted here.`]);
+    }
+    expect(leftOut(0, 'route')).toBe('');
+  });
+
+  it('near forklifts: in ROS 2 every counted goal is reached in two of three tries, and fewer than half in the browser', () => {
+    const { rows, says, suites } = told('forklift-contacts');
+    for (const r of rows) expect([inRos2(r), inBrowser(r) * 2 < r.n]).toEqual([r.n, true]);
+    expect(says).toBe('So the browser model is too gloomy: in ROS 2 both methods brought COCO to every one of these goals.');
+    expect(rows.map((r) => r.n)).toEqual([22, 22]);
     expect(suites).toContain(KEEP);
   });
 
   it('around corners: ROS 2 does not back up the second half of the answer', () => {
     const { rows, says } = told('corner-time');
-    expect(inRos2(rows[0])).toBe(inRos2(rows[1]));
-    expect(says).toContain('ROS 2 does not back up the second half of this answer: there the two arrived equally often.');
+    expect(rows.map((r) => [inRos2(r), r.n])).toEqual([[15, 15], [15, 15]]);
+    expect(says).toBe('So ROS 2 does not back up the second half of this answer: there both brought COCO to every one of these goals.');
   });
 
-  it('where it is: three more of the longer browser drives arrived, and the Kalman filter was not recorded', () => {
-    const { rows, says } = told('position-error'), { a } = answer('position-error'), paired = lines<Paired>(join(R35, 'paired/localisation.jsonl')).filter((r) => r.pair === 'mcl | amcl');
-    const here = paired.filter((r) => a.find((x) => x.scenario === r.scenario)!.success).length, longer = paired.filter((r) => r.model.success && r.model.time_s! > 120).length;
-    expect([inBrowser(rows[0]), here, longer]).toEqual([here + 3, here, 3]);
-    expect(says).toContain('five minutes instead of two, so three more arrived');
+  it('where it is: the Kalman filter was not recorded', () => {
+    const { rows, says } = told('position-error');
+    expect([inRos2(rows[0]), rows[0].n]).toEqual([15, 15]);
     expect(Object.keys(gap.localisation['loc-track-30']).some((k) => /ekf/.test(k))).toBe(false);
     expect(says).toContain('The Kalman filter was not recorded in ROS 2');
   });

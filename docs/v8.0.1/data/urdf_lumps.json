@@ -1,0 +1,206 @@
+[
+ {
+  "case": "no mass, fixed to a good part",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"0\"/><inertia ixx=\"0\" iyy=\"0\" izz=\"0\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": []
+ },
+ {
+  "case": "no inertial, fixed to a good part",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": []
+ },
+ {
+  "case": "a base without mass, a good part fixed to it",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"0\"/><inertia ixx=\"0\" iyy=\"0\" izz=\"0\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": []
+ },
+ {
+  "case": "a base without inertial, a good part fixed to it",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": []
+ },
+ {
+  "case": "a base without inertial, a good part moving on it",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": false,
+  "links": [],
+  "said": [
+   "A model must have at least one link.",
+   "FrameAttachedToGraph error: scope context name[] does not match __model__ or world.",
+   "urdf2sdf: [1] child joints ignored.",
+   "urdf2sdf: [1] child links ignored.",
+   "urdf2sdf: link[a] has no <inertial> block defined. Please ensure this link has a valid mass to prevent any missing links or joints in the resulting SDF model.",
+   "urdf2sdf: link[a] is not modeled in sdf."
+  ]
+ },
+ {
+  "case": "a base without mass, and a fixed part without",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"0\"/><inertia ixx=\"0\" iyy=\"0\" izz=\"0\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n<link name=\"c\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"bc\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"b\"/><child link=\"c\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": false,
+  "links": [],
+  "said": [
+   "A model must have at least one link.",
+   "FrameAttachedToGraph error: scope context name[] does not match __model__ or world.",
+   "PoseRelativeToGraph error, Vertex with name [r::ab] is disconnected; it should have 1 incoming edge in MODEL relative_to graph.",
+   "PoseRelativeToGraph unable to find path to source vertex when starting from vertex with id [3].",
+   "PoseRelativeToGraph unable to find path to source vertex when starting from vertex with id [4].",
+   "attached_to name[a] specified by frame with name[ab] does not match a nested model, link, joint, or frame name in model with name[r].",
+   "urdf2sdf: [1] child joints ignored.",
+   "urdf2sdf: [1] child links ignored.",
+   "urdf2sdf: allowing joint lumping by removing any <disableFixedJointLumping> or <preserveFixedJoint> gazebo tag on fixed child joint[ab], as well as ensuring tha",
+   "urdf2sdf: link[a] has a mass value of less than or equal to zero. Please ensure this link has a valid mass to prevent any missing links or joints in the resulti",
+   "urdf2sdf: link[a] is not modeled in sdf."
+  ]
+ },
+ {
+  "case": "a base called world, a good part moving on it",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"world\"><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"worldb\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"world\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "b"
+  ],
+  "said": []
+ },
+ {
+  "case": "no mass, moving, at the end",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"c\"><inertial><mass value=\"0\"/><inertia ixx=\"0\" iyy=\"0\" izz=\"0\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n<joint name=\"bc\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"b\"/><child link=\"c\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a",
+   "b"
+  ],
+  "said": [
+   "urdf2sdf: link[c] has a mass value of less than or equal to zero. Please ensure this link has a valid mass to prevent any missing links or joints in the resulti",
+   "urdf2sdf: link[c] is not modeled in sdf.",
+   "urdf2sdf: parent joint[bc] ignored."
+  ]
+ },
+ {
+  "case": "no inertial, moving, at the end",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"c\"><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n<joint name=\"bc\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"b\"/><child link=\"c\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a",
+   "b"
+  ],
+  "said": [
+   "urdf2sdf: link[c] has no <inertial> block defined. Please ensure this link has a valid mass to prevent any missing links or joints in the resulting SDF model.",
+   "urdf2sdf: link[c] is not modeled in sdf.",
+   "urdf2sdf: parent joint[bc] ignored."
+  ]
+ },
+ {
+  "case": "no mass, moving, a good part moving on it",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"0\"/><inertia ixx=\"0\" iyy=\"0\" izz=\"0\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"c\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n<joint name=\"bc\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"b\"/><child link=\"c\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": [
+   "urdf2sdf: [1] child joints ignored.",
+   "urdf2sdf: [1] child links ignored.",
+   "urdf2sdf: link[b] has a mass value of less than or equal to zero. Please ensure this link has a valid mass to prevent any missing links or joints in the resulti",
+   "urdf2sdf: link[b] is not modeled in sdf.",
+   "urdf2sdf: parent joint[ab] ignored."
+  ]
+ },
+ {
+  "case": "no mass, moving, a good part fixed to it",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"0\"/><inertia ixx=\"0\" iyy=\"0\" izz=\"0\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"c\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n<joint name=\"bc\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"b\"/><child link=\"c\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a",
+   "b"
+  ],
+  "said": []
+ },
+ {
+  "case": "an impossible inertia, fixed to a good part",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"0.05\"/><inertia ixx=\"0.001\" iyy=\"0.001\" izz=\"0.01\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": []
+ },
+ {
+  "case": "an impossible inertia, fixed, and the sum is impossible too",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"5\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": false,
+  "links": [
+   "a"
+  ],
+  "said": [
+   "A link named a has invalid inertia."
+  ]
+ },
+ {
+  "case": "an impossible inertia, fixed three metres above, which makes the sum possible",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"5\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 3\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": []
+ },
+ {
+  "case": "an impossible inertia, alone",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"0.05\"/><inertia ixx=\"0.001\" iyy=\"0.001\" izz=\"0.01\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": false,
+  "links": [
+   "a",
+   "b"
+  ],
+  "said": [
+   "A link named b has invalid inertia."
+  ]
+ },
+ {
+  "case": "a mass without inertia, alone",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"1\"/><inertia ixx=\"0\" iyy=\"0\" izz=\"0\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a",
+   "b"
+  ],
+  "said": []
+ },
+ {
+  "case": "a negative mass, fixed to a good part",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"-0.5\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"fixed\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": []
+ },
+ {
+  "case": "a negative mass, alone",
+  "urdf": "<?xml version=\"1.0\"?>\n<robot name=\"r\">\n<link name=\"a\"><inertial><mass value=\"1\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<link name=\"b\"><inertial><mass value=\"-0.5\"/><inertia ixx=\"0.1\" iyy=\"0.1\" izz=\"0.1\" ixy=\"0\" ixz=\"0\" iyz=\"0\"/></inertial><collision><geometry><box size=\"0.1 0.1 0.1\"/></geometry></collision></link>\n<joint name=\"ab\" type=\"revolute\"><origin xyz=\"0 0 0.1\"/><parent link=\"a\"/><child link=\"b\"/><axis xyz=\"0 0 1\"/><limit lower=\"-1\" upper=\"1\" effort=\"1\" velocity=\"1\"/></joint>\n\n</robot>\n",
+  "taken": true,
+  "links": [
+   "a"
+  ],
+  "said": [
+   "urdf2sdf: link[b] has a mass value of less than or equal to zero. Please ensure this link has a valid mass to prevent any missing links or joints in the resulti",
+   "urdf2sdf: link[b] is not modeled in sdf.",
+   "urdf2sdf: parent joint[ab] ignored."
+  ]
+ }
+]

@@ -81,6 +81,9 @@ export function BenchmarksTab() {
   const mine = families.find((f) => f === 'planning' || f === 'control' || f === 'localisation');
   const spec: ExperimentSpec | null = mine && info.world ? { ...defaultSpec(mine), title: `${setName(at)}: ${MEASURED[mine]}`, world: info.world, scenarios: { kind: 'suite', id: at, version: 1 } } : null;
   const boards = families.filter((f) => f !== 'multirobot' && f !== 'fulltask');
+  // v8.0.1 sweep: routes are kept back only where a method can be sent in (a leaderboard), and only if there are some
+  const kept = s?.held_out.n === 0 ? 'Nothing: these rounds are all there are.' : !boards.length ? null
+    : s ? <>{s.held_out.n} more like these, drawn afresh when somebody sends in a method, so that nobody can practise on them.</> : '…';
   return <SetPages groups={SET_GROUPS} at={at} what="Sets of routes">
     <section data-testid={`suite-${at}`} aria-labelledby="set-name">
       <h2 id="set-name">{setName(at)}</h2>
@@ -89,7 +92,7 @@ export function BenchmarksTab() {
       <dl className="tl-facts" data-testid="bench-v1">
         <div><dt>Used for</dt><dd>{list(families.map((f) => FAMILY_LABEL[f]))}</dd></div>
         <div><dt>How hard they are</dt><dd>{s ? <>{s.tiers.counts.easy} easy, {s.tiers.counts.medium} medium and {s.tiers.counts.hard} hard, judged by {list(s.tiers.features.map((f) => FEATURE[f] ?? f.replace(/_/g, ' ')))}.</> : '…'}</dd></div>
-        <div><dt>Kept back</dt><dd>{s ? <>{s.held_out.n} more like these, drawn afresh when somebody sends in a method, so that nobody can practise on them.</> : '…'}</dd></div>
+        {kept && <div><dt>Kept back</dt><dd data-testid="bench-kept">{kept}</dd></div>}
         <div><dt>The set itself</dt><dd><a href={`${GEN}benchmarks/${at}.v1.json`} download>{at}.v1.json</a>, and <a href={`${REPO_BLOB_URL}docs/bench/v1/${at}.md`}>its datasheet</a>. It never changes: a change would be a new version.</dd></div>
       </dl>
       <p className="rs-buttons tl-onward">

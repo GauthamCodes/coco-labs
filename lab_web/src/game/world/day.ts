@@ -82,10 +82,32 @@ export const bayColour = (id: string) => BAY.find(([name]) => name.test(id))?.[1
 
 export { RAMPS, rampParts } from './ramps';
 /** What is above the floor and can be driven on: the ramps, and the decks they lead to. */
-const raised = (look: WorldLook) => [...look.parts, ...rampParts(look)].filter((p) => p.mat === 'ramp' || p.mat === 'mezz');
+const raised = (look: WorldLook, drawnRamps = true) => [...look.parts, ...(drawnRamps ? rampParts(look) : [])].filter((p) => p.mat === 'ramp' || p.mat === 'mezz');
+/** One raised surface: its footprint, its height (a deck's) and how steeply it climbs along x (a ramp's; 0 for a deck). */
+export interface Raised { min: readonly number[]; max: readonly number[]; climb: number }
+/** The raised surfaces of a world (`drawnRamps`: with the Proving Ground's ramps, which only the 'day' look draws). */
+export const surfaces = (look: WorldLook, drawnRamps = true): Raised[] =>
+  raised(look, drawnRamps).map(({ mat, min, max, yaw }) => ({ min, max, climb: mat === 'mezz' ? 0 : (max[2] / (max[0] - min[0])) * (yaw ? -1 : 1) }));
+/**
+ * v8.0.1 (D3): where a line of sight from `o` along `d` first meets what is drawn as floor: the top of a deck or the
+ * slope of a ramp, within its footprint, or else the plane z = 0. Null when it meets none ahead (it points up).
+ * A click on the Depot's raised floor used to be cut with z = 0 only, metres beyond the place clicked.
+ */
+export function floorHit(up: readonly Raised[], o: readonly [number, number, number], d: readonly [number, number, number]): [number, number, number] | null {
+  let best = d[2] < 0 ? -o[2] / d[2] : Infinity;
+  const E = 1e-9;
+  for (const { min, max, climb } of up) {
+    // the surface is z = a + climb x (as ground() gives it), met where o_z + t d_z = a + climb (o_x + t d_x)
+    const a = climb > 0 ? -min[0] * climb : climb < 0 ? -max[0] * climb : max[2], den = d[2] - climb * d[0];
+    if (Math.abs(den) < E) continue;
+    const t = (a + climb * o[0] - o[2]) / den, x = o[0] + t * d[0], y = o[1] + t * d[1];
+    if (t > E && t < best && x >= min[0] - E && x <= max[0] + E && y >= min[1] - E && y <= max[1] + E) best = t;
+  }
+  return best < Infinity ? [o[0] + best * d[0], o[1] + best * d[1], o[2] + best * d[2]] : null;
+}
 /** The surface of a world: the heights its World Spec gives, which lift COCO's wheels in the model too (coco_lab/terrain.py): the highest where two meet. */
 export function ground(look: WorldLook): Ground {
-  const up = raised(look).map(({ mat, min, max, yaw }) => ({ min, max, climb: mat === 'mezz' ? 0 : (max[2] / (max[0] - min[0])) * (yaw ? -1 : 1) }));
+  const up = surfaces(look);
   return {
     x: up.flatMap((p) => [p.min[0], p.max[0]]), y: up.flatMap((p) => [p.min[1], p.max[1]]),
     on(x, y) {

@@ -124,7 +124,7 @@ export function RunRealRos2Page() {
     <section className="rs-group" aria-labelledby="r2-close">
       <h2 id="r2-close">How close is the browser model to it?</h2>
       <div>
-        <p className="r2-p">The two agree on nearly every planned route ({AGREED.routes.join(' of ')}), but often not on the drive itself ({AGREED.drives[0]} to {AGREED.drives[1]} of {AGREED.drives[2]}, depending on how COCO steers).</p>
+        <p className="r2-p">They plan alike: the same program found a path in both on all {AGREED.routes[1]} routes. They drive differently: of {AGREED.drives.of} drives, COCO finished {AGREED.drives.ros2.join(' to ')} in ROS 2 and only {AGREED.drives.browser.join(' to ')} in the browser, depending on how it steers.</p>
         <p><a className="cl-link" href={`${BASE}?view=workbench&tab=gap`} data-testid="r2-gap">See every comparison</a></p>
       </div>
     </section>

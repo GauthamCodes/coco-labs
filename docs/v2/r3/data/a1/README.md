@@ -1,5 +1,9 @@
 # R3 Part A follow-ups to R2.7 — STACK (Gazebo Harmonic + Nav2 Jazzy, simulation; no physical robot)
 
+> **2026-12-27, v8.0.1:** the six scenarios that Nav2 refused, and s086's 7.38 m, have one cause: they begin or end on the Depot's raised floor, which Nav2's
+> flat map does not have ([ros2_ends.txt](../../../../v8.0.1/data/ros2_ends.txt)). So the difference between "as given" and "snapped" is not a convention: in
+> the snapped requests Nav2 was asked for another route.
+
 Gautham's answers of 2026-11-06: **(2)** keep Lazy Theta\*'s 0/5 drives as a visible negative row and
 re-run them recording the costmap cost along each path, to confirm or reject "its paths hug corners";
 **(3)** report stock Nav2 and Nav2 with start/goal snapped to free cells, both labelled.

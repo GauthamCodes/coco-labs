@@ -1,0 +1,129 @@
+{
+ "schema": "coco_lab.v10_times",
+ "site": "https://127.0.0.1:4444/coco-labs/",
+ "when": "2026-12-28T14:20:03.921Z",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), pressed after 10 s of reading",
+ "mains": true,
+ "profile": "performance",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "times": 5,
+ "summary": {
+  "home": {
+   "text": 452,
+   "scene": 553.6,
+   "largest": 452
+  },
+  "press": {
+   "drive": 252.5,
+   "mb": 6.42
+  },
+  "link": {
+   "world": 2328.4,
+   "drive": 8061.2,
+   "mb": 6.2
+  },
+  "again": {
+   "drive": 3672.2
+  }
+ },
+ "runs": {
+  "home": [
+   {
+    "text": 452,
+    "scene": 560,
+    "largest": 452,
+    "what": "H1"
+   },
+   {
+    "text": 448,
+    "scene": 557.2999999970198,
+    "largest": 448,
+    "what": "H1"
+   },
+   {
+    "text": 448,
+    "scene": 552.4000000059605,
+    "largest": 448,
+    "what": "H1"
+   },
+   {
+    "text": 456,
+    "scene": 553.6000000089407,
+    "largest": 456,
+    "what": "H1"
+   },
+   {
+    "text": 456,
+    "scene": 544.5999999940395,
+    "largest": 456,
+    "what": "H1"
+   }
+  ],
+  "press": [
+   {
+    "drive": 252.5,
+    "mb": 6.422994
+   },
+   {
+    "drive": 238.40000000596046,
+    "mb": 6.42284
+   },
+   {
+    "drive": 280.29999999701977,
+    "mb": 6.422684
+   },
+   {
+    "drive": 250.59999999403954,
+    "mb": 6.422925
+   },
+   {
+    "drive": 259.59999999403954,
+    "mb": 6.422906
+   }
+  ],
+  "link": [
+   {
+    "world": 2328.3999999910593,
+    "drive": 8061.199999988079,
+    "mb": 6.200314
+   },
+   {
+    "world": 2166.7000000029802,
+    "drive": 7750,
+    "mb": 6.200224
+   },
+   {
+    "world": 2246,
+    "drive": 8009.70000000298,
+    "mb": 6.200247
+   },
+   {
+    "world": 2359.7000000029802,
+    "drive": 8131.79999999702,
+    "mb": 6.200269
+   },
+   {
+    "world": 2365,
+    "drive": 8215.5,
+    "mb": 6.200335
+   }
+  ],
+  "again": [
+   {
+    "drive": 3753
+   },
+   {
+    "drive": 3672.2000000029802
+   },
+   {
+    "drive": 3312.4000000059605
+   },
+   {
+    "drive": 4031.7999999970198
+   },
+   {
+    "drive": 3532.7000000029802
+   }
+  ]
+ }
+}

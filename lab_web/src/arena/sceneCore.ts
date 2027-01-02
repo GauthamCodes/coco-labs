@@ -139,6 +139,9 @@ export function useArenaScene() {
   lensOnRef.current = lensOn;
   const client = useRef<ArenaClient | null>(null);
   const modeRef = useRef<Mode>(mode);
+  /** v8.0.1: the hover says what the key says (InspectPage): a person in a Gazebo recording has no body */
+  const stackRef = useRef(false);
+  stackRef.current = mode === 'recording' && converted?.evidence === 'STACK';
   const live = useRef<ArenaSession | null>(null);
   const attract = useRef<{ rec: Recording; session: ArenaSession; player: AttractPlayer } | null>(null);
   const queue = useRef<Omit<InputRow, 'tick'>[]>([]);
@@ -616,7 +619,7 @@ export function useArenaScene() {
         }
       } else if (s && worldRef.current && ll.current) {
         text = HOVERS[lensRef.current]?.({ layers: ll.current, session: s, tick: s.shownTick?.tick ?? 0, world: worldRef.current,
-          on: (id) => lensOnRef.current[id] ?? false }, x, y) ?? null;
+          on: (id) => lensOnRef.current[id] ?? false, stack: stackRef.current }, x, y) ?? null;
       }
       const b = cv.getBoundingClientRect();
       setHover(text ? { text, x: e.clientX - b.left + 12, y: e.clientY - b.top + 12 } : null);

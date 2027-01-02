@@ -69,10 +69,16 @@ export async function readCompletion(fragment: string): Promise<Completion> {
   if (!m) throw new Error('Not a completion link (it has no #done= part).');
   const o = await unpack(m[1]) as Record<string, unknown>;
   if (!o || o.v !== COURSE_LINK_VERSION || o.kind !== 'completion' || !Array.isArray(o.entries)) throw new Error('Not a COCO Lab completion link this version can read.');
-  const entries: CompletionEntry[] = [];
-  for (const e of o.entries.slice(0, 64) as Record<string, unknown>[]) {
+  // One entry per lesson, the FIRST one the link gives (v8.0.1): a lesson repeated 64 times read "64 of 64 answers are
+  // right" from one answer. The link the page makes never repeats one; a repeat after the first is left out, unread.
+  const entries: CompletionEntry[] = [], seen = new Set<string>();
+  for (const e of o.entries as Record<string, unknown>[]) {
+    if (entries.length === 64) break;
     if (!e || typeof e.lesson !== 'string' || typeof e.exercise !== 'string' || !isAnswer(e.answer)) throw new Error('A damaged entry in the link.');
-    entries.push({ lesson: e.lesson.slice(0, 64), exercise: e.exercise.slice(0, 64), answer: e.answer,
+    const lesson = e.lesson.slice(0, 64);
+    if (seen.has(lesson)) continue;
+    seen.add(lesson);
+    entries.push({ lesson, exercise: e.exercise.slice(0, 64), answer: e.answer,
       hints: Number.isInteger(e.hints) ? Math.max(0, Math.min(3, e.hints as number)) : 0, solution: e.solution === true });
   }
   return { v: COURSE_LINK_VERSION, kind: 'completion', title: clean(o.title, 120) ?? '', name: clean(o.name, 80) || undefined,

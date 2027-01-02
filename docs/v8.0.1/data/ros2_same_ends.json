@@ -1,0 +1,769 @@
+{
+ "about": "docs/v8.0.1/checks/ros2_ends.py: gap.json counted again on the routes whose start and goal both lie on the map that ROS 2 had. left_out names the others: they begin or end on the Depot's raised floor, which that flat map does not have.",
+ "control": {
+  "ctrl-corners-30": {
+   "dwb": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 15,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model dwa vs Nav2 DWB",
+    "metric": "time to goal (s)",
+    "model": "dwa",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 15,
+    "ratio_median": 1.1287,
+    "ratio_n": 15
+   },
+   "mppi": {
+    "agreement": 0.8,
+    "confusion": {
+     "both": 12,
+     "model_only": 2,
+     "neither": 0,
+     "stack_only": 1
+    },
+    "label": "model mppi vs Nav2 MPPI",
+    "metric": "time to goal (s)",
+    "model": "mppi",
+    "model_optimistic": 0.1333,
+    "model_pessimistic": 0.0667,
+    "n": 15,
+    "ratio_median": 0.5751,
+    "ratio_n": 12
+   },
+   "rpp": {
+    "agreement": 0.6,
+    "confusion": {
+     "both": 9,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 6
+    },
+    "label": "model rpp vs Nav2 RPP",
+    "metric": "time to goal (s)",
+    "model": "rpp",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.4,
+    "n": 15,
+    "ratio_median": 1.0942,
+    "ratio_n": 9
+   }
+  },
+  "ctrl-corridor-30": {
+   "dwb": {
+    "agreement": 0.5882,
+    "confusion": {
+     "both": 9,
+     "model_only": 1,
+     "neither": 1,
+     "stack_only": 6
+    },
+    "label": "model dwa vs Nav2 DWB",
+    "metric": "time to goal (s)",
+    "model": "dwa",
+    "model_optimistic": 0.0588,
+    "model_pessimistic": 0.3529,
+    "n": 17,
+    "ratio_median": 1.0654,
+    "ratio_n": 9
+   },
+   "mppi": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model mppi vs Nav2 MPPI",
+    "metric": "time to goal (s)",
+    "model": "mppi",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.5641,
+    "ratio_n": 17
+   },
+   "rpp": {
+    "agreement": 0.2353,
+    "confusion": {
+     "both": 4,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 13
+    },
+    "label": "model rpp vs Nav2 RPP",
+    "metric": "time to goal (s)",
+    "model": "rpp",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.7647,
+    "n": 17,
+    "ratio_median": 1.0573,
+    "ratio_n": 4
+   }
+  },
+  "ctrl-dynamic-30": {
+   "dwb": {
+    "agreement": 0.2727,
+    "confusion": {
+     "both": 3,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 8
+    },
+    "label": "model dwa vs Nav2 DWB",
+    "metric": "time to goal (s)",
+    "model": "dwa",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.7273,
+    "n": 11,
+    "ratio_median": 1.035,
+    "ratio_n": 3
+   },
+   "mppi": {
+    "agreement": 0.2727,
+    "confusion": {
+     "both": 3,
+     "model_only": 1,
+     "neither": 0,
+     "stack_only": 7
+    },
+    "label": "model mppi vs Nav2 MPPI",
+    "metric": "time to goal (s)",
+    "model": "mppi",
+    "model_optimistic": 0.0909,
+    "model_pessimistic": 0.6364,
+    "n": 11,
+    "ratio_median": 0.557,
+    "ratio_n": 3
+   },
+   "rpp": {
+    "agreement": 0.3636,
+    "confusion": {
+     "both": 4,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 7
+    },
+    "label": "model rpp vs Nav2 RPP",
+    "metric": "time to goal (s)",
+    "model": "rpp",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.6364,
+    "n": 11,
+    "ratio_median": 1.0613,
+    "ratio_n": 4
+   }
+  },
+  "ctrl-dynamic-30 (actors keep schedule)": {
+   "dwb": {
+    "agreement": 0.4545,
+    "confusion": {
+     "both": 5,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 6
+    },
+    "label": "model dwa vs Nav2 DWB",
+    "metric": "time to goal (s)",
+    "model": "dwa",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.5455,
+    "n": 11,
+    "ratio_median": 1.0041,
+    "ratio_n": 5
+   },
+   "mppi": {
+    "agreement": 0.3636,
+    "confusion": {
+     "both": 3,
+     "model_only": 0,
+     "neither": 1,
+     "stack_only": 7
+    },
+    "label": "model mppi vs Nav2 MPPI",
+    "metric": "time to goal (s)",
+    "model": "mppi",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.6364,
+    "n": 11,
+    "ratio_median": 0.5674,
+    "ratio_n": 3
+   },
+   "rpp": {
+    "agreement": 0.3636,
+    "confusion": {
+     "both": 4,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 7
+    },
+    "label": "model rpp vs Nav2 RPP",
+    "metric": "time to goal (s)",
+    "model": "rpp",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.6364,
+    "n": 11,
+    "ratio_median": 1.0434,
+    "ratio_n": 4
+   }
+  }
+ },
+ "downloads": [
+  {
+   "label": "planning (480 pairs)",
+   "path": "r3/paired/planning.jsonl"
+  },
+  {
+   "label": "control (210 pairs)",
+   "path": "r3/paired/control.jsonl"
+  },
+  {
+   "label": "localisation (60 pairs)",
+   "path": "r3/paired/localisation.jsonl"
+  }
+ ],
+ "left_out": {
+  "control": {
+   "ctrl-corners-30": [
+    "t003",
+    "t007",
+    "t016",
+    "t023",
+    "t024"
+   ],
+   "ctrl-corridor-30": [
+    "k004",
+    "k007",
+    "k010"
+   ],
+   "ctrl-dynamic-30": [
+    "d004_yield",
+    "d007_yield",
+    "d008_yield",
+    "d011_yield"
+   ],
+   "ctrl-dynamic-30 (actors keep schedule)": [
+    "d004_no_yield",
+    "d007_no_yield",
+    "d008_no_yield",
+    "d011_no_yield"
+   ]
+  },
+  "localisation": {
+   "loc-track-30": [
+    "p001",
+    "p009",
+    "p010",
+    "p012",
+    "p024"
+   ]
+  },
+  "planning": {
+   "depot-clutter-50": [
+    "c002",
+    "c012",
+    "c017"
+   ],
+   "depot-long-50": [
+    "l001",
+    "l002",
+    "l003",
+    "l005",
+    "l008",
+    "l011",
+    "l014",
+    "l019",
+    "l020",
+    "l022"
+   ],
+   "depot-narrow-30": [
+    "n001",
+    "n015"
+   ],
+   "depot-nav-100": [
+    "s003",
+    "s007",
+    "s025"
+   ]
+  }
+ },
+ "localisation": {
+  "loc-track-30": {
+   "amcl:mcl": {
+    "agreement": 0.7333,
+    "confusion": {
+     "both": 11,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 4
+    },
+    "label": "model MCL vs Nav2 AMCL",
+    "metric": "time to goal (s); STACK success = arrived, truth within 0.75 m",
+    "model": "mcl",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.2667,
+    "n": 15,
+    "ratio_median": 1.0757,
+    "ratio_n": 11
+   },
+   "amcl:mcl_augmented": {
+    "agreement": 0.5333,
+    "confusion": {
+     "both": 8,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 7
+    },
+    "label": "model MCL + injection vs Nav2 AMCL",
+    "metric": "time to goal (s); STACK success = arrived, truth within 0.75 m",
+    "model": "mcl_augmented",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.4667,
+    "n": 15,
+    "ratio_median": 1.0451,
+    "ratio_n": 8
+   },
+   "pf:mcl": {
+    "agreement": 0.7333,
+    "confusion": {
+     "both": 11,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 4
+    },
+    "label": "model MCL vs the particle-filter starter as a ROS 2 node",
+    "metric": "time to goal (s); STACK success = arrived, truth within 0.75 m",
+    "model": "mcl",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.2667,
+    "n": 15,
+    "ratio_median": 1.0599,
+    "ratio_n": 11
+   }
+  }
+ },
+ "planning": {
+  "depot-clutter-50": {
+   "compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, stock",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9866,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, snapped",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9885,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose@NavFn": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, stock",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9773,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose@NavFn+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, snapped",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9783,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose@SmacHybrid+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac Hybrid-A*, snapped (no model counterpart: reference only)",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9963,
+    "ratio_n": 17
+   },
+   "user_compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "the same A* file, browser vs ROS 2 node",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 1.0046,
+    "ratio_n": 17
+   }
+  },
+  "depot-long-50": {
+   "compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 10,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, stock",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 10,
+    "ratio_median": 0.9902,
+    "ratio_n": 10
+   },
+   "compute_path_to_pose+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 10,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, snapped",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 10,
+    "ratio_median": 0.99,
+    "ratio_n": 10
+   },
+   "compute_path_to_pose@NavFn": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 10,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, stock",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 10,
+    "ratio_median": 0.9733,
+    "ratio_n": 10
+   },
+   "compute_path_to_pose@NavFn+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 10,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, snapped",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 10,
+    "ratio_median": 0.974,
+    "ratio_n": 10
+   },
+   "compute_path_to_pose@SmacHybrid+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 10,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac Hybrid-A*, snapped (no model counterpart: reference only)",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 10,
+    "ratio_median": 0.9867,
+    "ratio_n": 10
+   },
+   "user_compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 10,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "the same A* file, browser vs ROS 2 node",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 10,
+    "ratio_median": 1.0047,
+    "ratio_n": 10
+   }
+  },
+  "depot-narrow-30": {
+   "compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 18,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, stock",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 18,
+    "ratio_median": 0.9922,
+    "ratio_n": 18
+   },
+   "compute_path_to_pose+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 18,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, snapped",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 18,
+    "ratio_median": 0.9913,
+    "ratio_n": 18
+   },
+   "compute_path_to_pose@NavFn": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 18,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, stock",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 18,
+    "ratio_median": 0.9888,
+    "ratio_n": 18
+   },
+   "compute_path_to_pose@NavFn+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 18,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, snapped",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 18,
+    "ratio_median": 0.9894,
+    "ratio_n": 18
+   },
+   "compute_path_to_pose@SmacHybrid+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 18,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac Hybrid-A*, snapped (no model counterpart: reference only)",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 18,
+    "ratio_median": 0.9918,
+    "ratio_n": 18
+   },
+   "user_compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 18,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "the same A* file, browser vs ROS 2 node",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 18,
+    "ratio_median": 1.0094,
+    "ratio_n": 18
+   }
+  },
+  "depot-nav-100": {
+   "compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, stock",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.991,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac 2D, snapped",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9898,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose@NavFn": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, stock",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9764,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose@NavFn+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model Dijkstra vs Nav2 NavFn, snapped",
+    "metric": "path length",
+    "model": "dijkstra",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9796,
+    "ratio_n": 17
+   },
+   "compute_path_to_pose@SmacHybrid+snapped": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "model A* vs Nav2 Smac Hybrid-A*, snapped (no model counterpart: reference only)",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 0.9918,
+    "ratio_n": 17
+   },
+   "user_compute_path_to_pose": {
+    "agreement": 1.0,
+    "confusion": {
+     "both": 17,
+     "model_only": 0,
+     "neither": 0,
+     "stack_only": 0
+    },
+    "label": "the same A* file, browser vs ROS 2 node",
+    "metric": "path length",
+    "model": "astar",
+    "model_optimistic": 0.0,
+    "model_pessimistic": 0.0,
+    "n": 17,
+    "ratio_median": 1.008,
+    "ratio_n": 17
+   }
+  }
+ }
+}
