@@ -95,7 +95,8 @@ function hoverMove(c: DrawContext, x: number, y: number): string | null {
   for (const a of rec?.actors ?? []) {
     if (Math.hypot(a[0] - x, a[1] - y) < a[2] + 0.05) return `actor at (${a[0].toFixed(2)}, ${a[1].toFixed(2)}), body radius ${a[2].toFixed(2)} m — solid in the Arena (Lab 5's Gazebo actors had no collision body)`;
   }
-  const cand = c.session.families.latest('coco.control.local.candidates.v1', c.tick);
+  // as drawMove: a recorded drive's "<run>/chosen" batch is not among the candidates (its v, w and cost are NaN)
+  const cand = latestWhere(c, (id) => !id.endsWith('/chosen'));
   if (!cand || !(c.on('candidates') || c.on('rejected'))) return null;
   const cols = cand.columns; const off = cols.traj_offset as Num; const len = cols.traj_len as Num;
   const tx = cols.traj_x as Num; const ty = cols.traj_y as Num;

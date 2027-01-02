@@ -1,0 +1,16 @@
+Pure pursuit, Regulated Pure Pursuit, DWA and MPPI, calculated once more from the papers and Nav2's documentation. 2026-12-27, docs/v8.0.1/checks/controllers.py
+
+a. moments of 50 drives on the Proving Ground, each worked out again with NumPy and SciPy from what the controller was given
+   the local map: 1594 moments. Marks that no beam gives or that are missing: 0; squares whose cost is not what Nav2's inflation gives round those marks: 0
+     (walls end on the edges of squares and so do many beams; there the last bit of a number says which side is marked. Such beams were seen in 1556 of the moments)
+   Regulated Pure Pursuit: 4141 commands, speed and turn off by 2e-16 at most
+   DWA: 106029 arcs in 459 moments: their speeds off by 1e-16; arcs judged differently, or whose score differs by more than 1e-6: 0; the arc chosen is the cheapest of all in 459 of 459
+   MPPI: 1135 commands are the weighted mean of the samples (Williams et al. 2017), off by 5e-13 at most; the cost of being near things for 9080 samples, off by 0e+00 at most
+b. exact solutions, for any distance looked ahead (0.4, 0.6, 0.9 m):
+   round a circle of 1, 1.5 and 3 m the curvature is the circle's, off by 1e-14 at most, and the robot stays on it to 9e-16 m; on a straight line it never turns (0e+00)
+c. the fastest in any tick of any drive (COCO: 0.3 m/s and 1 rad/s; it speeds up by 2 m/s2 and 4 rad/s2 at most):
+   dwa: 10 drives, 3246 ticks: 0.300 m/s, 1.000 rad/s; 2.00 m/s2, 3.20 rad/s2
+   rpp: 10 drives, 3207 ticks: 0.300 m/s, 1.000 rad/s; 2.00 m/s2, 4.00 rad/s2
+   mppi: 10 drives, 7938 ticks: 0.252 m/s, 0.994 rad/s; 1.30 m/s2, 4.00 rad/s2
+   builtin: 10 drives, 4281 ticks: 0.300 m/s, 1.000 rad/s; 2.00 m/s2, 4.00 rad/s2
+   pure pursuit (starter): 10 drives, 4925 ticks: 0.250 m/s, 0.930 rad/s; 2.00 m/s2, 4.00 rad/s2

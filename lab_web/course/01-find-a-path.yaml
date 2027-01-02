@@ -76,9 +76,9 @@ lessons:
     ros2:
       label: SIMULATION RESULT
       text: >-
-        The same planner file runs as a Nav2 planner plugin node: exported, the A* starter found a
-        plan for 60 of 60 goals in Gazebo, and Nav2 drove COCO to the goal in 4 of 5. Planning on
-        the Depot, ROS 2 never found a path the model missed (0 of 480 runs).
+        The same planner file runs as a Nav2 planner node: exported, the A* starter found a plan on
+        all 14 routes in Gazebo, three times each, and Nav2 drove COCO to the goal on all 3 that it
+        was let drive. In a later test the same file found a plan on all 62 routes, here and there.
       claims: [r2-export-60, r3-planning-gap]
   - id: implement-dijkstra
     track: builder
@@ -147,7 +147,7 @@ lessons:
       label: SIMULATION RESULT
       text: >-
         The first community entry, a Lazy Theta*, planned in Gazebo but its paths were driven
-        0 of 5 by Regulated Pure Pursuit: 29-77 % of its plans passed a pose at cost 253 or more
+        0 of 3 by Regulated Pure Pursuit: 29-45 % of its plans passed a pose at cost 253 or more
         in the local costmap. A short path is not the whole story on a real stack.
       claims: [theta-stack]
 claims:
@@ -179,18 +179,19 @@ claims:
     label: SIMULATION RESULT
     text: >-
       The Studio's A* starter, exported as a ROS 2 package and run as Nav2's planner in Gazebo,
-      found a plan for 60 of 60 goals; Nav2 then drove COCO to the goal in 4 of 5. Stock Nav2's
-      planner found 42 of 60 and drove 3 of 5, but not because it plans worse: it refuses a start or
-      goal inside inflated cost, where COCO Lab snaps them to the nearest free cell. With the same
-      snapping, stock Nav2 also found 60 of 60. A convention, not a better planner.
-    evidence: ['docs/v2/r2/R2_RESULTS.md', 'docs/v2/r3/data/a1/README.md']
+      found a plan on all 14 routes in three sessions (42 of 42), and Nav2's own planner did too;
+      Nav2 then drove COCO to the goal on 3 of 3 with either. Six more routes begin or end on the
+      Depot's raised floor, which Nav2's flat map does not have. Until v8.0.1 they were counted:
+      the exported node moved such an end by up to 7.4 m, so it read 60 of 60 against 42 of 60.
+    evidence: ['docs/v8.0.1/data/ros2_ends.txt', 'docs/v2/r2/R2_RESULTS.md', 'docs/v2/r3/data/a1/README.md']
   - id: r3-planning-gap
     label: SIMULATION RESULT
     text: >-
-      The same planning scenarios run in Gazebo with Nav2 (4 suites x 20, 3 repeats): ROS 2
-      never found a path the model missed (0 of 480); the same A* file agreed with its ROS 2 node
-      on 77 of 80 scenarios, with a median length ratio of 1.001-1.008.
-    evidence: ['docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']
+      The same planning scenarios run in Gazebo with Nav2 (4 suites, 3 repeats): on all 62
+      whose start and goal lie on Nav2's flat map, the same A* file found a path in the browser and
+      as a ROS 2 node, with a median length ratio of 1.005-1.009 per suite. The other 18 begin or
+      end on the Depot's raised floor, which that map does not have (counted until v8.0.1: 77 of 80).
+    evidence: ['docs/v8.0.1/data/ros2_ends.txt', 'docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']
   - id: heldout-secret
     label: TESTED
     text: >-
@@ -201,7 +202,8 @@ claims:
   - id: theta-stack
     label: SIMULATION RESULT
     text: >-
-      Lazy Theta* reached 0 of 5 goals on the stack under Regulated Pure Pursuit; 29-77 % of
-      its received plans had a pose at cost >= 253 in the local costmap, against 0-10 % for
-      stock Nav2 and the A* starter. Why the controller then failed is INFERENCE.
-    evidence: ['docs/v2/r3/data/a1/README.md']
+      Lazy Theta* reached 0 of 3 goals on the stack under Regulated Pure Pursuit (0 of 5 with the
+      two that begin or end on the raised floor); 29-45 % of its received plans had a pose at
+      cost >= 253 in the local costmap, against 0-8 % for stock Nav2 and the A* starter. Why the
+      controller then failed is INFERENCE.
+    evidence: ['docs/v8.0.1/data/ros2_ends.txt', 'docs/v2/r3/data/a1/README.md']

@@ -6,7 +6,7 @@
  * then against the course's own tests (coco_lab.course), some of them on trips that nobody has seen.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { lessonProgress, updateLesson } from '../course/progress';
+import { helpUsed, lessonProgress } from '../course/progress';
 import type { CheckResult, Exercise, Scenario } from '../course/types';
 import { readPref, reducedMotion, writePref } from '../prefs';
 import type { StudioEditor } from '../studio/editor';
@@ -137,7 +137,7 @@ function Desk({ id, e, onPass }: { id: string; e: Exercise | undefined; onPass: 
     if (known < 0) setExtra(lost!);
     void tryIt(known < 0 ? (e?.public_scenarios?.length ?? 0) : known, lost);
   };
-  const p = lessonProgress(id), open = (n: number) => { setHints(n); updateLesson(id, (l) => ({ ...l, hints: Math.max(l.hints, n) })); };
+  const p = lessonProgress(id), open = (n: number) => { setHints(n); helpUsed(id, { hints: n }); };
   const toResearch = useCallback(async () => { window.location.href = `${BASE}?view=workbench&tab=studio#${await codeFragment({ code: code.current, file: `${id.replaceAll('-', '_')}.py` })}`; }, [id]);
   const pack = async () => {
     const got = await check.ask({ op: 'export', code: [code.current], name: 'my_planner' }, 'Packing it up.');
@@ -177,7 +177,7 @@ function Desk({ id, e, onPass }: { id: string; e: Exercise | undefined; onPass: 
       {task.hints.slice(0, hints).map((h, i) => <p key={i}>{h}</p>)}
       {hints < 3 && <button type="button" className="tl-plain" data-testid="hint" onClick={() => open(hints + 1)}>{hints === 0 ? 'Give me a hint' : hints === 1 ? 'Another hint' : 'One more. This one almost gives it away'}</button>}
       {solution ? <details open><summary>How we did it</summary><pre data-testid="solution">{e?.solution_code}</pre></details>
-        : p.attempts > 0 && <button type="button" className="tl-plain" data-testid="show-solution" onClick={() => { setSolution(true); updateLesson(id, (l) => ({ ...l, solution: true })); }}>Show me how you did it</button>}
+        : p.attempts > 0 && <button type="button" className="tl-plain" data-testid="show-solution" onClick={() => { setSolution(true); helpUsed(id, { solution: true }); }}>Show me how you did it</button>}
     </div>
   </section>;
 }

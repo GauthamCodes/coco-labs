@@ -43,6 +43,11 @@ export function roundNow(o: { game: GameKind; tick: GameTick | null; objects: Ga
   return { what, where, done: carried ? 0.5 : 0, status: r ? `${clock(r.elapsed_s)}${touched(r.contacts)}` : '' };
 }
 
+/** How many orders the round had: the reference bot's deliveries (the card lists only those begun). */
+const ordersOf = (c: Record<string, unknown>, reference: Record<string, unknown> | null) => Number(reference?.deliveries ?? (Array.isArray(c.orders) ? c.orders.length : 1));
+/** Every order delivered and none of them taken away by a bump (net_deliveries, coco_lab.games): only such a round can be a best (v8.0.1 C3). */
+export const fullRound = (card: Record<string, unknown>, reference: Record<string, unknown> | null) => Number(card.net_deliveries ?? card.deliveries ?? 0) >= ordersOf(card, reference);
+
 /** How a finished round went: what a person would say first, then the numbers beside it. */
 export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: string[] } {
   const c = e.card ?? {}, n = (k: string) => Number(c[k] ?? 0), rest: string[] = [];
@@ -52,8 +57,11 @@ export function roundWords(game: GameKind, e: RoundEnd): { first: string; rest: 
     if (typeof own === 'number') rest.push(`Without a pause COCO alone needs ${own.toFixed(0)}${c.delivered ? '' : ' seconds'}.`);
     return { first: c.delivered ? `Delivered in ${n('time').toFixed(0)} seconds.` : 'Not delivered.', rest };
   }
-  const orders = Number(e.reference?.deliveries ?? (Array.isArray(c.orders) ? c.orders.length : 1)), got = n('deliveries'), all = got >= orders;
-  const first = all ? `${orders > 1 ? `All ${COUNT[orders] ?? orders} delivered` : 'Delivered'} in ${n('time_used').toFixed(0)} seconds.` : `The time is up. ${got ? `${COUNT[got]!.charAt(0).toUpperCase()}${COUNT[got]!.slice(1)} of ${COUNT[orders] ?? orders} delivered.` : 'Nothing was delivered.'}`;
+  const orders = ordersOf(c, e.reference), got = n('deliveries'), all = got >= orders;
+  // a bump takes a delivery away (net_deliveries = deliveries - contacts): the first line says so (v8.0.1 C3)
+  const lost = Math.min(got, got - Number(c.net_deliveries ?? got)), the = n('contacts') > 1 ? 'the bumps' : 'the bump';
+  const but = lost <= 0 ? '' : lost < got ? `, but ${lost === 1 ? 'a bump' : 'bumps'} took ${COUNT[lost] ?? lost} away` : `, but ${the} took ${got === 1 ? 'it' : 'them all'} away`;
+  const first = all ? `${orders > 1 ? `All ${COUNT[orders] ?? orders} delivered` : 'Delivered'} in ${n('time_used').toFixed(0)} seconds${but}.` : `The time is up. ${got ? `${COUNT[got]!.charAt(0).toUpperCase()}${COUNT[got]!.slice(1)} of ${COUNT[orders] ?? orders} delivered${but}.` : 'Nothing was delivered.'}`;
   rest.push(bumps(n('contacts')));
   // how far, where it says something: a good way round is a tenth longer than the planner's, not a half
   if (all && e.route_m && e.driven_m > 1.2 * e.route_m) rest.push(`COCO drove ${e.driven_m.toFixed(0)} metres. Its planner’s route is ${e.route_m.toFixed(0)}.`);

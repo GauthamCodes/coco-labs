@@ -18,7 +18,8 @@ Prompt: [`R2_PROMPT.md`](R2_PROMPT.md). Plan-change entry: [`../../STATUS.md`](.
   submission: [PR #31](https://github.com/GauthamCodes/coco-labs/pull/31) — **CI's sandboxed verify passed** (VERIFIED;
   public results byte-identical to the laptop's native and container runs); the `verified` label comes from the
   trusted writer once R2 is on main. **R2.7 STACK (Gazebo + Nav2, power-saver):** A* starter
-  plans 60/60 (stock Smac 42/60: start/goal convention), Lazy Theta* 57/60 but drives **0/5** under Nav2's RPP (it
+  plans 60/60 (stock Smac 42/60: start/goal convention; *v8.0.1: six of the 20 routes begin or end on a floor that Nav2's map leaves out,
+  [on the other 14 both plan all](../../v8.0.1/data/ros2_ends.txt)*), Lazy Theta* 57/60 but drives **0/5** under Nav2's RPP (it
   plans too close to corners for it); pure pursuit 20/20 colour rounds; the particle filter replaced AMCL for a full
   round. Balanced check: every count and length the same; planning 2.4–3× faster.
 - **State (2026-11-05): R2.6 Leaderboard built** ([`data/r26/README.md`](data/r26/README.md)): submission format,

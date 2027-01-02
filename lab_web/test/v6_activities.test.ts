@@ -117,12 +117,14 @@ describe('waypoints', () => {
   it('counts rings only in order, and reports the straight-line lower bound', () => {
     const p = setup.points!;
     let s = startActivity(setup);
-    s = stepActivity(s, S(0, [p[1][0], p[1][1], 0]), null, null);   // ring 2 first: not counted
+    s = stepActivity(s, S(0, [3, 3, 0]), null, null);
+    s = stepActivity(s, S(0.5, [p[1][0], p[1][1], 0]), null, null);   // ring 2 first: not counted
     expect(s.next).toBe(0);
     let t = 1;
     for (const q of p) { s = stepActivity(s, S(t, [q[0] + 0.2, q[1], 0]), null, null); t += 5; }
     expect(s.done).toBe(true);
-    let straight = 0; for (let i = 1; i < p.length; i++) straight += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    // from where COCO started, as driven_m counts (v8.0.1 C4: the first leg was left out)
+    let straight = Math.hypot(p[0][0] - 3, p[0][1] - 3); for (let i = 1; i < p.length; i++) straight += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     expect(s.result!.straight_line_m).toBeCloseTo(straight, 1);
     expect(s.result!.rings).toBe(p.length);
   });

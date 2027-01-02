@@ -1,0 +1,183 @@
+{
+ "site": "http://localhost:4184/coco-labs/",
+ "when": "2026-12-26T22:35:26.518Z",
+ "ok": true,
+ "found": [
+  {
+   "what": "a longer arm says what was done",
+   "ok": true,
+   "saw": "The elbow is 5 cm further out. A plain plastic piece of 26 g fills the gap. All 16 parts",
+   "s": 3.1
+  },
+  {
+   "what": "the sentence about the arm is gone with the arm",
+   "ok": true,
+   "saw": "Drag to turn it, or press a part. Each square is 10 cm. All 3 parts",
+   "s": 4.5
+  },
+  {
+   "what": "the other robot has its own name",
+   "ok": true,
+   "saw": "other, part by part",
+   "s": 4.5
+  },
+  {
+   "what": "a colour that one part defines colours the others too",
+   "ok": true,
+   "saw": {
+    "MeshStandardMaterial color=cc1a1a emissive=000000 normals=true": 2,
+    "MeshStandardMaterial color=ffffff emissive=000000 normals=true": 1
+   },
+   "s": 4.5
+  },
+  {
+   "what": "letters where numbers belong are a mistake on their line",
+   "ok": true,
+   "saw": [
+    {
+     "shown": 3,
+     "found": [
+      [
+       "error",
+       3
+      ]
+     ],
+     "colours": {
+      "MeshStandardMaterial color=cc1a1a emissive=000000 normals=true": 2,
+      "MeshStandardMaterial color=ffffff emissive=000000 normals=true": 1
+     }
+    },
+    "There is a mistake on line 3. You see the robot as it was before."
+   ],
+   "s": 5.4
+  },
+  {
+   "what": "an inertia no body has is said, and the robot stays in sight",
+   "ok": true,
+   "saw": [
+    {
+     "shown": 3,
+     "found": [
+      [
+       "error",
+       3
+      ]
+     ],
+     "colours": {
+      "MeshStandardMaterial color=cc1a1a emissive=000000 normals=true": 2,
+      "MeshStandardMaterial color=ffffff emissive=000000 normals=true": 1
+     }
+    },
+    "A simulator could not take this robot: see line 3."
+   ],
+   "s": 5.9
+  },
+  {
+   "what": "a joint that follows a missing one is a warning, and the robot is drawn",
+   "ok": true,
+   "saw": [
+    {
+     "shown": 3,
+     "found": [
+      [
+       "warning",
+       7
+      ]
+     ],
+     "colours": {
+      "MeshStandardMaterial color=cc1a1a emissive=000000 normals=true": 2,
+      "MeshStandardMaterial color=ffffff emissive=000000 normals=true": 1
+     }
+    },
+    "Drag to turn it, or press a part. Each square is 10 cm. All 3 parts"
+   ],
+   "s": 6.4
+  },
+  {
+   "what": "Lazy Theta* finds its path after a file that emptied its own map",
+   "ok": true,
+   "saw": [
+    "Found no path",
+    "Found a path"
+   ],
+   "s": 43.1
+  },
+  {
+   "what": "the scale under the picture ends at the number in the table",
+   "ok": true,
+   "saw": [
+    190,
+    "When a square was checked\n\nfirst\n190\nits path\n\nRViz’s colours"
+   ],
+   "s": 43.2
+  },
+  {
+   "what": "Python calculates as Python does",
+   "ok": true,
+   "saw": "3 376 -3.6893488147419103e+19\n",
+   "s": 43.2
+  },
+  {
+   "what": "the starter A* and COCO’s own find a path of the same cost",
+   "ok": true,
+   "saw": {
+    "How it ended": [
+     "Found a path",
+     "Found a path"
+    ],
+    "Length of the path": [
+     "5.45 m",
+     "5.45 m"
+    ],
+    "Cost of the path": [
+     "109.02",
+     "109.02"
+    ],
+    "Squares checked": [
+     "223",
+     "86"
+    ],
+    "Least room beside COCO’s body": [
+     "0.49 m",
+     "0.56 m"
+    ],
+    "The same result twice": [
+     "Yes",
+     "not run twice"
+    ]
+   },
+   "s": 44.6
+  },
+  {
+   "what": "and the page says why their squares differ",
+   "ok": true,
+   "saw": [
+    [
+     "223",
+     "86"
+    ],
+    "Both A* find a path of the same cost. Among squares that promise an equally good one, COCO’s takes the square nearer the goal first, and the starter the one nearer the start. So the starter can check more squares."
+   ],
+   "s": 44.6
+  },
+  {
+   "what": "the room is beside COCO’s body",
+   "ok": true,
+   "saw": [
+    "How it ended",
+    "Length of the path",
+    "Cost of the path",
+    "Squares checked",
+    "Least room beside COCO’s body",
+    "The same result twice"
+   ],
+   "s": 44.6
+  },
+  {
+   "what": "no error on the pages",
+   "ok": true,
+   "saw": [],
+   "s": 44.9
+  }
+ ]
+}

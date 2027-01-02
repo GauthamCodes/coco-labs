@@ -1,0 +1,17 @@
+COCO Lab's inflated costmap against Nav2's own node (nav2_costmap_2d, ROS 2 Jazzy), square by square. 2026-12-27, docs/v8.0.1/checks/costmap_nav2.py
+coco_arena_v1 inflation 0.5 scaling 10.0 radius 0.25 padding 0.01: 190000 squares, 34451 on the slope
+   ours, radius 0.25: against the formula 0 differ; against Nav2 34451 differ, ours minus Nav2 from -12 to 0; blocked in one of the two only: 0
+   ours with the radius Nav2 works with (0.254928 m, a polygon of 16 corners) and its reach in whole squares: 0 of 190000 differ
+   distance, ours, Nav2: [(0.3, 152, 160), (0.35, 92, 97), (0.4, 56, 59), (0.45, 34, 35), (0.4472, 35, 36), (0.4272, 42, 45)]
+coco_arena_v1 inflation 0.55 scaling 3.0 radius 0.22 padding 0.0: 190000 squares, 47676 on the slope
+   ours, radius 0.22: against the formula 0 differ; against Nav2 47676 differ, ours minus Nav2 from 0 to 3; blocked in one of the two only: 0
+   ours with the radius Nav2 works with (0.215773 m, a polygon of 16 corners) and its reach in whole squares: 0 of 190000 differ
+   distance, ours, Nav2: [(0.25, 230, 227), (0.3, 198, 195), (0.35, 170, 168), (0.4, 146, 145), (0.45, 126, 124), (0.4472, 127, 125)]
+coco_depot_v1 inflation 0.5 scaling 10.0 radius 0.25 padding 0.01: 161700 squares, 22084 on the slope
+   ours, radius 0.25: against the formula 0 differ; against Nav2 22084 differ, ours minus Nav2 from -9 to 0; blocked in one of the two only: 0
+   ours with the radius Nav2 works with (0.254928 m, a polygon of 16 corners) and its reach in whole squares: 0 of 161700 differ
+   distance, ours, Nav2: [(0.3, 152, 160), (0.2828, 181, 190), (0.4, 56, 59), (0.3162, 129, 136), (0.5, 20, 21), (0.4123, 49, 52)]
+coco_depot_v1 inflation 0.72 scaling 5.0 radius 0.25 padding 0.0: 161700 squares, 37044 on the slope
+   ours, radius 0.25: against the formula 0 differ; against Nav2 43399 differ, ours minus Nav2 from -23 to 5; blocked in one of the two only: 0
+   ours with the radius Nav2 works with (0.245196 m, a polygon of 16 corners) and its reach in whole squares: 0 of 161700 differ
+   distance, ours, Nav2: [(0.3, 196, 191), (0.2828, 213, 208), (0.4, 119, 116), (0.3162, 180, 176), (0.5, 72, 70), (0.6, 43, 42)]

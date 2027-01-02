@@ -99,7 +99,7 @@ export default function Bays({ at }: { at?: string | null }) {
       { says: 'Always the nearest', chose: 'You said the nearest.', why: 'That is cheap, but it forgets how likely each bay is. If the far one is almost certain, the near one is a waste.' },
       { says: 'Always bay 1', chose: 'You said bay 1.', why: 'A fixed order is easy to program. But it ignores both what COCO knows and where it stands.' },
       { says: 'It depends on how likely each is, and how far', chose: 'You were right.', why: 'Both count at once: how likely a bay is, and what it costs to get there and on to the others.' },
-      { says: 'Any one, by chance', chose: 'You said by chance.', why: 'On average that costs more than nearly any order you would think of.' },
+      { says: 'Any one, by chance', chose: 'You said by chance.', why: 'On average it costs as much as a typical order. A good order is cheaper, but some orders are worse.' },
     ] }}
     rest={<>
       <Watch />

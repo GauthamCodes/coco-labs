@@ -43,13 +43,13 @@ try {
       for (const href of sets) {
         await page.evaluate((h) => { location.hash = h; }, href);
         await page.waitForSelector(`[data-testid="${href.slice(1)}"]`, { timeout: 30000 });
-        boards.push(await page.$eval('[data-testid="leaderboard"] table', (t, id) => ({ id, touched: /touch/i.test(t.querySelector('thead').textContent) }), href.slice(1)));
+        boards.push(await page.$eval('[data-testid="leaderboard"] table', (t, id) => ({ id, stopped: /stopped by/i.test(t.querySelector('thead').textContent) }), href.slice(1)));
       }
       const tiers = await page.$$('[data-testid="lb-tiers"]');
       const submit = await page.$('[data-testid="lb-submit"]');
       const driving = boards.filter((b) => /control/.test(b.id));
       step('leaderboard: boards for driving and for knowing where it is', driving.length > 0 && boards.some((b) => /localisation/.test(b.id)), { boards });
-      step('leaderboard: every driving board says how often it touched something', driving.length > 0 && driving.every((b) => b.touched));
+      step('leaderboard: every driving board says how often something stopped it', driving.length > 0 && driving.every((b) => b.stopped));
       step('leaderboard: how hard the routes were, and how to add a method', tiers.length > 0 && !!submit, { tiers: tiers.length });
     }
     if (name === 'model-vs-ros2') {

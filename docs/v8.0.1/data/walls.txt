@@ -1,0 +1,35 @@
+Every stored control drive of the waypoint driver ("builtin") and of Regulated Pure Pursuit ("rpp") once more, with COCO as the circle of 22 cm that the model says it is, and a wall as the squares it is made of.
+2026-12-27, docs/v8.0.1/checks/walls.py. 740 drives, each the stored one by its chain of hashes: 740. The model itself counts a wall only when COCO's middle is 11 cm from the middle of a blocked square.
+Room is only compared where it is under 70 cm.
+
+builtin  arena-nav-50        50 drives,  50 arrived; stored touches  0 in  0 drives; the body overlaps a wall in  34 (25 by more than 1 cm), 57 times, deepest 5.0 cm; least room stored -2.0 cm, true -5.0; stored too large by 2.5 cm on average, 5.0 at most; median room stored 3.0, true -1.0 cm
+builtin  ctrl-corners-30     30 drives,  30 arrived; stored touches  0 in  0 drives; the body overlaps a wall in  26 (20 by more than 1 cm), 48 times, deepest 3.3 cm; least room stored -2.0 cm, true -3.3; stored too large by 2.9 cm on average, 7.1 at most; median room stored 0.4, true -1.2 cm
+builtin  ctrl-corridor-30    30 drives,  30 arrived; stored touches  0 in  0 drives; the body overlaps a wall in  27 (18 by more than 1 cm), 54 times, deepest 4.1 cm; least room stored -2.0 cm, true -4.1; stored too large by 3.2 cm on average, 6.8 at most; median room stored 0.4, true -1.7 cm
+builtin  ctrl-dynamic-30     30 drives,  24 arrived; stored touches 46 in 18 drives; the body overlaps a wall in  22 (18 by more than 1 cm), 46 times, deepest 2.6 cm; least room stored 0.4 cm, true -2.6; stored too large by 3.0 cm on average, 7.3 at most; median room stored 0.4, true -1.6 cm
+builtin  depot-clutter-50    50 drives,  50 arrived; stored touches  0 in  0 drives; the body overlaps a wall in  47 (37 by more than 1 cm), 124 times, deepest 3.7 cm; least room stored 0.4 cm, true -3.7; stored too large by 3.1 cm on average, 7.4 at most; median room stored 0.4, true -1.8 cm
+builtin  depot-long-50       50 drives,  50 arrived; stored touches  0 in  0 drives; the body overlaps a wall in  49 (42 by more than 1 cm), 199 times, deepest 4.2 cm; least room stored 0.4 cm, true -4.2; stored too large by 3.1 cm on average, 8.0 at most; median room stored 0.4, true -2.2 cm
+builtin  depot-narrow-30     30 drives,  30 arrived; stored touches  0 in  0 drives; the body overlaps a wall in  26 (23 by more than 1 cm), 96 times, deepest 5.8 cm; least room stored 0.4 cm, true -5.8; stored too large by 3.3 cm on average, 7.8 at most; median room stored 0.4, true -1.5 cm
+builtin  depot-nav-100      100 drives, 100 arrived; stored touches  0 in  0 drives; the body overlaps a wall in  87 (74 by more than 1 cm), 260 times, deepest 5.4 cm; least room stored 0.4 cm, true -5.4; stored too large by 3.3 cm on average, 7.4 at most; median room stored 0.4, true -1.8 cm
+builtin  all                370 drives, 364 arrived; stored touches 46 in 18 drives; the body overlaps a wall in 318 (257 by more than 1 cm), 884 times, deepest 5.8 cm; least room stored -2.0 cm, true -5.8; stored too large by 3.1 cm on average, 8.0 at most; median room stored 0.4, true -1.7 cm
+
+rpp      arena-nav-50        50 drives,  41 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 3.6; stored too large by 2.2 cm on average, 5.2 at most; median room stored 9.6, true 8.1 cm
+rpp      ctrl-corners-30     30 drives,  18 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 4.2; stored too large by 4.0 cm on average, 8.3 at most; median room stored 14.1, true 9.4 cm
+rpp      ctrl-corridor-30    30 drives,   9 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 8.0 cm, true 4.1; stored too large by 3.4 cm on average, 9.6 at most; median room stored 9.6, true 8.1 cm
+rpp      ctrl-dynamic-30     30 drives,  12 arrived; stored touches  8 in  6 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 4.2; stored too large by 2.6 cm on average, 5.0 at most; median room stored 14.1, true 10.8 cm
+rpp      depot-clutter-50    50 drives,  20 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 4.0; stored too large by 3.7 cm on average, 8.4 at most; median room stored 14.1, true 9.6 cm
+rpp      depot-long-50       50 drives,  12 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 3.8; stored too large by 3.7 cm on average, 9.6 at most; median room stored 9.6, true 8.6 cm
+rpp      depot-narrow-30     30 drives,   8 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 4.0; stored too large by 3.7 cm on average, 9.3 at most; median room stored 14.1, true 8.8 cm
+rpp      depot-nav-100      100 drives,  37 arrived; stored touches  0 in  0 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 4.0; stored too large by 4.2 cm on average, 9.6 at most; median room stored 14.1, true 9.1 cm
+rpp      all                370 drives, 157 arrived; stored touches  8 in  6 drives; the body overlaps a wall in   0 (0 by more than 1 cm), 0 times, deepest 0.0 cm; least room stored 6.3 cm, true 3.6; stored too large by 3.6 cm on average, 9.6 at most; median room stored 13.0, true 9.0 cm
+
+Against the walls and shelves as they are drawn (a square of the map can stick out beyond them by up to its own width), the waypoint driver:
+  all                227 of 370 (119 by more than 1 cm, 46 by more than 2 cm), deepest 4.2 cm
+  arena-nav-50        28 of 50 (17 by more than 1 cm), deepest 3.6 cm
+  ctrl-corners-30     17 of 30 (8 by more than 1 cm), deepest 3.0 cm
+  ctrl-corridor-30    17 of 30 (7 by more than 1 cm), deepest 4.1 cm
+  ctrl-dynamic-30     14 of 30 (6 by more than 1 cm), deepest 1.8 cm
+  depot-clutter-50    29 of 50 (8 by more than 1 cm), deepest 3.2 cm
+  depot-long-50       43 of 50 (27 by more than 1 cm), deepest 4.2 cm
+  depot-narrow-30     19 of 30 (11 by more than 1 cm), deepest 3.0 cm
+  depot-nav-100       60 of 100 (35 by more than 1 cm), deepest 3.8 cm
+  Regulated Pure Pursuit never overlaps a square, so it never overlaps a drawn wall.

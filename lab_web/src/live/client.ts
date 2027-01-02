@@ -23,6 +23,12 @@ export interface LiveEvents {
   onError?(code: string, message: string, id: string | number | null): void;
   /** V7.2: a spawn_urdf's outcome */
   onSpawn?(r: SpawnResult): void;
+  /**
+   * v8.0.1: a connection that had opened has closed, and not by close(). A page that asks /healthz
+   * first (InsideRos2.tsx) closes the client here and asks again: the reconnect that follows otherwise
+   * would try the socket blindly every 1..10 s. Without this the client reconnects as before.
+   */
+  onDropped?(): void;
 }
 
 export type ConnState = 'connecting' | 'open' | 'silent' | 'closed';
@@ -45,6 +51,8 @@ export class LiveClient {
   private timers: ReturnType<typeof setInterval>[] = [];
   private retry = 0;
   private closedByUser = false;
+  /** Wall-clock ms of the first telemetry since the socket opened (null before it). */
+  private firstTelemetry: number | null = null;
   readonly log: SendRecord[] = [];
   /** Telemetry arrival times (ms), for the measured received rate. */
   readonly telemetryRx: number[] = [];
@@ -59,8 +67,11 @@ export class LiveClient {
     const ws = new WebSocket(this.url);
     ws.binaryType = 'arraybuffer';
     this.ws = ws;
+    let opened = false;
     ws.onopen = () => {
+      opened = true;
       this.retry = 0;
+      this.firstTelemetry = null;
       this.lastRx = performance.now();
       this.setState('open');
       this.send({ type: 'hello', client: 'coco-lab-live', binary: true });
@@ -69,6 +80,7 @@ export class LiveClient {
     ws.onclose = () => {
       this.ws = null;
       this.setState('closed');
+      if (opened && !this.closedByUser) this.ev.onDropped?.();
       if (!this.closedByUser) this.scheduleReconnect();
     };
     ws.onerror = () => { /* onclose follows and reconnects */ };
@@ -117,6 +129,7 @@ export class LiveClient {
       case 'welcome': this.ev.onWelcome?.(f); break;
       case 'telemetry':
         this.telemetryRx.push(wallMs());
+        this.firstTelemetry ??= this.telemetryRx[this.telemetryRx.length - 1];
         if (this.telemetryRx.length > 2000) this.telemetryRx.splice(0, 1000);
         this.ev.onTelemetry?.(f);
         break;
@@ -152,10 +165,16 @@ export class LiveClient {
     this.ev.onState?.(s);
   }
 
-  /** Telemetry frames per second over the last `windowMs` (measured). */
+  /**
+   * Telemetry frames per second over the last `windowMs` (measured). In the first seconds after the
+   * socket opened it counts over the time since the first telemetry (at least 1 s), not the whole window.
+   */
   telemetryRate(windowMs = 5000): number {
+    const since = this.firstTelemetry;
+    if (since === null) return 0;   // none since the socket opened
     const now = wallMs();
-    const n = this.telemetryRx.filter((t) => now - t <= windowMs).length;
-    return n / (windowMs / 1000);
+    const n = this.telemetryRx.filter((t) => now - t <= windowMs && t >= since).length;
+    if (!n) return 0;
+    return n / (Math.max(1000, Math.min(windowMs, now - since)) / 1000);
   }
 }

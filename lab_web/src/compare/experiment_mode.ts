@@ -73,16 +73,40 @@ export function asCompareSide(r: RunRecord, resolution: number) {
   return { planner: r.name, status: r.status, summary, resolution } as unknown as CompareResult['A'];
 }
 
-/** Lockstep history from each pane's frames (a finished pane holds its last frame). */
+/**
+ * Lockstep history from each pane's frames (a finished pane holds its last frame). Until a pane's drive is over its frames
+ * carry the distance driven so far, the sum of its true steps; its last frame carries the run's own total (v8.0.1: every
+ * frame but the last carried none, and the pane showed the total from the first moment).
+ */
 export function lockstep(frames: ReplayFrame[][], records: RunRecord[]): LoopFrame[][] {
   const n = Math.max(0, ...frames.map((f) => f.length));
+  const sofar = frames.map((f) => { let d = 0; return f.map((fr, t) => (d += t ? Math.hypot(fr.truth[0] - f[t - 1].truth[0], fr.truth[1] - f[t - 1].truth[1]) : 0)); });
   return Array.from({ length: n }, (_, t) => frames.map((f, k) => {
     const fr = f[Math.min(t, f.length - 1)];
     const last = t >= f.length - 1, r = records[k];
     return { pose: fr.pose, truth: fr.truth, particles: null, chosen: null, hash: fr.hash, tick: fr.tick,
-      summary: last && r ? { path_length_m: r.metrics.path_length_m as number, minimum_clearance_m: r.metrics.min_clearance_m as number, compute_ms: r.metrics.compute_ms as number, success: r.success } : {},
+      summary: last && r ? { path_length_m: r.metrics.path_length_m as number, minimum_clearance_m: r.metrics.min_clearance_m as number, compute_ms: r.metrics.compute_ms as number, success: r.success } : { path_length_m: sofar[k][t] },
       status: last && r ? r.status : 'running' } as LoopFrame;
   }));
+}
+
+/** An algorithm of a run opened from the results table, as coco_lab.experiments.plan resolves it (its id is unique there). */
+export interface TableAlgorithm { id: string; name: string; params: Record<string, unknown> }
+/** The settings whose values are not the same in every one of `params`. */
+export function differing(params: Record<string, unknown>[]): string[] {
+  const keys = [...new Set(params.flatMap((p) => Object.keys(p)))].sort();
+  return keys.filter((key) => params.some((p) => JSON.stringify(p[key]) !== JSON.stringify(params[0][key])));
+}
+/**
+ * The panes' names. Two set-ups of one method, or set-ups that differ in their settings, are told apart by their ids
+ * (v8.0.1: both read "A*"); an id that is only the method's name adds nothing.
+ */
+export function paneLabels(names: string[], algos: TableAlgorithm[] | null, named: (id: string) => string): string[] {
+  const settled = !algos || !differing(algos.map((a) => a.params)).length;
+  return names.map((name, k) => {
+    const id = algos?.[k]?.id, repeated = names.filter((x) => x === name).length > 1;
+    return id && (repeated || (!settled && id !== name)) ? `${named(name)}, ${id}` : named(name);
+  });
 }
 
 /** The spec a `#xexp=` fragment carries (M5's bounded decoder; never an unbounded parse). */

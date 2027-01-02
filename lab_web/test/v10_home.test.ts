@@ -102,18 +102,18 @@ describe('Home: COCO’s file and its real software', () => {
     expect(readFileSync(new URL('../../docs/v7/CODESPACES.md', import.meta.url), 'utf-8')).toContain(`**${120 / cores} hours a month** for a GitHub Free account`);
     expect(said).toContain(`in the Gazebo simulator, on a computer that GitHub lends you, free for ${120 / cores} hours a month.`);
   });
-  it('how often the browser model and ROS 2 end the same way is the committed comparison', () => {
+  it('how the browser model and ROS 2 compare is counted from the runs, on the routes that both can do', () => {
     interface Pair { n: number; label: string; confusion: Record<'both' | 'neither' | 'model_only' | 'stack_only', number> }
-    const gap: Record<'planning' | 'control', Record<string, Record<string, Pair>>> = JSON.parse(read('public/generated/r3/gap.json'));
-    const agreed = (list: Pair[]) => [list.reduce((n, p) => n + p.confusion.both + p.confusion.neither, 0), list.reduce((n, p) => n + p.n, 0)];
-    // planning: the same A* file in the browser and as a ROS 2 node, over the four suites (R3_RESULTS.md: 77/80)
+    const gap: Record<'planning' | 'control', Record<string, Record<string, Pair>>> = JSON.parse(read('public/generated/r3/same_ends.json'));
+    const add = (list: Pair[], f: (p: Pair) => number) => list.reduce((n, p) => n + f(p), 0), n = (p: Pair) => p.n;
+    // planning: the same A* file in the browser and as a ROS 2 node, over the four suites
     const routes = Object.values(gap.planning).map((suite) => suite.user_compute_path_to_pose);
     expect(new Set(routes.map((p) => p.label))).toEqual(new Set(['the same A* file, browser vs ROS 2 node']));
-    expect(AGREED.routes).toEqual(agreed(routes));
-    // driving: three steering methods, each against Nav2's own
-    const drives = ['rpp', 'dwb', 'mppi'].map((method) => agreed(Object.values(gap.control).map((suite) => suite[method])));
-    expect(AGREED.drives).toEqual([Math.min(...drives.map(([n]) => n)), Math.max(...drives.map(([n]) => n)), drives[0][1]]);
-    expect(new Set(drives.map(([, of]) => of)).size).toBe(1);
+    expect(AGREED.routes).toEqual([add(routes, (p) => p.confusion.both), add(routes, n)]);
+    // driving: three steering methods, each beside Nav2's own
+    const drives = ['rpp', 'dwb', 'mppi'].map((method) => Object.values(gap.control).map((suite) => suite[method])), span = (f: (p: Pair) => number) => { const v = drives.map((d) => add(d, f)); return [Math.min(...v), Math.max(...v)]; };
+    expect(AGREED.drives).toEqual({ of: add(drives[0], n), ros2: span((p) => p.confusion.both + p.confusion.stack_only), browser: span((p) => p.confusion.both + p.confusion.model_only) });
+    expect(new Set(drives.map((d) => add(d, n))).size).toBe(1);
   });
 });
 
